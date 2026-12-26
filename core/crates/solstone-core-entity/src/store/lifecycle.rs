@@ -20,7 +20,7 @@ use super::history::{guard_restore_does_not_cross_merge, read_visible_history};
 use super::identity::{IdentitySnapshot, read_entity_identity};
 use super::map::{read_identity_group_map, read_identity_map};
 use super::write::{
-    EntityOperationContext, EntityOperationKind, EntityWriteError, rewrite_identity_map_cache,
+    EntityOperationContext, EntityOperationKind, EntityWriteError, notify_entity_change,
     save_entity_identity,
 };
 
@@ -386,7 +386,7 @@ pub fn unblock_journal_entity(
         .expect("an explicit operation always produces a history event"))
 }
 
-/// Remove one resolved entity directory and rebuild the durable identity-map cache.
+/// Remove one resolved entity directory and notify post-change observers.
 #[expect(
     clippy::disallowed_methods,
     reason = "owner removal recorded by its caller: the entity delete records the entity when its held delete settles as deleted"
@@ -399,7 +399,7 @@ pub fn delete_entity_directory(
     let entity_dir = resolve_entity_dir(journal_root, entity_id)?;
     remove_dir_all(journal_root, &format!("entities/{entity_dir}"))
         .map_err(EntityStoreError::from)?;
-    rewrite_identity_map_cache(journal_root)?;
+    notify_entity_change(journal_root)?;
     Ok(())
 }
 

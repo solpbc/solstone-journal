@@ -166,6 +166,10 @@ fn an_interrupted_v2019_merge_rolls_back_to_the_journal_before_it() {
     );
     solstone_core_entity::recover_interrupted_entity_merge(&journal).unwrap();
     assert!(!journal.join(RECOVERY).exists());
+    assert!(
+        !journal.join("entities/.identity-map-cache.json").exists(),
+        "recovery must retire stale identity map cache"
+    );
     let before = journal_from("merge-before", true);
     assert_eq!(tree(&journal), tree(&before));
 }
@@ -184,6 +188,10 @@ fn a_committed_v2019_undo_finishes_without_touching_the_journal() {
     let before = without_recovery(tree(&journal));
     solstone_core_entity::recover_interrupted_entity_merge(&journal).unwrap();
     assert!(!journal.join(RECOVERY).exists());
+    assert!(
+        !journal.join("entities/.identity-map-cache.json").exists(),
+        "committed v2.0.19 undo recovery must retire stale identity map cache"
+    );
     assert_eq!(tree(&journal), before);
 }
 
@@ -208,6 +216,46 @@ fn the_same_undo_record_uncommitted_rolls_back_to_before_the_undo() {
     fs::set_permissions(&state, fs::Permissions::from_mode(0o600)).unwrap();
     solstone_core_entity::recover_interrupted_entity_merge(&journal).unwrap();
     assert!(!journal.join(RECOVERY).exists());
+    assert!(
+        !journal.join("entities/.identity-map-cache.json").exists(),
+        "uncommitted v2.0.19 undo recovery must retire stale identity map cache"
+    );
     let before = journal_from("undo-before", true);
     assert_eq!(tree(&journal), tree(&before));
+}
+
+#[test]
+fn v2019_recovery_fails_closed_on_obstructed_cache_and_retries_cleanly() {
+    for (fixture_name, expected_fixture) in [
+        ("merge-interrupted", Some("merge-before")),
+        ("undo-committed", None),
+    ] {
+        let journal = journal_from(fixture_name, true);
+        let expected_tree = match expected_fixture {
+            Some(before_name) => tree(&journal_from(before_name, true)),
+            None => without_recovery(tree(&journal)),
+        };
+        let cache = journal.join("entities/.identity-map-cache.json");
+        assert!(
+            cache.is_file(),
+            "{fixture_name} fixture starts with stale cache"
+        );
+        let stale_bytes = fs::read(&cache).unwrap();
+        fs::remove_file(&cache).unwrap();
+        fs::create_dir(&cache).unwrap();
+
+        let err = solstone_core_entity::recover_interrupted_entity_merge(&journal).unwrap_err();
+        assert!(!err.is_empty(), "{fixture_name}");
+        assert!(journal.join(RECOVERY).exists(), "{fixture_name}");
+
+        // Clearing the obstruction (even with a stale cache file back in place)
+        // lets recovery finish cleanly without conflicting on pre-restore fingerprints.
+        fs::remove_dir(&cache).unwrap();
+        fs::write(&cache, &stale_bytes).unwrap();
+        solstone_core_entity::recover_interrupted_entity_merge(&journal).unwrap();
+        assert!(!journal.join(RECOVERY).exists(), "{fixture_name}");
+        assert!(!cache.exists(), "{fixture_name}");
+        assert!(!journal.join("indexer/todo").exists(), "{fixture_name}");
+        assert_eq!(tree(&journal), expected_tree, "{fixture_name}");
+    }
 }

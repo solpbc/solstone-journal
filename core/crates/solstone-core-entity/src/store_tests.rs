@@ -24,11 +24,12 @@ use crate::{
     IdentityMapLoserReason, PreparedHistoryOutcome, PreparedIdentityChange, ReviewOwnerError,
     ReviewRestoreTarget, ambiguity_group_revision, ambiguity_id, classify_prepared_history,
     dismiss_ambiguity, guard_restore_does_not_cross_merge, guard_visible_event_collision,
-    load_all_journal_entities, load_resolved_ambiguity_choice, publish_identity_change,
-    read_ambiguities, read_entity_identity, read_identity_map, read_prepared_history,
-    read_visible_history, reconcile_prepared_history_reporting, record_ambiguity_choice,
-    record_ambiguity_group_choice, record_ambiguity_observation, refresh_identity_map_cache,
-    repair_entity_identities, rescope_facet_ambiguities, restore_review, save_entity_identity,
+    load_all_journal_entities, load_resolved_ambiguity_choice, notify_entity_change,
+    publish_identity_change, read_ambiguities, read_entity_identity, read_identity_map,
+    read_prepared_history, read_visible_history, reconcile_prepared_history_reporting,
+    record_ambiguity_choice, record_ambiguity_group_choice, record_ambiguity_observation,
+    repair_entity_identities, rescope_facet_ambiguities, restore_review,
+    retire_obsolete_identity_map_cache, save_entity_identity, save_entity_identity_in_folder,
     save_entity_identity_with_map, save_entity_identity_with_timeout,
     set_forced_history_apply_failure, set_forced_identity_write_failure,
     set_repair_identity_write_failure_on_attempt, sweep_entity_review_policy,
@@ -1085,7 +1086,7 @@ fn identity_writer_addresses_the_effective_identity_not_the_directory_name() {
 }
 
 #[test]
-fn a_save_reads_the_identities_once_and_its_cache_matches_a_fresh_read() {
+fn a_save_reads_the_identities_once_and_retires_obsolete_cache() {
     let temporary = TempDir::new();
     // An id held by two folders, one held by a folder of another name, and
     // one a folder of another name takes from the folder named for it.
@@ -1109,19 +1110,7 @@ fn a_save_reads_the_identities_once_and_its_cache_matches_a_fresh_read() {
             &json!({"name": dir, "type": "Person"}),
         );
     }
-    let cached = || {
-        let cache: Value = serde_json::from_str(
-            &fs::read_to_string(temporary.path().join("entities/.identity-map-cache.json"))
-                .unwrap(),
-        )
-        .unwrap();
-        cache["resolved"]
-            .as_object()
-            .unwrap()
-            .iter()
-            .map(|(id, dir)| (id.clone(), dir.as_str().unwrap().to_owned()))
-            .collect::<std::collections::HashMap<_, _>>()
-    };
+    let cache_path = temporary.path().join("entities/.identity-map-cache.json");
     let saves = [
         // A new id, an id in a folder of another name, an id two folders hold.
         ("carol", json!({"name": "Carol", "type": "Person"})),
@@ -1132,25 +1121,30 @@ fn a_save_reads_the_identities_once_and_its_cache_matches_a_fresh_read() {
         ("erin", json!({"name": "Erin", "type": "Person"})),
     ];
     for (id, identity) in saves {
+        write_json(
+            temporary.path(),
+            "entities/.identity-map-cache.json",
+            &json!({"schema_version": 1, "resolved": {"stale": "stale"}}),
+        );
+        let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(temporary.path()));
         crate::reset_test_counters();
         let saved = save_entity_identity(temporary.path(), id, &identity, None).unwrap();
         assert!(saved.changed, "{id}");
         assert_eq!(crate::entities_dir_listing_count(), 1, "{id}");
-        assert_eq!(
-            cached(),
-            read_identity_map(temporary.path()).unwrap().resolved,
-            "{id}"
-        );
+        assert!(!cache_path.exists(), "{id}: stale cache must be retired");
+        let todo = solstone_core_indexer_todo::inspect(temporary.path()).unwrap();
+        assert!(todo.keys.iter().any(|k| k == "@entity-search"), "{id}");
     }
-    assert_eq!(cached()["carol"], "carol");
-    assert_eq!(cached()["bob"], "robert");
-    assert_eq!(cached()["alice"], "alice");
-    assert_eq!(cached()["dana"], "dana");
-    assert_eq!(cached()["erin"], "zed");
+    let live = read_identity_map(temporary.path()).unwrap().resolved;
+    assert_eq!(live["carol"], "carol");
+    assert_eq!(live["bob"], "robert");
+    assert_eq!(live["alice"], "alice");
+    assert_eq!(live["dana"], "dana");
+    assert_eq!(live["erin"], "zed");
 }
 
 #[test]
-fn identity_writer_preserves_identity_artifact_bytes_and_updates_cache() {
+fn identity_writer_preserves_identity_artifact_bytes_and_notifies_search() {
     let fixture = fixture();
     let temporary = TempDir::new();
     let identity: Value =
@@ -1172,12 +1166,21 @@ fn identity_writer_preserves_identity_artifact_bytes_and_updates_cache() {
         ) & 0o777,
         0o600
     );
-    let cache = refresh_identity_map_cache(temporary.path()).unwrap();
-    assert!(!cache.rebuilt);
+    assert!(
+        !temporary
+            .path()
+            .join("entities/.identity-map-cache.json")
+            .exists()
+    );
     assert_eq!(
-        cache.resolved.get("alice_johnson"),
+        read_identity_map(temporary.path())
+            .unwrap()
+            .resolved
+            .get("alice_johnson"),
         Some(&"alice_johnson".to_owned())
     );
+    let todo = solstone_core_indexer_todo::inspect(temporary.path()).unwrap();
+    assert!(todo.keys.iter().any(|k| k == "@entity-search"));
 }
 
 #[test]
@@ -1278,12 +1281,20 @@ fn identity_writer_refuses_a_dangling_create_destination() {
 }
 
 #[test]
-fn identity_writer_noop_leaves_identity_history_and_cache_unchanged() {
+fn identity_writer_noop_leaves_identity_history_cache_and_search_unchanged() {
     let temporary = TempDir::new();
     let payload = json!({"id": "alice", "name": "Alice"});
     save_entity_identity(temporary.path(), "alice", &payload, None).unwrap();
     let identity_path = temporary.path().join("entities/alice/entity.json");
     let cache_path = temporary.path().join("entities/.identity-map-cache.json");
+    // Seed a stale cache and clear the search queue after the initial save so
+    // the no-op assertions below are non-vacuous.
+    write_json(
+        temporary.path(),
+        "entities/.identity-map-cache.json",
+        &json!({"schema_version": 1, "resolved": {"alice": "alice"}}),
+    );
+    let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(temporary.path()));
     let identity_before = fs::read(&identity_path).unwrap();
     let cache_before = fs::read(&cache_path).unwrap();
     let events_before = fs::read_dir(temporary.path().join("entities/alice/history/events"))
@@ -1296,6 +1307,13 @@ fn identity_writer_noop_leaves_identity_history_and_cache_unchanged() {
     assert!(result.event.is_none());
     assert_eq!(fs::read(identity_path).unwrap(), identity_before);
     assert_eq!(fs::read(cache_path).unwrap(), cache_before);
+    assert!(
+        !solstone_core_indexer_todo::inspect(temporary.path())
+            .unwrap()
+            .keys
+            .iter()
+            .any(|k| k == "@entity-search")
+    );
     assert_eq!(
         fs::read_dir(temporary.path().join("entities/alice/history/events"))
             .unwrap()
@@ -2014,91 +2032,120 @@ fn ambiguity_writer_blocks_preexisting_corrupt_rows_without_changing_them() {
 }
 
 #[test]
-fn unreadable_identity_map_cache_is_rebuilt_and_reports_it() {
+fn retire_obsolete_identity_map_cache_absent_entities_dir_is_noop() {
     let temporary = TempDir::new();
-    write_json(
-        temporary.path(),
-        "entities/alice/entity.json",
-        &json!({"id": "alice", "name": "Alice"}),
-    );
-    write_text(
-        temporary.path(),
-        "entities/.identity-map-cache.json",
-        "not json\n",
-    );
-
-    let cache = refresh_identity_map_cache(temporary.path()).unwrap();
-
-    assert!(cache.rebuilt);
-    assert_eq!(cache.resolved.get("alice"), Some(&"alice".to_owned()));
-    assert!(
-        !fs::read_to_string(temporary.path().join("entities/.identity-map-cache.json"))
-            .unwrap()
-            .contains(&temporary.path().display().to_string())
-    );
+    retire_obsolete_identity_map_cache(temporary.path()).unwrap();
+    assert!(!temporary.path().join("entities").exists());
 }
 
 #[test]
-fn identity_map_cache_reproduces_every_fixture_case() {
-    let fixture = fixture();
-    let cases = fixture["identity_map"]["cases"].as_array().unwrap();
-    assert_eq!(
-        cases.len(),
-        fixture["identity_map"]["case_count"].as_u64().unwrap() as usize
-    );
-
-    for case in cases {
+fn notify_entity_change_and_save_handle_cache_and_search_obstructions() {
+    // 1. Obstructed cache on save_entity_identity surfaces CacheRemovalAfterCommit
+    //    while still writing the identity and enqueuing @entity-search.
+    {
         let temporary = TempDir::new();
-        for (directory, identity) in case["store"].as_object().unwrap() {
-            let relative = format!("entities/{directory}/entity.json");
-            if let Some(raw) = identity.as_str() {
-                write_text(temporary.path(), &relative, raw);
-            } else {
-                write_json(temporary.path(), &relative, identity);
-            }
-        }
-        let cache = refresh_identity_map_cache(temporary.path()).unwrap();
-        assert!(cache.rebuilt, "{}", case["note"]);
-        let expected = case["resolves"].as_object().unwrap();
-        assert_eq!(cache.resolved.len(), expected.len(), "{}", case["note"]);
-        for (id, directory) in expected {
-            assert_eq!(
-                cache.resolved.get(id),
-                Some(&directory.as_str().unwrap().to_owned()),
-                "{}",
-                case["note"]
-            );
-        }
+        fs::create_dir_all(temporary.path().join("entities/.identity-map-cache.json")).unwrap();
+        let error = save_entity_identity(
+            temporary.path(),
+            "alice",
+            &json!({"id": "alice", "name": "Alice"}),
+            None,
+        )
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            EntityWriteError::CacheRemovalAfterCommit(_)
+        ));
+        assert!(
+            read_entity_identity(temporary.path(), "alice")
+                .unwrap()
+                .is_some()
+        );
+        let todo = solstone_core_indexer_todo::inspect(temporary.path()).unwrap();
+        assert!(todo.keys.iter().any(|k| k == "@entity-search"));
+    }
+
+    // 2. Obstructed indexer/todo on save_entity_identity_in_folder still retires
+    //    the stale cache and surfaces SearchUpdateAfterCommit.
+    {
+        let temporary = TempDir::new();
+        let initial = json!({"id": "alice", "name": "Alice"});
+        save_entity_identity(temporary.path(), "alice", &initial, None).unwrap();
+        let read = read_entity_identity(temporary.path(), "alice")
+            .unwrap()
+            .unwrap()
+            .value()
+            .clone();
+        let cache_path = temporary.path().join("entities/.identity-map-cache.json");
+        write_text(
+            temporary.path(),
+            "entities/.identity-map-cache.json",
+            "stale",
+        );
+        let _ = fs::remove_dir_all(temporary.path().join("indexer/todo"));
+        fs::create_dir_all(temporary.path().join("indexer")).unwrap();
+        fs::write(temporary.path().join("indexer/todo"), b"obstructed").unwrap();
+
+        let mut updated = read.clone();
+        updated["name"] = json!("Alice Updated");
+        let error =
+            save_entity_identity_in_folder(temporary.path(), "alice", &read, &updated).unwrap_err();
+        assert!(matches!(
+            error,
+            EntityWriteError::SearchUpdateAfterCommit(_)
+        ));
+        assert!(!cache_path.exists());
+    }
+
+    // 3. When both cache removal and search enqueue fail, CacheRemovalAfterCommit surfaces.
+    {
+        let temporary = TempDir::new();
+        fs::create_dir_all(temporary.path().join("entities/.identity-map-cache.json")).unwrap();
+        fs::create_dir_all(temporary.path().join("indexer")).unwrap();
+        fs::write(temporary.path().join("indexer/todo"), b"obstructed").unwrap();
+        let error = notify_entity_change(temporary.path()).unwrap_err();
+        assert!(matches!(
+            error,
+            EntityWriteError::CacheRemovalAfterCommit(_)
+        ));
     }
 }
 
+#[cfg(unix)]
 #[test]
-fn identity_map_cache_bytes_are_portable_across_journal_roots() {
-    let source = TempDir::new();
-    let destination = TempDir::new();
-    write_json(
-        source.path(),
-        "entities/alice/entity.json",
-        &json!({"id": "alice", "name": "Alice"}),
-    );
-    let source_cache = refresh_identity_map_cache(source.path()).unwrap();
-    let bytes = fs::read(source.path().join("entities/.identity-map-cache.json")).unwrap();
-    fs::create_dir_all(destination.path().join("entities")).unwrap();
-    fs::write(
-        destination.path().join("entities/.identity-map-cache.json"),
-        &bytes,
-    )
-    .unwrap();
+fn retire_obsolete_identity_map_cache_unlinks_symlink_leaf_and_refuses_escaping_entities_dir() {
+    // 1. Symlink leaf pointing outside journal: unlinks only the leaf, target untouched.
+    {
+        let temporary = TempDir::new();
+        let outside = TempDir::new();
+        let outside_file = outside.path().join("keep.json");
+        fs::write(&outside_file, b"outside-data").unwrap();
+        fs::create_dir_all(temporary.path().join("entities")).unwrap();
+        let link = temporary.path().join("entities/.identity-map-cache.json");
+        symlink(&outside_file, &link).unwrap();
 
-    let loaded = refresh_identity_map_cache(destination.path()).unwrap();
+        retire_obsolete_identity_map_cache(temporary.path()).unwrap();
+        assert!(fs::symlink_metadata(&link).is_err());
+        assert_eq!(fs::read(&outside_file).unwrap(), b"outside-data");
+    }
 
-    assert!(!loaded.rebuilt);
-    assert_eq!(loaded.resolved, source_cache.resolved);
-    assert!(
-        !String::from_utf8(bytes)
-            .unwrap()
-            .contains(&source.path().display().to_string())
-    );
+    // 2. Escaping symlink at `entities/`: refused with PathError::Escape, outside untouched.
+    {
+        let temporary = TempDir::new();
+        let outside = TempDir::new();
+        let outside_cache = outside.path().join(".identity-map-cache.json");
+        fs::write(&outside_cache, b"outside-cache").unwrap();
+        symlink(outside.path(), temporary.path().join("entities")).unwrap();
+
+        let error = retire_obsolete_identity_map_cache(temporary.path()).unwrap_err();
+        assert!(matches!(
+            error,
+            EntityWriteError::CacheRemovalAfterCommit(solstone_core_journal_io::PathError::Escape(
+                _
+            ))
+        ));
+        assert_eq!(fs::read(&outside_cache).unwrap(), b"outside-cache");
+    }
 }
 
 fn fixture() -> Value {

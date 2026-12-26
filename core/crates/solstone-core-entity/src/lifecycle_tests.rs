@@ -769,7 +769,7 @@ fn a_deleted_entity_reports_an_enqueue_failure_after_removing_its_directory() {
 }
 
 #[test]
-fn delete_entity_directory_removes_the_effective_directory_and_rebuilds_cache() {
+fn delete_entity_directory_removes_directory_retires_stale_cache_and_enqueues_search() {
     let temporary = TempDir::new();
     save_entity_identity(
         temporary.path(),
@@ -784,13 +784,53 @@ fn delete_entity_directory_removes_the_effective_directory_and_rebuilds_cache() 
             .resolved
             .contains_key("effective")
     );
+    let cache = temporary.path().join("entities/.identity-map-cache.json");
+    fs::write(
+        &cache,
+        br#"{"schema_version":1,"resolved":{"effective":"effective"}}"#,
+    )
+    .unwrap();
+    let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(temporary.path()));
+
     delete_entity_directory(temporary.path(), "effective").unwrap();
     assert!(!temporary.path().join("entities/effective").exists());
+    assert!(!cache.exists());
+    assert!(
+        solstone_core_indexer_todo::inspect(temporary.path())
+            .unwrap()
+            .keys
+            .iter()
+            .any(|k| k == "@entity-search")
+    );
     assert!(
         !read_identity_map(temporary.path())
             .unwrap()
             .resolved
             .contains_key("effective")
+    );
+
+    // Obstructed obsolete cache propagates after deletion while still notifying search.
+    save_entity_identity(
+        temporary.path(),
+        "other",
+        &json!({"id": "other", "name": "Other"}),
+        None,
+    )
+    .unwrap();
+    let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(temporary.path()));
+    fs::create_dir_all(&cache).unwrap();
+    let error = delete_entity_directory(temporary.path(), "other").unwrap_err();
+    assert!(matches!(
+        error,
+        EntityLifecycleError::Write(crate::EntityWriteError::CacheRemovalAfterCommit(_))
+    ));
+    assert!(!temporary.path().join("entities/other").exists());
+    assert!(
+        solstone_core_indexer_todo::inspect(temporary.path())
+            .unwrap()
+            .keys
+            .iter()
+            .any(|k| k == "@entity-search")
     );
 }
 

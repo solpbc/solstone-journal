@@ -7,19 +7,12 @@ pub mod test_instrumentation {
     use std::collections::HashMap;
     use std::path::{Path, PathBuf};
 
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-    pub enum CacheFailMode {
-        FailCache,
-        FailEnqueue,
-    }
-
     thread_local! {
         static ENTITIES_DIR_LISTINGS: Cell<usize> = const { Cell::new(0) };
         static AMBIGUITY_REWRITES: Cell<usize> = const { Cell::new(0) };
         static RELATIONSHIP_READS: RefCell<HashMap<PathBuf, usize>> = RefCell::new(HashMap::new());
         static VISIBLE_HISTORY_READS: RefCell<HashMap<String, usize>> = RefCell::new(HashMap::new());
         static IDENTITY_READS: Cell<usize> = const { Cell::new(0) };
-        static CACHE_FAILURE_HOOK: Cell<Option<CacheFailMode>> = const { Cell::new(None) };
     }
 
     pub fn reset_test_counters() {
@@ -84,25 +77,5 @@ pub mod test_instrumentation {
 
     pub fn total_visible_history_read_count() -> usize {
         VISIBLE_HISTORY_READS.with(|v| v.borrow().values().sum())
-    }
-
-    pub struct CacheFailureGuard;
-    impl Drop for CacheFailureGuard {
-        fn drop(&mut self) {
-            CACHE_FAILURE_HOOK.with(|h| h.set(None));
-        }
-    }
-
-    pub fn set_write_resolved_cache_failure_hook(mode: CacheFailMode) -> CacheFailureGuard {
-        CACHE_FAILURE_HOOK.with(|h| h.set(Some(mode)));
-        CacheFailureGuard
-    }
-
-    pub fn take_cache_failure_hook() -> Option<CacheFailMode> {
-        CACHE_FAILURE_HOOK.with(|h| h.take())
-    }
-
-    pub fn peek_cache_failure_hook() -> Option<CacheFailMode> {
-        CACHE_FAILURE_HOOK.with(|h| h.get())
     }
 }

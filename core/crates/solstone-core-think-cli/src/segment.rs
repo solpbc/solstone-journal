@@ -3903,7 +3903,7 @@ fn entity_write_declined(error: &solstone_core_facets::FacetEntityWriteError) ->
             | Entity::AmbiguityChoiceScopeMismatch { .. }
             | Entity::AmbiguityChoiceInvalid { .. }
             | Entity::CensusIncomplete { .. }
-            | Entity::CacheWriteAfterCommit(_)
+            | Entity::CacheRemovalAfterCommit(_)
             | Entity::SearchUpdateAfterCommit(_) => false,
         },
         Facet::TrustLock(_)
@@ -12238,4 +12238,18 @@ fn person_forms_require_an_active_holder_before_grouping_detections() {
         std::fs::read_to_string(j.join("facets/work/entities/alex/observations.jsonl")).unwrap();
     assert!(notes.contains("Alex Grey spoke"));
     assert!(!notes.contains("Hale spoke"));
+}
+
+#[cfg(test)]
+#[test]
+fn entity_write_declined_treats_post_commit_cache_removal_as_non_declined() {
+    let error = solstone_core_facets::FacetEntityWriteError::EntityWrite(
+        solstone_core_entity::EntityWriteError::CacheRemovalAfterCommit(
+            solstone_core_journal_io::PathError::Io {
+                path: std::path::PathBuf::from("entities/.identity-map-cache.json"),
+                source: std::io::Error::other("obstructed"),
+            },
+        ),
+    );
+    assert!(!entity_write_declined(&error));
 }

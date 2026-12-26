@@ -27,7 +27,8 @@
 //! - **Open duplicate suggestions** naming it are removed going, and not put
 //!   back: discovery suggests the pair again once it returns. The owner's
 //!   answers (dismissed, accepted) are kept.
-//! - **The identity map cache and entity search**, rewritten and queued.
+//! - **Entity search** and any obsolete identity-map cache, notified and
+//!   retired.
 //! - **The search index**, told about every file that left or came back.
 //!
 //! What else names the id (labels, corrections, activity participation) is
@@ -229,8 +230,7 @@ pub struct Entities<'a> {
     /// What a delete read under its hold, for as long as that hold lasts.
     /// Finding one id's folder reads every identity and finding its links reads
     /// every facet link; the trust locks its hold keeps mean one read of each
-    /// stands for the checks under that hold and the map written afterwards,
-    /// less the folder the delete itself moves.
+    /// stands for every check under that hold.
     held: Held,
     /// The id each folder was chosen for, so a move takes that entity or
     /// nothing. A set that a stop interrupted is finished without it.
@@ -238,7 +238,7 @@ pub struct Entities<'a> {
 }
 
 struct HeldDelete {
-    entities: Option<solstone_core_entity::EntityIdentityGroupMap>,
+    entities: Option<solstone_core_entity::EntityIdentityMap>,
     links: Option<(String, Vec<String>)>,
 }
 
@@ -257,8 +257,8 @@ impl<'a> Entities<'a> {
     /// Register an additional reference-cleanup hook called after an entity
     /// detaches to the trash (for example, pruning speaker review candidates
     /// and discovery caches owned by higher crates). It runs under the
-    /// delete's hold, before the entity map is written from what that hold
-    /// read: it must not create, move or remove an entity's folder.
+    /// delete's hold, before post-change entity notifications fire: it must
+    /// not create, move or remove an entity's folder.
     #[must_use]
     pub fn with_on_detached(mut self, hook: EntityDetachedHook<'a>) -> Self {
         self.on_detached = Some(hook);
@@ -274,7 +274,7 @@ impl<'a> Entities<'a> {
             .as_ref()
             .and_then(|held| held.entities.as_ref())
         {
-            Some(held) => Ok(held.groups.get(id).and_then(|dirs| dirs.first()).cloned()),
+            Some(held) => Ok(held.resolved.get(id).cloned()),
             None => winner(journal, id),
         }
     }
@@ -289,43 +289,6 @@ impl<'a> Entities<'a> {
             return Ok(paths.clone());
         }
         link_paths(journal, id)
-    }
-
-    /// Write the entity map once `item`'s folder has gone to the trash: what
-    /// the hold read, less that folder, so the next folder holding its id (if
-    /// one does) is the entity now. Anything else is read again from the
-    /// journal: no hold's read, or a folder still holding an identity.
-    fn write_map_after_detach(
-        &self,
-        journal: &Path,
-        item: &Item,
-    ) -> Result<(), solstone_core_entity::EntityWriteError> {
-        let gone = item
-            .paths
-            .first()
-            .and_then(|path| entity_dir_of(path))
-            .filter(|dir| {
-                matches!(
-                    solstone_core_entity::read_entity_identity(journal, dir),
-                    Ok(None)
-                )
-            });
-        let mut held = self.held.borrow_mut();
-        let (Some(entities), Some(gone)) =
-            (held.as_mut().and_then(|held| held.entities.as_mut()), gone)
-        else {
-            return solstone_core_entity::rewrite_identity_map_cache(journal);
-        };
-        entities.groups.retain(|_, dirs| {
-            dirs.retain(|dir| dir != gone);
-            !dirs.is_empty()
-        });
-        let resolved = entities
-            .groups
-            .iter()
-            .filter_map(|(id, dirs)| Some((id.clone(), dirs.first()?.clone())))
-            .collect();
-        solstone_core_entity::write_resolved_identity_map_cache(journal, &resolved)
     }
 
     /// What deleting `entity` takes, as the trash is given it.
@@ -454,7 +417,7 @@ impl Kind for Entities<'_> {
             // Read after the merge above is settled. Entities that can't be
             // read leave `entities: None`, and each check reads for itself.
             *self.held.borrow_mut() = Some(HeldDelete {
-                entities: solstone_core_entity::read_identity_group_map(journal).ok(),
+                entities: solstone_core_entity::read_identity_map(journal).ok(),
                 links: None,
             });
             let links = hold_going(journal, item, &self.chosen.borrow(), &|id| {
@@ -553,7 +516,7 @@ impl Kind for Entities<'_> {
                 if let Some(hook) = self.on_detached {
                     hook(journal, &id);
                 }
-                self.write_map_after_detach(journal, item)
+                solstone_core_entity::notify_entity_change(journal)
                     .map_err(|error| format!("the entity map wasn't rewritten: {error}"))?;
                 let removed: Vec<RemovedPath> =
                     files.iter().cloned().map(RemovedPath::confirmed).collect();
@@ -575,7 +538,7 @@ impl Kind for Entities<'_> {
                 self.index
                     .paths_returned(files)
                     .map_err(|error| format!("search was not updated: {}", error.reason))?;
-                solstone_core_entity::rewrite_identity_map_cache(journal)
+                solstone_core_entity::notify_entity_change(journal)
                     .map_err(|error| format!("the entity map wasn't rewritten: {error}"))?;
                 let kept = kept_ambiguities(journal, &item.id)?;
                 solstone_core_entity::restore_entity_ambiguity_references(journal, &id, &kept)
@@ -583,6 +546,26 @@ impl Kind for Entities<'_> {
                 queue_moved_links_detections(journal, files)
             }
         }
+    }
+
+    fn prepare_erase(&self, journal: &Path, _item: &Item) -> Result<(), String> {
+        let entities = solstone_core_journal_io::contained_path(journal, ENTITIES)
+            .map_err(|error| format!("the obsolete identity cache couldn't be checked: {error}"))?;
+        let present =
+            solstone_core_journal_io::path_lexists(&entities.join(".identity-map-cache.json"))
+                .map_err(|error| {
+                    format!("the obsolete identity cache couldn't be checked: {error}")
+                })?;
+        if !present {
+            return Ok(());
+        }
+        let _entity = solstone_core_entity::try_hold_entity_trust_lock(
+            journal,
+            std::time::Duration::from_millis(250),
+        )
+        .map_err(|error| format!("the entity trust lock couldn't be taken: {error}"))?;
+        solstone_core_entity::retire_obsolete_identity_map_cache(journal)
+            .map_err(|error| format!("the obsolete identity cache wasn't removed: {error}"))
     }
 
     fn erasing(&self, journal: &Path, item: &Item) -> Result<(), String> {

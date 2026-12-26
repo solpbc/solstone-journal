@@ -79,7 +79,6 @@ impl Journal {
         )
         .unwrap();
         fs::write(path.join("voiceprints.npz"), b"voice").unwrap();
-        solstone_core_entity::rewrite_identity_map_cache(self.root()).unwrap();
     }
 
     fn link(&self, facet: &str, folder: &str, id: &str) {
@@ -118,8 +117,8 @@ impl Journal {
                         .unwrap()
                         .to_string_lossy()
                         .replace('\\', "/");
-                    // Lock files and the map cache come and go with every write.
-                    if !rel.ends_with(".lock") && !rel.contains("identity-map-cache") {
+                    // Lock files come and go with every write.
+                    if !rel.ends_with(".lock") {
                         out.insert(rel, fs::read(&path).unwrap());
                     }
                 }
@@ -850,20 +849,6 @@ fn the_trash_view_and_preview_say_what_the_entity_holds() {
     assert!(trash_view(journal.root(), &item, &LiveNames::default()).same_name);
 }
 
-/// The entity map as the last write left it.
-fn written_map(journal: &Journal) -> std::collections::HashMap<String, String> {
-    let cache: Value = serde_json::from_str(
-        &fs::read_to_string(journal.root().join("entities/.identity-map-cache.json")).unwrap(),
-    )
-    .unwrap();
-    cache["resolved"]
-        .as_object()
-        .unwrap()
-        .iter()
-        .map(|(id, dir)| (id.clone(), dir.as_str().unwrap().to_owned()))
-        .collect()
-}
-
 #[test]
 fn a_set_reads_the_entities_and_links_once_to_choose_and_once_for_each_it_moves() {
     use solstone_core_entity::test_instrumentation as counters;
@@ -948,7 +933,13 @@ fn a_set_reads_the_entities_and_links_once_to_choose_and_once_for_each_it_moves(
         .unwrap()
         .resolved;
     assert_eq!(live.keys().collect::<Vec<_>>(), ["fay"]);
-    assert_eq!(written_map(&journal), live);
+    assert!(
+        !journal
+            .root()
+            .join("entities/.identity-map-cache.json")
+            .exists()
+    );
+    assert!(queued(&journal).contains(&"@entity-search".to_owned()));
 }
 
 #[test]
@@ -1190,7 +1181,7 @@ fn a_set_refreshes_links_under_each_hold_and_resets_after_refused_or_gone_entrie
 }
 
 #[test]
-fn the_map_written_after_a_delete_names_the_folder_that_holds_the_id_now() {
+fn live_identity_map_after_delete_names_remaining_folder_without_recreating_cache() {
     let journal = bob_and_ann();
     let told = Told::default();
     // A second folder that says it is Bob: it loses the id while Bob is here.
@@ -1201,13 +1192,16 @@ fn the_map_written_after_a_delete_names_the_folder_that_holds_the_id_now() {
         json!({"id": "bob", "name": "Bob", "type": "Person"}).to_string(),
     )
     .unwrap();
+    let cache = journal.root().join("entities/.identity-map-cache.json");
+    fs::write(&cache, br#"{"schema_version":1,"resolved":{"bob":"bob"}}"#).unwrap();
     let before = solstone_core_entity::read_identity_map(journal.root()).unwrap();
     assert_eq!(before.resolved["bob"], "bob");
 
+    clear_queue(&journal);
     solstone_core_entity::test_instrumentation::reset_test_counters();
     trash(&journal, &told, "bob").unwrap();
-    // Once to choose it and once under its hold: the map written afterwards
-    // comes from the hold's read, not from another.
+    // Once to choose it and once under its hold; retiring the obsolete cache
+    // and queuing search does not rescan entities.
     assert_eq!(
         solstone_core_entity::test_instrumentation::entities_dir_listing_count(),
         2
@@ -1217,7 +1211,8 @@ fn the_map_written_after_a_delete_names_the_folder_that_holds_the_id_now() {
         .unwrap()
         .resolved;
     assert_eq!(live["bob"], "bob_other");
-    assert_eq!(written_map(&journal), live);
+    assert!(!cache.exists());
+    assert!(queued(&journal).contains(&"@entity-search".to_owned()));
 }
 
 #[test]
@@ -1405,4 +1400,263 @@ fn trashing_an_entity_with_no_suggestions_leaves_no_suggestion_file() {
             .join("entities/review-candidates.jsonl")
             .exists()
     );
+}
+
+#[test]
+fn detach_and_restore_retire_stale_cache_and_recover_after_obstruction() {
+    let journal = bob_and_ann();
+    journal.observe("robert", &["bob", "ann"]);
+    journal.choose("robert", "bob", &["bob", "ann"]);
+    let told = Told::default();
+    let cache = journal.root().join("entities/.identity-map-cache.json");
+
+    // 1. Obstructed cache on detach leaves State::Detaching, STILL enqueues
+    //    @entity-search, and finishes once cleared and swept.
+    clear_queue(&journal);
+    fs::create_dir_all(&cache).unwrap();
+    let err = trash(&journal, &told, "bob").unwrap_err();
+    let TrashError::Unfinished(item_id) = err else {
+        panic!("expected TrashError::Unfinished, got {err:?}");
+    };
+    assert_eq!(
+        solstone_core_trash::item(journal.root(), &item_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        State::Detaching
+    );
+    assert!(queued(&journal).contains(&"@entity-search".to_owned()));
+    assert!(told.removed.borrow().is_empty());
+
+    fs::remove_dir(&cache).unwrap();
+    fs::write(&cache, br#"{"schema_version":1,"resolved":{"bob":"bob"}}"#).unwrap();
+    let swept = solstone_core_trash::sweep(
+        journal.root(),
+        &[&Entities::new(&told)],
+        jiff::Timestamp::now(),
+    );
+    assert_eq!(swept.resumed, 1, "{swept:?}");
+    assert!(!cache.exists());
+    assert_eq!(
+        solstone_core_trash::item(journal.root(), &item_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        State::Trashed
+    );
+    assert!(
+        told.removed
+            .borrow()
+            .contains(&"entities/bob/voiceprints.npz".to_owned())
+    );
+
+    // 2. Obstructed cache on restore leaves State::Attaching, STILL enqueues
+    //    @entity-search, and restores ambiguities once cleared and swept.
+    clear_queue(&journal);
+    fs::create_dir_all(&cache).unwrap();
+    let err = recover(&journal, &told, &item_id).unwrap_err();
+    assert!(matches!(err, TrashError::Io(_)), "{err:?}");
+    assert_eq!(
+        solstone_core_trash::item(journal.root(), &item_id)
+            .unwrap()
+            .unwrap()
+            .state,
+        State::Attaching
+    );
+    assert!(queued(&journal).contains(&"@entity-search".to_owned()));
+
+    fs::remove_dir(&cache).unwrap();
+    fs::write(&cache, br#"{"schema_version":1,"resolved":{"ann":"ann"}}"#).unwrap();
+    let swept = solstone_core_trash::sweep(
+        journal.root(),
+        &[&Entities::new(&told)],
+        jiff::Timestamp::now(),
+    );
+    assert_eq!(swept.resumed, 1, "{swept:?}");
+    assert!(!cache.exists());
+    assert!(
+        solstone_core_trash::item(journal.root(), &item_id)
+            .unwrap()
+            .is_none()
+    );
+    assert_eq!(
+        journal.row("robert"),
+        (
+            vec!["ann".to_owned(), "bob".to_owned()],
+            Some("bob".to_owned())
+        )
+    );
+}
+
+#[test]
+fn permanent_erase_of_already_trashed_person_retires_stale_identity_map_cache() {
+    // 1. Happy path: already in Trash + stale cache naming them -> permanent erase removes it.
+    {
+        let journal = bob_and_ann();
+        let told = Told::default();
+        let item = trash(&journal, &told, "bob").unwrap();
+        let cache = journal.root().join("entities/.identity-map-cache.json");
+        fs::write(
+            &cache,
+            json!({"schema_version": 1, "resolved": {"bob": "bob", "ann": "ann"}}).to_string(),
+        )
+        .unwrap();
+        erase(&journal, &item.id);
+        assert!(
+            !cache.exists(),
+            "permanent erase must not leave an obsolete identity-map-cache naming the erased person"
+        );
+    }
+
+    // 2. Obstructed cache fails closed before unlinking Trash files, then sweep finishes.
+    {
+        let journal = bob_and_ann();
+        let told = Told::default();
+        let item = trash(&journal, &told, "bob").unwrap();
+        let cache = journal.root().join("entities/.identity-map-cache.json");
+        fs::create_dir_all(&cache).unwrap();
+
+        let (entities, facets) = (Entities::new(&told), crate::facet_trash::Facets::new(&told));
+        let err = solstone_core_trash::erase(
+            journal.root(),
+            &[&entities, &facets],
+            &item.id,
+            Action::Erase,
+            Surface::Cli,
+        )
+        .unwrap_err();
+        assert!(matches!(err, TrashError::Io(_)), "{err:?}");
+        assert_eq!(
+            solstone_core_trash::item(journal.root(), &item.id)
+                .unwrap()
+                .unwrap()
+                .state,
+            State::Erasing
+        );
+        let held_identity = journal
+            .root()
+            .join(".trash")
+            .join(&item.id)
+            .join("files/entities/bob/entity.json");
+        assert!(
+            held_identity.is_file(),
+            "held Trash files must stay intact when prepare_erase fails closed"
+        );
+
+        // Replace obstruction with a stale cache file naming Bob, then sweep completes.
+        fs::remove_dir(&cache).unwrap();
+        fs::write(
+            &cache,
+            json!({"schema_version": 1, "resolved": {"bob": "bob", "ann": "ann"}}).to_string(),
+        )
+        .unwrap();
+        let swept = solstone_core_trash::sweep(
+            journal.root(),
+            &[&entities, &facets],
+            jiff::Timestamp::now(),
+        );
+        assert_eq!(swept.resumed, 1, "{swept:?}");
+        assert!(!cache.exists());
+        assert!(!held_identity.exists());
+        assert!(
+            solstone_core_trash::item(journal.root(), &item.id)
+                .unwrap()
+                .is_none()
+        );
+    }
+}
+
+#[test]
+fn permanent_erase_skips_trust_lock_when_cache_absent_and_fails_fast_when_contended() {
+    // 1. Steady-state journal with no obsolete cache succeeds immediately even while
+    //    entity-trust.lock is held.
+    {
+        let journal = bob_and_ann();
+        let told = Told::default();
+        let item = trash(&journal, &told, "bob").unwrap();
+        assert!(
+            !journal
+                .root()
+                .join("entities/.identity-map-cache.json")
+                .exists()
+        );
+        let _raw_lock =
+            solstone_core_entity::hold_entity_trust_lock_raw_for_test(journal.root()).unwrap();
+        let started = std::time::Instant::now();
+        erase(&journal, &item.id);
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(2),
+            "steady-state erase should not wait on entity-trust.lock"
+        );
+    }
+
+    // 2. When a stale cache IS present and entity-trust.lock is held, prepare_erase
+    //    fails fast with plain-text diagnostics (not refusal JSON) and leaves Trash
+    //    intact for sweep once the lock releases.
+    {
+        let journal = bob_and_ann();
+        let told = Told::default();
+        let item = trash(&journal, &told, "bob").unwrap();
+        let cache = journal.root().join("entities/.identity-map-cache.json");
+        fs::write(
+            &cache,
+            json!({"schema_version": 1, "resolved": {"bob": "bob"}}).to_string(),
+        )
+        .unwrap();
+
+        let raw_lock =
+            solstone_core_entity::hold_entity_trust_lock_raw_for_test(journal.root()).unwrap();
+        let (entities, facets) = (Entities::new(&told), crate::facet_trash::Facets::new(&told));
+        let started = std::time::Instant::now();
+        let err = solstone_core_trash::erase(
+            journal.root(),
+            &[&entities, &facets],
+            &item.id,
+            Action::Erase,
+            Surface::Cli,
+        )
+        .unwrap_err();
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(2),
+            "contended erase took too long: {:?}",
+            started.elapsed()
+        );
+        let TrashError::Io(message) = err else {
+            panic!("expected TrashError::Io, got {err:?}");
+        };
+        assert!(
+            !message.contains(r#"{"code":"#),
+            "prepare_erase must return plain-text cause, not refusal JSON: {message}"
+        );
+        assert!(message.contains("trust lock"), "{message}");
+        assert_eq!(
+            solstone_core_trash::item(journal.root(), &item.id)
+                .unwrap()
+                .unwrap()
+                .state,
+            State::Erasing
+        );
+        assert!(
+            journal
+                .root()
+                .join(".trash")
+                .join(&item.id)
+                .join("files/entities/bob/entity.json")
+                .is_file()
+        );
+
+        drop(raw_lock);
+        let swept = solstone_core_trash::sweep(
+            journal.root(),
+            &[&entities, &facets],
+            jiff::Timestamp::now(),
+        );
+        assert_eq!(swept.resumed, 1, "{swept:?}");
+        assert!(!cache.exists());
+        assert!(
+            solstone_core_trash::item(journal.root(), &item.id)
+                .unwrap()
+                .is_none()
+        );
+    }
 }

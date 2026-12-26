@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Durable entity identity, history, ambiguity, and map-cache writes.
+//! Durable entity identity, history, and ambiguity writes.
 
 #[cfg(test)]
 use std::cell::Cell;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::error::Error;
 use std::fmt;
 use std::io;
@@ -24,6 +24,7 @@ use solstone_core_journal_io::LockOptions;
 use solstone_core_journal_io::MalformedPolicy;
 use solstone_core_journal_io::PathError;
 use solstone_core_journal_io::ReadError;
+use solstone_core_journal_io::Removed;
 use solstone_core_journal_io::StagedDirOptions;
 use solstone_core_journal_io::StagedWriteError;
 use solstone_core_journal_io::hold_lock;
@@ -31,6 +32,8 @@ use solstone_core_journal_io::path_lexists;
 use solstone_core_journal_io::publish_staged_dir;
 use solstone_core_journal_io::read_json;
 use solstone_core_journal_io::remove_dir_all;
+use solstone_core_journal_io::remove_file;
+use solstone_core_journal_io::sync_dir;
 use solstone_core_journal_io::write_json;
 use solstone_core_journal_io::write_text;
 use solstone_core_time::{Precision, utc_z};
@@ -48,13 +51,10 @@ use super::identity::{
     read_entity_identity,
 };
 use super::map::{EntityIdentityMap, read_identity_map};
-use super::paths::{
-    ambiguities_path, events_dir, identity_map_cache_path, identity_path, prepared_dir,
-};
+use super::paths::{ambiguities_path, events_dir, identity_path, prepared_dir};
 use super::reconcile::{PreparedHistoryOutcome, classify_prepared_history, python_json_equal};
 
 const HISTORY_SCHEMA_VERSION: u64 = 1;
-const CACHE_SCHEMA_VERSION: u64 = 1;
 static VERSION_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 #[cfg(test)]
 thread_local! { static FORCE_IDENTITY_WRITE_FAILURE: Cell<bool> = const { Cell::new(false) }; }
@@ -125,13 +125,6 @@ pub struct AmbiguityChoiceEntity {
     pub blocked: bool,
 }
 
-/// Result from loading or rebuilding the portable identity-map cache.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct IdentityMapCacheLoad {
-    pub resolved: HashMap<String, String>,
-    pub rebuilt: bool,
-}
-
 /// Failure while changing durable entity-store state.
 #[derive(Debug)]
 pub enum EntityWriteError {
@@ -199,7 +192,7 @@ pub enum EntityWriteError {
     CensusIncomplete {
         detail: String,
     },
-    CacheWriteAfterCommit(AtomicWriteError),
+    CacheRemovalAfterCommit(PathError),
     SearchUpdateAfterCommit(io::Error),
 }
 
@@ -270,9 +263,10 @@ impl fmt::Display for EntityWriteError {
             Self::PreparedStage(error) => error.fmt(formatter),
             Self::IdentityWrite(error)
             | Self::VisibleEventWrite(error)
-            | Self::AmbiguityWrite(error)
-            | Self::CacheWriteAfterCommit(error) => error.fmt(formatter),
-            Self::PreparedEventRemoval(error) => error.fmt(formatter),
+            | Self::AmbiguityWrite(error) => error.fmt(formatter),
+            Self::PreparedEventRemoval(error) | Self::CacheRemovalAfterCommit(error) => {
+                error.fmt(formatter)
+            }
             Self::AmbiguityLock(error) => error.fmt(formatter),
             Self::AmbiguityChoiceNotFound {
                 scope_key,
@@ -306,9 +300,8 @@ impl Error for EntityWriteError {
             Self::PreparedStage(error) => Some(error),
             Self::IdentityWrite(error)
             | Self::VisibleEventWrite(error)
-            | Self::AmbiguityWrite(error)
-            | Self::CacheWriteAfterCommit(error) => Some(error),
-            Self::PreparedEventRemoval(error) => Some(error),
+            | Self::AmbiguityWrite(error) => Some(error),
+            Self::PreparedEventRemoval(error) | Self::CacheRemovalAfterCommit(error) => Some(error),
             Self::AmbiguityLock(error) => Some(error),
             Self::PublicationRefused(_)
             | Self::InvalidIdentity { .. }
@@ -387,7 +380,7 @@ pub fn save_entity_identity_in_folder(
     if map.resolved.get(&identity_id).map(String::as_str) != Some(entity_dir) {
         return Err(refuse("the folder's id resolves to another folder"));
     }
-    save_entity_identity_with_held_map(journal_root, &identity_id, identity, None, map)
+    save_entity_identity_with_held_map(journal_root, &identity_id, identity, None, &map)
 }
 
 #[cfg(test)]
@@ -427,30 +420,24 @@ fn save_entity_identity_with_lock_options(
         None => hold_entity_trust_lock(journal_root)?,
     };
     let map = read_identity_map(journal_root)?;
-    save_entity_identity_with_held_map(journal_root, identity_id, identity, operation, map)
+    save_entity_identity_with_held_map(journal_root, identity_id, identity, operation, &map)
 }
 
-/// Save one identity and the map cache. The caller holds the trust lock and
-/// read `map` under it.
+/// Save one identity and notify post-change observers. The caller holds the
+/// trust lock and read `map` under it.
 fn save_entity_identity_with_held_map(
     journal_root: &Path,
     identity_id: &str,
     identity: &Value,
     operation: Option<&EntityOperationContext>,
-    mut map: EntityIdentityMap,
+    map: &EntityIdentityMap,
 ) -> Result<EntitySaveResult, EntityWriteError> {
     let result =
-        save_entity_identity_with_map(journal_root, identity_id, identity, operation, &map, None)
+        save_entity_identity_with_map(journal_root, identity_id, identity, operation, map, None)
             .map_err(|save_err| save_err.error)?;
 
     if result.changed {
-        // A save writes the folder its id already resolved to, or a new folder
-        // for a new id, and the trust lock kept every other writer out since
-        // the map was read: the map with this id in it is what a second read
-        // of every identity would find.
-        map.resolved
-            .insert(identity_id.to_owned(), result.entity_dir.clone());
-        write_resolved_identity_map_cache(journal_root, &map.resolved)?;
+        notify_entity_change(journal_root)?;
     }
     Ok(result)
 }
@@ -1246,31 +1233,6 @@ pub fn dismiss_ambiguity(
     Ok(dismissed)
 }
 
-/// Return a valid cache, rebuilding it from a fresh scan when unreadable.
-pub fn refresh_identity_map_cache(
-    journal_root: &Path,
-) -> Result<IdentityMapCacheLoad, EntityWriteError> {
-    if let Ok(resolved) = read_identity_map_cache(journal_root) {
-        return Ok(IdentityMapCacheLoad {
-            resolved,
-            rebuilt: false,
-        });
-    }
-    let _trust = hold_entity_trust_lock(journal_root)?;
-    if let Ok(resolved) = read_identity_map_cache(journal_root) {
-        return Ok(IdentityMapCacheLoad {
-            resolved,
-            rebuilt: false,
-        });
-    }
-    let map = read_identity_map(journal_root)?;
-    write_identity_map_cache(journal_root, &map.resolved)?;
-    Ok(IdentityMapCacheLoad {
-        resolved: map.resolved,
-        rebuilt: true,
-    })
-}
-
 fn classify_prepared_history_plan(
     journal_root: &Path,
     entity_dir: &str,
@@ -1640,96 +1602,41 @@ where
     Ok(result)
 }
 
-pub fn rewrite_identity_map_cache(journal_root: &Path) -> Result<(), EntityWriteError> {
-    let map = read_identity_map(journal_root)?;
-    write_resolved_identity_map_cache(journal_root, &map.resolved)
+/// Safely remove any obsolete `entities/.identity-map-cache.json` left by an
+/// older build without creating `entities/` when absent.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "system internal: retire obsolete derived identity-map cache file"
+)]
+pub fn retire_obsolete_identity_map_cache(journal_root: &Path) -> Result<(), EntityWriteError> {
+    if remove_file(journal_root, "entities/.identity-map-cache.json")
+        .map_err(EntityWriteError::CacheRemovalAfterCommit)?
+        == Removed::Unlinked
+    {
+        sync_dir(journal_root, "entities").map_err(EntityWriteError::CacheRemovalAfterCommit)?;
+    }
+    Ok(())
 }
 
-pub fn write_resolved_identity_map_cache(
-    journal_root: &Path,
-    resolved: &HashMap<String, String>,
-) -> Result<(), EntityWriteError> {
-    #[cfg(any(test, feature = "test-hooks"))]
-    if let Some(mode) = super::test_counters::test_instrumentation::peek_cache_failure_hook()
-        && mode == super::test_counters::test_instrumentation::CacheFailMode::FailCache
-    {
-        super::test_counters::test_instrumentation::take_cache_failure_hook();
-        return Err(EntityWriteError::CacheWriteAfterCommit(
-            solstone_core_journal_io::errors::AtomicWriteError::Io {
-                path: PathBuf::from("test"),
-                source: std::io::Error::other("test hook cache failure"),
-            },
-        ));
-    }
-
-    write_identity_map_cache(journal_root, resolved)?;
-
-    #[cfg(any(test, feature = "test-hooks"))]
-    if let Some(mode) = super::test_counters::test_instrumentation::take_cache_failure_hook()
-        && mode == super::test_counters::test_instrumentation::CacheFailMode::FailEnqueue
-    {
-        return Err(EntityWriteError::SearchUpdateAfterCommit(
-            std::io::Error::other("test hook enqueue failure"),
-        ));
-    }
-
-    solstone_core_indexer_todo::enqueue_token(
+/// Retire any obsolete identity-map cache and enqueue an entity-search update
+/// after a durable entity change. Search is still notified even if retiring
+/// the obsolete cache fails.
+pub fn notify_entity_change(journal_root: &Path) -> Result<(), EntityWriteError> {
+    let cache_result = retire_obsolete_identity_map_cache(journal_root);
+    let search_result = solstone_core_indexer_todo::enqueue_token(
         journal_root,
         solstone_core_indexer_todo::Token::EntitySearch,
     )
-    .map_err(EntityWriteError::SearchUpdateAfterCommit)
-}
-
-fn read_identity_map_cache(
-    journal_root: &Path,
-) -> Result<HashMap<String, String>, EntityStoreError> {
-    let path = identity_map_cache_path(journal_root)?;
-    let value: Value = read_json(&path, Value::Null, MalformedPolicy::Raise)?;
-    let object = value
-        .as_object()
-        .ok_or_else(|| EntityStoreError::IdentityNotObject { path: path.clone() })?;
-    if object.get("schema_version").and_then(Value::as_u64) != Some(CACHE_SCHEMA_VERSION) {
-        return Err(EntityStoreError::IdentityNotObject { path });
+    .map_err(EntityWriteError::SearchUpdateAfterCommit);
+    if cache_result.is_err()
+        && let Err(ref search_error) = search_result
+    {
+        log::warn!(
+            "entity post-change notification also failed to queue search update: {search_error}"
+        );
     }
-    let resolved = object
-        .get("resolved")
-        .and_then(Value::as_object)
-        .ok_or_else(|| EntityStoreError::IdentityNotObject { path: path.clone() })?;
-    let mut result = HashMap::with_capacity(resolved.len());
-    for (identity_id, directory) in resolved {
-        let Some(directory) = directory.as_str() else {
-            return Err(EntityStoreError::IdentityNotObject { path });
-        };
-        result.insert(identity_id.clone(), directory.to_owned());
-    }
-    Ok(result)
-}
-
-fn write_identity_map_cache(
-    journal_root: &Path,
-    resolved: &HashMap<String, String>,
-) -> Result<(), EntityWriteError> {
-    let path = identity_map_cache_path(journal_root)?;
-    let mut entries = Map::new();
-    for (identity_id, directory) in resolved {
-        entries.insert(identity_id.clone(), Value::String(directory.clone()));
-    }
-    let mut value = Map::new();
-    value.insert(
-        "schema_version".to_owned(),
-        Value::from(CACHE_SCHEMA_VERSION),
-    );
-    value.insert("resolved".to_owned(), Value::Object(entries));
-    write_json(
-        &path,
-        &Value::Object(value),
-        JsonWriteOptions {
-            mode: Some(0o600),
-            indent: Some(2),
-            sort_keys: true,
-        },
-    )
-    .map_err(EntityWriteError::CacheWriteAfterCommit)
+    cache_result?;
+    search_result
 }
 
 fn identity_json_options() -> JsonWriteOptions {

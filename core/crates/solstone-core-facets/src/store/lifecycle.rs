@@ -36,9 +36,9 @@ use serde_json::{Value, json};
 use solstone_core_entity::{
     ChosenEntity, EntityLifecycleError, EntityOperationContext, EntityOperationKind,
     EntityStoreError, EntityTrustLockError, EntityWriteError, HistoryEvent, IdentitySnapshot,
-    delete_entity_directory, read_entity_identity, read_identity_map, read_visible_history,
-    reconcile_prepared_history_reporting, remove_entity_ambiguity_references, resolve_entity_dir,
-    save_entity_identity, save_entity_identity_with_map, write_resolved_identity_map_cache,
+    delete_entity_directory, notify_entity_change, read_entity_identity, read_identity_map,
+    read_visible_history, reconcile_prepared_history_reporting, remove_entity_ambiguity_references,
+    resolve_entity_dir, save_entity_identity, save_entity_identity_with_map,
 };
 use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries, path_lexists};
 use solstone_core_time::Precision;
@@ -1289,14 +1289,15 @@ pub fn block_journal_entities(
         }
     }
 
-    if durable_written
-        && write_resolved_identity_map_cache(journal_root, &identity_map.resolved).is_err()
-        && stopped.is_none()
-    {
-        stopped = Some(StoppedReport {
-            reason: "cache_update_failed".to_owned(),
-            id: None,
-        });
+    if durable_written && let Err(error) = notify_entity_change(journal_root) {
+        if stopped.is_none() {
+            stopped = Some(StoppedReport {
+                reason: "cache_update_failed".to_owned(),
+                id: None,
+            });
+        } else {
+            log::warn!("bulk entity block notification failed after prior stop: {error}");
+        }
     }
 
     Ok(BulkBlockReport {
@@ -1536,14 +1537,15 @@ pub fn unblock_journal_operation(
         .filter(|(m_id, _, _, _)| !restored_or_failed.contains(m_id.as_str()))
         .count();
 
-    if durable_written
-        && write_resolved_identity_map_cache(journal_root, &identity_map.resolved).is_err()
-        && stopped.is_none()
-    {
-        stopped = Some(StoppedReport {
-            reason: "cache_update_failed".to_owned(),
-            id: None,
-        });
+    if durable_written && let Err(error) = notify_entity_change(journal_root) {
+        if stopped.is_none() {
+            stopped = Some(StoppedReport {
+                reason: "cache_update_failed".to_owned(),
+                id: None,
+            });
+        } else {
+            log::warn!("bulk entity unblock notification failed after prior stop: {error}");
+        }
     }
 
     Ok(BulkUnblockReport {

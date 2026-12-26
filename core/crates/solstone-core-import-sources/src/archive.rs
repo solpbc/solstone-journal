@@ -17,9 +17,8 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::{
     AmbiguityObservation, EntityResolutionOutcome, archive_dedupe_akas, archive_dedupe_emails,
-    every_journal_entity, live_journal_entities, read_journal_principal,
+    every_journal_entity, live_journal_entities, notify_entity_change, read_journal_principal,
     record_ambiguity_observations, record_entity_resolution_from_name_evidence,
-    rewrite_identity_map_cache,
 };
 use solstone_core_entity_matching::normalize_resolution_query;
 use solstone_core_facets::{
@@ -3666,16 +3665,14 @@ fn chronicle_day(relative: &str) -> Option<&str> {
 fn publish_owned_files(target: &Path, state: &mut MergeState) -> Result<(), ImportSourcesError> {
     let entity_units = state.entity_units.clone();
     let facet_units = state.facet_units.clone();
-    // Set before publishing: a failure partway still rebuilds the identity
-    // map on undo, which is harmless if nothing was written.
+    // Set before publishing: a failure partway still runs post-change entity
+    // notification on undo, which is harmless if nothing was written.
     state.published_entity_json = !entity_units.is_empty();
     publish_units(target, state, &entity_units)?;
     if state.published_entity_json {
-        rewrite_identity_map_cache(target).map_err(|error| {
-            ImportSourcesError::MergePublishFailed {
-                detail: archive_detail(&error),
-                mutation: MergeMutationState::MayHaveMutated,
-            }
+        notify_entity_change(target).map_err(|error| ImportSourcesError::MergePublishFailed {
+            detail: archive_detail(&error),
+            mutation: MergeMutationState::MayHaveMutated,
         })?;
     }
     publish_pending_ambiguities(target, state)?;
@@ -4082,12 +4079,13 @@ fn undo_publish(
     let mut failures = Vec::new();
     let mut undone = 0_usize;
     let mut release_owned = Some(release_owned);
-    // Undo entity/facet files and their cache under their original trust
-    // lock, then release it before waiting for any segment output attempt.
+    // Undo entity/facet files and notify post-change observers under their
+    // original trust lock, then release it before waiting for any segment
+    // output attempt.
     for owned_phase in [true, false] {
         if !owned_phase {
             if state.published_entity_json
-                && let Err(error) = rewrite_identity_map_cache(target)
+                && let Err(error) = notify_entity_change(target)
             {
                 failures.push(
                     archive_detail(&error)
@@ -7128,6 +7126,116 @@ mod tests {
                 );
             }
             other => panic!("expected MergePublishFailed, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn archive_publish_and_undo_retire_stale_cache_and_notify_search() {
+        let has_entity_search_todo = |root: &Path| {
+            let Ok(entries) = fs::read_dir(root.join("indexer/todo")) else {
+                return false;
+            };
+            entries.filter_map(Result::ok).any(|entry| {
+                fs::read_to_string(entry.path())
+                    .ok()
+                    .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+                    .is_some_and(|value| {
+                        value.get("key").and_then(Value::as_str) == Some("@entity-search")
+                    })
+            })
+        };
+
+        // 1. Normal archive publish retires stale cache and enqueues @entity-search.
+        {
+            let _reset = FaultReset;
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            fs::create_dir_all(target.join("entities")).unwrap();
+            let cache = target.join("entities/.identity-map-cache.json");
+            fs::write(&cache, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+            let archive = write_zip(
+                &tree.path,
+                &[(
+                    "entities/new-person/entity.json",
+                    br#"{"id":"new-person","name":"New Person","type":"Person"}"#,
+                )],
+            );
+            let options = ArchiveMergeOptions {
+                working_root: tree.path.join("work"),
+                ..ArchiveMergeOptions::default()
+            };
+            merge_journal_archive(&archive, &target, &options, None).unwrap();
+            assert!(!cache.exists());
+            assert!(has_entity_search_todo(&target));
+        }
+
+        // 2. Obstructed cache during publish fails with MayHaveMutated while STILL
+        //    enqueuing @entity-search.
+        {
+            let _reset = FaultReset;
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            let cache = target.join("entities/.identity-map-cache.json");
+            fs::create_dir_all(&cache).unwrap();
+            let archive = write_zip(
+                &tree.path,
+                &[(
+                    "entities/new-person/entity.json",
+                    br#"{"id":"new-person","name":"New Person","type":"Person"}"#,
+                )],
+            );
+            let options = ArchiveMergeOptions {
+                working_root: tree.path.join("work"),
+                ..ArchiveMergeOptions::default()
+            };
+            let error = merge_journal_archive(&archive, &target, &options, None).unwrap_err();
+            assert!(matches!(
+                error,
+                ImportSourcesError::MergePublishFailed {
+                    mutation: MergeMutationState::MayHaveMutated,
+                    ..
+                }
+            ));
+            assert!(has_entity_search_todo(&target));
+        }
+
+        // 3. Independent `undo_publish` verification (without running `publish_owned_files`):
+        //    retires freshly seeded stale cache, enqueues @entity-search, and accumulates
+        //    the rewrite failure before releasing owned locks when obstructed.
+        {
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            fs::create_dir_all(target.join("entities")).unwrap();
+            let cache = target.join("entities/.identity-map-cache.json");
+            fs::write(&cache, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+
+            let mut state = MergeState::new(
+                tree.path.join("decision.jsonl"),
+                tree.path.join("staging"),
+                tree.path.join("staged"),
+                tree.path.join("undo"),
+            );
+            state.published_entity_json = true;
+            let mut released = false;
+            let failures = undo_publish(&target, &mut state, || {
+                assert!(!cache.exists(), "cache must be retired before lock release");
+                released = true;
+            });
+            assert!(released);
+            assert!(failures.is_empty(), "{failures:?}");
+            assert!(has_entity_search_todo(&target));
+
+            // Obstructed cache on undo_publish still enqueues @entity-search, accumulates
+            // the failure, and still releases owned locks.
+            let _ = fs::remove_dir_all(target.join("indexer/todo"));
+            fs::create_dir_all(&cache).unwrap();
+            let mut released = false;
+            let failures = undo_publish(&target, &mut state, || {
+                released = true;
+            });
+            assert!(released);
+            assert_eq!(failures.len(), 1, "{failures:?}");
+            assert!(has_entity_search_todo(&target));
         }
     }
 

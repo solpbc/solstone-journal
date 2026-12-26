@@ -496,6 +496,8 @@ fn finish(journal: &Path) -> Result<(), SnapshotError> {
     )?;
     state["finished"] = json!(true);
     write_record(journal, "state.json", &state)?;
+    super::write::retire_obsolete_identity_map_cache(journal)
+        .map_err(|error| failure(&root, error))?;
     let entries = recovery_entries(&root)?;
     for entry in entries {
         if entry.name != "state.json" {
@@ -755,5 +757,47 @@ mod tests {
         );
         assert_eq!(snapshot_from_payload(&value).unwrap(), snapshot);
         assert!(snapshot_from_payload(&serde_json::json!({"kind":"file","path":"x"})).is_err());
+    }
+
+    #[test]
+    fn finish_retires_obsolete_cache_and_retries_cleanly_after_obstruction() {
+        let journal = std::env::temp_dir().join(format!(
+            "entity-recovery-cache-retire-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&journal);
+        std::fs::create_dir_all(journal.join("entities")).unwrap();
+        let journal = std::fs::canonicalize(journal).unwrap();
+        let cache = journal.join("entities/.identity-map-cache.json");
+
+        // Normal finish removes stale cache without creating indexer/todo.
+        std::fs::write(&cache, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+        let rollback = MergeRollback::begin(&journal).unwrap();
+        rollback.finish(&journal).unwrap();
+        assert!(!cache.exists());
+        assert!(!journal.join(RECOVERY).exists());
+        assert!(!journal.join("indexer/todo").exists());
+
+        // Obstructed cache fails closed after recording `finished: true`, then
+        // replacing the obstruction with a stale cache file retries cleanly.
+        std::fs::create_dir_all(&cache).unwrap();
+        let rollback = MergeRollback::begin(&journal).unwrap();
+        assert!(rollback.finish(&journal).is_err());
+        assert!(journal.join(RECOVERY).exists());
+        let state: Value = read_record(
+            &journal,
+            &journal.join(RECOVERY).join("state.json"),
+            Value::Null,
+        )
+        .unwrap();
+        assert_eq!(state["finished"], true);
+
+        std::fs::remove_dir(&cache).unwrap();
+        std::fs::write(&cache, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+        recover_interrupted_entity_merge(&journal).unwrap();
+        assert!(!cache.exists());
+        assert!(!journal.join(RECOVERY).exists());
+        assert!(!journal.join("indexer/todo").exists());
+        std::fs::remove_dir_all(journal).unwrap();
     }
 }

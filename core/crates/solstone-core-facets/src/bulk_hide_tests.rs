@@ -8,8 +8,8 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use solstone_core_entity::{
-    entity_is_hidden, read_entity_identity, read_identity_map, read_prepared_history,
-    read_visible_history, save_entity_identity,
+    entity_is_hidden, read_entity_identity, read_prepared_history, read_visible_history,
+    save_entity_identity,
 };
 
 use crate::{
@@ -659,18 +659,22 @@ fn bulk_test_06_budget_counters_listings_reads_and_cache_no_scan() {
         );
     }
 
-    // Cache file's resolved map is the planning map
+    // Stale identity-map cache is not recreated and @entity-search is queued.
     let cache_path = j.path().join("entities/.identity-map-cache.json");
-    let cache_val: Value = serde_json::from_str(&fs::read_to_string(&cache_path).unwrap()).unwrap();
-    let cache_resolved: std::collections::HashMap<String, String> =
-        serde_json::from_value(cache_val["resolved"].clone()).unwrap();
-    let current_map = read_identity_map(j.path()).unwrap();
-    assert_eq!(cache_resolved, current_map.resolved);
+    assert!(!cache_path.exists());
+    let todo_status = solstone_core_indexer_todo::inspect(j.path()).unwrap();
+    assert!(todo_status.keys.iter().any(|k| k == "@entity-search"));
 
+    // Seed a stale copy before undo and verify undo retires it too.
+    fs::write(&cache_path, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+    let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j.path()));
     solstone_core_entity::test_instrumentation::reset_test_counters();
 
     let undo_rep = unblock_journal_operation(j.path(), "bulk-accept-six", 50).unwrap();
     assert_eq!(undo_rep.restored.len(), 50);
+    assert!(!cache_path.exists());
+    let todo_status = solstone_core_indexer_todo::inspect(j.path()).unwrap();
+    assert!(todo_status.keys.iter().any(|k| k == "@entity-search"));
 
     let listings_after_undo =
         solstone_core_entity::test_instrumentation::entities_dir_listing_count();
@@ -798,8 +802,7 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
 
         let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j1.path()));
         let cache_path = j1.path().join("entities/.identity-map-cache.json");
-        let _ = fs::remove_file(&cache_path);
-        assert!(!cache_path.exists());
+        fs::write(&cache_path, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
 
         let report = block_journal_entities(
             j1.path(),
@@ -822,14 +825,8 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
         let sec_identity = read_entity_identity(j1.path(), e_sec).unwrap().unwrap();
         assert!(!entity_is_hidden(sec_identity.value()));
 
-        // Planning map cache updated
-        assert!(cache_path.exists());
-        let cache_val: Value =
-            serde_json::from_str(&fs::read_to_string(&cache_path).unwrap()).unwrap();
-        let cache_resolved: std::collections::HashMap<String, String> =
-            serde_json::from_value(cache_val["resolved"].clone()).unwrap();
-        let current_map = read_identity_map(j1.path()).unwrap();
-        assert_eq!(cache_resolved, current_map.resolved);
+        // Stale cache retired even though the batch stopped after durable reconcile.
+        assert!(!cache_path.exists());
 
         // Todo @entity-search enqueued
         let todo_status = solstone_core_indexer_todo::inspect(j1.path()).unwrap();
@@ -897,22 +894,15 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
 
         let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j2.path()));
         let cache_path = j2.path().join("entities/.identity-map-cache.json");
-        let _ = fs::remove_file(&cache_path);
-        assert!(!cache_path.exists());
+        fs::write(&cache_path, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
 
         let report = unblock_journal_operation(j2.path(), "bulk-op-target2", 50).unwrap();
 
         // Non-member is NOT marked as failed
         assert!(!report.failed.iter().any(|f| f.id == e_other));
 
-        // Planning map cache updated
-        assert!(cache_path.exists());
-        let cache_val: Value =
-            serde_json::from_str(&fs::read_to_string(&cache_path).unwrap()).unwrap();
-        let cache_resolved: std::collections::HashMap<String, String> =
-            serde_json::from_value(cache_val["resolved"].clone()).unwrap();
-        let current_map = read_identity_map(j2.path()).unwrap();
-        assert_eq!(cache_resolved, current_map.resolved);
+        // Stale cache retired
+        assert!(!cache_path.exists());
 
         // Todo @entity-search enqueued
         let todo_status = solstone_core_indexer_todo::inspect(j2.path()).unwrap();
@@ -980,8 +970,7 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
 
         let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j3.path()));
         let cache_path = j3.path().join("entities/.identity-map-cache.json");
-        let _ = fs::remove_file(&cache_path);
-        assert!(!cache_path.exists());
+        fs::write(&cache_path, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
 
         let report = unblock_journal_operation(j3.path(), "bulk-op-target3", 50).unwrap();
 
@@ -997,14 +986,8 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
         let current_after = read_entity_identity(j3.path(), e_mem).unwrap().unwrap();
         assert!(entity_is_hidden(current_after.value()));
 
-        // Planning map cache updated
-        assert!(cache_path.exists());
-        let cache_val: Value =
-            serde_json::from_str(&fs::read_to_string(&cache_path).unwrap()).unwrap();
-        let cache_resolved: std::collections::HashMap<String, String> =
-            serde_json::from_value(cache_val["resolved"].clone()).unwrap();
-        let current_map = read_identity_map(j3.path()).unwrap();
-        assert_eq!(cache_resolved, current_map.resolved);
+        // Stale cache retired
+        assert!(!cache_path.exists());
 
         // Todo @entity-search enqueued
         let todo_status = solstone_core_indexer_todo::inspect(j3.path()).unwrap();
@@ -1071,8 +1054,7 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
 
         let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j4.path()));
         let cache_path = j4.path().join("entities/.identity-map-cache.json");
-        let _ = fs::remove_file(&cache_path);
-        assert!(!cache_path.exists());
+        fs::write(&cache_path, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
 
         let report =
             block_journal_entities(j4.path(), "bulk-op-vis-save", &[e_vis.to_owned()]).unwrap();
@@ -1088,14 +1070,8 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
         let identity_after = read_entity_identity(j4.path(), e_vis).unwrap().unwrap();
         assert!(!entity_is_hidden(identity_after.value()));
 
-        // Planning map cache updated
-        assert!(cache_path.exists());
-        let cache_val: Value =
-            serde_json::from_str(&fs::read_to_string(&cache_path).unwrap()).unwrap();
-        let cache_resolved: std::collections::HashMap<String, String> =
-            serde_json::from_value(cache_val["resolved"].clone()).unwrap();
-        let current_map = read_identity_map(j4.path()).unwrap();
-        assert_eq!(cache_resolved, current_map.resolved);
+        // Stale cache retired even after prior stop on durable reconcile.
+        assert!(!cache_path.exists());
 
         // Todo @entity-search enqueued
         let todo_status = solstone_core_indexer_todo::inspect(j4.path()).unwrap();
@@ -1111,6 +1087,158 @@ fn bulk_test_07_prepared_reconcile_failure_durability_and_cache_enqueue() {
             visible
                 .iter()
                 .any(|e| e.version_id().unwrap() == "vh_1_pub")
+        );
+    }
+}
+
+#[test]
+fn bulk_hide_and_undo_handle_cache_and_search_obstructions_and_noop_untouched() {
+    // 1. Negative twin: no durable writes leaves stale cache and search queue untouched.
+    {
+        let j = temp_journal();
+        create_facet(j.path(), "work", "work", "", "blue", "💼", None).unwrap();
+        write_entity(j.path(), "e1", json!({"id": "e1", "name": "E1"}));
+        let cache = j.path().join("entities/.identity-map-cache.json");
+        let stale = br#"{"schema_version":1,"resolved":{"e1":"e1"}}"#;
+        fs::write(&cache, stale).unwrap();
+        let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j.path()));
+
+        let rep =
+            block_journal_entities(j.path(), "bulk-noop-block", &["missing".to_owned()]).unwrap();
+        assert_eq!(rep.missing, vec!["missing"]);
+        assert_eq!(fs::read(&cache).unwrap(), stale);
+        assert!(
+            !solstone_core_indexer_todo::inspect(j.path())
+                .unwrap()
+                .keys
+                .iter()
+                .any(|k| k == "@entity-search")
+        );
+
+        let undo = unblock_journal_operation(j.path(), "bulk-noop-undo", 50).unwrap();
+        assert!(undo.restored.is_empty());
+        assert_eq!(fs::read(&cache).unwrap(), stale);
+        assert!(
+            !solstone_core_indexer_todo::inspect(j.path())
+                .unwrap()
+                .keys
+                .iter()
+                .any(|k| k == "@entity-search")
+        );
+    }
+
+    // 2. Obstructed cache on bulk hide and bulk undo reports `cache_update_failed`
+    //    while STILL enqueuing @entity-search.
+    {
+        let j = temp_journal();
+        create_facet(j.path(), "work", "work", "", "blue", "💼", None).unwrap();
+        write_entity(j.path(), "e1", json!({"id": "e1", "name": "E1"}));
+        let cache = j.path().join("entities/.identity-map-cache.json");
+        fs::create_dir_all(&cache).unwrap();
+        let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j.path()));
+
+        let rep =
+            block_journal_entities(j.path(), "bulk-obstruct-cache", &["e1".to_owned()]).unwrap();
+        assert_eq!(rep.hidden, vec!["e1"]);
+        assert_eq!(
+            rep.stopped,
+            Some(StoppedReport {
+                reason: "cache_update_failed".to_owned(),
+                id: None,
+            })
+        );
+        assert!(
+            solstone_core_indexer_todo::inspect(j.path())
+                .unwrap()
+                .keys
+                .iter()
+                .any(|k| k == "@entity-search")
+        );
+
+        let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j.path()));
+        let undo = unblock_journal_operation(j.path(), "bulk-obstruct-cache", 50).unwrap();
+        assert_eq!(undo.restored.len(), 1);
+        assert_eq!(
+            undo.stopped,
+            Some(StoppedReport {
+                reason: "cache_update_failed".to_owned(),
+                id: None,
+            })
+        );
+        assert!(
+            solstone_core_indexer_todo::inspect(j.path())
+                .unwrap()
+                .keys
+                .iter()
+                .any(|k| k == "@entity-search")
+        );
+    }
+
+    // 3. Obstructed indexer/todo still retires stale cache and reports `cache_update_failed`.
+    {
+        let j = temp_journal();
+        create_facet(j.path(), "work", "work", "", "blue", "💼", None).unwrap();
+        write_entity(j.path(), "e1", json!({"id": "e1", "name": "E1"}));
+        let cache = j.path().join("entities/.identity-map-cache.json");
+        fs::write(&cache, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+        fs::create_dir_all(j.path().join("indexer")).unwrap();
+        fs::write(j.path().join("indexer/todo"), b"obstructed").unwrap();
+
+        let rep =
+            block_journal_entities(j.path(), "bulk-obstruct-todo", &["e1".to_owned()]).unwrap();
+        assert!(!cache.exists());
+        assert_eq!(
+            rep.stopped,
+            Some(StoppedReport {
+                reason: "cache_update_failed".to_owned(),
+                id: None,
+            })
+        );
+
+        fs::write(&cache, br#"{"schema_version":1,"resolved":{}}"#).unwrap();
+        let undo = unblock_journal_operation(j.path(), "bulk-obstruct-todo", 50).unwrap();
+        assert!(!cache.exists());
+        assert_eq!(
+            undo.stopped,
+            Some(StoppedReport {
+                reason: "cache_update_failed".to_owned(),
+                id: None,
+            })
+        );
+    }
+
+    // 4. Prior `stopped` reason is preserved while @entity-search is still enqueued
+    //    even when cache removal is also obstructed.
+    {
+        let j = temp_journal();
+        create_facet(j.path(), "work", "work", "", "blue", "💼", None).unwrap();
+        write_entity(j.path(), "e1", json!({"id": "e1", "name": "E1"}));
+        write_entity(j.path(), "e2", json!({"id": "e2", "name": "E2"}));
+        block_journal_entities(
+            j.path(),
+            "bulk-prior-stop",
+            &["e1".to_owned(), "e2".to_owned()],
+        )
+        .unwrap();
+        let cache = j.path().join("entities/.identity-map-cache.json");
+        fs::create_dir_all(&cache).unwrap();
+        let _ = fs::remove_dir_all(solstone_core_indexer_todo::root(j.path()));
+        let _guard = test_hooks::arm_fail_undo_after_n_restores(1);
+        let undo = unblock_journal_operation(j.path(), "bulk-prior-stop", 50).unwrap();
+        assert_eq!(undo.restored.len(), 1);
+        assert_eq!(
+            undo.stopped,
+            Some(StoppedReport {
+                reason: "undo_interrupted".to_owned(),
+                id: None,
+            })
+        );
+        assert!(
+            solstone_core_indexer_todo::inspect(j.path())
+                .unwrap()
+                .keys
+                .iter()
+                .any(|k| k == "@entity-search")
         );
     }
 }

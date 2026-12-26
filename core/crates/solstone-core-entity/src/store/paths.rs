@@ -48,7 +48,3 @@ pub(super) fn review_candidates_path(journal_root: &Path) -> Result<PathBuf, Ent
     )
     .map_err(Into::into)
 }
-
-pub(super) fn identity_map_cache_path(journal_root: &Path) -> Result<PathBuf, EntityStoreError> {
-    contained_path(journal_root, "entities/.identity-map-cache.json").map_err(Into::into)
-}

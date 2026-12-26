@@ -206,7 +206,6 @@ fn links_to_a_merged_entity_join_its_live_successor() {
 fn links_to_an_entity_waiting_in_the_trash_stay_for_its_recovery() {
     let journal = Journal::new();
     journal.entity("dana", json!({}));
-    solstone_core_entity::rewrite_identity_map_cache(journal.root()).unwrap();
     let index = solstone_core_indexer_store::RetentionIndex::new(journal.root());
     crate::entity_trash::Entities::new(&index)
         .trash(journal.root(), "dana", Action::EntityDelete, Surface::Cli)
