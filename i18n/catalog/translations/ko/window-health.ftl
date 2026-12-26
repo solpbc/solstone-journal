@@ -2110,7 +2110,7 @@ journal.window.health.work.band.recordings = { $quantity ->
 
 journal.window.health.work.done = 내 저널은 { $day }부터 밀린 항목이 없습니다.
 
-journal.window.health.work.done.aside = 아래에 따로 둔 항목을 제외하면 내 저널은 { $day }부터 밀린 항목이 없습니다.
+journal.window.health.work.done.aside = 아래의 따로 둔 항목을 제외하면 내 저널은 { $day }부터 밀린 항목이 없습니다.
 
 journal.window.health.work.hold.allow.older.work = 이전 작업 허용 →
 
@@ -2130,7 +2130,7 @@ journal.window.health.work.hold.day.steps = { $quantity ->
 
 journal.window.health.work.hold.files.aside = { $quantity ->
     *[other] { $days_quantity ->
-        *[other] 날짜 { $days }일의 파일 { $count }개는 처리할 수 없으며, 다시 시도해도 해결되지 않습니다.
+        *[other] { $days }일치 파일 { $count }개는 처리할 수 없으며, 다시 시도해도 해결되지 않습니다.
     }
 }
 
@@ -2264,7 +2264,7 @@ journal.window.home.action.open.experiences = 경험 열기
 
 journal.window.home.action.open.it = 열기 →
 
-journal.window.home.action.open.your.week = 내 주 열기 →
+journal.window.home.action.open.your.week = 내 한 주 열기 →
 
 journal.window.home.action.see.health = 시스템 상태 보기 →
 
@@ -2347,14 +2347,14 @@ journal.window.home.body.activity.line = { $arrangement ->
     [start-no-distance-no-source-part-removed] { $started_at }부터 한 { $activity }, 일부 제거됨.
     [start-no-distance-logged-intact] 직접 입력한 { $activity }, { $started_at }부터.
     [start-no-distance-logged-part-removed] 직접 입력한 { $activity }, { $started_at }부터, 일부 제거됨.
-    [start-no-distance-recorded-intact] { $started_at }부터 { $source_names }에서 가져온 { $activity }.
-    [start-no-distance-recorded-part-removed] { $started_at }부터 { $source_names }에서 가져온 { $activity }, 일부 제거됨.
+    [start-no-distance-recorded-intact] { $source_names }에서 가져온 { $activity }, { $started_at }부터.
+    [start-no-distance-recorded-part-removed] { $source_names }에서 가져온 { $activity }, { $started_at }부터, 일부 제거됨.
     [start-distance-no-source-intact] { $started_at }부터 한 { $activity }, { $distance }.
     [start-distance-no-source-part-removed] { $started_at }부터 한 { $activity }, { $distance }, 일부 제거됨.
     [start-distance-logged-intact] 직접 입력한 { $activity }, { $started_at }부터, { $distance }.
     [start-distance-logged-part-removed] 직접 입력한 { $activity }, { $started_at }부터, { $distance }, 일부 제거됨.
-    [start-distance-recorded-intact] { $started_at }부터 { $source_names }에서 가져온 { $activity }, { $distance }.
-    [start-distance-recorded-part-removed] { $started_at }부터 { $source_names }에서 가져온 { $activity }, { $distance }, 일부 제거됨.
+    [start-distance-recorded-intact] { $source_names }에서 가져온 { $activity }, { $started_at }부터, { $distance }.
+    [start-distance-recorded-part-removed] { $source_names }에서 가져온 { $activity }, { $started_at }부터, { $distance }, 일부 제거됨.
     [range-no-distance-no-source-intact] { $activity }, { $started_at }부터 { $ended_at }까지.
     [range-no-distance-no-source-part-removed] { $activity }, { $started_at }부터 { $ended_at }까지, 일부 제거됨.
     [range-no-distance-logged-intact] 직접 입력한 { $activity }, { $started_at }부터 { $ended_at }까지.
@@ -2386,15 +2386,15 @@ journal.window.home.button.label.show.all = 모두 보기 →
 journal.window.home.button.label.try.again = 다시 시도
 
 journal.window.home.connections.events.count = { $quantity ->
-    *[other] 이벤트 { $count }건
+    *[other] 일정 { $count }개
 }
 
 journal.window.home.connections.evidence.transcription = 전사문: "{ $label }"
 
-journal.window.home.connections.horizon.day = 같은 장소에서 보낸 시간의 연관성은 { $day }까지만 이어집니다.
+journal.window.home.connections.horizon.day = 같은 장소에서 보낸 시간의 연관성은 { $day }까지만 거슬러 올라갑니다.
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
-    *[other] 이전 날짜 { $earlier_days }일은 내 저널에 남아 있지만, 해당 연관성은 아직 만들어지지 않았습니다.
+    *[other] 그 이전의 { $earlier_days }일은 내 저널에 남아 있지만, 해당 연관성은 아직 만들어지지 않았습니다.
 }
 
 journal.window.home.connections.mentions.count = { $quantity ->
@@ -2585,7 +2585,7 @@ journal.window.home.integrity.not.checked.yet = 아직 실행된 무결성 검�
 
 journal.window.home.integrity.unavailable = 최근 무결성 검사를 읽지 못했습니다.
 
-journal.window.home.languages.pilot.hosted.unavailable.action = 생각 열기
+journal.window.home.languages.pilot.hosted.unavailable.action = 생각 페이지 열기
 
 journal.window.home.languages.pilot.hosted.unavailable.body = 내 저널이 있는 컴퓨터에서 { $language } 시범 언어를 사용할 수 있습니다. { $language } 언어로 설정된 오디오는 내 저널에 대기하며 외부로 전송되지 않습니다. 시범 언어를 시험해 보려면 생각 페이지에서 오디오 전사를 내 저널이 있는 컴퓨터로 전환하세요.
 
@@ -2595,11 +2595,11 @@ journal.window.home.languages.pilot.hosted.unavailable.tell = 잘 작동하는 �
 
 journal.window.home.languages.pilot.local.action = 전사 설정 열기
 
-journal.window.home.languages.pilot.local.body.model.only = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중이거나 새 녹음 파일용 음성 인식 모델 파일 약 { $model_size } 및 로컬 음성 보조 프로그램을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
+journal.window.home.languages.pilot.local.body.model.only = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일에 쓸 음성 인식 모델 파일 약 { $model_size } 및 로컬 음성 보조 프로그램을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
 
 journal.window.home.languages.pilot.local.body.no.estimate = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 내 저널이 있는 컴퓨터에서 음성 인식 파일을 다운로드해야 하는지 전사 설정에서 확인하세요. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
 
-journal.window.home.languages.pilot.local.body.total = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중이거나 새 녹음 파일용으로 약 { $total_size }의 음성 인식 파일을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
+journal.window.home.languages.pilot.local.body.total = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일용으로 약 { $total_size }의 음성 인식 파일을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
 
 journal.window.home.languages.pilot.local.body.zero.extra = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. { $language } 언어는 이미 있는 음성 인식 파일을 사용하므로 추가 다운로드가 없습니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
 
@@ -2669,19 +2669,19 @@ journal.window.home.needs.devices.unnamed.count = { $quantity ->
 
 journal.window.home.needs.sources.failing = 내 기기 중 한 대의 solstone 앱이{ $slot1 }{ $sources }{ $slot2 }소스를 내 저널에 추가하는 데 문제가 있습니다.
 
-journal.window.home.needs.voice.candidate.ready = 내 저널이 목소리를 찾았을 수 있습니다. 샘플 몇 개를 재생하고 본인 목소리인지 알려 주세요.
+journal.window.home.needs.voice.candidate.ready = 내 저널이 내 목소리를 찾았을 수 있습니다. 샘플 몇 개를 재생하고 본인 목소리인지 알려 주세요.
 
-journal.window.home.needs.voice.damaged = 저장된 목소리를 읽을 수 없습니다. 화자 페이지에서 제거한 뒤 다시 알려 주세요.
+journal.window.home.needs.voice.damaged = 저장된 내 목소리를 읽을 수 없습니다. 화자 페이지에서 제거한 뒤 다시 알려 주세요.
 
-journal.window.home.needs.voice.declined.template = 목소리가 아직 설정되지 않았습니다. 내 저널은{ $slot1 }{ $date } 이후에 다시 확인합니다. 지금 알려 줄 수도 있습니다.
+journal.window.home.needs.voice.declined.template = 내 목소리가 아직 설정되지 않았습니다. 내 저널은{ $slot1 }{ $date } 이후에 다시 확인합니다. 지금 알려 줄 수도 있습니다.
 
-journal.window.home.needs.voice.needs.more.audio = 목소리가 아직 설정되지 않았습니다. 내 저널이 매일 확인합니다. 지금 알려 줄 수도 있습니다.
+journal.window.home.needs.voice.needs.more.audio = 내 목소리가 아직 설정되지 않았습니다. 내 저널이 매일 확인합니다. 지금 알려 줄 수도 있습니다.
 
 journal.window.home.needs.voice.next.look.date = { $month }{ $slot1 }{ $day }일{ $slot2 }({ $weekday })
 
-journal.window.home.needs.voice.too.short.or.mixed = 목소리가 아직 설정되지 않았습니다. 지금까지 발언이 대부분 짧거나 다른 목소리와 섞여 있어 직접 알려 주는 것이 가장 효과적입니다.
+journal.window.home.needs.voice.too.short.or.mixed = 내 목소리가 아직 설정되지 않았습니다. 지금까지 발언이 대부분 짧거나 다른 목소리와 섞여 있어 직접 알려 주는 것이 가장 효과적입니다.
 
-journal.window.home.needs.voice.unusable = 현재 있는 내용으로는 목소리를 설정할 수 없습니다. 화자 페이지에서 알려 주세요.
+journal.window.home.needs.voice.unusable = 현재 있는 내용으로는 내 목소리를 설정할 수 없습니다. 화자 페이지에서 알려 주세요.
 
 journal.window.home.night.briefing.not.written = 어제 정리 글이 작성되지 않았습니다.
 
@@ -2749,7 +2749,7 @@ journal.window.home.originals.confirm.bulk.trash.third = 휴지통에서 대기�
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = 원본 { $original_count }개를 휴지통으로 옮깁니다.
 
-journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = 그전까지 복구할 수 있습니다.
+journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = 그전까지 복원할 수 있습니다.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
     *[other] 휴지통이 { $retention_days }일 뒤에 영구 삭제하며, 그때 저장 공간이 돌아옵니다.
@@ -2780,7 +2780,7 @@ journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
-    *[other] 삭제되는 항목은 백업이 이 기기 밖으로 복사해 두었습니다.
+    *[other] 삭제되는 항목은 백업이 내 기기 밖으로 복사해 두었습니다.
 }
 
 journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
@@ -2812,7 +2812,7 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
-    *[other] 그전까지 복구할 수 있습니다.
+    *[other] 그전까지 복원할 수 있습니다.
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $quantity ->
@@ -2851,7 +2851,7 @@ journal.window.home.originals.copy.confirm.recover.go = 마무리
 
 journal.window.home.originals.copy.confirm.recover.heading = 중단된 삭제 작업을 마무리하시겠습니까?
 
-journal.window.home.originals.copy.done.clause.halted = 그곳에서 멈췄습니다.
+journal.window.home.originals.copy.done.clause.halted = 거기서 멈췄습니다.
 
 journal.window.home.originals.copy.done.clause.nothing.deleted = 아무것도 삭제되지 않았습니다.
 
@@ -2918,13 +2918,13 @@ journal.window.home.originals.copy.row.keep = 지금은 유지
 journal.window.home.originals.group.delete.heading = { $group_name }의 원본을 삭제하시겠습니까?
 
 journal.window.home.originals.group.delete.permanent = { $quantity ->
-    *[other] ({ $size }) 원본 { $original_count }개가 휴지통을 거치지 않고 지금 삭제됩니다.
+    *[other] 원본 { $original_count }개({ $size })가 휴지통을 거치지 않고 지금 삭제됩니다.
 }
 
 journal.window.home.originals.group.delete.rest = 텍스트, 메모 및 그 외 모든 항목은 그대로 남습니다.
 
 journal.window.home.originals.group.delete.trash = { $quantity ->
-    *[other] ({ $size }) 원본 { $original_count }개가 휴지통으로 옮겨집니다.
+    *[other] 원본 { $original_count }개({ $size })가 휴지통으로 옮겨집니다.
 }
 
 journal.window.home.originals.group.heading = 월 및 기기별
@@ -2932,10 +2932,10 @@ journal.window.home.originals.group.heading = 월 및 기기별
 journal.window.home.originals.group.keep.backup = 백업이 복사해 둔 항목은 다음 백업 뒤에 이 목록에 다시 나타납니다.
 
 journal.window.home.originals.group.keep.count = { $quantity ->
-    *[other] ({ $size }) 원본 { $original_count }개는 제자리에 유지됩니다.
+    *[other] 원본 { $original_count }개({ $size })는 제자리에 유지됩니다.
 }
 
-journal.window.home.originals.group.keep.heading = { $group_name }의 원본을 지금 유지하시겠습니까?
+journal.window.home.originals.group.keep.heading = { $group_name }의 원본을 지금은 유지하시겠습니까?
 
 journal.window.home.originals.group.keep.retention = 보존 설정이 표시한 항목은 이 목록을 다시 만들 때(매일) 다시 나타납니다.
 
@@ -2983,7 +2983,7 @@ journal.window.home.originals.group.stopped.look = 이 항목을 따로 검토�
 
 journal.window.home.originals.group.stopped.notkept = 일부 항목을 목록에서 빼지 못해 중지되었습니다.
 
-journal.window.home.originals.group.stopped.owner = 중지했습니다.
+journal.window.home.originals.group.stopped.owner = 직접 중지했습니다.
 
 journal.window.home.originals.group.stopped.partial = 일부 항목이 예상대로 처리되지 않아 중지되었습니다.
 
@@ -3016,7 +3016,7 @@ journal.window.home.originals.receipt.deleted = { $quantity ->
 }
 
 journal.window.home.originals.receipt.kept = { $quantity ->
-    *[other] { $original_count }개를 지금 유지했습니다.
+    *[other] 지금은 { $original_count }개를 유지했습니다.
 }
 
 journal.window.home.originals.receipt.moved.to.trash = { $quantity ->
@@ -3056,7 +3056,7 @@ journal.window.home.originals.row.contents.count = { $quantity ->
 }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
-    *[other] 백업이 이 기기 밖으로 복사한 원본 { $original_count }개.
+    *[other] 백업이 내 기기 밖으로 복사한 원본 { $original_count }개.
 }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
@@ -3097,9 +3097,9 @@ journal.window.home.originals.selection.label = { $checkbox } 이 항목 선택
 
 journal.window.home.response.briefing.invalid = 형식이 잘못된 브리핑 응답
 
-journal.window.home.response.pulse.failed = 펄스를 불러오지 못했습니다
+journal.window.home.response.pulse.failed = 하루 현황을 불러오지 못했습니다
 
-journal.window.home.response.pulse.invalid = 형식이 잘못된 펄스 응답
+journal.window.home.response.pulse.invalid = 형식이 잘못된 하루 현황 응답
 
 journal.window.home.response.yesterday.failed = 어제 내용을 불러오지 못했습니다.
 
@@ -3109,7 +3109,7 @@ journal.window.home.section.heading.getting.started = 시작하기
 
 journal.window.home.section.heading.next = 다음
 
-journal.window.home.section.heading.your.week = 내 주
+journal.window.home.section.heading.your.week = 내 한 주
 
 journal.window.home.security.device = { $device } 기기의{ $slot1 }solstone 앱에{ $slot2 }보안 수정이 적용되지 않았습니다.{ $slot3 }{ $version }{ $slot4 }이상 버전으로 업데이트하세요.
 
@@ -3149,7 +3149,7 @@ journal.window.home.shape.voice.teach = 목소리 알려 주기
 
 journal.window.home.status.backup.attention = 암호화 백업에 확인이 필요합니다.
 
-journal.window.home.status.backup.auth.failed = 백업 키로 백업 대상을 열지 못했습니다. 상태에서 백업을 확인하세요.
+journal.window.home.status.backup.auth.failed = 백업 키로 백업 위치를 열지 못했습니다. 상태에서 백업을 확인하세요.
 
 journal.window.home.status.device.active = { $device } · { $relative }
 
@@ -3203,7 +3203,7 @@ journal.window.home.text.queued.work.status.is.unavailable = 대기 중인 작�
 
 journal.window.home.text.service.status.is.unavailable = 서비스 상태를 사용할 수 없습니다.
 
-journal.window.home.text.the.backup.key.couldn.t.open = 백업 키로 백업 대상을 열지 못했습니다. 시스템 상태에서 백업을 확인하세요.
+journal.window.home.text.the.backup.key.couldn.t.open = 백업 키로 백업 위치를 열지 못했습니다. 시스템 상태에서 백업을 확인하세요.
 
 journal.window.home.time.ago.day = { $quantity ->
     *[other] { $count }일 전
@@ -3279,7 +3279,7 @@ journal.window.home.visible.text.downloading.the.local.model = 로컬 모델 다
 
 journal.window.home.visible.text.downloading.the.speech.model = 음성 인식 모델 다운로드 중
 
-journal.window.home.visible.text.from = 보낸 곳
+journal.window.home.visible.text.from = 음성 시각
 
 journal.window.home.visible.text.from.your.devices.and.apps = 내 기기와 앱에서
 
@@ -3291,7 +3291,7 @@ journal.window.home.visible.text.leave.out.of.this.week = 그 주에서 빼기
 
 journal.window.home.visible.text.left.out.of.this.week = 그 주에서 제외됨 ·
 
-journal.window.home.visible.text.loading.your.week = 내 주 불러오는 중…
+journal.window.home.visible.text.loading.your.week = 내 한 주 불러오는 중…
 
 journal.window.home.visible.text.next = 다음
 
@@ -3307,7 +3307,7 @@ journal.window.home.visible.text.nothing.from.yesterday.was.written.up = 어제 
 
 journal.window.home.visible.text.nothing.with.sound.has.reached.your = 소리가 담긴 항목이 아직 내 저널에 도착하지 않았습니다. solstone 앱에서 마이크를 켜서 시도해 보세요.
 
-journal.window.home.visible.text.often.around.events.only = 자주 함께 있음, 이벤트만
+journal.window.home.visible.text.often.around.events.only = 자주 함께 있음, 일정만
 
 journal.window.home.visible.text.on.your.calendar.only = 내 캘린더에만
 
@@ -3453,7 +3453,7 @@ journal.window.home.week.days.unready = { $quantity ->
     *[other] { $days }: 제시간에 준비되지 않았습니다.
 }
 
-journal.window.home.week.end = 그 주입니다.
+journal.window.home.week.end = 한 주의 내용은 여기까지입니다.
 
 journal.window.home.week.intro.empty = 그 주 항목이 이 페이지에 없습니다.
 
@@ -3515,7 +3515,7 @@ journal.window.home.week.said.open = 말한 곳 열기 →
 
 journal.window.home.week.said.unreadable = "직접 한 말" 목록을 읽지 못했습니다.
 
-journal.window.home.week.source.link = 출처
+journal.window.home.week.source.link = 소스
 
 journal.window.home.week.title.current = { $month }{ $slot1 }{ $day }일이{ $slot2 }포함된 주
 
@@ -3767,7 +3767,7 @@ journal.window.view.network.label = 네트워크
 
 journal.window.view.network.source = 내 기기
 
-journal.window.view.notifications.description = 알림이 꺼져 있어도 내 저널에 저장된 주간 회고, 접근 안내 및 경고를 읽을 수 있습니다.
+journal.window.view.notifications.description = 내 저널에 저장된 주간 회고, 접근 안내 및 경고를 읽을 수 있습니다.
 
 journal.window.view.notifications.keywords = 안내, 알림, 기록, 공지, 경고
 
