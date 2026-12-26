@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 
 PackageIdentifier: solpbc.Journal
-PackageVersion: 2.0.121
+PackageVersion: 2.0.122
 MinimumOSVersion: 10.0.19045.0
 Scope: user
 InstallerType: exe
@@ -15,7 +15,7 @@ InstallerSwitches:
   Log: --log "<LOGPATH>"
 UpgradeBehavior: install
 ProductCode: SolstoneJournal
-ReleaseDate: '2026-12-25'
+ReleaseDate: '2026-12-26'
 Dependencies:
   PackageDependencies:
   - PackageIdentifier: Microsoft.EdgeWebView2Runtime
@@ -25,11 +25,11 @@ InstallationMetadata:
   DefaultInstallLocation: '%LocalAppData%\SolstoneJournal'
 Installers:
 - Architecture: x64
-  InstallerUrl: https://updates.solstone.app/solstone-journal/release/windows/solstone-journal-2.0.121-windows-x86_64-setup.exe
-  InstallerSha256: 06DF6EF6A60D4017232E5D828929369495273582BABA162503B231135007DED7
+  InstallerUrl: https://updates.solstone.app/solstone-journal/release/windows/solstone-journal-2.0.122-windows-x86_64-setup.exe
+  InstallerSha256: E1D546E772C9E89BA9FAB0090E1A71ED79E9FE32823A41BEF0F3D7A647B3887D
 - Architecture: arm64
-  InstallerUrl: https://updates.solstone.app/solstone-journal/release/windows/solstone-journal-2.0.121-windows-aarch64-setup.exe
-  InstallerSha256: 741FE7D43E4AA8ADA86AE3F08F2F2E0EF0853C7C47DE9AD6D9504A157DBE780D
+  InstallerUrl: https://updates.solstone.app/solstone-journal/release/windows/solstone-journal-2.0.122-windows-aarch64-setup.exe
+  InstallerSha256: 10DA5C831DE35213F0B435696D91FE8371B75998080DDF797913E2E9B603765D
   MinimumOSVersion: 10.0.22000.0
 ManifestType: installer
 ManifestVersion: 1.28.0
