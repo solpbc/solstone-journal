@@ -4586,6 +4586,130 @@ mod facet_merge_tests {
         );
     }
 
+    const MUNOZ: &str = r#"{"id":"munoz","type":"Person","name":"Muñoz","description":"plays the cello","segments":["a"]}"#;
+    const PLAIN: &str = r#"{"id":"munoz","type":"Person","name":"Munoz","description":"runs the bakery","segments":["b"]}"#;
+    const RENAMED: &str = r#"{"id":"munoz","type":"Person","name":"Jorge Muñoz","description":"runs the bakery","segments":["b"]}"#;
+    const QUINCY: &str = r#"{"id":"quincy","type":"Person","name":"Quincy","description":"a neighbor","segments":["c"]}"#;
+
+    /// What one file holds after a merge, and how many records the preview said
+    /// it would drop from it.
+    fn merged_lines(file: &Path, destination: &[&str], source: &[&str]) -> (Vec<String>, usize) {
+        let journal = TempJournal::new();
+        let facets = journal.path().join("facets");
+        for (facet, lines) in [("destination", destination), ("source", source)] {
+            let path = facets.join(facet).join(file);
+            fs::create_dir_all(path.parent().expect("folder")).expect("folder");
+            fs::write(path, lines.join("\n") + "\n").expect("rows");
+        }
+        let Outcome::LocalSuccess { stdout, .. } =
+            facet_merge_preview_in_journal(journal.path(), "source", "destination")
+        else {
+            panic!("dry run succeeds");
+        };
+        let listed = listed_after(&stdout, "Records that would be dropped");
+        let dropped = listed.first().map_or(0, |line| {
+            line.strip_prefix(&format!("{}: ", file.display()))
+                .expect("this file")
+                .parse()
+                .expect("a count")
+        });
+        assert!(matches!(
+            facet_merge_in_journal(journal.path(), "source", "destination", false),
+            Outcome::LocalSuccess { .. }
+        ));
+        let text = fs::read_to_string(facets.join("destination").join(file)).expect("merged");
+        (text.lines().map(str::to_owned).collect(), dropped)
+    }
+
+    fn day_of(folder: &str) -> PathBuf {
+        Path::new(folder).join("20261002.jsonl")
+    }
+
+    #[test]
+    fn facet_merge_keeps_every_detected_name_when_two_share_an_id() {
+        for (destination, source) in [
+            (&[MUNOZ, PLAIN][..], &[QUINCY][..]),
+            (&[QUINCY], &[MUNOZ, PLAIN]),
+            (&[MUNOZ, QUINCY], &[PLAIN]),
+            (&[PLAIN], &[QUINCY, MUNOZ]),
+            (&[RENAMED], &[PLAIN]),
+            (&[PLAIN], &[RENAMED]),
+            // One the destination has word for word is no conflict with the other name.
+            (&[MUNOZ, PLAIN], &[PLAIN]),
+        ] {
+            let mut expected = destination.to_vec();
+            expected.extend(source.iter().filter(|row| !destination.contains(row)));
+            assert_eq!(
+                merged_lines(&day_of("entities"), destination, source),
+                (expected.iter().map(ToString::to_string).collect(), 0),
+            );
+        }
+    }
+
+    #[test]
+    fn facet_merge_keeps_the_destinations_detection_of_one_written_name() {
+        let again = r#"{"id":"munoz","type":"Person","name":" MUÑOZ ","description":"moved away"}"#;
+        assert_eq!(
+            merged_lines(&day_of("entities"), &[PLAIN, MUNOZ], &[again]),
+            (vec![PLAIN.to_owned(), MUNOZ.to_owned()], 1),
+        );
+        assert_eq!(
+            merged_lines(&day_of("entities"), &[again], &[MUNOZ, PLAIN]),
+            (vec![again.to_owned(), PLAIN.to_owned()], 1),
+        );
+    }
+
+    #[test]
+    fn facet_merge_drops_no_detection_for_a_row_that_isnt_one() {
+        let refused = r#"{"id":"munoz","type":"AI","name":"Munoz"}"#;
+        let nameless = r#"{"id":"munoz","type":"Person","name":" "}"#;
+        for other in [refused, nameless] {
+            assert_eq!(
+                merged_lines(&day_of("entities"), &[other], &[MUNOZ]),
+                (vec![other.to_owned(), MUNOZ.to_owned()], 0),
+            );
+            // The other way round it goes, as a second row with its id always has.
+            assert_eq!(
+                merged_lines(&day_of("entities"), &[MUNOZ], &[other]),
+                (vec![MUNOZ.to_owned()], 1),
+            );
+        }
+        // Without an id to share, only the same line twice is one row.
+        for (first, second) in [
+            (
+                r#"{"type":"Person","name":"Ada","description":"one"}"#,
+                r#"{"type":"Person","name":"Ada","description":"two"}"#,
+            ),
+            (
+                r#"{"id":"","type":"Person","name":"Ada","description":"one"}"#,
+                r#"{"id":"","type":"Person","name":"Ada","description":"two"}"#,
+            ),
+            ("not json", "[1]"),
+        ] {
+            assert_eq!(
+                merged_lines(&day_of("entities"), &[first], &[second, first]),
+                (vec![first.to_owned(), second.to_owned()], 0),
+            );
+        }
+    }
+
+    #[test]
+    fn facet_merge_still_keeps_one_row_for_an_id_in_every_other_file() {
+        for file in [
+            day_of("activities"),
+            day_of("logs"),
+            Path::new("entities").join("loose").join("20261002.jsonl"),
+            Path::new("entities").join("notes.jsonl"),
+        ] {
+            assert_eq!(
+                merged_lines(&file, &[MUNOZ, PLAIN], &[RENAMED, QUINCY]),
+                (vec![MUNOZ.to_owned(), QUINCY.to_owned()], 2),
+                "{}",
+                file.display(),
+            );
+        }
+    }
+
     #[test]
     fn facet_merge_dry_run_lists_the_same_collisions_the_merge_then_reports() {
         let journal = TempJournal::new();
@@ -5878,7 +6002,8 @@ fn merge_tree_entry(
             Some(ExistingPathKind::RegularFile)
                 if entry.path().extension() == Some(OsStr::new("jsonl")) =>
             {
-                let dropped = merge_jsonl(target, &entry.path())?;
+                let dropped =
+                    merge_jsonl(target, &entry.path(), is_detection_day(&child_relative))?;
                 if dropped > 0 {
                     report.jsonl_records_dropped.push((child_relative, dropped));
                 }
@@ -6031,13 +6156,24 @@ fn merge_entity_links(
     Ok(())
 }
 
+/// Whether a facet's file holds one day's detections: `entities/<YYYYMMDD>.jsonl`.
+#[cfg(not(target_os = "ios"))]
+fn is_detection_day(relative: &Path) -> bool {
+    relative.parent() == Some(Path::new("entities"))
+        && relative
+            .file_stem()
+            .and_then(OsStr::to_str)
+            .is_some_and(solstone_core_journal_io::is_day_key)
+}
+
 #[cfg(not(target_os = "ios"))]
 /// Returns how many records were dropped for a different record with the
-/// same id. Identical duplicates lose nothing and are not counted.
-fn merge_jsonl(destination: &Path, source: &Path) -> Result<usize, String> {
+/// same id. Identical duplicates lose nothing and are not counted. In a day of
+/// `detections` two names can share an id, and one never drops the other.
+fn merge_jsonl(destination: &Path, source: &Path, detections: bool) -> Result<usize, String> {
     let destination_text = fs::read_to_string(destination).map_err(|error| error.to_string())?;
     let source_text = fs::read_to_string(source).map_err(|error| error.to_string())?;
-    let mut kept_by_id: BTreeMap<String, &str> = BTreeMap::new();
+    let mut kept_by_id: BTreeMap<String, Vec<(Option<String>, &str)>> = BTreeMap::new();
     let mut seen_lines = BTreeSet::new();
     let mut lines = Vec::new();
     let mut dropped = 0;
@@ -6045,22 +6181,33 @@ fn merge_jsonl(destination: &Path, source: &Path) -> Result<usize, String> {
         if line.trim().is_empty() {
             continue;
         }
-        let id = serde_json::from_str::<Value>(line)
-            .ok()
+        let row = serde_json::from_str::<Value>(line).ok();
+        let id = row
+            .as_ref()
             .and_then(|value| value.get("id").and_then(Value::as_str).map(str::to_owned));
         let keep = match id {
-            Some(id) if !id.is_empty() => match kept_by_id.get(&id) {
-                Some(kept) => {
-                    if *kept != line {
-                        dropped += 1;
+            Some(id) if !id.is_empty() => {
+                let name = row
+                    .as_ref()
+                    .filter(|_| detections)
+                    .and_then(solstone_core_facets::detected_written_name);
+                let kept = kept_by_id.entry(id).or_default();
+                match kept
+                    .iter()
+                    .find(|(other, _)| name.is_none() || *other == name)
+                {
+                    Some((_, same)) => {
+                        if *same != line {
+                            dropped += 1;
+                        }
+                        false
                     }
-                    false
+                    None => {
+                        kept.push((name, line));
+                        true
+                    }
                 }
-                None => {
-                    kept_by_id.insert(id, line);
-                    true
-                }
-            },
+            }
             _ => seen_lines.insert(line.to_owned()),
         };
         if keep {

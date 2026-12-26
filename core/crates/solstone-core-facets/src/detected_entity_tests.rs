@@ -687,6 +687,37 @@ fn upsert_uses_existing_id_before_deriving_a_slug_from_the_old_name() {
 }
 
 #[test]
+fn upsert_leaves_a_renamed_row_alone_when_the_day_has_the_detected_name() {
+    let renamed = json!({"id":"munoz","type":"Person","name":"Jorge Muñoz","description":"plays the cello","segments":["a"]});
+    let written = json!({"id":"munoz","type":"Person","name":"Munoz","description":"runs the bakery","segments":["b"]});
+    for rows in [
+        [renamed.clone(), written.clone()],
+        [written.clone(), renamed.clone()],
+    ] {
+        let temporary = TempDir::new();
+        create_test_facet(temporary.path(), "scope");
+        write_detected(temporary.path(), "scope", "20260101", &rows);
+        upsert_detection_segment(
+            temporary.path(),
+            "scope",
+            "20260101",
+            "c",
+            &[input("Person", "Munoz", "sold the bakery")],
+        )
+        .unwrap();
+        let after = read_detected_entities(temporary.path(), "scope", "20260101").unwrap();
+        assert_eq!(after.len(), 2);
+        // As it was, but for the id: a save gives every row its name's.
+        let mut left = renamed.clone();
+        left["id"] = json!("jorge_munoz");
+        assert!(after.contains(&left), "{after:?}");
+        let own = after.iter().find(|row| row["name"] == "Munoz").unwrap();
+        assert_eq!(own["description"], "sold the bakery");
+        assert_eq!(own["segments"], json!(["b", "c"]));
+    }
+}
+
+#[test]
 fn names_since_keeps_one_tuple_per_day() {
     let temporary = TempDir::new();
     create_test_facet(temporary.path(), "scope");

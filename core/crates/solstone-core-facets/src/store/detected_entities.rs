@@ -3,6 +3,7 @@
 
 //! Day-scoped detected-entity records.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde_json::{Value, json};
@@ -193,6 +194,16 @@ fn parse_detected_entity_rows(
     Ok(rows)
 }
 
+/// The name a detection row was written with, as rows are told apart: two names
+/// can share an id. `None` for a row the store doesn't read as a detection.
+pub fn detected_written_name(row: &Value) -> Option<String> {
+    let text = |key| row.get(key).and_then(Value::as_str);
+    if !is_valid_entity_type(text("type")?) {
+        return None;
+    }
+    Some(normalize_resolution_query(text("name")?)).filter(|name| !name.is_empty())
+}
+
 fn strict_row_error(
     line_number: usize,
     reason: &str,
@@ -241,6 +252,15 @@ pub fn upsert_detection_segment(
         if segment_removed(journal_root, segment) {
             return Ok(());
         }
+        // A renamed row stands for the name it had only while no row has that name.
+        let written = rows
+            .iter()
+            .map(|row| {
+                normalize_resolution_query(
+                    row.get("name").and_then(Value::as_str).unwrap_or_default(),
+                )
+            })
+            .collect::<BTreeSet<_>>();
         for row in rows.iter_mut() {
             let name = row.get("name").and_then(Value::as_str).unwrap_or_default();
             let key = normalize_resolution_query(name);
@@ -249,7 +269,9 @@ pub fn upsert_detection_segment(
                 .and_then(Value::as_str)
                 .filter(|id| *id != entity_slug(name));
             let Some(index) = kept.iter().position(|(existing, detection)| {
-                existing == &key || renamed_id == Some(entity_slug(&detection.name).as_str())
+                existing == &key
+                    || (!written.contains(existing)
+                        && renamed_id == Some(entity_slug(&detection.name).as_str()))
             }) else {
                 continue;
             };
