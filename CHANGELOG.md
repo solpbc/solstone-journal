@@ -155,6 +155,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, "analyze now" and "try again" for a recording's audio or screen now do only the part that has no result yet, and keep the rest.
 - on the memories view, sound you're playing no longer stops when your journal finishes with that recording.
 - on the memories view, when a recording has more than one sound file, or more than one screen file, and your journal can't finish one of them, it now says so above the words or screens it does have. before, the recording showed them as if nothing was missing.
+- in the dashboard, more counts, sizes and other figures are now written the way your language writes them, such as 6.412 steps and 3,4 GB in German. before, they were written as in English.
+- on the speakers view, "last in your journal" now shows the day and time, in your language. before, it read "405d ago" in every language.
+- on the items view, a file's type, such as text or audio, is now in your language. before, it was in English.
+- in the dashboard, more of the words for where something came from, such as "your phone · screen" or "Evernote · imported", are now in your language. before, they were in English.
+- on the today view, the line about your journal's last update now counts in days once it's two days old. before, it could say "8,617 hours ago".
+- on the status view, when no integrity check has run yet, it no longer shows a date from 1970.
+- on the experiences view on a phone, the button that makes an experience from a day's activities now fits its card in every language. before, in German it ran off the screen.
 
 ## [2.0.121] - 2026-12-25
 

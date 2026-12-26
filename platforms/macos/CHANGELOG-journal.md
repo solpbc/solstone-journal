@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- in setup, if you already have another journal on your mac, the buttons at the bottom no longer break in the middle of a word while downloads run. before, in languages with longer words, such as German, they could.
+- in setup, if your name can't be used, you can now read why. before, in languages with longer words, the end of it could be hidden in a small window.
+
 ## [2.0.121 (build 175)] - 2026-12-25
 
 ### Changed
