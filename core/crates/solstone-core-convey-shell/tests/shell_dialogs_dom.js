@@ -2453,16 +2453,19 @@ async function main() {
     panel.setAttribute('data-notice-end', '');
     const draw = (head) => {
       const notices = panel.children.filter((node) => node.hasAttribute('data-notice'));
-      const at = panel.contains(p.doc.activeElement) && p.doc.activeElement.getAttribute('href');
+      const at = panel.contains(p.doc.activeElement) && p.doc.activeElement.getAttribute('data-place-part');
       panel.children.filter((node) => !notices.includes(node)).forEach((node) => node.remove());
-      const links = ['/app/memories/20260309', '/app/today/'].map((href) => {
+      // Each open has a look to the same address before it.
+      const all = ['/app/memories/20260309', '/app/today/'].flatMap((href) => ['look', 'source'].map((kind) => {
         const link = p.doc.createElement('a');
         link.setAttribute('href', href);
+        if (kind === 'look') link.setAttribute('data-look', 'moment');
+        link.setAttribute('data-place-part', `${kind}:${href}`);
         return link;
-      });
-      panel.append(...(head ? [head] : []), ...notices, ...links);
-      if (at) links.find((link) => link.getAttribute('href') === at).focus();
-      return links;
+      }));
+      panel.append(...(head ? [head] : []), ...notices, ...all);
+      if (at) all.find((link) => link.getAttribute('data-place-part') === at).focus();
+      return all.filter((link) => !link.hasAttribute('data-look'));
     };
     const width = (narrow) => {
       let head = null;
@@ -2555,19 +2558,19 @@ async function main() {
   });
 
   await test('a window that gets narrow and wide again keeps the notice, its words said once, and focus', async () => {
-    for (const on of ['the link', 'cancel']) for (const from of ['wide', 'narrow']) for (const kind of ['slow', 'failed']) {
+    for (const which of [0, 1]) for (const on of ['the link', 'cancel']) for (const from of ['wide', 'narrow']) for (const kind of ['slow', 'failed']) {
       const p = glancePage();
       const hear = listener(p);
       const b = beside(p);
-      const why = `focus on ${on}, from ${from}, ${kind}`;
+      const why = `open ${which + 1}, focus on ${on}, from ${from}, ${kind}`;
       let links = from === 'narrow' ? b.width(true) : b.links;
       const at = (narrow) => {
         const node = p.el('move-notice');
         assert.ok(narrow ? node.parentNode === b.panel : b.last(node), `${why}: ${narrow ? 'in the sheet' : 'at the end of the page'}`);
         assert.ok(!node.inInert() && node.querySelectorAll('button').length > 0, `${why}: it can be pressed`);
-        assert.ok(p.doc.activeElement === (on === 'cancel' ? node.querySelectorAll('button').at(-1) : links[0]), `${why}: focus stays, ${narrow ? 'narrow' : 'wide'}`);
+        assert.ok(p.doc.activeElement === (on === 'cancel' ? node.querySelectorAll('button').at(-1) : links[which]), `${why}: focus stays, ${narrow ? 'narrow' : 'wide'}`);
       };
-      await b.press(links[0]);
+      await b.press(links[which]);
       if (kind === 'failed') await b.fail();
       assert.strictEqual(hear(4000).length, 1, why);
       if (on === 'cancel') p.el('move-notice').querySelectorAll('button').at(-1).focus();
@@ -2577,8 +2580,33 @@ async function main() {
         at(narrow);
         assert.deepStrictEqual([hear(4000), lines(p).length], [[], 1], `${why}: nothing again`);
       }
-      await b.answer(kind === 'slow' ? 'cancel' : 'close');
-      assert.ok(p.doc.activeElement === links[0] && !p.el('move-notice'), `${why}: and back to the link, which has been drawn again`);
+      if (kind === 'failed') {
+        await b.answer('try again');
+        assert.ok(p.doc.activeElement === links[which], `${why}: tried again from the same one`);
+        assert.strictEqual(hear(4000).length, 1, why);
+      }
+      await b.answer('cancel');
+      assert.ok(p.doc.activeElement === links[which] && !p.el('move-notice'), `${why}: and back to it, not to the look beside it`);
+    }
+  });
+
+  await test('cancel never leads to another action when the one pressed is gone or can\'t be told', async () => {
+    for (const how of ['gone', 'twice']) {
+      const p = glancePage();
+      const b = beside(p);
+      await b.press(b.links[1]);
+      p.tick(2200);
+      const cancel = p.el('move-notice').querySelector('button');
+      cancel.focus();
+      const [, open] = b.draw();
+      if (how === 'gone') open.remove();
+      else {
+        const copy = p.doc.createElement('a');
+        ['href', 'data-place-part'].forEach((name) => copy.setAttribute(name, open.getAttribute(name)));
+        b.panel.append(copy);
+      }
+      await b.answer('cancel');
+      assert.ok(p.doc.activeElement === b.panel, how);
     }
   });
 

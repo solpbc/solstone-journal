@@ -98,11 +98,16 @@
     const panel = about?.panel?.deref();
     return !!panel?.isConnected && !panel.hidden;
   }
-  // Such a panel can be drawn again meanwhile. Then it's the link to the same place.
+  // Such a panel can be drawn again meanwhile. Then it's the same link in it. An address
+  // isn't enough to know it by: a look and the open beside it share one. If it isn't
+  // certain which it was, focus stays in the panel, on nothing that does something else.
+  const SAME = ['href', 'data-place-part', 'data-look'];
   function backOf({ back, panel }) {
-    const href = !back?.isConnected && back?.getAttribute?.('href');
-    const links = (href && panel?.deref()?.querySelectorAll('a[href]')) || [];
-    return [...links].find((link) => link.getAttribute('href') === href) || back;
+    const area = panel?.deref();
+    if (!area?.isConnected || !back || back.isConnected) return back;
+    const same = [...area.querySelectorAll('a[href]')]
+      .filter((link) => SAME.every((name) => link.getAttribute(name) === back.getAttribute(name)));
+    return same.length === 1 ? same[0] : area;
   }
 
   function clearNotice() {
