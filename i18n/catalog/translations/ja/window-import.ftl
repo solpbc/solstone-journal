@@ -3232,7 +3232,7 @@ journal.window.import.visible.text.status.unavailable = 状態を確認できま
 
 journal.window.import.visible.text.still.working = まだ処理しています…
 
-journal.window.import.visible.text.the.zip.includes.your.settings.and = このZIPには設定と認証情報が含まれます。処理ログ、再構築できるインデックスとキャッシュ、ロックファイル、一時ファイルは除外されます。統合しても、統合先のジャーナルの設定と接続は維持されます。
+journal.window.import.visible.text.the.zip.includes.your.settings.and = このZIPには設定と認証情報が含まれます。処理ログ、再構築できる索引とキャッシュ、ロックファイル、一時ファイルは除外されます。統合しても、統合先のジャーナルの設定と接続は維持されます。
 
 journal.window.import.visible.text.this.import.could.not.be.confirmed = このインポートは確認できませんでした。もう一度選ぶ前にインポート一覧を確認してください。
 

@@ -596,11 +596,11 @@ journal.window.speakers.copy.overview.quality.unreadable.warning = 一部のロ�
 
 journal.window.speakers.copy.overview.today.link.label = 今日の確認 →
 
-journal.window.speakers.copy.overview.your.voice.confirmed = 確認済み
+journal.window.speakers.copy.overview.your.voice.confirmed = 確定済み
 
 journal.window.speakers.copy.overview.your.voice.header = 自分の声
 
-journal.window.speakers.copy.overview.your.voice.learning = まだ確認されていません
+journal.window.speakers.copy.overview.your.voice.learning = まだ確定していません
 
 journal.window.speakers.copy.owner.build.failed = 自分の声を保存できませんでした。しばらくしてからもう一度お試しください。
 
@@ -662,7 +662,7 @@ journal.window.speakers.copy.owner.replace.title = ほかの人の声が保存�
 
 journal.window.speakers.copy.owner.reveal.close.label = 続ける
 
-journal.window.speakers.copy.owner.reveal.title = 自分の声を確認しました
+journal.window.speakers.copy.owner.reveal.title = 自分の声を確定しました
 
 journal.window.speakers.copy.owner.teach.body = 自分が話した長めの発言にタグを付けてください。品質チェックに通ると、自分の声は自動で保存され、すべての月の過去の会話へのラベル付け直しが始まります。
 
