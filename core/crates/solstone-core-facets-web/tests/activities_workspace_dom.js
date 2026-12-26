@@ -815,6 +815,37 @@ test('a text box reached with Tab comes into view whole, and one that is typed i
   assert.strictEqual(moved, 1);
 });
 
+test('closing the sheet gives up what a link in it was opening, and lets a back of the owner go on', async () => {
+  for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+    const ended = [];
+    const env = await createPage({ items: [activity()], narrow: true });
+    env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+    await env.click(env.panel().querySelector('[data-close-sheet]'));
+    assert.deepStrictEqual(ended, given, mode);
+  }
+});
+
+test('a page still opening is given up before unsaved words are asked about, and never by a clean form', async () => {
+  const items = [activity(), activity({ id: 'another_100000_300', title: 'another' })];
+  const day = { ...view(items), facets: ['work', 'home'].map((name) => ({ name, title: name, color: '', count: 1, muted: false })) };
+  for (const to of ['.act-block[data-id="another_100000_300"]', '.act-scope-option[data-facet="home"]']) {
+    for (const [words, leave, given] of [['still mine', true, [1]], ['still mine', false, [1]], [null, true, []]]) {
+      const ended = [];
+      const asked = [];
+      const env = await createPage({ items, views: { [DAY]: day } });
+      await env.click(env.panel().querySelector('[data-action-edit]'));
+      const box = env.panel().querySelector('[data-edit-form] textarea[name="description"]');
+      if (words) { box.value = words; box.dispatchEvent({ type: 'input', bubbles: true }); }
+      env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode: 'push', end: (how) => ended.push(how) }) };
+      env.win.SolQuestion.ask = async () => { asked.push(ended.length); return leave; };
+      await env.click(env.doc.querySelector(to));
+      assert.deepStrictEqual(asked, given, to);
+      assert.strictEqual(ended.length, words ? 1 : 0, to);
+      if (words && !leave) assert.strictEqual(env.panel().querySelector('[data-edit-form] textarea[name="description"]').value, words, to);
+    }
+  }
+});
+
 test('on a narrow screen, a tap outside the sheet still closes it', async () => {
   const env = await createPage({ items: [activity()], narrow: true });
   assert.ok(env.panel().querySelector('[data-action-correct]'));

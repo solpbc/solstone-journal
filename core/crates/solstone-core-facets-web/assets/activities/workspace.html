@@ -2422,6 +2422,7 @@
   }
 
   async function showFacet(facet, mode) {
+    if (facetDropsForm(facet) && unsavedWork()) giveUpOpening();
     if (facetDropsForm(facet) && !(await mayLoseForm())) return undefined;
     const agreed = unsavedWork();
     const u = new URL(window.location.href);
@@ -3052,6 +3053,8 @@
   // Closes the open form on the way to something else: at once, or on a yes.
   function onceFormMayGo(go) {
     if (!unsavedWork()) return go();
+    // A page that opens by itself would take the question's place.
+    giveUpOpening();
     return mayLoseForm().then((may) => { if (may && live()) go(); });
   }
 
@@ -5085,7 +5088,15 @@
     }
   }
 
+  // Closing what a link was pressed in gives up what the link was opening. A back
+  // the owner took goes on.
+  function giveUpOpening() {
+    const opening = window.solMoves?.current?.();
+    if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+  }
+
   function closePanel() {
+    giveUpOpening();
     // Over a move that is still out, a step back would only give up the move.
     const moving = window.solMoves?.current?.();
     const stepBack = openedFromList && !(moving && !moving.committed);

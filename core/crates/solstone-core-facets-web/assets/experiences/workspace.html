@@ -3453,6 +3453,13 @@ button[data-exp-open-photo] {
     showList(u.pathname + (u.search ? u.search : '') + u.hash, { facet: facet || null });
   }
 
+  // Closing what a link was pressed in gives up what the link was opening. A back
+  // the owner took goes on.
+  function giveUpOpening() {
+    const opening = window.solMoves?.current?.();
+    if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+  }
+
   function setupEvents() {
     const root = document.querySelector('[data-experiences-root]');
     if (!root) return;
@@ -3610,6 +3617,7 @@ button[data-exp-open-photo] {
       // Back to list (mobile/tablet)
       if (target.closest('[data-exp-back]')) {
         onceFormMayGo(() => {
+          giveUpOpening();
           const left = state.selectedId;
           dropForm();
           state.detailError = null;
@@ -3897,6 +3905,8 @@ button[data-exp-open-photo] {
   // The router asks for itself before another day (placeToKeep).
   async function onceFormMayGo(go) {
     if (!unsavedWork()) return go();
+    // A page that opens by itself would take the question's place.
+    giveUpOpening();
     const field = formField;
     const may = await ctx.confirmLoss();
     if (!live()) return undefined;

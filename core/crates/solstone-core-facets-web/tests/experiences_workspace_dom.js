@@ -266,6 +266,34 @@ test('a text box reached with Tab comes into view whole, and one that is typed i
   assert.strictEqual(moved, 1);
 });
 
+test('going back to the list gives up what a link in it was opening, and lets a back of the owner go on', async () => {
+  for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+    const ended = [];
+    const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
+    if (!env.q('[data-exp-back]')) await env.click('[data-exp-card-id]');
+    env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+    await env.click('[data-exp-back]');
+    assert.deepStrictEqual(ended, given, mode);
+  }
+});
+
+test('a page still opening is given up before unsaved words are asked about, and never by a clean form', async () => {
+  for (const [words, leave, given] of [['still mine', true, [1]], ['still mine', false, [1]], [null, true, []]]) {
+    const ended = [];
+    const asked = [];
+    const env = await editing();
+    const box = () => env.q('#exp-edit-summary');
+    if (words) await env.typeInto('#exp-edit-summary', words);
+    env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode: 'push', end: (how) => ended.push(how) }) };
+    env.win.SolQuestion.ask = async () => { asked.push(ended.length); return leave; };
+    await env.click('[data-exp-card-id="chores"]');
+    assert.deepStrictEqual(asked, given);
+    assert.strictEqual(ended.length, words ? 1 : 0);
+    if (words && !leave) assert.strictEqual(box().value, words, 'what was typed is still there');
+    else assert.ok(!box(), 'the form is gone');
+  }
+});
+
 test('what it needs to open is the list it then asks for', async () => {
   for (const url of ['/app/experiences/', `/app/experiences/${DAY}?facet=home work#work/standup`]) {
     const env = await createPage({ url });
