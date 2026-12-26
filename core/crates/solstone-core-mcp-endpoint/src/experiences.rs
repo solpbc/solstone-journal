@@ -10,8 +10,8 @@ use std::path::Path;
 use serde_json::{Map, Value, json};
 use solstone_core_entity::hidden_participation_entity_ids;
 use solstone_core_facets::{
-    ExperienceHydrationContext, ExperienceRecord, HydratedExperience, get_experience,
-    hydrate_experience_with, list_experiences_in_range,
+    ActivityRef, ExperienceHydrationContext, ExperienceRecord, HydratedActivity,
+    HydratedExperience, get_experience, hydrate_experience_with, list_experiences_in_range,
 };
 use solstone_core_indexer_query::AdmittedCategory;
 use solstone_core_journal_io::is_day_key;
@@ -149,7 +149,9 @@ pub(crate) fn live_experience_for_ref(
 /// Filter a hydrated Experience payload strictly by every `AdmittedCategory`
 /// boundary (`Facets` + admitted facet scope, `Entities` +
 /// `hidden_participation_entity_ids`, `Places` + `places_precision`,
-/// `Photos` / `Screenshots`).
+/// `Photos` / `Screenshots`). An activity the owner hid is left out with its
+/// references. The Experience's own words stay: they are its record, and the owner
+/// still sees them there.
 pub(crate) fn filter_hydrated_experience(
     journal: &Path,
     snapshot: &ConnectionReadSnapshot,
@@ -187,16 +189,37 @@ fn filter_hydrated_experience_with(
         .then(|| snapshot.places_precision())
         .flatten();
 
-    // Filter constituent activities so cross-facet owner additions from non-admitted
-    // facets never leak through MCP.
-    let admitted_activities: Vec<Value> = hydrated
+    // The activities this connection may be told of: in a facet it was given, and
+    // not hidden by the owner. One that isn't found can't be told from a hidden one.
+    let primary = &exp.primary_facet;
+    let activities: Vec<&HydratedActivity> = hydrated
         .hydrated
         .activities
         .iter()
         .filter(|act| {
-            let eff = act.ref_item.effective_facet(&exp.primary_facet);
-            admitted_facet_dirs.contains(eff)
+            !act.hidden
+                && !act.missing
+                && admitted_facet_dirs.contains(act.ref_item.effective_facet(primary))
         })
+        .collect();
+    // Without the stream, which a reference can leave empty: an id is unique
+    // within its facet's day.
+    let activity_key = |act: &ActivityRef| {
+        let facet = act.effective_facet(primary);
+        (act.day.clone(), facet.to_owned(), act.id.clone())
+    };
+    let activity_keys: BTreeSet<_> = activities
+        .iter()
+        .map(|act| activity_key(&act.ref_item))
+        .collect();
+    // By segment and not by stream, which another activity can share.
+    let segments: BTreeSet<String> = activities
+        .iter()
+        .flat_map(|act| &act.segment_evidence)
+        .map(|seg| format!("{}/{}/{}", seg.day, seg.stream, seg.segment))
+        .collect();
+    let admitted_activities: Vec<Value> = activities
+        .iter()
         .map(|act| {
             json!({
                 "ref": act.ref_item,
@@ -213,17 +236,6 @@ fn filter_hydrated_experience_with(
         })
         .collect();
 
-    let admitted_act_keys: BTreeSet<(String, String)> = hydrated
-        .hydrated
-        .activities
-        .iter()
-        .filter(|act| {
-            let eff = act.ref_item.effective_facet(&exp.primary_facet);
-            admitted_facet_dirs.contains(eff)
-        })
-        .map(|act| (act.ref_item.day.clone(), act.ref_item.stream.clone()))
-        .collect();
-
     let moments: Vec<Value> = exp
         .moments
         .iter()
@@ -231,23 +243,12 @@ fn filter_hydrated_experience_with(
             let filtered_arefs: Vec<_> = m
                 .activity_refs
                 .iter()
-                .filter(|ar| admitted_facet_dirs.contains(ar.effective_facet(&exp.primary_facet)))
-                .cloned()
+                .filter(|named| activity_keys.contains(&activity_key(named)))
                 .collect();
-            let filtered_srefs: Vec<String> = m
+            let filtered_srefs: Vec<_> = m
                 .segment_refs
                 .iter()
-                .filter(|sr| {
-                    let mut parts = sr.split('/');
-                    let Some(d) = parts.next() else {
-                        return false;
-                    };
-                    let Some(s) = parts.next() else {
-                        return false;
-                    };
-                    admitted_act_keys.contains(&(d.to_owned(), s.to_owned()))
-                })
-                .cloned()
+                .filter(|seg| segments.contains(*seg))
                 .collect();
             let filtered_mrefs: Vec<String> = m
                 .media_refs
@@ -402,7 +403,7 @@ pub(crate) fn collect_range_experiences(
 mod tests {
     use super::*;
     use solstone_core_facets::{
-        ActivityRef, ComposedExperienceUpdate, ExperienceMoment, append_activity_record,
+        ComposedExperienceUpdate, ExperienceMoment, append_activity_record,
         apply_composed_experience, create_facet, create_owner_experience, set_experience_hidden,
     };
     use solstone_core_format::content::kinds::PlacesPrecision;
@@ -667,6 +668,210 @@ mod tests {
             )
             .is_none()
         );
+    }
+
+    const DINNER: &str = "social_180000_600";
+    const CLINIC: &str = "visit_183000_300";
+
+    fn on_watch(id: &str) -> ActivityRef {
+        ActivityRef {
+            day: "20260304".to_owned(),
+            stream: "watch".to_owned(),
+            id: id.to_owned(),
+            facet: None,
+        }
+    }
+
+    /// An Experience of two activities on one day and one stream, "Dinner" in
+    /// Personal and "Clinic" in `clinic_facet`. Both hold the segment at 18:10.
+    fn dinner_and_clinic(clinic_facet: &str) -> (TempDir, String) {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        for (name, title) in [("personal", "Personal"), ("health", "Health")] {
+            create_facet(root, name, title, "", "#6366f1", "✨", None).unwrap();
+        }
+        for (facet, id, title, segments) in [
+            ("personal", DINNER, "Dinner", ["180000_600", "181000_300"]),
+            (clinic_facet, CLINIC, "Clinic", ["181000_300", "183000_300"]),
+        ] {
+            let mut act = Map::new();
+            act.insert("id".to_owned(), json!(id));
+            act.insert("stream".to_owned(), json!("watch"));
+            act.insert("activity".to_owned(), json!("social"));
+            act.insert("title".to_owned(), json!(title));
+            act.insert("description".to_owned(), json!(format!("{title} words")));
+            act.insert("segments".to_owned(), json!(segments));
+            let _ = append_activity_record(root, facet, "20260304", act).unwrap();
+        }
+        let mut clinic = on_watch(CLINIC);
+        clinic.facet = (clinic_facet != "personal").then(|| clinic_facet.to_owned());
+        let both = vec![on_watch(DINNER), clinic];
+        let created = create_owner_experience(
+            root,
+            "personal",
+            both.clone(),
+            Some("An evening".to_owned()),
+            Some("Alex was out.".to_owned()),
+            "owner",
+            "2026-03-04T20:00:00Z",
+        )
+        .unwrap();
+        apply_composed_experience(
+            root,
+            &created,
+            ComposedExperienceUpdate {
+                title: "An evening".to_owned(),
+                summary: "Alex was out.".to_owned(),
+                locations: Vec::new(),
+                entity_refs: Vec::new(),
+                moments: vec![ExperienceMoment {
+                    id: "m1".to_owned(),
+                    started_at: "2026-03-04 18:00".to_owned(),
+                    ended_at: "2026-03-04 18:35".to_owned(),
+                    summary: "Alex went from one to the other.".to_owned(),
+                    activity_refs: both,
+                    segment_refs: ["180000_600", "181000_300", "183000_300"]
+                        .map(|segment| format!("20260304/watch/{segment}"))
+                        .to_vec(),
+                    media_refs: Vec::new(),
+                }],
+                started_at: None,
+                ended_at: None,
+            },
+            "2026-03-04T20:05:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        (dir, created.id)
+    }
+
+    fn hide_the_clinic(root: &Path, hidden: bool) {
+        solstone_core_facets::set_activity_hidden(
+            root,
+            "personal",
+            "20260304",
+            CLINIC,
+            hidden,
+            "owner",
+            None,
+            "2026-03-04T21:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+    }
+
+    fn personal_only(root: &Path) -> (ConnectionReadSnapshot, String) {
+        let id = solstone_core_facets::observe_facet_write_identity(root, "personal").unwrap();
+        let scope = ConnectionScope::ChosenFacets {
+            ids: BTreeSet::from([id.clone()]),
+        };
+        (snapshot_with(&[AdmittedCategory::Facets], None, scope), id)
+    }
+
+    /// The Experience as an agent given Personal gets it with the others of its days.
+    fn in_a_range(root: &Path) -> Value {
+        let (snapshot, id) = personal_only(root);
+        let principal = DispatchPrincipal {
+            connection: "bearer:test",
+            agent_identity: "test-agent",
+        };
+        let facets = [(id, "personal".to_owned(), "Personal".to_owned())];
+        let mut found =
+            collect_range_experiences(root, principal, &snapshot, &facets, "20260301", "20260307");
+        assert_eq!(found.len(), 1);
+        let mut experience = found.remove(0);
+        // A new one each time.
+        let reference = experience.as_object_mut().unwrap().remove("reference");
+        assert!(reference.is_some());
+        experience
+    }
+
+    /// The same, asked for by its own reference.
+    fn by_reference(root: &Path, id: &str) -> Value {
+        let (snapshot, facet_id) = personal_only(root);
+        let reference = ExperienceReference {
+            facet_id,
+            facet_dir: "personal".to_owned(),
+            anchor_day: "20260304".to_owned(),
+            experience_id: id.to_owned(),
+        };
+        let (record, title, facets) = live_experience_for_ref(root, &snapshot, &reference).unwrap();
+        let hydrated = solstone_core_facets::hydrate_experience(root, record, None);
+        filter_hydrated_experience(root, &snapshot, &facets, &hydrated, &title, None)
+    }
+
+    /// `titles` by the activities it lists, `refs` and `segments` by its moment.
+    fn assert_tells(experience: &Value, titles: &[&str], refs: &[&str], segments: &[&str]) {
+        let each = |list: &Value, field: &str| -> Vec<Value> {
+            let list = list.as_array().unwrap().iter();
+            list.map(|item| item[field].clone()).collect()
+        };
+        let moment = &experience["moments"][0];
+        assert_eq!(each(&experience["activities"], "title"), titles);
+        assert_eq!(each(&moment["activity_refs"], "id"), refs);
+        let segments: Vec<_> = segments
+            .iter()
+            .map(|segment| format!("20260304/watch/{segment}"))
+            .collect();
+        assert_eq!(moment["segment_refs"], json!(segments));
+        // Its own words are its record, whatever became of an activity.
+        assert_eq!(experience["title"], "An evening");
+        assert_eq!(experience["summary"], "Alex was out.");
+        assert_eq!(moment["summary"], "Alex went from one to the other.");
+        assert_eq!(moment["ended_at"], "2026-03-04 18:35");
+    }
+
+    /// Hidden, then shown again. The dinner is there whole both times.
+    fn assert_a_hidden_activity_stays_out(read: impl Fn(&Path, &str) -> Value) {
+        let (dir, id) = dinner_and_clinic("personal");
+        let root = dir.path();
+        let whole = read(root, &id);
+        let all = ["180000_600", "181000_300", "183000_300"];
+        assert_tells(&whole, &["Dinner", "Clinic"], &[DINNER, CLINIC], &all);
+
+        hide_the_clinic(root, true);
+        let hidden = read(root, &id);
+        assert_tells(&hidden, &["Dinner"], &[DINNER], &all[..2]);
+        assert_eq!(hidden["activities"][0], whole["activities"][0]);
+        assert_eq!(whole["activities"][0]["description"], "Dinner words");
+        assert_eq!(whole["activities"][0]["seg_count"], 2);
+        let text = hidden.to_string();
+        for of_the_clinic in ["Clinic", CLINIC, "183000_300"] {
+            assert!(!text.contains(of_the_clinic), "{of_the_clinic}: {text}");
+        }
+
+        hide_the_clinic(root, false);
+        assert_eq!(read(root, &id), whole);
+    }
+
+    #[test]
+    fn a_range_of_experiences_leaves_out_an_activity_the_owner_hid() {
+        assert_a_hidden_activity_stays_out(|root, _| in_a_range(root));
+    }
+
+    #[test]
+    fn an_experience_by_reference_leaves_out_an_activity_the_owner_hid() {
+        assert_a_hidden_activity_stays_out(by_reference);
+    }
+
+    /// Whether the owner hid it can't be told then.
+    #[test]
+    fn an_experience_has_no_reference_to_an_activity_that_cant_be_read() {
+        let (dir, id) = dinner_and_clinic("personal");
+        let day = dir.path().join("facets/personal/activities/20260304.jsonl");
+        std::fs::write(day, b"\xff\n").unwrap();
+        for experience in [in_a_range(dir.path()), by_reference(dir.path(), &id)] {
+            assert_tells(&experience, &[], &[], &[]);
+        }
+    }
+
+    #[test]
+    fn a_shared_stream_doesnt_let_through_the_segments_of_a_facet_not_given() {
+        let (dir, id) = dinner_and_clinic("health");
+        for experience in [in_a_range(dir.path()), by_reference(dir.path(), &id)] {
+            let segments = ["180000_600", "181000_300"];
+            assert_tells(&experience, &["Dinner"], &[DINNER], &segments);
+        }
     }
 
     fn seed_experience(root: &Path, day: &str, segment: &str, people: &[&str]) {
