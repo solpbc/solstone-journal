@@ -1445,7 +1445,7 @@ button[data-exp-open-photo] {
 
   <div class="exp-body" data-exp-body hidden>
     <main class="exp-stream-pane" data-exp-stream></main>
-    <aside class="exp-detail-pane" data-exp-detail data-place-scroll="detail" tabindex="-1"></aside>
+    <aside class="exp-detail-pane" data-exp-detail data-asked-from="experience" data-place-scroll="detail" tabindex="-1"></aside>
   </div>
 </div>
 
@@ -3466,10 +3466,18 @@ button[data-exp-open-photo] {
   }
 
   // Closing what a link was pressed in gives up what the link was opening, and so
-  // does starting a form beside it. A back the owner took goes on.
+  // does opening another in its place or starting a form beside it.
   function giveUpOpening() {
-    const opening = window.solMoves?.current?.();
-    if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+    window.solMoves?.giveUp();
+  }
+
+  // The experience on the page goes, and what is said of a link in it that failed
+  // goes with it.
+  function leaveExperience() {
+    giveUpOpening();
+    window.solMoves?.forgetFailed('experience');
+    dropForm();
+    state.detailError = null;
   }
 
   function setupEvents() {
@@ -3572,8 +3580,7 @@ button[data-exp-open-photo] {
       if (target.closest('button[data-exp-receipt-activities]') && state.receipt) {
         const exp = state.receipt;
         onceFormMayGo(() => {
-          dropForm();
-          state.detailError = null;
+          leaveExperience();
           state.includeCrossFacet = false;
           state.selectedDay = exp.anchor_day;
           state.selectedFacet = exp.primary_facet;
@@ -3606,8 +3613,7 @@ button[data-exp-open-photo] {
         const facet = card.getAttribute('data-exp-card-facet');
         const day = card.getAttribute('data-exp-card-day');
         onceFormMayGo(() => {
-          dropForm();
-          state.detailError = null;
+          leaveExperience();
           state.includeCrossFacet = false;
           resetProvenance();
           state.selectedId = id;
@@ -3632,10 +3638,8 @@ button[data-exp-open-photo] {
       // Back to list (mobile/tablet)
       if (target.closest('[data-exp-back]')) {
         onceFormMayGo(() => {
-          giveUpOpening();
           const left = state.selectedId;
-          dropForm();
-          state.detailError = null;
+          leaveExperience();
           state.selectedId = null;
           state.selectedFacet = null;
           state.selectedDay = null;

@@ -266,29 +266,56 @@ test('a text box reached with Tab comes into view whole, and one that is typed i
   assert.strictEqual(moved, 1);
 });
 
+// The shell's move, as moves.js has it: `giveUp` ends what a press was opening, and never a
+// back. What is ended and what is no longer said are told in order.
+function moving(env, mode = 'push') {
+  const told = { ended: [], forgot: [] };
+  env.win.solMoves = {
+    current: () => (told.ended.length ? null : { asked: true, committed: false, mode, end: (how) => told.ended.push(how) }),
+    giveUp() {
+      if (mode === 'pop' || told.ended.length) return false;
+      told.ended.push('cancelled');
+      return true;
+    },
+    forgetFailed(from) { told.forgot.push(from); },
+  };
+  return told;
+}
+
 test('going back to the list gives up what a link in it was opening, and lets a back of the owner go on', async () => {
   for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
-    const ended = [];
     const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
     if (!env.q('[data-exp-back]')) await env.click('[data-exp-card-id]');
-    env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+    const { ended, forgot } = moving(env, mode);
     await env.click('[data-exp-back]');
     assert.deepStrictEqual(ended, given, mode);
+    assert.deepStrictEqual(forgot, ['experience'], 'what is said of one that failed goes too');
   }
 });
 
-test('a page still opening is given up before unsaved words are asked about, and never by a clean form', async () => {
+test('opening another experience gives up what a link in the first was opening, and what is said if it failed', async () => {
+  for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+    const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
+    await env.click('[data-exp-card-id="standup"]');
+    assert.strictEqual(env.q('[data-exp-detail]').getAttribute('data-asked-from'), 'experience');
+    const { ended, forgot } = moving(env, mode);
+    await env.click('[data-exp-card-id="chores"]');
+    assert.deepStrictEqual([ended, forgot], [given, ['experience']], mode);
+    assert.ok(env.q('[data-exp-detail]').textContent.includes('chores'));
+  }
+});
+
+test('a page still opening is given up before unsaved words are asked about, and by another experience in any case', async () => {
   for (const [words, leave, given] of [['still mine', true, [1]], ['still mine', false, [1]], [null, true, []]]) {
-    const ended = [];
     const asked = [];
     const { env } = await editing();
     const box = () => env.q('#exp-edit-summary');
     if (words) await env.typeInto('#exp-edit-summary', words);
-    env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode: 'push', end: (how) => ended.push(how) }) };
+    const { ended } = moving(env);
     env.win.SolQuestion.ask = async () => { asked.push(ended.length); return leave; };
     await env.click('[data-exp-card-id="chores"]');
     assert.deepStrictEqual(asked, given);
-    assert.strictEqual(ended.length, words ? 1 : 0);
+    assert.strictEqual(ended.length, 1);
     if (words && !leave) assert.strictEqual(box().value, words, 'what was typed is still there');
     else assert.ok(!box(), 'the form is gone');
   }
@@ -297,10 +324,9 @@ test('a page still opening is given up before unsaved words are asked about, and
 test('starting a form gives up what a link beside it was opening, and lets a back of the owner go on', async () => {
   for (const press of ['[data-exp-edit]', '[data-exp-new]', '[data-exp-open-activities]']) {
     for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
-      const ended = [];
       const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
       if (!env.q('[data-exp-edit]')) await env.click('[data-exp-card-id]');
-      env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+      const { ended } = moving(env, mode);
       await env.click(press);
       assert.deepStrictEqual(ended, given, `${press} ${mode}`);
     }

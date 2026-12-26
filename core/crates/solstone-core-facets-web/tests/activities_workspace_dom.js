@@ -856,32 +856,61 @@ test('a text box reached with Tab comes into view whole, and one that is typed i
   assert.strictEqual(moved, 1);
 });
 
+// The shell's move, as moves.js has it: `giveUp` ends what a press was opening, and never a
+// back. What is ended and what is no longer said are told in order.
+function moving(env, mode = 'push') {
+  const told = { ended: [], forgot: [] };
+  env.win.solMoves = {
+    current: () => (told.ended.length ? null : { asked: true, committed: false, mode, end: (how) => told.ended.push(how) }),
+    giveUp() {
+      if (mode === 'pop' || told.ended.length) return false;
+      told.ended.push('cancelled');
+      return true;
+    },
+    forgetFailed(from) { told.forgot.push(from); },
+  };
+  return told;
+}
+
 test('closing the sheet gives up what a link in it was opening, and lets a back of the owner go on', async () => {
   for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
-    const ended = [];
     const env = await createPage({ items: [activity()], narrow: true });
-    env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+    const { ended, forgot } = moving(env, mode);
     await env.click(env.panel().querySelector('[data-close-sheet]'));
     assert.deepStrictEqual(ended, given, mode);
+    assert.deepStrictEqual(forgot, ['activity'], 'what is said of one that failed goes too');
   }
 });
 
-test('a page still opening is given up before unsaved words are asked about, and never by a clean form', async () => {
+test('opening another activity gives up what a link in the first was opening, and what is said if it failed', async () => {
+  const items = [activity(), activity({ id: 'another_100000_300', title: 'another' })];
+  for (const narrow of [false, true]) {
+    for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+      const env = await createPage({ items, narrow });
+      assert.strictEqual(env.panel().getAttribute('data-asked-from'), 'activity');
+      const { ended, forgot } = moving(env, mode);
+      await env.click(env.doc.querySelector('.act-block[data-id="another_100000_300"]'));
+      assert.deepStrictEqual([ended, forgot], [given, ['activity']], mode);
+      assert.ok(env.panel().textContent.includes('another'));
+    }
+  }
+});
+
+test('a page still opening is given up before unsaved words are asked about, and by another activity in any case', async () => {
   const items = [activity(), activity({ id: 'another_100000_300', title: 'another' })];
   const day = { ...view(items), facets: ['work', 'home'].map((name) => ({ name, title: name, color: '', count: 1, muted: false })) };
   for (const to of ['.act-block[data-id="another_100000_300"]', '.act-scope-option[data-facet="home"]']) {
     for (const [words, leave, given] of [['still mine', true, [1]], ['still mine', false, [1]], [null, true, []]]) {
-      const ended = [];
       const asked = [];
       const env = await createPage({ items, views: { [DAY]: day } });
       await env.click(env.panel().querySelector('[data-action-edit]'));
       const box = env.panel().querySelector('[data-edit-form] textarea[name="description"]');
       if (words) { box.value = words; box.dispatchEvent({ type: 'input', bubbles: true }); }
-      env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode: 'push', end: (how) => ended.push(how) }) };
+      const { ended } = moving(env);
       env.win.SolQuestion.ask = async () => { asked.push(ended.length); return leave; };
       await env.click(env.doc.querySelector(to));
       assert.deepStrictEqual(asked, given, to);
-      assert.strictEqual(ended.length, words ? 1 : 0, to);
+      assert.strictEqual(ended.length, words || to.startsWith('.act-block') ? 1 : 0, to);
       if (words && !leave) assert.strictEqual(env.panel().querySelector('[data-edit-form] textarea[name="description"]').value, words, to);
     }
   }
@@ -890,9 +919,8 @@ test('a page still opening is given up before unsaved words are asked about, and
 test('starting a form gives up what a link beside it was opening, and lets a back of the owner go on', async () => {
   for (const [press, opened] of [['[data-action-edit]', '[data-edit-form]'], ['[data-action-correct]', '[data-correct-step]']]) {
     for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
-      const ended = [];
       const env = await createPage({ items: [activity()] });
-      env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+      const { ended } = moving(env, mode);
       await env.click(env.panel().querySelector(press));
       assert.deepStrictEqual(ended, given, `${press} ${mode}`);
       assert.ok(env.panel().querySelector(opened), `${press} ${mode}`);

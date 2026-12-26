@@ -1832,7 +1832,7 @@
       </div>
     </div>
     <div class="act-panel-backdrop" data-panel-backdrop hidden></div>
-    <aside class="act-panel" data-panel-area data-notice-end tabindex="-1" aria-labelledby="act-panel-title"></aside>
+    <aside class="act-panel" data-panel-area data-asked-from="activity" data-notice-end tabindex="-1" aria-labelledby="act-panel-title"></aside>
   </div>
 </div>
 
@@ -5103,6 +5103,8 @@
 
   // Another activity is open, or none. What was open and said on the last goes.
   function leaveActivity() {
+    // What is said of a link that failed goes with the activity it was pressed in.
+    window.solMoves?.forgetFailed('activity');
     closeForm();
     state.notice = null;
     state.confirmingGroupHideKey = null;
@@ -5116,6 +5118,7 @@
   // comes back to the list.
   function selectBlock(id, facet, { byKeyboard = false } = {}) {
     const swaps = Boolean(state.selectedId);
+    giveUpOpening();
     if (!justHiddenMatches(id, facet)) {
       state.justHidden = null;
       state.outlineBlock = null;
@@ -5140,10 +5143,9 @@
   }
 
   // Closing what a link was pressed in gives up what the link was opening, and so
-  // does starting a form beside it. A back the owner took goes on.
+  // does opening another in its place or starting a form beside it.
   function giveUpOpening() {
-    const opening = window.solMoves?.current?.();
-    if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+    window.solMoves?.giveUp();
   }
 
   function closePanel() {
