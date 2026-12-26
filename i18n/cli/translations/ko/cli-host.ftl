@@ -1364,7 +1364,7 @@ journal.cli.host.mcp.connect.pairing.open = 페어링 유효 시간: 남아 있�
 
 journal.cli.host.mcp.connect.pairing.other.door = 페어링 유효 시간: 현재 페어링 코드는 다른 연결 경로용입니다. 로컬 페어링 코드를 받으려면 내 저널의 에이전트 화면을 여세요:
 
-journal.cli.host.mcp.connect.pairing.unavailable = 페어링 유효 시간: 사용할 수 없음 ({ $oauth_term } 저장소를 읽지 못했습니다)
+journal.cli.host.mcp.connect.pairing.unavailable = 페어링 유효 시간: 확인할 수 없음 ({ $oauth_term } 저장소를 읽지 못했습니다)
 
 journal.cli.host.mcp.connect.remote.heading = 기타 활성 { $term } 연결 경로:
 
@@ -1564,7 +1564,7 @@ journal.cli.host.mcp.status.status.mcp.capability.configuration.is.invalid = { $
 
 journal.cli.host.mcp.status.token.count = 토큰 개수: { $count }
 
-journal.cli.host.mcp.status.token.unavailable = 토큰 개수: 사용할 수 없음
+journal.cli.host.mcp.status.token.unavailable = 토큰 개수: 확인할 수 없음
 
 journal.cli.host.mcp.token.create.help = usage: { $syntax }{ $line_break }{ $line_break }연결용 베어러 토큰을 생성합니다. 토큰은 한 번만 표시됩니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }토큰을 사용할 연결 이름{ $line_break }
 
@@ -2558,7 +2558,7 @@ journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }�
 
 journal.cli.share.help.package = usage: { $syntax }{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }개체 ID 또는 사람의 고유 이름/별칭{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }활동 날짜{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }활동 패싯{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }활동 ID
 
-journal.cli.share.help.root = usage: { $syntax }{ $line_break }{ $line_break }연결된 사람과 공유된 활동을 찾아 공유될 내용을 미리 봅니다.{ $line_break }두 하위 명령 모두 저널을 읽기만 합니다.{ $line_break }{ $line_break }명령:{ $line_break }{ $match_command }사람과 일치하는 해당 날짜의 활동 목록 ({ $json } 줄 단위){ $line_break }{ $package_command }일치하는 활동 하나의 범위 지정 요약 패키지 출력
+journal.cli.share.help.root = usage: { $syntax }{ $line_break }{ $line_break }연결된 사람과 함께한 활동을 찾고 공유될 내용을 미리 봅니다.{ $line_break }두 하위 명령 모두 저널을 읽기만 합니다.{ $line_break }{ $line_break }명령:{ $line_break }{ $match_command }사람과 일치하는 해당 날짜의 활동 목록 ({ $json } 줄 단위){ $line_break }{ $package_command }일치하는 활동 하나의 범위 지정 요약 패키지 출력
 
 journal.cli.share.parse.argument = { $command }: 오류: 인식할 수 없는 인수 '{ $argument }'
 
@@ -2596,7 +2596,7 @@ journal.cli.share.provider.child.status.unknown = 상태 알 수 없음
 
 journal.cli.share.provider.child.truncated = { $bytes } [잘림]
 
-journal.cli.share.provider.child.unavailable = 사용할 수 없음
+journal.cli.share.provider.child.unavailable = 확인할 수 없음
 
 journal.cli.share.provider.child.unexpected = 예기치 않은 하위 프로세스 ({ $status }). { $stdin_closed_early_field }{ $early }. { $stdout_field }{ $out }. { $stderr_field }{ $err }
 
