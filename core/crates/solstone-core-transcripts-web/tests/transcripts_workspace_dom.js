@@ -5189,6 +5189,153 @@ test('disposing a mounted transcripts view detaches active screen decoder videos
   assert.strictEqual(v.hasAttribute('src'), false, 'disposed video had src attribute removed');
 });
 
+// Every decoder video answers at once, and `seeks` holds the second each was asked for.
+function decodeAtOnce(env) {
+  const seeks = [];
+  const create = env.doc.createElement.bind(env.doc);
+  env.doc.createElement = (tag) => {
+    const el = create(tag);
+    if (tag !== 'video') return el;
+    let at = 0;
+    Object.assign(el, { videoWidth: 640, videoHeight: 360, readyState: 2, seeking: false });
+    Object.defineProperty(el, 'currentTime', {
+      get: () => at,
+      set(value) {
+        at = value;
+        seeks.push([el.src, value]);
+        setTimeout(() => el.dispatchEvent({ type: 'seeked' }), 0);
+      },
+    });
+    return el;
+  };
+  return seeks;
+}
+const screenAt = (key) => ({ key, stream: 'desk', start: `${key.slice(0, 2)}:${key.slice(2, 4)}`, end: `${key.slice(0, 2)}:${key.slice(2, 4)}`,
+  types: ['screen'], data_state: { screen: 'analyzed' } });
+const videoFrame = (frame_id, offset, more = {}) => ({
+  type: 'screen', time: '12:00:00', timestamp: 0, markdown: '', basic: false, ...more,
+  source_ref: { frame_id, offset, filename: 'screen.webm', raw: 'screen.webm', analysis: { primary: 'work', visual_description: `seen in frame ${frame_id}` } },
+});
+const videoOf = (key) => `/media/${key}/screen.webm`;
+const videoPayload = (key, chunks, more = {}) => ({ data_state: { screen: 'analyzed' }, chunks, video_files: { 'screen.webm': videoOf(key) }, ...more });
+
+test('the viewer shows a frame of the recording beside this one at its own time', async () => {
+  // One frame number, at another second in each recording. The last gives none.
+  const offsets = { '110000_300': 0, '120000_300': 4, '130000_300': 9, '140000_300': null };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=desk#120000_300/screen', 'analyzed', false,
+    Object.keys(offsets).map(screenAt), { journalFormat: shotFormat() });
+  const seeks = decodeAtOnce(env);
+  const answer = async () => {
+    const request = env.segmentGetRequests.at(-1);
+    const key = Object.keys(offsets).find((name) => request.url.endsWith(name));
+    request.resolve('analyzed', videoPayload(key, [videoFrame(3, offsets[key])], key === '120000_300' ? { data_state: { screen: 'analyzed', audio: 'analyzing' } } : {}));
+    await settle();
+    await settle();
+  };
+  const press = async (key) => {
+    seeks.length = 0;
+    env.doc.dispatchEvent({ type: 'keydown', key, stopPropagation() {}, preventDefault() {} });
+    await answer();
+    return seeks.slice();
+  };
+  await answer();
+  env.doc.querySelector('#tr-tabpanel-screen .tr-entry-thumb').dispatchEvent({ type: 'click', stopPropagation() {} });
+  await settle();
+  const drawn = () => !env.doc.getElementById('trModalCanvas').classList.contains('loading');
+  assert.ok(drawn());
+  assert.deepStrictEqual(await press('ArrowLeft'), [], 'at zero, a video is there as it opens');
+  assert.ok(drawn());
+  await press('ArrowRight');
+  assert.deepStrictEqual(await press('ArrowRight'), [[videoOf('130000_300'), 9]]);
+  assert.deepStrictEqual(await press('ArrowRight'), [[videoOf('140000_300'), 2]], 'a frame with no time keeps the one-a-second reading');
+
+  // The open recording is drawn again under the viewer, which forgets every time.
+  const poll = [...env.intervals.values()].map((fn) => fn());
+  env.segmentGetRequests.at(-1).resolve('analyzed', videoPayload('120000_300', [videoFrame(3, 4)]));
+  await Promise.all(poll);
+  await settle();
+  assert.deepStrictEqual(await press('ArrowLeft'), [[videoOf('130000_300'), 9]]);
+  assert.deepStrictEqual(await press('ArrowLeft'), [], 'this recording was read again, at its own second');
+  assert.deepStrictEqual(await press('ArrowLeft'), []);
+  assert.ok(drawn());
+});
+
+test('a tab drawn before another keeps its own frames and groups', async () => {
+  const seg = { key: '120000_300', stream: 'desk', start: '12:00', end: '12:05', types: ['audio', 'screen'], data_state: { audio: 'analyzing', screen: 'analyzed' } };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=desk#120000_300/screen', 'analyzed', false, [seg],
+    { journalFormat: shotFormat() });
+  const seeks = decodeAtOnce(env);
+  const payload = videoPayload(seg.key, [
+    { type: 'audio', time: '12:00:01', timestamp: 1000, markdown: 'spoken' },
+    videoFrame(1, 0), videoFrame(5, 20), videoFrame(8, 31, { basic: true }), videoFrame(9, 44, { basic: true }),
+  ], {
+    data_state: seg.data_state,
+    audio_speech: { schema_version: 1, primary_source_id: 'mic_audio.wav', sources: [samplePendingSource()], retarget_options: [] },
+  });
+  await env.releasePendingSegmentGets('analyzed', payload);
+  await settle();
+  await settle();
+  const pane = () => env.doc.querySelector('#tr-tabpanel-screen');
+  const opens = async (target) => {
+    target.dispatchEvent({ type: 'click', stopPropagation() {} });
+    await settle();
+    const shown = env.doc.querySelector('#trImageModal .tr-modal-description')?.textContent;
+    env.doc.querySelector('.tr-modal-close')?.dispatchEvent({ type: 'click' });
+    return shown;
+  };
+  const both = async (when) => {
+    assert.ok((await opens(pane().querySelectorAll('.tr-entry-screen .tr-entry-thumb')[1]))?.includes('seen in frame 5'), when);
+    assert.ok((await opens(pane().querySelectorAll('.tr-group-item')[1]))?.includes('seen in frame 9'), when);
+  };
+  await both('as drawn');
+  openTab(env, 'audio');
+  openTab(env, 'screen');
+  await both('after another tab was drawn');
+  seeks.length = 0;
+  click(pane().querySelector('.tr-group-header'));
+  await settle();
+  assert.deepStrictEqual(seeks.map(([, second]) => second).filter((second) => second > 20).slice(0, 2), [31, 44], 'a group opened later reads its own frames');
+
+  // Words that arrive late draw the transcript and audio tabs again.
+  openTab(env, 'transcript');
+  openTab(env, 'screen');
+  const drawn = pane().querySelector('.tr-entry-screen');
+  const poll = [...env.intervals.values()].map((fn) => fn());
+  await env.releasePendingSegmentGets('analyzed', payload);
+  await Promise.all(poll);
+  assert.strictEqual(pane().querySelector('.tr-entry-screen'), drawn, 'the screen tab is not drawn again');
+  await both('after late words');
+});
+
+test('a photo and a screenshot of one entry each open themselves from every tab that shows them', async () => {
+  const seg = { key: '114715_1', stream: 'phone_screenshots', start: '11:47', end: '11:48', types: ['screen', 'image'], data_state: { screen: 'analyzed', image: 'analyzed' } };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=phone_screenshots#114715_1/transcript', 'analyzed', false, [seg], { journalFormat: shotFormat() });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: seg.data_state,
+    chunks: [shotChunk('searchable'), { type: 'image', time: '11:47:40', timestamp: 25000, markdown: 'a kite', photo: { description: 'a kite', width: 40, height: 30 },
+      source_ref: { filename: 'photo_transcript.md', raw: 'photo.jpg', media_kind: 'image' } }],
+    image_files: { 'screenshot_screen.png': '/media/shot.png', 'photo.jpg': '/media/photo.jpg' },
+  });
+  await settle();
+  const opens = (tab) => env.doc.querySelectorAll(`#tr-tabpanel-${tab} .tr-entry-shot-open`).map((thumb) => {
+    thumb.dispatchEvent({ type: 'click', stopPropagation() {} });
+    const src = env.doc.getElementById('trModalImage')?.getAttribute('src');
+    env.doc.querySelector('.tr-modal-close')?.dispatchEvent({ type: 'click' });
+    return src;
+  });
+  openTab(env, 'screen');
+  await settle();
+  openTab(env, 'transcript');
+  const both = opens('transcript');
+  assert.ok(both.includes('/media/photo.jpg'), both.join());
+  openTab(env, 'image');
+  assert.deepStrictEqual(opens('image'), ['/media/photo.jpg']);
+  openTab(env, 'transcript');
+  assert.deepStrictEqual(opens('transcript'), both);
+  openTab(env, 'screen');
+  assert.deepStrictEqual(opens('screen'), ['/media/shot.png']);
+});
+
 // Select mode: several segments of this range chosen and deleted together.
 const pickFill = (message, values) => typeof message === 'function' ? message(values) : message;
 const pickId = (pill) => JSON.stringify([pill.dataset.stream, pill.dataset.key]);
@@ -5846,6 +5993,196 @@ test('a match without an offset opens the turn and promises no passage', async (
   assert.ok(entry.classList.contains('tr-entry-active'));
   assert.equal(entry.querySelector('.tr-msg-fold'), null);
   assert.equal(entry.querySelector('.tr-msg-cut'), null);
+});
+
+// Ten messages, the last with a file in the message it answers, opened from an address.
+const LINKED_FILE = 'f'.repeat(64);
+const linkedTurn = (n) => `conversation_transcript.jsonl#${n}-a`;
+async function openLinkedMessage(link, options = {}) {
+  const seg = { ...conversationSegments()[3], stream: 'import.email' };
+  const text = 'first words here.\n\nthe linked words.';
+  const second = text.indexOf('the linked');
+  const blocks = [{ kind: 'paragraph', start: 0, end: second - 2 }, { kind: 'paragraph', start: second, end: text.length }];
+  const payload = {
+    conversation_items: seg.conversation_items, data_state: { messages: 'analyzed', ...options.data_state },
+    audio_speech: options.audio_speech, md_files: { notes: 'a pier at dusk' },
+    chunks: Array.from({ length: 10 }, (_, n) => ({
+      type: 'transcript', time: '18:31:05', timestamp: n, speaker: 'Mira', text,
+      message: { file: 'conversation_transcript.jsonl', turn_id: linkedTurn(n), author: 'Mira', blocks, sent_at: options.sentAt?.[n],
+        ...(n === 9 ? { reply_to: { author: 'Ada', text: 'see the plan', attachments: [{ name: 'plan.png', item_ref: LINKED_FILE }] } } : {}) },
+    })),
+  };
+  // Bringing a line into view does nothing while its pane is hidden.
+  const scrolled = [];
+  const mockScroll = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function scrollIntoView() {
+    scrolled.push({ el: this, shown: Boolean(this.closest('.tr-tab-pane')?.classList.contains('active') && !this.closest('.tr-msg').hidden) });
+    this.ownerDocument.getElementById('trContent').scrollTop = 777;
+  };
+  const restore = () => { Element.prototype.scrollIntoView = mockScroll; };
+  try {
+    const env = await createEnvironment(`https://journal.example/app/memories/20200115?view=list&from=1080&stream=import.email&${link}#${seg.key}/${options.place?.entry.tab || 'transcript'}${options.moment || ''}`, 'analyzed', false, [seg, recordingAt('184500_300', '18:45', '18:50')], {
+      place: options.place, journalFormat: seededJournalFormat({ 'import.email': 'mail label' }), journalClock: seededJournalClock('America/Denver'),
+    });
+    env.reader = env.doc.getElementById('trContent');
+    const focused = env.doc.activeElement;
+    await env.releasePendingSegmentGets('analyzed', payload);
+    await settle();
+    const all = (what) => env.doc.querySelectorAll(`#tr-tabpanel-transcript ${what}`);
+    return { env, payload, scrolled, restore, focused, all, last: () => all('.tr-msg').at(-1), more: () => all('.tr-entry-more')[0] };
+  } catch (error) {
+    restore();
+    throw error;
+  }
+}
+
+test('a search link brings a message the list holds back into view, once its pane shows', async () => {
+  const at = `turn=${encodeURIComponent(linkedTurn(9))}&at=${'first words here.\n\n'.length + 4}`;
+  const page = await openLinkedMessage(at);
+  try {
+    assert.strictEqual(page.more().getAttribute('aria-expanded'), 'true');
+    assert.ok(!page.last().hidden);
+    assert.ok(page.last().classList.contains('tr-entry-active'));
+    assert.deepStrictEqual(page.scrolled.map(({ el, shown }) => [el === page.last().querySelector('.tr-msg-passage'), shown]), [[true, true]]);
+    assert.ok(page.last().querySelector('.tr-msg-earlier').hidden, 'the words before the passage stay folded');
+    assert.strictEqual(page.env.reader.scrollTop, 777, 'nothing moves the reader after it');
+    assert.strictEqual(page.env.doc.activeElement, page.focused, 'focus stays where it was');
+    assert.ok(page.env.window.location.search.endsWith(at), 'the address keeps the message');
+
+    // Another tab and back is where the owner is now.
+    page.env.doc.querySelectorAll('#trTabs .tr-tab').forEach((tab) => click(tab));
+    openTab(page.env, 'transcript');
+    assert.strictEqual(page.scrolled.length, 1);
+
+    // So is another entry, and this one again from the list.
+    const drawn = async (key) => {
+      await page.env.releasePendingSegmentGets('analyzed', key === '183100_300' ? page.payload : undefined);
+      await settle();
+    };
+    for (const key of ['184500_300', '183100_300']) {
+      click(memoryRows(page.env).find((row) => row.dataset.row.includes(key)));
+      await drawn(key);
+    }
+    assert.strictEqual(page.more().getAttribute('aria-expanded'), 'false');
+    assert.strictEqual(page.scrolled.length, 1);
+    assert.strictEqual(page.env.reader.scrollTop, 0);
+
+    // The browser's own Back to the address follows it again.
+    for (const key of ['184500_300', '183100_300']) {
+      page.env.history.back();
+      await page.env.flushHashchanges();
+      await drawn(key);
+    }
+    assert.ok(!page.last().hidden);
+    assert.strictEqual(page.scrolled.length, 2);
+    assert.ok(page.scrolled[1].shown);
+  } finally {
+    page.restore();
+  }
+});
+
+test('a moment in the address is what it opens at, whatever message it names', async () => {
+  const page = await openLinkedMessage(`turn=${encodeURIComponent(linkedTurn(9))}`, { moment: '/183105', sentAt: { 1: '2020-01-16T01:31:05Z' } });
+  page.restore();
+  assert.ok(page.all('.tr-msg')[1].classList.contains('tr-entry-active'), 'the message sent then is found');
+  assert.ok(page.scrolled.every(({ el }) => !page.last().contains(el)));
+  assert.strictEqual(page.more().getAttribute('aria-expanded'), 'false');
+});
+
+test('a link to a post far down opens its file, in view', async () => {
+  const id = 'e'.repeat(64);
+  const seg = { key: '101600_300', stream: 'import.facebook', start: '10:16', end: '10:21', types: ['markdown'], data_state: { markdown: 'analyzed' } };
+  const scrolled = [];
+  const mockScroll = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this); };
+  try {
+    const env = await createEnvironment(`https://journal.example/app/memories/20200115?stream=import.facebook&item=${id}#${seg.key}/transcript`, 'analyzed', false, [seg]);
+    await env.releasePendingSegmentGets('analyzed', {
+      data_state: seg.data_state,
+      chunks: Array.from({ length: 10 }, (_, n) => ({
+        type: 'markdown', time: '10:16:00', timestamp: n, markdown: `post ${n}`, source_ref: { filename: 'social_transcript.md' },
+        attachments: n === 9 ? [{ name: 'picture', mime: 'image/jpeg', state: 'ready', kind: 'photos', item_ref: id, attachment_id: id }] : [],
+      })),
+    });
+    await settle();
+    const file = env.doc.querySelector('#tr-tabpanel-transcript .tr-msg-doc-link');
+    assert.ok(!file.closest('.tr-entry').hidden);
+    assert.strictEqual(file.getAttribute('aria-expanded'), 'true');
+    assert.strictEqual(scrolled.length, 1);
+    assert.strictEqual(scrolled[0], file);
+  } finally {
+    Element.prototype.scrollIntoView = mockScroll;
+  }
+});
+
+test('a link to a file in a quoted message opens the quote and the file, in view', async () => {
+  const page = await openLinkedMessage(`item=${LINKED_FILE}`);
+  try {
+    const file = page.last().querySelector('.tr-msg-doc-link');
+    assert.ok(!page.last().hidden);
+    assert.strictEqual(page.last().querySelector('.tr-msg-reply').open, true);
+    assert.strictEqual(file.getAttribute('aria-expanded'), 'true');
+    assert.deepStrictEqual(page.scrolled.map(({ el, shown }) => [el === file, shown]), [[true, true]]);
+  } finally {
+    page.restore();
+  }
+});
+
+test('coming back to a linked message moves nothing, and a list closed again stays closed', async () => {
+  const link = `turn=${encodeURIComponent(linkedTurn(9))}`;
+  const first = await openLinkedMessage(link);
+  first.restore();
+  const { state } = first.env.left();
+  assert.strictEqual(state.entry.all, true);
+  for (const all of [true, false]) {
+    const back = await openLinkedMessage(link, { place: { ...state, entry: { ...state.entry, all } } });
+    back.restore();
+    assert.strictEqual(back.scrolled.length, 0);
+    assert.strictEqual(back.more().getAttribute('aria-expanded'), String(all));
+    assert.strictEqual(back.last().hidden, !all);
+    assert.ok(back.last().classList.contains('tr-entry-active'));
+  }
+
+  // Left on a tab with no list to close, the message is still to be found.
+  openTab(first.env, 'md-notes');
+  const elsewhere = first.env.left().state;
+  assert.deepStrictEqual([elsewhere.entry.tab, elsewhere.entry.all], ['md-notes', false]);
+  const back = await openLinkedMessage(link, { place: elsewhere });
+  try {
+    assert.strictEqual(back.all('.tr-msg').length, 0);
+    openTab(back.env, 'transcript');
+    assert.ok(!back.last().hidden);
+    assert.deepStrictEqual(back.scrolled.map(({ shown }) => shown), [true]);
+  } finally {
+    back.restore();
+  }
+});
+
+for (const closed of [false, true]) test(`a linked message drawn again ${closed ? 'stays behind a list the owner closed' : 'stays in view'}`, async () => {
+  const page = await openLinkedMessage(`turn=${encodeURIComponent(linkedTurn(9))}`, {
+    data_state: { audio: 'analyzing' },
+    audio_speech: { schema_version: 1, primary_source_id: 'mic_audio.wav', sources: [samplePendingSource()], retarget_options: [] },
+  });
+  try {
+    if (closed) click(page.more());
+    // In its pane while words are on their way, then with every pane once there are none.
+    const panel = () => page.env.doc.getElementById('tr-tabpanel-transcript');
+    for (const [audio, audio_speech] of [['analyzing', page.payload.audio_speech], ['analyzed', undefined]]) {
+      const drawn = page.last();
+      const pane = panel();
+      const poll = [...page.env.intervals.values()].map((fn) => fn());
+      await page.env.releasePendingSegmentGets('analyzed', { ...page.payload, audio_speech, data_state: { messages: 'analyzed', audio } });
+      await Promise.all(poll);
+      await settle();
+      assert.notStrictEqual(page.last(), drawn, `drawn again, ${audio}`);
+      assert.strictEqual(panel() === pane, audio === 'analyzing', `the pane itself, ${audio}`);
+      assert.strictEqual(page.last().hidden, closed, audio);
+      assert.ok(page.last().classList.contains('tr-entry-active'));
+    }
+    assert.strictEqual(page.scrolled.length, 1);
+  } finally {
+    page.restore();
+  }
 });
 
 test('a conversation the journal cannot place says so, with one reason per code', async () => {
@@ -11314,6 +11651,47 @@ test('one chosen entry is one delete, and what could not be deleted stays chosen
   await settle();
   assert.strictEqual(chosenRows(env).length, 1);
   assert.strictEqual(chosenRows(env)[0].querySelector('.tr-b-note').textContent, TRASH_COPY.notes.busy);
+});
+
+test('one entry picked from the list says its location goes too, opened or not', async () => {
+  const live = { segments: [
+    recordingAt('091000_300', '09:10', '09:15', { holds_location: true }),
+    recordingAt('094000_300', '09:40', '09:45'), PLACE,
+  ] };
+  const row = (env, key) => memoryRows(env).find((item) => item.dataset.row?.includes(key));
+  const goes = async (env) => {
+    const listed = () => env.doc.querySelectorAll('.tr-delete-segment-list li').map((li) => li.textContent);
+    const move = listed();
+    click(env.doc.getElementById('trDeleteSegmentModalErase'));
+    await settle();
+    assert.deepStrictEqual(listed(), move, 'erasing names the same');
+    click(env.doc.getElementById('trDeleteSegmentModalClose'));
+    return move;
+  };
+  const picked = async (...keys) => {
+    const env = await memoriesOf(live, '?view=list&from=540');
+    env.press('.tr-b-select');
+    keys.forEach((key) => click(row(env, key)));
+    env.press('.tr-b-remove');
+    return goes(env);
+  };
+  const { location } = TRASH_COPY.parts;
+  const unopened = await picked('091000_300');
+  assert.ok(unopened.includes(location), unopened.join());
+  assert.ok(unopened.includes(TRASH_COPY.parts.audio), unopened.join());
+  assert.ok((await picked('091000_300', '094000_300')).includes(location));
+  assert.ok(!(await picked('094000_300')).includes(location));
+  assert.deepStrictEqual(await picked('092500_0'), [location]);
+
+  const env = await memoriesOf(live, '?view=list&from=540');
+  click(row(env, '091000_300'));
+  await env.releasePendingSegmentGets('analyzed', { data_state: { audio: 'analyzed' }, holds_location: true });
+  click(env.doc.getElementById('trDeleteBtn'));
+  assert.deepStrictEqual(await goes(env), unopened);
+  env.press('.tr-b-select');
+  click(row(env, '094000_300'));
+  env.press('.tr-b-remove');
+  assert.ok(!(await goes(env)).includes(location), 'what another entry holds is not this one\'s');
 });
 
 test('entries being chosen are chosen again on the way back, and one deleted meanwhile is not', async () => {

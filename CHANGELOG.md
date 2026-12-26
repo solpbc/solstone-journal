@@ -89,6 +89,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `solstone journal setup --skip-models` could still set up the model for local thinking. now it leaves that alone, as `--skip-brain` does.
 - when you set up your journal in the browser, if you chose local thinking and pressed continue while your journal was still checking its computer, it could save another choice, such as "decide later", without saying so. now it waits for the check, then saves what you chose. if its computer can't run local thinking, you can choose something else.
 - on linux, if an update was cut off partway, for example because the power went out, running the install command again could say it was done when it wasn't. now running it again finishes the update.
+- on the memories view, when you choose one entry in the list and delete it, the question now says when a location goes with it. before, it said so only if you'd opened the entry or chosen several.
+- on the memories view, going from one screen recording to the next in the large picture now shows the moment given above it. before, it could show another moment of that recording.
+- on the memories view, a picture on an entry's screen tab still opens after you've looked at another tab, such as audio. before, pressing it did nothing.
+- on the memories view, a search result now opens at the message it found. before, a message further down a long conversation stayed hidden until you chose to show the rest. a file attached to such a message, opened from the items view, is shown too.
 
 ## [2.0.122] - 2026-12-26
 

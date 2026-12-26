@@ -3307,6 +3307,11 @@
     // its line shows. The moment stays in the address while that recording is
     // open, and its line is cued once, without playing.
     let linkedMoment = null;
+    // The address can also name a message, or a file in one: 'new' until the pane
+    // that holds it has brought it into view, then 'shown', so a pane drawn again
+    // shows it too. Choosing another entry or closing a list ends it, though the
+    // address still names it. The browser's Back to it follows it again.
+    let linkedMessage = null;
     // What the owner had open here when another view took the page, until the
     // entry and the day it belongs to are drawn again.
     let left = ctx.place?.entry || null;
@@ -3428,6 +3433,7 @@
         && previous.key === seg.key
         && previous.stream === seg.stream
       );
+      if (updateHash) linkedMessage = null;
       if (updateHash) {
         const tab = requestedTabId || (samePair && activeTab ? activeTab : defaultTabForSegment(seg));
         // Choosing another recording leaves the linked moment behind.
@@ -3498,7 +3504,6 @@
     let segmentData = null;
     let currentVideoFiles = {}; // screen jsonl filename -> video URL mapping
     let currentImageFiles = {}; // raw image filename -> image URL mapping
-    let groupEntriesByIdx = new Map();
     let activeTab = null;
     let inFlightSegmentRequest = null;
     // Loads the open segment again, when its last read failed.
@@ -4160,6 +4165,11 @@
         if (browser) browser.scrollToEntry(linkedMoment.reveal.entry);
         else linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
         linkedMoment.reveal = null;
+      }
+      if (linkedMessage === 'new' && pane._linked) {
+        linkedMessage = 'shown';
+        // The shell puts a kept place back where it was.
+        if (!left) pane._linked.scrollIntoView({ block: 'start' });
       }
       if (tabId !== 'screen') putEntryBack(pane, tabId);
       // A cached pane is not re-rendered, so restore the count it reported.
@@ -7753,24 +7763,37 @@
           selectSegment(other);
         });
       });
+    }
+
+    // Opens the file and marks the message the address names, and answers what to
+    // bring into view. The list is already cut to its first entries, and the pane can
+    // still be hidden.
+    function openLinked(targetEl) {
+      const reveal = entry => {
+        // A list left closed is found closed.
+        if (left && !left.all) linkedMessage = null;
+        if (linkedMessage) revealBoundedEntry(targetEl, entry);
+      };
+      let target = null;
       const linkedId = new URLSearchParams(window.location.search).get('item');
       if (linkedId && /^[0-9a-f]{64}$/.test(linkedId)) {
         const button = [...targetEl.querySelectorAll('.tr-msg-doc-link')].find(el => el.dataset.itemRef === linkedId);
         if (button) {
           const quote = button.closest('details');
           if (quote) quote.open = true;
-          revealBoundedEntry(targetEl, button.closest('.tr-msg, .tr-entry'));
+          reveal(button.closest('.tr-msg, .tr-entry'));
           openMessageAttachment(button);
-          button.scrollIntoView?.({ block: 'nearest' });
+          target = button;
         }
       }
       const passage = linkedPassage();
-      if (!passage) return;
-      const entry = [...targetEl.querySelectorAll('.tr-msg[data-turn-id]')].find(el => el.dataset.turnId === passage.turn);
-      if (!entry) return;
-      revealBoundedEntry(targetEl, entry);
-      entry.classList.add('tr-entry-active');
-      (entry.querySelector('.tr-msg-passage') || entry).scrollIntoView?.({ block: 'start' });
+      const entry = passage && [...targetEl.querySelectorAll('.tr-msg[data-turn-id]')].find(el => el.dataset.turnId === passage.turn);
+      if (entry) {
+        reveal(entry);
+        entry.classList.add('tr-entry-active');
+        target = entry.querySelector('.tr-msg-passage') || entry;
+      }
+      return target;
     }
 
     function formatLegacyAudioPlayerHtml(data) {
@@ -8813,8 +8836,10 @@
         && Object.keys(currentVideoFiles).length === 0
         && Object.keys(currentImageFiles).length === 0;
 
-      // Build flat list of all screen and image frames for modal navigation
-      allScreenFrames = chunks.filter(c => c.type === 'screen' || c.type === 'image');
+      // Build flat list of all screen and image frames for modal navigation. This
+      // pane stays when another is drawn, so its controls keep this one.
+      const paneFrames = chunks.filter(c => c.type === 'screen' || c.type === 'image');
+      allScreenFrames = paneFrames;
       currentFrameIndex = -1;
 
       const granolaNotes = data.granola && showAudio ? renderGranolaContext(data.granola) : '';
@@ -8943,7 +8968,7 @@
 
       // Group sequential basic screen frames together
       const displayItems = textOnlyScreen ? spoken : groupBasicScreenFrames(spoken);
-      groupEntriesByIdx = new Map();
+      const groupEntriesByIdx = new Map();
       setPaneEntryCount(targetEl, displayItems.length);
       targetEl._speechBaseTimestamp = chunks[0]?.timestamp || 0;
       targetEl._activeAudioEntry = null;
@@ -9092,6 +9117,7 @@
       attachSpeakerPickerHandlers(bodyContainer);
       trimHeadingMilliseconds(bodyContainer);
       boundEntryList(bodyContainer);
+      targetEl._linked = openLinked(bodyContainer);
       if (browser) browser.indexMinutes(bodyContainer, revealBoundedEntry);
       collapseLongPreBlocks(bodyContainer);
       // A pre inside a closed disclosure has no measurable height, so re-check
@@ -9209,7 +9235,7 @@
           thumb.addEventListener('click', (e) => {
             e.stopPropagation();
             const frameIdx = parseInt(entry.dataset.frameIdx, 10);
-            if (!isNaN(frameIdx)) openImageModal(frameIdx);
+            if (!isNaN(frameIdx)) openImageModal(frameIdx, paneFrames);
           });
         }
       });
@@ -9244,7 +9270,7 @@
       targetEl.querySelectorAll('.tr-group-item').forEach(item => {
         item.addEventListener('click', () => {
           const frameIdx = parseInt(item.dataset.frameIdx, 10);
-          if (!isNaN(frameIdx)) openImageModal(frameIdx);
+          if (!isNaN(frameIdx)) openImageModal(frameIdx, paneFrames);
         });
         item.addEventListener('keydown', e => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -9792,6 +9818,7 @@
           ? window.JournalI18n.render('journal.window.transcripts.visible.text.show.fewer.entries')
           : window.JournalI18n.render('journal.window.transcripts.entries.show.remaining', transcriptCount('remaining', rest.length));
         if (expanded) collapseLongPreBlocks(targetEl);
+        else linkedMessage = null;
       });
       list.insertAdjacentElement('afterend', more);
     }
@@ -9858,8 +9885,8 @@
       };
     }
 
-    function openImageModal(frameIndex) {
-      if (frameIndex < 0 || frameIndex >= allScreenFrames.length) return;
+    function openImageModal(frameIndex, paneFrames = allScreenFrames) {
+      if (frameIndex < 0 || frameIndex >= paneFrames.length) return;
       closeOpenImageModal?.();
 
       currentFrameIndex = frameIndex;
@@ -9867,7 +9894,7 @@
       const prevOverflow = document.body.style.overflow;
       const openSegment = selectedSegment;
       const viewerRead = new AbortController();
-      const frames = allScreenFrames.map(chunk => viewerFrame(
+      const frames = paneFrames.map(chunk => viewerFrame(
         chunk,
         { image_files: currentImageFiles, video_files: currentVideoFiles },
         openSegment
@@ -9957,6 +9984,9 @@
         if (frame.image) {
           frameCapture.drawStill(canvas, frame.image, { objects });
         } else if (frame.video && frameId) {
+          // A neighbour's frames were never read here, and the open recording's
+          // times go when it is drawn again.
+          frameCapture.noteFrameTime(frame.video, frameId, f.source_ref?.offset);
           frameCapture.drawFull(canvas, frame.video, frameId, {
             boxCoords,
             participants,
@@ -10057,7 +10087,7 @@
         }
         if (newIndex >= 0 && newIndex < frames.length) {
           index = newIndex;
-          currentFrameIndex = frames[index].seg === openSegment ? allScreenFrames.indexOf(frames[index].chunk) : -1;
+          currentFrameIndex = frames[index].seg === openSegment ? paneFrames.indexOf(frames[index].chunk) : -1;
           updateModalContent();
           modal.querySelector('.tr-modal-close')?.focus();
         }
@@ -10772,6 +10802,7 @@
           const seg = linkedSegment(segKey);
           if (seg) {
             linkMoment(seg, moment);
+            linkedMessage = moment ? null : 'new';
             // selectSegment recenters the detail zoom range when needed.
             selectSegment(seg, false, tabIdFromHash);
           } else {
@@ -11326,6 +11357,7 @@
           && selectedSegment.key === seg.key
           && selectedSegment.stream === seg.stream;
         if (samePair && segmentData && activeTab) wantedTab = tabToOpen(wantedTab, segmentData);
+        if (!samePair) linkedMessage = moment ? null : 'new';
         // Another moment of the recording already open is a place of its own:
         // load it again so its line is cued.
         // Coming back to a moment from another recording cues it again.
@@ -11738,6 +11770,10 @@
       return { audio, screen, transcript: true };
     }
 
+    // The day's list says which entries hold a location, and so does the read of
+    // the one that is open.
+    const holdsLocation = seg => Boolean((browser && seg.holds_location) || (isOpenSegment(seg) && segmentData?.holds_location));
+
     function segmentParts(segs, holdsLoc) {
       const recorded = segs.filter(seg => !seg.locationRow);
       const kinds = recorded.map((seg) => segmentKinds(seg) || { audio: true, screen: true, transcript: true });
@@ -11871,7 +11907,6 @@
       const isLocRow = Boolean(seg.locationRow);
       // What the page knows of a segment's files is the open segment's alone.
       const ownData = isOpenSegment(seg) ? segmentData : null;
-      const holdsLoc = Boolean(ownData?.holds_location);
       const erasing = step === 'erase';
 
       const isGlowSeg = isGlowSegment(seg);
@@ -11893,7 +11928,7 @@
       meta.append(streamName, deleteDialogElement('span', null, ' · '), dayName);
       if (!isDateOnlyImport(seg)) meta.append(deleteDialogElement('span', null, ' · '), timeName);
 
-      const parts = isLocRow ? ['location'] : segmentParts([seg], holdsLoc);
+      const parts = isLocRow ? ['location'] : segmentParts([seg], holdsLocation(seg));
       const list = deleteDialogElement('ul', 'tr-delete-segment-list');
       parts.forEach(part => list.append(deleteDialogElement('li', null, TRASH_COPY.parts[part] || part)));
 
@@ -12816,7 +12851,6 @@
       frameCapture.clear();
       allScreenFrames = [];
       currentFrameIndex = -1;
-      groupEntriesByIdx.clear();
 
       // Stop and clear audio player reference and transient retarget state
       stopAllAudioIn(panel);
@@ -13041,8 +13075,7 @@
       });
       if (segs.length > 5) shown.append(deleteDialogElement('li', 'trash-set-more', renderTranscriptCopy(copy.more, { n: segs.length - 5 })));
 
-      const holdsLoc = segs.some((seg) => (browser && seg.holds_location) || (isOpenSegment(seg) && segmentData?.holds_location));
-      const parts = segmentParts(segs, holdsLoc);
+      const parts = segmentParts(segs, segs.some(holdsLocation));
       const list = deleteDialogElement('ul', 'tr-delete-segment-list');
       parts.forEach((part) => list.append(deleteDialogElement('li', null, TRASH_COPY.parts[part] || part)));
 
