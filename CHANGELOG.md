@@ -139,6 +139,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in dark mode, the map view's zoom buttons are no longer bright white, and the share screen no longer has a pale glow around it. hints inside empty fields are easier to read.
 - in dark mode, the folder you chose on the entities view now stands out, and an item in the side rail changes shade as you press it.
 - on the memories view, dragging from the side rail or the edge of the screen could slide an open entry away and leave the page blank. now it stays put.
+- on the memories view in a short window, such as on a phone held sideways, swiping past the end of the list or the hours now scrolls the page down to the "same time all week" button. before, you had to swipe somewhere else on the page to reach it.
 - on the items view, opening a recording in the memories view now shows what was said. before, it could open on a description of your screen.
 - until its story is written, an experience can have a title taken from one of its activities. that title now ends at a sentence or a comma where it can, and shows "…" when it's cut short. before, it stopped after eight words, sometimes in the middle of a name.
 - on the map view, a day's photos are now on one card with the total. before, photos from two libraries made two cards.
