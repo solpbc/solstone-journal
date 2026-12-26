@@ -3269,7 +3269,7 @@ journal.window.items.reader.open.photo.day = abrir este dia
 
 journal.window.items.reader.screen.text = texto nesta captura de tela
 
-journal.window.items.reader.truncated = este item é grande, então só a primeira parte é mostrada aqui. abra-o na visualização lembranças para ver o resto.
+journal.window.items.reader.truncated = este item é grande, então só a primeira parte é mostrada aqui. abra-o na página de lembranças para ver o resto.
 
 journal.window.items.response.error.invalid.item = esse endereço de item não foi reconhecido.
 

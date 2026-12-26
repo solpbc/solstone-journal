@@ -400,7 +400,7 @@ pub const SENSE_HELP: &str = concat!(
     "                    [--reprocess {screen,audio,image,all}] [--segment SEGMENT]\n",
     "                    [--stream STREAM] [--dry-run] [-v] [-d]\n",
     "\n",
-    "Unified observe file processor\n",
+    "process incoming files or files from a specific day\n",
     "\n",
     "options:\n",
     "  -h, --help            show this help message and exit\n",

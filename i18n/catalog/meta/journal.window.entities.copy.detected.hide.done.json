@@ -1,6 +1,6 @@
 {
   "description": "Entities display table ENT_DETECTED_HIDE_DONE in the journal's entities view.",
-  "context": "Journal window, entities view. Entities display table ENT_DETECTED_HIDE_DONE.",
+  "context": "Journal window, entities view. Confirmation after hiding a name in a facet. The first slot is the entity name and the second is the facet name. The name can refer to a person of any gender or to something other than a person. Avoid gender agreement with the name.",
   "bundles": [
     "journal-window"
   ],

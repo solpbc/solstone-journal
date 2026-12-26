@@ -568,7 +568,7 @@ journal.cli.segment.move.fail.ambiguous = { $quantity ->
 
 journal.cli.segment.move.fail.events = paso 2, reescritura de eventos inconsistente tras mover: { $detail }
 
-journal.cli.segment.move.fail.health.marker = paso 6, actualización del marcador de estado inconsistente tras el traslado: { $detail }
+journal.cli.segment.move.fail.health.marker = paso 6, actualización del marcador de estado inconsistente tras mover: { $detail }
 
 journal.cli.segment.move.fail.search = paso 5, actualización de búsqueda inconsistente tras mover: no se pudo poner en cola: { $error }
 
@@ -610,7 +610,7 @@ journal.cli.segment.move.plan.successor = sucesor por parchear: { $path }
 
 journal.cli.segment.move.plan.tail = sucesor por parchear: (ninguno - final del flujo)
 
-journal.cli.segment.move.running = Trasladando el segmento...
+journal.cli.segment.move.running = Moviendo el segmento...
 
 journal.cli.segment.move.same = El origen y el destino son el mismo
 

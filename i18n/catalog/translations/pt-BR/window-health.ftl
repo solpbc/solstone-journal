@@ -1666,7 +1666,7 @@ journal.window.health.speech.packs.explanation.offline = o computador do seu di�
 
 journal.window.health.speech.packs.explanation.offline.zero.saved = o computador do seu diário não conseguiu conectar a updates.solstone.app. ele vai tentar novamente automaticamente.
 
-journal.window.health.speech.packs.explanation.suppressed = { $language } foi removido ou cancelado para este diário. instale-o nas configurações de transcrição ou mude o idioma das gravações que aguardam na visualização lembranças.
+journal.window.health.speech.packs.explanation.suppressed = { $language } foi removido ou cancelado para este diário. instale-o nas configurações de transcrição ou mude o idioma das gravações que aguardam na página de lembranças.
 
 journal.window.health.speech.packs.explanation.unknown = não foi possível ler o estado local de { $language } agora.
 

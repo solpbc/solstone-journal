@@ -1,6 +1,6 @@
 {
   "description": "facets accessible in the journal's stats view.",
-  "context": "Journal window, stats view. facets accessible.",
+  "context": "Journal window, stats view. Accessible label for counts by facet. Each chart shows up to 30 of the most recent days with activity. Days without activity do not count, so the dates can span more than 30 calendar days.",
   "bundles": [
     "journal-window"
   ],

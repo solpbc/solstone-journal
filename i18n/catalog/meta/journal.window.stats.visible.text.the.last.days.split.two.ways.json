@@ -1,6 +1,6 @@
 {
   "description": "Visible text in the journal's stats view.",
-  "context": "Journal window, stats view. Visible text.",
+  "context": "Journal window, stats view. Introduction to the charts by facet and by kind. Each chart shows up to 30 of the most recent days with activity. Days without activity do not count, so the dates can span more than 30 calendar days.",
   "bundles": [
     "journal-window"
   ],

@@ -2103,7 +2103,7 @@ journal.cli.setup.narrate.prior.incomplete.hint = เมื่อรันอี
 
 journal.cli.setup.narrate.prior.incomplete.item = { $indent }- { $name } (ไม่สำเร็จ)
 
-journal.cli.setup.narrate.sol.keeps.journal = solstone บน Mac เครื่องนี้เก็บ journal นี้อยู่แล้ว การตั้งค่าจึงไม่ได้ติดตั้งตัวเรียกเบื้องหลัง{ $line_break }รัน solstone journal doctor หากพบสิ่งผิดปกติ
+journal.cli.setup.narrate.sol.keeps.journal = solstone บน Mac เครื่องนี้เก็บ journal นี้อยู่แล้ว การตั้งค่าครั้งแรกจึงไม่ได้ติดตั้งตัวเรียกเบื้องหลัง{ $line_break }รัน solstone journal doctor หากพบสิ่งผิดปกติ
 
 journal.cli.setup.narrate.step.failed = solstone journal setup: { $name } ไม่สำเร็จ: { $message }
 

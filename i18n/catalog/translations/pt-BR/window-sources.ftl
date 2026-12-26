@@ -366,7 +366,7 @@ journal.window.sources.bluesky.fact.since = desde { $date }
 
 journal.window.sources.bluesky.footer.edits = edições em uma publicação ou artigo que já está no seu diário atualizam o item aqui. itens excluídos ou desfeitos no Bluesky ou no servidor da sua conta continuam no seu diário depois de importados.
 
-journal.window.sources.bluesky.footer.trash = para excluir uma publicação, um artigo ou uma ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
+journal.window.sources.bluesky.footer.trash = para excluir uma publicação, um artigo ou uma ação do seu diário, abra o item no dia dele na página de lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
 
 journal.window.sources.bluesky.kind.article = artigos do Standard.site
 
@@ -1551,7 +1551,7 @@ journal.window.sources.email.steady.boundary1 = excluir no Gmail uma mensagem qu
 
 journal.window.sources.email.steady.boundary2 = as mensagens que você exclui dentro do seu diário vão para a lixeira do diário e não voltam numa sincronização futura.
 
-journal.window.sources.email.steady.boundary3 = para mover um e-mail para a lixeira, abra-o na visualização lembranças e exclua.
+journal.window.sources.email.steady.boundary3 = para mover um e-mail para a lixeira, abra-o na página de lembranças e exclua.
 
 journal.window.sources.email.steady.check.started = verificando se há mensagens novas no Gmail.
 
@@ -2717,7 +2717,7 @@ journal.window.sources.photos.picker.empty = não há fotos neste mês.
 
 journal.window.sources.photos.picker.heading = fotos no seu diário
 
-journal.window.sources.photos.picker.intro = selecione uma ou mais fotos para mover para a lixeira do seu diário. você também pode excluir qualquer foto a partir do dia dela na visualização lembranças.
+journal.window.sources.photos.picker.intro = selecione uma ou mais fotos para mover para a lixeira do seu diário. você também pode excluir qualquer foto a partir do dia dela na página de lembranças.
 
 journal.window.sources.photos.picker.load.more = carregar mais
 

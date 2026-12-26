@@ -654,7 +654,7 @@ journal.window.entities.detected.hidden.reappeared.open = apri { $matched_name }
 
 journal.window.entities.detected.hide.action = nascondi { $entity_name } in { $facet_name }
 
-journal.window.entities.detected.hide.done = { $entity_name } è nascosto in { $facet_name }.
+journal.window.entities.detected.hide.done = il nome { $entity_name } è nascosto in { $facet_name }.
 
 journal.window.entities.detected.hide.failed = non è stato possibile nascondere { $entity_name }. niente è cambiato.
 

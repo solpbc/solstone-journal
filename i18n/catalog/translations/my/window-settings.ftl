@@ -586,7 +586,7 @@ journal.window.settings.config.detail.unknown.section = မသိသော အ�
 
 journal.window.settings.consent.facet.delete.copy.back.back = နောက်သို့
 
-journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ငန်းတစ်ခုက ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ဆောင်မှုတစ်ခုက ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = ဤကဏ္ဍကို ဖျက်
 
@@ -682,7 +682,7 @@ journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.afte
 
 journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = ယင်းနောက် ဤအရာကို ပြန်ယူ၍ မရပါ။
 
-journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = အခြားလုပ်ငန်းတစ်ခုက ဤအရာကို ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = အခြားလုပ်ဆောင်မှုတစ်ခုက ဤအရာကို ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.settings.consent.trash.copy.cancel.cancel = ပယ်ဖျက်
 

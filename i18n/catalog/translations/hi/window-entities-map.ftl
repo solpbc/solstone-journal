@@ -724,7 +724,7 @@ journal.window.entities.detected.hidden.reappeared.open = { $matched_name } ख�
 
 journal.window.entities.detected.hide.action = { $facet_name } में { $entity_name } छिपाएँ
 
-journal.window.entities.detected.hide.done = { $entity_name } अब { $facet_name } में छिपा है।
+journal.window.entities.detected.hide.done = { $entity_name } को अब { $facet_name } में छिपाया गया है।
 
 journal.window.entities.detected.hide.failed = { $entity_name } छिपाया नहीं जा सका। कोई बदलाव नहीं हुआ।
 

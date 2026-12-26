@@ -1,6 +1,6 @@
 {
   "description": "Banner heading when viewing a hidden entity.",
-  "context": "Journal window, entities view. Hero banner heading for a hidden entity.",
+  "context": "Journal window, entities view. Heading for a hidden entity. The name can refer to a person of any gender or to something other than a person. Avoid gender agreement with the name.",
   "bundles": [
     "journal-window"
   ],

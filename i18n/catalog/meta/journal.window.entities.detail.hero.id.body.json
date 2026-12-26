@@ -1,6 +1,6 @@
 {
   "description": "Lead-in text before the review-group link in the ID-like entity banner.",
-  "context": "Journal window, entities view. Hero banner text followed immediately by the 'review the group' action button.",
+  "context": "Journal window, entities view. The sentence continues on an inline button after a space. Its label (journal.window.entities.visible.text.review.the.group) completes the second choice. Read the two translations together.",
   "bundles": [
     "journal-window"
   ],

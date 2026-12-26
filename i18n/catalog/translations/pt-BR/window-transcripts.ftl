@@ -991,7 +991,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = um lugar oculto fica
 
 journal.window.map.visible.text.a.place.is.a.spot.your = um lugar é um ponto em que o seu celular informou uma visita, ou em que houve uma estadia, em duas datas diferentes, perto o bastante para ser um mesmo ponto. uma localização aproximada nunca cria um lugar.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = um lugar dura enquanto durar um segmento de onde ele veio. exclua esses segmentos na visualização lembranças e o lugar, e o nome dele, também somem.
+journal.window.map.visible.text.a.place.lasts.as.long.as = um lugar dura enquanto durar um segmento de onde ele veio. exclua esses segmentos na página de lembranças e o lugar, e o nome dele, também somem.
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = um lugar começa a partir de visitas ou estadias em duas ou mais datas, todas a até 50 m umas das outras e a mais de 100 m de qualquer outro lugar. as posteriores, a até 50 m dele, passam a fazer parte dele. uma estadia ou visita com margem de erro acima de 50 m nunca cria um lugar nem entra em um.
 
@@ -1011,7 +1011,7 @@ journal.window.map.visible.text.days.with.a.stop = dias com parada
 
 journal.window.map.visible.text.each.area.is.about.km.across = cada área tem cerca de 1 km de extensão e reúne as paradas dentro dela: as visitas informadas pelo seu celular e as estadias calculadas pelo seu diário.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = todo item acima abre na visualização lembranças, onde você exclui os segmentos dele como qualquer outro. um segmento excluído sai da página de mapa e da busca.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = todo item acima abre na página de lembranças, onde você exclui os segmentos dele como qualquer outro. um segmento excluído sai da página de mapa e da busca.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = barras preenchidas são visitas informadas pelo seu celular; barras contornadas são estadias calculadas pelo seu diário. todas as leituras estão na página de cada dia.
 
@@ -1071,7 +1071,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = não há mapa de ruas.
 
 journal.window.map.visible.text.there.s.no.street.map.the = não há mapa de ruas. os nomes são os que vieram com o seu diário ou que você baixou, e nada é pedido a nenhum serviço de mapas.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = para remover uma visita ou estadia, abra o dia dela e exclua as entradas dela na visualização lembranças. um lugar dura enquanto durar uma visita ou estadia nele.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = para remover uma visita ou estadia, abra o dia dela e exclua as entradas dela na página de lembranças. um lugar dura enquanto durar uma visita ou estadia nele.
 
 journal.window.map.visible.text.what.you.call.a.place.a = o que você usa para chamar um lugar, um nome ou casa ou trabalho, é usado na busca e pelo próprio pensamento do seu diário, e um agente que pode ver transcrições de todo o seu diário pode ler isso.
 
@@ -1145,7 +1145,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = margem de erro
 
 journal.window.map.window.explanation.no.named.town.nearby = nenhuma cidade com nome por perto
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = abra na visualização lembranças para ver ou excluir
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = abra na página de lembranças para ver ou excluir
 
 journal.window.map.window.explanation.the.area.with.the.most.days = a área com mais dias
 

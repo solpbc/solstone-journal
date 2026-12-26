@@ -4528,7 +4528,7 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = uso: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = uso: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = uso: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Procesador unificado de archivos de observe{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Procesa archivos de un día específico (formato { "YYYYMMDD" }) en lugar de quedarse a la espera de archivos nuevos{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Máximo de trabajos simultáneos de descripción de pantalla al usar { "--day" } (predeterminado: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Elimina las salidas de pantalla o de audio existentes cuyos originales siguen aquí y vuelve a procesar (requiere { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filtra por un segmento específico (formato { "HHMMSS_LEN" }, requiere { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filtra por un flujo específico (requiere { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Muestra lo que se procesaría (o se eliminaría con { "--reprocess" }) sin hacer cambios{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Activa el registro de depuración{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = uso: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }procesar los archivos que llegan o los de un día específico{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }muestra este mensaje de ayuda y sale{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Procesa archivos de un día específico (formato { "YYYYMMDD" }) en lugar de quedarse a la espera de archivos nuevos{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Máximo de trabajos simultáneos de descripción de pantalla al usar { "--day" } (predeterminado: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Elimina las salidas de pantalla o de audio existentes cuyos originales siguen aquí y vuelve a procesar (requiere { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filtra por un segmento específico (formato { "HHMMSS_LEN" }, requiere { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filtra por un flujo específico (requiere { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Muestra lo que se procesaría (o se eliminaría con { "--reprocess" }) sin hacer cambios{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Activa la salida detallada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Activa el registro de depuración{ "\u000a" }
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }Con { "--reprocess" } { "{screen,audio}" }, termina lo que todavía no tiene texto ni descripciones y conserva el resto
 
@@ -9722,7 +9722,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e616d626967756f7573 
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e6576656e7473 = paso 2, reescritura de eventos inconsistente tras mover: { $detail }
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e6865616c74682e6d61726b6572 = paso 6, actualización del marcador de estado inconsistente tras el traslado: { $detail }
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e6865616c74682e6d61726b6572 = paso 6, actualización del marcador de estado inconsistente tras mover: { $detail }
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e736561726368 = paso 5, actualización de búsqueda inconsistente tras mover: no se pudo poner en cola: { $error }
 
@@ -9772,7 +9772,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e706c616e2e737563636573736f72 
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e706c616e2e7461696c = sucesor por parchear: (ninguno - final del flujo)
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e72756e6e696e67 = Trasladando el segmento...
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e72756e6e696e67 = Moviendo el segmento...
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e73616d65 = El origen y el destino son el mismo
 
