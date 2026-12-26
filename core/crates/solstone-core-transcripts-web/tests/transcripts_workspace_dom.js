@@ -221,11 +221,12 @@ class Element {
   play() { this._playing = true; }
   pause() { this._playing = false; }
   load() { this._loadCalls = (this._loadCalls || 0) + 1; }
-  getContext() {
+  getContext(kind) {
+    if (this._ctx2d && kind === '2d') return this._ctx2d;
     return {
       drawImage() {}, fillRect() {}, strokeRect() {}, fillText() {}, clearRect() {},
-      beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {},
-      roundRect() {}, save() {}, restore() {}, translate() {}, scale() {},
+      beginPath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, stroke() {}, arc() {}, fill() {},
+      roundRect() {}, save() {}, restore() {}, translate() {}, scale() {}, setLineDash() {},
       measureText() { return { width: 10 }; },
     };
   }
@@ -642,33 +643,8 @@ function seededJournalClock(tz) {
 const apiSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/api.js'), 'utf8');
 const drawerSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/drawer.js'), 'utf8');
 
-function createTranscriptsDOM(options = {}) {
+function createTranscriptsDOM() {
   const doc = new Document();
-
-  // The page's key, as workspace.html lays it out: one item per kind, hidden
-  // until the day draws that kind.
-  const legend = doc.createElement('div');
-  legend.id = 'trLegend';
-  for (const kind of ['audio', 'screen', 'both', 'glow', 'markdown', 'social', 'browser', 'image', 'sleep', 'workout']) {
-    const item = doc.createElement('span');
-    item.setAttribute('data-legend-kind', kind);
-    item.hidden = true;
-    legend.appendChild(item);
-  }
-  doc.body.appendChild(legend);
-
-  const socialFilter = doc.createElement('div');
-  socialFilter.id = 'trSocialFilter';
-  socialFilter.hidden = true;
-  for (const mode of ['all', 'writing', 'reactions']) {
-    const btn = doc.createElement('button');
-    btn.type = 'button';
-    btn.className = 'tr-social-chip';
-    btn.setAttribute('data-social-filter', mode);
-    btn.setAttribute('aria-pressed', mode === 'all' ? 'true' : 'false');
-    socialFilter.appendChild(btn);
-  }
-  doc.body.appendChild(socialFilter);
 
   const latest = doc.createElement('p');
   latest.id = 'trDayLatest';
@@ -680,90 +656,48 @@ function createTranscriptsDOM(options = {}) {
   waitingSpeech.hidden = true;
   doc.body.appendChild(waitingSpeech);
 
-  const card = doc.createElement('div');
-  card.className = 'tr-card';
-  doc.body.appendChild(card);
+  const dayZones = doc.createElement('p');
+  dayZones.id = 'trDayZones';
+  dayZones.hidden = true;
+  doc.body.appendChild(dayZones);
 
-  const timeline = doc.createElement('div');
-  timeline.id = 'trTimeline';
-  timeline.clientHeight = options.timelineClientHeight !== undefined ? options.timelineClientHeight : 800;
-  timeline.clientWidth = 1000;
-  doc.body.appendChild(timeline);
-
-  const grid = doc.createElement('div');
-  grid.id = 'trGrid';
-  timeline.appendChild(grid);
-
-  const labels = doc.createElement('div');
-  labels.id = 'trLabels';
-  timeline.appendChild(labels);
-
-  const segmentsLane = doc.createElement('div');
-  segmentsLane.id = 'trSegments';
-  timeline.appendChild(segmentsLane);
-
-  const bodyEventsLane = doc.createElement('div');
-  bodyEventsLane.id = 'trBodyEvents';
-  timeline.appendChild(bodyEventsLane);
-
-  const selWrap = doc.createElement('div');
-  selWrap.id = 'trSelWrap';
-  const sel = doc.createElement('div');
-  sel.className = 'tr-sel';
-  const handleStart = doc.createElement('div');
-  handleStart.setAttribute('data-handle', 'start');
-  const handleEnd = doc.createElement('div');
-  handleEnd.setAttribute('data-handle', 'end');
-  sel.appendChild(handleStart);
-  sel.appendChild(handleEnd);
-  selWrap.appendChild(sel);
-  timeline.appendChild(selWrap);
-
-  const zoom = doc.createElement('div');
-  zoom.id = 'trZoom';
-  zoom.clientHeight = options.zoomClientHeight !== undefined ? options.zoomClientHeight : 800;
-  zoom.clientWidth = 1000;
-  doc.body.appendChild(zoom);
-
-  const zoomStreams = doc.createElement('div');
-  zoomStreams.id = 'trZoomStreams';
-  zoom.appendChild(zoomStreams);
-
-  const zoomGrid = doc.createElement('div');
-  zoomGrid.id = 'trZoomGrid';
-  zoom.appendChild(zoomGrid);
-
-  const zoomLabels = doc.createElement('div');
-  zoomLabels.id = 'trZoomLabels';
-  zoom.appendChild(zoomLabels);
-
-  const zoomSegments = doc.createElement('div');
-  zoomSegments.id = 'trZoomSegments';
-  zoom.appendChild(zoomSegments);
   const dayHead = doc.createElement('div');
   dayHead.className = 'tr-day-head';
   doc.body.appendChild(dayHead);
 
-  const segmentPicker = doc.createElement('select');
-  segmentPicker.id = 'trSegmentPicker';
-  doc.body.appendChild(segmentPicker);
+  const card = doc.createElement('div');
+  card.className = 'tr-card tr-wrap tr-browsing';
+  doc.body.appendChild(card);
+
+  const browse = doc.createElement('section');
+  browse.id = 'trBrowse';
+  card.appendChild(browse);
+
+  const content = doc.createElement('div');
+  content.id = 'trContent';
+  card.appendChild(content);
+
+  const browseNav = doc.createElement('div');
+  browseNav.id = 'trBrowseNav';
+  browseNav.hidden = true;
+  content.appendChild(browseNav);
 
   const titleEl = doc.createElement('div');
   titleEl.className = 'tr-title';
-  doc.body.appendChild(titleEl);
+  content.appendChild(titleEl);
 
   const copyStreamBtn = doc.createElement('button');
   copyStreamBtn.id = 'trCopyStreamBtn';
   copyStreamBtn.setAttribute('aria-label', 'copy stream id');
-  doc.body.appendChild(copyStreamBtn);
+  content.appendChild(copyStreamBtn);
 
   const toast = doc.createElement('div');
   toast.id = 'trToast';
-  doc.body.appendChild(toast);
+  content.appendChild(toast);
 
   const rangeText = doc.createElement('div');
   rangeText.id = 'trRangeText';
-  doc.body.appendChild(rangeText);
+  content.appendChild(rangeText);
 
   const momentBar = doc.createElement('nav');
   momentBar.id = 'trMomentBar';
@@ -781,22 +715,26 @@ function createTranscriptsDOM(options = {}) {
   momentBar.appendChild(momentPrev);
   momentBar.appendChild(momentPos);
   momentBar.appendChild(momentNext);
-  doc.body.appendChild(momentBar);
+  content.appendChild(momentBar);
 
   const tabsContainer = doc.createElement('div');
   tabsContainer.id = 'trTabs';
-  doc.body.appendChild(tabsContainer);
+  content.appendChild(tabsContainer);
 
   const panel = doc.createElement('div');
   panel.id = 'trPanel';
-  panel.innerHTML = '<div class="surface-state surface-state--empty" data-day-invitation="true"></div>';
-  doc.body.appendChild(panel);
+  content.appendChild(panel);
+
+  const browseNearby = doc.createElement('div');
+  browseNearby.id = 'trBrowseNearby';
+  browseNearby.hidden = true;
+  content.appendChild(browseNearby);
 
   const damagedNotice = doc.createElement('div');
   damagedNotice.id = 'trDamagedNotice';
   damagedNotice.className = 'tr-damaged-notice';
   damagedNotice.hidden = true;
-  doc.body.appendChild(damagedNotice);
+  content.appendChild(damagedNotice);
 
   const warningNotice = doc.createElement('div');
   warningNotice.id = 'trWarningNotice';
@@ -812,11 +750,11 @@ function createTranscriptsDOM(options = {}) {
   warningDetails.id = 'trWarningDetails';
   warningNotice.appendChild(warningSummary);
   warningNotice.appendChild(warningDetails);
-  doc.body.appendChild(warningNotice);
+  content.appendChild(warningNotice);
 
   const deleteBtn = doc.createElement('button');
   deleteBtn.id = 'trDeleteBtn';
-  doc.body.appendChild(deleteBtn);
+  content.appendChild(deleteBtn);
 
   const bodyPanel = doc.createElement('div');
   bodyPanel.id = 'trBodyPanel';
@@ -858,33 +796,6 @@ function createTranscriptsDOM(options = {}) {
   modalPart('button', 'trDeleteSegmentModalEraseConfirm', eraseFoot);
   doc.body.appendChild(deleteSegmentModal);
 
-  // Select mode, as workspace.html lays it out: the header's select button, and
-  // the panel with its strip and list that stands in for the transcript.
-  const content = doc.createElement('div');
-  content.id = 'trContent';
-  card.classList.add('tr-wrap');
-  modalPart('section', 'trBrowse', card, true);
-  modalPart('div', 'trBrowseNav', content, true);
-  modalPart('div', 'trBrowseNearby', content, true);
-  doc.body.appendChild(content);
-  modalPart('button', 'trSelectBtn', doc.body, true);
-  if (options.stretchButton) modalPart('button', 'trStretchBtn', doc.body, true);
-  const pickPanel = modalPart('div', 'trPickPanel', doc.body, true);
-  const pickBar = modalPart('div', 'trPickBar', pickPanel);
-  const pickIdle = modalPart('div', 'trPickIdle', pickBar);
-  modalPart('input', 'trPickAll', pickIdle);
-  modalPart('span', 'trPickAllLabel', pickIdle);
-  modalPart('button', 'trPickDoneIdle', pickIdle);
-  const pickSome = modalPart('div', 'trPickSome', pickBar, true);
-  modalPart('span', 'trPickCount', pickSome);
-  modalPart('button', 'trPickDelete', pickSome);
-  modalPart('button', 'trPickDoneSome', pickSome);
-  modalPart('div', 'trPickList', pickPanel);
-
-  const initialEmptyIcon = doc.createElement('div');
-  initialEmptyIcon.id = 'trInitialEmptyIcon';
-  doc.body.appendChild(initialEmptyIcon);
-
   return doc;
 }
 
@@ -896,7 +807,7 @@ class MockStorage {
 }
 
 async function createEnvironment(
-  initialUrl = 'https://journal.example/app/transcripts/20200115?ref=keep',
+  initialUrl = 'https://journal.example/app/transcripts/20200115?ref=keep&view=list',
   initialAudioState = 'analyzed',
   ignoreSegmentAbort = false,
   segments = null,
@@ -908,6 +819,40 @@ async function createEnvironment(
   const intervals = new Map();
   const returns = new Set();
   let nextIntervalId = 1;
+
+  let darkMode = Boolean(options.darkMode);
+  const mediaQueries = new Map();
+  const getThemeTokens = () => (darkMode
+    ? { '--cream-bright': '#1C1915', '--ink-faint': '#9C9282', '--ink-soft': '#C9BFB0' }
+    : { '--cream-bright': '#FEFCF8', '--ink-faint': '#6E6453', '--ink-soft': '#5B5246' });
+  const matchMedia = (query) => {
+    let mql = mediaQueries.get(query);
+    if (!mql) {
+      const listeners = [];
+      mql = {
+        media: query,
+        get matches() { return query.includes('prefers-color-scheme: dark') ? darkMode : false; },
+        addEventListener(type, fn) { if (type === 'change') listeners.push(fn); },
+        removeEventListener(type, fn) {
+          if (type === 'change') {
+            const idx = listeners.indexOf(fn);
+            if (idx >= 0) listeners.splice(idx, 1);
+          }
+        },
+        dispatchEvent(event) {
+          for (const fn of [...listeners]) fn.call(mql, event);
+        },
+        _listeners: listeners,
+      };
+      mediaQueries.set(query, mql);
+    }
+    return mql;
+  };
+  const setDarkMode = (on) => {
+    darkMode = Boolean(on);
+    const mql = mediaQueries.get('(prefers-color-scheme: dark)');
+    if (mql) mql.dispatchEvent({ type: 'change', matches: darkMode, media: mql.media });
+  };
 
   const windowListeners = {};
   const windowObj = { createViewReady: () => () => {}, crypto,
@@ -975,15 +920,26 @@ async function createEnvironment(
     { key: '115500_300', stream: 'room', start: '11:55', end: '12:00', types: ['audio'], data_state: { audio: 'analyzed' } },
     { key: '114500_300', stream: 'desk', start: '11:45', end: '11:50', types: ['audio'], data_state: { audio: 'analyzed' } },
   ];
-  const daySegments = segments !== null && segments !== undefined ? segments : defaultSegments;
+  const daySegments = [
+    ...(segments !== null && segments !== undefined ? segments : defaultSegments),
+    ...((options.locationSegments || []).map((seg) => ({
+      location_only: true,
+      timing: 'moment',
+      types: [],
+      end: seg.end || seg.start,
+      ...seg,
+    }))),
+  ];
 
   const dayPayload = {
     audio: options.audioRanges || [{ start: '00:30', end: '23:30', streams: ['room', 'desk'], state: 'analyzed' }],
     screen: options.screenRanges || [],
+    photo_groups: options.photoGroups || [],
     segments: daySegments,
   };
-
-  const pendingLocationGets = [];
+  const deletedSegmentKeys = new Set();
+  const trashIdToSegKeys = new Map();
+  const segIdentityKey = (stream, key) => `${stream}\0${key}`;
 
   const posts = [];
   const originalsAsked = [];
@@ -1008,6 +964,22 @@ async function createEnvironment(
         : options.postResponse ? options.postResponse(record) : { status: 200, body: { ok: true, asked: true } };
       return Promise.resolve(reply).then((resolved) => {
         if (resolved === 'unanswered') throw new TypeError('Failed to fetch');
+        if (!options.dayAnswer && resolved.status < 400 && resolved.body) {
+          if (urlStr.endsWith('/app/transcripts/api/segments/delete') && Array.isArray(resolved.body.done)) {
+            for (const entry of resolved.body.done) {
+              if (!entry?.segment) continue;
+              const idKey = segIdentityKey(entry.segment.stream, entry.segment.key);
+              deletedSegmentKeys.add(idKey);
+              if (entry.trash?.id) trashIdToSegKeys.set(entry.trash.id, [idKey]);
+            }
+          } else if (urlStr === '/app/settings/api/trash/recover' && Array.isArray(resolved.body.done)) {
+            for (const trashId of resolved.body.done) {
+              for (const idKey of (trashIdToSegKeys.get(trashId) || [])) {
+                deletedSegmentKeys.delete(idKey);
+              }
+            }
+          }
+        }
         return { ok: resolved.status < 400, status: resolved.status, json: async () => resolved.body };
       });
     }
@@ -1033,54 +1005,15 @@ async function createEnvironment(
         : { status: 200, body: { success: true, deleted: urlStr.split('/').pop(), trash: { id: 'trash_' + deleteIdCounter, erase_at: '2020-01-22T09:00:00Z' } } };
       return Promise.resolve(reply).then((resolved) => {
         if (resolved === 'unanswered') throw new TypeError('Failed to fetch');
+        if (!options.dayAnswer && resolved.status < 400 && resolved.body?.success === true) {
+          const match = /\/app\/transcripts\/api\/segment\/[^/]+\/([^/]+)\/([^/?#]+)$/.exec(urlStr);
+          if (match) {
+            const idKey = segIdentityKey(decodeURIComponent(match[1]), decodeURIComponent(match[2]));
+            deletedSegmentKeys.add(idKey);
+            if (resolved.body.trash?.id) trashIdToSegKeys.set(resolved.body.trash.id, [idKey]);
+          }
+        }
         return { ok: resolved.status < 400, status: resolved.status, json: async () => resolved.body };
-      });
-    }
-
-    if (urlStr.startsWith('/app/transcripts/api/location/')) {
-      const mode = options.locationMode ?? 'ok';
-      if (mode === 'reject') {
-        return Promise.reject(new Error('Location fetch rejected'));
-      }
-      if (mode === 'non_ok') {
-        return Promise.resolve({
-          ok: false,
-          status: 500,
-          json: async () => ({ error: 'internal error' }),
-        });
-      }
-      if (mode === 'empty_object') {
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          json: async () => ({}),
-        });
-      }
-      if (mode === 'deferred') {
-        let resolveDeferred;
-        let rejectDeferred;
-        const promise = new Promise((resolve, reject) => {
-          resolveDeferred = resolve;
-          rejectDeferred = reject;
-        });
-        pendingLocationGets.push({
-          resolve: (segs = (options.locationSegments || [])) => {
-            resolveDeferred({
-              ok: true,
-              status: 200,
-              json: async () => ({ segments: segs }),
-            });
-          },
-          reject: (err = new Error('Deferred location rejected')) => {
-            rejectDeferred(err);
-          },
-        });
-        return promise;
-      }
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: async () => ({ segments: options.locationSegments || [] }),
       });
     }
 
@@ -1095,48 +1028,41 @@ async function createEnvironment(
       }));
       return Promise.resolve(items).then(value => ({ ok: true, status: 200, json: async () => ({ items: value }) }));
     }
-    if (urlStr.includes('/app/transcripts/api/day/') || urlStr.includes('/api/browser/day/')) {
+    if (urlStr.includes('/api/browser/day/')) {
+      const livePayload = () => ({
+        ...dayPayload,
+        segments: dayPayload.segments.filter((s) => !deletedSegmentKeys.has(segIdentityKey(s.stream, s.key))),
+      });
       if (options.dayReject) {
         return Promise.reject(new Error('Day fetch rejected'));
       }
       if (options.dayHold) {
-        return options.dayHold.then(() => ({ ok: true, status: 200, json: async () => dayPayload }));
+        return options.dayHold.then(() => ({ ok: true, status: 200, json: async () => livePayload() }));
       }
       if (options.dayAnswer) {
-        return options.dayAnswer(urlStr, dayPayload, signal);
+        return options.dayAnswer(urlStr, livePayload(), signal);
       }
       return Promise.resolve({
         ok: true,
         status: 200,
-        json: async () => dayPayload,
+        json: async () => livePayload(),
       });
     }
 
-    if (urlStr.includes('/app/transcripts/api/ranges/')) {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: async () => ({ audio: dayPayload.audio, screen: [] }),
-      });
-    }
-
-    if (urlStr.includes('/app/body/api/window') && options.bodyWindow) {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: async () => options.bodyWindow,
-      });
+    if (urlStr.includes('/app/body/api/window')) {
+      if (options.bodyWindowReject) {
+        return Promise.reject(new Error('Body window rejected'));
+      }
+      if (options.bodyWindow) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => options.bodyWindow,
+        });
+      }
     }
 
     if (urlStr.includes('/app/transcripts/api/segment/') && urlStr.includes('/body-window')) {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: async () => ({ has_data: false }),
-      });
-    }
-
-    if (urlStr.includes('/app/transcripts/api/day/') && urlStr.includes('/body-window')) {
       return Promise.resolve({
         ok: true,
         status: 200,
@@ -1252,17 +1178,6 @@ async function createEnvironment(
     });
   };
 
-  const resizeObserverCallbacks = [];
-  class MockResizeObserver {
-    constructor(cb) {
-      this.cb = cb;
-      resizeObserverCallbacks.push(cb);
-    }
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-
   class MockMutationObserver {
     constructor(cb) { this.cb = cb; }
     observe() {}
@@ -1276,21 +1191,41 @@ async function createEnvironment(
     info: () => {},
   };
 
+  windowObj.matchMedia = matchMedia;
   const sandbox = {
     window: windowObj,
     document: doc,
     history,
     location: windowObj.location,
+    matchMedia,
     fetch: async (...args) => {
       const response = await mockFetch(...args);
-      return new Response(JSON.stringify(await response.json()), { status: response.status || 200 });
+      const status = response.status || 200;
+      const ok = response.ok !== undefined ? response.ok : (status >= 200 && status < 300);
+      const headers = response.headers instanceof Headers
+        ? response.headers
+        : new Headers(response.headers || { 'content-type': 'application/json' });
+      const url = response.url || (typeof args[0] === 'string' ? args[0] : String(args[0]?.url || ''));
+      const wrap = () => ({
+        ok,
+        status,
+        statusText: response.statusText || '',
+        headers,
+        redirected: !!response.redirected,
+        url,
+        json: () => Promise.resolve(response.json()).then(body => (body === undefined ? undefined : JSON.parse(JSON.stringify(body)))),
+        text: () => (typeof response.text === 'function'
+          ? response.text()
+          : Promise.resolve(response.json()).then(body => (body === undefined ? '' : JSON.stringify(body)))),
+        clone: () => wrap(),
+      });
+      return wrap();
     },
     URL,
     URLSearchParams,
     TextEncoder,
     TextDecoder,
     AbortController,
-    ResizeObserver: MockResizeObserver,
     MutationObserver: MockMutationObserver,
     navigator: options.navigator || {},
     setTimeout,
@@ -1303,7 +1238,22 @@ async function createEnvironment(
     clearInterval: (id) => intervals.delete(id),
     requestAnimationFrame: (callback) => setTimeout(callback, 0),
     // No desktop app around this page, so nothing is kept free at its top.
-    getComputedStyle: () => ({ scrollPaddingTop: '0px' }),
+    getComputedStyle: () => ({
+      scrollPaddingTop: '0px',
+      paddingLeft: '0px',
+      paddingRight: '0px',
+      getPropertyValue: (prop) => getThemeTokens()[prop] || '',
+    }),
+    Image: options.Image || class MockImage {
+      constructor() { this.naturalWidth = 640; this.naturalHeight = 360; }
+      decode() { return Promise.resolve(); }
+    },
+    MediaError: {
+      MEDIA_ERR_ABORTED: 1,
+      MEDIA_ERR_NETWORK: 2,
+      MEDIA_ERR_DECODE: 3,
+      MEDIA_ERR_SRC_NOT_SUPPORTED: 4,
+    },
     crypto,
     Headers,
     Date,
@@ -1321,7 +1271,7 @@ async function createEnvironment(
     TypeError,
     Error,
     Infinity,
-    console: silentConsole,
+    console: options.console || silentConsole,
     encodeURIComponent,
     IntersectionObserver: class {
       constructor(fn) { this.fn = fn; }
@@ -1352,7 +1302,7 @@ async function createEnvironment(
     throw new Error('browser window.confirm must not be called');
   };
 
-  for (const name of ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'ResizeObserver', 'MutationObserver', 'IntersectionObserver']) {
+  for (const name of ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'MutationObserver', 'IntersectionObserver', 'matchMedia', 'getComputedStyle', 'Image']) {
     if (windowObj[name] === undefined) windowObj[name] = sandbox[name];
   }
   const context = vm.createContext(sandbox);
@@ -1405,7 +1355,6 @@ async function createEnvironment(
     intervals,
     returned: () => Promise.all([...returns].map((fn) => fn())),
     segmentGetRequests,
-    pendingLocationGets,
     posts,
     originalsAsked,
     deletes,
@@ -1414,15 +1363,10 @@ async function createEnvironment(
     context,
     requested,
     windowListeners,
-    resizeObserverCallbacks,
-    timelineResizeObserver: resizeObserverCallbacks[0],
-    zoomResizeObserver: resizeObserverCallbacks[1],
+    setDarkMode,
+    mediaQueries,
     flushHashchanges: async () => {
       await new Promise((r) => setTimeout(r, 0));
-    },
-    releasePendingLocationGets: async (segs) => {
-      pendingLocationGets.forEach((req) => req.resolve(segs));
-      await new Promise((r) => setTimeout(r, 10));
     },
     releasePendingSegmentGets: async (audioState, payloadOverride) => {
       segmentGetRequests.forEach((req) => req.resolve(audioState, payloadOverride));
@@ -1433,8 +1377,27 @@ async function createEnvironment(
   return environment;
 }
 
-function getZoomPills(doc) {
-  return doc.querySelectorAll('#trZoomSegments .tr-zoom-pill');
+function getBrowseRows(doc) {
+  return doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row');
+}
+
+function rowPair(row) {
+  const [stream, key] = JSON.parse(row.dataset.row);
+  return { stream, key };
+}
+
+function findBrowseRow(doc, stream, key = null) {
+  return getBrowseRows(doc).find((row) => {
+    const pair = rowPair(row);
+    return pair.stream === stream && (key === null || pair.key === key);
+  });
+}
+
+function browseRowKeys(doc) {
+  return getBrowseRows(doc).map((row) => {
+    const { stream, key } = rowPair(row);
+    return `${stream}:${key}`;
+  });
 }
 
 function getActiveTab(doc) {
@@ -1473,9 +1436,9 @@ test('purchase details stay off the wire until opened, and a late answer cannot 
     transactions: async () => rowsRead() === 1 ? rows : new Promise(resolve => { release = resolve; }),
   });
   const rowsRead = () => env.requested.filter(url => url.endsWith('/transactions')).length;
-  const pill = getZoomPills(env.doc).find(p => p.dataset.stream === purchase.stream);
-  assert.ok(pill.title.includes('time unknown') && !pill.title.includes('12:00'),pill.title);
-  pill.dispatchEvent({type:'click'});
+  const purchaseRow = findBrowseRow(env.doc, purchase.stream, purchase.key);
+  assert.ok(purchaseRow);
+  purchaseRow.dispatchEvent({type:'click'});
   await env.releasePendingSegmentGets('pending', {
     transaction: {summary:null, timing:'date_only'}, data_state: {transaction:'pending'},
   });
@@ -1505,7 +1468,7 @@ test('purchase details stay off the wire until opened, and a late answer cannot 
   await toggle(false);
   await toggle(true);
   assert.equal(rowsRead(),2);
-  getZoomPills(env.doc).find(p => p.dataset.stream === other.stream).dispatchEvent({type:'click'});
+  findBrowseRow(env.doc, other.stream, other.key).dispatchEvent({type:'click'});
   release(rows);
   await env.releasePendingSegmentGets();
   assert.ok(!details.textContent.includes('4.7500 USD'));
@@ -1516,7 +1479,7 @@ function test(name, fn) {
   tests.push({ name, fn });
 }
 
-test('filed entries leave the timed rail and stay reachable by picker and history', async () => {
+test('filed entries stay out of timed rows and stay reachable from untimed list and history', async () => {
   const note = {
     key: '021500_300', stream: 'import.text', start: '02:15', end: '02:20',
     types: ['markdown'], data_state: { markdown: 'analyzed' },
@@ -1530,21 +1493,15 @@ test('filed entries leave the timed rail and stay reachable by picker and histor
     postResponse: () => ({ status: 200, body: { imports: [] } }),
     journalFormat: seededJournalFormat({ room: 'room' }),
   });
-  assert.deepStrictEqual(getZoomPills(env.doc).map(pill => pill.dataset.key), [timed.key]);
-  assert.equal(env.doc.querySelectorAll('#trSegments .tr-seg-markdown').length, 0);
-  const noteButton = env.doc.querySelector('.tr-day-imports button');
-  assert.ok(noteButton);
+  const untimedRows = env.doc.querySelectorAll('.tr-b-untimed .tr-b-row');
+  const timedRows = getBrowseRows(env.doc).filter((row) => !row.closest('.tr-b-untimed'));
+  assert.deepStrictEqual(timedRows.map((row) => rowPair(row).key), [timed.key]);
+  assert.deepStrictEqual(untimedRows.map((row) => rowPair(row).key), [note.key]);
+  const noteButton = untimedRows[0];
   const date = env.window.JournalFormat.filedDay('20200115');
-  assert.ok(noteButton.textContent.includes(date));
   assert.ok(!noteButton.textContent.includes(note.start));
-  const picker = env.doc.getElementById('trSegmentPicker');
-  const option = picker.querySelectorAll('option').find(option => option.value.includes(note.key));
-  assert.ok(option);
-  assert.ok(option.textContent.includes(date));
-  assert.ok(!option.textContent.includes(note.start));
 
-  picker.value = option.value;
-  picker.dispatchEvent({ type: 'change' });
+  noteButton.dispatchEvent({ type: 'click' });
   const content = {
     item: note.item,
     data_state: { markdown: 'analyzed' },
@@ -1565,14 +1522,14 @@ test('filed entries leave the timed rail and stay reachable by picker and histor
 
   env.history.back();
   await env.flushHashchanges();
-  assert.ok(env.doc.querySelector('.tr-day-imports button'));
+  assert.ok(env.doc.querySelector('.tr-b-untimed .tr-b-row'));
   env.history.forward();
   await env.flushHashchanges();
   await env.releasePendingSegmentGets('analyzed', content);
   assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').innerHTML.includes('this is the note body'));
 });
 
-test('computer activity reads as one line, and an unreadable image is marked in the day strip', async () => {
+test('computer activity reads as one line, and an unreadable image is marked on its row', async () => {
   const work = {
     key: '115000_300', stream: 'desk', start: '11:50', end: '11:55',
     types: ['desktop_activity', 'image'], data_state: { desktop_activity: 'analyzed', image: 'failed_final' },
@@ -1581,10 +1538,10 @@ test('computer activity reads as one line, and an unreadable image is marked in 
     postResponse: () => ({ status: 200, body: { imports: [] } }),
     journalFormat: seededJournalFormat({ desk: 'desk' }),
   });
-  assert.ok(env.doc.querySelector('#trSegments .tr-seg-image.tr-seg-failed'));
-  const picker = env.doc.getElementById('trSegmentPicker');
-  picker.value = picker.querySelectorAll('option').find(option => option.value.includes(work.key)).value;
-  picker.dispatchEvent({ type: 'change' });
+  const row = findBrowseRow(env.doc, work.stream, work.key);
+  assert.ok(row);
+  assert.ok(row.textContent.includes(env.window.JournalI18n.render('journal.window.transcripts.analysis.state.failed.other')));
+  row.dispatchEvent({ type: 'click' });
   const terminal = { kind: 'terminal', exe: 'vim', cwd: '/srv/work/garden <b>', pane_title: 'notes.md' };
   await env.releasePendingSegmentGets('analyzed', {
     data_state: work.data_state,
@@ -1646,31 +1603,30 @@ test('every registered DashboardImportItem renders cleanly in transcripts and un
   streamLabels['import.proto_guard'] = 'PROTO-FALLBACK';
   streamSays['import.proto_guard'] = { what: null, imported: true };
 
-  const env = await createEnvironment(undefined, 'analyzed', false, [...segments, ...unknownSegs], {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=480&span=120', 'analyzed', false, [...segments, ...unknownSegs], {
     postResponse: () => ({ status: 200, body: { imports: [] } }),
     journalFormat: seededJournalFormat(streamLabels, streamSays),
   });
 
-  const dayButtons = env.doc.querySelectorAll('.tr-day-imports button');
-  assert.ok(dayButtons.length > 0, 'date-only imports render in .tr-day-imports');
-  for (const btn of dayButtons) {
-    const strong = btn.querySelector('strong');
-    assert.ok(strong && strong.textContent.trim().length > 0, `blank .tr-day-imports button label: ${btn.innerHTML}`);
+  const allRows = getBrowseRows(env.doc);
+  assert.ok(allRows.length > 0, 'imports render in #trBrowse');
+  for (const row of allRows) {
+    assert.ok(row.textContent.trim().length > 0, `blank browse row label: ${row.innerHTML}`);
   }
-  const picker = env.doc.getElementById('trSegmentPicker');
-  const options = picker.querySelectorAll('option');
+  const untimedRows = env.doc.querySelectorAll('.tr-b-untimed .tr-b-row');
+  assert.ok(untimedRows.length > 0, 'date-only imports render in .tr-b-untimed');
 
   const seenNoteLabels = new Set();
   for (const seg of segments) {
     const expectedLabel = env.window.JournalFormat.importItem(seg.item);
     assert.ok(expectedLabel && expectedLabel.trim().length > 0, `empty importItem label for ${JSON.stringify(seg.item)}`);
-    const opt = options.find((o) => o.value.includes(seg.key));
-    assert.ok(opt, `missing picker option for ${seg.key} (${seg.item.source})`);
-    assert.ok(opt.textContent.includes(expectedLabel), `picker option missing ${expectedLabel}: ${opt.textContent}`);
+    const row = allRows.find((r) => rowPair(r).key === seg.key);
+    assert.ok(row, `missing browse row for ${seg.key} (${seg.item.source})`);
+    assert.ok(row.textContent.includes(expectedLabel), `row missing ${expectedLabel}: ${row.textContent}`);
     if (seg.item.kind === 'notes') {
       assert.ok(
-        dayButtons.some((btn) => btn.querySelector('strong')?.textContent === expectedLabel),
-        `missing .tr-day-imports button for ${expectedLabel}`
+        untimedRows.some((btn) => btn.textContent.includes(expectedLabel)),
+        `missing untimed row for ${expectedLabel}`
       );
       seenNoteLabels.add(expectedLabel);
     }
@@ -1678,22 +1634,20 @@ test('every registered DashboardImportItem renders cleanly in transcripts and un
   const registeredNoteCount = registeredImportItems.filter((item) => item.kind === 'notes').length;
   assert.strictEqual(seenNoteLabels.size, registeredNoteCount, 'distinct note sources must render distinct labels');
 
-  // Verify fallback buttons and tab label for unknown/prototype sources.
+  // Verify fallback rows and tab label for unknown/prototype sources.
   assert.ok(
-    dayButtons.some((btn) => btn.querySelector('strong')?.textContent === 'FUTURE-FALLBACK'),
-    'unknown item.source falls back to stream label in .tr-day-imports'
+    untimedRows.some((btn) => btn.textContent.includes('FUTURE-FALLBACK')),
+    'unknown item.source falls back to stream label in untimed rows'
   );
   assert.ok(
-    dayButtons.some((btn) => btn.querySelector('strong')?.textContent === 'PROTO-FALLBACK'),
-    'prototype item.source falls back to stream label in .tr-day-imports'
+    untimedRows.some((btn) => btn.textContent.includes('PROTO-FALLBACK')),
+    'prototype item.source falls back to stream label in untimed rows'
   );
 
   // Select one of the 6 new importers (day_one) and one unknown-source segment and verify tab/reader rendering.
   const dayOneSeg = segments.find((seg) => seg.item.source === 'day_one');
   assert.ok(dayOneSeg, 'day_one must be in registered items');
-  const dayOneOpt = options.find((o) => o.value.includes(dayOneSeg.key));
-  picker.value = dayOneOpt.value;
-  picker.dispatchEvent({ type: 'change' });
+  findBrowseRow(env.doc, dayOneSeg.stream, dayOneSeg.key).dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     item: dayOneSeg.item,
     data_state: { markdown: 'analyzed', audio: 'analyzed' },
@@ -1702,9 +1656,7 @@ test('every registered DashboardImportItem renders cleanly in transcripts and un
   const dayOneTab = env.doc.querySelector('#tr-tab-transcript');
   assert.strictEqual(dayOneTab.textContent, env.window.JournalFormat.importItem(dayOneSeg.item));
 
-  const unknownOpt = options.find((o) => o.value.includes(unknownSegs[0].key));
-  picker.value = unknownOpt.value;
-  picker.dispatchEvent({ type: 'change' });
+  findBrowseRow(env.doc, unknownSegs[0].stream, unknownSegs[0].key).dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     item: unknownSegs[0].item,
     data_state: { markdown: 'analyzed', audio: 'analyzed' },
@@ -1717,44 +1669,25 @@ test('every registered DashboardImportItem renders cleanly in transcripts and un
   );
 });
 
-test('segment picker selects the right stream and follows browser back', async () => {
-  const env = await createEnvironment();
-  const picker = env.doc.getElementById('trSegmentPicker');
-  const pills = getZoomPills(env.doc);
-  const baseline = env.history.length;
-  for (const pill of [pills[0], pills[2]]) {
-    picker.value = JSON.stringify([pill.dataset.stream, pill.dataset.key]);
-    picker.dispatchEvent({ type: 'change' });
-    await env.releasePendingSegmentGets();
-    assert.ok(env.window.location.search.includes('stream=' + pill.dataset.stream));
-    assert.ok(env.window.location.hash.includes(pill.dataset.key));
-  }
-  assert.strictEqual(env.history.length, baseline + 2);
-  env.history.back();
-  await env.flushHashchanges();
-  await env.releasePendingSegmentGets();
-  assert.strictEqual(picker.value, JSON.stringify([pills[0].dataset.stream, pills[0].dataset.key]));
-});
-
-// 1. Post-load length is the baseline. Click A's pill (first 114500_300), release the segment GET.
-// Click B's pill (115500_300), release. Length is baseline+2. back, flush hashchange, release:
+// 1. Post-load length is the baseline. Click A's row (114500_300 room), release the segment GET.
+// Click B's row (115500_300 room), release. Length is baseline+2. back, flush hashchange, release:
 // A selected (visible, hash key 114500_300, search contains stream=room). back again, flush hashchange:
-// not visible, no aria-selected="true" tab, location is /app/transcripts/20200115?ref=keep with empty hash.
+// not visible, no aria-selected="true" tab, location is /app/transcripts/20200115 with ref=keep and empty hash.
 // forward, flush hashchange, release: A selected again.
 test('case 1: selection pushes history and navigating back reaches day view', async () => {
   const env = await createEnvironment();
   const baseline = env.history.length;
 
-  const pills = getZoomPills(env.doc);
-  assert.strictEqual(pills.length, 3);
-  const pillA = pills[0]; // first 114500_300 (room)
-  const pillB = pills[1]; // 115500_300 (room)
+  const rows = getBrowseRows(env.doc);
+  assert.strictEqual(rows.length, 3);
+  const rowA = findBrowseRow(env.doc, 'room', '114500_300');
+  const rowB = findBrowseRow(env.doc, 'room', '115500_300');
 
-  pillA.dispatchEvent({ type: 'click' });
+  rowA.dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.strictEqual(env.history.length, baseline + 1);
 
-  pillB.dispatchEvent({ type: 'click' });
+  rowB.dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.strictEqual(env.history.length, baseline + 2);
 
@@ -1771,7 +1704,8 @@ test('case 1: selection pushes history and navigating back reaches day view', as
   const selectedTab = env.doc.querySelector('#trTabs .tr-tab[aria-selected="true"]');
   assert.strictEqual(selectedTab, null);
   assert.strictEqual(env.window.location.pathname, '/app/transcripts/20200115');
-  assert.strictEqual(env.window.location.search, '?ref=keep');
+  assert.strictEqual(new URLSearchParams(env.window.location.search).get('ref'), 'keep');
+  assert.strictEqual(new URLSearchParams(env.window.location.search).get('stream'), null);
   assert.strictEqual(env.window.location.hash, '');
 
   env.history.forward();
@@ -1781,9 +1715,6 @@ test('case 1: selection pushes history and navigating back reaches day view', as
   assert.ok(env.window.location.hash.startsWith('#114500_300'));
 });
 
-// 2. Click A, release. Click the audio tab. Click B, release. back, flush hashchange while
-// the segment GET is still pending (exactly one new segment GET so far), then release.
-// Active tab is audio, not transcript.
 test('body context counts what a segment holds and never states a value', async () => {
   const bodyWindow = {
     has_data: true,
@@ -1802,7 +1733,7 @@ test('body context counts what a segment holds and never states a value', async 
     steps: { label: '1,234 steps' },
   };
   const env = await createEnvironment(undefined, 'analyzed', false, null, { bodyWindow });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     chunks: [{ type: 'audio', time: '11:45', text: 'hello', timestamp: 0 }],
   });
@@ -1819,7 +1750,7 @@ test('a missing original in the trash carries the way to the trash', async () =>
   const removal = (inTrash) => ({ audio: 'AUDIO-REASON', screen: null, audio_in_trash: inTrash, screen_in_trash: false });
   for (const inTrash of [true, false]) {
     const notice = await createEnvironment(undefined, 'analyzed', false);
-    getZoomPills(notice.doc)[0].dispatchEvent({ type: 'click' });
+    findBrowseRow(notice.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
     await notice.releasePendingSegmentGets('analyzed', {
       chunks: [{ type: 'audio', time: '11:45', text: 'hello', timestamp: 0 }],
       media_purged: { audio: true, screen: false },
@@ -1831,7 +1762,7 @@ test('a missing original in the trash carries the way to the trash', async () =>
     assert.strictEqual(line.includes('href="/app/settings#trash"'), inTrash, line);
 
     const empty = await createEnvironment(undefined, 'analyzed', false);
-    getZoomPills(empty.doc)[0].dispatchEvent({ type: 'click' });
+    findBrowseRow(empty.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
     await empty.releasePendingSegmentGets('purged', {
       chunks: [],
       data_state: { audio: 'purged' },
@@ -1853,9 +1784,7 @@ const BODY_SEGMENTS = [
 
 async function bodyCard(bodyWindow) {
   const env = await createEnvironment(undefined, 'analyzed', false, BODY_SEGMENTS, { bodyWindow });
-  const picker = env.doc.getElementById('trSegmentPicker');
-  picker.value = JSON.stringify(['import.apple_health', '090000_3600']);
-  picker.dispatchEvent({ type: 'change' });
+  findBrowseRow(env.doc, 'import.apple_health', '090000_3600').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { chunks: [] });
   return env.doc.querySelector('#tr-tabpanel-transcript').innerHTML;
 }
@@ -1908,7 +1837,7 @@ async function shotEnvironment(text, markdown) {
   const env = await createEnvironment(undefined, 'analyzed', false, SHOT_SEGMENTS, { journalFormat: shotFormat() });
   // Keep the rendered text in its own element, so the stand-in DOM can read it.
   env.window.AppServices.renderMarkdown = (source) => `<div class="md">${String(source ?? '')}</div>`;
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     data_state: { screen: text === 'searchable' ? 'analyzed' : 'pending' },
     chunks: [shotChunk(text, markdown)],
@@ -1920,7 +1849,7 @@ async function shotEnvironment(text, markdown) {
 test('a screenshot says for itself where its text stands, with no second card or line', async () => {
   for (const [text, state] of [['waiting', 'pending'], ['no_processing', 'pending'], ['unreadable', 'failed_final']]) {
     const env = await createEnvironment(undefined, 'analyzed', false, SHOT_SEGMENTS, { journalFormat: shotFormat() });
-    click(getZoomPills(env.doc)[0]);
+    click(getBrowseRows(env.doc)[0]);
     await env.releasePendingSegmentGets(state, {
       data_state: { screen: state },
       chunks: [shotChunk(text)],
@@ -1937,16 +1866,13 @@ test('a screenshot says for itself where its text stands, with no second card or
   }
 });
 
-test('a screenshot pill names one moment, not a stretch', async () => {
+test('a screenshot row names one moment, not a stretch', async () => {
   const env = await createEnvironment(undefined, 'analyzed', false, SHOT_SEGMENTS, { journalFormat: shotFormat() });
-  const pill = getZoomPills(env.doc)[0];
-  assert.ok(pill.classList.contains('tr-zoom-pill-shot'), pill.className);
-  assert.ok(pill.getAttribute('aria-label').includes('11:47'), pill.getAttribute('aria-label'));
-  assert.ok(!pill.getAttribute('aria-label').includes('11:48'), pill.getAttribute('aria-label'));
-  assert.ok(!pill.title.includes('11:48'), pill.title);
-  const option = env.doc.querySelectorAll('#trSegmentPicker option').find((item) => String(item.value).includes('114715_1'));
-  assert.ok(option, 'the picker lists the screenshot');
-  assert.ok(!option.textContent.includes('11:48'), option.textContent);
+  const row = getBrowseRows(env.doc)[0];
+  assert.ok(row.textContent.includes('11:47'), row.textContent);
+  assert.ok(!row.textContent.includes('11:48'), row.textContent);
+  row.dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.getElementById('trRangeText').textContent, '11:47');
 });
 
 test('a screenshot opens the frame viewer from a button a keyboard reaches', async () => {
@@ -2041,9 +1967,8 @@ const HEARD = { chunks: [{ type: 'audio', time: '11:45:00', timestamp: 0, text: 
 
 test('case 2: back navigation preserves previously active tab', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
 
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const audioTabBtn = env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]');
@@ -2051,7 +1976,7 @@ test('case 2: back navigation preserves previously active tab', async () => {
   audioTabBtn.dispatchEvent({ type: 'click' });
   assert.strictEqual(getActiveTab(env.doc), 'audio');
 
-  pills[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const getCountBeforeBack = env.segmentGetRequests.length;
@@ -2063,15 +1988,12 @@ test('case 2: back navigation preserves previously active tab', async () => {
   assert.strictEqual(getActiveTab(env.doc), 'audio');
 });
 
-// 3. Click A, release. Click B, release. Note length. Click B's audio tab. Length unchanged.
-// back, flush hashchange, release: A selected.
 test('case 3: tab switches replace history and do not add entries', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
 
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', HEARD);
-  pills[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', HEARD);
 
   const lengthBeforeTab = env.history.length;
@@ -2086,26 +2008,20 @@ test('case 3: tab switches replace history and do not add entries', async () => 
   assert.ok(env.window.location.hash.startsWith('#114500_300'));
 });
 
-// 4. Click the first 114500_300 pill, release. Click that same pill again, release. Length unchanged
-// from after the first click. Click the later 114500_300 pill, release. Length grew by 1.
-// Search contains stream=desk. back: fragment unchanged, so hashchange count for this back is 0.
-// Exactly one new segment GET and its URL contains /room/. Release. Delete button visible and
-// search contains stream=room.
 test('case 4: same key across different streams disambiguates and fires popstate without hashchange', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
-  const pillA = pills[0]; // 114500_300 room
-  const pillTwin = pills[2]; // 114500_300 desk
+  const rowA = findBrowseRow(env.doc, 'room', '114500_300');
+  const rowTwin = findBrowseRow(env.doc, 'desk', '114500_300');
 
-  pillA.dispatchEvent({ type: 'click' });
+  rowA.dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   const lengthAfterFirst = env.history.length;
 
-  pillA.dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.strictEqual(env.history.length, lengthAfterFirst);
 
-  pillTwin.dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'desk', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.strictEqual(env.history.length, lengthAfterFirst + 1);
   assert.ok(env.window.location.search.includes('stream=desk'));
@@ -2124,17 +2040,14 @@ test('case 4: same key across different streams disambiguates and fires popstate
   assert.ok(env.window.location.search.includes('stream=room'));
 });
 
-// A back to another entry reads it only once the journal has said it is still this
-// one. Where it is another, nothing of the entry is asked for.
 test('case 4b: a back reads its entry once the journal has said who it is', async () => {
   for (const same of [true, false]) {
     let say = null;
     let asked = 0;
     const env = await createEnvironment(undefined, undefined, undefined, undefined, { sameJournal: () => { asked += 1; return new Promise((done) => { say = done; }); } });
-    const pills = getZoomPills(env.doc);
-    pills[0].dispatchEvent({ type: 'click' });
+    findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
     await env.releasePendingSegmentGets();
-    pills[2].dispatchEvent({ type: 'click' });
+    findBrowseRow(env.doc, 'desk', '114500_300').dispatchEvent({ type: 'click' });
     await env.releasePendingSegmentGets();
     assert.strictEqual(asked, 0, 'an entry the owner opens is read at once');
     const before = env.segmentGetRequests.length;
@@ -2156,15 +2069,13 @@ test('case 4b: a back reads its entry once the journal has said who it is', asyn
   }
 });
 
-// The keys of the two entries differ, so the back is told twice.
 test('case 4d: one back asks who answers once, and a no is not asked again until the owner presses', async () => {
   for (const same of [true, false]) {
     const asks = [];
     const env = await createEnvironment(undefined, undefined, undefined, undefined, { sameJournal: () => new Promise((done) => { asks.push(done); }) });
-    const pills = getZoomPills(env.doc);
-    pills[0].dispatchEvent({ type: 'click' });
+    findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
     await env.releasePendingSegmentGets();
-    pills[1].dispatchEvent({ type: 'click' });
+    findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
     await env.releasePendingSegmentGets();
     const told = env.history.hashchangeCount;
     const before = env.segmentGetRequests.length;
@@ -2201,11 +2112,10 @@ test('case 4d: one back asks who answers once, and a no is not asked again until
 test('case 4c: a back while the entry it leaves is still loading opens the one before, at its own address', async () => {
   let say = null;
   const env = await createEnvironment(undefined, undefined, undefined, undefined, { sameJournal: () => new Promise((done) => { say = done; }) });
-  const pills = getZoomPills(env.doc);
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   const address = env.window.location.href;
-  pills[2].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'desk', '114500_300').dispatchEvent({ type: 'click' });
   assert.notStrictEqual(env.window.location.href, address, 'control: another entry');
   env.history.back();
   await env.flushHashchanges();
@@ -2222,9 +2132,6 @@ test('case 4c: a back while the entry it leaves is still loading opens the one b
   assert.strictEqual(isDeleteBtnVisible(env.doc), true);
 });
 
-// 5. Boot with https://journal.example/app/transcripts/20200115?ref=keep&stream=room#114500_300/audio.
-// After the day settles, release the one segment GET. Delete button visible, search contains stream=room,
-// hash is #114500_300/audio, active tab audio. history.length still 1.
 test('case 5: deep link boot selects segment without adding history entry', async () => {
   const env = await createEnvironment(
     'https://journal.example/app/transcripts/20200115?ref=keep&stream=room#114500_300/audio'
@@ -2238,21 +2145,15 @@ test('case 5: deep link boot selects segment without adding history entry', asyn
   assert.strictEqual(env.history.length, 1);
 });
 
-// 6. Real delete path. Click A, release. Click B, release. Click A again, release. Length is baseline+3.
-// Click #trDeleteBtn, then await window.confirmDeleteSegment() (move to the trash).
-// back, flush hashchange, release: B selected (key 115500_300).
-// back again, flush hashchange: not visible, no selected tab, and the location still has hash
-// #114500_300/ and search stream=room (the earlier A entry was not rewritten).
 test('case 6: delete flow navigation preserves past entries and leaves unselected on deleted segment', async () => {
   const env = await createEnvironment();
   const baseline = env.history.length;
-  const pills = getZoomPills(env.doc);
 
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
-  pills[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.strictEqual(env.history.length, baseline + 3);
 
@@ -2275,16 +2176,12 @@ test('case 6: delete flow navigation preserves past entries and leaves unselecte
   assert.ok(env.window.location.search.includes('stream=room'));
 });
 
-// 7. Click A, release. Click B, release. Record segment-GET count. back, flush the hashchange macrotask
-// BEFORE releasing the segment promise. The new segment-GET count is exactly 1. Hashchange dispatched once
-// for this back, and popstate already ran. Then release. Active tab is transcript (the hash tab).
 test('case 7: hashchange macrotask does not duplicate in-flight fetch', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
 
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
-  pills[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
 
   const getCount = env.segmentGetRequests.length;
@@ -2302,14 +2199,10 @@ test('case 7: hashchange macrotask does not duplicate in-flight fetch', async ()
   assert.strictEqual(getActiveTab(env.doc), 'transcript');
 });
 
-// 8. Click A, release. Note length. Dispatch ] on document with target.tagName BODY
-// (not INPUT or TEXTAREA), isContentEditable false, preventDefault. Length grew by 1.
-// back, flush hashchange, release: A selected (key 114500_300, stream=room).
 test('case 8: bracket keyboard navigation pushes history and restores on back', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
 
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   const lengthBefore = env.history.length;
 
@@ -2329,21 +2222,16 @@ test('case 8: bracket keyboard navigation pushes history and restores on back', 
   assert.ok(env.window.location.search.includes('stream=room'));
 });
 
-// 9. Click A, release. Note length and popstate count. Set the location to B without
-// going through history.back or pushState: search ?ref=keep&stream=room, hash #115500_300/transcript,
-// href kept absolute. Do not fire popstate. Deliver hashchange via setTimeout(0). Flush that macrotask,
-// release the segment GET. B selected (key 115500_300). Length unchanged. Popstate count unchanged.
 test('case 9: standalone hashchange selects segment without popstate or stack growth', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
 
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
 
   const lengthBefore = env.history.length;
   const popstateBefore = env.history.popstateCount;
 
-  env.window.location.search = '?ref=keep&stream=room';
+  env.window.location.search = '?ref=keep&stream=room&view=list';
   env.window.location.hash = '#115500_300/transcript';
 
   setTimeout(() => {
@@ -2361,13 +2249,14 @@ test('case 9: standalone hashchange selects segment without popstate or stack gr
 
 test('deleting one stream keeps its same-key sibling selectable', async () => {
   const env = await createEnvironment();
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await env.window.confirmDeleteSegment();
-  const remaining = getZoomPills(env.doc);
+  await settle();
+  const remaining = getBrowseRows(env.doc);
   assert.strictEqual(remaining.length, 2);
-  remaining[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'desk', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.ok(env.window.location.search.includes('stream=desk'));
   assert.ok(env.segmentGetRequests.at(-1).url.includes('/desk/114500_300'));
@@ -2377,19 +2266,21 @@ test('recover on the receipt restores the selected stream alongside its same-key
   const env = await createEnvironment(undefined, 'analyzed', false, null, {
     postResponse: (record) => ({ status: 200, body: { done: record.body.ids, failed: [] } }),
   });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await env.window.confirmDeleteSegment();
-  assert.strictEqual(getZoomPills(env.doc).length, 2);
+  await settle();
+  assert.strictEqual(getBrowseRows(env.doc).length, 2);
   const recover = receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover);
   await recover.onClick();
-  assert.strictEqual(getZoomPills(env.doc).length, 3);
+  await settle();
+  assert.strictEqual(getBrowseRows(env.doc).length, 3);
 });
 
 test('a Transcripts poll that finds a trashed recording retires its reader and actions', async () => {
   const env = await createEnvironment(undefined, 'analyzing');
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.ok(isDeleteBtnVisible(env.doc));
   const poll = [...env.intervals.values()][0]();
@@ -2398,12 +2289,12 @@ test('a Transcripts poll that finds a trashed recording retires its reader and a
   assert.strictEqual(env.intervals.size, 0);
   assert.ok(!isDeleteBtnVisible(env.doc));
   assert.strictEqual(env.doc.querySelectorAll('#trTabs .tr-tab').length, 0);
-  assert.ok(env.doc.querySelector('#trPanel [data-open-trash]'));
+  assert.ok(env.doc.querySelector('#trBrowse [data-open-trash]'));
 });
 
 test('no-speech analysis finishes polling and renders the terminal segment without navigation', async () => {
   const env = await createEnvironment(undefined, 'analyzing');
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   assert.strictEqual(env.intervals.size, 1);
   assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').innerHTML.includes('tr-analyzing-state'));
@@ -2431,7 +2322,7 @@ const openTab = (env, tab) => click(env.doc.querySelector(`#trTabs .tr-tab[data-
 test('work still owed shows above the finished entries on its own tab, with nothing that reaches the whole recording', async () => {
   for (const [state, button] of [['pending', true], ['failed', true], ['analyzing', false]]) {
     const env = await createEnvironment();
-    click(getZoomPills(env.doc)[0]);
+    click(getBrowseRows(env.doc)[0]);
     await env.releasePendingSegmentGets(state, halfHeard(state));
     const together = env.doc.querySelector('#tr-tabpanel-transcript');
     assert.ok(together.textContent.includes('words already here'), state);
@@ -2451,7 +2342,7 @@ test('work still owed shows above the finished entries on its own tab, with noth
 test('a finished or lost file beside finished entries adds no card', async () => {
   for (const state of ['analyzed', 'empty', 'failed_final', 'purged']) {
     const env = await createEnvironment();
-    click(getZoomPills(env.doc)[0]);
+    click(getBrowseRows(env.doc)[0]);
     await env.releasePendingSegmentGets(state, halfHeard(state, { media_removal: { audio: 'removed' } }));
     openTab(env, 'audio');
     const pane = env.doc.querySelector('#tr-tabpanel-audio');
@@ -2466,7 +2357,7 @@ test('a file lost for good beside finished entries is said once, wherever those 
   const shown = pane => [...pane.querySelectorAll('[data-role="lost-part"]')];
   const open = async (data_state, kinds, extra = {}) => {
     const env = await createEnvironment();
-    click(getZoomPills(env.doc)[0]);
+    click(getBrowseRows(env.doc)[0]);
     await env.releasePendingSegmentGets('lost', halfHeard('', {
       data_state,
       chunks: kinds.map(type => ({ type, time: '11:45:01', timestamp: 1000, markdown: both[type] })),
@@ -2503,7 +2394,7 @@ test('a file lost for good beside finished entries is said once, wherever those 
 
 test("a waiting file's own card in the recordings list is the only one", async () => {
   const env = await createEnvironment();
-  click(getZoomPills(env.doc)[0]);
+  click(getBrowseRows(env.doc)[0]);
   await env.releasePendingSegmentGets('pending', halfHeard('pending', {
     audio_speech: {
       schema_version: 1, primary_source_id: 'mic_audio.wav',
@@ -2519,7 +2410,7 @@ test("a waiting file's own card in the recordings list is the only one", async (
 
 test('a recording waiting for its language to be offered says so and can still change language', async () => {
   const env = await createEnvironment();
-  click(getZoomPills(env.doc)[0]);
+  click(getBrowseRows(env.doc)[0]);
   const source = samplePendingSource({
     bound_language: { tag: 'ko', autonym: '한국어', origin: 'journal_follow', correction_revision: 0 },
     wait: { state: 'not_offered_yet', tone: 'calm', lane: 'local', reason_code: null, next_action: 'none' },
@@ -2558,7 +2449,7 @@ test('a day written up without some of its recordings says so, and no other day 
 
 test('a recording waiting for its language offers no button to transcribe it now', async () => {
   const env = await createEnvironment();
-  click(getZoomPills(env.doc)[0]);
+  click(getBrowseRows(env.doc)[0]);
   await env.releasePendingSegmentGets('waiting_for_language', {
     data_state: { audio: 'waiting_for_language' }, chunks: [],
   });
@@ -2570,7 +2461,7 @@ test('a recording waiting for its language offers no button to transcribe it now
 
 test('trying the rest keeps the words, and sound that was playing goes on when they arrive', async () => {
   const env = await createEnvironment();
-  click(getZoomPills(env.doc)[0]);
+  click(getBrowseRows(env.doc)[0]);
   await env.releasePendingSegmentGets('analyzing', halfHeard('analyzing'));
   openTab(env, 'audio');
   const pane = () => env.doc.querySelector('#tr-tabpanel-audio');
@@ -2647,7 +2538,7 @@ test('the reader stays where they were when a recording is redrawn', async () =>
 
 test('a run that ends with more still owed offers it again', async () => {
   const env = await createEnvironment();
-  click(getZoomPills(env.doc)[0]);
+  click(getBrowseRows(env.doc)[0]);
   await env.releasePendingSegmentGets('analyzing', halfHeard('analyzing'));
   openTab(env, 'audio');
   const pane = () => env.doc.querySelector('#tr-tabpanel-audio');
@@ -2670,7 +2561,7 @@ test('a finished screen is redrawn even where the recordings list shows', async 
     },
   });
   const env = await createEnvironment();
-  click(getZoomPills(env.doc)[0]);
+  click(getBrowseRows(env.doc)[0]);
   await env.releasePendingSegmentGets('analyzed', half('analyzing'));
   openTab(env, 'screen');
   await settle();
@@ -2687,9 +2578,9 @@ test('a finished screen is redrawn even where the recordings list shows', async 
 
 test('a late same-key response from another stream cannot replace the current segment', async () => {
   const env = await createEnvironment(undefined, 'analyzed', true);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   const oldRequest = env.segmentGetRequests.at(-1);
-  getZoomPills(env.doc)[2].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'desk', '114500_300').dispatchEvent({ type: 'click' });
   env.segmentGetRequests.at(-1).resolve();
   await new Promise(resolve => setTimeout(resolve, 10));
   oldRequest.resolve('analyzing');
@@ -2757,7 +2648,7 @@ test('source link direct segment redirect boots and selects direct segment over 
 
 test('capture evidence renders without audio or transcript and remains text', async () => {
   const h = await createEnvironment();
-  getZoomPills(h.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(h.doc)[0].dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets('absent', {
     warnings: 1,
     warning_details: [{ type: 'audio_capture', file: '<img src=x onerror=alert(1)>',
@@ -2776,7 +2667,7 @@ test('capture evidence renders without audio or transcript and remains text', as
 
 test('completed audio copy shows history without claiming current loss', async () => {
   const h = await createEnvironment();
-  getZoomPills(h.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(h.doc)[0].dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets('analyzed', {
     warnings: 1,
     warning_details: [{ type: 'audio_capture_history', file: 'mic',
@@ -2786,99 +2677,35 @@ test('completed audio copy shows history without claiming current loss', async (
   assert.ok(h.doc.querySelector('#trWarningDetails').children[0].textContent.includes('latest copy completed'));
 });
 
-test('location section absent when empty, collapsed by default, expanding shows rows, survives events', async () => {
-  const locSegments = [
-    { key: '100000_60', stream: 'phone', start: '10:00', location_readings: 2 },
-    { key: '101500_60', stream: 'phone', start: '10:15', location_readings: 1 },
-    { key: '103000_60', stream: 'phone', start: '10:30' },
-  ];
-  // 1. Section absent when list empty
-  const hEmpty = await createEnvironment('https://journal.example/app/transcripts/20200115?ref=keep');
-  assert.strictEqual(hEmpty.doc.querySelector('[data-location-section="true"]'), null);
-
-  // 2. Collapsed by default
-  const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    null,
-    { locationSegments: locSegments }
-  );
-  const section = h.doc.querySelector('[data-location-section="true"]');
-  assert.ok(section, 'location section present');
-  const toggle = section.querySelector('.tr-location-toggle');
-  assert.ok(toggle);
-  assert.strictEqual(toggle.getAttribute('aria-expanded'), 'false');
-  assert.strictEqual(section.querySelector('.tr-location-rows'), null);
-
-  // 3. Expanding shows rows
-  toggle.dispatchEvent({ type: 'click' });
-  const expandedToggle = h.doc.querySelector('.tr-location-toggle');
-  assert.strictEqual(expandedToggle.getAttribute('aria-expanded'), 'true');
-  const rows = h.doc.querySelectorAll('.tr-location-row');
-  assert.strictEqual(rows.length, 3);
-  assert.strictEqual(rows[0].getAttribute('data-key'), '100000_60');
-  assert.strictEqual(rows[0].getAttribute('data-stream'), 'phone');
-  assert.strictEqual(rows[0].getAttribute('data-readings'), '2');
-  assert.strictEqual(rows[1].getAttribute('data-key'), '101500_60');
-  assert.strictEqual(rows[1].getAttribute('data-stream'), 'phone');
-  assert.strictEqual(rows[1].getAttribute('data-readings'), '1');
-  assert.strictEqual(rows[2].getAttribute('data-key'), '103000_60');
-  assert.strictEqual(rows[2].getAttribute('data-stream'), 'phone');
-  assert.strictEqual(rows[2].hasAttribute('data-readings'), false);
-
-  // 4. Expansion survives overview indicator click
-  const segIndicator = h.doc.querySelector('.tr-seg');
-  assert.ok(segIndicator);
-  segIndicator.dispatchEvent({ type: 'click' });
-  const toggleAfterInd = h.doc.querySelector('.tr-location-toggle');
-  assert.ok(toggleAfterInd);
-  assert.strictEqual(toggleAfterInd.getAttribute('aria-expanded'), 'true');
-
-  // 5. Expansion survives back to no selection
-  h.window.history.pushState(null, '', 'https://journal.example/app/transcripts/20200115');
-  h.window.dispatchEvent({ type: 'popstate' });
-  await h.flushHashchanges();
-  const toggleAfterReset = h.doc.querySelector('.tr-location-toggle');
-  assert.ok(toggleAfterReset);
-  assert.strictEqual(toggleAfterReset.getAttribute('aria-expanded'), 'true');
-});
-
-test('empty timeline plus rows: section present, nothing-found absent, rows are buttons in time order', async () => {
+test('location-only day lists rows as buttons in time order and opens selection', async () => {
   const locSegments = [
     { key: '090000_60', stream: 'phone', start: '09:00', location_readings: 5 },
-    { key: '100000_60', stream: 'phone', start: '10:00', location_readings: 10 },
+    { key: '093000_60', stream: 'phone', start: '09:30', location_readings: 10 },
   ];
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=540',
     'analyzed',
     false,
     [],
     { locationSegments: locSegments }
   );
-  const panel = h.doc.querySelector('#trPanel');
-  assert.ok(panel.querySelector('[data-location-section="true"]'));
-  assert.strictEqual(panel.querySelector('.surface-state--empty'), null);
-
-  const toggle = panel.querySelector('.tr-location-toggle');
-  toggle.dispatchEvent({ type: 'click' });
-  const rows = panel.querySelectorAll('.tr-location-row');
+  const rows = getBrowseRows(h.doc);
   assert.strictEqual(rows.length, 2);
   assert.strictEqual(rows[0].tagName, 'BUTTON');
-  assert.strictEqual(rows[0].dataset.key, '090000_60');
-  assert.strictEqual(rows[0].dataset.stream, 'phone');
-  assert.strictEqual(rows[1].dataset.key, '100000_60');
+  assert.strictEqual(rowPair(rows[0]).key, '090000_60');
+  assert.strictEqual(rowPair(rows[0]).stream, 'phone');
+  assert.strictEqual(rowPair(rows[1]).key, '093000_60');
 
   rows[0].dispatchEvent({ type: 'click' });
   assert.ok(h.window.location.hash.startsWith('#090000_60'));
   assert.ok(h.window.location.search.includes('stream=phone'));
 });
 
-test('while the day is read the panel says loading, then shows the invitation', async () => {
+test('while the day is read the panel says loading, then clears when the day is ready', async () => {
   let release;
   const dayHold = new Promise((resolve) => { release = resolve; });
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list',
     'analyzed',
     false,
     null,
@@ -2886,40 +2713,24 @@ test('while the day is read the panel says loading, then shows the invitation', 
   );
   const panel = h.doc.querySelector('#trPanel');
   assert.ok(panel.querySelector('.surface-state--loading'), 'loading while the day is read');
-  assert.strictEqual(panel.querySelector('.surface-state--empty'), null, 'no invitation yet');
   release();
   await new Promise((r) => setTimeout(r, 10));
   assert.strictEqual(panel.querySelector('.surface-state--loading'), null);
-  assert.ok(panel.querySelector('.surface-state--empty'), 'the invitation once the day has loaded');
+  assert.strictEqual(panel.innerHTML, '', 'unselected ready day leaves #trPanel empty');
 });
 
-test('endpoint failure non-OK: day timeline renders, notice present, section absent', async () => {
-  const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    null,
-    { locationMode: 'non_ok' }
-  );
-  assert.strictEqual(getZoomPills(h.doc).length, 3);
-  assert.ok(h.doc.querySelector('[data-location-notice="true"]'));
-  assert.strictEqual(h.doc.querySelector('[data-location-section="true"]'), null);
-});
-
-test('last location row deleted on empty timeline: section gone, nothing-found present', async () => {
+test('last location row deleted on location-only day empties rows and hides delete button', async () => {
   const locSegments = [
     { key: '100000_60', stream: 'phone', start: '10:00' },
   ];
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=600',
     'analyzed',
     false,
     [],
     { locationSegments: locSegments }
   );
-  const toggle = h.doc.querySelector('.tr-location-toggle');
-  toggle.dispatchEvent({ type: 'click' });
-  h.doc.querySelector('.tr-location-row').dispatchEvent({ type: 'click' });
+  getBrowseRows(h.doc)[0].dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets('absent', {
     chunks: [],
     holds_location: true,
@@ -2928,27 +2739,25 @@ test('last location row deleted on empty timeline: section gone, nothing-found p
 
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await h.window.confirmDeleteSegment();
+  await settle();
 
-  assert.strictEqual(h.doc.querySelector('[data-location-section="true"]'), null);
-  const emptyState = h.doc.querySelector('#trPanel .surface-state--empty');
-  assert.ok(emptyState, 'nothing-found present');
+  assert.strictEqual(getBrowseRows(h.doc).length, 0);
+  assert.strictEqual(isDeleteBtnVisible(h.doc), false);
 });
 
 test('an entry that only holds a place says which, and falls back to its kind', async () => {
   const locSegments = [
     { key: '100000_60', stream: 'phone', start: '10:00', place: 'Cedar <Library>' },
-    { key: '110000_60', stream: 'phone', start: '11:00' },
+    { key: '103000_60', stream: 'phone', start: '10:30' },
   ];
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=600',
     'analyzed',
     false,
     [],
     { locationSegments: locSegments }
   );
-  const toggle = h.doc.querySelector('.tr-location-toggle');
-  toggle.dispatchEvent({ type: 'click' });
-  h.doc.querySelector('.tr-location-row').dispatchEvent({ type: 'click' });
+  getBrowseRows(h.doc)[0].dispatchEvent({ type: 'click' });
 
   const payload = { chunks: [], holds_location: true, location_readings: 4, data_state: {} };
   await h.releasePendingSegmentGets('absent', payload);
@@ -2963,55 +2772,16 @@ test('an entry that only holds a place says which, and falls back to its kind', 
   assert.strictEqual(heading(), h.window.JournalI18n.render('journal.window.transcripts.kind.location'));
 });
 
-test('map links keep the location hour and recording positions in either read order', async () => {
-  for (const early of [true, false]) {
-    let release;
-    const dayHold = new Promise(resolve => { release = resolve; });
-    const locationSegments = [{ key: '230000_60', stream: 'phone', start: '23:00' }];
-    // 11:00 to 23:00 before the location extends the day to midnight.
-    const audioRanges = [{ start: '11:45', end: '12:00', streams: ['room'], state: 'analyzed' }];
-    const h = await createEnvironment(
-      'https://journal.example/app/transcripts/20200115?stream=phone#230000_60',
-      'analyzed', false, null,
-      {
-        audioRanges, locationSegments, dayHold: early ? dayHold : null, locationMode: early ? 'ok' : 'deferred',
-        bodyWindow: { has_data: true, events: [
-          { kind: 'sleep', start: '2020-01-15T22:30:00', end: '2020-01-15T23:30:00' },
-        ] },
-      }
-    );
-    if (early) {
-      release();
-      await h.flushHashchanges();
-    } else {
-      await h.releasePendingLocationGets(locationSegments);
-    }
-    const zoom = h.doc.getElementById('trZoom');
-    assert.ok(zoom.getAttribute('aria-label').includes('22:30'), zoom.getAttribute('aria-label'));
-    const mark = h.doc.querySelector('#trSegments .tr-seg');
-    const selection = h.doc.getElementById('trSelWrap');
-    const hour = parseFloat(selection.style.height);
-    const sleep = h.doc.querySelector('.tr-body-event-sleep');
-    assert.ok(Math.abs(parseFloat(sleep.style.height) - hour) < 0.01);
-    assert.ok(Math.abs(parseFloat(mark.style.top) - 0.75 * hour) < 0.01);
-    assert.ok(Math.abs(parseFloat(selection.style.top) - (16 + 11.5 * hour)) < 0.01);
-    assert.deepStrictEqual(h.segmentGetRequests.map(r => r.url), ['/app/transcripts/api/segment/20200115/phone/230000_60']);
-    assert.strictEqual(h.history.length, 1);
-  }
-});
-
-test('a failed location read still lets a missing link show its trash receipt', async () => {
+test('missing location deep link shows its trash receipt and asks again on back', async () => {
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?stream=phone#090000_60',
-    'analyzed', false, null, { locationMode: 'reject' }
+    'https://journal.example/app/transcripts/20200115?stream=phone&view=list&from=540&span=180#090000_60',
+    'analyzed', false, null
   );
   assert.strictEqual(h.segmentGetRequests.length, 1);
   h.segmentGetRequests[0].resolveStatus(200, { trash: { erase_at: '2020-01-22T09:00:00Z' } });
   await h.flushHashchanges();
-  assert.ok(h.doc.querySelector('[data-open-trash]'));
-  const picker = h.doc.getElementById('trSegmentPicker');
-  picker.value = JSON.stringify(['room', '114500_300']);
-  picker.dispatchEvent({ type: 'change' });
+  assert.ok(h.doc.querySelector('#trBrowse [data-open-trash]'));
+  findBrowseRow(h.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets();
   const beforeBack = h.segmentGetRequests.length;
   h.history.back();
@@ -3019,23 +2789,18 @@ test('a failed location read still lets a missing link show its trash receipt', 
   assert.strictEqual(h.segmentGetRequests.length, beforeBack + 1);
 });
 
-test('deep link with deferred location list opens row on release, history transitions, no active zoom pill', async () => {
+test('deep link to location entry opens detail, links to map, and survives history transitions', async () => {
   const locSegments = [
     { key: '090000_60', stream: 'phone', start: '09:00' },
   ];
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep&stream=phone#090000_60/transcript',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=540&span=180&stream=phone#090000_60/transcript',
     'analyzed',
     false,
     null,
-    { locationMode: 'deferred', locationSegments: locSegments }
+    { locationSegments: locSegments }
   );
 
-  // Nothing selected yet
-  assert.strictEqual(isDeleteBtnVisible(h.doc), false);
-
-  // Release location list
-  await h.releasePendingLocationGets(locSegments);
   await h.releasePendingSegmentGets('absent', {
     chunks: [],
     holds_location: true,
@@ -3043,16 +2808,12 @@ test('deep link with deferred location list opens row on release, history transi
     data_state: {},
   });
   assert.strictEqual(isDeleteBtnVisible(h.doc), true);
-  assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 0);
   assert.ok(h.doc.querySelector('[data-location-only="true"] a[href="/app/map/20200115#stream=phone&amp;segment=090000_60"]'), 'location-only detail links back to map');
-  assert.ok(/0?8:30/.test(h.doc.getElementById('trZoom').getAttribute('aria-label')), 'detail zoom recenters around deep-linked location time');
 
-  // Select timeline segment from picker (recenters zoom back to 11:45)
-  const picker = h.doc.getElementById('trSegmentPicker');
-  picker.value = JSON.stringify(['room', '114500_300']);
-  picker.dispatchEvent({ type: 'change' });
+  // Switch to timed segment
+  findBrowseRow(h.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets();
-  assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 1);
+  assert.strictEqual(h.doc.querySelector('#trBrowse [aria-current="true"]').dataset.row, JSON.stringify(['room', '114500_300']));
 
   // Back to location segment
   const beforeBack = h.segmentGetRequests.length;
@@ -3065,13 +2826,13 @@ test('deep link with deferred location list opens row on release, history transi
     location_readings: 1,
     data_state: {},
   });
-  assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 0);
+  assert.strictEqual(h.doc.querySelector('#trBrowse [aria-current="true"]').dataset.row, JSON.stringify(['phone', '090000_60']));
 
-  // Forward to timeline pill
+  // Forward to timed segment
   h.history.forward();
   await h.flushHashchanges();
   await h.releasePendingSegmentGets();
-  assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 1);
+  assert.strictEqual(h.doc.querySelector('#trBrowse [aria-current="true"]').dataset.row, JSON.stringify(['room', '114500_300']));
 
   // Back again
   h.history.back();
@@ -3082,7 +2843,7 @@ test('deep link with deferred location list opens row on release, history transi
     location_readings: 1,
     data_state: {},
   });
-  assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 0);
+  assert.strictEqual(h.doc.querySelector('#trBrowse [aria-current="true"]').dataset.row, JSON.stringify(['phone', '090000_60']));
 });
 
 test('delete dialog li counts: a segment lists what it holds: audio 3, screen-only 3, holds_location 4, location row 1, survives reject', async () => {
@@ -3090,7 +2851,7 @@ test('delete dialog li counts: a segment lists what it holds: audio 3, screen-on
     { key: '090000_60', stream: 'phone', start: '09:00' },
   ];
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=660&span=120',
     'analyzed',
     false,
     [
@@ -3100,22 +2861,22 @@ test('delete dialog li counts: a segment lists what it holds: audio 3, screen-on
     { locationSegments: locSegments }
   );
 
-  // 1. Audio timeline row: audio, transcript, analysis
-  getZoomPills(h.doc)[0].dispatchEvent({ type: 'click' });
+  // 1. Audio row: audio, transcript, analysis
+  findBrowseRow(h.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets('analyzed', { data_state: { audio: 'analyzed' } });
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   assert.strictEqual(h.doc.querySelectorAll('#trDeleteSegmentModalBody .tr-delete-segment-list li').length, 3);
   h.doc.querySelector('#trDeleteSegmentModalClose').dispatchEvent({ type: 'click' });
 
-  // 2. Screen-only timeline row: screen frames, transcript, analysis
-  getZoomPills(h.doc)[1].dispatchEvent({ type: 'click' });
+  // 2. Screen-only row: screen frames, transcript, analysis
+  findBrowseRow(h.doc, 'room', '120000_300').dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets('absent', { data_state: { screen: 'analyzed' } });
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   assert.strictEqual(h.doc.querySelectorAll('#trDeleteSegmentModalBody .tr-delete-segment-list li').length, 3);
   h.doc.querySelector('#trDeleteSegmentModalClose').dispatchEvent({ type: 'click' });
 
-  // 3. Timeline row with holds_location: and location
-  getZoomPills(h.doc)[0].dispatchEvent({ type: 'click' });
+  // 3. Row with holds_location: and location
+  findBrowseRow(h.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await h.releasePendingSegmentGets('analyzed', { holds_location: true, data_state: { audio: 'analyzed' } });
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   assert.strictEqual(h.doc.querySelectorAll('#trDeleteSegmentModalBody .tr-delete-segment-list li').length, 4);
@@ -3123,12 +2884,10 @@ test('delete dialog li counts: a segment lists what it holds: audio 3, screen-on
 
   // 4. Location row: 1 li before resolve and after reject
   h.window.selectLocationSegment(locSegments[0]);
-  // Dialog before segment response resolves:
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   assert.strictEqual(h.doc.querySelectorAll('#trDeleteSegmentModalBody .tr-delete-segment-list li').length, 1);
   h.doc.querySelector('#trDeleteSegmentModalClose').dispatchEvent({ type: 'click' });
 
-  // Reject segment fetch:
   h.segmentGetRequests.at(-1).reject(new Error('Segment failed'));
   await new Promise((r) => setTimeout(r, 10));
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
@@ -3136,28 +2895,19 @@ test('delete dialog li counts: a segment lists what it holds: audio 3, screen-on
   h.doc.querySelector('#trDeleteSegmentModalClose').dispatchEvent({ type: 'click' });
 });
 
-test('location row duration clamp: does not change zoom aria-label, seg positions, rangeText/meta omit end', async () => {
+test('location row duration clamp: rangeText and delete meta omit end time', async () => {
   const locSegments = [
     { key: '090000_14400', stream: 'phone', start: '09:00', end: '13:00' },
   ];
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=540',
     'analyzed',
     false,
     null,
     { locationSegments: locSegments }
   );
 
-  const zoomAriaBefore = h.doc.querySelector('#trZoom').getAttribute('aria-label');
-  const segTopsBefore = [...h.doc.querySelectorAll('.tr-seg')].map((el) => el.style.top);
-
-  const toggle = h.doc.querySelector('.tr-location-toggle');
-  toggle.dispatchEvent({ type: 'click' });
-  h.doc.querySelector('.tr-location-row').dispatchEvent({ type: 'click' });
-
-  assert.strictEqual(h.doc.querySelector('#trZoom').getAttribute('aria-label'), zoomAriaBefore);
-  const segTopsAfter = [...h.doc.querySelectorAll('.tr-seg')].map((el) => el.style.top);
-  assert.deepStrictEqual(segTopsAfter, segTopsBefore);
+  findBrowseRow(h.doc, 'phone', '090000_14400').dispatchEvent({ type: 'click' });
 
   assert.strictEqual(h.doc.querySelector('#trRangeText').textContent, '09:00');
   assert.ok(!h.doc.querySelector('#trRangeText').textContent.includes('13:00'));
@@ -3169,93 +2919,7 @@ test('location row duration clamp: does not change zoom aria-label, seg position
   h.doc.querySelector('#trDeleteSegmentModalClose').dispatchEvent({ type: 'click' });
 });
 
-test('location row same-key different stream: rebuild zoom leaves active pill count 0, select room makes 1', async () => {
-  const locSegments = [
-    { key: '114500_300', stream: 'phone', start: '11:45' },
-  ];
-  const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    null,
-    { locationSegments: locSegments }
-  );
-
-  const toggle = h.doc.querySelector('.tr-location-toggle');
-  toggle.dispatchEvent({ type: 'click' });
-  h.doc.querySelector('.tr-location-row').dispatchEvent({ type: 'click' });
-  await h.releasePendingSegmentGets('absent', { holds_location: true, data_state: {} });
-
-  // Rebuild zoom via observer callback
-  assert.ok(h.zoomResizeObserver);
-  h.zoomResizeObserver();
-  assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 0);
-
-  // Select room pill
-  const roomPill = [...getZoomPills(h.doc)].find((p) => p.dataset.stream === 'room');
-  assert.ok(roomPill);
-  roomPill.dispatchEvent({ type: 'click' });
-  await h.releasePendingSegmentGets();
-  const activePills = h.doc.querySelectorAll('.tr-zoom-pill.tr-active');
-  assert.strictEqual(activePills.length, 1);
-  assert.strictEqual(activePills[0].dataset.stream, 'room');
-});
-
-test('deferred location list arriving after timeline segment selected does not displace selection', async () => {
-  const locSegments = [
-    { key: '090000_60', stream: 'phone', start: '09:00' },
-  ];
-  const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    null,
-    { locationMode: 'deferred', locationSegments: locSegments }
-  );
-
-  getZoomPills(h.doc)[0].dispatchEvent({ type: 'click' });
-  await h.releasePendingSegmentGets();
-  assert.ok(h.window.location.hash.startsWith('#114500_300'));
-
-  await h.releasePendingLocationGets(locSegments);
-  assert.ok(h.window.location.hash.startsWith('#114500_300'));
-  assert.strictEqual(isDeleteBtnVisible(h.doc), true);
-  assert.strictEqual(h.doc.querySelector('[data-location-section="true"]'), null);
-});
-
-test('2xx empty object and rejected location fetch show notice on timeline day', async () => {
-  const hEmpty = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    null,
-    { locationMode: 'empty_object' }
-  );
-  assert.ok(hEmpty.doc.querySelector('[data-location-notice="true"]'));
-
-  const hRej = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    null,
-    { locationMode: 'reject' }
-  );
-  assert.ok(hRej.doc.querySelector('[data-location-notice="true"]'));
-});
-
-test('empty timeline plus failed location fetch: notice present, nothing-found absent', async () => {
-  const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
-    'analyzed',
-    false,
-    [],
-    { locationMode: 'reject' }
-  );
-  assert.ok(h.doc.querySelector('[data-location-notice="true"]'));
-  assert.strictEqual(h.doc.querySelector('.surface-state--empty'), null);
-});
-
-test('retrying a failed day restores the linked location from the usable list', async () => {
+test('retrying a failed day restores the linked location', async () => {
   const locSegments = [
     { key: '090000_60', stream: 'phone', start: '09:00' },
   ];
@@ -3265,7 +2929,6 @@ test('retrying a failed day restores the linked location from the usable list', 
     'analyzed', false, [], options
   );
   assert.ok(h.doc.querySelector('.surface-state--error'));
-  assert.ok(h.doc.querySelector('[data-location-section="true"]'));
   assert.strictEqual(h.segmentGetRequests.length, 0);
   options.dayReject = false;
   h.doc.querySelector('.surface-state-retry').dispatchEvent({ type: 'click' });
@@ -3277,14 +2940,14 @@ test('delete one location row from 3 rows: recover restores its order, a refusal
   const locSegments = [
     { key: '090000_60', stream: 'phone', start: '09:00' },
     { key: '090000_60', stream: 'watch', start: '09:00' },
-    { key: '100000_60', stream: 'phone', start: '10:00' },
+    { key: '093000_60', stream: 'phone', start: '09:30' },
   ];
   let deleteReply = null;
   const h = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115?ref=keep',
+    'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=540',
     'analyzed',
     false,
-    null,
+    [],
     {
       locationSegments: locSegments,
       deleteResponse: (record) => deleteReply ? deleteReply(record) : { status: 200, body: { success: true, deleted: '090000_60', trash: { id: 't-watch', erase_at: '2020-01-22T09:00:00Z' } } },
@@ -3292,41 +2955,27 @@ test('delete one location row from 3 rows: recover restores its order, a refusal
     }
   );
 
-  const snapshotZoomPills = () =>
-    [...h.doc.querySelectorAll('#trZoomSegments .tr-zoom-pill')].map((p) => ({
-      key: p.getAttribute('data-key'),
-      stream: p.getAttribute('data-stream'),
-    }));
-  const initialZoomPills = snapshotZoomPills();
-
-  // Expand and select middle row (watch)
-  const toggle = h.doc.querySelector('.tr-location-toggle');
-  toggle.dispatchEvent({ type: 'click' });
-  const rows = h.doc.querySelectorAll('.tr-location-row');
+  const rows = getBrowseRows(h.doc);
   assert.strictEqual(rows.length, 3);
-  rows[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(h.doc, 'watch', '090000_60').dispatchEvent({ type: 'click' });
 
   // Move the watch row to the trash: it leaves at once.
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await h.window.confirmDeleteSegment();
-  assert.ok(h.doc.querySelector('[data-location-section="true"]'));
-  const toggleAfterDel = h.doc.querySelector('.tr-location-toggle');
-  assert.ok(toggleAfterDel);
-  assert.strictEqual(toggleAfterDel.getAttribute('aria-expanded'), 'true');
-  const remainingRows = h.doc.querySelectorAll('.tr-location-row');
+  await settle();
+  const remainingRows = getBrowseRows(h.doc);
   assert.strictEqual(remainingRows.length, 2);
-  assert.ok([...remainingRows].every((r) => r.dataset.stream !== 'watch'));
-  assert.deepStrictEqual(snapshotZoomPills(), initialZoomPills);
+  assert.ok(remainingRows.every((r) => rowPair(r).stream !== 'watch'));
 
   // 1. Recover from the receipt puts it back in its place.
   await receiptButton(h.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
+  await settle();
   assert.deepStrictEqual(h.posts.at(-1).body, { ids: ['t-watch'], page: 'transcripts' });
-  const restoredRows = h.doc.querySelectorAll('.tr-location-row');
+  const restoredRows = getBrowseRows(h.doc);
   assert.strictEqual(restoredRows.length, 3);
-  assert.strictEqual(restoredRows[0].dataset.stream, 'phone');
-  assert.strictEqual(restoredRows[1].dataset.stream, 'watch');
-  assert.strictEqual(restoredRows[2].dataset.stream, 'phone');
-  assert.deepStrictEqual(snapshotZoomPills(), initialZoomPills);
+  assert.strictEqual(rowPair(restoredRows[0]).stream, 'phone');
+  assert.strictEqual(rowPair(restoredRows[1]).stream, 'watch');
+  assert.strictEqual(rowPair(restoredRows[2]).stream, 'phone');
 
   // 2. A refused move changes nothing: the row stays selected, still in the journal.
   deleteReply = () => ({ status: 409, body: { success: false, message: 'refused', reason_code: 'segment_delete_held' } });
@@ -3342,21 +2991,20 @@ test('delete one location row from 3 rows: recover restores its order, a refusal
   h.doc.getElementById('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
   await settle();
   h.doc.getElementById('trDeleteSegmentModalEraseConfirm').dispatchEvent({ type: 'click' });
-  await new Promise((r) => setTimeout(r, 10));
+  await settle();
   assert.deepStrictEqual(h.deletes.at(-1).body, { erase: true, backups: false });
-  const rowsAfterErase = h.doc.querySelectorAll('.tr-location-row');
+  const rowsAfterErase = getBrowseRows(h.doc);
   assert.strictEqual(rowsAfterErase.length, 2);
-  assert.ok([...rowsAfterErase].every((r) => r.dataset.stream !== 'watch'));
+  assert.ok(rowsAfterErase.every((r) => rowPair(r).stream !== 'watch'));
   assert.strictEqual(h.notifications.at(-1).buttons.length, 0);
-  assert.deepStrictEqual(snapshotZoomPills(), initialZoomPills);
 });
 
 test('protected_video markdown chunk rendered in transcript panel and replaced on update', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
-  assert.ok(pills.length > 0, 'zoom pills should be present');
+  const rows = getBrowseRows(env.doc);
+  assert.ok(rows.length > 0, 'browse rows should be present');
 
-  pills[0].dispatchEvent({ type: 'click' });
+  rows[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     chunks: [
       {
@@ -3376,7 +3024,7 @@ test('protected_video markdown chunk rendered in transcript panel and replaced o
   );
   assert.strictEqual(sentinelEntries.length, 1);
 
-  pills[0].dispatchEvent({ type: 'click' });
+  rows[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     chunks: [],
   });
@@ -3389,8 +3037,7 @@ test('protected_video markdown chunk rendered in transcript panel and replaced o
 
 test('audio archive placement parts switch audio source and seek relative to part origin', async () => {
   const env = await createEnvironment();
-  const pills = getZoomPills(env.doc);
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
 
   const raw1 = '/app/transcripts/api/serve_file/20200115/room/114500_300/p0000_0123456789abcdef.opus';
   const raw2 = '/app/transcripts/api/serve_file/20200115/room/114500_300/p0001_fedcba9876543210.opus';
@@ -3436,7 +3083,7 @@ test('audio archive placement parts switch audio source and seek relative to par
   assert.strictEqual(audioElement.currentTime, 50);
 
   // No placement fixture keeps the old chunks[0] seek
-  pills[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
   const legacyChunks = [
     {
       type: 'audio',
@@ -3498,23 +3145,28 @@ async function openAtMoment(moment) {
   // Scrolling a line into view does nothing while its pane is hidden, so
   // record whether the pane was showing when each line was scrolled to.
   const scrolled = [];
-  const mockScroll = Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView = function scrollIntoView() {
-    let pane = this;
-    while (pane && !pane.classList.contains('tr-tab-pane')) pane = pane.parentElement;
-    scrolled.push({ clock: MOMENT_CHUNKS[this.dataset.idx]?.time, shown: !!pane && pane.classList.contains('active') });
+  const origRect = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
+    if (this.classList.contains('tr-entry-audio')) {
+      let pane = this;
+      while (pane && !pane.classList.contains('tr-tab-pane')) pane = pane.parentElement;
+      scrolled.push({ clock: MOMENT_CHUNKS[this.dataset.idx]?.time, shown: !!pane && pane.classList.contains('active') });
+      return { top: 500, left: 0, bottom: 530, right: 300, width: 300, height: 30 };
+    }
+    return origRect.call(this);
   };
   try {
     return { ...(await loadAtMoment(moment)), scrolled };
   } finally {
-    Element.prototype.scrollIntoView = mockScroll;
+    Element.prototype.getBoundingClientRect = origRect;
   }
 }
 
 async function loadAtMoment(moment) {
   const env = await createEnvironment(
-    `https://journal.example/app/transcripts/20200115?stream=room#114500_300/transcript${moment}`
+    `https://journal.example/app/transcripts/20200115?view=list&from=660&stream=room#114500_300/transcript${moment}`
   );
+  env.doc.getElementById('trContent').clientHeight = 400;
   await env.releasePendingSegmentGets('analyzed', { audio_file: MOMENT_AUDIO, chunks: MOMENT_CHUNKS });
   const audio = env.doc.querySelector('audio[data-role="segment-audio"]');
   const entries = env.doc.querySelectorAll('.tr-entry-audio');
@@ -3630,11 +3282,10 @@ test('choosing another recording leaves the linked moment behind, and going back
   const page = await openAtMoment('/114730');
   const { env } = page;
   // The owner picks another recording, then this one again: a plain address.
-  const pills = getZoomPills(env.doc);
-  pills[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { audio_file: MOMENT_AUDIO, chunks: MOMENT_CHUNKS });
   assert.strictEqual(env.window.location.hash, '#115500_300/transcript');
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { audio_file: MOMENT_AUDIO, chunks: MOMENT_CHUNKS });
   assert.strictEqual(env.window.location.hash, '#114500_300/transcript');
   assert.deepStrictEqual(
@@ -3643,7 +3294,7 @@ test('choosing another recording leaves the linked moment behind, and going back
   );
 
   // Back to the linked address from the other recording: its line is cued again.
-  pills[1].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '115500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { audio_file: MOMENT_AUDIO, chunks: MOMENT_CHUNKS });
   env.window.location.hash = '#114500_300/transcript/114730';
   setTimeout(() => env.window.dispatchEvent({ type: 'hashchange' }), 0);
@@ -3678,57 +3329,13 @@ test('provenance labels reach every transcripts site and the stream name stays o
   const env = await createEnvironment(undefined, 'analyzed', false, null, {
     journalFormat: format,
     navigator: { clipboard: { writeText: async (text) => { copied.push(text); } } },
-    locationSegments: [
-      { key: '100000_60', stream: 'phone', start: '10:00' },
-      { key: '101500_60', stream: 'watch', start: '10:15' },
-    ],
   });
 
-  // Zoom pills: the friendly title keeps time and label and ends with the
-  // stream name; the accessible name never carries it. A label that says the
-  // type drops it; one that does not keeps it.
-  const pills = getZoomPills(env.doc);
-  const room = pills.find((pill) => pill.dataset.stream === 'room');
-  const desk = pills.find((pill) => pill.dataset.stream === 'desk');
-  assert.ok(room.title.includes('LABEL-A · audio') && room.title.endsWith('(room)'), room.title);
-  assert.ok(!room.title.includes('min · audio ·'), room.title);
-  assert.ok(desk.title.includes('min · audio ·') && desk.title.endsWith('(desk)'), desk.title);
-  for (const pill of pills) {
-    const aria = pill.getAttribute('aria-label');
-    assert.ok(!aria.includes(pill.dataset.stream), aria);
-  }
-  assert.ok(!room.getAttribute('aria-label').includes(', audio,'), room.getAttribute('aria-label'));
-  assert.ok(desk.getAttribute('aria-label').includes(', audio,'), desk.getAttribute('aria-label'));
-
-  // Day grid: the composite title appends the stream names.
-  const blocks = env.doc.querySelectorAll('.tr-seg');
-  assert.ok(blocks.length > 0);
-  for (const block of blocks) {
-    assert.ok(block.title.endsWith('(desk, room)'), block.title);
-    assert.ok(block.title.includes('LABEL-A · audio') && block.title.includes('LABEL-B'), block.title);
-    assert.ok(!block.getAttribute('aria-label').includes('room'), block.getAttribute('aria-label'));
-  }
-
-  // Picker options read the label and carry the stream name as their title.
-  const options = env.doc.getElementById('trSegmentPicker').children.filter((option) => option.value);
-  assert.ok(options.length >= 3);
-  for (const option of options) {
-    const stream = JSON.parse(option.value)[0];
-    assert.strictEqual(option.title, stream);
-    assert.ok(!option.textContent.includes(stream), option.textContent);
-  }
-
-  // Location rows name the device only when the labels differ, with the
-  // stream name on the label's span.
-  env.doc.querySelector('.tr-location-toggle').dispatchEvent({ type: 'click' });
-  const rows = env.doc.querySelectorAll('.tr-location-row');
-  assert.strictEqual(rows.length, 2);
-  for (const row of rows) {
-    const span = row.querySelector('span');
-    assert.ok(span, 'device label span');
-    assert.strictEqual(span.getAttribute('title'), row.getAttribute('data-stream'));
-    assert.ok(span.textContent.startsWith('LABEL-'));
-  }
+  // Browse rows: friendly label shown; a label that says the type drops it, one that does not keeps it.
+  const room = findBrowseRow(env.doc, 'room', '114500_300');
+  const desk = findBrowseRow(env.doc, 'desk', '114500_300');
+  assert.ok(room.textContent.includes('LABEL-A · audio') && !room.textContent.includes('LABEL-A · audio · audio'), room.textContent);
+  assert.ok(desk.textContent.includes('LABEL-B · audio'), desk.textContent);
 
   // Panel title, its copy button, and the delete dialog identity.
   room.dispatchEvent({ type: 'click' });
@@ -3746,28 +3353,13 @@ test('provenance labels reach every transcripts site and the stream name stays o
   env.doc.querySelector('#trDeleteSegmentModalClose').dispatchEvent({ type: 'click' });
 });
 
-test('location rows from streams with one label name no device', async () => {
-  const format = seededJournalFormat({ room: 'LABEL-A', desk: 'LABEL-B', phone: 'LABEL-C', tablet: 'LABEL-C' });
-  const env = await createEnvironment(undefined, 'analyzed', false, null, {
-    journalFormat: format,
-    locationSegments: [
-      { key: '100000_60', stream: 'phone', start: '10:00' },
-      { key: '101500_60', stream: 'tablet', start: '10:15' },
-    ],
-  });
-  env.doc.querySelector('.tr-location-toggle').dispatchEvent({ type: 'click' });
-  for (const row of env.doc.querySelectorAll('.tr-location-row')) {
-    assert.strictEqual(row.querySelector('span'), null);
-  }
-});
-
 test('a copy that fails says so and copies nothing', async () => {
   const format = seededJournalFormat({ room: 'LABEL-A', desk: 'LABEL-B' });
   const env = await createEnvironment(undefined, 'analyzed', false, null, {
     journalFormat: format,
     navigator: { clipboard: { writeText: async () => { throw new Error('denied'); } } },
   });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   const toast = env.doc.getElementById('trToast');
   const before = toast.textContent;
@@ -3782,26 +3374,23 @@ test('a label that says half of a segment type keeps the type, an import drops i
     { mac: 'LABEL-M · screen', 'import.oura': 'LABEL-O' },
     { mac: { what: 'screen', imported: false }, 'import.oura': { what: null, imported: true } },
   );
-  const env = await createEnvironment(undefined, 'analyzed', false, [
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=660&span=120', 'analyzed', false, [
     { key: '114500_300', stream: 'mac', start: '11:45', end: '11:50', types: ['audio', 'screen'], data_state: { audio: 'analyzed' } },
     { key: '115500_300', stream: 'mac', start: '11:55', end: '12:00', types: ['screen'], data_state: { audio: 'analyzed' } },
     { key: '120000_300', stream: 'import.oura', start: '12:00', end: '12:05', types: ['markdown'], data_state: { audio: 'analyzed' } },
   ], { journalFormat: format });
-  const pills = getZoomPills(env.doc);
-  const both = pills.find((pill) => pill.dataset.key === '114500_300');
-  const screenOnly = pills.find((pill) => pill.dataset.key === '115500_300');
-  const imported = pills.find((pill) => pill.dataset.key === '120000_300');
-  assert.ok(both.title.includes('audio + screen'), both.title);
-  assert.ok(both.getAttribute('aria-label').includes('audio and screen'), both.getAttribute('aria-label'));
-  assert.ok(!screenOnly.title.includes('min · screen ·'), screenOnly.title);
-  assert.ok(!imported.title.includes('min · import ·'), imported.title);
-  assert.ok(imported.title.endsWith('(import.oura)'), imported.title);
+  const both = findBrowseRow(env.doc, 'mac', '114500_300');
+  const screenOnly = findBrowseRow(env.doc, 'mac', '115500_300');
+  const imported = findBrowseRow(env.doc, 'import.oura', '120000_300');
+  assert.ok(both.textContent.includes('audio + screen'), both.textContent);
+  assert.ok(!screenOnly.textContent.includes('LABEL-M · screen · screen'), screenOnly.textContent);
+  assert.ok(!imported.textContent.includes('import'), imported.textContent);
 });
 
 // The delete dialog: one dialog, three buttons, and erase now always gets its own step.
 test('delete dialog: a neutral first step with three buttons, and erase now swaps to its own danger step', async () => {
   const env = await createEnvironment();
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { media_sizes: { audio: 2048, screen: 0 } });
   const $ = (id) => env.doc.getElementById(id);
   const text = (selector) => env.doc.querySelector(`#trDeleteSegmentModalBody ${selector}`)?.textContent;
@@ -3894,7 +3483,7 @@ const DELETE_DIALOGS = {
         originals,
         deleteResponse: () => ({ status: 200, body: { success: true, deleted: '114500_300', erased } }),
       });
-      getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+      getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
       await env.releasePendingSegmentGets();
       return env;
     },
@@ -3912,12 +3501,11 @@ const DELETE_DIALOGS = {
       });
     },
     async open(env) {
-      const $ = (id) => env.doc.getElementById(id);
-      if (!$('trContent').classList.contains('tr-picking')) {
-        click($('trSelectBtn'));
-        $('trPickAll').dispatchEvent({ type: 'change' });
+      if (!env.doc.querySelector('#trBrowse .tr-b-picks')) {
+        click(env.doc.querySelector('#trBrowse .tr-b-select'));
+        click(env.doc.querySelector('#trBrowse .tr-b-all'));
       }
-      click($('trPickDelete'));
+      click(env.doc.querySelector('#trBrowse .tr-b-remove'));
       await settle();
     },
     sent: (env) => env.posts.filter((post) => post.url.endsWith('/segments/delete')),
@@ -4302,7 +3890,7 @@ async function presetBackupsChoice(brought) {
 
 async function deleteFromDialog(options, { erase = false } = {}) {
   const env = await createEnvironment(undefined, 'analyzed', false, null, options);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   if (erase) {
@@ -4335,7 +3923,7 @@ test('receipt: moved, with recover and open trash, dated on the journal clock', 
     journalClock: seededJournalClock('Pacific/Auckland'),
     deleteResponse: () => ({ status: 200, body: { success: true, deleted: '114500_300', trash: { id: 't1', erase_at: '2020-01-22T12:00:00Z' } } }),
   });
-  assert.strictEqual(getZoomPills(env.doc).length, 2, 'the row leaves at once');
+  assert.strictEqual(getBrowseRows(env.doc).length, 2, 'the row leaves at once');
   const moved = env.notifications.at(-1);
   assertReceipt(moved, 'moved', { settled: true, date: '20200123', buttons: [TRASH_COPY.buttons.recover, TRASH_COPY.buttons.openTrash] });
   receiptButton(moved, TRASH_COPY.buttons.openTrash).onClick();
@@ -4363,13 +3951,20 @@ test('receipt: recover from the receipt, recovered, failed, refused and unanswer
   ];
   for (const item of cases) {
     const away = new Set();
-    const env = await deleteFromDialog({ postResponse: item.reply, dayAnswer: dayWithout(away) });
+    const env = await deleteFromDialog({
+      postResponse: (record) => {
+        const res = item.reply(record);
+        if (res?.status === 200 && res.body?.done?.length) away.delete(FIRST);
+        return res;
+      },
+      dayAnswer: dayWithout(away),
+    });
     if (!item.back) away.add(FIRST);
     await receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
     assert.ok(env.posts.at(-1).url.endsWith('/app/settings/api/trash/recover'));
     assert.deepStrictEqual(env.posts.at(-1).body, { ids: ['trash_1'], page: 'transcripts' });
     assertReceipt(env.notifications.at(-1), item.kind, { settled: Boolean(item.settled), buttons: item.buttons || [] });
-    assert.strictEqual(getZoomPills(env.doc).length, item.kind === 'recovered' ? 3 : 2, `${item.kind}: the row comes back only when recovered`);
+    assert.strictEqual(getBrowseRows(env.doc).length, item.kind === 'recovered' ? 3 : 2, `${item.kind}: the row comes back only when recovered`);
   }
 });
 
@@ -4395,7 +3990,7 @@ test('receipt: every answer to a delete has its own card, and only a change take
     assert.strictEqual(env.deletes.length, 1);
     assert.deepStrictEqual(env.deletes.at(-1).body, item.erase ? { erase: true, backups: false } : null);
     assertReceipt(env.notifications.at(-1), item.kind, { settled: Boolean(item.settled), date: item.date, buttons: item.buttons || [] });
-    assert.strictEqual(getZoomPills(env.doc).length, item.gone ? 2 : 3, `${item.kind}: the row leaves only when the journal changed`);
+    assert.strictEqual(getBrowseRows(env.doc).length, item.gone ? 2 : 3, `${item.kind}: the row leaves only when the journal changed`);
     if (item.buttons) {
       receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.openTrash).onClick();
       assert.strictEqual(env.window.location.pathname + env.window.location.hash, '/app/settings#trash');
@@ -4460,7 +4055,7 @@ async function pickerEnvironment(options = {}) {
     knownSpeakers: [{ entity_id: 'mercutio', name: 'Mercutio' }],
     ...options,
   });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', options.segment || PICKER_SEGMENT);
   env.chip = (sentence) => env.doc.querySelector(`[data-action="speaker-picker"][data-sentence-id="${sentence}"]`);
   env.openPicker = async (sentence) => {
@@ -4483,7 +4078,7 @@ test('the detached speaker picker leaves with a recording that went to trash', a
   env.segmentGetRequests.at(-1).resolveStatus(200, { trash: { erase_at: '2020-01-22T09:00:00Z' } });
   await poll;
   assert.ok(!env.doc.querySelector('.tr-speaker-popover'));
-  assert.ok(env.doc.querySelector('#trPanel [data-open-trash]'));
+  assert.ok(env.doc.querySelector('#trBrowse [data-open-trash]'));
 });
 
 test('the picker offers me, someone i don\'t know and any person, with no journal guess to go back to', async () => {
@@ -4763,9 +4358,10 @@ function loadFrameCaptureClass(seeks, options = {}) {
     // Reproduce the observed WebView boundary: this path retains old pixels
     // even though seeked has fired and the video itself has the new frame.
     createImageBitmap: async () => ({ width: 1080, height: 2400, pixels: 'frame at 0' }),
-    MediaError: { MEDIA_ERR_SRC_NOT_SUPPORTED: 4 }, console,
+    MediaError: { MEDIA_ERR_ABORTED: 1, MEDIA_ERR_NETWORK: 2, MEDIA_ERR_DECODE: 3, MEDIA_ERR_SRC_NOT_SUPPORTED: 4 }, console,
     setTimeout: options.setTimeout || setTimeout,
     clearTimeout: options.clearTimeout || clearTimeout,
+    ...(options.globals || {}),
   };
   vm.createContext(context);
   return vm.runInContext(`(${scriptSource.slice(start, end)})`, context);
@@ -5129,10 +4725,10 @@ test('disposing a mounted transcripts view detaches active screen decoder videos
     types: ['screen'],
     data_state: { screen: 'analyzed' },
   }];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, videoSeg, {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=720', 'analyzed', false, videoSeg, {
     journalFormat: shotFormat(),
   });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   const screenChunk = {
     type: 'screen',
     time: '12:00:00',
@@ -5338,58 +4934,7 @@ test('a photo and a screenshot of one entry each open themselves from every tab 
 
 // Select mode: several segments of this range chosen and deleted together.
 const pickFill = (message, values) => typeof message === 'function' ? message(values) : message;
-const pickId = (pill) => JSON.stringify([pill.dataset.stream, pill.dataset.key]);
-const pickRows = (doc) => doc.querySelectorAll('#trPickList .trash-row');
 const settle = () => new Promise((r) => setTimeout(r, 10));
-
-test('select mode: the list replaces the transcript, a pill toggles its row, select all and done', async () => {
-  const env = await createEnvironment();
-  const $ = (id) => env.doc.getElementById(id);
-  assert.strictEqual($('trSelectBtn').hidden, false, 'the range has a segment, so select shows');
-  assert.strictEqual($('trSelectBtn').textContent, TRASH_COPY.select);
-  const getsBefore = env.history.length;
-
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  assert.ok($('trContent').classList.contains('tr-picking'), 'tabs, notice and transcript give way');
-  assert.strictEqual($('trPickPanel').hidden, false);
-  assert.strictEqual($('trPickIdle').hidden, false, 'nothing chosen: select all and done');
-  assert.strictEqual($('trPickSome').hidden, true);
-  const pills = getZoomPills(env.doc);
-  assert.strictEqual(pickRows(env.doc).length, pills.length, 'one row per segment in the range');
-  assert.ok(pickRows(env.doc)[0].querySelector('.removal-time').textContent.length > 0);
-  assert.strictEqual(pickRows(env.doc)[0].querySelector('.removal-qual').textContent, pills[0].dataset.stream);
-
-  // A pill toggles its row instead of opening its segment.
-  pills[0].dispatchEvent({ type: 'click' });
-  assert.strictEqual(env.history.length, getsBefore, 'nothing opened');
-  assert.strictEqual(isDeleteBtnVisible(env.doc), false);
-  let pill = getZoomPills(env.doc).find((item) => pickId(item) === pickId(pills[0]));
-  assert.ok(pill.classList.contains('tr-active') && pill.classList.contains('tr-picked'));
-  assert.strictEqual(pickRows(env.doc)[0].querySelector('input').checked, true);
-  assert.strictEqual($('trPickSome').hidden, false);
-  assert.ok($('trPickCount').textContent.includes('1'));
-  pill.dispatchEvent({ type: 'click' });
-  pill = getZoomPills(env.doc).find((item) => pickId(item) === pickId(pills[0]));
-  assert.ok(!pill.classList.contains('tr-picked'), 'a second press clears it');
-
-  // The row's own checkbox does the same.
-  const box = pickRows(env.doc)[1].querySelector('input');
-  box.checked = true;
-  box.dispatchEvent({ type: 'change' });
-  assert.ok($('trPickCount').textContent.includes('1'));
-
-  // Select all takes every segment in the range.
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  assert.ok($('trPickCount').textContent.includes(String(pills.length)));
-  assert.strictEqual(env.doc.activeElement, $('trPickDelete'));
-
-  // done leaves select mode and clears the choice.
-  $('trPickDoneSome').dispatchEvent({ type: 'click' });
-  assert.ok(!$('trContent').classList.contains('tr-picking'));
-  assert.strictEqual($('trPickPanel').hidden, true);
-  assert.ok(getZoomPills(env.doc).every((item) => !item.classList.contains('tr-picked')));
-  assert.strictEqual(env.doc.activeElement, $('trSelectBtn'));
-});
 
 const SEVEN = Array.from({ length: 7 }, (_, index) => {
   const minute = 45 + index * 5;
@@ -5404,12 +4949,12 @@ const SEVEN = Array.from({ length: 7 }, (_, index) => {
 });
 
 test('select mode: the set dialog lists five segments then how many more, and moves each one\'s own', async () => {
-  const env = await createEnvironment(undefined, 'analyzed', false, SEVEN);
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=690&span=60', 'analyzed', false, SEVEN);
   const $ = (id) => env.doc.getElementById(id);
-  assert.strictEqual(getZoomPills(env.doc).length, 7);
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  assert.strictEqual(getBrowseRows(env.doc).length, 7);
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(env.doc.querySelector('#trBrowse .tr-b-all'));
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   const C = TRASH_COPY.set;
   assert.strictEqual($('trDeleteSegmentModal').style.display, 'flex');
   assert.strictEqual($('trDeleteSegmentModalTitle').textContent, pickFill(C.moveTitle, { n: 7 }));
@@ -5431,7 +4976,7 @@ test('select mode: the set dialog lists five segments then how many more, and mo
   assert.ok($('trDeleteSegmentModalHeader').classList.contains('danger'));
 });
 
-test('moving and recovering a set refreshes the day’s import list', async () => {
+test('moving and recovering a set refreshes the day’s undated notes list', async () => {
   const notes = ['114500', '115000', '021500'].map(key => ({
     key: key + '_300', stream: 'import.text',
     start: key.slice(0, 2) + ':' + key.slice(2, 4),
@@ -5453,20 +4998,21 @@ test('moving and recovering a set refreshes the day’s import list', async () =
     },
   });
   const $ = (id) => env.doc.getElementById(id);
-  const listed = () => env.doc.querySelectorAll('.tr-day-imports button').length;
+  const listed = () => env.doc.querySelectorAll('.tr-b-untimed .tr-b-row').length;
   assert.equal(listed(), 3);
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(env.doc.querySelectorAll('.tr-b-untimed .tr-b-row')[0]);
+  click(env.doc.querySelectorAll('.tr-b-untimed .tr-b-row')[1]);
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   const shown = env.doc.querySelectorAll('#trDeleteSegmentModalBody .trash-set-list li');
   assert.equal(shown.length, 2);
-  assert.notEqual(shown[0].textContent, shown[1].textContent);
   $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
   await settle();
   const sent = env.posts.find(post => post.url.endsWith('/app/transcripts/api/segments/delete'));
   assert.deepStrictEqual(sent.body.segments.map(segment => segment.key), notes.slice(0, 2).map(note => note.key));
   assert.equal(listed(), 1);
   await receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
+  await settle();
   assert.equal(listed(), 3);
 });
 
@@ -5484,28 +5030,28 @@ test('select mode: a set that partly moves keeps the refused one chosen with its
     },
   });
   const $ = (id) => env.doc.getElementById(id);
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(env.doc.querySelector('#trBrowse .tr-b-all'));
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
   await settle();
   const sent = env.posts.find((post) => post.url.endsWith('/app/transcripts/api/segments/delete'));
   assert.strictEqual(sent.body.segments.length, 3);
   assert.ok(sent.body.segments.every((seg) => seg.day === '20200115' && seg.stream && seg.key));
   assert.strictEqual(sent.body.erase, undefined, 'move to trash asks for no erase');
-  assert.strictEqual(getZoomPills(env.doc).length, 1, 'what moved leaves the detail column');
-  assert.ok($('trContent').classList.contains('tr-picking'), 'some refused: select mode stays');
-  assert.strictEqual(pickRows(env.doc).length, 1);
-  assert.strictEqual(pickRows(env.doc)[0].querySelector('input').checked, true, 'the refused one stays chosen');
-  assert.strictEqual(pickRows(env.doc)[0].querySelector('.tr-pick-note').textContent, TRASH_COPY.notes.busy);
+  assert.strictEqual(getBrowseRows(env.doc).length, 1, 'what moved leaves Memories');
+  assert.ok(env.doc.querySelector('#trBrowse .tr-b-picks'), 'some refused: select mode stays');
+  assert.strictEqual(getBrowseRows(env.doc)[0].getAttribute('aria-checked'), 'true', 'the refused one stays chosen');
+  assert.strictEqual(getBrowseRows(env.doc)[0].querySelector('.tr-b-note').textContent, TRASH_COPY.notes.busy);
   const R = TRASH_COPY.setReceipt;
   const notice = env.notifications.at(-1);
   assert.strictEqual(notice.title, pickFill(R.partMoved.title, { done: 2, n: 3 }));
   assert.strictEqual(notice.message, R.still(1));
   assert.strictEqual(notice.autoDismiss, undefined);
   await receiptButton(notice, TRASH_COPY.buttons.recover).onClick();
+  await settle();
   assert.deepStrictEqual(env.posts.at(-1).body, { ids: ['ta', 'tb'], page: 'transcripts' });
-  assert.strictEqual(getZoomPills(env.doc).length, 3, 'recover puts them back');
+  assert.strictEqual(getBrowseRows(env.doc).length, 3, 'recover puts them back');
   assert.strictEqual(env.notifications.at(-1).title, pickFill(R.recovered.title, { n: 2 }));
 });
 
@@ -5518,27 +5064,26 @@ test('select mode: a set that all moves leaves select mode; one chosen uses the 
     deleteResponse: () => ({ status: 409, body: { success: false, key: 'source_importing', reason_code: 'segment_delete_held' } }),
   });
   const $ = (id) => env.doc.getElementById(id);
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  const pills = getZoomPills(env.doc);
-  pills[0].dispatchEvent({ type: 'click' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(getBrowseRows(env.doc)[0]);
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   assert.strictEqual($('trDeleteSegmentModalTitle').textContent, TRASH_COPY.move.title, 'one chosen: the single dialog');
   $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
   await settle();
   assert.strictEqual(env.deletes.length, 1);
-  assert.ok($('trContent').classList.contains('tr-picking'));
-  assert.strictEqual(pickRows(env.doc)[0].querySelector('.tr-pick-note').textContent, TRASH_COPY.notes.sourceImporting);
+  assert.ok(env.doc.querySelector('#trBrowse .tr-b-picks'));
+  assert.strictEqual(getBrowseRows(env.doc)[0].querySelector('.tr-b-note').textContent, TRASH_COPY.notes.sourceImporting);
   assert.strictEqual(env.notifications.at(-1).message, TRASH_COPY.notes.sourceImporting, 'why, and what to do');
 
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  click(env.doc.querySelector('#trBrowse .tr-b-all'));
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   $('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
   await settle();
   $('trDeleteSegmentModalEraseConfirm').dispatchEvent({ type: 'click' });
   await settle();
   assert.strictEqual(env.posts.at(-1).body.erase, true);
-  assert.strictEqual(getZoomPills(env.doc).length, 0);
-  assert.ok(!$('trContent').classList.contains('tr-picking'), 'all done: select mode ends');
+  assert.strictEqual(getBrowseRows(env.doc).length, 0);
+  assert.strictEqual(env.doc.querySelector('#trBrowse .tr-b-picks'), null, 'all done: select mode ends');
   const notice = env.notifications.at(-1);
   assert.strictEqual(notice.title, pickFill(TRASH_COPY.setReceipt.erased.title, { n: 3 }));
   assert.strictEqual(notice.autoDismiss, 10000);
@@ -5558,7 +5103,7 @@ process.on('beforeExit', () => {
 
 // The router's step for a view that holds its day: the view reads the next one
 // and commits, and only then is the address written.
-function stepDay(env, day, path = `/app/transcripts/${day}`) {
+function stepDay(env, day, path = `/app/transcripts/${day}?view=list`) {
   env.router ??= addMoves({
     read: (url, options) => env.window.apiJson(url, options),
     history: { push: (url) => env.window.history.pushState(null, '', url) },
@@ -5574,17 +5119,17 @@ test('a day step keeps the day on the page until the next is read, then draws on
       ? new Promise((resolve) => { release = () => resolve(otherDayAnswer(url, payload)); })
       : otherDayAnswer(url, payload)),
   });
-  const old = pillKeys(env.doc);
+  const old = browseRowKeys(env.doc);
   assert.ok(old.length > 0);
   const before = env.requested.length;
   const step = stepDay(env, '20200116');
   await settle();
-  assert.deepStrictEqual(pillKeys(env.doc), old);
+  assert.deepStrictEqual(browseRowKeys(env.doc), old);
   assert.ok(env.window.location.pathname.endsWith('20200115'));
   release();
   assert.strictEqual(await step, 'committed');
   await settle();
-  assert.deepStrictEqual(pillKeys(env.doc), ['room:only_new_day']);
+  assert.deepStrictEqual(browseRowKeys(env.doc), ['room:only_new_day']);
   assert.ok(env.requested.slice(before).every((url) => !url.includes('20200115')), 'nothing is read for the day that was left');
 });
 
@@ -5599,7 +5144,7 @@ test('a day still being read is not drawn once the next one has the page', async
   await settle();
   late();
   await settle();
-  assert.deepStrictEqual(pillKeys(env.doc), ['room:only_new_day']);
+  assert.deepStrictEqual(browseRowKeys(env.doc), ['room:only_new_day']);
 });
 
 test('a day step that is given up, or gets no day, leaves the recording that is open and its address', async () => {
@@ -5613,14 +5158,14 @@ test('a day step that is given up, or gets no day, leaves the recording that is 
       })
       : otherDayAnswer(url, payload)),
   });
-  const pill = getZoomPills(env.doc)[0];
-  pill.dispatchEvent({ type: 'click' });
+  const row = getBrowseRows(env.doc)[0];
+  row.dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   const address = env.window.location.href;
   const stays = () => {
     assert.strictEqual(env.window.location.href, address);
     assert.strictEqual(isDeleteBtnVisible(env.doc), true, 'the recording is still open');
-    assert.ok(pillKeys(env.doc).length > 1);
+    assert.ok(browseRowKeys(env.doc).length > 1);
   };
   const given = stepDay(env, '20200116');
   await settle();
@@ -5638,10 +5183,10 @@ test('a day step that is given up, or gets no day, leaves the recording that is 
 
 test('a day step drops the old day\'s selection and keeps the view mounted', async () => {
   const env = await createEnvironment();
-  const pill = getZoomPills(env.doc)[0];
-  pill.dispatchEvent({ type: 'click' });
+  const row = getBrowseRows(env.doc)[0];
+  row.dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
-  assert.ok(env.window.location.hash.includes(pill.dataset.key));
+  assert.ok(env.window.location.hash.includes(rowPair(row).key));
   const intervalsBefore = env.intervals.size;
   await stepDay(env, '20200116');
   await new Promise((r) => setTimeout(r, 10));
@@ -5650,9 +5195,6 @@ test('a day step drops the old day\'s selection and keeps the view mounted', asy
   assert.strictEqual(env.window.SolViews.current(), env.view, 'the same mounted view');
 });
 
-// The receipt stays open. The page's own handlers, and the harness notes of
-// the observers it installed, are dropped first: this case is the receipt,
-// which is still held. The view has to be gone anyway.
 function dropPageHandlers(root) {
   const walk = (node) => {
     if (!node) return;
@@ -5663,20 +5205,16 @@ function dropPageHandlers(root) {
 }
 
 function pillKeys(doc) {
-  return [...getZoomPills(doc)].map((pill) => `${pill.dataset.stream}:${pill.dataset.key}`);
+  return browseRowKeys(doc);
 }
 
 async function viewIsGone(env) {
   vm.runInContext('{ window.__ref = new WeakRef(window.SolViews.current().ctx); }', env.context);
   env.window.SolViews.dispose();
   env.view = null;
-  env.timelineResizeObserver = null;
-  env.zoomResizeObserver = null;
-  env.resizeObserverCallbacks.length = 0;
   dropPageHandlers(env.doc.documentElement);
   env.doc.listeners = {};
   env.segmentGetRequests.length = 0;
-  env.pendingLocationGets.length = 0;
   env.intervals.clear();
   Object.keys(env.windowListeners).forEach((type) => { env.windowListeners[type] = []; });
   // A timer queued before dispose can still add a handler on the turn it
@@ -5693,10 +5231,11 @@ test('an open segment notice does not keep a disposed transcripts mount', async 
   const env = await createEnvironment(undefined, 'analyzed', false, null, {
     postResponse: (record) => ({ status: 200, body: { done: record.body.ids || [], failed: [] } }),
   });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await env.window.confirmDeleteSegment();
+  await settle();
   const notice = env.notifications.at(-1);
   assert.strictEqual(notice.title, 'moved to the trash');
   const keys = pillKeys(env.doc);
@@ -5725,9 +5264,9 @@ test('an open set notice does not keep a disposed transcripts mount', async () =
     },
   });
   const $ = (id) => env.doc.getElementById(id);
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(env.doc.querySelector('#trBrowse .tr-b-all'));
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
   await settle();
   const notice = env.notifications.at(-1);
@@ -5762,7 +5301,7 @@ test('recover from a segment delete on another transcripts day does not draw the
     dayAnswer: otherDayAnswer,
     postResponse: (record) => ({ status: 200, body: { done: record.body.ids, failed: [] } }),
   });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await env.window.confirmDeleteSegment();
@@ -5795,9 +5334,9 @@ test('recover from a set delete on another transcripts day does not draw there',
     },
   });
   const $ = (id) => env.doc.getElementById(id);
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(env.doc.querySelector('#trBrowse .tr-b-all'));
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
   await settle();
   const notice = env.notifications.at(-1);
@@ -5816,7 +5355,7 @@ test('dispose takes back the listeners, timers, observers and globals the view a
   const globals = ['closeDeleteSegmentModal', 'confirmDeleteSegment', 'selectLocationSegment'];
   assert.ok(globals.every((name) => typeof env.window[name] === 'function'));
   const held = env.view.ctx.held();
-  assert.ok(held.listeners > 0 && held.observers > 0, 'the view added to the page');
+  assert.ok(held.listeners > 0, 'the view added to the page');
   env.window.SolViews.dispose();
   const after = env.view.ctx.held();
   assert.deepStrictEqual({ ...after }, { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
@@ -5845,7 +5384,7 @@ function conversationSegments() {
   ];
 }
 
-async function conversationEnvironment(url = 'https://journal.example/app/transcripts/20200115', segments = conversationSegments()) {
+async function conversationEnvironment(url = 'https://journal.example/app/transcripts/20200115?view=list', segments = conversationSegments()) {
   return createEnvironment(url, 'analyzed', false, segments, {
     postResponse: () => ({ status: 200, body: { imports: [] } }),
     journalFormat: seededJournalFormat({ 'import.text': 'text label', 'import.chatgpt': 'chat label' }),
@@ -5853,62 +5392,10 @@ async function conversationEnvironment(url = 'https://journal.example/app/transc
   });
 }
 
-function dayRows(doc) {
-  return doc.querySelectorAll('.tr-day-imports button').map(button => button.textContent);
-}
-
-test('the day switch shows only on days with messages, filters by kind, and lives in the address', async () => {
-  const env = await conversationEnvironment();
-  const fmt = env.window.JournalFormat;
-  const nav = env.doc.querySelector('.tr-show');
-  assert.ok(nav && !nav.hidden, 'a day holding messages shows the switch');
-  assert.equal(nav.querySelector('[aria-current="page"]').dataset.show, 'everything');
-  const date = fmt.filedDay('20200115');
-  const rows = dayRows(env.doc);
-  assert.equal(rows.length, 4, rows.join(' | '));
-  // An item with no send time reads by date, never by the time it was filed.
-  assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'imported' })) && row.includes(date)), rows.join(' | '));
-  assert.ok(rows.some(row => row.includes(fmt.conversationItem({ conversation_state: 'unresolved', source: 'imported' }))), rows.join(' | '));
-  // A chat with send times reads by them, on the journal's clock.
-  assert.ok(rows.some(row => row.includes(fmt.conversationItem({ content_kind: 'messages', source: 'ChatGPT' })) && row.includes(`${env.window.JournalFormat.clockSpan(readerTime(env, '18:31'), readerTime(env, '18:44'))}`)), rows.join(' | '));
-  assert.ok(!rows.some(row => row.includes('10:02')), 'an untimed message never shows its filing time');
-
-  nav.querySelector('[data-show="messages"]').dispatchEvent({ type: 'click', preventDefault() {} });
-  assert.equal(new URLSearchParams(env.window.location.search).get('show'), 'messages');
-  assert.equal(nav.querySelector('[aria-current="page"]').dataset.show, 'messages');
-  assert.equal(dayRows(env.doc).length, 2, dayRows(env.doc).join(' | '));
-  const leftOut = env.doc.querySelector('.tr-day-left-out');
-  assert.ok(leftOut, 'the conversation the journal cannot place is named under a filter');
-  const back = leftOut.querySelector('a');
-  assert.ok(back && !back.getAttribute('href').includes('show='), back && back.getAttribute('href'));
-  const transcriptPill = getZoomPills(env.doc).find(pill => pill.dataset.key === '100000_300');
-  assert.ok(transcriptPill.classList.contains('tr-show-dim'), 'left-out blocks stay, drawn faintly');
-
-  nav.querySelector('[data-show="transcripts"]').dispatchEvent({ type: 'click', preventDefault() {} });
-  assert.equal(dayRows(env.doc).length, 1);
-  assert.ok(!transcriptPill.classList.contains('tr-show-dim'));
-
-  env.history.back();
-  await env.flushHashchanges();
-  assert.equal(nav.querySelector('[aria-current="page"]').dataset.show, 'messages', 'back undoes the switch');
-  back.dispatchEvent({ type: 'click', preventDefault() {} });
-  assert.equal(new URLSearchParams(env.window.location.search).get('show'), null);
-  assert.equal(dayRows(env.doc).length, 4);
-  assert.equal(env.doc.querySelector('.tr-day-left-out'), null);
-});
-
-test('the day switch stays away from a day without messages, whatever the address says', async () => {
-  const plain = [{ key: '115000_300', stream: 'room', start: '11:50', end: '11:55', types: ['audio'], data_state: { audio: 'analyzed' } }];
-  const env = await conversationEnvironment('https://journal.example/app/transcripts/20200115?show=messages', plain);
-  assert.ok(env.doc.querySelector('.tr-show').hidden);
-  assert.ok(!getZoomPills(env.doc)[0].classList.contains('tr-show-dim'));
-});
-
 test('a message reads as who, to whom and when, and an unsent time stays off', async () => {
   const env = await conversationEnvironment();
   const seg = conversationSegments()[1];
-  env.doc.querySelectorAll('.tr-day-imports button').find(button => button.textContent.includes(env.window.JournalFormat.filedDay('20200115'))
-    && button.textContent.includes(env.window.JournalFormat.conversationItem(seg.conversation_items[0]))).dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, seg.stream, seg.key).dispatchEvent({ type: 'click' });
   const message = (author, to, text, index) => ({ type: 'transcript', time: null, timestamp: null, speaker: author, text,
     message: { file: 'conversation_transcript.jsonl', turn_id: `conversation_transcript.jsonl#${index}-x`, author, to, blocks: [{ kind: 'paragraph', start: 0, end: Buffer.byteLength(text) }] } });
   await env.releasePendingSegmentGets('analyzed', {
@@ -6351,7 +5838,10 @@ for (const linkedFile of ['sent', 'answered']) test(`a selected email opens its 
   assert.strictEqual(fileButton.textContent, env.window.JournalI18n.render('journal.window.transcripts.show.label'));
   assert.strictEqual(env.doc.activeElement, fileButton);
   assert.strictEqual(env.history.length, historyLength);
-  assert.strictEqual(env.window.location.search, '?stream=import.email&ref=keep');
+  const closedSearch = new URLSearchParams(env.window.location.search);
+  assert.strictEqual(closedSearch.get('stream'), 'import.email');
+  assert.strictEqual(closedSearch.get('ref'), 'keep');
+  assert.strictEqual(closedSearch.get('item'), null);
   assert.strictEqual(env.window.location.hash, '#101600_300/transcript');
   assert.strictEqual(entry.querySelector('.tr-msg-item'), null);
   const deferredPdf = entry.querySelectorAll('li').find(row => row.textContent.includes('scan.pdf'));
@@ -6441,15 +5931,12 @@ test('a chat message opens its own picture in the chat it came from, and offers 
   assert.strictEqual(pane.querySelector('.tr-msg-import'), null);
 });
 
-// Devices on the detail rail, the key above the rails, and today kept live.
+// Today kept live and the latest capture line.
 
 const DEVICE_LABELS = {
   room: 'LABEL-A · audio', desk: 'LABEL-B', phone: 'LABEL-C', watch: 'LABEL-D', 'import.audio': 'LABEL-E',
 };
 const deviceFormat = () => seededJournalFormat(DEVICE_LABELS, { 'import.audio': { what: 'audio', imported: true } });
-const streamHeads = (doc) => doc.querySelectorAll('#trZoomStreams .tr-zoom-stream');
-const shownKinds = (doc) => doc.querySelectorAll('#trLegend [data-legend-kind]')
-  .filter((item) => !item.hidden).map((item) => item.dataset.legendKind);
 const audioAt = (stream, key, start, end, types = ['audio']) => (
   { key, stream, start, end, types, data_state: Object.fromEntries(types.map((type) => [type, 'analyzed'])) }
 );
@@ -6467,48 +5954,6 @@ const TODAY_SEGMENTS = [
   // An import dated later today is not a device capturing.
   audioAt('import.audio', '124000_300', '12:40', '12:45'),
 ];
-
-test('the detail rail heads each stream column with its device, and the stream name stays on hover', async () => {
-  const format = deviceFormat();
-  const env = await createEnvironment(undefined, 'analyzed', false, null, { journalFormat: format });
-  const heads = streamHeads(env.doc);
-  assert.deepStrictEqual(heads.map((head) => head.dataset.streamHead), ['desk', 'room']);
-  for (const head of heads) {
-    const label = format.stream(head.dataset.streamHead);
-    assert.strictEqual(head.textContent, label);
-    assert.ok(head.title.includes(label) && head.title.includes(head.dataset.streamHead), head.title);
-  }
-  assert.notStrictEqual(heads[0].style.left, heads[1].style.left, 'each heading sits over its own column');
-  assert.strictEqual(env.doc.querySelector('.tr-card').getAttribute('data-zoom-streams'), '2');
-});
-
-test('one stream is headed across the rail, four streams get four headings', async () => {
-  const format = deviceFormat();
-  const one = await createEnvironment(undefined, 'analyzed', false, [audioAt('room', '114500_300', '11:45', '11:50')], { journalFormat: format });
-  const oneHead = streamHeads(one.doc);
-  assert.deepStrictEqual(oneHead.map((head) => head.dataset.streamHead), ['room']);
-  assert.strictEqual(oneHead[0].style.left, undefined, 'a lone heading spans the rail');
-  assert.strictEqual(one.doc.querySelector('.tr-card').getAttribute('data-zoom-streams'), '1');
-
-  const four = await createEnvironment(undefined, 'analyzed', false,
-    ['room', 'desk', 'phone', 'watch'].map((stream) => audioAt(stream, '114500_300', '11:45', '11:50')),
-    { journalFormat: format });
-  assert.deepStrictEqual(streamHeads(four.doc).map((head) => head.dataset.streamHead), ['desk', 'phone', 'room', 'watch']);
-  assert.strictEqual(four.doc.querySelector('.tr-card').getAttribute('data-zoom-streams'), '4');
-});
-
-test('the key shows only the kinds the day draws, on either rail', async () => {
-  const plain = await createEnvironment(undefined, 'analyzed', false, null, { journalFormat: deviceFormat() });
-  assert.deepStrictEqual(shownKinds(plain.doc), ['audio']);
-
-  const mixed = await createEnvironment(undefined, 'analyzed', false, [
-    audioAt('desk', '114500_300', '11:45', '11:50', ['audio', 'screen']),
-    audioAt('phone', '115000_300', '11:50', '11:55', ['browser']),
-    audioAt('phone', '115500_0', '11:55', '11:55', ['image']),
-    audioAt('watch', '120000_300', '12:00', '12:05', ['markdown']),
-  ], { journalFormat: deviceFormat() });
-  assert.deepStrictEqual(shownKinds(mixed.doc), ['audio', 'both', 'markdown', 'browser', 'image']);
-});
 
 test('on today the latest line names the device with the newest capture, and keeps its stream on hover', async () => {
   const format = deviceFormat();
@@ -6529,20 +5974,6 @@ test('the latest line says nothing on another day, or on a today with nothing ca
   assert.strictEqual(quiet.doc.getElementById('trDayLatest').hidden, true);
 });
 
-test('on a short rail no hour label runs into the one at the end of the day', async () => {
-  for (const timelineClientHeight of [220, 420, 800]) {
-    const env = await createEnvironment(undefined, 'analyzed', false, null, {
-      timelineClientHeight, audioRanges: [{ start: '09:00', end: '23:00', streams: ['room'], state: 'analyzed' }],
-    });
-    const tops = env.doc.getElementById('trLabels').children.map((label) => parseFloat(label.style.top));
-    const end = tops.pop();
-    // The last label stands above its line; the others are centred on theirs.
-    const lineOfText = 18;
-    assert.ok(tops.length > 2);
-    assert.ok(tops.every((top) => top + lineOfText / 2 < end - lineOfText), `${timelineClientHeight}: ${tops} then ${end}`);
-  }
-});
-
 async function liveToday(options = {}) {
   const live = { audio: [{ start: '00:30', end: '23:30', streams: ['room', 'desk'], state: 'analyzed' }], screen: [], segments: [...TODAY_SEGMENTS] };
   const env = await createEnvironment(undefined, 'analyzed', false, TODAY_SEGMENTS, {
@@ -6555,43 +5986,37 @@ async function liveToday(options = {}) {
     for (const callback of env.intervals.values()) callback();
     await new Promise((resolve) => setTimeout(resolve, 10));
   };
-  const dayReads = () => env.requested.filter((url) => url === '/app/transcripts/api/day/20200115').length;
+  const dayReads = () => env.requested.filter((url) => url === '/app/transcripts/api/browser/day/20200115').length;
   return { env, live, tick, dayReads };
 }
 
-test('on today a tick reads the day again and draws what arrived, keeping the range, the open segment and the focus', async () => {
+test('on today a tick reads the day again and draws what arrived, keeping the open segment and focus', async () => {
   const { env, live, tick, dayReads } = await liveToday();
-  const pill = (stream) => getZoomPills(env.doc).find((item) => item.dataset.stream === stream);
-  pill('room').dispatchEvent({ type: 'click' });
+  const row = (stream) => findBrowseRow(env.doc, stream);
+  row('room').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets();
-  pill('desk').focus();
-  const selWrap = env.doc.getElementById('trSelWrap');
-  const before = { top: selWrap.style.top, height: selWrap.style.height, gets: env.segmentGetRequests.length, history: env.history.length, reads: dayReads() };
+  row('desk').focus();
+  const before = { gets: env.segmentGetRequests.length, history: env.history.length, reads: dayReads() };
 
   live.segments.push(audioAt('phone', '122000_300', '12:20', '12:25', ['screen']));
   live.screen.push({ start: '12:20', end: '12:25', streams: ['phone'], state: 'analyzed' });
   await tick();
 
   assert.strictEqual(dayReads(), before.reads + 1);
-  assert.ok(pill('phone'), 'what arrived is on the detail rail');
-  assert.ok(streamHeads(env.doc).some((head) => head.dataset.streamHead === 'phone'));
-  assert.ok(shownKinds(env.doc).includes('screen'));
+  assert.ok(row('phone'), 'what arrived is listed in Memories');
   assert.strictEqual(env.doc.getElementById('trDayLatest').title, 'phone');
-  assert.ok(pill('room').classList.contains('tr-active'), 'the open segment stays open');
+  assert.strictEqual(row('room').getAttribute('aria-current'), 'true', 'the open segment stays open');
   assert.strictEqual(env.segmentGetRequests.length, before.gets, 'the open segment is not read again');
   assert.strictEqual(env.history.length, before.history);
-  assert.strictEqual(selWrap.style.top, before.top);
-  assert.strictEqual(selWrap.style.height, before.height);
-  assert.strictEqual(env.doc.activeElement.dataset.stream, 'desk', 'the focus stays on the block it was on');
+  assert.strictEqual(rowPair(env.doc.activeElement).stream, 'desk', 'the focus stays on the row it was on');
   assert.notStrictEqual(env.doc.activeElement, env.doc.body);
 });
 
 test('after a back the journal did not answer for, a tick asks and reads nothing, whatever the owner presses', async () => {
   const asks = [];
   const { env, tick, dayReads } = await liveToday({ sameJournal: () => new Promise((done) => { asks.push(done); }) });
-  const pills = getZoomPills(env.doc);
-  for (const pill of [pills[0], pills[1]]) {
-    pill.dispatchEvent({ type: 'click' });
+  for (const stream of ['room', 'desk']) {
+    findBrowseRow(env.doc, stream).dispatchEvent({ type: 'click' });
     await env.releasePendingSegmentGets();
   }
   await tick();
@@ -6609,11 +6034,11 @@ test('after a back the journal did not answer for, a tick asks and reads nothing
 
 test('a tick on an unchanged today redraws nothing, and a hidden page does not read', async () => {
   const { env, tick, dayReads } = await liveToday();
-  const pills = getZoomPills(env.doc);
+  const rows = getBrowseRows(env.doc);
   const reads = dayReads();
   await tick();
   assert.strictEqual(dayReads(), reads + 1);
-  assert.ok(getZoomPills(env.doc).every((pill, idx) => pill === pills[idx]), 'the same day keeps its blocks');
+  assert.ok(getBrowseRows(env.doc).every((row, idx) => row === rows[idx]), 'the same day keeps its rows');
 
   env.doc.hidden = true;
   await tick();
@@ -6655,14 +6080,14 @@ test('browser uses one overview and batches only preview reads, including identi
   assert.strictEqual(getActiveTab(env.doc), null);
 });
 
-test('each dashboard route reads only its own inventory, including a location-only day', async () => {
-  const classic = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list');
-  assert.ok(classic.requested.some(s => s.includes('/api/day/')));
-  assert.ok(!classic.requested.some(s => s.includes('/api/browser/')));
+test('both dashboard routes read the browser inventory only, including a location-only day', async () => {
+  const alias = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list');
+  assert.strictEqual(alias.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
+  assert.ok(!alias.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/') || s.includes('/api/ranges/')));
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list', 'analyzed', false,
     [{ stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true, location_readings: 8 }]);
   assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
-  assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
+  assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/') || s.includes('/api/ranges/')));
   assert.strictEqual(new URL(env.window.location.href).searchParams.get('view'), 'list');
   assert.ok(env.doc.querySelector('.tr-b-row').textContent.includes(env.window.JournalI18n.render('journal.window.transcripts.kind.location')));
   assert.strictEqual(env.doc.querySelector('.tr-b-map-link').href, '/app/map/20200115#stream=phone&segment=092500_0');
@@ -6802,12 +6227,22 @@ test('what each view needs to open is the day it then asks for', async () => {
 test('changing view while the original day body is arriving discards both outcomes', async () => {
   for (const fail of [true, false]) {
     let finish;
+    let reads = 0;
     const morning = { stream: 'room', key: '091500_300', start: '09:15', end: '09:20', types: ['audio'] };
-    const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, [morning], {
-      dayAnswer: (url, payload) => Promise.resolve({ ok: true, status: 200,
-        json: () => url.includes('/browser/') ? Promise.resolve(payload) : new Promise((resolve, reject) => {
-          finish = () => fail ? reject(new Error('old body')) : resolve({ ...payload, segments: [] });
-        }) }),
+    const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list', 'analyzed', false, [morning], {
+      dayAnswer: (_url, payload) => {
+        reads += 1;
+        const firstRead = reads === 1;
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => firstRead
+            ? new Promise((resolve, reject) => {
+              finish = () => (fail ? reject(new Error('old body')) : resolve({ ...payload, segments: [] }));
+            })
+            : Promise.resolve(payload),
+        });
+      },
     });
     assert.ok(finish);
     env.window.SolViews.dispose();
@@ -6816,9 +6251,11 @@ test('changing view while the original day body is arriving discards both outcom
     await env.flushHashchanges();
     const before = env.doc.querySelectorAll('.tr-b-row').length;
     assert.ok(before > 0);
+    assert.strictEqual(env.doc.getElementById('trPanel').innerHTML, '');
     finish();
     await env.flushHashchanges();
     assert.strictEqual(env.doc.querySelectorAll('.tr-b-row').length, before);
+    assert.strictEqual(env.doc.getElementById('trPanel').innerHTML, '');
   }
 });
 
@@ -7426,7 +6863,7 @@ function importEnv(imports) {
 
 test('delete dialog: an import\'s last segment says its file and history row go, and erase says what waits goes too', async () => {
   const env = await importEnv(() => [{ id: '20200115_090000', source: 'image', label: 'IMG_0412.HEIC', originals: 1, kept: 1, takes: true, waiting: 2 }]);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {});
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await settle();
@@ -7444,7 +6881,7 @@ test('delete dialog: an import\'s last segment says its file and history row go,
 
 test('delete dialog: a segment that isn\'t its import\'s last says the file stays and links to the import', async () => {
   const env = await importEnv(() => [{ id: '20200115_100000', source: 'audio', label: 'standup.m4a', originals: 1, kept: 1, takes: false, waiting: 0 }]);
-  getZoomPills(env.doc).find((pill) => pill.dataset.key === '115500_300').dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'import.audio', '115500_300').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {});
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await settle();
@@ -7457,7 +6894,7 @@ test('delete dialog: a segment that isn\'t its import\'s last says the file stay
 
 test('delete dialog: with no answer about the import, an import segment says the conditional form', async () => {
   const env = await importEnv(null);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {});
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   await settle();
@@ -7471,9 +6908,9 @@ test('select mode: the set dialog names the import it takes and the file another
     { id: '20200115_100000', source: 'audio', label: 'standup.m4a', originals: 1, kept: 1, takes: false, waiting: 0 },
   ]);
   const $ = (id) => env.doc.getElementById(id);
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  $('trPickAll').dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  click(env.doc.querySelector('#trBrowse .tr-b-all'));
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   await settle();
   const C = TRASH_COPY.imports;
   const lines = () => env.doc.querySelectorAll('#trDeleteSegmentModalBody .tr-delete-import').map((line) => line.textContent);
@@ -7493,7 +6930,7 @@ test('delete dialog: a photo\'s segment lists its photo, not audio or screen, an
   const env = await createEnvironment(undefined, 'analyzed', false, [
     { key: '114500_1', stream: 'import.image', start: '11:45', end: '11:45', types: ['image'], data_state: { audio: 'analyzed' } },
   ], { postResponse: () => ({ status: 200, body: { imports: [] } }) });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {});
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   const listed = env.doc.querySelectorAll('#trDeleteSegmentModalBody .tr-delete-segment-list li').map((li) => li.textContent);
@@ -7502,140 +6939,9 @@ test('delete dialog: a photo\'s segment lists its photo, not audio or screen, an
   assert.strictEqual(time.textContent, '11:45');
 });
 
-// A pick from the segment picker, and a phone's late blur as its menu closes:
-// change with the picker still focused, then some 865 ms later focus goes to
-// the page (blur and focusout) with no input between.
-const PHONE_BLUR_MS = 865;
-
-// The view's timers set from here on wait on a clock the case moves; one set
-// before stays on the host's.
-function clockTimers(env) {
-  let now = 0;
-  let serial = 0;
-  const timers = new Map();
-  const hostClear = env.window.clearTimeout;
-  env.window.setTimeout = (fn, ms = 0, ...args) => { serial += 1; timers.set(`clock-${serial}`, { at: now + ms, fn, args }); return `clock-${serial}`; };
-  env.window.clearTimeout = (id) => { if (timers.has(id)) timers.delete(id); else hostClear(id); };
-  return {
-    advance(ms) {
-      const end = now + ms;
-      for (;;) {
-        const due = [...timers.entries()].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
-        if (!due) break;
-        timers.delete(due[0]);
-        now = due[1].at;
-        due[1].fn(...due[1].args);
-      }
-      now = end;
-    },
-    live: () => timers.size,
-  };
-}
-
-async function pickerPick() {
-  const env = await createEnvironment();
-  const picker = env.doc.getElementById('trSegmentPicker');
-  const clock = clockTimers(env);
-  const pill = getZoomPills(env.doc)[2];
-  const pick = () => {
-    picker.focus();
-    picker.value = JSON.stringify([pill.dataset.stream, pill.dataset.key]);
-    picker.dispatchEvent({ type: 'change', bubbles: true });
-  };
-  const phoneBlur = () => {
-    picker.blur();
-    picker.dispatchEvent({ type: 'blur' });
-    // focusout reaches the document too, as in a browser (this model's
-    // bubbling stops at the root element).
-    const out = { type: 'focusout', bubbles: true };
-    picker.dispatchEvent(out);
-    env.doc.dispatchEvent(out);
-  };
-  const flush = () => new Promise((r) => setTimeout(r, 10));
-  const dayReads = () => env.requested.filter((url) => url.includes('/api/day/20200115') && !url.includes('/body-window')).length;
-  return { env, picker, clock, pill, pick, phoneBlur, flush, dayReads };
-}
-
-test("segment picker: a phone's late blur after a pick lands back on the same select a task later", async () => {
-  const { env, picker, clock, pick, phoneBlur, flush } = await pickerPick();
-  pick();
-  await env.releasePendingSegmentGets();
-  clock.advance(PHONE_BLUR_MS);
-  await flush();
-  assert.ok(env.doc.activeElement === picker, 'still on the picker before the blur');
-  phoneBlur();
-  assert.ok(env.doc.activeElement === env.doc.body, 'the blur takes focus to the page');
-  clock.advance(0);
-  await flush();
-  assert.ok(env.doc.activeElement === picker, 'focus is back on the same picker');
-  assert.ok(env.doc.getElementById('trSegmentPicker') === picker, 'the picker is the one picked from');
-});
-
-test('segment picker: the segment read answers after the landing, and focus stays on the same select through its draw', async () => {
-  const { env, picker, clock, pill, pick, phoneBlur, flush, dayReads } = await pickerPick();
-  const baseline = env.history.length;
-  const days = dayReads();
-  pick();
-  await flush();
-  assert.ok(env.segmentGetRequests.some((req) => !req.fulfilled), 'the segment read is out');
-  clock.advance(PHONE_BLUR_MS);
-  phoneBlur();
-  clock.advance(0);
-  await flush();
-  assert.ok(env.doc.activeElement === picker, 'landed before the read is in');
-  await env.releasePendingSegmentGets();
-  clock.advance(0);
-  await flush();
-  assert.ok(env.doc.getElementById('trSegmentPicker') === picker, 'the draw keeps the picker');
-  assert.ok(env.doc.activeElement === picker, 'focus stays on the same picker');
-  // The pick's entry is the view's own: the view stays mounted.
-  assert.strictEqual(env.history.length, baseline + 1, 'the pick writes one entry');
-  assert.ok(env.window.location.hash.includes(pill.dataset.key), 'at the picked segment');
-  assert.strictEqual(dayReads(), days, 'the day is not read again');
-});
-
-test('segment picker: a pick with no late blur leaves focus alone, and the wait leaves nothing behind', async () => {
-  const { env, picker, clock, pick, phoneBlur, flush } = await pickerPick();
-  picker.focus();
-  const added = () => [
-    Object.values(env.doc.captureListeners || {}).reduce((n, list) => n + list.length, 0),
-    (picker.listeners.focusout || []).length,
-    clock.live(),
-  ];
-  const before = added();
-  pick();
-  await env.releasePendingSegmentGets();
-  clock.advance(2000);
-  await flush();
-  assert.ok(env.doc.activeElement === picker, 'focus stays on the picker');
-  assert.deepStrictEqual(added(), before, 'no listener or timer of the wait is left');
-  phoneBlur();
-  clock.advance(0);
-  await flush();
-  assert.ok(env.doc.activeElement === env.doc.body, 'a later blur is left alone');
-});
-
-test('segment picker: one segment read per pick, and none from the late blur or its landing', async () => {
-  const { env, clock, pick, phoneBlur, flush } = await pickerPick();
-  const reads = env.requested.length;
-  const segments = env.segmentGetRequests.length;
-  pick();
-  await env.releasePendingSegmentGets();
-  assert.strictEqual(env.segmentGetRequests.length, segments + 1, 'one segment read for the pick');
-  const picked = env.requested.slice(reads);
-  assert.ok(picked.length === 2 && picked.filter((url) => url.includes('/api/segment/')).length === 1
-    && picked.filter((url) => url.startsWith('/app/body/api/window?')).length === 1, `the segment and its body window (${picked.join(' ')})`);
-  const afterPick = env.requested.length;
-  clock.advance(PHONE_BLUR_MS);
-  phoneBlur();
-  clock.advance(0);
-  await flush();
-  assert.strictEqual(env.requested.length, afterPick, `nothing more is read (${env.requested.slice(reads).join(' ')})`);
-});
-
 test('imported photo: renders picture, separates owner caption from description, and opens lightbox', async () => {
   const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+    'https://journal.example/app/transcripts/20200115?view=list&from=660',
     'analyzed',
     false,
     [
@@ -7649,12 +6955,10 @@ test('imported photo: renders picture, separates owner caption from description,
       },
     ],
   );
-  assert.ok(env.doc.querySelector('#trSegments .tr-seg-image'), 'day rail carries the photo indicator');
-  const pills = getZoomPills(env.doc);
-  assert.strictEqual(pills.length, 1, 'zoom rail shows the 0-duration photo segment at exact range start');
-  assert.ok(pills[0].classList.contains('tr-zoom-pill-photo'), 'zoom pill marks the photo segment');
+  const rows = getBrowseRows(env.doc);
+  assert.strictEqual(rows.length, 1, 'list shows the 0-duration photo segment');
 
-  pills[0].dispatchEvent({ type: 'click' });
+  rows[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     data_state: { image: 'analyzed' },
     image_files: { 'original.jpg': '/app/transcripts/api/media/20200115/import.image/113000_0/original.jpg' },
@@ -7708,7 +7012,7 @@ test('imported photo: renders picture, separates owner caption from description,
 
 test('imported photo: marks upload-time fallback and missing thinking while still showing the picture', async () => {
   const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+    'https://journal.example/app/transcripts/20200115?view=list&from=660',
     'analyzed',
     false,
     [
@@ -7722,7 +7026,7 @@ test('imported photo: marks upload-time fallback and missing thinking while stil
       },
     ],
   );
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     data_state: { image: 'analyzed' },
     image_files: { 'original.png': '/app/transcripts/api/media/20200115/import.image/114500_0/original.png' },
@@ -7756,7 +7060,7 @@ test('imported photo: marks upload-time fallback and missing thinking while stil
 
 test('imported photo: past day with only a morning photo recenters range onto the photo', async () => {
   const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+    'https://journal.example/app/transcripts/20200115?view=list',
     'analyzed',
     false,
     [
@@ -7770,31 +7074,14 @@ test('imported photo: past day with only a morning photo recenters range onto th
       },
     ],
   );
-  const pills = getZoomPills(env.doc);
-  assert.strictEqual(pills.length, 1, 'sparse past day recenters onto its morning photo pill');
-  assert.ok(pills[0].classList.contains('tr-zoom-pill-photo'));
-});
-
-test('imported photo: burst photos in the same minute split horizontally instead of stacking', async () => {
-  const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
-    'analyzed',
-    false,
-    [
-      { key: '083000_0', stream: 'import.image', start: '08:30', end: '08:30', types: ['image'], data_state: { image: 'analyzed' } },
-      { key: '083001_0', stream: 'import.image', start: '08:30', end: '08:30', types: ['image'], data_state: { image: 'analyzed' } },
-      { key: '083002_0', stream: 'import.image', start: '08:30', end: '08:30', types: ['image'], data_state: { image: 'analyzed' } },
-    ],
-  );
-  const pills = getZoomPills(env.doc);
-  assert.strictEqual(pills.length, 3, 'all three burst photos render in the zoom rail');
-  const lefts = pills.map(pill => pill.style.left);
-  assert.strictEqual(new Set(lefts).size, 3, 'each burst photo receives its own horizontal sub-column: ' + lefts.join(', '));
+  const rows = getBrowseRows(env.doc);
+  assert.strictEqual(rows.length, 1, 'sparse past day recenters onto its morning photo row');
+  assert.strictEqual(rowPair(rows[0]).key, '083000_0');
 });
 
 test('torn JSONL banner preserves valid turns, gates set-aside to allowlisted leaves, confirms via SolQuestion, and reloads fresh', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list', 'analyzed', false);
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     chunks: [
       { type: 'audio', time: '11:45:01', timestamp: 1, markdown: 'kept valid turn one' },
@@ -7860,8 +7147,8 @@ test('torn JSONL banner preserves valid turns, gates set-aside to allowlisted le
 });
 
 test('torn JSONL banner sends per-display and per-source transcripts and leaves set-aside lines out', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list', 'analyzed', false);
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   const segment = 'chronicle/20200115/room/114500_300';
   const sent = ['114500_300_audio.jsonl', 'center_DP-3_screen.jsonl', 'mic_audio.jsonl'];
   await env.releasePendingSegmentGets('analyzed', {
@@ -7878,8 +7165,8 @@ test('torn JSONL banner sends per-display and per-source transcripts and leaves 
 });
 
 test('torn JSONL banner sends imported_audio.jsonl and excludes non-allowlisted leaves', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list', 'analyzed', false);
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     chunks: [{ type: 'audio', time: '11:45:01', timestamp: 1, text: 'imported audio turn' }],
     damaged_lines: [
@@ -7901,8 +7188,8 @@ test('torn JSONL banner sends imported_audio.jsonl and excludes non-allowlisted 
 });
 
 test('torn JSONL banner hides set-aside button when every damaged leaf is outside the backend allowlist', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list', 'analyzed', false);
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     chunks: [{ type: 'transcript', time: '11:45:01', timestamp: 1, text: 'imported turn' }],
     damaged_lines: [
@@ -7918,7 +7205,7 @@ test('torn JSONL banner hides set-aside button when every damaged leaf is outsid
   assert.strictEqual(banner.querySelectorAll('.tr-damaged-list li').length, 3);
 });
 
-test('timeline pills, day rail, and detail view render honest modality-aware processing_reason_code states without pending or looping retry', async () => {
+test('detail view renders honest modality-aware processing_reason_code states without pending or looping retry', async () => {
   const segs = [
     { key: '111000_60', stream: 'room', start: '11:10', end: '11:11', types: ['audio'], data_state: { audio: 'empty' }, processing_reason_code: { audio: 'no_decodable_audio' } },
     { key: '111500_60', stream: 'room', start: '11:15', end: '11:16', types: ['audio'], data_state: { audio: 'empty' }, processing_reason_code: { audio: 'no_speech' } },
@@ -7928,22 +7215,10 @@ test('timeline pills, day rail, and detail view render honest modality-aware pro
     { key: '113500_60', stream: 'room', start: '11:35', end: '11:36', types: ['audio'], data_state: { audio: 'failed' }, processing_reason_code: { audio: 'analysis_failed' } },
     { key: '114000_60', stream: 'room', start: '11:40', end: '11:41', types: ['audio'], data_state: { audio: 'purged' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs, {
-    audioRanges: [{ start: '11:25', end: '11:26', streams: ['room'], state: 'pending' }],
-    screenRanges: [{ start: '11:20', end: '11:21', streams: ['room'], state: 'pending' }],
-  });
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false, segs);
 
-  const pills = getZoomPills(env.doc);
+  const pills = getBrowseRows(env.doc);
   assert.strictEqual(pills.length, 7);
-  for (const pill of pills) {
-    assert.strictEqual(pill.classList.contains('tr-zoom-pill-pending'), false, 'settled or failed pills never get pending class: ' + pill.dataset.key);
-    assert.ok(!pill.title.includes('· pending'), 'settled or failed pills never say pending: ' + pill.title);
-  }
-  const dayBlocks = env.doc.querySelectorAll('#trSegments .tr-seg');
-  for (const block of dayBlocks) {
-    assert.strictEqual(block.classList.contains('tr-seg-pending'), false, 'day rail derives honest state from overlapping segments');
-    assert.ok(!block.title.includes('· pending'), 'day rail never labels failed_final or empty as pending: ' + block.title);
-  }
 
   // 1. empty + no_decodable_audio -> trash action, zero retry button
   pills[0].dispatchEvent({ type: 'click' });
@@ -8018,8 +7293,8 @@ test('timeline pills, day rail, and detail view render honest modality-aware pro
 });
 
 test('unrecorded missing original adds distinct warning class while recorded removal stays quiet', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list', 'analyzed', false);
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     chunks: [{ type: 'audio', time: '11:45:01', timestamp: 1, text: 'transcript remains' }],
     media_purged: { audio: true, screen: false },
@@ -8038,7 +7313,7 @@ test('unrecorded missing original adds distinct warning class while recorded rem
 
 test('library photo: shows device label, pending slot, 512 px lightbox cap class, and library-stays trash line', async () => {
   const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+    'https://journal.example/app/transcripts/20200115?view=list&from=840',
     'analyzed',
     false,
     [
@@ -8052,7 +7327,7 @@ test('library photo: shows device label, pending slot, 512 px lightbox cap class
       },
     ],
   );
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     data_state: { image: 'analyzed' },
     image_files: { 'original.jpg': '/app/transcripts/api/media/20200115/photos/141200_0/original.jpg' },
@@ -8101,7 +7376,7 @@ test('library photo: shows device label, pending slot, 512 px lightbox cap class
 
 test('folder segments render chronological activity, inline cards, hide tab strip when activity-only, and carry folder delete reassurance', async () => {
   const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+    'https://journal.example/app/transcripts/20200115?view=list&from=600&span=120',
     'analyzed',
     false,
     [
@@ -8144,9 +7419,8 @@ test('folder segments render chronological activity, inline cards, hide tab stri
     ],
     { journalClock: seededJournalClock('America/Denver') },
   );
-  const pills = getZoomPills(env.doc);
+  const pills = getBrowseRows(env.doc);
   assert.strictEqual(pills.length, 2);
-  assert.ok(pills[0].classList.contains('tr-zoom-pill-folder'));
 
   // 1. Activity-only folder segment hides tab bar and omits analysis in delete dialog.
   pills[0].dispatchEvent({ type: 'click' });
@@ -8299,8 +7573,8 @@ test('zero-chunk audio player renders on normal segment open and Audio tab, plus
     { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: {} },
     { key: '115500_300', stream: 'room', start: '11:55', end: '12:00', types: ['audio'], data_state: { audio: 'pending' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false, segs);
-  const pills = getZoomPills(env.doc);
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'pending', false, segs);
+  const pills = getBrowseRows(env.doc);
 
   // 1. holds_location: true + empty data_state + pending audio_speech mounts Audio tab and playable <audio> above wait card
   pills[0].dispatchEvent({ type: 'click' });
@@ -8387,7 +7661,7 @@ test('zero-chunk audio player renders on normal segment open and Audio tab, plus
 test('same-source playback and focus survive retarget drawer, Escape, cancel, 200 OK, 409 revision_mismatch, and pending->analyzed refresh without reparenting', async () => {
   let postMode = 'ok';
   let holdPost = null;
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false, undefined, {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'pending', false, undefined, {
     postResponse: (record) => {
       if (holdPost) {
         return new Promise((resolve) => { holdPost.resolve = resolve; });
@@ -8408,7 +7682,7 @@ test('same-source playback and focus survive retarget drawer, Escape, cancel, 20
     },
   });
 
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
   const initialAudioSpeech = {
     schema_version: 1,
     primary_source_id: 'mic_audio.wav',
@@ -8570,10 +7844,10 @@ test('same-source playback and focus survive retarget drawer, Escape, cancel, 20
 
 test('playing audio stops cleanly when source disappears, moves to Trash/purged, changes URL, switches tab/segment, or disposes', async () => {
   let postReply = { status: 409, body: { reason_code: 'raw_media_not_available' } };
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false, undefined, {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'pending', false, undefined, {
     postResponse: () => postReply,
   });
-  const pills = getZoomPills(env.doc);
+  const pills = [findBrowseRow(env.doc, 'room', '114500_300'), findBrowseRow(env.doc, 'room', '115500_300')];
   pills[0].dispatchEvent({ type: 'click' });
   env.segmentGetRequests.at(-1).resolve('pending', {
     chunks: [],
@@ -8633,8 +7907,8 @@ test('playing audio stops cleanly when source disappears, moves to Trash/purged,
 });
 
 test('multi-source independence, statement seek, timeupdate isolation, wait states, and dark baseline zero optional fetches', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  const pills = getZoomPills(env.doc);
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false);
+  const pills = [findBrowseRow(env.doc, 'room', '114500_300'), findBrowseRow(env.doc, 'room', '115500_300')];
   pills[0].dispatchEvent({ type: 'click' });
   const loopbackUrl = '/app/transcripts/api/serve_file/20200115/room/114500_300/loopback_audio.wav';
   env.segmentGetRequests.at(-1).resolve('analyzed', {
@@ -8716,8 +7990,12 @@ test('multi-source independence, statement seek, timeupdate isolation, wait stat
 });
 
 test('hindi warm zero-byte retarget note and indic-only provenance script note honor profile and baseline guards', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  const pills = getZoomPills(env.doc);
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false);
+  const pills = [
+    findBrowseRow(env.doc, 'room', '114500_300'),
+    findBrowseRow(env.doc, 'room', '115500_300'),
+    findBrowseRow(env.doc, 'desk', '114500_300'),
+  ];
 
   // 1. Warm zero-byte Hindi option renders zero-extra note; baseline hides size note; null incremental falls back to model-only
   pills[0].dispatchEvent({ type: 'click' });
@@ -8862,8 +8140,8 @@ test('hindi warm zero-byte retarget note and indic-only provenance script note h
 });
 
 test('Mandarin, Thai, and Burmese provenance folds preserve script lang, seek, hosted_unavailable, and zero Hindi script note leakage', async () => {
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
-  const pills = getZoomPills(env.doc);
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false);
+  const pills = getBrowseRows(env.doc);
   const pilots = [
     { idx: 0, tag: 'zh-Hans', autonym: '中文（简体）', profileId: 'x-asr-zh-en-ext2-r1-zh-hans', file: 'zh.wav', text: '我们八点四十在 API review 会议见', seekMs: 14200, seekSec: 14.2 },
     { idx: 1, tag: 'th', autonym: 'ไทย', profileId: 'pathumma-0.6b-ext2-r1-th', file: 'th.wav', text: 'พรุ่งนี้เรานัดประชุมเรื่องนี้ที่ห้องแอร์ตอนเก้าโมง', seekMs: 21500, seekSec: 21.5 },
@@ -8926,8 +8204,8 @@ test('Mandarin, Thai, and Burmese provenance folds preserve script lang, seek, h
   }
 
   // Burmese hosted_unavailable waiting card uses hosted.unavailable.body.can.local
-  const envWait = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false);
-  const waitPills = getZoomPills(envWait.doc);
+  const envWait = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'pending', false);
+  const waitPills = getBrowseRows(envWait.doc);
   const myWaitUrl = '/app/transcripts/api/serve_file/20200115/field/my_wait.wav';
   waitPills[0].dispatchEvent({ type: 'click' });
   envWait.segmentGetRequests.at(-1).resolve('pending', {
@@ -8986,23 +8264,9 @@ function renderMomentPos(env, current, total) {
   ]);
 }
 
-function renderStackCount(env, kind, count) {
-  return env.window.JournalI18n.render(`journal.window.transcripts.moment.stack.${kind}`, [
-    ['count_quantity', env.window.JournalI18n.cardinalQuantity(count)],
-    ['count', String(count)],
-  ]);
-}
-
-function dragZoomWindow(env, deltaY) {
-  const sel = env.doc.querySelector('#trSelWrap .tr-sel');
-  sel.dispatchEvent({ type: 'pointerdown', clientY: 100, target: sel, preventDefault() {}, stopPropagation() {} });
-  (env.windowListeners.pointermove || []).slice().forEach((fn) => fn({ clientY: 100 + deltaY, preventDefault() {} }));
-  (env.windowListeners.pointerup || []).slice().forEach((fn) => fn({}));
-}
-
-test('moment stack: out-of-order 3-photo burst stays split in ascending key order and steps via #trMomentBar', async () => {
+test('moment stepper: 3-photo burst steps in order via #trMomentBar, transfers focus on 2-item bounds, and blocks arrow leak', async () => {
   const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+    'https://journal.example/app/transcripts/20200115?view=list&from=480',
     'analyzed',
     false,
     [
@@ -9010,47 +8274,82 @@ test('moment stack: out-of-order 3-photo burst stays split in ascending key orde
       photoMomentSeg('083000_0', '08:30'),
       photoMomentSeg('083001_0', '08:30'),
     ],
+    {
+      photoGroups: [{
+        stream: 'import.image',
+        members: [{ key: '083000_0' }, { key: '083001_0' }, { key: '083002_0' }],
+      }],
+    },
   );
-  const pills = getZoomPills(env.doc);
-  assert.strictEqual(pills.length, 3, '3-photo burst remains 3 individual pills');
-  assert.deepStrictEqual(pills.map((p) => p.dataset.key), ['083000_0', '083001_0', '083002_0'], 'split pills render in ascending key order');
-  assert.ok(pills.every((p) => !p.classList.contains('tr-zoom-pill-stack')));
-
   const bar = env.doc.getElementById('trMomentBar');
   const prev = env.doc.getElementById('trMomentPrev');
   const next = env.doc.getElementById('trMomentNext');
   const pos = env.doc.getElementById('trMomentPos');
   assert.strictEqual(bar.hidden, true, 'stepper hidden before selection');
 
-  pills[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'import.image', '083000_0').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
   assert.strictEqual(bar.hidden, false, 'stepper appears for 3-photo burst');
   assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 3));
   assert.strictEqual(prev.disabled, true);
   assert.strictEqual(next.disabled, false);
 
-  next.dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  // ArrowLeft at 1 of 3 prevents date-nav leak.
+  next.focus();
+  const leftAtStart = { type: 'keydown', key: 'ArrowLeft', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  next.dispatchEvent(leftAtStart);
+  assert.strictEqual(leftAtStart.defaultPrevented, true, 'ArrowLeft at 1 of N prevents document date-nav');
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 3));
+
+  // ArrowRight steps to member 2, even when response includes data.item (cloning selectedSegment).
+  const rightStep = { type: 'keydown', key: 'ArrowRight', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  next.dispatchEvent(rightStep);
+  assert.strictEqual(rightStep.defaultPrevented, true);
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { image: 'analyzed' },
+    item: { kind: 'photos', source: 'imported' },
+  });
   assert.ok(env.window.location.hash.startsWith('#083001_0/'));
   assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 3));
 
+  next.focus();
   next.dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
   assert.ok(env.window.location.hash.startsWith('#083002_0/'));
   assert.strictEqual(pos.textContent, renderMomentPos(env, 3, 3));
   assert.strictEqual(next.disabled, true);
+  assert.strictEqual(env.doc.activeElement, prev, 'focus hands off to prev before next disables');
 
-  // 2-item burst: stepping 1 of 2 -> 2 of 2 -> 1 of 2 must enable the opposite
-  // button before calling focus() so real browsers never drop focus to body.
+  // ArrowRight at N of N prevents date-nav leak.
+  const rightAtEnd = { type: 'keydown', key: 'ArrowRight', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  prev.dispatchEvent(rightAtEnd);
+  assert.strictEqual(rightAtEnd.defaultPrevented, true, 'ArrowRight at N of N prevents document date-nav');
+
+  // Entering select mode closes the open entry and hides #trMomentBar; exiting leaves it closed until re-opened.
+  click(env.doc.querySelector('#trBrowse .tr-b-select'));
+  assert.strictEqual(bar.hidden, true, 'entering select mode hides #trMomentBar');
+  click(env.doc.querySelector('#trBrowse .tr-b-done'));
+  assert.strictEqual(bar.hidden, true, 'exiting select mode keeps #trMomentBar hidden while no entry is open');
+  findBrowseRow(env.doc, 'import.image', '083000_0').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(bar.hidden, false, 're-opening a burst photo restores #trMomentBar');
+
+  // 2-item burst: stepping 1 of 2 -> 2 of 2 -> 1 of 2 enables opposite button before focus().
   const env2 = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+    'https://journal.example/app/transcripts/20200115?view=list&from=480',
     'analyzed',
     false,
     [photoMomentSeg('083000_0', '08:30'), photoMomentSeg('083001_0', '08:30')],
+    {
+      photoGroups: [{
+        stream: 'import.image',
+        members: [{ key: '083000_0' }, { key: '083001_0' }],
+      }],
+    },
   );
   const prev2 = env2.doc.getElementById('trMomentPrev');
   const next2 = env2.doc.getElementById('trMomentNext');
-  getZoomPills(env2.doc)[0].dispatchEvent({ type: 'click' });
+  findBrowseRow(env2.doc, 'import.image', '083000_0').dispatchEvent({ type: 'click' });
   await env2.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
   assert.strictEqual(prev2.disabled, true);
   next2.focus();
@@ -9064,590 +8363,17 @@ test('moment stack: out-of-order 3-photo burst stays split in ascending key orde
   assert.strictEqual(prev2.disabled, true);
   assert.strictEqual(next2.disabled, false);
   assert.strictEqual(env2.doc.activeElement, next2, '2-item step 2->1 transfers focus to newly enabled next');
-});
 
-test('moment stack: 14 and 250 same-minute imports collapse with positive width, multi-stream multi-minute geometry, and bottom-edge clamp', async () => {
-  // 14 same-minute imported photos
-  const fourteen = Array.from({ length: 14 }, (_, i) => photoMomentSeg(`0830${String(i).padStart(2, '0')}_0`, '08:30'));
-  const env14 = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, fourteen);
-  const pills14 = getZoomPills(env14.doc);
-  assert.strictEqual(pills14.length, 1, '14 same-minute photos collapse into 1 stack pill');
-  assert.ok(pills14[0].classList.contains('tr-zoom-pill-stack'));
-  assert.strictEqual(pills14[0].querySelector('.tr-zoom-pill-count').textContent, '14');
-  assert.ok(parseFloat(pills14[0].style.height) >= 24, 'stack pill height clears 24px');
-
-  // 250 same-minute imported photos (stress case where old subWidth - gap <= 0%)
-  const twoFifty = Array.from({ length: 250 }, (_, i) => photoMomentSeg(`0830${String(i).padStart(3, '0')}_0`, '08:30'));
-  const env250 = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, twoFifty);
-  const pills250 = getZoomPills(env250.doc);
-  assert.strictEqual(pills250.length, 1, '250 same-minute photos collapse into 1 stack pill');
-  assert.strictEqual(pills250[0].querySelector('.tr-zoom-pill-count').textContent, '250');
-  assert.ok(!pills250[0].style.width || parseFloat(pills250[0].style.width) > 0, 'single-column stack uses full column width');
-
-  // Multi-stream (colCount = 2) with out-of-order multi-minute burst (08:30 + 08:31)
-  const multi = [
-    { key: '082500_300', stream: 'room', start: '08:25', end: '08:30', types: ['audio'], data_state: { audio: 'analyzed' } },
-    photoMomentSeg('083101_0', '08:31'),
-    photoMomentSeg('083002_0', '08:30'),
-    photoMomentSeg('083000_0', '08:30'),
-    photoMomentSeg('083100_0', '08:31'),
-  ];
-  const envMulti = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, multi);
-  const stackMulti = getZoomPills(envMulti.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
-  assert.ok(stackMulti, 'multi-minute overlapping cluster collapses into one stack pill');
-  assert.strictEqual(stackMulti.dataset.key, '083000_0', 'lowest key is anchor');
-  assert.strictEqual(parseFloat(stackMulti.style.width), 49.5, 'multi-stream stack spans full stream column minus 0.5% gap');
-  assert.ok(parseFloat(stackMulti.style.height) > 24, 'multi-minute stack spans vertically beyond 24px');
-  assert.ok(stackMulti.title.includes('08:30 \u2013 08:31'), 'tooltip carries start-to-end minute span');
-  assert.ok(stackMulti.getAttribute('aria-label').includes('08:30 \u2013 08:31'), 'aria-label carries start-to-end minute span');
-
-  // Bottom-edge clamp on short mobile rail (clientHeight = 388 -> zoomHeight = 342, RAIL_BOTTOM = 12 -> max 350)
-  // Default range for 00:30..23:30 day is 11:30..12:30, so 12:29 sits at range.end - 1.
-  const bottomEdge = [
-    { key: '113200_300', stream: 'room', start: '11:32', end: '11:37', types: ['audio'], data_state: { audio: 'analyzed' } },
-    ...Array.from({ length: 5 }, (_, i) => photoMomentSeg(`12290${i}_0`, '12:29')),
-  ];
-  const envShort = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
+  // Singleton photo keeps #trMomentBar hidden.
+  const envSingle = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115?view=list&from=480',
     'analyzed',
     false,
-    bottomEdge,
-    { zoomClientHeight: 388 },
+    [photoMomentSeg('083000_0', '08:30')],
   );
-  const shortStack = getZoomPills(envShort.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
-  assert.ok(shortStack, 'bottom-edge stack renders');
-  const bottomPx = parseFloat(shortStack.style.top) + parseFloat(shortStack.style.height);
-  assert.ok(bottomPx <= 350, `bottom-edge stack (${bottomPx}px) stays within mobile clip bounds (<= 350px)`);
-});
-
-test('moment stack: stepping preserves active state across data.item clones and live ticks, hands off focus before disable, skips reload on re-click, and blocks arrow leak', async () => {
-  const initialSegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`12150${i}_0`, '12:15', {
-    item: { kind: 'photos', source: 'imported' },
-  }));
-  const live = {
-    audio: [{ start: '00:30', end: '23:30', streams: ['room'], state: 'analyzed' }],
-    screen: [],
-    segments: JSON.parse(JSON.stringify(initialSegs)),
-  };
-  const env = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
-    'analyzed',
-    false,
-    initialSegs,
-    {
-      journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
-      journalClock: clockAt(),
-      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }),
-    },
-  );
-  const bar = env.doc.getElementById('trMomentBar');
-  const prev = env.doc.getElementById('trMomentPrev');
-  const next = env.doc.getElementById('trMomentNext');
-  const pos = env.doc.getElementById('trMomentPos');
-  const picker = env.doc.getElementById('trSegmentPicker');
-
-  // Click stack -> opens member 0
-  let stack = getZoomPills(env.doc)[0];
-  stack.dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', {
-    data_state: { image: 'analyzed' },
-    item: { kind: 'photos', source: 'imported' },
-  });
-  assert.strictEqual(bar.hidden, false);
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 4));
-  assert.strictEqual(prev.disabled, true);
-  assert.strictEqual(next.disabled, false);
-  assert.ok(stack.classList.contains('tr-active'));
-  assert.strictEqual(picker.value, JSON.stringify(['import.image', '121500_0']));
-
-  // ArrowLeft at 1 of 4 dispatched on enabled next button must still preventDefault (blocking date-nav)
-  next.focus();
-  const leftAtStart = { type: 'keydown', key: 'ArrowLeft', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
-  next.dispatchEvent(leftAtStart);
-  assert.strictEqual(leftAtStart.defaultPrevented, true, 'ArrowLeft at 1 of N prevents document date-nav');
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 4));
-
-  // ArrowRight steps to member 1, returning data.item (which clones selectedSegment)
-  const rightStep = { type: 'keydown', key: 'ArrowRight', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
-  next.dispatchEvent(rightStep);
-  assert.strictEqual(rightStep.defaultPrevented, true);
-  await env.releasePendingSegmentGets('analyzed', {
-    data_state: { image: 'analyzed' },
-    item: { kind: 'photos', source: 'imported' },
-  });
-  assert.ok(env.window.location.hash.startsWith('#121501_0/'));
-  assert.strictEqual(picker.value, JSON.stringify(['import.image', '121501_0']));
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 4));
-  assert.ok(getZoomPills(env.doc)[0].classList.contains('tr-active'), 'stack stays active for member k > 0');
-
-  // Clicking stack again while member 1 (cloned via data.item) is open must NOT reset to 0 or re-fetch
-  const getsBeforeReclick = env.segmentGetRequests.length;
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
-  assert.strictEqual(env.segmentGetRequests.length, getsBeforeReclick, 're-clicking active stack does not re-fetch');
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 4));
-
-  // Live today tick updates member 1's data_state (replacing its object in allSegments)
-  live.segments[1].data_state = { image: 'pending' };
-  for (const cb of env.intervals.values()) cb();
-  await settle();
-  stack = getZoomPills(env.doc)[0];
-  assert.ok(stack.classList.contains('tr-active'), 'rebuilt stack pill retains .tr-active after live tick');
-  assert.strictEqual(bar.hidden, false, 'stepper stays visible after live tick');
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 4));
-
-  // Step forward to 4 of 4 with focus on next -> focus must hand off to prev before next disables
-  next.focus();
-  next.dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 3, 4));
-  next.focus();
-  next.dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 4, 4));
-  assert.strictEqual(next.disabled, true);
-  assert.strictEqual(env.doc.activeElement, prev, 'focus hands off to prev before next disables');
-
-  // ArrowRight at N of N on focused prev button still prevents document date-nav
-  const rightAtEnd = { type: 'keydown', key: 'ArrowRight', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
-  prev.dispatchEvent(rightAtEnd);
-  assert.strictEqual(rightAtEnd.defaultPrevented, true, 'ArrowRight at N of N prevents document date-nav');
-
-  // Step back to 1 of 4 with focus on prev -> focus hands off to next before prev disables
-  prev.dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  prev.dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  prev.focus();
-  prev.dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 4));
-  assert.strictEqual(prev.disabled, true);
-  assert.strictEqual(env.doc.activeElement, next, 'focus hands off to next before prev disables');
-});
-
-test('moment stack: classifies screenshot streams, pure triaged-screenshot import.image, photo stacks, and mixed stacks', async () => {
-  // 1. Pure screenshot stream
-  const shotStreamSegs = Array.from({ length: 4 }, (_, i) => ({
-    key: `08300${i}_0`,
-    stream: 'phone_screenshots',
-    start: '08:30',
-    end: '08:30',
-    types: ['screen'],
-    data_state: { screen: 'analyzed' },
-  }));
-  const envShots = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, shotStreamSegs, {
-    journalFormat: {
-      stream: (s) => (s === 'phone_screenshots' ? 'your phone · screenshots' : String(s ?? '')),
-      streamSays: (s) => (s === 'phone_screenshots' ? { what: 'screenshots', imported: false } : { what: null, imported: false }),
-    },
-  });
-  const shotPill = getZoomPills(envShots.doc)[0];
-  assert.ok(shotPill.classList.contains('tr-zoom-pill-screen') && shotPill.classList.contains('tr-zoom-pill-shot'));
-  assert.ok(shotPill.getAttribute('aria-label').includes(renderStackCount(envShots, 'screenshots', 4)));
-
-  // 2. Pure triaged-screenshot import.image (must NOT fall back to grey .tr-zoom-pill-image via pillKind)
-  const triagedShotSegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30', {
-    item: { kind: 'screen_text', source: 'imported' },
-  }));
-  const envTriaged = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, triagedShotSegs, {
-    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
-  });
-  const triagedPill = getZoomPills(envTriaged.doc)[0];
-  assert.ok(triagedPill.classList.contains('tr-zoom-pill-screen') && triagedPill.classList.contains('tr-zoom-pill-shot'), 'pure triaged-screenshot import.image uses screen+shot styling');
-  assert.ok(!triagedPill.classList.contains('tr-zoom-pill-image'));
-  assert.ok(triagedPill.getAttribute('aria-label').includes(renderStackCount(envTriaged, 'screenshots', 4)));
-
-  // 3. Pure photo stack
-  const photoSegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30'));
-  const envPhotos = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, photoSegs);
-  const photoPill = getZoomPills(envPhotos.doc)[0];
-  assert.ok(photoPill.classList.contains('tr-zoom-pill-image') && photoPill.classList.contains('tr-zoom-pill-photo'));
-  assert.ok(photoPill.getAttribute('aria-label').includes(renderStackCount(envPhotos, 'photos', 4)));
-
-  // 4. Mixed import.image stack (photos + triaged screenshot)
-  const mixedSegs = [
-    photoMomentSeg('083000_0', '08:30'),
-    photoMomentSeg('083001_0', '08:30', { item: { kind: 'screen_text', source: 'imported' } }),
-    photoMomentSeg('083002_0', '08:30'),
-    photoMomentSeg('083003_0', '08:30'),
-  ];
-  const envMixed = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mixedSegs, {
-    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
-  });
-  const mixedPill = getZoomPills(envMixed.doc)[0];
-  assert.ok(mixedPill.classList.contains('tr-zoom-pill-image') && mixedPill.classList.contains('tr-zoom-pill-photo'));
-  assert.ok(mixedPill.getAttribute('aria-label').includes(renderStackCount(envMixed, 'items', 4)));
-});
-
-test('moment stack: aggregate timeline state priority on non-first members and negative twin for partial empty/purged', async () => {
-  const mk = (overrides) => Array.from({ length: 14 }, (_, i) => photoMomentSeg(
-    `0830${String(i).padStart(2, '0')}_0`,
-    '08:30',
-    overrides[i] || {},
-  ));
-
-  // analyzing beats failed_final (both on non-first members)
-  const envAn = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
-    2: { data_state: { image: 'failed_final' } },
-    5: { data_state: { image: 'analyzing' } },
-  }));
-  const anPill = getZoomPills(envAn.doc)[0];
-  assert.ok(anPill.classList.contains('tr-zoom-pill-analyzing'));
-  const anLabel = envAn.window.JournalI18n.render('journal.window.transcripts.analysis.state.analyzing');
-  assert.ok(anPill.title.includes(anLabel) && anPill.getAttribute('aria-label').includes(anLabel));
-
-  // failed_final beats pending
-  const envFail = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
-    2: { data_state: { image: 'pending' } },
-    3: { data_state: { image: 'failed_final' } },
-  }));
-  const failPill = getZoomPills(envFail.doc)[0];
-  assert.ok(failPill.classList.contains('tr-zoom-pill-failed'));
-  const failLabel = envFail.window.JournalI18n.render('journal.window.transcripts.analysis.state.failed.other');
-  assert.ok(failPill.title.includes(failLabel) && failPill.getAttribute('aria-label').includes(failLabel));
-
-  // pending beats awaiting
-  const envPend = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
-    2: { think: 'awaiting' },
-    4: { data_state: { image: 'pending' } },
-  }));
-  assert.ok(getZoomPills(envPend.doc)[0].classList.contains('tr-zoom-pill-pending'));
-
-  // 13 analyzed + 1 awaiting -> awaiting
-  const envAwait = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
-    7: { think: 'awaiting' },
-  }));
-  const awaitPill = getZoomPills(envAwait.doc)[0];
-  assert.ok(awaitPill.classList.contains('tr-zoom-pill-awaiting'));
-  const awaitLabel = envAwait.window.JournalI18n.render('journal.window.transcripts.awaiting.thinking.label.label.awaiting.thinking');
-  assert.ok(awaitPill.title.includes(awaitLabel) && awaitPill.getAttribute('aria-label').includes(awaitLabel));
-
-  // Negative twin: 13 analyzed + 1 empty (and separately + 1 purged) stay normal analyzed
-  const envMixEmpty = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
-    6: { data_state: { image: 'empty' } },
-  }));
-  const mixEmptyPill = getZoomPills(envMixEmpty.doc)[0];
-  assert.ok(!mixEmptyPill.classList.contains('tr-zoom-pill-empty') && !mixEmptyPill.classList.contains('tr-zoom-pill-purged'));
-
-  const envMixPurged = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
-    6: { data_state: { image: 'purged' } },
-  }));
-  const mixPurgedPill = getZoomPills(envMixPurged.doc)[0];
-  assert.ok(!mixPurgedPill.classList.contains('tr-zoom-pill-empty') && !mixPurgedPill.classList.contains('tr-zoom-pill-purged'));
-
-  // All empty -> empty; all empty/purged -> purged
-  const allEmpty = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30', { data_state: { image: 'empty' } }));
-  const envAllEmpty = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, allEmpty);
-  assert.ok(getZoomPills(envAllEmpty.doc)[0].classList.contains('tr-zoom-pill-empty'));
-
-  const allEmptyPurged = [
-    photoMomentSeg('083000_0', '08:30', { data_state: { image: 'empty' } }),
-    photoMomentSeg('083001_0', '08:30', { data_state: { image: 'purged' } }),
-    photoMomentSeg('083002_0', '08:30', { data_state: { image: 'empty' } }),
-    photoMomentSeg('083003_0', '08:30', { data_state: { image: 'purged' } }),
-  ];
-  const envAllPurged = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, allEmptyPurged);
-  assert.ok(getZoomPills(envAllPurged.doc)[0].classList.contains('tr-zoom-pill-purged'));
-});
-
-test('moment stack: select mode hides #trMomentBar, restores rail focus on Space/Enter, handles partial state and partial refusal notes', async () => {
-  const segs = Array.from({ length: 6 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30'));
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs, {
-    postResponse: (record) => {
-      if (record.url.endsWith('/app/transcripts/api/segments/delete')) {
-        const done = [];
-        const failed = [];
-        for (const segment of record.body.segments) {
-          if (segment.key === '083000_0' || segment.key === '083001_0') {
-            done.push({ segment, trash: { id: 'trash_' + segment.key, erase_at: '2020-01-22T09:00:00Z' }, erased: false });
-          } else {
-            failed.push({ segment, key: 'busy', reason: 'synthetic busy' });
-          }
-        }
-        return { status: 200, body: { done, failed } };
-      }
-      return { status: 200, body: { done: record.body?.ids || [], failed: [] } };
-    },
-  });
-  const $ = (id) => env.doc.getElementById(id);
-
-  // Open member 0 -> stepper visible, no aria-pressed in normal mode
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
-  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.strictEqual($('trMomentBar').hidden, false);
-  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), null);
-
-  // Enter select mode -> stepper hidden
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  assert.strictEqual($('trMomentBar').hidden, true, 'entering select mode hides #trMomentBar');
-  let stack = getZoomPills(env.doc)[0];
-  assert.strictEqual(stack.getAttribute('aria-pressed'), 'false');
-
-  // Keyboard Space toggles all 6 on and restores focus onto rebuilt stack pill
-  stack.focus();
-  stack.dispatchEvent({ type: 'keydown', key: ' ', preventDefault() {} });
-  stack = getZoomPills(env.doc)[0];
-  assert.strictEqual(env.doc.activeElement, stack, 'Space toggle keeps focus on rebuilt stack pill');
-  assert.ok(stack.classList.contains('tr-active') && stack.classList.contains('tr-picked'));
-  assert.ok(!stack.classList.contains('tr-picked-partial'));
-  assert.strictEqual(stack.getAttribute('aria-pressed'), 'true');
-  assert.strictEqual($('trMomentBar').hidden, true);
-
-  // Uncheck one row in #trPickList -> checkbox keeps focus, stack becomes .tr-picked-partial (mixed)
-  const firstBox = pickRows(env.doc)[0].querySelector('input');
-  firstBox.focus();
-  firstBox.checked = false;
-  firstBox.dispatchEvent({ type: 'change' });
-  assert.strictEqual(env.doc.activeElement, firstBox, 'checkbox change does not steal focus onto rail');
-  stack = getZoomPills(env.doc)[0];
-  assert.ok(stack.classList.contains('tr-picked-partial'));
-  assert.ok(!stack.classList.contains('tr-active') && !stack.classList.contains('tr-picked'));
-  assert.strictEqual(stack.getAttribute('aria-pressed'), 'mixed');
-
-  // Re-activate partial stack -> picks remaining members
-  stack.dispatchEvent({ type: 'click' });
-  stack = getZoomPills(env.doc)[0];
-  assert.strictEqual(stack.getAttribute('aria-pressed'), 'true');
-
-  // Clicking fully picked stack clears all 6
-  stack.dispatchEvent({ type: 'click' });
-  stack = getZoomPills(env.doc)[0];
-  assert.strictEqual(stack.getAttribute('aria-pressed'), 'false');
-
-  // Re-pick all 6 and exit select mode before deletion -> #trMomentBar restores, aria-pressed removed
-  stack.dispatchEvent({ type: 'click' });
-  $('trPickDoneSome').dispatchEvent({ type: 'click' });
-  assert.strictEqual($('trMomentBar').hidden, false, 'exiting select mode restores #trMomentBar when open photo remains');
-  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), null, 'normal-mode stack pill omits aria-pressed');
-
-  // Partial bulk-delete refusal: re-enter select mode, pick all 6, delete -> 0 & 1 delete (including open 0), 2..5 refused
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
-  $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
-  await settle();
-  assert.ok($('trContent').classList.contains('tr-picking'), 'partial refusal stays in select mode');
-  stack = getZoomPills(env.doc)[0];
-  assert.strictEqual(stack.querySelector('.tr-zoom-pill-count').textContent, '4', '4 refused items remain in stack');
-  assert.strictEqual(stack.getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, 4, 'all 4 refused rows carry refusal note');
-
-  // Uncheck 1 refused row (makes stack partial), then click stack pill to re-pick it -> other 3 refused rows keep their notes
-  const row0Box = pickRows(env.doc)[0].querySelector('input');
-  row0Box.checked = false;
-  row0Box.dispatchEvent({ type: 'change' });
-  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), 'mixed');
-  assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, 3);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
-  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, 3, 'batch re-pick preserves refusal notes on already-picked refused rows');
-
-  // Exit select mode -> previously open member 0 was deleted, so #trMomentBar stays hidden
-  $('trPickDoneSome').dispatchEvent({ type: 'click' });
-  assert.strictEqual($('trMomentBar').hidden, true, 'exiting select mode keeps #trMomentBar hidden after open member deleted');
-});
-
-test('moment stack: delete uncollapses 4->3, sibling delete shifts index 2/4->1/3 with focus handoff, and recover re-collapses 3->4', async () => {
-  const segs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30'));
-  // Case A: delete open member 0 from 4-stack -> uncollapses to 3 pills & hides #trMomentBar
-  const envA = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs);
-  getZoomPills(envA.doc)[0].dispatchEvent({ type: 'click' });
-  await envA.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  envA.doc.getElementById('trDeleteBtn').dispatchEvent({ type: 'click' });
-  envA.doc.getElementById('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
-  await settle();
-  assert.strictEqual(getZoomPills(envA.doc).length, 3, 'deleting open member uncollapses 4->3');
-  assert.ok(getZoomPills(envA.doc).every((p) => !p.classList.contains('tr-zoom-pill-stack')));
-  assert.strictEqual(envA.doc.getElementById('trMomentBar').hidden, true);
-
-  // Case B: open member 1 (2 of 4), delete member 0 in select mode -> uncollapses 4->3, shifts to 1 of 3, recover restores 2 of 4
-  const envB = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs, {
-    postResponse: ({ url, body }) => (url.endsWith('/app/settings/api/trash/recover')
-      ? { status: 200, body: { done: body.ids } }
-      : { status: 200, body: { ok: true } }),
-  });
-  const $ = (id) => envB.doc.getElementById(id);
-  getZoomPills(envB.doc)[0].dispatchEvent({ type: 'click' });
-  await envB.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  $('trMomentNext').dispatchEvent({ type: 'click' });
-  await envB.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.strictEqual($('trMomentPos').textContent, renderMomentPos(envB, 2, 4));
-
-  // Delete member 0 via select mode while member 1 remains open
-  $('trSelectBtn').dispatchEvent({ type: 'click' });
-  const box0 = pickRows(envB.doc)[0].querySelector('input');
-  box0.checked = true;
-  box0.dispatchEvent({ type: 'change' });
-  $('trPickDelete').dispatchEvent({ type: 'click' });
-  $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
-  await settle();
-  const pillsAfterDel = getZoomPills(envB.doc);
-  assert.strictEqual(pillsAfterDel.length, 3, 'deleting sibling uncollapses 4->3');
-  assert.ok(pillsAfterDel[0].dataset.key === '083001_0' && pillsAfterDel[0].classList.contains('tr-active'), 'open sibling retains .tr-active');
-  assert.strictEqual($('trMomentBar').hidden, false);
-  assert.strictEqual($('trMomentPos').textContent, renderMomentPos(envB, 1, 3), 'position shifts 2 of 4 -> 1 of 3');
-  assert.strictEqual($('trMomentPrev').disabled, true);
-
-  // Recover member 0 from toast receipt -> re-collapses 3->4, preserves .tr-active, restores 2 of 4
-  await receiptButton(envB.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
-  await settle();
-  const pillsAfterRec = getZoomPills(envB.doc);
-  assert.strictEqual(pillsAfterRec.length, 1, 'recovering sibling re-collapses 3->4');
-  assert.ok(pillsAfterRec[0].classList.contains('tr-zoom-pill-stack') && pillsAfterRec[0].classList.contains('tr-active'));
-  assert.strictEqual($('trMomentPos').textContent, renderMomentPos(envB, 2, 4), 'position restores 2 of 4');
-  assert.strictEqual($('trMomentPrev').disabled, false);
-});
-
-test('moment stack: boundary consistency, empty range, zero-duration range.end recenter, zoomHeight=0, folder/date-only exclusion, show-dim, and focus survival', async () => {
-  // 1. Singleton photo hides #trMomentBar
-  const envSingle = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, [photoMomentSeg('083000_0', '08:30')]);
-  getZoomPills(envSingle.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(envSingle.doc)[0].dispatchEvent({ type: 'click' });
   await envSingle.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
   assert.strictEqual(envSingle.doc.getElementById('trMomentBar').hidden, true);
-
-  // 2. Date-only import.image items (4+) never cluster or open #trMomentBar
-  const dateOnlySegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`00000${i}_0`, '00:00', {
-    item: { kind: 'documents', source: 'imported' },
-  }));
-  const envDateOnly = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, dateOnlySegs, {
-    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
-  });
-  const pickerDO = envDateOnly.doc.getElementById('trSegmentPicker');
-  pickerDO.value = JSON.stringify(['import.image', '000000_0']);
-  pickerDO.dispatchEvent({ type: 'change' });
-  await envDateOnly.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.strictEqual(envDateOnly.doc.getElementById('trMomentBar').hidden, true, 'date-only imports never show #trMomentBar');
-
-  // 3. Folder segments with types: ['image', 'folder_activity'] never collapse into a moment stack
-  const folderImageSegs = Array.from({ length: 4 }, (_, i) => ({
-    key: `08300${i}_0`,
-    stream: 'laptop_folder_0123456789ab',
-    start: '08:30',
-    end: '08:30',
-    types: ['image', 'folder_activity'],
-    data_state: { folder_activity: 'analyzed', image: 'analyzed' },
-    folder: { folder_id: 'f1', folder_name: 'Pictures', file_count: 1, content_count: 1, details_only_count: 0, activity_only: false, kinds: ['photos'], facet: null },
-  }));
-  const envFolder = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, folderImageSegs);
-  assert.ok(getZoomPills(envFolder.doc).every((p) => !p.classList.contains('tr-zoom-pill-stack')), 'folder segments never collapse into moment stack');
-
-  // 4. zoomClientHeight = 0 (zoomPpm <= 0) keeps distinct minutes separate
-  const distinctMinSegs = [
-    photoMomentSeg('083000_0', '08:30'),
-    photoMomentSeg('083100_0', '08:31'),
-    photoMomentSeg('083200_0', '08:32'),
-    photoMomentSeg('083300_0', '08:33'),
-  ];
-  const envZeroH = await createEnvironment(
-    'https://journal.example/app/transcripts/20200115',
-    'analyzed',
-    false,
-    distinctMinSegs,
-    { zoomClientHeight: 0 },
-  );
-  assert.strictEqual(getZoomPills(envZeroH.doc).length, 4, 'zoomPpm <= 0 does not collapse distinct minutes');
-
-  // 5. Range-boundary straddling cluster (11:29 x3 + 11:30 x2 with default range 11:30-12:30)
-  //    stays consistent on drag to empty hour and back, and stepping to a zero-duration moment at range.end recenters the rail
-  const straddleSegs = [
-    photoMomentSeg('112900_0', '11:29'),
-    photoMomentSeg('112901_0', '11:29'),
-    photoMomentSeg('112902_0', '11:29'),
-    photoMomentSeg('113000_0', '11:30'),
-    photoMomentSeg('113001_0', '11:30'),
-    { key: '140000_300', stream: 'room', start: '14:00', end: '14:05', types: ['audio'], data_state: { audio: 'analyzed' } },
-  ];
-  const envStraddle = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, straddleSegs);
-  // Default range is 11:30-12:30 (11:29 is just outside range.start, 11:30 is inside)
-  const p1130 = getZoomPills(envStraddle.doc).find((p) => p.dataset.key === '113000_0');
-  assert.ok(p1130, '11:30 photo is visible in default 11:30-12:30 window');
-  p1130.dispatchEvent({ type: 'click' });
-  await envStraddle.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.strictEqual(envStraddle.doc.getElementById('trMomentPos').textContent, renderMomentPos(envStraddle, 4, 5), 'straddling cluster reports consistent 4 of 5 in range');
-
-  // Drag range down to an empty hour (timed.length === 0)
-  dragZoomWindow(envStraddle, 160);
-  assert.strictEqual(getZoomPills(envStraddle.doc).length, 0, 'dragged onto empty hour');
-  assert.strictEqual(envStraddle.doc.getElementById('trMomentBar').hidden, false);
-  assert.strictEqual(envStraddle.doc.getElementById('trMomentPos').textContent, renderMomentPos(envStraddle, 4, 5), 'empty range keeps identical 4 of 5 cluster');
-
-  // Step prev -> selects 112902_0 and recenters zoom rail onto it
-  envStraddle.doc.getElementById('trMomentPrev').dispatchEvent({ type: 'click' });
-  await envStraddle.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.ok(envStraddle.window.location.hash.startsWith('#112902_0/'));
-  const recenteredStack = getZoomPills(envStraddle.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
-  assert.ok(recenteredStack && recenteredStack.classList.contains('tr-active'), 'stepping recenters rail onto full 5-photo stack');
-
-  // Zero-duration moment sitting exactly at range.end (12:30 when default range is 11:30-12:30) recenters on step
-  const edgeSegs = [
-    photoMomentSeg('122900_0', '12:29'),
-    photoMomentSeg('123000_0', '12:30'),
-  ];
-  const envEdge = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, edgeSegs);
-  assert.ok(!getZoomPills(envEdge.doc).some((p) => p.dataset.key === '123000_0'), '12:30 sits outside half-open [11:30, 12:30)');
-  getZoomPills(envEdge.doc).find((p) => p.dataset.key === '122900_0').dispatchEvent({ type: 'click' });
-  await envEdge.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  envEdge.doc.getElementById('trMomentNext').dispatchEvent({ type: 'click' });
-  await envEdge.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
-  assert.ok(getZoomPills(envEdge.doc).some((p) => p.dataset.key === '123000_0'), 'stepping to zero-duration moment at range.end recenters into visible zoom rail');
-
-  // 6. ?show=messages keeps .tr-show-dim on stack pills across post-load rebuilds
-  const showSegs = [
-    { key: '114000_0', stream: 'import.email', start: '11:40', end: '11:40', types: ['markdown'], data_state: { markdown: 'analyzed' }, conversation_items: [{ content_kind: 'messages', source: 'email' }] },
-    ...Array.from({ length: 4 }, (_, i) => photoMomentSeg(`12000${i}_0`, '12:00')),
-  ];
-  const envShow = await createEnvironment('https://journal.example/app/transcripts/20200115?show=messages', 'analyzed', false, showSegs, {
-    journalFormat: seededJournalFormat({ 'import.email': 'email', 'import.image': 'imported · images' }, { 'import.email': { what: null, imported: true }, 'import.image': { what: null, imported: true } }),
-  });
-  let showStack = getZoomPills(envShow.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
-  assert.ok(showStack && showStack.classList.contains('tr-show-dim'), 'stack pill dimmed under ?show=messages');
-  // Trigger a rebuild via zoomResizeObserver
-  envShow.zoomResizeObserver([{ contentRect: { width: 200, height: 800 } }]);
-  showStack = getZoomPills(envShow.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
-  assert.ok(showStack && showStack.classList.contains('tr-show-dim'), 'stack pill stays dimmed after post-load rebuild');
-
-  // 7. restoreRailFocus survives 3->4 collapse (non-first focused) and 5->4 / 4->3 removing members[0]
-  const focusLive = {
-    audio: [{ start: '00:30', end: '23:30', streams: ['room'], state: 'analyzed' }],
-    screen: [],
-    segments: [
-      photoMomentSeg('121500_0', '12:15'),
-      photoMomentSeg('121501_0', '12:15'),
-      photoMomentSeg('121502_0', '12:15'),
-    ],
-  };
-  const envFocus = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, focusLive.segments, {
-    journalClock: clockAt(),
-    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
-    dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(focusLive)) }),
-  });
-  // Focus non-first member (121502_0), then live tick adds 4th -> collapses 3->4
-  getZoomPills(envFocus.doc)[2].focus();
-  focusLive.segments.push(photoMomentSeg('121503_0', '12:15'));
-  for (const cb of envFocus.intervals.values()) cb();
-  await settle();
-  const collapsedPill = getZoomPills(envFocus.doc)[0];
-  assert.ok(collapsedPill.classList.contains('tr-zoom-pill-stack'));
-  assert.strictEqual(envFocus.doc.activeElement, collapsedPill, 'focus transfers from non-first burst pill to collapsed stack');
-
-  // Add 5th, then remove members[0] (5->4 shrink) -> focus stays on stack pill
-  focusLive.segments.push(photoMomentSeg('121504_0', '12:15'));
-  for (const cb of envFocus.intervals.values()) cb();
-  await settle();
-  focusLive.segments.shift(); // removes 121500_0
-  for (const cb of envFocus.intervals.values()) cb();
-  await settle();
-  const shrunkPill = getZoomPills(envFocus.doc)[0];
-  assert.strictEqual(shrunkPill.dataset.key, '121501_0');
-  assert.strictEqual(envFocus.doc.activeElement, shrunkPill, 'focus survives 5->4 shrink removing members[0]');
-
-  // Remove new members[0] (4->3 uncollapse) -> focus lands on remaining member pill
-  focusLive.segments.shift(); // removes 121501_0
-  for (const cb of envFocus.intervals.values()) cb();
-  await settle();
-  const uncollapsed = getZoomPills(envFocus.doc);
-  assert.strictEqual(uncollapsed.length, 3);
-  assert.strictEqual(envFocus.doc.activeElement, uncollapsed[0], 'focus survives 4->3 uncollapse removing members[0]');
 });
 
 test('moment stack: lightbox traverses out-of-order same-minute photos in ascending key order matching #trMomentBar', async () => {
@@ -9657,7 +8383,12 @@ test('moment stack: lightbox traverses out-of-order same-minute photos in ascend
     photoMomentSeg('083001_0', '08:30'),
     photoMomentSeg('083003_0', '08:30'),
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs);
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=480', 'analyzed', false, segs, {
+    photoGroups: [{
+      stream: 'import.image',
+      members: [{ key: '083000_0' }, { key: '083001_0' }, { key: '083002_0' }, { key: '083003_0' }],
+    }],
+  });
   const photoPayload = (key) => ({
     data_state: { image: 'analyzed' },
     image_files: { 'original.jpg': `/app/transcripts/api/media/20200115/import.image/${key}/original.jpg` },
@@ -9670,8 +8401,8 @@ test('moment stack: lightbox traverses out-of-order same-minute photos in ascend
     }],
   });
 
-  // Open stack -> selects 083000_0
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  // Open member 083000_0
+  findBrowseRow(env.doc, 'import.image', '083000_0').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', photoPayload('083000_0'));
 
   // Open lightbox and step next twice -> must visit 083000_0 -> 083001_0 -> 083002_0
@@ -9693,18 +8424,13 @@ test('moment stack: lightbox traverses out-of-order same-minute photos in ascend
   await stepLightbox('083002_0');
 });
 
-test('moment stack: workspace.html places #trMomentBar between .tr-header and #trTabs and preserves contrast, shadow composition, and 44px targets', async () => {
+test('moment bar: workspace.html places #trMomentBar between .tr-header and #trTabs and preserves 44px targets', async () => {
   const html = fs.readFileSync(path.join(crateDir, 'assets/transcripts/workspace.html'), 'utf8');
   const contentIdx = html.indexOf('<div class="tr-content" id="trContent">');
   const headerIdx = html.indexOf('<div class="tr-header">', contentIdx);
   const barIdx = html.indexOf('<nav id="trMomentBar"', contentIdx);
   const tabsIdx = html.indexOf('<div class="tr-tabs" id="trTabs">', contentIdx);
   assert.ok(contentIdx > 0 && headerIdx > contentIdx && barIdx > headerIdx && tabsIdx > barIdx, '#trMomentBar sits in #trContent between .tr-header and #trTabs');
-  assert.ok(html.includes('.tr-picking > .tr-moment-bar'), 'select mode hides #trMomentBar via CSS');
-  assert.ok(/\.tr-zoom-pill-stack\s*\{[^}]*--tr-kind-mix:\s*36%/.test(html), 'stack pill overrides --tr-kind-mix to 36% for dark-mode screenshot contrast');
-  assert.ok(/\.tr-zoom-pill-stack\.tr-zoom-pill-awaiting\.tr-active/.test(html), 'stack pill composes shadows with awaiting + active');
-  assert.ok(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.tr-zoom-pill-stack\.tr-zoom-pill-analyzing/.test(html), 'analyzing stack pulse respects prefers-reduced-motion');
-  assert.ok(/@container\s*\(max-width:/.test(html), 'narrow multi-stream stack pills compact via container queries');
   assert.ok(/\.tr-moment-nav-btn\s*\{[^}]*min-height:\s*44px[^}]*min-width:\s*44px/.test(html), 'stepper buttons enforce 44x44 minimum targets');
 });
 
@@ -9721,12 +8447,12 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
       social_item: { item_kind: 'quote', account_handle: 'alice.bsky.social' },
     },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261209', 'analyzed', false, segs, {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261209?view=list&from=720', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat({ [bskyStream]: 'Bluesky' }, { [bskyStream]: { what: null, imported: false } }),
   });
   const i18n = env.window.JournalI18n;
 
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     data_state: { markdown: 'analyzed' },
     chunks: [
@@ -9773,7 +8499,7 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
   assert.ok(card, 'social card rendered');
   assert.ok(card.textContent.includes('00:00'), 'the saved midnight stays on its original journal day');
   assert.ok(card.textContent.includes('UTC'), 'an edit without a stored day coordinate names its zone');
-  assert.ok(!getZoomPills(env.doc)[0].getAttribute('aria-label').includes('import'), 'synced writing has the same source name in the accessible rail');
+  assert.ok(!getBrowseRows(env.doc)[0].textContent.includes('import'), 'synced writing uses the source name without import prefix');
 
   assert.strictEqual(panel.textContent.includes('DUPLICATE_RAW_MARKDOWN_SHOULD_NOT_SHOW'), false, 'raw social_transcript.md suppressed');
   // An account with no name shows neither its code nor @null
@@ -9803,37 +8529,24 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
   assert.ok(card.textContent.includes(i18n.render('journal.window.transcripts.social.removed.upstream')));
 });
 
-test('Bluesky day-view filter separates writing vs reactions and Trash modals show social-stays note without file-import copy', async () => {
+test('Bluesky Trash modals show social-stays note without file-import copy', async () => {
   const postStream = 'import.bluesky.' + '1'.repeat(64);
   const likeStream = 'import.bluesky.' + '2'.repeat(64);
   const segs = [
     { key: '120000_0', stream: postStream, start: '12:00', end: '12:00', types: ['markdown'], data_state: { markdown: 'analyzed' }, social_item: { item_kind: 'post' } },
     { key: '120500_0', stream: likeStream, start: '12:05', end: '12:05', types: ['markdown'], data_state: { markdown: 'analyzed' }, social_item: { item_kind: 'like' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261209', 'analyzed', false, segs, {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261209?view=list&from=720', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat(
       { [postStream]: 'Bluesky', [likeStream]: 'Bluesky' },
       { [postStream]: { what: null, imported: false }, [likeStream]: { what: null, imported: false } },
     ),
   });
   const i18n = env.window.JournalI18n;
-  assert.ok(shownKinds(env.doc).includes('social'), 'the legend names the connected source');
-  assert.ok(!shownKinds(env.doc).includes('markdown'), 'a social-only day has no file import in its legend');
-  const bar = env.doc.getElementById('trSocialFilter');
-  assert.strictEqual(bar.hidden, false, 'social filter bar shows when day has Bluesky segments');
-  assert.strictEqual(getZoomPills(env.doc).length, 2, 'all mode shows both writing and reaction');
+  assert.strictEqual(getBrowseRows(env.doc).length, 2, 'shows both writing and reaction');
 
-  // Switch to writing only -> hides the like
-  bar.querySelector('[data-social-filter="writing"]').dispatchEvent({ type: 'click' });
-  assert.deepStrictEqual(getZoomPills(env.doc).map(p => p.dataset.key), ['120000_0']);
-
-  // Switch to reactions -> shows only the like
-  bar.querySelector('[data-social-filter="reactions"]').dispatchEvent({ type: 'click' });
-  assert.deepStrictEqual(getZoomPills(env.doc).map(p => p.dataset.key), ['120500_0']);
-
-  // Back to all -> open single Trash modal and check both move and erase steps
-  bar.querySelector('[data-social-filter="all"]').dispatchEvent({ type: 'click' });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  // Open single Trash modal and check both move and erase steps
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { data_state: { markdown: 'analyzed' }, social_items: [{ item_kind: 'post', account: { did: 'did:plc:1', handle: 'a.bsky.social' }, text: 'hi' }] });
   env.doc.getElementById('trDeleteBtn').dispatchEvent({ type: 'click' });
   const modalBody = env.doc.getElementById('trDeleteSegmentModalBody');
@@ -9845,47 +8558,30 @@ test('Bluesky day-view filter separates writing vs reactions and Trash modals sh
   env.doc.getElementById('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
 });
 
-test('glow rails, legend visibility twin, header, tabs, typing-only hide, cross-segment tab routing, and civil glowItemClock', async () => {
-  // 1. Negative twin: day without glow keeps [data-legend-kind="glow"] hidden.
-  const noGlowEnv = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, [
-    { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: { audio: 'analyzed' } },
-  ]);
-  assert.ok(!shownKinds(noGlowEnv.doc).includes('glow'), 'non-glow day keeps glow legend hidden');
-
-  // 2. Day with voice+frame glow, typing-only glow, and ordinary audio segment.
+test('glow header, tabs, typing-only hide, cross-segment tab routing, and civil glowItemClock', async () => {
+  // Day with voice+frame glow, typing-only glow, and ordinary audio segment.
   const segs = [
     { key: '110000_60', stream: 'room', start: '11:00', end: '11:01', types: ['audio'], data_state: { audio: 'analyzed' } },
     { key: '111500_45', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
     { key: '112000_20', stream: 'mac_glow', start: '11:20', end: '11:21', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
-    audioRanges: [{ start: '11:00', end: '11:01', streams: ['room'], state: 'analyzed' }],
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat(
       { room: 'Room Mic', phone_glow: 'Pocket Phone · glow', mac_glow: 'Desk Mac' },
       { room: { what: 'audio', imported: false }, phone_glow: { what: null, imported: false }, mac_glow: { what: null, imported: false } },
     ),
   });
   const i18n = env.window.JournalI18n;
-  const glowLabel = i18n.render('journal.window.transcripts.glow.label');
 
-  // Legend unhides glow; day rail places glow in col 0; zoom rail renders .tr-zoom-pill-glow (never mislabeled screen).
-  assert.ok(shownKinds(env.doc).includes('glow'), 'glow day unhides glow legend item');
-  const dayGlowBlocks = env.doc.getElementById('trSegments').querySelectorAll('.tr-seg-glow');
-  assert.strictEqual(dayGlowBlocks.length, 2);
-  assert.ok(dayGlowBlocks.every((el) => el.classList.contains('tr-seg-col-0')));
-
-  const zoomPills = getZoomPills(env.doc);
-  const glowPill = zoomPills.find((p) => p.dataset.key === '111500_45');
-  assert.ok(glowPill && glowPill.classList.contains('tr-zoom-pill-glow'));
-  assert.ok(!glowPill.title.toLowerCase().includes('screen'), `glow pill must never fall through to screen: ${glowPill.title}`);
-  assert.ok(glowPill.title.includes(glowLabel), `glow pill title names glow: ${glowPill.title}`);
+  const glowRow = findBrowseRow(env.doc, 'phone_glow', '111500_45');
+  assert.ok(glowRow);
 
   // Open ordinary audio segment first, then switch to glow -> tab must NOT carry 'transcript' across segments!
-  zoomPills.find((p) => p.dataset.key === '110000_60').dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '110000_60').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { chunks: [{ type: 'audio', time: '11:00:00', text: 'hi' }] });
   assert.ok(env.window.location.hash.endsWith('/transcript'));
 
-  glowPill.dispatchEvent({ type: 'click' });
+  glowRow.dispatchEvent({ type: 'click' });
   assert.ok(env.window.location.hash.endsWith('/glow'), `switching to glow sets default glow hash: ${env.window.location.hash}`);
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '111500_45',
@@ -9923,7 +8619,7 @@ test('glow rails, legend visibility twin, header, tabs, typing-only hide, cross-
   assert.deepStrictEqual(tabs.querySelectorAll('.tr-tab').map((b) => b.dataset.tab), ['glow', 'audio', 'frames']);
 
   // Switching to typing-only glow hides #trTabs and drops role=tabpanel / aria-labelledby on pane.
-  getZoomPills(env.doc).find((p) => p.dataset.key === '112000_20').dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'mac_glow', '112000_20').dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '112000_20',
     kind: 'glow',
@@ -9946,7 +8642,7 @@ test('glow rails, legend visibility twin, header, tabs, typing-only hide, cross-
   assert.strictEqual(typingPane.getAttribute('aria-labelledby'), null);
 
   // Switching back to ordinary audio segment defaults to transcript (not glow).
-  getZoomPills(env.doc).find((p) => p.dataset.key === '110000_60').dispatchEvent({ type: 'click' });
+  findBrowseRow(env.doc, 'room', '110000_60').dispatchEvent({ type: 'click' });
   assert.ok(env.window.location.hash.endsWith('/transcript'));
 });
 
@@ -9955,13 +8651,12 @@ test('glow unified timeline renders non-editable owner chip, typed block, inline
     { key: '111500_60', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
     { key: '112000_10', stream: 'phone_glow', start: '11:20', end: '11:21', kind: 'glow', types: ['glow'], data_state: { glow: 'empty' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
-    audioRanges: [],
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
   });
   const i18n = env.window.JournalI18n;
 
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '111500_60',
     kind: 'glow',
@@ -10050,7 +8745,7 @@ test('glow unified timeline renders non-editable owner chip, typed block, inline
   assert.strictEqual(bursts[1].querySelector('.tr-glow-burst-summary').textContent, i18n.render('journal.window.transcripts.glow.frame.pending'));
 
   // Empty items segment renders SurfaceState.empty cleanly.
-  getZoomPills(env.doc)[1].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[1].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('empty', {
     segment_key: '112000_10',
     kind: 'glow',
@@ -10069,13 +8764,12 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
   const segs = [
     { key: '111500_90', stream: 'phone_glow', start: '11:15', end: '11:17', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
-    audioRanges: [],
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
   });
   const i18n = env.window.JournalI18n;
 
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '111500_90',
     kind: 'glow',
@@ -10160,10 +8854,10 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
 test('glow duration splits play the exact successor from its start on either tab', async () => {
   const stream = 'phone_glow';
   const key = '111500_200';
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false,
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'analyzed', false,
     [{ key, stream, start: '11:15', end: '11:19', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } }],
-    { audioRanges: [], journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }) });
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+    { journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }) });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: key, kind: 'glow', stream, day: '20261210', data_state: { glow: 'analyzed' },
     parts: { audio: true, camera_frames: false, typed_words: false },
@@ -10268,13 +8962,12 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   const segs = [
     { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, segs, {
-    audioRanges: [],
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'pending', false, segs, {
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
   });
   const i18n = env.window.JournalI18n;
 
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   const makeItems = (voiceEntries, fState) => [
     ...voiceEntries,
     { modality: 'frame', lens: 'rear', at_ms: 5000, image_url: '/f1.gframe', state: fState, description: fState === 'analyzed' ? 'done 1' : undefined },
@@ -10309,6 +9002,10 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   // Poll 1: preceding pending voice clip expands into TWO analyzed utterances (shifting array index!),
   //         frames still pending, server sends real data_state: { glow: "analyzing" }.
   assert.strictEqual(env.intervals.size, 1, 'pending glow starts poller');
+  env.doc.dropsFocus = true;
+  const backBtn = env.doc.querySelector('#trBrowseNav .tr-b-back');
+  assert.ok(backBtn, 'reader back button exists');
+  backBtn.focus();
   const [pollFn] = [...env.intervals.values()];
   const poll1 = pollFn();
   await env.releasePendingSegmentGets('analyzing', {
@@ -10336,11 +9033,11 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   assert.ok(panel.textContent.includes('fresh words'));
   assert.ok(panel.textContent.includes('second utterance'));
   assert.ok(panel.querySelector('.tr-glow-burst').classList.contains('expanded'), 'burst expansion survives index shift when earlier clip expands');
-  assert.ok(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-analyzing'), 'rail transitions from pending to analyzing mid-poll');
-  assert.strictEqual(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-pending'), false);
+  assert.strictEqual(backBtn.isConnected, true, 'polling does not detach #trBrowseNav controls');
+  assert.strictEqual(env.doc.activeElement, backBtn, 'polling does not steal focus from #trBrowseNav');
   assert.strictEqual(env.intervals.size, 1, 'poller stays active while analyzing');
 
-  // Poll 2: all items settled -> poller stops and rail updates from analyzing to analyzed.
+  // Poll 2: all items settled -> poller stops cleanly without interrupting audio or focus.
   const poll2 = pollFn();
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '111500_30',
@@ -10363,19 +9060,20 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   });
   await poll2;
   assert.strictEqual(env.intervals.size, 0, 'poller stops once glow settles to analyzed');
-  assert.strictEqual(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-pending'), false, 'rail clears pending state once settled');
-  assert.strictEqual(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-analyzing'), false, 'rail clears analyzing state once settled');
+  assert.ok(panel.textContent.includes('done 1'), 'settled frame descriptions render in place');
+  assert.strictEqual(backBtn.isConnected, true, 'settling does not detach #trBrowseNav controls');
+  assert.strictEqual(env.doc.activeElement, backBtn, 'settling does not steal focus from #trBrowseNav');
   assert.strictEqual(panel.querySelector('audio'), originalAudio, 'audio element still uninterrupted on settle');
+  assert.ok(!env.requested.some((u) => u.includes('/api/ranges/')), 'analysis polling never requests retired /api/ranges/');
 
   // Pending -> failed_final with processing_reason_code: { glow: 'corrupt_input' } delivered only on
-  // the poll preserves failed_final (never downgraded to retryable failed) and stops poller.
-  const envFinal = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, [
+  // the poll stops poller without touching #trBrowseNav or requesting /api/ranges/.
+  const envFinal = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'pending', false, [
     { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
   ], {
-    audioRanges: [],
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
   });
-  getZoomPills(envFinal.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(envFinal.doc)[0].dispatchEvent({ type: 'click' });
   await envFinal.releasePendingSegmentGets('pending', {
     segment_key: '111500_30',
     kind: 'glow',
@@ -10404,20 +9102,15 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   });
   await pFinal;
   assert.strictEqual(envFinal.intervals.size, 0, 'poller stops on failed_final');
-  const finalPill = getZoomPills(envFinal.doc)[0];
-  const expectedFailedFinalLabel = i18n.render('journal.window.transcripts.analysis.state.failed.final');
-  assert.ok(finalPill.classList.contains('tr-zoom-pill-failed'), 'failed_final renders failed rail pill');
-  assert.ok(finalPill.title.includes(expectedFailedFinalLabel), `failed_final title preserves failed.final copy: ${finalPill.title}`);
-  assert.ok(finalPill.getAttribute('aria-label').includes(expectedFailedFinalLabel), `failed_final aria-label preserves failed.final copy: ${finalPill.getAttribute('aria-label')}`);
+  assert.ok(!envFinal.requested.some((u) => u.includes('/api/ranges/')), 'failed_final poll never requests /api/ranges/');
 
   // Pending -> terminal failed with failed items stops polling immediately.
-  const envFailed = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, [
+  const envFailed = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'pending', false, [
     { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
   ], {
-    audioRanges: [],
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
   });
-  getZoomPills(envFailed.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(envFailed.doc)[0].dispatchEvent({ type: 'click' });
   await envFailed.releasePendingSegmentGets('pending', {
     segment_key: '111500_30',
     kind: 'glow',
@@ -10445,16 +9138,15 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   });
   await pFailed;
   assert.strictEqual(envFailed.intervals.size, 0, 'poller stops immediately when glow settles to failed with failed items');
-  assert.ok(getZoomPills(envFailed.doc)[0].classList.contains('tr-zoom-pill-failed'));
+  assert.ok(!envFailed.requested.some((u) => u.includes('/api/ranges/')), 'failed poll never requests /api/ranges/');
 
   // 404 during pending glow poll also stops the poller cleanly.
-  const env404 = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, [
+  const env404 = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'pending', false, [
     { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
   ], {
-    audioRanges: [],
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
   });
-  getZoomPills(env404.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env404.doc)[0].dispatchEvent({ type: 'click' });
   await env404.releasePendingSegmentGets('pending', {
     segment_key: '111500_30',
     kind: 'glow',
@@ -10480,15 +9172,14 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     { key: '112000_30', stream: 'phone_glow', start: '11:20', end: '11:21', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
     { key: '113000_60', stream: 'room', start: '11:30', end: '11:31', types: ['audio'], data_state: { audio: 'analyzed' } },
   ];
-  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
-    audioRanges: [{ start: '11:30', end: '11:31', streams: ['room'], state: 'analyzed' }],
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone', room: 'Room Mic' }, { phone_glow: { what: null, imported: false }, room: { what: 'audio', imported: false } }),
   });
   const i18n = env.window.JournalI18n;
   const $ = (id) => env.doc.getElementById(id);
 
   // 1. Single open glow with taught_voice + taught_face -> dynamic parts + move/erase learning notes.
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '111500_30',
     kind: 'glow',
@@ -10522,7 +9213,7 @@ test('glow delete and erase modals handle single open glow, omitted learning not
   $('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
 
   // 2. Single open glow with taught_voice: false && taught_face: false omits learning note completely.
-  getZoomPills(env.doc)[1].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[1].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '112000_30',
     kind: 'glow',
@@ -10547,14 +9238,14 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     { key: '120000_1', stream: 'watch_glow_stream', start: '12:00', end: '12:01', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
     { key: '121000_30', stream: 'watch_glow_stream', start: '12:10', end: '12:11', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
   ];
-  const watchEnv = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, watchSegs, {
+  const watchEnv = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=720', 'analyzed', false, watchSegs, {
     journalFormat: seededJournalFormat(
       { watch_glow_stream: 'your watch · glow' },
       { watch_glow_stream: { what: 'glow', imported: false } },
     ),
   });
   const w$ = (id) => watchEnv.doc.getElementById(id);
-  getZoomPills(watchEnv.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(watchEnv.doc)[0].dispatchEvent({ type: 'click' });
   await watchEnv.releasePendingSegmentGets('analyzed', {
     segment_key: '120000_1',
     kind: 'glow',
@@ -10602,7 +9293,7 @@ test('glow delete and erase modals handle single open glow, omitted learning not
   assert.strictEqual(w$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning'), null);
   w$('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
 
-  getZoomPills(watchEnv.doc)[1].dispatchEvent({ type: 'click' });
+  getBrowseRows(watchEnv.doc)[1].dispatchEvent({ type: 'click' });
   await watchEnv.releasePendingSegmentGets('analyzed', {
     segment_key: '121000_30',
     kind: 'glow',
@@ -10636,8 +9327,7 @@ test('glow delete and erase modals handle single open glow, omitted learning not
   // 3. Select-mode multi-select containing an UNSELECTED glow (key 111500_30) + audio segment (113000_60):
   //    blocks all 3 action buttons while loading, survives concurrent readDialogImports re-render, focuses Cancel, and handles failure + retry!
   let resolveImportsPost;
-  const raceEnv = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
-    audioRanges: [{ start: '11:30', end: '11:31', streams: ['room'], state: 'analyzed' }],
+  const raceEnv = await createEnvironment('https://journal.example/app/transcripts/20261210?view=list&from=660', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone', room: 'Room Mic' }, { phone_glow: { what: null, imported: false }, room: { what: 'audio', imported: false } }),
     postResponse: (record) => {
       if (record.url === '/app/transcripts/api/segments/imports') {
@@ -10647,16 +9337,16 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     },
   });
   const r$ = (id) => raceEnv.doc.getElementById(id);
-  r$('trSelectBtn').dispatchEvent({ type: 'click' });
-  const pickRows = r$('trPickList').querySelectorAll('label.trash-row');
-  assert.ok(pickRows[0].textContent.includes(i18n.render('journal.window.transcripts.glow.heading', [['device', 'iPhone']])));
-  const box0 = pickRows[0].querySelector('input');
-  box0.checked = true;
-  box0.dispatchEvent({ type: 'change' });
-  const box2 = pickRows[2].querySelector('input');
-  box2.checked = true;
-  box2.dispatchEvent({ type: 'change' });
-  r$('trPickDelete').dispatchEvent({ type: 'click' });
+  click(raceEnv.doc.querySelector('#trBrowse .tr-b-select'));
+  const raceRows = getBrowseRows(raceEnv.doc);
+  assert.ok(
+    raceRows[0].textContent.includes('iPhone')
+      && raceRows[0].textContent.includes(i18n.render('journal.window.transcripts.glow.label')),
+    raceRows[0].textContent,
+  );
+  click(raceRows[0]);
+  click(raceRows[2]);
+  click(raceEnv.doc.querySelector('#trBrowse .tr-b-remove'));
 
   // Async glow fetch is now in flight -> all 3 destructive buttons disabled, focus on Cancel.
   assert.strictEqual(r$('trDeleteSegmentModalConfirm').disabled, true);
@@ -10730,7 +9420,6 @@ function heldReplies(only = () => true) {
 }
 
 const click = (el) => el.dispatchEvent({ type: 'click', bubbles: true });
-const pillOf = (env, stream, key) => getZoomPills(env.doc).find((pill) => pill.dataset.stream === stream && pill.dataset.key === key);
 const pressDialog = async (env, erase = false) => {
   const $ = (id) => env.doc.getElementById(id);
   if (erase) {
@@ -10853,7 +9542,7 @@ async function recordingWith(write) {
     for (let i = 0; i < 3; i += 1) await env.releasePendingSegmentGets('analyzed', payload);
   };
   env.open = async (index, payload) => {
-    click(getZoomPills(env.doc)[index]);
+    click(getBrowseRows(env.doc)[index]);
     await env.shows(payload);
   };
   env.said = () => (write.said ? write.said(env) : env.doc.querySelector(write.error)?.textContent || '');
@@ -10975,15 +9664,13 @@ const madeStretch = (record, more = {}) => ({ status: 200, body: {
 } });
 const madeOne = () => ({ status: 200, body: { success: true, trash: { id: 't1', erase_at: '2020-01-22T09:00:00Z' } } });
 const pickRowsAt = (env, indexes) => indexes.forEach((index) => {
-  const box = pickRows(env.doc)[index].querySelector('input');
-  box.checked = !box.checked;
-  box.dispatchEvent({ type: 'change' });
+  click(getBrowseRows(env.doc)[index]);
 });
 const DELETES = [
   {
     name: 'one segment', made: madeOne, title: () => TRASH_COPY.receipt.moved.title, left: 2,
     ask: async (env) => {
-      click(getZoomPills(env.doc)[0]);
+      click(getBrowseRows(env.doc)[0]);
       await env.releasePendingSegmentGets();
       click(env.doc.getElementById('trDeleteBtn'));
     },
@@ -10991,25 +9678,29 @@ const DELETES = [
   {
     name: 'one that was picked', made: madeOne, title: () => TRASH_COPY.receipt.moved.title, left: 2,
     ask: async (env) => {
-      click(env.doc.getElementById('trSelectBtn'));
-      pickRowsAt(env, [0]);
-      click(env.doc.getElementById('trPickDelete'));
+      if (!env.doc.querySelector('#trBrowse .tr-b-picks')) click(env.doc.querySelector('#trBrowse .tr-b-select'));
+      if (getBrowseRows(env.doc)[0].getAttribute('aria-checked') !== 'true') pickRowsAt(env, [0]);
+      click(env.doc.querySelector('#trBrowse .tr-b-remove'));
     },
   },
   {
     name: 'a set', made: madeSet, title: () => pickFill(TRASH_COPY.setReceipt.moved.title, { n: 2 }), left: 1,
     ask: async (env) => {
-      click(env.doc.getElementById('trSelectBtn'));
-      pickRowsAt(env, [0, 1]);
-      click(env.doc.getElementById('trPickDelete'));
+      if (!env.doc.querySelector('#trBrowse .tr-b-picks')) click(env.doc.querySelector('#trBrowse .tr-b-select'));
+      for (const index of [0, 1]) {
+        if (getBrowseRows(env.doc)[index].getAttribute('aria-checked') !== 'true') pickRowsAt(env, [index]);
+      }
+      click(env.doc.querySelector('#trBrowse .tr-b-remove'));
     },
   },
   {
     name: 'a stretch', made: madeStretch,
     title: (env) => stretchTitle(env, 'move'),
     ask: async (env) => {
-      click(env.doc.getElementById('trStretchBtn'));
-      await settle();
+      click(env.doc.querySelector('#trBrowse .tr-b-time'));
+      click(env.doc.querySelector('.tr-b-dialog .tr-b-stretch'));
+      const confirm = env.doc.getElementById('trDeleteSegmentModalConfirm');
+      for (let i = 0; i < 100 && confirm.disabled; i++) await settle();
     },
   },
 ];
@@ -11032,9 +9723,8 @@ function leaveView(env) {
 
 async function deletePage(options = {}) {
   const { held, hold } = heldReplies((url) => /delete$|\/api\/segment\//.test(url));
-  const env = await createEnvironment(undefined, 'analyzed', false, options.segments || null, {
+  const env = await createEnvironment(options.url || undefined, 'analyzed', false, options.segments || null, {
     dayAnswer: otherDayAnswer,
-    stretchButton: true,
     ...options,
     deleteResponse: hold,
     postResponse: (record) => {
@@ -11057,25 +9747,24 @@ test('a delete answered after a day step is told, and leaves the new day, its pi
   for (const kind of DELETES) {
     for (const picking of [false, true]) {
       const env = await deletePage();
-      const $ = (id) => env.doc.getElementById(id);
       await env.ask(kind);
       assert.strictEqual(env.held.length, 1, kind.name);
       await stepDay(env, '20200116');
       await settle();
       if (picking) {
-        click($('trSelectBtn'));
+        click(env.doc.querySelector('#trBrowse .tr-b-select'));
         pickRowsAt(env, [0]);
       } else {
-        click(getZoomPills(env.doc)[0]);
+        click(getBrowseRows(env.doc)[0]);
         await env.releasePendingSegmentGets();
       }
-      const focus = env.doc.getElementById('trSegmentPicker');
+      const focus = env.doc.querySelector('#trBrowse .tr-b-time');
       focus.focus();
       const page = () => ({
         address: env.window.location.href, entries: env.history.length, pills: pillKeys(env.doc),
-        open: isDeleteBtnVisible(env.doc), picking: $('trContent').classList.contains('tr-picking'),
-        picked: pickRows(env.doc).map((row) => row.querySelector('input').checked),
-        notes: env.doc.querySelectorAll('#trPickList .tr-pick-note').length,
+        open: isDeleteBtnVisible(env.doc), picking: Boolean(env.doc.querySelector('#trBrowse .tr-b-picks')),
+        picked: getBrowseRows(env.doc).map((row) => row.getAttribute('aria-checked') === 'true'),
+        notes: env.doc.querySelectorAll('#trBrowse .tr-b-note').length,
       });
       const before = page();
       const told = env.notifications.length;
@@ -11119,31 +9808,34 @@ test('a segment\'s own page is asked about its delete after the view has gone to
 });
 
 test('what is picked or opened while a delete waits stays when it is answered', async () => {
+  const sevenUrl = 'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=690&span=60';
   for (const failed of [false, true]) {
-    const env = await deletePage({ segments: SEVEN });
-    const $ = (id) => env.doc.getElementById(id);
+    const env = await deletePage({ url: sevenUrl, segments: SEVEN });
     await env.ask(DELETES[2]);
     pickRowsAt(env, [4]);
-    $('trSegmentPicker').focus();
+    const focus = env.doc.querySelector('#trBrowse .tr-b-time');
+    focus.focus();
     const [first, second] = env.held[0].record.body.segments;
     await env.held[0].answer(failed
       ? { status: 200, body: { done: [{ segment: first, trash: { id: 's0', erase_at: '2020-01-22T09:00:00Z' } }], failed: [{ segment: second, key: 'busy' }] } }
       : madeSet(env.held[0].record));
-    const chosen = pickRows(env.doc).map((row) => row.querySelector('input').checked);
+    const chosen = getBrowseRows(env.doc).map((row) => row.getAttribute('aria-checked') === 'true');
     assert.deepStrictEqual(chosen, failed ? [true, false, false, true, false, false] : [false, false, true, false, false]);
-    assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, failed ? 1 : 0);
-    assert.ok($('trContent').classList.contains('tr-picking'));
-    assert.ok(env.doc.activeElement === $('trSegmentPicker'));
+    assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-note').length, failed ? 1 : 0);
+    assert.ok(Boolean(env.doc.querySelector('#trBrowse .tr-b-picks')));
+    assert.ok(env.doc.activeElement === env.doc.querySelector('#trBrowse .tr-b-time'));
   }
 
-  const env = await deletePage({ locationSegments: [{ key: '090000_60', stream: 'phone', start: '09:00' }, { key: '100000_60', stream: 'phone', start: '10:00' }] });
-  click(env.doc.querySelector('.tr-location-toggle'));
-  click(env.doc.querySelectorAll('.tr-location-row')[0]);
+  const env = await deletePage({
+    url: 'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=540&span=240',
+    locationSegments: [{ key: '090000_60', stream: 'phone', start: '09:00' }, { key: '100000_60', stream: 'phone', start: '10:00' }],
+  });
+  click(findBrowseRow(env.doc, 'phone', '090000_60'));
   await env.releasePendingSegmentGets();
   click(env.doc.getElementById('trDeleteBtn'));
   await pressDialog(env);
   await settle();
-  click(getZoomPills(env.doc)[0]);
+  click(findBrowseRow(env.doc, 'room', '114500_300'));
   await env.releasePendingSegmentGets();
   const address = env.window.location.href;
   await env.held[0].answer(madeOne());
@@ -11152,10 +9844,13 @@ test('what is picked or opened while a delete waits stays when it is answered', 
 });
 
 test('two sets, and two stretches, that wait at once each get their own answer, and the same one is sent once', async () => {
-  const env = await deletePage({ segments: SEVEN });
+  const env = await deletePage({
+    url: 'https://journal.example/app/transcripts/20200115?ref=keep&view=list&from=690&span=60',
+    segments: SEVEN,
+  });
   await env.ask(DELETES[2]);
   pickRowsAt(env, [0, 1, 2, 3]);
-  click(env.doc.getElementById('trPickDelete'));
+  click(env.doc.querySelector('#trBrowse .tr-b-remove'));
   await pressDialog(env);
   await settle();
   assert.strictEqual(env.held.length, 2);
@@ -11163,7 +9858,7 @@ test('two sets, and two stretches, that wait at once each get their own answer, 
   await env.held[0].answer(madeSet(env.held[0].record));
   await env.held[1].answer(madeSet(env.held[1].record));
   assert.strictEqual(env.notifications.length, told + 2);
-  assert.strictEqual(getZoomPills(env.doc).length, 3);
+  assert.strictEqual(getBrowseRows(env.doc).length, 3);
 
   const days = await deletePage();
   await days.ask(DELETES[3]);
@@ -11185,24 +9880,13 @@ test('two sets, and two stretches, that wait at once each get their own answer, 
     const twice = await deletePage();
     await twice.ask(kind);
     if (kind === DELETES[0]) click(twice.doc.getElementById('trDeleteBtn'));
-    else click(twice.doc.getElementById('trPickDelete'));
+    else click(twice.doc.querySelector('#trBrowse .tr-b-remove'));
     await pressDialog(twice);
     await settle();
     assert.strictEqual(twice.held.length, 1, kind.name);
     await twice.held[0].answer(kind === DELETES[2] ? madeSet(twice.held[0].record) : madeOne());
     assert.strictEqual(twice.notifications.length, 1, `${kind.name}: told once`);
   }
-});
-
-test('a day drawn from an address with no filter shows everything, whatever the day before showed', async () => {
-  const env = await conversationEnvironment();
-  const shown = () => env.doc.querySelector('.tr-show [aria-current="page"]').dataset.show;
-  env.doc.querySelector('.tr-show [data-show="messages"]').dispatchEvent({ type: 'click', preventDefault() {} });
-  assert.strictEqual(shown(), 'messages');
-  await stepDay(env, '20200116');
-  await settle();
-  assert.strictEqual(new URLSearchParams(env.window.location.search).get('show'), null);
-  assert.strictEqual(shown(), 'everything');
 });
 
 test('receipt: every answer to a set and to a stretch has its own card', async () => {
@@ -11221,7 +9905,7 @@ test('receipt: every answer to a set and to a stretch has its own card', async (
       const why = `${which.name}: ${kind}`;
       assert.strictEqual(env.notifications.length, 1, why);
       assert.strictEqual(env.notifications[0].autoDismiss, undefined, why);
-      assert.strictEqual(getZoomPills(env.doc).length, 3, why);
+      assert.strictEqual(getBrowseRows(env.doc).length, 3, why);
       const card = which === DELETES[3] ? TRASH_COPY.receipt[kind] : R[kind] || R[erase ? 'noneErased' : 'noneMoved'];
       assert.strictEqual(env.notifications[0].title, card.title, why);
       assert.strictEqual(env.held.length, 1, `${why}: sent once`);
@@ -11272,7 +9956,7 @@ test('a recover answered with "not in the trash" says it is back when the day li
   const receipt = env.notifications.at(-1);
   await receiptButton(receipt, TRASH_COPY.buttons.recover).onClick();
   assert.strictEqual(env.notifications.at(-1).title, pickFill(TRASH_COPY.setReceipt.recovered.title, { n: 2 }));
-  assert.strictEqual(getZoomPills(env.doc).length, 3);
+  assert.strictEqual(getBrowseRows(env.doc).length, 3);
 
   // From another view, where only the receipt is left.
   for (const back of [true, false]) {
@@ -11282,7 +9966,7 @@ test('a recover answered with "not in the trash" says it is back when the day li
     ].slice(back ? 0 : 1), postResponse: notThere });
     await gone.ask(DELETES[0]);
     await gone.held[0].answer(madeOne());
-    if (!back) gone.window.apiJson = ((read) => (url, options) => (String(url).includes('/api/day/') ? Promise.resolve({ segments: [] }) : read(url, options)))(gone.window.apiJson);
+    if (!back) gone.window.apiJson = ((read) => (url, options) => (String(url).includes('/api/browser/day/') ? Promise.resolve({ segments: [] }) : read(url, options)))(gone.window.apiJson);
     leaveView(gone);
     await receiptButton(gone.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
     assert.strictEqual(gone.notifications.at(-1).title, TRASH_COPY.receipt[back ? 'recovered' : 'recoverFailed'].title);
@@ -11315,7 +9999,7 @@ test('a delete or a recover the journal answered behind a lock is told once, at 
     await unlockPage(env);
     assert.strictEqual(env.notifications.length, 1, `${kind.name}: told once`);
     assert.ok(!env.notifications[0].buttons?.length, `${kind.name}: nothing to recover yet`);
-    assert.strictEqual(getZoomPills(env.doc).length, 3, kind.name);
+    assert.strictEqual(getBrowseRows(env.doc).length, 3, kind.name);
     await env.ask(kind);
     assert.strictEqual(env.doc.getElementById('trDeleteSegmentModal').style.display, 'none', `${kind.name}: it can be asked for again`);
   }
@@ -11335,7 +10019,7 @@ test('a delete or a recover the journal answered behind a lock is told once, at 
   await unlockPage(env);
   await pressed;
   assertReceipt(env.notifications.at(-1), 'noAnswerRecover', { settled: false });
-  assert.strictEqual(getZoomPills(env.doc).length, 2);
+  assert.strictEqual(getBrowseRows(env.doc).length, 2);
 });
 
 // ----- What an entry opens on -----
@@ -11417,7 +10101,7 @@ test('a tab shows when it holds something, is still arriving or failed, and an e
     [{ data_state: { audio: 'analyzed', screen: 'analyzed' }, chunks: [] }, ['transcript']],
   ]) {
     const env = await createEnvironment();
-    getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+    getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
     await env.releasePendingSegmentGets('analyzed', payload);
     assert.deepStrictEqual(tabNames(env.doc), tabs, JSON.stringify(payload));
     assert.strictEqual(getActiveTab(env.doc), tabs[0]);
@@ -11439,7 +10123,7 @@ function terminalChunk(time, content, { about = '**Category:** tmux\n\nSession n
 async function openTerminal(chunks) {
   const env = await createEnvironment(undefined, 'analyzed', false,
     [{ key: '114500_300', stream: 'north', start: '11:45', end: '11:50', types: ['screen'], data_state: { screen: 'analyzed' } }]);
-  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
   await env.releasePendingSegmentGets('analyzed', { data_state: { screen: 'analyzed' }, chunks });
   return { env, pane: env.doc.querySelector('#tr-tabpanel-transcript') };
 }
@@ -11479,7 +10163,7 @@ test('a terminal entry with no text says so and keeps its fold', async () => {
 // The space before AM and PM is a narrow one in some browsers' locale data.
 const plainSpaces = (text) => String(text).replace(/[\u00a0\u202f]/g, ' ');
 
-test('both views say times on the reader\'s clock, and keep 24-hour ones in addresses and fields', async () => {
+test('Memories says times on the reader\'s clock, and keeps 24-hour ones in addresses and fields', async () => {
   const seg = { key: '191500_300', stream: 'room', start: '19:15', end: '19:20', timing: 'span', start_sec: 69300, end_sec: 69600,
     types: ['audio'], data_state: { audio: 'analyzed' } };
   const payload = { chunks: [
@@ -11487,8 +10171,8 @@ test('both views say times on the reader\'s clock, and keep 24-hour ones in addr
     { type: 'audio', time: '19:16:05', timestamp: 61000, text: 'second' },
   ] };
   for (const [formatLocale, said] of [
-    ['en-US', { row: '7:15 PM', span: '7:00–8:00 PM', tile: '7:00 PM', entry: '7:16:05 PM', ticks: ['12a', '4a', '8a', '12p', '4p', '8p', '12a'], rail: '7p', range: '7:15–7:20 PM' }],
-    ['en-GB', { row: '19:15', span: '19:00–20:00', tile: '19:00', entry: '19:16:05', ticks: ['00', '04', '08', '12', '16', '20', '24'], rail: '19:00', range: '19:15–19:20' }],
+    ['en-US', { row: '7:15 PM', span: '7:00–8:00 PM', tile: '7:00 PM', entry: '7:16:05 PM', ticks: ['12a', '4a', '8a', '12p', '4p', '8p', '12a'] }],
+    ['en-GB', { row: '19:15', span: '19:00–20:00', tile: '19:00', entry: '19:16:05', ticks: ['00', '04', '08', '12', '16', '20', '24'] }],
   ]) {
     const options = { formatLocale, journalFormat: seededJournalFormat({ room: 'room' }, {}, formatLocale) };
     const env = await createEnvironment(MEMORIES + '?view=list&from=1140&minute=1150', 'analyzed', false, [seg], options);
@@ -11513,17 +10197,6 @@ test('both views say times on the reader\'s clock, and keep 24-hour ones in addr
     assert.ok(entries[1].classList.contains('tr-entry-active'));
     assert.ok(!entries[0].classList.contains('tr-entry-active'));
     assert.ok(linked.window.location.hash.startsWith('#191500_300/transcript/191605'), linked.window.location.hash);
-
-    const classic = await createEnvironment(undefined, 'analyzed', false, [seg], options);
-    const rail = classic.doc.getElementById('trLabels').children.map((label) => label.textContent);
-    assert.ok(rail.includes(said.rail), rail.join());
-    const picker = classic.doc.getElementById('trSegmentPicker');
-    picker.value = picker.querySelectorAll('option').find((option) => option.value.includes(seg.key)).value;
-    picker.dispatchEvent({ type: 'change' });
-    const pill = getZoomPills(classic.doc)[0];
-    assert.ok(plainSpaces(pill.getAttribute('aria-label')).includes(said.range), pill.getAttribute('aria-label'));
-    assert.ok(plainSpaces(pill.title).includes(said.range), pill.title);
-    assert.ok(classic.window.location.hash.startsWith('#191500_300'));
   }
 });
 
@@ -11628,11 +10301,6 @@ test('a location entry has its place before its hour is opened, and only its kin
   };
   assert.strictEqual(words(9), 'North Pier');
   assert.strictEqual(words(10), location);
-
-  const classic = await createEnvironment(undefined, 'analyzed', false, null, { locationSegments: [at('0905', 'North Pier'), at('1005')] });
-  classic.doc.querySelector('.tr-location-toggle').dispatchEvent({ type: 'click' });
-  const rows = classic.doc.querySelectorAll('.tr-location-row').map((row) => row.textContent);
-  assert.ok(rows[0].endsWith('North Pier') && rows[1].endsWith(location), rows.join(';'));
 });
 
 // ----- Deleting, today and an empty journal in Memories -----
@@ -12225,4 +10893,527 @@ test('the day counts what the reader can step through', async () => {
   const total = env.window.JournalFormat.number?.(5) || '5';
   assert.ok(env.doc.querySelector('#trBrowse .tr-b-sources').textContent.includes(total));
   assert.ok(env.doc.querySelector('.tr-b-position').textContent.includes(total));
+});
+
+// ----- Unsupported video placeholder (mounted Memories view & canvas reuse) -----
+function makeRecording2dContext() {
+  const ops = [];
+  const ctx2d = {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    font: '',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
+    ops,
+    fillRect(x, y, w, h) { ops.push({ op: 'fillRect', fillStyle: ctx2d.fillStyle, x, y, w, h }); },
+    beginPath() { ops.push({ op: 'beginPath' }); },
+    moveTo(x, y) { ops.push({ op: 'moveTo', x, y }); },
+    lineTo(x, y) { ops.push({ op: 'lineTo', x, y }); },
+    quadraticCurveTo(cpx, cpy, x, y) { ops.push({ op: 'quadraticCurveTo', cpx, cpy, x, y }); },
+    stroke() { ops.push({ op: 'stroke', strokeStyle: ctx2d.strokeStyle, lineWidth: ctx2d.lineWidth }); },
+    fillText(text, x, y, maxWidth) { ops.push({ op: 'fillText', fillStyle: ctx2d.fillStyle, font: ctx2d.font, text, x, y, maxWidth }); },
+    drawImage(src, ...args) { ops.push({ op: 'drawImage', src, args }); },
+    strokeRect(...args) { ops.push({ op: 'strokeRect', args }); },
+    measureText(text) { return { width: String(text || '').length * 7 }; },
+    save() {},
+    restore() {},
+    setLineDash() {},
+  };
+  return ctx2d;
+}
+
+test('unsupported video draws themed placeholder on thumb and full modal, redraws on theme change, and leaks zero listeners on detach or dispose', async () => {
+  const consoleErrors = [];
+  const captureConsole = {
+    log: () => {},
+    info: () => {},
+    warn: (...args) => {
+      if (args.some((a) => a instanceof TypeError || String(a).includes('TypeError'))) {
+        consoleErrors.push(args.map(String).join(' '));
+      }
+    },
+    error: (...args) => consoleErrors.push(args.map(String).join(' ')),
+  };
+  const videoSeg = [{
+    key: '120000_8',
+    stream: 'linux',
+    start: '12:00',
+    end: '12:00',
+    types: ['screen'],
+    data_state: { screen: 'analyzed' },
+  }];
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=720', 'analyzed', false, videoSeg, {
+    journalFormat: shotFormat(),
+    console: captureConsole,
+    visibleTiles: true,
+  });
+
+  const canvasOps = new WeakMap();
+  const origGetContext = Element.prototype.getContext;
+  Element.prototype.getContext = function getContext(type) {
+    if (type === '2d' && this.tagName === 'CANVAS') {
+      if (!canvasOps.has(this)) canvasOps.set(this, makeRecording2dContext());
+      return canvasOps.get(this);
+    }
+    return origGetContext.call(this, type);
+  };
+
+  try {
+    getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
+    const screenChunk = {
+      type: 'screen',
+      time: '12:00:00',
+      timestamp: 0,
+      markdown: 'Desk',
+      basic: false,
+      source_ref: {
+        frame_id: 1,
+        filename: 'unsupported_screen.webm',
+        raw: 'unsupported_screen.webm',
+        media_kind: 'video',
+        monitor: 'center',
+        offset: 0,
+      },
+    };
+    const screenChunk2 = {
+      ...screenChunk,
+      time: '12:00:04',
+      timestamp: 4000,
+      markdown: 'Desk second frame',
+      source_ref: { ...screenChunk.source_ref, frame_id: 2, offset: 4 },
+    };
+    const baselineListeners = env.view.ctx.held().listeners;
+    await env.releasePendingSegmentGets('analyzed', {
+      data_state: { screen: 'analyzed' },
+      chunks: [screenChunk, screenChunk2],
+      video_files: { 'unsupported_screen.webm': '/app/transcripts/api/serve_file/20200115/linux/120000_8/unsupported_screen.webm' },
+    });
+    const screenTab = env.doc.getElementById('tr-tab-screen');
+    if (screenTab) screenTab.dispatchEvent({ type: 'click' });
+    await settle();
+
+    const decoder = env.doc.body.querySelectorAll('video')[0];
+    assert.ok(decoder, 'decoder video attached during screen prefetch');
+    const listenersBeforeError = env.view.ctx.held().listeners;
+    assert.strictEqual(listenersBeforeError, baselineListeners, 'no placeholder listener before decode failure');
+
+    // Trigger MEDIA_ERR_SRC_NOT_SUPPORTED (4) on the decoder video -> prefetch settles and renders screen canvases.
+    decoder.error = { code: 4 };
+    decoder.dispatchEvent({ type: 'error' });
+    await settle();
+
+    const thumbCanvases = [...env.doc.querySelectorAll('#tr-tabpanel-screen canvas[data-video-url]')];
+    assert.ok(thumbCanvases.length >= 1, 'thumbnail canvas rendered on screen tab');
+    const thumbCanvas = thumbCanvases[0];
+    assert.deepStrictEqual(consoleErrors, [], 'zero TypeError or console error during unsupported placeholder draw');
+    assert.strictEqual(thumbCanvas.classList.contains('loading'), false, 'thumb loading class cleared');
+    const listenersAfterThumbs = env.view.ctx.held().listeners;
+    assert.strictEqual(listenersAfterThumbs, listenersBeforeError + thumbCanvases.length, 'each thumb placeholder registers exactly +1 ctx listener');
+    const thumbOps = canvasOps.get(thumbCanvas)?.ops || [];
+    const expectedUnsupportedText = env.window.JournalI18n.render('journal.window.transcripts.media.audio.format.unsupported');
+    const expectedCodeText = env.window.JournalI18n.render('journal.window.transcripts.media.video.error.code', [['code', '4']]);
+    assert.ok(thumbOps.some((o) => o.op === 'fillRect' && o.fillStyle === '#FEFCF8'), 'thumb draws light surface fill');
+    assert.ok(thumbOps.filter((o) => o.op === 'stroke').length >= 3, 'thumb draws monitor icon strokes');
+    const thumbTexts = thumbOps.filter((o) => o.op === 'fillText');
+    assert.ok(thumbTexts.some((o) => o.text === expectedUnsupportedText && o.maxWidth === 120 - 8), 'thumb bounds localized text to width - 8');
+    assert.ok(thumbTexts.some((o) => o.text === expectedCodeText && o.maxWidth === 120 - 8), 'thumb draws bounded error code');
+
+    // Open full modal -> drawFull renders 640x360 placeholder and adds its +1 theme listener (alongside modal's keydown listener).
+    const opener = env.doc.querySelector('#tr-tabpanel-screen .tr-entry-thumb, #tr-tabpanel-screen .tr-group-item');
+    assert.ok(opener, 'screen frame opener exists');
+    opener.dispatchEvent({ type: 'click', stopPropagation() {} });
+    await settle();
+    const modalCanvas = env.doc.getElementById('trModalCanvas');
+    assert.ok(modalCanvas, 'modal canvas rendered');
+    assert.strictEqual(modalCanvas.classList.contains('loading'), false, 'modal loading class cleared');
+    const listenersOnModalFrame1 = env.view.ctx.held().listeners;
+    assert.ok(listenersOnModalFrame1 >= listenersAfterThumbs + 1, 'modal placeholder adds +1 ctx listener alongside modal listeners');
+    const modalOps = canvasOps.get(modalCanvas)?.ops || [];
+    const modalTexts = modalOps.filter((o) => o.op === 'fillText');
+    assert.ok(modalTexts.some((o) => o.text === expectedUnsupportedText && o.maxWidth === 640 - 8), 'modal bounds localized text to 640 - 8');
+    assert.ok(modalTexts.some((o) => o.text === expectedCodeText && o.maxWidth === 640 - 8), 'modal draws bounded error code');
+
+    // Navigate to next unsupported frame -> previous modal canvas placeholder listener is cleared immediately before DOM replacement.
+    click(env.doc.querySelector('.tr-modal-nav[data-dir="next"]'));
+    await settle();
+    const modalCanvas2 = env.doc.getElementById('trModalCanvas');
+    assert.ok(modalCanvas2 && modalCanvas2 !== modalCanvas, 'navigating renders a fresh modal canvas');
+    assert.strictEqual(modalCanvas.isConnected, false, 'previous modal canvas is detached');
+    assert.strictEqual(env.view.ctx.held().listeners, listenersOnModalFrame1, 'stepping frames keeps ctx listener count constant (no leak)');
+    const modal1CountAfterStep = modalOps.length;
+    const modal2Ops = canvasOps.get(modalCanvas2)?.ops || [];
+
+    // Toggle dark mode -> connected thumb + current modal canvas redraw, detached frame-1 modal canvas does not.
+    const thumbCountBeforeDark = thumbOps.length;
+    const modal2CountBeforeDark = modal2Ops.length;
+    env.setDarkMode(true);
+    assert.strictEqual(modalOps.length, modal1CountAfterStep, 'detached frame-1 modal canvas receives zero dark-mode redraws');
+    assert.ok(thumbOps.slice(thumbCountBeforeDark).some((o) => o.op === 'fillRect' && o.fillStyle === '#1C1915'), 'thumb redraws in dark mode');
+    assert.ok(modal2Ops.slice(modal2CountBeforeDark).some((o) => o.op === 'fillRect' && o.fillStyle === '#1C1915'), 'current modal canvas redraws in dark mode');
+
+    // Close modal -> modal canvas placeholder listener is cleared immediately without waiting for matchMedia change.
+    click(env.doc.querySelector('.tr-modal-close'));
+    assert.strictEqual(modalCanvas2.isConnected, false, 'closed modal canvas is disconnected');
+    assert.strictEqual(env.view.ctx.held().listeners, listenersAfterThumbs, 'closing modal immediately releases modal placeholder listener');
+    const modal2CountAfterClose = modal2Ops.length;
+    const thumbCountBeforeLight = thumbOps.length;
+    env.setDarkMode(false);
+    assert.strictEqual(modal2Ops.length, modal2CountAfterClose, 'disconnected modal canvas is never redrawn');
+    assert.ok(thumbOps.slice(thumbCountBeforeLight).some((o) => o.op === 'fillRect' && o.fillStyle === '#FEFCF8'), 'connected thumb still redraws on light mode');
+
+    // Further theme toggle causes zero redraws on detached modal canvases.
+    env.setDarkMode(true);
+    assert.strictEqual(modalOps.length, modal1CountAfterStep);
+    assert.strictEqual(modal2Ops.length, modal2CountAfterClose);
+
+    // Disposing the mounted view releases remaining placeholder listener cleanly.
+    const thumbCountBeforeDispose = thumbOps.length;
+    env.window.SolViews.dispose();
+    assert.strictEqual(env.view.ctx.held().listeners, 0, 'dispose returns ctx.held().listeners to 0');
+    env.setDarkMode(false);
+    assert.strictEqual(thumbOps.length, thumbCountBeforeDispose, 'disposed thumb canvas receives zero theme redraws');
+    assert.deepStrictEqual(consoleErrors, [], 'zero errors across full lifecycle');
+
+    // Positive control: valid video decodes cleanly without drawing unsupported placeholder.
+    const validEnv = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=720', 'analyzed', false, videoSeg, {
+      journalFormat: shotFormat(),
+      console: captureConsole,
+      visibleTiles: true,
+    });
+    const validBaseListeners = validEnv.view.ctx.held().listeners;
+    getBrowseRows(validEnv.doc)[0].dispatchEvent({ type: 'click' });
+    await validEnv.releasePendingSegmentGets('analyzed', {
+      data_state: { screen: 'analyzed' },
+      chunks: [{ ...screenChunk, source_ref: { ...screenChunk.source_ref, filename: 'valid_vp8_screen.webm', raw: 'valid_vp8_screen.webm' } }],
+      video_files: { 'valid_vp8_screen.webm': '/app/transcripts/api/serve_file/20200115/linux/120000_8/valid_vp8_screen.webm' },
+    });
+    const validTab = validEnv.doc.getElementById('tr-tab-screen');
+    if (validTab) validTab.dispatchEvent({ type: 'click' });
+    await settle();
+    const validVideo = validEnv.doc.body.querySelectorAll('video')[0];
+    validVideo.videoWidth = 1920;
+    validVideo.videoHeight = 1080;
+    validVideo.readyState = 2;
+    validVideo.seeking = false;
+    validVideo.dispatchEvent({ type: 'loadedmetadata' });
+    validVideo.dispatchEvent({ type: 'loadeddata' });
+    await settle();
+    validVideo.dispatchEvent({ type: 'seeked' });
+    await settle();
+    const validCanvas = validEnv.doc.querySelector('#tr-tabpanel-screen canvas[data-video-url]');
+    assert.ok(validCanvas, 'valid thumbnail canvas rendered on screen tab');
+    const validOps = canvasOps.get(validCanvas)?.ops || [];
+    assert.ok(validOps.some((o) => o.op === 'drawImage'), 'valid video draws decoded frame');
+    assert.strictEqual(validOps.some((o) => o.op === 'fillText'), false, 'valid video never draws unsupported placeholder');
+    assert.strictEqual(validEnv.view.ctx.held().listeners, validBaseListeners, 'valid video registers zero placeholder listeners');
+  } finally {
+    Element.prototype.getContext = origGetContext;
+  }
+});
+
+test('reusing a placeholder canvas via drawStill, drawThumbnail, or drawFull clears its theme listener on both success and failure', async () => {
+  const env = await createEnvironment();
+  let imageShouldFail = false;
+  class ControlledImage {
+    constructor() { this.naturalWidth = 320; this.naturalHeight = 180; }
+    decode() {
+      return imageShouldFail ? Promise.reject(new Error('decode failed')) : Promise.resolve();
+    }
+  }
+  const videos = [];
+  let videoMode = 'unsupported';
+  const FrameCapture = loadFrameCaptureClass([], {
+    manual: true,
+    videos,
+    onSetSrc(video) {
+      setTimeout(() => {
+        if (videoMode === 'unsupported') {
+          video.error = { code: 4 };
+          video.emit('error');
+        } else if (videoMode === 'decode_fail') {
+          video.error = { code: 3 };
+          video.emit('error');
+        } else {
+          video.metadata();
+          video.data();
+          video.present();
+        }
+      }, 0);
+    },
+    globals: {
+      ctx: env.view.ctx,
+      matchMedia: env.window.matchMedia,
+      getComputedStyle: () => ({ getPropertyValue: (p) => (env.window.matchMedia('(prefers-color-scheme: dark)').matches ? ({ '--cream-bright': '#1C1915', '--ink-faint': '#9C9282', '--ink-soft': '#C9BFB0' }[p] || '') : ({ '--cream-bright': '#FEFCF8', '--ink-faint': '#6E6453', '--ink-soft': '#5B5246' }[p] || '')) }),
+      window: env.window,
+      Image: ControlledImage,
+    },
+  });
+  const capture = new FrameCapture();
+  const baseListeners = env.view.ctx.held().listeners;
+
+  const makeCanvas = () => {
+    const rec = makeRecording2dContext();
+    const classes = new Set(['loading']);
+    return {
+      width: 0,
+      height: 0,
+      isConnected: true,
+      classList: { remove(c) { classes.delete(c); }, contains(c) { return classes.has(c); } },
+      getContext: () => rec,
+      rec,
+    };
+  };
+
+  const cases = [
+    { name: 'drawStill success', run: async (c) => { imageShouldFail = false; assert.strictEqual(await capture.drawStill(c, '/ok.jpg'), true); } },
+    { name: 'drawStill failure', run: async (c) => { imageShouldFail = true; assert.strictEqual(await capture.drawStill(c, '/bad.jpg'), false); } },
+    { name: 'drawThumbnail success', run: async (c) => { videoMode = 'valid'; assert.strictEqual(await capture.drawThumbnail(c, '/ok-thumb.webm', 1, { width: 120, height: 68 }), true); } },
+    { name: 'drawThumbnail decode failure', run: async (c) => { videoMode = 'decode_fail'; assert.strictEqual(await capture.drawThumbnail(c, '/fail-thumb.webm', 1, { width: 120, height: 68 }), false); } },
+    { name: 'drawFull success', run: async (c) => { videoMode = 'valid'; assert.strictEqual(await capture.drawFull(c, '/ok-full.webm', 1), true); } },
+    { name: 'drawFull decode failure', run: async (c) => { videoMode = 'decode_fail'; assert.strictEqual(await capture.drawFull(c, '/fail-full.webm', 1), false); } },
+  ];
+
+  for (const [i, item] of cases.entries()) {
+    const canvas = makeCanvas();
+    videoMode = 'unsupported';
+    assert.strictEqual(await capture.drawThumbnail(canvas, `/unsupported-${i}.webm`, 1, { width: 120, height: 68 }), false, item.name);
+    assert.strictEqual(env.view.ctx.held().listeners, baseListeners + 1, `${item.name}: placeholder registered +1 listener`);
+
+    await item.run(canvas);
+    assert.strictEqual(env.view.ctx.held().listeners, baseListeners, `${item.name}: reuse returns ctx listeners to baseline`);
+    const opsAfterReuse = canvas.rec.ops.length;
+    env.setDarkMode(true);
+    env.setDarkMode(false);
+    assert.strictEqual(canvas.rec.ops.length, opsAfterReuse, `${item.name}: subsequent theme changes cause zero placeholder redraws`);
+  }
+
+  // Backstop: a canvas detached directly without an explicit clear releases its listener on the next theme change.
+  const detached = makeCanvas();
+  videoMode = 'unsupported';
+  assert.strictEqual(await capture.drawThumbnail(detached, '/unsupported-detached.webm', 1, { width: 120, height: 68 }), false);
+  assert.strictEqual(env.view.ctx.held().listeners, baseListeners + 1, 'detached backstop: placeholder registers +1 listener');
+  const opsBeforeDetach = detached.rec.ops.length;
+  detached.isConnected = false;
+  env.setDarkMode(true);
+  assert.strictEqual(detached.rec.ops.length, opsBeforeDetach, 'detached backstop: disconnected canvas is never redrawn');
+  assert.strictEqual(env.view.ctx.held().listeners, baseListeners, 'detached backstop: listener releases on theme change');
+  env.setDarkMode(false);
+
+  // Async-interrupted close & overlapping reuse: a slow unsupported load settling after the canvas
+  // detaches or is reused by a newer draw never draws a placeholder and leaks zero theme listeners.
+  const deferredVideos = [];
+  const DeferredFrameCapture = loadFrameCaptureClass([], {
+    manual: true,
+    videos: deferredVideos,
+    globals: {
+      ctx: env.view.ctx,
+      matchMedia: env.window.matchMedia,
+      getComputedStyle: () => ({ getPropertyValue: (p) => (env.window.matchMedia('(prefers-color-scheme: dark)').matches ? ({ '--cream-bright': '#1C1915', '--ink-faint': '#9C9282', '--ink-soft': '#C9BFB0' }[p] || '') : ({ '--cream-bright': '#FEFCF8', '--ink-faint': '#6E6453', '--ink-soft': '#5B5246' }[p] || '')) }),
+      window: env.window,
+      Image: ControlledImage,
+    },
+  });
+  const deferred = new DeferredFrameCapture();
+
+  // Case A: modal closes (clear + detach) before MEDIA_ERR_SRC_NOT_SUPPORTED fires.
+  const closedModalCanvas = makeCanvas();
+  const closedDraw = deferred.drawFull(closedModalCanvas, '/slow-closed.webm', 1);
+  assert.strictEqual(deferredVideos.length, 1);
+  deferred._clearUnsupportedPlaceholder(closedModalCanvas);
+  closedModalCanvas.isConnected = false;
+  deferredVideos[0].error = { code: 4 };
+  deferredVideos[0].emit('error');
+  assert.strictEqual(await closedDraw, false, 'interrupted drawFull returns false');
+  assert.strictEqual(closedModalCanvas.rec.ops.length, 0, 'detached canvas receives zero placeholder draws');
+  assert.strictEqual(env.view.ctx.held().listeners, baseListeners, 'interrupted drawFull registers zero listeners');
+
+  // Case B: canvas detaches directly (without explicit clear) before MEDIA_ERR_SRC_NOT_SUPPORTED fires.
+  const detachedMidLoad = makeCanvas();
+  const detachedDraw = deferred.drawThumbnail(detachedMidLoad, '/slow-detached.webm', 1, { width: 120, height: 68 });
+  assert.strictEqual(deferredVideos.length, 2);
+  detachedMidLoad.isConnected = false;
+  deferredVideos[1].error = { code: 4 };
+  deferredVideos[1].emit('error');
+  assert.strictEqual(await detachedDraw, false, 'detached drawThumbnail returns false');
+  assert.strictEqual(detachedMidLoad.rec.ops.length, 0, 'directly detached canvas receives zero placeholder draws');
+  assert.strictEqual(env.view.ctx.held().listeners, baseListeners, 'directly detached drawThumbnail registers zero listeners');
+
+  // Case C: overlapping reuse — slow unsupported video settles after a newer drawStill succeeds on the same canvas.
+  const reusedCanvas = makeCanvas();
+  const slowUnsupported = deferred.drawThumbnail(reusedCanvas, '/slow-overlapped.webm', 1, { width: 120, height: 68 });
+  assert.strictEqual(deferredVideos.length, 3);
+  imageShouldFail = false;
+  assert.strictEqual(await deferred.drawStill(reusedCanvas, '/newer-still.jpg'), true, 'newer drawStill succeeds');
+  const opsAfterStill = reusedCanvas.rec.ops.length;
+  deferredVideos[2].error = { code: 4 };
+  deferredVideos[2].emit('error');
+  assert.strictEqual(await slowUnsupported, false, 'superseded unsupported draw returns false');
+  assert.strictEqual(reusedCanvas.rec.ops.length, opsAfterStill, 'superseded unsupported draw never overwrites newer frame');
+  assert.strictEqual(env.view.ctx.held().listeners, baseListeners, 'superseded unsupported draw leaks zero listeners');
+  env.setDarkMode(true);
+  env.setDarkMode(false);
+  assert.strictEqual(reusedCanvas.rec.ops.length, opsAfterStill, 'subsequent theme flips cause zero redraws on reused canvas');
+
+  deferred.dispose();
+  capture.dispose();
+});
+
+// ----- Single-path Memories contracts (zero retired classic fetches or controls) -----
+test('both transcript routes use browser inventory only across load, analysis polling, and single/set/stretch deletes', async () => {
+  const noLegacy = (urls, why) => {
+    assert.strictEqual(
+      urls.filter((u) => u.includes('/api/day/') || u.includes('/api/location/') || u.includes('/api/ranges/')).length,
+      0,
+      `${why}: ${urls.join(', ')}`,
+    );
+  };
+
+  for (const route of ['/app/transcripts/20200115?view=list&from=660', '/app/memories/20200115?view=list&from=660']) {
+    const env = await createEnvironment(`https://journal.example${route}`, 'pending', false, [
+      { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: { audio: 'failed' } },
+      { key: '115500_300', stream: 'room', start: '11:55', end: '12:00', types: ['audio'], data_state: { audio: 'analyzed' } },
+    ], {
+      postResponse: (record) => {
+        if (record.url.endsWith('/reprocess')) return { status: 200, body: { data_state: { audio: 'analyzing' } } };
+        if (record.url.endsWith('/segments/delete')) return madeSet(record);
+        if (record.url.endsWith('/stretch/preview')) return { status: 200, body: { ...record.body, empty: false, kinds: ['audio'], left_out: [], imports: [] } };
+        if (record.url.endsWith('/stretch/delete')) return madeStretch(record);
+        return { status: 200, body: { imports: [] } };
+      },
+    });
+    assert.ok(env.doc.getElementById('trBrowse'), `${route}: #trBrowse present`);
+    assert.ok(env.requested.some((u) => u.includes('/app/transcripts/api/browser/day/20200115')), `${route}: reads browser inventory`);
+    noLegacy(env.requested, `${route} initial load`);
+
+    // performAnalyzeNow -> pollAnalyzeState analyzing -> analyzed updates pane and row with 0 /api/ranges/ calls.
+    click(getBrowseRows(env.doc)[0]);
+    await env.releasePendingSegmentGets('failed', { data_state: { audio: 'failed' }, chunks: [] });
+    click(env.doc.querySelector('#trPanel .tr-analyze-action'));
+    await settle();
+    assert.strictEqual(env.intervals.size, 1, `${route}: analysis poller active`);
+    const [poll] = [...env.intervals.values()];
+    const p = poll();
+    env.segmentGetRequests.at(-1).resolve('analyzed', {
+      data_state: { audio: 'analyzed' },
+      chunks: [{ type: 'audio', time: '11:45:01', timestamp: 1000, markdown: 'transcribed cleanly' }],
+    });
+    await p;
+    assert.strictEqual(env.intervals.size, 0, `${route}: analysis poller stops on analyzed`);
+    assert.ok(env.doc.querySelector('#tr-tabpanel-transcript').textContent.includes('transcribed cleanly'));
+    noLegacy(env.requested, `${route} after analysis polling`);
+
+    // Single delete removes row and re-reads /api/browser/day/ with 0 legacy calls.
+    const readsBeforeDel = env.requested.length;
+    click(env.doc.getElementById('trDeleteBtn'));
+    await pressDialog(env);
+    await settle();
+    assert.strictEqual(getBrowseRows(env.doc).length, 1, `${route}: single delete removes row`);
+    assert.ok(env.requested.slice(readsBeforeDel).some((u) => u.includes('/app/transcripts/api/browser/day/20200115')));
+    noLegacy(env.requested, `${route} after single delete`);
+  }
+
+  // Set delete and stretch delete also make 0 /api/ranges/, /api/day/, /api/location/ calls.
+  for (const kind of [DELETES[2], DELETES[3]]) {
+    const env = await deletePage();
+    await env.ask(kind);
+    await env.held[0].answer(kind.made(env.held[0].record));
+    noLegacy(env.requested, `after ${kind.name}`);
+  }
+});
+
+test('recovery read-back checks /api/browser/day/{day} for normal and location_only segments, ?show=messages loads cleanly, and empty/date-only openDay uses range.start', async () => {
+  // 1. listedAgain recovery read-back for BOTH normal and location_only segments.
+  for (const isLoc of [false, true]) {
+    const seg = isLoc
+      ? { key: '090000_60', stream: 'phone', start: '09:00', end: '09:00', timing: 'moment', types: [], location_only: true, location_readings: 4 }
+      : { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: { audio: 'analyzed' } };
+    const env = await createEnvironment(
+      'https://journal.example/app/memories/20200115?view=list&from=540&span=240',
+      'analyzed',
+      false,
+      isLoc ? [] : [seg],
+      {
+        locationSegments: isLoc ? [seg] : [],
+        deleteResponse: () => ({ status: 200, body: { success: true, deleted: seg.key, trash: { id: 't_rec', erase_at: '2020-01-22T09:00:00Z' } } }),
+        postResponse: (record) => (record.url.endsWith('/trash/recover')
+          ? { status: 200, body: { done: [], failed: [{ id: 't_rec', reason: 'not_in_trash' }] } }
+          : { status: 200, body: { imports: [] } }),
+      },
+    );
+    const readUrls = [];
+    const origApiJson = env.window.apiJson;
+    env.window.apiJson = (url, opts) => {
+      readUrls.push(String(url));
+      if (String(url).includes('/api/browser/day/20200115')) {
+        return Promise.resolve({ segments: [seg] });
+      }
+      return origApiJson(url, opts);
+    };
+    click(getBrowseRows(env.doc)[0]);
+    await env.releasePendingSegmentGets('analyzed', isLoc ? { chunks: [], holds_location: true, location_readings: 4, data_state: {} } : {});
+    click(env.doc.getElementById('trDeleteBtn'));
+    await pressDialog(env);
+    await settle();
+    readUrls.length = 0;
+    await receiptButton(env.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
+    assert.ok(readUrls.some((u) => u === '/app/transcripts/api/browser/day/20200115'), `isLoc=${isLoc}: listedAgain queries /api/browser/day/20200115`);
+    assert.ok(!readUrls.some((u) => u.includes('/api/browser/day/transcripts') || u.includes('/api/day/') || u.includes('/api/location/')), `isLoc=${isLoc}: no malformed or retired URLs`);
+    assert.strictEqual(env.notifications.at(-1).title, TRASH_COPY.receipt.recovered.title, `isLoc=${isLoc}: recognized as recovered`);
+  }
+
+  // 2. Old ?show=messages bookmark opens Memories cleanly with no .tr-show nav and no errors.
+  for (const pathPrefix of ['/app/memories/20200115', '/app/transcripts/20200115']) {
+    const env = await createEnvironment(`https://journal.example${pathPrefix}?show=messages&view=list&from=660`);
+    assert.strictEqual(env.doc.querySelector('.tr-show'), null, `${pathPrefix}: retired .tr-show bar absent`);
+    assert.strictEqual(getBrowseRows(env.doc).length, 3, `${pathPrefix}: Memories rows load cleanly`);
+  }
+
+  // 3. Empty-day and date-only-day openDay fallback initializes `from` from data.range.start.
+  const emptyEnv = await createEnvironment('https://journal.example/app/memories/20200115', 'analyzed', false, [], { audioRanges: [] });
+  assert.strictEqual(new URL(emptyEnv.window.location.href).searchParams.get('from'), '780', 'empty day initializes from from initialDayRange default');
+
+  const dateOnlyEnv = await createEnvironment('https://journal.example/app/memories/20200115', 'analyzed', false, [
+    { key: '000000_0', stream: 'lunchmoney.1', start: '00:00', end: '00:00', timing: 'date_only', types: ['transaction'], data_state: { transaction: 'analyzed' } },
+  ], { audioRanges: [] });
+  assert.strictEqual(new URL(dateOnlyEnv.window.location.href).searchParams.get('from'), '0', 'date-only day initializes from from initialDayRange start');
+});
+
+test('/app/body/api/window rejection degrades cleanly, day-load error retries, and closing entry clears #trPanel', async () => {
+  // 1. /app/body/api/window rejection during loadDayData finishes cleanly with zero unhandled errors and no Body rows.
+  const bodyRejectEnv = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660', 'analyzed', false, null, {
+    bodyWindowReject: true,
+  });
+  await settle();
+  assert.strictEqual(getBrowseRows(bodyRejectEnv.doc).length, 3, 'Memories rows still load when /app/body/api/window rejects');
+  assert.strictEqual(bodyRejectEnv.doc.getElementById('trPanel').innerHTML, '', 'unselected day load leaves #trPanel empty');
+
+  // 2. Day-load rejection renders Memories SurfaceState.error retry button and clicking retry recovers cleanly.
+  let failDay = true;
+  const retryEnv = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660', 'analyzed', false, null, {
+    dayAnswer: (_url, payload) => (failDay
+      ? Promise.reject(new Error('network down'))
+      : Promise.resolve({ ok: true, status: 200, json: async () => payload })),
+  });
+  await settle();
+  const retryBtn = retryEnv.doc.querySelector('#trPanel .surface-state--error .surface-state-retry');
+  assert.ok(retryBtn, 'day-load failure renders SurfaceState.error retry button in #trPanel');
+  failDay = false;
+  click(retryBtn);
+  await settle();
+  assert.strictEqual(getBrowseRows(retryEnv.doc).length, 3, 'clicking retry recovers Memories day cleanly');
+  assert.strictEqual(retryEnv.doc.getElementById('trPanel').innerHTML, '', 'recovered unselected day clears #trPanel');
+
+  // 3. Closing an opened entry via Back clears #trPanel completely (no lingering closed-entry DOM or status spinner).
+  click(getBrowseRows(retryEnv.doc)[0]);
+  await retryEnv.releasePendingSegmentGets('analyzed', {
+    chunks: [{ type: 'audio', time: '11:45:01', timestamp: 1000, markdown: 'entry content' }],
+  });
+  assert.ok(retryEnv.doc.getElementById('trPanel').innerHTML.includes('entry content'));
+  click(retryEnv.doc.querySelector('#trBrowseNav .tr-b-back'));
+  await settle();
+  assert.strictEqual(retryEnv.doc.getElementById('trPanel').innerHTML, '', 'closing entry leaves #trPanel empty');
+  assert.strictEqual(retryEnv.doc.querySelector('#trPanel [role="status"]'), null, 'no lingering loading spinner');
 });

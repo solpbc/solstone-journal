@@ -1420,7 +1420,7 @@
 #importDeleteModal .import-delete-size { font-size: 13px; color: var(--ink-soft); }
 #importDeleteModal .trash-dlg-foot { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; }
 #importDeleteModal .trash-dlg-foot[hidden] { display: none; }
-#importDeleteModal .trash-dlg-right { margin-left: auto; display: flex; gap: .5em; }
+#importDeleteModal .trash-dlg-right { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5em; max-width: 100%; }
 #importDeleteModal .trash-primary, #importDeleteModal .trash-danger-outline, #importDeleteModal .btn-secondary, #importDeleteModal .btn-danger { border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
 #importDeleteModal .trash-primary { background: var(--orange); color: var(--ink-on-brand); border: 0; }
 #importDeleteModal .trash-danger-outline { background: var(--paper); color: var(--danger); border: 1px solid var(--danger); }
@@ -1431,11 +1431,11 @@
 #importDeleteModal .btn-danger:hover { background: color-mix(in srgb, var(--danger) 78%, var(--surface-dark)); }
 /* On a phone the app dock stays above dialogs, so the card stops above it. */
 @media (max-width: 700px) {
-  #importDeleteModal { padding-bottom: calc(24px + var(--app-dock-height, 0px)); }
-  #importDeleteModal .modal-content { max-height: calc(100vh - var(--window-top, 0px) - 48px - var(--app-dock-height, 0px)); }
+  #importDeleteModal { padding-bottom: calc(24px + var(--app-dock-height, 0px) + var(--app-dock-safe-bottom, 0px)); }
+  #importDeleteModal .modal-content { max-height: calc(100dvh - var(--window-top, 0px) - 48px - var(--app-dock-height, 0px) - var(--app-dock-safe-bottom, 0px)); }
 }
 @media (max-width: 480px) {
-  #importDeleteModal .trash-dlg-foot button { min-height: 44px; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+  #importDeleteModal .trash-dlg-foot button { min-height: 44px; padding-left: 12px; padding-right: 12px; max-width: 100%; white-space: normal; text-align: center; }
 }
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }

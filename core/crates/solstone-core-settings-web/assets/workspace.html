@@ -3402,7 +3402,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 #facetDeleteModal .facet-delete-list li + li { margin-top: 6px; }
 #facetDeleteModal .trash-dlg-foot { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; }
 #facetDeleteModal .trash-dlg-foot[hidden] { display: none; }
-#facetDeleteModal .trash-dlg-right { margin-left: auto; display: flex; gap: .5em; }
+#facetDeleteModal .trash-dlg-right { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5em; max-width: 100%; }
 #facetDeleteModal .trash-primary, #facetDeleteModal .trash-danger-outline, #facetDeleteModal .btn-secondary, #facetDeleteModal .btn-danger { border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
 #facetDeleteModal .trash-primary { background: var(--orange); color: var(--ink-on-brand); border: 0; }
 #facetDeleteModal .trash-danger-outline { background: var(--paper); color: var(--danger); border: 1px solid var(--danger); }
@@ -3410,8 +3410,12 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 #facetDeleteModal .btn-secondary:hover { background: var(--hairline); }
 #facetDeleteModal .btn-danger { background: var(--danger); color: var(--ink-on-danger); border: 0; }
 #facetDeleteModal .btn-danger:hover { background: color-mix(in srgb, var(--danger) 78%, var(--surface-dark)); }
+@media (max-width: 700px) {
+  #facetDeleteModal { padding-bottom: calc(24px + var(--app-dock-height, 0px) + var(--app-dock-safe-bottom, 0px)); }
+  #facetDeleteModal .modal-content { max-height: calc(100dvh - var(--window-top, 0px) - 48px - var(--app-dock-height, 0px) - var(--app-dock-safe-bottom, 0px)); }
+}
 @media (max-width: 480px) {
-  #facetDeleteModal .trash-dlg-foot button { min-height: 44px; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+  #facetDeleteModal .trash-dlg-foot button { min-height: 44px; padding-left: 12px; padding-right: 12px; max-width: 100%; white-space: normal; text-align: center; }
 }
 @media (max-width: 480px) { .trash-row, .trash-all { min-height: 44px; } .trash-bar-actions button, .trash-confirm-actions button { min-height: 44px; } .trash-row input, .trash-all input { width: 20px; height: 20px; } }
 </style>

@@ -1,14 +1,12 @@
-<!-- first-read: /app/transcripts/{day} -> /app/transcripts/api/day/{day} -->
-<!-- open-day: /app/transcripts/ -> /app/transcripts/api/open-day -->
+<!-- first-read: /app/memories/{day} -> /app/transcripts/api/browser/day/{day} -->
+<!-- open-day: /app/memories/ -> /app/transcripts/api/open-day?view=memories -->
 <!-- view-contract -->
 <link rel="stylesheet" href="/static/date-nav.css">
 <script src="/static/date-nav.js"></script>
 <script src="/static/vendor/marked/marked.min.js"></script>
 <script src="/static/vendor/dompurify/dompurify.min.js"></script>
 <style>
-/* Transcripts app styles - all classes prefixed with .tr- to avoid conflicts */
-
-/* Columns are sticky+viewport-height; the content column scrolls the page. */
+/* Memories app styles - all classes prefixed with .tr- to avoid conflicts */
 
 /* Main container */
 .tr-wrap {
@@ -16,70 +14,7 @@
   margin: 0 auto;
   padding: 16px 24px;
   box-sizing: border-box;
-  /* One colour per kind. The day rail, the detail rail and the key above
-     them all read it from here, so a kind looks the same wherever it is
-     drawn. */
-  --tr-audio: var(--success);
-  --tr-screen: var(--warn);
-  --tr-import: var(--orange);
-  --tr-photo: var(--ink-faint);
-  --tr-pages: var(--ink-faint);
-  --tr-sleep: var(--ink-soft);
-  --tr-workout: var(--danger);
-  --tr-glow: color-mix(in srgb, var(--gold) 32%, var(--paper));
 }
-
-@media (prefers-color-scheme: dark) {
-  .tr-wrap {
-    --tr-glow: color-mix(in srgb, var(--orange) 26%, var(--paper));
-  }
-}
-
-/* Which kind a block is: its edge colour, and how strongly it fills. The
-   blocks on both rails and the key's swatches take their colour from this. */
-.tr-seg-audio, .tr-zoom-pill-audio, .tr-legend-audio { --tr-kind: var(--tr-audio); }
-.tr-seg-screen, .tr-zoom-pill-screen, .tr-legend-screen { --tr-kind: var(--tr-screen); }
-.tr-seg-glow, .tr-zoom-pill-glow, .tr-legend-glow { --tr-kind: var(--orange-ink); --tr-kind-fill: var(--tr-glow); color: var(--ink); }
-.tr-seg-markdown, .tr-zoom-pill-markdown, .tr-legend-markdown { --tr-kind: var(--tr-import); --tr-kind-mix: 32%; }
-.tr-seg-image, .tr-zoom-pill-image, .tr-legend-image { --tr-kind: var(--tr-photo); --tr-kind-mix: 36%; }
-.tr-seg-browser, .tr-zoom-pill-browser, .tr-legend-browser { --tr-kind: var(--tr-pages); --tr-kind-fill: color-mix(in srgb, var(--tr-pages) 18%, var(--paper)); }
-.tr-legend-failed { --tr-kind: var(--danger); --tr-kind-fill: var(--danger-wash); }
-.tr-body-event-sleep, .tr-legend-sleep { --tr-kind: var(--tr-sleep); --tr-kind-mix: 40%; }
-.tr-body-event-workout, .tr-legend-workout { --tr-kind: var(--tr-workout); --tr-kind-mix: 30%; }
-/* A detail pill holding both audio and screen: half of each, side by side. */
-.tr-zoom-pill-both, .tr-legend-both {
-  --tr-kind: var(--tr-audio);
-  --tr-kind-fill: linear-gradient(to right, color-mix(in srgb, var(--tr-audio) 60%, transparent) 50%, color-mix(in srgb, var(--tr-screen) 60%, transparent) 50%);
-}
-.tr-seg, .tr-zoom-pill, .tr-body-event, .tr-legend-dot {
-  background: var(--tr-kind-fill, color-mix(in srgb, var(--tr-kind) var(--tr-kind-mix, 60%), transparent));
-  border: 1px solid var(--tr-kind);
-}
-.tr-seg-glow, .tr-zoom-pill-glow, .tr-legend-glow {
-  border-width: 1.5px;
-}
-
-/* The key: one line above both rails, naming the kinds this day draws. */
-.tr-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-  width: fit-content;
-  max-width: 100%;
-  min-height: 18px;
-  margin: 0 0 8px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  /* It sits above the panel, on the sun-arc ground: its own panel fill keeps the small text readable at night. */
-  background: var(--panel);
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ink-faint);
-}
-.tr-legend:not(:has(> .tr-legend-item:not([hidden]))) { background: none; }
-
-.tr-legend-item[hidden] { display: none; }
 
 /* On today, which device last added something, and when. The bar above names
    the day, so the day's own heading is there for screen readers. */
@@ -128,370 +63,6 @@
   border: 1px solid var(--hairline);
   border-radius: 12px;
   display: grid;
-  --tr-day-col: 200px;
-  grid-template-columns: var(--tr-day-col) var(--tr-zoom-col) minmax(0, 1fr);
-  /* The detail rail widens a little for a day with several streams, so each
-     stream column has room for its device's label. */
-  --tr-zoom-streams: 1;
-  --tr-zoom-col: clamp(120px, calc(72px + var(--tr-zoom-streams) * 124px), max(120px, 34vw));
-}
-
-.tr-card[data-zoom-streams="2"] { --tr-zoom-streams: 2; }
-.tr-card[data-zoom-streams="3"] { --tr-zoom-streams: 3; }
-.tr-card[data-zoom-streams="4"] { --tr-zoom-streams: 4; }
-
-/* Left timeline */
-.tr-timeline {
-  position: sticky;
-  top: calc(var(--window-top, 0px) + 16px);
-  align-self: start;
-  border-right: 1px solid var(--hairline-2);
-  user-select: none;
-  height: calc(100vh - var(--window-top, 0px) - 32px);
-  overflow: hidden;
-  touch-action: pan-y;
-  cursor: crosshair;
-  padding: 12px 0;
-  box-sizing: border-box;
-}
-
-.tr-timeline-label {
-  position: absolute;
-  top: 0;
-  left: 64px;
-  right: 0;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: var(--ink-faint-paper);
-  letter-spacing: 0.03em;
-  font-weight: 700;
-  pointer-events: none;
-  z-index: 3;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.tr-legend-dot {
-  display: inline-block;
-  box-sizing: border-box;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 4px;
-  vertical-align: baseline;
-  position: relative;
-  top: 1px;
-}
-
-.tr-grid {
-  position: absolute;
-  top: 16px;
-  bottom: 12px;
-  left: 0;
-  right: 0;
-}
-
-.tr-grid-hour {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--hairline);
-}
-
-.tr-grid-quarter {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--hairline-2);
-}
-
-.tr-labels {
-  position: absolute;
-  left: 0;
-  top: 16px;
-  bottom: 12px;
-  width: 64px;
-  background: var(--cream-bright);
-  border-right: 1px solid var(--hairline);
-  pointer-events: none;
-}
-
-.tr-label {
-  position: absolute;
-  left: 0;
-  right: 0;
-  padding: 0 6px 0 4px;
-  text-align: right;
-  transform: translateY(-50%);
-  font-size: 12px;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.tr-labels .tr-label:last-child {
-  transform: translateY(-100%);
-}
-
-/* The hours in view. Every colour on the rail names a source, so this is
-   drawn in ink and stays clear inside: the blocks under it keep their own. */
-.tr-sel-wrap {
-  position: absolute;
-  left: 64px;
-  right: 6px;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.tr-sel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 100%;
-  box-sizing: border-box;
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  pointer-events: auto;
-  cursor: grab;
-  touch-action: none;
-}
-
-.tr-sel:active {
-  cursor: grabbing;
-}
-
-.tr-sel:hover {
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
-}
-
-.tr-sel:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* The grips stand on the box's edge and outside it, so they never cover a block
-   when the box is short. Each can be taken hold of a little past what is drawn. */
-.tr-bumper {
-  position: absolute;
-  left: 35%;
-  right: 35%;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--ink);
-  cursor: ns-resize;
-  touch-action: none;
-}
-
-.tr-bumper::before {
-  content: "";
-  position: absolute;
-  inset: -4px -50%;
-}
-
-.tr-bumper-top {
-  top: -6px;
-}
-
-.tr-bumper-bottom {
-  bottom: -6px;
-}
-
-/* Segments lane (audio/screen indicators) */
-.tr-segments {
-  --seg-col-0: 8px;
-  --seg-col-1: 56px;
-  --seg-col-w: 40px;
-  position: absolute;
-  left: 64px;
-  right: 0;
-  top: 16px;
-  bottom: 12px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.tr-seg {
-  position: absolute;
-  width: var(--seg-col-w);
-  box-sizing: border-box;
-  border-radius: 12px;
-  box-shadow: 0 1px 1px rgba(0,0,0,.04);
-  pointer-events: auto;
-  cursor: pointer;
-  transition: filter 0.15s ease, box-shadow 0.15s ease;
-}
-
-/* Short segments (a 5-minute import renders ~2px tall) stay clickable: a
-   transparent ::after extends the pointer target to at least 14px tall,
-   centered on the segment, without distorting the rendered geometry. */
-.tr-seg::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 100%;
-  min-height: 14px;
-  transform: translateY(-50%);
-}
-
-.tr-seg:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-.tr-seg:hover {
-  filter: brightness(0.92);
-  box-shadow: 0 2px 4px rgba(0,0,0,.10);
-}
-
-.tr-seg:active {
-  filter: brightness(0.88);
-  box-shadow: 0 1px 2px rgba(0,0,0,.08);
-}
-
-.tr-seg-col-0 { --seg-col-base: var(--seg-col-0); left: var(--seg-col-0); }
-.tr-seg-col-1 { --seg-col-base: var(--seg-col-1); left: var(--seg-col-1); }
-.tr-seg[data-seg-lanes] {
-  left: calc(var(--seg-col-base) + (var(--seg-col-w) * var(--seg-lane, 0) / var(--seg-lanes, 1)));
-  width: max(8px, calc(var(--seg-col-w) / var(--seg-lanes, 1) - 1px));
-  border-radius: 6px;
-}
-
-.tr-seg-image {
-  min-height: 4px;
-  border-radius: 2px;
-}
-
-.tr-seg-glow {
-  min-height: 4px;
-}
-
-.tr-body-events {
-  position: absolute;
-  /* Audio is x=72..112 and screen/import is x=120..160. Body starts after
-     them; 24px blocks end at x=192, keeping an 8px gutter inside the
-     200px day column instead of clipping. */
-  left: 168px;
-  top: 16px;
-  bottom: 12px;
-  width: 24px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.tr-body-event {
-  position: absolute;
-  left: 0;
-  width: 24px;
-  min-height: 4px;
-  border-radius: 12px;
-  box-shadow: 0 1px 1px rgba(0,0,0,.04);
-  pointer-events: auto;
-  cursor: pointer;
-  transition: filter 0.15s ease, box-shadow 0.15s ease;
-}
-
-.tr-body-event:hover {
-  filter: brightness(0.94);
-  box-shadow: 0 2px 4px rgba(0,0,0,.10);
-}
-
-.tr-body-event:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-/* Sleep and workout take their colours from the kind rules at the top.
-   Workout is clay, not gold: gold on this timeline is screen, and nothing
-   else, so a workout never reads as screen in the key. */
-
-/* Pending is striped in the block's own kind colour. */
-.tr-seg-pending {
-  opacity: 0.9;
-  border-style: dashed;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--tr-kind) 45%, transparent) 0,
-      color-mix(in srgb, var(--tr-kind) 45%, transparent) 3px,
-      color-mix(in srgb, var(--tr-kind) 16%, transparent) 3px,
-      color-mix(in srgb, var(--tr-kind) 16%, transparent) 8px
-    );
-  border-color: var(--hairline-2);
-}
-
-/* "awaiting thinking" is a waiting state, and waiting is not a hue: the
-   segment is drawn hollow, an empty outline in its own modality colour, so it
-   reads as not yet thought about without borrowing gold (which is screen's)
-   or looking like a finished segment. */
-.tr-seg-awaiting {
-  opacity: 1;
-  border-style: solid;
-  background: var(--paper);
-  border-color: var(--tr-kind);
-  box-shadow: inset 0 0 0 1px var(--tr-kind);
-}
-
-.tr-seg-analyzing {
-  opacity: 1;
-  border-style: solid;
-  animation: tr-analyzing-pulse 1.5s ease-in-out infinite;
-}
-
-/* "analysing" is in-progress, and in-progress is not a hue: a neutral warm
-   wash, distinguished from the striped pending and hollow awaiting states by
-   form, not hue. G1-211 named the screen rule; the audio sibling was teal, which the
-   same token rule excludes, so both say in-progress the same way. Which
-   modality a segment is stays in its own resting colour and in its lane. */
-.tr-seg-analyzing {
-  background: color-mix(in srgb, var(--ink-faint) 42%, transparent);
-  border-color: var(--ink-faint);
-}
-
-.tr-seg-empty,
-.tr-seg-purged {
-  opacity: 0.65;
-  border-style: dotted;
-  background: color-mix(in srgb, var(--tr-kind) 16%, transparent);
-  border-color: var(--hairline-2);
-}
-
-.tr-seg-failed {
-  opacity: 1;
-  border-style: solid;
-  background: var(--danger-wash);
-  border-color: var(--danger);
-}
-
-@keyframes tr-analyzing-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-
-.tr-now-marker {
-  position: absolute;
-  left: 64px;
-  right: 0;
-  height: 0;
-  border-top: 2px solid var(--danger);
-  z-index: 3;
-  pointer-events: none;
-}
-
-.tr-now-label {
-  position: absolute;
-  left: 4px;
-  top: -15px;
-  padding: 0 3px;
-  border-radius: 3px;
-  background: var(--paper);
-  font-size: 12px;
-  color: var(--danger);
-  font-weight: 600;
-  line-height: 1.1;
 }
 
 /* Right content panel */
@@ -701,15 +272,6 @@
 }
 .tr-transactions strong { font-variant-numeric: tabular-nums; direction: ltr; }
 .tr-transactions li :is(small, span) { grid-column: 1 / -1; }
-.tr-transaction-untimed {
-  min-height: 18px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
-  font-size: 12px;
-  color: var(--ink);
-}
 
 .tr-state-stack {
   display: grid;
@@ -1294,44 +856,6 @@
   transition: opacity 0.1s ease;
 }
 
-.tr-day-imports {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.tr-day-imports li + li {
-  border-top: 1px solid var(--hairline);
-}
-.tr-day-imports button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.tr-day-imports button:hover {
-  background: var(--cream);
-}
-.tr-day-imports button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-.tr-day-import-when {
-  color: var(--ink-soft);
-  font-size: .875em;
-  font-variant-numeric: tabular-nums;
-}
-
 .tr-panel.loading {
   opacity: 0.5;
 }
@@ -1345,352 +869,6 @@
 .tr-panel code {
   white-space: pre-wrap;
   word-wrap: break-word;
-}
-
-/* Middle zoom timeline (segment selector) */
-.tr-zoom {
-  position: sticky;
-  top: calc(var(--window-top, 0px) + 16px);
-  align-self: start;
-  border-right: 1px solid var(--hairline);
-  user-select: none;
-  height: calc(100vh - var(--window-top, 0px) - 32px);
-  overflow: hidden;
-  padding: 12px 0;
-  box-sizing: border-box;
-}
-
-.tr-zoom-timeline-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: var(--ink-faint-paper);
-  letter-spacing: 0.03em;
-  font-weight: 700;
-  pointer-events: none;
-  z-index: 3;
-  border-bottom: 1px solid var(--hairline);
-}
-
-/* Under the rail's heading, each stream column's device. 48px, which
-   ZOOM_STREAMS_HEIGHT in transcripts.js must equal. */
-.tr-zoom-streams {
-  position: absolute;
-  top: 16px;
-  left: 68px;
-  right: 4px;
-  height: 48px;
-  z-index: 3;
-}
-
-.tr-zoom-stream {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 48px;
-  box-sizing: border-box;
-  padding: 2px 3px;
-  font-size: 12px;
-  line-height: 15px;
-  color: var(--ink-soft);
-  text-align: center;
-  white-space: normal;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow-wrap: break-word;
-}
-/* The phone layout below stops long words breaking. Korean then has nowhere to
-   break a name with no spaces, so it keeps the break. */
-.tr-zoom-stream:lang(ko) { overflow-wrap: break-word; }
-
-/* 64px, the day rail's width: the detail rail names midnight too now, and 48px
-   clipped it. .tr-zoom-segments clears it at 64 + 4. S-12. */
-.tr-zoom-labels {
-  position: absolute;
-  left: 0;
-  top: 64px;
-  bottom: 12px;
-  width: 64px;
-  background: var(--cream-bright);
-  border-right: 1px solid var(--hairline);
-  pointer-events: none;
-}
-
-.tr-zoom-label {
-  position: absolute;
-  right: 0;
-  padding-right: 8px;
-  transform: translateY(-50%);
-  font-size: 12px;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.tr-zoom-grid {
-  position: absolute;
-  top: 64px;
-  bottom: 12px;
-  left: 0;
-  right: 0;
-}
-
-.tr-zoom-segments {
-  position: absolute;
-  left: 68px;
-  right: 4px;
-  top: 64px;
-  bottom: 12px;
-}
-
-.tr-zoom-empty {
-  position: absolute;
-  inset: 0;
-  padding: 0 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: var(--ink-faint);
-  font-size: 12px;
-  line-height: 1.35;
-  pointer-events: none;
-}
-
-/* Segment pills in zoom view */
-.tr-zoom-pill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  box-shadow: 0 1px 2px rgba(0,0,0,.08);
-}
-
-.tr-zoom-pill:hover {
-  filter: brightness(0.95);
-  box-shadow: 0 2px 4px rgba(0,0,0,.12);
-}
-
-.tr-zoom-pill.tr-active {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 50%, transparent), 0 2px 4px rgba(0,0,0,.12);
-}
-
-.tr-zoom-pill:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-.tr-zoom-pill:active {
-  filter: brightness(0.90);
-  transform: scale(0.98);
-}
-
-/* A pill's colours come from the kind rules at the top, as the day rail's do. */
-
-/* A moment holding only screenshots: a short mark in screen's gold with the
-   screenshot glyph, tall enough to see. */
-.tr-zoom-pill-shot {
-  min-height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-}
-
-.tr-zoom-pill-shot svg {
-  width: 13px;
-  height: 13px;
-}
-
-.tr-zoom-pill-photo {
-  min-height: 18px;
-  box-sizing: border-box;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-}
-
-.tr-zoom-pill-photo svg {
-  width: 13px;
-  height: 13px;
-}
-
-.tr-zoom-pill-pending {
-  border-style: dashed;
-  background:
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--tr-kind) 38%, transparent) 0,
-      color-mix(in srgb, var(--tr-kind) 38%, transparent) 4px,
-      color-mix(in srgb, var(--tr-kind) 18%, transparent) 4px,
-      color-mix(in srgb, var(--tr-kind) 18%, transparent) 10px
-    );
-  border-color: var(--hairline-2);
-}
-
-/* Hollow, like .tr-seg-awaiting: waiting is a form, not a hue. */
-.tr-zoom-pill-awaiting {
-  border-style: solid;
-  background: var(--paper);
-  border-color: var(--tr-kind);
-  box-shadow: inset 0 0 0 1px var(--tr-kind);
-}
-
-.tr-zoom-pill-analyzing {
-  border-style: solid;
-  animation: tr-analyzing-pulse 1.5s ease-in-out infinite;
-  background: color-mix(in srgb, var(--ink-faint) 44%, transparent);
-  border-color: var(--ink-faint);
-}
-
-.tr-zoom-pill-empty,
-.tr-zoom-pill-purged {
-  opacity: 0.7;
-  border-style: dotted;
-  background: color-mix(in srgb, var(--tr-kind) 16%, transparent);
-  border-color: var(--hairline-2);
-}
-
-.tr-zoom-pill-failed {
-  border-style: solid;
-  background: var(--danger-wash);
-  border-color: var(--danger);
-}
-
-/* Dense same-stream moment cluster collapsed into one selectable block. */
-.tr-zoom-pill-stack {
-  --tr-kind-mix: 36%;
-  --tr-stack-shadow: 0 2px 0 0 var(--paper), 0 3px 0 0 var(--tr-kind);
-  min-height: 24px;
-  padding: 0;
-  box-sizing: border-box;
-  overflow: hidden;
-  white-space: nowrap;
-  color: var(--ink);
-  container-type: inline-size;
-  box-shadow: var(--tr-stack-shadow), 0 3px 5px rgba(0, 0, 0, 0.08);
-}
-
-.tr-zoom-pill-stack-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: 100%;
-  height: 100%;
-  padding: 0 5px;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.tr-zoom-pill-stack-inner svg {
-  flex-shrink: 0;
-}
-
-.tr-zoom-pill-count {
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.tr-zoom-pill-stack:hover {
-  box-shadow: var(--tr-stack-shadow), 0 4px 6px rgba(0, 0, 0, 0.12);
-}
-
-.tr-zoom-pill-stack.tr-active {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 50%, transparent), var(--tr-stack-shadow);
-}
-
-.tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner::after {
-  content: "\2713";
-  font: 700 12px/1 system-ui;
-  color: var(--ink);
-  flex-shrink: 0;
-}
-
-.tr-zoom-pill-stack.tr-picked-partial {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 38%, transparent), var(--tr-stack-shadow);
-}
-
-.tr-zoom-pill-stack.tr-zoom-pill-awaiting {
-  box-shadow: inset 0 0 0 1px var(--tr-kind), var(--tr-stack-shadow);
-}
-
-.tr-zoom-pill-stack.tr-zoom-pill-awaiting:hover {
-  box-shadow: inset 0 0 0 1px var(--tr-kind), var(--tr-stack-shadow), 0 4px 6px rgba(0, 0, 0, 0.12);
-}
-
-.tr-zoom-pill-stack.tr-zoom-pill-awaiting.tr-active {
-  box-shadow: inset 0 0 0 1px var(--tr-kind), 0 0 0 2px color-mix(in srgb, var(--focus) 50%, transparent), var(--tr-stack-shadow);
-}
-
-.tr-zoom-pill-stack.tr-zoom-pill-awaiting.tr-picked-partial {
-  box-shadow: inset 0 0 0 1px var(--tr-kind), 0 0 0 2px color-mix(in srgb, var(--focus) 38%, transparent), var(--tr-stack-shadow);
-}
-
-@keyframes tr-analyzing-stack-pulse {
-  0%, 100% { background-color: color-mix(in srgb, var(--ink-faint) 44%, transparent); }
-  50% { background-color: color-mix(in srgb, var(--ink-faint) 18%, transparent); }
-}
-
-.tr-zoom-pill-stack.tr-zoom-pill-analyzing {
-  opacity: 1;
-  animation: tr-analyzing-stack-pulse 1.5s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tr-zoom-pill-stack.tr-zoom-pill-analyzing {
-    animation: none;
-  }
-}
-
-@container (max-width: 60px) {
-  .tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner svg {
-    display: none;
-  }
-  .tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner {
-    padding: 0 3px;
-    gap: 2px;
-  }
-}
-
-@container (max-width: 48px) {
-  .tr-zoom-pill-stack-inner svg {
-    display: none;
-  }
-  .tr-zoom-pill-stack-inner {
-    padding: 0 2px;
-    gap: 2px;
-  }
-}
-
-@container (max-width: 36px) {
-  .tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner::after {
-    content: none;
-  }
-  .tr-zoom-pill-stack-inner {
-    padding: 0 1px;
-  }
-}
-
-/* Dragging state */
-.tr-dragging {
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 /* Image modal */
@@ -1864,36 +1042,14 @@
   color: color-mix(in srgb, var(--ink-on-dark) 62%, transparent);
 }
 
-/* What the bar doesn't say: today's latest capture, the journal's clock, the
-   day switch. With none of them the row takes no room. */
-.tr-wrap:not(.tr-browsing) [data-date-nav] { margin-bottom: 12px; }
+/* What the bar doesn't say: today's latest capture. With none of it the row takes no room. */
 .tr-day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; }
 .tr-day-title:not(:has(> :not([hidden], .visually-hidden))) { position: absolute; }
 .tr-day-title > .zone-note { margin: 0; }
-.tr-day-head:not(:has(.tr-day-title > :not([hidden], .visually-hidden), .tr-show:not([hidden]))) { margin: 0; padding: 0; border: 0; }
+.tr-day-head:not(:has(.tr-day-title > :not([hidden], .visually-hidden))) { margin: 0; padding: 0; border: 0; }
 .tr-location-map-back { margin: 12px 0 0; }
 .tr-location-map-link { color: var(--orange-text-aa); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
-/* The day switch: everything, transcripts or messages. */
-.tr-show { display: inline-flex; margin-right: auto; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); overflow: hidden; }
-.tr-show[hidden] { display: none; }
-.tr-show-item { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; background: var(--cream-bright); }
-.tr-show-item + .tr-show-item { border-left: 1px solid var(--hairline-2); }
-.tr-show-item[aria-current] { background: var(--ink); color: var(--cream-bright); font-weight: 700; }
-.tr-show-item:focus-visible { outline: 2px solid var(--orange-text-aa); outline-offset: -2px; }
-.tr-seg.tr-show-dim, .tr-zoom-pill.tr-show-dim { opacity: 0.28; }
-.tr-day-left-out { margin: 12px 4px 0; color: var(--ink-soft); }
-.tr-day-left-out a { color: var(--orange-text-aa); }
-@media (max-width: 600px) {
-  /* On a phone the switch spans the width. */
-  .tr-show { flex: 1 0 100%; margin-right: 0; }
-  .tr-show-item { flex: 1; padding: 0 8px; }
-}
-/* Deleting a stretch of time isn't why a day is opened, so it comes after it. */
-.tr-stretch-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 16px; padding: 0 14px; background: var(--paper); color: var(--ink-soft); border: 1px solid var(--hairline); border-radius: 9px; font: inherit; font-size: .9em; cursor: pointer; }
-.tr-stretch-btn[hidden] { display: none; }
-.tr-stretch-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
-.tr-stretch-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.tr-stretch-btn svg { width: 16px; height: 16px; }
+/* Stretch-delete dialog fields inside #trDeleteSegmentModal. */
 .tr-stretch-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
 .tr-stretch-field { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: .9em; color: var(--ink-soft); }
 .tr-stretch-field input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--hairline); border-radius: 6px; }
@@ -1919,6 +1075,10 @@
 
 #trDeleteSegmentModal .modal-content {
   width: min(520px, 100%);
+  max-width: none;
+  max-height: calc(100vh - var(--window-top, 0px) - 48px);
+  margin: 0;
+  padding: 0;
   background: var(--paper);
   border-radius: 16px;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
@@ -1963,9 +1123,6 @@
 }
 
 #trDeleteSegmentModal .modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
   padding: 16px 24px 24px;
   border-top: 1px solid var(--hairline);
 }
@@ -2104,7 +1261,10 @@
 #trDeleteSegmentModal .trash-dlg-right {
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.5em;
+  max-width: 100%;
 }
 
 #trDeleteSegmentModal .trash-primary,
@@ -2128,12 +1288,24 @@
   border: 1px solid var(--danger);
 }
 
+/* On a phone the app dock stays above dialogs, so the card stops above it. */
+@media (max-width: 700px) {
+  #trDeleteSegmentModal {
+    padding-bottom: calc(24px + var(--app-dock-height, 0px) + var(--app-dock-safe-bottom, 0px));
+  }
+  #trDeleteSegmentModal .modal-content {
+    max-height: calc(100dvh - var(--window-top, 0px) - 48px - var(--app-dock-height, 0px) - var(--app-dock-safe-bottom, 0px));
+  }
+}
+
 @media (max-width: 480px) {
   #trDeleteSegmentModal .trash-dlg-foot button {
     min-height: 44px;
     padding-left: 12px;
     padding-right: 12px;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 }
 
@@ -2153,41 +1325,7 @@
   color: var(--ink-soft);
 }
 
-/* Select mode: the transcript gives way to a list of this range's segments. */
 .tr-head-actions { display: inline-flex; align-items: center; gap: 8px; }
-.tr-pick-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .4em .9em; font-size: .9em; font-weight: 600; border: 0; border-radius: 6px; background: var(--cream-bright); color: var(--ink-soft); cursor: pointer; }
-.tr-pick-btn:hover { background: var(--hairline); }
-.tr-pick-btn[hidden], .tr-pick-panel[hidden] { display: none; }
-.tr-picking > .tr-moment-bar, .tr-picking > .tr-tabs, .tr-picking > .tr-warning-notice, .tr-picking > .tr-panel, .tr-picking .tr-head-actions { display: none !important; }
-.tr-pick-panel .log-entries { max-height: none; overflow: visible; padding: 0; }
-.tr-pick-panel .trash-bar { position: sticky; top: var(--window-top, 0px); z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border-bottom: 1px solid var(--hairline); background: var(--cream); border-radius: 8px 8px 0 0; }
-.tr-pick-panel .trash-bar:focus { outline: none; }
-.tr-pick-panel .trash-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: .5em .75em; }
-.tr-pick-panel .trash-bar-group[hidden] { display: none; }
-.tr-pick-panel .trash-count, .tr-pick-panel .trash-all { color: var(--ink-soft); font-weight: 600; font-size: .9em; }
-.tr-pick-panel .trash-all { display: inline-flex; align-items: center; gap: .5em; cursor: pointer; }
-.tr-pick-panel .trash-bar-actions { margin-left: auto; display: flex; gap: .5em; }
-.tr-pick-panel .trash-row { display: flex; align-items: flex-start; gap: .75em; padding: .65em 1em; font-size: .85em; cursor: pointer; }
-.tr-pick-panel .trash-row + .trash-row { border-top: 1px solid var(--hairline); }
-.tr-pick-panel .trash-row input { margin-top: .25em; flex: none; }
-.tr-pick-panel .trash-row-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.tr-pick-panel .trash-row-body > span { display: block; }
-.tr-pick-panel .removal-line { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 0.1em; }
-.tr-pick-panel .removal-what { color: var(--ink); font-weight: 500; }
-.tr-pick-panel .removal-time { white-space: nowrap; }
-.tr-pick-panel .removal-qual { color: var(--ink-faint); font-weight: 400; }
-.tr-pick-panel .removal-qual::before { content: "\00b7"; margin: 0 0.4em; }
-.tr-pick-note { margin-top: .25em; color: var(--ink-soft); font-size: .95em; }
-.tr-zoom-pill.tr-picked::after { content: "\2713"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 12px/1 system-ui; color: var(--ink); }
-.tr-zoom-pill-stack.tr-picked::after { content: none; }
-@media (max-width: 768px) {
-  .tr-picking .tr-segment-picker { display: none; }
-}
-@media (max-width: 480px) {
-  .tr-pick-panel .trash-row, .tr-pick-panel .trash-all { min-height: 44px; }
-  .tr-pick-panel .trash-row input, .tr-pick-panel .trash-all input { width: 20px; height: 20px; }
-  .tr-pick-btn { min-height: 44px; }
-}
 
 /* Unified timeline view */
 .tr-unified {
@@ -2270,56 +1408,6 @@
 .tr-entry-more:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-}
-
-.tr-location-toggle,
-.tr-location-row {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin: 8px 0 0;
-  padding: 12px 16px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  color: var(--orange-text-aa);
-  background: var(--cream-bright);
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.tr-location-toggle:hover,
-.tr-location-row:hover {
-  background: var(--orange-wash);
-}
-
-.tr-location-toggle:focus-visible,
-.tr-location-row:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.tr-location-rows {
-  margin-top: 4px;
-}
-
-.tr-location-section {
-  margin-top: 16px;
-}
-
-.tr-location-heading {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-[data-location-notice] {
-  margin-top: 16px;
-  font-size: 13px;
-  color: var(--text-secondary);
 }
 
 .tr-audio-players {
@@ -3396,13 +2484,6 @@
   min-height: 100%;
 }
 
-/* When the day's location list follows the empty state, the empty state
-   gives up the full height so the list is visible without scrolling. */
-.tr-panel > .surface-state:has(~ [data-location-section]),
-.tr-panel > .surface-state:has(~ [data-location-notice]) {
-  min-height: 0;
-}
-
 .tr-warning-notice {
   display: none;
   flex-direction: column;
@@ -3754,19 +2835,6 @@
 }
 
 /* ── Presentation mode (?present=1) — back-row legibility on a projector ── */
-body.presentation-mode .tr-card { --tr-day-col: 240px; --tr-zoom-col: clamp(150px, calc(72px + var(--tr-zoom-streams) * 116px), max(150px, 24vw)); }
-body.presentation-mode .tr-zoom-stream { font-size: 14px; color: var(--ink); }
-body.presentation-mode .tr-timeline-label,
-body.presentation-mode .tr-zoom-timeline-label { font-size: 14px; font-weight: 700; }
-body.presentation-mode .tr-label,
-body.presentation-mode .tr-zoom-label { font-size: 14px; color: var(--ink); }
-body.presentation-mode .tr-now-label { font-size: 14px; font-weight: 700; }
-body.presentation-mode .tr-now-marker { border-top-width: 3px; }
-body.presentation-mode .tr-segments { --seg-col-w: 48px; }
-body.presentation-mode .tr-seg { box-shadow: 0 2px 4px rgba(0,0,0,.10); }
-body.presentation-mode :is(.tr-seg-audio, .tr-seg-screen):not(.tr-seg-pending, .tr-seg-analyzing, .tr-seg-awaiting) { --tr-kind-mix: 85%; border-width: 2px; }
-body.presentation-mode .tr-seg-browser { border-width: 2px; }
-body.presentation-mode .tr-zoom-pill { font-weight: 700; }
 body.presentation-mode .tr-content { padding: 8px 28px 28px; gap: 20px; }
 body.presentation-mode .tr-title { font-size: 28px; color: var(--ink); }
 body.presentation-mode .tr-range-text { font-size: 16px; color: var(--ink-soft); }
@@ -3787,109 +2855,6 @@ body.presentation-mode .tr-entry-text { font-size: 19px; line-height: 1.6; color
 body.presentation-mode .tr-entry-meta { font-size: 14px; color: var(--ink-faint); margin-top: 4px; }
 body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; border-left-width: 4px; color: var(--ink); }
 
-.tr-segment-picker { display: none; }
-.tr-segment-picker select {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 6px;
-  padding: 8px;
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-}
-
-@media (max-width: 1024px) {
-  .tr-card {
-    grid-template-columns: var(--tr-day-col) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    min-height: 0;
-  }
-
-  .tr-timeline {
-    grid-column: 1;
-    grid-row: 1;
-    position: relative;
-    top: auto;
-    height: 46vh;
-  }
-
-  .tr-seg::after {
-    min-height: 28px;
-  }
-
-  .tr-zoom-stream {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    white-space: normal;
-  }
-
-  .tr-zoom {
-    grid-column: 2;
-    grid-row: 1;
-    position: relative;
-    top: auto;
-    height: 46vh;
-  }
-
-  .tr-content {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    border-top: 1px solid var(--hairline-2);
-  }
-}
-
-@media (max-width: 768px) {
-  .tr-segment-picker { display: block; }
-}
-
-@media (max-width: 640px) {
-  .tr-card {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-  }
-
-  .tr-timeline {
-    grid-column: 1;
-    grid-row: 1;
-    height: 220px;
-    border-right: 0;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .tr-zoom {
-    grid-column: 1;
-    grid-row: 2;
-    height: 260px;
-    border-right: 0;
-  }
-
-  .tr-zoom-stream {
-    overflow-wrap: normal;
-  }
-
-  .tr-content {
-    grid-column: 1;
-    grid-row: 3;
-  }
-}
-  .tr-zoom-pill-folder {
-    border: 1px solid var(--warn);
-    background: var(--warn-wash);
-    color: var(--warn-ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .tr-zoom-pill-folder svg {
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
-  }
   .tr-folder-view {
     display: flex;
     flex-direction: column;
@@ -4076,43 +3041,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   .tr-folder-ev-body { grid-column: 1 / -1; }
 }
 
-/* Bluesky and Atmosphere day filter + structured social reader cards */
-.tr-social-filter {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--hairline);
-  background: var(--cream);
-}
-.tr-social-filter[hidden] { display: none; }
-.tr-social-filter-label {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  margin-right: 4px;
-}
-.tr-social-chip {
-  min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--hairline-2);
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.tr-social-chip[aria-pressed="true"] {
-  background: var(--orange);
-  color: var(--ink-on-brand);
-  border-color: transparent;
-}
-.tr-social-chip:focus-visible,
+/* Bluesky and Atmosphere structured social reader cards */
 .tr-social-link:focus-visible,
 .tr-social-cw-toggle:focus-visible {
   outline: 2px solid var(--focus);
@@ -4359,25 +3288,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   .tr-social-card { padding: 14px; }
 }
 
-/* Glow modality rail pill and reading pane */
-.tr-zoom-pill-glow {
-  min-height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  container-type: inline-size;
-}
-.tr-zoom-pill-glow svg {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-}
-@container (max-width: 24px) {
-  .tr-zoom-pill-glow svg {
-    display: none;
-  }
-}
+/* Glow reading pane */
 
 .tr-glow-you {
   display: inline-block;
@@ -4690,8 +3601,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 @media (max-height: 660px) {
   html[data-window-top] .tr-wrap.tr-browsing { padding-right: 16px; }
 }
-.tr-browsing :is(.tr-timeline,.tr-zoom,.tr-legend,.tr-social-filter,.tr-day-title > .zone-note,.tr-show,
-  .tr-segment-picker,#trSelectBtn,#trStretchBtn),
+.tr-browsing .tr-day-title > .zone-note,
 .tr-browsing [hidden]:is(#trBrowse,.tr-b-aside,#trBrowseNav,#trBrowseNearby,.tr-b-failed,.tr-b-lines,.tr-b-tip),
 .tr-browsing:not(.tr-b-ready) #trBrowse { display: none; }
 .tr-b-top { display: contents; }
@@ -5172,7 +4082,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .tr-b-start a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; background: var(--orange-ink); color: var(--paper); font-weight: 600; text-decoration: none; }
 </style>
 
-<div class="tr-wrap">
+<div class="tr-wrap tr-browsing">
   <div class="tr-b-top">
   <div data-date-nav data-date-nav-keep-search data-date-nav-window="view from span minute line"></div>
   <div class="tr-day-head">
@@ -5184,57 +4094,11 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
   </div>
   <p class="tr-day-zones" id="trDayZones" hidden></p>
   <p class="tr-day-waiting" id="trDayWaitingSpeech" hidden></p>
-  <!-- The key for both rails: each kind the day draws, and nothing else -->
-  <div class="tr-legend" id="trLegend">
-    <span class="tr-legend-item" data-legend-kind="audio" hidden><span class="tr-legend-dot tr-legend-audio" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.audio}}</span>
-    <span class="tr-legend-item" data-legend-kind="screen" hidden><span class="tr-legend-dot tr-legend-screen" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.screen}}</span>
-    <span class="tr-legend-item" data-legend-kind="both" hidden><span class="tr-legend-dot tr-legend-both" aria-hidden="true"></span>{{journal.window.transcripts.kind.audio.and.screen}}</span>
-    <span class="tr-legend-item" data-legend-kind="glow" hidden><span class="tr-legend-dot tr-legend-glow" aria-hidden="true"></span>{{journal.window.transcripts.glow.label}}</span>
-    <span class="tr-legend-item" data-legend-kind="social" hidden><span class="tr-legend-dot tr-legend-markdown" aria-hidden="true"></span>{{journal.window.sources.bluesky.name}}</span>
-    <span class="tr-legend-item" data-legend-kind="markdown" hidden><span class="tr-legend-dot tr-legend-markdown" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.import}}</span>
-    <span class="tr-legend-item" data-legend-kind="browser" hidden><span class="tr-legend-dot tr-legend-browser" aria-hidden="true"></span>{{journal.window.transcripts.kind.pages}}</span>
-    <span class="tr-legend-item" data-legend-kind="image" hidden><span class="tr-legend-dot tr-legend-image" aria-hidden="true"></span>{{journal.window.transcripts.photo.copy.label.photo}}</span>
-    <span class="tr-legend-item" data-legend-kind="sleep" hidden><span class="tr-legend-dot tr-legend-sleep" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.sleep}}</span>
-    <span class="tr-legend-item" data-legend-kind="workout" hidden><span class="tr-legend-dot tr-legend-workout" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.workout}}</span>
-    <span class="tr-legend-item" data-legend-kind="failed" hidden><span class="tr-legend-dot tr-legend-failed" aria-hidden="true"></span>{{journal.window.transcripts.legend.failed}}</span>
-  </div>
-  <div class="tr-social-filter" id="trSocialFilter" role="group" aria-label="{{journal.window.transcripts.social.filter.label}}" hidden>
-    <span class="tr-social-filter-label">{{journal.window.transcripts.social.filter.label}}</span>
-    <button type="button" class="tr-social-chip" data-social-filter="all" aria-pressed="true">{{journal.window.transcripts.social.filter.all}}</button>
-    <button type="button" class="tr-social-chip" data-social-filter="writing" aria-pressed="false">{{journal.window.transcripts.social.filter.writing}}</button>
-    <button type="button" class="tr-social-chip" data-social-filter="reactions" aria-pressed="false">{{journal.window.transcripts.social.filter.reactions}}</button>
-  </div>
   <div class="tr-card">
-    <section id="trBrowse" aria-label="{{journal.window.transcripts.browse.overview}}" hidden></section>
-    <!-- Left timeline -->
-    <div id="trTimeline" class="tr-timeline" aria-label="{{journal.window.transcripts.accessible.name.day.timeline}}">
-      <div class="tr-timeline-label">{{journal.window.transcripts.visible.text.day}}</div>
-      <div class="tr-grid" id="trGrid"></div>
-      <div class="tr-labels" id="trLabels"></div>
-      <div class="tr-segments" id="trSegments"></div>
-      <div class="tr-body-events" id="trBodyEvents" aria-label="{{journal.window.transcripts.accessible.name.body.context.events}}"></div>
-      <div class="tr-sel-wrap" id="trSelWrap">
-        <div class="tr-sel" data-handle="move">
-          <div class="tr-bumper tr-bumper-top" data-handle="start" title="{{journal.window.transcripts.tooltip.drag.to.adjust.start}}"></div>
-          <div class="tr-bumper tr-bumper-bottom" data-handle="end" title="{{journal.window.transcripts.tooltip.drag.to.adjust.end}}"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Middle zoom timeline -->
-    <div class="tr-zoom" id="trZoom">
-      <div class="tr-zoom-timeline-label">{{journal.window.transcripts.visible.text.detail}}</div>
-      <div class="tr-zoom-streams" id="trZoomStreams" aria-hidden="true"></div>
-      <div class="tr-zoom-grid" id="trZoomGrid"></div>
-      <div class="tr-zoom-labels" id="trZoomLabels"></div>
-      <div class="tr-zoom-segments" id="trZoomSegments"></div>
-    </div>
+    <section id="trBrowse" aria-label="{{journal.window.transcripts.browse.overview}}"></section>
 
     <!-- Right content panel -->
     <div class="tr-content" id="trContent">
-      <label class="tr-segment-picker" for="trSegmentPicker"><span id="trSegmentPickerLabel">{{journal.window.transcripts.field.label.segments.in.this.range}}</span>
-        <select id="trSegmentPicker" disabled><option value="">{{journal.window.transcripts.option.label.choose.a.segment}}</option></select>
-      </label>
       <div class="tr-browse-reader-nav" id="trBrowseNav" hidden></div>
       <div class="tr-header">
         <div>
@@ -5248,7 +4112,6 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
           <div class="tr-range-text" id="trRangeText"></div>
         </div>
         <span class="tr-head-actions">
-          <button type="button" id="trSelectBtn" class="tr-pick-btn" hidden></button>
           <button type="button" id="trDeleteBtn" class="tr-delete-btn" title="{{journal.window.transcripts.tooltip.delete.segment}}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="3 6 5 6 21 6"></polyline>
@@ -5286,23 +4149,8 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
           <span class="surface-state-still" data-role="still-working" aria-hidden="true">{{journal.window.transcripts.visible.text.still.working}}</span>
         </div>
       </div>
-      <!-- Select mode: the segments in this range, to delete several at once -->
-      <div class="log-panel tr-pick-panel" id="trPickPanel" hidden>
-        <div class="trash-bar" id="trPickBar" tabindex="-1">
-          <div class="trash-bar-group" id="trPickIdle">
-            <label class="trash-all"><input type="checkbox" id="trPickAll"> <span id="trPickAllLabel"></span></label>
-            <span class="trash-bar-actions"><button type="button" class="tr-pick-btn" id="trPickDoneIdle"></button></span>
-          </div>
-          <div class="trash-bar-group" id="trPickSome" hidden>
-            <span class="trash-count" id="trPickCount"></span>
-            <span class="trash-bar-actions"><button type="button" class="tr-pick-btn" id="trPickDelete"></button><button type="button" class="tr-pick-btn" id="trPickDoneSome"></button></span>
-          </div>
-        </div>
-        <div class="log-entries" id="trPickList"></div>
-      </div>
     </div>
   </div>
-  <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
 </div>
 
 <aside id="trBodyPanel" class="tr-body-panel" inert aria-labelledby="trBodyPanelTitle">

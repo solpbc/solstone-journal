@@ -6,11 +6,10 @@
 // is taken in place (`update`), so the view, its journal-wide reads and the
 // date picker's calendar stay.
 (() => {
-  const dayAddress = (view, day) => (view === 'memories'
-    ? `/app/transcripts/api/browser/day/${day}` : `/app/transcripts/api/day/${day}`);
+  const dayAddress = (day) => `/app/transcripts/api/browser/day/${day}`;
   // An address with no day has been given one before the view opens.
   const needs = async (route, read) => {
-    if (route.day) await read(dayAddress(route.view, route.day));
+    if (route.day) await read(dayAddress(route.day));
   };
   window.SolViews.register('transcripts', { needs, mount: mountTranscripts, staged: true });
   window.SolViews.register('memories', { needs, mount: mountTranscripts, staged: true });
@@ -308,15 +307,11 @@
   // Which of these segments their day lists. The trash turns down a recover of
   // what an earlier press already brought back, and only the day tells that from
   // one that still waits there.
-  const listOf = (seg, day) => (seg.locationRow
-    ? `/app/transcripts/api/location/${day}` : dayAddress('transcripts', day));
   async function listedAgain(segs, day) {
-    const lists = new Map();
-    for (const url of new Set(segs.map((seg) => listOf(seg, day)))) {
-      const list = await window.apiJson(url, { fresh: true, scope: 'shell' });
-      lists.set(url, Array.isArray(list?.segments) ? list.segments : []);
-    }
-    return segs.map((seg) => lists.get(listOf(seg, day)).some((row) => row.key === seg.key && row.stream === seg.stream));
+    if (!segs.length) return [];
+    const list = await window.apiJson(dayAddress(day), { fresh: true, scope: 'shell' });
+    const rows = Array.isArray(list?.segments) ? list.segments : [];
+    return segs.map((seg) => rows.some((row) => row.key === seg.key && row.stream === seg.stream));
   }
 
   // What came back from the trash, and which receipt says so when not all of it
@@ -413,7 +408,6 @@
     const scopedObserver = (Kind) => (Kind ? function (callback, options) {
       return ctx.observe(new Kind(callback, options));
     } : Kind);
-    const ResizeObserver = scopedObserver(window.ResizeObserver);
     const MutationObserver = scopedObserver(window.MutationObserver);
     const IntersectionObserver = scopedObserver(window.IntersectionObserver);
 
@@ -525,23 +519,14 @@
       });
       return html + escapeHtml(text.slice(cursor));
     };
-    // Timeline bounds - computed dynamically from content
+    // Default day window bounds for opening a day with no time in the address.
     const DEFAULT_START = 8 * 60;   // 8:00 AM default
     const DEFAULT_END = 20 * 60;    // 8:00 PM default
     const MIN_SPAN = 12 * 60;       // Minimum 12-hour span
     const BUFFER = 30;              // 30-minute buffer on each side
 
-    let timelineStart = DEFAULT_START;
-    let timelineEnd = DEFAULT_END;
-
     const STEP = 15;
     const DEFAULT_LEN = 60;
-    const MIN_LEN = 15;
-    // .tr-timeline-label / .tr-zoom-timeline-label height. trGrid/trLabels/
-    // trSegments/trBodyEvents (and zoom-rail equivalents) sit below it via
-    // their own CSS top inset, but trSelWrap and .tr-now-marker render directly
-    // against the rail's padding box and must add this offset themselves.
-    const HEADER_HEIGHT = 16;
 
     // The day on the page. A day step changes it in place (changeDay).
     let day = ctx.route.day;
@@ -563,32 +548,7 @@
       new MutationObserver(setDayHeadingLabel).observe(dayHeading, { childList: true, characterData: true, subtree: true });
     }
 
-    // Elements - main timeline
-    const timeline = document.getElementById('trTimeline');
-    const grid = document.getElementById('trGrid');
-    const labels = document.getElementById('trLabels');
-    const segmentsLane = document.getElementById('trSegments');
-    const bodyEventsLane = document.getElementById('trBodyEvents');
-    const selWrap = document.getElementById('trSelWrap');
-    const sel = selWrap.querySelector('.tr-sel');
-
-    // Elements - zoom timeline
-    const zoom = document.getElementById('trZoom');
-    const zoomGrid = document.getElementById('trZoomGrid');
-    const zoomLabels = document.getElementById('trZoomLabels');
-    const zoomSegments = document.getElementById('trZoomSegments');
-    // The device heading each stream column of the detail rail.
-    const zoomStreams = document.getElementById('trZoomStreams');
-    // The card widens the detail rail for a day with several streams.
-    const railCard = document.querySelector('.tr-card');
-    const segmentPicker = document.getElementById('trSegmentPicker');
-    const segmentPickerLabel = document.getElementById('trSegmentPickerLabel');
     const segmentChoiceId = seg => JSON.stringify([seg.stream, seg.key]);
-    segmentPicker.addEventListener('change', () => {
-      const seg = allSegments.find(item => segmentChoiceId(item) === segmentPicker.value);
-      if (seg) selectSegment(seg);
-      window.SolFocus.keepAfterPick(segmentPicker, ctx);
-    });
 
     // Elements - content panel
     const titleEl = document.querySelector('.tr-title');
@@ -658,20 +618,7 @@
     const warningDetails = document.getElementById('trWarningDetails');
     const warningCaret = document.getElementById('trWarningCaret');
     const deleteBtn = document.getElementById('trDeleteBtn');
-    // Select mode: several segments in this range chosen together.
     const contentEl = document.getElementById('trContent');
-    const selectBtn = document.getElementById('trSelectBtn');
-    const pickPanel = document.getElementById('trPickPanel');
-    const pickBar = document.getElementById('trPickBar');
-    const pickIdle = document.getElementById('trPickIdle');
-    const pickSome = document.getElementById('trPickSome');
-    const pickAll = document.getElementById('trPickAll');
-    const pickAllLabel = document.getElementById('trPickAllLabel');
-    const pickCount = document.getElementById('trPickCount');
-    const pickDelete = document.getElementById('trPickDelete');
-    const pickDoneIdle = document.getElementById('trPickDoneIdle');
-    const pickDoneSome = document.getElementById('trPickDoneSome');
-    const pickList = document.getElementById('trPickList');
     // Whether select mode is on, the chosen segments by choice id, and the note
     // a refused one carries.
     const segPick = { on: false, chosen: new Map(), notes: new Map() };
@@ -692,14 +639,6 @@
     const deleteSegmentModalConfirm = document.getElementById('trDeleteSegmentModalConfirm');
     const deleteSegmentModalBack = document.getElementById('trDeleteSegmentModalBack');
     const deleteSegmentModalEraseConfirm = document.getElementById('trDeleteSegmentModalEraseConfirm');
-    // The "pick a time of day" invitation is for a day that has loaded.
-    // While the day is read the panel says so; on a slow link the invitation
-    // read as an empty day.
-    const dayInvitationHtml = window.SurfaceState.empty({
-      icon: window.ConveyIcons.svg('clock'),
-      heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.your.day.at.a.glance'),
-      desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.pick.part.of.the.day.on')
-    });
 
     function emptyIconForModality(modality) {
       switch (modality) {
@@ -751,7 +690,6 @@
       J6_ACTION: window.JournalI18n.render('journal.window.transcripts.screenshot.copy.j6.action.set.up.thinking'),
       J7: window.JournalI18n.render('journal.window.transcripts.screenshot.copy.j7.the.text.in.this.screenshot.couldn'),
     });
-    const SCREENSHOT_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><circle cx="12" cy="12" r="2.2"/></svg>';
 
     // Shared / imported photo owner copy. Owner copy: voice-checked.
     const PHOTO_COPY = Object.freeze({
@@ -765,9 +703,6 @@
       unavailable: window.JournalI18n.render('journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described'),
       uploadFallback: window.JournalI18n.render('journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at'),
     });
-    const PHOTO_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20.5 16l-4.5-4.5-6.5 6.5"/></svg>';
-    const FOLDER_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
-    const GLOW_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
 
     function isGlowSegment(seg) {
       return Boolean(seg) && (seg.kind === 'glow' || (Array.isArray(seg.types) && seg.types.includes('glow')));
@@ -849,15 +784,6 @@
 
     function isBlueskyStream(stream) {
       return typeof stream === 'string' && stream.startsWith('import.bluesky.');
-    }
-
-    function isSocialSegment(seg) {
-      return Boolean(seg) && (Boolean(seg.social_item) || isBlueskyStream(seg.stream));
-    }
-
-    function isSocialReactionSegment(seg) {
-      const k = seg && seg.social_item && seg.social_item.item_kind;
-      return k === 'repost' || k === 'like';
     }
 
     function isPhotosLibraryStream(stream) {
@@ -1264,31 +1190,21 @@
     });
 
     // State
-    let height = timeline.clientHeight;
-    let ppm = height / (timelineEnd - timelineStart);
     let range = { start: 9 * 60, end: 10 * 60 };
-    let drag = null;
     let allSegments = [];
-    let socialDayFilter = 'all';
     let locationSegments = [];
-    let locationSectionExpanded = false;
     let locationLoad = 'pending';
     let dayLoad = 'pending';
     let dayBodyWindow = null;
     let selectedSegment = null;
     let trashLink = null;
     let selectedSegmentZone = null;
-    let updateNowPosition = null;
     // Today's day read again while the page is open: the one in flight, and
     // what the last answer drawn held.
     let todayRead = null;
     let drawnDayShape = '';
     let deleteModalReturnFocus = null;
     let deleteModalPrevOverflow = '';
-
-    // Zoom state
-    let zoomHeight = zoom.clientHeight;
-    let zoomPpm = 0;
 
     // Modal state - all screen frames for navigation
     let allScreenFrames = [];
@@ -1570,13 +1486,24 @@
         this.clear();
       }
 
+      _nextDrawSeq(canvas) {
+        const seq = (canvas.__frameDrawSeq || 0) + 1;
+        canvas.__frameDrawSeq = seq;
+        return seq;
+      }
+
+      _drawStale(canvas, seq) {
+        return this.disposed || canvas.__frameDrawSeq !== seq || canvas.isConnected === false;
+      }
+
       _drawUnsupportedPlaceholder(canvas, width, height, errorCode = null) {
+        if (this.disposed || canvas.isConnected === false) return;
         canvas.width = width;
         canvas.height = height;
 
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--cream-bright').trim() || '#FEFCF8';
-        ctx.fillRect(0, 0, width, height);
+        const canvasCtx = canvas.getContext('2d');
+        canvasCtx.fillStyle = getComputedStyle(canvas).getPropertyValue('--cream-bright').trim() || '#FEFCF8';
+        canvasCtx.fillRect(0, 0, width, height);
 
         canvas.__unsupportedPlaceholderState = { errorCode };
         if (!canvas.__unsupportedPlaceholderRedraw) {
@@ -1584,14 +1511,14 @@
           const listener = () => {
             const state = canvas.__unsupportedPlaceholderState;
             if (!state) return;
-            if (!canvas.isConnected) {
+            if (this.disposed || canvas.isConnected === false) {
               this._clearUnsupportedPlaceholder(canvas);
               return;
             }
             this._drawUnsupportedPlaceholder(canvas, canvas.width, canvas.height, state.errorCode);
           };
-          canvas.__unsupportedPlaceholderRedraw = { media, listener };
-          ctx.on(media, 'change', listener);
+          const off = ctx.on(media, 'change', listener);
+          canvas.__unsupportedPlaceholderRedraw = { media, listener, off };
           this.unsupportedPlaceholderCanvases.add(canvas);
         }
 
@@ -1607,48 +1534,55 @@
         const iconX = (width - iconWidth) / 2;
         const iconY = Math.max(height * 0.14, (height - totalHeight) / 2);
 
-        ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--ink-faint').trim() || '#6E6453';
-        ctx.lineWidth = strokeWidth;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        canvasCtx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--ink-faint').trim() || '#6E6453';
+        canvasCtx.lineWidth = strokeWidth;
+        canvasCtx.lineCap = 'round';
+        canvasCtx.lineJoin = 'round';
 
-        ctx.beginPath();
-        ctx.moveTo(iconX + radius, iconY);
-        ctx.lineTo(iconX + iconWidth - radius, iconY);
-        ctx.quadraticCurveTo(iconX + iconWidth, iconY, iconX + iconWidth, iconY + radius);
-        ctx.lineTo(iconX + iconWidth, iconY + iconHeight - radius);
-        ctx.quadraticCurveTo(iconX + iconWidth, iconY + iconHeight, iconX + iconWidth - radius, iconY + iconHeight);
-        ctx.lineTo(iconX + radius, iconY + iconHeight);
-        ctx.quadraticCurveTo(iconX, iconY + iconHeight, iconX, iconY + iconHeight - radius);
-        ctx.lineTo(iconX, iconY + radius);
-        ctx.quadraticCurveTo(iconX, iconY, iconX + radius, iconY);
-        ctx.stroke();
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(iconX + radius, iconY);
+        canvasCtx.lineTo(iconX + iconWidth - radius, iconY);
+        canvasCtx.quadraticCurveTo(iconX + iconWidth, iconY, iconX + iconWidth, iconY + radius);
+        canvasCtx.lineTo(iconX + iconWidth, iconY + iconHeight - radius);
+        canvasCtx.quadraticCurveTo(iconX + iconWidth, iconY + iconHeight, iconX + iconWidth - radius, iconY + iconHeight);
+        canvasCtx.lineTo(iconX + radius, iconY + iconHeight);
+        canvasCtx.quadraticCurveTo(iconX, iconY + iconHeight, iconX, iconY + iconHeight - radius);
+        canvasCtx.lineTo(iconX, iconY + radius);
+        canvasCtx.quadraticCurveTo(iconX, iconY, iconX + radius, iconY);
+        canvasCtx.stroke();
 
         const standY = iconY + iconHeight + standHeight * 0.45;
         const standWidth = iconWidth * 0.28;
-        ctx.beginPath();
-        ctx.moveTo(width / 2, iconY + iconHeight);
-        ctx.lineTo(width / 2, standY);
-        ctx.moveTo(width / 2 - standWidth / 2, standY);
-        ctx.lineTo(width / 2 + standWidth / 2, standY);
-        ctx.stroke();
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(width / 2, iconY + iconHeight);
+        canvasCtx.lineTo(width / 2, standY);
+        canvasCtx.moveTo(width / 2 - standWidth / 2, standY);
+        canvasCtx.lineTo(width / 2 + standWidth / 2, standY);
+        canvasCtx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(iconX + iconWidth * 0.18, iconY + iconHeight * 0.2);
-        ctx.lineTo(iconX + iconWidth * 0.82, iconY + iconHeight * 0.84);
-        ctx.stroke();
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(iconX + iconWidth * 0.18, iconY + iconHeight * 0.2);
+        canvasCtx.lineTo(iconX + iconWidth * 0.82, iconY + iconHeight * 0.84);
+        canvasCtx.stroke();
 
-        ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--ink-soft').trim() || '#5B5246';
-        ctx.font = `${textSize}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillText(window.JournalI18n.render('journal.window.transcripts.media.audio.format.unsupported'), width / 2, standY + gap * 0.55);
+        const maxTextWidth = Math.max(0, width - 8);
+        canvasCtx.fillStyle = getComputedStyle(canvas).getPropertyValue('--ink-soft').trim() || '#5B5246';
+        canvasCtx.font = `${textSize}px sans-serif`;
+        canvasCtx.textAlign = 'center';
+        canvasCtx.textBaseline = 'top';
+        canvasCtx.fillText(
+          window.JournalI18n.render('journal.window.transcripts.media.audio.format.unsupported'),
+          width / 2,
+          standY + gap * 0.55,
+          maxTextWidth
+        );
         if (errorCode !== null) {
-          ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillText(
+          canvasCtx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+          canvasCtx.fillText(
             window.JournalI18n.render('journal.window.transcripts.media.video.error.code', [['code', String(errorCode)]]),
             width / 2,
-            standY + gap * 0.55 + textSize + 2
+            standY + gap * 0.55 + textSize + 2,
+            maxTextWidth
           );
         }
 
@@ -1656,8 +1590,12 @@
       }
 
       _clearUnsupportedPlaceholder(canvas) {
+        this._nextDrawSeq(canvas);
         const redraw = canvas.__unsupportedPlaceholderRedraw;
-        if (redraw) redraw.media.removeEventListener('change', redraw.listener);
+        if (redraw) {
+          if (typeof redraw.off === 'function') redraw.off();
+          else redraw.media.removeEventListener('change', redraw.listener);
+        }
         this.unsupportedPlaceholderCanvases.delete(canvas);
         delete canvas.__unsupportedPlaceholderRedraw;
         delete canvas.__unsupportedPlaceholderState;
@@ -1666,9 +1604,16 @@
       // Draw thumbnail to canvas (no overlays - those are only for full frame view)
       async drawThumbnail(canvas, videoUrl, frameId, options = {}) {
         const { width, height } = options;
+        this._clearUnsupportedPlaceholder(canvas);
+        const seq = this._nextDrawSeq(canvas);
+        if (this._drawStale(canvas, seq)) {
+          canvas.classList.remove('loading');
+          return false;
+        }
 
         try {
           const thumb = await this.captureThumbnail(videoUrl, frameId, width, height);
+          if (this._drawStale(canvas, seq)) return false;
           if (!thumb) {
             this._drawUnsupportedPlaceholder(
               canvas,
@@ -1682,14 +1627,13 @@
           canvas.width = width || thumb.width;
           canvas.height = height || thumb.height;
 
-          this._clearUnsupportedPlaceholder(canvas);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(thumb, 0, 0, canvas.width, canvas.height);
+          const canvasCtx = canvas.getContext('2d');
+          canvasCtx.drawImage(thumb, 0, 0, canvas.width, canvas.height);
 
           canvas.classList.remove('loading');
           return true;
         } catch (err) {
-          canvas.classList.remove('loading');
+          if (!this._drawStale(canvas, seq)) canvas.classList.remove('loading');
           console.warn('Thumbnail draw failed:', err);
           return false;
         }
@@ -1699,9 +1643,16 @@
       async drawFull(canvas, videoUrl, frameId, options = {}) {
         const { boxCoords, participants, objects } = options;
         let frame;
+        this._clearUnsupportedPlaceholder(canvas);
+        const seq = this._nextDrawSeq(canvas);
+        if (this._drawStale(canvas, seq)) {
+          canvas.classList.remove('loading');
+          return false;
+        }
 
         try {
           frame = await this.captureFullFrame(videoUrl, frameId);
+          if (this._drawStale(canvas, seq)) return false;
           if (!frame) {
             this._drawUnsupportedPlaceholder(
               canvas,
@@ -1715,16 +1666,15 @@
           canvas.width = frame.width;
           canvas.height = frame.height;
 
-          this._clearUnsupportedPlaceholder(canvas);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+          const canvasCtx = canvas.getContext('2d');
+          canvasCtx.drawImage(frame, 0, 0, canvas.width, canvas.height);
 
-          this._applyOverlays(ctx, canvas, frame.width, frame.height, { boxCoords, participants, objects });
+          this._applyOverlays(canvasCtx, canvas, frame.width, frame.height, { boxCoords, participants, objects });
 
           canvas.classList.remove('loading');
           return true;
         } catch (err) {
-          canvas.classList.remove('loading');
+          if (!this._drawStale(canvas, seq)) canvas.classList.remove('loading');
           console.warn('Full frame draw failed:', err);
           return false;
         } finally {
@@ -1735,19 +1685,26 @@
 
       // Draw a still photo with its overlays; used when there are boxes to show.
       async drawStill(canvas, imageUrl, options = {}) {
+        this._clearUnsupportedPlaceholder(canvas);
+        const seq = this._nextDrawSeq(canvas);
+        if (this._drawStale(canvas, seq)) {
+          canvas.classList.remove('loading');
+          return false;
+        }
         try {
           const img = new Image();
           img.src = imageUrl;
           await img.decode();
+          if (this._drawStale(canvas, seq)) return false;
           canvas.width = img.naturalWidth;
           canvas.height = img.naturalHeight;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          this._applyOverlays(ctx, canvas, img.naturalWidth, img.naturalHeight, options);
+          const canvasCtx = canvas.getContext('2d');
+          canvasCtx.drawImage(img, 0, 0);
+          this._applyOverlays(canvasCtx, canvas, img.naturalWidth, img.naturalHeight, options);
           canvas.classList.remove('loading');
           return true;
         } catch (err) {
-          canvas.classList.remove('loading');
+          if (!this._drawStale(canvas, seq)) canvas.classList.remove('loading');
           console.warn('Still draw failed:', err);
           return false;
         }
@@ -1841,8 +1798,6 @@
     let viewerSegments = null;
 
     // Utilities
-    const y = (m) => (m - timelineStart) * ppm;
-    const mFromY = (py) => Math.max(timelineStart, Math.min(timelineEnd, Math.round(py / ppm) + timelineStart));
     const snap = (m) => Math.round(m / STEP) * STEP;
     const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
     // The day axis can run to minute 1440, which is the end of the day rather
@@ -1872,10 +1827,6 @@
       if (!/^[ap]/i.test(part('dayPeriod'))) return whole;
       return part('hour') + (m % 60 ? ':' + part('minute') : '') + part('dayPeriod')[0].toLowerCase();
     }
-    const railLabel = (m) => (m % 1440 === 0 ? clockLabel(m) : shortClock(m));
-
-    // Zoom utilities - map minutes to pixels within the zoomed range
-    const zoomY = (m) => (m - range.start) * zoomPpm;
 
     function parseTime(timeStr) {
       if (!timeStr) return 0;
@@ -2495,12 +2446,6 @@
       return isMomentSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end);
     }
 
-    function datedImportLabel(label, date) {
-      return window.JournalI18n.render('journal.window.shared.import.item.dated.label', [
-        ['label', label], ['date', date]
-      ]);
-    }
-
     // Build range text with total media size
     // A segment's range is its recording device's own wall clock. When that
     // device reported a zone other than the one this journal shows times in,
@@ -2555,312 +2500,53 @@
       rangeText.innerHTML = parts.join(' · ');
     }
 
-    function computeTimelineBounds(ranges) {
-      // Compute dynamic timeline bounds from content ranges
-      // Returns {start, end} in minutes, snapped to hours
-      const allRanges = [...(ranges.audio || []), ...(ranges.screen || []), ...(ranges.segments || [])];
+    function initialDayRange(data) {
+      const allRanges = [...(data.audio || []), ...(data.screen || []), ...(data.segments || [])];
+      let start = DEFAULT_START;
+      let end = DEFAULT_END;
 
-      if (allRanges.length === 0) {
-        return { start: DEFAULT_START, end: DEFAULT_END };
-      }
-
-      // Find min/max times across all ranges
-      let minTime = Infinity;
-      let maxTime = -Infinity;
-      for (const rg of allRanges) {
-        const s = parseTime(rg.start);
-        const e = parseTime(rg.end);
-        if (s < minTime) minTime = s;
-        if (e > maxTime) maxTime = e;
-      }
-
-      // Add buffer and snap to hours
-      let start = Math.floor((minTime - BUFFER) / 60) * 60;
-      let end = Math.ceil((maxTime + BUFFER) / 60) * 60;
-
-      // Enforce minimum span - extend end if needed
-      if (end - start < MIN_SPAN) {
-        end = start + MIN_SPAN;
-      }
-
-      // Clamp to valid day range (0:00 - 24:00)
-      start = Math.max(0, start);
-      end = Math.min(24 * 60, end);
-
-      return { start, end };
-    }
-
-    function markdownOnlySegments(segments) {
-      return (segments || []).filter(seg => {
-        const types = seg.types || [];
-        return !isDateOnlyImport(seg) && types.includes('markdown') && !types.includes('audio') && !types.includes('screen');
-      });
-    }
-
-    // Messages and a conversation the journal can't place, at their send
-    // time. One with no send time is listed by date and not drawn here.
-    function writtenSegments(segments) {
-      return (segments || []).filter(seg => {
-        const types = seg.types || [];
-        return isWrittenOrUnplaced(seg) && !isDateOnlyImport(seg) && !types.includes('markdown') && !types.includes('audio') && !types.includes('screen');
-      });
-    }
-
-    function browserOnlySegments(segments) {
-      return (segments || []).filter(seg => {
-        const types = seg.types || [];
-        return types.includes('browser') && !types.includes('audio') && !types.includes('screen');
-      });
-    }
-
-    function desktopActivityOnlySegments(segments) {
-      return (segments || []).filter(seg => {
-        const types = seg.types || [];
-        return types.includes('desktop_activity') && !types.includes('audio') && !types.includes('screen');
-      });
-    }
-
-    function imageOnlySegments(segments) {
-      return (segments || []).filter(seg => {
-        const types = seg.types || [];
-        return types.includes('image') && !types.includes('audio') && !types.includes('screen') && !types.includes('glow');
-      });
-    }
-
-    function glowOnlySegments(segments) {
-      return (segments || []).filter(seg => isGlowSegment(seg));
-    }
-
-    function addSegmentIndicator(type, startMin, endMin, column, streams = [], state = 'analyzed', think = null, segment = null, reason = '') {
-      const el = document.createElement('div');
-      el.className = 'tr-seg ' + (
-        type === 'glow'
-          ? 'tr-seg-glow'
-          : type === 'screen' || type === 'desktop_activity'
-            ? 'tr-seg-screen'
-            : type === 'image'
-              ? 'tr-seg-image'
-              : type === 'markdown'
-                ? 'tr-seg-markdown'
-                : type === 'browser'
-                  ? 'tr-seg-browser'
-                  : 'tr-seg-audio'
-      );
-      if (state === 'pending' || state === 'waiting_for_language') {
-        el.classList.add('tr-seg-pending');
-      } else if (state === 'analyzing') {
-        el.classList.add('tr-seg-analyzing');
-      } else if (state === 'failed' || state === 'failed_final') {
-        el.classList.add('tr-seg-failed');
-      } else if (state === 'empty') {
-        el.classList.add('tr-seg-empty');
-      } else if (state === 'purged') {
-        el.classList.add('tr-seg-purged');
-      } else if (think === 'awaiting') {
-        el.classList.add('tr-seg-awaiting');
-      }
-      if (isBlueskyStream(segment?.stream) || streams.some(isBlueskyStream)) el.classList.add('tr-seg-social');
-      el.dataset.startMinute = startMin;
-      el.dataset.endMinute = endMin;
-      el.style.top = y(startMin) + 'px';
-      const minHeight = (type === 'image' || type === 'glow') ? 5 : 2;
-      el.style.height = Math.max(minHeight, y(endMin) - y(startMin)) + 'px';
-      el.classList.add(column === 1 ? 'tr-seg-col-1' : 'tr-seg-col-0');
-      const time = readerClock(hhmm(startMin));
-      const _label = window.JournalI18n.render('journal.window.transcripts.timeline.segment.start', [['time', time]]);
-      el.setAttribute('role', 'button');
-      el.setAttribute('tabindex', '0');
-      el.setAttribute('aria-label', _label);
-      const sortedStreams = [...streams].sort();
-      const humanizedStreams = sortedStreams.map(humanizeStreamName);
-      const omitType = sortedStreams.length > 0 && sortedStreams.every(s => shouldOmitStreamType(s, type));
-      const typeDisplay = segmentTypeLabel(type === 'desktop_activity' ? 'desktop activity' : type === 'image' ? 'photo' : type);
-      const rawSuffix = sortedStreams.length ? ' (' + sortedStreams.join(', ') + ')' : '';
-      const stateLabel = state !== 'analyzed'
-        ? modalityStateLabel(type, state, reason)
-        : (think === 'awaiting' ? AWAITING_THINKING_LABEL : '');
-      const stateSuffix = stateLabel ? ' · ' + stateLabel : '';
-      const isZeroLengthMoment = startMin === endMin && type === 'image';
-      el.title = isZeroLengthMoment
-        ? time + ' (' + window.JournalI18n.list([typeDisplay, ...humanizedStreams]) + stateSuffix + ')' + rawSuffix
-        : window.JournalFormat.clockSpan(time, readerClock(hhmm(endMin))) + ' (' + window.JournalI18n.list([
-            window.JournalI18n.render('journal.window.transcripts.timeline.duration.minute', [['quantity', window.JournalI18n.cardinalQuantity(endMin - startMin)], ['minutes', String(endMin - startMin)]]),
-            ...(omitType ? [] : [typeDisplay]), ...humanizedStreams,
-          ]) + stateSuffix + ')' + rawSuffix;
-      const activate = () => {
-        if (segment) {
-          selectSegment(segment);
-          return;
+      if (allRanges.length > 0) {
+        let minTime = Infinity;
+        let maxTime = -Infinity;
+        for (const rg of allRanges) {
+          const s = parseTime(rg.start);
+          const e = parseTime(rg.end);
+          if (s < minTime) minTime = s;
+          if (e > maxTime) maxTime = e;
         }
-        const midMin = (startMin + endMin) / 2;
-        const start = snap(midMin - DEFAULT_LEN / 2);
-        range = { start, end: start + DEFAULT_LEN };
-        renderTimeline();
-        updateZoom();
-        // Picking a stretch on the DAY column narrows the DETAIL rail but
-        // does not itself select a block — acknowledge step one is done so
-        // the instructions don't read as if the click had no effect.
-        if (!selectedSegment) {
-          refreshUnselectedLocation(window.SurfaceState.empty({
-            icon: window.ConveyIcons.svg('clock'),
-            heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.your.day.at.a.glance'),
-            desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.now.pick.a.block.in.the')
-          }));
-        }
-      };
-      el.addEventListener('click', e => {
-        e.stopPropagation();
-        activate();
-      });
-      el.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          activate();
-        }
-      });
-      segmentsLane.appendChild(el);
-      return el;
-    }
-
-    function renderBodyEvents(payload) {
-      bodyEventsLane.innerHTML = '';
-      if (!payload || !payload.has_data || !(payload.events || []).length) {
-        return;
+        start = Math.floor((minTime - BUFFER) / 60) * 60;
+        end = Math.ceil((maxTime + BUFFER) / 60) * 60;
+        if (end - start < MIN_SPAN) end = start + MIN_SPAN;
+        start = Math.max(0, start);
+        end = Math.min(24 * 60, end);
       }
-      (payload.events || []).forEach(event => {
-        const startMin = minuteForIso(event.start);
-        const endMin = minuteForIso(event.end);
-        const visStart = Math.max(startMin, timelineStart);
-        const visEnd = Math.min(endMin, timelineEnd);
-        if (visEnd <= visStart) {
-          return;
-        }
-        const block = document.createElement('div');
-        block.className = 'tr-body-event tr-body-event-' + (event.kind === 'sleep' ? 'sleep' : 'workout');
-        block.dataset.startMinute = visStart;
-        block.dataset.endMinute = visEnd;
-        block.style.top = y(visStart) + 'px';
-        block.style.height = Math.max(4, y(visEnd) - y(visStart)) + 'px';
-        block.setAttribute('role', 'button');
-        block.setAttribute('tabindex', '0');
-        const title = `${event.label} · ${window.JournalFormat.clockSpan(event.start_label, event.end_label)}`;
-        block.setAttribute('aria-label', title);
-        block.title = title;
-        const open = () => openBodyWindowFromIso(event.start, event.end, window.JournalI18n.render('journal.window.transcripts.body.context'), title, block);
-        block.addEventListener('click', open);
-        block.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            open();
-          }
+
+      const todayStr = journalToday();
+      const center = day === todayStr
+        ? Math.max(start, Math.min(end, nowMinute()))
+        : (start + end) / 2;
+      let nextRange = { start: snap(center - DEFAULT_LEN / 2), end: snap(center + DEFAULT_LEN / 2) };
+      if (nextRange.start < start) nextRange = { start, end: start + DEFAULT_LEN };
+      if (nextRange.end > end) nextRange = { start: end - DEFAULT_LEN, end };
+
+      const daySegs = data.segments || [];
+      if (day !== todayStr && daySegs.length > 0) {
+        const hasInRange = daySegs.some(seg => {
+          const s = parseTime(seg.start);
+          const e = parseTime(seg.end);
+          return s === e ? (s >= nextRange.start && s < nextRange.end) : (e > nextRange.start && s < nextRange.end);
         });
-        bodyEventsLane.appendChild(block);
-      });
-    }
-
-    function buildGrid() {
-      grid.innerHTML = '';
-      labels.innerHTML = '';
-
-      const startHour = timelineStart / 60;
-      const endHour = timelineEnd / 60;
-      const hourPx = endHour > startHour ? (y(timelineStart + 60) - y(timelineStart)) : 0;
-      // On a short rail, label every second hour. The last label sits above its
-      // line to stay inside the rail, so an hour close to the end gives way to it:
-      // one line of text, half the next, and a gap.
-      const labelStep = hourPx > 0 && hourPx < 22 ? 2 : 1;
-      const crowdsEnd = h => hourPx > 0 && h < endHour && (endHour - h) * hourPx < 32;
-
-      for (let h = startHour; h <= endHour; h++) {
-        const hourLine = document.createElement('div');
-        hourLine.className = 'tr-grid-hour';
-        hourLine.style.top = y(h * 60) + 'px';
-        grid.appendChild(hourLine);
-
-        const isBoundary = h === startHour || h === endHour;
-        if (isBoundary || (!crowdsEnd(h) && (h - startHour) % labelStep === 0)) {
-          const lab = document.createElement('div');
-          lab.className = 'tr-label';
-          lab.style.top = y(h * 60) + 'px';
-          lab.textContent = railLabel(h * 60);
-          labels.appendChild(lab);
-        }
-
-        if (h < endHour) {
-          [15, 30, 45].forEach(m => {
-            const q = document.createElement('div');
-            q.className = 'tr-grid-quarter';
-            q.style.top = y(h * 60 + m) + 'px';
-            grid.appendChild(q);
-          });
+        if (!hasInRange) {
+          const firstMin = parseTime(daySegs[0].start);
+          let rStart = snap(firstMin - DEFAULT_LEN / 2);
+          if (rStart < start) rStart = start;
+          if (rStart + DEFAULT_LEN > end) rStart = Math.max(start, end - DEFAULT_LEN);
+          nextRange = { start: rStart, end: rStart + DEFAULT_LEN };
         }
       }
+      return nextRange;
     }
 
-    function renderTimeline() {
-      selWrap.style.top = (HEADER_HEIGHT + y(range.start)) + 'px';
-      selWrap.style.height = (y(range.end) - y(range.start)) + 'px';
-    }
-
-    function buildZoomGrid() {
-      zoomGrid.innerHTML = '';
-      zoomLabels.innerHTML = '';
-
-      const rangeLen = range.end - range.start;
-      // Determine label interval based on range length
-      let labelInterval = 5; // default 5 min
-      if (rangeLen > 120) labelInterval = 15;
-      else if (rangeLen > 60) labelInterval = 10;
-
-      for (let m = range.start; m <= range.end; m++) {
-        const yPos = zoomY(m);
-
-        if (m % 60 === 0) {
-          const line = document.createElement('div');
-          line.className = 'tr-grid-hour';
-          line.style.top = yPos + 'px';
-          zoomGrid.appendChild(line);
-        } else if (m % 15 === 0) {
-          const line = document.createElement('div');
-          line.className = 'tr-grid-quarter';
-          line.style.top = yPos + 'px';
-          zoomGrid.appendChild(line);
-        }
-
-        if (m % labelInterval === 0) {
-          const lab = document.createElement('div');
-          lab.className = 'tr-zoom-label';
-          lab.style.top = yPos + 'px';
-          lab.textContent = railLabel(m);
-          zoomLabels.appendChild(lab);
-        }
-      }
-    }
-
-    function matchesSocialDayFilter(seg) {
-      if (socialDayFilter === 'all') return true;
-      if (socialDayFilter === 'reactions') return isSocialSegment(seg) && isSocialReactionSegment(seg);
-      if (socialDayFilter === 'writing') return !(isSocialSegment(seg) && isSocialReactionSegment(seg));
-      return true;
-    }
-
-    function filterSegmentsInRange() {
-      return allSegments.filter(seg => {
-        if (!matchesSocialDayFilter(seg)) return false;
-        const segStart = parseTime(seg.start);
-        const segEnd = parseTime(seg.end);
-        // Zero-duration moments (e.g. a shared photo at 14:30) still belong to
-        // a window starting at 14:30.
-        if (segStart === segEnd) {
-          return segStart >= range.start && segStart < range.end;
-        }
-        return segEnd > range.start && segStart < range.end;
-      });
-    }
-
-    // What a pill on the detail rail is drawn as. The day rail's blocks and
-    // the key above the rails use the same names, so a kind has one colour
-    // wherever it is drawn.
     function pillKind(seg) {
       if (seg.transaction_timing) return 'markdown';
       if (isGlowSegment(seg)) return 'glow';
@@ -2876,82 +2562,17 @@
       return 'screen';
     }
 
-    // Each stream column on the detail rail is headed by its device's label.
-    // The label can be cut short, so its whole text and the stream's own name
-    // stay on hover.
-    function renderStreamHeads(streams) {
-      if (!zoomStreams) return;
-      zoomStreams.innerHTML = '';
-      const colWidth = 100 / Math.max(1, streams.length);
-      streams.forEach((stream, idx) => {
-        const head = document.createElement('div');
-        head.className = 'tr-zoom-stream';
-        const label = humanizeStreamName(stream);
-        head.textContent = label;
-        head.title = label + ' (' + stream + ')';
-        head.dataset.streamHead = stream;
-        if (streams.length > 1) {
-          head.style.left = (idx * colWidth) + '%';
-          head.style.right = 'auto';
-          head.style.width = colWidth + '%';
-        }
-        zoomStreams.appendChild(head);
-      });
-    }
-
-    const MOMENT_STACK_THRESHOLD = 4;
-    const MOMENT_PILL_HEIGHT = 18;
-    const MOMENT_OVERLAP_PX = 20;
-    const MOMENT_STACK_MIN_HEIGHT = 24;
-    const pillMembers = new WeakMap();
-
     function sameSegmentId(a, b) {
       return Boolean(a && b) && a.key === b.key && a.stream === b.stream;
-    }
-
-    function pillMatchesSegment(pill, key, stream) {
-      if (!pill || pill.dataset.stream !== stream) return false;
-      const members = pillMembers.get(pill);
-      if (members) return members.some(m => m.key === key && m.stream === stream);
-      return pill.dataset.key === key;
     }
 
     function isShotMoment(seg) {
       return Boolean(seg) && (seg.item?.kind === 'screen_text' || isScreenshotsStream(seg.stream));
     }
 
-    function clusterStreamMoments(segments, stream) {
-      const usePixels = Number.isFinite(zoomPpm) && zoomPpm > 0;
-      const moments = segments
-        .filter(seg => seg.stream === stream && isMomentSegment(seg))
-        .map(seg => ({ seg, minute: parseTime(seg.start) }))
-        .sort((a, b) => (a.minute - b.minute) || String(a.seg.key).localeCompare(String(b.seg.key)));
-      const clusters = [];
-      let i = 0;
-      while (i < moments.length) {
-        let j = i + 1;
-        let maxBottom = moments[i].minute * (usePixels ? zoomPpm : 0) + MOMENT_OVERLAP_PX;
-        while (j < moments.length && (usePixels
-          ? (moments[j].minute * zoomPpm) < maxBottom
-          : moments[j].seg.start === moments[i].seg.start)) {
-          if (usePixels) {
-            maxBottom = Math.max(maxBottom, moments[j].minute * zoomPpm + MOMENT_OVERLAP_PX);
-          }
-          j += 1;
-        }
-        clusters.push(moments.slice(i, j).map(item => item.seg));
-        i = j;
-      }
-      return clusters;
-    }
-
     function momentGroupFor(seg) {
       if (!seg || seg.locationRow) return null;
-      if (browser) return browser.burst(seg);
-      if (!isMomentSegment(seg)) return null;
-      const clusters = clusterStreamMoments(allSegments, seg.stream);
-      const match = clusters.find(group => group.some(m => sameSegmentId(m, seg)));
-      return match && match.length >= 2 ? match : null;
+      return browser.burst(seg);
     }
 
     function updateMomentBar() {
@@ -2999,331 +2620,8 @@
       const nextIdx = idx + delta;
       if (nextIdx < 0 || nextIdx >= group.length) return;
       const next = group[nextIdx];
-      const photos = browser && (activeTab || inFlightSegmentRequest?.tab) === 'image';
+      const photos = (activeTab || inFlightSegmentRequest?.tab) === 'image';
       selectSegment(next, true, photos && next.types?.includes('image') ? 'image' : null);
-    }
-
-    function stackTimelineState(members) {
-      const states = members.map(segmentTimelineState);
-      const firstOf = (kind) => states.find(s => s.kind === kind);
-      const analyzing = firstOf('analyzing');
-      if (analyzing) return analyzing;
-      const failed = firstOf('failed');
-      if (failed) return failed;
-      const pending = firstOf('pending');
-      if (pending) return pending;
-      if (states.length > 0 && states.every(s => s.kind === 'empty')) return states[0];
-      if (states.length > 0 && states.every(s => s.kind === 'empty' || s.kind === 'purged')) {
-        return firstOf('purged') || states[0];
-      }
-      const awaiting = firstOf('awaiting');
-      if (awaiting) return awaiting;
-      return { kind: 'analyzed', label: '' };
-    }
-
-    function createMomentStackPill(members, stream, streams, colCount) {
-      const pill = document.createElement('div');
-      pill.className = 'tr-zoom-pill tr-zoom-pill-stack';
-      pill.setAttribute('role', 'button');
-      pill.setAttribute('tabindex', '0');
-
-      if (colCount > 1) {
-        const colIdx = streams.indexOf(stream);
-        const colWidth = 100 / colCount;
-        const gap = 0.5;
-        pill.style.left = (colIdx * colWidth + gap / 2) + '%';
-        pill.style.right = 'auto';
-        pill.style.width = (colWidth - gap) + '%';
-      }
-
-      const allShots = members.every(isShotMoment);
-      const allPhotos = members.every(seg => !isShotMoment(seg));
-      const kindKey = allShots
-        ? 'journal.window.transcripts.moment.stack.screenshots'
-        : allPhotos
-          ? 'journal.window.transcripts.moment.stack.photos'
-          : 'journal.window.transcripts.moment.stack.items';
-
-      if (allShots) {
-        pill.classList.add('tr-zoom-pill-screen', 'tr-zoom-pill-shot');
-      } else {
-        pill.classList.add('tr-zoom-pill-image', 'tr-zoom-pill-photo');
-      }
-
-      const timelineState = stackTimelineState(members);
-      if (timelineState.kind === 'analyzing') pill.classList.add('tr-zoom-pill-analyzing');
-      else if (timelineState.kind === 'failed') pill.classList.add('tr-zoom-pill-failed');
-      else if (timelineState.kind === 'pending') pill.classList.add('tr-zoom-pill-pending');
-      else if (timelineState.kind === 'empty') pill.classList.add('tr-zoom-pill-empty');
-      else if (timelineState.kind === 'purged') pill.classList.add('tr-zoom-pill-purged');
-      else if (timelineState.kind === 'awaiting') pill.classList.add('tr-zoom-pill-awaiting');
-
-      const inner = document.createElement('span');
-      inner.className = 'tr-zoom-pill-stack-inner';
-      inner.innerHTML = allShots ? SCREENSHOT_GLYPH : PHOTO_GLYPH;
-      const countEl = document.createElement('span');
-      countEl.className = 'tr-zoom-pill-count';
-      countEl.textContent = String(members.length);
-      inner.appendChild(countEl);
-      pill.appendChild(inner);
-
-      if (segPick.on) {
-        const pickedCount = members.filter(m => segPick.chosen.has(segmentChoiceId(m))).length;
-        const allPicked = pickedCount === members.length;
-        const somePicked = pickedCount > 0 && !allPicked;
-        pill.classList.toggle('tr-active', allPicked);
-        pill.classList.toggle('tr-picked', allPicked);
-        pill.classList.toggle('tr-picked-partial', somePicked);
-        pill.setAttribute('aria-pressed', allPicked ? 'true' : somePicked ? 'mixed' : 'false');
-      } else if (selectedSegment && !selectedSegment.locationRow && members.some(m => sameSegmentId(m, selectedSegment))) {
-        pill.classList.add('tr-active');
-      }
-
-      const firstStart = Math.max(parseTime(members[0].start), range.start);
-      const lastStart = Math.max(parseTime(members[members.length - 1].start), range.start);
-      const firstTop = zoomY(firstStart);
-      const lastTop = zoomY(lastStart);
-      const rawHeight = Math.max(MOMENT_STACK_MIN_HEIGHT, Math.round(lastTop - firstTop + MOMENT_PILL_HEIGHT));
-      const clipLimit = Math.max(MOMENT_STACK_MIN_HEIGHT, zoomHeight + RAIL_BOTTOM - 4);
-      const clampedHeight = Math.min(rawHeight, clipLimit);
-      const clampedTop = Math.max(0, Math.min(firstTop, clipLimit - clampedHeight));
-      pill.style.top = clampedTop + 'px';
-      pill.style.height = clampedHeight + 'px';
-
-      const spanStart = readerClock(members[0].start);
-      const spanEnd = readerClock(members[members.length - 1].start);
-      const span = spanStart === spanEnd ? spanStart : `${spanStart} \u2013 ${spanEnd}`;
-      const summary = window.JournalI18n.render(kindKey, transcriptCount('count', members.length));
-      const streamLabel = humanizeStreamName(stream);
-      const statusLabel = timelineState.label;
-      const statusSuffix = statusLabel ? ' · ' + statusLabel : '';
-      const ariaStatusSuffix = statusLabel ? ', ' + statusLabel : '';
-      pill.title = `${summary} · ${span} · ${streamLabel}${statusSuffix} (${stream})`;
-      pill.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.moment.stack.accessible', [
-        ['summary', summary],
-        ['details', `${span}, ${streamLabel}${ariaStatusSuffix}`],
-      ]));
-
-      pill.dataset.key = members[0].key;
-      pill.dataset.stream = stream;
-      pill.dataset.stackCount = String(members.length);
-      pill.dataset.showKind = showKind(members[0]);
-      if (dayShowsSwitch() && showFilter !== 'everything' && !shownUnder(members[0])) {
-        pill.classList.add('tr-show-dim');
-      }
-      pillMembers.set(pill, members);
-
-      const activate = () => {
-        if (segPick.on) {
-          const allPicked = members.every(m => segPick.chosen.has(segmentChoiceId(m)));
-          setSegsPicked(members, !allPicked);
-        } else if (!(selectedSegment && !selectedSegment.locationRow && members.some(m => sameSegmentId(m, selectedSegment)))) {
-          selectSegment(members[0]);
-        }
-      };
-      pill.addEventListener('click', activate);
-      pill.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          activate();
-        }
-      });
-      return pill;
-    }
-
-    function buildZoomSegments() {
-      const filtered = filterSegmentsInRange();
-      const timed = filtered.filter(seg => !isDateOnlyImport(seg));
-      const dateOnly = allSegments.filter(isDateOnlyImport);
-      const choices = [...dateOnly, ...timed];
-      const streams = [...new Set(timed.map(s => s.stream))].sort();
-      const colCount = streams.length;
-      // The rail's width follows the day's streams, not the range's, so moving
-      // the range never reflows the reading pane.
-      if (railCard) {
-        const dayStreams = new Set(allSegments.filter(seg => !isDateOnlyImport(seg)).map(seg => seg.stream));
-        railCard.dataset.zoomStreams = String(Math.min(4, dayStreams.size));
-      }
-      renderStreamHeads(streams);
-      zoomSegments.innerHTML = '';
-      segmentPicker.innerHTML = `<option value="">${window.JournalI18n.renderHtml('journal.window.transcripts.option.label.choose.a.segment')}</option>`;
-      segmentPicker.disabled = choices.length === 0;
-      if (segmentPickerLabel) {
-        const labelId = dateOnly.length
-          ? 'journal.window.transcripts.accessible.name.items'
-          : 'journal.window.transcripts.field.label.segments.in.this.range';
-        segmentPickerLabel.textContent = window.JournalI18n.render(labelId);
-      }
-      choices.forEach(seg => {
-        const option = document.createElement('option');
-        option.value = segmentChoiceId(seg);
-        const itemLabel = importItemLabel(seg);
-        if (isGlowSegment(seg)) option.textContent = `${readerSpan(seg.start, seg.end)} · ${glowHeaderTitle(seg)}`;
-        else if (itemLabel) option.textContent = datedImportLabel(itemLabel, importItemWhen(seg));
-        else option.textContent = `${isMomentSegment(seg) ? readerClock(seg.start) : readerSpan(seg.start, seg.end)} · ${humanizeStreamName(seg.stream)}`;
-        option.title = seg.stream;
-        segmentPicker.appendChild(option);
-      });
-      segmentPicker.value = selectedSegment && !selectedSegment.locationRow ? segmentChoiceId(selectedSegment) : '';
-      renderSegPick(filtered);
-
-      if (timed.length === 0) {
-        zoomSegments.innerHTML = `<div class="tr-zoom-empty">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.nothing.in.this.range')}</div>`;
-        updateMomentBar();
-        return;
-      }
-
-      // Same-stream moment pills: small bursts (2-3) subdivide horizontally so
-      // each stays directly clickable; denser clusters (4+) collapse into a
-      // single full-column stack block stepped via #trMomentBar.
-      const momentSlots = new Map();
-      const burstGroups = new Map();
-      const collapsedStacks = new Map();
-      const skippedMoments = new Set();
-      for (const stream of streams) {
-        for (const members of clusterStreamMoments(timed, stream)) {
-          if (members.length >= MOMENT_STACK_THRESHOLD) {
-            collapsedStacks.set(members[0], members);
-            for (let k = 1; k < members.length; k += 1) {
-              skippedMoments.add(members[k]);
-            }
-          } else if (members.length > 1) {
-            burstGroups.set(members[0], members);
-            for (let k = 0; k < members.length; k += 1) {
-              momentSlots.set(members[k], { idx: k, count: members.length });
-              if (k > 0) skippedMoments.add(members[k]);
-            }
-          }
-        }
-      }
-
-      timed.forEach(entry => {
-        if (skippedMoments.has(entry)) return;
-        if (collapsedStacks.has(entry)) {
-          zoomSegments.appendChild(createMomentStackPill(collapsedStacks.get(entry), entry.stream, streams, colCount));
-          return;
-        }
-        const toRender = burstGroups.get(entry) || [entry];
-        toRender.forEach(seg => {
-          const segStart = parseTime(seg.start);
-          const segEnd = parseTime(seg.end);
-
-          // Clamp to visible range
-          const visStart = Math.max(segStart, range.start);
-          const visEnd = Math.min(segEnd, range.end);
-
-          const pill = document.createElement('div');
-          pill.className = 'tr-zoom-pill';
-          pill.setAttribute('role', 'button');
-          pill.setAttribute('tabindex', '0');
-
-          const slot = momentSlots.get(seg);
-          if (colCount > 1 || slot) {
-            const colIdx = streams.indexOf(seg.stream);
-            const colWidth = 100 / colCount;
-            const subIdx = slot ? slot.idx : 0;
-            const subCount = slot ? slot.count : 1;
-            const subWidth = colWidth / subCount;
-            const gap = 0.5;
-            pill.style.left = (colIdx * colWidth + subIdx * subWidth + gap / 2) + '%';
-            pill.style.right = 'auto';
-            pill.style.width = (subWidth - gap) + '%';
-          }
-
-          // Determine pill type based on content
-          const isGlowSeg = isGlowSegment(seg);
-          const hasAudio = seg.types.includes('audio');
-          const hasScreen = seg.types.includes('screen');
-          const hasMarkdown = seg.types.includes('markdown');
-          const hasBrowser = seg.types.includes('browser');
-          const hasImage = seg.types.includes('image');
-          const isWritten = !isGlowSeg && isWrittenOrUnplaced(seg) && !hasAudio && !hasScreen;
-          const isPhotoOnly = !isGlowSeg && hasImage && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !isFolderSegment(seg);
-          const isShotOnly = !isGlowSeg && (seg.item?.kind === 'screen_text' || isScreenshotsStream(seg.stream));
-          const isFolderSeg = !isGlowSeg && isFolderSegment(seg);
-          const isActivityOnly = !isGlowSeg && seg.types.includes('desktop_activity') && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !hasImage;
-          const timelineState = segmentTimelineState(seg);
-          pill.classList.add('tr-zoom-pill-' + pillKind(seg));
-          if (timelineState.kind === 'analyzing') {
-            pill.classList.add('tr-zoom-pill-analyzing');
-          } else if (timelineState.kind === 'failed') {
-            pill.classList.add('tr-zoom-pill-failed');
-          } else if (timelineState.kind === 'pending') {
-            pill.classList.add('tr-zoom-pill-pending');
-          } else if (timelineState.kind === 'empty') {
-            pill.classList.add('tr-zoom-pill-empty');
-          } else if (timelineState.kind === 'purged') {
-            pill.classList.add('tr-zoom-pill-purged');
-          } else if (timelineState.kind === 'awaiting') {
-            pill.classList.add('tr-zoom-pill-awaiting');
-          }
-          const isMoment = isShotOnly || isPhotoOnly;
-          if (isGlowSeg) {
-            pill.innerHTML = GLOW_GLYPH;
-          } else if (isShotOnly) {
-            pill.classList.add('tr-zoom-pill-shot');
-            pill.innerHTML = SCREENSHOT_GLYPH;
-          } else if (isPhotoOnly) {
-            pill.classList.add('tr-zoom-pill-photo');
-            pill.innerHTML = PHOTO_GLYPH;
-          } else if (isFolderSeg) {
-            pill.classList.add('tr-zoom-pill-folder');
-            pill.innerHTML = FOLDER_GLYPH;
-          }
-
-          // In select mode the ring marks what is chosen, not what is open.
-          if (segPick.on) {
-            const picked = segPick.chosen.has(segmentChoiceId(seg));
-            pill.classList.toggle('tr-active', picked);
-            pill.classList.toggle('tr-picked', picked);
-          } else if (selectedSegment && !selectedSegment.locationRow && sameSegmentId(selectedSegment, seg)) {
-            pill.classList.add('tr-active');
-          }
-
-          pill.style.top = zoomY(visStart) + 'px';
-          pill.style.height = Math.max(isMoment || isFolderSeg || isGlowSeg ? 18 : 4, zoomY(visEnd) - zoomY(visStart)) + 'px';
-          const duration = Math.round(visEnd - visStart);
-          const typeDesc = isGlowSeg ? 'glow' : isFolderSeg ? folderStreamKind : isShotOnly ? screenshotStreamKind : (hasAudio && hasScreen) ? 'audio + screen' : hasAudio ? 'audio' : (hasMarkdown || isWritten) ? 'import' : hasBrowser ? 'pages' : isPhotoOnly ? 'photo' : isActivityOnly ? 'desktop activity' : 'screen';
-          const typeLabel = hasAudio && hasScreen && !isShotOnly && !isGlowSeg
-            ? window.JournalI18n.render('journal.window.transcripts.kind.audio.and.screen') : segmentTypeLabel(typeDesc);
-          const segmentStatusLabel = timelineState.label;
-          const statusSuffix = segmentStatusLabel ? ' · ' + segmentStatusLabel : '';
-          const ariaStatusSuffix = segmentStatusLabel ? ', ' + segmentStatusLabel : '';
-          const itemLabel = isGlowSeg ? '' : importItemLabel(seg);
-          const label = isGlowSeg ? glowDeviceLabel(seg.stream) : (itemLabel || humanizeStreamName(seg.stream));
-          const omitType = isGlowSeg ? false : (Boolean(itemLabel) || shouldOmitStreamType(seg.stream, typeDesc));
-          const typeTitlePart = omitType ? '' : ' · ' + segmentTypeLabel(typeDesc);
-          const typeAriaPart = omitType ? '' : ', ' + typeLabel;
-          // A screenshot or photo is a moment, not a stretch: its time alone, no length.
-          const titleSpan = isMoment ? readerClock(seg.start) : readerSpan(seg.start, seg.end) + ' · ' + window.JournalI18n.render('journal.window.shared.date.format.duration.minute.count', [['quantity', window.JournalI18n.cardinalQuantity(duration)], ['minutes', String(duration)]]);
-          const ariaSpan = isMoment ? readerClock(seg.start) : readerSpan(seg.start, seg.end);
-          pill.title = itemLabel ? datedImportLabel(itemLabel, titleSpan) + statusSuffix :
-            titleSpan + typeTitlePart + ' · ' + label + statusSuffix + ' (' + seg.stream + ')';
-          if (itemLabel) pill.setAttribute('aria-label', datedImportLabel(itemLabel, ariaSpan) + ariaStatusSuffix);
-          else pill.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.segment.accessible', [['details', ariaSpan + typeAriaPart + ', ' + label + ariaStatusSuffix]]));
-          if (transactionTime(seg)) {
-            pill.classList.add('tr-transaction-untimed');
-            pill.textContent = transactionTime(seg);
-            pill.title = datedImportLabel(label, transactionTime(seg)) + statusSuffix;
-            pill.setAttribute('aria-label', pill.title);
-          }
-          pill.dataset.key = seg.key;
-          pill.dataset.stream = seg.stream;
-          pill.dataset.showKind = showKind(seg);
-          if (dayShowsSwitch() && showFilter !== 'everything' && !shownUnder(seg)) pill.classList.add('tr-show-dim');
-
-          pill.addEventListener('click', () => (segPick.on ? toggleSegPick(seg) : selectSegment(seg)));
-          pill.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              if (segPick.on) toggleSegPick(seg);
-              else selectSegment(seg);
-            }
-          });
-          zoomSegments.appendChild(pill);
-        });
-      });
-      updateMomentBar();
     }
 
     // A link to one second of a recording: `#<key>/<tab>/<HHMMSS>`, the clock
@@ -3384,8 +2682,8 @@
 
     ctx.keep?.({
       save() {
-        const picks = leftPicks || (browser && segPick.on ? [...segPick.chosen.keys()] : null);
-        return { state: { entry: left || entryNow(), picks, list: browser?.place() || null }, unfinished: Boolean(picks?.length) };
+        const picks = leftPicks || (segPick.on ? [...segPick.chosen.keys()] : null);
+        return { state: { entry: left || entryNow(), picks, list: browser.place() }, unfinished: Boolean(picks?.length) };
       },
     });
 
@@ -3430,25 +2728,6 @@
       trashLink = null;
       if (left && (left.key !== seg.key || left.stream !== seg.stream)) left = null;
       selectedSegment = seg;
-      segmentPicker.value = segmentChoiceId(seg);
-
-      // Keep the detail zoom rail describing the selected segment: when the
-      // segment falls outside the current range (e.g. a 00:00 import selected
-      // while the rail shows midday), recenter the range to contain it.
-      const segStart = parseTime(seg.start);
-      const segEnd = parseTime(seg.end);
-      const outOfRange = segStart === segEnd
-        ? (segStart < range.start || segStart >= range.end)
-        : (segStart < range.start || segEnd > range.end);
-      if (!browser && !isDateOnlyImport(seg) && outOfRange) {
-        const rangeLen = range.end - range.start;
-        const segMid = (segStart + segEnd) / 2;
-        let newStart = snap(Math.max(timelineStart, segMid - rangeLen / 2));
-        newStart = Math.min(newStart, timelineEnd - rangeLen);
-        range = { start: newStart, end: newStart + rangeLen };
-        renderTimeline();
-        updateZoom();
-      }
 
       // Choosing a segment opens another page. Choosing the same one again refines this page.
       const samePair = Boolean(
@@ -3466,11 +2745,6 @@
         else ctx.history.push(url, opensAsPage());
       }
 
-      // Update active state in zoom view
-      zoomSegments.querySelectorAll('.tr-zoom-pill').forEach(pill => {
-        pill.classList.toggle('tr-active', pillMatchesSegment(pill, seg.key, seg.stream));
-      });
-
       titleEl.textContent = isGlowSegment(seg)
         ? glowHeaderTitle(seg)
         : (importItemLabel(seg) || humanizeStreamName(seg.stream));
@@ -3485,7 +2759,7 @@
 
       // Load transcript content
       loadSegmentContent(seg, requestedTabId);
-      browser?.sync('selection');
+      browser.sync('selection');
     }
 
     // The pane header carries the selected block's time range; when a pane knows
@@ -3509,18 +2783,7 @@
 
     // Step through segments with [ ] keys
     function navigateSegment(delta) {
-      if (browser) return browser.step(delta);
-      if (selectedSegment && selectedSegment.locationRow) return;
-      if (allSegments.length === 0) return;
-      let currentIdx = selectedSegment
-        ? allSegments.findIndex(s => s.key === selectedSegment.key && s.stream === selectedSegment.stream)
-        : -1;
-      let nextIdx = currentIdx === -1
-        ? (delta > 0 ? 0 : allSegments.length - 1)
-        : currentIdx + delta;
-      if (nextIdx < 0 || nextIdx >= allSegments.length) return;
-      // selectSegment recenters the detail zoom range when needed.
-      selectSegment(allSegments[nextIdx]);
+      return browser.step(delta);
     }
 
     // Unified timeline state
@@ -3662,54 +2925,21 @@
       return a;
     }
 
-    function selectLocationSegment(seg, updateHash = true, { recenter = false } = {}) {
+    function selectLocationSegment(seg, updateHash = true) {
       const previous = selectedSegment;
       trashLink = null;
       selectedSegment = { ...seg, locationRow: true };
-      segmentPicker.value = '';
-
-      // Recenter the detail zoom rail around the linked location reading's start
-      // time (ignoring any raw duration/end) when arriving via a deep link from Map
-      // so the detail timeline is not stuck at another hour.
-      const segStart = recenter ? parseTime(seg.start) : NaN;
-      if (Number.isFinite(segStart)) {
-        if (segStart < timelineStart || segStart >= timelineEnd) {
-          timelineStart = Math.min(timelineStart, Math.max(0, Math.floor((segStart - BUFFER) / 60) * 60));
-          timelineEnd = Math.max(timelineEnd, Math.min(1440, Math.ceil((segStart + BUFFER) / 60) * 60));
-          timeline.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.day.range', [['start_time', clockLabel(timelineStart)], ['end_time', clockLabel(timelineEnd)]]));
-          ppm = height / (timelineEnd - timelineStart);
-          buildGrid();
-          resizeOverviewIndicators();
-          // Body events were clipped to the old bounds when first drawn.
-          renderBodyEvents(dayBodyWindow);
-          renderLegend();
-          if (updateNowPosition) updateNowPosition();
-        }
-        if (segStart < range.start || segStart >= range.end) {
-          const rangeLen = range.end - range.start;
-          let newStart = snap(Math.max(timelineStart, segStart - rangeLen / 2));
-          newStart = Math.min(newStart, timelineEnd - rangeLen);
-          range = { start: newStart, end: newStart + rangeLen };
-          renderTimeline();
-          updateZoom();
-        }
-      }
 
       if (updateHash) {
-        const tab = browser ? 'transcript' : activeTab || 'transcript';
         const samePair = previous
           && previous.key === seg.key
           && previous.stream === seg.stream;
         // Choosing another recording leaves the linked moment behind.
         if (!samePair) linkedMoment = null;
-        const url = segmentLocation(seg, tab);
+        const url = segmentLocation(seg, 'transcript');
         if (samePair) ctx.history.replace(url);
         else ctx.history.push(url, opensAsPage());
       }
-
-      zoomSegments.querySelectorAll('.tr-zoom-pill').forEach(pill => {
-        pill.classList.remove('tr-active');
-      });
 
       titleEl.textContent = importItemLabel(seg) || humanizeStreamName(seg.stream);
       titleEl.title = seg.stream;
@@ -3720,7 +2950,7 @@
       updateMomentBar();
 
       loadSegmentContent(selectedSegment);
-      browser?.sync('selection');
+      browser.sync('selection');
     }
 
     function loadSegmentContent(seg, requestedTabId = null) {
@@ -3734,7 +2964,7 @@
       const segmentToken = seg.key;
 
       // Move group navigation out of the pane before discarding its DOM.
-      if (browser) browser.resetFilm();
+      browser.resetFilm();
       // Clear old data, videos, tabs, and show loading message immediately
       stopAllAudioIn(panel);
       retargetUiState.clear();
@@ -4142,7 +3372,7 @@
               }
               renderSegmentTimeline(segmentData, false, true, pane, false, false);
               if (pane._returnTo && activeTab === tabId) contentEl.scrollTop = pane._returnTo;
-              if (browser && activeTab === tabId && linkedMoment && !linkedMoment.cued) {
+              if (activeTab === tabId && linkedMoment && !linkedMoment.cued) {
                 browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
               }
               if (activeTab === tabId) putEntryBack(pane, tabId);
@@ -4176,17 +3406,14 @@
       pane.classList.add('active');
       collapseLongPreBlocks(pane);
       // A link's moment was cued while this pane was still hidden.
-      if (browser) {
-        contentEl.scrollTop = 0;
-        browser.placeFilm();
-        if (tabId === 'md-screen_text') browser.indexMinutes(pane, revealBoundedEntry);
-      }
-      if (browser && linkedMoment && !linkedMoment.cued && tabId !== 'screen') {
+      contentEl.scrollTop = 0;
+      browser.placeFilm();
+      if (tabId === 'md-screen_text') browser.indexMinutes(pane, revealBoundedEntry);
+      if (linkedMoment && !linkedMoment.cued && tabId !== 'screen') {
         browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
       }
       if (linkedMoment?.reveal?.pane === pane) {
-        if (browser) browser.scrollToEntry(linkedMoment.reveal.entry);
-        else linkedMoment.reveal.entry.scrollIntoView({ block: 'center' });
+        browser.scrollToEntry(linkedMoment.reveal.entry);
         linkedMoment.reveal = null;
       }
       if (linkedMessage === 'new' && pane._linked) {
@@ -6093,8 +5320,6 @@
     function applySegmentDataState(dataState, reasonCodes = null) {
       if (!dataState) return;
       updateSelectedSegmentDataState(dataState, reasonCodes);
-      buildZoomSegments();
-      refreshSegmentIndicators();
     }
 
     function rerenderSegmentAfterAnalysis(data, preferredTab = activeTab) {
@@ -9004,7 +8229,7 @@
       const groupAudience = displayItems.some(item => messageAddressedToEveryone(item.message));
       const passage = linkedPassage();
       let body = renderBodyStrip(data.body_window);
-      if (browser && body) {
+      if (body) {
         body = '<details class="tr-b-body"><summary>'
           + window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.body.context')
           + '</summary>' + body + '</details>';
@@ -9141,7 +8366,7 @@
       trimHeadingMilliseconds(bodyContainer);
       boundEntryList(bodyContainer);
       targetEl._linked = openLinked(bodyContainer);
-      if (browser) browser.indexMinutes(bodyContainer, revealBoundedEntry);
+      browser.indexMinutes(bodyContainer, revealBoundedEntry);
       collapseLongPreBlocks(bodyContainer);
       // A pre inside a closed disclosure has no measurable height, so re-check
       // once one opens. 'toggle' does not bubble; listen in the capture phase.
@@ -9537,7 +8762,7 @@
       if (photo) {
         if (photo.description_state === 'described' && description) {
           const descHtml = window.AppServices.renderMarkdown(description) || '';
-          const fold = browser && imageUrl;
+          const fold = Boolean(imageUrl);
           const tag = fold ? 'details' : 'div';
           const head = fold ? 'summary' : 'div';
           html += `<${tag} class="tr-photo-description" data-photo-part="description">`
@@ -10020,7 +9245,13 @@
         }
       };
 
+      const clearModalCanvas = () => {
+        const existing = modal.querySelector('#trModalCanvas');
+        if (existing) frameCapture._clearUnsupportedPlaceholder(existing);
+      };
+
       const updateModalContent = () => {
+        clearModalCanvas();
         const frame = frames[index];
         const f = frame.chunk;
         const glowFrame = f.type === 'glow-frame' ? (f.glow_frame || null) : null;
@@ -10119,6 +9350,7 @@
       let stopKeys = () => {};
       const closeModal = () => {
         viewerRead.abort();
+        clearModalCanvas();
         if (closeOpenImageModal === closeModal) {
           closeOpenImageModal = null;
           viewerSegments = null;
@@ -10178,24 +9410,6 @@
       stopKeys = ctx.on(document, 'keydown', handleKeys, true);
     }
 
-    function updateZoom() {
-      zoom.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.detail.range', [['start_time', clockLabel(range.start)], ['end_time', clockLabel(range.end)]]));
-      zoomHeight = zoom.clientHeight - ZOOM_PADDING;
-      const rangeLen = range.end - range.start;
-      if (rangeLen > 0) {
-        zoomPpm = zoomHeight / rangeLen;
-        buildZoomGrid();
-        buildZoomSegments();
-      }
-    }
-
-    // Rail content is inset below the header and keeps a compact bottom
-    // gutter; the zoom rail also reserves the band naming its stream columns.
-    const RAIL_BOTTOM = 12;          // the rails' `bottom: 12px` insets
-    const ZOOM_STREAMS_HEIGHT = 48;  // must equal .tr-zoom-streams' height
-    const DAY_PADDING = HEADER_HEIGHT + RAIL_BOTTOM;
-    const ZOOM_PADDING = HEADER_HEIGHT + ZOOM_STREAMS_HEIGHT + RAIL_BOTTOM;
-
     function listWithAnd(items) {
       if (items.length < 2) return items.join('');
       return window.JournalI18n.render('journal.window.map.list.conjunction', [
@@ -10248,181 +9462,6 @@
         String(now.getDate()).padStart(2, '0');
     }
 
-    function resolveRangeModalityState(modality, rg, segments) {
-      const rgStart = parseTime(rg.start);
-      const rgEnd = parseTime(rg.end);
-      const streamSet = Array.isArray(rg.streams) && rg.streams.length ? new Set(rg.streams) : null;
-      const matched = (segments || []).filter(seg => {
-        if (!(seg.types || []).includes(modality)) return false;
-        if (streamSet && !streamSet.has(seg.stream)) return false;
-        const sStart = parseTime(seg.start);
-        const sEnd = parseTime(seg.end);
-        return sStart < rgEnd && sEnd > rgStart || (sStart === sEnd && sStart >= rgStart && sStart <= rgEnd);
-      });
-      if (!matched.length) return { state: rg.state || 'analyzed', reason: '' };
-      const pick = (target) => matched.find(seg => seg.data_state?.[modality] === target);
-      for (const candidate of ['analyzing', 'failed_final', 'failed', 'pending', 'waiting_for_language']) {
-        const hit = pick(candidate);
-        if (hit) return { state: candidate, reason: modalityReasonCode(hit, modality) };
-      }
-      if (pick('analyzed')) return { state: 'analyzed', reason: '' };
-      for (const candidate of ['empty', 'purged']) {
-        const hit = pick(candidate);
-        if (hit) return { state: candidate, reason: modalityReasonCode(hit, modality) };
-      }
-      return { state: rg.state || 'analyzed', reason: '' };
-    }
-
-    // The day rail's blocks: audio and screen as the journal merged them, then
-    // each import, written message, page visit, desktop activity and photo.
-    // Each block says what it is, so the day switch can draw what it leaves
-    // out faintly. A range of audio is spoken words.
-    function drawDayIndicators(ranges, segments) {
-      segmentsLane.innerHTML = '';
-      const kindOf = (el, kind) => { el.dataset.showKind = kind; };
-      (ranges.audio || []).forEach(rg => {
-        const resolved = resolveRangeModalityState('audio', rg, segments);
-        kindOf(addSegmentIndicator('audio', parseTime(rg.start), parseTime(rg.end), 0, rg.streams, resolved.state, rg.think, null, resolved.reason), 'transcripts');
-      });
-      (ranges.screen || []).forEach(rg => {
-        const resolved = resolveRangeModalityState('screen', rg, segments);
-        kindOf(addSegmentIndicator('screen', parseTime(rg.start), parseTime(rg.end), 1, rg.streams, resolved.state, rg.think, null, resolved.reason), 'other');
-      });
-      [...markdownOnlySegments(segments), ...writtenSegments(segments)].forEach(seg => {
-        kindOf(addSegmentIndicator('markdown', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], 'analyzed', seg.think, seg), showKind(seg));
-      });
-      browserOnlySegments(segments).forEach(seg => {
-        kindOf(addSegmentIndicator('browser', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], 'analyzed', seg.think, seg), 'other');
-      });
-      desktopActivityOnlySegments(segments).forEach(seg => {
-        kindOf(addSegmentIndicator('desktop_activity', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], 'analyzed', seg.think, seg), 'other');
-      });
-      imageOnlySegments(segments).forEach(seg => {
-        const state = seg.data_state?.image || 'analyzed';
-        kindOf(addSegmentIndicator('image', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], state, seg.think, seg, modalityReasonCode(seg, 'image')), 'other');
-      });
-      segments.filter(seg => seg.transaction_timing).forEach(seg => {
-        const el = addSegmentIndicator('markdown', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], seg.data_state.transaction, seg.think, seg);
-        el.title = datedImportLabel(importItemLabel(seg) || humanizeStreamName(seg.stream), importItemWhen(seg));
-        el.setAttribute('aria-label', el.title);
-        kindOf(el, showKind(seg));
-      });
-      glowOnlySegments(segments).forEach(seg => {
-        const state = seg.data_state?.glow || 'analyzed';
-        const reason = modalityReasonCode(seg, 'glow');
-        kindOf(addSegmentIndicator('glow', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], state, seg.think, seg, reason), 'transcripts');
-      });
-      layoutOverlappingDaySegments();
-    }
-
-    // Separate segments whose rendered boxes or 14px ::after click targets
-    // overlap inside the same day-rail column into side-by-side sub-lanes so
-    // no segment blocks clicks on another.
-    function layoutOverlappingDaySegments() {
-      const MIN_HIT_PX = 14;
-      for (const colClass of ['tr-seg-col-0', 'tr-seg-col-1']) {
-        const nodes = Array.from(segmentsLane.querySelectorAll('.' + colClass));
-        if (nodes.length < 2) continue;
-        const items = nodes.map((el, order) => {
-          const top = parseFloat(el.style.top) || 0;
-          const height = parseFloat(el.style.height) || 2;
-          const mid = top + height / 2;
-          const half = Math.max(height, MIN_HIT_PX) / 2;
-          return { el, order, hitStart: mid - half, hitEnd: mid + half };
-        }).sort((a, b) => a.hitStart - b.hitStart || a.hitEnd - b.hitEnd || a.order - b.order);
-
-        let cluster = [];
-        let clusterEnd = -Infinity;
-        const flush = () => {
-          if (cluster.length < 2) { cluster = []; return; }
-          const laneEnds = [];
-          const assigned = [];
-          for (const item of cluster) {
-            let lane = laneEnds.findIndex(end => end <= item.hitStart);
-            if (lane === -1) {
-              lane = laneEnds.length;
-              laneEnds.push(item.hitEnd);
-            } else {
-              laneEnds[lane] = item.hitEnd;
-            }
-            assigned.push({ el: item.el, lane });
-          }
-          const lanes = laneEnds.length;
-          if (lanes > 1) {
-            for (const { el, lane } of assigned) {
-              el.dataset.segLanes = String(lanes);
-              if (typeof el.style?.setProperty === 'function') {
-                el.style.setProperty('--seg-lanes', String(lanes));
-                el.style.setProperty('--seg-lane', String(lane));
-              } else if (el.style) {
-                el.style['--seg-lanes'] = String(lanes);
-                el.style['--seg-lane'] = String(lane);
-              }
-            }
-          }
-          cluster = [];
-        };
-
-        for (const item of items) {
-          if (cluster.length && item.hitStart >= clusterEnd) {
-            flush();
-            clusterEnd = -Infinity;
-          }
-          cluster.push(item);
-          if (item.hitEnd > clusterEnd) clusterEnd = item.hitEnd;
-        }
-        flush();
-      }
-    }
-
-    // The key above the rails names only the kinds this day draws, on either
-    // rail.
-    function renderLegend() {
-      const legend = document.getElementById('trLegend');
-      if (!legend) return;
-      const drawn = new Set(allSegments.filter(seg => !isDateOnlyImport(seg))
-        .map(seg => isBlueskyStream(seg.stream) ? 'social' : pillKind(seg)));
-      for (const kind of ['audio', 'screen', 'browser', 'image', 'social', 'glow']) {
-        if (segmentsLane.querySelector('.tr-seg-' + kind)) drawn.add(kind);
-      }
-      if (segmentsLane.querySelector('.tr-seg-failed') || zoomSegments.querySelector('.tr-seg-failed')) drawn.add('failed');
-      if (Array.from(segmentsLane.querySelectorAll('.tr-seg-markdown')).some(el => !el.classList.contains('tr-seg-social'))) drawn.add('markdown');
-      for (const kind of ['sleep', 'workout']) {
-        if (bodyEventsLane.querySelector('.tr-body-event-' + kind)) drawn.add(kind);
-      }
-      legend.querySelectorAll('[data-legend-kind]').forEach(item => {
-        item.hidden = !drawn.has(item.dataset.legendKind);
-      });
-      renderSocialFilter();
-    }
-
-    function renderSocialFilter() {
-      const bar = document.getElementById('trSocialFilter');
-      if (!bar) return;
-      const hasSocial = allSegments.some(isSocialSegment);
-      bar.hidden = !hasSocial;
-      if (!hasSocial) {
-        socialDayFilter = 'all';
-      }
-      if (!bar.dataset.wired) {
-        bar.dataset.wired = 'true';
-        bar.querySelectorAll('[data-social-filter]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const next = btn.dataset.socialFilter || 'all';
-            if (next === socialDayFilter) return;
-            socialDayFilter = next;
-            bar.querySelectorAll('[data-social-filter]').forEach(b => {
-              b.setAttribute('aria-pressed', String((b.dataset.socialFilter || 'all') === socialDayFilter));
-            });
-            buildZoomSegments();
-          });
-        });
-      }
-      bar.querySelectorAll('[data-social-filter]').forEach(btn => {
-        btn.setAttribute('aria-pressed', String((btn.dataset.socialFilter || 'all') === socialDayFilter));
-      });
-    }
-
     // The newest thing a device captured today. Imports, written messages and
     // what an agent wrote are not a device capturing.
     const CAPTURED_TYPES = ['audio', 'screen', 'browser', 'desktop_activity', 'image', 'glow'];
@@ -10465,53 +9504,17 @@
 
     // The owner is in the middle of something a redraw would disturb.
     function ownerMidAction() {
-      return Boolean(drag) || (segPick.on && !browser) || deleteSegmentModal.style.display !== 'none'
-        || Boolean(document.getElementById('trImageModal')) || document.activeElement === segmentPicker
-        || Boolean(browser && (browser.busy() || bodyPanel.classList.contains('visible')));
-    }
-
-    // A redraw replaces the rails' blocks. The one holding the focus is found
-    // again by what it stands for, so the focus stays where the owner left it.
-    function railFocus() {
-      const el = document.activeElement;
-      if (!el) return null;
-      if (el.parentElement === zoomSegments) {
-        const members = pillMembers.get(el);
-        return {
-          lane: zoomSegments,
-          key: el.dataset.key,
-          keys: members ? members.map(m => m.key) : [el.dataset.key],
-          stream: el.dataset.stream,
-        };
-      }
-      if (el.parentElement === segmentsLane) return { lane: segmentsLane, start: el.dataset.startMinute, col: el.classList.contains('tr-seg-col-1') };
-      return null;
-    }
-
-    function restoreRailFocus(focused) {
-      if (!focused) return;
-      const match = [...focused.lane.children].find(el => (focused.lane === zoomSegments
-        ? el.dataset.stream === focused.stream
-          && (focused.keys || [focused.key]).some(key => pillMatchesSegment(el, key, focused.stream))
-        : el.dataset.startMinute === focused.start && el.classList.contains('tr-seg-col-1') === focused.col));
-      if (match) match.focus({ preventScroll: true });
-    }
-
-    function redrawDetail() {
-      const focused = railFocus();
-      buildZoomSegments();
-      dimLeftOut();
-      restoreRailFocus(focused);
+      return deleteSegmentModal.style.display !== 'none'
+        || Boolean(document.getElementById('trImageModal'))
+        || browser.busy()
+        || bodyPanel.classList.contains('visible');
     }
 
     // Today, while the page is open and in view, the day is read again on the
-    // now line's tick, so what arrives shows without a reload. Only the rails,
-    // the key and the latest line are redrawn: the range, the open segment
-    // and the reading pane stay as the owner left them. A tick is skipped
-    // while the owner is mid-action.
-    const dayURL = (on = day) => dayAddress(ctx.route.view, on);
+    // minute tick, so what arrives shows without a reload.
+    const dayURL = (on = day) => dayAddress(on);
     function readTodayAgain() {
-      if (refused || document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday() || (!browser && ownerMidAction())) return;
+      if (refused || document.hidden || todayRead || dayLoad !== 'ready' || day !== journalToday()) return;
       readDayAgain();
     }
 
@@ -10534,6 +9537,7 @@
           failed?.();
         })
         .finally(() => { if (newest()) todayRead = null; });
+      return todayRead;
     }
 
     // Memories draws the whole day again, so a change waits until the owner is
@@ -10541,8 +9545,8 @@
     // when any picture is gone: one made private leaves the screen at once.
     let dayWaits = false;
     function takeDayAgain(data, own) {
-      const held = ownerMidAction() && !(browser && (own || openEntryChanged(data)));
-      dayWaits = Boolean(browser) && held && dayShape(data) !== drawnDayShape;
+      const held = ownerMidAction() && !(own || openEntryChanged(data));
+      dayWaits = held && dayShape(data) !== drawnDayShape;
       if (!held) applyTodayAgain(data);
     }
 
@@ -10562,85 +9566,31 @@
       readDayAgain();
     }
 
-    function listedImports(segments) {
-      return segments.filter(seg => seg.item || isWrittenOrUnplaced(seg)).map(segmentChoiceId).join('\n');
-    }
-
     function applyTodayAgain(data) {
       const shape = dayShape(data);
       if (shape === drawnDayShape) return;
       drawnDayShape = shape;
-      if (browser) {
-        // The viewer can be displaying a neighbour of the selected entry.
-        closeOpenImageModal?.();
-        useBrowserInventory(data);
-        renderDayZones(data.zones);
-        renderDayWaitingSpeech(data.waiting_speech);
-        renderLatest();
-        // A recording can remain while a private photo or another part of it
-        // disappears. Retire the old reader before opening the live record.
-        const replacement = selectedSegment && data.segments.find(seg => sameSegmentId(seg, selectedSegment));
-        const changed = replacement && !selectedSegment.locationRow && JSON.stringify(replacement) !== JSON.stringify(selectedSegment);
-        if (changed) {
-          currentSegmentAbort?.abort();
-          resetSegmentSelection();
-        }
-        browser.sync('refresh');
-        updateMomentBar();
-        if (changed) {
-          if (replacement.location_only) selectLocationSegment(replacement, false);
-          else selectSegment(replacement, false);
-          ctx.history.replace(segmentLocation(replacement, defaultTabForSegment(replacement)));
-        }
-        return;
-      }
-      const before = new Map(allSegments.map(seg => [segmentChoiceId(seg), seg]));
-      const importsBefore = listedImports(allSegments);
-      const hadNone = allSegments.length === 0;
-      const switchBefore = dayShowsSwitch();
-      // A segment that has not changed keeps its object.
-      allSegments = (data.segments || []).map(seg => {
-        const old = before.get(segmentChoiceId(seg));
-        return old && JSON.stringify(old) === JSON.stringify(seg) ? old : seg;
-      });
+      // The viewer can be displaying a neighbour of the selected entry.
+      closeOpenImageModal?.();
+      useBrowserInventory(data);
       renderDayZones(data.zones);
-
-      // The day rail only widens: what was in view stays in view.
-      const bounds = computeTimelineBounds(data);
-      if (bounds.start < timelineStart || bounds.end > timelineEnd) {
-        timelineStart = Math.min(timelineStart, bounds.start);
-        timelineEnd = Math.max(timelineEnd, bounds.end);
-        timeline.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.day.range', [['start_time', clockLabel(timelineStart)], ['end_time', clockLabel(timelineEnd)]]));
-        ppm = height / (timelineEnd - timelineStart);
-        buildGrid();
-        renderTimeline();
-        renderBodyEvents(dayBodyWindow);
-        if (updateNowPosition) updateNowPosition();
-      }
-
-      const focused = railFocus();
       renderDayWaitingSpeech(data.waiting_speech);
-      drawDayIndicators(data, allSegments);
-      buildZoomSegments();
-      dimLeftOut();
-      restoreRailFocus(focused);
-      if (!selectedSegment && hadNone && allSegments.length) panel.innerHTML = dayInvitationHtml;
-      if (switchBefore !== dayShowsSwitch()) applyShow();
-      else if (!selectedSegment && (hadNone || listedImports(allSegments) !== importsBefore)) refreshUnselectedLocation(null, true);
-      syncStretchButton();
-      renderLegend();
       renderLatest();
-
-      browser?.sync('refresh');
-      // A device first met since the page loaded has its label read once.
-      const unread = [...new Set(allSegments.map(seg => seg.stream))].filter(stream => window.JournalFormat.needsStreamLabel(stream));
-      if (!unread.length) return;
-      const asked = dayEpoch;
-      Promise.all(unread.map(stream => window.JournalFormat.noteLiveStream(stream))).then(() => {
-        if (asked !== dayEpoch || ownerMidAction()) return;
-        redrawDetail();
-        renderLatest();
-      });
+      // A recording can remain while a private photo or another part of it
+      // disappears. Retire the old reader before opening the live record.
+      const replacement = selectedSegment && data.segments.find(seg => sameSegmentId(seg, selectedSegment));
+      const changed = replacement && !selectedSegment.locationRow && JSON.stringify(replacement) !== JSON.stringify(selectedSegment);
+      if (changed) {
+        currentSegmentAbort?.abort();
+        resetSegmentSelection();
+      }
+      browser.sync('refresh');
+      updateMomentBar();
+      if (changed) {
+        if (replacement.location_only) selectLocationSegment(replacement, false);
+        else selectSegment(replacement, false);
+        ctx.history.replace(segmentLocation(replacement, defaultTabForSegment(replacement)));
+      }
     }
 
     let browserRevision, browserGroups = [];
@@ -10661,18 +9611,15 @@
       return parseInt(parts.hour, 10) * 60 + parseInt(parts.minute, 10);
     }
 
-    // Load combined transcript data. A day step has read its day already.
+    // Load combined day data. A day step has read its day already.
     function loadDayData(given = null) {
       const epoch = dayEpoch;
       trashLink = null;
       dayLoad = 'pending';
-      if (browser) {
-        dayAsked++;
-        todayRead = null;
-        dayWaits = false;
-      }
-      browser?.sync('pending');
-      syncStretchButton();
+      dayAsked++;
+      todayRead = null;
+      dayWaits = false;
+      browser.sync('pending');
       if (!selectedSegment) {
         panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.this.day'), busy: false });
       }
@@ -10698,127 +9645,41 @@
       }))
       .then(data => {
         if (epoch !== dayEpoch) return;
-        // Apply dynamic timeline bounds from ranges
         renderDayZones(data.zones);
         renderDayWaitingSpeech(data.waiting_speech);
-        const bounds = computeTimelineBounds(data);
-        timelineStart = bounds.start;
-        timelineEnd = bounds.end;
-        timeline.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.day.range', [['start_time', clockLabel(timelineStart)], ['end_time', clockLabel(timelineEnd)]]));
-
-        // Recalculate pixels-per-minute with new bounds
-        height = timeline.clientHeight - DAY_PADDING;
-        ppm = height / (timelineEnd - timelineStart);
-
-        // Set initial selection range within bounds
-        // Center on current time if viewing today, otherwise midpoint
-        const todayStr = journalToday();
-        const nowMin = nowMinute();
-        let center;
-        if (day === todayStr) {
-          center = Math.max(timelineStart, Math.min(timelineEnd, nowMin));
-        } else {
-          center = (timelineStart + timelineEnd) / 2;
-        }
-        range = { start: snap(center - DEFAULT_LEN / 2), end: snap(center + DEFAULT_LEN / 2) };
-        if (range.start < timelineStart) {
-          range = { start: timelineStart, end: timelineStart + DEFAULT_LEN };
-        }
-        if (range.end > timelineEnd) {
-          range = { start: timelineEnd - DEFAULT_LEN, end: timelineEnd };
-        }
-        const daySegs = data.segments || [];
-        if (day !== todayStr && daySegs.length > 0) {
-          const hasInRange = daySegs.some(seg => {
-            const s = parseTime(seg.start);
-            const e = parseTime(seg.end);
-            return s === e ? (s >= range.start && s < range.end) : (e > range.start && s < range.end);
-          });
-          if (!hasInRange) {
-            const firstMin = parseTime(daySegs[0].start);
-            let start = snap(firstMin - DEFAULT_LEN / 2);
-            if (start < timelineStart) start = timelineStart;
-            if (start + DEFAULT_LEN > timelineEnd) start = Math.max(timelineStart, timelineEnd - DEFAULT_LEN);
-            range = { start, end: start + DEFAULT_LEN };
-          }
-        }
-
-        // Build the grid and render timeline
-        if (!browser) {
-          buildGrid();
-          renderTimeline();
-          drawDayIndicators(data, data.segments || []);
-        }
+        range = initialDayRange(data);
         drawnDayShape = dayShape(data);
         fetchDayBodyWindow()
           .then(payload => {
+            if (epoch !== dayEpoch) return;
             dayBodyWindow = payload;
-            browser?.sync('body');
-            if (!browser) {
-              renderBodyEvents(dayBodyWindow);
-              renderLegend();
-            }
+            browser.sync('body');
           })
           .catch(() => {
+            if (epoch !== dayEpoch) return;
             dayBodyWindow = null;
-            renderBodyEvents(null);
-            renderLegend();
+            browser.sync('body');
           });
 
-        // Now-marker for today. A reload of the day replaces the one it had.
+        // Today refreshes while the page is open and in view.
         nowTimer?.();
         nowTimer = null;
-        updateNowPosition = null;
-        timeline.querySelectorAll('.tr-now-marker').forEach(old => old.remove());
-        if (day === todayStr) {
-          const marker = document.createElement('div');
-          marker.className = 'tr-now-marker';
-          marker.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.accessible.label.current.time'));
-          const lbl = document.createElement('span');
-          lbl.className = 'tr-now-label';
-          lbl.textContent = window.JournalI18n.render('journal.window.transcripts.visible.text.now');
-          marker.appendChild(lbl);
-          timeline.appendChild(marker);
-
-          updateNowPosition = function() {
-            const currentNowMin = nowMinute();
-            if (currentNowMin < timelineStart || currentNowMin > timelineEnd) {
-              marker.style.display = 'none';
-            } else {
-              marker.style.display = '';
-              marker.style.top = (HEADER_HEIGHT + y(currentNowMin)) + 'px';
-            }
-          };
-          updateNowPosition();
-          // The same tick reads today again. It rests while the page is out of
-          // view or cut off, and comes once when the page returns.
+        if (day === journalToday()) {
           nowTimer = ctx.visibleInterval(() => {
-            updateNowPosition();
-            browser?.placeNow();
+            browser.placeNow();
             renderLatest();
             readTodayAgain();
           }, 60000);
         }
 
-        // Store segments and update zoom
-        if (browser) useBrowserInventory(data);
-        else allSegments = data.segments || [];
+        useBrowserInventory(data);
         dayLoad = 'ready';
-        syncStretchButton();
-        if (allSegments.length && !selectedSegment) {
-          panel.innerHTML = dayInvitationHtml;
-        }
-        if (!browser) {
-          updateZoom();
-          applyShow();
-          renderLegend();
-        }
+        if (!selectedSegment) panel.innerHTML = '';
         renderLatest();
-        reportTranscriptsReady(allSegments.length || (browser && locationSegments.length) ? 'content' : 'empty');
-        refreshUnselectedLocation(null);
+        reportTranscriptsReady(allSegments.length || locationSegments.length ? 'content' : 'empty');
 
         putPicksBack();
-        browser?.sync('ready');
+        browser.sync('ready');
         // Check for hash fragment to auto-select segment
         const { segKey, tab: tabIdFromHash, moment } = hashLocation();
         if (segKey) {
@@ -10826,7 +9687,6 @@
           if (seg) {
             linkMoment(seg, moment);
             linkedMessage = moment ? null : 'new';
-            // selectSegment recenters the detail zoom range when needed.
             selectSegment(seg, false, tabIdFromHash);
           } else {
             restoreLocationLink();
@@ -10837,15 +9697,9 @@
         if (epoch !== dayEpoch) return;
         console.error('transcripts: day data load did not complete:', err);
         dayLoad = 'error';
-        browser?.sync('error');
-        syncStretchButton();
-        zoomSegments.innerHTML = '';
-        renderStreamHeads([]);
-        segmentPicker.innerHTML = `<option value="">${window.JournalI18n.renderHtml('journal.window.transcripts.option.label.choose.a.segment')}</option>`;
-        segmentPicker.disabled = true;
+        browser.sync('error');
         panel.innerHTML = window.SurfaceState.error({
-          heading: browser ? window.JournalI18n.render('journal.window.transcripts.browse.dayerror')
-            : window.JournalI18n.render('journal.window.transcripts.owner.heading.transcripts.couldn.t.be.loaded'),
+          heading: window.JournalI18n.render('journal.window.transcripts.browse.dayerror'),
           desc: window.CONVEY_COPY?.RELOAD_HINT || window.JournalI18n.render('journal.window.transcripts.owner.desc.reload.to.try.again'),
           retry: true,
           retryLabel: window.CONVEY_COPY?.ACTION_TRY_AGAIN || window.JournalI18n.render('journal.window.transcripts.day.load.retry'),
@@ -10855,7 +9709,6 @@
         const retry = panel.querySelector('.surface-state-retry');
         if (retry) retry.addEventListener('click', () => loadDayData());
         reportTranscriptsReady('error');
-        refreshUnselectedLocation(null);
       });
     }
 
@@ -10865,250 +9718,7 @@
       return seg.place || window.JournalI18n.render('journal.window.transcripts.kind.location');
     }
 
-    function locationAddonHtml() {
-      if (locationLoad === 'error') {
-        return `<p data-location-notice="true">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.location.for.this.day.couldn.t')}</p>`;
-      }
-      if (locationLoad === 'ready' && locationSegments.length > 0) {
-        const count = locationSegments.length;
-        const collapsedText = window.JournalI18n.render('journal.window.transcripts.location.show.count', transcriptCount('segments', count));
-        // Name each row's device only when more than one sent location this day.
-        const manyLocationStreams = new Set(locationSegments.map(s => humanizeStreamName(s.stream))).size > 1;
-        const rowsHtml = locationSectionExpanded ? `
-          <div class="tr-location-rows">
-            ${locationSegments.map(s => {
-              const deviceSuffix = manyLocationStreams
-                ? ` · <span title="${escapeHtml(s.stream)}">${escapeHtml(humanizeStreamName(s.stream))}</span>`
-                : '';
-              const hasReadings = typeof s.location_readings === 'number';
-              const readings = hasReadings ? s.location_readings : null;
-              const text = readerClock(s.start) + ' · ' + locationName(s);
-              const dataReadingsAttr = hasReadings ? ` data-readings="${readings}"` : '';
-              return `<button type="button" class="tr-location-row" data-key="${escapeHtml(s.key)}" data-stream="${escapeHtml(s.stream)}"${dataReadingsAttr}>${escapeHtml(text)}${deviceSuffix}</button>`;
-            }).join('')}
-          </div>
-        ` : '';
-        return `
-          <div class="tr-location-section" data-location-section="true">
-            <h3 class="tr-location-heading">${window.JournalI18n.renderHtml('journal.window.transcripts.section.heading.location')}</h3>
-            <button type="button" class="tr-location-toggle" aria-expanded="${locationSectionExpanded}">
-              ${escapeHtml(locationSectionExpanded ? window.JournalI18n.render('journal.window.transcripts.status.text.hide.location.segments') : collapsedText)}
-            </button>
-            ${rowsHtml}
-          </div>
-        `;
-      }
-      return '';
-    }
-
-    function wireLocationAddonListeners() {
-      const toggle = panel.querySelector('.tr-location-toggle');
-      if (toggle) {
-        toggle.addEventListener('click', () => {
-          locationSectionExpanded = !locationSectionExpanded;
-          refreshUnselectedLocation(null);
-        });
-      }
-      panel.querySelectorAll('.tr-location-row').forEach(row => {
-        row.addEventListener('click', () => {
-          const seg = locationSegments.find(s => s.key === row.dataset.key && s.stream === row.dataset.stream);
-          if (seg) selectLocationSegment(seg);
-        });
-      });
-    }
-
-    function renderDayImports(glanceHtml, importsChanged) {
-      const listed = allSegments.filter(seg => seg.item || isWrittenOrUnplaced(seg));
-      const filtered = dayShowsSwitch() && showFilter !== 'everything';
-      const imports = filtered ? listed.filter(shownUnder) : listed;
-      const leftOut = filtered ? listed.filter(seg => conversationKind(seg) === 'conversation').length : 0;
-      const existing = panel.querySelector('.tr-day-imports, .tr-day-left-out');
-      if (!imports.length && !leftOut) {
-        if (glanceHtml || existing) panel.innerHTML = glanceHtml || dayInvitationHtml;
-        return;
-      }
-      if (existing && !glanceHtml && !importsChanged) return;
-
-      const list = document.createElement('ul');
-      list.className = 'tr-day-imports';
-      list.setAttribute('role', 'list');
-      const ordered = [
-        ...imports.filter(isDateOnlyImport),
-        ...imports.filter(seg => !isDateOnlyImport(seg)),
-      ];
-      for (const seg of ordered) {
-        const row = document.createElement('li');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.append(
-          deleteDialogElement('strong', null, importItemLabel(seg) || humanizeStreamName(seg.stream)),
-          deleteDialogElement('span', 'tr-day-import-when', importItemWhen(seg)),
-        );
-        button.addEventListener('click', () => selectSegment(seg));
-        row.append(button);
-        list.append(row);
-      }
-      const shown = imports.length ? [list] : [];
-      // A conversation the journal can't place belongs to neither filter, so
-      // a filtered day names it rather than hide it, and links back.
-      if (leftOut) {
-        const note = deleteDialogElement('p', 'tr-day-left-out');
-        const everything = document.createElement('a');
-        everything.href = showHref('everything');
-        everything.addEventListener('click', event => {
-          event.preventDefault();
-          chooseShow('everything');
-        });
-        note.append(...window.JournalI18n.renderMarkup('journal.window.transcripts.show.left.out', [
-          ['conversations_quantity', window.JournalI18n.cardinalQuantity(leftOut)],
-          ['conversations', leftOut.toLocaleString(window.JournalI18n.formatLocale)],
-        ], { elements: { everything } }));
-        shown.push(note);
-      }
-      panel.replaceChildren(...shown);
-    }
-
-    // ----- The day switch: everything, transcripts or messages -----
-    // Shown only on a day that holds messages or a conversation. Its state is
-    // the address (?show=), so a day step keeps it and back undoes it.
-    const SHOW_CHOICES = ['everything', 'transcripts', 'messages'];
-    let showFilter = readShow();
-
-    function readShow() {
-      const value = new URLSearchParams(window.location.search).get('show');
-      return SHOW_CHOICES.includes(value) ? value : 'everything';
-    }
-
-    function showHref(choice) {
-      const url = new URL(window.location.href);
-      if (choice === 'everything') url.searchParams.delete('show');
-      else url.searchParams.set('show', choice);
-      return url.pathname + url.search + url.hash;
-    }
-
-    function dayShowsSwitch() {
-      return allSegments.some(isWrittenOrUnplaced);
-    }
-
-    // What an item is, for the switch: spoken, written, a conversation the
-    // journal can't place, or something else (screen, notes, photos…).
-    function showKind(seg) {
-      if (isGlowSegment(seg)) return 'transcripts';
-      const kind = conversationKind(seg);
-      if (kind) return kind;
-      if (seg.item) return seg.item.kind === 'transcripts' ? 'transcripts' : 'other';
-      return (seg.types || []).includes('audio') ? 'transcripts' : 'other';
-    }
-
-    function shownUnder(seg) {
-      return showFilter === 'everything' || !dayShowsSwitch() || showKind(seg) === showFilter;
-    }
-
-    const showSwitch = document.createElement('nav');
-    showSwitch.className = 'tr-show';
-    showSwitch.hidden = true;
-    showSwitch.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.show.label'));
-    for (const choice of SHOW_CHOICES) {
-      const link = document.createElement('a');
-      link.className = 'tr-show-item';
-      link.dataset.show = choice;
-      link.textContent = window.JournalI18n.render(`journal.window.transcripts.show.${choice}`);
-      link.addEventListener('click', event => {
-        event.preventDefault();
-        chooseShow(choice);
-      });
-      showSwitch.append(link);
-    }
-    document.querySelector('.tr-day-head')?.append(showSwitch);
-
-    function chooseShow(choice) {
-      if (choice === showFilter) return;
-      ctx.history.push(showHref(choice));
-      showFilter = choice;
-      applyShow();
-    }
-
-    // Draw the switch and what it leaves out. Left-out blocks stay on the
-    // day, faint, so the day still reads as the day.
-    function applyShow() {
-      const visible = dayShowsSwitch();
-      showSwitch.hidden = !visible;
-      for (const link of showSwitch.querySelectorAll('.tr-show-item')) {
-        link.href = showHref(link.dataset.show);
-        if (link.dataset.show === showFilter) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-      }
-      dimLeftOut();
-      if (!selectedSegment && dayLoad === 'ready') renderDayImports(null, true);
-    }
-
-    function dimLeftOut() {
-      const active = dayShowsSwitch() && showFilter !== 'everything';
-      for (const block of [...segmentsLane.querySelectorAll('.tr-seg'), ...zoomSegments.querySelectorAll('.tr-zoom-pill')]) {
-        block.classList.toggle('tr-show-dim', active && block.dataset.showKind !== showFilter);
-      }
-    }
-
-    function refreshUnselectedLocation(glanceHtml = null, importsChanged = false) {
-      if (selectedSegment) return;
-      if (importsChanged && !allSegments.length) panel.querySelector('.tr-day-imports')?.remove();
-
-      // Remove existing [data-location-section] and [data-location-notice] before painting a new one
-      panel.querySelectorAll('[data-location-section]').forEach(el => el.remove());
-      panel.querySelectorAll('[data-location-notice]').forEach(el => el.remove());
-
-      if (dayLoad === 'error') {
-        const addon = locationAddonHtml();
-        if (addon) {
-          panel.insertAdjacentHTML('beforeend', addon);
-          wireLocationAddonListeners();
-        }
-        return;
-      }
-
-      if (allSegments.length === 0) {
-        if (dayLoad === 'pending') {
-          const addon = locationAddonHtml();
-          if (addon) {
-            panel.insertAdjacentHTML('beforeend', addon);
-            wireLocationAddonListeners();
-          }
-          return;
-        }
-        if (dayLoad === 'ready') {
-          if (locationLoad === 'pending') {
-            return;
-          }
-          if (locationLoad === 'error') {
-            panel.innerHTML = `<p data-location-notice="true">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.location.for.this.day.couldn.t')}</p>`;
-            return;
-          }
-          if (locationLoad === 'ready') {
-            if (locationSegments.length === 0) {
-              panel.innerHTML = window.SurfaceState.empty({
-                icon: window.ConveyIcons.svg('calendar-days'),
-                heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.nothing.here'),
-                desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.no.observations.were.found.for.this')
-              });
-            } else {
-              panel.innerHTML = locationAddonHtml();
-              wireLocationAddonListeners();
-            }
-            return;
-          }
-        }
-      }
-
-      renderDayImports(glanceHtml, importsChanged);
-      const addon = locationAddonHtml();
-      if (addon) {
-        panel.insertAdjacentHTML('beforeend', addon);
-        wireLocationAddonListeners();
-      }
-    }
-
-    // The day builds the initial range. Resolve a location link only once
-    // both lists have settled, so that range cannot overwrite its selection.
+    // Resolve a location link once the day inventory has settled.
     function restoreLocationLink() {
       if (dayLoad !== 'ready' || locationLoad === 'pending' || selectedSegment) return;
       const { segKey } = hashLocation();
@@ -11116,53 +9726,22 @@
       const stream = new URLSearchParams(window.location.search).get('stream');
       const matches = locationSegments.filter(s => s.key === segKey && (!stream || s.stream === stream));
       if (matches.length === 1) {
-        selectLocationSegment(matches[0], false, { recenter: !browser });
-      } else if (!matches.length && (stream || browser)) {
+        selectLocationSegment(matches[0], false);
+      } else if (!matches.length) {
         showSegmentInTrash(stream, segKey);
       }
     }
 
-    function loadLocationData() {
-      if (browser) return;
-      locationLoad = 'pending';
-      return dayRead(`/app/transcripts/api/location/${day}`)
-        .catch(err => {
-          console.error('transcripts: location data load failed:', err);
-          return null;
-        })
-        .then(data => {
-          if (Array.isArray(data?.segments)) {
-            locationSegments = data.segments;
-            locationLoad = 'ready';
-          } else {
-            locationSegments = [];
-            locationLoad = 'error';
-          }
-          refreshUnselectedLocation(null);
-          restoreLocationLink();
-          putPicksBack();
-          browser?.sync('location');
-        });
-    }
-
-    function resizeOverviewIndicators() {
-      document.querySelectorAll('.tr-seg, .tr-body-event').forEach(el => {
-        const start = Number(el.dataset.startMinute);
-        const end = Number(el.dataset.endMinute);
-        el.style.top = y(start) + 'px';
-        el.style.height = Math.max(el.classList.contains('tr-body-event') ? 4 : 2, y(end) - y(start)) + 'px';
-      });
-    }
-
-    // Both navigators use the same day inventory and evidence reader. The
-    // browser never needs to open a recording to find out what kind it is.
+    // Memories uses the day inventory and evidence reader without opening a
+    // recording just to find out what kind it is.
     function browseKind(seg) {
       if (seg.locationRow) return 'location';
       if (isFolderSegment(seg)) return 'folder';
       if (seg.visual?.kind === 'screenshot' || isShotMoment(seg)) return 'screenshots';
       if (isPhotoSegment(seg) && (seg.visual || !seg.timing || seg.types?.includes('image'))) return 'image';
-      if (desktopActivityOnlySegments([seg]).length) return 'desktop activity';
-      if (!seg.types?.length && !isWrittenOrUnplaced(seg) && !isGlowSegment(seg)) return 'unknown';
+      const types = seg.types || [];
+      if (types.includes('desktop_activity') && !types.includes('audio') && !types.includes('screen')) return 'desktop activity';
+      if (!types.length && !isWrittenOrUnplaced(seg) && !isGlowSegment(seg)) return 'unknown';
       return pillKind(seg);
     }
     function browseLabel(seg) {
@@ -11174,7 +9753,7 @@
       if (!device) return segmentTypeLabel(type);
       return shouldOmitStreamType(seg.stream, type) ? device : device + ' · ' + segmentTypeLabel(type);
     }
-    const browser = ctx.route.view === 'memories' ? window.TranscriptBrowser.mount(ctx, {
+    const browser = window.TranscriptBrowser.mount(ctx, {
       place: ctx.place?.list || null,
       state: () => ({
         day, dayLoad, locationLoad, range, today: day === journalToday(), revision: browserRevision, selected: selectedSegment, picking: segPick.on,
@@ -11226,8 +9805,7 @@
       sourceAccount: source => source.includes('@', 1) ? source.slice(source.indexOf('@', 1)) : '',
       sourceLabel: source => source === '@body' ? window.JournalI18n.render('journal.window.transcripts.browse.body') : humanizeStreamName(source.split('@')[0]),
       retryLocation() {
-        loadLocationData();
-        browser.sync('location');
+        loadDayData();
       },
       openBody(event, pressed) {
         openBodyWindowFromIso(event.start, event.end,
@@ -11305,37 +9883,20 @@
         label: () => STRETCH_COPY.button,
         open: (start, end) => showStretchDialog({ start, end }),
       },
-    }) : null;
-    browser?.sync('history');
+    });
+    browser.sync('history');
     // What had no answer is asked for again once the journal answers.
     ctx.onReturn(() => {
       if (refused) return;
-      browser?.again();
+      browser.again();
       return Promise.all([
-        locationLoad === 'error' && loadLocationData(),
         trashLink?.failed && showSegmentInTrash(trashLink.stream, trashLink.key),
         named && selectedSegment && segmentAgain?.(),
       ]);
     });
 
     function initTranscripts() {
-      // Resize observers
-      new ResizeObserver(() => {
-        if (browser || dayLoad === 'pending') return;
-        height = timeline.clientHeight - DAY_PADDING;
-        ppm = height / (timelineEnd - timelineStart);
-        buildGrid();
-        resizeOverviewIndicators();
-        renderTimeline();
-        if (updateNowPosition) updateNowPosition();
-      }).observe(timeline);
-
-      new ResizeObserver(() => {
-        if (!browser && dayLoad !== 'pending') updateZoom();
-      }).observe(zoom);
-
       loadDayData();
-      loadLocationData();
 
       // Popstate and a later hashchange share this restore, and an in-flight load
       // of the same segment and tab is already that page. The activeTab == null guard
@@ -11343,21 +9904,16 @@
       function restoreHistoryLocation() {
         closeOpenImageModal?.();
         // Back leaves what a delete dialog was asking about.
-        if (browser && deleteSegmentModal.style.display !== 'none') closeDeleteSegmentModal(false);
-        if (browser && segPick.on) setSegPickMode(false);
+        if (deleteSegmentModal.style.display !== 'none') closeDeleteSegmentModal(false);
+        if (segPick.on) setSegPickMode(false);
         if (bodyPanel.classList.contains('visible')) closeBodyPanel();
         restoreHistorySelection();
         // Reconcile the address against the incoming stream, even when two
         // devices share the same fragment and there is no hashchange.
-        browser?.sync('history');
+        browser.sync('history');
       }
 
       function restoreHistorySelection() {
-        const show = readShow();
-        if (show !== showFilter) {
-          showFilter = show;
-          applyShow();
-        }
         const { segKey, tab: tabIdFromHash, moment } = hashLocation();
         if (!segKey) {
           currentSegmentAbort?.abort();
@@ -11422,9 +9978,9 @@
     initTranscripts();
 
     // A day step: the page stays and shows another day. Everything that belongs
-    // to the old day goes (its reads, its selection, its timeline, the now line,
-    // the analyze poller); what belongs to the journal stays (known voices and
-    // people, the calendar the date picker read).
+    // to the old day goes (its reads, its selection, the tick, the analyze
+    // poller); what belongs to the journal stays (known voices and people, the
+    // calendar the date picker read).
     function changeDay(next, given = null) {
       dayWaits = false;
       dayScope.abort();
@@ -11439,33 +9995,20 @@
       resetSegmentSelection();
       nowTimer?.();
       nowTimer = null;
-      updateNowPosition = null;
-      timeline.querySelectorAll('.tr-now-marker').forEach(marker => marker.remove());
       todayRead = null;
       drawnDayShape = '';
       day = next;
-      showFilter = readShow();
       browserGroups = [];
       allSegments = [];
-      socialDayFilter = 'all';
       locationSegments = [];
       locationLoad = 'pending';
-      locationSectionExpanded = false;
       dayBodyWindow = null;
-      segmentsLane.innerHTML = '';
-      bodyEventsLane.innerHTML = '';
-      zoomSegments.innerHTML = '';
-      renderStreamHeads([]);
-      segmentPicker.innerHTML = `<option value="">${window.JournalI18n.renderHtml('journal.window.transcripts.option.label.choose.a.segment')}</option>`;
-      segmentPicker.disabled = true;
       renderDayZones(null);
       renderDayWaitingSpeech(null);
-      renderLegend();
       renderLatest();
       window.DateNav?.setDay?.(next);
-      browser?.sync('history');
+      browser.sync('history');
       loadDayData(given);
-      loadLocationData();
     }
 
     // Keyboard navigation for segment stepping
@@ -11485,14 +10028,14 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
       if (document.getElementById('trImageModal')) return;
       if (deleteSegmentModal.style.display !== 'none') return;
-      if (browser && document.querySelector('.tr-b-dialog[open]')) return;
-      if (browser && e.key === 'Escape' && segPick.on) {
+      if (document.querySelector('.tr-b-dialog[open]')) return;
+      if (e.key === 'Escape' && segPick.on) {
         e.preventDefault();
         setSegPickMode(false);
         browser.focusFoot();
         return;
       }
-      if (browser && e.key === 'Escape' && selectedSegment) {
+      if (e.key === 'Escape' && selectedSegment) {
         e.preventDefault();
         browser.back();
         return;
@@ -11514,6 +10057,8 @@
       stopAllAudioIn(panel);
     });
     ctx.onDispose(() => {
+      dayScope.abort();
+      dayEpoch += 1;
       if (currentSegmentAbort) currentSegmentAbort.abort();
       closeOpenImageModal?.();
       closeSpeakerPicker({ restoreFocus: false });
@@ -11537,67 +10082,6 @@
       event.preventDefault();
       performAnalyzeNow(button, button.dataset.modality);
     });
-
-    // Click on timeline to set range
-    timeline.addEventListener('click', (e) => {
-      if (e.target.closest('.tr-sel')) return;
-      const box = timeline.getBoundingClientRect();
-      const py = e.clientY - box.top - HEADER_HEIGHT;
-      let mid = snap(mFromY(py));
-      let start = Math.max(timelineStart, Math.min(timelineEnd - DEFAULT_LEN, mid - DEFAULT_LEN / 2));
-      start = snap(start);
-      range = { start, end: snap(start + DEFAULT_LEN) };
-      renderTimeline();
-      updateZoom();
-    });
-
-    // Drag handlers for main selection
-    function onPointerMove(ev) {
-      if (!drag) return;
-      ev.preventDefault();
-      const dy = ev.clientY - drag.y0;
-      const dMin = Math.round((dy / ppm) / STEP) * STEP;
-
-      if (drag.mode === 'move') {
-        const len = drag.r0.end - drag.r0.start;
-        let s = drag.r0.start + dMin;
-        s = Math.max(timelineStart, Math.min(timelineEnd - len, s));
-        s = snap(s);
-        range = { start: s, end: snap(s + len) };
-      } else if (drag.mode === 'start') {
-        let s = drag.r0.start + dMin;
-        s = Math.max(timelineStart, Math.min(drag.r0.end - MIN_LEN, s));
-        range = { start: snap(s), end: snap(drag.r0.end) };
-      } else if (drag.mode === 'end') {
-        let e = drag.r0.end + dMin;
-        e = Math.min(timelineEnd, Math.max(drag.r0.start + MIN_LEN, e));
-        range = { start: snap(drag.r0.start), end: snap(e) };
-      }
-      renderTimeline();
-      updateZoom();
-    }
-
-    function onPointerUp() {
-      drag = null;
-      ctx.bodyClass('tr-dragging', false);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-    }
-
-    function beginDrag(mode) {
-      return (ev) => {
-        ev.stopPropagation();
-        ev.preventDefault();
-        ctx.bodyClass('tr-dragging', true);
-        drag = { mode, y0: ev.clientY, r0: { ...range } };
-        ctx.on(window, 'pointermove', onPointerMove);
-        ctx.on(window, 'pointerup', onPointerUp);
-      };
-    }
-
-    sel.addEventListener('pointerdown', beginDrag('move'));
-    sel.querySelector('[data-handle="start"]').addEventListener('pointerdown', beginDrag('start'));
-    sel.querySelector('[data-handle="end"]').addEventListener('pointerdown', beginDrag('end'));
 
     function getMonitorPosition(monitor) {
       if (!monitor) return null;
@@ -11795,7 +10279,7 @@
 
     // The day's list says which entries hold a location, and so does the read of
     // the one that is open.
-    const holdsLocation = seg => Boolean((browser && seg.holds_location) || (isOpenSegment(seg) && segmentData?.holds_location));
+    const holdsLocation = seg => Boolean(seg.holds_location || (isOpenSegment(seg) && segmentData?.holds_location));
 
     function segmentParts(segs, holdsLoc) {
       const recorded = segs.filter(seg => !seg.locationRow);
@@ -12024,7 +10508,7 @@
     // moved on by the owner.
     function focusLeft() {
       const at = document.activeElement;
-      return !at || at === document.body || deleteSegmentModal.contains(at) || pickPanel.contains(at);
+      return !at || at === document.body || deleteSegmentModal.contains(at);
     }
 
     function showDeleteSegmentModal(segs = selectedSegment ? [selectedSegment] : null) {
@@ -12098,12 +10582,7 @@
         closeDeleteSegmentModal(false);
         await performStretchDelete(asked, erase, backups);
         if (!stillOn(segDay)) return;
-        if (browser) {
-          if (focusLeft()) browser.focusTime();
-          return;
-        }
-        if (stretchButton) stretchButton.dataset.focusOnShow = '1';
-        syncStretchButton();
+        if (focusLeft()) browser.focusTime();
         return;
       }
       const segs = deleteDialogSegs;
@@ -12200,7 +10679,6 @@
     const STRETCH_MAX_DAYS = 31;
 
     let stretchDialog = null;
-    const stretchButton = document.getElementById('trStretchBtn');
 
     // A wall time `YYYY-MM-DDTHH:MM[:SS]` as a Date on the browser's clock that
     // reads the same digits, for formatting only.
@@ -12274,7 +10752,7 @@
     function showStretchDialog(over = range) {
       stretchDialog = {
         from: minutesWall(day, over.start),
-        to: browser && over.end === 1440 ? minutesWall(dayAfter(day), 0) : minutesWall(day, over.end),
+        to: over.end === 1440 ? minutesWall(dayAfter(day), 0) : minutesWall(day, over.end),
         plan: null,
         planFor: null,
         state: 'checking',
@@ -12284,7 +10762,7 @@
       };
       deleteDialogSegs = null;
       renderDeleteStep('move');
-      deleteModalReturnFocus = browser ? document.activeElement : stretchButton || document.activeElement;
+      deleteModalReturnFocus = document.activeElement;
       deleteModalPrevOverflow = document.body.style.overflow;
       deleteSegmentModal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
@@ -12513,16 +10991,9 @@
     // The day's lists read again: what the stretch took has left them.
     function reloadAfterStretch(segDay) {
       if (!stillOn(segDay)) return;
-      if (browser) {
-        // Only the day says what a stretch took, so what is open stays unless
-        // it went, and a day that can't be read says so.
-        readDayAgain(true, loadDayData);
-        return;
-      }
-      if (selectedSegment) clearSegmentSelection();
-      loadDayData();
-      loadLocationData();
-      refreshSegmentIndicators();
+      // Only the day says what a stretch took, so what is open stays unless
+      // it went, and a day that can't be read says so.
+      readDayAgain(true, loadDayData);
     }
 
     // Send what the owner typed: the journal plans again at confirm, and the
@@ -12590,20 +11061,13 @@
       allSegments = allSegments.filter(keep);
       locationSegments = locationSegments.filter(keep);
       trashLink = { stream: seg.stream, key: seg.key, trash };
-      if (browser) {
-        browser.sync('receipt');
-      } else {
-        buildZoomSegments();
-        refreshSegmentIndicators();
-        panel.innerHTML = segmentInTrashHtml(trash);
-        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
-      }
+      browser.sync('receipt');
     }
 
     async function showSegmentInTrash(stream, key) {
       const link = { stream, key, pending: !!stream };
       trashLink = link;
-      browser?.sync('receipt');
+      browser.sync('receipt');
       if (!stream) return;
       try {
         const data = await dayRead(`/app/transcripts/api/segment/${day}/${encodeURIComponent(stream)}/${encodeURIComponent(key)}`);
@@ -12613,12 +11077,7 @@
       }
       if (link !== trashLink || selectedSegment) return;
       link.pending = false;
-      if (browser) {
-        browser.sync('receipt');
-      } else if (link.trash) {
-        panel.innerHTML = segmentInTrashHtml(link.trash);
-        panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
-      }
+      browser.sync('receipt');
     }
 
     // A segment the page was opened at that waits in the trash.
@@ -12635,55 +11094,6 @@
         desc,
         action: `<button type="button" class="btn-secondary" data-open-trash>${label.innerHTML}</button>`,
       });
-    }
-
-    if (stretchButton) {
-      const label = stretchButton.querySelector('[data-stretch-label]');
-      if (label) label.textContent = STRETCH_COPY.button;
-      const icon = stretchButton.querySelector('[data-stretch-icon]');
-      if (icon && window.ConveyIcons) icon.innerHTML = window.ConveyIcons.svg('trash-2');
-      stretchButton.addEventListener('click', () => showStretchDialog());
-      syncStretchButton();
-    }
-
-    // Shown once the day has loaded, on a day with anything listed.
-    // Called from the day's load, which can run before this block does, so it
-    // reads nothing declared here.
-    function syncStretchButton() {
-      const button = document.getElementById('trStretchBtn');
-      if (!button) return;
-      const shown = dayLoad === 'ready' && (allSegments.length > 0 || locationSegments.length > 0);
-      button.hidden = !shown;
-      // After a stretch delete, focus returns here once the reloaded day shows it.
-      if (shown && button.dataset.focusOnShow) {
-        delete button.dataset.focusOnShow;
-        if (focusLeft()) button.focus();
-      }
-      if (day) {
-        const label = window.JournalI18n.render('journal.window.transcripts.stretch.delete.start.label', [
-          ['day', window.JournalI18n.dateInSentence(window.JournalFormat.day(day))],
-        ]);
-        button.setAttribute('aria-label', label);
-      }
-    }
-
-    function sortSegmentsByKey() {
-      allSegments.sort((a, b) => a.key.localeCompare(b.key));
-    }
-
-    function refreshSegmentIndicators() {
-      return dayFetch(`/app/transcripts/api/ranges/${day}`)
-        .then(r => r.ok ? r.json() : Promise.reject(window.JournalI18n.render('journal.window.transcripts.window.explanation.failed.to.fetch.ranges')))
-        .then(data => {
-          drawDayIndicators(data, allSegments);
-          dimLeftOut();
-          renderBodyEvents(dayBodyWindow);
-          renderLegend();
-          renderLatest();
-        })
-        .catch(() => {
-          // Range indicators may be stale, but the main segment state is already updated.
-        });
     }
 
     function trashReceipt(kind, fill = {}, buttons = []) {
@@ -12735,23 +11145,7 @@
     }
 
     function dropDeletedSegment(seg) {
-      if (browser) {
-        dropFromBrowser([seg]);
-        return;
-      }
-      const wasOpen = isOpenSegment(seg);
-      if (seg.locationRow) {
-        locationSegments = locationSegments.filter(s => s.key !== seg.key || s.stream !== seg.stream);
-        if (wasOpen) clearSegmentSelection();
-        else refreshUnselectedLocation(null);
-        return;
-      }
-      allSegments = allSegments.filter(s => s.key !== seg.key || s.stream !== seg.stream);
-      dropPicks([seg]);
-      if (wasOpen) clearSegmentSelection();
-      else if (seg.item) refreshUnselectedLocation(null, true);
-      buildZoomSegments();
-      refreshSegmentIndicators();
+      dropFromBrowser([seg]);
     }
 
     function isOpenSegment(seg) {
@@ -12819,7 +11213,7 @@
     async function recoverFromReceipt(trashId, seg, segDay) {
       const result = await recoverFromTrash([trashId], ctx.write, () => listedAgain([seg], segDay));
       if (!result) return;
-      if (result.kind === 'recovered') restoreDeletedSegment(seg, segDay);
+      if (result.kind === 'recovered') await restoreDeletedSegment(seg, segDay);
       trashReceipt(result.kind, {}, result.kind === 'recoverFailed' ? [openTrashButton()] : []);
     }
 
@@ -12827,27 +11221,8 @@
     // moved on to another day, where the same key names a different segment.
     function restoreDeletedSegment(seg, segDay) {
       if (!seg || !stillOn(segDay)) return;
-      if (browser) {
-        readDayAgain();
-        return;
-      }
-      if (seg.locationRow) {
-        if (!locationSegments.some(existing => existing.key === seg.key && existing.stream === seg.stream)) {
-          locationSegments.push(seg);
-          locationSegments.sort((a, b) => a.start.localeCompare(b.start) || a.stream.localeCompare(b.stream) || a.key.localeCompare(b.key));
-        }
-        if (!selectedSegment) {
-          refreshUnselectedLocation(null);
-        }
-        return;
-      }
-      if (!allSegments.some(existing => existing.key === seg.key && existing.stream === seg.stream)) {
-        allSegments.push(seg);
-        sortSegmentsByKey();
-        if (seg.item) refreshUnselectedLocation(null, true);
-      }
-      buildZoomSegments();
-      refreshSegmentIndicators();
+      drawnDayShape = '';
+      return readDayAgain(true);
     }
 
     ctx.global('closeDeleteSegmentModal', closeDeleteSegmentModal);
@@ -12862,7 +11237,6 @@
       selectedSegment = null;
       linkedMoment = null;
       left = null;
-      segmentPicker.value = '';
       segmentData = null;
       currentVideoFiles = {};
       currentImageFiles = {};
@@ -12890,31 +11264,13 @@
       rangeText.textContent = '';
       tabsContainer.innerHTML = '';
       tabsContainer.classList.remove('visible');
+      panel.innerHTML = '';
       clearDamagedNotice();
       warningNotice.classList.remove('visible');
-      refreshUnselectedLocation(window.SurfaceState.empty({
-        icon: window.ConveyIcons.svg('clock'),
-        heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.your.day.at.a.glance'),
-        desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.pick.part.of.the.day.on')
-      }));
-
-      // Clear active state in zoom view
-      zoomSegments.querySelectorAll('.tr-zoom-pill').forEach(pill => {
-        pill.classList.remove('tr-active');
-      });
       updateMomentBar();
     }
 
-    function clearSegmentSelection() {
-      resetSegmentSelection();
-      if (browser) {
-        browser.back();
-        return;
-      }
-      ctx.history.replace(window.location.pathname + (showFilter === 'everything' ? '' : `?show=${showFilter}`));
-    }
-
-    // ----- Select mode: several segments of this range, deleted together -----
+    // ----- Select mode: several segments of this day, deleted together -----
     function segPickRange(seg) {
       if (transactionTime(seg)) return transactionTime(seg);
       if (seg.item && !isDateOnlyImport(seg)) return importItemWhen(seg);
@@ -12935,106 +11291,12 @@
       return ['importing', 'source_importing'].includes(key) ? { message: TRASH_COPY.notes[segPickNoteKey(key, erase)] } : {};
     }
 
-    // One row per segment in this range, in the picker's order: its time and its
-    // stream, and the note a refused one carries.
-    function segPickRow(seg) {
-      const id = segmentChoiceId(seg);
-      const row = deleteDialogElement('label', 'trash-row');
-      const box = document.createElement('input');
-      box.type = 'checkbox';
-      box.checked = segPick.chosen.has(id);
-      box.dataset.pick = id;
-      box.addEventListener('change', () => setSegPicked(seg, box.checked));
-      const body = deleteDialogElement('span', 'trash-row-body');
-      const line = deleteDialogElement('span', 'removal-line');
-      line.append(
-        deleteDialogElement('span', 'removal-what removal-time', segPickRange(seg)),
-        deleteDialogElement('span', 'removal-qual', isGlowSegment(seg) ? glowHeaderTitle(seg) : (importItemLabel(seg) || humanizeStreamName(seg.stream))),
-      );
-      body.append(line);
-      const note = segPick.notes.get(id);
-      if (note) body.append(deleteDialogElement('span', 'tr-pick-note', TRASH_COPY.notes[note] || TRASH_COPY.notes.other));
-      row.append(box, body);
-      return row;
-    }
-
-    function paintSegPickBar() {
-      const count = segPick.chosen.size;
-      pickIdle.hidden = count > 0;
-      pickSome.hidden = count === 0;
-      pickAll.checked = false;
-      pickAllLabel.textContent = TRASH_COPY.selectAll;
-      pickCount.textContent = renderTranscriptCopy(TRASH_COPY.selected, { n: count });
-      pickDelete.textContent = TRASH_COPY.delete;
-      pickDoneIdle.textContent = TRASH_COPY.done;
-      pickDoneSome.textContent = TRASH_COPY.done;
-    }
-
-    // Runs with every rebuild of the detail column. Moving the window keeps the
-    // chosen segments still in the range and drops the rest.
-    function renderSegPick(filtered) {
-      if (browser) return;
-      selectBtn.textContent = TRASH_COPY.select;
-      selectBtn.hidden = filtered.length === 0;
-      if (!segPick.on) return;
-      const inRange = new Set(filtered.map(segmentChoiceId));
-      [...segPick.chosen.keys()].forEach((id) => {
-        if (!inRange.has(id)) {
-          segPick.chosen.delete(id);
-          segPick.notes.delete(id);
-        }
-      });
-      pickList.replaceChildren(...filtered.map(segPickRow));
-      paintSegPickBar();
-    }
-
-    function setSegsPicked(segs, picked) {
-      const focused = railFocus();
-      const targetPicked = Boolean(picked);
-      for (const seg of segs) {
-        const id = segmentChoiceId(seg);
-        const wasPicked = segPick.chosen.has(id);
-        if (targetPicked) segPick.chosen.set(id, seg);
-        else segPick.chosen.delete(id);
-        if (wasPicked !== targetPicked) {
-          segPick.notes.delete(id);
-        }
-      }
-      buildZoomSegments();
-      restoreRailFocus(focused);
-    }
-
-    function setSegPicked(seg, picked) {
-      setSegsPicked([seg], picked);
-    }
-
-    function toggleSegPick(seg) {
-      setSegPicked(seg, !segPick.chosen.has(segmentChoiceId(seg)));
-    }
-
     function setSegPickMode(on) {
       segPick.on = on;
       segPick.chosen.clear();
       segPick.notes.clear();
-      if (browser) {
-        browser.sync('pick');
-        settleDay();
-        return;
-      }
-      contentEl.classList.toggle('tr-picking', on);
-      pickPanel.hidden = !on;
-      if (!on) pickList.replaceChildren();
-      buildZoomSegments();
-    }
-
-    function enterSegPick() {
-      setSegPickMode(true);
-      pickBar.focus();
-    }
-
-    function exitSegPick() {
-      setSegPickMode(false);
-      selectBtn.focus();
+      browser.sync('pick');
+      settleDay();
     }
 
     // What a delete took is no longer chosen, and select mode ends with the last
@@ -13043,12 +11305,10 @@
       const took = segs.map(segmentChoiceId).filter((id) => segPick.chosen.delete(id));
       took.forEach((id) => segPick.notes.delete(id));
       // A day read meanwhile may have taken the last of them already.
-      if (segPick.chosen.size || !(took.length || (browser && segPick.on))) return;
+      if (segPick.chosen.size || !(took.length || segPick.on)) return;
       const left = focusLeft();
       setSegPickMode(false);
-      if (!left) return;
-      if (browser) browser.focusFoot();
-      else selectBtn.focus();
+      if (left) browser.focusFoot();
     }
 
     // What a delete left says why, if it is still chosen.
@@ -13057,12 +11317,7 @@
         const id = segmentChoiceId(seg);
         if (segPick.chosen.has(id)) segPick.notes.set(id, segPickNoteKey(key, erase));
       });
-      if (browser) browser.sync('pick');
-      else buildZoomSegments();
-    }
-
-    function chosenSegments() {
-      return filterSegmentsInRange().filter((seg) => segPick.chosen.has(segmentChoiceId(seg)));
+      browser.sync('pick');
     }
 
     // The size is the sum only when every chosen segment's size is known, and
@@ -13182,20 +11437,10 @@
       const done = answer.done.map((entry) => ({ seg: find(entry.segment), entry })).filter((item) => item.seg);
       const failed = answer.failed.map((entry) => ({ seg: find(entry.segment), key: entry.key })).filter((item) => item.seg);
 
-      // What moved leaves the timeline, the detail column and the list at once.
+      // What moved leaves Memories at once.
       if (stillOn(segDay)) {
-        if (browser) {
-          if (done.length) dropFromBrowser(done.map(({ seg }) => seg));
-          notePicks(failed, erase);
-        } else {
-          const gone = new Set(done.map(({ seg }) => segmentChoiceId(seg)));
-          allSegments = allSegments.filter((seg) => !gone.has(segmentChoiceId(seg)));
-          dropPicks(done.map(({ seg }) => seg));
-          if (done.some(({ seg }) => isOpenSegment(seg))) clearSegmentSelection();
-          else if (done.some(({ seg }) => seg.item)) refreshUnselectedLocation(null, true);
-          notePicks(failed, erase);
-          refreshSegmentIndicators();
-        }
+        if (done.length) dropFromBrowser(done.map(({ seg }) => seg));
+        notePicks(failed, erase);
       }
 
       const k = failed.length;
@@ -13242,8 +11487,10 @@
         return;
       }
       const back = moved.filter(({ entry }) => result.back.includes(entry.trash.id));
-      if (!browser) back.forEach(({ seg }) => restoreDeletedSegment(seg, segDay));
-      else if (back.length && stillOn(segDay)) readDayAgain();
+      if (back.length && stillOn(segDay)) {
+        drawnDayShape = '';
+        await readDayAgain(true);
+      }
       if (back.length && back.length === ids.length) {
         if (one) trashReceipt('recovered');
         else setTrashReceipt(R.recovered, { n: ids.length }, [], { settled: true, icon: 'undo-2' });
@@ -13256,20 +11503,6 @@
         setTrashReceipt(R.recoverFailed, {}, [openTrashButton()]);
       }
     }
-
-    selectBtn.addEventListener('click', enterSegPick);
-    pickDoneIdle.addEventListener('click', exitSegPick);
-    pickDoneSome.addEventListener('click', exitSegPick);
-    pickAll.addEventListener('change', () => {
-      filterSegmentsInRange().forEach((seg) => segPick.chosen.set(segmentChoiceId(seg), seg));
-      buildZoomSegments();
-      // The strip just swapped away the control that had focus.
-      pickDelete.focus();
-    });
-    pickDelete.addEventListener('click', () => {
-      const segs = chosenSegments();
-      if (segs.length) showDeleteSegmentModal(segs);
-    });
 
     // Delete segment handler
     deleteBtn.addEventListener('click', () => {
