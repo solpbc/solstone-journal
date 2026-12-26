@@ -23487,6 +23487,8 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = ดำเนินการไม่สำเร็จ ทำอีกครั้งเมื่อเชื่อมต่อกับ journal ของคุณแล้ว
 
+m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e706167652e6f766572 = that didn't go through, and this page can't save anymore. copy anything you want to keep, then open the page again.
+
 m6a6f75726e616c2e77696e646f772e7368617265642e636f6e736f6c652e6c696e6b2e6d6573736167652e636f756e74 = { $i18nCategory ->
    *[other] ข้อความระบบ ({ $count })
 }

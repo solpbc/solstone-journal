@@ -194036,6 +194036,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.shared.change.page.over",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e706167652e6f766572",
+      "namespace": "journal.window.shared.change.page",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.shared.console.link.message.count",
       "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e636f6e736f6c652e6c696e6b2e6d6573736167652e636f756e74",
       "namespace": "journal.window.shared.console.link.message",
