@@ -809,8 +809,7 @@
           const answer = events?.linkLost?.() ? 'unread' : await lock.sameForReads();
           const stopped = signals.find((signal) => signal.aborted);
           if (stopped) throw reasonOf(stopped);
-          const nameless = answer === 'nameless' || (answer === 'unproved' && lock.nameless);
-          if (answer === 'same' || (nameless && fresh(how))) {
+          if (answer === 'same' || (['nameless', 'unnamed'].includes(answer) && fresh(how))) {
             on = stream;
             return;
           }

@@ -6071,6 +6071,9 @@ module.exports = async function settingsContractCases(crateDir) {
         const p = await keptPage('/app/settings/#profile');
         await nameOut(p);
         if (!typing) await waited(p);
+        const resumes = [];
+        const { apiJson } = p.window;
+        p.window.apiJson = (url, options) => { if (options?.method === 'PUT') resumes.push(!!options.resumes); return apiJson(url, options); };
         if (going === 'hidden') { p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' }); } else p.window.fire({ type: going, persisted: true });
         assert.deepStrictEqual(sentNames(p), ['first', 'first and more'], going);
         assert.strictEqual(p.journal.sent[1].keepalive, true);
@@ -6081,6 +6084,8 @@ module.exports = async function settingsContractCases(crateDir) {
         p.journal.late.reverse().forEach((answer) => answer());
         await settle();
         assert.strictEqual(p.journal.kept.config.identity.name, 'first and more');
+        // Saved on the way out already, so nothing is told when this one can't go.
+        assert.deepStrictEqual(resumes, [false, true], `${going}, ${typing ? 'typing' : 'waiting'}`);
         p.leave();
       }
     }

@@ -86,6 +86,7 @@
   // ---- one move
 
   const openStream = () => window.appEvents.openStream?.() || null;
+  const openings = () => window.appEvents.openings?.() || 0;
 
   function attemptable(held) {
     if (held.signal.aborted) return Promise.reject(held.signal.reason);
@@ -134,6 +135,7 @@
       const controller = window.SolStore.createAbort();
       const end = () => controller.abort();
       const on = openStream();
+      const opened = openings();
       let lost = false;
       held.signal.addEventListener('abort', end, { once: true });
       const stopLink = window.appEvents.onLink((gone) => {
@@ -150,7 +152,7 @@
         // The stream broke while it was out, so another journal can have given it.
         // Once this one has said it is there, it is asked again.
         await ready(held);
-        if (!on && !openStream()) return answer;
+        if (!on && !openStream() && opened === openings()) return answer;
         broken += 1;
         if (broken === MAX_BROKEN) throw new Error('The stream broke each time it was asked');
       } catch (error) {

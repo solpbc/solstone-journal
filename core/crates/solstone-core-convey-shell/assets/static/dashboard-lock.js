@@ -550,6 +550,12 @@
   // `own`: nothing could have come between the page and its journal by then.
   const openNow = () => window.appEvents?.openStream?.() || null;
   const openings = () => window.appEvents?.openings?.() || 0;
+  // The page's journal had no name, its stream has broken since, and the one that
+  // answers on the stream that is open has none either.
+  const unnamedHere = () => {
+    const stream = openNow();
+    return unproved && journalName === 'unmarked' && !!stream && stream === heardOn;
+  };
   function answeredBy(name, on, own) {
     if (!name) return;
     const stream = openNow();
@@ -610,10 +616,17 @@
   // 'nameless' when neither has one and no stream is open to tie the two together.
   // 'unproved' when it never had one and the stream has broken since, so nothing can
   // tell it from another. 'other' when this page is on its way out.
-  async function sameJournal() {
+  async function sameJournal(forRead = false) {
     const heard = journalName !== null;
     const answer = await whoAnswers();
     if (left) return 'other';
+    // What is asked for afresh still goes to a journal without a name, as long as it
+    // is one that answers now: 'unnamed'.
+    if (forRead && unproved && journalName === 'unmarked') {
+      if (!answer?.name) return 'unread';
+      if (answer.late) return 'late';
+      return answer.name === 'unmarked' ? 'unnamed' : 'unproved';
+    }
     if (unproved) return 'unproved';
     if (!answer?.name) return 'unread';
     if (answer.late) return 'late';
@@ -639,14 +652,14 @@
     if (stream && pending && pendingOn === stream) {
       await pending;
       if (left) return 'other';
-      if (unproved) return 'unproved';
+      if (unproved) return unnamedHere() ? 'unnamed' : 'unproved';
       if (stream !== openNow()) return 'late';
       return stream === heardOn ? 'same' : 'unread';
     }
     const mine = line;
     mine.next ??= Promise.resolve(mine.out).then(() => {
       mine.next = null;
-      mine.out = sameJournal();
+      mine.out = sameJournal(true);
       return mine.out;
     });
     return mine.next;
@@ -1064,9 +1077,9 @@
       const stream = openNow();
       return !left && !unproved && (window.appEvents?.unbroken?.() !== false || (!!stream && stream === heardOn));
     },
-    // It never had a name, and the stream has broken since. The last to answer had none
-    // either, so nothing will tell the two apart.
-    get nameless() { return unproved && journalName === 'unmarked'; },
+    // Neither the page's journal nor the one on the stream that is open has a name, so
+    // nothing will tell the two apart. On any other stream, or none, it is asked.
+    get nameless() { return unnamedHere(); },
     // The last to answer has a name, and can be another than the page's.
     get doubtful() { return unproved && journalName !== 'unmarked'; },
     startOver,

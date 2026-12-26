@@ -6771,7 +6771,7 @@ async function sendSave(save, how) {
     ...(keepalive && { keepalive }),
     // The page was going and the value went already. This one only makes sure it
     // lands last, so the shell doesn't tell the owner when it can't go.
-    ...(save.direct && !keepalive && { resumes: true }),
+    ...(save.direct && { resumes: true }),
   });
   const done = result => {
     const newest = fieldSending.get(field) === save.sending;

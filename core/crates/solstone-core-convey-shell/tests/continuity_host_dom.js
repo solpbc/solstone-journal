@@ -1329,6 +1329,43 @@ test('sent: a name said before a stream that came and went meanwhile sends nothi
   }
 });
 
+test('sent: nothing goes from a journal without a name to one that has a name, however often the stream broke', async () => {
+  for (const [who, bodies, reads] of [['two', [], 0], ['unmarked', ['typed', 'again'], 1]]) {
+    for (const by of ['apiJson', 'fetch']) {
+      const why = `${who}, ${by}`;
+      const page = await pageOf('unmarked');
+      const lock = page.window.solDashboardLock;
+      page.window.solMoves = { changeStopped() {} };
+      // What is typed keeps the page.
+      page.window.solPlaces = { holdPage: () => () => {} };
+      const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+      const sent = () => page.calls.filter((call) => call.method === 'POST').map((call) => call.url.split('?')[1]);
+      const cut = async () => { page.sources.at(-1).readyState = 0; page.sources.at(-1).onerror({}); await flush(); };
+      await cut();
+      await reopen(page);
+      await flush();
+      assert.deepStrictEqual([lock.proven, lock.nameless], [false, true], `${why}: it came back without a name`);
+      await cut();
+      assert.strictEqual(lock.nameless, false, `${why}: nothing says who answers now`);
+      page.policyAnswers = false;
+      page.policy.journal_id = who;
+      const answerAll = async () => {
+        for (let n = 0; n < 8; n += 1) { names().forEach((call) => call.respond(200, JSON.stringify(page.policy))); await page.clock.advance(100); }
+      };
+      settledState(page.window[by](`${TYPED}?typed`, { method: 'POST', body: '1' }));
+      settledState(page.window[by](WORDS));
+      await flush();
+      assert.deepStrictEqual([sent(), page.of(WORDS).length], [[], 0], `${why}: it asks first`);
+      await answerAll();
+      assert.deepStrictEqual([sent(), page.of(WORDS).length], [bodies.slice(0, 1), reads], why);
+      await reopen(page);
+      settledState(page.window[by](`${TYPED}?again`, { method: 'POST', body: '1' }));
+      await answerAll();
+      assert.deepStrictEqual(sent(), bodies, `${why}: on a new stream too`);
+    }
+  }
+});
+
 test('changes: a question that hangs holds none back in a journal without a name either', async () => {
   const page = await pageOf('unmarked');
   let told = 0;
