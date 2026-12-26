@@ -98,7 +98,7 @@ pub struct Runtime {
 #[serde(deny_unknown_fields)]
 pub struct Archive {
     pub filename: String,
-    pub url: String,
+    pub url: Option<String>,
     pub sha256: String,
 }
 
@@ -341,6 +341,14 @@ impl Recipe {
         if recipe.schema_version != 1 || recipe.protocol_version != 1 {
             return Err("unsupported screen OCR recipe schema".into());
         }
+        for spec in TARGETS {
+            let archive = recipe
+                .runtime_archive(spec.id)
+                .ok_or("missing runtime archive")?;
+            if archive.url.is_some() == (spec.os == "windows") {
+                return Err(format!("invalid runtime archive origin for {}", spec.id));
+            }
+        }
         Ok(recipe)
     }
 
@@ -411,8 +419,18 @@ pub fn acquire_with(
             &recipe.models.dictionary.source_sha256,
             DICTIONARY_SOURCE,
         ),
-        (&archive.url, &archive.sha256, archive.filename.as_str()),
     ];
+    if let Some(url) = &archive.url {
+        inputs.push((url, &archive.sha256, archive.filename.as_str()));
+    } else if !fs::read(cache.join(&archive.filename))
+        .is_ok_and(|bytes| sha256_hex(&bytes) == archive.sha256)
+    {
+        return Err(format!(
+            "{target}: place the pinned telemetry-off build {} in {} (see SOURCE-DIRECTIONS.md)",
+            archive.filename,
+            cache.display()
+        ));
+    }
     fs::create_dir_all(cache).map_err(|error| error.to_string())?;
     for (url, expected, name) in inputs.drain(..) {
         let path = cache.join(name);
@@ -435,7 +453,9 @@ pub fn acquire_from_repo(repo: &Path, target: &str, cache: &Path) -> Result<(), 
     let target_cache = cache.join(target);
     acquire_with(&recipe, target, &target_cache, |url| {
         let pin = Recipe::load(&recipe)?;
-        let archive = pin.runtime_archive(target).filter(|item| item.url == url);
+        let archive = pin
+            .runtime_archive(target)
+            .filter(|item| item.url.as_deref() == Some(url));
         let (sha, size) = if let Some(archive) = archive {
             (&archive.sha256, None)
         } else if pin.models.detector.url == url {
@@ -568,6 +588,23 @@ pub fn stage_bundle(
                 .map_err(|_| "screen OCR runtime dependency missing")
         })
         .transpose()?;
+    if spec.os == "windows" {
+        // TraceLogging encodes the Microsoft telemetry group GUID in Windows byte order.
+        // Environment creation can write an event before the helper can opt out.
+        const GROUP: [u8; 16] = [
+            0x1a, 0x73, 0x50, 0x4f, 0xcf, 0x89, 0x82, 0x47, 0xb3, 0xe0, 0xdc, 0xe8, 0xc9, 0x04,
+            0x76, 0xba,
+        ];
+        for (name, dll) in std::iter::once((spec.runtime_member, runtime))
+            .chain(spec.dependency_member.zip(dependency))
+        {
+            if dll.windows(GROUP.len()).any(|bytes| bytes == GROUP) {
+                return Err(format!(
+                    "screen OCR {name} contains the Microsoft telemetry group"
+                ));
+            }
+        }
+    }
     let license = crate::zip::member(&members, "onnxruntime/LICENSE")
         .map_err(|_| "screen OCR ORT license missing")?;
     let third_party = crate::zip::member(&members, "onnxruntime/ThirdPartyNotices.txt")
@@ -666,6 +703,7 @@ pub fn stage_bundle(
         "dictionary_source_sha256": sha256_hex(dictionary_yaml),
         "dictionary_sha256": sha256_hex(&dictionary),
         "runtime_archive_url": archive.url,
+        "runtime_archive_filename": archive.filename,
         "runtime_archive_sha256": sha256_hex(wheel),
         "runtime_member": spec.runtime_member,
         "runtime_sha256": sha256_hex(runtime),
@@ -932,31 +970,21 @@ mod tests {
             include_bytes!("../../../screen-ocr-helper/Cargo.lock"),
         )
         .unwrap();
-        let expected = [
-            (
-                "linux-x86_64",
-                "37fd78cee5160c7a43a1730ccb3682ffd880af9c9e80385d625c0c2f8b125809",
-            ),
-            (
-                "linux-aarch64",
-                "ad663106f6eeff3d454f24a786450459d07f30e74863851104fc1b8b3f368127",
-            ),
-            (
-                "macos-arm64",
-                "0ba02a44acb6203040354d9a1f160e3f37a43feac7bb05caa3e0ea545efed505",
-            ),
-            (
-                "windows-x86_64",
-                "73e0165d58ece068c2a8a1c477c90b38e5a8adbbd399fdfdfd4bd79cbc28ff8d",
-            ),
-            (
-                "windows-aarch64",
-                "e51d10d2e2e1e5bbf9b126a0cd9853d3e6c4e21424518dd50160b91471be33dc",
-            ),
-        ];
-        for (target, digest) in expected {
-            assert_eq!(recipe.runtime_archive(target).unwrap().sha256, digest);
-            assert!(target_spec(target).is_some());
+        for (target, expected) in [
+            ("linux-x86_64", &recipe.runtime.linux_x86_64),
+            ("linux-aarch64", &recipe.runtime.linux_aarch64),
+            ("macos-arm64", &recipe.runtime.macos_arm64),
+            ("windows-x86_64", &recipe.runtime.windows_x86_64),
+            ("windows-aarch64", &recipe.runtime.windows_aarch64),
+        ] {
+            let archive = recipe.runtime_archive(target).unwrap();
+            assert!(std::ptr::eq(archive, expected));
+            assert_eq!(archive.sha256.len(), 64);
+            assert!(archive.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
+            assert_eq!(
+                archive.url.is_none(),
+                target_spec(target).unwrap().os == "windows"
+            );
         }
         assert_eq!(recipe.runtime.version, "1.31.0");
         assert_eq!(recipe.runtime.linux_max_glibc, "2.34");
@@ -1016,17 +1044,33 @@ mod tests {
     }
 
     fn fixture(target: &str, include_dependency: bool, include_third_party: bool) -> Fixture {
+        runtime_fixture(
+            target,
+            include_dependency,
+            include_third_party,
+            b"fixture ORT runtime",
+            b"fixture CPU provider dependency",
+        )
+    }
+
+    fn runtime_fixture(
+        target: &str,
+        include_dependency: bool,
+        include_third_party: bool,
+        runtime: &[u8],
+        provider: &[u8],
+    ) -> Fixture {
         let spec = target_spec(target).unwrap();
         let detector = b"fixture detector model".to_vec();
         let recognizer = b"fixture recognizer model".to_vec();
         let dictionary_yaml = b"PostProcess:\n  character_dict:\n    - A\n    - B\n".to_vec();
         let dictionary = materialize_dictionary(&dictionary_yaml).unwrap();
         let mut wheel_members = vec![
-            (spec.runtime_member, b"fixture ORT runtime".as_slice()),
+            (spec.runtime_member, runtime),
             ("onnxruntime/LICENSE", b"ORT license".as_slice()),
         ];
         if include_dependency && let Some(member) = spec.dependency_member {
-            wheel_members.push((member, b"fixture CPU provider dependency".as_slice()));
+            wheel_members.push((member, provider));
         }
         if include_third_party {
             wheel_members.push((
@@ -1051,8 +1095,13 @@ mod tests {
             } else {
                 format!("https://example.invalid/{id}")
             };
+            let origin = if id.starts_with("windows-") {
+                String::new()
+            } else {
+                format!("url = \"{url}\"\n")
+            };
             format!(
-                "[runtime.{table}]\nfilename = \"{filename}\"\nurl = \"{url}\"\nsha256 = \"{wheel_sha}\"\n"
+                "[runtime.{table}]\nfilename = \"{filename}\"\n{origin}sha256 = \"{wheel_sha}\"\n"
             )
         })
         .collect::<String>();
@@ -1123,6 +1172,87 @@ mod tests {
             &fixture.rust_source_index,
             BUNDLE_DEST,
         )
+    }
+
+    #[test]
+    fn runtime_origin_mismatch_is_rejected_before_acquisition() {
+        for target in ["windows-x86_64", "windows-aarch64", "linux-x86_64"] {
+            let fixture = fixture(target, true, true);
+            let recipe = String::from_utf8(fixture.recipe).unwrap();
+            let table = format!("[runtime.{}]\n", target.replace('-', "_"));
+            let url = format!("url = \"{}\"\n", fixture.runtime_url);
+            let invalid = if target.starts_with("windows-") {
+                recipe.replace(&table, &format!("{table}{url}"))
+            } else {
+                recipe.replace(&url, "")
+            };
+            let cache = tempfile::tempdir().unwrap();
+            let error = acquire_with(invalid.as_bytes(), target, cache.path(), |_| {
+                panic!("unexpected fetch")
+            })
+            .unwrap_err();
+            assert_eq!(
+                error,
+                format!("invalid runtime archive origin for {target}")
+            );
+        }
+    }
+
+    #[test]
+    fn windows_runtime_requires_local_verified_bytes_before_fetch() {
+        for target in ["windows-x86_64", "windows-aarch64"] {
+            let fixture = fixture(target, true, true);
+            let cache = tempfile::tempdir().unwrap();
+            let recipe = Recipe::load(&fixture.recipe).unwrap();
+            let archive = recipe.runtime_archive(target).unwrap();
+            let path = cache.path().join(&archive.filename);
+            for _ in 0..2 {
+                let error = acquire_with(&fixture.recipe, target, cache.path(), |_| {
+                    panic!("unexpected fetch")
+                })
+                .unwrap_err();
+                assert!(
+                    error.contains(target)
+                        && error.contains(&archive.filename)
+                        && error.contains("telemetry-off")
+                );
+                fs::write(&path, b"wrong archive").unwrap();
+            }
+            fs::write(&path, &fixture.wheel).unwrap();
+            fs::write(cache.path().join(DETECTOR), &fixture.detector).unwrap();
+            fs::write(cache.path().join(RECOGNIZER), &fixture.recognizer).unwrap();
+            fs::write(
+                cache.path().join(DICTIONARY_SOURCE),
+                &fixture.dictionary_yaml,
+            )
+            .unwrap();
+            acquire_with(&fixture.recipe, target, cache.path(), |_| {
+                panic!("unexpected fetch")
+            })
+            .unwrap();
+        }
+    }
+
+    #[test]
+    fn windows_rejects_telemetry_group_even_in_a_digest_matched_archive() {
+        let group = b"prefix\x1a\x73\x50\x4f\xcf\x89\x82\x47\xb3\xe0\xdc\xe8\xc9\x04\x76\xbasuffix"
+            .as_slice();
+        let clean = b"local only".as_slice();
+        for target in ["windows-x86_64", "windows-aarch64"] {
+            let spec = target_spec(target).unwrap();
+            stage_fixture(target, &runtime_fixture(target, true, true, clean, clean)).unwrap();
+            for (name, dll, provider) in [
+                (spec.runtime_member, group, clean),
+                (spec.dependency_member.unwrap(), clean, group),
+            ] {
+                let fixture = runtime_fixture(target, true, true, dll, provider);
+                let error = stage_fixture(target, &fixture).unwrap_err();
+                assert_eq!(
+                    error,
+                    format!("screen OCR {name} contains the Microsoft telemetry group")
+                );
+            }
+        }
     }
 
     #[test]

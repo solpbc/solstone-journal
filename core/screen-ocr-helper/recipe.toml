@@ -77,11 +77,9 @@ url = "https://files.pythonhosted.org/packages/8a/d0/3677fe93ec0fa3c637744aa4c3a
 sha256 = "ad663106f6eeff3d454f24a786450459d07f30e74863851104fc1b8b3f368127"
 
 [runtime.windows_x86_64]
-filename = "onnxruntime-1.31.0-cp313-cp313-win_amd64.whl"
-url = "https://files.pythonhosted.org/packages/c4/86/05ed2056f43b27aaf12ebc592ebd9037a26bed315958cf882f43425fd469/onnxruntime-1.31.0-cp313-cp313-win_amd64.whl"
-sha256 = "73e0165d58ece068c2a8a1c477c90b38e5a8adbbd399fdfdfd4bd79cbc28ff8d"
+filename = "onnxruntime-1.31.0-windows-x86_64-no-telemetry.zip"
+sha256 = "a66c44617f492b47c1594908254fc2b7f27978a66262c727c056575fd46131a5"
 
 [runtime.windows_aarch64]
-filename = "onnxruntime-1.31.0-cp313-cp313-win_arm64.whl"
-url = "https://files.pythonhosted.org/packages/c9/93/d33bae7b1a78780c4946ce03989c59a67d42d7015ad62d2098975fc5a580/onnxruntime-1.31.0-cp313-cp313-win_arm64.whl"
-sha256 = "e51d10d2e2e1e5bbf9b126a0cd9853d3e6c4e21424518dd50160b91471be33dc"
+filename = "onnxruntime-1.31.0-windows-aarch64-no-telemetry.zip"
+sha256 = "3b4245111ba99a4993fe44cb8d47a4250c12095ea815ef746eef0fe702f24449"
