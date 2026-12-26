@@ -131,14 +131,19 @@
 
   // The control the owner has just pressed. A touch doesn't give it focus, and focus can
   // still be on something else.
-  const justPressed = () => (Date.now() - pressedAt < PRESS_MS ? pressed : null);
+  const justPressed = () => (Date.now() - pressedAt < PRESS_MS && pressed?.deref()) || null;
 
-  // `asked` is the move it is about, if it is about one: `{ from, opener, focus }`.
-  function showNotice(kind, text, actions, asked = { from: null, opener: justPressed(), focus: document.activeElement }) {
-    // Focus goes back to what it was asked with, or stays where the owner has gone since.
-    const focused = document.activeElement;
-    const gone = focused && focused !== document.body && focused !== asked.focus;
-    const back = notice ? notice.back : (!gone && asked.opener) || focused;
+  // As a notice goes, focus goes back to what a move was asked with, or to what has had
+  // focus since, before the notice came or beside it.
+  document.addEventListener('focusin', ({ target }) => {
+    if (notice?.node.contains(target)) return;
+    if (out) out.place = target;
+    if (notice) notice.back = target;
+  });
+
+  // `asked` is the move it is about, if it is about one.
+  function showNotice(kind, text, actions, asked = { from: null, opener: justPressed(), place: null }) {
+    const back = notice ? notice.back : asked.place || asked.opener || document.activeElement;
     clearNotice();
     const node = document.createElement('div');
     node.id = 'move-notice';
@@ -299,7 +304,7 @@
       // The glance the owner asked for it from, if there was one.
       from: (asked && window.SolGlance?.current()) || null,
       opener: mode === 'pop' ? null : justPressed(),
-      focus: document.activeElement,
+      place: null,
       unsent: Date.now() - stoppedAt < PRESS_MS,
       pastLock: false,
       get committed() { return committed; },
@@ -397,7 +402,9 @@
     // One in the notice is about what the notice came from, so "try again" goes back there.
     const answers = !!notice?.node.contains(control);
     if (answers) notice.answered = true;
-    pressed = answers ? notice.back : control;
+    // Held loosely, or it would keep a view that is gone.
+    const from = answers ? notice.back : control;
+    pressed = from ? new WeakRef(from) : null;
   }
   ['click', 'change', 'submit'].forEach((type) => {
     document.addEventListener(type, onPress, { capture: true, passive: true });

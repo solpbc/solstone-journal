@@ -1932,6 +1932,11 @@ async function main() {
       const make = (text) => { const link = p.doc.createElement('a'); link.setAttribute('href', `/app/${text}/`); link.textContent = text; p.el('main-content').append(link); return link; };
       const [first, second, unrelated] = ['memories', 'entities', 'other'].map(make);
       const before = prior === 'nothing' ? p.doc.body : p.el('unpair');
+      const stand = () => {
+        if (before === p.doc.body) p.doc.focused = before;
+        else before.focus();
+        assert.ok(p.doc.activeElement === before, 'control: focus is where the case says');
+      };
       let fail;
       const go = () => p.win.solMoves.run({ to: { view: 'memories' }, again: go }, ({ signal }) => new Promise((_, reject) => { fail = reject; signal.addEventListener('abort', () => reject(signal.reason)); }));
       const press = async (label) => {
@@ -1941,7 +1946,7 @@ async function main() {
         await settle();
       };
       for (const link of [first, second]) {
-        const open = async () => { p.doc.activeElement = before; touch(p, link); go(); await settle(); };
+        const open = async () => { stand(); touch(p, link); go(); await settle(); };
         const is = (why) => assert.ok(p.doc.activeElement === link, `${link.textContent}: ${why}, not ${p.doc.activeElement.textContent}`);
         await open();
         p.tick(2200);
@@ -1960,7 +1965,6 @@ async function main() {
         p.tick(200);
         await press('try again');
         is('try again');
-        p.doc.activeElement = before;
         fail(new Error('no'));
         await settle();
         p.tick(200);
@@ -1968,15 +1972,42 @@ async function main() {
         is('close, after a second try');
         assert.ok(!p.el('move-notice'));
       }
-      // Where the owner has moved focus since is where they are.
-      p.doc.activeElement = before;
-      touch(p, first);
-      go();
-      await settle();
+      // Where the owner has moved focus since is where they are, whenever that was.
+      const stays = (why) => assert.ok(p.doc.activeElement === unrelated, `${why}: focus stays, not on ${p.doc.activeElement.textContent}`);
+      const start = async () => { stand(); touch(p, first); go(); await settle(); };
+      const failed = async () => { fail(new Error('no')); await settle(); p.tick(200); };
+      await start();
       unrelated.focus();
       p.tick(2200);
       await press('cancel');
-      assert.ok(p.doc.activeElement === unrelated, 'focus that moved since stays');
+      stays('moved before the notice, cancel');
+      await start();
+      p.tick(2200);
+      unrelated.focus();
+      await press('cancel');
+      stays('moved beside it, cancel');
+      await start();
+      await failed();
+      unrelated.focus();
+      await press('close');
+      stays('moved beside a failed one, close');
+      await start();
+      await failed();
+      unrelated.focus();
+      await press('try again');
+      stays('try again');
+      p.tick(2200);
+      await press('cancel');
+      stays('and its cancel');
+      // By keyboard, from there into the notice and back.
+      await start();
+      p.tick(2200);
+      unrelated.focus();
+      const cancel = p.el('move-notice').querySelector('button');
+      cancel.focus();
+      touch(p, cancel);
+      await settle();
+      stays('cancel by keyboard');
     });
   }
 
