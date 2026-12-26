@@ -8,21 +8,21 @@ journal.cli.check.disk.overflow = 남은 공간 계산이 범위를 초과했습
 
 journal.cli.check.feedback = 이 진단 결과가 이 컴퓨터와 맞지 않습니까? 패치를 환영합니다 — { $url }
 
-journal.cli.check.gpu.absent = 사용할 수 있는 GPU를 찾지 못했습니다 — 기본 포함된 로컬 모델에는 하드웨어 GPU가 필요합니다
+journal.cli.check.gpu.absent = 사용할 수 있는 GPU를 찾지 못했습니다 — 함께 제공되는 로컬 모델에는 하드웨어 GPU가 필요합니다
 
-journal.cli.check.gpu.absent.linux = 사용할 수 있는 GPU를 찾지 못했습니다 — 기본 포함된 로컬 모델에는 6 GB 이상의 하드웨어 GPU가 필요합니다
+journal.cli.check.gpu.absent.linux = 사용할 수 있는 GPU를 찾지 못했습니다 — 함께 제공되는 로컬 모델에는 6 GB 이상의 하드웨어 GPU가 필요합니다
 
 journal.cli.check.gpu.cuda.integrity = CUDA 런타임 무결성 검사 실패
 
-journal.cli.check.gpu.low.linux = { $gpu } GPU의 메모리는 { $gb } GB입니다 — 기본 포함된 로컬 모델에는 최소 6 GB가 필요합니다
+journal.cli.check.gpu.low.linux = { $gpu } GPU의 메모리는 { $gb } GB입니다 — 함께 제공되는 로컬 모델에는 최소 6 GB가 필요합니다
 
-journal.cli.check.gpu.low.windows = { $gpu } GPU의 메모리는 { $gb } GB입니다. 기본 포함된 로컬 모델에는 최소 6 GB가 필요합니다
+journal.cli.check.gpu.low.windows = { $gpu } GPU의 메모리는 { $gb } GB입니다. 함께 제공되는 로컬 모델에는 최소 6 GB가 필요합니다
 
 journal.cli.check.gpu.nvidia = NVIDIA GPU ({ $gb } GB)
 
 journal.cli.check.gpu.nvidia.cpu = NVIDIA GPU ({ $gb } GB). 모델은 GPU에서 실행되며, 이 컴퓨터에서는 전사가 CPU에서 실행됩니다
 
-journal.cli.check.gpu.nvidia.low = NVIDIA GPU의 메모리는 { $gb } GB입니다 — 기본 포함된 로컬 모델에는 최소 6 GB가 필요합니다
+journal.cli.check.gpu.nvidia.low = NVIDIA GPU의 메모리는 { $gb } GB입니다 — 함께 제공되는 로컬 모델에는 최소 6 GB가 필요합니다
 
 journal.cli.check.gpu.nvidia.unknown = NVIDIA GPU를 감지했지만 메모리를 읽지 못했습니다 — GPU 준비 상태를 알 수 없습니다
 
@@ -68,11 +68,11 @@ journal.cli.check.memory.available = 전체 메모리는 충분하지만 지금 
 
 journal.cli.check.memory.eligible = 메모리 { $gb } GB로 최소 요구 사항 16 GB를 충족합니다
 
-journal.cli.check.memory.minimum = Apple Silicon에서 기본 포함된 로컬 모델을 실행하려면 최소 16 GB의 메모리가 필요합니다 (이 Mac: { $gb } GB)
+journal.cli.check.memory.minimum = 저널과 함께 제공되는 로컬 모델을 Apple Silicon에서 실행하려면 최소 16 GB의 메모리가 필요합니다 (이 Mac: { $gb } GB)
 
 journal.cli.check.memory.unknown = 사용 가능한 메모리를 확인하지 못했습니다
 
-journal.cli.check.overall.blocked = 준비되지 않음 — 이 컴퓨터에서는 아직 기본 포함된 로컬 모델을 실행할 수 없습니다.
+journal.cli.check.overall.blocked = 준비되지 않음 — 이 컴퓨터에서는 저널과 함께 제공되는 로컬 모델을 아직 실행할 수 없습니다.
 
 journal.cli.check.overall.ready = 준비됨 — 다음으로 저널을 설치하세요:  { $file } 파일 참조
 
@@ -84,7 +84,7 @@ journal.cli.check.platform.intel = Intel Mac은 지원하지 않습니다 — Ap
 
 journal.cli.check.platform.linux = Linux ({ $arch })
 
-journal.cli.check.platform.unsupported = { $os }/{ $arch } 환경에서는 아직 기본 포함된 로컬 모델을 실행할 수 없습니다. 지원 플랫폼은 apple silicon macos, x86_64/aarch64 linux 및 x86_64/aarch64 windows입니다.
+journal.cli.check.platform.unsupported = { $os }/{ $arch } 환경에서는 저널과 함께 제공되는 로컬 모델을 아직 실행할 수 없습니다. 지원 플랫폼은 apple silicon macos, x86_64/aarch64 linux 및 x86_64/aarch64 windows입니다.
 
 journal.cli.check.platform.windows = Windows ({ $arch })
 
@@ -94,7 +94,7 @@ journal.cli.check.ram.total = 시스템 메모리 { $gb } GB
 
 journal.cli.check.ram.unknown = 시스템 메모리를 확인하지 못했습니다
 
-journal.cli.check.title = { $command } — 이 컴퓨터에서 기본 포함된 로컬 모델과 함께 저널을 실행할 수 있습니까?
+journal.cli.check.title = { $command } — 저널과 함께 제공되는 로컬 모델을 사용해 이 컴퓨터에서 저널을 실행할 수 있습니까?
 
 journal.cli.depict.admission = 저널 프로세스 진입 심사 실패: { $detail }
 
@@ -134,19 +134,19 @@ journal.cli.depict.admission.grant.duplicate = 중복된 실행 핸들 또는 �
 
 journal.cli.depict.admission.grant.ordinary = 실행 시 부여된 핸들이 일반 디스크 파일이 아닙니다
 
-journal.cli.depict.admission.guard.duplicate = 설치 보호 장치: 중복된 신원 보호 장치 { $field }
+journal.cli.depict.admission.guard.duplicate = 설치 보호 장치: 중복된 식별 정보 보호 장치 { $field }
 
 journal.cli.depict.admission.guard.encoding = { $unicode } 형식이 아닌 설치 보호 장치
 
-journal.cli.depict.admission.guard.invalid = 설치 보호 장치: 잘못된 신원 보호 장치 { $field }
+journal.cli.depict.admission.guard.invalid = 설치 보호 장치: 잘못된 식별 정보 보호 장치 { $field }
 
 journal.cli.depict.admission.guard.mismatch = 실행 보호 장치 튜플이 상속된 보호 장치와 다릅니다
 
-journal.cli.depict.admission.guard.missing = 설치 보호 장치: 신원 보호 장치 필드가 불완전합니다
+journal.cli.depict.admission.guard.missing = 설치 보호 장치: 식별 정보 보호 장치 필드가 불완전합니다
 
 journal.cli.depict.admission.handle.invalid = 잘못된 전달 핸들
 
-journal.cli.depict.admission.identity.io.local.folder = { $local_data } 기본 폴더를 확인하지 못했습니다: { $error }
+journal.cli.depict.admission.identity.io.local.folder = { $local_data } 알려진 폴더를 확인하지 못했습니다: { $error }
 
 journal.cli.depict.admission.identity.io.marker.clone = 넘겨받은 표시를 복제하지 못했습니다: { $error }
 
@@ -158,9 +158,9 @@ journal.cli.depict.admission.identity.io.namespace.read = 네임스페이스 디
 
 journal.cli.depict.admission.identity.io.owner.open = 소유 항목 디렉터리를 열지 못했습니다: { $error }
 
-journal.cli.depict.admission.identity.io.record.read = 신원 항목을 읽지 못했습니다: { $error }
+journal.cli.depict.admission.identity.io.record.read = 식별 정보 항목을 읽지 못했습니다: { $error }
 
-journal.cli.depict.admission.identity.io.record.stat = 신원 항목 상태를 확인하지 못했습니다: { $error }
+journal.cli.depict.admission.identity.io.record.stat = 식별 정보 항목 상태를 확인하지 못했습니다: { $error }
 
 journal.cli.depict.admission.identity.io.root = 루트를 표준 경로로 변환하지 못했습니다: { $error }
 
@@ -168,13 +168,13 @@ journal.cli.depict.admission.identity.io.storage.attrs = 저장소 속성을 조
 
 journal.cli.depict.admission.identity.io.storage.file = 저장소 파일을 열지 못했습니다: { $error }
 
-journal.cli.depict.admission.identity.io.storage.identity = 저장소 신원을 조회하지 못했습니다: { $error }
+journal.cli.depict.admission.identity.io.storage.identity = 저장소 식별 정보를 조회하지 못했습니다: { $error }
 
-journal.cli.depict.admission.identity.io.storage.lock = 저장소 신원을 잠그지 못했습니다: { $error }
+journal.cli.depict.admission.identity.io.storage.lock = 식별 정보 저장소를 잠그지 못했습니다: { $error }
 
 journal.cli.depict.admission.identity.io.storage.open = 저장소 디렉터리를 열지 못했습니다: { $error }
 
-journal.cli.depict.admission.identity.local.encoding = { $local_data } 기본 폴더가 올바른 { $utf } 형식이 아닙니다
+journal.cli.depict.admission.identity.local.encoding = { $local_data } 알려진 폴더가 올바른 { $utf } 형식이 아닙니다
 
 journal.cli.depict.admission.identity.marker.content = 넘겨받은 표시의 내용이 잘못되었습니다
 
@@ -204,11 +204,11 @@ journal.cli.depict.admission.identity.path.share = { $windows } { $unc } 경로�
 
 journal.cli.depict.admission.identity.path.size = 경로가 { $limit }바이트를 초과합니다
 
-journal.cli.depict.admission.identity.prepared = 설치 신원 항목이 준비되었습니다
+journal.cli.depict.admission.identity.prepared = 설치 식별 정보 항목이 준비됨 상태입니다
 
 journal.cli.depict.admission.identity.record.missing = 네임스페이스 항목이 없습니다
 
-journal.cli.depict.admission.identity.record.size = 신원 항목이 허용 범위를 초과합니다
+journal.cli.depict.admission.identity.record.size = 식별 정보 항목이 허용 범위를 초과합니다
 
 journal.cli.depict.admission.identity.root.mismatch = 항목이 요청한 루트와 연결되어 있지 않습니다
 
@@ -218,7 +218,7 @@ journal.cli.depict.admission.identity.storage.file = 저장소 경로가 일반 
 
 journal.cli.depict.admission.identity.storage.reparse = 저장소 경로가 재분석 지점입니다
 
-journal.cli.depict.admission.identity.tombstoned = 설치 신원 항목에 삭제 표식이 있습니다
+journal.cli.depict.admission.identity.tombstoned = 설치 식별 정보 항목에 삭제 표식이 있습니다
 
 journal.cli.depict.admission.nonce = 잘못된 실행 엔드포인트 논스
 
@@ -238,23 +238,23 @@ journal.cli.depict.admission.process.signaled = 현재 { $windows } 프로세스
 
 journal.cli.depict.admission.provenance = 잘못된 실행 출처
 
-journal.cli.depict.admission.record.ascii = 신원 항목이 { $ascii } 형식이 아닙니다
+journal.cli.depict.admission.record.ascii = 식별 정보 항목이 { $ascii } 형식이 아닙니다
 
-journal.cli.depict.admission.record.checksum = 신원 항목 체크섬 불일치
+journal.cli.depict.admission.record.checksum = 식별 정보 항목 체크섬 불일치
 
-journal.cli.depict.admission.record.field = 잘못된 신원 항목 필드: { $field }
+journal.cli.depict.admission.record.field = 잘못된 식별 정보 항목 필드: { $field }
 
-journal.cli.depict.admission.record.lines = 신원 항목이 정확히 { $linefeed } 8줄이 아닙니다
+journal.cli.depict.admission.record.lines = 식별 정보 항목이 { $linefeed } 기준으로 정확히 8줄이 아닙니다
 
-journal.cli.depict.admission.record.size = 신원 항목 크기가 { $size } 초과입니다
+journal.cli.depict.admission.record.size = 식별 정보 항목의 크기가 { $size }보다 큽니다
 
 journal.cli.depict.admission.root.missing = 실행 파일에 설치 루트가 없습니다
 
-journal.cli.depict.admission.server.mismatch = 실행 파이프 서버 신원 불일치
+journal.cli.depict.admission.server.mismatch = 실행 파이프 서버 식별 정보 불일치
 
 journal.cli.depict.admission.snapshot.absent = 현재 프로세스가 상위 스냅샷에 없습니다
 
-journal.cli.depict.admission.task.provenance = 잘못된 설치된 작업 출처
+journal.cli.depict.admission.task.provenance = 설치된 작업의 출처가 잘못되었습니다
 
 journal.cli.depict.admission.wait.complete = 실행 { $io } 대기 실패: { $error }. { $io } 취소가 완료되었습니다
 
@@ -282,7 +282,7 @@ journal.cli.describe.deferred = describe가 나중으로 미뤄졌습니다
 
 journal.cli.describe.deferred.reason = describe가 나중으로 미뤄졌습니다: { $reason }
 
-journal.cli.describe.faces.skipped = 얼굴 보강을 건너뛰었습니다: { $kind }
+journal.cli.describe.faces.skipped = 얼굴 정보 보강을 건너뛰었습니다: { $kind }
 
 journal.cli.describe.file.encoding = 동영상 경로의 파일 이름은 { $encoding } 형식이어야 합니다
 
@@ -302,9 +302,9 @@ journal.cli.describe.pipeline.flat.create.flat.directory.child = 플랫 디렉�
 
 journal.cli.describe.pipeline.flat.normal = 이름은 일반 구성 요소 하나여야 합니다
 
-journal.cli.describe.pipeline.flat.read.flat.directory.identity = 플랫 디렉터리 신원 읽기 실패 ({ $path }): { $detail }
+journal.cli.describe.pipeline.flat.read.flat.directory.identity = 플랫 디렉터리 식별 정보 읽기 실패 ({ $path }): { $detail }
 
-journal.cli.describe.pipeline.flat.relative = 경로는 비워 둘 수 없는 일반 이식 가능 구성 요소의 나열이어야 합니다
+journal.cli.describe.pipeline.flat.relative = 경로는 일반적이고 이식 가능한 구성 요소로 이루어져야 하며 비워 둘 수 없습니다
 
 journal.cli.describe.pipeline.flat.revalidate.flat.directory = 플랫 디렉터리 재검증 실패 ({ $path }): { $detail }
 
@@ -330,7 +330,7 @@ journal.cli.describe.pipeline.metadata.object = { $segment_meta } 값은 객체�
 
 journal.cli.describe.pipeline.ocr.coverage = 화면 { $ocr } 텍스트 범위가 불완전합니다. 내부 프레임 진단에서 누락 구간을 기록합니다
 
-journal.cli.describe.pipeline.ocr.publication = 화면 { $ocr } 텍스트 공개 실패: { $kind }
+journal.cli.describe.pipeline.ocr.publication = 화면 { $ocr } 텍스트 반영 실패: { $kind }
 
 journal.cli.describe.pipeline.ocr.retire = 화면 { $ocr } 텍스트의 오래된 집계 결과를 정리하지 못했습니다: { $kind }
 
@@ -340,17 +340,17 @@ journal.cli.describe.pipeline.progress = describe 프레임 범위에서 진행�
 
 journal.cli.describe.pipeline.publish.anchor.is.not.a.mount.manager.volume.guid.path = 앵커가 { $manager } 볼륨 { $guid } 경로가 아닙니다
 
-journal.cli.describe.pipeline.publish.changed = 준비된 공개 대상이 변경되었습니다
+journal.cli.describe.pipeline.publish.changed = 준비된 반영 대상이 변경되었습니다
 
-journal.cli.describe.pipeline.publish.component = 공개 리프 항목이 일반 구성 요소가 아닙니다
+journal.cli.describe.pipeline.publish.component = 반영 리프 항목이 일반 구성 요소가 아닙니다
 
 journal.cli.describe.pipeline.publish.current.directory.is.not.valid.utf = 현재 디렉터리가 올바른 { $encoding } 형식이 아닙니다
 
-journal.cli.describe.pipeline.publish.destination = 공개 대상이 일반 파일이 아닙니다
+journal.cli.describe.pipeline.publish.destination = 반영 대상이 일반 파일이 아닙니다
 
 journal.cli.describe.pipeline.publish.destination.already.identifies.the.source.file = 대상과 원본 파일이 이미 동일합니다
 
-journal.cli.describe.pipeline.publish.destination.changed.during.publication = 공개 중 대상이 변경되었습니다
+journal.cli.describe.pipeline.publish.destination.changed.during.publication = 반영 중 대상이 변경되었습니다
 
 journal.cli.describe.pipeline.publish.destination.has.no.normal.name = 대상에 일반 이름이 없습니다
 
@@ -358,29 +358,29 @@ journal.cli.describe.pipeline.publish.destination.is.a.reparse.point = 대상이
 
 journal.cli.describe.pipeline.publish.destination.is.not.a.regular.file = 대상이 일반 파일이 아닙니다
 
-journal.cli.describe.pipeline.publish.identity = 준비된 공개 신원이 변경되었습니다
+journal.cli.describe.pipeline.publish.identity = 준비된 반영 식별 정보가 변경되었습니다
 
-journal.cli.describe.pipeline.publish.identity.value.out.of.range = 신원 값이 범위를 초과했습니다
+journal.cli.describe.pipeline.publish.identity.value.out.of.range = 식별 정보 값이 범위를 초과했습니다
 
-journal.cli.describe.pipeline.publish.install.publication.exhausted = 설치 공개 시도가 소진되었습니다
+journal.cli.describe.pipeline.publish.install.publication.exhausted = 설치 반영 시도가 소진되었습니다
 
-journal.cli.describe.pipeline.publish.leaf = 공개 리프 항목이 없습니다
+journal.cli.describe.pipeline.publish.leaf = 반영 리프 항목이 없습니다
 
 journal.cli.describe.pipeline.publish.mode.exceeds.o = 모드가 { $octal } 값을 초과합니다
 
 journal.cli.describe.pipeline.publish.move.spelling.contains.an.interior.nul = 이동 경로 표기에 내부 { $nul } 문자가 포함되어 있습니다
 
-journal.cli.describe.pipeline.publish.parent = 공개 상위 디렉터리가 없습니다
+journal.cli.describe.pipeline.publish.parent = 반영 위치의 상위 디렉터리가 없습니다
 
 journal.cli.describe.pipeline.publish.path = { $path }: { $detail }
 
-journal.cli.describe.pipeline.publish.publication.path.is.not.valid.utf = 공개 경로가 올바른 { $encoding } 형식이 아닙니다
+journal.cli.describe.pipeline.publish.publication.path.is.not.valid.utf = 반영 경로가 올바른 { $encoding } 형식이 아닙니다
 
-journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = 공개된 대상 신원이 실제 원본과 일치하지 않습니다
+journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = 반영된 대상 식별 정보가 실제 원본과 일치하지 않습니다
 
-journal.cli.describe.pipeline.publish.published.destination.is.not.a.regular.file = 공개된 대상이 일반 파일이 아닙니다
+journal.cli.describe.pipeline.publish.published.destination.is.not.a.regular.file = 반영된 대상이 일반 파일이 아닙니다
 
-journal.cli.describe.pipeline.publish.published.destination.name.is.absent = 공개된 대상 이름이 없습니다
+journal.cli.describe.pipeline.publish.published.destination.name.is.absent = 반영된 대상 이름이 없습니다
 
 journal.cli.describe.pipeline.publish.source.and.destination.are.on.different.volumes = 원본과 대상이 서로 다른 볼륨에 있습니다
 
@@ -388,15 +388,15 @@ journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file 
 
 journal.cli.describe.pipeline.publish.source.has.no.normal.name = 원본에 일반 이름이 없습니다
 
-journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = 공개 전에 원본 신원이 변경되었습니다
+journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = 반영 전에 원본 식별 정보가 변경되었습니다
 
-journal.cli.describe.pipeline.publish.source.identity.is.negative = 원본 신원이 음수입니다
+journal.cli.describe.pipeline.publish.source.identity.is.negative = 원본 식별 정보가 음수입니다
 
-journal.cli.describe.pipeline.publish.source.name.changed.before.publication = 공개 전에 원본 이름이 변경되었습니다
+journal.cli.describe.pipeline.publish.source.name.changed.before.publication = 반영 전에 원본 이름이 변경되었습니다
 
-journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = 공개 전에 원본 이름이 없습니다
+journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = 반영 전에 원본 이름이 없습니다
 
-journal.cli.describe.pipeline.publish.sync = describe 공개 상위 디렉터리 동기화 실패: { $error }
+journal.cli.describe.pipeline.publish.sync = describe 반영 위치의 상위 디렉터리 동기화 실패: { $error }
 
 journal.cli.describe.pipeline.publish.uncertain = { $path }: { $operation }: { $detail }
 
@@ -420,7 +420,7 @@ journal.cli.describe.pipeline.retry.evidence.missing = 재시도 근거가 없�
 
 journal.cli.describe.pipeline.retry.handler = 네이티브 실패 처리기가 변경되었습니다
 
-journal.cli.describe.pipeline.retry.id = 네이티브 재시도 신원이 { $encoding } 형식이 아닙니다
+journal.cli.describe.pipeline.retry.id = 네이티브 재시도 식별 정보가 { $encoding } 형식이 아닙니다
 
 journal.cli.describe.pipeline.retry.incomplete = { $ocr } 재시도가 마지막 적합 프레임에 도달하지 못했습니다
 
@@ -428,9 +428,9 @@ journal.cli.describe.pipeline.retry.input.changed = 읽는 중 재시도 입력�
 
 journal.cli.describe.pipeline.retry.input.regular = 재시도 입력이 일반 파일이 아닙니다
 
-journal.cli.describe.pipeline.retry.io.allocate = 임시 준비 공간을 할당하지 못했습니다
+journal.cli.describe.pipeline.retry.io.allocate = 준비 파일을 할당하지 못했습니다
 
-journal.cli.describe.pipeline.retry.io.dest.namespace = 공개 전에 대상 네임스페이스가 변경되었습니다
+journal.cli.describe.pipeline.retry.io.dest.namespace = 반영 전에 대상 네임스페이스가 변경되었습니다
 
 journal.cli.describe.pipeline.retry.io.file.kind = 항목이 일반 파일이 아닙니다
 
@@ -438,19 +438,19 @@ journal.cli.describe.pipeline.retry.io.file.reparse = 항목이 재분석 지점
 
 journal.cli.describe.pipeline.retry.io.fsync = 상위 디렉터리 fsync가 일부 작동하지 않음 ({ $path }): { $error }
 
-journal.cli.describe.pipeline.retry.io.parent.identity = 바인딩된 상위 디렉터리 신원이 공개 전에 변경되었습니다
+journal.cli.describe.pipeline.retry.io.parent.identity = 바인딩된 상위 디렉터리 식별 정보가 반영 전에 변경되었습니다
 
 journal.cli.describe.pipeline.retry.io.parent.kind = 상위 디렉터리가 실제 디렉터리가 아닙니다
 
-journal.cli.describe.pipeline.retry.io.parent.rename = 공개 전에 상위 디렉터리 경로 이름이 변경되었습니다
+journal.cli.describe.pipeline.retry.io.parent.rename = 반영 전에 상위 디렉터리 경로 이름이 변경되었습니다
 
 journal.cli.describe.pipeline.retry.io.parent.reparse = 상위 디렉터리가 재분석 지점입니다
 
-journal.cli.describe.pipeline.retry.io.prepare = 준비 중 준비 단계 신원이 변경되었습니다
+journal.cli.describe.pipeline.retry.io.prepare = 준비하는 중 준비 파일의 식별 정보가 변경되었습니다
 
-journal.cli.describe.pipeline.retry.io.stage.identity = 공개 전에 준비 단계 신원이 변경되었습니다
+journal.cli.describe.pipeline.retry.io.stage.identity = 반영 전에 준비 파일의 식별 정보가 변경되었습니다
 
-journal.cli.describe.pipeline.retry.io.stage.namespace = 공개 전에 준비 단계 네임스페이스가 변경되었습니다
+journal.cli.describe.pipeline.retry.io.stage.namespace = 반영 전에 준비 파일의 네임스페이스가 변경되었습니다
 
 journal.cli.describe.pipeline.retry.io.tmp = 고유 임시 파일을 할당하지 못했습니다
 
@@ -474,7 +474,7 @@ journal.cli.describe.pipeline.root.journal.root.contains.a.reparse.point = 저�
 
 journal.cli.describe.pipeline.root.journal.root.contains.an.interior.nul = 저널 루트 내부에 { $nul } 문자가 포함되어 있습니다
 
-journal.cli.describe.pipeline.root.journal.root.has.an.invalid.portable.name = 저널 루트에 잘못된 이식 가능 이름이 있습니다
+journal.cli.describe.pipeline.root.journal.root.has.an.invalid.portable.name = 저널 루트의 이식 가능 이름이 잘못되었습니다
 
 journal.cli.describe.pipeline.root.journal.root.is.a.cloud.files.sync.root = 저널 루트가 { $cloud_files } 동기화 루트입니다
 
@@ -512,25 +512,25 @@ journal.cli.describe.pipeline.root.query.journal.root.attributes = 저널 루트
 
 journal.cli.describe.pipeline.root.query.journal.root.drive.type = 저널 루트 드라이브 유형을 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.identity = 저널 루트 신원을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.identity = 저널 루트 식별 정보를 조회하지 못했습니다: { $detail }
 
 journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = 저널 루트 네임스페이스 변경 감지 속성을 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = 저널 루트 네임스페이스 변경 감지 신원을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = 저널 루트 네임스페이스 변경 감지 식별 정보를 조회하지 못했습니다: { $detail }
 
 journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = 유지된 저널 루트 속성을 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.root.query.retained.journal.root.identity = 유지된 저널 루트 신원을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.root.query.retained.journal.root.identity = 유지된 저널 루트 식별 정보를 조회하지 못했습니다: { $detail }
 
 journal.cli.describe.pipeline.root.query.verified.drive.root.attributes = 검증된 드라이브 루트 속성을 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.drive.root.identity = 검증된 드라이브 루트 신원을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.root.query.verified.drive.root.identity = 검증된 드라이브 루트 식별 정보를 조회하지 못했습니다: { $detail }
 
 journal.cli.describe.pipeline.root.query.verified.journal.root.attributes = 검증된 저널 루트 속성을 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.journal.root.identity = 검증된 저널 루트 신원을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.root.query.verified.journal.root.identity = 검증된 저널 루트 식별 정보를 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.root.read.source.file.identity = 원본 파일 신원을 읽지 못했습니다: { $detail }
+journal.cli.describe.pipeline.root.read.source.file.identity = 원본 파일 식별 정보를 읽지 못했습니다: { $detail }
 
 journal.cli.describe.pipeline.root.restat.acquired.journal.root = 확보한 저널 루트 상태를 다시 확인하지 못했습니다: { $detail }
 
@@ -546,9 +546,9 @@ journal.cli.describe.pipeline.row.frame = describe 행에 { $frame_key } 항목�
 
 journal.cli.describe.pipeline.source.bytes = { $ocr } 원본 바이트가 변경되었습니다
 
-journal.cli.describe.pipeline.source.changed = 공개 전에 { $ocr } 원본이 변경되었습니다
+journal.cli.describe.pipeline.source.changed = 반영 전에 { $ocr } 원본이 변경되었습니다
 
-journal.cli.describe.pipeline.source.identity = { $ocr } 원본 신원이 변경되었습니다
+journal.cli.describe.pipeline.source.identity = { $ocr } 원본 식별 정보가 변경되었습니다
 
 journal.cli.describe.pipeline.source.open = 여는 중 { $ocr } 원본이 변경되었습니다
 
@@ -558,7 +558,7 @@ journal.cli.describe.pipeline.temp = describe 임시 파일을 할당하지 못�
 
 journal.cli.describe.pipeline.timestamp = describe 프레임 { $frame } 항목에 타임스탬프가 없습니다
 
-journal.cli.describe.pipeline.windows.cleanup = { $detail }. 준비 단계 { $stage } 항목을 제거하지 못했습니다: { $error }
+journal.cli.describe.pipeline.windows.cleanup = { $detail }. 준비 파일 { $stage } 항목을 삭제하지 못했습니다: { $error }
 
 journal.cli.describe.pipeline.windows.name.alternate.data.stream = 이름에 콜론이 포함되어 있습니다
 
@@ -580,67 +580,67 @@ journal.cli.describe.pipeline.windows.name.too.long = 이름이 { $encoding } �
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = 이름이 점 또는 공백으로 끝납니다
 
-journal.cli.describe.pipeline.windows.path.already.exists = 신규 생성 중 공개 경로 상위 항목 '{ $component }' 경로가 나타났습니다
+journal.cli.describe.pipeline.windows.path.already.exists = 신규 생성 중 반영 경로 상위 항목 '{ $component }' 경로가 나타났습니다
 
 journal.cli.describe.pipeline.windows.path.classify.install.source = 설치 원본을 분류하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.component = 공개 경로 구성 요소가 이식 가능하지 않습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.component = 반영 경로 구성 요소가 이식 가능하지 않습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = 공개 경로 상위 항목을 생성하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = 반영 경로 상위 항목을 생성하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.dot.component = 공개 경로에 '.' 또는 '..' 항목이 포함되어 있습니다
+journal.cli.describe.pipeline.windows.path.dot.component = 반영 경로에 '.' 또는 '..' 항목이 포함되어 있습니다
 
-journal.cli.describe.pipeline.windows.path.drive.relative = 공개 경로가 드라이브 상대 경로입니다
+journal.cli.describe.pipeline.windows.path.drive.relative = 반영 경로가 드라이브 상대 경로입니다
 
-journal.cli.describe.pipeline.windows.path.empty = 공개 경로가 비어 있습니다
+journal.cli.describe.pipeline.windows.path.empty = 반영 경로가 비어 있습니다
 
-journal.cli.describe.pipeline.windows.path.identity.changed = 유지된 수준 { $level }에서 공개 경로 신원이 변경되었습니다
+journal.cli.describe.pipeline.windows.path.identity.changed = 유지된 수준 { $level }에서 반영 경로 식별 정보가 변경되었습니다
 
-journal.cli.describe.pipeline.windows.path.identity.mismatch = 생성과 다시 열기 사이에 공개 경로 상위 항목 '{ $component }'의 신원이 변경되었습니다
+journal.cli.describe.pipeline.windows.path.identity.mismatch = 생성과 다시 열기 사이에 반영 경로 상위 항목 '{ $component }'의 식별 정보가 변경되었습니다
 
-journal.cli.describe.pipeline.windows.path.interior.nul = 공개 경로 내부에 { $nul } 문자가 포함되어 있습니다
+journal.cli.describe.pipeline.windows.path.interior.nul = 반영 경로 내부에 { $nul } 문자가 포함되어 있습니다
 
-journal.cli.describe.pipeline.windows.path.missing = 공개 경로 구성 요소 '{ $component }' 항목이 존재하지 않습니다
+journal.cli.describe.pipeline.windows.path.missing = 반영 경로 구성 요소 '{ $component }' 항목이 존재하지 않습니다
 
-journal.cli.describe.pipeline.windows.path.move.spelling.diverged = 공개 경로의 이동 표기가 더 이상 최종 상위 디렉터리를 가리키지 않습니다
+journal.cli.describe.pipeline.windows.path.move.spelling.diverged = 반영 경로의 이동 표기가 더 이상 최종 상위 디렉터리를 가리키지 않습니다
 
-journal.cli.describe.pipeline.windows.path.not.directory = 공개 경로 상위 항목 '{ $component }' 경로가 디렉터리가 아닙니다
+journal.cli.describe.pipeline.windows.path.not.directory = 반영 경로 상위 항목 '{ $component }' 경로가 디렉터리가 아닙니다
 
-journal.cli.describe.pipeline.windows.path.not.regular.file = 공개 경로 리프 '{ $component }' 항목이 일반 파일이 아닙니다
+journal.cli.describe.pipeline.windows.path.not.regular.file = 반영 경로 리프 '{ $component }' 항목이 일반 파일이 아닙니다
 
 journal.cli.describe.pipeline.windows.path.open.install.source = 설치 원본을 열지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = 공개 경로 상위 항목을 열지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = 반영 경로 상위 항목을 열지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = 공개 경로 앵커를 열지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = 반영 경로 앵커를 열지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = 공개 경로 이동 표기를 열지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = 반영 경로 이동 표기를 열지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.path.too.long = 공개 경로가 확장 길이 한도를 초과합니다
+journal.cli.describe.pipeline.windows.path.path.too.long = 반영 경로가 확장 길이 한도를 초과합니다
 
 journal.cli.describe.pipeline.windows.path.query.install.path.attributes = 설치 경로 속성을 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.install.source.identity = 설치 원본 신원을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.query.install.source.identity = 설치 원본 식별 정보를 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = 공개 경로 속성을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = 반영 경로 속성을 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.identity = 공개 경로 신원을 조회하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.identity = 반영 경로 식별 정보를 조회하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = 공개 경로 상위 항목을 다시 열지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = 반영 경로 상위 항목을 다시 열지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reparse.point = 공개 경로 상위 항목 '{ $component }' 경로가 재분석 지점입니다
+journal.cli.describe.pipeline.windows.path.reparse.point = 반영 경로 상위 항목 '{ $component }' 경로가 재분석 지점입니다
 
-journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = 공개 경로의 현재 디렉터리를 확인하지 못했습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = 반영 경로의 현재 디렉터리를 확인하지 못했습니다: { $detail }
 
 journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.classification = 분류 후 설치 원본을 재검증하지 못했습니다: { $detail }
 
-journal.cli.describe.pipeline.windows.path.root.only = 공개 경로가 대상 없는 드라이브 루트입니다
+journal.cli.describe.pipeline.windows.path.root.only = 반영 경로가 대상 없는 드라이브 루트입니다
 
-journal.cli.describe.pipeline.windows.path.rooted.without.drive = 공개 경로가 드라이브 없이 루트부터 시작합니다
+journal.cli.describe.pipeline.windows.path.rooted.without.drive = 반영 경로가 드라이브 없이 루트부터 시작합니다
 
-journal.cli.describe.pipeline.windows.path.unc.or.device.prefix = 공개 경로에 { $unc } 또는 장치 접두사가 있습니다
+journal.cli.describe.pipeline.windows.path.unc.or.device.prefix = 반영 경로에 { $unc } 또는 장치 접두사가 있습니다
 
-journal.cli.describe.pipeline.windows.path.unstable = 공개 경로에 { $manager } 볼륨 { $guid } 값이 없습니다: { $detail }
+journal.cli.describe.pipeline.windows.path.unstable = 반영 경로에 { $manager } 볼륨 { $guid } 값이 없습니다: { $detail }
 
 journal.cli.describe.pipeline.withdraw = 화면 { $ocr } 텍스트 철회를 준비하지 못했습니다: { $detail }
 
@@ -736,15 +736,15 @@ journal.cli.host.backfill.facets.dry = { $scanned_quantity ->
         }
     }
 
-journal.cli.host.check.help = usage: { $syntax }{ $line_break }{ $line_break }기본 포함된 로컬 저널 모델의 준비 상태 판정.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }에이전트용으로 준비 상태 판정을 { $term } 형식으로 출력{ $line_break }
+journal.cli.host.check.help = usage: { $syntax }{ $line_break }{ $line_break }함께 제공되는 로컬 저널 모델의 준비 상태 판정.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_5 }{ $spaces_6 }에이전트용으로 준비 상태 판정을 { $term } 형식으로 출력{ $line_break }
 
 journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: 신원 진입 심사가 거부되었습니다: { $error }
+journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: 식별 정보 진입 심사가 거부되었습니다: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: 홈 디렉터리를 사용할 수 없습니다: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: 홈 디렉터리를 사용하지 못했습니다: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: 신원 루트가 거부되었습니다: { $error }
+journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: 식별 정보 루트가 거부되었습니다: { $error }
 
 journal.cli.host.config.admit.rewrite.path = solstone journal config: 저널 경로가 거부되었습니다: { $error }
 
@@ -824,7 +824,7 @@ journal.cli.host.config.run.move.move.failed.e = solstone journal config: 이동
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = 저널을 이동했습니다. 래퍼를 업데이트했습니다. 서비스를 다시 시작했습니다.
 
-journal.cli.host.config.run.move.remains.at.target.could.not = 저널은 { $target } 경로에 그대로 남아 있습니다. 새 위치를 저장하지 못했습니다: { $e }. 다시 시도: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.could.not = 저널은 { $target } 경로에 그대로 남아 있습니다. 새 위치 저장을 끝내지 못했습니다: { $e }. 다시 시도: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.move.remains.at.target.retry.path = 저널은 { $target } 경로에 그대로 남아 있습니다. 다시 시도: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
@@ -840,9 +840,9 @@ journal.cli.host.config.run.switch.cannot.inspect.managed.wrappers = solstone jo
 
 journal.cli.host.config.run.switch.cannot.lock.managed.wrappers = solstone journal config: 거부됨: 관리형 래퍼를 잠그지 못했습니다: { $error }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new = 새 저널 위치를 저장하지 못했습니다: { $message }. 다시 시도: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new = 새 저널 위치 저장을 끝내지 못했습니다: { $message }. 다시 시도: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = 새 저널 위치를 저장하지 못했습니다: { $e }. 다시 시도: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.switch.could.not.finish.saving.new.journal.path.switch.yes = 새 저널 위치 저장을 끝내지 못했습니다: { $e }. 다시 시도: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.switch.could.not.stop.service.before = 저널 폴더를 변경하기 전에 서비스를 중지하지 못했습니다
 
@@ -898,17 +898,17 @@ journal.cli.host.contract.build.bundle.invalid.json.schema.path = contract: { $p
 
 journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = contract: 필수 스키마 소스가 없습니다: { $sources }
 
-journal.cli.host.contract.build.bundle.path.duplicate.format.id.format = contract: { $path }: 중복된 저널 계약 형식 ID '{ $format_id }'
+journal.cli.host.contract.build.bundle.path.duplicate.format.id.format = contract: { $path }: 중복된 저널 규약 형식 ID '{ $format_id }'
 
 journal.cli.host.contract.build.bundle.path.format.id.must.be = contract: { $path }: { $literal_1 } 값은 문자열이어야 합니다
 
 journal.cli.host.contract.build.bundle.schema.must.be.json.object = contract: 스키마는 { $literal_1 } 객체여야 합니다: { $path }
 
-journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_break }저널 계약 번들을 빌드합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }쓰지 않고 번들이 최신 상태인지 확인{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }계약 체크아웃 또는 설치된 패키지 루트{ $line_break }
+journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_break }저널 규약 번들을 빌드합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_15 }쓰지 않고 번들이 최신 상태인지 확인{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }규약 체크아웃 또는 설치된 패키지 루트{ $line_break }
 
 journal.cli.host.contract.build.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }번들과 저널 파일을 스키마와 대조하여 확인합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }검증할 추가 저널 루트 (반복 지정 가능){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }계약 체크아웃 또는 설치된 패키지 루트{ $line_break }
+journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }번들과 저널 파일을 스키마와 대조하여 확인합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }검증할 추가 저널 루트 (반복 지정 가능){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }규약 체크아웃 또는 설치된 패키지 루트{ $line_break }
 
 journal.cli.host.contract.check.usage = usage: { $syntax }{ $line_break }
 
@@ -928,7 +928,7 @@ journal.cli.host.contract.format.errors.invalid.json.schema = 잘못된 { $liter
 
 journal.cli.host.contract.from.root.package.tree.not.found.path = contract: solstone 패키지 트리를 찾지 못했습니다: { $path }
 
-journal.cli.host.contract.help = usage: { $syntax }{ $line_break }{ $line_break }저널 계약 번들을 빌드하고 검증합니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_15 }계약 번들 빌드{ $line_break }{ $spaces_4 }{ $subcommand_8 }{ $spaces_15 }번들과 저널 파일 확인{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }
+journal.cli.host.contract.help = usage: { $syntax }{ $line_break }{ $line_break }저널 규약 번들을 빌드하고 검증합니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_15 }규약 번들 빌드{ $line_break }{ $spaces_4 }{ $subcommand_8 }{ $spaces_15 }번들과 저널 파일 확인{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }
 
 journal.cli.host.contract.load.json.invalid.json.in.path = contract: { $path } 경로의 { $literal_1 } 형식이 잘못되었습니다: { $error }
 
@@ -936,7 +936,7 @@ journal.cli.host.contract.metadata.path.allowed.producers.must.be = contract: { 
 
 journal.cli.host.contract.metadata.path.key.fields.must.be = contract: { $path }: { $literal_1 } 값은 목록이어야 합니다
 
-journal.cli.host.contract.metadata.path.missing.metadata.key = contract: { $path }: 계약 메타데이터가 없습니다: { $key }
+journal.cli.host.contract.metadata.path.missing.metadata.key = contract: { $path }: 규약 메타데이터가 없습니다: { $key }
 
 journal.cli.host.contract.resolve.could.not.inspect.current.executable = contract: 현재 실행 파일을 검사하지 못했습니다: { $error }
 
@@ -952,13 +952,13 @@ journal.cli.host.contract.run.build.wrote.path = { $path } 파일을 썼습니�
 
 journal.cli.host.contract.run.check.bundle.artifact.missing.path = contract: 번들 결과물이 없습니다: { $path }
 
-journal.cli.host.contract.run.check.no.covered.files.found.under = contract: { $path } 아래에 계약 대상 파일이 없습니다
+journal.cli.host.contract.run.check.no.covered.files.found.under = contract: { $path } 아래에 규약 대상 파일이 없습니다
 
 journal.cli.host.contract.run.check.tree.not.found.path.expected = contract: 저널 트리를 찾지 못했습니다: { $path } (예상 위치: { $expected })
 
 journal.cli.host.contract.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.validate.contract.file.unsupported.file.kind.kind = 지원하지 않는 계약 파일 종류: { $kind }
+journal.cli.host.contract.validate.contract.file.unsupported.file.kind.kind = 지원하지 않는 규약 파일 종류: { $kind }
 
 journal.cli.host.contract.validate.headered.jsonl.headered.jsonl.requires.header.line = { $literal_1 } 형식에는 헤더 줄이 필요합니다
 
@@ -971,7 +971,7 @@ journal.cli.host.contract.validate.headered.jsonl.missing.schema.definition = �
 journal.cli.host.contract.validate.json.invalid.json = 잘못된 { $literal_1 }: { $error }
 
 journal.cli.host.contract.validated = { $quantity ->
-    *[other] { $root } 아래의 계약 대상 파일 { $display_count }개를 검증했습니다
+    *[other] { $root } 아래의 규약 대상 파일 { $display_count }개를 검증했습니다
     }
 
 journal.cli.host.contract.walk.four.levels.cannot.read.entry = contract: 저널 항목을 읽지 못했습니다: { $error }
@@ -1004,7 +1004,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }확인된 화면 이미지에서 경로를 따라가며 선택적으로 프레임 이미지를 씁니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }경로 토큰: { $path_tokens }{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }선택한 프레임 이미지를 여기에 씁니다 ({ $extension }, { $extension_12 }, { $extension_13 } 또는{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }기존 출력 경로 교체{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }표 또는 일반 출력 대신 { $term } 출력{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }자세한 출력 활성화{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }디버그 로깅 활성화{ $line_break }
+journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }확인된 화면 이미지를 차례로 살펴보고 선택적으로 프레임 이미지를 씁니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }경로 토큰: { $path_tokens }{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }선택한 프레임 이미지를 여기에 씁니다 ({ $extension }, { $extension_12 }, { $extension_13 } 또는{ $line_break }{ $spaces_17 }{ $extension_15 }).{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }기존 출력 경로 교체{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }표 또는 일반 출력 대신 { $term } 출력{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }자세한 출력 활성화{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }디버그 로깅 활성화{ $line_break }
 
 journal.cli.host.grab.usage = usage: { $syntax }{ $line_break }
 
@@ -1128,7 +1128,7 @@ journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = 가�
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet 자산: { $literal_2 }에서 { $model } { $literal_4 } 모델({ $literal_3 })을 다운로드하는 중입니다. { $literal_1 } 파일을 참조하세요.
 
-journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term }에 기본 포함된 { $argument } 모델(로컬 { $argument_8 } 및 기본 포함된{ $line_break }{ $term_9 }{ $path } 자산)을 설치하고 검증합니다. 기본 동작은 로컬 { $argument_8 } 결과물을 확인하고{ $line_break }없으면 가져오며, { $flag } 옵션은 다시 가져오고, { $flag_12 } 옵션은 검증만 수행한 뒤{ $line_break }문제가 있으면 0이 아닌 코드로 종료합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }가져오지 않고 기본 포함 자산과 로컬 { $argument_8 } 결과물만{ $line_break }{ $spaces_24 }검증합니다.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }준비 상태를 무시하고 로컬 { $argument_8 } 결과물을 다시 가져와{ $line_break }{ $spaces_24 }검증합니다.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }저널 준비 상태에 필요한 기본 포함 모델만 설치하거나{ $line_break }{ $spaces_24 }검증합니다. 선택 제공업체는 가져오지 않습니다.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }설치하거나 검증할 저널 변형. { $literal } 값은 { $literal_27 }{ $path_28 } 환경에서{ $line_break }{ $spaces_24 }{ $argument_26 } 값을 따르고, 그 뒤 { $literal } 감지합니다.{ $line_break }
+journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term }에서 함께 제공되는 { $argument } 모델(로컬 { $argument_8 } 및 함께 제공되는{ $line_break }{ $term_9 }{ $path } 자산)을 설치하고 검증합니다. 기본 동작은 로컬 { $argument_8 } 결과물을 확인하고{ $line_break }없으면 가져오며, { $flag } 옵션은 다시 가져오고, { $flag_12 } 옵션은 검증만 수행한 뒤{ $line_break }문제가 있으면 0이 아닌 코드로 종료합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }가져오지 않고 함께 제공되는 자산과 로컬 { $argument_8 } 결과물을{ $line_break }{ $spaces_24 }검증합니다.{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }준비 상태를 무시하고 로컬 { $argument_8 } 결과물을 다시 가져와{ $line_break }{ $spaces_24 }검증합니다.{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }저널 준비 상태에 필요한 함께 제공되는 모델만 설치하거나{ $line_break }{ $spaces_24 }검증합니다. 선택 사항인 제공업체는 가져오지 않습니다.{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }설치하거나 검증할 저널 변형. { $literal } 값은 { $literal_27 }{ $path_28 } 환경에서{ $line_break }{ $spaces_24 }{ $argument_26 } 값을 따르고, 그 뒤 { $literal } 방식으로 감지합니다.{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 } 설치: 지원하지 않는 플랫폼 { $os }/{ $arch }. { $literal_1 } 객체 감지 자산을 건너뜁니다
 
@@ -1176,13 +1176,13 @@ journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on = 
 
 journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on.supported.on.os.arch = { $os }/{ $arch } 환경에서는 { $literal_1 } 변형을 지원하지 않습니다
 
-journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = rf-detr 자산: 기본 포함된 { $literal_2 } { $version } 엔진({ $literal_3 })과 { $literal_4 } nano { $literal_5 } 가중치({ $literal_3 })를 검증하는 중입니다. { $literal_1 } 파일을 참조하세요.
+journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = rf-detr 자산: 함께 제공되는 { $literal_2 } { $version } 엔진({ $literal_3 })과 { $literal_4 } nano { $literal_5 } 가중치({ $literal_3 })를 검증하는 중입니다. { $literal_1 } 파일을 참조하세요.
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = 객체 감지를 사용할 수 없습니다. 내 저널을 복구하거나 다시 설치하세요. { $error }
 
 journal.cli.host.install.models.run.inner.speech.install.already.running.wait = 음성 설치가 이미 실행 중입니다. 완료될 때까지 기다리세요
 
-journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = 기본 포함 자산 검증 실패: { $error }
+journal.cli.host.install.models.run.inner.with.bundled.asset.verification.failed = 함께 제공되는 자산 검증 실패: { $error }
 
 journal.cli.host.install.models.run.inner.with.observing.parakeet.install.state.suffix = parakeet 설치 확인 중: { $state }{ $suffix }
 
@@ -1234,7 +1234,7 @@ journal.cli.host.installation.executable.parent = 현재 실행 파일에 상위
 
 journal.cli.host.installation.recovery = 이 설치를 검증하지 못했습니다.{ $line_break }`{ $setup }` 명령을 실행하여 확인하세요. 초기 설정이 성공적으로 끝나면 다시 시도하세요.{ $line_break }세부 정보: { $detail }
 
-journal.cli.host.installation.root = 설치 신원 루트를 { $directory } 경로에서 확인하지 못했습니다
+journal.cli.host.installation.root = 설치 식별 정보 루트를 { $directory } 경로에서 확인하지 못했습니다
 
 journal.cli.host.logs.count = 잘못된 개수: { $detail }
 
@@ -1356,11 +1356,11 @@ journal.cli.host.mcp.connect.local.unreachable = 로컬 { $term }: { $url } (실
 
 journal.cli.host.mcp.connect.not.compiled = { $cmd } 명령은 이 빌드에 컴파일되어 있지 않습니다
 
-journal.cli.host.mcp.connect.pairing.closed = 페어링 유효 시간: 닫힘. 페어링 코드를 받으려면 내 저널의 에이전트 화면을 여세요:
+journal.cli.host.mcp.connect.pairing.closed = 페어링 유효 시간: 끝남. 페어링 코드를 받으려면 내 저널의 에이전트 화면을 여세요:
 
 journal.cli.host.mcp.connect.pairing.locked = 페어링 유효 시간: 시도가 너무 많아 잠겼습니다. 새 페어링 코드를 받으려면 내 저널의 에이전트 화면을 여세요:
 
-journal.cli.host.mcp.connect.pairing.open = 페어링 유효 시간: 열림 (만료: { $expires_at })
+journal.cli.host.mcp.connect.pairing.open = 페어링 유효 시간: 남아 있음 (만료: { $expires_at })
 
 journal.cli.host.mcp.connect.pairing.other.door = 페어링 유효 시간: 현재 페어링 코드는 다른 연결 경로용입니다. 로컬 페어링 코드를 받으려면 내 저널의 에이전트 화면을 여세요:
 
@@ -1382,7 +1382,7 @@ journal.cli.host.mcp.local.door.mcp.local.door.failed = mcp local-door 실패: {
 
 journal.cli.host.mcp.oauth.error.detail = { $command_solstone_journal_mcp } { $command } { $operation }: { $error }
 
-journal.cli.host.mcp.oauth.help = usage: { $syntax }{ $line_break }{ $line_break }등록된 { $term } 클라이언트를 관리합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $line_break }하위 명령:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }등록된 { $term } 클라이언트 목록 표시{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_6 }등록된 { $term } 클라이언트 철회{ $line_break }
+journal.cli.host.mcp.oauth.help = usage: { $syntax }{ $line_break }{ $line_break }등록된 { $term } 클라이언트를 관리합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $line_break }하위 명령:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }등록된 { $term } 클라이언트 목록 표시{ $line_break }{ $spaces_2 }{ $subcommand_8 }{ $spaces_6 }등록된 { $term } 클라이언트의 접근 권한 철회{ $line_break }
 
 journal.cli.host.mcp.oauth.list.help = usage: { $syntax }{ $line_break }{ $line_break }등록된 { $term } 클라이언트 목록을 표시합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }
 
@@ -1390,9 +1390,9 @@ journal.cli.host.mcp.oauth.oauth.is.not.compiled.into.this.build = { $command_so
 
 journal.cli.host.mcp.oauth.oauth.revoke.no.such.oauth.client = { $command_solstone_journal_mcp_oauth_revoke }: 해당 { $literal_oauth } 클라이언트가 없습니다
 
-journal.cli.host.mcp.oauth.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }등록된 { $term } 클라이언트를 철회합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_13 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_2 }철회할 클라이언트{ $line_break }
+journal.cli.host.mcp.oauth.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }등록된 { $term } 클라이언트의 접근 권한을 철회합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_13 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_2 }접근 권한을 철회할 클라이언트{ $line_break }
 
-journal.cli.host.mcp.oauth.revoked.oauth.client = { $literal_oauth } 클라이언트 { $client_id } 항목을 철회했습니다.
+journal.cli.host.mcp.oauth.revoked.oauth.client = { $literal_oauth } 클라이언트 { $client_id }의 접근 권한을 철회했습니다.
 
 journal.cli.host.mcp.pairing.at.expires.at = { $expires_at }에 만료됩니다.
 
@@ -1554,7 +1554,7 @@ journal.cli.host.mcp.status.local.enabled = 로컬 연결 경로: { $resource } 
 
 journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = { $literal_mcp } 기능/구성 상태만 표시합니다. 서비스 가동 여부는 보고하지 않습니다.
 
-journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: 베어러 토큰 원장을 읽지 못했습니다: { $error }
+journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: 베어러 토큰 기록부를 읽지 못했습니다: { $error }
 
 journal.cli.host.mcp.status.status.could.not.read.mcp.capability.configuration = { $command_solstone_journal_mcp_status }: { $literal_mcp } 기능 구성을 읽지 못했습니다: { $error }
 
@@ -1678,7 +1678,7 @@ journal.cli.host.parser.mcp.oauth.invalid.mcp.oauth.command.value = { $command }
 
 journal.cli.host.parser.mcp.oauth.the.following.arguments.are.required.list.revoke = { $command }: 오류: 다음 인수가 필요합니다: { $literal }, { $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.expected.optional.door.local.lan.solstone.me.hostname.argument = { $command }: 오류: 선택적 { $syntax } 인수가 필요합니다
+journal.cli.host.parser.mcp.pairing.expected.optional.door.local.lan.solstone.me.hostname.argument = { $command }: 오류: 추가할 수 있는 인수는 { $syntax } 형식뿐이며 생략할 수 있습니다
 
 journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $command }: 오류: 잘못된 { $term } pairing 명령: { $value }
 
@@ -1716,7 +1716,7 @@ journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8
 
 journal.cli.host.parser.mcp.permission.set.places.precision.repeated = { $command }: 오류: { $flag } 옵션은 한 번만 지정할 수 있습니다
 
-journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: 오류: 프리셋 값은 비워 둘 수 없습니다 ({ $term } 형식)
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: 오류: 프리셋 값은 올바른 { $term } 형식이어야 하며 비워 둘 수 없습니다
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: 오류: { $flag } 옵션은 한 번만 지정할 수 있습니다
 
@@ -1812,11 +1812,11 @@ journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.oau
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.failed.to.query.token.store = { $command_solstone_journal_mcp }: 토큰 저장소 조회 실패: { $e }
 
-journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $command_solstone_journal_mcp }: { $literal_client_id } { $client_id } 값과 일치하는 { $literal_oauth } 부여된 권한이 여러 개입니다. { $literal_created } { $timestamp_arg } 값을 지정하세요
+journal.cli.host.resolve.connection.key.solstone.journal.mcp.multiple.oauth.grants.matched.client.id.specify = { $command_solstone_journal_mcp }: { $literal_client_id } { $client_id } 값에 부여된 { $literal_oauth } 권한이 여러 개입니다. { $literal_created } { $timestamp_arg } 값을 지정하세요
 
 journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.bearer.token.exists.for.label = { $command_solstone_journal_mcp }: 레이블 { $label }용 베어러 토큰이 없습니다
 
-journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: { $literal_client_id } { $client_id } 값과 일치하는 { $literal_oauth } 부여된 권한이 없습니다
+journal.cli.host.resolve.connection.key.solstone.journal.mcp.no.oauth.grant.found.matching.client.id = { $command_solstone_journal_mcp }: { $literal_client_id } { $client_id } 값에 부여된 { $literal_oauth } 권한이 없습니다
 
 journal.cli.host.schedule.help = usage: { $syntax }{ $line_break }{ $line_break }예약된 작업을 표시합니다{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }자세한 출력 활성화{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }디버그 로깅 활성화{ $line_break }
 
@@ -1866,7 +1866,7 @@ journal.cli.host.service.entry.is.not.a.regular.file = 항목이 일반 파일�
 
 journal.cli.host.service.error.details = 오류: { $detail }
 
-journal.cli.host.service.executable.parent = 실행 파일에 상위 디렉터리가 없습니다
+journal.cli.host.service.executable.parent = 서비스 실행 파일에 상위 디렉터리가 없습니다
 
 journal.cli.host.service.incomplete.systemd.property.set = 불완전한 { $systemd } 속성 집합
 
@@ -2024,9 +2024,9 @@ journal.cli.host.service.service.install.could.not.resolve.journal = 서비스 �
 
 journal.cli.host.service.service.install.current.executable.has.no.directory = 서비스 설치: 현재 실행 파일에 디렉터리가 없습니다
 
-journal.cli.host.service.service.install.invalid.installation.identity.arguments = 서비스 설치: 잘못된 설치 신원 인수: { $error }
+journal.cli.host.service.service.install.invalid.installation.identity.arguments = 서비스 설치: 잘못된 설치 식별 정보 인수: { $error }
 
-journal.cli.host.service.service.install.requires.installation.identity.arguments = 서비스 설치에는 설치 신원 인수가 필요합니다
+journal.cli.host.service.service.install.requires.installation.identity.arguments = 서비스 설치에는 설치 식별 정보 인수가 필요합니다
 
 journal.cli.host.service.service.installed = 서비스: 설치됨
 
@@ -2068,7 +2068,7 @@ journal.cli.host.service.service.stopped = 서비스를 중지했습니다
 
 journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = 서비스는 중지되었지만 준비 상태를 지우지 못했습니다: { $error }
 
-journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = 공개 전에 서비스 유닛이 변경되었습니다. 아무것도 쓰지 않았습니다
+journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = 반영 전에 서비스 유닛이 변경되었습니다. 아무것도 쓰지 않았습니다
 
 journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = 작업 중 서비스 유닛이 변경되었습니다. 교체된 파일을 보존했습니다
 
@@ -2076,11 +2076,11 @@ journal.cli.host.service.service.unit.has.no.parent = 서비스 유닛에 상위
 
 journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = 서비스 유닛에 신뢰할 수 있는 홈 상위 디렉터리가 없습니다
 
-journal.cli.host.service.service.unit.publication.failed = 서비스 유닛 공개 실패: { $error }
+journal.cli.host.service.service.unit.publication.failed = 서비스 유닛 반영 실패: { $error }
 
-journal.cli.host.service.service.unit.published.with.uncertain.durability = 서비스 유닛을 공개했지만 내구성이 불확실합니다: { $other }
+journal.cli.host.service.service.unit.published.with.uncertain.durability = 서비스 유닛을 반영했지만 내구성이 불확실합니다: { $other }
 
-journal.cli.host.service.service.was.not.installed = 서비스가 설치되지 않았습니다
+journal.cli.host.service.service.was.not.installed = 서비스가 설치되어 있지 않았습니다
 
 journal.cli.host.service.sign.in.invalid = 오류: { $flag } 옵션은 { $literal } 또는 { $literal_3 } 값을 받습니다
 
@@ -2182,7 +2182,7 @@ journal.cli.host.supervisor.journal.program.folder = 다시 설치하거나 제�
 
 journal.cli.host.supervisor.journal.token.mismatch = 이 설치를 검증하지 못했습니다.{ $line_break }`{ $setup }` 명령을 실행하여 확인하세요. 초기 설정이 성공적으로 끝나면 다시 시도하세요.{ $line_break }세부 정보: 저장된 설치 연결이 다른 저널의 것입니다
 
-journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } 명령은 서버 실행 명령입니다 (포트를 받음). 수명 주기 작업은 { $service_verb } 명령을 사용하세요. 혹시 { $requested } 명령을 입력하시겠습니까?
+journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } 명령은 서버 실행 명령입니다 (포트를 받음). 수명 주기 작업은 { $service_verb } 명령을 사용하세요. 혹시 { $requested } 명령을 입력하려던 것입니까?
 
 journal.cli.host.supervisor.recovery.closing = 이번 시작을 계속하지 못했습니다.{ $line_break }{ $line_break }이전 실행이 아직 종료 중입니다. 잠시 기다린 다음 다시 시도하세요.{ $line_break }{ $line_break }내 기억은 변경되지 않았습니다.{ $line_break }
 
@@ -2206,7 +2206,7 @@ journal.cli.host.supervisor.usage = usage: { $syntax }{ $line_break }{ $spaces_2
 
 journal.cli.host.supervisor.your.journal.can.t.start.because.another.account.on.this = 이 컴퓨터의 다른 계정이 저널을 실행 중이어서 내 저널을 시작할 수 없습니다. 한 컴퓨터에서는 한 번에 저널 하나만 실행되므로 해당 계정이 저널을 중지하거나 로그아웃하면 시작할 수 있습니다.
 
-journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = 이 컴퓨터의 포트 { $port }번을 이미 사용 중이어서 내 저널을 시작할 수 없습니다. 주로 다른 계정에서 실행 중인 저널이 사용합니다. 이 컴퓨터에서는 한 번에 저널 하나만 실행할 수 있습니다.
+journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = 이 컴퓨터의 포트 { $port }번이 이미 사용 중이어서 내 저널을 시작할 수 없습니다. 주로 다른 계정에서 실행 중인 저널이 사용합니다. 이 컴퓨터에서는 한 번에 저널 하나만 실행할 수 있습니다.
 
 journal.cli.host.thinking.chatgpt.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } 로그인, 토큰 및 모델 목록을 관리합니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_14 }브라우저 { $term_9 }를 통해 { $term }에 로그인{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_13 }로그아웃 및 활성 { $term } 자격 증명 철회{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_15 }현재 { $term } 인증 상태 표시{ $line_break }{ $spaces_4 }{ $subcommand_14 }{ $spaces_15 }{ $term }에서 사용 가능한 모델 목록 표시{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }
 
@@ -2242,7 +2242,7 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.s
 
 journal.cli.host.thinking.credential.chatgpt.store.unavailable = 지금은 내 저널의 { $literal_1 } 로그인 정보를 열 수 없습니다. 잠시 후 다시 시도하세요. 문제가 계속되면 이 컴퓨터의 키 저장소(linux의 키 모음 등)가 실행 중이고 잠금 해제되어 있는지 확인하세요.
 
-journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = { $literal_1 } 토큰 부여를 서버에서 받았지만 디스크에 저장하지 못했습니다
+journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = 서버에서 { $literal_1 } 토큰을 발급받았지만 디스크에 저장하지 못했습니다
 
 journal.cli.host.thinking.credential.i.o.during.credential.operation = 자격 증명 작업 중 I/O 오류 발생: { $msg }
 
@@ -2252,7 +2252,7 @@ journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $
 
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = 이 { $literal_1 } 계정은 대상이 아닙니다
 
-journal.cli.host.thinking.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } 로그인 및 토큰을 관리하거나 저널 생각 방식을 선택합니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }생각 방식 설정 ({ $literal }, { $literal_10 } 또는 { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }{ $term } 로그인 및 토큰 관리{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }
+journal.cli.host.thinking.help = usage: { $syntax }{ $line_break }{ $line_break }저널 생각 방식을 선택하거나 { $term } 인증을 관리합니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }생각 방식 설정 ({ $literal }, { $literal_10 } 또는 { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }{ $term } 로그인 및 토큰 관리{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }이 도움말 메시지를 표시하고 종료{ $line_break }
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = 변경 내용을 저장했지만 내 저널이 로그 항목을 확인하지 못했습니다.
 
@@ -2282,7 +2282,7 @@ journal.cli.host.thinking.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.top.failure = { $command_solstone_journal } top: { $error }
 
-journal.cli.host.top.help = usage: { $syntax }{ $line_break }{ $line_break }대화형 서비스, 관찰값, 작업 및 두뇌 활동을 표시합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }자세한 출력 활성화{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }디버그 로깅 활성화{ $line_break }
+journal.cli.host.top.help = usage: { $syntax }{ $line_break }{ $line_break }서비스, 관찰값, 작업 및 두뇌 활동을 대화형 화면으로 표시합니다.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }자세한 출력 활성화{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }디버그 출력 활성화{ $line_break }
 
 journal.cli.host.top.usage = usage: { $syntax }{ $line_break }
 
@@ -2294,7 +2294,7 @@ journal.cli.host.warm.development = GAP은 개발 레이아웃의 같은 수준 
 
 journal.cli.host.warm.inventory = Warm은 호스트 maturin { $bindings } 패키징 리프에 선언된 네이티브 바이너리 { $count }개를 확인합니다.
 
-journal.cli.host.warm.linux.dynamic = Linux에서 { $solstone_core_speakers_analyze } 및 { $solstone_core_vad_analyze } 바이너리는 기본 포함된 { $onnx } 라이브러리를 동적으로 불러오고, { $solstone_core_vulkan_probe } 바이너리는 호스트 { $vulkan } 로더를 동적으로 불러옵니다. Warm은 시작 여부뿐 아니라 로더 확인까지 검증합니다. { $solstone_core_describe } 바이너리는 여기에서 정적 또는 동적으로 단정하지 않으며, 휠 검증에서는 동적 링크된 { $ffmpeg }만 금지합니다.
+journal.cli.host.warm.linux.dynamic = Linux에서 { $solstone_core_speakers_analyze } 및 { $solstone_core_vad_analyze } 바이너리는 함께 제공되는 { $onnx } 라이브러리를 동적으로 불러오고, { $solstone_core_vulkan_probe } 바이너리는 호스트 { $vulkan } 로더를 동적으로 불러옵니다. Warm은 시작 여부뿐 아니라 로더 확인까지 검증합니다. { $solstone_core_describe } 바이너리는 여기에서 정적 또는 동적으로 단정하지 않으며, 휠 검증에서는 동적 링크된 { $ffmpeg }만 금지합니다.
 
 journal.cli.host.warm.linux.static = Linux에서 { $solstone_core }, { $solstone_core_journal }, { $solstone_retention }, { $solstone_core_sol }, { $solstone_core_depict } 바이너리는 정적 링크된 musl입니다. Warm은 이들이 시작되어 자체 코드에 도달하는지 확인하며, 동적 로더 확인은 검증할 필요가 없습니다.
 
@@ -2324,12 +2324,12 @@ journal.cli.host.warm.row.no.code = 불러올 수 없음 { $binary }: 종료 코
 
 journal.cli.host.warm.row.platform = 해당 없음 { $binary }: Linux 전용 바이너리는 이 플랫폼에 해당하지 않습니다
 
-journal.cli.host.warm.row.signal = 불러올 수 없음 { $binary }: 신호 { $signal } 값으로 종료되었습니다
+journal.cli.host.warm.row.signal = 불러올 수 없음 { $binary }: { $signal }번 신호로 종료되었습니다
 
 journal.cli.host.warm.row.spawn = 불러올 수 없음 { $binary }: { $path } 파일 실행 실패: { $error }
 
 journal.cli.host.warm.summary = { $quantity ->
-    *[other] 요약: 실행 { $ran }개, 누락 { $missing }개, 불러올 수 없음 { $cannot_load }개, 빈 구간(GAP) { $gaps }개, 해당 없음 { $not_applicable }개.
+    *[other] 요약: 실행 { $ran }개, 누락 { $missing }개, 불러올 수 없음 { $cannot_load }개, GAP { $gaps }개, 해당 없음 { $not_applicable }개.
     }
 
 journal.cli.host.warm.unresolved = { $space_2 }확인되지 않은 라이브러리: { $library }
@@ -2350,11 +2350,11 @@ journal.cli.host.windows.service.cannot.identify.one.running.service.task = 실�
 
 journal.cli.host.windows.service.cannot.resolve.task.artifact.directory = 작업 결과물 디렉터리를 확인하지 못했습니다
 
-journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = 깨끗이 제거하려면 넘겨받은 설치 신원이 필요합니다
+journal.cli.host.windows.service.clean.uninstall.requires.an.adopted.installation.identity = 완전 제거에는 넘겨받은 설치 식별 정보가 필요합니다
 
 journal.cli.host.windows.service.could.not.clear.prior.update.intent = 이전 업데이트 처리 요청을 지우지 못했습니다: { $error }
 
-journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = { $literal_windows } 로그인 재개를 지우지 못했습니다: { $error }
+journal.cli.host.windows.service.could.not.clear.windows.sign.in.resume = { $literal_windows } 로그인 후 재개 설정을 지우지 못했습니다: { $error }
 
 journal.cli.host.windows.service.could.not.consume.update.intent = 업데이트 처리 요청을 처리하지 못했습니다: { $error }
 
@@ -2364,11 +2364,11 @@ journal.cli.host.windows.service.could.not.load.installation.binding = 설치 �
 
 journal.cli.host.windows.service.could.not.locate.owner.base = 홈 디렉터리를 찾지 못했습니다: { $error }
 
-journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows } 로그인 재개를 준비하지 못했습니다: { $error }
+journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows } 로그인 후 재개를 준비하지 못했습니다: { $error }
 
 journal.cli.host.windows.service.could.not.read.update.intent.record = 업데이트 처리 요청 기록을 읽지 못했습니다: { $error }
 
-journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory = 실행 파일 디렉터리에서 신원 루트를 확인하지 못했습니다
+journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory = 실행 파일 디렉터리에서 식별 정보 루트를 확인하지 못했습니다
 
 journal.cli.host.windows.service.could.not.resolve.root.token = 루트 토큰을 확인하지 못했습니다: { $error }
 
@@ -2382,7 +2382,7 @@ journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observ
 
 journal.cli.host.windows.service.error.invalid.port = 오류: 잘못된 포트: '{ $port }'
 
-journal.cli.host.windows.service.installation.identity.census.is.unreadable = 설치 신원 전체 집계를 읽을 수 없습니다
+journal.cli.host.windows.service.installation.identity.census.is.unreadable = 설치 식별 정보 전체 집계를 읽을 수 없습니다
 
 journal.cli.host.windows.service.installation.provider.location.is.unavailable = 설치 제공업체 위치를 사용할 수 없습니다
 
@@ -2424,11 +2424,11 @@ journal.cli.host.windows.service.service.forwarder.admission.is.invalid = 서비
 
 journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = 서비스 설치 보호 장치가 저장된 연결과 다릅니다
 
-journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = 서비스 준비 상태에 정확한 네이티브 신원이 없습니다
+journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = 서비스 준비 상태에 정확한 네이티브 식별 정보가 없습니다
 
 journal.cli.host.windows.service.service.readiness.has.no.installed.forwarder.admission = 서비스 준비 상태에 설치된 전달자 진입 심사가 없습니다
 
-journal.cli.host.windows.service.service.readiness.identity.changed = 서비스 준비 상태 신원이 변경되었습니다
+journal.cli.host.windows.service.service.readiness.identity.changed = 서비스 준비 상태 식별 정보가 변경되었습니다
 
 journal.cli.host.windows.service.service.run.exited.during.admission = 실행 진입 심사 중 서비스가 종료되었습니다
 
@@ -2510,9 +2510,9 @@ journal.cli.host.windows.service.task.control.stdio.missing = 작업 제어 표�
 
 journal.cli.host.windows.service.task.control.worker.exited = 작업 제어 작업자가 종료되었습니다
 
-journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = 작업 작업이 일관되지 않은 근거를 반환했습니다
+journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = 작업 처리 결과로 일관되지 않은 근거가 반환되었습니다
 
-journal.cli.host.windows.service.task.operation.returned.invalid.json = 작업 작업이 잘못된 { $literal_json } 형식을 반환했습니다
+journal.cli.host.windows.service.task.operation.returned.invalid.json = 작업 처리 결과로 잘못된 { $literal_json } 형식이 반환되었습니다
 
 journal.cli.host.windows.service.task.profile.unconfirmed = 저장된 서비스 작업 프로파일을 확인하지 못했습니다
 
@@ -2528,17 +2528,17 @@ journal.cli.host.windows.service.update.intent.record.is.invalid = 업데이트 
 
 journal.cli.host.windows.service.windows.run.key.was.not.opened = { $literal_windows } Run 키를 열지 못했습니다
 
-journal.cli.host.windows.service.windows.service.action.contains.non.unicode.text = windows 서비스 작업에 Unicode가 아닌 텍스트가 포함되어 있습니다
+journal.cli.host.windows.service.windows.service.action.contains.non.unicode.text = windows 서비스 동작에 Unicode가 아닌 텍스트가 포함되어 있습니다
 
-journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = windows 서비스 작업이 저장된 전체 연결과 다릅니다
+journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = windows 서비스 동작이 저장된 전체 연결과 다릅니다
 
 journal.cli.host.windows.service.windows.service.binding.unavailable = windows 서비스 연결을 사용할 수 없습니다
 
-journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = { $literal_windows } 로그인 재개 명령이 Run 키 제한을 초과했거나 경로가 잘못되었습니다
+journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = { $literal_windows } 로그인 후 재개 명령이 Run 키 제한을 초과했거나 경로가 잘못되었습니다
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $literal_windows } 로그인 재개 { $action } 실패 ({ $literal_windows } 오류 { $code })
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $literal_windows } 로그인 후 재개 { $action } 실패 ({ $literal_windows } 오류 { $code })
 
-journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = { $literal_windows } 로그인 재개 레지스트리 다시 읽기 내용이 다릅니다
+journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = { $literal_windows } 로그인 후 재개 레지스트리 다시 읽기 내용이 다릅니다
 
 journal.cli.host.windows.service.your.journal.didn.t.report.ready.so.the.start.can = 내 저널이 준비 상태를 보고하지 않아 시작을 확인할 수 없습니다. 원인을 보려면 `{ $command_solstone_journal_service } logs` 명령을 실행하세요
 
@@ -2666,7 +2666,7 @@ journal.cli.share.transport.field.strings = { $field } 필드는 문자열만 �
 
 journal.cli.share.transport.object = 항목은 { $json } 객체여야 합니다
 
-journal.cli.share.transport.outcome = 응답 결과는 지원하지 않습니다
+journal.cli.share.transport.outcome = 지원하지 않는 응답 결과입니다
 
 journal.cli.share.transport.pipe.missing = 와이어 { $pipe } 파이프를 사용할 수 없습니다
 
@@ -2674,7 +2674,7 @@ journal.cli.share.transport.request.empty = { $contents } 값은 비워 둘 수 
 
 journal.cli.share.transport.request.overflow = { $overflow } 기능은 첫 번째 내용 부분이 텍스트여야 합니다
 
-journal.cli.share.transport.schema = 항목 스키마는 지원하지 않습니다
+journal.cli.share.transport.schema = 지원하지 않는 항목 스키마입니다
 
 journal.cli.share.transport.stdout.limit = { $stdout } 출력이 { $limit }바이트에서 잘렸습니다
 
@@ -2682,13 +2682,13 @@ journal.cli.share.transport.usage = { $usage } 필드는 필수입니다
 
 journal.cli.share.transport.worker.channel = 파이프 작업자 완료 채널 오류: { $detail }
 
-journal.cli.share.transport.worker.join = { $pipe } 작업자 합류 실패: 스레드 패닉
+journal.cli.share.transport.worker.join = { $pipe } 작업자 스레드 종료 대기 실패: 스레드 패닉
 
 journal.cli.share.transport.worker.start = { $pipe } 작업자를 시작하지 못했습니다: { $detail }
 
-journal.cli.share.transport.writer = { $stdin } 쓰기 프로세스 오류: { $detail }
+journal.cli.share.transport.writer = { $stdin } 쓰기 스레드 오류: { $detail }
 
-journal.cli.share.transport.writer.panic = { $stdin } 쓰기 프로세스: 스레드 패닉
+journal.cli.share.transport.writer.panic = { $stdin } 쓰기 스레드 패닉
 
 journal.cli.share.usage.match = usage: { $syntax }
 
@@ -2710,7 +2710,7 @@ journal.cli.streams.header.sequence = 순번
 
 journal.cli.streams.header.type = 유형
 
-journal.cli.streams.help = usage: { $syntax }{ $paragraph }스트림 신원을 검사하고 관리합니다{ $paragraph }위치 인수:{ $break }{ $indent }{ $name_input }{ $name_space }검사할 스트림 이름 (생략 시 모든 스트림 표시){ $paragraph }옵션:{ $break }{ $indent }{ $help_input }{ $help_space }이 도움말 메시지를 표시하고 종료{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }구간별 표시에서 스트림 상태 다시 만들기{ $break }{ $indent }{ $verbose_input }{ $verbose_space }자세한 출력 활성화{ $break }{ $indent }{ $debug_input }{ $debug_space }디버그 로깅 활성화
+journal.cli.streams.help = usage: { $syntax }{ $paragraph }스트림 식별 정보를 검사하고 관리합니다{ $paragraph }위치 인수:{ $break }{ $indent }{ $name_input }{ $name_space }검사할 스트림 이름 (생략 시 모든 스트림 표시){ $paragraph }옵션:{ $break }{ $indent }{ $help_input }{ $help_space }이 도움말 메시지를 표시하고 종료{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }구간별 표시에서 스트림 상태 다시 만들기{ $break }{ $indent }{ $verbose_input }{ $verbose_space }자세한 출력 활성화{ $break }{ $indent }{ $debug_input }{ $debug_space }디버그 로깅 활성화
 
 journal.cli.streams.inspect.malformed = 스트림 { $path } 경로를 읽지 못했습니다: 형식이 잘못된 항목
 
@@ -2742,7 +2742,7 @@ journal.cli.streams.repair.malformed = { $stream }: { $path } 경로에 형식�
 
 journal.cli.streams.repair.missing = { $stream }: { $path } 경로에 스트림 항목이 없습니다. 변경하지 않았습니다
 
-journal.cli.streams.repair.write.failed = { $stream }: { $path } 경로 쓰기 실패: 원자적 공개 실패
+journal.cli.streams.repair.write.failed = { $stream }: { $path } 경로 쓰기 실패: 원자적 반영 실패
 
 journal.cli.streams.segments.error = 구간 목록을 표시하지 못했습니다: { $error }
 
@@ -2778,11 +2778,11 @@ journal.cli.talent.compose.settings = 저널 구성을 읽지 못했습니다: {
 
 journal.cli.talent.config.access.retired = 프롬프트 '{ $talent }' 항목이 지원이 끝난 { $access_tier } 필드를 설정합니다
 
-journal.cli.talent.config.activities = 활동 예약 프롬프트 '{ $talent }' 항목에는 비워 둘 수 없는 { $activities } 목록이 필요합니다 (일치할 활동 유형 또는 모든 유형의 경우 { $all_types }).
+journal.cli.talent.config.activities = 활동 예약 프롬프트 '{ $talent }' 항목에는 비어 있지 않은 { $activities } 목록이 필요합니다 (일치할 활동 유형 또는 모든 유형의 경우 { $all_types }).
 
-journal.cli.talent.config.budget.invalid = 프롬프트 '{ $talent }'의 { $max_output_tokens } 값 { $value } 형식이 잘못되었습니다. 기본 포함 모델에서 측정한 양의 정수가 필요합니다.
+journal.cli.talent.config.budget.invalid = 프롬프트 '{ $talent }'의 { $max_output_tokens } 값 { $value } 형식이 잘못되었습니다. 함께 제공되는 모델에서 측정한 양의 정수가 필요합니다.
 
-journal.cli.talent.config.budget.required = 프롬프트 '{ $talent }'에 필수 { $max_output_tokens } 필드가 없습니다. 기본 포함 모델에서 최대 출력을 측정하고 1.5배 값을 256의 배수로 올림하여 선언하세요.
+journal.cli.talent.config.budget.required = 프롬프트 '{ $talent }'에 필수 { $max_output_tokens } 필드가 없습니다. 함께 제공되는 모델에서 최대 출력을 측정하고 1.5배 값을 256의 배수로 올림하여 선언하세요.
 
 journal.cli.talent.config.budget.retired = 프롬프트 '{ $talent }' 항목이 지원이 끝난 { $thinking_budget } 필드를 선언합니다. 생각 설정은 소유자 본인의 모델에 대해 생각 화면에서만 지정합니다.
 
@@ -2832,7 +2832,7 @@ journal.cli.talent.daily.commit.text = 텍스트 출력이 필요합니다
 
 journal.cli.talent.daily.facet.changed = 충돌: 프롬프트 준비 후 이 항목이 속한 패싯이 변경되었습니다
 
-journal.cli.talent.daily.facet.identity = 고정된 패싯 신원이 없습니다
+journal.cli.talent.daily.facet.identity = 고정된 패싯 식별 정보가 없습니다
 
 journal.cli.talent.daily.facet.path = 잘못된 패싯 출력 경로
 
@@ -2840,7 +2840,7 @@ journal.cli.talent.daily.maintenance.changed = 충돌: 프롬프트 준비 후 �
 
 journal.cli.talent.daily.maintenance.output = 잘못된 유지 관리 출력: { $error }
 
-journal.cli.talent.daily.maintenance.primary = 유지 관리 출력에 기본값이 없습니다
+journal.cli.talent.daily.maintenance.primary = 유지 관리 출력에 primary 값이 없습니다
 
 journal.cli.talent.daily.maintenance.snapshot = 고정된 일일 시간 스냅샷이 없습니다
 
@@ -2864,31 +2864,31 @@ journal.cli.talent.daily.owner.identity.blocked.facet = 충돌: 이 패싯에서
 
 journal.cli.talent.daily.owner.identity.blocked.hidden = 충돌: 개체가 숨겨져 있어 이름을 변경하지 않았습니다
 
-journal.cli.talent.daily.owner.identity.blocked.identity = 충돌: 승격 신원이 숨겨져 있습니다
+journal.cli.talent.daily.owner.identity.blocked.identity = 충돌: 승격 식별 정보가 숨겨져 있습니다
 
-journal.cli.talent.daily.owner.identity.changed = 충돌: 준비 후 승격 신원이 변경되었습니다
+journal.cli.talent.daily.owner.identity.changed = 충돌: 준비 후 승격 식별 정보가 변경되었습니다
 
-journal.cli.talent.daily.owner.identity.deleted = 충돌: 준비 후 승격 신원이 삭제되었습니다
+journal.cli.talent.daily.owner.identity.deleted = 충돌: 준비 후 승격 식별 정보가 삭제되었습니다
 
-journal.cli.talent.daily.owner.identity.disappeared = 충돌: 승격 신원이 사라졌습니다
+journal.cli.talent.daily.owner.identity.disappeared = 충돌: 승격 식별 정보가 사라졌습니다
 
-journal.cli.talent.daily.owner.identity.map.group.lost = 충돌: 승격 { $name } 항목이 { $directory } 경로와 일치하지만 해당 신원 맵 그룹을 잃었습니다
+journal.cli.talent.daily.owner.identity.map.group.lost = 충돌: 승격 { $name } 항목이 { $directory } 경로와 일치하지만 그 경로의 식별 정보 맵 그룹이 없어졌습니다
 
-journal.cli.talent.daily.owner.identity.merged = 충돌: 준비 후 승격 신원이 합쳐져 없어졌습니다
+journal.cli.talent.daily.owner.identity.merged = 충돌: 준비 후 승격 식별 정보가 합쳐져 없어졌습니다
 
-journal.cli.talent.daily.owner.identity.moved = 충돌: 준비 후 승격 신원이 이동했습니다
+journal.cli.talent.daily.owner.identity.moved = 충돌: 준비 후 승격 식별 정보가 이동했습니다
 
-journal.cli.talent.daily.owner.identity.unreadable = 충돌: 승격 { $name } 항목의 개체 ID는 { $slug }이며 해당 신원 { $directory } 경로를 읽을 수 없습니다
+journal.cli.talent.daily.owner.identity.unreadable = 충돌: 승격 { $name } 항목의 개체 ID는 { $slug }이며, 해당 개체의 식별 정보 { $directory } 경로를 읽을 수 없습니다
 
 journal.cli.talent.daily.owner.merge.proposals.changed = 충돌: 준비 후 합칠 후보가 변경되었습니다
 
-journal.cli.talent.daily.owner.name.matches.multiple = 충돌: 승격 { $name } 항목이 이름으로 신원 { $count }개와 일치합니다
+journal.cli.talent.daily.owner.name.matches.multiple = 충돌: 승격 { $name } 항목이 이름으로 식별 정보 { $count }개와 일치합니다
 
 journal.cli.talent.daily.owner.no.usable.entity.id = 충돌: 승격 { $name } 항목에 사용할 수 있는 개체 ID가 없습니다
 
 journal.cli.talent.daily.owner.owning.facet.changed.absent = 충돌: 이 항목이 속한 패싯이 더 이상 존재하지 않습니다
 
-journal.cli.talent.daily.owner.owning.facet.changed.invalid = 충돌: 이 항목이 속한 패싯에 유효한 고정 신원이 없습니다
+journal.cli.talent.daily.owner.owning.facet.changed.invalid = 충돌: 이 항목이 속한 패싯에 유효한 고정 식별 정보가 없습니다
 
 journal.cli.talent.daily.owner.owning.facet.changed.replaced = 충돌: 준비 후 이 항목이 속한 패싯이 교체되었습니다
 
@@ -2918,9 +2918,9 @@ journal.cli.talent.daily.parse.entities = entities 값은 배열이어야 합니
 
 journal.cli.talent.daily.parse.output = 출력을 JSON으로 구문 분석하지 못했습니다: { $error }
 
-journal.cli.talent.daily.publication.plan = 공개하려면 유지된 생성 결과와 정확한 준비 계획이 필요합니다
+journal.cli.talent.daily.publication.plan = 반영하려면 유지된 생성 결과와 정확한 준비 계획이 필요합니다
 
-journal.cli.talent.daily.publication.record = 공개 항목이 없습니다
+journal.cli.talent.daily.publication.record = 반영 항목이 없습니다
 
 journal.cli.talent.daily.response.malformed = 유지된 일일 응답의 형식이 잘못되었습니다
 
@@ -2938,11 +2938,11 @@ journal.cli.talent.daily.review.merges = 검토 출력에 merges 배열이 없�
 
 journal.cli.talent.daily.review.name = 고정된 후보에 이름이 없습니다
 
-journal.cli.talent.daily.review.owner = 고정된 검토 소유자 상태가 없습니다
+journal.cli.talent.daily.review.owner = 고정된 검토 소유 항목 상태가 없습니다
 
-journal.cli.talent.daily.review.promotion = 고정된 승격 소유자 상태가 없습니다
+journal.cli.talent.daily.review.promotion = 고정된 승격 소유 항목 상태가 없습니다
 
-journal.cli.talent.daily.review.promotion.changed = 충돌: 프롬프트 준비 후 승격 소유자 상태가 변경되었습니다
+journal.cli.talent.daily.review.promotion.changed = 충돌: 프롬프트 준비 후 승격 소유 항목 상태가 변경되었습니다
 
 journal.cli.talent.daily.review.promotions = 검토 출력에 promotions 배열이 없습니다
 
@@ -2958,9 +2958,9 @@ journal.cli.talent.daily.validation.aliases = 유효성 검사: 승격된 검토
 
 journal.cli.talent.daily.validation.json = 유효성 검사: 잘못된 { $shape } JSON: { $error }
 
-journal.cli.talent.daily.validation.maintenance.missing = 유효성 검사: 유지 관리 기본값이 없습니다
+journal.cli.talent.daily.validation.maintenance.missing = 유효성 검사: 유지 관리 primary 값이 없습니다
 
-journal.cli.talent.daily.validation.maintenance.time = 유효성 검사: 유지 관리 기본값은 HH:MM 형식이어야 합니다
+journal.cli.talent.daily.validation.maintenance.time = 유효성 검사: 유지 관리 primary 값은 HH:MM 형식이어야 합니다
 
 journal.cli.talent.daily.validation.merges = 유효성 검사: 검토 merges 값은 배열이어야 합니다
 
@@ -2970,7 +2970,7 @@ journal.cli.talent.daily.validation.promotions = 유효성 검사: 검토 promot
 
 journal.cli.talent.daily.validation.suggest = 유효성 검사: suggest entities 값은 배열이어야 합니다
 
-journal.cli.talent.daily.write.contract = 지원하지 않는 일일 쓰기 계약: { $talent }
+journal.cli.talent.daily.write.contract = 지원하지 않는 일일 쓰기 규약: { $talent }
 
 journal.cli.talent.error.list.choice = usage: { $syntax }{ $line_break }{ $program }: 오류: 인수 { $flag }: 잘못된 선택: '{ $value }' ({ $choices } 중에서 선택)
 
@@ -3020,9 +3020,9 @@ journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_contin
 
 journal.cli.talent.help.log = usage: { $syntax }{ $line_break }{ $line_break }위치 인수:{ $line_break }  { $id }에이전트 ID{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }원시 { $jsonl } 출력{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }이벤트 세부 정보 펼치기
 
-journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }위치 인수:{ $line_break }  { $agent }특정 에이전트로 필터링{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        표시할 실행 횟수 (기본값: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }이 날짜의 실행만 표시{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }일일 예약 실행만 표시{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }오류 실행만 표시{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }그룹별 요약 표시
+journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }위치 인수:{ $line_break }  { $agent }특정 에이전트로 필터링{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        표시할 실행 개수 (기본값: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }이 날짜의 실행만 표시{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }일일 예약 실행만 표시{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }오류가 발생한 실행만 표시{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }그룹별 요약 표시
 
-journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }활동 처리 모듈이 읽는 소스에서 정확한 대목을 복사합니다.{ $line_break }짧은 소스 단위는 모델 호출 없이 전체를 유지하고, 긴 단위는{ $line_break }복사할 내용을 고르기 위해 완료 호출 1회를 사용합니다. 대목은 저널에{ $line_break }쓰이지 않으며, 완료 호출 사용량은 다른 호출과 똑같이 로그에 남습니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }  { $name }활동 처리 모듈 이름 (예: work 또는 conversation){ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $json } 형식으로 대목 문서 출력{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }활동 날짜{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }활동 패싯{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }활동 ID
+journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }활동 처리 모듈이 읽는 소스에서 대목을 원문 그대로 복사합니다.{ $line_break }짧은 소스 단위는 모델 호출 없이 전체를 유지하고, 긴 단위는{ $line_break }복사할 내용을 고르기 위해 완료 호출 1회를 사용합니다. 대목은 저널에{ $line_break }쓰이지 않으며, 완료 호출 사용량은 다른 호출과 똑같이 로그에 남습니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }  { $name }활동 처리 모듈 이름 (예: work 또는 conversation){ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $json } 형식으로 대목 문서 출력{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }활동 날짜{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }활동 패싯{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }활동 ID
 
 journal.cli.talent.help.root = usage: { $syntax }{ $line_break }{ $line_break }처리 모듈 프롬프트 구성을 검사합니다{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }예약별로 그룹화된 프롬프트 목록 표시{ $line_break }    { $show }특정 프롬프트의 세부 정보 표시{ $line_break }    { $passages }활동 소스에서 소스 대목 복사{ $line_break }    { $logs }최근 처리 모듈 실행 로그 표시{ $line_break }    { $log }에이전트 실행 이벤트 표시{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }자세한 출력 활성화{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }디버그 로깅 활성화
 
@@ -3032,7 +3032,7 @@ journal.cli.talent.hook.briefing.date.overflow = 브리핑 날짜가 범위를 �
 
 journal.cli.talent.hook.briefing.failed = 아침 브리핑 사전 훅 실패: { $error }
 
-journal.cli.talent.hook.budget = 준비된 요청이 최소 입력 한도에 맞지 않습니다
+journal.cli.talent.hook.budget = 준비된 요청이 함께 제공되는 모델의 입력 한도에 맞지 않습니다
 
 journal.cli.talent.hook.daily.lookback = 일일 예약 이전 조회 범위가 { $range } 밖입니다
 
@@ -3042,11 +3042,11 @@ journal.cli.talent.hook.day.missing = 날짜가 없습니다
 
 journal.cli.talent.hook.document.stream = 문서 가져오기 구간이 아닙니다
 
-journal.cli.talent.hook.entity.minimum = 개체 패킷({ $entity }) 크기가 최소 { $count }자입니다. 최대 { $maximum }자입니다
+journal.cli.talent.hook.entity.minimum = 개체 패킷({ $entity }) 크기가 최소 { $count }자입니다. 한도는 { $maximum }자입니다
 
 journal.cli.talent.hook.entity.name = 개체 이름이 없습니다
 
-journal.cli.talent.hook.entity.size = 개체 패킷({ $entity }) 크기가 { $count }자입니다. 최대 { $maximum }자입니다
+journal.cli.talent.hook.entity.size = 개체 패킷({ $entity }) 크기가 { $count }자입니다. 한도는 { $maximum }자입니다
 
 journal.cli.talent.hook.facet.missing = 패싯이 없습니다
 
@@ -3054,13 +3054,13 @@ journal.cli.talent.hook.facet.read = 패싯 { $facet } 항목을 읽지 못했�
 
 journal.cli.talent.hook.facets.list = 패싯 목록을 표시하지 못했습니다: { $error }
 
-journal.cli.talent.hook.facts.size = 개체 사실 맥락 크기가 { $count }자입니다. 최대 { $maximum }자입니다
+journal.cli.talent.hook.facts.size = 개체 사실 맥락 크기가 { $count }자입니다. 한도는 { $maximum }자입니다
 
 journal.cli.talent.hook.failure = { $phase } 훅 '{ $stage }' (처리 모듈 '{ $talent }'): { $detail }
 
-journal.cli.talent.hook.identities.read = 개체 신원을 읽지 못했습니다: { $error }
+journal.cli.talent.hook.identities.read = 개체 식별 정보를 읽지 못했습니다: { $error }
 
-journal.cli.talent.hook.identity.object = 개체 신원이 객체가 아닙니다: { $path }
+journal.cli.talent.hook.identity.object = 개체 식별 정보가 객체가 아닙니다: { $path }
 
 journal.cli.talent.hook.lookup.control = 잘못된 경로 구성 요소 '{ $candidate }': 이름에 제어 문자가 포함되어 있습니다
 
@@ -3078,15 +3078,15 @@ journal.cli.talent.hook.lookup.separator = 잘못된 경로 구성 요소 '{ $ca
 
 journal.cli.talent.hook.possible.no.prompt = 처리 모듈에 프롬프트가 없습니다
 
-journal.cli.talent.hook.resolution.absent = 해결된 모호함 { $ambiguity } 항목이 이 해결 호출에 없는 개체 { $entity } 항목을 가리킵니다
+journal.cli.talent.hook.resolution.absent = 해결된 모호성 { $ambiguity } 항목이 이 해결 호출에 없는 개체 { $entity } 항목을 가리킵니다
 
-journal.cli.talent.hook.resolution.hidden = 해결된 모호함 { $ambiguity } 항목이 숨겨진 개체 { $entity } 항목을 가리킵니다
+journal.cli.talent.hook.resolution.hidden = 해결된 모호성 { $ambiguity } 항목이 숨겨진 개체 { $entity } 항목을 가리킵니다
 
 journal.cli.talent.hook.review.changed = 준비 중 검토 입력이 변경되었습니다
 
 journal.cli.talent.hook.stream.layout = 직접 레이아웃에는 "{ $default_stream }" 스트림이 필요합니다 (입력값: "{ $stream }")
 
-journal.cli.talent.hook.suggest.size = 개체 제안 맥락 크기가 { $count }자입니다. 최대 { $maximum }자입니다
+journal.cli.talent.hook.suggest.size = 개체 제안 맥락 크기가 { $count }자입니다. 한도는 { $maximum }자입니다
 
 journal.cli.talent.hook.suggestions.array = 제안 JSON에 { $entities } 배열이 없습니다
 
@@ -3094,7 +3094,7 @@ journal.cli.talent.hook.suggestions.json = { $path } 파일의 제안 JSON이 �
 
 journal.cli.talent.hook.suggestions.missing = 제안 결과물이 없습니다: { $path }
 
-journal.cli.talent.hook.sunday = 요청 날짜 { $day } 항목이 일요일이 아닙니다
+journal.cli.talent.hook.sunday = 요청 날짜({ $day })가 일요일이 아닙니다
 
 journal.cli.talent.hook.transcript.bytes = 전사문 바이트가 올바른 UTF-8 형식이 아닙니다
 
@@ -3274,7 +3274,7 @@ journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity =
 
 journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = 요청한 날짜와 패싯에 저장된 활동 ID를 선택하세요.
 
-journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = 구간이 최소 1개 이상 있는 활동을 선택하세요.
+journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = 구간이 1개 이상 있는 활동을 선택하세요.
 
 journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = { $activity_flag } 또는 { $segment_flag } 중 하나만 선택하세요.
 
@@ -3294,7 +3294,7 @@ journal.cli.talent.preview.recovery.pass.facet.name.with.activity = { $facet_fla
 
 journal.cli.talent.preview.recovery.remove.duplicate.records.with.this.id.in.the.requested.day.a = 요청한 날짜와 패싯에서 이 ID를 가진 중복 항목을 제거하세요.
 
-journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = 모든 구간이 비워 둘 수 없는 문자열이 되도록 활동 기간을 복구하세요.
+journal.cli.talent.preview.recovery.repair.the.activity.span.so.every.segment.is.a.non.empty.str = 모든 구간이 비어 있지 않은 문자열이 되도록 활동 기간을 복구하세요.
 
 journal.cli.talent.preview.recovery.restore.a.readable.activity.record.file.then.retry.detail = 읽을 수 있는 활동 항목 파일을 복원한 다음 다시 시도하세요: { $detail }
 
@@ -3320,7 +3320,7 @@ journal.cli.talent.show.missing.path = 프롬프트 '{ $talent }' 항목을 찾�
 
 journal.cli.talent.show.variables = 변수:
 
-journal.cli.talent.startup.executable = 처리 모듈 실행 실패: { $error }
+journal.cli.talent.startup.executable = 처리 모듈 실행 실패: 현재 실행 파일을 검사하지 못했습니다: { $error }
 
 journal.cli.talent.startup.package = 처리 모듈 실행 실패: 설치된 { $package } 패키지를 찾지 못했습니다
 
@@ -3328,9 +3328,9 @@ journal.cli.talent.work.duration = 잘못된 Work 소스 기간: { $error }
 
 journal.cli.talent.work.duration.range = Work 소스 기간이 범위를 벗어났습니다
 
-journal.cli.talent.work.interval = 잘못된 Work 소스 간격: { $error }
+journal.cli.talent.work.interval = 잘못된 Work 소스 시간 범위: { $error }
 
-journal.cli.talent.work.interval.range = Work 소스 간격이 범위를 벗어났습니다
+journal.cli.talent.work.interval.range = Work 소스 시간 범위가 허용 범위를 벗어났습니다
 
 journal.cli.talent.work.key = 잘못된 Work 소스 구간: { $segment }
 
