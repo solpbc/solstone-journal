@@ -235,6 +235,48 @@ window.SolViews.register('thinking', (() => {
       activeLaunch: null,
     },
   };
+  // The runs and the hours as the owner left them. The address has the day, the talent,
+  // the run and the facet.
+  const kept = ctx.place;
+  if (kept) {
+    state.runsLastHash = kept.lastRuns;
+    state.runsFailuresOnly = kept.failuresOnly;
+    state.runsGroupKey = kept.list;
+    state.runsGroupOpen = new Map(kept.open);
+    state.runsGroupShown = new Map(kept.shown);
+  }
+  ctx.keep({
+    save: () => ({
+      state: {
+        lastRuns: state.runsLastHash,
+        failuresOnly: state.runsFailuresOnly,
+        list: state.runsGroupKey,
+        open: [...state.runsGroupOpen],
+        shown: [...state.runsGroupShown],
+        range: pace?.range() || kept?.range,
+      },
+    }),
+    blocks: unsavedSetup,
+  });
+
+  // Something typed or chosen in setup that isn't saved, so leaving asks first. A key, a
+  // password and a sign-in address are never kept, and an emptied field counts. What is
+  // on its way to the journal goes on without the page.
+  function unsavedSetup() {
+    const saving = (id) => SolFocus.isBusy($(id));
+    const differs = (id, saved = '', asKept = (value) => value.trim()) => {
+      const field = $(id);
+      return SolFocus.isShown(field) && field.value !== saved && asKept(field.value) !== saved;
+    };
+    const endpoint = userEndpointConfigured() ? (state.providers.local_override || {}) : {};
+    return (state.scheduleDirty && !saving('localScheduleSave'))
+      || (differs('byoKeyInput') && !saving('byoSaveKey'))
+      || (differs('chatgptRedirectUrl') && !saving('chatgptFinish'))
+      || (!saving('localEndpointSave') && (differs('localEndpointCredential')
+        || differs('localEndpointUrl', endpoint.endpoint_url || '', keptEndpointUrl)
+        || differs('localEndpointModel', endpoint.served_model_id || '')));
+  }
+
   let copy = {};
   const confidentialAudio = {known: true, busy: false, choice: false, epoch: 0, readSequence: 0};
   const CHATGPT_ATTEMPT_STORAGE_KEY = 'solstone.thinking.chatgptAttempt';
@@ -2375,6 +2417,7 @@ window.SolViews.register('thinking', (() => {
     button.type = 'button';
     button.className = 'thinking-runs-run-control';
     button.dataset.useId = run.id;
+    button.dataset.placePart = `run:${run.id}`;
     // An error can be the only event, even when both summary counts are zero.
     if (currentId && run.id === currentId) button.setAttribute('aria-current', 'true');
     button.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.run.log');
@@ -2645,6 +2688,7 @@ window.SolViews.register('thinking', (() => {
     const label = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'checkbox'; input.checked = state.runsFailuresOnly;
+    input.dataset.placePart = 'failed-only';
     input.addEventListener('change', () => { state.runsFailuresOnly = input.checked; renderThinkingRunsDay(payload, route); host.querySelector('input[type=checkbox]')?.focus(); });
     label.append(input, document.createTextNode(' '), document.createTextNode(window.JournalI18n.render('journal.window.thinking.runs.filter.failed.only')));
     controls.append(label); host.append(controls);
@@ -2728,6 +2772,7 @@ window.SolViews.register('thinking', (() => {
     groups.forEach((group, name) => {
       const section = document.createElement('section');
       section.className = 'thinking-runs-group';
+      section.dataset.place = `group:${name}`;
       const heading = document.createElement('h3');
       heading.textContent = talentLabel(name);
       section.appendChild(heading);
@@ -8584,7 +8629,7 @@ window.SolViews.register('thinking', (() => {
   function attachPace({onSetup, onPace}) {
     const RANGES = ['day', 'week', 'month'];
     const SVG = 'http://www.w3.org/2000/svg';
-    const paceState = {data: null, range: 'day', selected: -1, loading: null, failed: false};
+    const paceState = {data: null, range: RANGES.includes(kept?.range) ? kept.range : 'day', selected: -1, loading: null, failed: false};
     const $ = (id) => markup().querySelector(`#${id}`); // this view's markup only
 
     const number = (value) => Math.round(value).toLocaleString();
@@ -8912,6 +8957,7 @@ window.SolViews.register('thinking', (() => {
       },
       // The setup glance's line.
       glance: load,
+      range: () => paceState.range,
     };
   }
 

@@ -6136,6 +6136,85 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(p.writes().filter((call) => call.url === at('brain/check')).length === 1, 'and the check isn\'t sent again');
   });
 
+  // ---- where the owner was in it
+
+  // The view opened as the shell opens it where the owner was: with what `save()` said.
+  const keptIn = (p) => p.window.SolViews.current().ctx.kept;
+  const placeOf = (p) => clone(keptIn(p).save()).state;
+  const openAt = async (state, address, options) => {
+    const p = makePage(env, address, options);
+    p.loadScripts();
+    p.place();
+    p.window.solPlaces = { arriving: () => state, drew() {} };
+    await p.mount();
+    await settle();
+    delete p.window.solPlaces;
+    return p;
+  };
+
+  await test('the runs are listed again as they were: only the failed ones, and the groups as they stood', async () => {
+    const uses = [];
+    for (const [name, count] of [['pulse', 14], ['entities', 13]]) {
+      for (let i = 0; i < count; i += 1) uses.push({ id: `${name}-${i}`, name, day: RUN_DAY, status: 'error', failed: i % 2 === 0, start: 1763020800 + i, runtime_seconds: 30, provider: 'google', model: 'gemini' });
+    }
+    const options = { overrides: { [`GET ${at(`talents/${RUN_DAY}`)}`]: { day: RUN_DAY, facets: [], uses } } };
+    const address = `/app/thinking/#runs/${RUN_DAY}`;
+    const p = await boot(env, address, options);
+    const failed = (page) => page.q('#thinkingRunsContent [data-place-part="failed-only"]');
+    const groups = (page) => page.qa('.thinking-runs-group-detail').map((group) => Boolean(group.open));
+    const rows = (page) => new Set(page.qa('.thinking-runs-run-control').map((control) => control.dataset.useId)).size;
+    const all = rows(p);
+    failed(p).checked = true;
+    failed(p).dispatchEvent({ type: 'change', bubbles: true });
+    const [first] = p.qa('.thinking-runs-group-detail');
+    first.open = !first.open;
+    first.dispatchEvent({ type: 'toggle' });
+    const [open, shown] = [groups(p), rows(p)];
+    assert.ok(shown < all && new Set(open).size === 2, 'something to come back to');
+    const again = await openAt(placeOf(p), address, options);
+    assert.deepStrictEqual([failed(again).checked, groups(again), rows(again)], [true, open, shown]);
+    const fresh = await openAt(null, address, options);
+    assert.deepStrictEqual([failed(fresh).checked, rows(fresh)], [false, all], 'a link opens the list as it is');
+    const control = again.q('.thinking-runs-run-control');
+    assert.strictEqual(control.getAttribute('data-place-part'), `run:${control.dataset.useId}`);
+    assert.ok(/^group:/.test(control.closest('[data-place]').getAttribute('data-place')));
+  });
+
+  await test('the hours are shown for the same span again', async () => {
+    const p = await boot(env, '/app/thinking/#per-hour');
+    p.press(p.byId('paceRange-week'));
+    const again = await openAt(placeOf(p), '/app/thinking/#per-hour');
+    assert.strictEqual(again.byId('paceRange-week').getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(placeOf(await openAt(placeOf(p), '/app/thinking/')).range, 'week', 'also when they were not looked at in between');
+  });
+
+  await test('leaving asks while something in setup is typed and not saved, and no word of it is kept', async () => {
+    const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'byo_cloud' });
+    const blocks = () => Boolean(keptIn(p).blocks());
+    assert.strictEqual(blocks(), false, 'nothing typed yet');
+    await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+    assert.strictEqual(p.byId('byoPastePanel').hidden, false);
+    assert.strictEqual(blocks(), false, 'an open form is no loss');
+    p.byId('byoKeyInput').value = 'synthetic-key';
+    assert.strictEqual(blocks(), true);
+    assert.ok(!JSON.stringify(keptIn(p).save()).includes('synthetic'), 'the key is not in the kept place');
+    p.window.SolFocus.setBusy(p.byId('byoSaveKey'), true);
+    assert.strictEqual(blocks(), false, 'on its way to the journal');
+    p.window.SolFocus.setBusy(p.byId('byoSaveKey'), false);
+    p.byId('byoKeyInput').value = '  ';
+    assert.strictEqual(blocks(), false);
+  });
+
+  await test('a schedule chosen and not saved is asked about', async () => {
+    const p = await boot(env, '/app/thinking/#local-setup');
+    assert.strictEqual(Boolean(keptIn(p).blocks()), false);
+    const choice = [p.byId('localScheduleRealtime'), p.byId('localScheduleDeferred')].find((option) => option && !option.checked);
+    choice.checked = true;
+    choice.dispatchEvent({ type: 'change', bubbles: true });
+    await settle();
+    assert.strictEqual(Boolean(keptIn(p).blocks()), true);
+  });
+
   // ---- what the view says it needs before it opens
 
   await test('what an address needs is what opening it asks for, told without the page\'s own address', async () => {
