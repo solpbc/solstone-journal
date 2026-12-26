@@ -97,9 +97,14 @@ impl PacksManifest {
                     && pack.upstream_repo == "solpbc/solstone-ocr-burmese"
                     && pack.dictionary.source_filename == "dictionary.txt"
                     && pack.dictionary.source_sha256 == pack.dictionary.sha256
+            } else if pack.pack_id == "japanese" {
+                pack.unit == "ocr-ppocrv6-japanese"
+                    && pack.upstream_repo == "PaddlePaddle/PP-OCRv6_small_rec_onnx"
+                    && pack.dictionary.source_filename == "inference.yml"
             } else {
                 pack.unit == format!("ocr-ppocrv5-{}", pack.pack_id)
                     && pack.upstream_repo.starts_with("PaddlePaddle/")
+                    && pack.upstream_repo.ends_with("_PP-OCRv5_mobile_rec_onnx")
                     && pack.dictionary.source_filename == "inference.yml"
             };
             if !valid_source {
@@ -415,7 +420,17 @@ mod tests {
         let manifest = PACKS_TOML;
         for (old, new) in [
             ("ocr-solstone-burmese", "ocr-ppocrv5-burmese"),
+            ("ocr-ppocrv6-japanese", "ocr-ppocrv5-japanese"),
+            ("ocr-ppocrv5-th", "ocr-ppocrv6-th"),
             ("solpbc/solstone-ocr-burmese", "PaddlePaddle/other"),
+            (
+                "PaddlePaddle/PP-OCRv6_small_rec_onnx",
+                "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
+            ),
+            (
+                "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
+                "PaddlePaddle/PP-OCRv6_small_rec_onnx",
+            ),
             (
                 "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
                 "solpbc/solstone-ocr-burmese",
@@ -446,6 +461,18 @@ mod tests {
             .source_sha256
             .clone_from(&pack.recognizer.sha256);
         assert!(bad_digest.validate().is_err());
+
+        // Isolate dictionary.source_filename mutation on japanese alone so earlier
+        // packs do not short-circuit validation before reaching the japanese arm.
+        let mut bad_ja_dict = PacksManifest::load().unwrap();
+        assert!(bad_ja_dict.find_active("japanese").is_none());
+        let ja = bad_ja_dict
+            .packs
+            .iter_mut()
+            .find(|pack| pack.pack_id == "japanese")
+            .expect("japanese pack declared");
+        ja.dictionary.source_filename = "dictionary.txt".into();
+        assert!(bad_ja_dict.validate().is_err());
     }
 
     #[test]

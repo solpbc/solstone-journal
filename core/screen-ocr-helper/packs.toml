@@ -381,3 +381,41 @@ filename = "Apache-2.0.txt"
 size_bytes = 11358
 sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 origin_key = "assets/ocr-solstone-burmese/r1/Apache-2.0.txt"
+
+[[pack]]
+pack_id = "japanese"
+unit = "ocr-ppocrv6-japanese"
+revision = "r1"
+enabled = false
+language_tags = ["ja"]
+excluded_language_tags = ["ja-Latn"]
+upstream_repo = "PaddlePaddle/PP-OCRv6_small_rec_onnx"
+upstream_revision = "b8f84f0b80c529de40b4fbb3544b84fa7233a513"
+
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = 21159378
+sha256 = "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"
+origin_key = "assets/ocr-ppocrv6-japanese/r1/recognizer.onnx"
+
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1"
+size_bytes = 74947
+sha256 = "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d"
+materialized_entries = 18708
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv6-japanese/r1/dictionary.txt"
+
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = 818
+sha256 = "4c1cedb3ec31184bd5f1a8881cea5bc719559b20b9fea2260c24938546c787f3"
+origin_key = "assets/ocr-ppocrv6-japanese/r1/NOTICE.txt"
+
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = 11358
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+origin_key = "assets/ocr-ppocrv6-japanese/r1/Apache-2.0.txt"

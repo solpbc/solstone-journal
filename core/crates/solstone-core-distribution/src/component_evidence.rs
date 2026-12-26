@@ -583,7 +583,9 @@ fn upsert_bundled_row(
 /// paired with per-pack `NOTICE.txt` and canonical `Apache-2.0.txt` under
 /// `core/distribution/ocr-packs/`.
 fn is_ocr_pack_unit(unit: &str) -> bool {
-    unit.starts_with("ocr-ppocrv5-") || unit == "ocr-solstone-burmese"
+    unit.starts_with("ocr-ppocrv5-")
+        || unit == "ocr-ppocrv6-japanese"
+        || unit == "ocr-solstone-burmese"
 }
 
 fn ocr_pack_source(
@@ -5805,5 +5807,24 @@ mod tests {
         let err = catalog_source(te_art, "ocr-ppocrv5-te", scratch.path())
             .expect_err("tampered NOTICE.txt must fail closed");
         assert!(err.to_string().contains("disagrees"), "{err}");
+
+        // Dormant PP-OCRv6 Japanese pack dispatches through is_ocr_pack_unit to
+        // ocr_pack_source and fails closed as dormant rather than owner-origin-source.
+        let ja_art = solstone_core_assets::Artifact {
+            unit: "ocr-ppocrv6-japanese",
+            version: "r1",
+            filename: "recognizer.onnx",
+            sha256: "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
+            size_bytes: 21159378,
+            upstream_url: "https://updates.solstone.app/assets/ocr-ppocrv6-japanese/r1/recognizer.onnx",
+            origin_key: "assets/ocr-ppocrv6-japanese/r1/recognizer.onnx",
+            artifact_key: None,
+            platform: None,
+            backend: None,
+            extracted_binary_sha256: None,
+        };
+        let ja_err = catalog_source(&ja_art, "ocr-ppocrv6-japanese", checkout)
+            .expect_err("dormant ocr-ppocrv6-japanese must fail closed");
+        assert!(ja_err.to_string().contains("is dormant"), "{ja_err}");
     }
 }

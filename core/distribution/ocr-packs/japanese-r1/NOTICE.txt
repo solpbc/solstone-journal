@@ -1,0 +1,13 @@
+This product includes the Japanese PP-OCRv6 small recognizer model asset and a dictionary
+materialized from the repository's inference.yml:
+
+Recognizer and dictionary: PaddlePaddle/PP-OCRv6_small_rec_onnx
+Revision: b8f84f0b80c529de40b4fbb3544b84fa7233a513
+Recognizer model: inference.onnx, SHA-256 5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634
+Dictionary source: inference.yml, SHA-256 ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1
+Materialized dictionary: 18,708 newline-separated UTF-8 entries, final newline,
+SHA-256 b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d
+
+The model repository declares Apache-2.0. Model card and source files are
+available at:
+https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/tree/b8f84f0b80c529de40b4fbb3544b84fa7233a513

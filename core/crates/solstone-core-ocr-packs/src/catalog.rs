@@ -33,6 +33,8 @@ const CYRILLIC_R1_NOTICE: &[u8] =
     include_bytes!("../../../distribution/ocr-packs/cyrillic-r1/NOTICE.txt");
 const TA_R1_NOTICE: &[u8] = include_bytes!("../../../distribution/ocr-packs/ta-r1/NOTICE.txt");
 const EL_R1_NOTICE: &[u8] = include_bytes!("../../../distribution/ocr-packs/el-r1/NOTICE.txt");
+const JAPANESE_R1_NOTICE: &[u8] =
+    include_bytes!("../../../distribution/ocr-packs/japanese-r1/NOTICE.txt");
 
 /// Compiled-in canonical Apache-2.0 license text for pre-install offline attribution.
 #[must_use]
@@ -54,6 +56,7 @@ pub fn embedded_notice_bytes(pack_id: &str, revision: &str) -> Option<&'static [
         ("cyrillic", "r1") => Some(CYRILLIC_R1_NOTICE),
         ("ta", "r1") => Some(TA_R1_NOTICE),
         ("el", "r1") => Some(EL_R1_NOTICE),
+        ("japanese", "r1") => Some(JAPANESE_R1_NOTICE),
         _ => None,
     }
 }
@@ -277,9 +280,16 @@ impl OcrPackCatalog {
                     && raw_pack.upstream_repo == "solpbc/solstone-ocr-burmese"
                     && raw_pack.dictionary.source_filename == "dictionary.txt"
                     && raw_pack.dictionary.source_sha256 == raw_pack.dictionary.sha256
+            } else if raw_pack.pack_id == "japanese" {
+                raw_pack.unit == "ocr-ppocrv6-japanese"
+                    && raw_pack.upstream_repo == "PaddlePaddle/PP-OCRv6_small_rec_onnx"
+                    && raw_pack.dictionary.source_filename == "inference.yml"
             } else {
                 raw_pack.unit == format!("ocr-ppocrv5-{}", raw_pack.pack_id)
                     && raw_pack.upstream_repo.starts_with("PaddlePaddle/")
+                    && raw_pack
+                        .upstream_repo
+                        .ends_with("_PP-OCRv5_mobile_rec_onnx")
                     && raw_pack.dictionary.source_filename == "inference.yml"
             };
             if !valid_source {

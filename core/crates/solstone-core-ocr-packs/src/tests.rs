@@ -437,6 +437,8 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         ("uz-Cyrl", "cyrillic"),
         ("ta", "ta"),
         ("el-GR", "el"),
+        ("ja", "japanese"),
+        ("ja-JP", "japanese"),
     ] {
         match catalog.resolve_language(tag) {
             OcrPackResolution::DormantPack(pack) => {
@@ -455,6 +457,8 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         "hi-Latn",
         "te-Latn",
         "th-Latn",
+        "ja-Latn",
+        "ja-Latn-JP",
     ] {
         assert_eq!(
             catalog.resolve_language(latin_tag),
@@ -502,7 +506,17 @@ fn rejects_cross_family_and_dictionary_substitution() {
     let manifest = crate::catalog::PACKS_TOML;
     for (old, new) in [
         ("ocr-solstone-burmese", "ocr-ppocrv5-burmese"),
+        ("ocr-ppocrv6-japanese", "ocr-ppocrv5-japanese"),
+        ("ocr-ppocrv5-th", "ocr-ppocrv6-th"),
         ("solpbc/solstone-ocr-burmese", "PaddlePaddle/other"),
+        (
+            "PaddlePaddle/PP-OCRv6_small_rec_onnx",
+            "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
+        ),
+        (
+            "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
+            "PaddlePaddle/PP-OCRv6_small_rec_onnx",
+        ),
         (
             "PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx",
             "solpbc/solstone-ocr-burmese",
@@ -531,6 +545,34 @@ fn rejects_cross_family_and_dictionary_substitution() {
     );
     assert_ne!(changed, manifest);
     assert!(OcrPackCatalog::from_toml(&changed).is_err());
+
+    // Isolate dictionary.source_filename mutation on japanese alone so earlier
+    // packs do not short-circuit validation before reaching the japanese arm.
+    let ja_pack = catalog.find_pack("japanese").expect("japanese declared");
+    let ja_dict_orig = format!(
+        "source_filename = \"inference.yml\"\nsource_sha256 = \"{}\"",
+        ja_pack.dictionary_source_sha256
+    );
+    let ja_dict_bad = format!(
+        "source_filename = \"dictionary.txt\"\nsource_sha256 = \"{}\"",
+        ja_pack.dictionary_source_sha256
+    );
+    let changed_ja = manifest.replace(&ja_dict_orig, &ja_dict_bad);
+    assert_ne!(changed_ja, manifest);
+    assert!(OcrPackCatalog::from_toml(&changed_ja).is_err());
+
+    // Every declared pack (active and dormant) must have matching embedded NOTICE.txt.
+    for p in catalog.packs() {
+        let notice_bytes = crate::catalog::embedded_notice_bytes(&p.pack_id, &p.revision)
+            .unwrap_or_else(|| panic!("missing embedded notice for {}-{}", p.pack_id, p.revision));
+        assert_eq!(
+            notice_bytes.len() as u64,
+            p.notice.size_bytes,
+            "{}",
+            p.pack_id
+        );
+        assert_eq!(sha256_hex(notice_bytes), p.notice.sha256, "{}", p.pack_id);
+    }
 }
 
 #[test]
