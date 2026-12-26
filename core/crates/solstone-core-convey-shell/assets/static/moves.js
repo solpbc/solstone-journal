@@ -46,11 +46,33 @@
     const focused = node.contains(document.activeElement);
     node.remove();
     if (!focused) return;
-    // The page under a glance can't take it.
-    const glance = window.SolGlance?.current();
-    const next = glance && !glance.layer.contains(back) ? glance.layer.querySelector('[data-glance-close]') : back;
+    // The page under a glance or a dialog can't take it.
+    const top = window.SolGlance?.current()?.layer || dialogOver();
+    const next = top && !top.contains(back) ? top.querySelector('[data-glance-close]') || top : back;
     if (next?.isConnected) next.focus({ preventScroll: true });
   }
+
+  // The dialog on top, if there is one. The reconnect dialog speaks for itself, and what
+  // it leaves behind belongs to whatever it covered.
+  function dialogOver() {
+    const top = document.querySelector('[data-convey-active-dialog]');
+    return top && top.id !== 'reconnect-modal' ? top : null;
+  }
+
+  // Puts a notice where it is seen and can be pressed: the page is inert under a glance
+  // or a dialog and lies behind it, and so would a notice there. True when it moved.
+  function seat(node) {
+    const glance = window.SolGlance?.current();
+    const home = dialogOver() || document.body;
+    if (glance ? glance.layer.contains(node) : node.parentNode === home) return false;
+    const focused = node.contains(document.activeElement) ? document.activeElement : null;
+    if (glance) glance.showNotice(node);
+    else home.appendChild(node);
+    focused?.focus({ preventScroll: true });
+    return true;
+  }
+
+  const intoView = (node) => { if (node.parentNode !== document.body) node.scrollIntoView?.({ block: 'nearest' }); };
 
   function showNotice(kind, text, actions, from = null) {
     const back = notice ? notice.back : document.activeElement;
@@ -73,13 +95,10 @@
       button.addEventListener('click', act);
       node.appendChild(button);
     }
-    // The page is inert under a glance, and so is a notice on it.
-    const glance = window.SolGlance?.current();
-    if (glance) glance.showNotice(node);
-    else document.body.appendChild(node);
+    seat(node);
     // Text put into a live region already on the page is what is announced.
     line.textContent = text;
-    if (glance) node.scrollIntoView?.({ block: 'nearest' });
+    intoView(node);
     notice = { kind, node, back, from };
   }
 
@@ -362,6 +381,8 @@
     // For a wait outside a move: `held` is `{ signal, before, end }`.
     ready,
     current: () => out,
+    // A dialog opened, closed or was drawn again (modal_layer.js).
+    seatNotice() { if (notice && seat(notice.node)) intoView(notice.node); },
     forgetFailed,
     changeStopped
   };

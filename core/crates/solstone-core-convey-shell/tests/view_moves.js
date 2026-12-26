@@ -30,7 +30,7 @@ module.exports.addMoves = function addMoves(ctx) {
     readOutcome: (error) => error?.outcome || 'failed',
     apiJson: (url, options) => ctx.read(url, options),
   };
-  window.document = { addEventListener() {}, createElement: node, body: node(), activeElement: null };
+  window.document = { addEventListener() {}, createElement: node, body: node(), activeElement: null, querySelector: () => null };
   loadMoves(vm.createContext({ window, document: window.document }));
   ctx.cancelMove = () => window.solMoves.current()?.end('cancelled');
   ctx.move = (url, { mode }, handler) => window.solMoves.run({

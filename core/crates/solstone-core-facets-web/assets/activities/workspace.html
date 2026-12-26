@@ -1168,6 +1168,10 @@
     scroll-padding-block: 0;
   }
 
+  .act-panel:has(> .move-notice) {
+    scroll-padding-block-end: 5rem;
+  }
+
   .act-panel-top {
     position: relative;
     flex-wrap: wrap;
@@ -1229,6 +1233,25 @@
     margin: 0;
     padding: 10px 16px 12px;
     background: var(--paper);
+  }
+
+  /* A slow or failed open speaks at the sheet's end, in room of its own. Where the whole
+     sheet scrolls it stays at the bottom edge, so its cancel is always in sight. */
+  .act-panel > .move-notice {
+    position: sticky;
+    left: auto;
+    bottom: 0;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    justify-content: space-between;
+    padding: 4px 16px 8px;
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
   }
 }
 
@@ -2109,7 +2132,13 @@
   }
 
   function drawPanel(panelArea, html) {
+    // What says that an open is slow or failed isn't the panel's own (moves.js): it stays,
+    // with the focus in it.
+    const notice = panelArea.querySelector('#move-notice');
+    const at = notice?.contains(document.activeElement) ? document.activeElement : null;
     panelArea.innerHTML = html;
+    if (notice) panelArea.appendChild(notice);
+    at?.focus({ preventScroll: true });
     ctx.showReturn();
   }
 

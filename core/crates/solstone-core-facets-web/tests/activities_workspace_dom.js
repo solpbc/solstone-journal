@@ -805,6 +805,21 @@ test('on a narrow screen, taps that redraw the sheet keep it open', async () => 
   assert.strictEqual(env.win.location.hash, '#work/standup', 'the activity stays selected');
 });
 
+test('a notice about an open that is on its way stays in the sheet through a redraw, with its focus', async () => {
+  const env = await createPage({ items: [activity()], width: 390 });
+  const notice = env.doc.createElement('div');
+  notice.setAttribute('id', 'move-notice');
+  const cancel = env.doc.createElement('button');
+  notice.appendChild(cancel);
+  env.panel().appendChild(notice);
+  cancel.focus();
+  env.panel().querySelector('.act-panel-top').setAttribute('data-before', '');
+  env.turned();
+  assert.strictEqual(env.panel().querySelector('[data-before]'), null, 'the sheet was drawn again');
+  assert.ok(env.panel().children.at(-1) === notice, 'at its end');
+  assert.ok(env.doc.activeElement === cancel, 'not on the way to close the sheet');
+});
+
 test('a text box reached with Tab comes into view whole, and one that is typed in stays put', async () => {
   const env = await createPage({ items: [activity()] });
   await env.click(env.panel().querySelector('[data-action-edit]'));

@@ -1838,6 +1838,91 @@ async function main() {
     }
   });
 
+  // A sheet a view draws over itself, with a link in it that has focus.
+  function sheetOver(p) {
+    const sheet = p.doc.createElement('div');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('tabindex', '-1');
+    const draw = () => {
+      sheet.replaceChildren();
+      const link = p.doc.createElement('a');
+      link.setAttribute('href', '/app/memories/20260309');
+      sheet.append(link);
+      return link;
+    };
+    const link = draw();
+    p.el('main-content').append(sheet);
+    p.win.ConveyModalLayer.reconcile();
+    link.focus();
+    return { sheet, link, draw };
+  }
+
+  await test('a slow open from a sheet says so in the sheet, through a redraw, and its cancel ends it', async () => {
+    const p = glancePage();
+    const { sheet, draw } = sheetOver(p);
+    let move;
+    const run = p.win.solMoves.run({ to: { view: 'memories' } }, (held) => {
+      move = held;
+      return new Promise((_, reject) => held.signal.addEventListener('abort', () => reject(held.signal.reason)));
+    });
+    await settle();
+    p.tick(2000);
+    assert.ok(p.el('move-notice').parentNode === sheet, 'in the sheet, as the page under it is inert');
+    draw();
+    assert.ok(!p.el('move-notice'), 'control: the redraw took it away');
+    p.win.ConveyModalLayer.reconcile();
+    assert.ok(p.el('move-notice').parentNode === sheet, 'back in the sheet');
+    p.el('move-notice').querySelector('button').click();
+    assert.strictEqual(await run, 'cancelled');
+    assert.ok(move.signal.aborted && !p.el('move-notice'));
+  });
+
+  await test('a failed open from a sheet says so in the sheet, and its close gives focus back to the link', async () => {
+    const p = glancePage();
+    const { sheet, link } = sheetOver(p);
+    let again = 0;
+    await p.win.solMoves.run({ to: { view: 'memories' }, again() { again += 1; } }, async () => { throw new Error('no'); });
+    const buttons = p.el('move-notice').querySelectorAll('button');
+    assert.ok(p.el('move-notice').parentNode === sheet && buttons.length === 2, 'try again and close');
+    buttons[1].focus();
+    buttons[1].click();
+    assert.ok(!p.el('move-notice') && p.doc.activeElement === link && again === 0);
+  });
+
+  await test('a notice goes into a dialog that opens over it, with focus, and out again as it closes', async () => {
+    const p = glancePage();
+    p.win.solMoves.run({ to: { view: 'today' } }, () => new Promise(() => {}));
+    await settle();
+    p.tick(2000);
+    const notice = p.el('move-notice');
+    assert.ok(notice.parentNode === p.doc.body);
+    const { sheet } = sheetOver(p);
+    assert.ok(notice.parentNode === sheet);
+    const cancel = notice.querySelector('button');
+    cancel.focus();
+    p.glance();
+    assert.ok(p.layer().contains(notice), 'a glance over the sheet has it');
+    p.win.SolGlance.current().close();
+    assert.ok(notice.parentNode === sheet, 'and the sheet again');
+    sheet.remove();
+    p.win.ConveyModalLayer.reconcile();
+    assert.ok(notice.parentNode === p.doc.body, 'and the page');
+  });
+
+  await test('a notice isn\'t put into the dialog for a lost connection, which goes by itself', async () => {
+    const p = glancePage();
+    const lost = p.doc.createElement('div');
+    lost.id = 'reconnect-modal';
+    lost.setAttribute('role', 'dialog');
+    lost.setAttribute('aria-modal', 'true');
+    p.doc.body.append(lost);
+    p.win.ConveyModalLayer.reconcile();
+    assert.ok(lost.hasAttribute('data-convey-active-dialog'), 'control: it is on top');
+    p.win.solMoves.changeStopped();
+    assert.ok(!lost.contains(p.el('move-notice')));
+  });
+
   await test('a marked link opens a glance on a plain press only, and is found again in a list drawn anew', async () => {
     const p = glancePage();
     const ends = new AbortController();

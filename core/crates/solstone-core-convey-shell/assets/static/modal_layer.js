@@ -314,6 +314,7 @@
         // back to it and the page stays put.
         restoreOpener(previousDialog.id === 'reconnect-modal' ? { preventScroll: true } : undefined);
       }
+      global.solMoves?.seatNotice?.();
       return;
     }
 
@@ -328,6 +329,7 @@
         focusReturning(dialog);
       }
     }
+    global.solMoves?.seatNotice?.();
   }
 
   function scheduleReconcile() {
