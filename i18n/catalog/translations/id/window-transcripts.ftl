@@ -1564,7 +1564,7 @@ journal.window.search.response.segment.several.streams = lebih dari satu segmen 
 
 journal.window.search.response.stream.misplaced = { $slot1 } memerlukan { $slot2 } dan tidak dapat digabungkan dengan { $slot3 }
 
-journal.window.search.status.changed = pencarian ini untuk "{ $query }". Anda sudah mengubahnya sejak itu, jadi cari lagi.
+journal.window.search.status.changed = pencarian ini dijalankan untuk "{ $query }". Anda sudah mengubahnya sejak itu, jadi cari lagi.
 
 journal.window.search.status.changed.no.words = Anda sudah mengubah pencarian ini sejak dijalankan, jadi cari lagi.
 

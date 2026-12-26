@@ -598,7 +598,7 @@ journal.window.health.button.label.previous = sebelumnya
 
 journal.window.health.button.label.try.again = coba lagi
 
-journal.window.health.capture.audio.quiet = sepi
+journal.window.health.capture.audio.quiet = tenang
 
 journal.window.health.capture.audio.sounds = { $quantity ->
    *[other] { $count } suara terdeteksi

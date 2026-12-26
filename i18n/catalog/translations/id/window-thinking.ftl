@@ -210,7 +210,7 @@ journal.window.more.agents.count = { $quantity ->
 
 journal.window.more.coverage.since = sejak{ $slot1 }{ $date }
 
-journal.window.more.dock.pins = bilah bawah menampilkan dua tampilan pertama yang disematkan.
+journal.window.more.dock.pins = bilah bawah menampilkan dua tampilan yang pertama disematkan.
 
 journal.window.more.entities.count = { $quantity ->
        *[other] { $count } disimpan

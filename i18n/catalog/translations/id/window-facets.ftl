@@ -2652,7 +2652,7 @@ journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.ma
 
 journal.window.shared.change.not.saved = tindakan itu tidak terkirim. lakukan lagi setelah jurnal Anda terhubung.
 
-journal.window.shared.change.page.over = tindakan itu tidak terkirim, dan halaman ini tidak dapat menyimpan apa pun lagi. salin apa pun yang ingin Anda simpan, lalu buka lagi halaman ini.
+journal.window.shared.change.page.over = tindakan itu tidak terkirim, dan halaman ini tidak dapat menyimpan perubahan lagi. salin apa pun yang ingin Anda pertahankan, lalu buka lagi halaman ini.
 
 journal.window.shared.console.link.message.count = { $quantity ->
     *[other] pesan sistem ({ $count })
