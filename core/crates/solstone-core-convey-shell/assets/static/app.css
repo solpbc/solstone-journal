@@ -1120,17 +1120,18 @@ html[data-window-top] #app-rail::before {
     border-top: 1px solid var(--hairline);
     box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.04);
     z-index: calc(var(--z-bars) + 1);
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    display: flex;
     gap: 4px;
-    place-items: center;
+    align-items: center;
   }
 
+  /* Each has the room its own word needs and a share of the rest, so a long name
+     isn't cut while a short one has space to spare. */
   .app-dock-link {
-    width: 100%;
+    flex: 1 1 auto;
+    width: auto;
     min-height: 50px;
-    padding: 7px 4px 3px;
+    padding: 7px 2px 3px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3287,10 +3288,8 @@ p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
 #dashboard-lock-words { margin-block:.55rem 1rem; }
 #dashboard-lock-mark:not(:empty) + #dashboard-lock-words { font-family:var(--font-display); font-size:1.1rem; letter-spacing:.3px; }
 #dashboard-lock-words span { color:var(--ink-faint); }
-.dashboard-lock-action { display:none; }
-html:is([data-dashboard-pin], [data-dashboard-device]) .dashboard-lock-action {
-  display:block; min-height:44px; color:var(--ink); border:0; background:none; font:inherit; cursor:pointer;
-}
+.dashboard-lock-action { font:inherit; text-align:inherit; }
+html:not([data-dashboard-pin], [data-dashboard-device]) .dashboard-lock-action { display:none; }
 html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-covered]) .presentation-mode #dashboard-lock-now {
   display:block; position:fixed; inset-block-start:max(calc(var(--window-top) + .5rem), env(safe-area-inset-top)); inset-inline-end:max(.5rem, env(safe-area-inset-right));
   min-height:44px; min-width:44px; padding-inline:.7rem; z-index:100;

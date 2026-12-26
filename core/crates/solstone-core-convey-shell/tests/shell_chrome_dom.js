@@ -803,6 +803,24 @@ testCase('app navigation uses full documents, never workspace fragments', () => 
   }
 });
 
+testCase('with a PIN on, lock is an item of the menu like the others', () => {
+  const harness = createHarness();
+  for (const enabled of [false, true]) {
+    harness.window.solDashboardLock = { enabled };
+    renderChrome(harness, 'home');
+    for (const kind of ['rail', 'dock']) {
+      const slot = harness.document.querySelector(`#app-${kind}`);
+      const locks = slot.querySelectorAll('[data-sol-lock-now]');
+      assert.strictEqual(locks.length, enabled ? 1 : 0, kind);
+      if (!enabled) continue;
+      assert.ok(locks[0].classList.contains(`app-${kind}-link`), `the ${kind}'s own shape`);
+      assert.ok(locks[0].querySelector('.app-chrome-icon').innerHTML.includes('<svg'), `${kind}: an icon`);
+      assert.strictEqual(locks[0].querySelector('.app-chrome-label').textContent, 'lock');
+      assert.strictEqual(locks[0].getAttribute('data-app-name'), null, 'it is no view');
+    }
+  }
+});
+
 testCase('version survives chrome navigation and opens about', () => {
   const harness = createHarness();
   for (const app of ['home', 'network', 'health', 'settings']) {

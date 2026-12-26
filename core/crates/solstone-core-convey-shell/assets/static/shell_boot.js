@@ -267,11 +267,15 @@
     );
   }
 
-  function dashboardLockAction() {
+  // An item of the menu like the others, so it takes the same icon and word.
+  function dashboardLockAction(className) {
     if (!window.solDashboardLock?.enabled) return '';
-    return '<button type="button" data-sol-lock-now class="dashboard-lock-action" aria-label="'
-      + window.JournalI18n.renderHtml('journal.window.dashboard.lock.now.hint') + '">'
-      + window.JournalI18n.renderHtml('journal.window.dashboard.lock.now') + '</button>';
+    return (
+      `<button type="button" data-sol-lock-now class="${className} dashboard-lock-action" aria-label="${window.JournalI18n.renderHtml('journal.window.dashboard.lock.now.hint')}">` +
+      `<span class="app-chrome-icon" aria-hidden="true">${window.ConveyIcons.svg('lock')}</span>` +
+      `<span class="app-chrome-label">${window.JournalI18n.renderHtml('journal.window.dashboard.lock.now')}</span>` +
+      '</button>'
+    );
   }
 
   function renderAppRail(shell, currentAppName) {
@@ -302,7 +306,7 @@
     const runsItems = [
       ...runsPins.map((app) => appLink(app, currentAppName, 'app-rail-link')),
       ...management.map((app) => appLink(app, currentAppName, 'app-rail-link')),
-      dashboardLockAction(),
+      dashboardLockAction('app-rail-link'),
       aboutLink(shell)
     ];
 
@@ -327,7 +331,7 @@
     dock.innerHTML = [
       ...top.map((app) => appLink(app, currentAppName, 'app-dock-link')),
       moreLink(shell, currentAppName, top, 'app-dock-link'),
-      dashboardLockAction()
+      dashboardLockAction('app-dock-link')
     ].join('');
   }
 
