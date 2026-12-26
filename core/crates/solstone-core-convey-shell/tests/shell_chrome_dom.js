@@ -795,6 +795,30 @@ testCase('launcher markup and wiring are gone', () => {
   assert.ok(!css.includes('app-launcher'));
 });
 
+testCase('the link past the menus goes to the content without an address, and is the browser\'s until the content is there', () => {
+  const html = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
+  // The script right after the link, so it works before any file of the page is here.
+  const own = html.match(/class="skip-link">[^<]*<\/a>\s*<script>([\s\S]*?)<\/script>/)[1];
+  assert.ok(html.indexOf('class="skip-link"') < html.indexOf('<main id="main-content"'));
+  assert.match(html, /<main id="main-content"[^>]* tabindex="-1"/, 'the content can take the focus');
+  const did = [];
+  let main = null;
+  let press = null;
+  vm.runInNewContext(own, { document: {
+    querySelector: (selector) => ({ addEventListener: (type, fn) => { assert.deepStrictEqual([selector, type], ['.skip-link', 'click']); press = fn; } }),
+    getElementById: (id) => (id === 'main-content' ? main : null),
+  } });
+  const pressed = (keys = {}) => {
+    did.length = 0;
+    press({ ...keys, preventDefault: () => did.push('taken') });
+    return did.slice();
+  };
+  assert.deepStrictEqual(pressed(), [], 'not there yet');
+  main = { focus: () => did.push('focus'), scrollIntoView: () => did.push('scroll') };
+  assert.deepStrictEqual(pressed(), ['taken', 'focus', 'scroll']);
+  for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) assert.deepStrictEqual(pressed({ [key]: true }), [], key);
+});
+
 testCase('app navigation uses full documents, never workspace fragments', () => {
   const harness = createHarness();
   renderChrome(harness, 'home');

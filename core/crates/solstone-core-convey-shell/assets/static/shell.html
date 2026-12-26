@@ -592,6 +592,19 @@
 <div id="window-top" aria-hidden="true"></div>
 <div id="window-scroll" aria-hidden="true" tabindex="-1" hidden><div></div></div>
 <a href="#main-content" class="skip-link">{{journal.window.shell.skip.to.workspace}}</a>
+<script>
+  // Past the menus to the top of the content, before the page's own files are here too.
+  // It moves the focus and the scroll alone. As an address, #main-content would be one
+  // more step back, and a view that reads its hash would look for something of that name.
+  // While the content isn't there yet, the press is the browser's.
+  document.querySelector('.skip-link').addEventListener('click', function (event) {
+    var main = document.getElementById('main-content');
+    if (!main || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    main.focus({ preventScroll: true });
+    main.scrollIntoView();
+  });
+</script>
 
 <dialog id="dashboard-lock-screen" aria-labelledby="dashboard-lock-heading">
   <div class="dashboard-lock-card">
