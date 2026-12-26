@@ -124,6 +124,8 @@ const sandbox = {
   tellIfLeft: () => false,
   unread: new Set(),
   ctx: { disposed: false },
+  // What the owner had ticked when they left the page.
+  came: null,
   settingsPage: null,
 };
 sandbox.settingsPage = document;

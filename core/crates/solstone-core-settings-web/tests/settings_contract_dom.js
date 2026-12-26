@@ -55,6 +55,8 @@ class Target {
   fire(event) {
     event.currentTarget = this;
     for (const entry of [...(this.listeners.get(event.type) || [])]) {
+      // One that an earlier listener took off isn't called.
+      if (!this.listeners.get(event.type).includes(entry)) continue;
       if (entry.once) this.removeEventListener(event.type, entry.fn, entry.capture);
       entry.fn.call(this, event);
     }
@@ -189,6 +191,7 @@ class Element extends Target {
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
   get parentElement() { return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null; }
   get firstElementChild() { return this.children[0] || null; }
+  get lastElementChild() { return this.children.at(-1) || null; }
   get firstChild() { return this.childNodes[0] || null; }
   get options() { return this.querySelectorAll('option'); }
   add(option) { this.append(option); }
@@ -243,6 +246,7 @@ class Element extends Target {
     return false;
   }
   matches(selector) { return matches(this, selector); }
+  dispatchEvent({ type }) { return this.ownerDocument.dispatch(this, { type, bubbles: false }); }
   closest(selector) {
     for (let at = this; at && at.nodeType === 1; at = at.parentNode) if (matches(at, selector)) return at;
     return null;
@@ -385,7 +389,9 @@ class Element extends Target {
     // its ancestors excepted, until the layer reconciles.
     const dialog = this.ownerDocument.inertDialog;
     if (dialog && !dialog.contains(this) && !this.contains(dialog)) return;
+    if (this.ownerDocument.activeElement === this) return;
     this.ownerDocument.activeElement = this;
+    this.ownerDocument.dispatch(this, { type: 'focusin' });
   }
   blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = this.ownerDocument.body; }
   select() {}
@@ -604,14 +610,14 @@ function journal(overrides = {}) {
     const key = u.pathname + u.search;
     const method = String(opts?.method || 'GET').toUpperCase();
     if (method !== 'GET') return answers[`${key}#${method}`] ?? { success: true };
-    if (key === '/app/settings/api/local-access') return undefined;
+    if (key === '/app/settings/api/local-access') return overrides[key];
     return answers[key] ?? {};
   };
 }
 
 const HOME_MARKUP = '<section id="home"><h1>home</h1><p id="home-text">home as it was</p><a id="to-settings" href="/app/settings/">settings</a><a id="to-trash" href="/app/settings#trash">trash</a></section>';
 
-function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, journalHost = null, nativeV1Capability = false } = {}) {
+function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, journalHost = null, nativeV1Capability = false, place = null } = {}) {
   let current = new URL(address, origin);
   const loads = [];
   const openedUrls = [];
@@ -801,6 +807,8 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     byId: (id) => doc.getElementById(id),
     q: (s) => doc.querySelector(s),
     qa: (s) => doc.querySelectorAll(s),
+    // What the view gives the shell as it's left.
+    kept: (about) => JSON.parse(JSON.stringify(window.SolViews.current().ctx.kept.save(about))),
     reads: (prefix) => calls.filter((c) => c.method === 'GET' && c.url.startsWith(prefix)),
     writes: () => calls.filter((c) => c.method !== 'GET'),
     held: () => calls.filter((c) => !c.settled),
@@ -880,7 +888,7 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     URL, URLSearchParams, AbortController, AbortSignal, DOMException, WeakMap, WeakRef, Map, Set, Promise,
     crypto: { randomUUID: () => require('crypto').randomUUID() },
     navigator: window.navigator,
-    console, Math, Number, String, Object, Array, Boolean, Date: PageDate, Intl, JSON, Error, TypeError, ReferenceError, RegExp, Symbol, Infinity, Headers, Request, Response, CustomEvent: class {},
+    console, Math, Number, String, Object, Array, Boolean, Date: PageDate, Intl, JSON, Error, TypeError, ReferenceError, RegExp, Symbol, Infinity, Headers, Request, Response, CustomEvent: class {}, Event: class { constructor(type) { this.type = type; } },
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
     addEventListener: window.addEventListener.bind(window),
@@ -899,6 +907,13 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     // The router needs it where the shell has it.
     if (name === 'moves.js' && !fs.existsSync(path.join(env.shellDir, name))) continue;
     vm.runInContext(fs.readFileSync(path.join(env.shellDir, name), 'utf8'), context);
+  }
+  // Coming back: the shell gives the view what it saved as it was left (places.js).
+  if (place) {
+    vm.runInContext(fs.readFileSync(path.join(env.shellDir, 'places.js'), 'utf8'), context);
+    // The next page settings opens by itself isn't given it again.
+    let arrived = place;
+    window.solPlaces = { ...window.solPlaces, arriving() { const one = arrived; arrived = null; return one; } };
   }
   if (nativeV1Capability) {
     window[window.solstoneJournalWebHost.javascriptCapability] = 1;
@@ -923,8 +938,9 @@ async function settle() {
   for (let i = 0; i < 16; i += 1) await flush();
 }
 
-async function boot(env, address, options) {
+async function boot(env, address, { before = () => {}, ...options } = {}) {
   const p = makePage(env, address, options);
+  before(p);
   p.loadScripts();
   p.place();
   await p.mount();
@@ -1476,7 +1492,7 @@ module.exports = async function settingsContractCases(crateDir) {
     p.press(p.q('.surface-state-retry'));
     await settle();
     assert.strictEqual(p.byId('settings-index-view').hidden, false, 'try again draws the index');
-    assert.deepStrictEqual(p.ready, ['error'], 'and reports nothing more');
+    assert.deepStrictEqual(p.ready, ['error', 'content'], 'and says it has come');
   });
 
   await test('a mount that throws part-way takes back what it added', async () => {
@@ -1675,8 +1691,10 @@ module.exports = async function settingsContractCases(crateDir) {
 
   await test('each section is an arrival by its hash, the bare path takes the slashed address, and ?facet= shows the index', async () => {
     const sections = ['notices', 'about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
+    // Only a journal whose browser port can be closed has the last one.
+    const local = { available: true, open: true, closed_now: false, message: null, account_check: true };
     for (const section of sections) {
-      const p = await boot(env, `/app/settings/#${section}`);
+      const p = await boot(env, `/app/settings/#${section}`, { answers: journal({ '/app/settings/api/local-access': local }) });
       assert.strictEqual(activeSection(p), `section-${section}`, section);
     }
     const retired = await boot(env, '/app/settings/#apikeys');
@@ -2552,6 +2570,145 @@ module.exports = async function settingsContractCases(crateDir) {
     typeOn(p, field, 'lab two');
     p.leave();
     assert.strictEqual(listens(), 0, 'settings has gone');
+  });
+
+  // While the page isn't sure whose journal answers, the shell sends no change. The page can
+  // be hidden then and stay open.
+  const hide = async (p, visibilityState) => {
+    p.doc.visibilityState = visibilityState;
+    p.doc.fire({ type: 'visibilitychange' });
+    await settle();
+  };
+  const fieldSays = (p, field) => field.closest('.settings-field').textContent.includes(p.window.SolWrites.unsettledText('not_sent'));
+  // A journal that has what was saved to it when the page reads it again.
+  const rememberingJournal = () => {
+    const base = journal();
+    const saved = {};
+    const answers = (url, opts) => {
+      const answer = base(url, opts);
+      if (new URL(url, ORIGIN).pathname !== '/app/settings/api/config') return answer;
+      if (String(opts?.method || 'GET').toUpperCase() === 'PUT') Object.assign(saved, JSON.parse(opts.body).data);
+      if (answer.config) return { ...answer, config: { ...answer.config, identity: { ...answer.config.identity, ...saved } } };
+      return { ...answer, identity: { ...answer.identity, ...saved } };
+    };
+    return { answers, saved };
+  };
+
+  await test("a field's save the page couldn't send as it was hidden keeps its text and says so, and goes once the owner saves it again", async () => {
+    for (const lock of [null, { doubtful: false, proven: true }, { doubtful: true, proven: false }, { doubtful: true, proven: false, left: true }]) {
+      const p = await boot(env, '/app/settings/#profile');
+      const field = await pendingPreferred(p);
+      p.holds.length = 0;
+      if (lock) p.window.solDashboardLock = lock;
+      await hide(p, 'hidden');
+      const name = JSON.stringify(lock);
+      if (!lock?.doubtful) {
+        assert.strictEqual(configPuts(p).length, 1, name);
+        assert.ok(!fieldSays(p, field) && !p.kept().unfinished, name);
+        continue;
+      }
+      await hide(p, 'visible');
+      p.clock.advance(5000);
+      await settle();
+      assert.strictEqual(configPuts(p).length, 0, `${name}: not sent, then or later`);
+      assert.strictEqual(field.value, 'lab', name);
+      assert.ok(fieldSays(p, field) && p.kept().unfinished, `${name}: said, and still to save`);
+      if (lock.left) continue;
+      lock.doubtful = false;
+      lock.proven = true;
+      p.clock.advance(5000);
+      await settle();
+      assert.strictEqual(configPuts(p).length, 0, 'nothing goes by itself once the page is sure');
+      typeInto(field, 'labs');
+      leaveField(p, field);
+      p.clock.advance(600);
+      await settle();
+      assert.deepStrictEqual(configPuts(p).map((call) => JSON.parse(call.body).data), [{ preferred: 'labs' }]);
+      assert.ok(!fieldSays(p, field) && !p.kept().unfinished, 'saved');
+    }
+  });
+
+  await test("a page hidden while it's still asking whose journal answers sends no field's save to another, and keeps the text", async () => {
+    for (const same of [true, false]) {
+      const p = await boot(env, '/app/settings/#profile', { answers: rememberingJournal().answers });
+      const field = await pendingPreferred(p);
+      p.holds.length = 0;
+      let answer;
+      const asked = new Promise((resolve) => { answer = resolve; });
+      const lock = p.window.solDashboardLock = { doubtful: false, proven: false, sameForChange: () => asked };
+      const holds = new Set();
+      p.window.solPlaces = { ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+      const asks = () => [...holds].some((fn) => fn());
+      await hide(p, 'hidden');
+      assert.strictEqual(configPuts(p).length, 0, 'nothing goes before the answer');
+      await hide(p, 'visible');
+      assert.strictEqual(field.value, 'lab', 'shown again before the answer');
+      assert.ok(asks() && p.kept().state.typed.some(({ now }) => now === 'lab'), 'its words are kept, and a close is asked about');
+      Object.assign(lock, same ? { proven: true } : { doubtful: true, left: true });
+      answer(same ? 'same' : 'no');
+      await settle();
+      p.clock.advance(5000);
+      await settle();
+      const sent = configPuts(p).map((call) => JSON.parse(call.body).data);
+      assert.strictEqual(field.value, 'lab');
+      assert.deepStrictEqual(sent, same ? [{ preferred: 'lab' }] : [], 'once to its own, never to another');
+      assert.deepStrictEqual([fieldSays(p, field), p.kept().unfinished], [!same, !same], 'and said when it is still to save');
+    }
+  });
+
+  await test("closing the page is asked about while a field's save is unsent and the page isn't sure whose journal answers", async () => {
+    const holds = new Set();
+    const p = await boot(env, '/app/settings/#profile');
+    p.window.solPlaces = { holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+    const asks = () => [...holds].some((fn) => fn());
+    const lock = p.window.solDashboardLock = { doubtful: false, proven: true };
+    const field = await pendingPreferred(p);
+    p.holds.length = 0;
+    assert.ok(!asks(), 'the page is sure: it goes with the page');
+    for (const unsure of [{ proven: false }, { proven: false, doubtful: true }]) {
+      Object.assign(lock, { doubtful: false, proven: true }, unsure);
+      assert.ok(asks(), JSON.stringify(unsure));
+    }
+    Object.assign(lock, { doubtful: false, proven: false, nameless: true });
+    assert.ok(!asks(), 'a journal with no name of its own isn\'t waited for');
+    Object.assign(lock, { nameless: false, proven: true });
+    p.clock.advance(600);
+    await settle();
+    assert.deepStrictEqual([configPuts(p).length, holds.size], [1, 0], 'sent, and nothing listens any more');
+    typeInto(field, 'labs');
+    leaveField(p, field);
+    Object.assign(lock, { doubtful: true, proven: false });
+    p.clock.advance(600);
+    await settle();
+    assert.ok(fieldSays(p, field) && holds.size === 0, 'refused and said: no longer on its way');
+  });
+
+  await test("a field's save that waits for the one before it isn't lost when the page is hidden and couldn't send it", async () => {
+    for (const sure of [true, false]) {
+      const { answers, saved } = rememberingJournal();
+      const p = await boot(env, '/app/settings/#profile', { answers });
+      const field = p.byId('field-preferred');
+      p.holds.push((call) => call.method === 'PUT' && configPuts(p).length === 1);
+      for (const text of ['lab', 'labs']) {
+        typeInto(field, text);
+        leaveField(p, field);
+        p.clock.advance(600);
+        await settle();
+      }
+      assert.strictEqual(configPuts(p).length, 1, 'the second waits');
+      const lock = p.window.solDashboardLock = { doubtful: true, proven: false };
+      await hide(p, 'hidden');
+      await hide(p, 'visible');
+      assert.strictEqual(configPuts(p).length, 1, 'not sent as the page was hidden');
+      if (sure) Object.assign(lock, { doubtful: false, proven: true });
+      saved.preferred = 'lab';
+      configPuts(p)[0].answer({ success: true, config: { identity: { preferred: 'lab' } } });
+      await settle();
+      p.clock.advance(1000);
+      await settle();
+      assert.deepStrictEqual(configPuts(p).map((call) => JSON.parse(call.body).data.preferred), sure ? ['lab', 'labs'] : ['lab'], 'in its turn, if the page is sure by then');
+      assert.deepStrictEqual([field.value, fieldSays(p, field), p.kept().unfinished], ['labs', !sure, !sure]);
+    }
   });
 
   await test('an in-page leave still sends a pending save without keepalive, and adds no listener that outlives settings', async () => {
@@ -5134,8 +5291,8 @@ module.exports = async function settingsContractCases(crateDir) {
     // 1. History CTA uses .btn-secondary, permission default -> granted -> sends test -> presents test; paired alerts pause/busy/focus/unconfirmed + clean dispose.
     const p = makeNoticePage('/app/settings/#notices');
     await firstChange(p);
-    const baseListeners = listenerCounts(p);
     p.loadScripts();
+    const baseListeners = listenerCounts(p);
     const keysBefore = p.windowKeys();
     p.place();
     await p.mount();
@@ -5882,7 +6039,7 @@ module.exports = async function settingsContractCases(crateDir) {
 
   // A journal that keeps what it's sent, and counts it. `mode` is what becomes
   // of the reply to each change until it's set back to null.
-  async function keptPage(address, change = () => {}) {
+  async function keptPage(address, change = () => {}, place = null, before = () => {}) {
     const clone = (value) => JSON.parse(JSON.stringify(value));
     const base = journal();
     const kept = {
@@ -5949,7 +6106,16 @@ module.exports = async function settingsContractCases(crateDir) {
       const found = read(u.pathname);
       return found === undefined ? base(url, opts) : clone(found);
     };
-    const p = await boot(env, address, { answers });
+    const p = await boot(env, address, { answers, place, before: (page) => {
+      // A facet that isn't there is answered as that from the first read on.
+      page.holds.push((call) => {
+        const [, name] = call.method === 'GET' && call.url.match(/^\/app\/settings\/api\/facet\/([^/]+)$/) || [];
+        if (!name || kept.facets.some((facet) => facet.name === name)) return false;
+        Promise.resolve().then(() => call.answer({ error: 'gone', reason_code: 'facet_not_found' }, 404));
+        return true;
+      });
+      before(page);
+    } });
     p.window.solDashboardLock = {
       changes: [],
       // How often it was told to read the policy, and ask for the PIN.
@@ -5957,15 +6123,11 @@ module.exports = async function settingsContractCases(crateDir) {
       changed(policy) { this.changes.push(policy.revision); },
       refresh() { this.asks += 1; },
       beforeNavigation: async () => 'open',
+      sameJournal: async () => 'same',
       beginSettingsWrite: () => ({ signal: new AbortController().signal, finish() {} }),
     };
     p.holds.push((call) => {
-      if (call.method === 'GET') {
-        const [, name] = call.url.match(/^\/app\/settings\/api\/facet\/([^/]+)$/) || [];
-        if (!name || kept.facets.some((facet) => facet.name === name)) return false;
-        Promise.resolve().then(() => call.answer({ error: 'gone', reason_code: 'facet_not_found' }, 404));
-        return true;
-      }
+      if (call.method === 'GET') return false;
       // What a delete would remove, asked for: it changes nothing.
       if (call.body && JSON.parse(call.body).dry_run) {
         Promise.resolve().then(() => call.answer(pruned(true, kept.logs)));
@@ -8997,6 +9159,30 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  await test('clues that wait for their turn hold the page, and one refused after the owner has left leads back to the clues', async () => {
+    const p = await pageOf('a clue moved');
+    const holds = new Set();
+    p.window.solPlaces = { ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+    p.window.solDashboardLock = { doubtful: false, proven: true };
+    const asks = () => [...holds].some((fn) => fn());
+    p.press(p.byId('facetCluesSelectBtn'));
+    await settle();
+    tick(p, p.byId('facetCluesPickAll'));
+    await settle();
+    p.journal.mode = 'late';
+    await CHANGES['a clue moved'].press(p);
+    await waited(p);
+    assert.deepStrictEqual([p.journal.sent.length, asks()], [1, true]);
+    p.press(p.qa('[data-facet-detail-tab]').find((tab) => tab.dataset.facetDetailTab === 'appearance'));
+    p.journal.late[0]();
+    await waited(p);
+    assert.deepStrictEqual([p.journal.sent.length, asks()], [2, false], 'the last one is out');
+    p.leave();
+    p.journal.sent[1].answer({ error: 'no', reason_code: 'invalid_request' }, 400);
+    await settle();
+    assert.deepStrictEqual(p.notices.map((one) => one.action), [`/app/settings/${CHANGES['a clue moved'].at}`]);
+  });
+
   await test("a PIN refused as changed elsewhere is told also when the policy can't be read then, or its section is left", async () => {
     for (const how of ['not read', 'left']) {
       const p = await keptPage('/app/settings/#lock', (kept) => { kept.pin.enabled = false; });
@@ -9380,6 +9566,2101 @@ module.exports = async function settingsContractCases(crateDir) {
     p = await boots([device('desk', { app_version: '3.1.0' })]);
     assert.ok(!p.byId('settingsAboutDevices').querySelector('details'), 'no line when every device has a version');
     p.leave();
+  });
+
+  // ---- coming back to settings
+
+  // Leaves settings and comes back, as the shell does it: what the view saved as it
+  // was left is all that the next one is given. `change` is what the journal has by then.
+  const cameBack = async (p, change = () => {}) => {
+    // On a back the browser is at the next page by the time settings is asked.
+    const was = `${p.window.location.pathname}${p.window.location.hash}`;
+    p.window.history.pushState({}, '', '/app/home/');
+    const { state, href } = p.kept();
+    const at = href || was;
+    p.leave();
+    await settle();
+    const back = await keptPage(at, (kept) => {
+      Object.assign(kept, JSON.parse(JSON.stringify(p.journal.kept)));
+      change(kept);
+    }, state);
+    await settle();
+    return back;
+  };
+  const lookedAgain = async (p) => { p.clock.advance(4000); await settle(); };
+  const errorBy = (p, el) => el.closest('.settings-field, .vision-kind').querySelector('.status-error')?.textContent ?? '';
+  const boxes = (p) => p.qa('.typed-over');
+  const refuse = async (p, act) => { p.journal.mode = 'refuse'; await act(); await waited(p); p.journal.mode = null; };
+
+  await test("a name that wasn't saved comes back in its field, which says so, and nothing is sent again", async () => {
+    const p = await keptPage('/app/settings/#profile');
+    assert.strictEqual(p.kept().unfinished, false);
+    await refuse(p, () => typed(p, 'field-name', 'kept words'));
+    p.byId('tab-profile').focus();
+    assert.strictEqual(p.kept().unfinished, true);
+    const back = await cameBack(p);
+    assert.strictEqual(activeSection(back), 'section-profile');
+    assert.strictEqual(back.byId('field-name').value, 'kept words');
+    assert.ok(errorBy(back, back.byId('field-name')));
+    assert.strictEqual(back.kept().unfinished, true);
+    await readsOver(back);
+    assert.deepStrictEqual([back.journal.sent.length, boxes(back).length], [0, 0]);
+    // Another trip keeps them as well.
+    const again = await cameBack(back);
+    assert.strictEqual(again.byId('field-name').value, 'kept words');
+    await cameBack(again, (kept) => { kept.config.identity.name = 'kept words'; }).then((then) => {
+      assert.deepStrictEqual([then.byId('field-name').value, errorBy(then, then.byId('field-name')), then.kept().unfinished], ['kept words', '', false]);
+      then.leave();
+    });
+  });
+
+  await test("words over a field that has something newer stay beside it until they're discarded", async () => {
+    const p = await keptPage('/app/settings/#profile');
+    await refuse(p, () => typed(p, 'field-name', 'kept words'));
+    p.byId('tab-profile').focus();
+    let back = await cameBack(p, (kept) => { kept.config.identity.name = 'from the phone'; });
+    for (let trip = 0; trip < 2; trip += 1) {
+      assert.strictEqual(back.byId('field-name').value, 'from the phone');
+      assert.deepStrictEqual(boxes(back).map((box) => box.textContent.includes('kept words')), [true], `trip ${trip}`);
+      assert.strictEqual(back.kept().unfinished, true);
+      back = await cameBack(back);
+    }
+    const discard = back.q('.typed-over button');
+    discard.focus();
+    back.press(discard);
+    assert.strictEqual(focusOn(back), 'INPUT#field-name');
+    assert.deepStrictEqual([boxes(back).length, back.kept().unfinished, back.journal.sent.length], [0, false, 0]);
+    back = await cameBack(back);
+    assert.strictEqual(boxes(back).length, 0);
+    back.leave();
+  });
+
+  await test('the field being typed in as settings is left by a back is saved, and on return it says nothing until the journal has been asked again', async () => {
+    for (const landed of [true, false]) {
+      const p = await keptPage('/app/settings/#profile');
+      p.journal.mode = 'late';
+      const field = p.byId('field-name');
+      blurFires(p, field);
+      typeOn(p, field, 'still typing');
+      assert.strictEqual(p.kept().unfinished, false, 'it is saved as it is left');
+      const back = await cameBack(p);
+      assert.deepStrictEqual(p.journal.sent.map((call) => JSON.parse(call.body).data), [{ name: 'still typing' }]);
+      assert.strictEqual(back.byId('field-name').value, 'still typing');
+      assert.strictEqual(errorBy(back, back.byId('field-name')), '');
+      if (landed) back.journal.kept.config.identity.name = 'still typing';
+      await lookedAgain(back);
+      assert.strictEqual(Boolean(errorBy(back, back.byId('field-name'))), !landed, `landed: ${landed}`);
+      assert.deepStrictEqual([back.byId('field-name').value, back.journal.sent.length, back.kept().unfinished], ['still typing', 0, !landed]);
+      back.leave();
+    }
+  });
+
+  // The stand-in's own blur tells nobody.
+  const blursAsABrowser = (p, field) => {
+    field.blur = function () { if (p.doc.activeElement !== this) return; p.doc.activeElement = p.doc.body; p.doc.dispatch(this, { type: 'blur', bubbles: false }); p.doc.dispatch(this, { type: 'focusout' }); };
+  };
+
+  await test('a list left with its comma just typed is saved, and comes back with it: the next one is an item of its own', async () => {
+    for (const [id, key] of [['field-emails', 'email_addresses'], ['field-aliases', 'aliases']]) {
+      for (const seenTo of [false, true]) {
+        const why = `${id}, ${seenTo ? 'saved before' : 'saved'} as settings is left`;
+        let p = await keptPage('/app/settings/#profile');
+        blurFires(p, p.byId(id));
+        typeOn(p, p.byId(id), 'a@x.example, ');
+        if (seenTo) {
+          GOING.hidden(p);
+          await settle();
+          shownAgain(p);
+          await settle();
+          assert.strictEqual(p.kept().unfinished, false, `${why}: nothing is unsaved`);
+        }
+        for (const trip of ['one trip', 'and another']) {
+          const { length } = p.journal.sent;
+          const back = await cameBack(p);
+          assert.strictEqual(p.journal.sent.length - length, trip === 'one trip' && !seenTo ? 1 : 0, `${why}, ${trip}: sent once`);
+          assert.deepStrictEqual(back.journal.kept.config.identity[key], ['a@x.example'], why);
+          const field = back.byId(id);
+          field.focus();
+          await lookedAgain(back);
+          assert.deepStrictEqual([field.value, errorBy(back, field), boxes(back).length, back.journal.sent.length, back.kept().unfinished], ['a@x.example, ', '', 0, 0, false], `${why}, ${trip}`);
+          p = back;
+        }
+        const field = p.byId(id);
+        typeOn(p, field, `${field.value}b@y.example`);
+        leaveField(p, field);
+        await waited(p);
+        assert.deepStrictEqual(p.journal.kept.config.identity[key], ['a@x.example', 'b@y.example'], why);
+        p.leave();
+      }
+    }
+  });
+
+  await test("words saved without the space after them aren't called unsaved on the return", async () => {
+    const facet = `/app/settings/facets/${SLUG}`;
+    const fields = {
+      "a facet's name": [facet, (p) => { p.press(p.byId('facetTitleDisplay')); return p.byId('facetTitleInput'); }],
+      "a facet's description": [facet, (p) => { p.press(p.byId('facetDescDisplay')); return p.byId('facetDescInput'); }],
+      "an activity's words": [`${facet}#activities`, (p) => { p.press(p.qa('.activity-desc-editable')[0]); return p.q('.activity-desc-input'); }],
+      'the words for a kind of screen': ['/app/settings/#vision', (p) => { const row = kindRow(p, 'social'); p.press(row.querySelector('.vision-kind-name')); return row.querySelector('.vision-kind-text'); }],
+      'a rule': ['/app/settings/#vision', (p) => { p.press(p.qa('.redact-text')[0]); return p.qa('.redact-input')[0]; }],
+      'a name': ['/app/settings/#profile', (p) => p.byId('field-name')],
+    };
+    for (const [name, [address, open]] of Object.entries(fields)) {
+      const p = await keptPage(address);
+      const field = open(p);
+      blursAsABrowser(p, field);
+      typeOn(p, field, 'my own words ');
+      const back = await cameBack(p);
+      assert.strictEqual(p.journal.sent.length, 1, `${name}: sent once`);
+      await lookedAgain(back);
+      assert.deepStrictEqual([boxes(back).length, unsavedRules(back).length, back.qa('.status-error').length, back.journal.sent.length, back.kept().unfinished], [0, 0, 0, 0, false], name);
+      back.leave();
+    }
+  });
+
+  await test("words typed before settings could be read stay, with the ones that were kept beside them", async () => {
+    const p = await keptPage('/app/settings/#profile');
+    await refuse(p, () => typed(p, 'field-name', 'kept words'));
+    p.byId('tab-profile').focus();
+    const { state } = p.kept();
+    p.leave();
+    let answers = null;
+    const back = await keptPage('/app/settings/#profile', () => {}, state, (page) => { answers = unanswered(page, '/app/settings/api/config'); });
+    await readsOver(back);
+    const field = back.byId('field-name');
+    field.focus();
+    field.value = 'newer words';
+    back.doc.dispatch(field, { type: 'input' });
+    answers();
+    await returned(back);
+    await readsOver(back);
+    assert.strictEqual(field.value, 'newer words');
+    assert.deepStrictEqual([boxes(back).map((box) => box.textContent.includes('kept words')), back.kept().unfinished], [[true], true]);
+    back.leave();
+  });
+
+  await test('every text that is saved as it is left goes with a page that closes, in a request that outlives it', async () => {
+    const facet = `/app/settings/facets/${SLUG}`;
+    const fields = {
+      "a facet's name": [facet, (p) => { p.press(p.byId('facetTitleDisplay')); return p.byId('facetTitleInput'); }],
+      "a facet's description": [facet, (p) => { p.press(p.byId('facetDescDisplay')); return p.byId('facetDescInput'); }],
+      "an activity's words": [`${facet}#activities`, (p) => { p.press(p.qa('.activity-desc-editable')[0]); return p.q('.activity-desc-input'); }],
+      'the words for a kind of screen': ['/app/settings/#vision', (p) => { const row = kindRow(p, 'social'); p.press(row.querySelector('.vision-kind-name')); return row.querySelector('.vision-kind-text'); }],
+      'a rule': ['/app/settings/#vision', (p) => { p.press(p.qa('.redact-text')[0]); return p.qa('.redact-input')[0]; }],
+    };
+    for (const [name, [address, open]] of Object.entries(fields)) {
+      for (const shown of [false, true]) {
+        const p = await keptPage(address);
+        if (shown) {
+          p.window.fire({ type: 'pagehide', persisted: true });
+          p.window.fire({ type: 'pageshow', persisted: true });
+        }
+        const field = open(p);
+        blursAsABrowser(p, field);
+        typeOn(p, field, 'my own words');
+        if (shown) field.blur();
+        else p.window.fire({ type: 'pagehide', persisted: false });
+        await settle();
+        const sent = p.writes().filter((call) => call.method !== 'GET').map((call) => [call.keepalive, call.body.includes('my own words')]);
+        assert.deepStrictEqual(sent, [[!shown, true]], `${name}, ${shown ? 'on a page that was shown again' : 'as the page closes'}`);
+        p.leave();
+      }
+    }
+  });
+
+  await test("a page closed with the owner still in a field sends what is there, and is asked about while it isn't sure whose journal answers", async () => {
+    const holds = new Set();
+    const p = await boot(env, '/app/settings/#profile');
+    p.window.solPlaces = { holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+    const asks = () => [...holds].some((fn) => fn());
+    const lock = p.window.solDashboardLock = { doubtful: false, proven: false };
+    p.holds.push((call) => call.method === 'PUT');
+    const field = p.byId('field-preferred');
+    const had = field.value;
+    const write = (text) => { typeInto(field, text); p.doc.dispatch(field, { type: 'input' }); };
+    blursAsABrowser(p, field);
+    assert.ok(!asks(), 'nothing is typed');
+    write('lab');
+    assert.ok(asks(), 'not sure whose journal answers');
+    write(had);
+    assert.ok(!asks(), 'typed and taken out again');
+    write('lab');
+    lock.proven = true;
+    assert.ok(!asks(), 'the page is sure: it goes with the page');
+    p.window.fire({ type: 'pagehide', persisted: false });
+    assert.deepStrictEqual(configPuts(p).map((call) => [JSON.parse(call.body).data, call.keepalive]), [[{ preferred: 'lab' }, true]]);
+    assert.strictEqual(holds.size, 1, 'on its way, it is still asked about when the page stays after all');
+    lock.proven = false;
+    assert.ok(asks());
+    configPuts(p)[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    assert.strictEqual(holds.size, 0, 'once it has its answer nothing listens any more');
+  });
+
+  await test("words that weren't saved after the owner had left are there when settings is opened from the notice", async () => {
+    const p = await keptPage('/app/settings/#profile');
+    const holds = new Set();
+    p.window.solPlaces = { arriving: () => null, drew() {}, ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+    const held = () => [holds.size > 0, [...holds].some((fn) => fn())];
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'kept words');
+    await waited(p);
+    p.leave();
+    p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    assert.strictEqual(p.notices.length, 1);
+    assert.deepStrictEqual(held(), [true, true], 'nothing sends them again, so the page asks before it goes');
+    p.journal.mode = null;
+    await p.arrive(p.notices[0].action);
+    await readsOver(p);
+    assert.deepStrictEqual(held(), [false, false], 'the shell asks settings about them from here on');
+    const field = p.byId('field-name');
+    assert.deepStrictEqual([activeSection(p), field.value, Boolean(errorBy(p, field)), p.kept().unfinished], ['section-profile', 'kept words', true, true]);
+    assert.strictEqual(p.journal.sent.length, 1, 'and nothing is sent again');
+    p.leave();
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    assert.ok(p.byId('field-name').value !== 'kept words', 'once');
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(held(), [false, false]);
+    // Taken after the owner had left, there is nothing to ask about.
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'taken words');
+    await waited(p);
+    p.leave();
+    p.journal.late.at(-1)();
+    await settle();
+    assert.deepStrictEqual(held(), [false, false]);
+  });
+
+  await test("a kind's words and a rule that waited their turn as the owner left are there too, and not in another journal", async () => {
+    for (const another of [false, true]) {
+      const p = await keptPage('/app/settings/#vision');
+      const had = kindRow(p, 'social').querySelector('.vision-kind-text').value;
+      p.journal.mode = 'late';
+      for (const [kind, words] of [['calendar', 'the first ones'], ['social', 'my own words']]) {
+        const row = kindRow(p, kind);
+        p.press(row.querySelector('.vision-kind-name'));
+        row.querySelector('.vision-kind-text').value = words;
+        p.doc.dispatch(row.querySelector('.vision-kind-text'), { type: 'blur', bubbles: false });
+      }
+      for (const rule of ['third rule', 'fourth rule']) {
+        p.byId('redactAddInput').value = rule;
+        p.press(p.byId('redactAddBtn'));
+      }
+      await settle();
+      const { length } = p.journal.sent;
+      const holds = new Set();
+      p.window.solPlaces = { arriving: () => null, drew() {}, ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+      p.leave();
+      await settle();
+      assert.ok(p.journal.sent.length === length && p.notices.length > 0, 'what waited is told, and not sent');
+      assert.ok([...holds].some((fn) => fn()), 'and the page asks before it goes');
+      if (another) p.window.solDashboardLock = { ...p.window.solDashboardLock, left: true };
+      p.journal.mode = null;
+      await p.arrive('/app/settings/#vision');
+      await readsOver(p);
+      assert.strictEqual(kindRow(p, 'social').querySelector('.vision-kind-text').value, another ? had : 'my own words');
+      assert.strictEqual(kindRow(p, 'social').querySelector('.vision-kind-panel').hidden, another, 'and the row with them is open');
+      await lookedAgain(p);
+      assert.deepStrictEqual(unsavedRules(p).map(([rule]) => rule), another ? [] : ['fourth rule'], 'the other is still on its way');
+      p.journal.sent.forEach((call) => call.answer({ error: 'no', reason_code: 'invalid_config_value' }, 400));
+      await waited(p);
+      assert.deepStrictEqual(unsavedRules(p).map(([rule]) => rule), another ? [] : ['fourth rule', 'third rule'], 'the journal has neither');
+      p.leave();
+    }
+  });
+
+  // Where the owner's words are in each of the page's own fields: how it's opened, and what it shows.
+  const OWN_FIELDS = {
+    'a name': ['/app/settings/#profile', (p) => p.byId('field-name'), (p) => p.byId('field-name').value],
+    'the words for a kind of screen': ['/app/settings/#vision', (p) => { const row = kindRow(p, 'social'); p.press(row.querySelector('.vision-kind-name')); return row.querySelector('.vision-kind-text'); }, (p) => kindRow(p, 'social').querySelector('.vision-kind-text').value],
+    'a rule': ['/app/settings/#vision', (p) => { p.press(p.qa('.redact-text')[0]); return p.qa('.redact-input')[0]; }, (p) => unsavedRules(p).map(([rule]) => rule).join()],
+    "a facet's name": [`/app/settings/facets/${SLUG}`, (p) => { p.press(p.byId('facetTitleDisplay')); return p.byId('facetTitleInput'); }, (p) => p.byId('facetTitleInput').value],
+    "a facet's description": [`/app/settings/facets/${SLUG}`, (p) => { p.press(p.byId('facetDescDisplay')); return p.byId('facetDescInput'); }, (p) => p.byId('facetDescInput').value],
+    "an activity's words": [`/app/settings/facets/${SLUG}#activities`, (p) => { p.press(p.qa('.activity-desc-editable')[0]); return p.q('.activity-desc-input'); }, (p) => p.q('.activity-desc-input')?.value],
+  };
+
+  await test('words that would only get in line as the page goes hold it, and nothing else in the field does', async () => {
+    const lines = {
+      'a kind of screen': ['calendar', (p) => { const row = kindRow(p, 'social'); p.press(row.querySelector('.vision-kind-name')); return row.querySelector('.vision-kind-text'); }],
+      'a rule': [null, (p) => { p.press(p.qa('.redact-text')[0]); return p.qa('.redact-input')[0]; }],
+    };
+    for (const [name, [kind, into]] of Object.entries(lines)) {
+      const p = await keptPage('/app/settings/#vision');
+      const holds = new Set();
+      p.window.solPlaces = { ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+      p.window.solDashboardLock = { ...p.window.solDashboardLock, proven: true };
+      const asks = () => [...holds].some((fn) => fn());
+      const field = into(p);
+      blursAsABrowser(p, field);
+      const had = field.value;
+      typeOn(p, field, 'typed with nothing before it');
+      assert.strictEqual(asks(), false, `${name}: leaving it sends it`);
+      typeOn(p, field, had);
+      p.journal.mode = 'late';
+      if (kind) {
+        const other = kindRow(p, kind).querySelector('.vision-kind-text');
+        other.value = 'the first ones';
+        p.doc.dispatch(other, { type: 'blur', bubbles: false });
+      } else {
+        p.byId('redactAddInput').value = 'the first rule';
+        p.press(p.byId('redactAddBtn'));
+      }
+      await waited(p);
+      assert.deepStrictEqual([p.journal.sent.length, asks()], [1, false], `${name}: as it was`);
+      typeOn(p, field, 'behind another');
+      assert.strictEqual(asks(), true, name);
+      p.journal.late[0]();
+      await waited(p);
+      assert.strictEqual(asks(), false, `${name}: the one before it is over`);
+      p.leave();
+    }
+  });
+
+  await test('what leaving a field would still send is unsent, also a rule emptied and a value put back after a save nobody could vouch for', async () => {
+    const holds = new Set();
+    const unsent = (p) => { p.window.solDashboardLock.proven = false; const asks = [...holds].some((fn) => fn()); p.window.solDashboardLock.proven = true; return [p.kept({ whole: true }).unfinished, asks]; };
+    const at = async (address) => { const p = await keptPage(address); holds.clear(); p.window.solPlaces = { ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } }; return p; };
+    let p = await at('/app/settings/#vision');
+    p.press(p.qa('.redact-text')[0]);
+    const rule = p.qa('.redact-input')[0];
+    blursAsABrowser(p, rule);
+    const had = rule.value;
+    typeOn(p, rule, '');
+    assert.deepStrictEqual(unsent(p), [true, true], 'a rule emptied');
+    typeOn(p, rule, had);
+    assert.deepStrictEqual(unsent(p), [false, false], 'and written again');
+    typeOn(p, rule, '');
+    rule.blur();
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1, 'it is what leaving it sends');
+    p.leave();
+    // Saved with Enter, and the owner still in the field.
+    p = await at('/app/settings/#vision');
+    const words = OWN_FIELDS['the words for a kind of screen'][1](p);
+    blursAsABrowser(p, words);
+    const old = words.value;
+    p.journal.mode = 'late';
+    typeOn(p, words, 'my own words');
+    p.key(words, 'Enter');
+    await waited(p);
+    typeOn(p, words, old);
+    assert.deepStrictEqual(unsent(p), [true, true], 'put back while they are on their way');
+    typeOn(p, words, 'my own words');
+    p.journal.late[0]();
+    await settle();
+    assert.deepStrictEqual([p.journal.sent.length, unsent(p)], [1, [false, false]], 'saved, and the owner still there');
+    p.leave();
+    p = await at('/app/settings/#profile');
+    const field = p.byId('field-name');
+    const name = field.value;
+    blursAsABrowser(p, field);
+    p.journal.mode = 'none';
+    typed(p, 'field-name', 'other words');
+    await waited(p);
+    p.clock.advance(70000);
+    await settle();
+    p.journal.mode = null;
+    typeOn(p, field, name);
+    assert.deepStrictEqual(unsent(p), [true, true], 'put back, and what was sent can still land');
+    p.leave();
+  });
+
+  await test("the notice about words that weren't saved after the owner had left opens the place they belong to", async () => {
+    const placeOf = (p) => (p.window.location.pathname.includes('/facets/') ? p.q('[data-facet-detail-tab][aria-selected="true"]').dataset.facetDetailTab : p.q('.settings-section.active').id);
+    const ways = Object.entries(OWN_FIELDS).flatMap(([name, [address, open, shows]]) => [[name, address, open, shows, true], [`${name}, still in the field`, address, open, shows, false]]);
+    const [, open, shows] = OWN_FIELDS["an activity's words"];
+    ways.push(["an activity's words, on a tab opened by hand", `/app/settings/facets/${SLUG}`, async (p) => { p.press(p.q('[data-facet-detail-tab="activities"]')); await settle(); return open(p); }, shows, false]);
+    for (const [name, address, into, words, left] of ways) {
+      const p = await keptPage(address);
+      p.journal.mode = 'late';
+      const field = await into(p);
+      const place = placeOf(p);
+      blursAsABrowser(p, field);
+      typeOn(p, field, 'my own words');
+      if (left) field.blur();
+      await waited(p);
+      p.leave();
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1, name);
+      p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+      await settle();
+      assert.strictEqual(p.notices.length, 1, name);
+      p.journal.mode = null;
+      await p.arrive(p.notices[0].action);
+      await readsOver(p);
+      assert.deepStrictEqual([placeOf(p), words(p)], [place, 'my own words'], name);
+      p.leave();
+    }
+    // Back to another section first, with the owner still in the field, and then out of settings.
+    let p = await keptPage('/app/settings/#vision');
+    const [, kind] = OWN_FIELDS['the words for a kind of screen'];
+    const field = kind(p);
+    blursAsABrowser(p, field);
+    p.journal.mode = 'late';
+    typeOn(p, field, 'my own words');
+    p.window.location.set(`${ORIGIN}/app/settings/#guide`);
+    p.window.fire({ type: 'hashchange' });
+    await settle();
+    assert.strictEqual(activeSection(p), 'section-guide');
+    p.leave();
+    await settle();
+    p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    assert.deepStrictEqual(p.notices.map((one) => one.action), ['/app/settings/#vision']);
+    // One that had to wait its turn was asked for where it was typed, whatever is open as it goes.
+    p = await keptPage('/app/settings/#vision');
+    const add = (text) => { p.byId('redactAddInput').value = text; p.key(p.byId('redactAddInput'), 'Enter'); };
+    p.journal.mode = 'late';
+    add('the first one');
+    add('the second one');
+    await waited(p);
+    await openSection(p, 'storage');
+    p.journal.late[0]();
+    await settle();
+    p.leave();
+    await settle();
+    p.journal.sent[1].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    assert.deepStrictEqual(p.notices.map((one) => one.action), ['/app/settings/#vision']);
+  });
+
+  await test('words whose save was on its way are there however settings is opened next, unless the journal has them by then', async () => {
+    for (const [name, [address, open, shows]] of Object.entries(OWN_FIELDS)) {
+      for (const landed of [false, true]) {
+        const why = `${name}, ${landed ? 'saved' : 'refused'}`;
+        const p = await keptPage(address);
+        p.journal.mode = 'late';
+        const field = open(p);
+        blursAsABrowser(p, field);
+        typeOn(p, field, 'my own words');
+        field.blur();
+        await waited(p);
+        assert.deepStrictEqual([p.journal.sent.length, p.kept().unfinished], [1, false], why);
+        p.leave();
+        if (landed) p.journal.late[0]();
+        else p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+        await settle();
+        p.journal.mode = null;
+        await p.arrive(address);
+        await readsOver(p);
+        await lookedAgain(p);
+        await readsOver(p);
+        if (!landed) assert.strictEqual(shows(p), 'my own words', why);
+        assert.deepStrictEqual([p.kept().unfinished, boxes(p).length, p.journal.sent.length], [!landed, 0, 1], why);
+        p.leave();
+      }
+    }
+  });
+
+  // Where words are again on a return. A rule is written anew each time.
+  const IN = {
+    'a name': (p) => p.byId('field-name'),
+    'the words for a kind of screen': (p) => kindRow(p, 'social').querySelector('.vision-kind-text'),
+    "a facet's name": (p) => p.byId('facetTitleInput'),
+    "a facet's description": (p) => p.byId('facetDescInput'),
+    "an activity's words": (p) => p.q('.activity-desc-input'),
+  };
+
+  // Whether something holds the page.
+  const asksOf = (p) => {
+    const holds = new Set();
+    p.window.solPlaces = { arriving: () => null, drew() {}, ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+    p.window.solDashboardLock = { doubtful: false, proven: true };
+    return () => [...holds].some((fn) => fn());
+  };
+  // At the field, or as a notice.
+  const saysSo = (p) => p.qa('.status-error, .control-save-error').some((el) => el.textContent) || p.notices.some((one) => !one.gone);
+
+  await test('what is typed after coming back to settings while a save is out is saved after it, and the same words are not sent again', async () => {
+    for (const [name, [address, open, shows]] of Object.entries(OWN_FIELDS)) {
+      if (!IN[name]) continue;
+      for (const landed of [true, false]) for (const next of ['the same', 'other words', 'what was there']) {
+        const why = `${name}, ${landed ? 'saved' : 'refused'}, ${next}`;
+        const p = await keptPage(address);
+        p.journal.mode = 'late';
+        const field = open(p);
+        blursAsABrowser(p, field);
+        const had = field.value;
+        typeOn(p, field, 'my own words');
+        field.blur();
+        await waited(p);
+        p.leave();
+        p.journal.mode = null;
+        await p.arrive(address);
+        await readsOver(p);
+        await lookedAgain(p);
+        // The words of an activity show in its row while they are being saved, and an editor
+        // opened there starts from them.
+        const inRow = !IN[name](p);
+        assert.strictEqual(inRow, name === "an activity's words", why);
+        if (inRow) assert.ok(p.qa('.activity-desc-editable').some((el) => el.textContent === 'my own words'), why);
+        const again = IN[name](p) || open(p);
+        assert.deepStrictEqual([again.value, p.journal.sent.length], ['my own words', 1], why);
+        // A facet's description takes no others while it is being saved, as after any press.
+        assert.strictEqual(Boolean(again.readOnly), name === "a facet's description", why);
+        if (again.readOnly && next !== 'the same') { p.leave(); continue; }
+        const text = { 'the same': 'my own words', 'other words': 'other words', 'what was there': had }[next];
+        blursAsABrowser(p, again);
+        typeOn(p, again, text);
+        again.blur();
+        await waited(p);
+        assert.strictEqual(p.journal.sent.length, 1, `${why}: one at a time`);
+        if (landed) p.journal.late[0]();
+        else p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+        await settle();
+        await readsOver(p);
+        await waited(p);
+        await readsOver(p);
+        // Taken back, and refused: the journal has it already.
+        const sent = next === 'the same' || (next === 'what was there' && !landed && p.journal.sent.length === 1) ? 1 : 2;
+        assert.deepStrictEqual([p.journal.sent.length, p.kept().unfinished], [sent, next === 'the same' && !landed], why);
+        const seen = [shows(p), IN[name](p)?.value, ...p.qa('.activity-desc-editable').map((el) => el.textContent)];
+        assert.ok(seen.some((one) => one?.includes(text)), `${why}: ${seen}`);
+        p.leave();
+      }
+    }
+  });
+
+  await test('what the journal had, typed again while nobody knows whether other words were saved, is a change, also after a return', async () => {
+    for (const [name, [address, open, shows]] of Object.entries(OWN_FIELDS)) {
+      if (!IN[name]) continue;
+      for (const away of [false, true]) {
+        const why = `${name}, ${away ? 'back' : 'on the page'}`;
+        const p = await keptPage(address);
+        p.journal.mode = 'late';
+        const field = open(p);
+        blursAsABrowser(p, field);
+        const had = field.value;
+        typeOn(p, field, 'my own words');
+        field.blur();
+        await waited(p);
+        p.journal.mode = null;
+        if (away) { p.leave(); await p.arrive(address); await readsOver(p); }
+        for (let n = 0; n < 8; n += 1) { p.clock.advance(10000); await settle(); await readsOver(p); }
+        const again = IN[name](p)?.checkVisibility?.() === false ? open(p) : IN[name](p) || open(p);
+        assert.strictEqual(again.value, 'my own words', why);
+        blursAsABrowser(p, again);
+        typeOn(p, again, had);
+        // Saved as the owner leaves the field, so it counts as on its way.
+        assert.ok(p.kept().state.typed.some((one) => one.now === had.trim()), `${why}: typed`);
+        again.blur();
+        await waited(p);
+        // The other one lands after all, and then this one goes.
+        assert.strictEqual(p.journal.sent.length, 1, `${why}: one at a time`);
+        p.journal.late[0]();
+        await settle();
+        await readsOver(p);
+        await waited(p);
+        await readsOver(p);
+        assert.strictEqual(p.journal.sent.length, 2, `${why}: sent`);
+        assert.strictEqual(p.kept().unfinished, false, `${why}: saved`);
+        assert.ok([shows(p), ...p.qa('.activity-desc-editable').map((el) => el.textContent)].some((one) => one?.includes(had)), why);
+        p.leave();
+      }
+    }
+  });
+
+  // The daily time has a button of its own.
+  const TIMED = { ...Object.fromEntries(Object.entries(OWN_FIELDS).filter(([name]) => IN[name])), 'the daily time': ['/app/settings/#storage', (p) => p.byId('maintenanceTime'), (p) => p.byId('maintenanceTime').value] };
+  const mineIn = (name) => (name === 'the daily time' ? '05:15' : 'my own words');
+  const into = (p, name) => {
+    const field = name === 'the daily time' ? p.byId('maintenanceTime') : IN[name](p);
+    const el = field && field.checkVisibility?.() !== false ? field : TIMED[name][1](p);
+    blursAsABrowser(p, el);
+    return el;
+  };
+  const sends = async (p, name, field) => {
+    if (name === 'the daily time') p.press(p.byId('applyMaintenanceTime'));
+    else { field.focus(); field.blur(); }
+    await waited(p);
+  };
+  const minute = async (p, times = 8) => { for (let n = 0; n < times; n += 1) { p.clock.advance(10000); await settle(); await readsOver(p); } };
+  // Typed and sent, and nobody knows for a minute.
+  const outForLong = async (name, mode = 'late') => {
+    const p = await keptPage(TIMED[name][0]);
+    p.journal.mode = mode;
+    const field = into(p, name);
+    const had = field.value;
+    typeOn(p, field, mineIn(name));
+    await sends(p, name, field);
+    p.journal.mode = null;
+    await minute(p);
+    return { p, had };
+  };
+  const wordsKept = (p) => p.kept().state.typed.map((one) => one.now);
+
+  await test('what the journal had, sent again while another save has no answer, stays the owner\'s until it is saved', async () => {
+    for (const name of Object.keys(TIMED)) {
+      const { p, had } = await outForLong(name);
+      let field = into(p, name);
+      typeOn(p, field, had);
+      await sends(p, name, field);
+      await minute(p, 5);
+      field = into(p, name);
+      assert.deepStrictEqual([field.value, wordsKept(p), p.journal.sent.length], [had, [had.trim()], 1], `${name}: it didn't go`);
+      p.journal.late[0]();
+      await settle();
+      await readsOver(p);
+      field = into(p, name);
+      assert.deepStrictEqual([field.value, wordsKept(p)], [had, [had.trim()]], `${name}: the other one landed`);
+      await sends(p, name, field);
+      await readsOver(p);
+      await waited(p);
+      await readsOver(p);
+      assert.deepStrictEqual([p.kept().unfinished, p.journal.sent.length], [false, 2], `${name}: saved`);
+      p.leave();
+    }
+  });
+
+  await test('what the journal had, typed again and left while another save can still land, is the owner\'s on the return', async () => {
+    for (const name of Object.keys(TIMED)) for (const how of ['at once', 'after a minute']) {
+      const why = `${name}, ${how}`;
+      const p = await keptPage(TIMED[name][0]);
+      p.journal.mode = 'late';
+      let field = into(p, name);
+      const had = field.value;
+      typeOn(p, field, mineIn(name));
+      await sends(p, name, field);
+      p.journal.mode = null;
+      if (how !== 'at once') await minute(p);
+      field = into(p, name);
+      // It takes nothing until its save has ended, or for a minute.
+      if (field.readOnly) { assert.strictEqual(how, 'at once', why); p.leave(); continue; }
+      typeOn(p, field, had);
+      await sends(p, name, field);
+      p.leave();
+      await p.arrive(TIMED[name][0]);
+      await readsOver(p);
+      await minute(p, 5);
+      p.journal.late[0]();
+      await settle();
+      await readsOver(p);
+      await minute(p, 2);
+      const lost = p.journal.sent.length === 1 && !p.kept().unfinished;
+      assert.deepStrictEqual([into(p, name).value, lost], [had, false], why);
+      p.leave();
+    }
+  });
+
+  await test('what the journal had, typed again after another save got no answer that says anything, is a change', async () => {
+    for (const name of Object.keys(TIMED)) {
+      const { p, had } = await outForLong(name, 'none');
+      const field = into(p, name);
+      field.focus();
+      typeOn(p, field, had);
+      assert.deepStrictEqual(wordsKept(p), [had.trim()], name);
+      p.leave();
+    }
+  });
+
+  await test('what is typed over a save without an answer stays when the save is found in the journal', async () => {
+    for (const name of Object.keys(TIMED)) for (const text of ['had', 'other']) {
+      const why = `${name}, ${text}`;
+      const { p, had } = await outForLong(name);
+      const next = text === 'had' ? had : name === 'the daily time' ? '06:30' : 'other words';
+      const field = into(p, name);
+      field.focus();
+      typeOn(p, field, next);
+      p.journal.commit(p.journal.sent[0]);
+      await lock(p);
+      await unlock(p);
+      await settle();
+      await readsOver(p);
+      assert.deepStrictEqual([into(p, name).value, wordsKept(p)], [next, [next.trim()]], why);
+      p.leave();
+    }
+  });
+
+  await test("a facet's description typed on after a minute stays when the first one lands", async () => {
+    for (const away of [false, true]) for (const next of ['other words', 'my own words, and more']) {
+      const { p } = await outForLong("a facet's description");
+      if (away) { p.leave(); await p.arrive(TIMED["a facet's description"][0]); await readsOver(p); await minute(p); }
+      let field = into(p, "a facet's description");
+      field.focus();
+      typeOn(p, field, next);
+      p.journal.late[0]();
+      await settle();
+      await readsOver(p);
+      field = p.byId('facetDescInput');
+      assert.deepStrictEqual([field.style.display, field.value, wordsKept(p)], ['block', next, [next]], next);
+      blursAsABrowser(p, field);
+      field.blur();
+      await waited(p);
+      await readsOver(p);
+      assert.deepStrictEqual([p.kept().unfinished, p.journal.sent.length, p.byId('facetDescDisplay').textContent], [false, 2, next], `${next}: saved`);
+      p.leave();
+    }
+  });
+
+  await test('a field that was only clicked into sends nothing, also while a save of it has no answer', async () => {
+    // A reset, and own words given up with Escape: the box has the journal's old text.
+    for (const how of ['reset', 'escape']) for (const landed of ['before', 'after', 'while in it']) {
+      const why = `${how}, landed ${landed}`;
+      const p = await keptPage('/app/settings/#vision');
+      const name = how === 'reset' ? 'calendar' : 'social';
+      const row = kindRow(p, name);
+      const text = row.querySelector('.vision-kind-text');
+      p.press(row.querySelector('.vision-kind-name'));
+      blursAsABrowser(p, text);
+      const had = text.value;
+      p.journal.mode = 'late';
+      if (how === 'reset') p.press(row.querySelector('.vision-kind-reset'));
+      else { typeOn(p, text, 'my own words'); text.blur(); }
+      await waited(p);
+      if (how === 'reset') { text.focus(); text.blur(); await waited(p); }
+      p.journal.mode = null;
+      await minute(p);
+      if (how === 'escape') { text.focus(); p.key(text, 'Escape'); text.blur(); await waited(p); }
+      const lands = async () => { p.journal.late[0](); await settle(); await readsOver(p); await waited(p); };
+      const click = async () => { text.focus(); if (landed === 'while in it') await lands(); text.blur(); await waited(p); await readsOver(p); };
+      if (landed === 'before') await lands();
+      await click();
+      if (landed === 'after') await lands();
+      const { extraction } = p.journal.kept.vision.categories[name] || {};
+      assert.deepStrictEqual([p.kept().unfinished, p.journal.sent.length, extraction], [false, 1, how === 'reset' ? undefined : 'my own words'], why);
+      if (extraction) assert.strictEqual(text.value, extraction, `${why}: the box has what the journal has`);
+      else assert.notStrictEqual(text.value, had, `${why}: the box has the default`);
+      p.leave();
+    }
+    // An activity's row, a facet's name and its description, opened on what the journal has.
+    for (const name of ["an activity's words", "a facet's name", "a facet's description"]) {
+      const { p } = await outForLong(name);
+      p.key(into(p, name), 'Escape');
+      const field = into(p, name);
+      const had = field.value;
+      const { length } = p.journal.sent;
+      if (had === 'my own words') { p.leave(); continue; }
+      p.journal.late[0]();
+      await settle();
+      field.focus();
+      field.blur();
+      await waited(p);
+      await readsOver(p);
+      assert.strictEqual(p.journal.sent.length, length, name);
+      p.leave();
+    }
+  });
+
+  await test('what the journal had, typed on a later visit after an answer was lost, is saved as the field is left', async () => {
+    const ZONE = ['/app/settings/#profile', (p) => p.byId('field-timezone')];
+    for (const name of [...Object.keys(TIMED), 'the time zone']) {
+      const zone = name === 'the time zone';
+      const p = await keptPage(zone ? ZONE[0] : TIMED[name][0]);
+      const field = () => (zone ? ZONE[1](p) : into(p, name));
+      const press = async () => (zone ? (p.press(p.byId('saveTimezoneBtn')), waited(p)) : sends(p, name, field()));
+      p.journal.mode = 'none';
+      const had = field().value;
+      typeOn(p, field(), zone ? 'Europe/Berlin' : mineIn(name));
+      await press();
+      await minute(p, 1);
+      p.leave();
+      await p.arrive(zone ? ZONE[0] : TIMED[name][0]);
+      await readsOver(p);
+      await minute(p, 1);
+      // What the lost one left behind.
+      p.journal.mode = null;
+      p.journal.commit(p.journal.sent[0]);
+      typeOn(p, field(), had);
+      assert.ok(wordsKept(p).includes(had.trim()), `${name}: a change`);
+      await press();
+      await readsOver(p);
+      await waited(p);
+      assert.deepStrictEqual([p.journal.sent.length, p.kept().unfinished, field().value], [2, false, had], name);
+      p.leave();
+    }
+  });
+
+  await test('words still being typed as the page goes are asked about when an earlier save there has no answer', async () => {
+    for (const name of Object.keys(TIMED).filter((one) => one !== 'the daily time')) {
+      // The name goes with the page, whatever went before it.
+      const goes = name === 'a name';
+      for (const visit of ['the same visit', 'a later visit']) for (const words of ['others', 'the same as before', 'what was there']) {
+        const why = `${name}, ${visit}, ${words}`;
+        const p = await keptPage(TIMED[name][0]);
+        const asks = asksOf(p);
+        p.journal.mode = 'none';
+        const had = into(p, name).value;
+        typeOn(p, into(p, name), mineIn(name));
+        await sends(p, name, into(p, name));
+        await minute(p, 1);
+        p.journal.mode = null;
+        if (visit === 'a later visit') {
+          p.leave();
+          await p.arrive(TIMED[name][0]);
+          await readsOver(p);
+          await minute(p, 1);
+        }
+        assert.strictEqual(asks(), false, `${why}: nothing typed yet`);
+        const field = into(p, name);
+        field.focus();
+        typeOn(p, field, `${had}q`);
+        typeOn(p, field, { others: 'typed as the page goes', 'the same as before': mineIn(name), 'what was there': had }[words]);
+        assert.strictEqual(asks(), !goes, why);
+        assert.strictEqual(p.kept({ whole: true }).unfinished, true, `${why}: a load of the whole page is held`);
+        // Only an answer that isn't certain is asked about when it does go with the page.
+        p.window.solDashboardLock.proven = false;
+        assert.strictEqual(asks(), true, `${why}: nobody knows whose journal answers`);
+        p.leave();
+      }
+    }
+  });
+
+  await test('a saved list put back to what it was on a later visit, after an answer was lost, is kept', async () => {
+    const p = await keptPage('/app/settings/#profile', (kept) => { kept.config.identity.email_addresses = ['a@x.example', 'b@x.example']; });
+    const field = () => { const el = p.byId('field-emails'); blursAsABrowser(p, el); return el; };
+    const had = field().value;
+    p.journal.mode = 'none';
+    field().focus();
+    typeOn(p, field(), 'z@y.example');
+    field().blur();
+    await waited(p);
+    await minute(p, 1);
+    p.leave();
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    await minute(p, 1);
+    p.journal.mode = null;
+    field().focus();
+    typeOn(p, field(), had);
+    assert.deepStrictEqual(p.kept().state.typed.map(({ id, now }) => [id, now]), [['field-emails', had]]);
+    p.leave();
+  });
+
+  await test('a redaction rule takes no other words while a change of it is on its way, and does again once that is over', async () => {
+    const at = '/app/settings/#vision';
+    const texts = (p) => p.qa('.redact-text').map((el) => el.textContent);
+    const opens = (p, n = 0) => { p.press(p.qa('.redact-text')[n]); return p.qa('.redact-input')[n].style.display === 'block'; };
+    for (const visit of ['the same visit', 'after a return']) for (const how of ['saved', 'never answered']) {
+      const why = `${visit}, ${how}`;
+      const p = await keptPage(at);
+      const [had, other] = texts(p);
+      assert.ok(opens(p));
+      let input = p.qa('.redact-input')[0];
+      blursAsABrowser(p, input);
+      p.journal.mode = 'late';
+      typeOn(p, input, 'my own rule');
+      input.blur();
+      await settle();
+      p.journal.mode = null;
+      if (visit === 'after a return') {
+        const { state, out } = p.kept();
+        const given = JSON.parse(JSON.stringify(state));
+        p.leave();
+        p.window.solPlaces = { drew() {}, holdPage: () => () => {}, ...p.window.solPlaces, arriving: () => given, arrivingOut: () => out };
+        await p.arrive(at);
+        await readsOver(p);
+      }
+      assert.deepStrictEqual([texts(p)[0], opens(p)], [had, false], `${why}: held`);
+      p.press(p.qa('.redact-remove')[0]);
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1, `${why}: nor is it taken out`);
+      assert.ok(opens(p, 1), `${why}: another rule isn't`);
+      input = p.qa('.redact-input')[1];
+      blursAsABrowser(p, input);
+      input.blur();
+      if (how === 'saved') p.journal.late[0]();
+      await settle();
+      await readsOver(p);
+      await waited(p);
+      await minute(p);
+      if (how === 'saved') {
+        assert.deepStrictEqual([texts(p), unsavedRules(p).length], [['my own rule', other], 0], why);
+        assert.ok(opens(p), `${why}: open again`);
+        input = p.qa('.redact-input')[0];
+        blursAsABrowser(p, input);
+        typeOn(p, input, had);
+        input.blur();
+        await waited(p);
+        await readsOver(p);
+        assert.deepStrictEqual([texts(p), unsavedRules(p).length, p.kept().unfinished], [[had, other], 0, false], `${why}: changed back`);
+      } else {
+        // Nobody knows whether it was made, and the page says so.
+        assert.deepStrictEqual([texts(p)[0], unsavedRules(p)[0]?.[0], opens(p)], [had, 'my own rule', true], why);
+        assert.strictEqual(p.journal.sent.length, 1, `${why}: sent once`);
+        input = p.qa('.redact-input')[0];
+        blursAsABrowser(p, input);
+        input.blur();
+        // Other words go with the page. The same ones again wouldn't, as nobody knows about
+        // the first.
+        const asks = asksOf(p);
+        p.press(p.qa('.redact-text')[0]);
+        input.focus();
+        for (const [words, due] of [['another rule', false], ['my own rule', true]]) {
+          typeOn(p, input, words);
+          assert.strictEqual(asks(), due, `${why}: closing with ${words} typed`);
+        }
+      }
+      p.leave();
+    }
+  });
+
+  await test("a facet's name typed while another of its changes is saved goes with the page, and nobody is asked", async () => {
+    const p = await keptPage(TIMED["a facet's name"][0]);
+    const asks = asksOf(p);
+    p.journal.mode = 'late';
+    const description = into(p, "a facet's description");
+    typeOn(p, description, 'my own words');
+    await sends(p, "a facet's description", description);
+    const field = into(p, "a facet's name");
+    field.focus();
+    typeOn(p, field, 'typed as the page goes');
+    assert.strictEqual(asks(), false);
+    const before = p.journal.sent.length;
+    p.window.fire({ type: 'pagehide', persisted: false });
+    await settle();
+    assert.deepStrictEqual(p.journal.sent.slice(before).map(({ keepalive }) => keepalive), [true]);
+    p.leave();
+  });
+
+  await test('the words a kind of screen had, typed again and not sent, are still said to be unsaved after a return', async () => {
+    const { p, had } = await outForLong('the words for a kind of screen');
+    const name = 'the words for a kind of screen';
+    typeOn(p, into(p, name), had);
+    await sends(p, name, into(p, name));
+    await minute(p, 5);
+    const given = JSON.parse(JSON.stringify(p.kept().state));
+    p.leave();
+    p.window.solPlaces = { drew() {}, holdPage: () => () => {}, ...p.window.solPlaces, arriving: () => given };
+    await p.arrive(TIMED[name][0]);
+    await readsOver(p);
+    await waited(p);
+    await minute(p, 2);
+    const field = into(p, name);
+    assert.deepStrictEqual([field.value, p.kept().unfinished], [had, true]);
+    assert.ok(errorBy(p, field), 'the field says so');
+    p.leave();
+  });
+
+  await test("a click into a facet's name doesn't drop the one that waits to be saved", async () => {
+    const { p, had } = await outForLong("a facet's name");
+    let field = into(p, "a facet's name");
+    typeOn(p, field, had);
+    field.blur();
+    await waited(p);
+    for (const when of ['while it waits', 'once it was not sent']) {
+      field = into(p, "a facet's name");
+      field.focus();
+      assert.deepStrictEqual(wordsKept(p), [had], when);
+      await minute(p, 5);
+    }
+    assert.strictEqual(p.kept().unfinished, true);
+    p.leave();
+  });
+
+  await test('words for a kind of screen that were not saved stay when a level is picked that is not saved either', async () => {
+    for (const mode of ['refuse', 'none']) {
+      const p = await keptPage('/app/settings/#vision');
+      const row = kindRow(p, 'social');
+      const text = row.querySelector('.vision-kind-text');
+      p.press(row.querySelector('.vision-kind-name'));
+      blursAsABrowser(p, text);
+      p.journal.mode = mode;
+      text.focus();
+      typeOn(p, text, 'my own words');
+      text.blur();
+      await waited(p);
+      await readsOver(p);
+      pick(p, row.querySelector('.vision-kind-level'), 'high');
+      await waited(p);
+      await readsOver(p);
+      await waited(p);
+      assert.deepStrictEqual([text.value, wordsKept(p)], ['my own words', ['my own words']], mode);
+      p.leave();
+    }
+  });
+
+  await test('escape in the box of a kind of screen that is being reset leaves the reset alone', async () => {
+    const p = await keptPage('/app/settings/#vision');
+    const row = kindRow(p, 'calendar');
+    const text = row.querySelector('.vision-kind-text');
+    p.press(row.querySelector('.vision-kind-name'));
+    blursAsABrowser(p, text);
+    p.journal.mode = 'late';
+    p.press(row.querySelector('.vision-kind-reset'));
+    text.focus();
+    p.key(text, 'Escape');
+    text.blur();
+    await waited(p);
+    p.journal.mode = null;
+    p.journal.late[0]();
+    await settle();
+    await readsOver(p);
+    await waited(p);
+    assert.deepStrictEqual([p.journal.sent.length, p.journal.kept.vision.categories.calendar?.extraction, p.kept().unfinished], [1, undefined, false]);
+    p.leave();
+  });
+
+  await test("what the journal had, typed in an activity's row before a late save is read, isn't lost", async () => {
+    const name = "an activity's words";
+    const { p, had } = await outForLong(name);
+    let field = into(p, name);
+    field.focus();
+    typeOn(p, field, had);
+    const reads = heldReads(p, `/app/settings/api/facet/${SLUG}/activities`);
+    p.journal.late[0]();
+    await settle();
+    assert.deepStrictEqual(wordsKept(p), [had]);
+    field = into(p, name);
+    field.focus();
+    field.blur();
+    await waited(p);
+    assert.strictEqual(p.journal.sent.length, 2, 'sent, before the list was read');
+    p.holds.shift();
+    reads.splice(0).forEach((call) => call.answer(JSON.parse(JSON.stringify({ activities: p.journal.kept.activities, defaults: [] }))));
+    await settle();
+    await readsOver(p);
+    assert.deepStrictEqual([p.kept().unfinished, p.journal.kept.activities[0].description], [false, had]);
+    p.leave();
+  });
+
+  await test("the words of an activity that weren't saved are there to be saved again, whatever its row went through meanwhile", async () => {
+    const [address, open] = OWN_FIELDS["an activity's words"];
+    const id = (p) => p.qa('.activity-desc-editable')[0].dataset.id;
+    const rowOf = (p, at) => p.qa('.activity-desc-editable').find((el) => el.dataset.id === at);
+    const editorOf = (p) => p.q('.activity-desc-input');
+    const redraw = async (p) => {
+      p.press(p.qa('#defaultActivitiesList .activity-chip').find((chip) => chip.dataset.id === 'email'));
+      await settle();
+      await readsOver(p);
+    };
+    const MEANWHILE = {
+      nothing: async () => {},
+      'drawn again': redraw,
+      'opened again': async (p, at) => { p.press(rowOf(p, at)); assert.strictEqual(editorOf(p).value, 'my own words'); },
+      'drawn again and opened': async (p, at) => { await redraw(p); assert.strictEqual(rowOf(p, at).textContent, 'my own words'); p.press(rowOf(p, at)); assert.strictEqual(editorOf(p).value, 'my own words'); },
+      'opened and left as it is': async (p, at) => { p.press(rowOf(p, at)); blursAsABrowser(p, editorOf(p)); editorOf(p).focus(); editorOf(p).blur(); await waited(p); assert.strictEqual(rowOf(p, at).textContent, 'my own words'); },
+      'opened and drawn again': async (p, at) => { p.press(rowOf(p, at)); await redraw(p); },
+    };
+    for (const [name, meanwhile] of Object.entries(MEANWHILE)) for (const away of [false, true]) for (const answer of ['refused', 'never', 'taken']) {
+      const why = `${name}, ${away ? 'back' : 'on the page'}, ${answer}`;
+      const p = await keptPage(address);
+      const at = id(p);
+      p.journal.mode = 'late';
+      const field = open(p);
+      blursAsABrowser(p, field);
+      const had = field.value;
+      typeOn(p, field, 'my own words');
+      field.blur();
+      await waited(p);
+      p.journal.mode = null;
+      if (away) { p.leave(); await p.arrive(address); await readsOver(p); await lookedAgain(p); }
+      assert.strictEqual(rowOf(p, at).textContent, 'my own words', why);
+      await meanwhile(p, at);
+      const sent = p.journal.sent.length;
+      if (answer === 'taken') p.journal.late[0]();
+      else if (answer === 'refused') p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+      await settle();
+      await readsOver(p);
+      if (answer === 'never') for (let n = 0; n < 8; n += 1) { p.clock.advance(10000); await settle(); await readsOver(p); }
+      if (answer === 'taken') {
+        assert.deepStrictEqual([p.kept().unfinished, editorOf(p)?.value ?? rowOf(p, at).textContent], [false, 'my own words'], why);
+        p.leave();
+        continue;
+      }
+      assert.deepStrictEqual([p.kept().state.typed.map((one) => one.now), editorOf(p)?.value, p.journal.sent.length], [['my own words'], 'my own words', sent], why);
+      const again = editorOf(p);
+      assert.strictEqual(again.dataset.was, had, `${why}: what the journal has`);
+      blursAsABrowser(p, again);
+      again.focus();
+      again.blur();
+      await waited(p);
+      // Nobody knew about the first one until it lands after all: then nothing goes twice.
+      if (answer === 'never') { p.journal.late[0](); await settle(); }
+      await readsOver(p);
+      assert.deepStrictEqual([p.kept().unfinished, p.journal.sent.length, rowOf(p, at).textContent], [false, sent + (answer === 'never' ? 0 : 1), 'my own words'], `${why}: saved again`);
+      p.leave();
+    }
+  });
+
+  await test("the words of an activity that is gone by the time they are refused are beside the list", async () => {
+    const [address, open] = OWN_FIELDS["an activity's words"];
+    const p = await keptPage(address);
+    p.journal.mode = 'late';
+    const field = open(p);
+    blursAsABrowser(p, field);
+    const at = field.dataset.id;
+    typeOn(p, field, 'my own words');
+    field.blur();
+    await waited(p);
+    p.journal.mode = null;
+    p.journal.kept.activities = p.journal.kept.activities.filter((activity) => activity.id !== at);
+    p.press(p.qa('#defaultActivitiesList .activity-chip').find((chip) => chip.dataset.id === 'email'));
+    await settle();
+    await readsOver(p);
+    assert.strictEqual(p.qa('.activity-desc-editable').some((el) => el.dataset.id === at), false, 'gone');
+    p.journal.sent[0].answer({ error: 'gone', reason_code: 'activity_not_found' }, 404);
+    await settle();
+    await readsOver(p);
+    assert.deepStrictEqual([boxes(p).length, p.kept().unfinished], [1, true]);
+    assert.ok(boxes(p)[0].textContent.includes('my own words'));
+  });
+
+  await test('a save that never ends holds nothing for longer than a minute after settings is opened again', async () => {
+    for (const [name, [address, open]] of Object.entries(OWN_FIELDS)) {
+      if (!IN[name]) continue;
+      const p = await keptPage(address);
+      const asks = asksOf(p);
+      p.journal.mode = 'late';
+      const field = open(p);
+      blursAsABrowser(p, field);
+      typeOn(p, field, 'my own words');
+      field.blur();
+      await waited(p);
+      p.leave();
+      p.journal.mode = null;
+      await p.arrive(address);
+      await readsOver(p);
+      for (let n = 0; n < 8; n += 1) { p.clock.advance(10000); await settle(); await readsOver(p); }
+      // Nobody knows whether it was saved, so leaving the page is still asked about.
+      assert.deepStrictEqual([IN[name](p)?.value, Boolean(IN[name](p)?.readOnly), p.kept().unfinished || asks(), saysSo(p), p.journal.sent.length], ['my own words', false, true, true, 1], name);
+      p.leave();
+    }
+  });
+
+  await test('a read that has nothing to do with a field decides nothing about it after a return', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'late';
+    const field = p.byId('field-name');
+    blursAsABrowser(p, field);
+    typeOn(p, field, 'my own words');
+    field.blur();
+    await waited(p);
+    p.leave();
+    p.journal.mode = null;
+    let failed = 0;
+    p.holds.push((call) => {
+      if (call.method !== 'GET' || !call.url.includes('/api/transcribe')) return false;
+      failed += 1;
+      Promise.resolve().then(() => call.answer({ error: 'no' }, 500));
+      return true;
+    });
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    p.journal.late[0]();
+    await settle();
+    await readsOver(p);
+    await lookedAgain(p);
+    const again = p.byId('field-name');
+    assert.ok(failed > 0, 'the read was asked for and failed');
+    assert.deepStrictEqual([again.value, Boolean(again.readOnly), p.kept().unfinished, p.journal.sent.length], ['my own words', false, false, 1]);
+    blursAsABrowser(p, again);
+    typeOn(p, again, 'other words');
+    again.blur();
+    await waited(p);
+    await readsOver(p);
+    assert.deepStrictEqual([p.journal.kept.config.identity.name, p.kept().unfinished, p.journal.sent.length], ['other words', false, 2]);
+  });
+
+  await test('words whose save is still out when settings is opened again hold the page until it has ended, and are saved or called unsaved then', async () => {
+    for (const [name, [address, open, shows]] of Object.entries(OWN_FIELDS)) {
+      for (const landed of [true, false]) {
+        const why = `${name}, ${landed ? 'saved' : 'refused'}`;
+        const p = await keptPage(address);
+        const asks = asksOf(p);
+        p.journal.mode = 'late';
+        const field = open(p);
+        blursAsABrowser(p, field);
+        const had = field.value;
+        typeOn(p, field, 'my own words');
+        field.blur();
+        await waited(p);
+        p.leave();
+        assert.strictEqual(asks(), true, `${why}: left`);
+        p.journal.mode = null;
+        await p.arrive(address);
+        await readsOver(p);
+        await lookedAgain(p);
+        const said = () => p.qa('.status-error, .control-save-error').map((el) => el.textContent).join('');
+        assert.deepStrictEqual([asks(), p.kept().unfinished, said()], [true, false, ''], `${why}: back`);
+        if (landed) p.journal.late[0]();
+        else p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+        await settle();
+        await readsOver(p);
+        // The words of an activity are open to be saved again.
+        if (!landed && name !== "an activity's words") assert.ok(saysSo(p), `${why}: told`);
+        assert.deepStrictEqual([asks(), p.kept().unfinished, p.journal.sent.length], [false, !landed, 1], `${why}: ended`);
+        if (!landed) assert.strictEqual(shows(p), 'my own words', why);
+        if (landed && IN[name]) {
+          // Put back as it was, it is a change like any other.
+          p.journal.mode = null;
+          // The kind is unfolded already.
+          const again = name === 'the words for a kind of screen' ? IN[name](p) : open(p);
+          blursAsABrowser(p, again);
+          assert.strictEqual(again.value, 'my own words', `${why}: what the journal has`);
+          typeOn(p, again, had);
+          again.blur();
+          await waited(p);
+          assert.strictEqual(p.journal.sent.length, 2, `${why}: put back`);
+          await readsOver(p);
+          assert.strictEqual(p.kept().unfinished, false, `${why}: and saved`);
+        }
+        p.leave();
+      }
+    }
+    // A name typed for a facet's clues goes the same way.
+    const p = await keptPage(`${CHANGES['a clue moved'].at.startsWith('/') ? '' : '/app/settings/'}${CHANGES['a clue moved'].at}`);
+    const asks = asksOf(p);
+    p.press(p.byId('facetCluesAddBtn'));
+    await settle();
+    p.byId('facetCluesAddInput').value = 'Dana';
+    p.doc.dispatch(p.byId('facetCluesAddInput'), { type: 'input' });
+    assert.strictEqual(p.kept().unfinished, true, 'a clue, only typed');
+    p.journal.mode = 'late';
+    p.press(p.qa('#facetCluesAddPanel .clues-add-match .save-color-btn').at(-1));
+    await settle();
+    assert.deepStrictEqual([p.journal.sent.length, p.kept().unfinished], [1, false], 'a clue on its way');
+    p.leave();
+    assert.strictEqual(asks(), true, 'a clue, left');
+    p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    assert.strictEqual(asks(), true, 'a clue, refused');
+  });
+
+  await test('words sent with a button of their own hold the page until their save has ended, however settings is opened again', async () => {
+    const clueTyped = async (p, name) => {
+      p.press(p.byId('facetCluesAddBtn'));
+      await settle();
+      p.byId('facetCluesAddInput').value = name;
+      p.doc.dispatch(p.byId('facetCluesAddInput'), { type: 'input' });
+      p.clock.advance(200);
+      await settle();
+    };
+    const clueShown = (p) => (p.byId('facetCluesAddPanel').hidden ? '' : p.byId('facetCluesAddInput').value);
+    const CLUES = `/app/settings/${CHANGES['a clue moved'].at}`;
+    // How each is typed and sent, where its words show, and whether the page has them saved.
+    const OWN_BUTTON = {
+      'the time zone': ['/app/settings/#profile', CHANGES['the time zone'].press, (p) => p.byId('field-timezone').value, 'Europe/Paris', 'Asia/Tokyo'],
+      'the daily time': ['/app/settings/#storage', CHANGES['the daily time'].press, (p) => p.byId('maintenanceTime').value, '04:35', '05:10'],
+      'a clue added': [CLUES, async (p) => { await clueTyped(p, 'Dana'); p.press(p.qa('#facetCluesAddPanel .clues-add-match .save-color-btn').at(-1)); }, clueShown, 'Dana', null],
+      'a clue moved here': [CLUES, async (p) => {
+        p.holds.unshift((call) => call.url.startsWith('/app/entities/api/journal?q=') && (call.answer({ entities: [{ id: 'erin', name: 'Erin', type: 'Person', facets: [{ name: 'home', title: 'Home' }] }] }), true));
+        await clueTyped(p, 'Erin');
+        p.press(p.q('#facetCluesAddPanel .clues-add-match .save-color-btn'));
+      }, clueShown, 'Erin', null],
+    };
+    const said = (p) => p.qa('.status-error, .control-save-error').map((el) => el.textContent).join('');
+    for (const [name, [address, press, shows, words, others]] of Object.entries(OWN_BUTTON)) {
+      for (const landed of [true, false]) {
+        const why = `${name}, ${landed ? 'saved' : 'refused'}`;
+        const p = await keptPage(address);
+        const asks = asksOf(p);
+        const had = shows(p);
+        p.journal.mode = 'late';
+        await press(p);
+        await waited(p);
+        assert.strictEqual(p.journal.sent.length, 1, `${why}: sent`);
+        p.leave();
+        assert.strictEqual(asks(), true, `${why}: left`);
+        p.journal.mode = null;
+        await p.arrive(address);
+        await readsOver(p);
+        await lookedAgain(p);
+        assert.deepStrictEqual([asks(), p.kept().unfinished, shows(p), said(p)], [true, false, words, ''], `${why}: back`);
+        const into = () => p.byId({ 'the time zone': 'field-timezone', 'the daily time': 'maintenanceTime' }[name] || 'facetCluesAddInput');
+        if (!others) {
+          // Pressed again meanwhile, it isn't added twice.
+          p.press(p.qa('#facetCluesAddPanel .clues-add-match .save-color-btn').at(-1));
+          await settle();
+          assert.strictEqual(p.journal.sent.length, 1, `${why}: once`);
+        }
+        if (landed) p.journal.late[0]();
+        else p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+        await settle();
+        await readsOver(p);
+        assert.deepStrictEqual([asks(), p.kept().unfinished, p.journal.sent.length], [false, !landed, 1], `${why}: ended`);
+        // A name that is a clue now is in the list, and its field is done with.
+        assert.strictEqual(shows(p), landed && !others ? '' : words, why);
+        if (landed && name === 'the daily time') {
+          // Put back as it was, it is a change like any other.
+          into().value = had;
+          assert.strictEqual(p.kept().unfinished, true, `${why}: put back`);
+          p.press(p.byId('applyMaintenanceTime'));
+          await settle();
+          await readsOver(p);
+          assert.deepStrictEqual([p.journal.sent.length, shows(p), p.kept().unfinished], [2, had, false], `${why}: and saved`);
+        }
+        if (others) assert.strictEqual(Boolean(said(p)), !landed, `${why}: said`);
+        else if (landed) assert.ok(p.byId('facetCluesListed').textContent.includes(words), `${why}: in the list`);
+        // The journal has something else by now, and the same words are typed again.
+        if (landed && others) {
+          if (name === 'the time zone') p.journal.kept.config.identity.timezone = others;
+          else p.journal.kept.storage.maintenance_time = others;
+          p.leave();
+          await p.arrive(address);
+          await readsOver(p);
+          assert.deepStrictEqual([shows(p), p.kept().unfinished], [others, false], `${why}: the journal's own`);
+          p.byId(name === 'the time zone' ? 'field-timezone' : 'maintenanceTime').value = words;
+          assert.strictEqual(p.kept().unfinished, true, `${why}: typed again`);
+        }
+        assert.ok(others || had === '', 'the panel was closed to begin with');
+        p.leave();
+      }
+    }
+  });
+
+  await test("a clue that wasn't added is in its field again, also when settings is opened from the notice about it", async () => {
+    const CLUES = `/app/settings/${CHANGES['a clue moved'].at}`;
+    const p = await keptPage(CLUES);
+    p.window.solPlaces = { arriving: () => null, drew() {}, ...p.window.solPlaces, holdPage: () => () => {} };
+    p.press(p.byId('facetCluesAddBtn'));
+    await settle();
+    p.byId('facetCluesAddInput').value = 'Dana';
+    p.doc.dispatch(p.byId('facetCluesAddInput'), { type: 'input' });
+    p.journal.mode = 'late';
+    p.press(p.qa('#facetCluesAddPanel .clues-add-match .save-color-btn').at(-1));
+    await settle();
+    p.leave();
+    p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    p.journal.mode = null;
+    assert.strictEqual(p.notices.length, 1);
+    await p.arrive(p.notices[0].action);
+    await readsOver(p);
+    assert.deepStrictEqual([p.byId('facetCluesAddPanel').hidden, p.byId('facetCluesAddInput').value, p.kept().unfinished, p.journal.sent.length], [false, 'Dana', true, 1]);
+  });
+
+  await test('words that waited behind older ones as settings was left are not saved by those, and are there again', async () => {
+    for (const name of ["a facet's name", "an activity's words", 'the words for a kind of screen']) {
+      const [address, open, shows] = OWN_FIELDS[name];
+      const p = await keptPage(address);
+      const holds = new Set();
+      p.window.solPlaces = { arriving: () => null, drew() {}, ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+      p.window.solDashboardLock = { doubtful: false, proven: true };
+      p.journal.mode = 'late';
+      let field = null;
+      for (const words of ['the first words', 'the next words']) {
+        // The words for a kind stay open, and pressing its name again would fold them.
+        if (!field || !name.includes('kind')) field = open(p);
+        blursAsABrowser(p, field);
+        p.doc.activeElement = field;
+        typeOn(p, field, words);
+        field.blur();
+        await waited(p);
+      }
+      assert.strictEqual(p.journal.sent.length, 1, `${name}: the newer ones wait`);
+      p.leave();
+      p.journal.late[0]();
+      await settle();
+      assert.ok(p.journal.sent.length === 1 && [...holds].some((fn) => fn()), `${name}: nothing sends them any more`);
+      p.journal.mode = null;
+      await p.arrive(address);
+      await readsOver(p);
+      await lookedAgain(p);
+      await readsOver(p);
+      // The older ones are what the journal has by now, so these are beside the field.
+      const there = [shows(p), ...boxes(p).map((box) => box.textContent)].filter((text) => text?.includes('the next words'));
+      assert.deepStrictEqual([there.length, p.kept().unfinished, p.journal.sent.length], [1, true, 1], name);
+      p.leave();
+    }
+  });
+
+  await test("words that weren't saved stay the owner's in a settings that can't read what the journal has", async () => {
+    for (const answer of ['none', 'an error']) {
+      const p = await keptPage('/app/settings/#profile');
+      p.journal.mode = 'late';
+      typed(p, 'field-name', 'kept words');
+      await waited(p);
+      p.leave();
+      p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+      await settle();
+      p.journal.mode = null;
+      p.holds.unshift((call) => {
+        if (call.method !== 'GET' || call.url !== '/app/settings/api/config') return false;
+        if (answer === 'an error') Promise.resolve().then(() => call.answer({ error: 'boom' }, 500));
+        return true;
+      });
+      await p.arrive('/app/settings/#profile');
+      await settle();
+      const kept = p.kept();
+      assert.deepStrictEqual([kept.unfinished, kept.state.typed.map((one) => one.now)], [true, ['kept words']], answer);
+      p.leave();
+    }
+  });
+
+  await test('words still being typed hold back a load of the whole page, and so do ones whose save failed with the owner still in the field', async () => {
+    for (const [name, [address, open]] of Object.entries(OWN_FIELDS)) {
+      const p = await keptPage(address);
+      typeOn(p, open(p), 'my own words');
+      assert.deepStrictEqual([p.kept().unfinished, p.kept({ whole: true }).unfinished], [false, true], `${name}: leaving settings saves them, a load may not`);
+      p.leave();
+    }
+    const p = await keptPage('/app/settings/#profile');
+    const field = p.byId('field-name');
+    await refuse(p, () => { typeOn(p, field, 'my own words'); p.doc.dispatch(field, { type: 'change' }); });
+    assert.deepStrictEqual([p.doc.activeElement === field, field.value, p.journal.sent.length], [true, 'my own words', 1]);
+    assert.deepStrictEqual([p.kept().unfinished, p.kept({ whole: true }).unfinished], [true, true], 'nothing sends them again');
+    typeOn(p, field, 'my own words now');
+    assert.strictEqual(p.kept().unfinished, false, 'typed in again, they go as it is left');
+    p.leave();
+  });
+
+  await test('whatever has not been sent yet holds back a load of the whole page', async () => {
+    const both = (p) => [p.kept().unfinished, p.kept({ whole: true }).unfinished];
+    // Typed again while the save before it is out.
+    for (const [name, [address, open]] of Object.entries(OWN_FIELDS).filter(([one]) => ['a name', "a facet's name", 'the words for a kind of screen'].includes(one))) {
+      const p = await keptPage(address);
+      p.journal.mode = 'late';
+      const field = open(p);
+      blursAsABrowser(p, field);
+      typeOn(p, field, 'the first words');
+      field.blur();
+      await waited(p);
+      assert.deepStrictEqual([p.journal.sent.length, ...both(p)], [1, false, false], `${name}: sent`);
+      const now = name === 'a name' ? field : open(p);
+      typeOn(p, now, 'and the next ones');
+      assert.deepStrictEqual(both(p), [false, true], `${name}: typed again`);
+      p.leave();
+    }
+    // Asked for, and still in its half second.
+    let p = await keptPage('/app/settings/#profile');
+    typed(p, 'field-name', 'my own words');
+    assert.deepStrictEqual([p.journal.sent.length, ...both(p)], [0, false, true], 'before it is sent');
+    p.leave();
+    // Typed and taken out again.
+    p = await keptPage('/app/settings/#profile');
+    const had = p.byId('field-name').value;
+    typeOn(p, p.byId('field-name'), 'my own words');
+    typeOn(p, p.byId('field-name'), had);
+    assert.deepStrictEqual(both(p), [false, false], 'as it was');
+    p.leave();
+    // A number that is saved as its field is left.
+    p = await keptPage('/app/settings/#storage');
+    typeOn(p, p.byId('retentionDaysInput'), '45');
+    assert.deepStrictEqual(both(p), [false, true], 'a number');
+    p.leave();
+  });
+
+  await test('a change that waits for the one before it holds the page until it is sent, also once settings has gone', async () => {
+    const CASES = {
+      'rules': ['#vision', (p, text) => { p.byId('redactAddInput').value = text; p.key(p.byId('redactAddInput'), 'Enter'); }, false],
+      'a name': ['#profile', (p, text) => typed(p, 'field-name', text), true],
+    };
+    for (const [what, [at, ask, goesWithPage]] of Object.entries(CASES)) for (const leaves of [false, true]) {
+      const why = `${what}, ${leaves ? 'settings left' : 'settings there'}`;
+      const p = await keptPage(`/app/settings/${at}`);
+      const holds = new Set();
+      p.window.solPlaces = { ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+      p.window.solDashboardLock = { doubtful: false, proven: true };
+      const asks = () => [...holds].some((fn) => fn());
+      p.journal.mode = 'late';
+      ask(p, 'the first one');
+      await waited(p);
+      assert.deepStrictEqual([p.journal.sent.length, asks()], [1, false], `${why}: one that is sent holds nothing`);
+      ask(p, 'the second one');
+      await waited(p);
+      assert.deepStrictEqual([p.journal.sent.length, asks()], [1, !goesWithPage], `${why}: the second waits`);
+      if (leaves) p.leave();
+      assert.strictEqual(asks(), leaves || !goesWithPage, why);
+      p.journal.late[0]();
+      await waited(p);
+      // Once settings has gone, a rule whose turn has come isn't sent: it's the owner's to save again.
+      // A name is, and can still be refused.
+      assert.strictEqual(asks(), leaves, `${why}: its turn has come`);
+      if (goesWithPage) {
+        p.journal.late[1]();
+        await waited(p);
+        assert.strictEqual(asks(), false, `${why}: the journal has it`);
+      }
+      if (!leaves) p.leave();
+    }
+  });
+
+  await test('one asked for again after it may have been made holds the page until it is sent', async () => {
+    const p = await keptPage('/app/settings/#vision', (kept) => { kept.config.faces = { enabled: false }; });
+    await readsOver(p);
+    const holds = new Set();
+    p.window.solPlaces = { ...p.window.solPlaces, holdPage(fn) { holds.add(fn); return () => holds.delete(fn); } };
+    p.window.solDashboardLock = { doubtful: false, proven: true };
+    const asks = () => [...holds].some((fn) => fn());
+    const press = async () => { p.press(p.byId('facesClearBtn')); await settle(); p.press(p.byId('facesClearConfirm')); await settle(); };
+    let unread = true;
+    let held = null;
+    p.holds.unshift((call) => {
+      if (call.method !== 'GET' || !call.url.includes('/storage/removals') || p.journal.sent.length !== 1) return false;
+      if (unread) Promise.resolve().then(() => call.answer({ error: 'boom' }, 500));
+      else if (!held) held = call;
+      return unread || held === call;
+    });
+    p.journal.mode = 'commit-cut';
+    await press();
+    p.clock.advance(130000);
+    await settle();
+    unread = false;
+    p.journal.mode = null;
+    await press();
+    assert.deepStrictEqual([p.journal.sent.length, Boolean(held), asks()], [1, true, true], 'it looks first whether the one before was made');
+    held.answer(p.journal.kept.removals);
+    await waited(p);
+    assert.strictEqual(asks(), false, `sent ${p.journal.sent.length}: ${p.byId('facesClearResult').textContent}`);
+    p.leave();
+  });
+
+  await test("words that were on their way as settings was left don't hold back a load once they are back", async () => {
+    const p = await keptPage('/app/settings/#profile');
+    typeOn(p, p.byId('field-name'), 'my own words');
+    const { state } = p.kept({ whole: true });
+    assert.deepStrictEqual(state, p.kept().state, 'what is kept is the same');
+    p.leave();
+    const back = await keptPage('/app/settings/#profile', (kept) => { kept.config.identity.name = 'my own words'; }, state, (page) => { unanswered(page, '/app/settings/api/config'); });
+    await readsOver(back);
+    assert.deepStrictEqual([back.kept().state.typed.length, back.kept({ whole: true }).unfinished], [1, false]);
+    back.leave();
+  });
+
+  await test("a newer draft of a new facet or activity is in its dialog, and an older place's is shown beside the list", async () => {
+    for (const [what, id] of [['a facet added', 'facetCreateName'], ['an activity of their own', 'customActivityName']]) {
+      const address = `/app/settings/${CHANGES[what].at}`;
+      const p = await keptPage(address);
+      p.byId(id).value = 'an older draft';
+      const { state } = p.kept();
+      p.leave();
+      await p.arrive(address);
+      await readsOver(p);
+      p.journal.mode = 'late';
+      await CHANGES[what].press(p);
+      await waited(p);
+      const { value } = p.byId(id);
+      p.leave();
+      p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+      await settle();
+      p.journal.mode = null;
+      const { solPlaces } = p.window;
+      p.window.solPlaces = { ...solPlaces, arriving: () => { p.window.solPlaces = solPlaces; return state; } };
+      await p.arrive(address);
+      await readsOver(p);
+      assert.deepStrictEqual([p.byId(id).value, boxes(p).map((box) => box.textContent.includes('an older draft')), p.kept().unfinished], [value, [true], true], what);
+      p.leave();
+    }
+  });
+
+  await test('a new facet or activity that takes long to be added is on its way when asked for again, and over once it is made', async () => {
+    for (const [what, id] of [['a facet added', 'facetCreateName'], ['an activity of their own', 'customActivityName']]) {
+      for (const [long, again] of [[false, true], [true, true], [true, false]]) {
+        const why = `${what}, ${long ? 'back for a while' : 'just back'}, ${again ? 'asked for again' : 'left alone'}`;
+        const at = `/app/settings/${CHANGES[what].at}`;
+        const p = await keptPage(at);
+        p.journal.mode = 'late';
+        await CHANGES[what].press(p);
+        await readsOver(p);
+        p.leave();
+        await p.arrive(at);
+        await settle();
+        if (long) await readsOver(p);
+        assert.strictEqual(p.kept().unfinished, false, why);
+        if (again) await CHANGES[what].press(p);
+        await settle();
+        assert.deepStrictEqual([p.journal.sent.length, p.kept().unfinished], [1, false], why);
+        p.leave();
+        p.journal.late[0]();
+        p.journal.mode = null;
+        await p.arrive(at);
+        await readsOver(p);
+        await lookedAgain(p);
+        await readsOver(p);
+        assert.deepStrictEqual([p.byId(id).value, p.kept().unfinished, p.journal.sent.length], ['', false, 1], why);
+        p.leave();
+      }
+    }
+  });
+
+  await test('a new facet and a new activity that were being added are over once they are made, and are there to add again when they are not', async () => {
+    for (const [what, id, words] of [['a facet added', 'facetCreateName', 'lab new'], ['an activity of their own', 'customActivityName', 'gardening']]) {
+      for (const made of [true, false]) {
+        const p = await keptPage(`/app/settings/${CHANGES[what].at}`);
+        p.journal.mode = 'late';
+        await CHANGES[what].press(p);
+        await readsOver(p);
+        assert.deepStrictEqual([p.journal.sent.length, p.kept().unfinished], [1, false], `${what}: on its way`);
+        p.leave();
+        if (made) p.journal.late[0]();
+        else p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+        p.journal.mode = null;
+        if (made) {
+          // Opened and left again before anything is known, it's still on its way.
+          await p.arrive('/app/settings/#profile');
+          p.leave();
+        }
+        await p.arrive(`/app/settings/${CHANGES[what].at}`);
+        await readsOver(p);
+        await lookedAgain(p);
+        await readsOver(p);
+        assert.deepStrictEqual([p.byId(id).value, p.kept().unfinished, p.journal.sent.length], made ? ['', false, 1] : [words, true, 1], `${what}: ${made}`);
+        p.leave();
+      }
+    }
+  });
+
+  await test("words the owner has replaced don't come back, and the newer ones are shown before an older place's", async () => {
+    let p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'first words');
+    await waited(p);
+    p.leave();
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    typed(p, 'field-name', 'the right words');
+    await waited(p);
+    p.journal.mode = null;
+    p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    await waited(p);
+    p.journal.late.slice(1).forEach((go) => go());
+    await settle();
+    assert.strictEqual(p.journal.kept.config.identity.name, 'the right words');
+    p.leave();
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    assert.deepStrictEqual([p.byId('field-name').value, boxes(p).length, p.kept().unfinished], ['the right words', 0, false]);
+    p.leave();
+
+    p = await keptPage('/app/settings/#profile');
+    await refuse(p, () => typed(p, 'field-name', 'older words'));
+    p.byId('tab-profile').focus();
+    const { state } = p.kept();
+    p.leave();
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'newer words');
+    await waited(p);
+    p.leave();
+    p.journal.sent.at(-1).answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    p.journal.mode = null;
+    const { solPlaces } = p.window;
+    p.window.solPlaces = { ...solPlaces, arriving: () => { p.window.solPlaces = solPlaces; return state; } };
+    await p.arrive('/app/settings/#profile');
+    await readsOver(p);
+    assert.strictEqual(p.byId('field-name').value, 'newer words');
+    assert.deepStrictEqual(boxes(p).map((box) => box.textContent.includes('older words')), [true]);
+    p.leave();
+  });
+
+  await test("a trash time that wasn't saved after the owner had left is told, and leaves nothing unfinished", async () => {
+    const p = await keptPage('/app/settings/#trash');
+    const had = p.byId('trashEraseAfterDays').value;
+    p.journal.mode = 'late';
+    typed(p, 'trashEraseAfterDays', '9');
+    await waited(p);
+    p.leave();
+    p.journal.sent[0].answer({ error: 'no', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    p.journal.mode = null;
+    assert.strictEqual(p.notices.length, 1);
+    await p.arrive(p.notices[0].action);
+    await readsOver(p);
+    assert.deepStrictEqual([activeSection(p), p.byId('trashEraseAfterDays').value, p.kept().unfinished], ['section-trash', had, false]);
+    p.leave();
+  });
+
+  await test("words typed where the journal's own couldn't be read come back beside them", async () => {
+    const p = await keptPage('/app/settings/#profile', () => {}, null, (page) => { unanswered(page, '/app/settings/api/config'); });
+    await readsOver(p);
+    await refuse(p, () => typed(p, 'field-name', 'kept words'));
+    p.byId('tab-profile').focus();
+    assert.strictEqual(p.kept().unfinished, true);
+    const back = await cameBack(p);
+    await readsOver(back);
+    assert.strictEqual(back.byId('field-name').value, back.journal.kept.config.identity.name);
+    assert.deepStrictEqual([boxes(back).map((box) => box.textContent.includes('kept words')), back.kept().unfinished], [[true], true]);
+    back.leave();
+  });
+
+  await test("a journal that never answers isn't asked again without end", async () => {
+    // Settings asks again by itself for what it couldn't read. Words on their way add a few looks to that, and no more.
+    const asked = [];
+    for (const words of [false, true]) {
+      const p = await keptPage('/app/settings/#profile');
+      p.journal.mode = 'late';
+      if (words) { typed(p, 'field-name', 'on its way'); await waited(p); }
+      const back = await cameBack(p);
+      unanswered(back, '/app/settings/api/config');
+      const reads = () => back.calls.filter((call) => call.method === 'GET' && call.url === '/app/settings/api/config').length;
+      for (let i = 0; i < 30; i += 1) await lookedAgain(back);
+      const before = reads();
+      for (let i = 0; i < 30; i += 1) await lookedAgain(back);
+      asked.push(reads() - before);
+      if (words) assert.deepStrictEqual([back.byId('field-name').value, errorBy(back, back.byId('field-name'))], ['on its way', '']);
+      back.leave();
+    }
+    assert.strictEqual(asked[1], asked[0]);
+  });
+
+  // The shell's own hold: one listener, there only while something is held.
+  const closes = (p) => {
+    const holds = new Set();
+    let armed = false;
+    const onUnload = (event) => { if ([...holds].some((fn) => fn())) event.preventDefault(); };
+    const arm = () => {
+      if (armed === holds.size > 0) return;
+      armed = !armed;
+      p.window[armed ? 'addEventListener' : 'removeEventListener']('beforeunload', onUnload);
+    };
+    p.window.solPlaces = { ...p.window.solPlaces, holdPage(fn) { holds.add(fn); arm(); return () => { holds.delete(fn); arm(); }; } };
+    return () => {
+      let asked = false;
+      p.window.fire({ type: 'beforeunload', preventDefault() { asked = true; } });
+      return asked;
+    };
+  };
+
+  await test("a close is asked about, every time, while words can't go with the page, and not when they can", async () => {
+    for (const [name, [address, open]] of Object.entries(OWN_FIELDS)) {
+      const p = await keptPage(address);
+      const close = closes(p);
+      let answer;
+      const asked = new Promise((resolve) => { answer = resolve; });
+      const lock = Object.assign(p.window.solDashboardLock, { doubtful: false, proven: false, sameForChange: () => asked });
+      assert.strictEqual(close(), false, `${name}: nothing is typed`);
+      const field = open(p);
+      blursAsABrowser(p, field);
+      typeOn(p, field, 'my own words');
+      for (const time of ['the first', 'the next']) {
+        assert.strictEqual(close(), true, `${name}: ${time} time`);
+        await settle();
+        assert.strictEqual(p.journal.sent.length, 0, name);
+      }
+      lock.proven = true;
+      answer('same');
+      await waited(p);
+      assert.deepStrictEqual([p.journal.sent.length, close()], [1, false], `${name}: sent once the page is sure`);
+      p.leave();
+
+      const sure = await keptPage(address);
+      const closeSure = closes(sure);
+      const own = open(sure);
+      blursAsABrowser(sure, own);
+      typeOn(sure, own, 'my own words');
+      assert.strictEqual(closeSure(), false, `${name}: it goes with the page`);
+      assert.deepStrictEqual(sure.journal.sent.map((call) => call.keepalive), [true], name);
+      sure.leave();
+    }
+  });
+
+  await test("a journal that can't be asked again says nothing about words that were on their way", async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'on its way');
+    await waited(p);
+    assert.strictEqual(p.kept().unfinished, false);
+    const back = await cameBack(p);
+    const answers = unanswered(back, '/app/settings/api/config');
+    await lookedAgain(back);
+    await readsOver(back);
+    assert.strictEqual(errorBy(back, back.byId('field-name')), '');
+    answers();
+    await readsOver(back);
+    assert.ok(errorBy(back, back.byId('field-name')));
+    back.leave();
+  });
+
+  await test('the words for a kind of screen come back in its open row, or beside the list when the journal has newer ones or ignores it', async () => {
+    const left = async () => {
+      const p = await keptPage('/app/settings/#vision');
+      const row = kindRow(p, 'social');
+      p.press(row.querySelector('.vision-kind-name'));
+      const text = row.querySelector('.vision-kind-text');
+      await refuse(p, async () => {
+        text.value = 'my own words';
+        p.doc.dispatch(text, { type: 'blur', bubbles: false });
+        await settle();
+      });
+      return p;
+    };
+    let back = await cameBack(await left());
+    const row = kindRow(back, 'social');
+    assert.deepStrictEqual([row.querySelector('.vision-kind-text').value, row.querySelector('.vision-kind-panel').hidden], ['my own words', false]);
+    assert.ok(kindRow(back, 'calendar').querySelector('.vision-kind-panel').hidden);
+    assert.ok(errorBy(back, row));
+    assert.deepStrictEqual([back.journal.sent.length, boxes(back).length], [0, 0]);
+    back.leave();
+    for (const [importance, extraction] of [['normal', 'words from the phone'], ['ignore', 'read each new thread']]) {
+      back = await cameBack(await left(), (kept) => { kept.vision.categories.social = { importance, extraction }; });
+      assert.strictEqual(kindRow(back, 'social').querySelector('.vision-kind-text').value, extraction);
+      assert.deepStrictEqual(boxes(back).map((box) => box.textContent.includes('my own words')), [true], importance);
+      back.leave();
+    }
+  });
+
+  await test("a rule that wasn't saved, one being changed and one not added yet come back, and only a press sends them", async () => {
+    const p = await keptPage('/app/settings/#vision');
+    await refuse(p, () => CHANGES['a rule added'].press(p));
+    assert.strictEqual(unsavedRules(p).length, 1);
+    p.byId('redactAddInput').value = 'half a ru';
+    const back = await cameBack(p);
+    assert.deepStrictEqual([unsavedRules(back).map(([rule]) => rule), rulesKept(back).length, back.byId('redactAddInput').value], [['third rule'], 2, 'half a ru']);
+    assert.strictEqual(back.journal.sent.length, 0);
+    back.press(back.q('#redactUnsavedList .redact-add-btn'));
+    await settle();
+    assert.deepStrictEqual([unsavedRules(back).length, rulesKept(back)], [0, ['first rule', 'second rule', 'third rule']]);
+    const last = await cameBack(back);
+    assert.strictEqual(unsavedRules(last).length, 0);
+    last.leave();
+  });
+
+  await test("a facet's page comes back on its tab with an activity's words still being edited, and says so when the activity is gone", async () => {
+    const left = async () => {
+      const p = await keptPage(`/app/settings/facets/${SLUG}`);
+      p.press(p.byId('facetDetailTabActivities'));
+      await settle();
+      p.press(p.qa('.activity-desc-editable')[0]);
+      p.q('.activity-desc-input').value = 'being typed';
+      p.byId('facetDetailTabActivities').focus();
+      assert.deepStrictEqual([p.kept().href, p.kept().unfinished], [`/app/settings/facets/${SLUG}#activities`, true]);
+      return p;
+    };
+    let back = await cameBack(await left());
+    assert.deepStrictEqual([back.q('.activity-desc-input').value, back.journal.sent.length], ['being typed', 0]);
+    assert.strictEqual(back.byId('facetDetailTabActivities').getAttribute('aria-selected'), 'true');
+    back.leave();
+    back = await cameBack(await left(), (kept) => { kept.activities.shift(); });
+    assert.ok(!back.q('.activity-desc-input'));
+    assert.ok(boxes(back)[0].textContent.includes('being typed'));
+    back.press(back.q('.typed-over button'));
+    assert.deepStrictEqual([boxes(back).length, back.kept().unfinished], [0, false]);
+    back.leave();
+  });
+
+  await test("a facet's description comes back open for editing, and is still there to copy when the facet is gone", async () => {
+    const left = async () => {
+      const p = await keptPage(`/app/settings/facets/${SLUG}`);
+      const field = p.byId('facetDescInput');
+      p.press(p.byId('facetDescDisplay'));
+      field.value = 'what it is for';
+      p.byId('facetDetailTabAppearance').focus();
+      return p;
+    };
+    let back = await cameBack(await left());
+    assert.deepStrictEqual([back.byId('facetDescInput').style.display, back.byId('facetDescInput').value, back.journal.sent.length], ['block', 'what it is for', 0]);
+    back.leave();
+    back = await cameBack(await left(), (kept) => { kept.facets = kept.facets.filter(({ name }) => name !== SLUG); });
+    assert.deepStrictEqual([back.ready, boxes(back).length], [['content'], 1]);
+    assert.ok(boxes(back)[0].textContent.includes('what it is for'));
+    back.press(back.q('.typed-over button'));
+    assert.strictEqual(back.kept().unfinished, false);
+    back.leave();
+  });
+
+  await test("words for a facet that's gone, a new activity's as well, are there to read on every return and after every try, until they're discarded", async () => {
+    const without = (kept) => { kept.facets = kept.facets.filter(({ name }) => name !== SLUG); };
+    const p = await keptPage(`/app/settings/facets/${SLUG}#activities`);
+    p.press(p.byId('addCustomActivityBtn'));
+    p.byId('customActivityName').value = 'gard';
+    p.byId('customActivityInstructions').value = 'look for beds';
+    p.press(p.byId('customActivityClose'));
+    p.press(p.byId('facetDescDisplay'));
+    p.byId('facetDescInput').value = 'what it is for';
+    p.byId('facetDetailTabAppearance').focus();
+    let back = await cameBack(p, without);
+    const words = ['what it is for', 'gard', 'look for beds'];
+    const allThere = (page, when) => {
+      const gate = boxes(page).filter((box) => page.byId('settings-state-gate').contains(box)).map((box) => box.textContent);
+      assert.strictEqual(gate.length, words.length, when);
+      words.forEach((text) => assert.ok(gate.some((said) => said.includes(text)), `${when}: ${text}`));
+      assert.ok(page.kept().unfinished);
+    };
+    for (let trip = 1; trip <= 3; trip += 1) {
+      allThere(back, `trip ${trip}`);
+      back.press(back.q('.surface-state-retry'));
+      await settle();
+      allThere(back, `trip ${trip}, tried again`);
+      back = await cameBack(back);
+    }
+    for (let left = words.length; left > 0; left -= 1) back.press(back.q('.typed-over button'));
+    assert.deepStrictEqual([boxes(back).length, back.kept().unfinished], [0, false]);
+    back.leave();
+  });
+
+  await test('nothing is kept but what is named here', async () => {
+    for (const at of [`/app/settings/facets/${SLUG}`, '/app/settings/#lock']) {
+      const p = await keptPage(at);
+      const secrets = p.qa('input[type="password"]');
+      assert.ok(secrets.length > 0);
+      secrets.forEach((field, i) => { field.focus(); field.value = `secret-${i}`; p.doc.dispatch(field, { type: 'input' }); });
+      const kept = p.kept();
+      assert.deepStrictEqual(Object.keys(kept.state).sort(), ['clues', 'facetsTab', 'folds', 'kinds', 'logDays', 'newActivity', 'newFacet', 'over', 'removals', 'rules', 'trash', 'typed']);
+      assert.ok(!JSON.stringify(kept).includes('secret-'), at);
+      p.leave();
+    }
+  });
+
+  await test("a facet's clues come back with the filter, the ticks and a name not added yet; a tick on one that has left the facet doesn't", async () => {
+    const p = await keptPage(`/app/settings/facets/${SLUG}#clues`);
+    p.press(p.byId('facetCluesAddBtn'));
+    await settle();
+    p.byId('facetCluesAddInput').value = 'Dana';
+    p.doc.dispatch(p.byId('facetCluesAddInput'), { type: 'input' });
+    p.press(p.byId('facetCluesSelectBtn'));
+    for (const at of [0, 1]) tick(p, p.qa('#facetCluesListed .clues-row-tick')[at]);
+    await settle();
+    const back = await cameBack(p, (kept) => { kept.facets[0].clues = ['Alice', 'Cleo']; });
+    assert.deepStrictEqual(back.qa('#facetCluesListed .clues-row-tick').map((box) => box.checked), [true, false]);
+    assert.strictEqual(back.byId('facetCluesAddInput').value, 'Dana');
+    assert.strictEqual(back.journal.sent.length, 0);
+    const filter = back.byId('facetCluesFilterInput');
+    filter.value = 'ali';
+    back.doc.dispatch(filter, { type: 'input' });
+    back.clock.advance(1000);
+    await settle();
+    const last = await cameBack(back);
+    assert.deepStrictEqual([last.byId('facetCluesFilterInput').value, last.qa('#facetCluesListed .clues-row-name').map((el) => el.textContent)], ['ali', ['Alice']]);
+    last.leave();
+  });
+
+  await test("a clue's name that comes back is in its field, also when its panel wasn't open, and stays through a redraw", async () => {
+    const p = await keptPage(`/app/settings/facets/${SLUG}#clues`);
+    p.press(p.byId('facetCluesAddBtn'));
+    await settle();
+    p.byId('facetCluesAddInput').value = 'Dana';
+    p.doc.dispatch(p.byId('facetCluesAddInput'), { type: 'input' });
+    const { state } = p.kept();
+    p.leave();
+    state.clues.adding = false;
+    const back = await keptPage(`/app/settings/facets/${SLUG}#clues`, () => {}, state);
+    await settle();
+    const shown = () => [back.byId('facetCluesAddPanel').hidden, back.byId('facetCluesAddInput').value, boxes(back).length, back.kept().unfinished];
+    assert.deepStrictEqual(shown(), [false, 'Dana', 0, true]);
+    await CHANGES['a clue kept out'].press(back);
+    await settle();
+    assert.ok(CHANGES['a clue kept out'].shows(back));
+    assert.deepStrictEqual(shown(), [false, 'Dana', 0, true], 'after a redraw');
+    back.byId('facetCluesAddInput').value = '';
+    back.doc.dispatch(back.byId('facetCluesAddInput'), { type: 'input' });
+    assert.strictEqual(back.kept().unfinished, false);
+    back.leave();
+  });
+
+  await test("what was ticked in the trash is still ticked, also when its list can't be read at first, and what has left it isn't", async () => {
+    const ticks = (p) => p.qa('#trashList input[type="checkbox"]').filter((box) => box.checked).map((box) => box.dataset.trashId);
+    const p = await keptPage('/app/settings/#trash');
+    for (const at of [0, 2]) tick(p, p.qa('#trashList input[type="checkbox"]')[at]);
+    let back = await cameBack(p);
+    assert.deepStrictEqual(ticks(back), ['t1', 't3']);
+    assert.strictEqual(back.byId('trashBarSome').hidden, false);
+    const { state } = back.kept();
+    back.leave();
+    back = makePage(env, '/app/settings/#trash', { answers: journal({ '/app/settings/api/trash': { erase_after_days: 7, items: [trashItem('t1'), trashItem('t2')] } }), place: state });
+    const answers = unanswered(back, '/app/settings/api/trash');
+    back.loadScripts();
+    back.place();
+    await back.mount();
+    await readsOver(back);
+    assert.deepStrictEqual([ticks(back), back.byId('trashBar').hidden, back.kept().state.trash], [[], true, ['t1', 't3']]);
+    answers();
+    await returned(back);
+    await readsOver(back);
+    assert.deepStrictEqual(ticks(back), ['t1']);
+    back.leave();
+  });
+
+  await test("a new facet's words outlive its dialog: a back, a close and leaving keep them, and cancel and the facet itself end them", async () => {
+    const open = async (p) => { p.press(p.qa('.facets-list-action')[0]); await settle(); };
+    const words = (p) => ['Name', 'Desc'].map((field) => p.byId(`facetCreate${field}`).value);
+    let p = await keptPage('/app/settings/#facets');
+    await open(p);
+    p.byId('facetCreateName').value = 'the lab';
+    p.byId('facetCreateDesc').value = 'what we try out';
+    const at = p.window.location.href;
+    p.window.history.back();
+    await settle();
+    assert.deepStrictEqual([p.shownModals(), p.window.location.href, activeSection(p)], [[], at, 'section-facets']);
+    await open(p);
+    assert.deepStrictEqual(words(p), ['the lab', 'what we try out']);
+    p.press(p.byId('facetCreateClose'));
+    p.clock.advance(20);
+    await settle();
+    assert.strictEqual(p.kept().unfinished, true);
+    p = await cameBack(p);
+    assert.deepStrictEqual(p.shownModals(), [], 'no dialog opens by itself');
+    await open(p);
+    assert.deepStrictEqual(words(p), ['the lab', 'what we try out']);
+    p.press(p.byId('facetCreateCancel'));
+    await open(p);
+    assert.deepStrictEqual([words(p), p.kept().unfinished], [['', ''], false]);
+    p.press(p.byId('facetCreateClose'));
+    await CHANGES['a facet added'].press(p);
+    await settle();
+    assert.ok(CHANGES['a facet added'].shows(p));
+    assert.strictEqual(p.kept().state.newFacet, null);
+    p.leave();
+  });
+
+  await test('a dialog closed by its button or Escape has the page back under it before its opener takes the focus', async () => {
+    const p = await keptPage('/app/settings/#facets');
+    const modal = p.byId('facetCreateModal');
+    const layer = p.window.ConveyModalLayer;
+    p.window.ConveyModalLayer = { reconcile() { p.doc.inertDialog = modal.style.display === 'block' ? modal : null; } };
+    for (const close of [() => p.press(p.byId('facetCreateClose')), () => p.key(modal, 'Escape')]) {
+      const opener = p.qa('.facets-list-action')[0];
+      p.press(opener);
+      await settle();
+      p.window.ConveyModalLayer.reconcile();
+      p.byId('facetCreateName').focus();
+      close();
+      assert.deepStrictEqual([p.shownModals(), p.doc.inertDialog], [[], null]);
+      assert.ok(p.doc.activeElement === opener, focusOn(p));
+    }
+    p.window.ConveyModalLayer = layer;
+    p.leave();
+  });
+
+  await test("a new activity's words outlive its dialog, until it's added", async () => {
+    const p = await keptPage(`/app/settings/facets/${SLUG}#activities`);
+    p.press(p.byId('addCustomActivityBtn'));
+    p.byId('customActivityName').value = 'gard';
+    p.byId('customActivityInstructions').value = 'look for beds';
+    p.press(p.byId('customActivityClose'));
+    const back = await cameBack(p);
+    assert.deepStrictEqual(back.shownModals(), []);
+    back.press(back.byId('addCustomActivityBtn'));
+    assert.deepStrictEqual(['Name', 'Instructions'].map((field) => back.byId(`customActivity${field}`).value), ['gard', 'look for beds']);
+    await CHANGES['an activity of their own'].press(back);
+    await settle();
+    assert.strictEqual(back.kept().state.newActivity, null);
+    back.leave();
+  });
+
+  await test("a new activity's words go when the owner cancels it", async () => {
+    const p = await keptPage(`/app/settings/facets/${SLUG}#activities`);
+    p.press(p.byId('addCustomActivityBtn'));
+    p.byId('customActivityName').value = 'gard';
+    p.press(p.byId('customActivityCancel'));
+    assert.deepStrictEqual([p.shownModals(), p.kept().state.newActivity, p.kept().unfinished], [[], null, false]);
+    p.leave();
+  });
+
+  await test('a section pressed beside a facet opens in the page, and the way up is a link to the list', async () => {
+    const p = await keptPage(`/app/settings/facets/${SLUG}`);
+    const up = p.qa('#settings-facet-detail-view a.sol-parent, #settings-index-view a.sol-parent').map((link) => link.getAttribute('href'));
+    assert.ok(up.includes('/app/settings/#facets'), String(up));
+    p.press(p.byId('tab-trash'));
+    await settle();
+    assert.deepStrictEqual([p.window.location.pathname + p.window.location.hash, activeSection(p), p.loads], ['/app/settings/#trash', 'section-trash', []]);
+    p.leave();
+  });
+
+  await test("an address of a section this journal doesn't have opens the first one", async () => {
+    const p = await boot(env, '/app/settings/#localaccess');
+    assert.deepStrictEqual([activeSection(p), p.window.location.hash], ['section-guide', '#guide']);
+    p.leave();
+  });
+
+  await test('nothing typed for the PIN is in what settings keeps', async () => {
+    const p = await keptPage('/app/settings/#lock');
+    p.press(p.byId('pinChange'));
+    ['pinCurrent', 'pinNew', 'pinConfirm'].forEach((id, at) => { p.byId(id).value = `9081${at}`; });
+    const { state, unfinished } = p.kept();
+    assert.ok(!JSON.stringify(state).includes('9081'));
+    assert.strictEqual(unfinished, false);
+    assert.strictEqual(p.qa('#pinEdit [data-place-part]').length, 0, 'its form is closed on a return, so nothing in it is a place to come back to');
+    const back = await cameBack(p);
+    assert.deepStrictEqual([activeSection(back), back.byId('pinCurrent').value, back.byId('pinEdit').hidden], ['section-lock', '', true]);
+    back.leave();
   });
 
   return cases;

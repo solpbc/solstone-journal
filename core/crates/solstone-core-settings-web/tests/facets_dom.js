@@ -581,6 +581,9 @@ function createHarness() {
     onDispose() {},
     onReturn: () => () => {},
     visibleInterval: () => () => {},
+    place: null,
+    keep() {},
+    sameJournal: async () => true,
   };
   registered.definition.mount(ctx);
   return { context, ctx, document, facets, requests, window, windowListeners };
@@ -938,6 +941,7 @@ async function testCase(name, fn) {
     harness.window.location.replaced = undefined;
     harness.window.location.hash = '#support';
     for (const listener of harness.windowListeners.hashchange || []) listener(event('hashchange'));
+    await settle();
     assert.strictEqual(harness.window.location.replaced, '/app/support/', 'history navigation handles the old fragment too');
   });
 
@@ -997,7 +1001,7 @@ async function testCase(name, fn) {
     assert.strictEqual(harness.document.querySelectorAll('#facetNavGroup, #navSelectFacetGroup, [data-requires-facet]').length, 0);
     const mobileBack = harness.document.querySelector('#section-facets .facet-mobile-back');
     assert.ok(mobileBack);
-    assert.strictEqual(mobileBack.getAttribute('href'), '/app/settings#guide');
+    assert.strictEqual(mobileBack.getAttribute('href'), '/app/settings/#guide');
     harness.window.location.pathname = '/app/settings/facets/work-life';
     await run(harness, 'initSettingsWorkspace()');
     const settings = harness.document.getElementById('settings-index-view');

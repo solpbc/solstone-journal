@@ -1313,6 +1313,10 @@ input:checked + .slider:before {
   transition: border-color 0.15s, background 0.15s;
 }
 
+.redact-text[aria-disabled="true"] {
+  cursor: progress;
+}
+
 .redact-text:hover {
   border-color: var(--orange);
   background: var(--cream-bright);
@@ -2606,6 +2610,19 @@ button:focus:not(:focus-visible) {
   gap: 0.75rem;
 }
 .clues-banner[hidden] { display: none; }
+/* Words that couldn't go back in their field. */
+.typed-over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--cream);
+}
+.typed-over p { flex: 1 1 16rem; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .clues-banner-text {
   display: flex;
   flex-wrap: wrap;
@@ -3439,7 +3456,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
   </div>
 
   <!-- Desktop nav sidebar -->
-  <nav class="settings-nav" id="settingsNav" role="tablist" aria-label="{{journal.window.settings.accessible.name.settings.sections}}" aria-orientation="vertical">
+  <nav class="settings-nav" id="settingsNav" data-place-scroll="sections" role="tablist" aria-label="{{journal.window.settings.accessible.name.settings.sections}}" aria-orientation="vertical">
     <div class="settings-nav-group">
       <div class="settings-nav-label">{{journal.window.settings.visible.text.overview}}</div>
       <button class="settings-nav-item active" data-section="guide" id="tab-guide" role="tab" aria-selected="true" aria-controls="section-guide" tabindex="0">{{journal.window.settings.button.label.guide}}</button>
@@ -4124,7 +4141,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
     </section>
 
     <section class="settings-section" id="section-facets" role="tabpanel" aria-labelledby="tab-facets">
-      <a class="facet-detail-back facet-mobile-back" href="/app/settings#guide"><span aria-hidden="true">‹</span> {{journal.window.settings.link.label.settings}}</a>
+      <a class="facet-detail-back facet-mobile-back sol-parent" href="/app/settings/#guide">{{journal.window.settings.link.label.settings}}</a>
       <h2>{{journal.window.settings.section.heading.facets}}</h2>
       <p class="settings-section-desc">{{journal.window.settings.clues.section.desc}}</p>
       <div class="facets-subtabs" id="facetsSubtabs" role="tablist" aria-label="{{journal.window.settings.section.heading.facets}}" hidden>
@@ -4167,7 +4184,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
   </div>
 
   <section id="settings-facet-detail-view" class="facet-detail-page" hidden>
-    <a class="facet-detail-back" href="/app/settings#facets"><span aria-hidden="true">‹</span> {{journal.window.settings.link.label.facets}}</a>
+    <a class="facet-detail-back sol-parent" href="/app/settings/#facets">{{journal.window.settings.link.label.facets}}</a>
     <div class="facet-detail-heading-row">
       <span id="facetDetailSwatch" class="facet-detail-swatch" aria-hidden="true"></span>
       <h2 id="facetDetailHeading" class="facet-detail-heading"></h2>
@@ -4272,7 +4289,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
       <p class="settings-section-desc">{{journal.window.settings.visible.text.recent.actions.and.changes.to.this}}</p>
       <div class="log-panel">
         <div class="log-header">{{journal.window.settings.visible.text.action.log}}</div>
-        <div class="log-entries" id="logEntries">
+        <div class="log-entries" id="logEntries" data-place-scroll="log">
           <div class="log-empty">{{journal.window.settings.visible.text.loading}}</div>
         </div>
         <div class="log-more" id="logMore" style="display:none">
@@ -4310,7 +4327,10 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
           <label for="customActivityInstructions">{{journal.window.settings.field.label.instructions}} <span style="font-weight:normal;color:var(--ink-faint);">{{journal.window.settings.visible.text.optional}}</span></label>
           <textarea id="customActivityInstructions" rows="2" placeholder="{{journal.window.settings.field.placeholder.detection.hints.and.level.guidance.for}}"></textarea>
         </div>
-        <button class="save-color-btn" id="saveCustomActivityBtn">{{journal.window.settings.button.label.add.activity}}</button>
+        <div class="facet-create-actions">
+          <button type="button" class="btn-secondary" id="customActivityCancel">{{journal.window.settings.button.label.cancel}}</button>
+          <button type="button" class="save-color-btn" id="saveCustomActivityBtn">{{journal.window.settings.button.label.add.activity}}</button>
+        </div>
       </div>
     </div>
 
@@ -4591,6 +4611,60 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
   // index is showing, they go through it: its list reloads after a recover,
   // and "open trash" is its own section switch.
   let settingsListHooks = null;
+  // The words whose save was on its way as settings was left, by facet, or '' for the
+  // rest of settings. Whichever way it's opened next, they are there until the journal
+  // has them: the notice about a save that failed opens it without the owner's place.
+  const wordsOut = new Map();
+  // A journal that was left is never this page's again.
+  const wordsAreHere = () => {
+    if (window.solDashboardLock?.left) wordsOut.clear();
+    return !window.solDashboardLock?.left;
+  };
+  // `went` is what stands for each in the change it went with (writes.js). Until the
+  // journal has taken them they are the owner's to save again, so the page is held for
+  // them, or until settings has them back. `asked`: the page is held for them already.
+  const wordsHeld = new Map();
+  const eachWords = words => [...words.typed, ...words.rules, words.newFacet, words.newActivity].filter(Boolean);
+  const wordsGo = ({ went, out }) => (went ? window.SolWrites.standing([went]) !== null : out === true);
+  const wordsTaken = ({ went }) => !went || window.SolWrites.standing([went]) === 'saved';
+  function keepWordsOut(slug, words, asked) {
+    letGoOfWords(slug);
+    if (!wordsAreHere()) return;
+    wordsOut.set(slug, words);
+    const all = eachWords(words).filter(({ went }) => went);
+    if (!all.length) return;
+    wordsHeld.set(slug, window.solPlaces?.holdPage(() => wordsAreHere() && !asked()
+      && !eachWords(wordsOut.get(slug)).every(wordsTaken)));
+    all.forEach(({ went }) => void window.SolWrites.ended([went]).then(state => {
+      if (state === 'saved') wordsSaved(slug, one => one.went === went);
+    }));
+  }
+  function wordsSaved(slug, which) {
+    const words = wordsOut.get(slug);
+    if (!words) return;
+    const left = one => (one && !which(one) ? one : null);
+    const now = { typed: words.typed.filter(left), rules: words.rules.filter(left), newFacet: left(words.newFacet), newActivity: left(words.newActivity) };
+    wordsOut.set(slug, now);
+    if (!eachWords(now).some(({ went }) => went)) letGoOfWords(slug);
+  }
+  function takeWordsOut(slug) {
+    const words = wordsAreHere() ? wordsOut.get(slug) : undefined;
+    wordsOut.delete(slug);
+    return words;
+  }
+  function letGoOfWords(slug) {
+    wordsHeld.get(slug)?.();
+    wordsHeld.delete(slug);
+  }
+  // Settings has them back. It asks for what it shows as unsaved, and doesn't know of a
+  // change that an earlier visit made: the page is held for that until it has ended.
+  function wordsBack(slug, words) {
+    letGoOfWords(slug);
+    const going = words ? eachWords(words).filter(({ went }) => went && window.SolWrites.standing([went]) === 'going').map(({ went }) => went) : [];
+    if (!going.length) return;
+    const letGo = window.solPlaces?.holdPage(() => wordsAreHere() && going.some(went => window.SolWrites.standing([went]) === 'going'));
+    void Promise.all(going.map(went => window.SolWrites.ended([went]))).then(() => letGo?.());
+  }
 
 const FACET_DELETE_COPY = {
   button: window.JournalI18n.render('journal.window.settings.consent.facet.delete.copy.button.delete.this.facet'),
@@ -4901,6 +4975,14 @@ function settingsFetch(input, init) {
   return settingsIsWrite(init) ? settingsWrite(() => window.fetch(input, init)) : ctx.fetch(input, init);
 }
 
+// The address of what settings has open. The browser's own can be the next page's already,
+// on a back, and doesn't have a tab that was opened by hand.
+function placeNow() {
+  if (!facetDetailSlugState) return `${SETTINGS_PATH}#${currentSettingsSection}`;
+  const tab = document.querySelector('[data-facet-detail-tab][aria-selected="true"]')?.dataset.facetDetailTab;
+  return `${ctx.route.pathname}#${tab}`;
+}
+
 // A change to the journal, sent once. When its reply is lost, writes.js reads
 // what the journal holds. `on` is the page for one whose ending still has to be
 // told once settings has gone.
@@ -4910,12 +4992,13 @@ function settingsFetch(input, init) {
 // the ending instead of the change. `anew` is for what makes something new each
 // time: when an earlier press turns out to have been made, this one still goes.
 // `body` is a function where what it holds may be kept nowhere: it's asked once,
-// as the change goes, and the change then has an `intent` of its own.
-async function settingsChange(url, { method = 'PUT', body, keepalive = false, on = ctx, first, anew = false, request, late, ...change }) {
+// as the change goes, and the change then has an `intent` of its own. `where` is the place
+// the owner made it in, and what a notice about it opens once settings has gone.
+async function settingsChange(url, { method = 'PUT', body, keepalive = pageGoes, on = ctx, first, anew = false, request, late, goesWithPage = false, send, where = placeNow(), ...change }) {
   const options = { method, noAuthRedirect: true, ...request };
   if (keepalive) options.keepalive = true;
   if (body !== undefined) options.headers = { 'Content-Type': 'application/json' };
-  const section = document.getElementById(`section-${currentSettingsSection}`);
+  const section = document.getElementById(`section-${facetDetailSlugState ? currentSettingsSection : where.split('#')[1]}`);
   const { subject, check, shown, refused = [] } = change;
   const seen = async () => Boolean(check) && shown(await check()) === true;
   // The browser can send a change twice by itself, and then the answer is the
@@ -4945,9 +5028,12 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
   };
   const settle = async () => {
     let instead = null;
+    const goes = waitsToGo(goesWithPage);
     const result = await window.SolWrites.settle(on, {
       intent: `${method} ${url} ${typeof body === 'object' ? JSON.stringify(body) : ''}`,
       send: () => {
+        goes();
+        if (send) return send();
         const sent = typeof body === 'function' ? body() : body;
         return on.read(url, { ...options, ...(sent && { body: JSON.stringify(sent) }) });
       },
@@ -4962,7 +5048,8 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
       check: check && (() => now(check)),
       refused: isRefusal,
       late: tell,
-    });
+      where,
+    }).finally(goes);
     return result === instead ? result : told(result);
   };
   const answered = changeOut(subject);
@@ -4988,13 +5075,40 @@ const waitingForNone = [];
 function changeOut(subject) {
   changesOut++;
   changesMade++;
+  watchUnloading();
   unsure.delete(subject);
   // What a return has read is from before this one.
   if (returned?.sharing) returned = null;
   return () => {
     changesOut--;
+    watchUnloading();
     if (!changesOut) waitingForNone.splice(0).forEach(go => go());
   };
+}
+// What was asked for here and isn't sent yet: it waits for the change before it, or for
+// a look at the journal first. A field's save goes with the page while settings is there.
+// Nothing else does, so the page is held for it, also once settings has gone.
+const waiting = new Set();
+function waitsToGo(goesWithPage = false) {
+  const one = { goesWithPage };
+  waiting.add(one);
+  watchUnloading();
+  return () => { if (waiting.delete(one)) watchUnloading(); };
+}
+const lostWithPage = () => [...waiting].some(one => ctx.disposed || !one.goesWithPage) || wouldWait(typingIn);
+// Leaving the field sends what is typed in it. Behind an earlier save of its own it only gets
+// in line, also one of an earlier visit, or one that nobody could confirm.
+function wouldWait(el) {
+  if (!savedByLeaving(el) || el.type === 'number') return false;
+  if (el.matches('.redact-input')) {
+    const [from, to] = [ruleOf(el), el.value.trim()];
+    return to !== from && (ruleInTurn.busy() || redactOpen.has(redactChange(from, to).subject));
+  }
+  const about = el.matches('.activity-desc-input') ? activityWords(el.dataset.id, el.dataset.field) : el.id;
+  const one = typedNow().find(({ id }) => id === about);
+  if (!one || one.went) return false;
+  return (backWords.any(about) && (!sameWords(about, one.was, one.now) || backWords.others(about, one.now)))
+    || (el.matches('.vision-kind-text') && kindInTurn.busy() && !sameWords(about, one.was, one.now));
 }
 async function noneOut() {
   while (changesOut) await new Promise(go => waitingForNone.push(go));
@@ -5097,13 +5211,303 @@ function settingsGo(url, how) {
   else window.location.href = url;
 }
 
-// Ready once per mount, whichever page and however many tries.
-let settingsReported = false;
+// Ready once per mount, whichever page and however many tries. An error can still
+// turn into content.
+let settingsReported = null;
 function reportSettingsReady(state) {
-  if (settingsReported) return;
-  settingsReported = true;
+  if (settingsReported === 'content' || settingsReported === state) return;
+  settingsReported = state;
   ctx.ready(state);
 }
+
+// ========== THE OWNER'S PLACE ==========
+// What settings kept as it was left, for the owner who comes back to it. Each part
+// is taken up once what it belongs to has been drawn. Until then it stays the
+// owner's, and is kept again as it is.
+//
+// Never a PIN, a consent or a question that was open: those start again.
+const SAVED_LISTS = ['field-aliases', 'field-emails'];
+const came = ctx.place;
+const wordsAt = facetDetailSlug() || '';
+const cameOut = takeWordsOut(wordsAt);
+// Words the journal doesn't have, by field, with what it had there then, or null when
+// that couldn't be read. `out` when their save was on its way, and `went` is then what
+// says where it is by now.
+const cameTyped = new Map((came?.typed || []).map(one => [one.id, one]));
+// Words that can't go back in their field, which has something newer by now, or is gone.
+let typedOver = came?.over || [];
+function putBeside(id, now) {
+  if (typedOver.some(other => other.id === id && other.now === now)) return;
+  typedOver = [...typedOver, { id, now, n: Math.max(0, ...typedOver.map(other => other.n)) + 1 }];
+}
+// What was on its way is newer than a place that has other words for the same field.
+cameOut?.typed.forEach(one => {
+  const older = cameTyped.get(one.id);
+  if (older && !older.out && older.now && !sameWords(one.id, older.now, one.now)) putBeside(one.id, older.now);
+  cameTyped.set(one.id, one);
+});
+// The same for a new facet or activity: one dialog holds one of them, so what the
+// other says is shown beside the list.
+function newerDraft(kind, words) {
+  const [older, newer] = [came?.[kind], cameOut?.[kind]];
+  if (older && newer && !older.out) words.filter(word => older[word] && older[word].trim() !== newer[word]?.trim())
+    .forEach(word => putBeside(`${kind === 'newFacet' ? 'new facet' : 'new activity'} ${word}`, older[word]));
+  return newer || older || null;
+}
+let cameFacet = newerDraft('newFacet', ['name', 'desc']);
+let cameActivity = newerDraft('newActivity', ['name', 'desc', 'instructions']);
+// New words for the redaction rules that the list didn't have.
+let cameRules = byRule([...(came?.rules || []), ...(cameOut?.rules || [])]);
+function byRule(rules) {
+  return Array.from(new Map(rules.map(rule => [JSON.stringify([rule.from, rule.to]), rule])).values());
+}
+// What was being saved as settings was left is looked up once more before it's
+// called not saved.
+const LOOK_AGAIN_MS = 4000;
+const notSaved = () => window.JournalI18n.render('journal.window.settings.save.not.saved');
+
+const typedText = el => el.tagName === 'TEXTAREA' || el.type === 'text';
+// What is saved only as the owner leaves the field. The profile's fields are seen to
+// wherever the owner is.
+const SAVED_BY_LEAVING = 'input[type="number"]:not([data-section][data-key]), #facetTitleInput, #facetDescInput, .vision-kind-text, .activity-desc-input, .redact-input';
+// The journal keeps some words without the spaces around them, and a list without a
+// comma that nothing follows yet. What was typed is saved all the same.
+function sameWords(id, typed, has) {
+  if (typeof typed !== 'string' || typeof has !== 'string') return false;
+  return typed.trim() === has.trim() || (SAVED_LISTS.includes(id) && settingsSame(typedList(typed), typedList(has)));
+}
+const savesItself = () => Array.from(document.querySelectorAll('[data-section][data-key]')).filter(typedText);
+
+// What the saves of each field had, on this visit and the ones before. As long as one with
+// other words can land, the journal's own text typed again is a change
+// like any other. A field the owner didn't type in since the journal's text was put there
+// never holds one.
+const backWords = window.SolWrites.sentWords(`settings ${wordsAt}`);
+const typedIn = new WeakSet();
+const takesBack = (el, id = el.id, now = el.value) => typedIn.has(el) && backWords.others(id, now);
+const cameTypedNow = () => [...cameTyped.values()].map(one => ({ ...one, out: wordsGo(one) }));
+
+// Every text on the page that differs from the journal's own.
+function typedNow() {
+  const saveOut = el => fieldSending.has(el.id) && newestSaves.get(el.id);
+  // Words just typed are saved as the view goes. Once that save has failed nothing
+  // sends them again by itself, also with the owner still in the field.
+  const leaving = el => el === typingIn;
+  const found = [];
+  const add = (id, was, now, out = false, went = null, el = null) => {
+    // Until the journal has refused them.
+    const back = went ? null : backWords.out(id, now);
+    if (back && wordsGo({ went: back })) went = back;
+    if ((was === null ? now : now !== was) || went || (el && takesBack(el, id, now))) found.push({ id, was, now, out: out || Boolean(went), ...(went && { went }) });
+  };
+  savesItself().forEach(el => {
+    // A saved list with its comma just typed has nothing unsaved in it. It only comes
+    // back as it was, for the next item.
+    const tidy = SAVED_LISTS.includes(el.id) && el === settingsPage.activeElement && sameWords(el.id, el.value, el.__lastKnownValue) && typedList(el.value).join(', ');
+    if (typeof tidy === 'string' && !takesBack(el)) add(el.id, tidy, el.value, true);
+    else {
+      const save = saveOut(el);
+      const sent = Boolean(save) && save.shown === readAutoSaveControlValue(el);
+      add(el.id, el.__lastKnownValue ?? null, el.value, sent || (leaving(el) && el.dataset.explicitSave !== 'true'), sent && save.carries, el);
+    }
+  });
+  if (storageLoadedOnce) {
+    const time = document.getElementById('maintenanceTime');
+    const sent = time.readOnly;
+    add('maintenanceTime', time.defaultValue, time.value, sent, sent && maintenanceTimeWent, time);
+  }
+  add('redactAddInput', '', document.getElementById('redactAddInput').value);
+  document.querySelectorAll('.vision-kind').forEach(row => {
+    const text = row.querySelector('.vision-kind-text');
+    const now = text.value.trim();
+    const sent = now === row.dataset.sentText;
+    if (now !== row.dataset.drawnText || takesBack(text, text.id, now)) add(text.id, visionCategorySaved(row.dataset.category).text, now, sent || leaving(text), sent && kindWent.get(row.dataset.category), text);
+  });
+  if (facetDetailSlugState) {
+    for (const [id, key, was] of [['facetTitleInput', 'title', facetConfig.title || facetDetailSlugState], ['facetDescInput', 'description', facetConfig.description || '']]) {
+      const input = document.getElementById(id);
+      const sent = facetSending.has(key) && facetWent.get(key);
+      const open = input.style.display === 'block';
+      if (!open && !sent) continue;
+      const now = open ? input.value : sent.value;
+      const goes = Boolean(sent) && now.trim() === sent.value.trim();
+      add(id, was, now, goes || leaving(input), goes && sent.carries, open ? input : null);
+    }
+    document.querySelectorAll('.activity-desc-input').forEach(input => {
+      add(activityWords(input.dataset.id, input.dataset.field), input.dataset.was, input.value.trim(), leaving(input), null, input);
+    });
+    // One that is open again speaks for itself.
+    activitySending.forEach(({ was, now, carries }, id) => { if (!found.some(one => one.id === id)) add(id, was, now, true, carries); });
+    if (facetCluesAddOpen) {
+      const now = document.getElementById('facetCluesAddInput')?.value ?? '';
+      const goes = cluesAdding !== null && now === cluesAdding.typed;
+      add('facetCluesAddInput', '', now, goes, goes && cluesAdding.carries);
+    }
+  }
+  return found;
+}
+
+// The new words for a rule that the list doesn't show: being written, on their
+// way, or not saved.
+function rulesNow() {
+  const writing = Array.from(document.querySelectorAll('.redact-input'))
+    .filter(input => input.style.display === 'block')
+    .map(input => ({ from: ruleOf(input), to: input.value.trim(), out: input === typingIn }))
+    .filter(({ from, to }) => to && to !== from);
+  const going = [...redactGoing].map(({ from, to, carries }) => ({ from, to, out: true, went: carries }));
+  const came = cameRules.map(rule => ({ ...rule, out: wordsGo(rule) }));
+  const all = [...came, ...redactOpen.values(), ...writing, ...going].filter(({ to }) => to !== null);
+  return byRule(all.map(({ from, to, out, went }) => ({ from, to, out: out === true, ...(went && { went }) })));
+}
+
+// Once the journal's text for a field is on the page. `put` writes the owner's words
+// there, and only over what they started from. A field that was just cleared leaves
+// no words to show.
+function bringBack(id, has, put) {
+  const one = cameTyped.get(id);
+  if (!one) {
+    backWords.drawn(id);
+    return;
+  }
+  cameTyped.delete(id);
+  if (one.went && wordsGo(one)) backWords.went(id, one.now, one.went);
+  // The journal has them, unless what was saved before them can still land.
+  const same = sameWords(id, one.now, has);
+  if ((same && !backWords.others(id, one.now)) || ((same || (one.was ?? '') === has) && put(one) !== false) || !one.now) return;
+  putBeside(id, one.now);
+  drawTypedOver();
+}
+// The ones whose field isn't there any more.
+function bringRestBack(prefix) {
+  [...cameTyped.keys()].filter(id => id.startsWith(prefix)).forEach(id => bringBack(id, null, () => false));
+}
+// Words that are back while their save is out. With `again` that is the same press once
+// more (`SolWrites.takeUp`): it sends nothing, and the page draws and tells how it ends as
+// if the owner had never left. A new facet, activity, clue or rule has no field that a save
+// is drawn in: `look` reads the journal once that has ended, until it can, and `say` tells
+// of what it still doesn't have. So does it for words that went as the page did, where
+// nothing says how that ended, and after a few tries that is where it stays.
+function sayNotSaved(one, look, still, say, again = null, tries = 5) {
+  if (!wordsGo(one)) {
+    if (still()) say();
+  } else if (one.went && again) again(window.SolWrites.takeUp([one.went])[0]);
+  else if (one.went) {
+    const ended = async state => {
+      if (ctx.disposed) return;
+      const read = await look(state);
+      if (ctx.disposed) return;
+      if (!read && state === 'saved') {
+        ctx.setTimeout(() => ended(state), LOOK_AGAIN_MS);
+        return;
+      }
+      if (one.id) backWords.drawn(one.id);
+      if (still()) say();
+    };
+    void window.SolWrites.ended([one.went]).then(ended);
+  } else if (tries) ctx.setTimeout(async () => {
+    if (!still()) return;
+    if (!(await look())) sayNotSaved(one, look, still, say, again, tries - 1);
+    else if (still()) say();
+  }, LOOK_AGAIN_MS);
+}
+const readAnew = load => async () => {
+  await load(true);
+  return !unread.has(load);
+};
+
+// A box with words goes above the field, or the list the field was in. On the page
+// of a facet that's gone, it goes below what says so.
+function typedHome(id) {
+  if (facetGone) return settingsStateGate.lastElementChild;
+  if (id.startsWith('visionKindText-')) return document.getElementById('visionCategoryList');
+  if (id.startsWith('new facet ')) return document.getElementById('facetsList');
+  if (id.startsWith('activity ') || id.startsWith('new activity ')) return document.getElementById('attachedActivitiesList');
+  if (id === 'facetCluesAddInput') return document.getElementById('facetCluesAddPanel') || document.getElementById('facetDetailClues').children[0] || null;
+  return document.getElementById(id)?.closest('.settings-field, .redact-add-row') || null;
+}
+let facetGone = false;
+function drawTypedOver() {
+  const drawn = Array.from(document.querySelectorAll('[data-typed-over]')).map(box => box.dataset.typedOver);
+  typedOver.filter(({ n }) => !drawn.includes(String(n))).forEach(one => {
+    const home = typedHome(one.id);
+    if (!home) return;
+    const box = document.createElement('div');
+    box.className = 'typed-over';
+    box.dataset.typedOver = one.n;
+    box.dataset.place = `typed ${one.n}`;
+    const text = document.createElement('p');
+    text.textContent = window.JournalI18n.render('journal.window.shared.typed.unsaved', [['text', one.now]]);
+    const drop = document.createElement('button');
+    drop.type = 'button';
+    drop.className = 'btn-secondary';
+    drop.dataset.placePart = 'discard';
+    drop.textContent = window.JournalI18n.render('journal.window.shared.typed.discard');
+    drop.addEventListener('click', () => {
+      const held = settingsHeld(drop);
+      typedOver = typedOver.filter(other => other !== one);
+      box.remove();
+      settingsLand(held, [
+        Array.from(document.querySelectorAll('[data-typed-over] button')).find(button => button.checkVisibility()),
+        document.getElementById(one.id), home.closest('section')?.querySelector('h2, h3'), settingsStateGate.querySelector('button'),
+      ]);
+    });
+    box.append(text, drop);
+    if (facetGone) home.after(box);
+    else home.before(box);
+    const fold = home.closest('details');
+    if (fold) fold.open = true;
+  });
+}
+
+// What is folded in or out by hand. A fold the page opens for its own reasons isn't.
+const FOLDS = ['transcribeLanguagesList', 'parakeetCppInstallNote', 'facesMore', 'visionRedaction', 'visionCategories', 'logRetentionClassesFold', 'trashBackupsMore'];
+Object.entries(came?.folds || {}).forEach(([id, open]) => { document.getElementById(id).open = open; });
+
+// Every control that is always there has a name to come back to: its id. It says
+// where the page stood too, as what is above it can be read later than it is drawn.
+['settings-index-view', 'settings-facet-detail-view'].forEach(view => {
+  document.getElementById(view).querySelectorAll('a, button, input, select, textarea, summary').forEach(control => {
+    // Those of the PIN's form and of a dialog are closed again on the return.
+    if (control.closest('#pinEdit, [role="dialog"]')) return;
+    const name = control.id || (control.tagName === 'SUMMARY' ? `${control.parentNode.id} summary` : control.getAttribute('href'));
+    if (!name) return;
+    control.dataset.placePart = name;
+    if (!control.closest('nav')) control.dataset.place = `control ${name}`;
+  });
+});
+drawTypedOver();
+
+ctx.keep({
+  // `whole`: it's asked for a load of the whole page. What hasn't been sent yet may not
+  // get out with that, so it counts as unfinished then.
+  save({ whole = false } = {}) {
+    const typed = [...cameTypedNow(), ...typedNow()];
+    const rules = rulesNow();
+    const slug = facetDetailSlugState;
+    // `went` means nothing in what is written down.
+    const plain = words => words && (({ went, ...rest }) => rest)(words);
+    return {
+      state: {
+        typed: typed.map(plain), over: typedOver, rules: rules.map(plain),
+        folds: Object.fromEntries(FOLDS.map(id => [id, document.getElementById(id).open])),
+        kinds: cameKinds || Array.from(document.querySelectorAll('.vision-kind')).filter(row => !row.querySelector('.vision-kind-panel').hidden).map(row => row.dataset.category),
+        facetsTab: cameToClues ? 'clues' : facetsSubtabState,
+        newFacet: plain(newFacetWords()),
+        newActivity: plain(newActivityWords()),
+        trash: [...trashSelected],
+        removals: removalsShown,
+        clues: slug && cluesNow(),
+        logDays: Math.max(cameLogDays, document.querySelectorAll('#logEntries .log-day').length),
+      },
+      href: slug ? placeNow() : undefined,
+      // What the owner is still in is saved as they leave it, and as the page goes.
+      unfinished: [...typed, ...rules, newFacetWords(), newActivityWords()].some(words => words && !words.out)
+        || typedOver.length > 0 || (whole && notSentYet()),
+    };
+  },
+});
+// From here on the shell asks settings about the words that are back in it.
+wordsBack(wordsAt, cameOut);
 
 // A field's save waits half a second after its change, and then for the answer
 // to the save before it. The owner who changed it and then left meant it, so
@@ -5114,37 +5518,75 @@ const newestSaves = new Map(); // the same, for good
 // The field the owner is still in, with words typed there that nothing has seen to yet.
 // They go too, as they would when the field is left.
 let typingIn = null;
+// Whether anything here still has to be sent. A field that was typed in and holds what is
+// saved again doesn't, unless a change is on its way, or nobody can say whether one was
+// made. A number isn't among the words, and neither is a rule that was emptied.
+const notSentYet = () => unsentSaves.size > 0 || (typingIn !== null
+  && (typingIn.type === 'number' || (typingIn.matches('.redact-input') && !typingIn.value.trim())
+    || changesOut > 0 || unsure.size > 0 || typedNow().some(({ id, was, now }) => !sameWords(id, was, now) || backWords.others(id, now))
+    || rulesNow().length > 0));
+let pageGoes = false; // the whole page, and what it sends must not need it
+const savedByLeaving = el => Boolean(el?.matches?.(SAVED_BY_LEAVING)) && el.dataset.explicitSave !== 'true';
+for (const now of ['input', 'change', 'focusout']) {
+  ctx.on(window.document, now, ({ target }) => {
+    // The owner is still here, whatever the page was asked.
+    if (now === 'input') pageGoes = false;
+    if (now === 'input') typedIn.add(target);
+    if (!savedByLeaving(target)) return;
+    typingIn = now === 'input' ? target : null;
+    watchUnloading();
+  });
+}
+// The fields that save only by being left are, as the view or the whole page goes: a back
+// doesn't do it, and neither does a page that closes.
+function leaveField() {
+  if (!savedByLeaving(typingIn)) return;
+  const field = typingIn;
+  typingIn = null;
+  field.blur();
+}
 function sendPendingSaves(how) {
-  if (typingIn) handleFieldChange(typingIn);
+  if (typingIn && !savedByLeaving(typingIn)) handleFieldChange(typingIn);
   saveTimeouts.forEach(id => clearTimeout(id));
   saveTimeouts.clear();
   Array.from(unsentSaves.values()).forEach(save => save.go(how));
 }
-const pageGoing = () => sendPendingSaves({ keepalive: true });
+function pageGoing(event) {
+  if (event?.type === 'pagehide' || event?.type === 'beforeunload') {
+    // Until it's shown again, or typed in, every change it still sends has to outlive it.
+    pageGoes = true;
+    leaveField();
+  }
+  sendPendingSaves({ keepalive: true });
+}
 // Some browsers end the page's connection just before `pagehide`, and from then on
 // nothing says whose journal a save would reach. `beforeunload` comes while it's still
 // open. Not every browser keeps a page that listens for it for Back, so this one does
 // only while there is something to send. What is typed after it, while the old page is
-// still up, goes only if the connection holds until `pagehide`.
+// still up, goes only if the connection holds until `pagehide`. For as long, a close is
+// asked about when the page can't say whose journal answers, because then nothing can go
+// with it.
 let stopUnloading = null;
+let letPageGo = null;
+function asksForPage() {
+  const lock = window.solDashboardLock;
+  return lostWithPage() || (lock?.proven === false && !lock.nameless
+    && (notSentYet() || changesOut > 0));
+}
 function watchUnloading() {
-  const needed = !ctx.disposed && (typingIn !== null || unsentSaves.size > 0);
-  if (needed) stopUnloading ??= ctx.on(window, 'beforeunload', pageGoing);
+  const due = typingIn !== null || unsentSaves.size > 0;
+  // The question comes first: what goes with the page is no longer there to ask about. A
+  // change that was handed over waits as well, for as long as the page can't say.
+  const unsaid = due || changesOut > 0 || waiting.size > 0;
+  if (unsaid !== Boolean(letPageGo)) {
+    letPageGo?.();
+    letPageGo = unsaid ? window.solPlaces?.holdPage(asksForPage) : null;
+  }
+  if (due && !ctx.disposed) stopUnloading ??= ctx.on(window, 'beforeunload', pageGoing);
   else {
     stopUnloading?.();
     stopUnloading = null;
   }
-}
-
-// A confirm that closes its dialog and starts a write: the page is out from
-// under the dialog before focus goes back to its opener, so the opener has
-// focus at once, and keeps it while it's busy (the modal layer's own restore
-// passes over a control marked off).
-function closeOntoOpener(modal) {
-  if (!modal) return;
-  modal._closeAccessible();
-  window.ConveyModalLayer?.reconcile?.({ restore: false });
-  modal._triggerEl?.focus?.();
 }
 
 // Focus the owner had on a control that a redraw hid or turned off goes to the
@@ -5172,6 +5614,7 @@ function closeSettingsDialogs() {
     const modal = document.getElementById(id);
     if (modal && modal.style.display && modal.style.display !== 'none') {
       modal.style.display = 'none';
+      letBackGo(modal);
       closed = true;
     }
   });
@@ -5217,7 +5660,17 @@ function disposeSettings() {
   try {
     // Sent while settings is still up, so the write goes out; its answer
     // comes after, and is dropped.
+    leaveField();
     sendPendingSaves();
+    typingIn = null;
+    watchUnloading();
+    const onTheirWay = words => (words?.out ? words : null);
+    keepWordsOut(wordsAt, {
+      typed: [...cameTypedNow(), ...typedNow()].filter(onTheirWay),
+      rules: rulesNow().filter(onTheirWay),
+      newFacet: onTheirWay(newFacetWords()),
+      newActivity: onTheirWay(newActivityWords()),
+    }, () => Boolean(letPageGo) && asksForPage());
   } catch (error) {
     if (!(error instanceof ReferenceError)) throw error;
   }
@@ -5268,6 +5721,7 @@ const saveTimeouts = new Map();
 // which comes first. Nothing is aborted here: a page the browser keeps and
 // shows again still has its reads.
 for (const going of ['pagehide', 'sol-page-resting']) ctx.on(window, going, pageGoing);
+ctx.on(window, 'pageshow', () => { pageGoes = false; });
 ctx.on(window.document, 'visibilitychange', () => {
   if (document.visibilityState === 'hidden') pageGoing();
 });
@@ -5323,12 +5777,32 @@ function refreshModalFocusables(modal) {
   modal._focusableEls = Array.from(focusable);
 }
 
+// A back closes a dialog that is written in, and leaves the page and the words. The
+// icons open over it, and a back closes those first.
+const WRITTEN_IN = ['facetCreateModal', 'customActivityModal'];
+function holdBackFor(modal) {
+  modal._letBackGo?.();
+  modal._letBackGo = window.solRouter?.holdBack?.(() => {
+    modal._letBackGo = null;
+    const icons = document.getElementById('iconPickerModal');
+    if (icons.style.display === 'block') {
+      icons._closeAccessible();
+      holdBackFor(modal);
+    } else modal._closeAccessible();
+  }) || null;
+}
+function letBackGo(modal) {
+  modal._letBackGo?.();
+  modal._letBackGo = null;
+}
+
 function setupModalAccessibility(modalId) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
 
   modal._openAccessible = function(triggerEl) {
     this._triggerEl = triggerEl || document.activeElement;
+    if (WRITTEN_IN.includes(modalId)) holdBackFor(this);
     refreshModalFocusables(this);
     if (this._focusableEls.length) {
       requestAnimationFrame(() => this._focusableEls[0].focus());
@@ -5337,6 +5811,11 @@ function setupModalAccessibility(modalId) {
 
   modal._closeAccessible = function() {
     this.style.display = 'none';
+    letBackGo(this);
+    // The page is out from under the dialog before focus goes back to its opener, so
+    // the opener has it at once, and keeps it while it's busy (the modal layer's own
+    // restore passes over a control marked off).
+    window.ConveyModalLayer?.reconcile?.({ restore: false });
     if (this._triggerEl && typeof this._triggerEl.focus === 'function') {
       this._triggerEl.focus();
     }
@@ -5980,6 +6459,14 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
   if (!VALID_SECTIONS.includes(sectionId)) {
     sectionId = 'guide';
   }
+  // What is typed in a field of this section is sent as part of it.
+  leaveField();
+  // A facet's page is a page of its own beside the same list of sections.
+  if (updateHash && facetDetailSlugState) {
+    document.getElementById('navSelect').value = currentSettingsSection;
+    settingsGo(`${SETTINGS_PATH}#${sectionId}`);
+    return;
+  }
   const changed = currentSettingsSection !== sectionId;
   currentSettingsSection = sectionId;
 
@@ -6070,6 +6557,7 @@ async function loadFacetsList(again) {
   unread.delete(loadFacetsList);
   try {
     const { facets = [] } = await settingsApi(FACETS_URL, { fresh: facetsRead !== null });
+    endCameFacet(facets);
     if (seq !== facetsReadSeq || drawnAlready(again, facetsRead, facets)) return;
     const row = container.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
     facetsRead = facets;
@@ -6121,6 +6609,7 @@ function renderFacetsList(facets) {
   ordered.forEach(facet => {
     const row = document.createElement('a');
     row.className = 'facet-list-row';
+    row.dataset.place = `facet ${facet.name}`;
     row.href = `/app/settings/facets/${encodeURIComponent(facet.name)}`;
 
     const main = document.createElement('span');
@@ -6177,10 +6666,15 @@ function renderFacetsList(facets) {
     row.appendChild(end);
     container.appendChild(row);
   });
+  if (cameToClues) switchFacetsSubtab('clues');
+  cameToClues = false;
 }
+// The owner was on the clues of all facets, once it's known there are some.
+let cameToClues = came?.facetsTab === 'clues';
 
+const NO_MARK = Object.freeze({ kind: 'none', icon: '', emoji: '', label: '', svg: '' });
 let facetCreateColor = FACET_COLORS[0];
-let facetCreateIcon = { kind: 'none', icon: '', emoji: '', label: '', svg: '' };
+let facetCreateIcon = { ...NO_MARK };
 
 function updateFacetCreateIconPreview() {
   renderMarkTrigger(
@@ -6209,15 +6703,38 @@ function openFacetCreateModal(trigger) {
   window.SolFocus.setBusy(document.getElementById('facetCreateSubmit'), false);
   const modal = document.getElementById('facetCreateModal');
   const name = document.getElementById('facetCreateName');
-  const desc = document.getElementById('facetCreateDesc');
-  facetCreateColor = FACET_COLORS[0];
-  facetCreateIcon = { kind: 'none', icon: '', emoji: '', label: '', svg: '' };
-  name.value = '';
-  if (desc) desc.value = '';
-  updateFacetCreateColors();
   modal.style.display = 'block';
   modal._openAccessible(trigger);
   requestAnimationFrame(() => name.focus());
+}
+
+// What was written for a new facet stays until it's made or cancelled, so a dialog
+// that was closed opens again on it.
+function writeNewFacet({ name = '', desc = '', color = FACET_COLORS[0], icon = NO_MARK } = {}) {
+  document.getElementById('facetCreateName').value = name;
+  document.getElementById('facetCreateDesc').value = desc;
+  facetCreateColor = color;
+  facetCreateIcon = { ...icon };
+  updateFacetCreateColors();
+}
+// The add that is out: what was sent, and the facets there were before it.
+let facetAdding = null;
+function newFacetWords() {
+  const name = document.getElementById('facetCreateName').value;
+  const desc = document.getElementById('facetCreateDesc').value;
+  const sent = facetAdding || (cameFacet?.before && { title: cameFacet.name.trim(), description: cameFacet.desc.trim(), before: cameFacet.before });
+  const same = Boolean(sent?.before) && name.trim() === sent.title && desc.trim() === sent.description;
+  return name || desc || facetCreateIcon.kind !== 'none'
+    ? { name, desc, color: facetCreateColor, icon: facetCreateIcon, out: same && (facetAdding !== null || wordsGo(cameFacet)), ...(same && { before: sent.before, went: (facetAdding || cameFacet).went }) } : null;
+}
+// One that was being added as settings was left is over once the list has it, however
+// long that takes: `before` stays with it. Once the list has been read again without it,
+// it is words that aren't saved.
+function endCameFacet(facets) {
+  if (!cameFacet?.before || !facets.some(({ name, title }) => title === cameFacet.name.trim() && !cameFacet.before.includes(name))) return;
+  const { name, desc } = newFacetWords() || {};
+  if (name === cameFacet.name && desc === cameFacet.desc) writeNewFacet();
+  cameFacet = null;
 }
 
 function setupFacetCreateModal() {
@@ -6263,10 +6780,17 @@ function setupFacetCreateModal() {
     });
   }
   close.addEventListener('click', () => modal._closeAccessible());
-  cancel.addEventListener('click', () => modal._closeAccessible());
+  cancel.addEventListener('click', () => {
+    modal._closeAccessible();
+    writeNewFacet();
+  });
   modal.addEventListener('click', (event) => {
     if (event.target === modal) modal._closeAccessible();
   });
+  if (cameFacet) {
+    writeNewFacet(cameFacet);
+    if (cameFacet.out) sayNotSaved(cameFacet, readAnew(loadFacetsList), () => cameFacet !== null, () => { cameFacet.out = false; cameFacet.went = null; });
+  }
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     // The add, or Enter in the name, while one is out sends nothing more.
@@ -6290,22 +6814,27 @@ function setupFacetCreateModal() {
     }
     window.SolFocus.setBusy(submit, true);
     const opened = facetCreateOpened;
-    let before = null;
+    // The same one can still be out from before settings was left. Then nothing more is sent.
+    const same = cameFacet?.before && cameFacet.name.trim() === title && cameFacet.desc.trim() === description;
+    const adding = facetAdding = { title, description, before: same ? cameFacet.before : null, went: {} };
     let read = null;
     const names = async () => (await readNow(FACETS_URL)).facets || [];
     const draw = result => {
       const here = opened === facetCreateOpened && modal.style.display === 'block';
       if (opened === facetCreateOpened) window.SolFocus.setBusy(submit, false);
       if (result.state === 'dropped') return;
+      if (facetAdding === adding) facetAdding = null;
       if (result.state !== 'saved') {
         tellUnsaved(result, window.JournalI18n.render('journal.window.settings.settings.feedback.creation.failed'), here ? {} : { message: title });
         return;
       }
       const facet = result.value?.facet || read?.made.name;
       // Another one may be typed in it by now.
-      const same = here && name.value.trim() === title && (desc ? desc.value.trim() : '') === description;
+      const written = name.value.trim() === title && (desc ? desc.value.trim() : '') === description;
+      const same = here && written;
       if (same) modal._closeAccessible();
       else if (modal.style.display === 'block') notifySuccess(FACET_ACTION_LABELS.facet_create, title);
+      if (written) writeNewFacet();
       if (same && facet) settingsGo(`/app/settings/facets/${encodeURIComponent(facet)}`);
       else loadFacetsList();
     };
@@ -6314,12 +6843,13 @@ function setupFacetCreateModal() {
       body: payload,
       subject: `facet:new:${title}`,
       kind: 'add-facet',
+      carries: adding.went,
       refused: [400, 'retired_facet_names_unreadable'],
-      first: async () => { before = (await names()).map(facet => facet.name); },
+      first: async () => { adding.before = (await names()).map(facet => facet.name); },
       check: async () => (read = { facets: await names() }),
       // It can be asked about a later press's read, which then says which it was.
       shown: now => {
-        now.made = before && now.facets.find(facet => facet.title === title && !before.includes(facet.name));
+        now.made = adding.before && now.facets.find(facet => facet.title === title && !adding.before.includes(facet.name));
         return Boolean(now.made);
       },
       late: draw,
@@ -6332,6 +6862,7 @@ setupFacetCreateModal();
 function switchFacetDetailTab(tabName) {
   const tabs = ['appearance', 'activities', 'clues', 'activity'];
   if (!tabs.includes(tabName)) tabName = 'appearance';
+  leaveField();
 
   document.querySelectorAll('[data-facet-detail-tab]').forEach(tab => {
     const active = tab.dataset.facetDetailTab === tabName;
@@ -6424,7 +6955,10 @@ function initFromHash() {
   }
 }
 
-ctx.on(window, 'hashchange', () => {
+ctx.on(window, 'hashchange', async () => {
+  const at = window.location.href;
+  // A section reads as it opens, and only from the journal the page is of.
+  if (!(await ctx.sameJournal()) || window.location.href !== at) return;
   const raw = window.location.hash.slice(1);
   if (facetDetailSlug()) {
     closeSettingsDialogs(false);
@@ -6457,6 +6991,22 @@ async function loadConfig(again) {
     const journalConfig = await settingsApi(CONFIG_URL, { fresh: Boolean(configData) });
     configData = journalConfig;
     populateFields(configData);
+    SAVED_LISTS.forEach(id => {
+      const el = document.getElementById(id);
+      const typed = cameTyped.get(id)?.now;
+      if (el.value === el.__lastKnownValue && sameWords(id, typed, el.value)) el.value = el.__lastKnownValue = typed;
+    });
+    savesItself().forEach(el => bringBack(el.id, el.__lastKnownValue ?? '', one => {
+      // What the owner has written there since stays.
+      if (![el.__lastKnownValue ?? '', one.now].includes(el.value)) return false;
+      el.value = one.now;
+      typedIn.add(el);
+      if (el.id === 'field-bio') autoSizeBio();
+      const pressed = el.dataset.explicitSave === 'true';
+      if (pressed) keepSaveError(document.getElementById('timezoneScopeNote'), updateTimezoneScopeNote);
+      // One with a button of its own can be typed and not sent, which nothing has to say.
+      if (!pressed || one.went) sayNotSaved(one, readAnew(loadConfig), () => el.value === one.now && (!sameWords(el.id, el.value, el.__lastKnownValue ?? '') || takesBack(el)) && !fieldSending.has(el.id), () => showFieldStatus(el, 'error', notSaved()), went => handleFieldChange(el, false, went));
+    }));
     loadJournalLanguage();
     loadOcrPackStatus({ quiet: true, preserveReceipt: true });
     ownerVoice.stored = configData?.transcribe?.owner_voice_only === true;
@@ -6568,9 +7118,11 @@ function setSavedValue(id, value) {
   const before = el.__lastKnownValue ?? (el.tagName === 'SELECT' ? el.value : '');
   // What it shows then, not what it was given: a list may not have the value,
   // and a text box turns line ends into its own.
-  if (el.value === before) {
+  // What it had, typed again over a save that can still land, is an edit too.
+  if (el.value === before && !takesBack(el)) {
     el.value = value;
     value = el.value;
+    typedIn.delete(el);
   }
   el.__lastKnownValue = value;
 }
@@ -6715,7 +7267,8 @@ function setupAutoSave() {
   setupJournalLanguageSave();
 }
 
-function handleFieldChange(el, picked = false) {
+// `went` is that of a press the owner left and is back to (`sayNotSaved`).
+function handleFieldChange(el, picked = false, went = null) {
   if (typingIn === el) {
     typingIn = null;
     watchUnloading();
@@ -6741,7 +7294,8 @@ function handleFieldChange(el, picked = false) {
   // After a save nothing vouches for, what the journal has isn't known.
   // Nor while one is on its way: a value put back then is a change again.
   const field = fieldSaveKey(el, section, key);
-  if (!fieldUnsure.has(field) && !fieldSending.has(field)) {
+  // The same goes for what earlier visits sent (`takesBack`).
+  if (!fieldUnsure.has(field) && !fieldSending.has(field) && !takesBack(el)) {
     const currentValue = configData?.[section]?.[key];
     const shown = readAutoSaveControlValue(el);
     if (JSON.stringify(currentValue) === JSON.stringify(value) || (currentValue == null && fieldValueEmpty(value))) {
@@ -6758,7 +7312,7 @@ function handleFieldChange(el, picked = false) {
   // not answered) isn't sent again.
   if (fieldSending.get(field) === JSON.stringify(value)) return;
 
-  saveField(el, section, key, value);
+  saveField(el, section, key, value, went);
 }
 
 function fieldValueEmpty(value) {
@@ -6773,7 +7327,7 @@ function fieldSaveKey(el, section, key) {
   return el?.id || `${section}:${key}`;
 }
 
-function saveField(el, section, key, value) {
+function saveField(el, section, key, value, went = null) {
   const save = {
     el, section, key, value,
     field: fieldSaveKey(el, section, key),
@@ -6783,20 +7337,25 @@ function saveField(el, section, key, value) {
     body: { section, data: { [key]: value } },
     subject: `config:${section}.${key}`,
     kind: `${section}.${key}`,
+    carries: went || {},
     refused: CONFIG_REFUSED,
     readUrl: CONFIG_URL,
     holds: config => settingsHolds(config?.[section]?.[key], value),
     start: () => { if (el && !languageField(save)) prepareFieldErrorHost(el); },
     done: result => fieldSaved(save, result),
   };
-  queueSave(save, 500);
+  if (el && typedText(el)) backWords.went(el.id, el.value, save.carries);
+  queueSave(save, went ? 0 : 500, Boolean(went));
 }
 
-// The newest value of a field, sent after `wait`.
-function queueSave(save, wait) {
+// The newest value of a field, sent after `wait`. `gone`: it went before the owner left,
+// so there is nothing more to send, not even as the page goes.
+function queueSave(save, wait, gone = false) {
+  save.where = placeNow();
   save.go = how => sendSave(save, how);
   fieldSending.set(save.field, save.sending);
-  unsentSaves.set(save.field, save);
+  if (gone) unsentSaves.delete(save.field);
+  else unsentSaves.set(save.field, save);
   newestSaves.set(save.field, save);
   watchUnloading();
   clearTimeout(saveTimeouts.get(save.field));
@@ -6828,8 +7387,8 @@ async function sendSave(save, how) {
   const done = result => {
     const newest = fieldSending.get(field) === save.sending;
     if (newest) fieldSending.delete(field);
-    if (result.state === 'dropped') return;
     sent();
+    if (result.state === 'dropped') return;
     save.done(result);
   };
   let answer = null;
@@ -6842,7 +7401,10 @@ async function sendSave(save, how) {
       subject: save.subject,
       kind: save.kind,
       repeatable: true,
+      carries: save.carries,
       refused: save.refused,
+      goesWithPage: true,
+      where: save.where,
       send: () => { sent(); return send(how?.keepalive); },
       check: async () => (save.read = await readOnce(save.readUrl, () => on.read(save.readUrl, { fresh: true }), true)),
       shown: save.holds,
@@ -6901,7 +7463,11 @@ function fieldSaved(save, result) {
   } else if (result.error) {
     window.logError(result.error, { context: `settings: saveField(${section}.${key}) failed` });
   }
-  if (!el || saveLeft(result, 'profile')) return;
+  if (!el) return;
+  if (saveLeft(result, el.closest('.settings-section').id.slice('section-'.length))) {
+    if (result.state === 'saved') wordsSaved(wordsAt, one => one.went === save.carries);
+    return;
+  }
   // The language field has its own receipt, and keeps its help throughout.
   const host = language ? el.closest('.settings-field') : null;
   const choose = choice => {
@@ -6922,6 +7488,7 @@ function fieldSaved(save, result) {
     return;
   }
   el.__lastKnownValue = save.shown;
+  backWords.drawn(el.id);
   if (key === 'erase_from_backups') window.BackupErase?.forget();
   if (!language) {
     // Said only of the words in the field: with more typed since, they aren't saved.
@@ -7046,16 +7613,31 @@ function hydrateFacetDetail(facet) {
   facetDetailTabLoaded = new Set();
   resetFacetCluesDetailState();
   // The entities view's "+ add name" link asks for the add panel open.
-  facetCluesAddOpen = new URLSearchParams(window.location.search).get('add') === 'name';
+  facetCluesAddOpen = !came && new URLSearchParams(window.location.search).get('add') === 'name';
+  bringCluesBack();
   if (!ctx.disposed) window.SettingsRender.renderFacetDetailPage(settingsPage, {
     facet: facetDetailSlugState,
     config: facetConfig
   });
   populateFacetForm(facetDetailSlugState, facetConfig);
   setupFacetEditing();
+  for (const [id, has] of [['facetTitleInput', facetConfig.title || facetDetailSlugState], ['facetDescInput', facetConfig.description || '']]) {
+    const field = document.getElementById(id);
+    bringBack(id, has, one => {
+      const key = id === 'facetTitleInput' ? 'title' : 'description';
+      document.getElementById(id.replace('Input', 'Display')).style.display = 'none';
+      field.style.display = 'block';
+      field.value = one.now;
+      typedIn.add(field);
+      const taken = () => String(facetConfig[key] || '').trim() === one.now.trim() && !takesBack(field, id, one.now);
+      sayNotSaved(one, readFacetAgain, () => field.value === one.now && !facetSending.has(key) && !taken(), () => showFieldStatus(field, 'error', notSaved()), went => saveFacetFields(key, { [key]: one.now.trim() }, field, went));
+    });
+  }
   const initialHash = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
   const initialTab = ['appearance', 'activities', 'clues', 'activity'].includes(initialHash) ? initialHash : 'appearance';
   switchFacetDetailTab(initialTab);
+  facetGone = false;
+  drawTypedOver();
   loadFacetDeleteFoot();
   if (initialTab !== 'clues') void loadFacetCluesBridgeQuietly(facetDetailSlugState);
 }
@@ -7159,6 +7741,16 @@ function renderFacetDescription() {
   renderFacetDescMissingNote();
 }
 
+// The words are the journal's: they are shown, and no longer in a field.
+function closeFacetField(id) {
+  const input = document.getElementById(id);
+  const display = document.getElementById(id.replace('Input', 'Display'));
+  const held = settingsHeld(input);
+  input.style.display = 'none';
+  display.style.display = 'flex';
+  settingsLand(held, [display]);
+}
+
 function populateFacetForm(facetName, config) {
   const title = config.title || facetName;
   // Not over a title being typed, or one whose save is out.
@@ -7227,6 +7819,7 @@ function setupDoubleTapEdit(fieldId, displayId, inputId, configKey) {
   const openEditor = () => {
     if (configKey === 'description' && facetSending.has(configKey)) return;
     original = input.value;
+    typedIn.delete(input);
     display.style.display = 'none';
     input.style.display = 'block';
     input.focus();
@@ -7247,10 +7840,13 @@ function setupDoubleTapEdit(fieldId, displayId, inputId, configKey) {
   };
 
   input.onblur = () => {
+    if (input.readOnly) return;
     if (configKey === 'description') {
-      if (input.readOnly) return;
       const value = input.value.trim() ? input.value : '';
-      if (input.value !== original && (value || !facetConfig.description_automatic)) {
+      // The journal's text can have changed under what is typed.
+      const edited = input.value !== original || takesBack(input, inputId, value)
+        || (typedIn.has(input) && value !== (facetConfig.description || ''));
+      if (edited && (value || !facetConfig.description_automatic)) {
         saveFacetField(configKey, value, input);
         return;
       }
@@ -7856,9 +8452,12 @@ function setupMutedAction() {
 
 // A fresh map per detail visit also distinguishes a return to the same slug.
 let facetSending = new Map();
+// What each of them sent, and what stands for that in its change.
+const facetWent = new Map();
 let facetDescUndo = null;
 
-async function saveFacetFields(key, patch, triggerEl) {
+// `went` is that of a press the owner left and is back to (`sayNotSaved`).
+async function saveFacetFields(key, patch, triggerEl, went = null) {
   if (!facetDetailSlugState || !patch || typeof patch !== 'object') return;
   const entries = Object.entries(patch);
   if (!entries.length) return;
@@ -7867,16 +8466,21 @@ async function saveFacetFields(key, patch, triggerEl) {
     return JSON.stringify(current) === JSON.stringify(value);
   });
   const description = key === 'description';
+  const typed = description ? 'facetDescInput' : key === 'title' ? 'facetTitleInput' : '';
+  const input = document.getElementById(description ? 'facetDescInput' : 'facetTitleInput');
   const pending = facetSending;
   // A value put back while its change is out is a change of its own.
-  if (unchanged && !pending.has(key) && !(description && facetConfig.description_automatic)) return;
+  if (unchanged && !pending.has(key) && !(typed && takesBack(input, typed, String(patch[key] ?? '')))
+    && !(description && facetConfig.description_automatic)) return;
   const slug = facetDetailSlugState;
   const { id } = facetConfig;
   const body = description && id ? { ...patch, expected_id: id } : patch;
   const sending = JSON.stringify(body);
   if (pending.get(key) === sending || (description && pending.has(key))) return;
   pending.set(key, sending);
-  const input = document.getElementById(description ? 'facetDescInput' : 'facetTitleInput');
+  const carries = went || {};
+  facetWent.set(key, { value: String(patch[key] ?? ''), carries });
+  if (typed) backWords.went(typed, String(patch[key] ?? ''), carries);
   const previous = facetConfig.description_automatic ? '' : (facetConfig.description || '');
   if (description) setFacetDescriptionBusy(true);
 
@@ -7897,6 +8501,8 @@ async function saveFacetFields(key, patch, triggerEl) {
       return;
     }
     if (result.state !== 'saved') {
+      // Clicked into since, the field still has them.
+      if (typed && input.value.trim() === String(patch[key] ?? '').trim()) typedIn.add(input);
       if (description) {
         showFieldStatus(input, 'error', settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.save.not.saved')));
         return;
@@ -7915,11 +8521,16 @@ async function saveFacetFields(key, patch, triggerEl) {
       tellUnsaved(result);
       return;
     }
-    const held = description && settingsHeld(triggerEl);
+    if (typed) backWords.drawn(typed);
+    // Typed since, when this one had no answer for long: that stays in its field.
+    const since = description && input.style.display === 'block' && typedIn.has(input) && input.value.trim() !== String(patch.description ?? '').trim();
+    const held = description && !since && settingsHeld(triggerEl);
     if (description) {
       facetDescUndo = triggerEl.id === 'facetDescUndo' ? null : previous;
-      input.style.display = 'none';
-      document.getElementById('facetDescDisplay').style.display = 'flex';
+      if (!since) {
+        input.style.display = 'none';
+        document.getElementById('facetDescDisplay').style.display = 'flex';
+      }
       document.getElementById('facetDescSuggestion').open = false;
       facetConfig.description = config.description || '';
       facetConfig.description_suggestion = config.description_suggestion;
@@ -7930,11 +8541,7 @@ async function saveFacetFields(key, patch, triggerEl) {
       entries.forEach(([field]) => { facetConfig[field] = config[field]; });
       // Saved after all: nothing is left to send again.
       if (key === 'title' && !pending.has(key) && input.value.trim() === String(patch.title).trim()) {
-        const held = settingsHeld(input);
-        const display = document.getElementById('facetTitleDisplay');
-        input.style.display = 'none';
-        display.style.display = 'flex';
-        settingsLand(held, [display]);
+        closeFacetField('facetTitleInput');
       }
     }
     populateFacetForm(slug, facetConfig);
@@ -7946,7 +8553,7 @@ async function saveFacetFields(key, patch, triggerEl) {
     if (Object.prototype.hasOwnProperty.call(patch, 'description') || Object.prototype.hasOwnProperty.call(patch, 'title')) {
       syncFacetCluesDeclarationFromConfig();
     }
-    if (triggerEl) {
+    if (triggerEl && !since) {
       showFieldStatus(triggerEl, 'saved');
     }
     if (held) settingsLand(held, [document.getElementById('facetDescDisplay')]);
@@ -7955,6 +8562,7 @@ async function saveFacetFields(key, patch, triggerEl) {
     body,
     subject: `facet:${id || slug}:${key}`,
     repeatable: true,
+    carries,
     refused: [400, 404, 'last_enabled_facet'],
     check: async () => (read = (await readFresh(url)).config),
     shown: config => Boolean(config) && (!id || config.id === id) && !(description && config.description_automatic)
@@ -7963,17 +8571,23 @@ async function saveFacetFields(key, patch, triggerEl) {
   }));
 }
 
+// Answers whether there is nothing more to read: it was, or the page is another one's.
 async function readFacetAgain() {
   const slug = facetDetailSlugState;
   const visit = facetSending;
   try {
     const { config } = await settingsApi(facetUrl(slug));
-    if (visit !== facetSending) return;
+    if (visit !== facetSending) return true;
     facetConfig = config;
     populateFacetForm(slug, config);
     refreshFacetDetailHeader();
+    return true;
   } catch (error) {
-    if (visit === facetSending && error?.reasonCode === 'facet_not_found') settingsGo(FACET_LIST_PAGE);
+    if (visit !== facetSending) return true;
+    if (error?.reasonCode === 'facet_not_found') {
+      settingsGo(FACET_LIST_PAGE);
+      return true;
+    }
   }
 }
 
@@ -7982,6 +8596,35 @@ async function saveFacetField(field, value, triggerEl) {
 }
 
 // ========== FACET CLUES ==========
+// What the owner had open among a facet's clues.
+function cluesNow() {
+  const host = document.getElementById('facetDetailClues');
+  if (host.dataset.facet !== facetDetailSlugState) return cameClues;
+  return {
+    filter: facetCluesFilter,
+    picking: facetCluesPickOn,
+    picked: [...facetCluesPicked.keys()],
+    adding: facetCluesAddOpen,
+    type: document.getElementById('facetCluesAddType')?.value || '',
+    ...openClues(host),
+  };
+}
+let cameClues = null;
+function bringCluesBack() {
+  cameClues = came?.clues || null;
+  if (!cameClues) return;
+  facetCluesFilter = cameClues.filter;
+  facetCluesPickOn = cameClues.picking;
+  facetCluesAddOpen = cameClues.adding;
+}
+// The folds and the rows that are open.
+function openClues(host) {
+  return {
+    folds: Array.from(host.querySelectorAll('details')).filter(fold => fold.open).map(fold => fold.id || fold.className),
+    split: Array.from(host.querySelectorAll('.clues-row')).filter(row => row.querySelector('[aria-expanded="true"]')).map(row => row.dataset.entityId),
+  };
+}
+
 // Shared clues roster (telling facets apart + per-facet clues workbench).
 let facetCluesRoster = null;
 let facetCluesLoadState = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
@@ -8160,6 +8803,7 @@ function renderFacetsCluesOverview(roster) {
   const cards = cluesEl('div', 'clues-overview-cards');
   (roster.facets || []).forEach(facet => {
     const card = cluesEl('div', 'clues-overview-card');
+    card.dataset.place = `clues ${facet.name}`;
     const head = cluesEl('div', 'clues-overview-card-head');
     const titleWrap = cluesEl('span', 'clues-overview-card-title');
     if (window.ConveyFacetMark) {
@@ -8295,9 +8939,35 @@ async function loadFacetCluesDetail(slug) {
     facetCluesPicked.forEach((item, id) => {
       if (!cluesHold(facetCluesRoster, slug, item)) facetCluesPicked.delete(id);
     });
+    if (cameClues) {
+      const { listed = [], waiting = [], shared = [] } = findFacetInCluesRoster(facetCluesRoster, slug) || {};
+      [...listed, ...waiting, ...shared].filter(item => cameClues.picked.includes(item.entity_id)).forEach(item => facetCluesPicked.set(item.entity_id, item));
+    }
+    const clue = cameTyped.get('facetCluesAddInput');
+    // A name whose add was on its way as settings was left can be in the list by now. Any
+    // other is in its field again, however settings was opened.
+    if (clue) facetCluesAddOpen = !(wordsGo(clue) && cluesHold(facetCluesRoster, slug, { name: clue.now }));
+    if (clue && !facetCluesAddOpen) cameTyped.delete(clue.id);
     renderFacetDescCluesBridge();
     renderFacetCluesDetail();
-    if (!drawn && facetCluesAddOpen) document.getElementById('facetCluesAddInput')?.focus();
+    drawTypedOver();
+    if (cameClues) {
+      const type = document.getElementById('facetCluesAddType');
+      if (type && Array.from(type.options).some(option => option.value === cameClues.type)) type.value = cameClues.type;
+      cameClues = null;
+    } else if (!drawn && facetCluesAddOpen && !clue) document.getElementById('facetCluesAddInput')?.focus();
+    bringBack('facetCluesAddInput', '', one => {
+      const input = document.getElementById('facetCluesAddInput');
+      if (!input) return false;
+      input.value = one.now;
+      input.dispatchEvent(new Event('input'));
+      // The notice about the add says how it ended. Once it's made, the field is done with.
+      if (one.went) sayNotSaved(one, async state => {
+        if (state === 'saved' && document.getElementById('facetCluesAddInput')?.value === one.now) facetCluesAddOpen = false;
+        await readCluesAgain();
+        return !unread.has(readCluesAgain);
+      }, () => false, () => {});
+    });
   } catch (err) {
     if (facetDetailSlugState !== slug) return;
     unread.add(readCluesAgain);
@@ -8313,6 +8983,7 @@ async function loadFacetCluesDetail(slug) {
     retry.addEventListener('click', () => void loadFacetCluesDetail(slug));
     box.appendChild(retry);
     host.appendChild(box);
+    drawTypedOver();
   }
 }
 
@@ -8516,12 +9187,13 @@ function renderFacetCluesDetail() {
   if (!host || !facetCluesRoster || !facetDetailSlugState) return;
   const slug = facetDetailSlugState;
   const again = host.dataset.facet === slug;
-  const open = again ? Array.from(host.querySelectorAll('details')).filter(fold => fold.open).map(fold => fold.id || fold.className) : [];
-  const split = again ? Array.from(host.querySelectorAll('.clues-row')).filter(row => row.querySelector('[aria-expanded="true"]')).map(row => row.dataset.entityId) : [];
+  const { folds: open, split } = again ? openClues(host) : cameClues || { folds: [], split: [] };
   const typing = again && facetCluesAddOpen ? document.getElementById('facetCluesAddPanel') : null;
   const active = host.contains(settingsPage.activeElement) && settingsPage.activeElement.id ? settingsPage.activeElement : null;
   const caret = active && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
-  host.replaceChildren();
+  // Words kept beside this list aren't part of what is drawn again.
+  const kept = Array.from(host.querySelectorAll('[data-typed-over]'));
+  host.replaceChildren(...kept);
   host.dataset.facet = slug;
 
   const facet = findFacetInCluesRoster(facetCluesRoster, slug);
@@ -8613,6 +9285,7 @@ function renderFacetCluesDetail() {
   const filterInput = cluesEl('input', 'clues-filter-input');
   filterInput.type = 'search';
   filterInput.id = 'facetCluesFilterInput';
+  filterInput.dataset.placePart = filterInput.id;
   filterInput.value = facetCluesFilter;
   filterInput.placeholder = cluesT('journal.window.settings.clues.filter.placeholder', [['facet_name', facetTitle]]);
   filterInput.setAttribute('aria-label', filterInput.placeholder);
@@ -8742,11 +9415,13 @@ function buildCluesAddPanel(slug, facetTitle, facet) {
   const input = cluesEl('input', 'clues-add-input');
   input.type = 'text';
   input.id = 'facetCluesAddInput';
+  input.dataset.placePart = input.id;
   input.placeholder = cluesT('journal.window.settings.clues.add.placeholder');
   input.setAttribute('aria-label', input.placeholder);
 
   const typeSelect = cluesEl('select', 'clues-add-type-select');
   typeSelect.id = 'facetCluesAddType';
+  typeSelect.dataset.placePart = typeSelect.id;
   typeSelect.setAttribute('aria-label', cluesT('journal.window.settings.clues.add.type.label'));
   const populateTypes = types => {
     const picked = typeSelect.value;
@@ -8903,9 +9578,10 @@ function cluesHold(roster, slug, { entity_id: id, name }) {
 
 const CLUES_MOVE_URL = '/app/entities/api/move';
 // An entity put into a facet from another one, whose link there is let go.
-function moveBetweenFacets(entity, from, to, late) {
+function moveBetweenFacets(entity, from, to, { late, where, carries }) {
   return settingsChange(CLUES_MOVE_URL, {
     method: 'POST',
+    carries,
     body: { entity_id: entity.entity_id, entity: entity.name, from_facet: from, to_facet: to, merge: true, leave_detached: true },
     subject: `clue:${from}:${entity.entity_id}`,
     kind: 'move-clue',
@@ -8913,6 +9589,7 @@ function moveBetweenFacets(entity, from, to, late) {
     check: () => readFresh(CLUES_URL, { cache: 'no-store' }),
     shown: roster => cluesHold(roster, to, entity) && !cluesHold(roster, from, entity),
     late,
+    where,
   });
 }
 
@@ -8920,8 +9597,9 @@ function addEntityToFacetClues(slug, facetTitle, entity, triggerBtn) {
   return putIntoFacetClues(slug, triggerBtn, entity.name, cluesT('journal.window.settings.clues.banner.added', [
     ['entity_name', entity.name],
     ['facet_name', facetTitle],
-  ]), late => settingsChange(`/app/entities/api/${encodeURIComponent(slug)}`, {
+  ]), (late, carries) => settingsChange(`/app/entities/api/${encodeURIComponent(slug)}`, {
     method: 'POST',
+    carries,
     body: { type: entity.type || 'Person', name: entity.name, description: '' },
     subject: `clue:${slug}:add:${entity.name}`,
     kind: 'add-clue',
@@ -8937,16 +9615,20 @@ function moveExistingIntoFacetClues(fromSlug, fromTitle, toSlug, toTitle, entity
     ['entity_name', entity.name],
     ['to_facet', toTitle],
     ['from_facet', fromTitle],
-  ]), late => moveBetweenFacets(entity, fromSlug, toSlug, late));
+  ]), (late, carries) => moveBetweenFacets(entity, fromSlug, toSlug, { late, carries }));
 }
 
+// The add that is out, with what was typed for it.
+let cluesAdding = null;
 async function putIntoFacetClues(slug, triggerBtn, name, done, change) {
   if (triggerBtn && window.SolFocus.isBusy(triggerBtn)) return;
   if (triggerBtn) window.SolFocus.setBusy(triggerBtn, true);
   const visit = facetSending;
   const typed = () => document.getElementById('facetCluesAddInput')?.value;
   const sent = typed();
+  const adding = cluesAdding = { typed: sent, carries: {} };
   const draw = async result => {
+    if (cluesAdding === adding) cluesAdding = null;
     if (triggerBtn) window.SolFocus.setBusy(triggerBtn, false);
     if (result.state === 'dropped') return;
     const here = visit === facetSending;
@@ -8964,7 +9646,7 @@ async function putIntoFacetClues(slug, triggerBtn, name, done, change) {
     renderFacetDescCluesBridge();
     renderFacetCluesDetail();
   };
-  await draw(await change(draw));
+  await draw(await change(draw, adding.carries));
 }
 
 function renderFacetCluesListsOnly(slug, facetTitle, cap, canMove, facet) {
@@ -9045,6 +9727,7 @@ function renderFacetCluesListsOnly(slug, facetTitle, cap, canMove, facet) {
 function buildClueRow(slug, facetTitle, cap, canMove, entry, rank, bucket) {
   const row = cluesEl('div', 'clues-row');
   row.dataset.entityId = entry.entity_id;
+  row.dataset.place = `clue ${entry.entity_id}`;
   const picked = facetCluesPickOn && facetCluesPicked.has(entry.entity_id);
   if (picked) row.classList.add('clues-row--picked');
 
@@ -9313,6 +9996,8 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
   const wentOut = result => kind === 'keep_out' && result?.error?.reasonCode === 'entity_not_found';
   const still = window.solContinuity.visit();
   const turn = facetCluesTurn;
+  // Those that haven't had their turn. The last one's own change counts from there.
+  const goes = waitsToGo();
   let next;
   const mine = facetCluesTurn = new Promise(resolve => { next = resolve; });
   // An unlock or a time limit sends nothing that was waiting.
@@ -9332,8 +10017,9 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
       if (visit === facetSending) renderFacetCluesDetail();
     };
     if (ctx.disposed || !still()) stopped ||= { state: 'not_sent' };
+    if (stopped || item === items.at(-1)) goes();
     const result = stopped ? null : kind === 'move'
-      ? await moveBetweenFacets(item, fromFacet, toFacet, late)
+      ? await moveBetweenFacets(item, fromFacet, toFacet, { late, where: address })
       : await settingsChange(`/app/entities/api/${encodeURIComponent(fromFacet)}/entity/${encodeURIComponent(item.entity_id)}`, {
         method: 'DELETE',
         subject: `clue:${fromFacet}:${item.entity_id}`,
@@ -9342,6 +10028,7 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
         check: () => readFresh(CLUES_URL, { cache: 'no-store' }),
         shown: roster => Boolean(findFacetInCluesRoster(roster, fromFacet)) && !cluesHold(roster, fromFacet, item),
         late,
+        where: address,
       });
     if (result?.state === 'dropped') continue;
     if (result?.state === 'saved' || wentOut(result)) {
@@ -9353,6 +10040,7 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
     if (result?.state === 'refused') reasons.add(settingsUnsaved(result));
     else if (result) stopped = result;
   }
+  goes();
   next(!stopped);
   if (facetCluesTurn === mine) facetCluesTurn = Promise.resolve(true);
   const here = !ctx.disposed && visit === facetSending;
@@ -9482,7 +10170,7 @@ function setupFacetCluesModals() {
       const toFacet = document.getElementById('facetCluesMoveDest')?.value;
       if (!toFacet) return;
       facetCluesModalState = null;
-      closeOntoOpener(moveModal);
+      moveModal?._closeAccessible();
       void runFacetCluesAction('move', fromFacet, fromTitle, toFacet, items);
     });
   }
@@ -9499,7 +10187,7 @@ function setupFacetCluesModals() {
       if (!facetCluesModalState || facetCluesModalState.kind !== 'keep_out') return;
       const { fromFacet, fromTitle, items } = facetCluesModalState;
       facetCluesModalState = null;
-      closeOntoOpener(keepModal);
+      keepModal?._closeAccessible();
       void runFacetCluesAction('keep_out', fromFacet, fromTitle, null, items);
     });
   }
@@ -9803,6 +10491,7 @@ function showStashedFacetReceipt() {
 const readLogsAgain = again => (facetDetailSlugState ? loadLogs(facetDetailSlugState, null, null, again) : undefined);
 // The newest day as drawn. Older ones loaded below it stay while it's the same.
 let logsDrawn = null;
+let cameLogDays = came?.logDays || 0;
 function loadLogs(facetName, cursor = null, button = null, again = false) {
   if (!cursor) unread.delete(readLogsAgain);
   const url = cursor
@@ -9820,6 +10509,9 @@ function loadLogs(facetName, cursor = null, button = null, again = false) {
       renderLogDay(data, !cursor);
       logNextCursor = data.next_cursor;
       document.getElementById('logMore').style.display = logNextCursor ? 'block' : 'none';
+      // As many days as the owner had there.
+      if (entries.querySelectorAll('.log-day').length < cameLogDays && logNextCursor) return loadLogs(facetName, logNextCursor);
+      cameLogDays = 0;
       // "load older" hides once nothing older is left: focus goes to the
       // first of what it loaded.
       const added = Array.from(entries.children).slice(loaded);
@@ -12855,7 +13547,7 @@ document.getElementById('ownerVoiceConsentModal')?.addEventListener('keydown', (
   if (event.key === 'Escape') renderOwnerVoice();
 });
 document.getElementById('ownerVoiceConsentConfirm')?.addEventListener('click', () => {
-  closeOntoOpener(document.getElementById('ownerVoiceConsentModal'));
+  document.getElementById('ownerVoiceConsentModal')?._closeAccessible();
   saveOwnerVoice(true);
 });
 
@@ -13046,7 +13738,7 @@ document.getElementById('facesClearModal')?.addEventListener('click', (event) =>
   if (event.target === event.currentTarget) event.currentTarget._closeAccessible();
 });
 document.getElementById('facesClearConfirm')?.addEventListener('click', () => {
-  closeOntoOpener(document.getElementById('facesClearModal'));
+  document.getElementById('facesClearModal')?._closeAccessible();
   clearFaceData();
 });
 
@@ -13085,12 +13777,17 @@ async function loadVision() {
   try {
     const read = await settingsApi(VISION_URL);
     // What isn't as it was drawn is still being typed, or wasn't saved.
-    const typed = rows.filter(row => row.querySelector('.vision-kind-text').value.trim() !== (row.dataset.drawnText ?? visionCategorySaved(row.dataset.category).text));
+    const typed = rows.filter(row => {
+      const text = row.querySelector('.vision-kind-text');
+      const now = text.value.trim();
+      return now !== (row.dataset.drawnText ?? visionCategorySaved(row.dataset.category).text) || takesBack(text, text.id, now);
+    });
     const counted = rows.length && frames.value !== String(visionData?.max_extractions ?? '');
     visionData = read;
     setLoadState('visionLoadState');
     if (!rows.length) {
       populateVision(visionData);
+      bringVisionBack();
       return;
     }
     if (!counted) setMaxExtractionsInput(visionData.max_extractions);
@@ -13109,6 +13806,52 @@ async function loadVision() {
     setDrawerLine('visionCategoriesLine', '');
     document.getElementById('visionCategoryList').textContent = window.JournalI18n.render('journal.window.settings.visible.text.error.loading.categories');
   }
+}
+
+// What was written here and the journal didn't have, once the page shows what it has.
+let cameKinds = came?.kinds?.length ? came.kinds : null;
+function bringVisionBack() {
+  document.querySelectorAll('.vision-kind').forEach(row => {
+    const text = row.querySelector('.vision-kind-text');
+    const unfold = () => { if (row.querySelector('.vision-kind-panel').hidden) row.querySelector('.vision-kind-name').click(); };
+    if (cameKinds?.includes(row.dataset.category)) unfold();
+    const { text: has, level } = visionCategorySaved(row.dataset.category);
+    bringBack(text.id, has, one => {
+      if (level === 'ignore' || ![row.dataset.drawnText ?? has, one.now].includes(text.value.trim())) return false;
+      text.value = one.now;
+      typedIn.add(text);
+      delete row.dataset.drawnText;
+      // A notice opens the section, and its rows are folded then.
+      unfold();
+      sayNotSaved(one, readAnew(loadVision), () => text.value.trim() === one.now && (one.now !== visionCategorySaved(row.dataset.category).text || takesBack(text, text.id, one.now)) && row.dataset.sentText === undefined, () => showFieldStatus(text, 'error', notSaved()), went => saveVisionCategory(row, { edited: true, went }));
+    });
+  });
+  cameKinds = null;
+  bringRestBack('visionKindText-');
+  bringBack('redactAddInput', '', one => {
+    const field = document.getElementById('redactAddInput');
+    if (!['', one.now].includes(field.value)) return false;
+    field.value = one.now;
+  });
+  cameRules.forEach(rule => {
+    const open = redactChange(rule.from, rule.to);
+    const over = () => { cameRules = cameRules.filter(other => other !== rule); };
+    const still = () => {
+      const unsaved = !open.made(visionData) && !redactOpen.has(open.subject) && ![...redactGoing].some(({ subject }) => subject === open.subject);
+      if (!unsaved) over();
+      return unsaved;
+    };
+    const say = () => {
+      over();
+      redactOpen.set(open.subject, open);
+      showRedactRow(open, { state: 'refused' }, notSaved());
+    };
+    if (rule.went && wordsGo(rule)) {
+      over();
+      changeRedactRule(rule.from, rule.to, window.SolWrites.takeUp([rule.went])[0]);
+    } else if (wordsGo(rule)) sayNotSaved(rule, readAnew(loadVision), still, say);
+    else if (still()) say();
+  });
 }
 
 // One change to the screen settings. What the journal holds after it, from its
@@ -13177,19 +13920,19 @@ function renderVisionCategories(data) {
   list.innerHTML = kinds.map(({ name, label }) => {
     const args = [['label', label]];
     return `
-    <div class="vision-kind" data-category="${name}">
+    <div class="vision-kind" data-category="${name}" data-place="kind ${name}">
       <div class="vision-kind-row">
-        <button type="button" class="vision-kind-name" aria-expanded="false" aria-controls="visionKind-${name}">${escapeHtml(label)}</button>
-        <select class="vision-kind-level" aria-label="${window.JournalI18n.renderHtml('journal.window.settings.vision.category.level', args)}">${options}</select>
+        <button type="button" class="vision-kind-name" data-place-part="name" aria-expanded="false" aria-controls="visionKind-${name}">${escapeHtml(label)}</button>
+        <select class="vision-kind-level" data-place-part="level" aria-label="${window.JournalI18n.renderHtml('journal.window.settings.vision.category.level', args)}">${options}</select>
       </div>
       <div class="vision-kind-panel settings-field" id="visionKind-${name}" hidden>
         <div class="vision-kind-edit">
           <label for="visionKindText-${name}">${window.JournalI18n.renderHtml('journal.window.settings.vision.category.instruction', args)}</label>
-          <textarea rows="3" id="visionKindText-${name}" class="vision-kind-text" placeholder="${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.extraction.guidance')}"></textarea>
+          <textarea rows="3" id="visionKindText-${name}" data-place-part="text" class="vision-kind-text" placeholder="${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.extraction.guidance')}"></textarea>
           <small role="status"></small>
         </div>
         <p class="vision-kind-ignored" hidden>${window.JournalI18n.renderHtml('journal.window.settings.vision.category.ignored')}</p>
-        <button type="button" class="btn-secondary vision-kind-reset" hidden>${window.JournalI18n.renderHtml('journal.window.settings.vision.category.reset', args)}</button>
+        <button type="button" class="btn-secondary vision-kind-reset" data-place-part="reset" hidden>${window.JournalI18n.renderHtml('journal.window.settings.vision.category.reset', args)}</button>
       </div>
     </div>`;
   }).join('');
@@ -13217,6 +13960,7 @@ function visionCategorySaved(name) {
 function drawVisionText(row) {
   const text = row.querySelector('.vision-kind-text');
   text.value = visionCategorySaved(row.dataset.category).text;
+  typedIn.delete(text);
   row.dataset.drawnText = text.value.trim();
 }
 
@@ -13228,8 +13972,8 @@ function drawVisionCategory(row, { keepText = false } = {}) {
   row.dataset.importance = saved.level;
   row.querySelector('.vision-kind-level').value = saved.level;
   delete row.dataset.picked;
-  if (keepText) delete row.dataset.drawnText;
-  else drawVisionText(row);
+  if (!keepText) drawVisionText(row);
+  else if (typedIn.has(row.querySelector('.vision-kind-text'))) delete row.dataset.drawnText;
   row.querySelector('.vision-kind-edit').hidden = ignored;
   row.querySelector('.vision-kind-ignored').hidden = !ignored;
   const reset = row.querySelector('.vision-kind-reset');
@@ -13252,11 +13996,14 @@ function bindVisionCategory(row) {
     saveVisionCategory(row);
   });
   const saveText = () => {
+    if (text.readOnly) return;
     const words = text.value.trim();
     // Left as it was drawn, or as it is being saved, it's no edit, whatever the
     // journal has by now.
-    if (words === (row.dataset.sentText ?? row.dataset.drawnText)) return;
-    if (row.dataset.sentText === undefined && words === visionCategorySaved(row.dataset.category).text) return;
+    if (words === row.dataset.sentText) return;
+    if (words === row.dataset.drawnText && !typedIn.has(text)) return;
+    if (row.dataset.sentText === undefined && !takesBack(text, text.id, words)
+      && (words === row.dataset.drawnText || words === visionCategorySaved(row.dataset.category).text)) return;
     delete row.dataset.drawnText;
     saveVisionCategory(row, { edited: true });
   };
@@ -13265,18 +14012,40 @@ function bindVisionCategory(row) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       saveText();
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && !text.readOnly) {
       drawVisionText(row);
+      // While words of theirs are being saved, that takes them back.
+      if (row.dataset.sentText !== undefined && row.dataset.resets !== 'true') typedIn.add(text);
     }
   });
   row.querySelector('.vision-kind-reset').addEventListener('click', () => saveVisionCategory(row, { reset: true }));
 }
 
-// Each write holds a kind's whole choice, so they go one at a time, in the
-// order they were made: an older one landing last would undo a newer one.
-let visionCategoryWrites = Promise.resolve();
+// Writes that go one at a time, in the order they were made. With none before it,
+// one goes at once: the one made as settings is left has no later.
+function oneAtATime() {
+  let last = null;
+  const inTurn = send => {
+    const where = placeNow();
+    const goes = last && waitsToGo();
+    const next = () => { goes(); return send(where); };
+    const mine = last ? last.then(next, next) : send(where);
+    last = mine;
+    const over = () => { if (last === mine) last = null; };
+    mine.then(over, over);
+    return mine;
+  };
+  inTurn.busy = () => last !== null;
+  return inTurn;
+}
+// Each write holds a kind's whole choice: an older one landing last would undo a
+// newer one.
+const kindInTurn = oneAtATime();
+// By kind, what stands for its `sentText` in the change that has it.
+const kindWent = new Map();
 
-function saveVisionCategory(row, { edited = false, reset = false } = {}) {
+// `went` is that of a press the owner left and is back to (`sayNotSaved`).
+function saveVisionCategory(row, { edited = false, reset = false, went = null } = {}) {
   const name = row.dataset.category;
   const text = row.querySelector('.vision-kind-text');
   const saved = visionCategorySaved(name);
@@ -13295,17 +14064,30 @@ function saveVisionCategory(row, { edited = false, reset = false } = {}) {
     if (!choice.importance && !choice.extraction) choice = null;
   }
   row.dataset.sentText = reset ? defaultText : text.value.trim();
+  row.dataset.resets = String(reset);
+  // A reset gives up what was typed before it.
+  if (reset) typedIn.delete(text);
+  else if (row.dataset.sentText !== row.dataset.drawnText) typedIn.add(text);
+  // What the owner typed stays in the box until it is saved, and nothing else does.
+  const keeps = saved => typedIn.has(text) && (!saved || text.value.trim() !== sentText);
+  const carries = went || {};
+  kindWent.set(name, carries);
+  backWords.went(text.id, row.dataset.sentText, carries);
+  const { sentText } = row.dataset;
   const turn = String(Number(row.dataset.turn || 0) + 1);
   row.dataset.turn = turn;
-  visionCategoryWrites = visionCategoryWrites.then(async () => {
+  return kindInTurn(async where => {
     if (ctx.disposed) {
       saveLeft({ state: 'not_sent' }, 'vision');
       return;
     }
     const result = await changeVision(name, { categories: { [name]: choice } }, read => settingsSame(read?.categories?.[name], choice), {
+      where,
+      carries,
       late: result => {
         if (result.state !== 'saved') tellUnsaved(result);
-        if (row.dataset.turn === turn) drawVisionCategory(row, { keepText: settingsHeld(text) });
+        else backWords.drawn(text.id);
+        if (row.dataset.turn === turn) drawVisionCategory(row, { keepText: keeps(result.state === 'saved') });
       },
     });
     if (ctx.disposed) return;
@@ -13313,12 +14095,12 @@ function saveVisionCategory(row, { edited = false, reset = false } = {}) {
     if (failed && result.state !== 'dropped') tellUnsaved(result);
     // A later choice on this row is on its way: the row keeps showing it.
     if (row.dataset.turn !== turn) return;
-    const typing = settingsHeld(text) && text.value.trim() !== row.dataset.sentText;
+    const keepText = keeps(!failed);
     delete row.dataset.sentText;
-    drawVisionCategory(row, { keepText: Boolean(typing) || (failed && edited) });
-    if (!failed && edited) showFieldStatus(text, 'saved');
+    if (!failed) backWords.drawn(text.id);
+    drawVisionCategory(row, { keepText });
+    if (!failed && edited && !keepText) showFieldStatus(text, 'saved');
   });
-  return visionCategoryWrites;
 }
 
 document.getElementById('field-max-extractions').addEventListener('change', saveMaxExtractions);
@@ -13379,6 +14161,7 @@ function renderRedactRules(data) {
   `).join('');
 
   setupRedactListeners();
+  holdRules();
   if (heldIndex >= 0) settingsLand(true, [container.querySelectorAll('.redact-text')[Math.min(heldIndex, rules.length - 1)]]);
   endShownRedactChanges(data);
 }
@@ -13387,6 +14170,7 @@ function setupRedactListeners() {
   // Click, tap, or Enter/Space to edit a rule
   document.querySelectorAll('.redact-text').forEach(display => {
     const startEdit = () => {
+      if (window.SolFocus.isBusy(display)) return;
       const index = display.dataset.index;
       const input = document.querySelector(`.redact-input[data-index="${index}"]`);
       if (!input) return;
@@ -13440,6 +14224,7 @@ function setupRedactListeners() {
   // Remove buttons
   document.querySelectorAll('.redact-remove').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (window.SolFocus.isBusy(btn)) return;
       changeRedactRule(document.querySelector(`.redact-text[data-index="${btn.dataset.index}"]`).textContent, null);
     });
   });
@@ -13467,7 +14252,7 @@ function endShownRedactChanges(data) {
 
 // New words that aren't in the list have a row of their own, whatever is in the
 // box or open by then: what the owner wrote, why, and a way to send it again.
-function showRedactRow(open, result) {
+function showRedactRow(open, result, said = '') {
   if (!open.row) {
     open.row = document.createElement('div');
     open.row.className = 'redact-item';
@@ -13489,7 +14274,7 @@ function showRedactRow(open, result) {
     document.getElementById('redactUnsavedList').append(open.row);
   }
   const why = result.error?.reasonCode === 'invalid_config_value' && result.error.rawDetail;
-  showSaveError(open.row.querySelector('.redact-unsaved'), why || settingsUnsaved(result), result);
+  showSaveError(open.row.querySelector('.redact-unsaved'), said || why || settingsUnsaved(result), result);
 }
 function setRedactRowBusy(open, busy) {
   open?.row?.querySelectorAll('button').forEach(button => window.SolFocus.setBusy(button, busy));
@@ -13498,16 +14283,37 @@ function setRedactRowBusy(open, busy) {
 // One rule added (`to`), taken out (`from`) or changed (both). The journal makes
 // the change in the list it has, so nothing drawn here, however old, can undo
 // another one. They go one at a time, so a reply in time has the newest list.
-let redactWrites = Promise.resolve();
-function changeRedactRule(from, to) {
+const ruleInTurn = oneAtATime();
+// The ones that wait their turn, or for their answer.
+const redactGoing = new Set();
+// A rule takes no other change while one of it is on its way: each names the rule it is
+// made from, and what that is by then isn't known.
+function holdRules() {
+  const going = [...redactGoing].map(({ from }) => from);
+  document.querySelectorAll('.redact-text').forEach(display => {
+    const busy = going.includes(display.textContent);
+    window.SolFocus.setBusy(display, busy);
+    window.SolFocus.setBusy(document.querySelector(`.redact-remove[data-index="${display.dataset.index}"]`), busy);
+  });
+}
+const ruleOf = input => document.querySelector(`.redact-text[data-index="${input.dataset.index}"]`)?.textContent;
+function redactChange(from, to) {
   const name = `redact ${JSON.stringify([from, to])}`;
-  const subject = `vision:${name}`;
   const made = data => {
     const rules = data?.redact || [];
     return !rules.includes(from) && (to === null || rules.includes(to));
   };
+  return { name, subject: `vision:${name}`, from, to, made, row: null };
+}
+// `taken` is what a change of an earlier visit went with: it is followed, not sent again.
+function changeRedactRule(from, to, taken = null) {
+  const carries = taken || {};
+  const change = { ...redactChange(from, to), carries };
+  const { name, subject, made } = change;
+  redactGoing.add(change);
+  holdRules();
   const done = result => {
-    const open = redactOpen.get(subject) || { subject, from, to, made, row: null };
+    const open = redactOpen.get(subject) || change;
     redactOpen.set(subject, open);
     renderRedactRules(visionData);
     // It's in the list, which is drawn again once an open edit is over.
@@ -13515,13 +14321,15 @@ function changeRedactRule(from, to) {
     if (to === null) tellUnsaved(result);
     else showRedactRow(open, result);
   };
-  redactWrites = redactWrites.then(async () => {
+  void ruleInTurn(async where => {
     if (ctx.disposed) {
-      saveLeft({ state: 'not_sent' }, 'vision');
+      if (!taken) saveLeft({ state: 'not_sent' }, 'vision');
       return;
     }
     const result = await changeVision(name, { redact_change: { from, to } }, made, {
       kind: 'redact',
+      where,
+      carries,
       late: async result => {
         if (result.state === 'saved') {
           await noneOut();
@@ -13535,6 +14343,8 @@ function changeRedactRule(from, to) {
       },
     });
     if (ctx.disposed) return;
+    redactGoing.delete(change);
+    holdRules();
     setRedactRowBusy(redactOpen.get(subject), false);
     if (result.state !== 'dropped') done(result);
   });
@@ -13584,6 +14394,12 @@ let activitiesData = null;
 // The facet visit whose activities are drawn, and the newest read's number.
 let activitiesDrawn = null;
 let activitiesSeq = 0;
+// The words of an activity that are being saved, with what the journal has there. Its row
+// shows them meanwhile, also when it is drawn again or opened.
+const activitySending = new Map();
+const activityWords = (id, field) => `activity ${id} ${field}`;
+const activityRow = (id, field) => Array.from(document.querySelectorAll(field === 'description' ? '.activity-desc-editable' : '.activity-instructions-editable')).find(row => row.dataset.id === id);
+const activityEditor = (id, field) => Array.from(document.querySelectorAll('.activity-desc-input')).find(input => input.dataset.id === id && input.dataset.field === field);
 
 const readActivitiesAgain = () => loadActivities(facetDetailSlugState);
 async function loadActivities(facetName) {
@@ -13594,6 +14410,7 @@ async function loadActivities(facetName) {
 
   try {
     const data = await settingsApi(activitiesUrl(facetName), { fresh: activitiesDrawn === visit });
+    if (visit === facetSending) endCameActivity(data.activities || []);
     if (seq !== activitiesSeq || visit !== facetSending) return;
     activitiesData = data;
     activitiesDrawn = visit;
@@ -13657,7 +14474,7 @@ function renderActivities(data) {
   const held = activitiesHeld(attachedList, defaultsList);
   // Texts being edited are put back over the rows drawn again.
   const editing = Array.from(attachedList.querySelectorAll('.activity-desc-input')).map(input => ({
-    id: input.dataset.id, field: input.dataset.field, typed: input.value,
+    id: input.dataset.id, field: input.dataset.field, typed: typedIn.has(input) || input.value.trim() !== input.dataset.opened ? input.value : null,
     caret: settingsPage.activeElement === input ? [input.selectionStart, input.selectionEnd] : null,
   }));
 
@@ -13671,20 +14488,20 @@ function renderActivities(data) {
   } else {
     countEl.textContent = `(${attached.length})`;
     attachedList.innerHTML = attached.map(a => `
-      <div class="activity-item" data-id="${a.id}">
+      <div class="activity-item" data-id="${a.id}" data-place="activity ${a.id}">
         <span class="activity-icon" aria-hidden="true">${a.icon_svg || escapeHtml(a.emoji || '')}</span>
         <div class="activity-info">
           <div class="activity-name">${escapeHtml(a.name)}</div>
-          <div class="activity-desc activity-desc-editable" data-id="${a.id}" data-source-description="${escapeHtml(a.description ?? '')}" tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit')}">${escapeHtml(activityDescription(a)) || `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.description')}</em>`}</div>
-          <div class="activity-instructions activity-instructions-editable" data-id="${a.id}" tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit.instructions')}">${a.instructions ? escapeHtml(a.instructions) : `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.instructions')}</em>`}</div>
+          <div class="activity-desc activity-desc-editable" data-place-part="description" data-id="${a.id}" data-source-description="${escapeHtml(a.description ?? '')}" tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit')}">${escapeHtml(activityDescription(a)) || `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.description')}</em>`}</div>
+          <div class="activity-instructions activity-instructions-editable" data-place-part="instructions" data-id="${a.id}" tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit.instructions')}">${a.instructions ? escapeHtml(a.instructions) : `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.instructions')}</em>`}</div>
         </div>
         <div class="activity-controls">
-          <select class="activity-priority" data-id="${a.id}" data-saved="${escapeHtml(a.priority || 'normal')}">
+          <select class="activity-priority" data-place-part="priority" data-id="${a.id}" data-saved="${escapeHtml(a.priority || 'normal')}">
             <option value="high" ${a.priority === 'high' ? 'selected' : ''}>${window.JournalI18n.renderHtml('journal.window.settings.option.label.high')}</option>
             <option value="normal" ${a.priority === 'normal' ? 'selected' : ''}>${window.JournalI18n.renderHtml('journal.window.settings.option.label.normal')}</option>
             <option value="low" ${a.priority === 'low' ? 'selected' : ''}>${window.JournalI18n.renderHtml('journal.window.settings.option.label.low')}</option>
           </select>
-          <button class="activity-remove" data-id="${a.id}" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.remove')}">&times;</button>
+          <button class="activity-remove" data-place-part="remove" data-id="${a.id}" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.remove')}">&times;</button>
         </div>
       </div>
     `).join('');
@@ -13703,7 +14520,7 @@ function renderActivities(data) {
     defaultsList.innerHTML = defaults.map(d => {
       const isAttached = attachedIds.has(d.id);
       return `
-        <span class="activity-chip ${isAttached ? 'activity-chip-attached' : ''}" data-id="${d.id}" ${isAttached ? '' : `tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.activity.default.add')}"`}>
+        <span class="activity-chip ${isAttached ? 'activity-chip-attached' : ''}" data-place="chip ${d.id}" data-id="${d.id}" ${isAttached ? '' : `tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.activity.default.add')}"`}>
           <span class="activity-chip-icon" aria-hidden="true">${d.icon_svg || escapeHtml(d.emoji || '')}</span>
           <span>${escapeHtml(d.name)}</span>
         </span>
@@ -13721,10 +14538,38 @@ function renderActivities(data) {
       });
     });
   }
+  activitySending.forEach(sending => {
+    const el = activityRow(sending.id, sending.field);
+    if (!el) return;
+    sending.was = activityLine(el, sending.field);
+    sending.drawn = el.innerHTML;
+    el.innerHTML = activityText(sending.now, sending.field);
+  });
+  const lineOf = (id, field) => Array.from(attachedList.querySelectorAll(field === 'description' ? '.activity-desc-editable' : '.activity-instructions-editable')).find(row => row.dataset.id === id);
   editing.forEach(({ id, field, typed, caret }) => {
-    const el = Array.from(attachedList.querySelectorAll(field === 'description' ? '.activity-desc-editable' : '.activity-instructions-editable')).find(row => row.dataset.id === id);
+    const el = lineOf(id, field);
     if (el) startEditField(el, field, typed, caret);
   });
+  attached.forEach(({ id }) => ['description', 'instructions'].forEach(field => {
+    const el = lineOf(id, field);
+    bringBack(activityWords(id, field), activityLine(el, field), one => {
+      const finish = startEditField(el, field, one.now);
+      const open = () => Array.from(attachedList.querySelectorAll('.activity-desc-input')).find(input => input.dataset.id === id && input.dataset.field === field && input.value.trim() === one.now);
+      // Its save may have been on its way. Once it's made, the line says it.
+      if (one.out) {
+        sayNotSaved(one, readAnew(readActivitiesAgain), () => {
+          const input = open();
+          const line = input && lineOf(id, field);
+          return line && !settingsHeld(input) && activityLine(line, field) === one.now && !takesBack(input, activityWords(id, field), one.now);
+        }, () => {
+          open().remove();
+          lineOf(id, field).style.display = '';
+        }, finish);
+      }
+    });
+  }));
+  bringRestBack('activity ');
+  drawTypedOver();
   if (held) landActivities(held);
 }
 
@@ -13844,20 +14689,37 @@ function setupAttachedActivityListeners() {
   });
 }
 
+// The journal's own text of an activity, as a line of the list has it.
+function activityLine(el, field) {
+  if (el.querySelector('em')) return '';
+  return (field === 'description' ? el.dataset.sourceDescription ?? el.textContent : el.textContent).trim();
+}
+
+function activityText(text, field) {
+  if (text) return escapeHtml(text);
+  const none = field === 'instructions' ? window.JournalI18n.render('journal.window.settings.settings.content.no.instructions') : window.JournalI18n.render('journal.window.settings.settings.content.no.description');
+  return `<em>${escapeHtml(none)}</em>`;
+}
+
 // `typed` opens it again on what was typed; `caret`, with the focus.
 function startEditField(el, field, typed = null, caret = null) {
   if (el.style.display === 'none') return;
   const activityId = el.dataset.id;
-  const currentText = (field === 'description' ? el.dataset.sourceDescription ?? el.textContent : el.textContent).trim();
-  const isPlaceholder = el.querySelector('em') !== null;
-  const placeholderLabel = field === 'instructions' ? window.JournalI18n.render('journal.window.settings.settings.content.no.instructions') : window.JournalI18n.render('journal.window.settings.settings.content.no.description');
+  const words = activityWords(activityId, field);
+  const sending = activitySending.get(words);
 
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'activity-desc-input';
   input.dataset.id = activityId;
   input.dataset.field = field;
-  input.value = typed ?? (isPlaceholder ? '' : currentText);
+  input.dataset.was = sending ? sending.was : activityLine(el, field);
+  input.dataset.placePart = field;
+  input.value = typed ?? (sending ? sending.now : input.dataset.was);
+  // Its text from here on is the owner's once it is another, or they typed in it.
+  const opened = input.value.trim();
+  if (typed !== null) typedIn.add(input);
+  else input.dataset.opened = opened;
   input.placeholder = field === 'instructions' ? window.JournalI18n.render('journal.window.settings.field.or.control.label.detection.hints.and.level.guidance') : '';
   input.style.cssText = 'width:100%;padding:0.3em;font-size:0.85em;border:1px solid var(--facet-color,var(--orange));border-radius:4px;';
 
@@ -13867,32 +14729,59 @@ function startEditField(el, field, typed = null, caret = null) {
   if (typed === null) input.select();
   if (caret) input.setSelectionRange?.(...caret);
 
-  const finishEdit = async () => {
+  // `went` is that of a press the owner left and is back to (`sayNotSaved`).
+  const finishEdit = async (went = null) => {
     // Taken out by a redraw, which opens it again.
     if (!input.isConnected) return;
     const newValue = input.value.trim();
+    const { was } = input.dataset;
     input.remove();
     el.style.display = '';
-    if (newValue === currentText || (isPlaceholder && !newValue)) return;
-    const before = el.innerHTML;
-    el.innerHTML = newValue ? escapeHtml(newValue) : `<em>${escapeHtml(placeholderLabel)}</em>`;
-    const saved = await updateActivity(activityId, { [field]: newValue });
+    const before = activitySending.get(words);
+    if ((!typedIn.has(input) && newValue === opened) || newValue === before?.now) return;
+    if (newValue === was && !before && !takesBack(input, words, newValue)) return;
+    const mine = { id: activityId, field, was, now: newValue, carries: went || {}, drawn: before ? before.drawn : el.innerHTML };
+    const visit = facetSending;
+    el.innerHTML = activityText(newValue, field);
+    activitySending.set(words, mine);
+    backWords.went(words, newValue, mine.carries);
+    const saved = await updateActivity(activityId, { [field]: newValue }, mine.carries);
+    // A newer one speaks for the row.
+    if (activitySending.get(words) !== mine) return;
+    activitySending.delete(words);
+    if (saved === null || ctx.disposed || visit !== facetSending) return;
+    const row = activityRow(activityId, field);
+    const open = activityEditor(activityId, field);
     if (saved) {
-      if (field === 'description') el.dataset.sourceDescription = newValue;
+      backWords.drawn(words);
+      if (row && field === 'description') row.dataset.sourceDescription = newValue;
+      if (open) open.dataset.was = newValue;
       if (!el.isConnected) loadActivities(facetDetailSlugState);
-    } else if (saved === false && el.isConnected && el.style.display !== 'none') {
-      // The row says what the journal has; what was typed stays to try again.
-      el.innerHTML = before;
-      startEditField(el, field, newValue);
-      loadActivities(facetDetailSlugState);
+      return;
     }
+    // The row says what the journal has; what was typed stays to try again, unless the
+    // owner has it open and is writing there.
+    if (row) row.innerHTML = mine.drawn;
+    if (!row) {
+      putBeside(words, newValue);
+      drawTypedOver();
+    } else if (!open) startEditField(row, field, newValue);
+    // Opened while they were being saved, it has them, and they are the owner's.
+    else if (open.value.trim() === newValue) typedIn.add(open);
+    loadActivities(facetDetailSlugState);
   };
 
-  input.addEventListener('blur', finishEdit);
+  input.addEventListener('blur', () => finishEdit());
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
-    if (e.key === 'Escape') { input.value = isPlaceholder ? '' : currentText; input.blur(); }
+    if (e.key === 'Escape') {
+      // Left at what is being saved, or at what the journal has.
+      typedIn.delete(input);
+      input.value = opened;
+      input.blur();
+    }
   });
+  return finishEdit;
 }
 
 // What became of a change to a facet's activities: true once the journal has
@@ -13934,7 +14823,7 @@ async function addDefaultActivity(activityId, chip = null) {
   window.SolFocus.setBusy(chip, false);
 }
 
-async function updateActivity(activityId, updates) {
+async function updateActivity(activityId, updates, carries = null) {
   const slug = facetDetailSlugState;
   if (!slug) return null;
   const [[field, value]] = Object.entries(updates);
@@ -13942,14 +14831,17 @@ async function updateActivity(activityId, updates) {
     body: updates,
     subject: `activity:${slug}:${activityId}:${field}`,
     repeatable: true,
+    carries,
     shown: activities => activities.some(activity => activity.id === activityId
       && (activity[field] || (field === 'priority' ? 'normal' : '')) === value),
     failed: window.JournalI18n.render('journal.window.settings.settings.feedback.update.failed'),
     // Saved after all: nothing is left to send again.
     made() {
-      const open = Array.from(document.querySelectorAll('.activity-desc-input'))
-        .find(input => input.dataset.id === activityId && input.dataset.field === field && input.value.trim() === value);
+      backWords.drawn(activityWords(activityId, field));
+      const open = activityEditor(activityId, field);
       if (!open) return;
+      open.dataset.was = value;
+      if (open.value.trim() !== value) return;
       open.parentNode.querySelector(field === 'description' ? '.activity-desc-editable' : '.activity-instructions-editable').style.display = '';
       open.remove();
     },
@@ -13975,7 +14867,35 @@ async function removeActivity(activityId) {
 // Custom activity modal
 // Counts the times the dialog was opened, so an add answered later knows its own.
 let customActivityOpened = 0;
-let customActivityIconState = { kind: 'none', icon: '', emoji: '', label: '', svg: '' };
+let customActivityIconState = { ...NO_MARK };
+
+// What was written for a new activity stays until it's made or cancelled, so a dialog
+// that was closed opens again on it.
+function writeNewActivity({ name = '', desc = '', instructions = '', icon = NO_MARK } = {}) {
+  document.getElementById('customActivityName').value = name;
+  document.getElementById('customActivityDesc').value = desc;
+  document.getElementById('customActivityInstructions').value = instructions;
+  customActivityIconState = { ...icon };
+  updateCustomActivityIconPreview();
+}
+// The add that is out, as it was sent.
+let activityAdding = null;
+const sameActivity = (one, sent) => one.name.trim() === sent.name
+  && (one.description || '').trim() === sent.description && (one.instructions || '').trim() === sent.instructions;
+const sentActivity = ({ name, desc, instructions }) => ({ name: name.trim(), description: desc.trim(), instructions: instructions.trim() });
+function newActivityWords() {
+  const [name, desc, instructions] = ['Name', 'Desc', 'Instructions'].map(field => document.getElementById(`customActivity${field}`).value);
+  const was = activityAdding || (cameActivity?.sent && sentActivity(cameActivity));
+  const sent = Boolean(was) && sameActivity({ name, description: desc, instructions }, was);
+  return name || desc || instructions || customActivityIconState.kind !== 'none' ? { name, desc, instructions, icon: customActivityIconState, sent, out: sent && (activityAdding !== null || wordsGo(cameActivity)), ...(sent && { went: (activityAdding || cameActivity).went }) } : null;
+}
+// One that was being added as the facet's page was left, as a new facet is above.
+function endCameActivity(activities) {
+  if (!cameActivity?.sent || !activities.some(activity => sameActivity(activity, sentActivity(cameActivity)))) return;
+  const { name, desc, instructions } = newActivityWords() || {};
+  if (name === cameActivity.name && desc === cameActivity.desc && instructions === cameActivity.instructions) writeNewActivity();
+  cameActivity = null;
+}
 
 function updateCustomActivityIconPreview() {
   renderMarkTrigger(
@@ -14012,17 +14932,22 @@ if (customActivityIconTrigger) {
 document.getElementById('addCustomActivityBtn').addEventListener('click', () => {
   customActivityOpened += 1;
   window.SolFocus.setBusy(document.getElementById('saveCustomActivityBtn'), false);
-  customActivityIconState = { kind: 'none', icon: '', emoji: '', label: '', svg: '' };
+  // The facet's own color, which can have changed.
   updateCustomActivityIconPreview();
   document.getElementById('customActivityModal').style.display = 'block';
   document.getElementById('customActivityModal')._openAccessible(document.getElementById('addCustomActivityBtn'));
-  document.getElementById('customActivityName').value = '';
-  document.getElementById('customActivityDesc').value = '';
-  document.getElementById('customActivityInstructions').value = '';
 });
+if (cameActivity) {
+  writeNewActivity(cameActivity);
+  if (cameActivity.out) sayNotSaved(cameActivity, readAnew(readActivitiesAgain), () => cameActivity !== null, () => { cameActivity.out = false; cameActivity.went = null; });
+}
 
 document.getElementById('customActivityClose').addEventListener('click', () => {
   document.getElementById('customActivityModal')._closeAccessible();
+});
+document.getElementById('customActivityCancel').addEventListener('click', () => {
+  document.getElementById('customActivityModal')._closeAccessible();
+  writeNewActivity();
 });
 
 document.getElementById('customActivityModal').addEventListener('click', (e) => {
@@ -14053,6 +14978,7 @@ document.getElementById('saveCustomActivityBtn').addEventListener('click', async
 
   window.SolFocus.setBusy(save, true);
   const opened = customActivityOpened;
+  const adding = activityAdding = { name, description, instructions, went: {} };
   const saved = await changeActivity(slug, activitiesUrl(slug), {
     method: 'POST',
     body: {
@@ -14064,12 +14990,15 @@ document.getElementById('saveCustomActivityBtn').addEventListener('click', async
     },
     subject: `activity:${slug}:new:${name}`,
     kind: 'add-activity',
+    carries: adding.went,
     // One of that name already there stays as it was.
     shown: activities => activities.some(activity => activity.name === name
       && (activity.description || '') === description && (activity.instructions || '') === instructions),
     failed: window.JournalI18n.render('journal.window.settings.settings.feedback.add.failed'),
   });
   if (opened === customActivityOpened) window.SolFocus.setBusy(save, false);
+  // Still on its way for all anyone knows once the page has been left.
+  if (saved !== null && activityAdding === adding) activityAdding = null;
   if (!saved) return;
   const modal = document.getElementById('customActivityModal');
   // Another one may be typed in it by now.
@@ -14079,6 +15008,7 @@ document.getElementById('saveCustomActivityBtn').addEventListener('click', async
     if (same && opened === customActivityOpened) modal._closeAccessible();
     else notifySuccess(FACET_ACTION_LABELS.activity_create, name);
   }
+  if (same) writeNewActivity();
   await loadActivities(slug);
 });
 
@@ -14189,10 +15119,12 @@ function deriveRetention(daysValue, dontRetain, keepEmptyAudio) {
 }
 
 let maintenanceTimeRevision = 0;
+let maintenanceTimeWent = null; // what stands for the time in its change
 
 async function loadStorage() {
   unread.delete(loadStorage);
   const timeRevision = maintenanceTimeRevision;
+  let takeTimeUp = null;
   const snapshot = emptyAudio.generation;
   try {
     const streams = storageData && JSON.stringify([storageData.streams, storageData.retention?.per_stream]);
@@ -14200,17 +15132,27 @@ async function loadStorage() {
     setLoadState('storageLoadState');
     storageLoadedOnce = true;
     const time = document.getElementById('maintenanceTime');
-    if (!time.readOnly && timeRevision === maintenanceTimeRevision
-        && (time.value === time.defaultValue || !storageData.maintenance_time)) {
+    const own = takesBack(time);
+    // The journal's text changes under what is typed.
+    if (own && !time.readOnly && storageData.maintenance_time) time.setAttribute('value', storageData.maintenance_time);
+    if (!own && !time.readOnly && timeRevision === maintenanceTimeRevision
+        && ([time.defaultValue, storageData.maintenance_time].includes(time.value) || !storageData.maintenance_time)) {
       time.value = storageData.maintenance_time || '';
       time.setAttribute('value', time.value);
       const help = document.getElementById('maintenanceTimeHelp');
       help.textContent = window.JournalI18n.render(time.value
         ? 'journal.window.settings.maintenance.time.zone'
         : 'journal.window.settings.visible.text.couldn.t.confirm.which.choice.is');
+      typedIn.delete(time);
+      bringBack('maintenanceTime', time.value, one => {
+        time.value = one.now;
+        typedIn.add(time);
+        if (one.went) sayNotSaved(one, readAnew(loadStorage), () => time.value === one.now && (time.value !== time.defaultValue || takesBack(time)), () => showFieldStatus(time, 'error', notSaved()), went => { takeTimeUp = () => saveMaintenanceTime(went); });
+      });
     }
     populateStorage(storageData, snapshot, streams);
     setStorageControlsDisabled(false);
+    takeTimeUp?.();
     void measureStorage();
     document.getElementById("storageSettingsForm").hidden = false;
     document.getElementById("storageSettingsForm").inert = false;
@@ -14680,7 +15622,8 @@ function saveRetentionConfig(wait = 0) {
   });
 }
 
-async function saveMaintenanceTime() {
+// `went` is that of a press the owner left and is back to (`sayNotSaved`).
+async function saveMaintenanceTime(went = null) {
   const field = document.getElementById('maintenanceTime');
   const button = document.getElementById('applyMaintenanceTime');
   if (field.readOnly || field.disabled) return;
@@ -14689,10 +15632,12 @@ async function saveMaintenanceTime() {
     showFieldStatus(field, 'error', window.JournalI18n.render('journal.window.settings.maintenance.time.invalid'));
     return;
   }
-  if (field.value === field.defaultValue) return;
+  if (field.value === field.defaultValue && !takesBack(field)) return;
 
   maintenanceTimeRevision++;
   const time = field.value;
+  const carries = maintenanceTimeWent = went || {};
+  backWords.went(field.id, time, carries);
   field.readOnly = true;
   window.SolFocus.setBusy(button, true);
   const errorHost = prepareFieldErrorHost(field);
@@ -14702,19 +15647,21 @@ async function saveMaintenanceTime() {
     window.SolFocus.setBusy(button, false);
     if (result.state === 'dropped') return;
     if (result.state === 'saved') {
+      backWords.drawn(field.id);
       const edited = field.value !== time;
       field.setAttribute('value', result.value?.maintenance_time || time);
       if (!edited) field.value = field.defaultValue;
       showFieldStatus(field, 'saved');
       return;
     }
-    if (result.state === 'refused') field.value = field.defaultValue;
+    if (result.state === 'refused' && !went) field.value = field.defaultValue;
     showSaveError(errorHost, settingsUnsaved(result), result);
     if (result.error) window.logError(result.error, { context: 'settings: save maintenance time' });
   };
   draw(await settingsChange('/app/settings/api/storage/maintenance-time', {
     subject: 'storage:maintenance_time',
     kind: 'maintenance_time',
+    carries,
     body: { maintenance_time: time },
     repeatable: true,
     refused: [400],
@@ -14725,7 +15672,7 @@ async function saveMaintenanceTime() {
 }
 
 function setupStorageListeners() {
-  document.getElementById('applyMaintenanceTime').addEventListener('click', saveMaintenanceTime);
+  document.getElementById('applyMaintenanceTime').addEventListener('click', () => saveMaintenanceTime());
   document.getElementById('maintenanceTime').addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -15228,7 +16175,24 @@ async function initSettingsWorkspace() {
   } catch (err) {
     window.logError?.(err, { context: 'settings: state load failed' });
     showSettingsStateError(err);
-    reportSettingsReady('error');
+    // Words for a facet that's gone have no field to go back to.
+    const added = newActivityWords();
+    if (slug && err?.reasonCode === 'facet_not_found' && (cameTyped.size || typedOver.length || added)) {
+      facetGone = true;
+      if (added) {
+        ['name', 'desc', 'instructions'].forEach(part => {
+          if (added[part]) cameTyped.set(`new activity ${part}`, { id: `new activity ${part}`, was: '', now: added[part] });
+        });
+        writeNewActivity();
+      }
+      document.querySelectorAll('[data-typed-over]').forEach(box => box.remove());
+      bringRestBack('');
+      drawTypedOver();
+      reportSettingsReady('content');
+    } else {
+      if (facetGone) drawTypedOver();
+      reportSettingsReady('error');
+    }
   }
 }
 
@@ -15507,7 +16471,11 @@ async function loadLocalAccess() {
   try {
     state = await settingsApi(LOCAL_ACCESS_ROUTE, { cache: 'no-store' });
   } catch (error) {
-    if (error?.status === 404) return;
+    if (error?.status === 404) {
+      // An address can still name it where this journal has none.
+      if (currentSettingsSection === 'localaccess' && !facetDetailSlugState) switchSection('guide', true, true, true);
+      return;
+    }
     unread.add(loadLocalAccess);
     if (localAccess && window.readOutcome(error) === 'transient') return;
     // Without an answer the choice may not be there at all.
@@ -16015,7 +16983,8 @@ function renderRemovalHistory(history) {
   let shown = 0;
   let lastDay = null;
   const paint = () => {
-    const until = Math.min(groups.length, shown + REMOVAL_PAGE_SIZE);
+    // As far down as the owner had gone, and a page more with each press.
+    const until = Math.min(groups.length, Math.max(removalsShown, shown + REMOVAL_PAGE_SIZE));
     for (; shown < until; shown++) {
       const group = groups[shown];
       const newest = group.units[0];
@@ -16028,6 +16997,7 @@ function renderRemovalHistory(history) {
       }
       const row = removalEl('div', 'log-row removal-row');
       row.dataset.operation = group.operation || '';
+      row.dataset.place = `removal ${group.operation || newest.at}`;
       const body = removalEl('div', 'removal-body');
       const how = removalEl('div', 'removal-how', `${removalGroupHow(group)} · `);
       how.append(removalEl('span', 'removal-time', window.JournalFormat.time(newest.at)));
@@ -16059,11 +17029,14 @@ function renderRemovalHistory(history) {
     ])
       : REMOVAL_COPY.footAll;
     foot.hidden = shown < groups.length;
+    removalsShown = shown;
   };
   moreBtn.onclick = paint;
   paint();
 }
 
+// How many of the removals are shown.
+let removalsShown = came?.removals || 0;
 // Whether the history is drawn, and the newest read's number.
 let removalsDrawn = null;
 let removalsSeq = 0;
@@ -16273,7 +17246,7 @@ let trashActing = false;
 // Moves on with each question asked and each act begun: an older question that
 // is still being put together is dropped.
 let trashConfirmTurn = 0;
-const trashSelected = new Set();
+const trashSelected = new Set(came?.trash);
 // The note a refused row carries after an act, by id.
 const trashNotes = new Map();
 
@@ -16500,12 +17473,14 @@ function trashClearedDay(trashedAt) {
 
 function trashRow(item) {
   const row = removalEl('div', 'trash-row');
+  row.dataset.place = `trash ${item.id}`;
   const box = document.createElement('input');
   box.type = 'checkbox';
   const boxId = `trash-pick-${item.id}`;
   box.id = boxId;
   box.checked = trashSelected.has(item.id);
   box.dataset.trashId = item.id;
+  box.dataset.placePart = 'pick';
   box.addEventListener('change', () => {
     if (box.checked) trashSelected.add(item.id); else trashSelected.delete(item.id);
     paintTrashBar();
@@ -16518,6 +17493,7 @@ function trashRow(item) {
   recoverBtn.className = 'btn-secondary trash-row-recover';
   recoverBtn.textContent = trashReplacesAny(item) ? TRASH_COPY.replaceConfirm : TRASH_COPY.recover;
   recoverBtn.dataset.trashRecoverId = item.id;
+  recoverBtn.dataset.placePart = 'recover';
   recoverBtn.addEventListener('click', (event) => {
     event.stopPropagation();
     if (trashActing) return;
@@ -16598,7 +17574,7 @@ function renderTrash(payload) {
   trashDrawn = items ? payload : null;
   trashStale = false;
   if (!items) {
-    trashSelected.clear();
+    // What was ticked waits for a list that can be read.
     paintTrashBar();
     list.append(removalEl('div', 'log-empty', TRASH_COPY.error));
     return false;
