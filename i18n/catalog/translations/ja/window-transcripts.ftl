@@ -96,7 +96,7 @@ journal.window.dashboard.lock.now = ロック
 
 journal.window.dashboard.lock.now.hint = 今すぐダッシュボードをロック
 
-journal.window.dashboard.lock.other = 応答したのは、自分のジャーナルではない可能性があります。開いていた内容は非表示になっており、失われてはいません。もう一度お試しください。それでもこの表示が出る場合は、「今日へ移動」を選んで、応答したジャーナルで最初から始めてください。
+journal.window.dashboard.lock.other = 応答したのは、自分のジャーナルではない可能性があります。開いていた内容は非表示になっており、失われてはいません。「再試行」を選んでください。それでもこの表示が出る場合は、「今日へ移動」を選んで、応答したジャーナルで最初から始めてください。
 
 journal.window.dashboard.lock.prompt = ジャーナルのPINを入力してください
 

@@ -1506,7 +1506,7 @@ journal.window.settings.logs.preview.retention.compacted.count = { $quantity ->
    *[other] 保持ログ{ $lines }行が圧縮される予定です（{ $bytes } B）。
 }
 
-journal.window.settings.logs.response.unreadable = これらの操作ログを読み取れませんでした。
+journal.window.settings.logs.response.unreadable = この操作ログを読み取れませんでした。
 
 journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
    *[other] 動作ログファイル{ $files }個と{ $directory_quantity ->
