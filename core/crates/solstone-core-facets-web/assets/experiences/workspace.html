@@ -2743,16 +2743,18 @@ button[data-exp-open-photo] {
     }
   }
 
+  // Finds the control again once it has been drawn anew.
+  function selectorOf(control) {
+    return control.id ? `#${CSS.escape(control.id)}` : control.getAttributeNames()
+      .filter((name) => name.startsWith('data-'))
+      .map((name) => `[${name}="${CSS.escape(control.getAttribute(name))}"]`).join('');
+  }
+
   // Runs `draw`, which replaces what `area` holds. Focus and the caret stay with
   // the same control, which it gives back.
   function keepFocus(area, draw) {
     const active = document.activeElement;
-    let same = '';
-    if (active && area.contains(active)) {
-      same = active.id ? `#${CSS.escape(active.id)}` : active.getAttributeNames()
-        .filter((name) => name.startsWith('data-'))
-        .map((name) => `[${name}="${CSS.escape(active.getAttribute(name))}"]`).join('');
-    }
+    const same = active && area.contains(active) ? selectorOf(active) : '';
     const from = same ? active.selectionStart : null;
     const to = same ? active.selectionEnd : null;
     draw();
@@ -3949,6 +3951,9 @@ button[data-exp-open-photo] {
   // Where the owner is, for the menu and the way back (views.js).
   function placeToKeep() {
     const form = formToKeep();
+    if (form && formField?.isConnected && typeof formField.selectionStart === 'number') {
+      form.caret = [selectorOf(formField), formField.selectionStart, formField.selectionEnd];
+    }
     return {
       state: {
         includeHidden: state.includeHidden,
@@ -3967,6 +3972,12 @@ button[data-exp-open-photo] {
   // what is chosen or half typed in sharing.
   const blocksLeaving = () => Boolean(state.createDraft?.saving) || Boolean(window.ExperiencesSharing?.unsaved());
 
+  function putCaret(caret) {
+    if (!caret?.[0]) return;
+    formField = document.querySelector('[data-exp-detail]')?.querySelector(caret[0]) || null;
+    formField?.setSelectionRange?.(caret[1], caret[2]);
+  }
+
   // Opens the form the owner left, on the experience as the journal has it now.
   // What they hadn't changed follows it, and what they typed stays.
   async function reopenForm() {
@@ -3974,7 +3985,7 @@ button[data-exp-open-photo] {
     if (!kept) return;
     state.keptForm = null;
     if (kept.kind === 'create') {
-      const { kind, keys, ...draft } = kept;
+      const { kind, keys, caret, ...draft } = kept;
       const read = openCreateMode({ day: kept.day, draft: { ...draft, selectedKeys: new Set(keys) } });
       const d = state.createDraft;
       await read;
@@ -3984,6 +3995,7 @@ button[data-exp-open-photo] {
       // One that is gone by now isn't picked. Unread, nobody can say.
       if (!state.createActivitiesFailed) pruneCreateSelection(d);
       renderDetail();
+      putCaret(caret);
       return;
     }
     // With the sources that are on the page already: the shell may have put focus
@@ -3993,6 +4005,7 @@ button[data-exp-open-photo] {
     Object.assign(d, kept.words, { over: kept.over, titleWritten: kept.titleWritten, opening: true });
     state.mode = 'edit';
     renderDetail();
+    putCaret(kept.caret);
     let now = null;
     let gone = false;
     try {
@@ -4006,8 +4019,10 @@ button[data-exp-open-photo] {
       state.detail = now;
       goOnFrom(d, now);
       // It was on its way, and the journal has it.
-      if (kept.sent && !Object.keys(editPatch(d)).length) closeForm();
-      else renderDetail();
+      if (kept.sent && !Object.keys(editPatch(d)).length) return closeForm();
+      renderDetail();
+      // Drawn anew, only the field that has the focus keeps its caret.
+      if (!formField?.isConnected) putCaret(kept.caret);
     } else if (gone) {
       const typed = Object.keys(editPatch(d)).length > 0;
       closeForm();

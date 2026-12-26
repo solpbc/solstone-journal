@@ -2457,6 +2457,19 @@ test('an edit left for another view opens again over what the journal has now', 
   assert.strictEqual(back.posts.length, 0, 'nothing is saved by coming back');
 });
 
+test('the caret comes back to where it was in a form that opens again', async () => {
+  const { env, type } = await editing();
+  await type('title', 'my own title');
+  const box = env.q('#exp-edit-summary');
+  box.focus();
+  box.dispatchEvent({ type: 'focusin', bubbles: true });
+  Object.assign(box, { selectionStart: 3, selectionEnd: 3 });
+  const url = env.win.location.pathname + env.win.location.hash;
+  const back = await createPage({ url, list: env.list, place: env.place() });
+  assert.strictEqual(back.q('#exp-edit-title').value, 'my own title');
+  assert.strictEqual(back.q('#exp-edit-summary').selectionStart, 3);
+});
+
 test('an edit on the experience a wide page chose by itself opens again on that one, on a narrow page and under a newer one', async () => {
   const env = await createPage({ wide: true });
   assert.strictEqual(env.win.location.hash, '', 'nobody pressed it');
