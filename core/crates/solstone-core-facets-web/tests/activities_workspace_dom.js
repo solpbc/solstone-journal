@@ -22,6 +22,8 @@ const markup = pageHtml.slice(pageHtml.indexOf('</style>') + '</style>'.length, 
 const pageScript = pageHtml.slice(pageHtml.indexOf('<script>') + '<script>'.length, pageHtml.lastIndexOf('</script>'));
 const staticDir = path.join(crateDir, '../solstone-core-convey-shell/assets/static');
 const apiSource = fs.readFileSync(path.join(staticDir, 'api.js'), 'utf8');
+const copySource = fs.readFileSync(path.join(staticDir, 'convey_copy.js'), 'utf8');
+const dateFormatSource = fs.readFileSync(path.join(staticDir, 'date_format.js'), 'utf8');
 const drawerSource = fs.readFileSync(path.join(staticDir, 'drawer.js'), 'utf8');
 const storeSource = fs.readFileSync(path.join(staticDir, 'store.js'), 'utf8');
 const viewsSource = fs.readFileSync(path.join(staticDir, 'views.js'), 'utf8');
@@ -292,7 +294,19 @@ async function createPage({ items, url = `https://journal.example/app/activities
       Intl.DateTimeFormat.supportedLocalesOf = (names) => known(names).filter((name) => name !== '${undatedLanguage}');
     }`, sandbox);
   }
+  // Korean is still a draft with no words in the bundle, so its page has its own clock and English words.
+  const draft = language === 'ko';
+  if (draft) doc.documentElement.lang = '';
   loadWindowCatalog(sandbox);
+  if (draft) {
+    const words = sandbox.SolstoneI18nBundles['journal-window'];
+    sandbox.SolstoneI18nBundles['journal-window'] = { ...words, render: (_locale, ...rest) => words.render('en-US', ...rest) };
+    doc.documentElement.lang = language;
+    vm.runInContext(copySource, sandbox);
+  }
+  const format = win.JournalFormat;
+  vm.runInContext(dateFormatSource, sandbox);
+  win.JournalFormat = { ...format, clockSpan: win.JournalFormat.clockSpan };
   vm.runInContext(apiSource, sandbox);
   vm.runInContext(drawerSource, sandbox);
   vm.runInContext(storeSource, sandbox);
@@ -2402,12 +2416,23 @@ test('a language the browser has no dates for still gets its own clock', async (
   assert.strictEqual(env.win.JournalI18n.formatLocale.join(), 'my,en-GB');
 });
 
+test('a Korean page says the half of the day once when both times share it', async () => {
+  for (const [start, end, expected] of [['14:00', '15:00', '오후 2:00~3:00'], ['11:30', '12:15', '오전 11:30~오후 12:15']]) {
+    const env = await createPage({ items: [activity({ ...AFTERNOON, start, end })], language: 'ko' });
+    assert.strictEqual(clocks(env)[0].replace(/\s/g, ' '), expected);
+  }
+});
+
 test('an English page keeps its own clock', async () => {
   const env = await createPage({ items: [activity(AFTERNOON)] });
   const [range, axis, panel] = clocks(env);
   assert.strictEqual(range, '2:00–3:00 PM');
   assert.ok(axis.includes('2 PM'), axis.join(' '));
   assert.match(panel, /Oct 30, 4:05 PM/);
+  for (const [start, end, expected] of [['11:30', '12:15', '11:30 AM–12:15 PM'], ['14:00', '14:00', '2:00 PM'], ['14:00', 'later', '14:00–later']]) {
+    const other = await createPage({ items: [activity({ ...AFTERNOON, start, end })] });
+    assert.strictEqual(clocks(other)[0], expected);
+  }
 });
 
 (async () => {

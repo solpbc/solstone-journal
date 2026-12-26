@@ -2185,20 +2185,21 @@
     return { h12, min: String(min).padStart(2, '0'), period, local: window.JournalI18n.formatClock(h24, min) };
   }
 
+  function clockText({ h12, min, period, local }) {
+    return local ?? `${h12}:${min} ${period}`;
+  }
+
   function formatClock(value) {
     const p = parseClockParts(value);
-    return p ? p.local ?? `${p.h12}:${p.min} ${p.period}` : String(value || '');
+    return p ? clockText(p) : String(value || '');
   }
 
   function formatClockRange(start, end, hasEnd) {
     if (!hasEnd || !end) return formatClock(start);
-    const sp = parseClockParts(start);
-    const ep = parseClockParts(end);
-    if (!sp || !ep) return end === start ? String(start || '') : `${start}–${end}`;
-    if (sp.h12 === ep.h12 && sp.min === ep.min && sp.period === ep.period) return formatClock(start);
-    if (sp.local) return `${sp.local}–${ep.local}`;
-    if (sp.period === ep.period) return `${sp.h12}:${sp.min}–${ep.h12}:${ep.min} ${ep.period}`;
-    return `${sp.h12}:${sp.min} ${sp.period}–${ep.h12}:${ep.min} ${ep.period}`;
+    const from = parseClockParts(start);
+    const to = parseClockParts(end);
+    if (!from || !to) return end === start ? String(start || '') : `${start}–${end}`;
+    return window.JournalFormat.clockSpan(clockText(from), clockText(to));
   }
 
   // A day with no year, in the reader's own order. The day goes in and out as
