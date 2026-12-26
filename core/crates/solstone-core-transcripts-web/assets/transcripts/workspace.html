@@ -4734,6 +4734,10 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
   grid-row: auto;
   border: none;
   overflow: auto;
+  /* A long entry scrolls in here. Its length doesn't make the page taller, and a
+     few lines of it keep their room under the bar, with large type too. */
+  contain: size;
+  contain-intrinsic-block-size: 14rem;
   /* The entry's screen reader labels are absolutely placed. Held here they
      scroll with it, instead of stretching the page behind it. */
   position: relative;
