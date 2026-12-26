@@ -1983,10 +1983,10 @@
   <section id="importCatalogControls" class="import-catalog-controls">
     <div class="import-catalog-top">
       <h2 class="import-catalog-heading">{{journal.window.import.catalog.heading}}</h2>
-      <label class="import-catalog-search-label" for="importCatalogSearch">{{journal.window.import.catalog.search.placeholder}}</label>
+      <label class="import-catalog-search-label" id="importCatalogSearchLabel" for="importCatalogSearch">{{journal.window.import.catalog.search.placeholder}}</label>
       <div class="import-catalog-search-wrap">
         <span class="import-catalog-search-icon" aria-hidden="true" id="importCatalogSearchIcon"></span>
-        <input id="importCatalogSearch" class="import-catalog-search" type="search" placeholder="{{journal.window.import.catalog.search.placeholder}}" aria-label="{{journal.window.import.catalog.search.aria}}" autocomplete="off" />
+        <input id="importCatalogSearch" class="import-catalog-search" type="search" placeholder="{{journal.window.import.catalog.search.placeholder}}" aria-labelledby="importCatalogSearchLabel" autocomplete="off" />
         <button type="button" id="importCatalogSearchClear" class="import-catalog-search-clear" data-import-clear-search aria-label="{{journal.window.import.catalog.search.clear}}" hidden>&times;</button>
       </div>
     </div>
