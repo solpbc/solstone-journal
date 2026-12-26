@@ -7943,10 +7943,57 @@ for (const how of ['the menu', 'a link', 'code']) for (const hash of ['#one', ''
     assert.strictEqual(page.location.pathname + page.location.hash, stays ? '/app/sources/#one' : '/app/sources/');
     assert.strictEqual(page.kept.sources.places.length, drawn + (stays ? 0 : 1));
     if (stays) assert.strictEqual(page.history.entries.length, entries);
+    else if (hash) {
+      assert.strictEqual(page.history.entries.length, entries + 1, 'an entry of its own');
+      await page.back();
+      await page.clock.advance(300);
+      assert.strictEqual(page.location.pathname + page.location.hash, '/app/sources/#one', 'and back is the part before');
+    }
     await page.menu('support');
     assert.strictEqual(last(page.kept.support.places)?.text, 'words');
   });
 }
+
+// Another path or query of the view is another place in it, with a hash or not.
+historyCase('leaving: the menu on another path of the view on the page opens the view\'s own, with a hash there or not', async () => {
+  const page = await keeperPage('support');
+  page.kept.sources.keepsNothing = true;
+  for (const hash of ['', '#one']) {
+    ownLink(page, '/app/sources/one');
+    await page.clock.advance(300);
+    if (hash) page.history.hash(hash);
+    await page.clock.advance(300);
+    assert.strictEqual(page.location.pathname + page.location.hash, `/app/sources/one${hash}`);
+    await page.menu('sources');
+    await page.clock.advance(300);
+    assert.strictEqual(page.location.pathname + page.location.hash, '/app/sources/');
+  }
+  assert.deepStrictEqual(Array.from(page.record.assigned), []);
+});
+
+historyCase('leaving: the menu on another query of the view on the page asks before it loads the page whole', async () => {
+  const page = await keeperPage('support');
+  page.kept.sources.keepsNothing = true;
+  page.kept.support.save = { state: { text: 'hidden' }, unfinished: true };
+  await page.press('/app/sources/?item=7');
+  page.history.hash('#one');
+  await page.clock.advance(50);
+  await page.menu('sources');
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.asked.length, page.asked[0]?.done, page.location.search + page.location.hash], [1, false, '?item=7#one']);
+  assert.deepStrictEqual(Array.from(page.record.assigned), []);
+});
+
+asyncCase('leaving: a page that isn\'t the router\'s to draw loads at its address without the hash, as ever', async () => {
+  const page = makePage({ pathname: '/app/settings/' });
+  page.answerAll();
+  await page.boot('settings');
+  page.history.hash('#one');
+  await page.clock.advance(50);
+  assert.ok(ownLink(page, '/app/settings/').defaultPrevented);
+  await page.clock.advance(300);
+  assert.deepStrictEqual(Array.from(page.record.assigned), ['/app/settings/']);
+});
 
 historyCase('leaving: a page with a hash that failed is drawn again by the menu', async () => {
   const page = await keeperPage('sources');
