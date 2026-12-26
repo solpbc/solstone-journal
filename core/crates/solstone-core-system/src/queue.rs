@@ -42,8 +42,8 @@ pub use crate::queue_hold::{
     RootObservation, evaluate_hold_proof, verdict_after_owner_recheck,
 };
 use crate::queue_hold::{HoldPrelude, QueueHoldReason, QueueHoldStatus};
+use crate::request::DailyCatchupProvenance;
 pub use crate::request::ExecutionRequest;
-use crate::request::{ActiveTaskSnapshot, DailyCatchupProvenance};
 
 /// The byte-identical Python status label consumed downstream for deadline termination.
 pub const TIMEOUT_EXIT_STATUS: &str = "timeout";
@@ -1357,7 +1357,6 @@ struct ActiveEntry {
     cap: Duration,
     command: Vec<String>,
     started_at: Instant,
-    started_at_unix: u64,
     pid: u32,
     #[allow(dead_code)]
     owner_uid: u32,
@@ -3541,19 +3540,6 @@ impl TaskQueue {
         self.collect_status_snapshot(Instant::now()).queues
     }
 
-    pub fn get_active_by_cmd_name(&self, partition: &Partition) -> Option<ActiveTaskSnapshot> {
-        let state = self.inner.state.lock().expect("queue state lock poisoned");
-        state
-            .active
-            .iter()
-            .find(|(_, active)| &active.partition == partition)
-            .map(|(reference, active)| ActiveTaskSnapshot {
-                reference: reference.clone(),
-                cmd: Some(active.command.clone()),
-                started_at: Some(active.started_at_unix),
-            })
-    }
-
     pub fn active_process_handles(&self) -> Vec<ActiveProcessHandle> {
         let state = self.inner.state.lock().expect("queue state lock poisoned");
         state
@@ -5551,7 +5537,6 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
     }
 
     let started_at = Instant::now();
-    let started_at_unix = unix_seconds();
     {
         let mut state = inner.state.lock().expect("queue state lock poisoned");
         state.active.insert(
@@ -5561,7 +5546,6 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
                 partition: dispatch.submission.partition.clone(),
                 command: dispatch.submission.command.clone(),
                 started_at,
-                started_at_unix,
                 pid,
                 owner_uid: task_uid,
                 process: Arc::clone(&process),
@@ -7149,7 +7133,6 @@ mod tests {
                     partition: Partition::new("svc"),
                     command: vec!["svc".to_owned()],
                     started_at: Instant::now(),
-                    started_at_unix: 0,
                     pid: 1,
                     owner_uid: current_task_uid(),
                     process,

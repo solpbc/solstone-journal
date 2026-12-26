@@ -15,10 +15,10 @@ use solstone_core_system::cap::CapResolver;
 use solstone_core_system::partition::Partition;
 use solstone_core_system::process::{ProcessEvent, ProcessEventSink};
 use solstone_core_system::queue::{
-    ProcessState, ProcessStateProbe, SystemProcessStateProbe, TIMEOUT_EXIT_STATUS, TaskQueue,
-    TaskQueueEvent, TaskQueueEventSink, TaskQueueOptions,
+    ProcessState, ProcessStateProbe, SubmitOutcome, SystemProcessStateProbe, TIMEOUT_EXIT_STATUS,
+    TaskQueue, TaskQueueEvent, TaskQueueEventSink, TaskQueueOptions,
 };
-use solstone_core_system::request::{BusTaskRequest, ExecutionRequest, TaskArgv};
+use solstone_core_system::request::{BusTaskRequest, ExecutionRequest, TaskArgv, WireTaskRequest};
 
 struct Bed {
     root: PathBuf,
@@ -228,8 +228,9 @@ fn command(args: &[&str]) -> Vec<String> {
     command
 }
 
+/// Long enough for a busy build host to start a child process.
 fn wait_until(mut condition: impl FnMut() -> bool) {
-    for _ in 0..500 {
+    for _ in 0..3_000 {
         if condition() {
             return;
         }
@@ -400,6 +401,53 @@ fn ac11_different_commands_same_partition_are_sequential() {
     queue.submit(request("second", &command(&["lines"]), None, None));
     wait_for_history(&queue, 2);
     assert_eq!(started_references(&sink), vec!["first", "second"]);
+}
+
+/// A sender that sets the flag waits its turn like any other, whether or not
+/// its command is the one already running.
+#[test]
+fn a_request_sent_with_the_differing_command_flag_waits_for_its_lane() {
+    for same_command in [true, false] {
+        let bed = Bed::new("differing-command-flag");
+        let sink = Arc::new(QueueCollector::default());
+        let queue = queue(
+            &bed,
+            Duration::from_secs(120),
+            true,
+            Some(sink.clone()),
+            None,
+        );
+        let ready = bed.root.join("ready");
+        let release = bed.root.join("release");
+        let running = command(&[
+            "ready-wait",
+            ready.to_str().expect("utf8"),
+            release.to_str().expect("utf8"),
+        ]);
+        queue.submit(request("running", &running, None, None));
+        wait_for_ready(&ready);
+        wait_until(|| !started_references(&sink).is_empty());
+
+        let sent = serde_json::json!({
+            "cmd": if same_command { running } else { command(&["lines"]) },
+            "ref": "sent",
+            "queue_if_active_cmd_differs": true,
+        });
+        let wire: WireTaskRequest = serde_json::from_value(sent).expect("wire request");
+        let sent = BusTaskRequest::decode(wire, "fallback").expect("decoded request");
+        assert_eq!(
+            queue.submit(ExecutionRequest::Bus(sent)),
+            SubmitOutcome::Queued,
+            "same command: {same_command}"
+        );
+        assert_eq!(queue.collect_queue_counts().values().sum::<usize>(), 1);
+        assert_eq!(started_references(&sink), ["running"]);
+
+        fs::write(&release, "").expect("release the lane");
+        wait_until(|| stopped_references(&sink).len() == 2);
+        assert_eq!(started_references(&sink), ["running", "sent"]);
+        assert_eq!(stopped_references(&sink), ["running", "sent"]);
+    }
 }
 
 #[test]

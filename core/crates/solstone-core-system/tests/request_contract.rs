@@ -4,10 +4,10 @@
 use std::time::Duration;
 
 use solstone_core_system::cap::DefaultCapResolver;
+use solstone_core_system::error::WireRequestError;
 use solstone_core_system::partition::partition_for;
 use solstone_core_system::request::{
-    ActiveTaskSnapshot, BusTaskRequest, ExecutionRequest, RefusalReason, RequestDisposition,
-    ScheduledArgv, ScheduledRequest, TaskArgv, WireTaskRequest, classify_wire_request,
+    BusTaskRequest, ExecutionRequest, ScheduledArgv, ScheduledRequest, TaskArgv, WireTaskRequest,
 };
 
 fn words(values: &[&str]) -> Vec<String> {
@@ -220,164 +220,33 @@ fn ac8_partition_resolution_matches_ordered_python_contract() {
 }
 
 #[test]
-fn ac9_refusal_carries_all_supervisor_skipped_fields() {
-    let resolver = DefaultCapResolver::new(Duration::from_secs(10));
-    let disposition = classify_wire_request(
-        WireTaskRequest {
-            cmd: Some(words(&[
-                "solstone", "journal", "think", "--day", "20260807",
-            ])),
-            reference: Some("request-ref".to_owned()),
-            day: Some("20260807".to_owned()),
-            scheduler_name: Some("scheduled-name".to_owned()),
-            queue_if_active_cmd_differs: false,
-            priority: None,
-        },
-        "fallback",
-        true,
-        Some(ActiveTaskSnapshot {
-            reference: "active-ref".to_owned(),
-            cmd: Some(words(&[
-                "solstone", "journal", "think", "--day", "20260807",
-            ])),
-            started_at: Some(99),
-        }),
-        &resolver,
-        100,
-    );
-    let RequestDisposition::Refused(refusal) = disposition else {
-        panic!("expected refusal")
-    };
-    assert_eq!(refusal.reason, RefusalReason::StillRunning);
-    assert_eq!(refusal.reference, "request-ref");
-    assert_eq!(refusal.active_reference, "active-ref");
-    assert_eq!(
-        refusal.cmd,
-        words(&["solstone", "journal", "think", "--day", "20260807"])
-    );
-    assert_eq!(refusal.scheduler_name.as_deref(), Some("scheduled-name"));
-}
-
-#[test]
-fn ac9_wedged_threshold_is_strictly_more_than_twice_the_cap() {
-    let resolver = DefaultCapResolver::new(Duration::from_secs(10));
-    let make = |started_at| {
-        classify_wire_request(
-            WireTaskRequest {
-                cmd: Some(words(&["solstone", "journal", "heartbeat"])),
-                ..WireTaskRequest::default()
-            },
-            "ref",
-            true,
-            Some(ActiveTaskSnapshot {
-                reference: "active".to_owned(),
-                cmd: None,
-                started_at: Some(started_at),
-            }),
-            &resolver,
-            100,
-        )
-    };
-    assert!(
-        matches!(make(80), RequestDisposition::Refused(refusal) if refusal.reason == RefusalReason::StillRunning)
-    );
-    assert!(
-        matches!(make(79), RequestDisposition::Refused(refusal) if refusal.reason == RefusalReason::Wedged)
-    );
-}
-
-#[test]
-fn ac10_busy_differing_command_queues_when_bypass_enabled() {
-    let resolver = DefaultCapResolver::default();
-    let active = ActiveTaskSnapshot {
-        reference: "active".to_owned(),
-        cmd: Some(words(&["solstone", "journal", "importer", "a", "1"])),
-        started_at: Some(1),
-    };
-    let bypass = classify_wire_request(
-        WireTaskRequest {
-            cmd: Some(words(&["solstone", "journal", "importer", "b", "2"])),
-            queue_if_active_cmd_differs: true,
+fn a_request_without_a_command_does_not_decode() {
+    for cmd in [None, Some(Vec::new())] {
+        let wire = WireTaskRequest {
+            cmd,
             ..WireTaskRequest::default()
-        },
-        "ref",
-        true,
-        Some(active),
-        &resolver,
-        2,
-    );
-    assert_eq!(bypass, RequestDisposition::QueueDespiteActive);
+        };
+        assert_eq!(
+            BusTaskRequest::decode(wire, "ref"),
+            Err(WireRequestError::MissingCommand)
+        );
+    }
 }
 
+/// Imports set the flag. Other senders, the brain refresh among them, leave it out.
 #[test]
-fn ac10_busy_differing_command_refuses_without_bypass() {
-    let resolver = DefaultCapResolver::default();
-    let active = ActiveTaskSnapshot {
-        reference: "active".to_owned(),
-        cmd: Some(words(&["solstone", "journal", "importer", "a", "1"])),
-        started_at: Some(1),
-    };
-    assert!(matches!(
-        classify_wire_request(
-            WireTaskRequest {
-                cmd: Some(words(&["solstone", "journal", "importer", "b", "2"])),
-                queue_if_active_cmd_differs: false,
-                ..WireTaskRequest::default()
-            },
-            "ref",
+fn a_request_decodes_with_and_without_the_differing_command_flag() {
+    for (sent, decoded) in [
+        (r#"{"cmd":["solstone","journal","heartbeat"]}"#, false),
+        (
+            r#"{"cmd":["solstone","journal","heartbeat"],"queue_if_active_cmd_differs":true}"#,
             true,
-            Some(active),
-            &resolver,
-            2,
         ),
-        RequestDisposition::Refused(_)
-    ));
-}
-
-#[test]
-fn ac11_missing_command_and_queue_unavailable_are_distinct_silent_outcomes() {
-    let resolver = DefaultCapResolver::default();
-    assert_eq!(
-        classify_wire_request(WireTaskRequest::default(), "ref", true, None, &resolver, 2),
-        RequestDisposition::IgnoredMissingCommand
-    );
-    assert_eq!(
-        classify_wire_request(
-            WireTaskRequest {
-                cmd: Some(words(&["solstone", "journal", "heartbeat"])),
-                ..WireTaskRequest::default()
-            },
-            "ref",
-            false,
-            None,
-            &resolver,
-            2
-        ),
-        RequestDisposition::IgnoredQueueUnavailable
-    );
-}
-
-#[test]
-fn ac9_race_unreadable_active_process_has_no_active_command() {
-    let resolver = DefaultCapResolver::default();
-    let disposition = classify_wire_request(
-        WireTaskRequest {
-            cmd: Some(words(&["solstone", "journal", "heartbeat"])),
-            ..WireTaskRequest::default()
-        },
-        "ref",
-        true,
-        Some(ActiveTaskSnapshot {
-            reference: "active".to_owned(),
-            cmd: None,
-            started_at: None,
-        }),
-        &resolver,
-        99,
-    );
-    assert!(
-        matches!(disposition, RequestDisposition::Refused(refusal) if refusal.reason == RefusalReason::StillRunning && refusal.active_reference == "active")
-    );
+    ] {
+        let wire: WireTaskRequest = serde_json::from_str(sent).unwrap();
+        let request = BusTaskRequest::decode(wire, "ref").unwrap();
+        assert_eq!(request.queue_if_active_cmd_differs, decoded);
+    }
 }
 
 #[test]

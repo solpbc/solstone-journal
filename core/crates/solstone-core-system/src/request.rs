@@ -6,7 +6,6 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use solstone_core_journal_config::work_priority::WorkPriority;
 
-use crate::cap::CapResolver;
 use crate::error::WireRequestError;
 use crate::partition::{Partition, journal_alias_form, partition_for};
 
@@ -200,101 +199,6 @@ pub enum ExecutionRequest {
     Scheduled(ScheduledRequest),
 }
 
-/// Active work observations required for refusal classification.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ActiveTaskSnapshot {
-    pub reference: String,
-    /// `None` is the active-ref/managed-process race: active command unreadable.
-    pub cmd: Option<Vec<String>>,
-    /// Unix seconds. `None` means runtime is conservatively treated as zero.
-    pub started_at: Option<u64>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RefusalReason {
-    Wedged,
-    StillRunning,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TaskRefusal {
-    pub reason: RefusalReason,
-    pub reference: String,
-    pub active_reference: String,
-    pub cmd: Vec<String>,
-    pub scheduler_name: Option<String>,
-}
-
-/// The complete task-admission result; silent Python cases are not refusals.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RequestDisposition {
-    Dispatch,
-    QueueDespiteActive,
-    Refused(TaskRefusal),
-    IgnoredMissingCommand,
-    IgnoredQueueUnavailable,
-}
-
-/// Classify a raw wire request before task queue submission.
-pub fn classify_wire_request(
-    wire: WireTaskRequest,
-    fallback_reference: impl Into<String>,
-    queue_available: bool,
-    active: Option<ActiveTaskSnapshot>,
-    caps: &impl CapResolver,
-    now_seconds: u64,
-) -> RequestDisposition {
-    let request = match BusTaskRequest::decode(wire, fallback_reference) {
-        Ok(request) => request,
-        Err(WireRequestError::MissingCommand) => return RequestDisposition::IgnoredMissingCommand,
-    };
-    classify_request(&request, queue_available, active, caps, now_seconds)
-}
-
-/// Classify an already decoded ordinary bus request.
-pub fn classify_request(
-    request: &BusTaskRequest,
-    queue_available: bool,
-    active: Option<ActiveTaskSnapshot>,
-    caps: &impl CapResolver,
-    now_seconds: u64,
-) -> RequestDisposition {
-    if !queue_available {
-        return RequestDisposition::IgnoredQueueUnavailable;
-    }
-    let Some(active) = active else {
-        return RequestDisposition::Dispatch;
-    };
-
-    let cmd = request.cmd.as_wire();
-    if request.queue_if_active_cmd_differs
-        && active
-            .cmd
-            .as_ref()
-            .is_some_and(|active_cmd| journal_alias_form(active_cmd) != journal_alias_form(cmd))
-    {
-        return RequestDisposition::QueueDespiteActive;
-    }
-
-    let runtime = active
-        .started_at
-        .map(|started| now_seconds.saturating_sub(started))
-        .unwrap_or(0);
-    let cap = caps.cap_for(&request.cmd.partition());
-    let reason = if Duration::from_secs(runtime) > cap.saturating_mul(2) {
-        RefusalReason::Wedged
-    } else {
-        RefusalReason::StillRunning
-    };
-    RequestDisposition::Refused(TaskRefusal {
-        reason,
-        reference: request.reference.clone(),
-        active_reference: active.reference,
-        cmd: cmd.to_vec(),
-        scheduler_name: request.scheduler_name.clone(),
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -344,45 +248,5 @@ mod tests {
                 .daily_catchup_provenance
                 .is_none()
         );
-    }
-
-    #[test]
-    fn canonical_and_alias_forms_are_equivalent_for_queue_if_active_cmd_differs() {
-        use super::{
-            ActiveTaskSnapshot, RefusalReason, RequestDisposition, TaskRefusal, classify_request,
-        };
-        use crate::cap::DefaultCapResolver;
-
-        let wire: WireTaskRequest = serde_json::from_value(json!({
-            "cmd": ["solstone", "journal", "think", "--day", "20260807"],
-            "queue_if_active_cmd_differs": true,
-            "reference": "ref-inbound",
-        }))
-        .expect("wire request");
-        let request = BusTaskRequest::decode(wire, "fallback").expect("decoded request");
-
-        let active = ActiveTaskSnapshot {
-            reference: "ref-active".to_owned(),
-            cmd: Some(vec![
-                "journal".to_owned(),
-                "think".to_owned(),
-                "--day".to_owned(),
-                "20260807".to_owned(),
-            ]),
-            started_at: Some(100),
-        };
-
-        let caps = DefaultCapResolver::default();
-        let disposition = classify_request(&request, true, Some(active), &caps, 100);
-
-        // They are equivalent under the alias fold, so it does NOT return QueueDespiteActive
-        assert_ne!(disposition, RequestDisposition::QueueDespiteActive);
-        assert!(matches!(
-            disposition,
-            RequestDisposition::Refused(TaskRefusal {
-                reason: RefusalReason::StillRunning,
-                ..
-            })
-        ));
     }
 }
