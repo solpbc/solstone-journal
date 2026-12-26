@@ -616,6 +616,8 @@ journal.cli.backup.step.check.storage = ストレージや認証情報が変更�
 
 journal.cli.backup.step.find.storage = バケットとフォルダがまだそこにあることを確認してください。移動した場合は、ジャーナルで「保存先を変更」を選んでください。なくなっている場合は、新しくセットアップする前にサポートにお問い合わせください。
 
+journal.cli.backup.step.guide = バックアップがうまくいかないとき: { $guide_link }
+
 journal.cli.backup.step.if.this.stays = この状態が続く場合は、サポートにお問い合わせください。
 
 journal.cli.backup.step.link.again = ジャーナルで「バックアップをセットアップ」を選んで、もう一度リンクしてください。sol pbcが以前のコピーをもう保持していない場合、新しいバックアップが始まります。再びリンクが拒否される場合は、サポートにお問い合わせください。

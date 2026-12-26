@@ -3085,6 +3085,8 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] それ以外のものは一緒に削除されません。
 }
 
+journal.window.home.originals.row.preview = この場面を見る
+
 journal.window.home.originals.row.says.described = 説明: { $words }
 
 journal.window.home.originals.row.says.heard = 発話: 「{ $words }」

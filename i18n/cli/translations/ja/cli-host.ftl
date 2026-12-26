@@ -28,7 +28,7 @@ journal.cli.check.gpu.nvidia.unknown = NVIDIA GPUを検出しましたが、メ�
 
 journal.cli.check.gpu.readiness.unknown = GPUの準備状況を判定できませんでした: { $error }
 
-journal.cli.check.gpu.render.permission = { $path }の下にGPUレンダーノードがありますが、現在のユーザーは開けません。`{ $repair }`でrenderグループに追加し、ログアウトしてもう一度ログインしてから、もう一度`{ $command }`を実行してください
+journal.cli.check.gpu.render.permission = { $path }の下にGPUレンダーノードがありますが、お使いのアカウントでは開けません。`{ $repair }`でrenderグループに追加し、コンピューターを再起動してから、もう一度`{ $command }`を実行してください
 
 journal.cli.check.gpu.unified = { $gb } GBのNVIDIA GPU (ユニファイドメモリ)
 

@@ -102,6 +102,8 @@ journal.window.agents.activity.entry.used = { $agent_name }が{ $tool_name }を�
 
 journal.window.agents.activity.entry.used.with.key = { $agent_name }{ $agent_key }が{ $tool_name }を使いました
 
+journal.window.agents.activity.filters.waiting = これらの選択はまだ適用されていません。
+
 journal.window.agents.activity.item.entity = エンティティ: { $name }
 
 journal.window.agents.activity.item.facet = 分野: { $name }
@@ -319,6 +321,8 @@ journal.window.agents.activity.tool.save.memory = エージェントのメモ保
 journal.window.agents.activity.tool.search = ジャーナル検索
 
 journal.window.agents.activity.tool.suggest.correction = 修正の提案
+
+journal.window.agents.agent.gone = そのエージェントはもう接続されていません。
 
 journal.window.agents.button.label.apply = 適用
 
@@ -1840,7 +1844,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = 保存先に�
 
 journal.window.backup.copy.destination.edit.saved.credentials = 保存しました。新しい認証情報でバックアップを開けます。
 
-journal.window.backup.copy.destination.edit.saved.existing = 保存しました。そこにすでにジャーナルが開けるバックアップがあるため、それを使います。
+journal.window.backup.copy.destination.edit.saved.existing = 保存しました。その保存先にすでにあるバックアップ用ストレージをジャーナルが開けるため、それを使います。保存の際に、そこに完全なコピーがあるかどうかは確認しないため、ほかのコピーがある場合は残しておいてください。
 
 journal.window.backup.copy.destination.edit.saved.new = 保存しました。そこにはまだバックアップがなかったため、ジャーナルが新しくセットアップしました。
 
@@ -2859,6 +2863,8 @@ journal.window.backup.status.last.attempt.completed.next.due = { $state ->
     [passed] 最後のバックアップ完了: { $completed_at }。次のバックアップ予定は{ $due_at }でしたが、まだ完了していません。
    *[ahead] 最後のバックアップ完了: { $completed_at }。次のバックアップ予定: { $due_at }。
 }
+
+journal.window.backup.status.link.failing.guide = バックアップがうまくいかないとき
 
 journal.window.backup.status.no.message = これにはエラーメッセージが保存されていません。
 

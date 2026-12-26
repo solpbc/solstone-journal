@@ -2706,7 +2706,7 @@ journal.window.network.success.verify.note.this.computer = solstoneアプリが�
 
 journal.window.network.text.loading.network = ネットワークを読み込んでいます…
 
-journal.window.network.this.computer.app.finds = このコンピューター上のsolstoneアプリがまだペアリングされていない場合、アプリがジャーナルを自動で見つけられます。アプリを開き、「ジャーナルに接続」を選んでください。代わりにリンクを使うには:
+journal.window.network.this.computer.app.finds = このコンピューター上のsolstoneアプリがまだペアリングされていない場合は、アプリを開き、「ジャーナルをすでに持っています」または「接続」が表示されたら、それを選んでください。アプリがこのコンピューター上でジャーナルを見つけた場合は、「ジャーナルに接続」を選んでください。代わりにリンクを使うには:
 
 journal.window.network.this.computer.step.one = 下のペアリングリンクをコピーし、このコンピューターのブラウザで開きます
 

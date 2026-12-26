@@ -1506,6 +1506,8 @@ journal.window.settings.logs.preview.retention.compacted.count = { $quantity ->
    *[other] 保持ログ{ $lines }行が圧縮される予定です（{ $bytes } B）。
 }
 
+journal.window.settings.logs.response.unreadable = これらの操作ログを読み取れませんでした。
+
 journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
    *[other] 動作ログファイル{ $files }個と{ $directory_quantity ->
        *[other] キャッシュディレクトリ{ $directories }個
@@ -3526,14 +3528,14 @@ journal.window.settings.transcribe.language.name.th = タイ語
 
 journal.window.settings.transcribe.language.name.zh.hans = 中国語（簡体字）
 
-journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。中国語、ヒンディー語、タイ語、テルグ語、ミャンマー語などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
+journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。中国語、ヒンディー語、タイ語、テルグ語、ミャンマー語などの言語への完全対応も進めています。それまでは、対応していない言語の発話には読める文字起こしがありません。
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。{ $working_on_languages }などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
+   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。{ $working_on_languages }などの言語への完全対応も進めています。それまでは、対応していない言語の発話には読める文字起こしがありません。
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。ほかの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
+   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。ほかの言語への完全対応も進めています。それまでは、対応していない言語の発話には読める文字起こしがありません。
 }
 
 journal.window.settings.transcribe.languages.detail.list = イタリア語、ウクライナ語、英語、エストニア語、オランダ語、ギリシャ語、クロアチア語、スウェーデン語、スペイン語、スロバキア語、スロベニア語、チェコ語、デンマーク語、ドイツ語、ハンガリー語、フィンランド語、フランス語、ブルガリア語、ポーランド語、ポルトガル語、マルタ語、ラトビア語、リトアニア語、ルーマニア語、ロシア語。

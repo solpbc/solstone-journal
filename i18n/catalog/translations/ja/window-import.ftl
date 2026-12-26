@@ -446,6 +446,8 @@ journal.window.body.grid.source.oura.strava = { $date } · { $slot1 }と{ $slot2
 
 journal.window.body.grid.source.strava = { $date } · { $slot1 }
 
+journal.window.body.hide.copy.check = 確認
+
 journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = しま模様の日は非表示にした日です。
 
 journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = この日を非表示にできませんでした。変更はありません。
@@ -459,6 +461,10 @@ journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = データ�
 journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 検索とアクティビティ画面から除外され、接続されたエージェントもアクセスできません。この日に始まる夜のデータも、日付が変わったあとの分まで一緒に非表示になります。
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = この日を再表示
+
+journal.window.body.hide.copy.no.answer.hide.day = { $day }のからだのデータは、すでに非表示になっている可能性があります。
+
+journal.window.body.hide.copy.no.answer.unhide.day = { $day }のからだのデータは、すでに再表示されている可能性があります。
 
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
@@ -475,6 +481,8 @@ journal.window.body.hide.copy.unhide.unhide = 再表示
 journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = 非表示にした日をジャーナルが読み取れないため、すべての日が表示されており、非表示または再表示ができません。読み取れるようになるまで、検索と接続されたエージェントはすべてのからだのデータを除外します。
 
 journal.window.body.hide.data.from.day = { $day }のからだのデータを非表示にする
+
+journal.window.body.hide.data.not.hidden = { $day }のからだのデータは非表示になっていません。
 
 journal.window.body.hide.data.receipt = { $day }のからだのデータを非表示にしました。
 

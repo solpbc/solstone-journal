@@ -96,6 +96,8 @@ journal.window.dashboard.lock.now = ロック
 
 journal.window.dashboard.lock.now.hint = 今すぐダッシュボードをロック
 
+journal.window.dashboard.lock.other = 応答したのは、自分のジャーナルではない可能性があります。開いていた内容は非表示になっており、失われてはいません。もう一度お試しください。それでもこの表示が出る場合は、「今日へ移動」を選んで、応答したジャーナルで最初から始めてください。
+
 journal.window.dashboard.lock.prompt = ジャーナルのPINを入力してください
 
 journal.window.dashboard.lock.recover = ジャーナルがあるデバイスで、journalアプリの「ダッシュボードのPINを削除」を選んでください。ジャーナルがコンピューター上にある場合は、そこでこのコマンドを実行できます。
@@ -105,6 +107,8 @@ journal.window.dashboard.lock.retry = 再試行
 journal.window.dashboard.lock.retry.detail = ジャーナルへの接続を確認してから、もう一度お試しください。
 
 journal.window.dashboard.lock.unavailable = ジャーナルに接続できません
+
+journal.window.dashboard.lock.unsure = これが自分のジャーナルかどうか判別できません
 
 journal.window.dashboard.lock.wait = 入力ミスが多すぎます。しばらく待ってから、もう一度お試しください。
 
