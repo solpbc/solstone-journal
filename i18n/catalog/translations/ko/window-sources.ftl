@@ -6,7 +6,7 @@ journal.setup.downloads.complete = 준비됨
 
 journal.setup.downloads.error = 다운로드하지 못했습니다. 다시 시도하세요.
 
-journal.setup.downloads.idle = 시작 안 됨
+journal.setup.downloads.idle = 시작되지 않음
 
 journal.setup.downloads.progress = 다운로드 중…
 
@@ -682,7 +682,7 @@ journal.window.sources.discovery.device.active = 사용 중인 기기: { $device
 
 journal.window.sources.discovery.drop.action = 파일 놓기
 
-journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, 오디오 또는 이미지.
+journal.window.sources.discovery.drop.desc = Day One, Google 테이크아웃, ChatGPT, PDF, 오디오 또는 이미지.
 
 journal.window.sources.discovery.drop.title = 파일을 놓거나 텍스트 붙여넣기
 
@@ -708,7 +708,7 @@ journal.window.sources.discovery.lede = 저널 동기화를 연결하거나, 파
 
 journal.window.sources.discovery.load.failed = 지금은 전체 소스 목록을 불러오지 못했습니다.
 
-journal.window.sources.discovery.reset = 모두 표시
+journal.window.sources.discovery.reset = 모두 보기
 
 journal.window.sources.discovery.search.aria = 추가할 소스 검색
 
@@ -1833,7 +1833,7 @@ journal.window.sources.folders.photos.estimate.zero.thoughts = 밀린 생각 0�
 
 journal.window.sources.folders.photos.export.generic = 이 폴더는 내보낸 사진 보관함인 것 같습니다. 여기의 사진은 일반 폴더 사진으로 처리하며, 날짜나 캡션을 알아내기 위해 내보내기 사이드카 파일을 읽지 않습니다.
 
-journal.window.sources.folders.photos.export.takeout = 이 폴더는 Google Takeout 내보내기인 것 같습니다. 여기의 사진은 일반 폴더 사진으로 처리하며, 날짜나 캡션을 알아내기 위해 사이드카 JSON 파일을 읽지 않습니다.
+journal.window.sources.folders.photos.export.takeout = 이 폴더는 Google 테이크아웃 내보내기인 것 같습니다. 여기의 사진은 일반 폴더 사진으로 처리하며, 날짜나 캡션을 알아내기 위해 사이드카 JSON 파일을 읽지 않습니다.
 
 journal.window.sources.folders.photos.fact.chosen = 선택됨
 
@@ -1883,7 +1883,7 @@ journal.window.sources.folders.photos.kind.heading = 어떤 종류의 폴더입�
 
 journal.window.sources.folders.photos.kind.intro = 출처가 분명하지 않은 사진을 내 저널이 얼마나 신중하게 다룰지 정합니다.
 
-journal.window.sources.folders.photos.kind.mixed.desc = 사진과 함께 문서, 다운로드한 파일, 공유 파일이 들어 있습니다. 기기의 카메라 폴더에 있는 촬영 날짜가 있는 사진과, 직접 표시한 촬영 날짜가 있는 사진은 자동으로 들어옵니다. 표시하지 않은 다른 사진은 프로필 사진 추천이 켜져 있고 어떤 순간 가까이에서 내 저널이 알아보는 사람이 나온 경우가 아니면 제외됩니다.
+journal.window.sources.folders.photos.kind.mixed.desc = 사진과 함께 문서, 다운로드한 파일, 공유 파일이 들어 있습니다. 기기의 카메라 폴더에 있는 촬영 날짜가 있는 사진과, 직접 표시한 촬영 날짜가 있는 사진은 자동으로 들어옵니다. 표시하지 않은 다른 사진은 프로필 사진 제안이 켜져 있고 어떤 순간 가까이에서 내 저널이 알아보는 사람이 나온 경우가 아니면 제외됩니다.
 
 journal.window.sources.folders.photos.kind.mixed.title = 혼합 폴더
 
@@ -2517,7 +2517,7 @@ journal.window.sources.photos.choose.range.helper.mac = 시작한 뒤에는 mac�
 
 journal.window.sources.photos.choose.range.none.count = 이전 사진 0장
 
-journal.window.sources.photos.choose.rules = 내 저널은 내가 찍은 사진, 내가 표시한 사진(즐겨찾기, 편집한 사진, 직접 만든 앨범 등)을 고르며, 프로필 사진 추천이 켜져 있으면 내 순간과 가까운 때에 다른 사람이 찍은 사진 중 내 저널이 회의에서 알아본 사람이 나온 사진도 고릅니다. 원본은 사진 보관함에 남으며, 내 저널은 선택한 범위에서 작은 사본만 요청합니다.
+journal.window.sources.photos.choose.rules = 내 저널은 내가 찍은 사진, 내가 표시한 사진(즐겨찾기, 편집한 사진, 직접 만든 앨범 등)을 고르며, 프로필 사진 제안이 켜져 있으면 내 순간과 가까운 때에 다른 사람이 찍은 사진 중 내 저널이 회의에서 알아본 사람이 나온 사진도 고릅니다. 원본은 사진 보관함에 남으며, 내 저널은 선택한 범위에서 작은 사본만 요청합니다.
 
 journal.window.sources.photos.choose.rules.imports = 카메라나 메모리 카드에서 가져온 사진은 내가 표시하면 들어옵니다(즐겨찾기, 편집, 직접 만든 앨범 등).
 
@@ -3059,7 +3059,7 @@ journal.window.tiles.action.remove = 제거
 
 journal.window.tiles.action.retry = 다시 시도
 
-journal.window.tiles.action.unpin.aria = solstone 앱의 홈에서 { $name } 타일 제거
+journal.window.tiles.action.unpin.aria = solstone 앱의 홈에서 { $name } 타일 고정 해제
 
 journal.window.tiles.action.update.file = 파일로 업데이트
 

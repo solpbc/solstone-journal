@@ -146,7 +146,7 @@ journal.window.settings.button.label.add.custom.activity = + 맞춤 활동 추�
 
 journal.window.settings.button.label.add.variant2 = 추가
 
-journal.window.settings.button.label.appearance = 화면 표시
+journal.window.settings.button.label.appearance = 화면 모드
 
 journal.window.settings.button.label.apply = 적용
 
@@ -588,7 +588,7 @@ journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.tras
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = 아직 내 저널에 있습니다.
 
-journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = 휴지통으로 이동
+journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = 휴지통으로 옮기기
 
 journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.this = 이 이름으로 새로 만드는 패싯이 해당 구간을 담게 됩니다.
 
@@ -1155,7 +1155,7 @@ journal.window.settings.garmin.facts.days.and.workouts = { $days_text }, { $work
 journal.window.settings.garmin.facts.expires.label = 키 만료
 
 journal.window.settings.garmin.facts.workouts = { $quantity ->
-       *[other] 운동 { $workouts }개
+       *[other] 운동 { $workouts }회
     }
 
 journal.window.settings.garmin.guide.intro = { $garmin }에서는 계정당 하나의 활성 Personal API 키만 만들 수 있습니다. 다른 곳에서 새 키를 만들면 여기 있는 키가 작동을 멈춥니다. { $garmin }에서는 키를 한 번만 보여 주며, 키는 30일, 90일, 180일 또는 1년 후에 만료됩니다.
@@ -1242,7 +1242,7 @@ journal.window.settings.garmin.runs.modal.shared = { $quantity ->
 
 journal.window.settings.garmin.runs.modal.title = 이 동기화 실행을 휴지통으로 옮기시겠습니까?
 
-journal.window.settings.garmin.runs.move.to.trash = 휴지통으로 이동
+journal.window.settings.garmin.runs.move.to.trash = 휴지통으로 옮기기
 
 journal.window.settings.garmin.runs.note = 각 행은 { $garmin } 데이터를 추가하거나 업데이트한 동기화 실행 1회입니다. 실행을 휴지통으로 옮기면 그 실행이 단독으로 가져온 항목만 제거됩니다.
 
@@ -1292,7 +1292,7 @@ journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
 
 journal.window.settings.granola.disconnected.reconnect = 최신 상태로 유지하려면 다시 연결하세요. 중복으로 들어오는 항목은 없습니다.
 
-journal.window.settings.granola.disconnected.status = 연결 끊김.
+journal.window.settings.granola.disconnected.status = 연결이 끊겼습니다.
 
 journal.window.settings.granola.guide.connectors = API 아래에서 { $connectors } 항목을 선택한 다음 { $personal_keys } 항목을 선택하세요.
 
@@ -1382,7 +1382,7 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = 설정 구성을 사용 중입니다
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 사용 중이라 해당 설정을 저장하지 못했습니다. 잠시 후에 다시 시도하세요.
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 설정이 사용 중이어서 지금은 저장하지 못했습니다. 잠시 후 다시 시도하세요.
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = 문제가 발생했습니다. 다시 시도하고, 계속되면 상태를 확인하세요.
 
@@ -1392,9 +1392,9 @@ journal.window.settings.http.facet.not.found.facet.not.found = 패싯을 찾지 
 
 journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = 해당 패싯은 내 저널에 없습니다.
 
-journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = 값 하나가 잘못되어 해당 설정을 저장하지 못했습니다.
+journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = 값 하나가 잘못되어 그 설정을 저장하지 못했습니다.
 
-journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = 그 값 중 하나를 사용할 수 없었습니다.
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = 그 값 중 하나를 사용하지 못했습니다.
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = 먼저 다른 패싯의 일시 중지를 해제하거나 새 패싯을 추가한 다음 다시 시도하세요
 
@@ -1402,7 +1402,7 @@ journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one 
 
 journal.window.settings.http.missing.request.body.no.data.provided = 제공된 데이터가 없습니다
 
-journal.window.settings.http.missing.request.body.that.request.had.no.data.in = 해당 요청에 데이터가 없었습니다.
+journal.window.settings.http.missing.request.body.that.request.had.no.data.in = 그 요청에 데이터가 없었습니다.
 
 journal.window.settings.http.missing.required.field.a.required.field.is.missing = 필수 입력란이 비어 있습니다.
 
@@ -1778,7 +1778,7 @@ journal.window.settings.pin.wrong = 현재 PIN과 일치하지 않습니다.
 
 journal.window.settings.pin.zero = 즉시
 
-journal.window.settings.plaud.action.finish = 로그인 완료
+journal.window.settings.plaud.action.finish = 로그인 마치기
 
 journal.window.settings.plaud.action.open.again = { $provider } 로그인 다시 열기
 
@@ -2777,7 +2777,7 @@ journal.window.settings.removal.history.group.unknown.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.workout.count = { $quantity ->
-       *[other] 운동 { $count }개
+       *[other] 운동 { $count }회
     }
 
 journal.window.settings.removal.history.imported.day = 가져온 날짜: { $imported_day }
@@ -2822,11 +2822,11 @@ journal.window.settings.removal.kind.workout.workout = 운동
 
 journal.window.settings.removal.response.action.failure = 내 저널이 이 작업을 마치지 못했습니다. 휴지통을 새로 고쳐 확인하세요.
 
-journal.window.settings.removal.response.busy = 이미 복원하거나 영구 삭제하고 있는 항목입니다
+journal.window.settings.removal.response.busy = 그 항목은 이미 복원되거나 영구 삭제되는 중입니다
 
-journal.window.settings.removal.response.finishing = 휴지통에 있으며 정리 작업을 마무리합니다
+journal.window.settings.removal.response.finishing = 휴지통에 있으며, 휴지통이 나머지 정리를 마무리합니다
 
-journal.window.settings.removal.response.gone = 더 이상 휴지통에 없는 항목입니다
+journal.window.settings.removal.response.gone = 그 항목은 더 이상 휴지통에 없습니다
 
 journal.window.settings.removal.response.missing = 내 저널에 해당{ $slot1 }{ $kind }{ $slot2 }항목이 없습니다
 
@@ -2930,7 +2930,7 @@ journal.window.settings.section.heading.add.a.facet = 패싯 추가
 
 journal.window.settings.section.heading.add.custom.activity = 맞춤 활동 추가
 
-journal.window.settings.section.heading.appearance = 화면 표시
+journal.window.settings.section.heading.appearance = 화면 모드
 
 journal.window.settings.section.heading.build.the.list = 검토할 원본 목록 만들기
 
@@ -3623,11 +3623,11 @@ journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
-       *[other] 이 작업 후에는 이어진 시간 { $count }개를 복원할 수 없습니다.
+       *[other] 이 작업 후에는 시간 범위 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
-       *[other] 이 작업 후에는 운동 { $count }개를 복원할 수 없습니다.
+       *[other] 이 작업 후에는 운동 { $count }회를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
@@ -3655,11 +3655,11 @@ journal.window.settings.trash.confirm.erase.segment.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.erase.stretch.count = { $quantity ->
-       *[other] 이어진 시간 { $count }개를 지금 영구 삭제하시겠습니까?
+       *[other] 시간 범위 { $count }개를 지금 영구 삭제하시겠습니까?
     }
 
 journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
-       *[other] 운동 { $count }개를 지금 영구 삭제하시겠습니까?
+       *[other] 운동 { $count }회를 지금 영구 삭제하시겠습니까?
     }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
@@ -3715,7 +3715,7 @@ journal.window.settings.trash.erase.segment.count = { $quantity ->
     }
 
 journal.window.settings.trash.erase.stretch.count = { $quantity ->
-       *[other] 내 저널에서 이어진 시간 { $count }개를 영구 삭제했습니다.
+       *[other] 내 저널에서 시간 범위 { $count }개를 영구 삭제했습니다.
     }
 
 journal.window.settings.trash.erase.when = { $when ->
@@ -3725,7 +3725,7 @@ journal.window.settings.trash.erase.when = { $when ->
     }
 
 journal.window.settings.trash.erase.workout.count = { $quantity ->
-       *[other] 내 저널에서 운동 { $count }개를 영구 삭제했습니다.
+       *[other] 내 저널에서 운동 { $count }회를 영구 삭제했습니다.
     }
 
 journal.window.settings.trash.kind.label.entity.entity = 개체
@@ -3756,7 +3756,7 @@ journal.window.settings.trash.kind.label.segment.segment = 구간
 
 journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = 내 저널이 목소리에 대해 보관하는 항목
 
-journal.window.settings.trash.kind.label.stretch.stretch.of.time = 이어진 시간
+journal.window.settings.trash.kind.label.stretch.stretch.of.time = 시간 범위
 
 journal.window.settings.trash.kind.label.workout.workout = 운동
 
@@ -3813,11 +3813,11 @@ journal.window.settings.trash.recover.segment.count = { $quantity ->
     }
 
 journal.window.settings.trash.recover.stretch.count = { $quantity ->
-       *[other] 이어진 시간 { $count }개를 복원했습니다.
+       *[other] 시간 범위 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.workout.count = { $quantity ->
-       *[other] 운동 { $count }개를 복원했습니다.
+       *[other] 운동 { $count }회를 복원했습니다.
     }
 
 journal.window.settings.trash.refusal.facets.named = 먼저 휴지통에서 { $facet_name } 패싯을 복원한 다음 이 항목을 복원하세요.
@@ -4280,7 +4280,7 @@ journal.window.settings.visible.text.you.can.change.both.later = 두 항목 모�
 
 journal.window.settings.visible.text.your.browser.your.programs.and.the = 브라우저, 프로그램, 연결된 에이전트는 계속 작동합니다. 서비스로, 다른 계정으로, 또는 WSL 안에서 실행되는 프로그램은 내 저널에 연결할 수 없습니다.
 
-journal.window.settings.visible.text.your.choice.could.not.be.saved = 선택을 저장하지 못했습니다. 다시 시도하세요.
+journal.window.settings.visible.text.your.choice.could.not.be.saved = 선택한 내용을 저장하지 못했습니다. 다시 시도하세요.
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = 법적 성명 또는 공식 이름
 

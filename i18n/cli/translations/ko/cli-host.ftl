@@ -1140,7 +1140,7 @@ journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downlo
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = parakeet 설정: 필수 파일 다운로드 중 { $percent }% ({ $received } / { $total } MB)
 
-journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = parakeet 음성 모델 준비 중: { $model_name }
+journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = parakeet 음성 인식 모델 준비 중: { $model_name }
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = { $literal_1 } 확인 실패: { $path } 경로에 모델이 없습니다
 
@@ -1148,7 +1148,7 @@ journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = 
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = { $literal_1 } 확인 실패: { $path } 경로의 { $name } 파일이 실행 가능하지 않습니다
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } 확인 실패: 음성 모델의 설치 기록이 없거나 읽을 수 없거나 { $path } 파일과 일치하지 않습니다. 복구하려면 `{ $install_command }` 명령을 실행하세요.
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } 확인 실패: 음성 인식 모델의 설치 기록이 없거나 읽을 수 없거나 { $path } 파일과 일치하지 않습니다. 복구하려면 `{ $install_command }` 명령을 실행하세요.
 
 journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing = parakeet 모델 경로 없음
 
@@ -1202,11 +1202,11 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.and = �
 
 journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = 로컬 생각은 { $literal_2 }에서 모델({ $literal_3 })을 다운로드합니다. { $literal_4 } 런타임은 저널에 포함되어 있습니다. { $literal_1 } 파일을 참조하세요.
 
-journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } 및 음성 모델은 windows에서 저널에 포함되어 있어 설치할 항목이 없습니다. { $literal_1 } 파일을 참조하세요.
+journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } 및 음성 인식 모델은 windows에서 저널에 포함되어 있어 설치할 항목이 없습니다. { $literal_1 } 파일을 참조하세요.
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } 엔진은 mac에서 실행할 수 없습니다. mac에서는 대신 { $literal_2 } 모델로 전사합니다.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } 엔진은 저널에 포함되어 있습니다. 실행하기 전에 내 저널이 { $literal_2 }에서 음성 모델({ $literal_4 })을 이 저널의 제공업체 캐시로 가져옵니다. { $literal_1 } 파일을 참조하세요.
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } 엔진은 저널에 포함되어 있습니다. 실행하기 전에 내 저널이 { $literal_2 }에서 음성 인식 모델({ $literal_4 })을 이 저널의 제공업체 캐시로 가져옵니다. { $literal_1 } 파일을 참조하세요.
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }제공업체 런타임을 설치하거나 다시 시도합니다.{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }설치할 제공업체: '{ $literal }' 또는 '{ $literal_7 }'.{ $line_break }{ $line_break }옵션:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }이 도움말 메시지를 표시하고 종료{ $line_break }
 
@@ -1612,7 +1612,7 @@ journal.cli.host.open.mint.response.from.could.not.be = 내 저널의 응답을 
 
 journal.cli.host.open.run.browser.could.not.be.opened = 여기에서 브라우저를 열지 못했습니다. { $literal_1 } 옵션을 붙여 이 명령을 다시 실행하고 출력된 링크를 1분 안에 여세요.
 
-journal.cli.host.open.run.open.it.from.another.computer = 다른 컴퓨터에서 열려면 먼저 { $literal_1 } 연결을 통해 저널 포트를 전달하고 해당 터미널을 열어 두세요:
+journal.cli.host.open.run.open.it.from.another.computer = 다른 컴퓨터에서 열려면 먼저 { $literal_1 } 연결을 통해 저널 포트를 포워딩하고 해당 터미널을 열어 두세요:
 
 journal.cli.host.open.run.open.url.path = 내 저널 열기: { $url }{ $path }
 
@@ -2110,7 +2110,7 @@ journal.cli.host.service.unrecognized.systemd.active.substate.pair = 인식할 �
 
 journal.cli.host.service.unsafe.service.directory = 안전하지 않은 서비스 디렉터리: { $path }
 
-journal.cli.host.service.usage = 사용법: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $spaces_2 }(기본값: 5015, { $term } 전용){ $line_break }{ $spaces_7 }{ $syntax_7 }{ $spaces_2 }(다시 시작. 설치되어 있지 않으면 { $flag } 무시){ $line_break }{ $spaces_7 }{ $syntax_9 }{ $spaces_29 }(시작 + 상태. 서비스가 설치되어 있어야 함){ $line_break }{ $spaces_7 }{ $syntax_11 }{ $spaces_27 }(중지){ $line_break }
+journal.cli.host.service.usage = 사용법: { $syntax }{ $line_break }{ $spaces_7 } { $syntax_4 }{ $spaces_2 }(기본값: 5015, { $term } 전용){ $line_break }{ $spaces_7 } { $syntax_7 }{ $spaces_2 }(다시 시작. 설치되어 있지 않으면 { $flag } 무시){ $line_break }{ $spaces_7 } { $syntax_9 }{ $spaces_29 }(시작 + 상태. 서비스가 설치되어 있어야 함){ $line_break }{ $spaces_7 } { $syntax_11 }{ $spaces_27 }(중지){ $line_break }
 
 journal.cli.host.service.windows.only = 이 서비스 명령은 Windows에서만 사용할 수 있습니다
 

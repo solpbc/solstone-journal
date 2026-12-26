@@ -1035,7 +1035,7 @@ journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = 이 개체들은 지금 내 저널에서 사라지며 복원할 수 없습니다.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = 이 개체들은 지금 내 저널에서 휴지통으로 이동하며 대기한 뒤 영구 삭제됩니다. 그전까지 각각 복원할 수 있습니다.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = 이 개체들은 지금 내 저널에서 휴지통으로 이동해 대기한 뒤 영구 삭제됩니다. 그전까지 각각 복원할 수 있습니다.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = 내 저널이 개체 기록을 업데이트하지 못했습니다. 옮긴 것은 없습니다.
 
@@ -1946,7 +1946,7 @@ journal.window.entities.tooltip.entity.type = 유형: { $entity_type }
 
 journal.window.entities.tooltip.facet.name = 패싯: { $facet_name }
 
-journal.window.entities.tooltip.has.voiceprint = 성문 있음
+journal.window.entities.tooltip.has.voiceprint = 목소리 지문 있음
 
 journal.window.entities.tooltip.last.mentioned.full.day = 마지막 언급: { $day }
 
@@ -2086,7 +2086,7 @@ journal.window.entities.visible.text.failed.to.save.changes = 변경 사항을 �
 
 journal.window.entities.visible.text.found.by.ai.in.the.last = 지난 30일 동안 AI가 찾았습니다. 별표를 눌러 내 저널에 추가하세요
 
-journal.window.entities.visible.text.has.voiceprint = 성문 있음
+journal.window.entities.visible.text.has.voiceprint = 목소리 지문 있음
 
 journal.window.entities.visible.text.hidden = 숨겨짐
 
@@ -2309,7 +2309,7 @@ journal.window.network.delivery.adding = 지금 추가하는 중
 
 journal.window.network.delivery.checkin.never = 없음
 
-journal.window.network.delivery.connection.unavailable = 연결 정보 없음
+journal.window.network.delivery.connection.unavailable = 연결을 사용할 수 없음
 
 journal.window.network.delivery.earlier = 이전에 추가됨
 
@@ -2547,15 +2547,15 @@ journal.window.network.identity.id.label = 저널 ID
 
 journal.window.network.local.network.agents.closes.note = 에이전트 화면에서 그 기능을 끄면 네트워크의 기기에 닫힙니다.
 
-journal.window.network.local.network.agents.note = "네트워크의 에이전트"가 켜져 있는 동안 내 저널은 네트워크의 기기에 계속 열려 있습니다.
+journal.window.network.local.network.agents.note = "네트워크의 에이전트"가 켜져 있는 동안 내 저널은 내 네트워크의 기기에 계속 열려 있습니다.
 
 journal.window.network.local.network.agents.on = "네트워크의 에이전트"가 켜져 있는 동안 내 저널은 네트워크의 기기에 계속 열려 있습니다. 에이전트 화면에서 그 기능을 끄면 네트워크의 기기에 닫힙니다.
 
-journal.window.network.local.network.close.confirm = 네트워크의 기기에 내 저널을 닫으시겠습니까? 지금 네트워크로 연결되어 있는 기기는 모두 연결이 끊깁니다.
+journal.window.network.local.network.close.confirm = 내 저널을 내 네트워크의 기기에 닫으시겠습니까? 지금 내 네트워크를 통해 연결된 모든 기기의 연결이 끊깁니다.
 
-journal.window.network.local.network.close.cta = 네트워크의 기기에 닫기
+journal.window.network.local.network.close.cta = 내 네트워크의 기기에 닫기
 
-journal.window.network.local.network.failed = 네트워크의 기기에 내 저널을 열지 여부를 바꾸지 못했습니다. 다시 시도하세요.
+journal.window.network.local.network.failed = 내 저널을 내 네트워크의 기기에 열지 여부를 변경하지 못했습니다. 다시 시도하세요.
 
 journal.window.network.local.network.firewall.blocked = 네트워크의 기기가 내 저널에 연결하는 것을 windows가 차단하고 있습니다.
 
@@ -2565,9 +2565,9 @@ journal.window.network.local.network.firewall.note = windows가 묻지 않았는
 
 journal.window.network.local.network.not.reachable = 지금은 기기가 내 저널에 연결할 수 없습니다.
 
-journal.window.network.local.network.open = 네트워크의 기기에 열려 있음
+journal.window.network.local.network.open = 내 네트워크의 기기에 열려 있음
 
-journal.window.network.local.network.open.cta = 네트워크의 기기에 열기
+journal.window.network.local.network.open.cta = 내 네트워크의 기기에 열기
 
 journal.window.network.local.network.open.note = 같은 네트워크의 기기는 내 저널과 직접 페어링할 수 있습니다.
 
@@ -2577,7 +2577,7 @@ journal.window.network.local.network.paired.change.note = 로컬 네트워크 �
 
 journal.window.network.local.network.paired.closed.note = 비공개 네트워크가 켜져 있으면 기기는 이를 통해 페어링할 수 있습니다. 직접 페어링하려면 내 저널을 실행 중인 컴퓨터에서 로컬 네트워크 접근을 여세요.
 
-journal.window.network.local.network.this.pc = 네트워크의 기기에 닫혀 있음
+journal.window.network.local.network.this.pc = 내 네트워크의 기기에 닫혀 있음
 
 journal.window.network.local.network.this.pc.note = 이 컴퓨터의 solstone 앱은 "기기 페어링"에서 계속 페어링할 수 있으며, 비공개 네트워크가 켜지면 다른 기기도 페어링할 수 있습니다. 휴대전화나 다른 컴퓨터를 내 네트워크를 통해 페어링하려면 그 기기에 내 저널을 여세요.
 
@@ -2825,11 +2825,11 @@ journal.window.network.success.remove.label = 이 기기 페어링 해제
 
 journal.window.network.success.removed = 페어링을 해제했습니다. 다시 페어링할 때까지 그 기기는 내 저널에 연결할 수 없습니다.
 
-journal.window.network.success.verify.note = 그 기기에 이와 같은 표식이 표시되는지 확인한 다음 그 기기에서 답하세요. 직접 페어링하지 않았습니까?
+journal.window.network.success.verify.note = 그 기기에 이와 같은 표식이 표시되는지 확인한 다음, 그 기기에서 답하세요. 직접 페어링하지 않았습니까?
 
-journal.window.network.success.verify.note.anywhere = 그 기기에 이와 같은 표식이 표시되는지 확인한 다음 그 기기에서 답하세요. 그 기기는 어디서나 내 저널에 연결할 수 있습니다. 직접 페어링하지 않았습니까?
+journal.window.network.success.verify.note.anywhere = 그 기기에 이와 같은 표식이 표시되는지 확인한 다음, 그 기기에서 답하세요. 그 기기는 어디서나 내 저널에 연결할 수 있습니다. 직접 페어링하지 않았습니까?
 
-journal.window.network.success.verify.note.this.computer = solstone 앱이 물으면 이와 같은 표식이 표시되는지 확인한 다음 앱에서 답하세요. 직접 페어링하지 않았습니까?
+journal.window.network.success.verify.note.this.computer = solstone 앱이 물으면 이와 같은 표식이 표시되는지 확인한 다음, 그 앱에서 답하세요. 직접 페어링하지 않았습니까?
 
 journal.window.network.text.loading.network = 네트워크 화면을 불러오는 중…
 
@@ -3045,7 +3045,7 @@ journal.window.stored.body.summary.metric.daily.cardiovascular.age = 심혈관 �
 
 journal.window.stored.body.summary.metric.daily.readiness = 준비도
 
-journal.window.stored.body.summary.metric.daily.resilience = 회복 탄력성
+journal.window.stored.body.summary.metric.daily.resilience = 회복력
 
 journal.window.stored.body.summary.metric.daily.sleep = 수면 점수
 
@@ -3691,7 +3691,7 @@ journal.window.system.health.backlog.verdict.unclear.now = 지금 내 저널에 
 
 journal.window.system.health.index.behind.count =
     { $quantity ->
-       *[other] 내 저널의 변경 사항 { $count }건을 검색에 반영하는 중입니다.
+       *[other] 내 저널의 변경 사항 { $count }개를 검색에 반영하는 중입니다.
     }
 
 journal.window.system.health.index.building = 검색을 아직 만드는 중입니다.

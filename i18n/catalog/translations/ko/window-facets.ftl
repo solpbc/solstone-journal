@@ -8,7 +8,7 @@ journal.setup.cancel.changed = 설치 시도가 바뀌었습니다
 
 journal.setup.cancel.failed = 취소 실패
 
-journal.setup.cancel.identity = 설치 프로그램의 신원을 확인할 수 없습니다
+journal.setup.cancel.identity = 설치 프로그램의 식별 정보를 확인할 수 없습니다
 
 journal.setup.cancel.owner = 설치 프로그램의 소유 항목을 사용할 수 없습니다
 
@@ -1132,7 +1132,7 @@ journal.window.facets.awareness.response.error.message.that.part.of.your.journal
 
 journal.window.facets.awareness.response.error.message.that.request.didn.t.finish = 그 요청이 끝나지 않았습니다.
 
-journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = 해당 요청에 데이터가 없었습니다.
+journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = 그 요청에 데이터가 없었습니다.
 
 journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = 상황 인식 작업이 사용 중입니다.
 
@@ -2603,7 +2603,7 @@ journal.window.shared.api.request.failed = 제대로 되지 않았습니다. 잠
 
 journal.window.shared.api.request.failed.http = 요청을 처리하지 못했습니다(HTTP{ $slot1 }{ $http_status })
 
-journal.window.shared.api.window.explanation.couldn.t.finish.that.request = 그 요청을 끝내지 못했습니다.
+journal.window.shared.api.window.explanation.couldn.t.finish.that.request = 그 요청을 완료하지 못했습니다.
 
 journal.window.shared.app.disclosure.label.show.details = 세부 정보 보기
 
@@ -2852,7 +2852,7 @@ journal.window.shared.day.grid.calendar.year = { $year }년{ $slot1 }달력
 
 journal.window.shared.day.grid.cell.date.and.count = { $day_label }: { $quantity_label }
 
-journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, 롤업 대기 중
+journal.window.shared.day.grid.cell.date.and.pending.count = { $day_label }: { $quantity_label }, 집계 대기 중
 
 journal.window.shared.day.grid.range.cleared = 기간 선택 해제됨
 
@@ -2870,7 +2870,7 @@ journal.window.shared.day.grid.visible.text.none = 없음
 
 journal.window.shared.day.grid.visible.text.open = 열기 →
 
-journal.window.shared.day.grid.visible.text.pending.rollup = 롤업 대기 중
+journal.window.shared.day.grid.visible.text.pending.rollup = 집계 대기 중
 
 journal.window.shared.day.grid.visible.text.yes = 있음
 
@@ -3401,7 +3401,7 @@ journal.window.year.copy.switch.label.how.to.see.this.year = 이 연도를 보�
 
 journal.window.year.copy.threads.lede.each.row.is.a.place.or = 각 행은 내 저널이 찾은 장소나 이름이며, 날짜 수가 많은 순서로 나옵니다. 각 막대는 한 주이며, 그 주에 해당 장소나 이름이 나온 날의 수에 따라 색이 달라집니다.
 
-journal.window.year.copy.threads.threads = 이어지는 이야기
+journal.window.year.copy.threads.threads = 자주 나온 이름과 장소
 
 journal.window.year.copy.title.year = 연도
 

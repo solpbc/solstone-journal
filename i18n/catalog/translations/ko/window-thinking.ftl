@@ -8,7 +8,7 @@ journal.setup.installer.directory.unavailable = 설치 프로그램 디렉터리
 
 journal.setup.installer.exited = 진입 심사 전에 설치 프로그램이 종료됨({ $code })
 
-journal.setup.installer.identity.unavailable = 설치 프로그램 신원을 사용할 수 없음
+journal.setup.installer.identity.unavailable = 설치 프로그램 식별 정보를 사용할 수 없음
 
 journal.setup.installer.job.authority = 설치 프로그램 Job 권한 주체를 사용할 수 없음
 
@@ -16,9 +16,9 @@ journal.setup.installer.job.cleanup = 설치 프로그램 Job 정리 실패: { $
 
 journal.setup.installer.lease.busy = 설치 잠금이 사용 중입니다
 
-journal.setup.installer.process.identity.invalid = 설치 프로그램 프로세스 신원이 잘못됨
+journal.setup.installer.process.identity.invalid = 설치 프로그램 프로세스 식별 정보가 잘못됨
 
-journal.setup.installer.process.identity.unavailable = 설치 프로그램 프로세스 신원을 사용할 수 없음
+journal.setup.installer.process.identity.unavailable = 설치 프로그램 프로세스 식별 정보를 사용할 수 없음
 
 journal.setup.installer.process.observation.unavailable = 설치 프로그램 프로세스 관찰값을 사용할 수 없음
 
@@ -679,7 +679,7 @@ journal.window.speakers.copy.owner.teach.loading = 알려 줄 수 있는 발언�
 
 journal.window.speakers.copy.owner.teach.mine.label = 본인입니다
 
-journal.window.speakers.copy.owner.teach.not.me.label = 본인이 아닙니다
+journal.window.speakers.copy.owner.teach.not.me.label = 나 아님
 
 journal.window.speakers.copy.owner.teach.not.me.response = 확인했습니다. 다음으로 넘어갑니다
 
@@ -1261,7 +1261,7 @@ journal.window.speakers.visible.text.no.sentences.match.this.filter = 이 필터
 
 journal.window.speakers.visible.text.not.yet.identified = 아직 식별되지 않음
 
-journal.window.speakers.visible.text.owner.voiceprint = 소유자 성문
+journal.window.speakers.visible.text.owner.voiceprint = 소유자 목소리 지문
 
 journal.window.speakers.visible.text.select.a.segment.from.the.list = 화자 지정을 검토하려면 목록에서 구간을 선택하세요
 
@@ -1511,7 +1511,7 @@ journal.window.stats.chart.inspection.label = 날짜
 
 journal.window.stats.chart.other = 기타
 
-journal.window.stats.day.state.unknown = 상태를 사용할 수 없음
+journal.window.stats.day.state.unknown = 상태를 확인할 수 없음
 
 journal.window.stats.empty.processing.link = { $heading_start }아직 통계가 없습니다. { $heading_end }{ $health_start }시스템 상태{ $health_end } 페이지에서 처리 상태를 확인하세요.
 
@@ -1577,7 +1577,7 @@ journal.window.stats.response.invalid.day.detail = 잘못된 날짜 형식
 
 journal.window.stats.response.invalid.day.error = 그 날짜를 사용하지 못했습니다.
 
-journal.window.stats.response.invalid.month.detail = 잘못된 월 형식, 필요한 형식: { $slot1 }
+journal.window.stats.response.invalid.month.detail = 잘못된 월 형식입니다. 예상 형식: { $slot1 }
 
 journal.window.stats.response.invalid.month.error = 그달을 사용하지 못했습니다.
 
@@ -1709,7 +1709,7 @@ journal.window.thinking.brain.age.m = { $age }분
 
 journal.window.thinking.brain.age.s = { $age }초
 
-journal.window.thinking.brain.cant.run.local = 내 저널의 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
+journal.window.thinking.brain.cant.run.local = 내 저널이 있는 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
 
 journal.window.thinking.brain.register.mismatch = 서비스의 측정값{ $slot1 }{ $register }{ $slot2 }항목이 공개된 값과 일치하지 않습니다
 
@@ -1817,11 +1817,11 @@ journal.window.thinking.confidential.attestation.checked = 기밀 컴퓨팅 준�
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
-journal.window.thinking.confidential.off.body.chatgpt.local.speech = 새로 하는 생각은 다시 내 ChatGPT 계정을 사용하고, 오디오 전사는 기기 내 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = 새로 하는 생각은 다시 내 ChatGPT 계정을 사용하고, 오디오 전사는 로컬 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.thinking.confidential.off.body.chatgpt.no.speech = 새로 하는 생각은 다시 내 ChatGPT 계정을 사용합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.chatgpt.pause.speech = 새로 하는 생각은 다시 내 ChatGPT 계정을 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 기기 내 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.chatgpt.pause.speech = 새로 하는 생각은 다시 내 ChatGPT 계정을 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 로컬 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.thinking.confidential.off.body.dynamic.chatgpt = 새로 하는 생각은 다시 내 ChatGPT 계정을 사용합니다. { $speech_clause } 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
@@ -1833,29 +1833,29 @@ journal.window.thinking.confidential.off.body.dynamic.local = 새로 하는 생�
 
 journal.window.thinking.confidential.off.body.dynamic.pause = 새로 하는 생각은 다른 생각 방식을 선택할 때까지 일시 중지됩니다. { $speech_clause } 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.endpoint.local.speech = 새로 하는 생각은 다시 맞춤 엔드포인트를 사용하고, 오디오 전사는 기기 내 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.endpoint.local.speech = 새로 하는 생각은 다시 맞춤 엔드포인트를 사용하고, 오디오 전사는 로컬 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.thinking.confidential.off.body.endpoint.no.speech = 새로 하는 생각은 다시 맞춤 엔드포인트를 사용합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.endpoint.pause.speech = 새로 하는 생각은 다시 맞춤 엔드포인트를 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 기기 내 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = 새로 하는 생각은 다시 맞춤 엔드포인트를 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 로컬 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.key.local.speech = 새로 하는 생각은 다시 내 { $provider } 키를 사용하고, 오디오 전사는 기기 내 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.key.local.speech = 새로 하는 생각은 다시 내 { $provider } 키를 사용하고, 오디오 전사는 로컬 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.thinking.confidential.off.body.key.no.speech = 새로 하는 생각은 다시 내 { $provider } 키를 사용합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.key.pause.speech = 새로 하는 생각은 다시 내 { $provider } 키를 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 기기 내 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.key.pause.speech = 새로 하는 생각은 다시 내 { $provider } 키를 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 로컬 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.local.local.speech = 새로 하는 생각은 다시 로컬 모델을 사용하고, 오디오 전사는 기기 내 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.local.local.speech = 새로 하는 생각은 다시 로컬 모델을 사용하고, 오디오 전사는 로컬 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.thinking.confidential.off.body.local.no.speech = 새로 하는 생각은 다시 로컬 모델을 사용합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.local.pause.speech = 새로 하는 생각은 다시 로컬 모델을 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 기기 내 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.local.pause.speech = 새로 하는 생각은 다시 로컬 모델을 사용하고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 로컬 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.pause.local.speech = 새로 하는 생각은 다른 생각 방식을 선택할 때까지 일시 중지되고, 오디오 전사는 기기 내 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.pause.local.speech = 새로 하는 생각은 다른 생각 방식을 선택할 때까지 일시 중지되고, 오디오 전사는 로컬 음성 인식을 사용할 수 있으면 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.thinking.confidential.off.body.pause.no.speech = 새로 하는 생각은 다른 생각 방식을 선택할 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
-journal.window.thinking.confidential.off.body.pause.pause.speech = 새로 하는 생각은 모델을 선택하거나 기밀 컴퓨팅을 다시 켤 때까지 일시 중지되고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 기기 내 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.thinking.confidential.off.body.pause.pause.speech = 새로 하는 생각은 모델을 선택하거나 기밀 컴퓨팅을 다시 켤 때까지 일시 중지되고, 오디오 전사는 기밀 컴퓨팅이 다시 켜지거나 로컬 음성 인식을 사용할 수 있을 때까지 일시 중지됩니다. 이미 내 저널에 있는 것은 모두 그대로 남습니다. 여기서 꺼도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.thinking.confidential.off.confirm.action.endpoint = 끄고 맞춤 엔드포인트 사용
 
@@ -1903,7 +1903,7 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.language = { 
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = 오디오 전사는 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이 릴리스에서는 { $language } 전사를 사용할 수 없으므로, { $language } 음성의 전사문은 읽을 수 없게 됩니다.
 
-journal.window.thinking.confidential.off.speech.clause.will.download.model.only = 오디오 전사는 다시 내 저널이 있는 컴퓨터에서 처리합니다. 대기 중이거나 새로 들어오는 { $language } 녹음 파일을 위해, 그 컴퓨터가 약 { $model_size } 용량의 { $language } 모델 파일과 기기 내 음성 인식 보조 프로그램을 다운로드합니다.
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = 오디오 전사는 다시 내 저널이 있는 컴퓨터에서 처리합니다. 대기 중이거나 새로 들어오는 { $language } 녹음 파일을 위해, 그 컴퓨터가 약 { $model_size } 용량의 { $language } 모델 파일과 로컬 음성 인식 보조 프로그램을 다운로드합니다.
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = 오디오 전사는 다시 내 저널이 있는 컴퓨터에서 처리합니다. 대기 중이거나 새로 들어오는 { $language } 녹음 파일을 위해, 그 컴퓨터가 약 { $total_size } 용량의 { $language } 음성 인식 파일을 다운로드합니다.
 
@@ -2339,7 +2339,7 @@ journal.window.thinking.copy.your.journal.can.t.read.its = 내 저널이 ChatGPT
 
 journal.window.thinking.copy.your.journal.is.here.choose.how = 내 저널은 여기에 있습니다. 아래에서 처리 방식을 선택하세요.
 
-journal.window.thinking.copy.your.journal.must.verify.the.service = 무엇이든 전송하기 전에 내 저널이 서비스를 검증해야 합니다. 검증할 수 없으면 전송하지 않습니다.
+journal.window.thinking.copy.your.journal.must.verify.the.service = 내 저널이 서비스를 검증하기 전에는 아무것도 보내지 않습니다. 검증할 수 없으면 전송하지 않습니다.
 
 journal.window.thinking.copy.your.journal.needs.to.re.check = 내 저널이 전송하기 전에 서비스를 다시 확인해야 합니다.
 
@@ -2495,7 +2495,7 @@ journal.window.thinking.label.thinking.events = 생각 이벤트
 
 journal.window.thinking.label.tool.calls = 도구 호출
 
-journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 무엇이든 전송하기 전에 내 저널이 서비스를 검증해야 합니다. 검증할 수 없으면 전송하지 않습니다.
+journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = 내 저널이 서비스를 검증하기 전에는 아무것도 보내지 않습니다. 검증할 수 없으면 전송하지 않습니다.
 
 journal.window.thinking.lane.check.failed.keep.active = 로컬 설정을 확인하지 못했습니다. { $active_lane } 방식은 계속 사용할 수 있습니다.
 
@@ -2919,7 +2919,7 @@ journal.window.thinking.section.heading.thoughts.per.hour = 시간당 생각
 
 journal.window.thinking.section.heading.where.the.thinking.happens = 생각이 이루어지는 곳
 
-journal.window.thinking.section.heading.your.journal.s.computer.can.t = 내 저널의 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
+journal.window.thinking.section.heading.your.journal.s.computer.can.t = 내 저널이 있는 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
 
 journal.window.thinking.setup.spare.body = 여분의 데스크톱이나 항상 켜 두는 컴퓨터에서 내 저널을 실행하고, 이 컴퓨터에서 네트워크를 통해 연결할 수도 있습니다. 먼저 여기에서 설정을 마치거나, 대신 그 컴퓨터에 solstone을 직접 설치하세요.
 
@@ -3039,7 +3039,7 @@ journal.window.thinking.sub.your.journal.s.computer.can.run = 내 저널이 있�
 
 journal.window.thinking.sub.your.journal.s.computer.can.t = 내 저널이 있는 컴퓨터에서는 아직 실행할 수 없습니다
 
-journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = 내 저널의 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
+journal.window.thinking.sub.your.journal.s.computer.can.t.variant2 = 내 저널이 있는 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
 
 journal.window.thinking.sub.your.journal.s.computer.needs.more = 로컬 생각을 사용하려면 내 저널이 있는 컴퓨터에 더 많은 메모리가 필요합니다
 
@@ -3063,7 +3063,7 @@ journal.window.thinking.thinking.brain.headline.thinking.isn.t.set.up.yet = 생�
 
 journal.window.thinking.thinking.brain.headline.thinking.needs.attention = 생각 확인 필요
 
-journal.window.thinking.thinking.brain.headline.thinking.status.unavailable = 생각 상태를 사용할 수 없음
+journal.window.thinking.thinking.brain.headline.thinking.status.unavailable = 생각 상태를 확인할 수 없음
 
 journal.window.thinking.thinking.brain.reason.a.check.is.already.running = 확인이 이미 진행 중입니다
 
@@ -3187,7 +3187,7 @@ journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = 그 URL은 http:// 또는 https:// 주소로 시작하고 호스트 이름이 있어야 합니다.
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 설정이 사용 중이어서 지금은 저장하지 못했습니다. 잠시 뒤에 다시 시도하세요.
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 설정이 사용 중이어서 지금은 저장하지 못했습니다. 잠시 후 다시 시도하세요.
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = 값은 문자열이어야 합니다
 
@@ -3375,7 +3375,7 @@ journal.window.thinking.window.explanation.that.run.isn.t.available = 그 실행
 
 journal.window.thinking.window.explanation.tool.call.did.not.complete = 도구 호출이 완료되지 않았습니다
 
-journal.window.thinking.window.explanation.your.journal.s.computer.can.t = 내 저널의 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
+journal.window.thinking.window.explanation.your.journal.s.computer.can.t = 내 저널이 있는 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
 
 journal.window.thinking.window.explanation.your.journal.s.computer.can.t.variant2 = 내 저널이 있는 컴퓨터에서는 로컬 생각을 실행할 수 없습니다. 준비되면 다른 방식을 선택하세요. 그때까지 내 저널이 모든 것을 보관합니다.
 

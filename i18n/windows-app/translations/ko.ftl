@@ -340,7 +340,7 @@ journal.windows.paired.note.this.pc = solstone 앱이 물으면 이와 같은 �
 
 journal.windows.paired.remove.failed = 이 기기의 페어링을 해제하지 못했습니다. 다시 시도하거나 기기 화면에서 이 기기를 제거하세요.
 
-journal.windows.paired.removed = 페어링을 해제했습니다. 다시 페어링할 때까지 이 기기는 내 저널에 연결할 수 없습니다.
+journal.windows.paired.removed = 페어링을 해제했습니다. 다시 페어링할 때까지 그 기기는 내 저널에 연결할 수 없습니다.
 
 journal.windows.paired.unpair = 이 기기 페어링 해제
 

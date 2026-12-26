@@ -576,7 +576,7 @@ journal.window.health.brain.brain.record.unavailable = 두뇌 항목을 사용�
 
 journal.window.health.brain.check.again = 다시 확인
 
-journal.window.health.brain.thinking.status.unavailable = 생각 상태를 사용할 수 없음
+journal.window.health.brain.thinking.status.unavailable = 생각 상태를 확인할 수 없음
 
 journal.window.health.brain.unknown = 알 수 없음
 
@@ -762,11 +762,11 @@ journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = 내 기�
 
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = 일부 기기의 전달 여부를 지금은 알 수 없습니다.
 
-journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = 내 기기의 전달 상태를 지금은 사용할 수 없습니다.
+journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = 내 기기의 전달 상태를 지금은 확인할 수 없습니다.
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = 저널의 서비스에 연결하지 못했습니다. 내 저널이 실행 중인지 확인하세요.
 
-journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 대기 중인 작업 상태를 지금은 사용할 수 없습니다.
+journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 대기 중인 작업 상태를 지금은 확인할 수 없습니다.
 
 journal.window.health.glance.glance.work.some.queued.work.is.on.hold = 대기 중인 작업 일부가 안전 확인을 위해 보류 중입니다.
 
@@ -1326,23 +1326,23 @@ journal.window.health.ocr.packs.explanation.waiting.metered = 내 저널이 있�
 
 journal.window.health.ocr.packs.open.settings = 프로필 설정 열기
 
-journal.window.health.ocr.packs.row.title = { $language } 화면 및 PDF 텍스트 파일
+journal.window.health.ocr.packs.row.title = { $language } 화면 및 PDF 텍스트 인식 파일
 
-journal.window.health.ocr.packs.state.downloading = { $language } 화면 및 PDF 텍스트 파일 다운로드 중
+journal.window.health.ocr.packs.state.downloading = { $language } 화면 및 PDF 텍스트 인식 파일 다운로드 중
 
-journal.window.health.ocr.packs.state.downloading.received.only = { $language } 화면 및 PDF 텍스트 파일 다운로드 중 ({ $received } 다운로드됨)
+journal.window.health.ocr.packs.state.downloading.received.only = { $language } 화면 및 PDF 텍스트 인식 파일 다운로드 중 ({ $received } 다운로드됨)
 
 journal.window.health.ocr.packs.state.failed = { $language } 화면 및 PDF 텍스트 다운로드를 마치지 못했습니다
 
-journal.window.health.ocr.packs.state.low.disk = { $language } 화면 및 PDF 텍스트 파일용 디스크 공간 부족
+journal.window.health.ocr.packs.state.low.disk = { $language } 화면 및 PDF 텍스트 인식 파일용 디스크 공간 부족
 
 journal.window.health.ocr.packs.state.offline = { $language } 텍스트 다운로드 재시도 대기 중
 
 journal.window.health.ocr.packs.state.offline.manual = updates.solstone.app에 연결하지 못했습니다 ({ $language } 텍스트 파일)
 
-journal.window.health.ocr.packs.state.unknown = { $language } 화면 및 PDF 텍스트 파일을 확인하지 못했습니다
+journal.window.health.ocr.packs.state.unknown = { $language } 화면 및 PDF 텍스트 인식 파일을 확인하지 못했습니다
 
-journal.window.health.ocr.packs.state.verifying = { $language } 화면 및 PDF 텍스트 파일 확인 중
+journal.window.health.ocr.packs.state.verifying = { $language } 화면 및 PDF 텍스트 인식 파일 확인 중
 
 journal.window.health.ocr.packs.state.waiting.metered = 데이터 통신 네트워크에서 { $language } 텍스트 다운로드 일시 중지됨
 
@@ -1388,7 +1388,7 @@ journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.del
 
 journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = 밀린 화자 이름 지정 처리
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = 밀린 목소리 목록 처리
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = 목소리 목록 밀린 작업 처리
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = 화자 제안
 
@@ -1578,7 +1578,7 @@ journal.window.health.speech.setup.copy.state.setup.needs.attention = 설정 확
 
 journal.window.health.speech.setup.copy.state.setup.paused = 설정 일시 중지됨
 
-journal.window.health.speech.setup.copy.state.status.unavailable = 상태를 사용할 수 없음
+journal.window.health.speech.setup.copy.state.status.unavailable = 상태를 확인할 수 없음
 
 journal.window.health.speech.setup.copy.state.waiting.for.setup = 설정 대기 중
 
@@ -1818,11 +1818,11 @@ journal.window.health.visible.text.on.the.computer.running.your.journal = 내 �
 
 journal.window.health.visible.text.processing.details = 처리 세부 정보
 
-journal.window.health.visible.text.processing.status.unavailable = 처리 상태를 사용할 수 없습니다.
+journal.window.health.visible.text.processing.status.unavailable = 처리 상태를 확인할 수 없습니다.
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = 내 저널이 시작된 뒤 브라우저 없이 내 저널에 연결한 프로그램입니다. 이 목록은 내 저널이 있는 컴퓨터에 남습니다.
 
-journal.window.health.visible.text.queued.work.status.is.unavailable = 대기 중인 작업 상태를 사용할 수 없습니다.
+journal.window.health.visible.text.queued.work.status.is.unavailable = 대기 중인 작업 상태를 확인할 수 없습니다.
 
 journal.window.health.visible.text.queues = 대기열
 
@@ -1850,7 +1850,7 @@ journal.window.health.visible.text.screen = 화면
 
 journal.window.health.visible.text.service.logs = 서비스 로그
 
-journal.window.health.visible.text.service.status.unavailable = 서비스 상태를 사용할 수 없음
+journal.window.health.visible.text.service.status.unavailable = 서비스 상태를 확인할 수 없음
 
 journal.window.health.visible.text.services = 서비스
 
@@ -2130,7 +2130,7 @@ journal.window.health.work.hold.day.steps = { $quantity ->
 
 journal.window.health.work.hold.files.aside = { $quantity ->
     *[other] { $days_quantity ->
-        *[other] { $days }일치 파일 { $count }개는 처리할 수 없으며, 다시 시도해도 해결되지 않습니다.
+        *[other] { $days }일 치 파일 { $count }개는 처리할 수 없으며, 다시 시도해도 해결되지 않습니다.
     }
 }
 
@@ -2198,7 +2198,7 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
     *[other] { $scope }: 마지막 확인 당시 보류된 작업 { $count }건.
 }
 
-journal.window.health.work.hold.unavailable = 대기 중인 작업 상태를 사용할 수 없습니다. 마지막 확인 상태: { $checked_at }.
+journal.window.health.work.hold.unavailable = 대기 중인 작업 상태를 확인할 수 없습니다. 마지막 확인 상태: { $checked_at }.
 
 journal.window.health.work.hold.unreadable.files = { $quantity ->
     *[other] { $day }: 읽지 못한 파일 { $count }개. 다시 시도해도 해결되지 않습니다.
@@ -2595,7 +2595,7 @@ journal.window.home.languages.pilot.hosted.unavailable.tell = 잘 작동하는 �
 
 journal.window.home.languages.pilot.local.action = 전사 설정 열기
 
-journal.window.home.languages.pilot.local.body.model.only = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일에 쓸 음성 인식 모델 파일 약 { $model_size } 및 로컬 음성 보조 프로그램을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
+journal.window.home.languages.pilot.local.body.model.only = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일에 쓸 음성 인식 모델 파일 약 { $model_size } 및 로컬 음성 인식 보조 프로그램을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
 
 journal.window.home.languages.pilot.local.body.no.estimate = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 내 저널이 있는 컴퓨터에서 음성 인식 파일을 다운로드해야 하는지 전사 설정에서 확인하세요. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
 
@@ -2719,7 +2719,7 @@ journal.window.home.night.processing.did.not.finish = 밤사이 처리 중 일�
 
 journal.window.home.night.review.did.not.finish = 밤사이 검토가 끝나지 않았습니다.
 
-journal.window.home.night.status.unavailable = 어제 처리 상태를 사용할 수 없습니다.
+journal.window.home.night.status.unavailable = 어제 처리 상태를 확인할 수 없습니다.
 
 journal.window.home.night.work.did.not.finish = 밤사이 작업 중 일부가 끝나지 않았습니다.
 
@@ -3167,7 +3167,7 @@ journal.window.home.status.devices.none = 아직 페어링된 기기가 없습�
 
 journal.window.home.status.devices.pair = 기기 페어링
 
-journal.window.home.status.headline.quiet = 지금은 조용합니다
+journal.window.home.status.headline.quiet = 지금은 대기 중인 항목이 없습니다
 
 journal.window.home.status.headline.ready.empty = 내 저널이 준비되었습니다
 
@@ -3193,15 +3193,15 @@ journal.window.home.status.service.stopped = { $service } 서비스가 중지되
 
 journal.window.home.status.transcripts.today = 기억에서 오늘 보기
 
-journal.window.home.text.backup.status.is.unavailable = 백업 상태를 사용할 수 없습니다.
+journal.window.home.text.backup.status.is.unavailable = 백업 상태를 확인할 수 없습니다.
 
 journal.window.home.text.no.time.measured = 측정된 시간 없음
 
 journal.window.home.text.originals.the.list.couldn.t.be = 원본 · 목록을 불러오지 못했습니다.
 
-journal.window.home.text.queued.work.status.is.unavailable = 대기 중인 작업 상태를 사용할 수 없습니다.
+journal.window.home.text.queued.work.status.is.unavailable = 대기 중인 작업 상태를 확인할 수 없습니다.
 
-journal.window.home.text.service.status.is.unavailable = 서비스 상태를 사용할 수 없습니다.
+journal.window.home.text.service.status.is.unavailable = 서비스 상태를 확인할 수 없습니다.
 
 journal.window.home.text.the.backup.key.couldn.t.open = 백업 키로 백업 위치를 열지 못했습니다. 시스템 상태에서 백업을 확인하세요.
 
@@ -3527,7 +3527,7 @@ journal.window.home.week.unreadable.with.year = { $year }년{ $slot1 }{ $month }
 
 journal.window.home.welcome.first.week.framing = 내 저널이 보관하는 대부분의 내용은 패턴이 드러날 만큼의 날짜가 쌓이는 약 일주일 뒤부터 유용해집니다. 지금은 이미 일어나고 있는 일입니다:
 
-journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 지금은 백업 상태를 사용할 수 없습니다.
+journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 지금은 백업 상태를 확인할 수 없습니다.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = 생각을 처리할 곳 선택
 
@@ -3545,11 +3545,11 @@ journal.window.home.window.explanation.finish.setting.up.local.thinking = 로컬
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = 내 모델 설정 마치기
 
-journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 대기 중인 작업 상태를 지금은 사용할 수 없습니다.
+journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 대기 중인 작업 상태를 지금은 확인할 수 없습니다.
 
 journal.window.home.window.explanation.reload.to.try.again = 다시 시도하려면 새로 고치세요.
 
-journal.window.home.window.explanation.service.status.is.unavailable.right.now = 지금은 서비스 상태를 사용할 수 없습니다.
+journal.window.home.window.explanation.service.status.is.unavailable.right.now = 지금은 서비스 상태를 확인할 수 없습니다.
 
 journal.window.home.window.explanation.this.is.where.your.day.comes = 일어난 일과 그 정리 글, 관련 사람과 항목까지 하루가 모이는 곳입니다. solstone 앱에 공유한 내용이 내 저널에 들어가면 여기에 각 항목이 나타납니다.
 
@@ -3567,7 +3567,7 @@ journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 
 
 journal.window.home.window.explanation.your.first.day.shows.here.by = 내 저널의 첫날 밤이 지난 뒤 오전 10시까지 첫날 내용이 여기에 표시됩니다.
 
-journal.window.home.window.explanation.your.journal.s.computer.can.t = 내 저널의 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
+journal.window.home.window.explanation.your.journal.s.computer.can.t = 내 저널이 있는 컴퓨터에서는 로컬 생각을 실행할 수 없습니다
 
 journal.window.home.yesterday.activities.heading = 활동
 

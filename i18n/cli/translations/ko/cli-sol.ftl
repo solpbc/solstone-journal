@@ -14,13 +14,13 @@ journal.cli.backup.config.invalid.destination.shape = 백업 위치는 { $JSON }
 
 journal.cli.backup.config.invalid.mode = 백업 모드는 { $byo } 또는 { $operated } 중 하나여야 합니다
 
-journal.cli.backup.config.invalid.offload.bytes = 백업으로 공간 비우기의 바이트 값은 양의 정수 또는 null이어야 합니다
+journal.cli.backup.config.invalid.offload.bytes = 미디어 공간 비우기의 바이트 값은 양의 정수 또는 null이어야 합니다
 
-journal.cli.backup.config.invalid.offload.enabled = 백업으로 공간 비우기의 켜짐 값은 불린이어야 합니다
+journal.cli.backup.config.invalid.offload.enabled = 미디어 공간 비우기의 켜짐 값은 불린이어야 합니다
 
-journal.cli.backup.config.invalid.offload.shape = 백업으로 공간 비우기 구성에는 { $enabled }, { $budget_bytes }, { $floor_bytes } 필드가 모두 있어야 합니다
+journal.cli.backup.config.invalid.offload.shape = 미디어 공간 비우기 구성에는 { $enabled }, { $budget_bytes }, { $floor_bytes } 필드가 모두 있어야 합니다
 
-journal.cli.backup.config.invalid.offload.status = 백업으로 공간 비우기 상태는 { $ok_value }, { $skipped_value }, { $stalled_value }, { $error_value } 중 하나여야 합니다
+journal.cli.backup.config.invalid.offload.status = 미디어 공간 비우기 상태는 { $ok_value }, { $skipped_value }, { $stalled_value }, { $error_value } 중 하나여야 합니다
 
 journal.cli.backup.config.invalid.restore.counters = 백업 복원 개수 값은 음이 아닌 정수여야 합니다
 
@@ -216,7 +216,7 @@ journal.cli.backup.offload.restore.step.unreadable = 같은 복원을 다시 실
 
 journal.cli.backup.offload.restore.unfinished = 복원이 깔끔하게 끝나지 않았습니다. 나중에 다시 시도하세요.
 
-journal.cli.backup.offload.status.heading = 백업으로 공간 비우기:
+journal.cli.backup.offload.status.heading = 미디어 공간 비우기:
 
 journal.cli.backup.offload.status.invalid = 공간 비우기 상태가 잘못되었습니다.
 
@@ -424,11 +424,11 @@ journal.cli.backup.restore.hosted.portal = 서비스 포털에서 복원을 승�
 
 journal.cli.backup.restore.hosted.prompt.key = 복구 키:
 
-journal.cli.backup.restore.hosted.usage.missing.value = { $flag } 값이 없습니다.
+journal.cli.backup.restore.hosted.usage.missing.value = { $flag } 플래그의 값이 없습니다.
 
 journal.cli.backup.restore.hosted.usage.positive.int = { $flag } 값은 양의 정수(초)여야 합니다.
 
-journal.cli.backup.restore.hosted.usage.unknown = { $cmd } 명령에서 알 수 없는 옵션 또는 인수: { $arg }
+journal.cli.backup.restore.hosted.usage.unknown = { $cmd } 명령의 알 수 없는 옵션 또는 인수: { $arg }
 
 journal.cli.backup.restore.hosted.waiting = 서비스 포털에서 승인을 기다리는 중…
 
@@ -862,13 +862,13 @@ journal.cli.brain.writer.brain.runtime.failure.marker.changed = 두뇌 런타임
 
 journal.cli.brain.writer.configuration.rejection.changed.after.publication = 반영 후 구성 거부가 변경되었습니다
 
-journal.cli.brain.writer.credential.authority.changed.during.inspection = 검사 중 자격 증명 기관이 변경되었습니다
+journal.cli.brain.writer.credential.authority.changed.during.inspection = 검사 중 자격 증명 기준 파일이 변경되었습니다
 
-journal.cli.brain.writer.credential.authority.changed.during.observation = 확인 중 자격 증명 기관이 변경되었습니다
+journal.cli.brain.writer.credential.authority.changed.during.observation = 확인 중 자격 증명 기준 파일이 변경되었습니다
 
-journal.cli.brain.writer.credential.authority.is.not.an.object = 자격 증명 기관이 객체가 아닙니다
+journal.cli.brain.writer.credential.authority.is.not.an.object = 자격 증명 기준 파일이 객체가 아닙니다
 
-journal.cli.brain.writer.credential.authority.is.unreadable = 자격 증명 기관을 읽을 수 없습니다
+journal.cli.brain.writer.credential.authority.is.unreadable = 자격 증명 기준 파일을 읽을 수 없습니다
 
 journal.cli.brain.writer.credential.binding.authority.could.not.be.read.error = 자격 증명 바인딩 기관을 읽지 못했습니다: { $error }
 
@@ -886,7 +886,7 @@ journal.cli.brain.writer.credential.observation.changed.during.refresh = 새로 
 
 journal.cli.brain.writer.credential.observation.changed.during.work = 작업 중 자격 증명 관찰값이 변경되었습니다
 
-journal.cli.brain.writer.credential.observation.identity.is.invalid = 자격 증명 관찰값의 신원이 잘못되었습니다
+journal.cli.brain.writer.credential.observation.identity.is.invalid = 자격 증명 관찰값의 식별 정보가 잘못되었습니다
 
 journal.cli.brain.writer.credential.observation.lacks.original.binding = 자격 증명 관찰값에 원래 바인딩이 없습니다
 
@@ -914,7 +914,7 @@ journal.cli.brain.writer.protected.fingerprint.key.changed.during.validation = �
 
 journal.cli.brain.writer.protected.fingerprint.key.is.absent.while.a.credential.binding.exists = 자격 증명 바인딩이 있는데 보호된 지문 키가 없습니다
 
-journal.cli.brain.writer.protected.fingerprint.key.is.absent.while.credential.authority.exists = 자격 증명 기관이 있는데 보호된 지문 키가 없습니다
+journal.cli.brain.writer.protected.fingerprint.key.is.absent.while.credential.authority.exists = 자격 증명 기준 파일이 있는데 보호된 지문 키가 없습니다
 
 journal.cli.brain.writer.protected.fingerprint.key.is.unavailable = 보호된 지문 키를 사용할 수 없습니다
 
@@ -974,7 +974,7 @@ journal.cli.offload.stopped.archive.repository.identity.changed = 공간 비우�
 
 journal.cli.offload.stopped.archive.repository.identity.invalid = 공간 비우기 중지됨: 백업을 식별하지 못했습니다.
 
-journal.cli.offload.stopped.archive.snapshot.identity.invalid = 공간 비우기 중지됨: 보관 작업이 완전한 스냅샷 신원을 반환하지 않았습니다.
+journal.cli.offload.stopped.archive.snapshot.identity.invalid = 공간 비우기 중지됨: 보관 작업이 완전한 스냅샷 식별 정보를 반환하지 않았습니다.
 
 journal.cli.offload.stopped.archive.source.unavailable = 공간 비우기 중지됨: 준비한 보관 파일을 확인하지 못했습니다.
 
@@ -1160,7 +1160,7 @@ journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }저널 구�
 
 journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }위치 인수:{ $break }{ $option_4 }구간 경로: { $example_path }{ $break }{ $break }옵션:{ $break }{ $option_7 }이 도움말 메시지를 표시하고 종료{ $break }{ $option_8 }하루의 모든 구간 확인{ $break }{ $option_9 }{ $json_format } 형식으로 출력
 
-journal.cli.segment.identity.default = 구간 목록 거부됨: 이름이 있는 스트림 디렉터리 "{ $default_stream }"의 이름은 항목 신원으로 표기할 수 없습니다: { $path }
+journal.cli.segment.identity.default = 구간 목록 거부됨: 이름이 있는 스트림 디렉터리 "{ $default_stream }"의 이름은 항목 식별 정보로 표기할 수 없습니다: { $path }
 
 journal.cli.segment.identity.duplicate = 구간 목록 거부됨: 여러 구간의 스트림 { $stream } 및 키 { $key } 값이 같습니다
 
@@ -1266,7 +1266,7 @@ journal.cli.segment.move.fail.tail.locked = 옮긴 후 4단계 스트림 끝 복
 
 journal.cli.segment.move.fail.tail.malformed = 옮긴 후 4단계 스트림 끝 복구가 일치하지 않음: 스트림 항목의 형식이 잘못되었습니다
 
-journal.cli.segment.move.fail.tail.no.record = 옮긴 후 4단계 스트림 끝 복구가 일치하지 않음: 스트림 항목이 없습니다. 신원을 다시 작성하지 않았습니다
+journal.cli.segment.move.fail.tail.no.record = 옮긴 후 4단계 스트림 끝 복구가 일치하지 않음: 스트림 항목이 없습니다. 식별 정보를 다시 작성하지 않았습니다
 
 journal.cli.segment.move.fail.tail.write = 옮긴 후 4단계 스트림 끝 복구가 일치하지 않음: 원자적 반영에 실패했습니다
 
@@ -1289,7 +1289,7 @@ journal.cli.segment.move.no.slot = { $to_day } 날짜의 { $destination_segment 
 journal.cli.segment.move.plan = 옮기기: { $source } -> { $destination }
 
 journal.cli.segment.move.plan.ambiguous = { $quantity ->
-   *[other] 수정할 다음 구간: (모호함: 다음 구간 { $count }개)
+   *[other] 수정할 다음 구간: (모호성: 다음 구간 { $count }개)
 }
 
 journal.cli.segment.move.plan.events = { $event_file } 줄 수: { $count }
@@ -1416,7 +1416,7 @@ journal.cli.sol.call.body.range = 기간: { $start }~{ $end }
 
 journal.cli.sol.call.body.sources = 소스: { $sources }
 
-journal.cli.sol.call.body.unreadable = 신체 앱의 응답을 읽지 못했습니다.
+journal.cli.sol.call.body.unreadable = 신체 화면의 응답을 읽지 못했습니다.
 
 journal.cli.sol.call.facets.accepted = 패싯 후보 '{ $name_key }' 항목을 '{ $facet }' 패싯으로 수락했습니다.
 
@@ -1452,7 +1452,7 @@ journal.cli.sol.call.thinking.lane = 활성 방식: { $lane }
 
 journal.cli.sol.call.thinking.next = 다음: { $literal_1 }
 
-journal.cli.sol.call.thinking.not.ready = 준비 안 됨
+journal.cli.sol.call.thinking.not.ready = 준비되지 않음
 
 journal.cli.sol.call.thinking.operation = 작업: { $operation_phase }
 
@@ -1580,9 +1580,9 @@ journal.cli.sol.entities.entity.error.error.invalid.entity.type = 오류: 잘못
 
 journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id } ({ $description })
 
-journal.cli.sol.entities.entity.versions.no.identity.history.for = { $entity } 개체의 신원 내역이 없습니다.
+journal.cli.sol.entities.entity.versions.no.identity.history.for = { $entity } 개체의 식별 정보 내역이 없습니다.
 
-journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = 개체의 신원 내역이 없습니다.
+journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = 개체의 식별 정보 내역이 없습니다.
 
 journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = 오류: 개체가 숨겨져 있습니다.
 
@@ -1762,7 +1762,7 @@ journal.cli.sol.entities.restore.review.refusing.to.restore.review.item = { $opt
 
 journal.cli.sol.entities.restore.review.restored.review.item = 검토 항목 { $target } 복원을 마쳤습니다.
 
-journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes } 옵션 없이는 이 신원 버전을 복원하지 않습니다.
+journal.cli.sol.entities.restore.version.refusing.to.restore.this.identity = { $option_yes } 옵션 없이는 이 식별 정보 버전을 복원하지 않습니다.
 
 journal.cli.sol.entities.restore.version.restored.from.new.history.version = { $entity_id } 개체를 { $version_id } 버전에서 복원했습니다. 새 내역 버전: { $version }.
 
@@ -1854,7 +1854,7 @@ journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quan
 }
 }
 
-journal.cli.sol.health.backlog.unavailable = { $space_2 }구간 분석 상태를 사용할 수 없음
+journal.cli.sol.health.backlog.unavailable = { $space_2 }구간 분석 상태를 확인할 수 없음
 
 journal.cli.sol.health.consumer = 데이터를 쓰는 구성 요소의 신호
 
@@ -1936,7 +1936,7 @@ journal.cli.sol.help.command.entities.detect = 하루 동안 패싯에서 감지
 
 journal.cli.sol.help.command.entities.dismiss.merge.candidate = 저장된 합칠 후보 하나 무시.
 
-journal.cli.sol.help.command.entities.entity.history = 지속되는 신원 버전 표시(관계 내역이 아님).
+journal.cli.sol.help.command.entities.entity.history = 지속되는 식별 정보 버전 표시(관계 내역이 아님).
 
 journal.cli.sol.help.command.entities.history = 개체 한 쌍의 저장된 연결 근거 표시.
 
@@ -1964,7 +1964,7 @@ journal.cli.sol.help.command.entities.resolve.ambiguity.group = 한 개체 후�
 
 journal.cli.sol.help.command.entities.restore.review = 따로 둔 검토 항목 하나 복원 또는 자동 선택 실행 취소.
 
-journal.cli.sol.help.command.entities.restore.version = 일반 신원 버전 하나 복원.
+journal.cli.sol.help.command.entities.restore.version = 일반 식별 정보 버전 하나 복원.
 
 journal.cli.sol.help.command.entities.review = 그룹으로 묶은 개체 검토 카드와 따로 둔 항목의 목록 표시.
 
@@ -2569,17 +2569,17 @@ journal.cli.sol.link.serve.endpoint.failed = 이 연결의 비공개 엔드포�
 
 journal.cli.sol.link.serve.endpoint.in.use = 이 연결에서 다른 { $solstone_link_serve } 명령이 이미 실행 중입니다. 그 명령을 중지한 다음 다시 시도하세요.
 
-journal.cli.sol.link.serve.forward.direct = 전달 중: { $value_127_0_0_1 }{ $port } -> { $mark }, 직접 연결{ $line_break }
+journal.cli.sol.link.serve.forward.direct = 포워딩 중: { $value_127_0_0_1 }{ $port } -> { $mark }, 직접 연결{ $line_break }
 
-journal.cli.sol.link.serve.forward.direct.unnamed = 전달 중: { $value_127_0_0_1 }{ $port } -> 내 저널, 직접 연결{ $line_break }
+journal.cli.sol.link.serve.forward.direct.unnamed = 포워딩 중: { $value_127_0_0_1 }{ $port } -> 내 저널, 직접 연결{ $line_break }
 
-journal.cli.sol.link.serve.forward.either = 전달 중: { $value_127_0_0_1 }{ $port } -> { $mark }, 직접 연결 또는 릴레이{ $line_break }
+journal.cli.sol.link.serve.forward.either = 포워딩 중: { $value_127_0_0_1 }{ $port } -> { $mark }, 직접 연결 또는 릴레이{ $line_break }
 
-journal.cli.sol.link.serve.forward.either.unnamed = 전달 중: { $value_127_0_0_1 }{ $port } -> 내 저널, 직접 연결 또는 릴레이{ $line_break }
+journal.cli.sol.link.serve.forward.either.unnamed = 포워딩 중: { $value_127_0_0_1 }{ $port } -> 내 저널, 직접 연결 또는 릴레이{ $line_break }
 
-journal.cli.sol.link.serve.forward.relay = 전달 중: { $value_127_0_0_1 }{ $port } -> { $mark }, 릴레이만{ $line_break }
+journal.cli.sol.link.serve.forward.relay = 포워딩 중: { $value_127_0_0_1 }{ $port } -> { $mark }, 릴레이만{ $line_break }
 
-journal.cli.sol.link.serve.forward.relay.unnamed = 전달 중: { $value_127_0_0_1 }{ $port } -> 내 저널, 릴레이만{ $line_break }
+journal.cli.sol.link.serve.forward.relay.unnamed = 포워딩 중: { $value_127_0_0_1 }{ $port } -> 내 저널, 릴레이만{ $line_break }
 
 journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }옵션:{ $line_break }{ $h_help }{ $space_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $label_label }{ $space_9 }연결 번들 레이블{ $line_break }{ $port_port }{ $space_11 }제공할 루프백 포트(기본값: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }릴레이 { $url } 재정의{ $line_break }{ $direct }{ $space_14 }직접 연결만: 저널에 직접 연결로만 접속하고{ $line_break }{ $space_24 }릴레이는 절대 사용하지 않습니다. 저널에 직접{ $line_break }{ $space_24 }연결할 수 있고(같은 네트워크/VPN) 릴레이에{ $line_break }{ $space_24 }의존하지 않으려 할 때 사용하세요.{ $line_break }{ $relay_only }{ $space_10 }릴레이만: 저널에 릴레이로만 접속하고{ $line_break }{ $space_24 }직접 연결은 절대 사용하지 않습니다. 저널에{ $line_break }{ $space_24 }로컬로 연결할 수 있더라도 직접 연결을{ $line_break }{ $space_24 }시도하면 안 될 때 사용하세요.{ $line_break }{ $open }{ $space_16 }개방 접근: 이 컴퓨터의 모든 계정이 포트를{ $line_break }{ $space_24 }사용할 수 있습니다. 이 옵션이 없으면 { $solstone_link_serve }{ $line_break }{ $space_24 }명령은 내 계정에만 응답합니다. { $solstone } 명령은{ $line_break }{ $space_24 }비공개 엔드포인트를 통해, 브라우저는{ $line_break }{ $space_24 }{ $solstone_link_open } 명령을 통해 접속합니다.{ $line_break }
 
@@ -2753,7 +2753,7 @@ journal.cli.sol.skills.identity.census = 전체 집계를 읽지 못했습니다
 
 journal.cli.sol.skills.identity.home.must.be.absolute = 홈 디렉터리는 절대 경로여야 합니다
 
-journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = Android에서는 설치 신원을 지원하지 않습니다
+journal.cli.sol.skills.identity.installation.identity.is.unsupported.for.android = Android에서는 설치 식별 정보를 지원하지 않습니다
 
 journal.cli.sol.skills.identity.io.clone.namespace.directory = 네임스페이스 디렉터리를 복제하지 못했습니다: { $error }
 
@@ -3135,7 +3135,7 @@ journal.cli.sol.speakers.repair.stopped.advice.to.resume.solstone.call.speakers 
 
 journal.cli.sol.speakers.report.only = 보고만 함 — 저장하려면 { $option_commit } 옵션을 전달하세요.{ $line_break }
 
-journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }모호함({ $count }):
+journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }모호성({ $count }):
 
 journal.cli.sol.speakers.resolve.names.auto.merged = { $line_break }자동으로 합침({ $count }):
 
@@ -3671,7 +3671,7 @@ journal.cli.top.think.segments = 구간 { $completed }/{ $total }
 
 journal.cli.top.thinking.checking = (확인 중)
 
-journal.cli.top.thinking.unavailable = (상태를 사용할 수 없음)
+journal.cli.top.thinking.unavailable = (상태를 확인할 수 없음)
 
 journal.cli.top.title = solstone 활동 관리자
 

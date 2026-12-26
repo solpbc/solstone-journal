@@ -167,14 +167,14 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 journal.cli.doctor.backup.check.failed = { $found ->
     [damage] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 손상 발견
     [refused] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 백업 키가 거부됨
-    [missing] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 대상 위치에 백업 없음
+    [missing] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 백업 위치에 백업 없음
    *[unrecorded] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date })
 }
 
 journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
     [damage] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 손상 발견. 새 설정으로 대체된 이전 설정이며, 백업으로 옮긴 미디어의 유일한 사본이 여기에 있었을 수 있음
     [refused] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 백업 키가 거부됨. 새 설정으로 대체된 이전 설정이며, 백업으로 옮긴 미디어의 유일한 사본이 여기에 있었을 수 있음
-   *[missing] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 대상 위치에 백업 없음. 새 설정으로 대체된 이전 설정이며, 백업으로 옮긴 미디어의 유일한 사본이 여기에 있었을 수 있음
+   *[missing] 백업 켜짐. 가장 최근에 저장된 표본 확인: 실패({ $date }). 백업 위치에 백업 없음. 새 설정으로 대체된 이전 설정이며, 백업으로 옮긴 미디어의 유일한 사본이 여기에 있었을 수 있음
 }
 
 journal.cli.doctor.backup.date.unknown = 날짜를 알 수 없음
@@ -193,7 +193,7 @@ journal.cli.doctor.backup.history.success.undated = 마지막으로 성공한 �
 
 journal.cli.doctor.backup.history.unknown = 마지막으로 성공한 사본을 알 수 없음
 
-journal.cli.doctor.backup.invalid.history = 백업 켜짐. 저장된 상태를 사용할 수 없음. { $history }
+journal.cli.doctor.backup.invalid.history = 백업 켜짐. 저장된 상태를 확인할 수 없음. { $history }
 
 journal.cli.doctor.backup.paused.history = 소유자가 { $date }부터 백업을 일시 중지함. { $history }
 
@@ -201,11 +201,11 @@ journal.cli.doctor.backup.see.status = 오류를 보려면 `{ $command_status }`
 
 journal.cli.doctor.backup.snapshot.unknown = 알 수 없음
 
-journal.cli.doctor.backup.status.invalid.pause = 백업 상태를 사용할 수 없음: 잘못된 일시 중지 설정
+journal.cli.doctor.backup.status.invalid.pause = 백업 상태를 확인할 수 없음: 잘못된 일시 중지 설정
 
-journal.cli.doctor.backup.status.invalid.settings = 백업 상태를 사용할 수 없음: 잘못된 백업 설정
+journal.cli.doctor.backup.status.invalid.settings = 백업 상태를 확인할 수 없음: 잘못된 백업 설정
 
-journal.cli.doctor.backup.status.invalid.switch = 백업 상태를 사용할 수 없음: 잘못된 켜기/끄기 설정
+journal.cli.doctor.backup.status.invalid.switch = 백업 상태를 확인할 수 없음: 잘못된 켜기/끄기 설정
 
 journal.cli.doctor.backup.status.no.attempt = 백업 켜짐. 저장된 시도 없음
 
@@ -213,9 +213,9 @@ journal.cli.doctor.backup.status.off = 백업 꺼짐
 
 journal.cli.doctor.backup.status.taken.over = 백업 꺼짐. 내 저널의 다른 사본이 암호화 백업을 넘겨받음
 
-journal.cli.doctor.backup.status.unavailable.journal = 백업 상태를 사용할 수 없음: 저널을 읽을 수 없음
+journal.cli.doctor.backup.status.unavailable.journal = 백업 상태를 확인할 수 없음: 저널을 읽을 수 없음
 
-journal.cli.doctor.backup.status.unavailable.settings = 백업 상태를 사용할 수 없음: 설정을 읽을 수 없음
+journal.cli.doctor.backup.status.unavailable.settings = 백업 상태를 확인할 수 없음: 설정을 읽을 수 없음
 
 journal.cli.doctor.backup.status.unconfigured = 백업이 구성되지 않음
 
@@ -225,7 +225,7 @@ journal.cli.doctor.brain.no.component = 없음
 
 journal.cli.doctor.brain.report = { $headline }; { $state_key }={ $state }; { $reason_key }={ $reason }; { $component_key }={ $component }; { $age_key }={ $age }
 
-journal.cli.doctor.brain.unknown = 알 수 없음: 두뇌 상태를 사용할 수 없음
+journal.cli.doctor.brain.unknown = 알 수 없음: 두뇌 상태를 확인할 수 없음
 
 journal.cli.doctor.brain.unknown.reason = 알 수 없음: { $reason }
 
@@ -281,7 +281,7 @@ journal.cli.doctor.client.transport.refusal.healthy = 지난 7일 동안 요청�
 
 journal.cli.doctor.client.transport.refusal.repair = 연결이 끊긴 것이 아니라 연결이 혼잡한 상태입니다. 계속 발생하면 신고하세요
 
-journal.cli.doctor.clients.ledger.unavailable = 승인된 클라이언트 원장을 사용할 수 없음: { $reason }
+journal.cli.doctor.clients.ledger.unavailable = 승인된 클라이언트 기록부를 사용할 수 없음: { $reason }
 
 journal.cli.doctor.config.dir.readable.config.unwritable = 서비스 구성 디렉터리에 쓸 수 없습니다: { $path }
 
@@ -377,7 +377,7 @@ journal.cli.doctor.durability.admission.helper = { $finding ->
     [retired] 세대 { $generation } 진입 심사 { $admission }: 보조 프로그램 { $identity }, 정리됨
     [unacknowledged] 세대 { $generation } 진입 심사 { $admission }: 보조 프로그램 { $identity }, 확인 응답 없음
     [spawn] 세대 { $generation } 진입 심사 { $admission }: 보조 프로그램 { $identity }, 실행 실패
-    [unidentified] 세대 { $generation } 진입 심사 { $admission }: 보조 프로그램 { $identity }, 신원을 확인하지 못함
+    [unidentified] 세대 { $generation } 진입 심사 { $admission }: 보조 프로그램 { $identity }, 식별 정보를 확인하지 못함
     [rejected] 세대 { $generation } 진입 심사 { $admission }: 보조 프로그램 { $identity }, 거부 후 정리됨
    *[reused] 세대 { $generation } 진입 심사 { $admission }: 보조 프로그램 { $identity }, 다른 사용자가 PID를 다시 사용함
 }
@@ -388,7 +388,7 @@ journal.cli.doctor.durability.admission.service = { $finding ->
     [retired] 세대 { $generation } 진입 심사 { $admission }: 서비스 { $identity }, 정리됨
     [unacknowledged] 세대 { $generation } 진입 심사 { $admission }: 서비스 { $identity }, 확인 응답 없음
     [spawn] 세대 { $generation } 진입 심사 { $admission }: 서비스 { $identity }, 실행 실패
-    [unidentified] 세대 { $generation } 진입 심사 { $admission }: 서비스 { $identity }, 신원을 확인하지 못함
+    [unidentified] 세대 { $generation } 진입 심사 { $admission }: 서비스 { $identity }, 식별 정보를 확인하지 못함
     [rejected] 세대 { $generation } 진입 심사 { $admission }: 서비스 { $identity }, 거부 후 정리됨
    *[reused] 세대 { $generation } 진입 심사 { $admission }: 서비스 { $identity }, 다른 사용자가 PID를 다시 사용함
 }
@@ -529,7 +529,7 @@ journal.cli.doctor.journal.caught.up.outside.backlog = 최근 밀린 작업 범�
 
 journal.cli.doctor.journal.caught.up.repair = { $doctor_command } 명령을 다시 실행하세요. 문제가 계속되면 내 저널의 로그를 확인하세요
 
-journal.cli.doctor.journal.caught.up.unit.identity = { $day } 날짜의 { $file_name } 일일 작업 파일을 읽지 못했습니다: 레코드 신원이 경로와 일치하지 않음
+journal.cli.doctor.journal.caught.up.unit.identity = { $day } 날짜의 { $file_name } 일일 작업 파일을 읽지 못했습니다: 레코드 식별 정보가 경로와 일치하지 않음
 
 journal.cli.doctor.journal.caught.up.unit.invalid = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 파일 { $file_name } 형식이 잘못되었습니다: { $source }
 
@@ -657,7 +657,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = 구성된 백�
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name } 바이너리를 시작할 수 없습니다
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } 백엔드가 준비되지 않았습니다. { $provider_command } 명령으로 음성 모델을 다운로드하거나, 함께 제공되는 보조 프로그램이 없으면 저널을 다시 설치하세요
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } 백엔드가 준비되지 않았습니다. { $provider_command } 명령으로 음성 인식 모델을 다운로드하거나, 함께 제공되는 보조 프로그램이 없으면 저널을 다시 설치하세요
 
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } 준비됨(보조 프로그램과 모델이 서명된 패키지와 일치하고, 보조 프로그램에 연결할 수 있음)
 
@@ -701,7 +701,7 @@ journal.cli.doctor.progress.hash = { $seconds }초 { $member } 검증 중: { $to
 
 journal.cli.doctor.search.log.finished = 마지막으로 완료된 검색 확인을 읽지 못했습니다: { $error }
 
-journal.cli.doctor.search.log.unavailable = 검색 색인 상태를 사용할 수 없음: { $error }
+journal.cli.doctor.search.log.unavailable = 검색 색인 상태를 확인할 수 없음: { $error }
 
 journal.cli.doctor.search.log.work = 검색 작업 목록을 읽지 못했습니다: { $error }
 
@@ -889,7 +889,7 @@ journal.cli.doctor.sync.folder.unsafe = 설치: 확인 필요{ $newline }내 저
 
 journal.cli.doctor.sync.heartbeat = 설치: 확인 필요{ $newline }다른 실행의 최근 하트비트가 있습니다.{ $newline }잠시 기다린 다음 다시 시도하세요.
 
-journal.cli.doctor.sync.identity.changed = 플랫 디렉터리 신원이 변경되었습니다: { $path }
+journal.cli.doctor.sync.identity.changed = 플랫 디렉터리 식별 정보가 변경되었습니다: { $path }
 
 journal.cli.doctor.sync.io = { $path } 경로에서 { $operation } 작업 실패: { $reason }
 
@@ -943,7 +943,7 @@ journal.cli.doctor.task.pace.healthy = 작업이 제때 진행 중
 
 journal.cli.doctor.task.pace.retry.wait = 생각 작업이 여러 번 실패했습니다. 다시 시도하기 전에 내 저널이 몇 분 동안 기다리고 있습니다.
 
-journal.cli.doctor.task.pace.status.unavailable = 슈퍼바이저 상태를 사용할 수 없음
+journal.cli.doctor.task.pace.status.unavailable = 슈퍼바이저 상태를 확인할 수 없음
 
 journal.cli.doctor.task.queue.holds.absent = 처리 중이거나 보류된 작업 파티션 레코드가 없습니다
 
@@ -967,7 +967,7 @@ journal.cli.doctor.unretryable.transcribe.input.entry.unreadable = { $path } 경
 
 journal.cli.doctor.unretryable.transcribe.input.handler.missing = { $path } 파일의 처리 레코드에 handler 필드가 없습니다
 
-journal.cli.doctor.unretryable.transcribe.input.identity.invalid = { $path } 경로의 구간 신원이 잘못되었습니다: { $error }
+journal.cli.doctor.unretryable.transcribe.input.identity.invalid = { $path } 경로의 구간 식별 정보가 잘못되었습니다: { $error }
 
 journal.cli.doctor.unretryable.transcribe.input.open = { $path } 파일을 열 수 없습니다: { $error }
 
@@ -1043,13 +1043,13 @@ journal.cli.doctor.windows.parakeet.root = 패키지 bin 디렉터리에 패키�
 
 journal.cli.doctor.windows.parakeet.verification = 서명된 { $parakeet_name } 앱 페이로드를 검증하지 못했습니다: { $error }
 
-journal.cli.importer.arg.archive.conflict.commands = 인식할 수 없는 인수: 서로 충돌하는 오디오 보관 폴더 명령
+journal.cli.importer.arg.archive.conflict.commands = 인식할 수 없는 인수: 서로 충돌하는 오디오 보관함 명령
 
-journal.cli.importer.arg.archive.conflict.flags = 인식할 수 없는 인수: 서로 충돌하는 오디오 보관 폴더 플래그
+journal.cli.importer.arg.archive.conflict.flags = 인식할 수 없는 인수: 서로 충돌하는 오디오 보관함 플래그
 
 journal.cli.importer.arg.archive.identity.scope = --archive-identity 플래그는 --audio-archive 플래그와 함께만 사용할 수 있습니다
 
-journal.cli.importer.arg.archive.identity.sha256 = --archive-identity 값은 SHA-256 신원이어야 합니다
+journal.cli.importer.arg.archive.identity.sha256 = --archive-identity 값은 SHA-256 식별 정보여야 합니다
 
 journal.cli.importer.arg.error = solstone journal importer: 오류: { $detail }
 
@@ -1078,14 +1078,14 @@ journal.cli.importer.audio.archive.changed = 미리보기 이후 보관 폴더�
 journal.cli.importer.audio.archive.complete.line2 = { $parts } 저장함, { $tiles }. 처리 대기 중 { $pending }개, 처리됨 { $processed }개, 사용할 수 없음 { $unavailable }개, 거부됨 { $rejected }개
 
 journal.cli.importer.audio.archive.complete.run = { $operation ->
-    [new] 새 오디오 보관 폴더 실행: { $run_id }
-    [resume] 오디오 보관 폴더 실행 재개함: { $run_id }
-   *[unchanged] 오디오 보관 폴더 실행, 더 저장할 것 없음: { $run_id }
+    [new] 새 오디오 보관함 실행: { $run_id }
+    [resume] 오디오 보관함 실행 재개함: { $run_id }
+   *[unchanged] 오디오 보관함 실행, 더 저장할 것 없음: { $run_id }
 }
 
-journal.cli.importer.audio.archive.dry.run.resume = 확정된 실행을 살펴보려면 --audio-archive-status 플래그를 사용하세요
+journal.cli.importer.audio.archive.dry.run.resume = 심사를 통과한 실행을 살펴보려면 --audio-archive-status 플래그를 사용하세요
 
-journal.cli.importer.audio.archive.failed = 오디오 보관 폴더 가져오기 실패: { $error }
+journal.cli.importer.audio.archive.failed = 오디오 보관함 가져오기 실패: { $error }
 
 journal.cli.importer.audio.archive.folder.needs.zone = 폴더에는 --source-zone 플래그가 필요합니다
 
@@ -1111,15 +1111,15 @@ journal.cli.importer.audio.archive.left.out.reason = { $reason ->
    *[other] 다른 이유
 }
 
-journal.cli.importer.audio.archive.members.failed = 오디오 보관 폴더 파일 목록 표시 실패: { $error }
+journal.cli.importer.audio.archive.members.failed = 오디오 보관함 파일 목록 표시 실패: { $error }
 
 journal.cli.importer.audio.archive.members.included = 포함됨
 
 journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes }바이트, { $duration } ms): { $state }
 
-journal.cli.importer.audio.archive.members.summary = 오디오 보관 폴더 파일: run_id={ $run_id } offset={ $offset } count={ $count }
+journal.cli.importer.audio.archive.members.summary = 오디오 보관함 파일: run_id={ $run_id } offset={ $offset } count={ $count }
 
-journal.cli.importer.audio.archive.preview.line1 = 오디오 보관 폴더 미리보기: { $members }, { $source_bytes }, { $days }, { $tiles }
+journal.cli.importer.audio.archive.preview.line1 = 오디오 보관함 미리보기: { $members }, { $source_bytes }, { $days }, { $tiles }
 
 journal.cli.importer.audio.archive.progress.saved = { $total }개 중 { $saved }개 저장함({ $tiles })
 
@@ -1129,9 +1129,9 @@ journal.cli.importer.audio.archive.span.none = 없음
 
 journal.cli.importer.audio.archive.span.range = { $first }~{ $last }
 
-journal.cli.importer.audio.archive.status.failed = 오디오 보관 폴더 상태 확인 실패: { $error }
+journal.cli.importer.audio.archive.status.failed = 오디오 보관함 상태 확인 실패: { $error }
 
-journal.cli.importer.audio.archive.status.summary = 오디오 보관 폴더 상태: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
+journal.cli.importer.audio.archive.status.summary = 오디오 보관함 상태: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
 
 journal.cli.importer.audio.archive.zone.changed = 미리보기 이후 시간대가 변경되었습니다. 다시 미리 확인하세요
 
@@ -1254,14 +1254,14 @@ journal.cli.importer.body.apple.whole = Apple Health 가져오기는 항상 내�
 journal.cli.importer.body.apple.wrong.export = 그 가져오기에는 이 내보내기 파일이 없으므로 아무것도 가져오지 않았습니다.
 
 journal.cli.importer.body.days.hidden = { $quantity ->
-   *[other] 압축 파일에서 신체 데이터 { $count }일분이 숨겨져 있었으므로 이 저널에서도 숨겨집니다.
+   *[other] 내보내기 파일에서 신체 데이터 { $count }일 치가 숨겨져 있었으므로 이 저널에서도 숨겨집니다.
 }
 
 journal.cli.importer.body.facet.ask.existing = 운동, 수면과 기타 신체 데이터를 { $facet } 패싯에 정리하시겠습니까?
 
-journal.cli.importer.body.facet.ask.make.body = 운동, 수면과 기타 신체 데이터를 위한 신체 패싯을 만드시겠습니까?
+journal.cli.importer.body.facet.ask.make.body = 운동, 수면 및 기타 신체 데이터를 위한 신체 패싯을 만드시겠습니까?
 
-journal.cli.importer.body.facet.ask.unmute = 신체 패싯이 일시 중지되어 있습니다. 운동, 수면과 기타 신체 데이터를 위해 다시 켜시겠습니까?
+journal.cli.importer.body.facet.ask.unmute = 신체 패싯이 일시 중지되어 있습니다. 운동, 수면 및 기타 신체 데이터를 위해 다시 켜시겠습니까?
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
    *[other] 예라고 답하면 활동 화면에 이미 있는 항목을 { $from }에서 최대 { $count }개 옮길 수 있습니다.
@@ -1290,10 +1290,10 @@ journal.cli.importer.body.oura.window.conflict = --window-days 플래그나 날�
 journal.cli.importer.body.oura.window.zero = --window-days 값은 1일 이상이어야 합니다. 아무것도 읽지 않았습니다.
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-   *[other] { $source } 데이터 { $count }시간분이 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 시간대와 다른 시간대로 저장되었기 때문입니다.
+   *[other] { $source } 데이터 { $count }시간분이 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 데이터의 시간대와 다른 시간대로 저장되었기 때문입니다.
 }
 
-journal.cli.importer.body.zones.under.hour = 1시간 미만의 { $source } 데이터가 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 시간대와 다른 시간대로 저장되었기 때문입니다.
+journal.cli.importer.body.zones.under.hour = 1시간 미만의 { $source } 데이터가 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 데이터의 시간대와 다른 시간대로 저장되었기 때문입니다.
 
 journal.cli.importer.connect.available = 연결할 수 있는 백엔드: oura, plaud
 
@@ -1613,9 +1613,9 @@ journal.cli.importer.generic.text.untimed.line1 = 이 파일에서 발언 시각
 
 journal.cli.importer.generic.text.untimed.line2 = 저널이 아직 읽지 못하는 방식으로 시각이 표시된 전사문이 있다면 추가를 요청하세요: { $url }
 
-journal.cli.importer.help.opt.archive.members = { $indent }오디오 보관 폴더 실행의 파일 목록 표시(--offset 및 --limit 플래그와 함께 사용)
+journal.cli.importer.help.opt.archive.members = { $indent }오디오 보관함 실행의 파일 목록 표시(--offset 및 --limit 플래그와 함께 사용)
 
-journal.cli.importer.help.opt.archive.status = { $indent }오디오 보관 폴더 실행의 간단한 상태 출력
+journal.cli.importer.help.opt.archive.status = { $indent }오디오 보관함 실행의 간단한 상태 출력
 
 journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Ogg Opus 녹음 파일 폴더 또는 JSON 매니페스트 가져오기
 
@@ -1671,13 +1671,13 @@ journal.cli.importer.help.opt.no.facet.line2 = { $indent }어느 패싯에도 �
 
 journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       파일 목록의 시작 오프셋
 
-journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    오디오 보관 폴더의 고정된 계획에서 저장되지 않은 부분 채우기
+journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    오디오 보관함의 고정된 계획에서 저장되지 않은 부분 채우기
 
 journal.cli.importer.help.opt.save = { $indent }--save                --sync 플래그와 함께 사용: 새 파일을 다운로드하고 가져오기(기본값은 시험 실행)
 
 journal.cli.importer.help.opt.source = { $indent }--source SOURCE       분류된 형식(ics, 채팅 내보내기 파일, 이미지, PDF)에 필요
 
-journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    폴더로 된 오디오 보관 폴더 또는 현지 시각의 시간대(예: America/New_York)
+journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    폴더로 된 오디오 보관함 또는 현지 시각의 시간대(예: America/New_York)
 
 journal.cli.importer.help.opt.timestamp = { $indent }일반 .txt/.md 파일에는 이 플래그를 사용하거나, --auto 플래그로 감지된 타임스탬프를 사용하세요(--timestamp YYYYMMDD_HHMMSS 또는 2025-11-02T01:30:00-07:00처럼 오프셋이 있는 날짜와 시각)
 
@@ -1833,7 +1833,7 @@ journal.cli.importer.linkedin.jobsfound = 제외한 채용공고(지원하거나
 
 journal.cli.importer.linkedin.left = 열지 않은 이 내보내기의 다른 파일: { $value }
 
-journal.cli.importer.linkedin.listedthen = { $day } 기준 LinkedIn에 나온 직업: { $value }
+journal.cli.importer.linkedin.listedthen = { $day } 기준 LinkedIn에 나온 정보: { $value }
 
 journal.cli.importer.linkedin.matched = 내 저널에서 1촌과 성명이 같은 사람: { $value }. 내 저널에 있는 사람이 바뀌면 이 값도 바뀝니다.
 
@@ -2355,15 +2355,15 @@ journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] 래퍼: { $pa
 
 journal.cli.setup.clean.journal.line = 저널: { $path }
 
-journal.cli.setup.clean.no.binding = 깨끗이 제거 작업 거부됨: 넘겨받은 설치 신원이 없습니다
+journal.cli.setup.clean.no.binding = 완전 제거 작업 거부됨: 넘겨받은 설치 신원이 없습니다
 
 journal.cli.setup.clean.no.owned.path = 설치 소유 경로 없음
 
-journal.cli.setup.clean.outcome.already.complete = 깨끗이 제거 작업이 이미 완료되었습니다
+journal.cli.setup.clean.outcome.already.complete = 완전 제거 작업이 이미 완료되었습니다
 
 journal.cli.setup.clean.outcome.cancelled = 취소됨
 
-journal.cli.setup.clean.outcome.complete = 깨끗이 제거 작업 완료: 제거 { $removed }개, 이미 없음 { $already_absent }개, 보존 { $preserved }개, 건너뜀 { $skipped }개, 실패 { $failed }개
+journal.cli.setup.clean.outcome.complete = 완전 제거 작업 완료: 제거 { $removed }개, 이미 없음 { $already_absent }개, 보존 { $preserved }개, 건너뜀 { $skipped }개, 실패 { $failed }개
 
 journal.cli.setup.clean.outcome.no.eligible = 제거할 수 있는 초기 설정 파일이 없습니다
 
@@ -2371,19 +2371,19 @@ journal.cli.setup.clean.outcome.not.tty = tty가 아닙니다. 대화형이 아�
 
 journal.cli.setup.clean.outcome.service.unavailable = 서비스 위치를 사용할 수 없음: { $error }
 
-journal.cli.setup.clean.outcome.stopped.failed = 깨끗이 제거 작업이 실패한 단계에서 중지되었습니다
+journal.cli.setup.clean.outcome.stopped.failed = 완전 제거 작업이 실패한 단계에서 중지되었습니다
 
-journal.cli.setup.clean.preflight.census.error = 설치 신원 전체 집계를 읽을 수 없습니다: { $error }
+journal.cli.setup.clean.preflight.census.error = 설치 식별 정보 전체 집계를 읽을 수 없습니다: { $error }
 
-journal.cli.setup.clean.preflight.census.unreadable = 설치 신원 전체 집계를 읽을 수 없습니다
+journal.cli.setup.clean.preflight.census.unreadable = 설치 식별 정보 전체 집계를 읽을 수 없습니다
 
-journal.cli.setup.clean.preflight.config.mismatch = 구성의 저널이 설치 신원과 일치하지 않습니다
+journal.cli.setup.clean.preflight.config.mismatch = 구성의 저널이 설치 식별 정보와 일치하지 않습니다
 
-journal.cli.setup.clean.preflight.failed = 깨끗이 제거 사전 점검 실패: { $error }
+journal.cli.setup.clean.preflight.failed = 완전 제거 사전 점검 실패: { $error }
 
-journal.cli.setup.clean.preflight.overlap = 신원 저장소가 보호된 저널과 겹칩니다
+journal.cli.setup.clean.preflight.overlap = 식별 정보 저장소가 보호된 저널과 겹칩니다
 
-journal.cli.setup.clean.preflight.prepared = 설치 신원이 준비됨 상태입니다
+journal.cli.setup.clean.preflight.prepared = 설치 식별 정보가 준비됨 상태입니다
 
 journal.cli.setup.clean.readmit.failed = 서비스를 제거한 뒤 설치를 다시 통과시키지 못했습니다: { $error }
 
@@ -2425,7 +2425,7 @@ journal.cli.setup.clean.refusal.incompatible = --clean-uninstall 플래그는 { 
 
 journal.cli.setup.clean.refusal.jsonl = 이 버전에서는 --clean-uninstall 플래그에 JSONL 출력을 지원하지 않습니다.
 
-journal.cli.setup.clean.refused = 깨끗이 제거 작업 거부됨: { $reason }
+journal.cli.setup.clean.refused = 완전 제거 작업 거부됨: { $reason }
 
 journal.cli.setup.clean.step.running = [단계 { $step }/{ $total }] { $name } 제거 실행 중...
 
@@ -2459,19 +2459,19 @@ journal.cli.setup.identity.generation.overflow = 세대 값 넘침
 
 journal.cli.setup.identity.generation.range = 세대가 범위를 벗어났습니다
 
-journal.cli.setup.identity.guard.duplicate = 중복된 신원 보호 필드: { $field }
+journal.cli.setup.identity.guard.duplicate = 중복된 식별 정보 보호 필드: { $field }
 
-journal.cli.setup.identity.guard.incomplete = 결과물의 보호 장치가 완전히 일치하는 신원이 아닙니다
+journal.cli.setup.identity.guard.incomplete = 결과물의 보호 장치가 완전히 일치하는 식별 정보가 아닙니다
 
-journal.cli.setup.identity.guard.invalid = 잘못된 신원 보호 필드: { $field }
+journal.cli.setup.identity.guard.invalid = 잘못된 식별 정보 보호 필드: { $field }
 
-journal.cli.setup.identity.guard.mismatch = 결과물의 보호 장치가 신원과 일치하지 않습니다
+journal.cli.setup.identity.guard.mismatch = 결과물의 보호 장치가 식별 정보와 일치하지 않습니다
 
-journal.cli.setup.identity.guard.missing = 신원 보호 필드가 완전하지 않습니다
+journal.cli.setup.identity.guard.missing = 식별 정보 보호 필드가 완전하지 않습니다
 
 journal.cli.setup.identity.guard.root.mismatch = 결과물의 보호 장치가 통과된 루트와 일치하지 않습니다
 
-journal.cli.setup.identity.guarded.no.record = 기존 래퍼 또는 서비스 결과물에 보호 장치가 있지만, 신원 저장소에 일치하는 설치 기록이 없습니다
+journal.cli.setup.identity.guarded.no.record = 기존 래퍼 또는 서비스 결과물에 보호 장치가 있지만, 식별 정보 저장소에 일치하는 설치 기록이 없습니다
 
 journal.cli.setup.identity.home.unset = HOME 변수가 설정되어 있지 않습니다
 
@@ -2485,13 +2485,13 @@ journal.cli.setup.identity.namespace.mismatch = 네임스페이스 레코드가 
 
 journal.cli.setup.identity.no.bootstrap.evidence = 기존 결과물에 올바른 초기 구성 근거가 없습니다
 
-journal.cli.setup.identity.not.found = 설치 신원이 없습니다
+journal.cli.setup.identity.not.found = 설치 식별 정보가 없습니다
 
 journal.cli.setup.identity.owner.root.changed = 잠그는 동안 시스템 계정의 진입 심사 루트가 변경되었습니다
 
 journal.cli.setup.identity.path.outside = PATH가 V2 설치 밖의 위치를 가리킵니다
 
-journal.cli.setup.identity.prepared.uninstall = 준비된 신원은 제거할 수 없습니다
+journal.cli.setup.identity.prepared.uninstall = 준비된 식별 정보는 제거할 수 없습니다
 
 journal.cli.setup.identity.provider.app.dir = 설치 제공자의 기준 경로에 애플리케이션 디렉터리가 없습니다
 
@@ -2601,7 +2601,7 @@ journal.cli.setup.plan.heading.dry.run = 초기 설정 시험 실행:
 
 journal.cli.setup.plan.heading.explain = 초기 설정 계획:
 
-journal.cli.setup.plan.identity.admission = 신원 진입 심사: 무언가를 변경하는 초기 설정 단계 전에 실행할 예정
+journal.cli.setup.plan.identity.admission = 식별 정보 진입 심사: 무언가를 변경하는 초기 설정 단계 전에 실행할 예정
 
 journal.cli.setup.plan.install.models = 실행할 예정: { $binary } journal install-models --variant { $variant }
 
@@ -2737,7 +2737,7 @@ journal.cli.think.activity.repair.required = 복구 필요
 
 journal.cli.think.activity.replaced = 대상 패싯이 교체되었습니다. 원본 구간을 다시 분류하세요. 이전 결과는 교체된 패싯에 적용할 수 없습니다.
 
-journal.cli.think.activity.retry.identity = 활동 작업 신원 불일치
+journal.cli.think.activity.retry.identity = 활동 작업 식별 정보 불일치
 
 journal.cli.think.activity.retry.kind = 활동 작업이 아님
 

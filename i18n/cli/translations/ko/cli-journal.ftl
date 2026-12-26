@@ -502,7 +502,7 @@ journal.cli.install.fit.disk.ok.unknown = { $available } GB 남음. 필요한 �
 
 journal.cli.install.fit.disk.overflow = 사용할 수 있는 디스크 공간 값이 범위를 초과했습니다
 
-journal.cli.install.fit.disk.requirement.bundled = 기본 포함 자산 설치
+journal.cli.install.fit.disk.requirement.bundled = 함께 제공되는 자산 설치
 
 journal.cli.install.fit.disk.requirement.downloads = 크기가 확인된 다운로드
 
@@ -524,9 +524,9 @@ journal.cli.install.fit.gpu.cuda.ok.unified.cpu = CUDA 백엔드 선택됨: { $r
 
 journal.cli.install.fit.gpu.cuda.probe.unavailable = NVIDIA GPU 점검을 사용할 수 없습니다. 확정된 백엔드는 { $backend }입니다: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar = { $name } GPU의 메모리는 { $available } GB입니다. 기본 포함된 로컬 모델에는 최소 6 GB가 필요합니다. 확정된 백엔드는 { $backend }입니다: { $reason }
+journal.cli.install.fit.gpu.vulkan.below.bar = { $name } GPU의 메모리는 { $available } GB입니다. 함께 제공되는 로컬 모델에는 최소 6 GB가 필요합니다. 확정된 백엔드는 { $backend }입니다: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.below.bar.cpu = { $name } GPU의 메모리는 { $available } GB입니다. 기본 포함된 로컬 모델에는 최소 6 GB가 필요합니다. 확정된 백엔드는 { $backend }입니다: { $reason }. 모델은 GPU에서 실행되며, 이 컴퓨터에서는 전사가 CPU에서 실행됩니다
+journal.cli.install.fit.gpu.vulkan.below.bar.cpu = { $name } GPU의 메모리는 { $available } GB입니다. 함께 제공되는 로컬 모델에는 최소 6 GB가 필요합니다. 확정된 백엔드는 { $backend }입니다: { $reason }. 모델은 GPU에서 실행되며, 이 컴퓨터에서는 전사가 CPU에서 실행됩니다
 
 journal.cli.install.fit.gpu.vulkan.eligible = Vulkan GPU 선택됨: { $name }. 확정된 백엔드는 { $backend }입니다: { $reason }
 
@@ -696,7 +696,7 @@ journal.cli.install.rfdetr.asset.missing = rf-detr 자산이 없습니다: { $la
 
 journal.cli.install.rfdetr.binary.missing = 추출한 압축 파일에 { $binary } 파일이 없었습니다
 
-journal.cli.install.rfdetr.bundled.missing = 기본 포함된 rf-detr 자산이 없습니다: { $filename }. 저널 패키지를 다시 설치하세요
+journal.cli.install.rfdetr.bundled.missing = 함께 제공되는 rf-detr 자산이 없습니다: { $filename }. 저널 패키지를 다시 설치하세요
 
 journal.cli.install.rfdetr.contract.missing = 컴파일된 rf-detr 전달 규약이 없습니다
 
@@ -1040,7 +1040,7 @@ journal.cli.journal.archive.import.undo.coordinate = 좌표 { $relative }: { $de
 
 journal.cli.journal.archive.import.undo.restore = { $relative } 항목을 복원하지 못했습니다: { $detail }
 
-journal.cli.journal.archive.import.undo.rewrite = 신원 맵을 다시 쓰지 못했습니다: { $detail }
+journal.cli.journal.archive.import.undo.rewrite = 식별 정보 맵을 다시 쓰지 못했습니다: { $detail }
 
 journal.cli.journal.archive.import.undo.unlink = { $relative } 항목을 삭제하지 못했습니다: { $detail }
 
@@ -1080,7 +1080,7 @@ journal.cli.journal.archive.metadata.reason.second.must.be.in.seconds = 초는 0
 
 journal.cli.journal.archive.metadata.reason.year.must.be.in.years = 연도는 1980..=2107 범위여야 합니다
 
-journal.cli.journal.archive.negative.identity = 원본 신원이 음수입니다
+journal.cli.journal.archive.negative.identity = 원본 식별 정보가 음수입니다
 
 journal.cli.journal.archive.negative.size = 일반 파일 크기가 음수입니다
 
@@ -1162,7 +1162,7 @@ journal.cli.journal.archive.source.io.read.regular.file.size = 일반 파일 크
 
 journal.cli.journal.archive.source.io.read.regular.file.size.member = 일반 파일 크기를 읽지 못했습니다 ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.io.read.source.file.identity.member = 원본 파일의 신원을 읽지 못했습니다 ({ $member }): { $detail }
+journal.cli.journal.archive.source.io.read.source.file.identity.member = 원본 파일의 식별 정보를 읽지 못했습니다 ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.io.stat.inventoried.directory = 목록에 기록된 디렉터리의 상태를 조회하지 못했습니다: { $detail }
 
@@ -1244,9 +1244,9 @@ journal.cli.journal.archive.source.windows.query.retained.entry.attributes = 유
 
 journal.cli.journal.archive.source.windows.query.retained.entry.attributes.member = 유지된 항목의 속성을 조회하지 못했습니다 ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.identity = 유지된 항목의 신원을 조회하지 못했습니다: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.identity = 유지된 항목의 식별 정보를 조회하지 못했습니다: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.identity.member = 유지된 항목의 신원을 조회하지 못했습니다 ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.identity.member = 유지된 항목의 식별 정보를 조회하지 못했습니다 ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.windows.query.retained.entry.metadata = 유지된 항목의 메타데이터를 조회하지 못했습니다: { $detail }
 
@@ -1260,9 +1260,9 @@ journal.cli.journal.archive.source.windows.read.observed.file = 확인된 파일
 
 journal.cli.journal.archive.source.windows.read.observed.file.member = 확인된 파일을 읽지 못했습니다 ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity = 유지된 상대 디렉터리의 신원을 다시 검증하지 못했습니다: { $detail }
+journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity = 유지된 상대 디렉터리의 식별 정보를 다시 검증하지 못했습니다: { $detail }
 
-journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = 유지된 상대 디렉터리의 신원을 다시 검증하지 못했습니다 ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = 유지된 상대 디렉터리의 식별 정보를 다시 검증하지 못했습니다 ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.windows.size.checked.read.buffer = 확인용 읽기 버퍼의 크기를 정하지 못했습니다: { $detail }
 
@@ -2240,7 +2240,7 @@ journal.cli.journal.indexer.store.busy = { $operation } 작업에 필요한 색�
 
 journal.cli.journal.indexer.store.encoding = 경로가 올바른 { $encoding } 형식이 아닙니다: { $path }
 
-journal.cli.journal.indexer.store.generation = 검색 색인이 더 최신 버전의 { $brand }에서 작성되었으므로(색인 세대 { $found }, 이 버전은 { $known }까지 읽을 수 있음) 이 버전은 색인을 변경하지 않습니다
+journal.cli.journal.indexer.store.generation = 검색 색인이 더 새로운 버전의 { $brand }에서 작성되었으므로(색인 세대 { $found }, 이 버전은 { $known }까지 읽을 수 있음) 이 버전은 색인을 변경하지 않습니다
 
 journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
 
@@ -2284,7 +2284,7 @@ journal.cli.journal.init.name.error.invalid = 이름을 일반 텍스트로 입�
 
 journal.cli.journal.init.name.error.path = 파일 경로가 아니라 이름을 입력하세요.
 
-journal.cli.journal.init.name.error.placeholder = 일반적인 호칭이 아니라 평소 쓰는 이름을 입력하세요. 저널은 이 이름으로 나를 다른 사람과 구별합니다.
+journal.cli.journal.init.name.error.placeholder = 일반적인 호칭이 아니라 평소 쓰는 이름을 입력하세요. 내 저널은 이 이름으로 나를 다른 사람과 구별합니다.
 
 journal.cli.journal.init.name.error.required = 저널에서 사용할 이름을 입력하세요.
 
@@ -2476,7 +2476,7 @@ journal.cli.oauth.oura.callback.allowed = Oura에서 허용했습니다. 이 탭
 
 journal.cli.oauth.oura.callback.declined = Oura가 연결되지 않았습니다. 이 탭은 닫아도 됩니다.
 
-journal.cli.oauth.oura.callback.rejected = Oura 인증이 거부되었습니다.
+journal.cli.oauth.oura.callback.rejected = Oura 승인이 거부되었습니다.
 
 journal.cli.path.create = 저널 디렉터리를 만들지 못했습니다 ({ $source }): { $path }: { $error }
 
@@ -2856,7 +2856,7 @@ journal.cli.transcribe.error.process.confirm = 실행 후 pid { $pid } 확인 �
 
 journal.cli.transcribe.error.process.explicit = 이 권한 주체는 소유 주체 없음으로 명시되어 있지 않습니다
 
-journal.cli.transcribe.error.process.identity = 실행된 pid { $pid } 프로세스의 시작 시점 신원을 얻지 못했습니다
+journal.cli.transcribe.error.process.identity = 실행된 pid { $pid } 프로세스의 시작 시점 식별 정보를 얻지 못했습니다
 
 journal.cli.transcribe.error.process.log = 운영 로그를 준비하지 못했습니다: { $error }
 
@@ -2992,7 +2992,7 @@ journal.cli.transcribe.error.windows.io.worker.start.failed = 제한된 보조 �
 
 journal.cli.transcribe.error.windows.job.not.quiescent = 제한된 보조 프로그램이 완료되었지만 Job의 모든 작업이 멈췄는지 확인하지 못했습니다
 
-journal.cli.transcribe.error.windows.launch.failed = 소유한 하위 프로세스의 신원을 얻기 전에 제한된 보조 프로그램이 실패했습니다
+journal.cli.transcribe.error.windows.launch.failed = 소유한 하위 프로세스의 식별 정보를 얻기 전에 제한된 보조 프로그램이 실패했습니다
 
 journal.cli.transcribe.error.windows.launch.finalization.failed = 네이티브 실행 마무리 실패: { $detail }
 

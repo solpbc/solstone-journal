@@ -863,7 +863,7 @@ journal.window.map.place.named.link = 직접 이름을 붙인 장소 "{ $name }"
 
 journal.window.map.place.named.reason = 이 장소에 직접 붙인 이름은 "{ $name }"입니다.
 
-journal.window.map.place.recorded.range = { $first } ~ { $last }
+journal.window.map.place.recorded.range = { $first }~{ $last }
 
 journal.window.map.place.recorded.range.today = { $first } ~ 오늘
 
@@ -1890,7 +1890,7 @@ journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = �
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = 그 시간의 다른 구간 중 영구 삭제 예정일까지 휴지통에 남는 구간
 
-journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = 그 항목을 옮기려면, 완료된 뒤에 이 이어진 시간을 다시 삭제하세요.
+journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = 그 항목을 옮기려면, 완료된 뒤에 이 시간 범위를 다시 삭제하세요.
 
 journal.window.transcripts.consent.stretch.copy.location.location = 위치
 
@@ -1918,9 +1918,9 @@ journal.window.transcripts.consent.stretch.copy.screen.screen = 화면
 
 journal.window.transcripts.consent.stretch.copy.stayslead.these.stay.in.your.journal = 다음 항목은 내 저널에 남습니다:
 
-journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time = 이어진 시간을 삭제하시겠습니까?
+journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time = 시간 범위를 삭제하시겠습니까?
 
-journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = 이 이어진 시간을 지금 영구 삭제하시겠습니까?
+journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = 이 시간 범위를 지금 영구 삭제하시겠습니까?
 
 journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = 이 시간이 하루 전체를 포함하지 않는 날의 하루 단위 신체 데이터(예: 그날의 수면 점수나 준비도 점수)
 
@@ -1940,7 +1940,7 @@ journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = 이 구간들에 어떤 가져오기의 마지막 구간이 포함되어 있으면, 그 가져오기와 가져오기에 보관된 파일, 휴지통에 있는 그 가져오기의 구간도 함께 영구 삭제됩니다.
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = 감지된 개체에서도 이 구간들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 이 구간들을 여전히 언급할 수 있습니다.
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = 감지된 개체에서도 이 구간들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 구간들을 언급할 수 있습니다.
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = 각 구간에 속한 다음 항목을 영구 삭제합니다:
 
@@ -1950,9 +1950,9 @@ journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal
 
 journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = 이 구간들로 만든 활동에서는 지금 그 참조가 삭제되고, 해당 날짜와 주의 정리 글은 검색에서 빠집니다. 그런 다음 내 저널이 남은 내용으로, 선택한 생각 방식을 써서 정리 글을 다시 작성합니다.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = 감지된 개체에서도 이 구간의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 이 구간을 여전히 언급할 수 있습니다.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = 감지된 개체에서도 이 구간의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 구간을 언급할 수 있습니다.
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = 감지된 개체에서도 이 구간의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 이 구간을 여전히 언급할 수 있습니다.
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = 감지된 개체에서도 이 구간의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 구간을 언급할 수 있습니다.
 
 journal.window.transcripts.consent.trash.copy.imported.content = 가져온 내용
 
@@ -1974,7 +1974,7 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = 이 구간들에 어떤 가져오기의 마지막 구간이 포함되어 있으면, 그 가져오기와 가져오기에 보관된 파일도 함께 휴지통으로 이동합니다.
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = 감지된 개체에서도 이 구간들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 이 구간들을 여전히 언급할 수 있습니다.
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = 감지된 개체에서도 이 구간들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 구간들을 언급할 수 있습니다.
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = 각 구간에 속한 다음 항목을 옮깁니다:
 
@@ -1982,7 +1982,7 @@ journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.
 
 journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = 이 구간들로 만든 활동에서는 지금 그 참조가 삭제되고, 해당 날짜와 주의 정리 글은 검색에서 빠집니다. 그런 다음 내 저널이 남은 내용으로, 선택한 생각 방식을 써서 정리 글을 다시 작성합니다.
 
-journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = 휴지통으로 이동
+journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = 휴지통으로 옮기기
 
 journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = 이 구간은 그 가져오기의 마지막 구간이므로, 가져오기 기록의 해당 행도 함께 영구 삭제됩니다.
 
@@ -2642,7 +2642,7 @@ journal.window.transcripts.response.detail.invalid.segment.path = 잘못된 구�
 
 journal.window.transcripts.response.detail.invalid.stream.format = 잘못된 스트림 형식
 
-journal.window.transcripts.response.detail.invalid.stretch.body = 잘못된 이어진 시간 요청 본문
+journal.window.transcripts.response.detail.invalid.stretch.body = 잘못된 시간 범위 요청 본문
 
 journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = modality 값은 { $slot1 } 중 하나여야 합니다
 
@@ -2664,9 +2664,9 @@ journal.window.transcripts.response.detail.the.delete.task.stopped = 삭제 작�
 
 journal.window.transcripts.response.detail.the.preview.task.stopped = 미리보기 작업이 중지되었습니다
 
-journal.window.transcripts.response.detail.the.stretch.holds.no.segment = 이어진 시간에 구간이 없습니다
+journal.window.transcripts.response.detail.the.stretch.holds.no.segment = 시간 범위에 구간이 없습니다
 
-journal.window.transcripts.response.detail.the.stretch.task.stopped = 이어진 시간 작업이 중지되었습니다
+journal.window.transcripts.response.detail.the.stretch.task.stopped = 시간 범위 작업이 중지되었습니다
 
 journal.window.transcripts.response.detail.unregistered.media.extension = 등록되지 않은 미디어 확장자
 
@@ -2702,7 +2702,7 @@ journal.window.transcripts.response.error.that.request.didn.t.finish = 그 요�
 
 journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = 그 구간이나 스트림을 사용하지 못했습니다.
 
-journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = 이어진 시간 요청을 읽지 못해 아무것도 삭제하지 않았습니다.
+journal.window.transcripts.response.error.that.stretch.couldn.t.be.read = 시간 범위 요청을 읽지 못해 아무것도 삭제하지 않았습니다.
 
 journal.window.transcripts.response.error.that.workout.isn.t.in.your = 그 운동은 내 저널에 없습니다.
 
@@ -3228,7 +3228,7 @@ journal.window.transcripts.status.text.untitled.event = 제목 없는 일정
 
 journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = 종료는 시작보다 늦어야 합니다.
 
-journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = 이어진 시간 삭제
+journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = 시간 범위 삭제
 
 journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = 그 시간에 내 저널에 있는 항목을 확인하는 중…
 
@@ -3250,7 +3250,7 @@ journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go 
 
 journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = 일부는 휴지통에 있는 가져오기에서 온 것입니다. 먼저 그 가져오기를 복원하세요.
 
-journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = 일부를 옮기지 못했으며, 그 항목은 여전히 내 저널에 있습니다. 나머지를 옮기려면 이 이어진 시간을 다시 삭제하세요.
+journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = 일부를 옮기지 못했으며, 그 항목은 여전히 내 저널에 있습니다. 나머지를 옮기려면 이 시간 범위를 다시 삭제하세요.
 
 journal.window.transcripts.stretch.copy.retry.try.again = 다시 시도
 
@@ -3264,9 +3264,9 @@ journal.window.transcripts.stretch.copy.to.to = 종료
 
 journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31일 이하로 선택하세요.
 
-journal.window.transcripts.stretch.copy.waits.rest = 가져오기나 다른 삭제가 실행 중이어서 일부가 아직 내 저널에 있습니다. 끝나면 이 이어진 시간을 다시 삭제하세요.
+journal.window.transcripts.stretch.copy.waits.rest = 가져오기나 다른 삭제가 실행 중이어서 일부가 아직 내 저널에 있습니다. 끝나면 이 시간 범위를 다시 삭제하세요.
 
-journal.window.transcripts.stretch.delete.start.label = 이어진 시간 삭제, 시작: { $day }
+journal.window.transcripts.stretch.delete.start.label = 시간 범위 삭제, 시작: { $day }
 
 journal.window.transcripts.stretch.receipt.erase.range = { $date_range } 항목을 내 저널에서 영구 삭제했습니다
 

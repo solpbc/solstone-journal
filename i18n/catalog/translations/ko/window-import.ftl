@@ -666,9 +666,9 @@ journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 =
 
 journal.window.body.workout.copy.recover.recover = 복원
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = 내 저널의 다른 곳에서 이 운동으로 만든 활동, 요약, 개체는 영구 삭제되지 않으며 계속 이 운동을 언급할 수 있습니다.
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = 내 저널의 다른 곳에서 이 운동으로 만든 활동, 요약, 개체는 영구 삭제되지 않으며 여전히 이 운동을 언급할 수 있습니다.
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = 내 저널의 다른 곳에서 이 운동으로 만든 활동, 요약, 개체는 그 자리에 남으며 계속 이 운동을 언급할 수 있습니다.
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = 내 저널의 다른 곳에서 이 운동으로 만든 활동, 요약, 개체는 그 자리에 남으며 여전히 이 운동을 언급할 수 있습니다.
 
 journal.window.body.workout.delete.name = { $workout_name } 삭제
 
@@ -710,7 +710,7 @@ journal.window.import.body.facet.apple.ask.unmute = 신체 패싯이 일시 중�
 
 journal.window.import.body.facet.apple.files.named = 활동 화면에 이미 있는 항목을 포함해 이 내보내기 파일의 모든 내용을 { $facet_name } 패싯에 정리합니다. 그중 최대 몇 개가 옮겨질 수 있는지는 미리보기에 나옵니다.
 
-journal.window.import.body.facet.apple.no.means = 아니요를 선택하면 새 운동과 수면이 활동 화면에 표시되지 않고, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
+journal.window.import.body.facet.apple.no.means = 아니요를 선택하면 새 운동과 수면이 활동 화면에 표시되지 않으며, 일부 패싯만 볼 수 있는 에이전트는 이를 볼 수 없습니다. 검색과 신체 화면에는 계속 표시됩니다.
 
 journal.window.import.body.facet.apple.none.hint = 이 가져오기의 새 운동과 수면은 활동 화면에 표시되지 않고, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
 
@@ -728,7 +728,7 @@ journal.window.import.body.facet.shared.heading = 패싯
 
 journal.window.import.body.facet.shared.no = 아니요
 
-journal.window.import.body.facet.shared.no.means = 아니요를 선택하면 새 운동이 활동 화면에 표시되지 않고, 운동에서 사람이나 사물을 찾아내지 않으며, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
+journal.window.import.body.facet.shared.no.means = 아니요를 선택하면 새 운동이 활동 화면에 표시되지 않고, 운동에서 사람이나 사물을 찾아내지 않으며, 일부 패싯만 볼 수 있는 에이전트는 이를 볼 수 없습니다. 검색과 신체 화면에는 계속 표시됩니다.
 
 journal.window.import.body.facet.shared.none.hint = 이 가져오기의 새 운동은 활동 화면에 표시되지 않고, 운동에서 사람이나 사물을 찾아내지 않으며, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
 
@@ -868,13 +868,13 @@ journal.window.import.column.heading.status = 상태
 
 journal.window.import.consent.import.removal.erasenow.erase.now = 지금 영구 삭제
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = 감지된 개체에서도 이 가져오기의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 계속 이 가져오기를 언급할 수 있습니다.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = 감지된 개체에서도 이 가져오기의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 가져오기를 언급할 수 있습니다.
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = 감지된 개체에서도 이 가져오기의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 계속 이 가져오기를 언급할 수 있습니다.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = 감지된 개체에서도 이 가져오기의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 가져오기를 언급할 수 있습니다.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = 감지된 개체에서도 이 가져오기들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 계속 이 가져오기들을 언급할 수 있습니다.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = 감지된 개체에서도 이 가져오기들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 가져오기들을 언급할 수 있습니다.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = 감지된 개체에서도 이 가져오기들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 계속 이 가져오기들을 언급할 수 있습니다.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = 감지된 개체에서도 이 가져오기들의 참조가 삭제되고, 여기서 나온 목소리 샘플은 아는 목소리에서 빠집니다. 직접 돌보는 개체는 영구 삭제되지 않으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 가져오기들을 언급할 수 있습니다.
 
 journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = 이 가져오기에 속한 다음 항목을 영구 삭제합니다:
 
@@ -904,13 +904,13 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = 이 가져오기로 만든 활동에서는 지금 그 참조가 삭제되고, 해당 날짜와 주의 정리 글은 검색에서 빠집니다. 그런 다음 내 저널이 남은 내용으로, 선택한 생각 방식을 써서 정리 글을 다시 작성합니다.
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = 내 저널의 다른 곳에서 이 가져오기로 만든 활동, 요약, 개체는 영구 삭제되지 않으며 계속 이 가져오기를 언급할 수 있습니다.
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = 내 저널의 다른 곳에서 이 가져오기로 만든 활동, 요약, 개체는 영구 삭제되지 않으며 여전히 이 가져오기를 언급할 수 있습니다.
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = 내 저널의 다른 곳에서 이 가져오기로 만든 활동, 요약, 개체는 그 자리에 남으며 계속 이 가져오기를 언급할 수 있습니다.
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = 내 저널의 다른 곳에서 이 가져오기로 만든 활동, 요약, 개체는 그 자리에 남으며 여전히 이 가져오기를 언급할 수 있습니다.
 
-journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = 내 저널의 다른 곳에서 이 가져오기들로 만든 활동, 요약, 개체는 영구 삭제되지 않으며 계속 이 가져오기들을 언급할 수 있습니다.
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = 내 저널의 다른 곳에서 이 가져오기들로 만든 활동, 요약, 개체는 영구 삭제되지 않으며 여전히 이 가져오기들을 언급할 수 있습니다.
 
-journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = 내 저널의 다른 곳에서 이 가져오기들로 만든 활동, 요약, 개체는 그 자리에 남으며 계속 이 가져오기들을 언급할 수 있습니다.
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = 내 저널의 다른 곳에서 이 가져오기들로 만든 활동, 요약, 개체는 그 자리에 남으며 여전히 이 가져오기들을 언급할 수 있습니다.
 
 journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = 이 가져오기들로 만든 활동에서는 지금 그 참조가 삭제되고, 해당 날짜와 주의 정리 글은 검색에서 빠집니다. 그런 다음 내 저널이 남은 내용으로, 선택한 생각 방식을 써서 정리 글을 다시 작성합니다.
 
@@ -1195,14 +1195,14 @@ journal.window.import.detail.failed.lead.timeout = 이 가져오기는 끝나기
 journal.window.import.detail.heading.timestamp = 가져오기: { $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
-       *[other] 신체 데이터 { $count }일분이 내보내기 파일에서 숨겨져 있었으므로 이 저널에서도 숨겨집니다.
+       *[other] 내보내기 파일에서 신체 데이터 { $count }일 치가 숨겨져 있었으므로 이 저널에서도 숨겨집니다.
     }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
-       *[other] { $source } 데이터 { $count }시간분이 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 데이터의 시간대와 다른 시간대로 저장되었습니다.
+       *[other] { $source } 데이터 { $count }시간분이 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 데이터의 시간대와 다른 시간대로 저장되었기 때문입니다.
     }
 
-journal.window.import.detail.merge.clock.under.hour = { $source } 데이터 1시간 미만이 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 데이터의 시간대와 다른 시간대로 저장되었습니다.
+journal.window.import.detail.merge.clock.under.hour = 1시간 미만의 { $source } 데이터가 잘못된 시각에 표시될 수 있습니다. 이 저널에 있는 { $source } 데이터의 시간대와 다른 시간대로 저장되었기 때문입니다.
 
 journal.window.import.detail.merge.copied = { $quantity ->
        *[other] { $count }개 복사됨
@@ -1332,7 +1332,7 @@ journal.window.import.drop.recognized = { $source } 인식됨 · { $filename }
 
 journal.window.import.drop.review.cta = 가져오기 전에 검토
 
-journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, 오디오 또는 이미지. 무엇인지는 내 저널이 알아냅니다.
+journal.window.import.drop.subtitle = Day One, Google 테이크아웃, ChatGPT, PDF, 오디오 또는 이미지. 무엇인지는 내 저널이 알아냅니다.
 
 journal.window.import.drop.sync.prompt.ics.body = iphone, ipad 또는 android의 solstone 앱에서 일정을 계속 이어서 가져오거나, 이 파일을 한 번만 가져올 수 있습니다.
 
@@ -1826,13 +1826,13 @@ journal.window.import.journal.archive.confirm.title = 이 내보내기 파일을
 
 journal.window.import.journal.archive.start.merge = 합치기 시작
 
-journal.window.import.keep.description = Google Takeout 내보내기 파일에서 Google Keep 메모, 체크리스트, 첨부 파일, Blogger 블로그 가져오기
+journal.window.import.keep.description = Google 테이크아웃 내보내기 파일에서 Google Keep 메모, 체크리스트, 첨부 파일, Blogger 블로그 가져오기
 
-journal.window.import.keep.guide = Google Takeout에서 Keep을 선택하고 ZIP 파일로 내보내세요. 여기서 그 ZIP 파일을 선택하세요. 들어올 메모를 검토하고 첨부 파일의 사본을 보관할지 선택할 수 있습니다.
+journal.window.import.keep.guide = Google 테이크아웃에서 Keep을 선택하고 ZIP 파일로 내보내세요. 여기서 그 ZIP 파일을 선택하세요. 들어올 메모를 검토하고 첨부 파일의 사본을 보관할지 선택할 수 있습니다.
 
-journal.window.import.keep.name = Google Takeout
+journal.window.import.keep.name = Google 테이크아웃
 
-journal.window.import.keep.pick = Google Takeout ZIP 파일 선택
+journal.window.import.keep.pick = Google 테이크아웃 ZIP 파일 선택
 
 journal.window.import.label.source.obsidian = { $slot1 }
 
@@ -2910,21 +2910,21 @@ journal.window.import.takeoutphotos.confirmed.body = 확인되었습니다. 이�
 
 journal.window.import.takeoutphotos.confirmed.bodydevice = 확인되었습니다. 이제 { $device } 기기의 solstone 앱이 선택한 사진을 가져올 수 있습니다. 진행 상황을 보려면 solstone 앱으로 돌아가세요. 내보내기 파일은 기본 사본으로 원래 위치에 그대로 있습니다.
 
-journal.window.import.takeoutphotos.confirmed.heading = Google Takeout 사진 가져오는 중
+journal.window.import.takeoutphotos.confirmed.heading = Google 테이크아웃 사진 가져오는 중
 
 journal.window.import.takeoutphotos.confirmed.waitingclaim = solstone 앱이 사진을 가져오기 시작하기를 기다리고 있습니다.
 
 journal.window.import.takeoutphotos.fromdevice = { $device }에서
 
-journal.window.import.takeoutphotos.heading = Google Takeout 사진 검토
+journal.window.import.takeoutphotos.heading = Google 테이크아웃 사진 검토
 
-journal.window.import.takeoutphotos.heading.finish = Google Takeout 사진 가져오기 마치기
+journal.window.import.takeoutphotos.heading.finish = Google 테이크아웃 사진 가져오기 마치기
 
-journal.window.import.takeoutphotos.heading.resuming = 남은 Google Takeout 사진 확인
+journal.window.import.takeoutphotos.heading.resuming = 남은 Google 테이크아웃 사진 확인
 
 journal.window.import.takeoutphotos.idle.body = 컴퓨터의 solstone 앱에 있는 가져오기에서 스캔을 시작한 다음, 거기서 검토 링크를 여세요.
 
-journal.window.import.takeoutphotos.idle.heading = 검토 대기 중인 Google Takeout 사진 없음
+journal.window.import.takeoutphotos.idle.heading = 검토 대기 중인 Google 테이크아웃 사진 없음
 
 journal.window.import.takeoutphotos.leftout.ambiguous = 날짜 또는 일치 여부가 불분명함
 
@@ -3032,9 +3032,9 @@ journal.window.import.takeoutphotos.tgznote = TGZ 압축 파일은 확인한 뒤
 
 journal.window.import.takeoutphotos.thinkingnotsetup = 생각이 아직 설정되지 않았습니다. 그래도 이 사진들은 지금 들어와 설명을 기다릴 수 있습니다.
 
-journal.window.import.takeoutphotos.unavailable.body = 내 저널이 아직 Google Takeout 사진 검토를 지원하지 않습니다. 내 저널을 업데이트한 다음, 컴퓨터의 solstone 앱에 있는 가져오기에서 스캔을 시작하세요.
+journal.window.import.takeoutphotos.unavailable.body = 내 저널이 아직 Google 테이크아웃 사진 검토를 지원하지 않습니다. 내 저널을 업데이트한 다음, 컴퓨터의 solstone 앱에 있는 가져오기에서 스캔을 시작하세요.
 
-journal.window.import.takeoutphotos.unavailable.heading = Google Takeout 사진을 검토하려면 내 저널을 업데이트하세요
+journal.window.import.takeoutphotos.unavailable.heading = Google 테이크아웃 사진을 검토하려면 내 저널을 업데이트하세요
 
 journal.window.import.takeoutphotos.units.days = { $quantity ->
        *[other] { $display }일
@@ -3274,7 +3274,7 @@ journal.window.import.window.explanation.stalled.no.updates.in.minutes = 멈춤:
 
 journal.window.import.window.explanation.thinking.progress.is.unavailable = 생각 진행 상황을 확인할 수 없음
 
-journal.window.ingest.notice.app.newer = 그 기기의 solstone 앱이 내 저널보다 최신 버전입니다. 내 저널을 업데이트하세요.
+journal.window.ingest.notice.app.newer = 그 기기의 solstone 앱이 내 저널보다 더 새로운 버전입니다. 내 저널을 업데이트하세요.
 
 journal.window.ingest.notice.app.older = 그 기기의 solstone 앱이 내 저널에서 쓰기에는 너무 오래된 버전입니다. 그 기기의 solstone 앱을 업데이트하세요.
 
@@ -3286,7 +3286,7 @@ journal.window.ingest.notice.raised.named = 내 저널이 { $device_name } 기�
 
 journal.window.ingest.notice.raised.unnamed = 내 저널이 내 기기 중 한 대의 업로드를 거부하고 있습니다
 
-journal.window.ingest.notice.tmux.newer = 그 기기의 solstone for tmux가 내 저널보다 최신 버전입니다. 내 저널을 업데이트하세요.
+journal.window.ingest.notice.tmux.newer = 그 기기의 solstone for tmux가 내 저널보다 더 새로운 버전입니다. 내 저널을 업데이트하세요.
 
 journal.window.ingest.notice.tmux.older = 그 기기의 solstone for tmux가 내 저널에서 쓰기에는 너무 오래된 버전입니다. solstone for tmux를 업데이트하세요.
 

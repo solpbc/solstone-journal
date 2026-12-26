@@ -1214,7 +1214,7 @@ journal.window.agents.status.text.turning.on = 켜는 중
 
 journal.window.agents.status.text.what.your.agents.asked.and.how = 내 에이전트가 무엇을 물었고 각 요청이 어떻게 끝났는지 보여 줍니다. 내 저널에 기록됩니다. 전달된 내용은 여기에 복사되지 않으며, 각 항목이 그 내용을 가리킵니다.
 
-journal.window.agents.status.text.your.journal.can.t.read.its = 내 저널이 자신의 설정을 읽을 수 없음
+journal.window.agents.status.text.your.journal.can.t.read.its = 내 저널이 설정을 읽을 수 없음
 
 journal.window.agents.status.turning.on = 켜는 중
 
@@ -1268,7 +1268,7 @@ journal.window.agents.trash.copy.cancel.cancel = 취소
 
 journal.window.agents.trash.copy.erase.now.erase.now = 지금 영구 삭제
 
-journal.window.agents.trash.copy.move.to.trash.move.to.trash = 휴지통으로 이동
+journal.window.agents.trash.copy.move.to.trash.move.to.trash = 휴지통으로 옮기기
 
 journal.window.agents.trash.copy.open.trash.open.trash = 휴지통 열기
 
@@ -1278,9 +1278,9 @@ journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 =
 
 journal.window.agents.trash.copy.recover.recover = 복원
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 영구 삭제되지 않으며 계속 이를 언급할 수 있습니다.
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 영구 삭제되지 않으며 여전히 이를 언급할 수 있습니다.
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 그 자리에 그대로 남으며 계속 이를 언급할 수 있습니다.
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 그 자리에 그대로 남으며 여전히 이를 언급할 수 있습니다.
 
 journal.window.agents.visible.text.a.code.is.already.open.but = 아직 쓸 수 있는 코드가 있지만, 코드는 한 번만 표시됩니다. 새 코드를 만든 다음 에이전트에서 다시 연결하세요.
 
