@@ -1737,15 +1737,15 @@ journal.window.backup.capacity.mb = { $amount } { $unit }
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
 journal.window.backup.consent.destination.backup.only.days = { $days_quantity ->
-       *[other] 내 저널의 { $days }일치({ $backup_size })가 그 백업에만 있습니다.
+       *[other] 내 저널의 { $days }일 치({ $backup_size })가 그 백업에만 있습니다.
     }
 
 journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
-       *[other] 백업에 이전 원본 { $days }일치({ $backup_size })의 유일한 사본이 있어, 내 저널이 아직 백업을 삭제하지 않습니다. 먼저 원본을 복원한 다음, 여기로 돌아와 백업을 끄고 삭제하세요.
+       *[other] 백업에 이전 원본 { $days }일 치({ $backup_size })의 유일한 사본이 있어, 내 저널이 아직 백업을 삭제하지 않습니다. 먼저 원본을 복원한 다음, 여기로 돌아와 백업을 끄고 삭제하세요.
     }
 
 journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-       *[other] 백업에 이전 원본 { $days }일치({ $backup_size })의 유일한 사본이 있어, 내 저널이 아직 백업을 삭제하지 않습니다. 먼저 원본을 복원한 다음, 여기로 돌아와 백업을 끄고 삭제하세요. 여기서 이 백업을 삭제해도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+       *[other] 백업에 이전 원본 { $days }일 치({ $backup_size })의 유일한 사본이 있어, 내 저널이 아직 백업을 삭제하지 않습니다. 먼저 원본을 복원한 다음, 여기로 돌아와 백업을 끄고 삭제하세요. 여기서 이 백업을 삭제해도 서비스 포털에서는 아무것도 바뀌지 않습니다.
     }
 
 journal.window.backup.copy.action.labels.backup.now = 지금 백업
@@ -1976,7 +1976,7 @@ journal.window.backup.copy.management.paused.hosted.note = 일시 중지해도 �
 
 journal.window.backup.copy.management.paused.title = 백업이 일시 중지되었습니다
 
-journal.window.backup.copy.management.retention.hint = 내 저널은 시간, 일, 주, 월마다 가장 최근 사본을 이 숫자만큼까지 보관합니다. 나머지는 정리할 때 제거될 수 있습니다.
+journal.window.backup.copy.management.retention.hint = 내 저널은 시간, 일, 주, 월마다 가장 최근 사본을 최대 이 숫자만큼 보관합니다. 나머지는 정리할 때 제거될 수 있습니다.
 
 journal.window.backup.copy.management.retention.labels.daily = 일별
 
@@ -2610,7 +2610,7 @@ journal.window.backup.response.tool.package.mismatch = 내 저널의 설치가 �
 
 journal.window.backup.response.tool.restart.update = 업데이트를 마치려면 내 저널을 다시 시작하세요.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = 이 대상에서는 화면 OCR을 사용할 수 없습니다.
+journal.window.backup.response.tool.screen.ocr.unavailable = 이 대상에서는 화면 OCR 기능을 사용할 수 없습니다.
 
 journal.window.backup.response.tool.unsafe.path = 내 저널 설치의 일부가 있어야 할 상태가 아닙니다. 저널을 다시 설치하세요.
 
@@ -2629,7 +2629,7 @@ journal.window.backup.restored.aside.step = { $files_quantity ->
     }
 
 journal.window.backup.restored.aside.stored = { $files_quantity ->
-       *[other] 백업 저장소에도 아직 있을 수 있습니다.
+       *[other] 백업 저장소에도 여전히 있을 수 있습니다.
     }
 
 journal.window.backup.restored.hide = 숨기기
@@ -2858,7 +2858,7 @@ journal.window.backup.status.fact.operation = 작업
 journal.window.backup.status.last.attempt.completed.date = 마지막 백업이 끝난 때: { $completed_at }.
 
 journal.window.backup.status.last.attempt.completed.next.due = { $state ->
-    [passed] 마지막 백업이 끝난 때: { $completed_at }. 다음 백업 예정 시각은 { $due_at }이었으며 아직 끝나지 않았습니다.
+    [passed] 마지막 백업이 끝난 때: { $completed_at }. 다음 백업 예정 시각({ $due_at })이 지났으며 아직 끝나지 않았습니다.
    *[ahead] 마지막 백업이 끝난 때: { $completed_at }. 다음 백업 예정: { $due_at }.
 }
 
@@ -2868,7 +2868,7 @@ journal.window.backup.status.outcome.unknown = 알 수 없음
 
 journal.window.backup.status.paused.label.date = 직접 일시 중지함, { $paused_at }
 
-journal.window.backup.status.paused.on.date = { $paused_at }에 백업을 일시 중지했습니다.
+journal.window.backup.status.paused.on.date = { $paused_at }에 백업을 직접 일시 중지했습니다.
 
 journal.window.backup.status.schedule.configuration = { $state ->
     [scheduled] 자동 백업이 예약되어 있습니다.
@@ -2877,7 +2877,7 @@ journal.window.backup.status.schedule.configuration = { $state ->
 }
 
 journal.window.backup.status.schedule.next.due = { $state ->
-    [passed] 다음 백업 예정 시각은 { $due_at }이었으며 아직 끝나지 않았습니다.
+    [passed] 다음 백업 예정 시각({ $due_at })이 지났으며 아직 끝나지 않았습니다.
    *[ahead] 다음 백업 예정: { $due_at }.
 }
 
@@ -2923,7 +2923,7 @@ journal.window.backup.status.window.explanation.another.copy.of.your.journal.too
 
 journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = 백업이 켜져 있습니다. 최근 시도를 알 수 없습니다.
 
-journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = 지금은 백업 상태를 사용할 수 없습니다.
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = 지금은 백업 상태를 확인할 수 없습니다.
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = 암호화 백업이 내 저널이 있는 컴퓨터에서 저장소에 연결할 수 없습니다.
 
@@ -3007,7 +3007,7 @@ journal.window.backup.visible.text.checking.backup.status = 백업 상태 확인
 
 journal.window.backup.visible.text.loading.backup.settings = 백업 설정 불러오는 중…
 
-journal.window.backup.visible.text.need.a.one.time.portable.zip = 계속 이어지는 백업 대신 한 번만 만드는 휴대용 ZIP이 필요합니까?
+journal.window.backup.visible.text.need.a.one.time.portable.zip = 계속 이어지는 백업 대신 한 번만 만드는 이동 가능한 ZIP이 필요합니까?
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = 내 저널이 있는 컴퓨터에서 옮긴 이전 파일입니다. 전체 백업에는 아직 그곳에 있는 파일도 포함됩니다.
 
@@ -3263,7 +3263,7 @@ journal.window.content.objects.count = { $name } ×{ $count }
 
 journal.window.content.objects.line = **사물:** { $summary }
 
-journal.window.content.observation.observed = - { $content } (관찰값 날짜: { $day })
+journal.window.content.observation.observed = - { $content } (확인됨: { $day })
 
 journal.window.content.possible.name = 후보 이름: { $name }
 
@@ -3313,7 +3313,7 @@ journal.window.content.workout.duration.m = { $minutes }분
 
 journal.window.content.workout.elapsed = 경과 시간 { $duration }
 
-journal.window.content.workout.elevation = 획득 고도 { $m } m
+journal.window.content.workout.elevation = 누적 상승 고도 { $m } m
 
 journal.window.content.workout.flag.commute = 통근
 
@@ -3528,7 +3528,7 @@ journal.window.pin.offer.pinned = { $view ->
     [body] 신체 화면을 고정했습니다.
     [map] 지도를 고정했습니다.
     [speakers] 화자 페이지를 고정했습니다.
-   *[other] { $view_name } 항목을 고정했습니다.
+   *[other] { $view_name } 화면을 고정했습니다.
 }
 
 journal.window.pin.offer.speakers.named.text = 이제 내 저널의 화자 페이지에 목소리가 있습니다.
@@ -3539,7 +3539,7 @@ journal.window.pin.offer.undo = 실행 취소
 
 journal.window.status.report.failed = 상태 보고 실패
 
-journal.window.status.report.unavailable = 상태 보고를 사용할 수 없음
+journal.window.status.report.unavailable = 상태 보고를 확인할 수 없음
 
 journal.window.talent.pulse.body.unavailable = 최근 활동을 요약하지 못했습니다.
 
