@@ -1924,29 +1924,61 @@ async function main() {
     assert.ok(sheet.contains(link) && !height(), 'nothing is kept clear once it has gone');
   });
 
-  await test('cancel gives focus back to what was pressed, where a touch had given it none', async () => {
-    const p = glancePage();
-    const link = p.el('unpair');
-    p.doc.activeElement.blur?.();
-    p.doc.activeElement = p.doc.body;
-    const go = () => p.win.solMoves.run({ to: { view: 'today' }, again: go }, ({ signal }) => new Promise((_, reject) => { fail = reject; signal.addEventListener('abort', () => reject(signal.reason)); }));
-    let fail;
-    p.doc.dispatch(link, { type: 'click', bubbles: true });
-    go();
-    await settle();
-    p.tick(2200);
-    fail(new Error('no'));
-    await settle();
-    p.tick(200);
-    const press = () => { const button = p.el('move-notice').querySelector('button'); button.focus(); p.doc.dispatch(button, { type: 'click', bubbles: true }); };
-    press();
-    assert.ok(p.doc.activeElement === link, 'try again');
-    p.doc.activeElement = p.doc.body;
-    await settle();
-    p.tick(2200);
-    press();
-    assert.ok(p.doc.activeElement === link && !p.el('move-notice'), 'cancel');
-  });
+  // A touch: the press alone, with focus left where it was.
+  const touch = (p, node) => p.doc.dispatch(node, { type: 'click', bubbles: true });
+  for (const prior of ['nothing', 'another control']) {
+    await test(`an answer by touch gives focus back to the link the open came from: focus was on ${prior}`, async () => {
+      const p = glancePage();
+      const make = (text) => { const link = p.doc.createElement('a'); link.setAttribute('href', `/app/${text}/`); link.textContent = text; p.el('main-content').append(link); return link; };
+      const [first, second, unrelated] = ['memories', 'entities', 'other'].map(make);
+      const before = prior === 'nothing' ? p.doc.body : p.el('unpair');
+      let fail;
+      const go = () => p.win.solMoves.run({ to: { view: 'memories' }, again: go }, ({ signal }) => new Promise((_, reject) => { fail = reject; signal.addEventListener('abort', () => reject(signal.reason)); }));
+      const press = async (label) => {
+        const button = p.el('move-notice').querySelectorAll('button').find((one) => one.textContent === label);
+        assert.ok(!p.el('move-notice').contains(p.doc.activeElement), 'control: the button never has focus');
+        touch(p, button);
+        await settle();
+      };
+      for (const link of [first, second]) {
+        const open = async () => { p.doc.activeElement = before; touch(p, link); go(); await settle(); };
+        const is = (why) => assert.ok(p.doc.activeElement === link, `${link.textContent}: ${why}, not ${p.doc.activeElement.textContent}`);
+        await open();
+        p.tick(2200);
+        await press('cancel');
+        is('cancel');
+        await open();
+        // Something else is touched before the notice is there. The open is still this link's.
+        touch(p, unrelated);
+        p.tick(2200);
+        await press('cancel');
+        is('cancel after another press');
+        await open();
+        touch(p, unrelated);
+        fail(new Error('no'));
+        await settle();
+        p.tick(200);
+        await press('try again');
+        is('try again');
+        p.doc.activeElement = before;
+        fail(new Error('no'));
+        await settle();
+        p.tick(200);
+        await press('close');
+        is('close, after a second try');
+        assert.ok(!p.el('move-notice'));
+      }
+      // Where the owner has moved focus since is where they are.
+      p.doc.activeElement = before;
+      touch(p, first);
+      go();
+      await settle();
+      unrelated.focus();
+      p.tick(2200);
+      await press('cancel');
+      assert.ok(p.doc.activeElement === unrelated, 'focus that moved since stays');
+    });
+  }
 
   await test('a notice that comes while focus is elsewhere leaves it there', async () => {
     const p = glancePage();

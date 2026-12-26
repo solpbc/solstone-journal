@@ -55,14 +55,15 @@
   function clearNotice() {
     if (!notice) return;
     // A button that is taken away leaves focus on nothing.
-    const { node, back } = notice;
+    const { node, back, answered } = notice;
     window.clearTimeout(notice.timer);
     notice = null;
     sized?.unobserve(node);
     document.documentElement.style.removeProperty(NOTICE_HEIGHT);
     const focused = node.contains(document.activeElement);
     node.remove();
-    if (!focused) return;
+    // A touch presses a button without giving it focus.
+    if (!focused && !answered) return;
     // The page under a glance or a dialog can't take it.
     const top = window.SolGlance?.current()?.layer || dialogOver();
     const next = top && !top.contains(back) ? top.querySelector('[data-glance-close]') || top : back;
@@ -128,10 +129,16 @@
     if (notice.due ? notice.layer !== notice.node.parentNode : !notice.said && !covered(notice.node)) say();
   }
 
-  function showNotice(kind, text, actions, from = null) {
-    // A link that is touched doesn't take focus. A screen reader is on it all the same.
+  // The control the owner has just pressed. A touch doesn't give it focus, and focus can
+  // still be on something else.
+  const justPressed = () => (Date.now() - pressedAt < PRESS_MS ? pressed : null);
+
+  // `asked` is the move it is about, if it is about one: `{ from, opener, focus }`.
+  function showNotice(kind, text, actions, asked = { from: null, opener: justPressed(), focus: document.activeElement }) {
+    // Focus goes back to what it was asked with, or stays where the owner has gone since.
     const focused = document.activeElement;
-    const back = notice ? notice.back : focused && focused !== document.body ? focused : pressed;
+    const gone = focused && focused !== document.body && focused !== asked.focus;
+    const back = notice ? notice.back : (!gone && asked.opener) || focused;
     clearNotice();
     const node = document.createElement('div');
     node.id = 'move-notice';
@@ -152,7 +159,7 @@
       return button;
     });
     seat(node);
-    notice = { kind, node, line, text, buttons, back, from };
+    notice = { kind, node, line, text, buttons, back, from: asked.from };
     say();
     measure();
     sized?.observe(node);
@@ -291,6 +298,8 @@
       before,
       // The glance the owner asked for it from, if there was one.
       from: (asked && window.SolGlance?.current()) || null,
+      opener: mode === 'pop' ? null : justPressed(),
+      focus: document.activeElement,
       unsent: Date.now() - stoppedAt < PRESS_MS,
       pastLock: false,
       get committed() { return committed; },
@@ -311,7 +320,7 @@
       if (!asked || !slow || window.appEvents.linkLost()) return;
       showNotice('progress', opening(to), [
         [words('journal.window.shared.question.visible.text.cancel'), () => held.end('cancelled')]
-      ], held.from);
+      ], held);
     };
     if (asked) release = window.appEvents.want(() => held.end('cancelled'));
     timer = window.setTimeout(() => {
@@ -362,7 +371,7 @@
       showNotice('failed', failed(to), [
         ...(again ? [[words('journal.window.shared.mount.workspace.button.label.try.again'), () => { clearNotice(); again(); }]] : []),
         [words('journal.window.chrome.console.action.close'), clearNotice]
-      ], held.from);
+      ], held);
       // It can fail as its cancel is about to be pressed. Focus goes to close, which means
       // the same, not to the one that tries again. Until close is there it waits on the
       // notice, where a press does nothing. A glance has a close of its own.
@@ -385,7 +394,10 @@
     const control = event.isTrusted !== false && event.target?.closest?.(CONTROLS);
     if (!control) return;
     pressedAt = Date.now();
-    if (!notice?.node.contains(control)) pressed = control;
+    // One in the notice is about what the notice came from, so "try again" goes back there.
+    const answers = !!notice?.node.contains(control);
+    if (answers) notice.answered = true;
+    pressed = answers ? notice.back : control;
   }
   ['click', 'change', 'submit'].forEach((type) => {
     document.addEventListener(type, onPress, { capture: true, passive: true });
