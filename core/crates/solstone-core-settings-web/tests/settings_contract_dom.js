@@ -2482,6 +2482,21 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('words still in the field go as settings is left for another view too, once, blur or no blur', async () => {
+    for (const blurs of [false, true]) {
+      const p = await boot(env, '/app/settings/#profile');
+      p.holds.push((call) => call.method === 'PUT');
+      const field = p.byId('field-preferred');
+      typeOn(p, field, 'lab');
+      p.leave();
+      if (blurs) leaveField(p, field);
+      p.clock.advance(1000);
+      await settle();
+      assert.deepStrictEqual(putNames(p), ['lab'], blurs ? 'a blur after' : 'no blur');
+      assert.ok(configPuts(p)[0].keepalive === false, 'plainly');
+    }
+  });
+
   await test('the page listens for beforeunload only while there is something to send', async () => {
     const p = await boot(env, '/app/settings/#profile');
     const listens = () => p.window.listenerCount('beforeunload');
@@ -6168,6 +6183,63 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('"saved" is said only of the words that were: not of what is typed on, before the answer or after it', async () => {
+    for (const going of ['beforeunload', 'hidden']) {
+      for (const answered of ['after more is typed', 'before']) {
+        const why = `${going}, answered ${answered}`;
+        const p = await keptPage('/app/settings/#profile');
+        const field = p.byId('field-name');
+        const under = () => { const small = field.closest('.settings-field').querySelector('small'); return [small.classList.contains('status-saved'), small.textContent]; };
+        const [, help] = under();
+        p.journal.mode = answered === 'before' ? null : 'late';
+        typeOn(p, field, 'one');
+        GOING[going](p);
+        await settle();
+        shownAgain(p);
+        if (answered === 'before') assert.strictEqual(under()[0], true, `${why}: the first words are saved`);
+        typeOn(p, field, 'one two');
+        assert.strictEqual(under()[0], false, `${why}: more is typed`);
+        p.journal.mode = null;
+        p.journal.late.splice(0).forEach((answer) => answer());
+        await settle();
+        assert.deepStrictEqual(under(), [false, help], `${why}: the first answer says nothing of them`);
+        leaveField(p, field);
+        p.clock.advance(600);
+        await settle();
+        assert.strictEqual(p.journal.kept.config.identity.name, 'one two', why);
+        assert.strictEqual(under()[0], true, `${why}: now they are`);
+      }
+    }
+  });
+
+  await test('as the page goes, nothing is sent to a journal the page can\'t vouch for, and what went before stays the only one', async () => {
+    const unsure = (p) => Object.assign(p.window.solDashboardLock, { proven: false, sameForChange: async () => 'no' });
+    for (const still of [true, false]) {
+      for (const [going, go] of Object.entries(GOING)) {
+        const why = `${going}, ${still ? 'still in the field' : 'left'}`;
+        const words = (p) => { const field = p.byId('field-name'); typeOn(p, field, 'one'); if (!still) leaveField(p, field); };
+        const p = await keptPage('/app/settings/#profile');
+        words(p);
+        unsure(p);
+        go(p);
+        await settle();
+        p.clock.advance(1000);
+        await settle();
+        assert.deepStrictEqual(sentNames(p), [], `${why}: the connection broke before`);
+        // As Chromium and Firefox do it: sure of its journal at `beforeunload`, and not after.
+        const q = await keptPage('/app/settings/#profile');
+        words(q);
+        GOING.beforeunload(q);
+        unsure(q);
+        go(q);
+        await settle();
+        q.clock.advance(1000);
+        await settle();
+        assert.deepStrictEqual(sentNames(q), ['one'], `${why}: the connection ends as the page goes`);
+      }
+    }
+  });
+
   await test('words still in the field that nothing vouches for go once, however often the page is hidden after', async () => {
     const p = await keptPage('/app/settings/#profile');
     p.journal.mode = 'none';
@@ -8714,6 +8786,33 @@ module.exports = async function settingsContractCases(crateDir) {
       for (let i = 0; i < 4; i += 1) { await settle(); p.clock.advance(30000); }
       assert.deepStrictEqual(p.calls.slice(from).map((call) => call.url), [], name);
       assert.strictEqual(p.journal.sent.length, 1, name);
+    }
+  });
+
+  await test('a list half typed as the page is hidden stays as it was typed, and the next one is an item of its own', async () => {
+    for (const [id, key] of [['field-emails', 'email_addresses'], ['field-aliases', 'aliases']]) {
+      const p = await keptPage('/app/settings/#profile');
+      const field = p.byId(id);
+      typeOn(p, field, 'a@x.example, ');
+      await hidden(p, true);
+      p.clock.advance(20000);
+      await hidden(p, false);
+      await readsOver(p);
+      assert.deepStrictEqual([p.journal.kept.config.identity[key], field.value], [['a@x.example'], 'a@x.example, '], id);
+      typeOn(p, field, `${field.value}b@y.example`);
+      leaveField(p, field);
+      await waited(p);
+      assert.deepStrictEqual(p.journal.kept.config.identity[key], ['a@x.example', 'b@y.example'], id);
+      // Out of the field, it's tidied as before.
+      typeOn(p, field, 'a@x.example,  b@y.example, ');
+      leaveField(p, field);
+      p.byId('field-name').focus();
+      await waited(p);
+      await hidden(p, true);
+      p.clock.advance(20000);
+      await hidden(p, false);
+      await readsOver(p);
+      assert.strictEqual(field.value, 'a@x.example, b@y.example', id);
     }
   });
 

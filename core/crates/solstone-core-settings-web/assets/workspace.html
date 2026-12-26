@@ -5110,22 +5110,21 @@ function reportSettingsReady(state) {
 // reload or a closed tab as the page goes.
 const unsentSaves = new Map(); // by field: its newest save, until it's sent
 const newestSaves = new Map(); // the same, for good
+// The field the owner is still in, with words typed there that nothing has seen to yet.
+// They go too, as they would when the field is left.
+let typingIn = null;
 function sendPendingSaves(how) {
+  if (typingIn) handleFieldChange(typingIn);
   saveTimeouts.forEach(id => clearTimeout(id));
   saveTimeouts.clear();
   Array.from(unsentSaves.values()).forEach(save => save.go(how));
 }
-// The page is going, and so is a field the owner is still in: what was typed there and
-// not seen to yet saves as it does when the field is left.
-let typingIn = null;
-function pageGoing() {
-  if (typingIn) handleFieldChange(typingIn);
-  sendPendingSaves({ keepalive: true });
-}
+const pageGoing = () => sendPendingSaves({ keepalive: true });
 // Some browsers end the page's connection just before `pagehide`, and from then on
 // nothing says whose journal a save would reach. `beforeunload` comes while it's still
 // open. Not every browser keeps a page that listens for it for Back, so this one does
-// only while there is something to send.
+// only while there is something to send. What is typed after it, while the old page is
+// still up, goes only if the connection holds until `pagehide`.
 let stopUnloading = null;
 function watchUnloading() {
   const needed = !ctx.disposed && (typingIn !== null || unsentSaves.size > 0);
@@ -6505,8 +6504,8 @@ function populateFields(config) {
     bioEl.dataset.autosizeBound = '1';
     bioEl.addEventListener('input', autoSizeBio);
   }
-  setSavedValue('field-aliases', Array.isArray(identity.aliases) ? identity.aliases.join(', ') : '');
-  setSavedValue('field-emails', Array.isArray(identity.email_addresses) ? identity.email_addresses.join(', ') : '');
+  setSavedList('field-aliases', identity.aliases);
+  setSavedList('field-emails', identity.email_addresses);
 
   // Pronouns (convert object to string key)
   const pronouns = identity.pronouns || {};
@@ -6573,6 +6572,17 @@ function setSavedValue(id, value) {
     value = el.value;
   }
   el.__lastKnownValue = value;
+}
+
+const typedList = text => text.split(',').map(s => s.trim()).filter(s => s);
+
+// `a, ` says the same as `a`. The owner still in the field may be about to type the
+// next one, so it stays as it was typed.
+function setSavedList(id, saved) {
+  const el = document.getElementById(id);
+  const items = Array.isArray(saved) ? saved : [];
+  const typed = el && settingsPage.activeElement === el && settingsSame(typedList(el.value), items);
+  setSavedValue(id, typed ? el.value : items.join(', '));
 }
 
 function readAutoSaveControlValue(el) {
@@ -6689,6 +6699,7 @@ function setupAutoSave() {
     el.addEventListener('input', () => {
       typingIn = el;
       watchUnloading();
+      if (el.closest('.settings-field')?.querySelector('small')?.classList.contains('status-saved')) showFieldHelp(el);
     });
   });
   setupTimezoneExplicitSave();
@@ -6706,7 +6717,7 @@ function handleFieldChange(el, picked = false) {
 
   // Transform special fields
   if (key === 'aliases' || key === 'email_addresses') {
-    value = value.split(',').map(s => s.trim()).filter(s => s);
+    value = typedList(value);
   } else if (key === 'pronouns' && value) {
     const parts = value.split('/');
     if (parts.length === 4) {
@@ -6904,7 +6915,11 @@ function fieldSaved(save, result) {
   el.__lastKnownValue = save.shown;
   if (key === 'erase_from_backups') window.BackupErase?.forget();
   if (!language) {
-    if (!fieldSending.has(field)) showFieldStatus(el, 'saved');
+    // Said only of the words in the field: with more typed since, they aren't saved.
+    if (!fieldSending.has(field)) {
+      if (typingIn === el) showFieldHelp(el);
+      else showFieldStatus(el, 'saved');
+    }
     if (section === 'identity' && key === 'timezone' && untouched) {
       const receipt = document.getElementById('timezoneSavedReceipt');
       if (receipt && value) {
@@ -6950,6 +6965,11 @@ function prepareFieldErrorHost(el) {
   small.textContent = '';
   small.classList.remove('status-saved', 'status-error', 'status-fade');
   return small;
+}
+
+function showFieldHelp(el) {
+  const small = prepareFieldErrorHost(el);
+  if (small) small.textContent = fieldHelperText.get(small);
 }
 
 function showFieldStatus(el, type, message) {
