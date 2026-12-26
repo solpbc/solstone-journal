@@ -1,0 +1,16 @@
+{
+  "description": "Heading over words the owner typed about an activity or an experience that has gone from the journal meanwhile, so they can copy them.",
+  "context": "Journal window. Heading over words the owner typed about an activity or an experience that has gone from the journal meanwhile, so they can copy them. \"you\" is the owner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "838f1a51f13bdcc0693903db795023a2a4ba99efa7fadce879ef4a16ad190634",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

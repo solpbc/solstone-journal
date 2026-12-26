@@ -86,7 +86,8 @@ function simpleMatch(el, part) {
 
 function matches(el, selector) {
   return selector.split(',').some((one) => {
-    const parts = one.trim().split(/\s+/);
+    // A value in brackets can have spaces of its own.
+    const parts = one.trim().match(/(?:\[[^\]]*\]|[^\s[])+/g);
     if (!simpleMatch(el, parts[parts.length - 1])) return false;
     let at = el.parentNode;
     for (let i = parts.length - 2; i >= 0; i -= 1) {
@@ -2863,7 +2864,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     } };
     const p = await boot(env, '/app/entities/?tab=connections#p3', options);
     const pane = (page, peer) => page.byId('journal-detail-connections').querySelectorAll('.entity-conn-evidence').find((one) => one.dataset.peer === peer);
-    const opens = (page, peer) => pane(page, peer).parentElement.querySelector('[data-place-part="evidence"]');
+    const opens = (page, peer) => pane(page, peer).parentNode.querySelector('[data-place-part="evidence"]');
     const lines = (page, peer) => pane(page, peer).querySelectorAll('.entity-conn-evidence-row').length;
     opens(p, 'n1').click();
     opens(p, '').click();

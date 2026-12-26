@@ -1,0 +1,16 @@
+{
+  "description": "Shown in place of an activity's description when nothing more is written about it than its title. The activity can still have people, photos or recordings.",
+  "context": "Journal window. Body of a small sheet that shows one activity over the view it was opened from, under the activity's title and time, when the journal has no description, details or summary of it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c9978bfffbb825780c529f2676167a04a62f68158027f71b66669451bf180486",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

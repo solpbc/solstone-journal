@@ -1,0 +1,16 @@
+{
+  "description": "Shown in the sheet for sharing an experience, when the journal rewrote the experience while the owner had gone to add the person they want to share it with.",
+  "context": "Journal window, share sheet. Checkboxes above it choose what goes to the other person. What the journal added or reworded meanwhile starts unchecked. The title and the summary have no checkbox. \"someone\" is the person the owner went to link with (\"link someone\" is the button).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "13b2173181709fe2166dd1eb0016b300d63bfb3b3500bafc09f3cf6ffc1ff435",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

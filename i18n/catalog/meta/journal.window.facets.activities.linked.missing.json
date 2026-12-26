@@ -1,0 +1,16 @@
+{
+  "description": "Shown in the activity panel when a link names an activity that its day does not have.",
+  "context": "Journal window. Shown in the activity panel when a link names an activity that its day does not have. Both sentences are about the activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a6deeee58a66120632a1af8060285e9e452fd584f546ee6afb007b9a14449712",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

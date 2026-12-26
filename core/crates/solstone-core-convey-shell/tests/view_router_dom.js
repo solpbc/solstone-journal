@@ -6227,7 +6227,7 @@ async function keeperPage(name = 'support', query = '', options = {}) {
   }]));
   page.kept = page.window.__kept;
   page.returns = [];
-  page.window.SolReturn = { render(slot, to) { assert.strictEqual(slot.id, 'view-return'); page.returns.push(to); } };
+  page.window.SolReturn = { render(slot, to) { slot.detour = to; if (slot.id === 'view-return') page.returns.push(to); } };
   page.asked = [];
   if (!options.dialogs?.includes('question.js')) {
     page.window.SolQuestion = {
@@ -6337,6 +6337,69 @@ asyncCase('places: a row that has moved is found by its name, one drawn late is 
   assert.strictEqual(page.window.scrollY, 850, 'with none of its rows left, the page is as far down as it was');
 });
 
+asyncCase('places: a control the owner could see is in sight again when its row has grown, until the owner scrolls', async () => {
+  const page = await keeperPage();
+  // How far down the control stands when the view is opened again.
+  let top = 950;
+  const stand = () => page.document.getElementById('support-b').setAttribute('data-top', String(top));
+  page.kept.support.draws = stand;
+  let shown = 0;
+  FakeNode.prototype.scrollIntoView = function scrollIntoView() {
+    shown += 1;
+    page.window.scrollY = Number(this.getAttribute('data-top')) - 260;
+  };
+  try {
+    stand();
+    page.window.scrollY = 850;
+    page.focusOn('support-b');
+    await page.menu('home');
+    await page.menu('support');
+    assert.deepStrictEqual([shown, page.window.scrollY], [0, 850], 'one that is in sight stays where it stood');
+    page.focusOn('support-b');
+    await page.menu('home');
+    top = 2400;
+    await page.menu('support');
+    assert.strictEqual(page.document.activeElement.id, 'support-b');
+    assert.strictEqual(page.window.scrollY, 2140);
+    page.drew();
+    assert.strictEqual(page.window.scrollY, 2140, 'and stays in sight as the view draws');
+    page.window.dispatchEvent({ type: 'wheel' });
+    page.window.scrollY = 0;
+    page.drew();
+    assert.strictEqual(page.window.scrollY, 0, 'the owner has the page');
+    // The owner had scrolled away from it.
+    page.window.scrollY = 850;
+    page.focusOn('support-b');
+    shown = 0;
+    await page.menu('home');
+    await page.menu('support');
+    assert.strictEqual(page.document.activeElement.id, 'support-b');
+    assert.deepStrictEqual([shown, page.window.scrollY], [0, 850], 'one that was out of sight takes the focus and moves nothing');
+  } finally {
+    delete FakeNode.prototype.scrollIntoView;
+  }
+});
+
+asyncCase('places: a control in a box that scrolls comes back in sight in the box, and the page stays', async () => {
+  const page = await keeperPage();
+  const at = (top, height) => ({ top, height, width: height, bottom: top + height });
+  page.document.getElementById('support-b').setAttribute('data-top', '950');
+  page.window.scrollY = 850;
+  page.focusOn('support-b');
+  await page.menu('home');
+  let row;
+  page.kept.support.draws = () => {
+    row = page.main().querySelector('[data-place="support:b"]');
+    Object.defineProperties(row, { scrollTop: { value: 0, writable: true }, scrollHeight: { value: 2000 }, clientHeight: { value: 400 } });
+    row.getBoundingClientRect = () => at(900 - page.window.scrollY, 400);
+    page.document.getElementById('support-b').getBoundingClientRect = () => at(row.getBoundingClientRect().top + 1500 - row.scrollTop, 80);
+    page.window.getComputedStyle = (node) => ({ overflowY: node === row ? 'auto' : 'visible', position: 'static' });
+  };
+  await page.menu('support');
+  assert.strictEqual(page.document.activeElement.id, 'support-b');
+  assert.deepStrictEqual([page.window.scrollY, row.scrollTop], [850, 1340]);
+});
+
 asyncCase('places: pressing the menu for the view on the page leaves it as it is, and today is always today', async () => {
   const page = await keeperPage();
   const entries = page.history.length;
@@ -6389,6 +6452,26 @@ asyncCase('places: a link opens what it names, and the first view it was followe
   assert.strictEqual(page.history.index(), start, 'nothing is left to step back through');
   assert.strictEqual(last(page.returns), null);
   assert.strictEqual(page.window.solRouter.backState(), 'none');
+});
+
+asyncCase('places: a sheet that covers the way back has it in its own head, when its view says it is drawn', async () => {
+  const page = await keeperPage();
+  const { sources } = page.kept;
+  await page.press('/app/sources/?item=7');
+  const head = page.document.createElement('div');
+  head.setAttribute('data-view-return', '');
+  page.main().append(head);
+  assert.strictEqual(head.detour, undefined);
+  sources.ctx.showReturn();
+  assert.deepStrictEqual([head.detour.view, last(page.returns).view], ['support', 'support']);
+  const early = sources.ctx;
+  head.detour.onReturn();
+  await page.clock.advance(50);
+  assert.strictEqual(page.address(), '/app/support/');
+  assert.strictEqual(last(page.returns), null);
+  const drawn = page.returns.length;
+  early.showReturn();
+  assert.strictEqual(page.returns.length, drawn, 'a view that has gone draws none');
 });
 
 asyncCase('places: a menu press ends the shortcut and keeps every place', async () => {

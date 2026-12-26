@@ -463,7 +463,7 @@ function makePage(options = {}) {
       SolWrites: { lock() {} },
       readOutcome: () => 'failed',
     }, options.glance);
-    files.push('store.js', 'moves.js', 'glance.js', 'return.js', 'date_format.js', 'memory_preview.js', 'person_preview.js');
+    files.push('store.js', 'moves.js', 'glance.js', 'return.js', 'date_format.js', 'memory_preview.js', 'person_preview.js', 'activity_preview.js');
   }
   if (options.console) files.push('diagnostic-console.js');
   // The router is there before the layer, and hears a back first.
@@ -2172,6 +2172,71 @@ async function main() {
     const old = await memoryPage(`${MEMORY}#090000_300`, { '/app/transcripts/api/day/20260309': { segments: [{ key: '090000_300', stream: 'desk' }] }, ...answers });
     assert.deepStrictEqual(old.asked, ['/app/transcripts/api/day/20260309', address]);
     assert.strictEqual(old.lines.length, 1);
+  });
+
+  // ---- an activity or an experience, in a glance (activity_preview.js)
+
+  const PLACES = {
+    activity: ['/app/activities/20260309?facet=work#work/stand%20up', '/app/activities/api/day/20260309/record/stand%20up?facet=work'],
+    experience: ['/app/experiences/20260309#work/stand%20up', '/app/activities/api/day/20260309/experience/stand%20up?facet=work'],
+  };
+  // `answer` is what the journal says, or the status of a read that failed.
+  async function recordPage(what, answer) {
+    const p = glancePage();
+    const [href, address] = PLACES[what];
+    const page = { p, asked: [], answer, href, address };
+    p.win.location = { href: 'http://journal.test/app/experiences/' };
+    p.win.SolStore = Object.assign({}, p.win.SolStore, {
+      scope: () => ({ read: async (url) => {
+        page.asked.push(url);
+        if (typeof page.answer === 'number') throw Object.assign(new Error('no'), { status: page.answer });
+        return page.answer;
+      } }),
+    });
+    page.handle = p.win.SolActivityPreview.open({ href });
+    await settle();
+    page.body = () => p.part('body').textContent;
+    page.full = () => p.part('full').getAttribute('href');
+    return page;
+  }
+
+  await test('an activity or experience is read as the journal has it, and its link goes to all of it', async () => {
+    const activity = await recordPage('activity', { record: { title: 'Stand-up', description: 'We met.', details: 'the plan <b>as written</b>', segments: ['093000_300', '100000_300'] } });
+    const experience = await recordPage('experience', { experience: {
+      title: 'Stand-up', summary: 'We met.', started_at: '2026-03-09T09:30:00', ended_at: '2026-03-09T10:05:00',
+      moments: [{ summary: 'the plan', started_at: '2026-03-09T09:30:00' }, { summary: '' }],
+    } });
+    for (const seen of [activity, experience]) {
+      assert.deepStrictEqual(seen.asked, [seen.address]);
+      assert.strictEqual(seen.p.part('title').textContent, 'Stand-up');
+      assert.ok(seen.body().includes('We met.') && seen.body().includes('the plan'));
+      assert.strictEqual(seen.full(), seen.href);
+    }
+    assert.strictEqual(activity.p.part('source').textContent, experience.p.part('source').textContent, 'the same time is written the same way');
+    assert.ok(activity.body().includes('<b>as written</b>'), 'its words are shown, as in Activities, and never read as markup');
+    assert.strictEqual(experience.p.layer().querySelectorAll('.sol-memory-line').length, 1, 'a moment with no words is not a row');
+
+    // As the journal writes one up: its first sentence is the title and the description too.
+    const written = await recordPage('activity', { record: { title: 'We met.', description: 'We met.', story: { body: 'We met. Then lunch.' }, segments: [] } });
+    assert.strictEqual(written.body(), 'We met. Then lunch.');
+  });
+
+  await test('one with nothing written, gone, or that can not be read says which', async () => {
+    const bare = { activity: { record: { title: 'Stand-up', segments: [] } }, experience: { experience: { title: 'Stand-up', summary: '', moments: [] } } };
+    for (const what of Object.keys(PLACES)) {
+      const empty = await recordPage(what, bare[what]);
+      const gone = await recordPage(what, 404);
+      const failed = await recordPage(what, 503);
+      const said = [empty, gone, failed].map((page) => page.body());
+      assert.ok(said.every((text) => text.trim()) && new Set(said).size === 3, what);
+      assert.strictEqual(empty.full(), empty.href);
+      assert.strictEqual(gone.full(), `/app/${what === 'activity' ? 'activities' : 'experiences'}/20260309`);
+      assert.strictEqual(failed.full(), failed.href, 'nothing says it is gone');
+      failed.answer = bare[what];
+      failed.p.doc.dispatch(failed.p.part('body').querySelector('.surface-state-retry'), { type: 'click', bubbles: true });
+      await settle();
+      assert.strictEqual(failed.p.part('title').textContent, 'Stand-up');
+    }
   });
 
   if (failed.length) {

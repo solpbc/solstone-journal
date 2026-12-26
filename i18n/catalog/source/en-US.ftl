@@ -2301,6 +2301,10 @@ journal.window.facets.activities.history.undo.receipt.body = edit undone.
 
 journal.window.facets.activities.history.undo.subline = reverts overlapping activities too.
 
+journal.window.facets.activities.journal.now = the journal now says: { $text }
+
+journal.window.facets.activities.left.words = what you typed
+
 journal.window.facets.activities.line.correction.help = your answer is for the lines you tick, not their voices. to teach your journal a voice, or tidy up the voices it knows, go to { $speakers_start }speakers{ $speakers_end }.
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
@@ -2314,6 +2318,16 @@ journal.window.facets.activities.line.question.selected = { $quantity ->
         [one] who said the line you ticked?
        *[other] who said the { $count } lines you ticked?
     }
+
+journal.window.facets.activities.linked.day = see the day
+
+journal.window.facets.activities.linked.missing = couldn't find this activity on this day. it may have changed.
+
+journal.window.facets.activities.linked.reason.facet = it's in { $facet }, not the facet you're viewing
+
+journal.window.facets.activities.linked.reason.muted = it's in { $facet }, a facet you muted
+
+journal.window.facets.activities.look.empty = nothing more is written about this activity.
 
 journal.window.facets.activities.people.recorded.more = { $quantity ->
         [one] with { $first_person }, { $second_person } and 1 other
@@ -26534,6 +26548,8 @@ journal.window.facets.experiences.sheet.act.show = show what goes
 journal.window.facets.experiences.sheet.act.stays = stays in your journal
 
 journal.window.facets.experiences.sheet.action.retry = try again
+
+journal.window.facets.experiences.sheet.changed.meanwhile = this experience changed while you were linking someone. anything new or reworded starts unchecked. the title and summary always go, so read those again.
 
 journal.window.facets.experiences.sheet.custody = it goes from your journal to your Atmosphere account, into a space for the people you let in. sol pbc never sees it.
 

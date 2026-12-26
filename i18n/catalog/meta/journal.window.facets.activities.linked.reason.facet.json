@@ -1,0 +1,21 @@
+{
+  "description": "Line in the panel of an activity that a link opened while the list beside it shows another facet.",
+  "context": "Journal window. Line in the panel of an activity that a link opened while the list beside it shows another facet. The owner chose which facet the list shows. \"it\" is the activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f0cd61d85dda2ffdbbfe5e233be9dfb733ec5de17969024472b4d9d11683f360",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

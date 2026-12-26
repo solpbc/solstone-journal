@@ -25,6 +25,8 @@ const apiSource = fs.readFileSync(path.join(staticDir, 'api.js'), 'utf8');
 const drawerSource = fs.readFileSync(path.join(staticDir, 'drawer.js'), 'utf8');
 const storeSource = fs.readFileSync(path.join(staticDir, 'store.js'), 'utf8');
 const viewsSource = fs.readFileSync(path.join(staticDir, 'views.js'), 'utf8');
+const glanceSource = fs.readFileSync(path.join(staticDir, 'glance.js'), 'utf8');
+const returnSource = fs.readFileSync(path.join(staticDir, 'return.js'), 'utf8');
 
 const { Document, parseHtml } = require('./page_dom.js');
 
@@ -111,7 +113,7 @@ async function settle() {
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0));
 }
 
-async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, views = {}, language = '', undatedLanguage = '' }) {
+async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, detour = null, views = {}, language = '', undatedLanguage = '', whole = null, readsAnswered = Infinity, place = null }) {
   const doc = new Document();
   if (language) doc.documentElement.lang = language;
   parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
@@ -120,7 +122,7 @@ async function createPage({ items, url = `https://journal.example/app/activities
   let timerSeq = 100000;
   let holdingReads = false;
   // How many more reads of a day get an answer.
-  let readsLeft = Infinity;
+  let readsLeft = readsAnswered;
   // How far the page's clock is ahead of this one.
   let ahead = 0;
   const clock = () => Date.now() + ahead;
@@ -128,7 +130,7 @@ async function createPage({ items, url = `https://journal.example/app/activities
   const polls = new Set();
   const returns = new Set();
   const heldReads = [];
-  const env = { view: view(items), views, requests, doc, questions: [], notices: [] };
+  const env = { view: view(items), views, whole, requests, doc, questions: [], notices: [] };
   const winListeners = {};
   const turns = [];
   // A long timer is the updating poll or a read deadline. Record it so a case
@@ -170,7 +172,7 @@ async function createPage({ items, url = `https://journal.example/app/activities
     ConveyIcons: { svg: (name) => `<svg data-icon="${name}"></svg>` },
     SurfaceState: {
       loading: () => '<div></div>',
-      error: () => '<div data-read-error></div>',
+      error: () => '<div data-read-error><button type="button" class="surface-state-retry"></button></div>',
       replaceLoading: (id, html) => doc.getElementById(id).insertAdjacentHTML('afterend', `<div class="surface-state-refresh-error">${html}</div>`),
     },
     CONVEY_COPY: {},
@@ -179,21 +181,43 @@ async function createPage({ items, url = `https://journal.example/app/activities
       notifications: { show: (notice) => env.notices.push(notice) },
     },
     appEvents: { linkLost: () => false, onLink: () => () => {} },
-    SolQuestion: { ask: async (question) => { env.questions.push(question); return false; } },
+    SolQuestion: { ask: async (question) => { env.questions.push(question); return Boolean(env.agrees); } },
     solContinuity: { resting: () => false, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } },
   };
   let href = url;
   win.location = new URL(href);
   const historyWrites = { push: 0, replace: 0 };
+  const entries = [win.location.href];
+  let at = 0;
+  const goTo = (step, quiet = false) => setTimeout(() => {
+    if (!entries[at + step]) return;
+    at += step;
+    win.location = new URL(entries[at]);
+    if (!quiet) win.dispatchEvent({ type: 'popstate' });
+  }, 0);
   win.history = {
-    pushState(_s, _t, next) { historyWrites.push += 1; win.location = new URL(next, win.location.href); },
-    replaceState(_s, _t, next) { historyWrites.replace += 1; win.location = new URL(next, win.location.href); },
+    pushState(_s, _t, next) {
+      historyWrites.push += 1;
+      win.location = new URL(next, win.location.href);
+      at += 1;
+      entries.splice(at, Infinity, win.location.href);
+    },
+    replaceState(_s, _t, next) {
+      historyWrites.replace += 1;
+      win.location = new URL(next, win.location.href);
+      entries[at] = win.location.href;
+    },
+    back: () => goTo(-1),
+    forward: (quiet) => goTo(1, quiet),
   };
   const viewBody = (url) => {
     const match = String(url).match(/\/app\/activities\/api\/day\/(\d{8})\/view/);
     if (!match) return undefined;
     if (Object.prototype.hasOwnProperty.call(env.views, match[1])) return env.views[match[1]];
-    if (match[1] === DAY) return env.view;
+    if (match[1] === DAY) {
+      const params = new URL(url, 'https://journal.example').searchParams;
+      return (params.get('include_hidden') && env.whole?.[params.get('facet')]) || env.view;
+    }
     return undefined;
   };
   const fetchMock = async (target, opts = {}) => {
@@ -244,7 +268,7 @@ async function createPage({ items, url = `https://journal.example/app/activities
     }
     if (u.startsWith('/app/transcripts/api/segment/')) {
       const key = decodeURIComponent(u.split('/').pop());
-      return respond(200, transcripts[key] || SCREEN_ONLY);
+      return respond(200, await transcripts[key] || SCREEN_ONLY);
     }
     if (u === '/app/entities/api/journal') return respond(200, PEOPLE);
     return respond(404, { error: 'not found' });
@@ -274,23 +298,48 @@ async function createPage({ items, url = `https://journal.example/app/activities
   vm.runInContext(storeSource, sandbox);
   vm.runInContext(viewsSource, sandbox);
   vm.runInContext(writesSource, sandbox);
+  vm.runInContext(glanceSource, sandbox);
+  vm.runInContext(returnSource, sandbox);
   withWrites(win);
   const register = win.SolViews.register;
   win.SolViews.register = (name, definition) => register(name, {
     ...definition,
     mount(ctx) {
       env.ctx = addMoves(ctx);
+      // The shell's question about unsaved work. For a back it is asked once the
+      // address is what is on the page again, and a yes goes back again.
+      let agreed = false;
+      env.ctx.confirmLoss = async ({ back = false } = {}) => {
+        if (back && agreed) return !(agreed = false);
+        if (back) {
+          win.history.forward(true);
+          await settle();
+        }
+        const yes = await win.SolQuestion.ask({ loss: true });
+        if (!back || !yes) return yes;
+        agreed = true;
+        win.history.back();
+        return false;
+      };
       env.needs = definition.needs;
       return definition.mount(ctx);
     },
   });
   vm.runInContext(pageScript, sandbox);
+  // What the shell kept of the view as the owner left it, through JSON as there.
+  win.solPlaces = {
+    arriving: () => (place ? JSON.parse(JSON.stringify(place.state)) : null),
+    drew() {},
+    showReturn: () => doc.querySelectorAll('[data-view-return]').forEach((slot) => win.SolReturn.render(slot, detour)),
+  };
   await win.SolViews.mount('activities');
   await settle();
+  env.place = () => env.ctx.kept.save();
   env.win = win;
   env.pushes = () => historyWrites.push;
+  env.entries = () => entries.slice(0, at + 1).map((entry) => new URL(entry).hash);
   env.panel = () => doc.querySelector('[data-panel-area]');
-  env.click = async (el) => { assert.ok(el, 'clickable element exists'); el.dispatchEvent({ type: 'click', bubbles: true }); await settle(); };
+  env.click = async (el) => { assert.ok(el, 'clickable element exists'); el.dispatchEvent({ type: 'click', bubbles: true, button: 0 }); await settle(); };
   env.posts = () => requests.filter((r) => r.method === 'POST');
   env.viewReads = () => requests.filter((r) => r.method === 'GET' && r.url.includes('/view')).length;
   env.viewUrls = () => requests.filter((r) => r.method === 'GET' && r.url.includes('/view')).map((r) => r.url);
@@ -305,6 +354,7 @@ async function createPage({ items, url = `https://journal.example/app/activities
   env.polls = () => polls.size;
   env.poll = async () => { await Promise.all([...polls].map((fn) => fn())); await settle(); };
   env.turned = () => turns.forEach((fn) => fn());
+  env.resize = (to) => { width = to; env.turned(); };
   env.returned = async () => { await Promise.all([...returns].map((fn) => fn())); await settle(); };
   env.failReads = (on) => { readsLeft = on ? 0 : Infinity; };
   env.failReadsAfter = (count) => { readsLeft = count; };
@@ -774,6 +824,41 @@ test('at tablet width the opened activity is a sheet with its own way to close, 
   assert.strictEqual(env.panel().hidden, true, 'no empty panel stays over the list');
 });
 
+test('a sheet opened by a link has the way back in its head, through every redraw', async () => {
+  let gone = 0;
+  const detour = { view: 'experiences', label: 'experiences', position: null, onReturn: () => { gone += 1; } };
+  const env = await createPage({ items: [activity()], width: 960, detour });
+  const back = () => env.panel().querySelector('.act-panel-top [data-view-return] button');
+  back().focus();
+  env.panel().querySelector('.act-panel-top').setAttribute('data-before', '');
+  env.turned();
+  assert.strictEqual(env.panel().querySelector('[data-before]'), null, 'the sheet was drawn again');
+  assert.strictEqual(env.doc.activeElement, back(), 'focus is still on it');
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  assert.ok(back(), 'it is there above an open form');
+  back().onclick();
+  await env.click(back());
+  assert.strictEqual(gone, 1);
+  assert.ok(env.panel().querySelector('[data-edit-form]'), 'the press is the shell\'s, and the sheet stays as it is');
+});
+
+test('the room for the way back comes and goes with the sheet, whether or not there is one', async () => {
+  const env = await createPage({ items: [activity()], width: 834 });
+  const room = () => env.panel().querySelectorAll('[data-view-return]');
+  assert.strictEqual(room().length, 1);
+  assert.strictEqual(room()[0].querySelector('button'), null);
+  env.resize(1280);
+  assert.strictEqual(room().length, 0, 'beside the list the page\'s own is in reach');
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  const title = env.panel().querySelector('[data-edit-form]');
+  env.resize(834);
+  env.turned();
+  assert.strictEqual(room().length, 1, 'an open form gets the sheet\'s head');
+  env.resize(1280);
+  assert.strictEqual(room().length, 0);
+  assert.strictEqual(env.panel().querySelector('[data-edit-form]'), title, 'and is left as it was');
+});
+
 test('on a desktop the panel stays beside the list, with nothing dimmed', async () => {
   const env = await createPage({ items: [activity()], width: 1280 });
   assert.strictEqual(env.doc.querySelector('[data-panel-backdrop]').hidden, true);
@@ -882,6 +967,204 @@ test('a day step updates in place, keeps the facet, and closes an unsaved form',
   assert.strictEqual(env.posts().length, 0, 'the form is not saved');
 });
 
+async function escape(env) {
+  env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  await settle();
+}
+
+// Each form with something in it that a save hasn't taken yet.
+const UNSAVED = {
+  'an edit': async (env) => {
+    await env.click(env.panel().querySelector('[data-action-edit]'));
+    type(env, '[data-edit-form]', 'description');
+  },
+  'an account': async (env) => {
+    await CHANGES['an account of it'].open(env);
+    type(env, '[data-account-form]', 'details');
+  },
+};
+
+function type(env, form, name) {
+  const box = env.panel().querySelector(form).querySelector(`[name="${name}"]`);
+  box.value = 'typed since';
+  box.focus();
+  box.dispatchEvent({ type: 'focusin', bubbles: true });
+}
+
+const TWO = () => [activity(), activity({ id: 'review', title: 'Review' })];
+const LIST = `https://journal.example/app/activities/${DAY}`;
+const press = (env, id) => env.click(env.doc.querySelector(`button.act-block[data-id="${id}"]`));
+
+for (const [name, start] of Object.entries(UNSAVED)) {
+  test(`${name}: leaving it unsaved asks once, a no keeps it and the focus, a yes goes on and saves nothing`, async () => {
+    const steps = {
+      Escape: [escape, null],
+      'another activity': [(env) => press(env, 'review'), '#work/review'],
+      Back: [async (env) => { env.win.history.back(); await settle(); await settle(); }, ''],
+    };
+    for (const [step, [go, hash]] of Object.entries(steps)) {
+      const env = await createPage({ items: TWO(), url: LIST });
+      await press(env, 'standup');
+      await start(env);
+      assert.strictEqual(env.place().unfinished, true, 'the router asks before another day or view');
+      const words = () => env.panel().querySelector('form textarea[name="description"], form textarea[name="details"]')
+        && [...env.panel().querySelectorAll('form textarea')].some((box) => box.value === 'typed since');
+      const { href } = env.win.location;
+      const reads = env.viewReads();
+      const box = env.doc.activeElement;
+      await go(env);
+      assert.strictEqual(env.questions.length, 1, step);
+      assert.ok(words(), `${step}: the words stay`);
+      assert.strictEqual(env.win.location.href, href, `${step}: so does the address`);
+      assert.strictEqual(env.viewReads(), reads, `${step}: nothing was read for it`);
+      same(env.doc.activeElement, box, `${step}: focus is back in the field`);
+      env.agrees = true;
+      await go(env);
+      assert.strictEqual(env.questions.length, 2, step);
+      assert.ok(!words(), step);
+      if (hash !== null) assert.strictEqual(env.win.location.hash, hash, step);
+      assert.strictEqual(env.posts().length, 0);
+    }
+  });
+}
+
+test('a form with nothing new in it closes without a question', async () => {
+  const env = await createPage({ items: TWO(), url: LIST });
+  await press(env, 'standup');
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  const box = env.panel().querySelector('[data-edit-form] textarea[name="description"]');
+  const opened = box.value;
+  box.value = 'typed since';
+  box.value = opened;
+  await press(env, 'review');
+  assert.strictEqual(env.questions.length, 0);
+  assert.strictEqual(env.win.location.hash, '#work/review');
+});
+
+test('a day step the router stops as it commits leaves the form and what was typed meanwhile', async () => {
+  const env = await createPage({ items: TWO(), url: LIST, views: { [NEXT_DAY]: view([activity({ id: 'fresh' })]) } });
+  await press(env, 'standup');
+  await UNSAVED['an edit'](env);
+  const { href } = env.win.location;
+  const { move } = env.ctx;
+  env.ctx.move = (url, options, handler) => move(url, options, (step) => handler(Object.create(step, { commit: { value: () => false } })));
+  await stepTo(env, NEXT_DAY);
+  await settle();
+  assert.strictEqual(env.win.location.href, href);
+  assert.ok(env.panel().querySelector('[data-edit-form]'));
+  assert.strictEqual(env.place().unfinished, true);
+  assert.strictEqual(env.questions.length, 0, 'and the view asks nothing of its own');
+});
+
+test('closing an activity goes back to the list it was opened from, however many were opened', async () => {
+  const env = await createPage({ items: TWO(), url: LIST });
+  await press(env, 'standup');
+  await press(env, 'review');
+  await press(env, 'standup');
+  assert.deepStrictEqual(env.entries(), ['', '#work/standup'], 'one step, whichever is open');
+  await escape(env);
+  assert.deepStrictEqual(env.entries(), ['']);
+  env.win.history.forward();
+  await settle();
+  assert.ok(env.panel().querySelector('[data-action-edit]'), 'forward opens it again');
+  await escape(env);
+  assert.deepStrictEqual(env.entries(), [''], 'and closing goes back again');
+});
+
+test('closing an activity that a link opened leaves no step back to it', async () => {
+  const env = await createPage({ items: TWO() });
+  const pushes = env.pushes();
+  await escape(env);
+  assert.deepStrictEqual(env.entries(), ['']);
+  assert.strictEqual(env.pushes(), pushes);
+});
+
+// A day whose list leaves an activity out, and all that its facet has.
+const HOME = { name: 'home', title: 'Home', color: '', count: 1 };
+function leftOut({ item, muted = false, at }) {
+  const facets = [{ name: 'work', title: 'Work', color: '', count: 1, muted: false }, { ...HOME, muted }];
+  return {
+    items: [activity()], url: `${LIST}${at}`,
+    whole: { home: { ...view([activity({ id: 'chores', facet: 'home', title: 'Chores', ...item })]), facets } },
+  };
+}
+
+test('a link to an activity that the list leaves out opens it and says why', async () => {
+  const cases = [
+    ['reason-owner', { item: { hidden: true, hidden_reason: 'owner' }, at: '#home/chores' }],
+    ['reason-muted', { muted: true, at: '#home/chores' }],
+    ['reason-facet', { at: '?facet=work#home/chores' }],
+  ];
+  for (const [reason, { at, ...left }] of cases) {
+    const { whole, ...page } = leftOut({ ...left, at });
+    const env = await createPage({ ...page, whole });
+    assert.ok(read(env.panel()).includes('Chores'), reason);
+    assert.deepStrictEqual(env.panel().querySelectorAll('.act-panel-hidden-reason').map((el) => el.getAttribute('data-copy-key')), [reason]);
+    assert.strictEqual(env.win.location.hash, '#home/chores');
+    assert.deepStrictEqual(blockIds(env), ['standup'], 'the list is as it was');
+    assert.strictEqual(env.posts().length, 0);
+  }
+});
+
+test('one that the list leaves out can be edited, and is read again after', async () => {
+  const { whole, ...page } = leftOut({ muted: true, at: '#home/chores' });
+  const env = await createPage({ ...page, whole });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  whole.home.items[0].title = 'Dishes';
+  whole.home.items[0].edits = [ownerEdit({ fields: ['title'] })];
+  await submit(env, '[data-edit-form]', 'title', 'Dishes');
+  assert.strictEqual(env.posts().length, 1);
+  assert.ok(env.posts()[0].url.endsWith('facet=home'));
+  assert.ok(read(env.panel()).includes('Dishes'));
+  assert.ok(env.viewUrls().at(-1).includes('facet=home&include_hidden=1'));
+});
+
+test('one that the list leaves out is followed while it updates, and stays when a read of it fails', async () => {
+  const { whole, ...page } = leftOut({ muted: true, item: { updating: true, summary: 'as it was' }, at: '#home/chores' });
+  const env = await createPage({ ...page, whole });
+  assert.strictEqual(env.polls(), 1);
+  // The list is read, and then the read that looks for it fails.
+  env.failReadsAfter(1);
+  await env.poll();
+  env.failReads(false);
+  assert.ok(read(env.panel()).includes('Chores'), 'what was found stays');
+  Object.assign(whole.home.items[0], { updating: false, summary: 'All done.' });
+  await env.poll();
+  assert.ok(read(env.panel()).includes('All done.'));
+  assert.strictEqual(env.polls(), 0);
+});
+
+test('a link to an activity the day does not have says so, and leads to the day', async () => {
+  const env = await createPage({ items: [activity()], url: `${LIST}#work/gone` });
+  assert.ok(env.panel().querySelector('[data-copy-key="linked-missing"]'));
+  await env.click(env.panel().querySelector('[data-linked-day]'));
+  assert.strictEqual(env.win.location.hash, '');
+  assert.deepStrictEqual(env.entries(), ['']);
+  assert.ok(!env.panel().querySelector('[data-linked-state]'));
+});
+
+test('an activity that is never found by a failed read is not said to be gone, and can be looked for again', async () => {
+  const { whole, ...page } = leftOut({ muted: true, at: '#home/chores' });
+  const env = await createPage({ ...page, whole, readsAnswered: 1 });
+  assert.strictEqual(env.panel().querySelector('[data-linked-state]').getAttribute('data-linked-state'), 'failed');
+  env.failReads(false);
+  await env.click(env.panel().querySelector('.surface-state-retry'));
+  assert.ok(read(env.panel()).includes('Chores'));
+});
+
+test('on a narrow screen, a press in a dialog above the sheet leaves the sheet', async () => {
+  const env = await createPage({ items: [activity()], narrow: true });
+  const dialog = env.doc.createElement('div');
+  dialog.setAttribute('aria-modal', 'true');
+  const yes = env.doc.createElement('button');
+  dialog.appendChild(yes);
+  env.doc.body.appendChild(dialog);
+  await env.click(yes);
+  assert.strictEqual(env.win.location.hash, '#work/standup');
+  await env.click(env.doc.body);
+  assert.strictEqual(env.win.location.hash, '', 'one outside it closes');
+});
+
 test('a late answer from the day that was left is not drawn', async () => {
   const env = await createPage({ items: [activity({ id: 'old', updating: true })] });
   const mounted = env.win.SolViews.current();
@@ -945,7 +1228,7 @@ test('what is on the page, a form included, stays until the next day, facet or h
   facetTo('?facet=home')();
   await settle();
   assert.deepStrictEqual(blockIds(env), ['chores']);
-  assert.ok(env.viewUrls().at(-1).endsWith('/view?facet=home'));
+  assert.ok(env.viewUrls().some((read) => read.endsWith('/view?facet=home')));
   env.view = two([activity(), activity({ id: 'put-away', hidden: true })]);
   await env.click(toggle);
   assert.ok(env.viewUrls().at(-1).includes('include_hidden=1'));
@@ -1171,6 +1454,7 @@ async function typeOn(env, id) {
   if (cancel) await env.click(cancel);
   if (id !== 'standup') await env.click(env.doc.querySelector(`button.act-block[data-id="${id}"]`));
   if (env.panel().querySelector('[data-correct-step]')) env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  await settle();
   await pressOn('[data-action-edit]')(env);
   const form = env.panel().querySelector('[data-edit-form]');
   const box = form.querySelector('textarea[name="description"]');
@@ -1235,6 +1519,7 @@ for (const [name, change] of Object.entries(CHANGES)) {
       for (const [answer, said] of [[() => respond(200, {}), 0], [LOST[0], 1], [refuse, 1]]) {
         const env = await readyTo(change);
         await change.press(env);
+        env.agrees = true; // to leave words that have no answer yet
         const untouched = await typeOn(env, id);
         if (!said) env.make();
         const reads = env.viewReads();
@@ -1494,9 +1779,9 @@ test('an open form outlives another way of seeing the day, a turned screen and a
     stays();
     assert.strictEqual(env.viewReads(), reads);
     const cancel = env.panel().querySelector('[data-form-cancel]');
+    env.agrees = true;
     if (cancel) await env.click(cancel);
-    else env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
-    await settle();
+    else await escape(env);
     assert.strictEqual(env.viewReads(), reads + 1, 'the read that waited is made');
     assert.ok(read(env.panel()).includes(open.form));
   }
@@ -1823,6 +2108,191 @@ const clocks = (env) => [
   env.doc.querySelectorAll('.act-time-label').map((el) => el.textContent),
   env.panel().textContent,
 ];
+
+// The owner leaves by the menu, and comes back by it.
+async function typeIn(env, name, value) {
+  const field = env.panel().querySelector(`[name="${name}"]`);
+  assert.ok(field, name);
+  field.value = value;
+  field.dispatchEvent({ type: 'input', bubbles: true });
+  await settle();
+}
+const typedNow = (env, name) => env.panel().querySelector(`[name="${name}"]`)?.value;
+
+test('an edit left open comes back with what was typed, over what the journal has now', async () => {
+  const env = await createPage({ items: [activity()] });
+  assert.ok(!env.place().unfinished);
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  assert.ok(!env.place().unfinished, 'nothing is typed yet');
+  await typeIn(env, 'title', 'the vendor call');
+  const place = env.place();
+  assert.strictEqual(place.unfinished, true);
+  assert.strictEqual(place.href, undefined, 'an open activity is left at its own address');
+  const back = await createPage({ items: [activity({ description: 'found again' })], place });
+  assert.deepStrictEqual([typedNow(back, 'title'), typedNow(back, 'description')], ['the vendor call', 'found again']);
+  assert.ok(!keyed(back.panel(), 'journal-now'));
+  assert.notStrictEqual(back.doc.activeElement?.getAttribute?.('name'), 'title', 'focus is for the shell to put back');
+  assert.deepStrictEqual(back.posts(), []);
+  assert.strictEqual(back.place().unfinished, true, 'and it can be left again');
+  await submit(back, '[data-edit-form]', 'title', 'the vendor call');
+  assert.deepStrictEqual(back.posts().map(({ body }) => body.patch), [{ title: 'the vendor call' }]);
+});
+
+test('a form that comes back shows the words the journal changed meanwhile, and keeps the owner\'s', async () => {
+  const env = await createPage({ items: [activity()] });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await typeIn(env, 'title', 'the vendor call');
+  const back = await createPage({ items: [activity({ title: 'Contract call' })], place: env.place() });
+  assert.strictEqual(typedNow(back, 'title'), 'the vendor call');
+  assert.ok(keyed(back.panel(), 'journal-now').textContent.includes('Contract call'));
+});
+
+test('a form that was sent and saved doesn\'t come back, and one the journal never got does', async () => {
+  const env = await createPage({ items: [activity()], post: () => new Promise(() => {}) });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await submit(env, '[data-edit-form]', 'title', 'the vendor call');
+  const place = env.place();
+  assert.strictEqual(place.unfinished, true, 'it can still be refused');
+  const saved = await createPage({ items: [activity({ title: 'the vendor call' })], place });
+  assert.ok(!saved.panel().querySelector('[data-edit-form]'));
+  const lost = await createPage({ items: [activity()], place });
+  assert.strictEqual(typedNow(lost, 'title'), 'the vendor call');
+  assert.deepStrictEqual([...saved.posts(), ...lost.posts()], [], 'and nothing is sent again');
+});
+
+test('another activity asks first while an edit has no answer yet', async () => {
+  const env = await createPage({ items: [activity(), activity(REVIEW)], post: () => new Promise(() => {}) });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await submit(env, '[data-edit-form]', 'title', 'the vendor call');
+  const asked = env.questions?.length ?? 0;
+  await env.click(env.doc.querySelector(`button.act-block[data-id="${REVIEW.id}"]`));
+  assert.ok(env.panel().querySelector('[data-edit-form]'));
+  assert.strictEqual((env.questions?.length ?? 0) - asked, 1);
+});
+
+test('what the journal says instead is still under the field after a second trip', async () => {
+  const env = await createPage({ items: [activity()] });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await typeIn(env, 'title', 'the vendor call');
+  const items = [activity({ title: 'a new name' })];
+  const once = await createPage({ items, place: env.place() });
+  const twice = await createPage({ items, place: once.place() });
+  for (const page of [once, twice]) assert.ok(read(page.panel()).includes('a new name'));
+});
+
+test('ticked lines are kept when the owner leaves before the lines are read again', async () => {
+  const env = await createPage({ items: [activity()], transcripts: { '100000_300': SPOKEN } });
+  await openLines(env);
+  tick(env, 1);
+  const place = env.place();
+  const back = await createPage({ items: [activity()], transcripts: { '100000_300': new Promise(() => {}) }, place });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(back.place().state.form.ticked)), JSON.parse(JSON.stringify(place.state.form.ticked)));
+  assert.strictEqual(back.place().unfinished, true);
+});
+
+test('ticked lines are found again after another answer was looked at while they were read', async () => {
+  const env = await createPage({ items: [activity()], transcripts: { '100000_300': SPOKEN } });
+  await openLines(env);
+  tick(env, 1);
+  let arrive;
+  const spoken = new Promise((resolve) => { arrive = resolve; });
+  const back = await createPage({ items: [activity()], transcripts: { '100000_300': spoken }, place: env.place() });
+  await back.click(back.panel().querySelector('[data-correct-answer="what"]'));
+  assert.strictEqual(back.place().unfinished, true, 'they can still be lost');
+  arrive(SPOKEN);
+  await settle();
+  assert.ok(back.panel().querySelector('[data-correct-step="what"]'), 'the owner stays where they went');
+  assert.strictEqual(back.place().unfinished, true);
+  // Left and opened again from there, too.
+  for (const page of [back, await createPage({ items: [activity()], transcripts: { '100000_300': SPOKEN }, place: back.place() })]) {
+    await page.click(page.panel().querySelector('[data-correct-back]'));
+    await page.click(page.panel().querySelector('[data-correct-answer="who"]'));
+    assert.strictEqual(page.panel().querySelectorAll('[data-line-key]').filter((box) => box.checked).length, 1);
+  }
+});
+
+test('a correction of lines on its way is asked about before another activity is opened', async () => {
+  const change = CHANGES['who said a line'];
+  const env = await readyTo(change);
+  await change.press(env);
+  assert.strictEqual(env.place().unfinished, true);
+  await env.reply(respond(200, {}));
+  assert.strictEqual(env.place().unfinished, false, 'nothing is left of it once it is saved');
+});
+
+test('words typed for an activity that has gone can still be read', async () => {
+  const env = await createPage({ items: [activity(), activity(REVIEW)] });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await typeIn(env, 'title', 'the vendor call');
+  const back = await createPage({ items: [activity(REVIEW)], place: env.place() });
+  assert.ok(back.panel().querySelector('[data-left-words]').textContent.includes('the vendor call'));
+  assert.strictEqual(back.place().unfinished, true);
+});
+
+test('a correction comes back at its lines, with those that are still there ticked', async () => {
+  const env = await createPage({ items: [activity()], transcripts: { '100000_300': SPOKEN } });
+  await openLines(env);
+  tick(env, 1);
+  tick(env, 2);
+  const place = env.place();
+  assert.strictEqual(place.unfinished, true);
+  const fewer = JSON.parse(JSON.stringify(SPOKEN));
+  const lines = Object.values(fewer).find((value) => Array.isArray(value) && value.length > 1);
+  lines.splice(lines.findIndex((line) => JSON.stringify(line).includes('second quote')), 1);
+  for (const [transcript, ticked] of [[SPOKEN, 2], [fewer, 1]]) {
+    const back = await createPage({ items: [activity()], transcripts: { '100000_300': transcript }, place });
+    const step = back.panel().querySelector('[data-correct-step="who"]');
+    assert.ok(step, 'the lines are open');
+    assert.strictEqual(step.querySelectorAll('[data-line-key]').filter((box) => box.checked).length, ticked);
+    assert.deepStrictEqual(back.posts(), []);
+  }
+});
+
+test('the hidden ones and the sources that were open come back', async () => {
+  const segments = Array.from({ length: 6 }, (_, i) => ({ key: `10${i}000_300`, start: `10:${i}0`, start_min: 600 + i * 10, seconds: 300, stream: 'room' }));
+  const env = await createPage({ items: [activity({ segments })] });
+  const sources = (page) => page.panel().querySelectorAll('.act-panel-evidence-link').length;
+  assert.strictEqual(sources(env), 4);
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await typeIn(env, 'title', 'the vendor call');
+  await env.click(env.panel().querySelector('[data-expand-evidence]'));
+  assert.deepStrictEqual([sources(env), typedNow(env, 'title')], [6, 'the vendor call'], 'more sources leave the form as it is');
+  const back = await createPage({ items: [activity({ segments })], place: env.place() });
+  assert.deepStrictEqual([sources(back), typedNow(back, 'title')], [6, 'the vendor call']);
+  const route = { params: { day: DAY }, day: DAY, search: '', place: { includeHidden: true } };
+  const read = [];
+  await env.needs(route, async (url) => { read.push(url); return view([]); });
+  assert.ok(read.some((url) => url.includes('include_hidden=1')), read.join());
+});
+
+test('the time of a source opens a look at it, and the way back from the look is that time', async () => {
+  const env = await createPage({ items: [activity({ segments: [...activity().segments, { key: '101000_300', start: '10:10', start_min: 610, seconds: 300, stream: null }] })] });
+  const looked = [];
+  env.win.SolGlance.looks.moment = (look) => looked.push(look);
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await typeIn(env, 'title', 'the vendor call');
+  const times = env.panel().querySelectorAll('[data-look="moment"]');
+  assert.strictEqual(times.length, 1, 'one without a stream only has its link');
+  await env.click(times[0]);
+  assert.strictEqual(looked[0].href, `/app/memories/${DAY}?stream=room#100000_300`);
+  await env.poll();
+  same(looked[0].opener(), env.panel().querySelector('[data-look="moment"]'));
+  assert.strictEqual(typedNow(env, 'title'), 'the vendor call');
+});
+
+test('an experience named in the panel opens in a look, and its link still goes there', async () => {
+  const experiences = [{ id: 'offsite', primary_facet: 'home', anchor_day: DAY, title: 'The offsite' }];
+  const env = await createPage({ items: [activity({ experiences })] });
+  const looked = [];
+  env.win.SolGlance.looks.experience = (look) => looked.push(look);
+  const name = env.panel().querySelector('[data-look="experience"]');
+  await env.click(name);
+  assert.strictEqual(looked[0].href, `/app/experiences/${DAY}#home/offsite`);
+  assert.strictEqual(looked[0].href, env.panel().querySelector('.act-panel-exp-link').getAttribute('href'));
+  same(looked[0].opener(), name);
+  await env.click(env.panel().querySelector('.act-panel-exp-link'));
+  assert.strictEqual(looked.length, 1);
+});
 
 test('a German page runs to 24 hours and puts the day before the month', async () => {
   // The page takes the journal's own hour, wherever the browser is.

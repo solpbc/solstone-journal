@@ -165,6 +165,7 @@ class Element {
     const added = parseHtml(html, this.ownerDocument);
     if (where === 'beforeend') added.forEach((child) => this.appendChild(child));
     else if (where === 'afterend') added.forEach((child) => this.parentElement.insertBefore(child, this.nextElementSibling));
+    else if (where === 'afterbegin') { const first = this.children[0]; added.forEach((child) => (first ? this.insertBefore(child, first) : this.appendChild(child))); }
     else throw new Error(`no ${where} here`);
   }
   contains(other) {

@@ -554,6 +554,8 @@
 
 .exp-detail-pane:has(.exp-form-actions) {
   padding-bottom: 0;
+  /* What the keyboard reaches scrolls clear of the bar, not to behind it. */
+  scroll-padding-block: 1rem 6rem;
 }
 
 .exp-detail-placeholder {
@@ -882,6 +884,10 @@ button[data-exp-open-photo] {
   align-items: center;
   min-height: var(--touch-min, 44px);
   text-align: left;
+}
+
+.exp-look {
+  font-size: inherit;
 }
 
 .exp-link-btn:hover {
@@ -1317,6 +1323,11 @@ button[data-exp-open-photo] {
     padding-bottom: 0;
   }
 
+  /* The page is what scrolls here. */
+  html:has(.exp-form-actions) {
+    scroll-padding-bottom: 6rem;
+  }
+
   .exp-form-actions {
     margin: 0;
     padding: 0.8rem 0 1rem;
@@ -1344,6 +1355,17 @@ button[data-exp-open-photo] {
     min-height: var(--touch-min, 44px);
     display: inline-flex;
     align-items: center;
+  }
+}
+
+/* The dock is at the bottom, and the bar stands on it. */
+@media (max-width: 700px) {
+  html:has(.exp-form-actions) {
+    scroll-padding-bottom: calc(6rem + var(--app-dock-height) + var(--app-dock-safe-bottom));
+  }
+
+  .exp-form-actions {
+    bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom));
   }
 }
 
@@ -1412,7 +1434,7 @@ button[data-exp-open-photo] {
 
   <div class="exp-body" data-exp-body hidden>
     <main class="exp-stream-pane" data-exp-stream></main>
-    <aside class="exp-detail-pane" data-exp-detail tabindex="-1"></aside>
+    <aside class="exp-detail-pane" data-exp-detail data-place-scroll="detail" tabindex="-1"></aside>
   </div>
 </div>
 
@@ -1479,6 +1501,11 @@ button[data-exp-open-photo] {
     holdReceipt: null,
     activitiesForm: null,
     createDraft: null,
+    // The form the owner left open as they went to another view, until it is open
+    // again. And one whose experience has gone meanwhile.
+    keptForm: null,
+    leftForm: null,
+    depth: null,
     createActivities: [],
     createActivitiesLoading: false,
     createActivitiesFailed: false,
@@ -1712,7 +1739,8 @@ button[data-exp-open-photo] {
     return `${ref.day}|${f}|${ref.stream}|${ref.id}`;
   }
 
-  function buildListUrl(before, { day, facet, includeHidden } = state) {
+  // `depth` is how many were on the page as the owner left it.
+  function buildListUrl(before, { day, facet, includeHidden, depth } = state) {
     const params = new URLSearchParams();
     if (day) {
       params.set('from', day);
@@ -1721,7 +1749,7 @@ button[data-exp-open-photo] {
     if (facet) params.set('facet', facet);
     if (includeHidden) params.set('include_hidden', '1');
     if (before) params.set('before', before);
-    params.set('limit', String(PAGE_LIMIT));
+    params.set('limit', String((!before && depth) || PAGE_LIMIT));
     return `/app/activities/api/experiences?${params.toString()}`;
   }
 
@@ -1966,7 +1994,7 @@ button[data-exp-open-photo] {
         const timeRange = formatTimeRange(exp.started_at, exp.ended_at);
         const metaParts = [facetTitle(exp.primary_facet), timeRange].filter(Boolean);
         const footParts = cardMetaSummary(exp);
-        html += `<button type="button" class="${cls.join(' ')}" data-exp-card-id="${esc(exp.id)}" data-exp-card-facet="${esc(exp.primary_facet)}" data-exp-card-day="${esc(exp.anchor_day)}" aria-pressed="${selected}">`
+        html += `<button type="button" class="${cls.join(' ')}" data-exp-card-id="${esc(exp.id)}" data-place="${esc(expKey(exp))}" data-exp-card-facet="${esc(exp.primary_facet)}" data-exp-card-day="${esc(exp.anchor_day)}" aria-pressed="${selected}">`
           + `<div class="exp-card-top">${facetMarkHtml(exp.primary_facet)}<span>${esc(metaParts.join(' · '))}</span>`
           + (hasAnyHold(exp) ? `<span class="exp-cue">${esc(t('cue.edited'))}</span>` : '')
           + (exp.hidden ? `<span class="exp-cue exp-cue--muted">${esc(t('cue.hidden'))}</span>` : '')
@@ -2002,6 +2030,11 @@ button[data-exp-open-photo] {
 
   function renderBackButtonHtml() {
     return `<button type="button" class="exp-btn exp-btn--sm exp-back-btn" data-exp-back>← ${esc(t('action.back.to.list'))}</button>`;
+  }
+
+  // Its words open a look at it here. The link beside them goes there.
+  function lookHtml(look, href, label, part) {
+    return `<a class="exp-link-btn exp-look" href="${esc(href)}" data-look="${look}" data-place-part="look:${esc(part)}">${esc(label)}</a>`;
   }
 
   function photoLink(url, classes) {
@@ -2163,9 +2196,18 @@ button[data-exp-open-photo] {
       html += `</ol></section>`;
     }
 
-    // Grounded Provenance
+    html += provenanceHtml(exp, hydratedActs)
+      + `<div><button type="button" class="exp-btn exp-btn--sm" data-exp-open-activities>${esc(t('action.edit.activities'))}</button></div>`
+      + `</div></details>`;
+
+    return html;
+  }
+
+  // The activities it was made from and their sources, up to where the part ends:
+  // reading has one more button in it.
+  function provenanceHtml(exp, hydratedActs) {
     const actCount = hydratedActs.length || (Array.isArray(exp.activities) ? exp.activities.length : 0);
-    html += `<details class="exp-provenance" data-exp-provenance${state.provOpen ? ' open' : ''}>`
+    let html = `<details class="exp-provenance" data-exp-provenance${state.provOpen ? ' open' : ''}>`
       + `<summary class="exp-provenance-summary">${esc(t('provenance.summary', countArgs(actCount)))}</summary>`
       + `<div class="exp-provenance-body">`
       + `<p class="exp-helper">${esc(t('provenance.helper'))}</p>`;
@@ -2178,7 +2220,7 @@ button[data-exp-open-photo] {
       const highlighted = state.provHighlight === actIdx;
       html += `<div class="exp-prov-card${highlighted ? ' exp-prov-card--hl' : ''}" data-exp-prov-card="${actIdx}" tabindex="-1">`
         + `<div class="exp-prov-top">${facetMarkHtml(actFacet)}<span>${esc([facetTitle(actFacet), actTime, actStream].filter(Boolean).join(' · '))}</span></div>`
-        + `<h4 class="exp-prov-title">${esc(act.title || act.description || act.activity || act.ref?.id || '')}</h4>`
+        + `<h4 class="exp-prov-title">${lookHtml('activity', actHref, act.title || act.description || act.activity || act.ref?.id || '', `activity:${actIdx}`)}</h4>`
         + (act.description && act.description !== act.title ? `<p class="exp-prov-desc">${esc(act.description)}</p>` : '');
       const evidence = Array.isArray(act.segment_evidence) ? act.segment_evidence : [];
       if (evidence.length) {
@@ -2187,8 +2229,10 @@ button[data-exp-open-photo] {
         html += `<ul class="exp-ev-list" id="exp-prov-segs-${actIdx}"${open ? '' : ' hidden'}>`;
         evidence.forEach((ev) => {
           const evLabel = [formatSegmentTime(ev.segment), formatStream(ev.stream)].filter(Boolean).join(' · ');
-          html += `<li class="exp-ev-row"><div class="exp-ev-row-top"><span>${esc(evLabel)}</span><span class="exp-ev-links">`
-            + (ev.transcript_url ? `<a class="exp-inline-link" href="${esc(ev.transcript_url)}">${esc(t('action.open.transcripts'))}</a>` : '')
+          // One whose link names no device has nothing to look at here yet.
+          const look = /[?&]stream=./.test(ev.transcript_url || '');
+          html += `<li class="exp-ev-row"><div class="exp-ev-row-top">${look ? lookHtml('moment', ev.transcript_url, evLabel, `source:${actIdx}/${ev.segment}`) : `<span>${esc(evLabel)}</span>`}<span class="exp-ev-links">`
+            + (ev.transcript_url ? `<a class="exp-inline-link" href="${esc(ev.transcript_url)}" data-place-part="source:${esc(`${actIdx}/${ev.segment}`)}">${esc(t('action.open.transcripts'))}</a>` : '')
             + (ev.photo_url ? photoLink(ev.photo_url, 'exp-inline-link') : '')
             + `</span></div>`
             + (ev.summary ? `<p class="exp-ev-summary">${esc(ev.summary)}</p>` : '')
@@ -2196,12 +2240,9 @@ button[data-exp-open-photo] {
         });
         html += '</ul>';
       }
-      html += `<div><a class="exp-inline-link" href="${esc(actHref)}">${esc(t('action.open.in.activities'))}</a></div>`
+      html += `<div><a class="exp-inline-link" href="${esc(actHref)}" data-place-part="activity:${actIdx}">${esc(t('action.open.in.activities'))}</a></div>`
         + `</div>`;
     });
-
-    html += `<div><button type="button" class="exp-btn exp-btn--sm" data-exp-open-activities>${esc(t('action.edit.activities'))}</button></div>`
-      + `</div></details>`;
 
     return html;
   }
@@ -2356,6 +2397,9 @@ button[data-exp-open-photo] {
     const d = startEditDraft(exp);
     d.opening = true;
     state.mode = 'edit';
+    // One the page chose by itself has no address yet. The way back needs it: at
+    // another width, or with a newer experience, the page would choose differently.
+    syncUrlHash(exp);
     renderDetail();
     const now = await readDetail(exp);
     if (!now || !d.opening || state.editDraft !== d || now.revision === exp.revision) return;
@@ -2409,7 +2453,7 @@ button[data-exp-open-photo] {
       + (holds.title
         ? `<span class="exp-hold-row"><span>${esc(t('hold.kept'))}</span><button type="button" class="exp-hold-release" data-exp-release-hold="title">${esc(t('hold.release'))}</button></span>`
         : '')
-      + `</div>${holds.title ? renderHoldReleaseConfirmHtml('title') : ''}<input id="exp-edit-title" class="exp-input" type="text" name="title" value="${esc(d.title)}" required></div>`;
+      + `</div>${holds.title ? renderHoldReleaseConfirmHtml('title') : ''}<input id="exp-edit-title" data-place-part="title" class="exp-input" type="text" name="title" value="${esc(d.title)}" required></div>`;
 
     // Summary
     html += `<div class="exp-field"><div class="exp-field-head">`
@@ -2417,7 +2461,7 @@ button[data-exp-open-photo] {
       + (holds.summary
         ? `<span class="exp-hold-row"><span>${esc(t('hold.kept'))}</span><button type="button" class="exp-hold-release" data-exp-release-hold="summary">${esc(t('hold.release'))}</button></span>`
         : '')
-      + `</div>${holds.summary ? renderHoldReleaseConfirmHtml('summary') : ''}<textarea id="exp-edit-summary" class="exp-textarea" name="summary">${esc(d.summary)}</textarea></div>`;
+      + `</div>${holds.summary ? renderHoldReleaseConfirmHtml('summary') : ''}<textarea id="exp-edit-summary" data-place-part="summary" class="exp-textarea" name="summary">${esc(d.summary)}</textarea></div>`;
 
     // Moments
     html += `<div class="exp-field"><div class="exp-field-head"><span class="exp-label">${esc(t('field.moments'))}</span></div>`;
@@ -2445,7 +2489,7 @@ button[data-exp-open-photo] {
       }
 
       html += `<label class="exp-label" for="exp-m-text-${idx}">${esc(t('field.what.happened'))}</label>`
-        + `<textarea id="exp-m-text-${idx}" class="exp-textarea" data-moment-summary="${idx}">${esc(m.summary)}</textarea>`;
+        + `<textarea id="exp-m-text-${idx}" data-place-part="moment:${esc(m.id || String(idx))}" class="exp-textarea" data-moment-summary="${idx}">${esc(m.summary)}</textarea>`;
 
       // Moment photo multi-select picker
       html += `<div class="exp-photo-picker"><span class="exp-label">${esc(t('moment.photos.label'))}</span>`;
@@ -2466,6 +2510,10 @@ button[data-exp-open-photo] {
       html += `</div></div>`;
     });
     html += `<div><button type="button" class="exp-btn exp-btn--sm" data-moment-add>${esc(t('moment.add'))}</button></div></div>`;
+
+    // What it was written from stays in reach while it is being changed.
+    const sources = exp.hydrated?.activities || [];
+    if (sources.length) html += `${provenanceHtml(exp, sources)}</div></details>`;
 
     if (d.error) {
       html += `<p class="exp-error" role="alert">${esc(d.error)}</p>`;
@@ -2657,12 +2705,12 @@ button[data-exp-open-photo] {
     // Optional title & summary
     html += `<div class="exp-field">`
       + `<label class="exp-label" for="exp-create-title">${esc(t('create.title.optional'))}</label>`
-      + `<input id="exp-create-title" class="exp-input" type="text" data-create-title value="${esc(d.title)}" placeholder="${esc(t('create.optional.placeholder'))}">`
+      + `<input id="exp-create-title" data-place-part="title" class="exp-input" type="text" data-create-title value="${esc(d.title)}" placeholder="${esc(t('create.optional.placeholder'))}">`
       + `</div>`;
 
     html += `<div class="exp-field">`
       + `<label class="exp-label" for="exp-create-summary">${esc(t('create.summary.optional'))}</label>`
-      + `<textarea id="exp-create-summary" class="exp-textarea" data-create-summary placeholder="${esc(t('create.optional.placeholder'))}">${esc(d.summary)}</textarea>`
+      + `<textarea id="exp-create-summary" data-place-part="summary" class="exp-textarea" data-create-summary placeholder="${esc(t('create.optional.placeholder'))}">${esc(d.summary)}</textarea>`
       + `</div>`;
 
     if (d.error) {
@@ -2755,7 +2803,8 @@ button[data-exp-open-photo] {
 
     if (!state.detail) {
       pane.innerHTML = renderBackButtonHtml()
-        + `<p class="exp-error" role="alert">${esc(state.detailError || t('load.error'))}</p>`;
+        + `<p class="exp-error" role="alert">${esc(state.detailError || t('load.error'))}</p>`
+        + leftWordsHtml();
       return;
     }
 
@@ -3042,8 +3091,13 @@ button[data-exp-open-photo] {
     state.createActivities = [];
     state.createActivitiesLoading = true;
     state.createFoldOpen = new Set();
+    const d = state.createDraft;
+    d.opened = chosenIn(d);
+    Object.assign(d, preset?.draft);
     renderDetail();
     await loadCreateDayActivities(day, preset && preset.preselectFacetId);
+    // The activity it was started from is picked for the owner, not by them.
+    if (preset?.preselectFacetId && state.createDraft === d && !d.title && !d.summary) d.opened = chosenIn(d);
   }
 
   async function loadCreateDayActivities(day, preselectFacetId) {
@@ -3123,6 +3177,7 @@ button[data-exp-open-photo] {
       return;
     }
     d.saving = true;
+    d.sent = JSON.stringify(patch);
     d.opening = false;
     d.error = null;
     renderDetail();
@@ -3464,14 +3519,18 @@ button[data-exp-open-photo] {
 
       // New experience button
       if (target.closest('[data-exp-new]')) {
-        openCreateMode();
-        focusInSight('[data-exp-back]');
+        onceFormMayGo(() => {
+          openCreateMode();
+          focusInSight('[data-exp-back]');
+        });
         return;
       }
       const createForDay = target.closest('[data-exp-create-for-day]');
       if (createForDay) {
-        openCreateMode({ day: createForDay.getAttribute('data-exp-create-for-day') });
-        focusInSight('[data-exp-back]');
+        onceFormMayGo(() => {
+          openCreateMode({ day: createForDay.getAttribute('data-exp-create-for-day') });
+          focusInSight('[data-exp-back]');
+        });
         return;
       }
 
@@ -3489,18 +3548,19 @@ button[data-exp-open-photo] {
 
       if (target.closest('button[data-exp-receipt-activities]') && state.receipt) {
         const exp = state.receipt;
-        state.mode = 'read';
-        state.editDraft = null;
-        state.detailError = null;
-        state.includeCrossFacet = false;
-        state.selectedDay = exp.anchor_day;
-        state.selectedFacet = exp.primary_facet;
-        state.selectedId = exp.id;
-        state.detail = exp;
-        syncUrlHash(exp);
-        renderStream();
-        renderDetail();
-        showProvenanceActivity((exp.hydrated?.activities || []).findIndex((act) => !act.hidden && !act.missing));
+        onceFormMayGo(() => {
+          dropForm();
+          state.detailError = null;
+          state.includeCrossFacet = false;
+          state.selectedDay = exp.anchor_day;
+          state.selectedFacet = exp.primary_facet;
+          state.selectedId = exp.id;
+          state.detail = exp;
+          syncUrlHash(exp);
+          renderStream();
+          renderDetail();
+          showProvenanceActivity((exp.hydrated?.activities || []).findIndex((act) => !act.hidden && !act.missing));
+        });
         return;
       }
 
@@ -3522,43 +3582,44 @@ button[data-exp-open-photo] {
         const id = card.getAttribute('data-exp-card-id');
         const facet = card.getAttribute('data-exp-card-facet');
         const day = card.getAttribute('data-exp-card-day');
-        state.mode = 'read';
-        state.editDraft = null;
-        state.detailError = null;
-        state.includeCrossFacet = false;
-        resetProvenance();
-        state.selectedId = id;
-        state.selectedFacet = facet;
-        state.selectedDay = day;
-        const found = state.experiences.find((ex) => ex.id === id && ex.primary_facet === facet && ex.anchor_day === day);
-        state.detail = found || null;
-        if (found) syncUrlHash(found);
-        renderStream();
-        renderDetail();
-        const pane = root.querySelector('[data-exp-detail]');
-        if (pane) {
-          pane.scrollTop = 0;
-          if (window.matchMedia?.('(max-width: 960px)').matches) pane.scrollIntoView?.({ block: 'start' });
-        }
-        focusInSight('[data-exp-back]');
-        loadDetail(day, facet, id, { silent: Boolean(found) });
+        onceFormMayGo(() => {
+          dropForm();
+          state.detailError = null;
+          state.includeCrossFacet = false;
+          resetProvenance();
+          state.selectedId = id;
+          state.selectedFacet = facet;
+          state.selectedDay = day;
+          const found = state.experiences.find((ex) => ex.id === id && ex.primary_facet === facet && ex.anchor_day === day);
+          state.detail = found || null;
+          if (found) syncUrlHash(found);
+          renderStream();
+          renderDetail();
+          const pane = root.querySelector('[data-exp-detail]');
+          if (pane) {
+            pane.scrollTop = 0;
+            if (window.matchMedia?.('(max-width: 960px)').matches) pane.scrollIntoView?.({ block: 'start' });
+          }
+          focusInSight('[data-exp-back]');
+          loadDetail(day, facet, id, { silent: Boolean(found) });
+        });
         return;
       }
 
       // Back to list (mobile/tablet)
       if (target.closest('[data-exp-back]')) {
-        const left = state.selectedId;
-        state.mode = 'read';
-        state.editDraft = null;
-        state.createDraft = null;
-        state.detailError = null;
-        state.selectedId = null;
-        state.selectedFacet = null;
-        state.selectedDay = null;
-        syncUrlHash(null);
-        renderStream();
-        renderDetail();
-        focusInSight(...(left ? [`[data-exp-card-id="${CSS.escape(left)}"]`] : []), '[data-exp-new]');
+        onceFormMayGo(() => {
+          const left = state.selectedId;
+          dropForm();
+          state.detailError = null;
+          state.selectedId = null;
+          state.selectedFacet = null;
+          state.selectedDay = null;
+          syncUrlHash(null);
+          renderStream();
+          renderDetail();
+          focusInSight(...(left ? [`[data-exp-card-id="${CSS.escape(left)}"]`] : []), '[data-exp-new]');
+        });
         return;
       }
 
@@ -3812,6 +3873,155 @@ button[data-exp-open-photo] {
     });
   }
 
+  // What the create form holds that could be lost, to compare with how it opened.
+  const chosenIn = (d) => JSON.stringify([d.title.trim(), d.summary.trim(), [...d.selectedKeys].sort()]);
+
+  // What a step away from here would lose, or null. What is on its way counts until
+  // the journal has answered: an edit can still be refused, and a new experience
+  // could be made a second time.
+  function unsavedWork() {
+    const { editDraft: d, createDraft: c } = state;
+    if (state.mode === 'edit' && d) {
+      const patch = JSON.stringify(editPatch(d));
+      return patch === '{}' ? null : patch;
+    }
+    if (state.mode === 'create' && c) return c.saving || chosenIn(c) !== c.opened ? chosenIn(c) : null;
+    return state.keptForm || state.leftForm ? JSON.stringify(state.keptForm || state.leftForm) : null;
+  }
+
+  // The field they were last in, for when they stay.
+  let formField = null;
+
+  // Goes on to something else: at once, or on a yes when that loses unsaved work.
+  // The router asks for itself before another day (placeToKeep).
+  async function onceFormMayGo(go) {
+    if (!unsavedWork()) return go();
+    const field = formField;
+    const may = await ctx.confirmLoss();
+    if (!live()) return undefined;
+    if (may) return go();
+    if (field?.isConnected) field.focus({ preventScroll: true });
+    return undefined;
+  }
+
+  // The open form as it can be opened again: what it was opened on, what it holds
+  // and which versions it may be saved over. Never the question to let a hold go.
+  function formToKeep() {
+    const { editDraft: d, createDraft: c } = state;
+    if (state.mode === 'edit' && d) {
+      const { id, primary_facet, anchor_day, started_at, title, summary, moments, composed_at, revision, owner_holds } = d.exp;
+      return {
+        kind: 'edit',
+        exp: { id, primary_facet, anchor_day, started_at, title, summary, moments, composed_at, revision, owner_holds },
+        words: { title: d.title, summary: d.summary, moments: d.moments },
+        over: d.over,
+        titleWritten: d.titleWritten,
+        sent: d.saving,
+      };
+    }
+    if (state.mode === 'create' && c) {
+      // It may have been made: opened again, it could be made twice.
+      if (c.saving) return null;
+      const { day, primaryFacet, facetTouched, includeOtherFacets, title, summary, opened } = c;
+      return { kind: 'create', day, primaryFacet, facetTouched, includeOtherFacets, title, summary, opened, keys: [...c.selectedKeys] };
+    }
+    return state.keptForm || state.leftForm;
+  }
+
+  // Where the owner is, for the menu and the way back (views.js).
+  function placeToKeep() {
+    const form = formToKeep();
+    return {
+      state: {
+        includeHidden: state.includeHidden,
+        depth: state.experiences.length > PAGE_LIMIT ? state.experiences.length : null,
+        provFor: state.provFor,
+        provOpen: Boolean(state.provOpen),
+        segOpen: [...state.segOpen],
+        form,
+        sharing: window.ExperiencesSharing?.place() || null,
+      },
+      unfinished: Boolean(form && unsavedWork()),
+    };
+  }
+
+  // What can't be kept, so that leaving asks: a new experience on its way, and
+  // what is chosen or half typed in sharing.
+  const blocksLeaving = () => Boolean(state.createDraft?.saving) || Boolean(window.ExperiencesSharing?.unsaved());
+
+  // Opens the form the owner left, on the experience as the journal has it now.
+  // What they hadn't changed follows it, and what they typed stays.
+  async function reopenForm() {
+    const kept = state.keptForm;
+    if (!kept) return;
+    state.keptForm = null;
+    if (kept.kind === 'create') {
+      const { kind, keys, ...draft } = kept;
+      const read = openCreateMode({ day: kept.day, draft: { ...draft, selectedKeys: new Set(keys) } });
+      const d = state.createDraft;
+      await read;
+      if (state.createDraft !== d || d.saving) return;
+      // The first activity of the day chooses the facet only for a new one.
+      if (!d.facetTouched && kept.primaryFacet) d.primaryFacet = kept.primaryFacet;
+      // One that is gone by now isn't picked. Unread, nobody can say.
+      if (!state.createActivitiesFailed) pruneCreateSelection(d);
+      renderDetail();
+      return;
+    }
+    // With the sources that are on the page already: the shell may have put focus
+    // back on one of them, and it would go with them until the read below answers.
+    const shown = expKey(state.detail) === expKey(kept.exp) ? state.detail.hydrated : undefined;
+    const d = startEditDraft({ ...kept.exp, hydrated: shown });
+    Object.assign(d, kept.words, { over: kept.over, titleWritten: kept.titleWritten, opening: true });
+    state.mode = 'edit';
+    renderDetail();
+    let now = null;
+    let gone = false;
+    try {
+      now = (await current(() => readJson(detailUrl(kept.exp.anchor_day, kept.exp.primary_facet, kept.exp.id), { fresh: true })))?.experience || null;
+    } catch (error) {
+      gone = window.writeOutcome(error, { refused: REFUSED }) === 'refused';
+    }
+    if (!live() || state.editDraft !== d || !d.opening) return;
+    if (now) {
+      mergeExperience(now);
+      state.detail = now;
+      goOnFrom(d, now);
+      // It was on its way, and the journal has it.
+      if (kept.sent && !Object.keys(editPatch(d)).length) closeForm();
+      else renderDetail();
+    } else if (gone) {
+      const typed = Object.keys(editPatch(d)).length > 0;
+      closeForm();
+      state.detail = null;
+      if (typed) state.leftForm = kept;
+      renderDetail();
+    }
+  }
+
+  // The words typed for an experience that has gone, so they can still be copied.
+  function leftWordsHtml() {
+    if (!state.leftForm) return '';
+    const { exp, words } = state.leftForm;
+    const was = editable(exp);
+    const typed = [
+      ...['title', 'summary'].filter((part) => words[part] !== was[part]).map((part) => words[part]),
+      ...words.moments.filter((m) => was.moments.find((old) => old.id === m.id)?.summary !== m.summary).map((m) => m.summary),
+    ].filter((text) => text.trim());
+    return `<section data-exp-left-words><h3 class="exp-section-heading">${esc(window.JournalI18n.render('journal.window.facets.activities.left.words'))}</h3>`
+      + `${typed.map((text) => `<p class="exp-detail-summary">${esc(text)}</p>`).join('')}</section>`;
+  }
+
+  // Closes the open form without saving.
+  function dropForm() {
+    state.mode = 'read';
+    state.editDraft = null;
+    state.activitiesForm = null;
+    state.createDraft = null;
+    state.keptForm = null;
+    state.leftForm = null;
+  }
+
   function closeForm() {
     state.mode = 'read';
     state.editDraft = null;
@@ -3871,6 +4081,9 @@ button[data-exp-open-photo] {
     state.editDraft = null;
     state.activitiesForm = null;
     state.createDraft = null;
+    state.keptForm = null;
+    state.leftForm = null;
+    state.depth = null;
     state.createActivities = [];
     state.createActivitiesLoading = false;
     state.createActivitiesFailed = false;
@@ -3885,9 +4098,12 @@ button[data-exp-open-photo] {
     if (routeScope) routeScope.abort();
     routeScope = window.SolStore.createAbort();
     stopPoll();
-    state.mode = 'read';
-    state.editDraft = null;
-    state.createDraft = null;
+    const { keptForm } = state;
+    const restored = !given && ctx.place;
+    dropForm();
+    state.keptForm = keptForm;
+    // Another day starts at its first page.
+    if (given) state.depth = null;
     state.includeCrossFacet = false;
     state.detail = null;
     state.quietDayActivities = null;
@@ -3895,11 +4111,14 @@ button[data-exp-open-photo] {
     const linkedId = state.selectedId;
     state.listSeq += 1;
     (given ? Promise.resolve(takeList(given)) : fetchList()).then(() => {
-      if (live() && linkedId && linkedId === state.selectedId && window.matchMedia?.('(min-width: 961px)').matches) {
+      if (!live()) return;
+      reopenForm();
+      // One the owner comes back to is put where it was by the shell.
+      if (!restored && linkedId && linkedId === state.selectedId && window.matchMedia?.('(min-width: 961px)').matches) {
         document.querySelector('.exp-card--selected')?.scrollIntoView?.({ block: 'nearest' });
         fitDetailPane();
       }
-      if (live() && createHint && createHint.createFrom) {
+      if (createHint && createHint.createFrom && !restored) {
         const parts = createHint.createFrom.split('/');
         openCreateMode({
           day: state.day || todayKey(),
@@ -3912,7 +4131,8 @@ button[data-exp-open-photo] {
 
   function needs(route, read) {
     const facet = new URLSearchParams(route.search).get('facet');
-    return read(buildListUrl(null, { day: pathDay(route.pathname), facet }));
+    const { includeHidden, depth } = route.place || {};
+    return read(buildListUrl(null, { day: pathDay(route.pathname), facet, includeHidden, depth }));
   }
 
   function mountExperiences(mountCtx) {
@@ -3927,7 +4147,20 @@ button[data-exp-open-photo] {
       routeScope = null;
       if (ctx === mine) ctx = null;
     });
+    const { place } = mountCtx;
+    if (place) {
+      Object.assign(state, {
+        includeHidden: place.includeHidden, depth: place.depth, provFor: place.provFor, provOpen: place.provOpen,
+        segOpen: new Set(place.segOpen), keptForm: place.form,
+      });
+    }
+    mountCtx.keep({ save: placeToKeep, blocks: blocksLeaving });
+    formField = null;
+    ctx.on(document.querySelector('[data-experiences-root]'), 'focusin', (event) => {
+      if (event.target.matches('.exp-form :is(input, textarea, select)')) formField = event.target;
+    });
     setupEvents();
+    window.SolGlance?.listen(document.querySelector('[data-experiences-root]'), { signal: ctx.signal });
     ctx.onReturn(readFailedAgain);
     window.ExperiencesSharing?.mount?.({
       ctx: mountCtx,
@@ -3939,18 +4172,21 @@ button[data-exp-open-photo] {
       keepFocus,
       notice,
       detail: () => state.detail,
+      openEdit: () => state.detail && openEdit(state.detail),
       readDetail,
       formatTimeRange,
       formatDayHeading,
       formatStream,
       formatSegmentTime,
     });
+    window.ExperiencesSharing?.comeBack(place?.sharing);
     loadCurrentRoute();
     return {
       async update(_params, move) {
         const at = new URL(move.url, window.location.href);
         const want = { day: pathDay(at.pathname), facet: at.searchParams.get('facet') || null, includeHidden: state.includeHidden };
         const data = await current(() => move.read(buildListUrl(null, want)));
+        // The router asks about unsaved work, and again here if more was typed.
         if (move.commit()) loadCurrentRoute(data);
       },
     };

@@ -101,6 +101,14 @@
     return rect && (rect.width || rect.height) ? rect : null;
   }
 
+  // On the screen, and in what scrolls around it.
+  function inSight(node) {
+    const rect = node && drawnAt(node);
+    if (!rect) return false;
+    const around = scrollerOf(node).box?.getBoundingClientRect();
+    return rect.bottom > Math.max(0, around?.top ?? 0) && rect.top < Math.min(window.innerHeight, around?.bottom ?? Infinity);
+  }
+
   const topOf = (node, box) => node.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0);
 
   // One row for each thing that scrolls: the one the owner was on, when it is in
@@ -144,6 +152,7 @@
       const saved = ask('save') || {};
       const url = new URL(typeof saved.href === 'string' ? saved.href : href, window.location.href);
       const pressed = anchor && main()?.contains(anchor) ? anchor : lastFocus;
+      const control = controlOf(pressed);
       place = {
         view: on.view,
         href: url.pathname + url.search + url.hash,
@@ -154,7 +163,8 @@
         unfinished: !!saved.unfinished,
         rows: rowsInView(pressed?.closest?.('[data-place]') || null),
         boxes: boxes().map((box) => ({ name: box.getAttribute('data-place-scroll'), top: box.scrollTop })),
-        control: controlOf(pressed),
+        control,
+        seen: !!control && inSight(pressed),
         y: window.scrollY || 0
       };
     }
@@ -265,15 +275,17 @@
   const standsAt = (place) => trail.get(place.entry)?.at === place.at;
   const isOrigin = (place) => !!place && origin?.place === place;
 
+  // Drawn above the view, and in the head of a sheet that covers that one. Such a
+  // head has an element marked `data-view-return`, whether or not there is a way
+  // back, and its view calls `ctx.showReturn` each time it has drawn it.
   function showReturn() {
-    const slot = document.getElementById('view-return');
-    if (!slot) return;
-    window.SolReturn?.render?.(slot, origin ? {
+    const detour = origin ? {
       view: origin.view,
       label: origin.label,
       position: origin.place.position,
       onReturn: () => window.solRouter.returnTo(origin?.place)
-    } : null);
+    } : null;
+    for (const slot of document.querySelectorAll('#view-return, [data-view-return]')) window.SolReturn?.render?.(slot, detour);
   }
 
   // ---- what would be lost
@@ -389,6 +401,14 @@
     return document.activeElement === target;
   }
 
+  // What scrolls around it moves first, and the page only when that isn't enough.
+  function showControl(node) {
+    if (inSight(node)) return;
+    const { box } = scrollerOf(node);
+    if (box) scrollBox(box, topOf(node, box) - (box.clientHeight - node.getBoundingClientRect().height) / 2);
+    if (!inSight(node)) node.scrollIntoView({ block: 'center' });
+  }
+
   function put(place) {
     // A row of the page that is there, even folded away, says where it stands. With
     // none left, the page goes back as far down as it was.
@@ -437,6 +457,8 @@
     const apply = () => {
       put(place);
       if (due && focusIsFree() && focusControl(due)) due = null;
+      // On a page of another width its row can be longer, or scroll in another box.
+      if (place.seen && !due && !focusIsFree()) showControl(document.activeElement);
     };
     apply();
     const watching = [];
@@ -506,6 +528,7 @@
     linkFrom,
     standsAt,
     isOrigin,
+    showReturn,
     stateIn,
     // What the view being mounted was opened with.
     arriving: (view) => (on?.view === view && !on.drew ? stateIn(on.place) : null),

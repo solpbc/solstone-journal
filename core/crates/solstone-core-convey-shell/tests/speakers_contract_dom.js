@@ -85,7 +85,8 @@ function simpleMatch(el, part) {
 
 function matches(el, selector) {
   return selector.split(',').some((one) => {
-    const parts = one.trim().split(/\s+/);
+    // A value in brackets can have spaces of its own.
+    const parts = one.trim().match(/(?:\[[^\]]*\]|[^\s[])+/g);
     if (!simpleMatch(el, parts[parts.length - 1])) return false;
     let at = el.parentNode;
     for (let i = parts.length - 2; i >= 0; i -= 1) {
@@ -1566,11 +1567,12 @@ module.exports = async function speakersContractCases(manifestDir) {
     await settle();
   };
   const searchIn = (p) => p.q('.spk-who-search-input');
+  const secondSort = (p) => p.byId('spkKnownSort').querySelectorAll('option')[1].getAttribute('value');
   async function leaveOverview() {
     const options = { answers: withVoice(PLACE) };
     const p = await arrive('/app/speakers/', options);
     p.byId('spkKnownShowAll').click();
-    p.byId('spkKnownSort').value = p.byId('spkKnownSort').querySelectorAll('option')[1].value;
+    p.byId('spkKnownSort').value = secondSort(p);
     p.doc.dispatch(p.byId('spkKnownSort'), { type: 'change' });
     p.q('[data-spk-listen="v13"]').click();
     await settle();
@@ -1581,7 +1583,7 @@ module.exports = async function speakersContractCases(manifestDir) {
     return { p, options };
   }
   const overviewIsBack = (p) => {
-    assert.strictEqual(p.byId('spkKnownSort').value, p.byId('spkKnownSort').querySelectorAll('option')[1].value);
+    assert.strictEqual(p.byId('spkKnownSort').value, secondSort(p));
     assert.ok(!p.byId('spkKnownShowAll'), 'every voice is listed');
     assert.strictEqual(p.q('[data-spk-listen="v13"]').getAttribute('aria-expanded'), 'true');
     assert.ok(p.q('[data-place="voice v13"]').textContent.includes('said 2'), 'at the sample it was on');
@@ -1640,11 +1642,14 @@ module.exports = async function speakersContractCases(manifestDir) {
       assert.ok(!sheetOpen(await comeBack(q, now)));
 
       // A name that was typed for that voice is shown, until the owner discards it.
-      const typed = await arrive(address, { answers: options });
-      await openSheet(typed);
-      await typeIn(typed, searchIn(typed), 'Gra');
-      assert.strictEqual(typed.kept().unfinished, true);
-      let back = await comeBack(typed, now);
+      const typing = async () => {
+        const typed = await arrive(address, { answers: options });
+        await openSheet(typed);
+        await typeIn(typed, searchIn(typed), 'Gra');
+        assert.strictEqual(typed.kept().unfinished, true);
+        return typed;
+      };
+      let back = await comeBack(await typing(), now);
       for (const trip of ['first', 'second']) {
         assert.ok(!sheetOpen(back) && back.byId(notice).textContent.includes('Gra'), trip);
         assert.strictEqual(back.kept().unfinished, true, trip);
@@ -1657,7 +1662,7 @@ module.exports = async function speakersContractCases(manifestDir) {
       assert.strictEqual(back.writes().length, 0);
 
       // Listed again, the voice has its sheet back, with the name.
-      const again = await comeBack(await comeBack(typed, now), { answers: options });
+      const again = await comeBack(await comeBack(await typing(), now), { answers: options });
       assert.ok(sheetOpen(again) && searchIn(again).value === 'Gra');
     });
 

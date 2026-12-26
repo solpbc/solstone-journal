@@ -22,7 +22,7 @@ const pageHtml = fs.readFileSync(path.join(crateDir, 'assets/experiences/workspa
 const markup = pageHtml.slice(pageHtml.indexOf('</style>') + '</style>'.length, pageHtml.indexOf('<script>'));
 const pageScript = pageHtml.slice(pageHtml.indexOf('<script>') + '<script>'.length, pageHtml.lastIndexOf('</script>'));
 const sharingSource = fs.readFileSync(path.join(crateDir, 'assets/experiences/sharing.js'), 'utf8');
-const shellSources = ['api.js', 'store.js', 'views.js', 'writes.js']
+const shellSources = ['api.js', 'store.js', 'views.js', 'writes.js', 'glance.js']
   .map((name) => fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'));
 const dateFormatSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8');
 Element.prototype.getAttributeNames ||= function getAttributeNames() { return Object.keys(this.attributes); };
@@ -78,7 +78,7 @@ function makeClock() {
 
 // `answers` holds what the journal says, by address, or by method and address:
 // a body, a response, or a function that gives either or throws for no answer.
-async function createPage({ url = '/app/experiences/', list = listOf([experience('standup')]), wide = false, sharing = null } = {}) {
+async function createPage({ url = '/app/experiences/', list = listOf([experience('standup')]), wide = false, sharing = null, place = null } = {}) {
   const doc = new Document();
   parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
   const clock = makeClock();
@@ -129,7 +129,9 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
       visibleInterval(fn) { polls.add(fn); return () => polls.delete(fn); },
       notifications: { show: (notice) => env.notices.push(notice) },
     },
-    SolQuestion: { ask: async (question) => { env.questions.push(question); return false; } },
+    SolQuestion: { ask: async (question) => { env.questions.push(question); return Boolean(env.yes); } },
+    // What the shell kept of the view as the owner left it, through JSON as there.
+    solPlaces: { arriving: () => (place ? JSON.parse(JSON.stringify(place.state)) : null), drew() {} },
   };
   win.window = win;
   win.document = doc;
@@ -156,7 +158,7 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
     ...win.SolViews,
     register(name, view) {
       definition = view;
-      register(name, { ...view, mount(ctx) { env.ctx = addMoves(ctx); handle = view.mount(ctx); return handle; } });
+      register(name, { ...view, mount(ctx) { env.ctx = addMoves(ctx); env.ctx.confirmLoss = () => win.SolQuestion.ask({ loss: true }); handle = view.mount(ctx); return handle; } });
     },
   };
   if (sharing) vm.runInContext(sharingSource, context);
@@ -174,7 +176,7 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
     const el = the(found);
     // As in a browser, a control that is off can't be pressed.
     if (type === 'click' && el.disabled) return;
-    el.dispatchEvent({ type, bubbles: true, preventDefault() {} });
+    el.dispatchEvent({ type, bubbles: true, button: 0, preventDefault() {} });
     await settle();
   };
   return Object.assign(env, {
@@ -182,6 +184,12 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
     settle,
     fire,
     needs: definition.needs,
+    place: () => env.ctx.kept.save(),
+    blocks: () => env.ctx.kept.blocks(),
+    escape: async () => {
+      doc.dispatchEvent({ type: 'keydown', key: 'Escape', bubbles: true, preventDefault() {} });
+      await settle();
+    },
     q: (selector) => doc.querySelector(selector),
     click: (found) => fire(found, 'click'),
     async typeInto(selector, value) {
@@ -538,6 +546,7 @@ for (const [name, change] of Object.entries(CHANGES)) {
       const reply = env.hold(change.url);
       await change.press(env);
       await env.giveUp();
+      env.yes = true;
       await env.click('[data-exp-card-id="chores"]');
       const hash = env.win.location.hash;
       await edit(env);
@@ -564,6 +573,7 @@ for (const [name, change] of Object.entries(CHANGES)) {
       const reply = env.hold(change.url);
       await change.press(env);
       await env.giveUp();
+      env.yes = true;
       if (go === 'list') await env.click('[data-exp-back]');
       else {
         env.list = listOf([experience('fresh', { anchor_day: NEXT_DAY })]);
@@ -871,7 +881,9 @@ test('a refusal after the form was closed only says that nothing was saved', asy
   await type('talk', 'my own talk');
   const reply = env.hold(DETAIL);
   await save();
+  env.yes = true;
   await env.click('[data-exp-back]');
+  assert.strictEqual(lossesAsked(env), 1);
   journal.put(CUT);
   await reply({ experience: journal.now });
   assert.deepStrictEqual(env.notices.map((notice) => plain(notice.title)), [NOT_SAVED]);
@@ -940,6 +952,7 @@ test('words typed for one experience are never saved to another', async () => {
   await env.typeInto('#exp-edit-title', 'typed for standup');
   await submit(env, '[data-exp-edit-form]');
   await env.giveUp();
+  env.yes = true;
   await env.click('[data-exp-card-id="chores"]');
   await edit(env);
   await env.typeInto('#exp-edit-summary', 'typed for chores');
@@ -1885,6 +1898,7 @@ for (const [name, change] of Object.entries(SHARING)) {
         const reply = env.hold(change.sent);
         await change.press(env);
         await env.giveUp();
+        env.yes = true;
         await leave(env);
         let field = '#exp-share-join-ref';
         if (place === 'an experience') {
@@ -2330,6 +2344,454 @@ test('a list the owner closed stays closed when its experience is drawn again', 
   await env.click('[data-exp-edit]');
   await env.click('[data-exp-edit-cancel]');
   assert.strictEqual(env.q('[data-exp-provenance]').open, false);
+});
+
+const DAY_VIEW = `/app/activities/api/day/${DAY}/view`;
+const lossesAsked = (env) => env.questions.filter(({ loss }) => loss).length;
+
+test('a step that would lose typed words asks first, and one that would not goes at once', async () => {
+  const steps = {
+    'another card': (env) => env.click('[data-exp-card-id="chores"]'),
+    'back to the list': (env) => env.click('[data-exp-back]'),
+    'a new experience': (env) => env.click('[data-exp-new]'),
+  };
+  for (const [name, step] of Object.entries(steps)) {
+    const quiet = (await editing()).env;
+    await step(quiet);
+    assert.strictEqual(lossesAsked(quiet), 0, `${name}: nothing was typed`);
+    assert.ok(!quiet.q('[data-exp-edit-form]'), name);
+
+    const { env, type } = await editing();
+    await type('talk', 'my own talk');
+    await step(env);
+    assert.strictEqual(lossesAsked(env), 1, name);
+    assert.strictEqual(env.q('#exp-m-text-1').value, 'my own talk', `${name}: a no stays`);
+    env.yes = true;
+    await step(env);
+    await env.settle();
+    assert.ok(!env.q('[data-exp-edit-form]'), `${name}: a yes goes`);
+    assert.strictEqual(env.posts.length, 0);
+  }
+});
+
+test('cancelling an edit asks nothing, and one that has no answer yet is not let go in silence', async () => {
+  const { env, type, save } = await editing();
+  await type('title', 'my own title');
+  await env.click('[data-exp-edit-cancel]');
+  assert.strictEqual(lossesAsked(env), 0);
+
+  const other = await editing();
+  const reply = other.env.hold(UPDATE);
+  await other.type('title', 'my own title');
+  await other.save();
+  assert.strictEqual(other.env.blocks(), false, 'another view can be opened: the form is kept');
+  assert.strictEqual(other.env.place().unfinished, true);
+  await other.env.click('[data-exp-card-id="chores"]');
+  assert.strictEqual(lossesAsked(other.env), 1);
+  await reply(answered(500, NOT_SAVED));
+  assert.strictEqual(other.env.q('#exp-edit-title').value, 'my own title');
+});
+
+test('an edit left for another view opens again over what the journal has now', async () => {
+  const { env, journal, type } = await editing();
+  await type('talk', 'my own talk');
+  const place = env.place();
+  assert.strictEqual(place.unfinished, true);
+  const NEW = { ...MOMENT, id: 'm3', summary: 'written meanwhile' };
+  journal.put({ title: 'a new title', moments: [MOMENT, TALK, NEW] });
+  const url = env.win.location.pathname + env.win.location.hash;
+  const back = await createPage({ url, list: env.list, place });
+  assert.strictEqual(back.q('#exp-m-text-1').value, 'my own talk');
+  assert.strictEqual(back.q('#exp-edit-title').value, 'a new title', 'what was not touched follows the journal');
+  assert.strictEqual(back.place().unfinished, true, 'and it can be left again');
+  assert.strictEqual(back.posts.length, 0, 'nothing is saved by coming back');
+});
+
+test('an edit on the experience a wide page chose by itself opens again on that one, on a narrow page and under a newer one', async () => {
+  const env = await createPage({ wide: true });
+  assert.strictEqual(env.win.location.hash, '', 'nobody pressed it');
+  await edit(env);
+  await env.typeInto('#exp-edit-title', 'my own title');
+  const url = env.win.location.pathname + env.win.location.hash;
+  const list = listOf([experience('newer'), experience('standup')]);
+  for (const wide of [false, true]) {
+    const back = await createPage({ url, list, wide, place: env.place() });
+    assert.strictEqual(back.q('#exp-edit-title').value, 'my own title');
+    assert.ok(back.q('[data-experiences-root]').classList.contains('exp-shell--detail-open'), 'the form is what a narrow page shows');
+    assert.strictEqual(back.q('.exp-card--selected').getAttribute('data-exp-card-id'), 'standup');
+  }
+});
+
+test('an edit opens again with its sources in it, before the journal has answered', async () => {
+  const { env, type } = await editing(made(['lunch']));
+  await type('talk', 'my own talk');
+  assert.ok(env.q('[data-exp-edit-form] [data-exp-prov-card]'));
+  const url = env.win.location.pathname + env.win.location.hash;
+  let answer;
+  const back = await createPage({ url, list: env.list, place: env.place(), sharing: { [DETAIL]: () => new Promise((resolve) => { answer = resolve; }) } });
+  assert.strictEqual(back.q('#exp-m-text-1').value, 'my own talk');
+  const source = () => back.q('[data-exp-edit-form] [data-exp-prov-card] a');
+  const first = source();
+  first.focus();
+  answer({ experience: env.list.experiences[0] });
+  await back.settle();
+  assert.notStrictEqual(source(), first, 'the form was drawn again');
+  assert.strictEqual(back.doc.activeElement, source(), 'the source the shell put the focus on keeps it');
+});
+
+test('an edit opens again though its experience can not be read, and still goes over nothing unseen', async () => {
+  const { env, journal, type } = await editing();
+  await type('talk', 'my own talk');
+  const place = env.place();
+  journal.put({ moments: [MOMENT, { ...TALK, summary: 'rewritten' }] });
+  const url = env.win.location.pathname + env.win.location.hash;
+  let down = true;
+  const back = await createPage({
+    url,
+    list: listOf([experience('chores')]),
+    place,
+    sharing: social({ [DETAIL]: () => (down ? answered(500, 'that did not work') : { experience: journal.now }) }),
+  });
+  await back.clock.advance(20000);
+  assert.strictEqual(back.q('#exp-m-text-1').value, 'my own talk');
+  down = false;
+  await submit(back, '[data-exp-edit-form]');
+  assert.ok(stayed(back));
+  assert.strictEqual(back.posts.length, 0);
+});
+
+test('words typed for an experience that has gone can still be copied', async () => {
+  const { env, type } = await editing();
+  await type('talk', 'my own talk');
+  const place = env.place();
+  const url = env.win.location.pathname + env.win.location.hash;
+  const back = await createPage({
+    url,
+    list: listOf([experience('chores')]),
+    place,
+    sharing: social({ [DETAIL]: () => answered(404, 'not found', 'activity_not_found') }),
+  });
+  assert.ok(!back.q('[data-exp-edit-form]'));
+  assert.ok(back.q('[data-exp-left-words]').textContent.includes('my own talk'));
+  assert.ok(!back.q('[data-exp-left-words]').textContent.includes(MOMENT.summary), 'only what was typed');
+  await back.click('[data-exp-card-id="chores"]');
+  assert.strictEqual(lossesAsked(back), 1);
+});
+
+test('a new experience being put together opens again with what is still there, and is never made twice', async () => {
+  const items = [{ id: 'a', facet: 'work', title: 'a walk' }, { id: 'b', facet: 'work', title: 'a talk' }];
+  const env = await createPage();
+  env.answers[DAY_VIEW] = { items };
+  await env.click('[data-exp-new]');
+  assert.strictEqual(env.place().unfinished, false, 'nothing is chosen yet');
+  env.q('[data-create-day]').value = '2026-10-29';
+  await env.fire('[data-create-day]', 'change');
+  for (const row of env.doc.querySelectorAll('[data-create-act-idx]')) {
+    row.checked = true;
+    await env.fire(row, 'change');
+  }
+  await env.typeInto('[data-create-title]', 'my own title');
+  const place = env.place();
+  assert.strictEqual(place.unfinished, true);
+  assert.strictEqual(env.blocks(), false);
+
+  const back = await createPage({ place, sharing: { [DAY_VIEW]: { items: items.slice(0, 1) } } });
+  assert.strictEqual(back.q('[data-create-title]').value, 'my own title');
+  assert.strictEqual(back.doc.querySelectorAll('[data-create-act-idx]').length, 1);
+  assert.strictEqual(back.posts.length, 0);
+  back.hold(CREATE);
+  await submit(back, '[data-exp-create-form]');
+  assert.strictEqual(back.posts.length, 1);
+  assert.strictEqual(back.posts[0].body.activities.length, 1, 'one that has gone is not asked for');
+  assert.strictEqual(back.blocks(), true, 'one on its way is asked about');
+  const sent = back.place();
+  assert.strictEqual(sent.unfinished, false);
+  const again = await createPage({ place: sent, sharing: { [DAY_VIEW]: { items } } });
+  assert.ok(!again.q('[data-exp-create-form]'), 'and the form is not there to send again');
+});
+
+test('the words for a new experience are there, and guarded, while its day is still being read', async () => {
+  const items = [{ id: 'a', facet: 'work', title: 'a walk' }];
+  const env = await createPage({ sharing: { [DAY_VIEW]: { items } } });
+  await env.click('[data-exp-new]');
+  env.q('[data-create-day]').value = '2026-10-29';
+  await env.fire('[data-create-day]', 'change');
+  await env.typeInto('[data-create-title]', 'my own title');
+  let say;
+  const back = await createPage({ place: env.place(), sharing: { [DAY_VIEW]: () => new Promise((resolve) => { say = resolve; }) } });
+  assert.strictEqual(back.q('[data-create-title]').value, 'my own title');
+  assert.strictEqual(back.place().state.form.title, 'my own title', 'a second trip keeps them too');
+  await back.click('[data-exp-card-id="standup"]');
+  assert.strictEqual(lossesAsked(back), 1);
+  await back.typeInto('[data-create-title]', 'typed since');
+  say({ items });
+  await back.settle();
+  assert.strictEqual(back.q('[data-create-title]').value, 'typed since');
+  assert.strictEqual(back.doc.querySelectorAll('[data-create-act-idx]').length, 1);
+});
+
+test('a new experience with something chosen is asked about before another step, and one just started from an activity is not', async () => {
+  const items = [{ id: 'a', facet: 'work', title: 'a walk' }];
+  const env = await createPage({ url: `/app/experiences/${DAY}?create_from=work%2Fa`, sharing: { [DAY_VIEW]: { items } } });
+  assert.ok(env.q('[data-create-act-idx]').checked);
+  await env.click('[data-exp-card-id="standup"]');
+  assert.strictEqual(lossesAsked(env), 0);
+  assert.ok(!env.q('[data-exp-create-form]'));
+
+  await env.click('[data-exp-new]');
+  await env.typeInto('[data-create-title]', 'my own title');
+  for (const step of ['[data-exp-card-id="standup"]', '[data-exp-back]', '[data-exp-new]']) {
+    await env.click(step);
+    assert.strictEqual(env.q('[data-create-title]').value, 'my own title', step);
+  }
+  assert.strictEqual(lossesAsked(env), 3);
+});
+
+test('hidden ones, how far the list was read, and what was unfolded are there again', async () => {
+  const many = Array.from({ length: 31 }, (_, n) => experience(`e${n}`));
+  const env = await createPage({ list: listOf(many) });
+  await env.click('[data-exp-toggle-hidden]');
+  await env.click('[data-exp-card-id="e30"]');
+  env.q('[data-exp-provenance]').open = true;
+  await env.fire('[data-exp-provenance]', 'toggle');
+  const place = env.place();
+  assert.strictEqual(place.unfinished, false);
+  const back = await createPage({ url: env.win.location.pathname + env.win.location.hash, list: listOf(many), place });
+  assert.ok(back.reads[0].includes('include_hidden=1') && back.reads[0].includes('limit=31'));
+  assert.strictEqual(back.q('[data-exp-provenance]').open, true);
+  assert.strictEqual(back.q('[data-exp-card-id="e30"]').getAttribute('aria-pressed'), 'true');
+});
+
+test('sharing: choices nobody was sent are asked about, and never kept or sent by leaving', async () => {
+  const env = await pictured();
+  assert.strictEqual(env.blocks(), true, 'someone is picked');
+  await setKept(env, 'media', 'p2', false);
+  await env.escape();
+  assert.strictEqual(lossesAsked(env), 1);
+  assert.strictEqual(maskBox(env, 'media', 'p2').checked, false);
+  assert.ok(!JSON.stringify(env.place()).includes('p2'), 'a choice in a share is not kept');
+  assert.strictEqual(env.place().unfinished, false, 'so nothing is said to be waiting');
+  env.yes = true;
+  await env.escape();
+  assert.ok(!env.q('[data-share-send]'));
+  assert.strictEqual(env.blocks(), false);
+  assert.strictEqual(env.posts.filter(({ method }) => method !== 'GET').length, 0);
+
+  // Opened and closed with nothing chosen, and cancelled with something.
+  env.yes = false;
+  await env.click('[data-share-open]');
+  await env.escape();
+  await env.click('[data-share-open]');
+  await setKept(env, 'media', 'p1', false);
+  await env.click('[data-share-cancel]');
+  assert.ok(!env.q('[data-share-send]'));
+  assert.strictEqual(lossesAsked(env), 2);
+});
+
+test('sharing: going to add someone keeps the choices, and what the journal wrote meanwhile stays out', async () => {
+  for (const way of ['linked', 'cancelled', 'by the tab']) {
+    for (const rewritten of [false, true]) {
+      const { title, summary, moments } = PICTURED;
+      const env = await createPage({
+        list: listOf([PICTURED]),
+        sharing: social({
+          [LINKS]: { links: [] },
+          [`POST ${LINKS}/person`]: { link: FRIEND },
+          [PREVIEW]: { preview: { title, summary, moments, media: PHOTOS, people: ['Rosaline Capulet'] } },
+        }),
+      });
+      await env.click('[data-exp-card-id="standup"]');
+      await env.click('[data-share-open]');
+      await setKept(env, 'people', 'rosaline', false);
+      await env.click('[data-share-return]');
+      assert.strictEqual(lossesAsked(env), 0, 'it is a step inside sharing');
+      assert.strictEqual(env.blocks(), true, 'the choices can still be lost by leaving');
+      if (rewritten) {
+        env.list = listOf([{
+          ...PICTURED,
+          revision: 2,
+          moments: [{ ...PICTURED.moments[0], summary: 'by the gate, with Rosaline' }],
+          hydrated: { ...PICTURED.hydrated, people: [...PICTURED.hydrated.people, { entity_id: 'tybalt', name: 'Tybalt Capulet' }] },
+        }]);
+      }
+      if (way === 'linked') {
+        await env.typeInto('#exp-share-handle', 'ben.example');
+        await submit(env, '[data-share-person-form]');
+        await env.click('[data-share-return-to-sheet]');
+      } else if (way === 'cancelled') {
+        await env.click('[data-share-flow-close]');
+      } else {
+        await env.click('[data-share-tab="yours"]');
+        await env.click('[data-share-open]');
+      }
+      const at = `${way}, ${rewritten ? 'rewritten' : 'as it was'}`;
+      assert.strictEqual(maskBox(env, 'people', 'rosaline').checked, false, `${at}: left out stays out`);
+      assert.strictEqual(plain(env.q('[data-share-dialog]').textContent).includes(copyOf(env, 'sheet.changed.meanwhile')), rewritten, at);
+      if (rewritten) assert.strictEqual(maskBox(env, 'people', 'tybalt').checked, false, `${at}: new stays out`);
+      assert.strictEqual(maskBox(env, 'moments', 'm1').checked, !rewritten, `${at}: one worded anew stays out too`);
+      assert.strictEqual(env.posts.filter(({ method }) => method === 'PUT').length, 0, `${at}: nothing is shared`);
+    }
+  }
+});
+
+test('sharing: the tab and who was open are there again, and nothing is read twice for it', async () => {
+  const env = await createPage({ sharing: social() });
+  await env.click('[data-share-tab="people"]');
+  await openLink(env, 'l1');
+  const place = env.place();
+  assert.strictEqual(place.unfinished, false);
+  const back = await createPage({ sharing: social(), place });
+  assert.strictEqual(back.q('[data-share-tab="people"]').getAttribute('aria-selected'), 'true');
+  assert.ok(back.q('[data-share-link-end]'));
+  assert.strictEqual(back.reads.filter((url) => url === LINKS).length, 1);
+});
+
+test('sharing: choices taken along are asked about while the sheet is still being read, and gone once it is cancelled', async () => {
+  const { title, summary, moments } = PICTURED;
+  const env = await createPage({
+    list: listOf([PICTURED]),
+    sharing: social({ [LINKS]: { links: [] }, [PREVIEW]: { preview: { title, summary, moments, media: PHOTOS, people: ['Rosaline Capulet'] } } }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  await setKept(env, 'media', 'p2', false);
+  await env.click('[data-share-return]');
+  const reply = env.hold(DETAIL);
+  await env.click('[data-share-flow-close]');
+  await env.escape();
+  assert.strictEqual(lossesAsked(env), 1);
+  await reply({ experience: env.list.experiences[0] });
+  assert.strictEqual(maskBox(env, 'media', 'p2').checked, false);
+  await env.click('[data-share-cancel]');
+  assert.strictEqual(env.blocks(), false);
+  delete env.answers[DETAIL];
+  await env.click('[data-share-open]');
+  assert.strictEqual(maskBox(env, 'media', 'p2').checked, true);
+});
+
+test('sharing: leaving the same things out in another order is no change', async () => {
+  const mask = { ...SHARED.mask, media: ['p1', 'p2'] };
+  const env = await pictured({ [SHARES]: { shares: [{ ...SHARED, mask }] } });
+  assert.strictEqual(maskBox(env, 'media', 'p1').checked, false);
+  await setKept(env, 'media', 'p1', true);
+  assert.strictEqual(env.blocks(), true);
+  await setKept(env, 'media', 'p1', false);
+  assert.strictEqual(env.blocks(), false);
+});
+
+// Goes to add someone and comes back by the tab, with the journal's experience as
+// `now` by then.
+async function detour(env, now) {
+  await env.click('[data-share-return]');
+  env.list = listOf([now]);
+  await env.click('[data-share-tab="yours"]');
+  await env.click('[data-share-open]');
+}
+
+test('sharing: a photo left out with its moment stays out when the journal puts it in another', async () => {
+  const [first] = PICTURED.moments;
+  const two = { ...PICTURED, moments: [{ ...first, media_refs: ['p1'] }, { ...first, id: 'm2', summary: 'two cups', media_refs: ['p2'] }] };
+  const env = await createPage({ list: listOf([two]), sharing: social({ [LINKS]: { links: [] } }) });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  await setKept(env, 'moments', 'm1', false);
+  await detour(env, { ...two, revision: 2, moments: [{ ...two.moments[0], media_refs: [] }, { ...two.moments[1], media_refs: ['p1', 'p2'] }] });
+  assert.strictEqual(maskBox(env, 'moments', 'm1').checked, false);
+  assert.strictEqual(maskBox(env, 'moments', 'm2').checked, true);
+  assert.strictEqual(maskBox(env, 'media', 'p1').checked, false);
+  assert.strictEqual(maskBox(env, 'media', 'p2').checked, true, 'one that stayed where it was stays in');
+});
+
+test('sharing: a photo described anew is said to be new, though the experience has no new revision', async () => {
+  const env = await createPage({ list: listOf([PICTURED]), sharing: social({ [LINKS]: { links: [] } }) });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  const media = PHOTOS.map((photo) => (photo.media_ref === 'p2' ? { ...photo, caption: 'two cups, by the gate' } : photo));
+  await detour(env, { ...PICTURED, hydrated: { ...PICTURED.hydrated, media } });
+  assert.strictEqual(maskBox(env, 'media', 'p2').checked, false);
+  assert.ok(plain(env.q('[data-share-scroll]').textContent).includes(copyOf(env, 'sheet.changed.meanwhile')), 'it scrolls with the choices it is about');
+});
+
+test('sharing: with nothing chosen before adding someone, closing the sheet asks nothing', async () => {
+  const env = await createPage({
+    list: listOf([PICTURED]),
+    sharing: social({ [LINKS]: { links: [] }, [`POST ${LINKS}/person`]: { link: FRIEND } }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  await env.click('[data-share-return]');
+  await env.typeInto('#exp-share-handle', 'ben.example');
+  await submit(env, '[data-share-person-form]');
+  await env.click('[data-share-return-to-sheet]');
+  assert.ok(env.q('[data-share-dialog]'));
+  assert.strictEqual(env.blocks(), false);
+});
+
+test('sharing: the way back to a share never opens it for another experience', async () => {
+  const other = { ...PICTURED, id: 'lunch', title: 'lunch' };
+  const env = await createPage({
+    list: listOf([PICTURED, other]),
+    sharing: social({ [LINKS]: { links: [] }, [`POST ${LINKS}/person`]: { link: FRIEND } }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  await env.click('[data-share-return]');
+  await env.typeInto('#exp-share-handle', 'ben.example');
+  await submit(env, '[data-share-person-form]');
+  await env.click('[data-share-tab="yours"]');
+  await env.click('[data-exp-card-id="lunch"]');
+  await env.click('[data-share-tab="people"]');
+  await env.click('[data-share-return-to-sheet]');
+  assert.strictEqual(env.q('[data-share-dialog]'), null);
+});
+
+test('sharing: half a handle is asked about before another person is opened', async () => {
+  const env = await createPage({ sharing: social({ [LINKS]: { links: [FRIEND, OTHER] }, [SHARES]: { shares: [SHARED] } }) });
+  await env.click('[data-share-tab="people"]');
+  await env.click('[data-share-flow="person"]');
+  await env.typeInto('#exp-share-handle', 'half typed');
+  assert.strictEqual(env.blocks(), true);
+  await env.click('[data-share-link="l2"]');
+  assert.strictEqual(lossesAsked(env), 1);
+  assert.strictEqual(env.q('#exp-share-handle').value, 'half typed');
+  // The names an experience is shared with lead there too.
+  await env.click('[data-share-tab="yours"]');
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-goto-link]');
+  assert.strictEqual(lossesAsked(env), 2);
+  await env.click('[data-share-tab="people"]');
+  assert.strictEqual(env.q('#exp-share-handle').value, 'half typed');
+});
+
+test('an activity and its sources open in a look, while reading and while editing, and the form stays', async () => {
+  const href = '/app/transcripts/20261029?stream=desk#100000_600';
+  const act = {
+    ref: { id: 'walk', day: DAY, stream: '' }, facet: 'work', title: 'a walk', hidden: false, missing: false,
+    segment_evidence: [{ segment: '100000_600', stream: 'desk', transcript_url: href }, { segment: '101000_600', transcript_url: '/app/transcripts/20261029#101000_600' }],
+  };
+  const env = await createPage({ list: listOf([experience('standup', { activities: [act.ref], hydrated: { activities: [act] } })]) });
+  const opened = [];
+  for (const kind of ['activity', 'moment']) env.win.SolGlance.looks[kind] = (given) => opened.push({ kind, ...given });
+  await env.click('[data-exp-card-id="standup"]');
+  for (const editing of [false, true]) {
+    if (editing) {
+      await edit(env);
+      await env.typeInto('#exp-edit-title', 'my own title');
+    }
+    env.q('[data-exp-provenance]').open = true;
+    await env.fire('[data-exp-provenance]', 'toggle');
+    if (!env.q('[data-look="moment"]') || env.q('[data-exp-seg-toggle]').getAttribute('aria-expanded') === 'false') await env.click('[data-exp-seg-toggle]');
+    await env.click('[data-look="activity"]');
+    await env.click('[data-look="moment"]');
+    assert.strictEqual(env.doc.querySelectorAll('[data-look="moment"]').length, 1, 'a source with no device has only its link');
+  }
+  assert.deepStrictEqual(opened.map(({ kind }) => kind), ['activity', 'moment', 'activity', 'moment']);
+  assert.ok(opened[0].href.endsWith('#work/walk'));
+  assert.strictEqual(opened[1].href, href);
+  assert.ok(opened[2].opener() === env.q('[data-look="activity"]'), 'it goes back to the control on the page by then');
+  assert.strictEqual(env.q('#exp-edit-title').value, 'my own title');
+  assert.strictEqual(env.q('[data-exp-open-activities]'), null, 'editing has no way into another form');
+  assert.strictEqual(lossesAsked(env), 0);
 });
 
 (async () => {

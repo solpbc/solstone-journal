@@ -1,0 +1,21 @@
+{
+  "description": "Line in the panel of an activity that a link opened though its facet is muted, so the list beside it leaves it out.",
+  "context": "Journal window. Line in the panel of an activity that a link opened though its facet is muted, so the list beside it leaves it out. \"it\" is the activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "89c574cf6325024ff5510fbcf66ab396657085ea1e97b9f510683bce67325946",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

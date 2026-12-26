@@ -280,8 +280,8 @@ root, as before.
   `null` on any other arrival, and it is there again on "try again".
 - Mark each row with `data-place="<stable id>"` and each control in it with
   `data-place-part="<name>"`. The shell puts the row back where it stood on the
-  screen and focuses the control. A row can be drawn late, or be drawn again: it
-  is followed for ten seconds, or until the owner scrolls or presses something.
+  screen and focuses the control, and scrolls to it when the owner could see it as
+  they left and can't now. A row can be drawn late, or be drawn again: it is followed for ten seconds, or until the owner scrolls or presses something.
   When the item has gone, draw what happened to it in a row with the same id. When
   only the control has gone, the row takes the focus. A pane that scrolls and
   has no rows is marked `data-place-scroll="<name>"`.
@@ -293,6 +293,10 @@ What opens at the place, and what doesn't:
   followed from is the way back, which `#view-return` shows above the
   destination. Further links keep that first one. The menu ends it, and keeps
   every view's place.
+- A sheet that covers the page covers that way back too. It has an empty element
+  marked `data-view-return` in its head, whether or not there is a way back, and the
+  view calls `ctx.showReturn()` after each draw of it. A phone's Back reads the mark:
+  without it, Back closes a sheet that came with a link and stays on the page.
 - A link into a view that holds unfinished work leaves that work for the menu. More
   lists those views. So does a step back to an older place of that view: only the
   visit that was opened with the unfinished work can replace it.
@@ -418,6 +422,8 @@ window.SolGlance.open({
 - Loading, empty, a failed read with "try again", focus, the keys, the narrow and the
   wide shape, and pausing a player are the component's. The node is put in once and
   never moved. Nothing in it starts to play by itself.
+- `static/activity_preview.js` has the looks `activity` and `experience`, for links to
+  one in its own view. When it's gone, the look says so and offers its day.
 - Close, Escape, the backdrop and Back close the glance and nothing else. A full open
   leaves it in place until the next view takes the page, so one that fails or is
   cancelled loses nothing. A lock closes it at once, and so does another journal or

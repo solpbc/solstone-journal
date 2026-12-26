@@ -45,6 +45,7 @@
     inviteOpen: null, // link id whose invite disclosure should start open (e.g. after adding a group member)
     flow: null,
     adding: new Map(), // link id -> the handle being typed in its form
+    carried: new Map(), // expKey -> the choices for a new share, while the owner is adding someone
     invites: new Map(), // link id -> Invite, kept from when the link was made
     sheet: null,
     confirm: null,
@@ -522,6 +523,12 @@
     return mask.people.size + mask.places.size + mask.moments.size + mask.media.size + mask.activities.size;
   }
 
+  // Whether that experience is still the one open.
+  function sameExperience(exp) {
+    const here = app.detail();
+    return Boolean(here) && expKeyOf(here) === expKeyOf(exp);
+  }
+
   function liveActivities(exp) {
     return (exp.hydrated?.activities || []).filter((a) => a && !a.missing && !a.hidden);
   }
@@ -531,9 +538,91 @@
     return entry && Array.isArray(entry.data) ? entry.data : [];
   }
 
-  async function openSheet(linkId, opener) {
+  // What is chosen in the sheet now, in no order, to compare with how it opened or
+  // what was sent.
+  const chosenIn = (sheet) => JSON.stringify([sheet.link, sheet.tier, Object.entries(maskForWire(sheet))
+    .map(([kind, out]) => [kind, Array.isArray(out) ? out.map((one) => JSON.stringify(one)).sort() : out])]);
+
+  // Choices the owner made that nobody has been sent, or null. What is on its
+  // way isn't lost by leaving: what becomes of it is told.
+  function sheetUnsaved(sheet = S.sheet) {
+    if (!sheet) return null;
+    if (sheet.loading) return sheet.carried?.changed ? sheet.carried.opened : null;
+    const now = chosenIn(sheet);
+    return now === sheet.opened || (sheet.sending && now === sheet.sent) ? null : now;
+  }
+
+  // What is half typed about a person or a group, or null.
+  function flowUnsaved(f = S.flow) {
+    if (!f || f.done || f.busy) return null;
+    return f.handle || f.name || f.adding || f.ref || f.handles.length ? typedIn(f) : null;
+  }
+
+
+  // What leaving the view would lose.
+  function unsaved() {
+    const adding = [...S.adding].filter(([, typed]) => typed.trim());
+    const carried = [...S.carried.values()].find((choices) => choices.changed);
+    return sheetUnsaved() || flowUnsaved() || carried?.opened || (adding.length ? JSON.stringify(adding) : null);
+  }
+
+  // Goes on at once, or on a yes when `work` would be lost.
+  async function onceItMayGo(work, go) {
+    if (work) {
+      const at = document.activeElement;
+      const may = await app.ctx.confirmLoss();
+      if (!app) return;
+      if (!may) {
+        if (at?.isConnected) at.focus({ preventScroll: true });
+        return;
+      }
+    }
+    go();
+  }
+
+  // Everything in an experience that can be left out, by the kind of choice, each
+  // with the words that would go. A photo goes with its moment, so with one that was
+  // left out it was never chosen: in another moment it is a new one.
+  function choicesIn(exp) {
+    const moments = exp.moments || [];
+    const captions = new Map((exp.hydrated?.media || []).map((m) => [m.media_ref, m.caption || '']));
+    const homes = (ref) => moments.filter((m) => (m.media_refs || []).includes(ref)).map((m) => m.id);
+    return {
+      people: new Map((exp.hydrated?.people || []).map((one) => [one.entity_id, ''])),
+      places: new Map((Array.isArray(exp.locations) ? exp.locations : []).map((name) => [name, ''])),
+      moments: new Map(moments.map((m) => [m.id, m.summary || ''])),
+      media: new Map(moments.flatMap((m) => m.media_refs || []).map((ref) => [ref, JSON.stringify([captions.get(ref) || '', homes(ref)])])),
+      activities: new Map(liveActivities(exp).map((a) => [refKey(a.ref, exp.primary_facet), headingOf(a)])),
+    };
+  }
+
+  // Takes the choices the owner made before they went to add someone. What the
+  // journal added or worded anew meanwhile they haven't seen, so it starts left out.
+  function takeCarried(sheet, carried) {
+    const now = choicesIn(sheet.exp);
+    const then = choicesIn(carried.exp);
+    sheet.tier = carried.tier;
+    // The title and the summary always go, so a change of any kind is said. A heading
+    // or a photo's description can change without a new revision.
+    sheet.changed = (sheet.exp.revision || 0) !== (carried.exp.revision || 0);
+    Object.keys(now).forEach((kind) => {
+      now[kind].forEach((said, one) => {
+        const anew = then[kind].get(one) !== said;
+        if (anew || carried.mask[kind].has(one)) sheet.mask[kind].add(one);
+        if (anew) sheet.changed = true;
+      });
+    });
+    // With nothing chosen before, there is nothing of the owner's to lose in it.
+    if (!carried.changed) sheet.opened = chosenIn(sheet);
+  }
+
+  // A sheet for a new share takes up the choices the owner made before they went to
+  // add someone, whichever way they came back. `returning` is the way back itself,
+  // which can be to the share of the one who was added.
+  async function openSheet(linkId, opener, returning = false) {
     const exp = app.detail();
     if (!exp) return;
+    const carried = (!linkId || returning) && S.carried.get(expKeyOf(exp)) || null;
     const existing = linkId ? sharesFor(exp).find((s) => s.link_id === linkId) : null;
     const sheet = {
       exp,
@@ -549,24 +638,33 @@
       error: null,
       validation: false,
       sending: null, // the link its last change is on its way to
+      sent: null, // and what was chosen then
+      opened: null, // what was chosen as it opened
+      changed: false, // the experience was rewritten while the owner was adding someone
       previews: {},
       recordOpen: false,
       record: null, // { asked, value, failed }: the record itself, for the choice asked about, or why not
       opener: opener || null,
       loading: true,
+      carried,
     };
     S.sheet = sheet;
     if (existing) applyShare(sheet, existing);
     renderOverlay();
-    // One that is shared is read again, and so is the experience: what is known
-    // here can be from before the journal's last rewrite.
-    const [now] = await Promise.all([linkId && app.readDetail(exp), loadStatus(), loadLinks(), loadShares(exp, Boolean(linkId))]);
+    // One that is shared is read again, and so is the experience, as it is when the
+    // owner comes back from adding someone: what is known here can be from before
+    // the journal's last rewrite.
+    const [now] = await Promise.all([(linkId || carried) && app.readDetail(exp), loadStatus(), loadLinks(), loadShares(exp, Boolean(linkId))]);
     // It can have been closed since, and another opened: that one reads its own.
     if (S.sheet !== sheet) return;
     if (now) sheet.exp = now;
     const share = linkId ? sharesFor(exp).find((s) => s.link_id === linkId) : null;
     sheet.editing = Boolean(share);
     if (share) applyShare(sheet, share);
+    sheet.opened = chosenIn({ ...sheet, link: share ? linkId : null });
+    // The choices made for a new share. One that is there has its own.
+    if (carried && !share) takeCarried(sheet, carried);
+    letCarriedGo(sheet);
     sheet.loading = false;
     renderOverlay(true);
     loadPreview(sheet.tier);
@@ -590,8 +688,15 @@
     renderOverlay();
   }
 
+  // The choices are in the sheet by now, or went with it.
+  function letCarriedGo(sheet) {
+    if (sheet?.carried) S.carried.delete(expKeyOf(sheet.exp));
+    if (sheet) sheet.carried = null;
+  }
+
   function closeSheet() {
     const opener = S.sheet && S.sheet.opener;
+    letCarriedGo(S.sheet);
     S.sheet = null;
     renderOverlay();
     if (opener && opener.isConnected) opener.focus();
@@ -1009,6 +1114,7 @@
     const body = `<div class="exp-share-pane-switch" role="tablist" aria-label="${app.esc(t('sheet.title'))}">`
       + `<button type="button" role="tab" class="exp-share-pane-tab" aria-selected="${pane === 'choose'}" data-share-pane="choose" data-share-focus="pane-choose">${te('sheet.pane.choose')}</button>`
       + `<button type="button" role="tab" class="exp-share-pane-tab" aria-selected="${pane === 'preview'}" data-share-pane="preview" data-share-focus="pane-preview">${te('sheet.pane.preview')}</button></div>`
+      + (sheet.changed ? `<p class="exp-share-note" role="status">${te('sheet.changed.meanwhile')}</p>` : '')
       + `<div class="exp-share-cols exp-share-cols--${pane}"><form class="exp-share-controls" data-share-form novalidate>${sheetControlsHtml(sheet, who)}</form>${preview}</div>`;
     const submit = sheet.error
       ? t('sheet.action.retry')
@@ -1020,7 +1126,7 @@
       + (who ? scopeLineHtml(sheet, masked, who) : '')
       + (sheet.error ? `<p class="exp-error" role="alert">${app.esc(sheet.error)}</p>` : '')
       + `<div class="exp-share-row-actions"><button type="button" class="exp-btn exp-btn--primary" data-share-send data-share-focus="send"${submitDisabled ? ' disabled' : ''}>${app.esc(submit)}</button>`
-      + `<button type="button" class="exp-btn" data-share-close>${te('action.cancel')}</button></div></footer>`;
+      + `<button type="button" class="exp-btn" data-share-close data-share-cancel>${te('action.cancel')}</button></div></footer>`;
     return frame(body, foot);
   }
 
@@ -1050,8 +1156,9 @@
     sheet.error = null;
     renderOverlay();
     const body = choiceOf(sheet);
-    const chosen = () => JSON.stringify([sheet.tier, maskForWire(sheet)]);
+    const chosen = () => chosenIn(sheet);
     const sent = chosen();
+    sheet.sent = sent;
     const listed = S.shares.get(expKeyOf(exp));
     const before = sharesFor(exp).find((s) => s.link_id === link);
     const tell = (r) => {
@@ -1095,6 +1202,7 @@
       if (open) {
         sheet.error = null;
         sheet.editing = true;
+        sheet.opened = sent;
         // What was chosen since is still to be sent.
         if (chosen() === sent) S.sheet = null;
       }
@@ -1234,7 +1342,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'exp-link-btn';
-      button.setAttribute('data-exp-edit', '');
+      button.setAttribute('data-share-edit', '');
       button.setAttribute('data-share-close', '');
       el.replaceChildren(...window.JournalI18n.renderMarkup(
         'journal.window.facets.experiences.sheet.edit.words', [], { elements: { edit: button } },
@@ -1259,8 +1367,8 @@
 
   function renderOverlay(focusFirst) {
     if (!overlay) return;
-    const scroller = overlay.querySelector('[data-share-scroll]');
-    const scrollTop = scroller ? scroller.scrollTop : 0;
+    const scrollers = () => [...overlay.querySelectorAll('[data-share-dialog], [data-share-scroll]')];
+    const scrolled = scrollers().map((el) => el.scrollTop);
     let html = '';
     if (S.sheet) html += sheetHtml();
     if (S.join) html += joinHtml();
@@ -1274,8 +1382,7 @@
     placeOverlay();
     window.ConveyModalLayer?.reconcile?.({ restore: false });
     fillMarkup(overlay);
-    const nextScroller = overlay.querySelector('[data-share-scroll]');
-    if (nextScroller) nextScroller.scrollTop = scrollTop;
+    scrollers().forEach((el, i) => { el.scrollTop = scrolled[i] || 0; });
     const dialogs = overlay.querySelectorAll('[data-share-dialog]');
     const top = dialogs[dialogs.length - 1];
     if (!top?.contains(kept) && (focusFirst || !top?.contains(document.activeElement))) {
@@ -2327,15 +2434,19 @@
     }
     const gotoLink = target.closest('[data-share-goto-link]');
     if (gotoLink) {
-      S.peopleSel = gotoLink.getAttribute('data-share-goto-link');
-      S.flow = null;
-      selectTab('people', true);
+      onceItMayGo(flowUnsaved(), () => {
+        S.peopleSel = gotoLink.getAttribute('data-share-goto-link');
+        S.flow = null;
+        selectTab('people', true);
+      });
       return;
     }
     if (target.closest('[data-share-goto-signin]')) {
-      S.flow = null;
-      selectTab('people');
-      panel.querySelector('[data-share-signin-handle]')?.focus();
+      onceItMayGo(flowUnsaved(), () => {
+        S.flow = null;
+        selectTab('people');
+        panel.querySelector('[data-share-signin-handle]')?.focus();
+      });
       return;
     }
     if (target.closest('[data-share-signin-cancel]')) {
@@ -2374,7 +2485,13 @@
       return;
     }
     if (target.closest('[data-share-close]') && S.sheet && !S.confirm) {
-      closeSheet();
+      // Cancel says it: anything else that closes it asks about choices first.
+      const said = target.closest('[data-share-cancel]');
+      const edits = target.closest('[data-share-edit]');
+      onceItMayGo(said ? null : sheetUnsaved(), () => {
+        closeSheet();
+        if (edits) app.openEdit();
+      });
       return;
     }
     const pane = target.closest('[data-share-pane]');
@@ -2397,34 +2514,47 @@
     }
     const flow = target.closest('[data-share-flow]');
     if (flow) {
-      const returning = flow.hasAttribute('data-share-return') && S.sheet
-        ? { exp: S.sheet.exp, title: S.sheet.exp.title || '' }
-        : null;
-      if (S.sheet) {
-        S.sheet = null;
-        renderOverlay();
-      }
-      startFlow(flow.getAttribute('data-share-flow'), returning);
+      const { sheet } = S;
+      const returnTo = sheet ? { exp: sheet.exp, title: sheet.exp.title || '' } : S.flow?.returnTo;
+      onceItMayGo(sheet ? null : flowUnsaved(), () => {
+        if (sheet) {
+          if (!sheet.loading) {
+            S.carried.set(expKeyOf(sheet.exp), { exp: sheet.exp, tier: sheet.tier, mask: sheet.mask, opened: sheet.opened, changed: Boolean(sheetUnsaved(sheet)) });
+          }
+          S.sheet = null;
+          renderOverlay();
+        }
+        startFlow(flow.getAttribute('data-share-flow'), returnTo);
+      });
       return;
     }
     if (target.closest('[data-share-flow-close]')) {
+      const returnTo = S.flow?.returnTo;
       S.flow = null;
-      renderPanel();
+      // Adding someone was a step inside sharing, so that is what is left.
+      if (returnTo && sameExperience(returnTo.exp)) {
+        selectTab('yours');
+        openSheet(null, null, true);
+      } else {
+        renderPanel();
+      }
       return;
     }
     if (target.closest('[data-share-return-to-sheet]') && S.flow && S.flow.returnTo) {
-      const linkId = S.flow.done;
+      const { done, returnTo } = S.flow;
       S.flow = null;
       selectTab('yours');
-      if (app.detail()) openSheet(linkId);
+      if (sameExperience(returnTo.exp)) openSheet(done, null, true);
       return;
     }
     const linkRow = target.closest('[data-share-link]');
     if (linkRow) {
-      S.peopleSel = linkRow.getAttribute('data-share-link');
-      S.inviteOpen = null;
-      S.flow = null;
-      renderPanel();
+      onceItMayGo(flowUnsaved(), () => {
+        S.peopleSel = linkRow.getAttribute('data-share-link');
+        S.inviteOpen = null;
+        S.flow = null;
+        renderPanel();
+      });
       return;
     }
     if (target.closest('[data-share-link-back]')) {
@@ -2503,8 +2633,10 @@
       sheet.error = null;
       const existing = sharesFor(sheet.exp).find((s) => s.link_id === target.value);
       sheet.editing = Boolean(existing);
-      if (existing) applyShare(sheet, existing);
-      else {
+      if (existing) {
+        applyShare(sheet, existing);
+        sheet.opened = chosenIn(sheet);
+      } else {
         sheet.pending = null;
         sheet.revision = null;
       }
@@ -2592,7 +2724,7 @@
         closeJoin();
       } else if (S.sheet) {
         e.preventDefault();
-        closeSheet();
+        onceItMayGo(sheetUnsaved(), closeSheet);
       }
       return;
     }
@@ -2620,6 +2752,7 @@
   // only ever open from the owner's click.
   function reset() {
     S.sheet = null;
+    S.carried.clear();
     S.confirm = null;
     S.join = null;
     renderOverlay();
@@ -2632,7 +2765,7 @@
     root?.querySelectorAll('.exp-share-tabs, .exp-share-panel, .exp-share-overlay, [data-share-toast]').forEach((el) => el.remove());
     Object.assign(S, {
       tab: 'yours', status: null, links: null, shares: new Map(), received: null, recvSel: null,
-      peopleSel: null, flow: null, adding: new Map(), invites: new Map(), sheet: null, confirm: null, toast: null, join: null,
+      peopleSel: null, flow: null, adding: new Map(), carried: new Map(), invites: new Map(), sheet: null, confirm: null, toast: null, join: null,
     });
     if (S.signin.phase !== 'idle') S.signin.controller?.abort();
     S.signin = idleSignin();
@@ -2728,12 +2861,17 @@
 .exp-share-overlay { position: fixed; inset: 0; z-index: var(--z-active-dialog, 10000); display: flex; align-items: center; justify-content: center; padding: calc(var(--window-top, 0px) + 24px) 24px 24px; box-sizing: border-box; }
 .exp-share-overlay[hidden] { display: none; }
 .exp-share-scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-dark) 50%, transparent); }
-.exp-share-sheet { position: relative; width: min(1080px, 100%); max-height: calc(100dvh - var(--window-top, 0px) - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--surface-dark) 25%, transparent); }
+.exp-share-sheet { position: relative; width: min(1080px, 100%); max-height: calc(100dvh - var(--window-top, 0px) - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: auto; box-shadow: 0 18px 48px color-mix(in srgb, var(--surface-dark) 25%, transparent); }
 .exp-share-sheet--compact { width: min(560px, 100%); }
-.exp-share-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.75rem 1.25rem; border-bottom: 1px solid var(--hairline); }
-.exp-share-sheet-head h2 { margin: 0; font-size: 1.1rem; }
+.exp-share-sheet-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.75rem 1.25rem; border-bottom: 1px solid var(--hairline); }
+.exp-share-sheet-head h2 { margin: 0; font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+.exp-share-sheet-head .exp-btn { flex: 0 0 auto; }
 .exp-share-sheet-body { flex: 1; overflow: auto; padding: 1rem 1.25rem; }
-.exp-share-sheet-foot { border-top: 1px solid var(--hairline); padding: 0.75rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; background: var(--paper); }
+/* With large type on a short screen the head and the foot could leave the choices no
+   room. They keep this much, and then the whole sheet scrolls. */
+.exp-share-sheet:not(.exp-share-sheet--compact) > .exp-share-sheet-body { min-height: 7rem; }
+.exp-share-sheet-body > .exp-share-note { margin: 0 0 1rem; }
+.exp-share-sheet-foot { flex: 0 0 auto; border-top: 1px solid var(--hairline); padding: 0.75rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; background: var(--paper); }
 .exp-share-scope { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--ink); }
 .exp-share-row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .exp-share-row-actions .exp-btn, .exp-share-act-links .exp-inline-link, .exp-share-invite .exp-btn { min-height: var(--touch-min, 44px); }
@@ -2851,5 +2989,16 @@
 }
 `;
 
-  window.ExperiencesSharing = Object.freeze({ mount, reset, detailActionsHtml, detailSharedHtml });
+  // Where the owner is in sharing, for the way back. Never what they chose in a
+  // share: that is asked about, and isn't kept.
+  const place = () => (S.tab === 'yours' ? null : { tab: S.tab, person: S.peopleSel, received: S.recvSel });
+
+  function comeBack(kept) {
+    if (!kept || !panel) return;
+    S.peopleSel = kept.person;
+    S.recvSel = kept.received;
+    selectTab(kept.tab);
+  }
+
+  window.ExperiencesSharing = Object.freeze({ mount, reset, detailActionsHtml, detailSharedHtml, unsaved, place, comeBack });
 })();

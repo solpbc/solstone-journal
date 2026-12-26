@@ -247,6 +247,11 @@
       keep(hooks) {
         if (!disposed) ctx.kept = hooks;
       },
+      // For a view that draws a sheet over the page: the way back goes in the
+      // sheet's `[data-view-return]` as well (places.js).
+      showReturn() {
+        if (!disposed) window.solPlaces.showReturn();
+      },
       // Asks whether to go on when a step inside the view would lose something.
       // `{ back: true }` from the view's own `popstate` (router.js).
       confirmLoss: (options) => window.solRouter.confirmLoss(Object.assign({}, options, { signal: abort.signal })),

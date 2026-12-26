@@ -1854,7 +1854,6 @@ a.notification-card:active {
   from { opacity: 0; transform: translateY(12px); }
 }
 
-/* An entry in Memories, in a glance (memory_preview.js). */
 .sol-person {
   display: grid;
   gap: 8px;
@@ -1864,6 +1863,8 @@ a.notification-card:active {
   overflow-wrap: anywhere;
 }
 
+/* An entry in Memories, an activity or an experience, in a glance
+   (memory_preview.js, activity_preview.js). */
 .sol-memory-lines {
   margin: 0;
   padding: 0;

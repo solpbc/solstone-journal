@@ -1,0 +1,16 @@
+{
+  "description": "Button under the line saying a linked activity could not be found.",
+  "context": "Journal window. Button under the line saying a linked activity could not be found. It closes the panel and leaves the owner on that day's list of activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba0f4103766f691a075bb1ad1625c6c4b0d9177659db40c9856fe9abfecbec1c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

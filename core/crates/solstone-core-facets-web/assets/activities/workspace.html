@@ -481,6 +481,11 @@
   overflow-y: auto;
 }
 
+/* What the keyboard reaches scrolls clear of the row of actions. */
+.act-panel:has(.act-panel-actions) {
+  scroll-padding-block: 1rem 6rem;
+}
+
 .act-panel:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
@@ -632,6 +637,14 @@
   color: var(--ink);
 }
 
+.act-panel-evidence-look {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .act-panel-evidence-link {
   color: var(--orange-text-aa);
   min-height: var(--touch-min, 44px);
@@ -668,6 +681,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  flex: 0 0 auto;
+}
+
+.act-panel-return {
+  min-width: 0;
+  margin-inline-end: auto;
+}
+.act-panel-return .sol-return {
+  margin: 0;
+}
+.act-panel-top > .act-btn {
   flex: 0 0 auto;
 }
 
@@ -1137,11 +1161,30 @@
     z-index: 100;
   }
 
+  .act-panel:has(.act-panel-actions) {
+    scroll-padding-block: 0;
+  }
+
   .act-panel-top {
     position: relative;
+    flex-wrap: wrap;
     justify-content: flex-end;
     padding: 10px 16px 6px;
     border-bottom: 1px solid var(--hairline);
+  }
+
+  /* With large type it takes a row of its own, and its words stay whole. */
+  .act-panel-return {
+    flex: 1 1 8em;
+  }
+
+  .act-panel-return:empty {
+    display: none;
+  }
+
+  /* The way back reaches under the grab, so it starts lower. */
+  .act-panel-top:has(.sol-return) {
+    padding-top: 18px;
   }
 
   .act-panel-grab {
@@ -1182,6 +1225,19 @@
   .act-panel {
     left: 0;
     bottom: var(--app-dock-height, 0px);
+  }
+}
+
+/* On a short page, or with large type, nothing in the sheet stays put. */
+@media (max-width: 960px) and (max-height: 30em) {
+  .act-panel {
+    overflow-y: auto;
+  }
+
+  .act-panel-scroll,
+  .act-panel-step {
+    flex: none;
+    overflow-y: visible;
   }
 }
 
@@ -1825,6 +1881,12 @@
     'action-hide': window.JournalI18n.render('journal.window.facets.activities.copy.action.hide'),
     'action-unhide': window.JournalI18n.render('journal.window.facets.activities.copy.action.unhide'),
     'sheet-close': window.JournalI18n.render('journal.window.facets.activities.copy.sheet.close'),
+    'reason-muted': facet => window.JournalI18n.render('journal.window.facets.activities.linked.reason.muted', [['facet', facet]]),
+    'reason-facet': facet => window.JournalI18n.render('journal.window.facets.activities.linked.reason.facet', [['facet', facet]]),
+    'left-words': window.JournalI18n.render('journal.window.facets.activities.left.words'),
+    'journal-now': text => window.JournalI18n.render('journal.window.facets.activities.journal.now', [['text', text]]),
+    'linked-missing': window.JournalI18n.render('journal.window.facets.activities.linked.missing'),
+    'linked-day': window.JournalI18n.render('journal.window.facets.activities.linked.day'),
     'reason-owner': window.JournalI18n.render('journal.window.facets.activities.copy.reason.owner'),
     'reason-day': window.JournalI18n.render('journal.window.facets.activities.window.explanation.you.hid.this.day.s.body'),
     'action-unhide-day': window.JournalI18n.render('journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body'),
@@ -1960,7 +2022,6 @@
     selectedId: null,
     // The open edit form: { item, known }, `known` being the words the journal has.
     editing: null,
-    isDirty: false,
     expandedEvidence: false,
     titleOpenKey: null,
     expandedMedia: false,
@@ -1973,6 +2034,13 @@
     outlineBlock: null,
     fetchSequence: 0,
     justHidden: null,
+    // The open activity when the list on the page doesn't show it, from the whole
+    // of its day: 'looking', 'found' with its `item`, 'missing' or 'failed'.
+    linked: null,
+    // The form the owner left open as they went to another view, until it is open
+    // again. And one whose activity has gone meanwhile.
+    keptForm: null,
+    leftForm: null,
     listboxOpen: false,
     // The open "that's not right" flow: { item, known, step, ticked, picking, query, refusal }.
     correct: null,
@@ -1994,23 +2062,21 @@
     return pathDay() || (window.JournalClock ? window.JournalClock.today() : '');
   }
 
-  function readUrlParams() {
-    const params = new URLSearchParams(window.location.search);
-    state.facet = params.get('facet') || null;
+  // The facet and the activity that the address names.
+  function named() {
+    const facet = new URLSearchParams(window.location.search).get('facet') || null;
     const hash = (window.location.hash || '').replace(/^#/, '');
-    if (hash) {
-      const slash = hash.indexOf('/');
-      if (slash !== -1) {
-        state.selectedFacet = decodeURIComponent(hash.slice(0, slash));
-        state.selectedId = decodeURIComponent(hash.slice(slash + 1));
-      } else {
-        state.selectedId = decodeURIComponent(hash);
-        state.selectedFacet = null;
-      }
-    } else {
-      state.selectedFacet = null;
-      state.selectedId = null;
-    }
+    if (!hash) return { facet, selectedFacet: null, selectedId: null };
+    const slash = hash.indexOf('/');
+    return {
+      facet,
+      selectedFacet: slash === -1 ? null : decodeURIComponent(hash.slice(0, slash)),
+      selectedId: decodeURIComponent(hash.slice(slash + 1)),
+    };
+  }
+
+  function readUrlParams() {
+    Object.assign(state, named());
   }
 
   // Up to here the panel is a sheet over the list, as the styles above draw it.
@@ -2023,6 +2089,17 @@
 
   function onPhone() {
     return window.matchMedia ? window.matchMedia(PHONE_WIDTH).matches : false;
+  }
+
+  // The sheet covers the way back above the view, so its head has room for one.
+  // The shell also tells by that room that a sheet is open (places.js).
+  function sheetHead(close = '') {
+    return `<div class="act-panel-top"><div class="act-panel-grab"></div><div class="act-panel-return" data-view-return></div>${close}</div>`;
+  }
+
+  function drawPanel(panelArea, html) {
+    panelArea.innerHTML = html;
+    ctx.showReturn();
   }
 
   function renderInlineBackticks(value) {
@@ -2114,11 +2191,17 @@
   }
 
   let viewLoadedOnce = false;
+  let restoring = false; // the first load is of the place the owner left
   // The activity the panel was last drawn from, and as what.
   let panelDrawing = '';
   // The page is behind the journal: a read it owes got no answer, or waits for
   // a form to close.
   let behind = false;
+  // The field of the open form that last had focus.
+  let formField = null;
+  // The open activity has the entry before its own to go back to: this day's
+  // list, as the owner left it.
+  let openedFromList = false;
 
   function viewUrl({ day, facet, includeHidden }) {
     const params = new URLSearchParams();
@@ -2155,31 +2238,70 @@
       if (host && typeof host.refresh === 'function') host.refresh();
     }
 
-    // Validate selection (a record just hidden stays selected so its unhide is reachable)
-    if (state.selectedId && !(data.items || []).some(selects) && !justHiddenMatches(state.selectedId, state.selectedFacet)) {
-      // One with a form open on it stays until that closes.
-      if (openForm()) behind = true;
-      else {
-        const u = new URL(window.location.href);
-        u.hash = '';
-        historyReplace(u.pathname + u.search);
-        state.selectedId = null;
-        state.selectedFacet = null;
-      }
-    }
+    // One the list doesn't show can still be of this day. One with a form open
+    // on it stays until that closes.
+    if (offList() && openForm()) behind = true;
+    else findLinked();
 
     render();
-    if (state.openCorrect) {
-      state.openCorrect = false;
-      const u = new URL(window.location.href);
-      u.searchParams.delete('correct');
-      historyReplace(u.pathname + u.search + u.hash);
-      const item = currentItem();
-      if (item && !item.hidden) openCorrect(item);
-    }
+    correctIfAsked();
+    reopenForm();
     followUpdates();
     reportActivitiesReady((data.items || []).length ? 'content' : 'empty');
-    if (arriving) revealLinkedActivity();
+    // One the owner comes back to is put where it was by the shell.
+    if (arriving && !restoring) revealLinkedActivity();
+    restoring = false;
+  }
+
+  // Whether the list leaves out the activity that is open. A record just hidden
+  // stays on the page, so its unhide is reachable.
+  function offList() {
+    return Boolean(state.selectedId) && !(state.view?.items || []).some(selects)
+      && !justHiddenMatches(state.selectedId, state.selectedFacet);
+  }
+
+  // Looks for it in all that its own facet has that day, hidden or not. What was
+  // found before stays on the page meanwhile.
+  function findLinked() {
+    if (!offList()) {
+      state.linked = null;
+      return;
+    }
+    const known = state.linked?.item && selects(state.linked.item) ? state.linked : null;
+    const looking = { status: 'looking', ...known };
+    state.linked = looking;
+    const current = () => state.linked === looking && live();
+    readView(readJson, { day: state.day, facet: state.selectedFacet, includeHidden: true }).then(({ data }) => {
+      const item = (data.items || []).find(selects);
+      return item ? { status: 'found', item, facet: (data.facets || []).find(f => f.name === item.facet) } : { status: 'missing' };
+    }, error => ({ status: 'failed', error })).then((found) => {
+      if (!current()) return;
+      state.linked = found.status === 'failed' && known ? known : found;
+      if (openForm()) return;
+      renderPanel({ ifChanged: true });
+      correctIfAsked();
+      reopenForm();
+      followUpdates();
+    });
+  }
+
+  // Why the list leaves out the one that was found. A hidden one says that itself.
+  function linkedReason({ item, facet }) {
+    const name = facet?.title || item.facet;
+    if (state.facet === item.facet) return null;
+    if (facet?.muted) return ['reason-muted', name];
+    return state.facet ? ['reason-facet', name] : null;
+  }
+
+  // A link can ask for the correction of the activity it names.
+  function correctIfAsked() {
+    if (!state.openCorrect || state.linked?.status === 'looking') return;
+    state.openCorrect = false;
+    const u = new URL(window.location.href);
+    u.searchParams.delete('correct');
+    historyReplace(u.pathname + u.search + u.hash);
+    const item = currentItem();
+    if (item && !item.hidden) openCorrect(item);
   }
 
   // The read that a change or a return calls for. With a form open it waits
@@ -2207,6 +2329,8 @@
       } else if (quiet && JSON.stringify(next.data) === JSON.stringify(state.view)) {
         behind = false;
         clearRefreshError();
+        // One that isn't in the list can have changed all the same.
+        if (offList()) findLinked();
       } else {
         take(next);
       }
@@ -2247,12 +2371,13 @@
 
   // Another way of seeing this day. What is on the page stays until it has been
   // read, and an open form for as long as its activity does.
-  function showOther(url, mode, change, settle) {
+  function showOther(url, mode, change, settle, mayGo = () => true) {
     const facet = change.facet && state.view?.facets?.find(f => f.name === change.facet);
     const label = facet ? facet.title || facet.name : null;
     return ctx.move(url, { mode, label }, async (move) => {
       const asked = state.fetchSequence;
       const next = await readView(u => move.read(u), { ...shownView(), ...change });
+      if (!(await mayGo())) return;
       const { hash } = window.location;
       if (!move.commit()) return;
       // Another activity can have been opened since the press.
@@ -2279,16 +2404,26 @@
     if (left || (item && state.facet && item.facet !== state.facet)) leaveActivity();
   }
 
-  function showFacet(facet, mode) {
+  // Whether the open form goes when this facet is the one shown.
+  function facetDropsForm(facet) {
+    const item = openForm()?.item;
+    return Boolean(item && facet && item.facet !== facet);
+  }
+
+  async function showFacet(facet, mode) {
+    if (facetDropsForm(facet) && !(await mayLoseForm())) return undefined;
+    const agreed = unsavedWork();
     const u = new URL(window.location.href);
     if (facet) u.searchParams.set('facet', facet);
     else u.searchParams.delete('facet');
     return showOther(u.pathname + u.search + u.hash, mode, { facet }, () => {
+      if (mode !== 'replace') openedFromList = false;
       followAddress();
       state.justHidden = null;
       if (mode === 'pop') viewLoadedOnce = false;
       refreshDateNav();
-    });
+      // More can have been typed while the facet was being read.
+    }, () => !facetDropsForm(facet) || mayLoseForm(agreed));
   }
 
   function showLoading() {
@@ -2430,7 +2565,8 @@
     // The router resets the page scroll as soon as the view reports ready.
     if (block) window.requestAnimationFrame(() => {
       if (!block.isConnected || !live()) return;
-      block.scrollIntoView({ block: 'center' });
+      // Only as far as it takes: the way back stands above the list.
+      block.scrollIntoView({ block: 'nearest' });
       fitPanel();
     });
   }
@@ -2523,7 +2659,7 @@
         const dot = !state.facet
           ? (window.ConveyFacetMark ? window.ConveyFacetMark.html(fObj, 'sm') : (fColor ? `<span class="act-block-dot" style="background-color: ${esc(fColor)}"></span>` : ''))
           : '';
-        uhtml += `<button type="button" class="act-untimed-row" data-id="${esc(it.id)}" data-facet="${esc(it.facet)}">${dot}<span class="act-untimed-label">${esc(it.activity_label || it.kind)}</span><span class="act-untimed-title">${renderInlineBackticks(it.title)}</span></button>`;
+        uhtml += `<button type="button" class="act-untimed-row" data-place="${esc(itemKey(it))}" data-id="${esc(it.id)}" data-facet="${esc(it.facet)}">${dot}<span class="act-untimed-label">${esc(it.activity_label || it.kind)}</span><span class="act-untimed-title">${renderInlineBackticks(it.title)}</span></button>`;
       });
       untimedList.innerHTML = uhtml;
     } else {
@@ -2725,7 +2861,7 @@
       const eyeIcon = isHidden && window.ConveyIcons ? `<span class="act-block-icon">${window.ConveyIcons.svg('eye-off')}</span> ` : '';
       const line2 = `<div class="act-block-line2">${sourceSpan}<span class="act-block-title">${eyeIcon}${renderInlineBackticks(item.title)}</span></div>`;
 
-      bhtml += `<button type="button" class="${classes}" data-id="${esc(item.id)}" data-facet="${esc(item.facet)}" data-lane="${item.lane}" data-width="${item.fraction}" data-drawn-minutes="${item.drawn_span}" style="top: ${top}px; height: ${height}px; left: ${leftPct}%; width: ${widthPct}%;" aria-pressed="${isSelected}" aria-label="${esc(ariaLabel)}">${line1}${line2}</button>`;
+      bhtml += `<button type="button" class="${classes}" data-id="${esc(item.id)}" data-facet="${esc(item.facet)}" data-place="${esc(itemKey(item))}" data-lane="${item.lane}" data-width="${item.fraction}" data-drawn-minutes="${item.drawn_span}" style="top: ${top}px; height: ${height}px; left: ${leftPct}%; width: ${widthPct}%;" aria-pressed="${isSelected}" aria-label="${esc(ariaLabel)}">${line1}${line2}</button>`;
     });
 
     blocksContainer.innerHTML = bhtml;
@@ -2781,6 +2917,133 @@
     return state.editing || state.correct;
   }
 
+  // What the open form holds that would go with it: words other than those it
+  // opened with, or ticked lines. What is on its way counts until the journal has
+  // answered: it can still be refused. Null when closing the form loses nothing.
+  function unsavedWork() {
+    const form = openForm();
+    if (!form) {
+      const left = state.keptForm || state.leftForm;
+      return left && (typedIn(left).length || left.ticked?.length) ? JSON.stringify([left.words, left.ticked]) : null;
+    }
+    const { known } = form;
+    const field = (name) => document.querySelector(`[data-panel-area] form [name="${name}"]`)?.value;
+    const kept = (name, value) => value === undefined || value === known[name];
+    if (state.editing) {
+      const words = { title: field('title'), description: field('description'), details: field('details') };
+      return Object.keys(words).every(name => kept(name, words[name])) ? null : JSON.stringify(words);
+    }
+    const account = field('details') ?? form.draft;
+    const ticked = [...whereAmong(form).ticked, ...(form.sentLines || [])];
+    return kept('details', account) && !ticked.length ? null : JSON.stringify([account ?? null, ticked]);
+  }
+
+  // Where the owner is among the lines of a correction. After a return that is where
+  // they were, until the lines are read. A line that has been sent isn't ticked again.
+  function whereAmong({ step, picking, query, ticked, sentLines, toRestore }) {
+    if (toRestore) return step === 'choose' ? toRestore : { step, picking, query, ticked: toRestore.ticked };
+    return { step, picking, query, ticked: [...ticked].filter(key => !sentLines?.includes(key)) };
+  }
+
+  const typedIn = ({ words, known }) => Object.keys(words).filter(name => words[name] !== known[name]);
+
+  const FORM_FIELDS = { edit: ['title', 'description', 'details'], correct: ['details'] };
+
+  // The open form as it can be opened again: what is typed, and what the journal
+  // had when it opened. Not a line that has been sent, or the step that confirms
+  // a change.
+  function formToKeep() {
+    const form = openForm();
+    if (!form) return state.keptForm || state.leftForm;
+    const kind = state.editing ? 'edit' : 'correct';
+    const draft = kind === 'edit' ? form.draft : { details: form.draft };
+    const field = (name) => document.querySelector(`[data-panel-area] form [name="${name}"]`)?.value;
+    const known = {};
+    const words = {};
+    FORM_FIELDS[kind].forEach((name) => {
+      known[name] = form.known[name] ?? (form.item[name] || '');
+      words[name] = field(name) ?? draft?.[name] ?? known[name];
+    });
+    const kept = { kind, known, words, sent: Boolean(form.sent), journalNow: form.journalNow };
+    if (formField?.isConnected && formField.selectionStart != null) kept.caret = [formField.name, formField.selectionStart];
+    if (kind === 'edit') return kept;
+    const among = whereAmong(form);
+    return { ...kept, ...among, step: among.step === 'playback' ? 'choose' : among.step };
+  }
+
+  // Where the owner is, for the menu and the way back (views.js). Today with
+  // nothing open is left without its date, so it opens on what is today by then.
+  function placeToKeep() {
+    const today = state.day === window.JournalClock?.today?.() && !state.selectedId;
+    return {
+      state: { includeHidden: state.includeHidden, allSources: state.expandedEvidence, form: formToKeep() },
+      unfinished: Boolean(unsavedWork()),
+      ...(today ? { href: `/app/activities/${window.location.search}` } : {}),
+    };
+  }
+
+  // Opens the form the owner left, on the activity as the journal has it now.
+  // What they hadn't changed follows the journal, and what they typed stays. One
+  // that was sent, and is in the journal by now, is done.
+  function reopenForm() {
+    const kept = state.keptForm;
+    const { linked } = state;
+    if (!kept || (linked && !linked.item && linked.status !== 'missing')) return;
+    state.keptForm = null;
+    const item = currentItem();
+    const typed = typedIn(kept);
+    if (!item) {
+      if (!typed.length) return;
+      state.leftForm = kept;
+      renderPanel();
+      return;
+    }
+    const known = {};
+    const draft = {};
+    const journalNow = {};
+    // The journal keeps words without the space around them.
+    const differs = (name) => draft[name].trim() !== known[name].trim();
+    Object.keys(kept.words).forEach((name) => {
+      known[name] = item[name] || '';
+      draft[name] = typed.includes(name) ? kept.words[name] : known[name];
+      const rewritten = known[name] !== kept.known[name] || kept.journalNow?.[name] !== undefined;
+      if (typed.includes(name) && rewritten && differs(name)) journalNow[name] = known[name];
+    });
+    const unsaved = Object.keys(draft).some(differs);
+    if (kept.sent && !unsaved && !kept.ticked?.length) return;
+    if (kept.kind === 'edit') state.editing = { item, known, draft, journalNow };
+    else {
+      const { step, picking, query } = kept;
+      const at = step === 'who' ? 'choose' : step;
+      const toRestore = step === 'who' || kept.ticked.length ? { step: step === 'who' ? step : 'choose', picking, query, ticked: kept.ticked } : null;
+      state.correct = { item, known, step: at, ticked: new Set(), picking: false, query: '', refusal: null, journalNow, toRestore };
+      if (unsaved) state.correct.draft = draft.details;
+      readLinesInto(item);
+    }
+    renderForm();
+    renderPanel();
+    if (!kept.caret) return;
+    formField = document.querySelector(`[data-panel-area] form [name="${kept.caret[0]}"]`);
+    formField?.setSelectionRange?.(kept.caret[1], kept.caret[1]);
+  }
+
+  // Asks before unsaved work goes. `agreed` is what the owner has already said
+  // yes to losing, for a step that only then reads what comes next.
+  async function mayLoseForm(agreed = null) {
+    const work = unsavedWork();
+    if (!work || work === agreed) return true;
+    const field = formField?.isConnected ? formField : null;
+    if (await ctx.confirmLoss()) return true;
+    field?.focus({ preventScroll: true });
+    return false;
+  }
+
+  // Closes the open form on the way to something else: at once, or on a yes.
+  function onceFormMayGo(go) {
+    if (!unsavedWork()) return go();
+    return mayLoseForm().then((may) => { if (may && live()) go(); });
+  }
+
   // Draws it. Only what the owner does in it calls for that.
   function renderForm() {
     const panelArea = document.querySelector('[data-panel-area]');
@@ -2793,15 +3056,42 @@
     // Its lines are read again the next time.
     if (state.correct) state.lines.delete(itemKey(state.correct.item));
     state.editing = null;
-    state.isDirty = false;
     state.correct = null;
+    state.keptForm = null;
+    state.leftForm = null;
   }
 
   // The same, and makes the read that waited for it.
   function closeForm() {
+    state.keptForm = null;
+    state.leftForm = null;
     if (!openForm()) return;
     dropForm();
     if (behind) fetchView({ quiet: true });
+  }
+
+  // The panel for an activity that hasn't been found: still looking, no answer,
+  // or not there.
+  function renderLinkedState(panelArea, top, { status, error }) {
+    const said = {
+      looking: () => window.SurfaceState.loading({ text: STRINGS['loading'] }),
+      failed: () => window.SurfaceState.error({ heading: STRINGS['load-error'], retry: true, detail: error }),
+      missing: () => `<p class="act-panel-text" role="status" data-copy-key="linked-missing">${esc(STRINGS['linked-missing'])}</p>`
+        + leftWordsHtml()
+        + `<button type="button" class="act-btn" data-copy-key="linked-day" data-linked-day>${esc(STRINGS['linked-day'])}</button>`,
+    }[status]();
+    panelDrawing = '';
+    panelArea.removeAttribute('data-shows');
+    drawPanel(panelArea, `${top}<div class="act-panel-scroll" data-linked-state="${status}">${said}</div>`);
+    panelArea.querySelector('.surface-state-retry')?.addEventListener('click', () => { findLinked(); renderPanel(); });
+    panelArea.querySelectorAll('[data-close-sheet], [data-linked-day]').forEach((button) => button.addEventListener('click', () => onceFormMayGo(closePanel)));
+  }
+
+  // What was typed for it, so it can still be copied.
+  function leftWordsHtml() {
+    if (!state.leftForm) return '';
+    const words = typedIn(state.leftForm).map(name => `<h4 class="act-form-label">${esc(STRINGS[`label-${name}`])}</h4><p class="act-panel-text">${esc(state.leftForm.words[name])}</p>`);
+    return `<div class="act-panel-section" data-left-words><h3 class="act-panel-heading" data-copy-key="left-words">${esc(STRINGS['left-words'])}</h3>${words.join('')}</div>`;
   }
 
   // The panel. An open form is left as it is, so what is typed in it outlives
@@ -2830,10 +3120,17 @@
 
     if (openForm()) {
       syncBackdrop(sheet);
+      // Its head comes and goes with the sheet, as when the window is resized.
+      const head = panelArea.querySelector('.act-panel-top');
+      if (!sheet) head?.remove();
+      else if (!head && panelArea.querySelector('.act-panel-step')) {
+        panelArea.insertAdjacentHTML('afterbegin', sheetHead());
+        ctx.showReturn();
+      }
       return;
     }
 
-    if (!state.selectedId || (!items.length && !justHiddenMatches(state.selectedId, state.selectedFacet))) {
+    if (!state.selectedId || (!items.length && !state.linked && !justHiddenMatches(state.selectedId, state.selectedFacet))) {
       syncBackdrop(false);
       if (sheet) {
         panelArea.hidden = true;
@@ -2852,8 +3149,9 @@
     panelArea.hidden = false;
     const found = items.find(selects);
     const justHidden = !found && justHiddenMatches(state.selectedId, state.selectedFacet);
-    const item = found || (justHidden ? { ...state.justHidden.item, hidden: true, hidden_reason: 'owner' } : null);
-    if (!item) {
+    const linked = found || justHidden ? null : state.linked;
+    const item = found || linked?.item || (justHidden ? { ...state.justHidden.item, hidden: true, hidden_reason: 'owner' } : null);
+    if (!item && !linked) {
       syncBackdrop(false);
       panelArea.hidden = sheet;
       panelArea.innerHTML = '';
@@ -2863,9 +3161,13 @@
 
     let phtml = '';
     if (sheet) {
-      phtml += `<div class="act-panel-top"><div class="act-panel-grab"></div><button type="button" class="act-btn" data-copy-key="sheet-close" data-close-sheet>${esc(STRINGS['sheet-close'])}</button></div>`;
+      phtml += sheetHead(`<button type="button" class="act-btn" data-copy-key="sheet-close" data-close-sheet>${esc(STRINGS['sheet-close'])}</button>`);
     }
-    phtml += `<div class="act-panel-scroll">`;
+    if (!item) {
+      renderLinkedState(panelArea, phtml, linked);
+      return;
+    }
+    phtml += `<div class="act-panel-scroll" data-place-scroll="panel">`;
 
     // Title. With a summary under it, a long title stops at three lines and
     // opens in full on a tap.
@@ -2902,6 +3204,12 @@
       }
     }
 
+    const reason = linked && linkedReason(linked);
+    if (reason) {
+      const [reasonKey, name] = reason;
+      phtml += `<div class="act-panel-hidden-reason" data-copy-key="${reasonKey}">${esc(STRINGS[reasonKey](name))}</div>`;
+    }
+
     // Experiences back-pointers (part of: <experience> · open experience)
     if (Array.isArray(item.experiences) && item.experiences.length) {
       phtml += '<div class="act-panel-experiences" data-activity-experiences>';
@@ -2912,7 +3220,7 @@
         const expFacet = (state.view.facets || []).find(f => f.name === exp.primary_facet);
         const expTitle = exp.title || expFacet?.title || exp.primary_facet || '';
         const partOf = activityText('experiences.part.of', [['experience_title', String(expTitle)]]);
-        phtml += `<div class="act-panel-exp-row"><span data-copy-key="experience-part-of">${esc(partOf)}</span><a class="act-panel-exp-link" href="${esc(expHref)}" data-copy-key="open-experience">${esc(STRINGS['open-experience'])}</a></div>`;
+        phtml += `<div class="act-panel-exp-row"><a class="act-panel-evidence-look" href="${esc(expHref)}" data-look="experience" data-copy-key="experience-part-of" data-place-part="look:experience:${esc(exp.id)}">${esc(partOf)}</a><a class="act-panel-exp-link" href="${esc(expHref)}" data-copy-key="open-experience" data-place-part="experience:${esc(exp.id)}">${esc(STRINGS['open-experience'])}</a></div>`;
       }
       phtml += '</div>';
     }
@@ -2964,40 +3272,7 @@
     // Pictures (attached screenshots and photos)
     phtml += renderActivityMediaSection(item);
 
-    // Evidence
-    if (item.segments?.length) {
-      const count = item.segments.length;
-      const shown = state.expandedEvidence ? item.segments : item.segments.slice(0, 4);
-      const openKey = onPhone() ? 'evidence-open-narrow' : 'evidence-open';
-      let eitems = '';
-      shown.forEach(seg => {
-        const key = seg.key || '';
-        const stream = seg.stream || null;
-        const href = stream ? `/app/memories/${state.day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}` : `/app/memories/${state.day}#${encodeURIComponent(key)}`;
-        let parts = [];
-        if (seg.start) parts.push(formatClock(seg.start));
-        if (seg.seconds != null) {
-          const m = Math.max(1, Math.round(seg.seconds / 60));
-          parts.push(activityText('evidence.duration.minutes', activityCount(m)));
-        }
-        let segText = parts.join(' · ');
-        if (item.mixed && seg.stream) {
-          const segStreamWords = window.JournalFormat?.hasStreamLabel?.(seg.stream) ? window.JournalFormat.stream(seg.stream) : seg.stream;
-          if (segStreamWords) segText += ` · ${segStreamWords}`;
-        }
-        eitems += `<li class="act-panel-evidence-item"><span data-copy-key="evidence-segment">${esc(segText)}</span><a class="act-panel-evidence-link" href="${esc(href)}" data-copy-key="${openKey}">${STRINGS[openKey]}</a></li>`;
-      });
-      const showAllBtn = (!state.expandedEvidence && count > 4) ? `<button type="button" class="act-btn" data-copy-key="evidence-show-all" data-expand-evidence>${esc(activityText('evidence.show.all.count', activityCount(count)))}</button>` : '';
-
-      const sourceKind = item.mixed ? 'mixed'
-        : item.stream && item.stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(item.stream) ? 'named' : 'unknown';
-      const timePart = formatClockRange(item.start, item.end, Boolean(item.end));
-      const evidence = [...activityCount(count), ['time_range', timePart]];
-      if (sourceKind === 'named') evidence.push(['stream_name', window.JournalFormat.stream(item.stream)]);
-      const countLine = activityText(`evidence.segments.${sourceKind}`, evidence);
-
-      phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="evidence-heading">${esc(STRINGS['evidence-heading'])}</h3><div class="act-panel-text" data-copy-key="evidence-count">${esc(countLine)}</div><ul class="act-panel-evidence-list">${eitems}</ul>${showAllBtn}</div>`;
-    }
+    phtml += evidenceHtml(item);
 
     // History
     const historyEntries = [];
@@ -3168,7 +3443,7 @@
     const shown = Boolean(panelArea.querySelector('.act-panel-scroll'));
     if (ifChanged && shown && drawing === panelDrawing) return;
     panelDrawing = drawing;
-    const draw = () => { panelArea.innerHTML = phtml; };
+    const draw = () => drawPanel(panelArea, phtml);
     if (panelArea.getAttribute('data-shows') === itemKey(item)) keepingPlace(panelArea, draw);
     else draw();
     panelArea.setAttribute('data-shows', itemKey(item));
@@ -3178,10 +3453,7 @@
     panelArea.querySelector('[data-close-sheet]')?.addEventListener('click', () => {
       closePanel();
     });
-    panelArea.querySelector('[data-expand-evidence]')?.addEventListener('click', () => {
-      state.expandedEvidence = true;
-      renderPanel();
-    });
+    bindEvidence(panelArea, item);
     bindActivityMediaHandlers(panelArea, item);
     panelArea.querySelector('[data-action-correct]')?.addEventListener('click', () => {
       openCorrect(item);
@@ -3199,7 +3471,6 @@
         item,
         known: { title: item.title || '', description: item.description || '', details: item.details || '' }
       };
-      state.isDirty = false;
       renderForm();
     });
     panelArea.querySelector('[data-action-hide]')?.addEventListener('click', (e) => {
@@ -3258,29 +3529,86 @@
     });
   }
 
-  function panelStepHtml(html) {
-    const top = opensAsSheet() ? '<div class="act-panel-top"><div class="act-panel-grab"></div></div>' : '';
-    return `${top}<div class="act-panel-step">${html}</div>`;
+  // The recordings an activity was found in. They are under its forms too, so
+  // the owner can check one while they write.
+  function evidenceHtml(item) {
+    if (!item.segments?.length) return '';
+    const count = item.segments.length;
+    const shown = state.expandedEvidence ? item.segments : item.segments.slice(0, 4);
+    const openKey = onPhone() ? 'evidence-open-narrow' : 'evidence-open';
+    let eitems = '';
+    shown.forEach(seg => {
+      const key = seg.key || '';
+      const stream = seg.stream || null;
+      const href = stream ? `/app/memories/${state.day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}` : `/app/memories/${state.day}#${encodeURIComponent(key)}`;
+      let parts = [];
+      if (seg.start) parts.push(formatClock(seg.start));
+      if (seg.seconds != null) {
+        const m = Math.max(1, Math.round(seg.seconds / 60));
+        parts.push(activityText('evidence.duration.minutes', activityCount(m)));
+      }
+      let segText = parts.join(' · ');
+      if (item.mixed && seg.stream) {
+        const segStreamWords = window.JournalFormat?.hasStreamLabel?.(seg.stream) ? window.JournalFormat.stream(seg.stream) : seg.stream;
+        if (segStreamWords) segText += ` · ${segStreamWords}`;
+      }
+      // The time opens a look at it here. The link beside it goes there.
+      const when = stream && segText
+        ? `<a class="act-panel-evidence-look" href="${esc(href)}" data-look="moment" data-copy-key="evidence-segment" data-place-part="look:${esc(`${stream}/${key}`)}">${esc(segText)}</a>`
+        : `<span data-copy-key="evidence-segment">${esc(segText)}</span>`;
+      eitems += `<li class="act-panel-evidence-item">${when}<a class="act-panel-evidence-link" href="${esc(href)}" data-copy-key="${openKey}" data-place-part="source:${esc(`${stream || ''}/${key}`)}">${STRINGS[openKey]}</a></li>`;
+    });
+    const showAllBtn = (!state.expandedEvidence && count > 4) ? `<button type="button" class="act-btn" data-copy-key="evidence-show-all" data-expand-evidence>${esc(activityText('evidence.show.all.count', activityCount(count)))}</button>` : '';
+
+    const sourceKind = item.mixed ? 'mixed'
+      : item.stream && item.stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(item.stream) ? 'named' : 'unknown';
+    const timePart = formatClockRange(item.start, item.end, Boolean(item.end));
+    const evidence = [...activityCount(count), ['time_range', timePart]];
+    if (sourceKind === 'named') evidence.push(['stream_name', window.JournalFormat.stream(item.stream)]);
+    const countLine = activityText(`evidence.segments.${sourceKind}`, evidence);
+
+    return `<div class="act-panel-section" data-evidence><h3 class="act-panel-heading" data-copy-key="evidence-heading">${esc(STRINGS['evidence-heading'])}</h3><div class="act-panel-text" data-copy-key="evidence-count">${esc(countLine)}</div><ul class="act-panel-evidence-list">${eitems}</ul>${showAllBtn}</div>`;
+  }
+
+  function bindEvidence(panelArea, item) {
+    const section = panelArea.querySelector('[data-evidence]');
+    if (!section) return;
+    section.querySelector('[data-expand-evidence]')?.addEventListener('click', () => {
+      state.expandedEvidence = true;
+      const { length } = section.querySelectorAll('.act-panel-evidence-link');
+      section.insertAdjacentHTML('afterend', evidenceHtml(item));
+      section.remove();
+      bindEvidence(panelArea, item);
+      panelArea.querySelectorAll('.act-panel-evidence-link')[length]?.focus();
+    });
+  }
+
+  function panelStepHtml(html, item) {
+    return `${opensAsSheet() ? sheetHead() : ''}<div class="act-panel-step" data-place-scroll="form">${html}${evidenceHtml(item)}</div>`;
+  }
+
+  // Said under a field that both the owner and the journal have changed.
+  function journalNowHtml(form, field) {
+    const now = form.journalNow?.[field];
+    return now ? `<p class="act-form-helper" data-copy-key="journal-now">${esc(STRINGS['journal-now'](now))}</p>` : '';
   }
 
   function renderEditForm(panelArea, open) {
-    const { item } = open;
+    const { item, draft } = open;
+    const has = draft || open.known;
     const scopeKey = item && item.source === 'body' ? 'edit-scope-helper-body' : 'edit-scope-helper';
-    let fhtml = `<form class="act-form" data-edit-form><p class="act-form-helper" data-copy-key="${scopeKey}">${esc(STRINGS[scopeKey])}</p><div class="act-form-field"><label class="act-form-label" for="act-edit-title" data-copy-key="label-title">${esc(STRINGS['label-title'])}</label><input type="text" class="act-form-input" id="act-edit-title" name="title" value="${esc(item.title || '')}" required /></div><div class="act-form-field"><label class="act-form-label" for="act-edit-description" data-copy-key="label-description">${esc(STRINGS['label-description'])}</label><textarea class="act-form-textarea" id="act-edit-description" name="description">${esc(item.description || '')}</textarea></div><div class="act-form-field"><label class="act-form-label" for="act-edit-details" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><textarea class="act-form-textarea" id="act-edit-details" name="details" placeholder="${esc(STRINGS['account-hint'])}">${esc(item.details || '')}</textarea></div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="cancel" data-form-cancel>${esc(STRINGS['cancel'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
-    panelArea.innerHTML = panelStepHtml(fhtml);
+    let fhtml = `<form class="act-form" data-edit-form><p class="act-form-helper" data-copy-key="${scopeKey}">${esc(STRINGS[scopeKey])}</p><div class="act-form-field"><label class="act-form-label" for="act-edit-title" data-copy-key="label-title">${esc(STRINGS['label-title'])}</label><input type="text" class="act-form-input" id="act-edit-title" name="title" data-place-part="edit-title" value="${esc(has.title)}" required />${journalNowHtml(open, 'title')}</div><div class="act-form-field"><label class="act-form-label" for="act-edit-description" data-copy-key="label-description">${esc(STRINGS['label-description'])}</label><textarea class="act-form-textarea" id="act-edit-description" name="description" data-place-part="edit-description">${esc(has.description)}</textarea>${journalNowHtml(open, 'description')}</div><div class="act-form-field"><label class="act-form-label" for="act-edit-details" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><textarea class="act-form-textarea" id="act-edit-details" name="details" data-place-part="edit-details" placeholder="${esc(STRINGS['account-hint'])}">${esc(has.details)}</textarea>${journalNowHtml(open, 'details')}</div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="cancel" data-form-cancel>${esc(STRINGS['cancel'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
+    drawPanel(panelArea, panelStepHtml(fhtml, item));
+    bindEvidence(panelArea, item);
 
     const form = panelArea.querySelector('[data-edit-form]');
     const titleInput = form.querySelector('input[name="title"]');
     const descInput = form.querySelector('textarea[name="description"]');
     const detailsInput = form.querySelector('textarea[name="details"]');
-    titleInput.focus();
+    if (!draft) titleInput.focus();
 
     const words = () => ({ title: titleInput.value, description: descInput.value, details: detailsInput.value });
     const changed = () => Object.fromEntries(Object.entries(words()).filter(([field, value]) => value !== open.known[field]));
-
-    form.addEventListener('input', () => {
-      state.isDirty = Object.keys(changed()).length > 0;
-    });
 
     form.querySelector('[data-form-cancel]').addEventListener('click', () => {
       closeForm();
@@ -3314,6 +3642,7 @@
     // Until the answer comes, neither the old words nor the new are known to
     // be the journal's, so the next save sends these fields again.
     Object.keys(patch).forEach((field) => { known[field] = undefined; });
+    form.sent = patch;
     return change(item, recordUrl(item, 'update'), { patch }, {
       kind: 'edit',
       // The words alone could have been the journal's own.
@@ -3332,6 +3661,7 @@
       },
       failed(error) {
         if (error.unsettled !== 'unconfirmed') Object.assign(known, before);
+        form.sent = undefined;
         const key = error.unsettled || 'save-failure';
         errEl.textContent = STRINGS[key];
         errEl.setAttribute('data-copy-key', key);
@@ -3347,11 +3677,14 @@
 
   // The activity as the day on the page has it now.
   function rowOf(item) {
-    return (state.view?.items || []).find(it => itemKey(it) === itemKey(item));
+    const linked = state.linked?.item;
+    return (state.view?.items || []).find(it => itemKey(it) === itemKey(item))
+      || (linked && itemKey(linked) === itemKey(item) ? linked : undefined);
   }
 
   function currentItem() {
-    return (state.view?.items || []).find(selects) || null;
+    const linked = state.linked?.item;
+    return (state.view?.items || []).find(selects) || (linked && selects(linked) ? linked : null);
   }
 
   // Why a hidden activity is hidden, first to last: a body record says the
@@ -3466,7 +3799,7 @@
   // While the journal is still working on an activity, the day is read again
   // until it is done. A form in progress is never redrawn under the owner.
   function followUpdates() {
-    if (!live() || !(state.view?.items || []).some(it => it.updating)) {
+    if (!live() || ![...(state.view?.items || []), state.linked?.item].some(it => it?.updating)) {
       stopPoll();
       return;
     }
@@ -3590,8 +3923,27 @@
     state.correct = { item, known: { details: item.details || '' }, step: 'choose', ticked: new Set(), picking: false, query: '', refusal: null };
     renderForm();
     focusCorrect();
+    readLinesInto(item);
+  }
+
+  // The chooser offers an activity's lines once they are read, and an owner who came
+  // back is where they were among them, or finds them ticked if they went on to
+  // another answer meanwhile. A line that is gone by now isn't ticked.
+  function readLinesInto(item) {
     loadLines(item).then(() => {
-      if (state.correct?.item === item && state.correct.step === 'choose') renderForm();
+      const c = state.correct;
+      if (c?.item !== item) return;
+      const lines = answerableLines(item);
+      const kept = c.toRestore;
+      c.toRestore = null;
+      if (kept) c.ticked = new Set(kept.ticked.filter(key => lines.some(line => line.key === key)));
+      if (c.step !== 'choose') return;
+      if (kept && lines.length) {
+        const { step, picking, query } = kept;
+        Object.assign(c, { step, picking, query });
+        if (picking) showPeople(item);
+      }
+      renderForm();
     });
   }
 
@@ -3631,7 +3983,7 @@
     const play = line.audioUrl
       ? `<button type="button" class="act-line-play" data-line-play="${esc(line.key)}" aria-label="${esc(activityText('line.play.time', [['time', String(line.time ?? '{time}')]]))}" aria-pressed="false" data-copy-key="line-play-at">${window.ConveyIcons ? window.ConveyIcons.svg('volume-2') : ''}</button>`
       : '';
-    return `<li class="act-line"><label class="act-line-pick"><input type="checkbox" data-line-key="${esc(line.key)}"${checked}><span class="act-line-time">${esc(line.time)}</span><span class="act-line-words">${esc(line.words)}</span></label>${play}</li>`;
+    return `<li class="act-line"><label class="act-line-pick"><input type="checkbox" data-line-key="${esc(line.key)}" data-place-part="line:${esc(line.key)}"${checked}><span class="act-line-time">${esc(line.time)}</span><span class="act-line-words">${esc(line.words)}</span></label>${play}</li>`;
   }
 
   function personListHtml() {
@@ -3690,7 +4042,7 @@
     html += `<button type="button" class="act-btn" data-speaker="unknown" data-copy-key="speaker-unknown">${esc(STRINGS['speaker-unknown'])}</button>`;
     html += '</div>';
     if (c.picking) {
-      html += `<div class="act-person-picker"><label class="act-form-label" for="act-person-search" data-copy-key="person-search">${esc(STRINGS['person-search'])}</label><input type="search" class="act-form-input" id="act-person-search" data-person-search value="${esc(c.query)}" autocomplete="off"><ul class="act-person-list" data-person-list>${personListHtml()}</ul></div>`;
+      html += `<div class="act-person-picker"><label class="act-form-label" for="act-person-search" data-copy-key="person-search">${esc(STRINGS['person-search'])}</label><input type="search" class="act-form-input" id="act-person-search" data-place-part="person-search" data-person-search value="${esc(c.query)}" autocomplete="off"><ul class="act-person-list" data-person-list>${personListHtml()}</ul></div>`;
     }
     html += '</div>';
     if (c.refusal) {
@@ -3702,7 +4054,7 @@
   }
 
   function correctAccountHtml(item) {
-    return `<form class="act-form act-correct" data-correct-step="what" data-account-form>${correctHeading('correct-what')}<div class="act-form-field"><label class="act-form-label" for="act-account" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><p class="act-correct-note" id="act-account-hint" data-copy-key="account-hint">${esc(STRINGS['account-hint'])}</p><textarea class="act-form-textarea" id="act-account" name="details" aria-describedby="act-account-hint">${esc(state.correct.draft ?? item.details ?? '')}</textarea></div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="back" data-correct-back>${esc(STRINGS['back'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
+    return `<form class="act-form act-correct" data-correct-step="what" data-account-form>${correctHeading('correct-what')}<div class="act-form-field"><label class="act-form-label" for="act-account" data-copy-key="label-details">${esc(STRINGS['label-details'])}</label><p class="act-correct-note" id="act-account-hint" data-copy-key="account-hint">${esc(STRINGS['account-hint'])}</p><textarea class="act-form-textarea" id="act-account" name="details" data-place-part="account" aria-describedby="act-account-hint">${esc(state.correct.draft ?? item.details ?? '')}</textarea>${journalNowHtml(state.correct, 'details')}</div><div class="act-form-actions"><span class="control-save-error" role="alert" data-copy-key="save-failure" hidden>${esc(STRINGS['save-failure'])}</span><button type="button" class="act-btn" data-copy-key="back" data-correct-back>${esc(STRINGS['back'])}</button><button type="submit" class="act-btn act-btn--primary" data-copy-key="save">${esc(STRINGS['save'])}</button></div></form>`;
   }
 
   function correctPlaybackHtml() {
@@ -3718,7 +4070,8 @@
     else html += correctChooserHtml(item);
     // Redrawing the step the owner is on keeps their place in the sheet.
     const place = panelArea.querySelector(`[data-correct-step="${step}"]`) ? panelArea.querySelector('.act-panel-step').scrollTop : 0;
-    window.Drawer.preserveOpen(panelArea, () => { panelArea.innerHTML = panelStepHtml(html); });
+    window.Drawer.preserveOpen(panelArea, () => drawPanel(panelArea, panelStepHtml(html, item)));
+    bindEvidence(panelArea, item);
     if (place) panelArea.querySelector('.act-panel-step').scrollTop = place;
     const lineOnly = panelArea.querySelector('[data-copy-key="lines-only-body"]');
     if (lineOnly) {
@@ -3730,6 +4083,16 @@
       }));
     }
     bindCorrect(panelArea, item);
+  }
+
+  function showPeople(item) {
+    const c = state.correct;
+    loadPeople().catch(() => {}).then(() => {
+      const list = live() && state.correct === c && document.querySelector('[data-person-list]');
+      if (!list) return;
+      list.innerHTML = personListHtml();
+      bindPersonList(document.querySelector('[data-panel-area]'), item);
+    });
   }
 
   function bindPersonList(panelArea, item) {
@@ -3813,13 +4176,7 @@
         renderForm();
         if (!c.picking) return;
         panelArea.querySelector('[data-person-search]')?.focus();
-        loadPeople().catch(() => {}).then(() => {
-          if (!live() || state.correct !== c) return;
-          const list = state.correct === c && document.querySelector('[data-person-list]');
-          if (!list) return;
-          list.innerHTML = personListHtml();
-          bindPersonList(document.querySelector('[data-panel-area]'), item);
-        });
+        showPeople(item);
       });
     });
     const search = panelArea.querySelector('[data-person-search]');
@@ -3859,6 +4216,7 @@
       .filter(l => c.ticked.has(l.key))
       .map(l => ({ stream: l.stream, segment: l.segment, source: l.source, sentence_id: l.sentence_id }));
     const sent = [...c.ticked];
+    c.sentLines = sent;
     if (control) control.disabled = true;
     const url = recordUrl(item, 'lines');
     const before = Math.max(editsOf(rowOf(item) || item, 'owner_lines'), linesSent.get(url) || 0);
@@ -3870,6 +4228,7 @@
       shown: (row) => editsOf(row, 'owner_lines') > before,
       saved(_, onIt) {
         if (control) control.disabled = false;
+        c.sentLines = undefined;
         if (onIt()) {
           sent.forEach((key) => c.ticked.delete(key));
           if (c.ticked.size) {
@@ -3889,6 +4248,7 @@
       },
       failed(error) {
         if (error.unsettled !== 'unconfirmed' && linesSent.get(url) === before + 1) linesSent.set(url, before);
+        c.sentLines = undefined;
         c.refusal = error.unsettled || LINE_REFUSALS[error.reasonCode] || 'refusal-line-other';
         renderForm();
         focusNext(document.querySelector('[data-panel-area] .act-correct-refusal'));
@@ -4687,20 +5047,24 @@
 
   // From the keyboard, focus goes into the activity it opens, and Escape brings
   // it back. From the mouse it stays on the one that was pressed.
+  // One opened over another takes its place in the history, so closing always
+  // comes back to the list.
   function selectBlock(id, facet, { byKeyboard = false } = {}) {
-    if (state.editing && state.isDirty) {
-      document.querySelector('[data-edit-form] input[name="title"]')?.focus();
-      return;
-    }
+    const swaps = Boolean(state.selectedId);
     if (!justHiddenMatches(id, facet)) {
       state.justHidden = null;
       state.outlineBlock = null;
     }
     state.selectedId = id;
     state.selectedFacet = facet;
+    state.linked = null;
     leaveActivity();
-    const hash = `#${encodeURIComponent(facet)}/${encodeURIComponent(id)}`;
-    historyPush(window.location.pathname + window.location.search + hash);
+    const url = `${window.location.pathname}${window.location.search}#${encodeURIComponent(facet)}/${encodeURIComponent(id)}`;
+    if (swaps) historyReplace(url);
+    else {
+      historyPush(url);
+      openedFromList = true;
+    }
     keepingPlace(document.querySelector('.act-main'), renderMain);
     renderPanel();
     if (opensAsSheet()) {
@@ -4711,23 +5075,25 @@
   }
 
   function closePanel() {
-    if (state.editing && state.isDirty) {
-      document.querySelector('[data-edit-form] input[name="title"]')?.focus();
-      return;
-    }
+    // Over a move that is still out, a step back would only give up the move.
+    const moving = window.solMoves?.current?.();
+    const stepBack = openedFromList && !(moving && !moving.committed);
+    openedFromList = false;
     // Two facets can hold the same activity. An address may name only its id.
     const opened = `[data-id="${cssId(state.selectedId)}"]`
       + (state.selectedFacet ? `[data-facet="${cssId(state.selectedFacet)}"]` : '');
     state.selectedId = null;
     state.selectedFacet = null;
+    state.linked = null;
     leaveActivity();
-    historyPush(window.location.pathname + window.location.search);
+    if (!stepBack) historyReplace(window.location.pathname + window.location.search);
     renderMain();
     renderPanel();
     // On a phone the page behind the sheet can't take focus until the shell has
     // seen the sheet close.
     window.ConveyModalLayer?.reconcile?.({ restore: false });
     document.querySelector(`button.act-block${opened}, button.act-untimed-row${opened}`)?.focus();
+    if (stepBack) window.history.back();
   }
 
   function selectFacet(facet) {
@@ -4815,9 +5181,10 @@
     }
 
     // Scope control
+    window.SolGlance?.listen(document.querySelector('[data-panel-area]'), { signal: ctx.signal });
     ctx.on(document, 'click', (e) => {
       if (e.target.closest('[data-panel-backdrop]')) {
-        closePanel();
+        onceFormMayGo(closePanel);
         return;
       }
       const btn = e.target.closest('[data-scope-btn]');
@@ -4839,14 +5206,14 @@
       // Block click
       const block = e.target.closest('button.act-block');
       if (block) {
-        selectBlock(block.getAttribute('data-id'), block.getAttribute('data-facet'), { byKeyboard: e.detail === 0 });
+        onceFormMayGo(() => selectBlock(block.getAttribute('data-id'), block.getAttribute('data-facet'), { byKeyboard: e.detail === 0 }));
         return;
       }
 
       // Untimed row click
       const urow = e.target.closest('button.act-untimed-row');
       if (urow) {
-        selectBlock(urow.getAttribute('data-id'), urow.getAttribute('data-facet'), { byKeyboard: e.detail === 0 });
+        onceFormMayGo(() => selectBlock(urow.getAttribute('data-id'), urow.getAttribute('data-facet'), { byKeyboard: e.detail === 0 }));
         return;
       }
 
@@ -4867,9 +5234,14 @@
       // they are opening.
       const path = e.composedPath();
       const landedIn = (sel) => path.some((node) => typeof node.matches === 'function' && node.matches(sel));
-      if (opensAsSheet() && state.selectedId && !e.defaultPrevented && !landedIn('[data-panel-area]') && !landedIn('.act-media-viewer') && !landedIn('button.act-block') && !landedIn('.act-untimed-row')) {
-        closePanel();
+      // A dialog above the sheet, such as a question about it, isn't outside it.
+      if (opensAsSheet() && state.selectedId && !e.defaultPrevented && !landedIn('[data-panel-area]') && !landedIn('[aria-modal="true"]') && !landedIn('.act-media-viewer') && !landedIn('button.act-block') && !landedIn('.act-untimed-row')) {
+        onceFormMayGo(closePanel);
       }
+    });
+
+    ctx.on(document, 'focusin', (e) => {
+      if (e.target.closest?.('[data-panel-area] form')) formField = e.target;
     });
 
     // Keydown handling on document
@@ -4925,8 +5297,7 @@
 
       if (e.key === 'Escape' && state.selectedId) {
         e.preventDefault();
-        if (state.correct) closeCorrect();
-        else closePanel();
+        onceFormMayGo(state.correct ? closeCorrect : closePanel);
         return;
       }
     });
@@ -4965,20 +5336,35 @@
     // path, including another day, is the router's.
     ctx.on(window, 'popstate', () => {
       if (pathDay() !== state.day) return;
-      const facet = new URLSearchParams(window.location.search).get('facet') || null;
+      const { facet, selectedFacet, selectedId } = named();
+      const leaves = selectedId !== state.selectedId || selectedFacet !== state.selectedFacet || facetDropsForm(facet);
+      if (leaves && unsavedWork()) {
+        // The address is put back while the question is up. A yes goes again.
+        ctx.confirmLoss({ back: true }).then((may) => {
+          if (!may || !live()) return;
+          dropForm();
+          followStep();
+        });
+        return;
+      }
+      followStep();
+    });
+
+    function followStep() {
+      const { facet } = named();
       if (facet !== state.facet) {
         showFacet(facet, 'pop');
         return;
       }
-      if (state.editing && state.isDirty) {
-        document.querySelector('[data-edit-form] input[name="title"]')?.focus();
-        return;
-      }
+      const wasOpen = Boolean(state.selectedId);
       followAddress();
-      renderMain();
+      // Forward from the list to the activity that was opened from it.
+      openedFromList = Boolean(state.selectedId) && (openedFromList || !wasOpen);
+      findLinked();
+      keepingPlace(document.querySelector('.act-main'), renderMain);
       renderPanel();
       revealLinkedActivity();
-    });
+    }
 
     // Today fills in while the page is away, and a change whose read got no
     // answer is still owed one. The updates being followed read by themselves.
@@ -4998,12 +5384,13 @@
     state.selectedFacet = null;
     state.selectedId = null;
     state.editing = null;
-    state.isDirty = false;
     state.expandedEvidence = false;
     resetMediaUiState();
     state.outlineBlock = null;
     state.fetchSequence = 0;
     state.justHidden = null;
+    state.linked = null;
+    state.leftForm = null;
     state.listboxOpen = false;
     state.correct = null;
     state.openCorrect = false;
@@ -5023,8 +5410,8 @@
     state.view = null;
   }
 
-  // A day step follows the address: the facet stays, the selection is whatever
-  // the address names, and an edit or a correction closes without saving.
+  // A day step follows the address: the facet stays and the selection is whatever
+  // the address names. The owner has been asked about an open form.
   function changeDay(day, next) {
     if (!live()) return;
     dayEpoch += 1;
@@ -5040,6 +5427,8 @@
     resetMediaUiState();
     state.outlineBlock = null;
     state.justHidden = null;
+    state.linked = null;
+    openedFromList = false;
     viewLoadedOnce = false;
     clearShownDay();
     readUrlParams();
@@ -5052,7 +5441,7 @@
   // An address with no day is today's.
   async function needs(route, read) {
     const day = route.day || (window.JournalClock ? window.JournalClock.today() : '');
-    await readView(read, { day, facet: new URLSearchParams(route.search).get('facet') });
+    await readView(read, { day, facet: new URLSearchParams(route.search).get('facet'), includeHidden: Boolean(route.place?.includeHidden) });
   }
 
   function mountActivities(mountCtx) {
@@ -5063,7 +5452,10 @@
     dayScope = window.SolStore.createAbort();
     resetState();
     viewLoadedOnce = false;
+    restoring = Boolean(mountCtx.place);
     behind = false;
+    formField = null;
+    openedFromList = false;
     // An undated address is today's. The replace is synchronous, so the date
     // nav, which reads the path when the mount finishes, sees the day.
     if (!mountCtx.route.day) {
@@ -5090,6 +5482,11 @@
     state.day = parsePathDay();
     readUrlParams();
     state.openCorrect = new URLSearchParams(window.location.search).get('correct') === '1';
+    const { includeHidden = false, allSources = false, form = null } = mountCtx.place || {};
+    state.includeHidden = includeHidden;
+    state.expandedEvidence = allSources;
+    state.keptForm = form;
+    mountCtx.keep({ save: placeToKeep });
     setupEvents();
     showLoading();
     fetchView();
@@ -5098,6 +5495,7 @@
         const day = /^\d{8}$/.test(params?.day || '') ? params.day : (window.JournalClock ? window.JournalClock.today() : '');
         const facet = new URL(move.url, window.location.href).searchParams.get('facet') || null;
         const next = await readView(u => move.read(u), { day, facet, includeHidden: state.includeHidden });
+        // The router asks about unsaved work, and again here if more was typed.
         if (move.commit()) changeDay(day, next);
       }
     };

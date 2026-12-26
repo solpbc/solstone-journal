@@ -1,0 +1,21 @@
+{
+  "description": "Line under a field of a form that the owner left half-typed and came back to, when the journal changed the same words meanwhile.",
+  "context": "Journal window. Line under a field of a form that the owner left half-typed and came back to, when the journal changed the same words meanwhile. The field keeps what the owner typed. The line shows what the journal has in that field now.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "text",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a3e759f84ccaa5e0928039c748978e441443911673ec31b3827135cb2156938c",
+  "max_length": 4000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
