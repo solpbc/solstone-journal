@@ -17,6 +17,38 @@ fn offer(bytes: &[u8]) -> Offered {
 }
 
 #[test]
+fn download_checks_staging_space_before_fetching() {
+    let journal = tempfile::tempdir().unwrap();
+    let offer = offer(b"model");
+    let needed = 512 * 1024 * 1024 + offer.size_bytes();
+    let attempt = |space: Result<u64, i32>| {
+        install_offered(
+            journal.path(),
+            &offer,
+            JobSource::Explicit,
+            &mut |path| {
+                assert_eq!(path, asset_root(journal.path()).join(".fetch"));
+                space.map_err(io::Error::from_raw_os_error)
+            },
+            |_, _| {},
+            &mut |_, destination, _| {
+                assert_eq!(space, Ok(needed));
+                fs::write(destination, b"model").map_err(InstallError::Write)
+            },
+        )
+    };
+    assert!(matches!(
+        attempt(Err(5)),
+        Err(InstallError::Write(error)) if error.raw_os_error() == Some(5)
+    ));
+    assert!(matches!(
+        attempt(Ok(needed - 1)),
+        Err(InstallError::NotEnoughSpace { needed: n, available }) if n == needed && available == needed - 1
+    ));
+    assert!(attempt(Ok(needed)).unwrap().is_some());
+}
+
+#[test]
 fn completed_generation_is_reused_before_disk_check_and_remove_revokes_it() {
     let journal = tempfile::tempdir().unwrap();
     let offer = offer(b"model");

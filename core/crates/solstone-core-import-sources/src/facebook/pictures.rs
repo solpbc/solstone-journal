@@ -16,7 +16,7 @@ use solstone_core_format::content::segment_items::{
     AttachmentInput, AttachmentStateRecord, INPUT_FILE, ITEMS_DIR, PICTURES_FILE, PicturesFile,
     STATE_FILE, SegmentPicture, chat_stream, raw_attachment_filename,
 };
-use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
+use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, available_disk_bytes};
 use zip::ZipArchive;
 use zip::result::ZipError;
 
@@ -330,30 +330,9 @@ fn private_directory(path: &Path) -> io::Result<()> {
 /// Left free after the pictures are copied.
 pub(super) const SPARE_BYTES: u64 = 256 * 1024 * 1024;
 
-#[cfg(unix)]
-pub(super) fn available_bytes(path: &Path) -> io::Result<u64> {
-    let stat = nix::sys::statvfs::statvfs(path).map_err(io::Error::from)?;
-    #[allow(
-        clippy::unnecessary_cast,
-        reason = "fsblkcnt_t is 32-bit on macOS and 64-bit on Linux"
-    )]
-    let blocks = stat.blocks_available() as u64;
-    #[allow(
-        clippy::unnecessary_cast,
-        reason = "the fragment size is c_ulong, which differs by platform"
-    )]
-    let fragment = stat.fragment_size() as u64;
-    Ok(blocks.saturating_mul(fragment))
-}
-
-#[cfg(windows)]
-pub(super) fn available_bytes(path: &Path) -> io::Result<u64> {
-    solstone_core_journal_io::windows_available_disk_bytes(path)
-}
-
 /// Whether the journal's disk can take these pictures.
 pub fn pictures_fit(journal: &Path, bytes: u64) -> io::Result<bool> {
-    Ok(bytes == 0 || available_bytes(journal)? >= bytes.saturating_add(SPARE_BYTES))
+    Ok(bytes == 0 || available_disk_bytes(journal)? >= bytes.saturating_add(SPARE_BYTES))
 }
 
 /// Put the chosen pictures into their private segments below `chronicle`.

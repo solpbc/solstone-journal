@@ -22,7 +22,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_assets::{RuntimeFetchQuery, catalog, mint_runtime_fetch};
 use solstone_core_journal_io::{
     AtomicWriteOptions, DEFAULT_LOCK_POLL_INTERVAL, LockError, LockOptions, atomic_replace,
-    hold_daily_location_admission, hold_lock,
+    available_disk_bytes, hold_daily_location_admission, hold_lock,
 };
 
 use crate::accuracy::{
@@ -192,22 +192,6 @@ fn remove_job(journal: &Path) {
     let _ = fs::remove_file(job_path);
 }
 
-#[cfg(unix)]
-fn available_bytes(path: &Path) -> io::Result<u64> {
-    let stat = nix::sys::statvfs::statvfs(path).map_err(io::Error::from)?;
-    #[allow(
-        clippy::unnecessary_cast,
-        reason = "fsblkcnt_t is 32-bit on macOS and 64-bit on Linux"
-    )]
-    let blocks = stat.blocks_available() as u64;
-    Ok(blocks.saturating_mul(stat.fragment_size()))
-}
-
-#[cfg(windows)]
-fn available_bytes(path: &Path) -> io::Result<u64> {
-    solstone_core_journal_io::windows_available_disk_bytes(path)
-}
-
 fn sha256_file(path: &Path) -> io::Result<String> {
     let mut file = fs::File::open(path)?;
     let mut hasher = Sha256::new();
@@ -328,7 +312,12 @@ pub fn refresh_installed(journal: &Path) -> Result<(), InstallError> {
             })?;
             Ok(())
         };
-    refresh_installed_with_fetch(journal, &offered, &mut available_bytes, &mut prod_fetch)
+    refresh_installed_with_fetch(
+        journal,
+        &offered,
+        &mut available_disk_bytes,
+        &mut prod_fetch,
+    )
 }
 
 pub fn refresh_installed_with_fetch(
@@ -455,7 +444,7 @@ pub fn install_reserved(
         &reservation.offered,
         JobSource::Explicit,
         &reservation.worker,
-        &mut available_bytes,
+        &mut available_disk_bytes,
         &mut progress,
         &mut fetch,
     )?

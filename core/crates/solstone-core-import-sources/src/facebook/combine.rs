@@ -12,12 +12,13 @@ use std::path::Path;
 
 use jiff::{Timestamp, tz::TimeZone};
 use solstone_core_import::held::ENCRYPTED_MESSENGER;
+use solstone_core_journal_io::available_disk_bytes;
 use zip::{CompressionMethod, ZipArchive, ZipWriter, result::ZipError, write::SimpleFileOptions};
 
 use super::archive::{
     Export, MAX_ARCHIVE, MAX_MEMBERS, below_activity, encrypted_folder, holds_records, safe_path,
 };
-use super::pictures::{SPARE_BYTES, available_bytes, elsewhere};
+use super::pictures::{SPARE_BYTES, elsewhere};
 use super::plan::chosen_day;
 use crate::attachment::MAX_FILE_BYTES;
 use crate::chats::Selection;
@@ -165,7 +166,7 @@ pub fn combine(
     }
     // The review reads a copy of its own.
     let folder = to.parent().unwrap_or(to);
-    if available_bytes(folder)? < size.saturating_mul(2).saturating_add(SPARE_BYTES) {
+    if available_disk_bytes(folder)? < size.saturating_mul(2).saturating_add(SPARE_BYTES) {
         return Ok(Err(NotCombined::NoSpace));
     }
 

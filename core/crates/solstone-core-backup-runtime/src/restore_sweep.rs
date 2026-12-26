@@ -402,16 +402,9 @@ pub(crate) fn remove_extras(journal: &Path, report: &Report) -> usize {
 /// Free bytes on the journal's volume, when that can be read.
 #[cfg(not(target_os = "ios"))]
 pub(crate) fn free_bytes(journal: &Path) -> Option<u64> {
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     {
-        let stat = nix::sys::statvfs::statvfs(journal).ok()?;
-        #[allow(clippy::unnecessary_cast)]
-        let blocks = stat.blocks_available() as u64;
-        Some(blocks.saturating_mul(stat.fragment_size() as u64))
-    }
-    #[cfg(windows)]
-    {
-        solstone_core_journal_io::windows_available_disk_bytes(journal).ok()
+        solstone_core_journal_io::available_disk_bytes(journal).ok()
     }
     #[cfg(not(any(unix, windows)))]
     {
@@ -564,6 +557,16 @@ mod tests {
         assert_eq!(remove_extras(root, &plan), 0);
         assert!(!root.join("sub").exists());
         assert_eq!(fs::read(root.join("cache/model")).unwrap(), b"kept");
+    }
+
+    #[cfg(all(feature = "full-tests", any(unix, windows), not(target_os = "ios")))]
+    #[test]
+    fn restore_space_is_unknown_only_when_the_query_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(free_bytes(dir.path()).is_some());
+        let unknown = free_bytes(&dir.path().join("missing"));
+        assert_eq!(unknown, None);
+        assert!(fits(unknown, u64::MAX));
     }
 
     #[test]

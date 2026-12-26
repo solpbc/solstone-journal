@@ -105,6 +105,32 @@ fn members(path: &std::path::Path) -> BTreeMap<String, Vec<u8>> {
         .collect()
 }
 
+#[cfg(feature = "full-tests")]
+#[test]
+fn only_empty_pictures_bypass_an_unreadable_volume() {
+    let root = tempfile::tempdir().unwrap();
+    let missing = root.path().join("missing").join("folder");
+    let expected = solstone_core_journal_io::available_disk_bytes(&missing).unwrap_err();
+    assert_eq!(expected.kind(), std::io::ErrorKind::NotFound);
+    assert!(pictures_fit(&missing, 0).unwrap());
+    let error = pictures_fit(&missing, 1).unwrap_err();
+    assert_eq!(error.raw_os_error(), expected.raw_os_error());
+
+    let one = zipped(&[(POSTS, &words(&[post(T, &[A])]))]);
+    let two = zipped(&[(A, b"picture")]);
+    let to = missing.join("combined.zip");
+    let error = combine(
+        one.path(),
+        two.path(),
+        &to,
+        &BTreeMap::new(),
+        &TimeZone::UTC,
+    )
+    .unwrap_err();
+    assert_eq!(error.raw_os_error(), expected.raw_os_error());
+    assert!(!to.exists());
+}
+
 #[test]
 fn parts_added_in_either_order_give_what_one_zip_would() {
     let posts = words(&[post(T, &[A, B])]);
