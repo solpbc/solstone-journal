@@ -14,6 +14,7 @@ pub struct ScreenOcrLayout {
     pub detector: &'static str,
     pub recognizer: &'static str,
     pub dictionary: &'static str,
+    pub script_classifier: &'static str,
     pub runtime_library: &'static str,
     pub runtime_dependency: Option<&'static str>,
 }
@@ -24,6 +25,7 @@ static LINUX_LAYOUT: ScreenOcrLayout = ScreenOcrLayout {
     detector: "lib/solstone-screen-ocr/models/detector.onnx",
     recognizer: "lib/solstone-screen-ocr/models/recognizer.onnx",
     dictionary: "lib/solstone-screen-ocr/models/dictionary.txt",
+    script_classifier: "lib/solstone-screen-ocr/models/script_classifier.onnx",
     runtime_library: "lib/solstone-screen-ocr/runtime/libonnxruntime.so.1.31.0",
     runtime_dependency: Some("lib/solstone-screen-ocr/runtime/libonnxruntime_providers_shared.so"),
 };
@@ -34,6 +36,7 @@ static MACOS_ARM64_LAYOUT: ScreenOcrLayout = ScreenOcrLayout {
     detector: "lib/solstone-screen-ocr/models/detector.onnx",
     recognizer: "lib/solstone-screen-ocr/models/recognizer.onnx",
     dictionary: "lib/solstone-screen-ocr/models/dictionary.txt",
+    script_classifier: "lib/solstone-screen-ocr/models/script_classifier.onnx",
     runtime_library: "lib/solstone-screen-ocr/runtime/libonnxruntime.1.31.0.dylib",
     runtime_dependency: None,
 };
@@ -44,6 +47,7 @@ static WINDOWS_LAYOUT: ScreenOcrLayout = ScreenOcrLayout {
     detector: "lib/solstone-screen-ocr/models/detector.onnx",
     recognizer: "lib/solstone-screen-ocr/models/recognizer.onnx",
     dictionary: "lib/solstone-screen-ocr/models/dictionary.txt",
+    script_classifier: "lib/solstone-screen-ocr/models/script_classifier.onnx",
     runtime_library: "lib/solstone-native/solstone-screen-ocr-onnxruntime.dll",
     runtime_dependency: Some("lib/solstone-native/onnxruntime_providers_shared.dll"),
 };

@@ -1034,6 +1034,44 @@ mod tests {
             Err(OcrFailure::Unavailable)
         );
     }
+
+    #[test]
+    fn ready_recipe_toml_edit_parses_checked_in_script_classifier_settings() {
+        let recipe_text = include_str!("../../../screen-ocr-helper/recipe.toml");
+        let recipe: ReadyRecipe =
+            toml_edit::de::from_str(recipe_text).expect("toml_edit must parse checked-in recipe");
+        assert_eq!(recipe.schema_version, 1);
+        assert_eq!(recipe.protocol_version, PROTOCOL_VERSION);
+        let settings = recipe
+            .settings
+            .as_object()
+            .expect("settings must serialize as JSON object");
+        assert_eq!(
+            settings.get("script_classifier_input_height"),
+            Some(&serde_json::json!(32))
+        );
+        assert_eq!(
+            settings.get("script_classifier_min_width"),
+            Some(&serde_json::json!(16))
+        );
+        assert_eq!(
+            settings.get("script_classifier_max_width"),
+            Some(&serde_json::json!(1024))
+        );
+        let threshold = settings
+            .get("script_classifier_route_threshold")
+            .and_then(Value::as_f64)
+            .expect("route threshold must be a finite JSON number");
+        assert!(threshold.is_finite() && threshold > 0.0 && threshold <= 1.0);
+        // Verify JSON wire parity against the f32 representation emitted by solstone-screen-ocr-helper.
+        let wire_f32_json: Value =
+            serde_json::from_slice(&serde_json::to_vec(&(threshold as f32)).unwrap()).unwrap();
+        assert_eq!(
+            Some(&wire_f32_json),
+            settings.get("script_classifier_route_threshold"),
+            "toml_edit ReadyRecipe threshold must match helper f32 wire JSON"
+        );
+    }
 }
 
 #[cfg(all(test, feature = "full-tests"))]

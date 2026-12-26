@@ -259,6 +259,7 @@ pub struct CurrentScreenOcrBundle {
     pub detector: CurrentInstalledMember,
     pub recognizer: CurrentInstalledMember,
     pub dictionary: CurrentInstalledMember,
+    pub script_classifier: CurrentInstalledMember,
     pub runtime_library: CurrentInstalledMember,
     pub runtime_dependency: Option<CurrentInstalledMember>,
 }
@@ -343,6 +344,7 @@ pub fn resolve_screen_ocr_bundle_from_executable(
             detector: resolve_win_member(layout.detector)?,
             recognizer: resolve_win_member(layout.recognizer)?,
             dictionary: resolve_win_member(layout.dictionary)?,
+            script_classifier: resolve_win_member(layout.script_classifier)?,
             runtime_library: resolve_win_member(layout.runtime_library)?,
             runtime_dependency: layout
                 .runtime_dependency
@@ -356,6 +358,10 @@ pub fn resolve_screen_ocr_bundle_from_executable(
             detector: resolve_current_member_from_executable(executable, layout.detector)?,
             recognizer: resolve_current_member_from_executable(executable, layout.recognizer)?,
             dictionary: resolve_current_member_from_executable(executable, layout.dictionary)?,
+            script_classifier: resolve_current_member_from_executable(
+                executable,
+                layout.script_classifier,
+            )?,
             runtime_library: resolve_current_member_from_executable(
                 executable,
                 layout.runtime_library,
@@ -1052,6 +1058,11 @@ mod tests {
             "lib/solstone-screen-ocr/models/dictionary.txt",
             b"dictionary\n",
         );
+        write_file(
+            root,
+            "lib/solstone-screen-ocr/models/script_classifier.onnx",
+            b"script-classifier",
+        );
         #[cfg(target_os = "linux")]
         let runtime = "libonnxruntime.so.1.31.0";
         #[cfg(target_os = "macos")]
@@ -1176,6 +1187,10 @@ mod tests {
         assert_eq!(
             bundle.dictionary.relative_path(),
             "lib/solstone-screen-ocr/models/dictionary.txt"
+        );
+        assert_eq!(
+            bundle.script_classifier.relative_path(),
+            "lib/solstone-screen-ocr/models/script_classifier.onnx"
         );
         #[cfg(target_os = "linux")]
         assert_eq!(
@@ -1426,12 +1441,14 @@ mod tests {
         fs::remove_file(models.join("detector.onnx")).unwrap();
         fs::remove_file(models.join("recognizer.onnx")).unwrap();
         fs::remove_file(models.join("dictionary.txt")).unwrap();
+        fs::remove_file(models.join("script_classifier.onnx")).unwrap();
         fs::remove_dir(&models).unwrap();
         let outside = directory.path().join("outside-models");
         fs::create_dir(&outside).unwrap();
         write_file(&outside, "detector.onnx", b"detector");
         write_file(&outside, "recognizer.onnx", b"recognizer");
         write_file(&outside, "dictionary.txt", b"dictionary\n");
+        write_file(&outside, "script_classifier.onnx", b"script-classifier");
         std::os::unix::fs::symlink(&outside, &models).unwrap();
 
         let error = super::resolve_screen_ocr_bundle_from_executable(
@@ -1441,6 +1458,50 @@ mod tests {
         )
         .expect_err("symlink escape from private bundle");
         assert_eq!(error.code, code::UNSAFE_PATH);
+    }
+
+    #[cfg(any(
+        all(target_os = "linux", target_arch = "x86_64"),
+        all(target_os = "linux", target_arch = "aarch64"),
+        all(target_os = "macos", target_arch = "aarch64")
+    ))]
+    #[test]
+    fn current_screen_ocr_resolver_rejects_missing_tampered_or_symlinked_script_classifier() {
+        let dir = scratch();
+        let root = dir.path();
+        let executable = screen_ocr_tree(root, true);
+        seal(root, COMPILED_VERSION, crate::compiled_target());
+        let sc = root.join("lib/solstone-screen-ocr/models/script_classifier.onnx");
+
+        // Same-size tamper
+        fs::write(&sc, b"SCRIPT-CLASSIFIER").unwrap();
+        let changed = super::resolve_screen_ocr_bundle_from_executable(
+            &executable,
+            crate::compiled_target(),
+            cfg!(target_env = "gnu"),
+        )
+        .expect_err("tampered script_classifier.onnx must fail");
+        assert_eq!(changed.code, code::MEMBER_CHANGED);
+
+        // Missing member
+        fs::remove_file(&sc).unwrap();
+        let missing = super::resolve_screen_ocr_bundle_from_executable(
+            &executable,
+            crate::compiled_target(),
+            cfg!(target_env = "gnu"),
+        )
+        .expect_err("missing script_classifier.onnx must fail");
+        assert_eq!(missing.code, code::MEMBER_MISSING);
+
+        // Symlinked member
+        std::os::unix::fs::symlink(root.join("lib/solstone-screen-ocr/recipe.toml"), &sc).unwrap();
+        let symlinked = super::resolve_screen_ocr_bundle_from_executable(
+            &executable,
+            crate::compiled_target(),
+            cfg!(target_env = "gnu"),
+        )
+        .expect_err("symlinked script_classifier.onnx must fail");
+        assert_eq!(symlinked.code, code::UNSAFE_PATH);
     }
 
     #[cfg(all(test, feature = "full-tests", feature = "test-fixture-pin"))]
@@ -1473,6 +1534,7 @@ mod tests {
             write_p(layout.detector, b"fake detector");
             write_p(layout.recognizer, b"fake recognizer");
             write_p(layout.dictionary, b"fake dictionary");
+            write_p(layout.script_classifier, b"fake classifier");
             write_p(layout.runtime_library, b"fake runtime");
             write_p(layout.runtime_dependency.unwrap(), b"fake dependency");
             write_p("bin/solstone-core.exe", b"fake core exe");
@@ -1533,6 +1595,10 @@ mod tests {
             assert_eq!(bundle.recognizer.relative_path(), layout.recognizer);
             assert_eq!(bundle.dictionary.relative_path(), layout.dictionary);
             assert_eq!(
+                bundle.script_classifier.relative_path(),
+                layout.script_classifier
+            );
+            assert_eq!(
                 bundle.runtime_library.relative_path(),
                 layout.runtime_library
             );
@@ -1554,12 +1620,40 @@ mod tests {
             assert_eq!(err.code, code::MEMBER_CHANGED);
             fs::write(root.path().join(layout.recipe), b"fake recipe").unwrap();
 
-            // 3. Missing member
+            // 3. Missing member (detector and script_classifier)
             fs::remove_file(root.path().join(layout.detector)).unwrap();
             let err = super::resolve_screen_ocr_bundle_from_executable(&exe_path, target, false)
                 .expect_err("missing member");
             assert_eq!(err.code, code::MEMBER_MISSING);
             write_p(layout.detector, b"fake detector");
+
+            fs::write(
+                root.path().join(layout.script_classifier),
+                b"FAKE CLASSIFIER",
+            )
+            .unwrap();
+            let err = super::resolve_screen_ocr_bundle_from_executable(&exe_path, target, false)
+                .expect_err("tampered script_classifier");
+            assert_eq!(err.code, code::MEMBER_CHANGED);
+            fs::remove_file(root.path().join(layout.script_classifier)).unwrap();
+            let err = super::resolve_screen_ocr_bundle_from_executable(&exe_path, target, false)
+                .expect_err("missing script_classifier");
+            assert_eq!(err.code, code::MEMBER_MISSING);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::symlink;
+                symlink(
+                    root.path().join(layout.recipe),
+                    root.path().join(layout.script_classifier),
+                )
+                .unwrap();
+                let err =
+                    super::resolve_screen_ocr_bundle_from_executable(&exe_path, target, false)
+                        .expect_err("symlinked script_classifier");
+                assert_eq!(err.code, code::UNSAFE_PATH);
+                fs::remove_file(root.path().join(layout.script_classifier)).unwrap();
+            }
+            write_p(layout.script_classifier, b"fake classifier");
 
             // 4. Invalid signature
             let sig_path = root.path().join(WINDOWS_PAYLOAD_SIGNATURE);

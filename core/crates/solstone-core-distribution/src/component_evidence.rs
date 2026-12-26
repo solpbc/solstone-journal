@@ -725,7 +725,7 @@ fn read_digest_const(path: &Path, const_name: &str) -> Result<String, EvidenceEr
 
 /// The screen OCR bundle's identity on every target: its recipe pins the
 /// models, the dictionary source and the per-target runtime archive, so the
-/// recipe digest names the bundle and the four pinned inputs are its inputs.
+/// recipe digest names the bundle and the five pinned inputs are its inputs.
 fn screen_ocr_identity(target: &str) -> Result<(String, String, Vec<InputRef>), EvidenceError> {
     let recipe_bytes: &[u8] = include_bytes!("../../../screen-ocr-helper/recipe.toml");
     let recipe = crate::screen_ocr::Recipe::load(recipe_bytes).map_err(EvidenceError::new)?;
@@ -756,6 +756,10 @@ fn screen_ocr_identity(target: &str) -> Result<(String, String, Vec<InputRef>), 
         InputRef {
             name: "inference.yml".into(),
             sha256: recipe.models.dictionary.source_sha256.clone(),
+        },
+        InputRef {
+            name: recipe.models.script_classifier.filename.clone(),
+            sha256: recipe.models.script_classifier.sha256.clone(),
         },
     ];
     Ok((ver, src, inputs))
@@ -3023,6 +3027,7 @@ mod tests {
             "linux-aarch64",
             "macos-arm64",
             "windows-x86_64",
+            "windows-aarch64",
         ] {
             let (ver, src, inputs) =
                 bundled_identity(Path::new("."), target, "screen-ocr").unwrap();
@@ -3050,6 +3055,10 @@ mod tests {
                         "inference.yml",
                         recipe.models.dictionary.source_sha256.as_str()
                     ),
+                    (
+                        "script_classifier.onnx",
+                        recipe.models.script_classifier.sha256.as_str()
+                    ),
                 ]
             );
             for (member, expected) in [
@@ -3063,6 +3072,7 @@ mod tests {
                 ("models/detector.onnx", "detector.onnx"),
                 ("models/recognizer.onnx", "recognizer.onnx"),
                 ("models/dictionary.txt", "inference.yml"),
+                ("models/script_classifier.onnx", "script_classifier.onnx"),
             ] {
                 let path = format!("{}/{member}", crate::screen_ocr::BUNDLE_DEST);
                 let input = screen_ocr_member_input(&path, &"0".repeat(64), &inputs);

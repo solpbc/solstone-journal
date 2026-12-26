@@ -6573,9 +6573,9 @@
       ]
     }
   ],
-  "recipe_sha256": "be19a6e5f739e06d3f0483b21446aecd4fa8f192d2be3220b4a77a2cb2bda8f0",
+  "recipe_sha256": "b731ac8294661178b0dd1546aebf52481c6a342920cf42bbbf69f0fd6e2f5259",
   "schema": "solstone.screen-ocr-rust-notices.v1",
-  "source_directions_sha256": "b24e034b6f8d1dbb0bed73736538ae0e34d9f2e93081b75064c722d47cae246c",
+  "source_directions_sha256": "596aa761227a63d6b81fb8a4d77ef98d8be3778135f8ac957e06ad1a844ed90b",
   "target_closures": [
     {
       "filter_platform": "x86_64-unknown-linux-gnu",

@@ -1,0 +1,900 @@
+{
+  "schema": "solstone.ocr-script-classifier-sources.v1",
+  "model_license": "Apache-2.0",
+  "code_license": "AGPL-3.0-only",
+  "architecture": "Trained from scratch (no pretrained third-party base weights): compact depthwise-separable CNN with 4x horizontal stride and 2-head spatial attention pooling (260,363 params, 1,052,232 bytes FP32 ONNX) classifying 32xW line crops into 9 script classes (latin_num, han, ja_kana, ko_hangul, thai, devanagari, telugu, burmese, other).",
+  "font_redistribution": "None. Every font file is pinned by commit, URL, byte size, and SHA-256 in sources.json, downloaded at generation time on the build host, rendered into synthetic training images, and discarded; no font binary is committed to solstone-journal or shipped.",
+  "already_cleared_fonts": {
+    "burmese_and_latin_sources_json": {
+      "Padauk-Bold.ttf": {
+        "bytes": 166020,
+        "license": "OFL-1.1",
+        "sha256": "61aa2f322143229e477a3eeefdc157020ad8f477d9574685f73ecdcbe16fa0b5",
+        "url": "https://github.com/silnrsi/font-padauk/releases/download/v6.000/Padauk-6.000.zip#Padauk-6.000/Padauk-Bold.ttf"
+      },
+      "Padauk-Regular.ttf": {
+        "bytes": 165768,
+        "license": "OFL-1.1",
+        "sha256": "3dd5406194518d903c423fc77822be4e8b6c9e6a75dfacda2eafc1a54e64cade",
+        "url": "https://github.com/silnrsi/font-padauk/releases/download/v6.000/Padauk-6.000.zip#Padauk-6.000/Padauk-Regular.ttf"
+      },
+      "Pyidaungsu-2.5.3_Bold.ttf": {
+        "bytes": 234480,
+        "license": "OFL-1.1",
+        "sha256": "6fd7f1d3f70c5cb9f663d46d7a940e18c2e9247acbed70ac8612239621586d8b",
+        "url": "http://mmunicode.org.mm/downloads/fonts/Pyidaungsu-2.5.3_Bold.ttf"
+      },
+      "Pyidaungsu-2.5.3_Regular.ttf": {
+        "bytes": 189468,
+        "license": "OFL-1.1",
+        "sha256": "df7106c15da76f6a24c10821b43da51f54961f6bc6791fb1fcf21c6c60bb2e10",
+        "url": "http://mmunicode.org.mm/downloads/fonts/Pyidaungsu-2.5.3_Regular.ttf"
+      },
+      "notosans.ttf": {
+        "bytes": 2049096,
+        "license": "OFL-1.1",
+        "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf"
+      },
+      "notosans.txt": {
+        "bytes": 4396,
+        "license": "OFL-1.1",
+        "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosans/OFL.txt"
+      },
+      "notosansmono.ttf": {
+        "bytes": 1708408,
+        "license": "OFL-1.1",
+        "sha256": "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansmono/NotoSansMono%5Bwdth%2Cwght%5D.ttf"
+      },
+      "notosansmono.txt": {
+        "bytes": 4396,
+        "license": "OFL-1.1",
+        "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansmono/OFL.txt"
+      },
+      "notosansmyanmar.ttf": {
+        "bytes": 784832,
+        "license": "OFL-1.1",
+        "sha256": "7abbbfbe2514105d7ce94937aee3feb2ba89b73a256c8b77b5866bd9b83e32ec",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansmyanmar/NotoSansMyanmar%5Bwdth%2Cwght%5D.ttf"
+      },
+      "notosansmyanmar.txt": {
+        "bytes": 4383,
+        "license": "OFL-1.1",
+        "sha256": "246a75859267af7da466823969d2e2b407ed8455ee5f74f4c8d63d8783be9b57",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansmyanmar/OFL.txt"
+      },
+      "notoserifmyanmar.ttf": {
+        "bytes": 260396,
+        "license": "OFL-1.1",
+        "sha256": "f88d1da5a75a8e09ff0b073fe3c861d095a72e94fea3235f09f80e6c5b2c9933",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifmyanmar/NotoSerifMyanmar-Regular.ttf"
+      },
+      "notoserifmyanmar.txt": {
+        "bytes": 4350,
+        "license": "OFL-1.1",
+        "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifmyanmar/OFL.txt"
+      },
+      "padauk.zip": {
+        "bytes": 1492824,
+        "license": "OFL-1.1",
+        "sha256": "4f5fd3e50292d07467cea545cceb326506d6d4efeefcc1204375c0c2a3ebcad9",
+        "url": "https://github.com/silnrsi/font-padauk/releases/download/v6.000/Padauk-6.000.zip"
+      },
+      "tharlon.ttf": {
+        "bytes": 353228,
+        "license": "OFL-1.1",
+        "sha256": "af32cbccd50d8b3eca45d995fc56e6904119791376d991157f4733685221c874",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/tharlon/Tharlon-Regular.ttf"
+      },
+      "tharlon.txt": {
+        "bytes": 4791,
+        "license": "OFL-1.1",
+        "sha256": "59bda6b53e28d388de5eac7bbb8f3e65889dc8489be3d922f95a525354110c0e",
+        "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/tharlon/OFL.txt"
+      }
+    },
+    "dejavu_fonts2_json": {
+      "DejaVuSans.ttf": {
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/f/fonts-dejavu/fonts-dejavu-core_2.37-8_all.deb",
+        "deb": "40049660c194f3b8a2541fc7369efebb10e9f94bdac836a2f38fafedd10fa73a",
+        "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+        "license": "Bitstream Vera, DejaVu changes public domain"
+      },
+      "DejaVuSansMono.ttf": {
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/f/fonts-dejavu/fonts-dejavu-mono_2.37-8_all.deb",
+        "deb": "8a599d6553307db7ecb795d2f0e5a301e03234afc75c7358b0ba43466454c89a",
+        "sha256": "c805f9436dbc268644c1d9584f01a601a653e028e08fd74b9b949f6cf8304d88",
+        "license": "Bitstream Vera, DejaVu changes public domain"
+      }
+    }
+  },
+  "new_fonts_google_fonts_commit": "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9",
+  "new_fonts": [
+    {
+      "family": "notosanskr",
+      "role": "train",
+      "script": "ko_hangul",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanskr/OFL.txt",
+      "ofl_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "ofl_first_line": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+      "files": [
+        {
+          "filename": "NotoSansKR[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf",
+          "bytes": 10414588,
+          "sha256": "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252"
+        }
+      ]
+    },
+    {
+      "family": "notoserifkr",
+      "role": "train",
+      "script": "ko_hangul",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifkr/OFL.txt",
+      "ofl_sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "ofl_first_line": "Copyright 2012 Google Inc. All Rights Reserved.",
+      "files": [
+        {
+          "filename": "NotoSerifKR[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifkr/NotoSerifKR%5Bwght%5D.ttf",
+          "bytes": 23795420,
+          "sha256": "11f8d5de6f1b79195efba3828aaa2ec95c1178f5ae976fb23c8d53250a9938f3"
+        }
+      ]
+    },
+    {
+      "family": "nanumgothic",
+      "role": "train",
+      "script": "ko_hangul",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nanumgothic/OFL.txt",
+      "ofl_sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f",
+      "ofl_first_line": "Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),",
+      "files": [
+        {
+          "filename": "NanumGothic-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nanumgothic/NanumGothic-Regular.ttf",
+          "bytes": 2054744,
+          "sha256": "76f45ef4a6bcff344c837c95a7dcc26e017e38b5846d5ae0cdcb5b86be2e2d31"
+        },
+        {
+          "filename": "NanumGothic-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nanumgothic/NanumGothic-Bold.ttf",
+          "bytes": 2073868,
+          "sha256": "f96298f9fb18e364d2370f4c3ce948ac67a2b61af992d7234bc15c42b033c674"
+        }
+      ]
+    },
+    {
+      "family": "nanummyeongjo",
+      "role": "train",
+      "script": "ko_hangul",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nanummyeongjo/OFL.txt",
+      "ofl_sha256": "8eb1c1019fe7fe6d0b6e7d7bbbba1d9cbdd969d8c5f26455708f6cfb8a77284c",
+      "ofl_first_line": "Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),",
+      "files": [
+        {
+          "filename": "NanumMyeongjo-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nanummyeongjo/NanumMyeongjo-Regular.ttf",
+          "bytes": 3058408,
+          "sha256": "7ed9e8653a8ed04285d51dc343ffea6eb3d9c73afc27383ea8929ee4ffd03205"
+        }
+      ]
+    },
+    {
+      "family": "ibmplexsanskr",
+      "role": "train",
+      "script": "ko_hangul",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexsanskr/OFL.txt",
+      "ofl_sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ofl_first_line": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+      "files": [
+        {
+          "filename": "IBMPlexSansKR-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexsanskr/IBMPlexSansKR-Regular.ttf",
+          "bytes": 2797100,
+          "sha256": "53750379270312368cf7641901f43a98dd892e3d9d5798cf25cdc245c85c71c0"
+        },
+        {
+          "filename": "IBMPlexSansKR-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexsanskr/IBMPlexSansKR-Bold.ttf",
+          "bytes": 2875584,
+          "sha256": "9d82a8be5330f6d7b53121262867b402baca672eb69b852928f06d185d357f7d"
+        }
+      ]
+    },
+    {
+      "family": "gowundodum",
+      "role": "eval_holdout",
+      "script": "ko_hangul",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/gowundodum/OFL.txt",
+      "ofl_sha256": "a7c73f9521cd646bbdfb6684c99a62311bbd7bce11898dc11ef0b3c69eda1aca",
+      "ofl_first_line": "Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum)",
+      "files": [
+        {
+          "filename": "GowunDodum-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/gowundodum/GowunDodum-Regular.ttf",
+          "bytes": 7229088,
+          "sha256": "a6e457933227483a11758fd0947bc74422a106d46f0bf057fdaa5af94a30067d"
+        }
+      ]
+    },
+    {
+      "family": "notosansjp",
+      "role": "train",
+      "script": "ja_kana",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansjp/OFL.txt",
+      "ofl_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "ofl_first_line": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+      "files": [
+        {
+          "filename": "NotoSansJP[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+          "bytes": 9589900,
+          "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f"
+        }
+      ]
+    },
+    {
+      "family": "notoserifjp",
+      "role": "train",
+      "script": "ja_kana",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifjp/OFL.txt",
+      "ofl_sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "ofl_first_line": "Copyright 2012 Google Inc. All Rights Reserved.",
+      "files": [
+        {
+          "filename": "NotoSerifJP[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf",
+          "bytes": 13574352,
+          "sha256": "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc"
+        }
+      ]
+    },
+    {
+      "family": "mplus1p",
+      "role": "train",
+      "script": "ja_kana",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mplus1p/OFL.txt",
+      "ofl_sha256": "da15da6b1496d4de18f97e2ad1b722ef8a1c121149c2c93b2cf7eac6ac27b35c",
+      "ofl_first_line": "Copyright 2016 The M+ Project Authors.",
+      "files": [
+        {
+          "filename": "MPLUS1p-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mplus1p/MPLUS1p-Regular.ttf",
+          "bytes": 1758688,
+          "sha256": "2f294ad496432b1608f070d310e3aa2adcf1de4af429f4901df97ec4bd361ed1"
+        },
+        {
+          "filename": "MPLUS1p-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mplus1p/MPLUS1p-Bold.ttf",
+          "bytes": 1766552,
+          "sha256": "76eb077b0a31ca33ca40238e47da5a17e2786741607cec09678d7d2e5ab1afc1"
+        }
+      ]
+    },
+    {
+      "family": "shipporimincho",
+      "role": "train",
+      "script": "ja_kana",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/shipporimincho/OFL.txt",
+      "ofl_sha256": "41fba056279be5f45ff9a99e44b7b53897b42732f5806d8e666e0ab49ac6bd38",
+      "ofl_first_line": "Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)",
+      "files": [
+        {
+          "filename": "ShipporiMincho-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/shipporimincho/ShipporiMincho-Regular.ttf",
+          "bytes": 8677284,
+          "sha256": "769b5269f0f9bc6534b352c0e6bd856a566e03ff788f107191c2d835863570b2"
+        }
+      ]
+    },
+    {
+      "family": "bizudpgothic",
+      "role": "eval_holdout",
+      "script": "ja_kana",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bizudpgothic/OFL.txt",
+      "ofl_sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc",
+      "ofl_first_line": "Copyright 2022 The BIZ UDGothic Project Authors (https://github.com/googlefonts/morisawa-biz-ud-mincho)",
+      "files": [
+        {
+          "filename": "BIZUDPGothic-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bizudpgothic/BIZUDPGothic-Regular.ttf",
+          "bytes": 4669688,
+          "sha256": "258d7156c165f2ff774b6efee637c22c3b950de0d8a10e501137061bc8085d01"
+        },
+        {
+          "filename": "BIZUDPGothic-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bizudpgothic/BIZUDPGothic-Bold.ttf",
+          "bytes": 4640596,
+          "sha256": "30eba52fc837e8b62c97d4b82e6706583149fb7294e3712dd71a655eaea80a90"
+        }
+      ]
+    },
+    {
+      "family": "notosanssc",
+      "role": "train",
+      "script": "han",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanssc/OFL.txt",
+      "ofl_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "ofl_first_line": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+      "files": [
+        {
+          "filename": "NotoSansSC[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+          "bytes": 17772300,
+          "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+        }
+      ]
+    },
+    {
+      "family": "notoserifsc",
+      "role": "train",
+      "script": "han",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifsc/OFL.txt",
+      "ofl_sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "ofl_first_line": "Copyright 2012 Google Inc. All Rights Reserved.",
+      "files": [
+        {
+          "filename": "NotoSerifSC[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+          "bytes": 25125512,
+          "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9"
+        }
+      ]
+    },
+    {
+      "family": "notosanstc",
+      "role": "train",
+      "script": "han",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanstc/OFL.txt",
+      "ofl_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "ofl_first_line": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+      "files": [
+        {
+          "filename": "NotoSansTC[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+          "bytes": 11941968,
+          "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f"
+        }
+      ]
+    },
+    {
+      "family": "notoseriftc",
+      "role": "train",
+      "script": "han",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoseriftc/OFL.txt",
+      "ofl_sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "ofl_first_line": "Copyright 2012 Google Inc. All Rights Reserved.",
+      "files": [
+        {
+          "filename": "NotoSerifTC[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoseriftc/NotoSerifTC%5Bwght%5D.ttf",
+          "bytes": 16851596,
+          "sha256": "0077e18f57c6908f4a000969880940bdb0dad057c0e8d98b49dc364c3d1b09c6"
+        }
+      ]
+    },
+    {
+      "family": "lxgwwenkaitc",
+      "role": "train",
+      "script": "han",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwwenkaitc/OFL.txt",
+      "ofl_sha256": "4fff27d35db0e22cd81d58da6f20e09f415cf354a3338e3cf1fc0eb9222c7174",
+      "ofl_first_line": "Copyright 2024 The LXGW WenKai Project Authors (https://github.com/lxgw/LxgwWenkaiTC)",
+      "files": [
+        {
+          "filename": "LXGWWenKaiTC-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwwenkaitc/LXGWWenKaiTC-Regular.ttf",
+          "bytes": 13110528,
+          "sha256": "4fcc5aec11cbbf737b0cfab7b63796f7f280087a7a656b2f13342cd5e5318d95"
+        },
+        {
+          "filename": "LXGWWenKaiTC-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf",
+          "bytes": 12881104,
+          "sha256": "5c9feadfd928f3ae3860e7d001ad3d0d0c55b0157fff08cd4d51b51aca677f23"
+        }
+      ]
+    },
+    {
+      "family": "zcoolxiaowei",
+      "role": "eval_holdout",
+      "script": "han",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zcoolxiaowei/OFL.txt",
+      "ofl_sha256": "a094514ca57cf8f9c5e8d8d1adab5d8cd3a377297ff016f9df2c05b3ecd77f0a",
+      "ofl_first_line": "Copyright 2018 The ZCOOL XiaoWei Project Authors (https://github.com/googlefonts/zcool-xiaowei/)",
+      "files": [
+        {
+          "filename": "ZCOOLXiaoWei-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf",
+          "bytes": 6313808,
+          "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1"
+        }
+      ]
+    },
+    {
+      "family": "cactusclassicalserif",
+      "role": "eval_holdout",
+      "script": "han",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/cactusclassicalserif/OFL.txt",
+      "ofl_sha256": "358cbc7066747b8ed6581a771dbccf6397c21db559fdf671e560d7a8a084c5d4",
+      "ofl_first_line": "Copyright 2024 The Caactus Classical Serif Project Authors (https://github.com/MoonlitOwen/CactusSerif)",
+      "files": [
+        {
+          "filename": "CactusClassicalSerif-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/cactusclassicalserif/CactusClassicalSerif-Regular.ttf",
+          "bytes": 28502932,
+          "sha256": "ecbd58961db922392d7fecfafa3681fefaeec0c399b860ab6940ba700f7da055"
+        }
+      ]
+    },
+    {
+      "family": "notosansthai",
+      "role": "train",
+      "script": "thai",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansthai/OFL.txt",
+      "ofl_sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)",
+      "files": [
+        {
+          "filename": "NotoSansThai[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansthai/NotoSansThai%5Bwdth%2Cwght%5D.ttf",
+          "bytes": 218652,
+          "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8"
+        }
+      ]
+    },
+    {
+      "family": "notoserifthai",
+      "role": "train",
+      "script": "thai",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifthai/OFL.txt",
+      "ofl_sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)",
+      "files": [
+        {
+          "filename": "NotoSerifThai[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifthai/NotoSerifThai%5Bwdth%2Cwght%5D.ttf",
+          "bytes": 292188,
+          "sha256": "34a7ad11647c845303aabdde639059806c56b84719e5d2ceb28eb038711bdf53"
+        }
+      ]
+    },
+    {
+      "family": "sarabun",
+      "role": "train",
+      "script": "thai",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/sarabun/OFL.txt",
+      "ofl_sha256": "b26cae1321380296ba8311b632a397d5eac11b47197f9d0aa0b9310f1531ad60",
+      "ofl_first_line": "Copyright 2018 The Sarabun Project Authors (https://github.com/cadsondemak/Sarabun)",
+      "files": [
+        {
+          "filename": "Sarabun-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/sarabun/Sarabun-Regular.ttf",
+          "bytes": 90220,
+          "sha256": "226d4f368fbc0457990ddef2692679badfd2c1a4e89e5ac4d43c10ba7743b2f1"
+        },
+        {
+          "filename": "Sarabun-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/sarabun/Sarabun-Bold.ttf",
+          "bytes": 89804,
+          "sha256": "d38308ca27d067b9a1b79006337c1f9a66c29aa016d96a9d88d3801da7fa83b9"
+        }
+      ]
+    },
+    {
+      "family": "prompt",
+      "role": "train",
+      "script": "thai",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/prompt/OFL.txt",
+      "ofl_sha256": "1d08c63944e639bbfe8a1b81e3c6a63836806c126b3573b9cda0db83fd27ffe9",
+      "ofl_first_line": "Copyright (c) 2015, Cadson Demak (info@cadsondemak.com)",
+      "files": [
+        {
+          "filename": "Prompt-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/prompt/Prompt-Regular.ttf",
+          "bytes": 168932,
+          "sha256": "dbd497803cec3caffbc6b7f599ca6fed8beea0ed7e0ad1e098130c5ebbc4fd42"
+        },
+        {
+          "filename": "Prompt-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/prompt/Prompt-Bold.ttf",
+          "bytes": 178804,
+          "sha256": "02813ca4f93c1df27e271f10fef3db6e34e66751ae1f4a3ed82ae06cb20150ea"
+        }
+      ]
+    },
+    {
+      "family": "ibmplexsansthai",
+      "role": "eval_holdout",
+      "script": "thai",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexsansthai/OFL.txt",
+      "ofl_sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ofl_first_line": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+      "files": [
+        {
+          "filename": "IBMPlexSansThai-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexsansthai/IBMPlexSansThai-Regular.ttf",
+          "bytes": 116004,
+          "sha256": "eee061d1bac39be40f9bb94498898cd1894f5d3d9a2f0ee6cbd48a6bd03d052b"
+        },
+        {
+          "filename": "IBMPlexSansThai-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexsansthai/IBMPlexSansThai-Bold.ttf",
+          "bytes": 116552,
+          "sha256": "f88fbe0a3717c93deddf4b13e50a05c9adcd38f58d675d9d5d0b869961851667"
+        }
+      ]
+    },
+    {
+      "family": "notosansdevanagari",
+      "role": "train",
+      "script": "devanagari",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansdevanagari/OFL.txt",
+      "ofl_sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)",
+      "files": [
+        {
+          "filename": "NotoSansDevanagari[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+          "bytes": 641944,
+          "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e"
+        }
+      ]
+    },
+    {
+      "family": "notoserifdevanagari",
+      "role": "train",
+      "script": "devanagari",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifdevanagari/OFL.txt",
+      "ofl_sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)",
+      "files": [
+        {
+          "filename": "NotoSerifDevanagari[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoserifdevanagari/NotoSerifDevanagari%5Bwdth%2Cwght%5D.ttf",
+          "bytes": 757692,
+          "sha256": "1191e07bfeb062d80e252eb85b0eafdfbda1e350707a2a60628668e8f677dbbb"
+        }
+      ]
+    },
+    {
+      "family": "hind",
+      "role": "train",
+      "script": "devanagari",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/hind/OFL.txt",
+      "ofl_sha256": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f",
+      "ofl_first_line": "Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).",
+      "files": [
+        {
+          "filename": "Hind-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/hind/Hind-Regular.ttf",
+          "bytes": 299532,
+          "sha256": "01de158022f53077b52303e46de3b0ab5fb245222a7ffe25a2a57fdd9e969162"
+        },
+        {
+          "filename": "Hind-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/hind/Hind-Bold.ttf",
+          "bytes": 286604,
+          "sha256": "330c54396bc27628c32e69b88654e41065722182c6f33b936a2a46d72c9d6774"
+        }
+      ]
+    },
+    {
+      "family": "mukta",
+      "role": "eval_holdout",
+      "script": "devanagari",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mukta/OFL.txt",
+      "ofl_sha256": "2ee5e8e47cd7d08f60bb9555f72b25912c9e81b13f5bc9a0551ddf943da6ca98",
+      "ofl_first_line": "Copyright (c) 2014, Girish Dalvi, Ek Type. All rights reserved.",
+      "files": [
+        {
+          "filename": "Mukta-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mukta/Mukta-Regular.ttf",
+          "bytes": 432248,
+          "sha256": "2958e4af564507df2a856164df6f9978dacb03f999a4f34a0c269dc8a4de9688"
+        },
+        {
+          "filename": "Mukta-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mukta/Mukta-Bold.ttf",
+          "bytes": 418416,
+          "sha256": "7d22891cd57507b04af95a67ffaf59b7073b3595a27d1cfbbcefb418de820a12"
+        }
+      ]
+    },
+    {
+      "family": "notosanstelugu",
+      "role": "train",
+      "script": "telugu",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanstelugu/OFL.txt",
+      "ofl_sha256": "481c72a8f1b4f645a7e6b10326be41b2da2c15cb470ff48a07fab773eed00102",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)",
+      "files": [
+        {
+          "filename": "NotoSansTelugu[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanstelugu/NotoSansTelugu%5Bwdth%2Cwght%5D.ttf",
+          "bytes": 888808,
+          "sha256": "e618af7bf999df192ed4f388eba2e563f2b5015034e9cbb317b5bd793bd7334d"
+        }
+      ]
+    },
+    {
+      "family": "notoseriftelugu",
+      "role": "train",
+      "script": "telugu",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoseriftelugu/OFL.txt",
+      "ofl_sha256": "481c72a8f1b4f645a7e6b10326be41b2da2c15cb470ff48a07fab773eed00102",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)",
+      "files": [
+        {
+          "filename": "NotoSerifTelugu[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notoseriftelugu/NotoSerifTelugu%5Bwght%5D.ttf",
+          "bytes": 543100,
+          "sha256": "32210d8d514d9aad43bf927fbd47c7e3066ee6a20c0258678f2ee45915012a26"
+        }
+      ]
+    },
+    {
+      "family": "ramabhadra",
+      "role": "train",
+      "script": "telugu",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ramabhadra/OFL.txt",
+      "ofl_sha256": "0c922e2d65050677c26ae8dc501bc9ad3e0059c4b10df2fc9717d7bdacdfeb6d",
+      "ofl_first_line": "Copyright (c) 2012 Andhra Pradesh Society for Knowledge Networks (fonts.siliconandhra.org). Digitized data copyright (c) 2010-2012 Google Corporation.",
+      "files": [
+        {
+          "filename": "Ramabhadra-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ramabhadra/Ramabhadra-Regular.ttf",
+          "bytes": 733308,
+          "sha256": "68c57789cdf358d70fa7f1fba7f9b93a09541018278dc2fdd98ab82d14a8ffad"
+        }
+      ]
+    },
+    {
+      "family": "tirotelugu",
+      "role": "eval_holdout",
+      "script": "telugu",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/tirotelugu/OFL.txt",
+      "ofl_sha256": "2ed6051706542c5d6d96480318152b17900bb6d4dbadb11d7d5d6464d8b3e0dd",
+      "ofl_first_line": "Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)",
+      "files": [
+        {
+          "filename": "TiroTelugu-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/tirotelugu/TiroTelugu-Regular.ttf",
+          "bytes": 635592,
+          "sha256": "aefd72a31b1a9d726047d3dc34568f0aacc3a5048971f73d3228d4d2a6087240"
+        }
+      ]
+    },
+    {
+      "family": "notosansarabic",
+      "role": "train",
+      "script": "other",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansarabic/OFL.txt",
+      "ofl_sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)",
+      "files": [
+        {
+          "filename": "NotoSansArabic[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+          "bytes": 844676,
+          "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
+        }
+      ]
+    },
+    {
+      "family": "notosanstamil",
+      "role": "train",
+      "script": "other",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanstamil/OFL.txt",
+      "ofl_sha256": "f8ff8ce7d0a81bf8d5e121c635ef027250c531f2fd37d5988b8dd6e45f19d7f1",
+      "ofl_first_line": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil)",
+      "files": [
+        {
+          "filename": "NotoSansTamil[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notosanstamil/NotoSansTamil%5Bwdth%2Cwght%5D.ttf",
+          "bytes": 340668,
+          "sha256": "aa3a9b321f4b0bb2c40203ffbde9af89713227866e0e13f76e5b9eeea727cf88"
+        }
+      ]
+    },
+    {
+      "family": "inter",
+      "role": "train",
+      "script": "latin_num",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/inter/OFL.txt",
+      "ofl_sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "ofl_first_line": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+      "files": [
+        {
+          "filename": "Inter[opsz,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+          "bytes": 876576,
+          "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+        }
+      ]
+    },
+    {
+      "family": "jetbrainsmono",
+      "role": "eval_holdout",
+      "script": "latin_num",
+      "license": "OFL-1.1",
+      "ofl_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/jetbrainsmono/OFL.txt",
+      "ofl_sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "ofl_first_line": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+      "files": [
+        {
+          "filename": "JetBrainsMono[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
+          "bytes": 187208,
+          "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda"
+        }
+      ]
+    }
+  ],
+  "text_corpora": {
+    "fineweb_2": {
+      "repo": "HuggingFaceFW/fineweb-2",
+      "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+      "license": "ODC-By-1.0",
+      "terms_note": "Use of this dataset is also subject to Common Crawl's Terms of Use: https://commoncrawl.org/terms-of-use",
+      "splits_used": "train only (zero test split)",
+      "files": [
+        {
+          "split": "kor_Hang",
+          "path": "data/kor_Hang/train/000_00000.parquet",
+          "bytes": 4844133014,
+          "sha256": "0bb6e638ec00d09a7e62ea2ef60eb31a663edfc1da0a29441d3a6d6a6f79c7ec"
+        },
+        {
+          "split": "jpn_Jpan",
+          "path": "data/jpn_Jpan/train/000_00000.parquet",
+          "bytes": 4844435070,
+          "sha256": "7b049453830d0e91806744d1860d094be533ad43864cd1e6e076c21b95e25e74"
+        },
+        {
+          "split": "cmn_Hani",
+          "path": "data/cmn_Hani/train/000_00000.parquet",
+          "bytes": 4841624662,
+          "sha256": "3e43fefabc3ee500f9874655ece1776f96b81568cf33e0a6376835425ce42598"
+        },
+        {
+          "split": "tha_Thai",
+          "path": "data/tha_Thai/train/000_00000.parquet",
+          "bytes": 4839852338,
+          "sha256": "1a94196039e02f24fb666cc1c7c9172e758dac5696970d79222f108398683278"
+        },
+        {
+          "split": "hin_Deva",
+          "path": "data/hin_Deva/train/000_00000.parquet",
+          "bytes": 4841503429,
+          "sha256": "071a6d4cc4b5a21fed9531b2de1bdc8b4be16d38fc35dde41f73b0bd7263adad"
+        },
+        {
+          "split": "tel_Telu",
+          "path": "data/tel_Telu/train/000_00000.parquet",
+          "bytes": 3950350913,
+          "sha256": "3a5174294035125d86a354ab8853b667daca3d99800fcab4a4d882958604288e"
+        },
+        {
+          "split": "mya_Mymr",
+          "path": "data/mya_Mymr/train/000_00000.parquet",
+          "bytes": 3111606360,
+          "sha256": "d7d8182c4fed89e2a81e69a2c6ef5e6083c9ff3df48c276cd87934b41a6089a0"
+        },
+        {
+          "split": "arb_Arab",
+          "path": "data/arb_Arab/train/000_00000.parquet",
+          "bytes": 4843246685,
+          "sha256": "814460aa1fab3ed2c98f0a64674aab5023b4bf9df25480dfbcc04e51513a0583"
+        },
+        {
+          "split": "rus_Cyrl",
+          "path": "data/rus_Cyrl/train/000_00000.parquet",
+          "bytes": 4841277045,
+          "sha256": "e494fc2cb77cba7e0949c4dc18d5d1b69801bc40b45e9174b2ee499083c0e984"
+        },
+        {
+          "split": "tam_Taml",
+          "path": "data/tam_Taml/train/000_00000.parquet",
+          "bytes": 4839351972,
+          "sha256": "6f3ffaf159af7d80a0a5b248a772dd7beffce266c682b509be7baead0cd676cd"
+        },
+        {
+          "split": "ell_Grek",
+          "path": "data/ell_Grek/train/000_00000.parquet",
+          "bytes": 4843310099,
+          "sha256": "fd06fee8d51cd6f8b80dacec2ea83554910e4915e2050ea6f52408896fda9b29"
+        },
+        {
+          "split": "spa_Latn",
+          "path": "data/spa_Latn/train/000_00000.parquet",
+          "bytes": 4846280144,
+          "sha256": "853db37f15839b6c828c5b62eb108521a8f8a88ff1a37a3da5f2518ef9305426"
+        },
+        {
+          "split": "fra_Latn",
+          "path": "data/fra_Latn/train/000_00000.parquet",
+          "bytes": 4845859492,
+          "sha256": "2f3d6e51bc3c7ef70438f506ae32d90eb7051ba8513eba4ace437cbe5a502eff"
+        },
+        {
+          "split": "deu_Latn",
+          "path": "data/deu_Latn/train/000_00000.parquet",
+          "bytes": 4845556135,
+          "sha256": "3044853802c8e8eefdd799abb4f4480d62af8aa90989611e0ed7bb205822af42"
+        },
+        {
+          "split": "ind_Latn",
+          "path": "data/ind_Latn/train/000_00000.parquet",
+          "bytes": 4845913669,
+          "sha256": "6ec9d95b1e8400cc7d78b72786223f3faabd09c5e57785a9ad6c9a8381175774"
+        }
+      ]
+    },
+    "alt": {
+      "repo": "mutiyama/alt",
+      "revision": "afbd92e198bbcf17f660e03076fd2938f5a4bbb2",
+      "license": "CC-BY-4.0",
+      "creator": "NICT (Asian Language Treebank)",
+      "splits_used": "train only (zero test split)",
+      "files": [
+        {
+          "split": "alt-parallel",
+          "path": "alt-parallel/train-00000-of-00001.parquet",
+          "languages_used": [
+            "en",
+            "ja",
+            "my"
+          ],
+          "column": "translation.{en,ja,my}",
+          "bytes": 31211167,
+          "sha256": "e2d95c41b90c0fe94226f9b424e63f476b6027015df4beba3e5d7e19092a3a44"
+        }
+      ],
+      "notes": "Plain-text parallel sentences from translation.{en,ja,my} (train split only). Attribution to NICT (Asian Language Treebank, CC BY 4.0) included in NOTICE and MODEL_CARD.md."
+    },
+    "synthetic_code_and_ui": {
+      "description": "Procedural ASCII tokens (random alphanumeric identifiers, dates, times, numbers, semver, hex, file paths, punctuation, and simple divider shapes) generated in generate.py, combined with words drawn from the same split's mutiyama/alt (translation.en) and FineWeb-2 pools. No external model output and no text we generated with a language model.",
+      "license": "AGPL-3.0-only (generator code in solstone-journal)"
+    }
+  }
+}

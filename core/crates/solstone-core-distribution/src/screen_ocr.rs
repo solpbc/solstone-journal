@@ -60,6 +60,7 @@ pub struct Models {
     pub detector: Model,
     pub recognizer: Model,
     pub dictionary: Dictionary,
+    pub script_classifier: RepoModel,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -68,6 +69,16 @@ pub struct Model {
     pub filename: String,
     pub url: String,
     pub sha256: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RepoModel {
+    pub filename: String,
+    pub repo_path: String,
+    pub sha256: String,
+    pub output_name: String,
+    pub classes: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -341,6 +352,7 @@ impl Recipe {
         if recipe.schema_version != 1 || recipe.protocol_version != 1 {
             return Err("unsupported screen OCR recipe schema".into());
         }
+        validate_repo_model(&recipe.models.script_classifier)?;
         for spec in TARGETS {
             let archive = recipe
                 .runtime_archive(spec.id)
@@ -362,6 +374,62 @@ impl Recipe {
             _ => None,
         }
     }
+}
+
+fn validate_repo_model(model: &RepoModel) -> Result<(), String> {
+    if model.filename != "script_classifier.onnx" {
+        return Err(format!(
+            "unsupported script classifier filename {:?}",
+            model.filename
+        ));
+    }
+    if !model.repo_path.starts_with("core/screen-ocr-helper/")
+        || model.repo_path.contains('\\')
+        || model.repo_path.contains('\0')
+        || model.repo_path.contains(':')
+        || model
+            .repo_path
+            .split('/')
+            .any(|seg| seg.is_empty() || matches!(seg, "." | ".."))
+    {
+        return Err(format!(
+            "unsafe script classifier repo_path {:?}",
+            model.repo_path
+        ));
+    }
+    if model.sha256.len() != 64
+        || !model
+            .sha256
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    {
+        return Err(format!(
+            "invalid script classifier sha256 {:?}",
+            model.sha256
+        ));
+    }
+    if model.output_name != "probs" {
+        return Err(format!(
+            "unsupported script classifier output_name {:?}",
+            model.output_name
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    if model.classes.len() != 9
+        || model
+            .classes
+            .iter()
+            .any(|name| name.is_empty() || !seen.insert(name.as_str()))
+    {
+        return Err("script classifier classes must declare 9 unique non-empty labels".into());
+    }
+    Ok(())
+}
+
+fn join_repo_relative(repo: &Path, relative: &str) -> PathBuf {
+    relative
+        .split('/')
+        .fold(repo.to_path_buf(), |path, seg| path.join(seg))
 }
 
 pub fn verify_oar_revision(recipe_bytes: &[u8], helper_lock: &[u8]) -> Result<(), String> {
@@ -540,6 +608,7 @@ pub fn stage_bundle(
     detector: &[u8],
     recognizer: &[u8],
     dictionary_yaml: &[u8],
+    script_classifier: &[u8],
     wheel: &[u8],
     helper_manifest: &[u8],
     helper_lock: &[u8],
@@ -561,6 +630,7 @@ pub fn stage_bundle(
     if sha256_hex(detector) != recipe.models.detector.sha256
         || sha256_hex(recognizer) != recipe.models.recognizer.sha256
         || sha256_hex(dictionary_yaml) != recipe.models.dictionary.source_sha256
+        || sha256_hex(script_classifier) != recipe.models.script_classifier.sha256
     {
         return Err("screen OCR model or dictionary source digest mismatch".into());
     }
@@ -638,6 +708,12 @@ pub fn stage_bundle(
         file(bundle_dest, "models/detector.onnx", 0o644, detector),
         file(bundle_dest, "models/recognizer.onnx", 0o644, recognizer),
         file(bundle_dest, "models/dictionary.txt", 0o644, &dictionary),
+        file(
+            bundle_dest,
+            "models/script_classifier.onnx",
+            0o644,
+            script_classifier,
+        ),
         file_at(layout.runtime_library, 0o755, runtime),
         file(bundle_dest, "runtime/LICENSE", 0o644, license),
         file(
@@ -702,6 +778,8 @@ pub fn stage_bundle(
         "dictionary_source_url": recipe.models.dictionary.source_url,
         "dictionary_source_sha256": sha256_hex(dictionary_yaml),
         "dictionary_sha256": sha256_hex(&dictionary),
+        "script_classifier_repo_path": recipe.models.script_classifier.repo_path,
+        "script_classifier_sha256": sha256_hex(script_classifier),
         "runtime_archive_url": archive.url,
         "runtime_archive_filename": archive.filename,
         "runtime_archive_sha256": sha256_hex(wheel),
@@ -782,6 +860,7 @@ pub fn exact_staged_dests(target: &str) -> Result<BTreeSet<String>, String> {
     dests.insert(layout.detector.to_owned());
     dests.insert(layout.recognizer.to_owned());
     dests.insert(layout.dictionary.to_owned());
+    dests.insert(layout.script_classifier.to_owned());
     dests.insert(layout.runtime_library.to_owned());
     if let Some(dep) = layout.runtime_dependency {
         dests.insert(dep.to_owned());
@@ -831,6 +910,11 @@ pub fn prepare_with_helper_bytes(
         fs::read(cache.join(RECOGNIZER)).map_err(|_| "screen OCR recognizer missing")?;
     let dictionary = fs::read(cache.join(DICTIONARY_SOURCE))
         .map_err(|_| "screen OCR dictionary source missing")?;
+    let script_classifier = fs::read(join_repo_relative(
+        repo,
+        &recipe.models.script_classifier.repo_path,
+    ))
+    .map_err(|_| "screen OCR script classifier missing")?;
     let wheel = fs::read(cache.join(&archive.filename))
         .map_err(|_| "screen OCR runtime archive missing")?;
     let helper_lock =
@@ -857,6 +941,7 @@ pub fn prepare_with_helper_bytes(
         &detector,
         &recognizer,
         &dictionary,
+        &script_classifier,
         &wheel,
         &helper_manifest,
         &helper_lock,
@@ -1034,6 +1119,7 @@ mod tests {
         detector: Vec<u8>,
         recognizer: Vec<u8>,
         dictionary_yaml: Vec<u8>,
+        script_classifier: Vec<u8>,
         wheel: Vec<u8>,
         helper_manifest: Vec<u8>,
         helper_lock: Vec<u8>,
@@ -1065,6 +1151,7 @@ mod tests {
         let recognizer = b"fixture recognizer model".to_vec();
         let dictionary_yaml = b"PostProcess:\n  character_dict:\n    - A\n    - B\n".to_vec();
         let dictionary = materialize_dictionary(&dictionary_yaml).unwrap();
+        let script_classifier = b"fixture script classifier model".to_vec();
         let mut wheel_members = vec![
             (spec.runtime_member, runtime),
             ("onnxruntime/LICENSE", b"ORT license".as_slice()),
@@ -1113,11 +1200,13 @@ mod tests {
              [models.detector]\nfilename = \"detector.onnx\"\nurl = \"https://example.invalid/detector\"\nsha256 = \"{}\"\n\
              [models.recognizer]\nfilename = \"recognizer.onnx\"\nurl = \"https://example.invalid/recognizer\"\nsha256 = \"{}\"\n\
              [models.dictionary]\nfilename = \"dictionary.txt\"\nsource_url = \"https://example.invalid/dictionary\"\nsource_sha256 = \"{}\"\nmaterialized_entries = 2\nmaterialized_final_newline = true\nmaterialized_sha256 = \"{}\"\n\
+             [models.script_classifier]\nfilename = \"script_classifier.onnx\"\nrepo_path = \"core/screen-ocr-helper/models/script_classifier.onnx\"\nsha256 = \"{}\"\noutput_name = \"probs\"\nclasses = [\"latin_num\", \"han\", \"ja_kana\", \"ko_hangul\", \"thai\", \"devanagari\", \"telugu\", \"burmese\", \"other\"]\n\
              [runtime]\nversion = \"1.31.0\"\nlinux_max_glibc = \"2.34\"\nlinux_build_lane = \"GNU Zig\"\n{}",
             sha256_hex(&detector),
             sha256_hex(&recognizer),
             sha256_hex(&dictionary_yaml),
             sha256_hex(&dictionary),
+            sha256_hex(&script_classifier),
             archives,
         )
         .into_bytes();
@@ -1142,6 +1231,7 @@ mod tests {
             detector,
             recognizer,
             dictionary_yaml,
+            script_classifier,
             wheel,
             helper_manifest,
             helper_lock,
@@ -1161,6 +1251,7 @@ mod tests {
             &fixture.detector,
             &fixture.recognizer,
             &fixture.dictionary_yaml,
+            &fixture.script_classifier,
             &fixture.wheel,
             &fixture.helper_manifest,
             &fixture.helper_lock,
@@ -1345,6 +1436,11 @@ mod tests {
                 value["runtime_dependency_sha256"],
                 sha256_hex(b"fixture CPU provider dependency")
             );
+            assert_eq!(
+                value["script_classifier_sha256"],
+                sha256_hex(&fixture.script_classifier)
+            );
+            assert!(paths.contains(&"lib/solstone-screen-ocr/models/script_classifier.onnx"));
         }
     }
 
@@ -1376,6 +1472,7 @@ mod tests {
                 &base_fixture.detector,
                 &base_fixture.recognizer,
                 &base_fixture.dictionary_yaml,
+                &base_fixture.script_classifier,
                 &base_fixture.wheel,
                 &base_fixture.helper_manifest,
                 &base_fixture.helper_lock,
@@ -1393,6 +1490,10 @@ mod tests {
         let mut wrong_model = fixture("linux-x86_64", true, true);
         wrong_model.detector = b"wrong detector".to_vec();
         assert!(stage_fixture("linux-x86_64", &wrong_model).is_err());
+
+        let mut wrong_classifier = fixture("linux-x86_64", true, true);
+        wrong_classifier.script_classifier = b"wrong classifier".to_vec();
+        assert!(stage_fixture("linux-x86_64", &wrong_classifier).is_err());
 
         let missing_dependency = fixture("linux-x86_64", false, true);
         assert!(
@@ -1481,6 +1582,7 @@ mod tests {
             assert!(dests.contains(layout.detector));
             assert!(dests.contains(layout.recognizer));
             assert!(dests.contains(layout.dictionary));
+            assert!(dests.contains(layout.script_classifier));
             assert!(dests.contains(layout.runtime_library));
             if let Some(dep) = layout.runtime_dependency {
                 assert!(dests.contains(dep));
@@ -1680,5 +1782,79 @@ mod tests {
         })
         .expect_err("tampered Apache-2.0.txt must fail");
         assert!(license_err.contains("Apache-2.0.txt"), "{license_err}");
+    }
+
+    #[test]
+    fn script_classifier_recipe_validation_rejects_path_escape_and_bad_digest() {
+        let base = String::from_utf8(fixture("linux-x86_64", true, true).recipe).unwrap();
+        for bad_path in [
+            "/etc/passwd",
+            "core/screen-ocr-helper/../models/script_classifier.onnx",
+            "core/models/assets/script_classifier.onnx",
+            // Escaped TOML backslash inside the allowed prefix so validation reaches contains('\\').
+            "core/screen-ocr-helper/models\\\\script_classifier.onnx",
+        ] {
+            let mutated = base.replace(
+                "core/screen-ocr-helper/models/script_classifier.onnx",
+                bad_path,
+            );
+            let err = Recipe::load(mutated.as_bytes())
+                .expect_err(&format!("must reject unsafe repo_path {bad_path:?}"));
+            assert!(
+                err.contains("unsafe script classifier repo_path"),
+                "expected repo_path rejection for {bad_path:?}, got: {err}"
+            );
+        }
+
+        let sc_sha = sha256_hex(b"fixture script classifier model");
+        for (label, bad_sha) in [
+            ("uppercase", sc_sha.to_ascii_uppercase()),
+            ("short", sc_sha[..63].to_owned()),
+        ] {
+            let mutated = base.replace(&sc_sha, &bad_sha);
+            let err =
+                Recipe::load(mutated.as_bytes()).expect_err(&format!("must reject {label} sha256"));
+            assert!(
+                err.contains("invalid script classifier sha256"),
+                "expected digest rejection for {label} sha256, got: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn committed_script_classifier_and_licenses_match_recipe_and_canonical_apache() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .unwrap();
+        let recipe = Recipe::load(&fs::read(repo.join(RECIPE)).unwrap()).unwrap();
+        let model_bytes = fs::read(join_repo_relative(
+            repo,
+            &recipe.models.script_classifier.repo_path,
+        ))
+        .expect("committed script_classifier.onnx must exist");
+        assert_eq!(
+            sha256_hex(&model_bytes),
+            recipe.models.script_classifier.sha256,
+            "committed script_classifier.onnx sha256 disagrees with recipe.toml"
+        );
+
+        let helper_notice = fs::read_to_string(repo.join("core/screen-ocr-helper/NOTICE")).unwrap();
+        assert!(
+            helper_notice.contains(&recipe.models.script_classifier.sha256),
+            "core/screen-ocr-helper/NOTICE must pin script_classifier.onnx sha256"
+        );
+
+        let canonical_apache = fs::read(repo.join("licenses/Apache-2.0.txt")).unwrap();
+        assert_eq!(
+            fs::read(repo.join("core/screen-ocr-helper/LICENSE-APACHE")).unwrap(),
+            canonical_apache,
+            "core/screen-ocr-helper/LICENSE-APACHE must match licenses/Apache-2.0.txt"
+        );
+        assert_eq!(
+            fs::read(repo.join("core/screen-ocr-helper/script-classifier/LICENSE")).unwrap(),
+            canonical_apache,
+            "script-classifier/LICENSE must match licenses/Apache-2.0.txt"
+        );
     }
 }

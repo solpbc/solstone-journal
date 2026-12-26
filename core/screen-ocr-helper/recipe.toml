@@ -25,6 +25,10 @@ detector_limit_side_len = 1920
 detector_limit_type = "max"
 detector_max_side_len = 4096
 recognizer_score_threshold = 0.0
+script_classifier_input_height = 32
+script_classifier_min_width = 16
+script_classifier_max_width = 1024
+script_classifier_route_threshold = 0.6
 
 [limits]
 max_header_bytes = 4096
@@ -55,6 +59,13 @@ source_sha256 = "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea
 materialized_entries = 6904
 materialized_final_newline = true
 materialized_sha256 = "c5cbe34ef40c29c4df07ed012bf96569cb69a2d2a01a07027e9f13cb832bd9cd"
+
+[models.script_classifier]
+filename = "script_classifier.onnx"
+repo_path = "core/screen-ocr-helper/models/script_classifier.onnx"
+sha256 = "db33b4b47be6558385451d48e233c97cd351d48dc3c390ced126cee9e6504acd"
+output_name = "probs"
+classes = ["latin_num", "han", "ja_kana", "ko_hangul", "thai", "devanagari", "telugu", "burmese", "other"]
 
 [runtime]
 version = "1.31.0"

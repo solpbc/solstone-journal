@@ -58,9 +58,15 @@ Update those pins and run `make screen-ocr-rust-notices` before staging.
 
 Detector, recognizer, and dictionary source revisions, exact URLs, hashes,
 dictionary materialization, CPU settings, and framing limits are pinned in
-`recipe.toml`. The helper source is AGPL-3.0-only. OAR and the PP-OCR model and
-dictionary retain their separate Apache-2.0 notices and attribution in
-`NOTICE` and `LICENSE-APACHE`.
+`recipe.toml`. Desktop builds also stage the in-repo OCR line-script classifier
+at `models/script_classifier.onnx`, whose training and generation code, source
+manifest, model card, and license live in `script-classifier/`. The helper
+source and classifier scripts (`script-classifier/generate.py` and
+`script-classifier/train.py`) are AGPL-3.0-only. OAR, the PP-OCR model and
+dictionary, and the line-script classifier weights (`models/script_classifier.onnx`),
+model card, and source manifest retain their separate Apache-2.0 notices and
+attribution in `NOTICE`, `LICENSE-APACHE`, `script-classifier/NOTICE`, and
+`script-classifier/LICENSE`.
 
 For a native host build, from the repository root:
 
@@ -75,5 +81,7 @@ The pinned runtime's corresponding source includes its build scripts and
 instructions at [ONNX Runtime source](https://github.com/microsoft/onnxruntime/tree/402979ac1bef89dcd55add41eaa7277c407599eb).
 The exact Eigen source is available at [Eigen source](https://gitlab.com/libeigen/eigen/-/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33).
 Runtime dependency notices are shipped in full, and Rust dependency versions,
-checksums, source locations and notices are shipped in
-`screen-ocr-rust-sources.json` and `screen-ocr-rust-NOTICES.txt`.
+checksums, source locations and notices are tracked in
+`core/distribution/screen-ocr-rust-sources.json` and
+`core/distribution/screen-ocr-rust-NOTICES.txt` (shipped in the staged bundle
+as `provenance/rust-sources.json` and `licenses/rust-NOTICES.txt`).

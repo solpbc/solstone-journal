@@ -713,7 +713,10 @@ mod tests {
                 .unwrap();
 
         let exact_dests = crate::screen_ocr::exact_staged_dests(WINDOWS_PAYLOAD_TARGET).unwrap();
-        assert_eq!(exact_dests.len(), 15);
+        let layout =
+            solstone_core_installed_payload::screen_ocr_layout(WINDOWS_PAYLOAD_TARGET).unwrap();
+        assert_eq!(exact_dests.len(), 16);
+        assert!(exact_dests.contains(layout.script_classifier));
         let files = exact_dests
             .iter()
             .map(|dest| crate::screen_ocr::StagedFile {

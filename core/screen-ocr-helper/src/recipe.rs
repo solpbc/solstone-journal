@@ -46,6 +46,10 @@ pub struct Settings {
     pub detector_limit_type: String,
     pub detector_max_side_len: u32,
     pub recognizer_score_threshold: f32,
+    pub script_classifier_input_height: u32,
+    pub script_classifier_min_width: u32,
+    pub script_classifier_max_width: u32,
+    pub script_classifier_route_threshold: f32,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -69,6 +73,7 @@ pub struct Models {
     pub detector: ModelAsset,
     pub recognizer: ModelAsset,
     pub dictionary: DictionaryAsset,
+    pub script_classifier: RepoModelAsset,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -77,6 +82,16 @@ pub struct ModelAsset {
     pub filename: String,
     pub url: String,
     pub sha256: String,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RepoModelAsset {
+    pub filename: String,
+    pub repo_path: String,
+    pub sha256: String,
+    pub output_name: String,
+    pub classes: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -158,6 +173,20 @@ mod tests {
         assert_eq!(recipe.settings.detector_limit_type, "max");
         assert_eq!(recipe.settings.detector_max_side_len, 4096);
         assert_eq!(recipe.settings.recognizer_score_threshold, 0.0);
+        assert!(recipe.settings.script_classifier_input_height > 0);
+        assert!(recipe.settings.script_classifier_min_width > 0);
+        assert!(
+            recipe.settings.script_classifier_min_width
+                <= recipe.settings.script_classifier_max_width
+        );
+        assert!(
+            recipe
+                .settings
+                .script_classifier_route_threshold
+                .is_finite()
+                && recipe.settings.script_classifier_route_threshold > 0.0
+                && recipe.settings.script_classifier_route_threshold <= 1.0
+        );
 
         assert_eq!(recipe.limits.max_header_bytes, 4096);
         assert_eq!(recipe.limits.max_png_bytes, 32 * 1024 * 1024);
@@ -204,6 +233,32 @@ mod tests {
             "c5cbe34ef40c29c4df07ed012bf96569cb69a2d2a01a07027e9f13cb832bd9cd"
         );
 
+        let sc = &recipe.models.script_classifier;
+        assert_eq!(sc.filename, "script_classifier.onnx");
+        assert!(sc.repo_path.starts_with("core/screen-ocr-helper/"));
+        assert!(!sc.repo_path.contains("..") && !sc.repo_path.contains('\\'));
+        assert_eq!(sc.sha256.len(), 64);
+        assert!(
+            sc.sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        );
+        assert_eq!(sc.output_name, "probs");
+        assert_eq!(
+            sc.classes,
+            [
+                "latin_num",
+                "han",
+                "ja_kana",
+                "ko_hangul",
+                "thai",
+                "devanagari",
+                "telugu",
+                "burmese",
+                "other",
+            ]
+        );
+
         assert_eq!(recipe.runtime.version, "1.31.0");
         assert_eq!(recipe.runtime.linux_max_glibc, "2.34");
         assert_eq!(recipe.runtime.linux_build_lane, "GNU Zig");
@@ -239,5 +294,166 @@ mod tests {
             assert!(archive.filename.ends_with(".zip"));
             assert_eq!(archive.sha256.len(), 64);
         }
+    }
+
+    #[test]
+    fn recipe_settings_json_serialization_matches_raw_toml_numbers() {
+        let recipe = Recipe::load().expect("recipe should parse");
+        let raw: toml::Value = toml::from_str(RECIPE_TOML).expect("parse raw recipe toml");
+        let raw_settings_json =
+            serde_json::to_value(raw.get("settings").expect("settings table")).unwrap();
+        // Match the actual wire path: helper emits JSON bytes with serde_json::to_vec
+        // (ryu shortest f32 representation) and depict parses them into serde_json::Value.
+        let wire_bytes = serde_json::to_vec(&recipe.settings).unwrap();
+        let wire_settings_json: serde_json::Value = serde_json::from_slice(&wire_bytes).unwrap();
+        assert_eq!(
+            wire_settings_json, raw_settings_json,
+            "Settings JSON wire serialization must match raw TOML Value for ReadyIdentity handshake parity"
+        );
+    }
+
+    fn read_varint(bytes: &[u8], pos: &mut usize) -> Option<u64> {
+        let mut out = 0_u64;
+        let mut shift = 0_u32;
+        while *pos < bytes.len() && shift < 64 {
+            let b = bytes[*pos];
+            *pos += 1;
+            out |= u64::from(b & 0x7f) << shift;
+            if (b & 0x80) == 0 {
+                return Some(out);
+            }
+            shift += 7;
+        }
+        None
+    }
+
+    fn iter_proto_fields(bytes: &[u8]) -> Vec<(u64, u64, &[u8])> {
+        let mut pos = 0;
+        let mut out = Vec::new();
+        while pos < bytes.len() {
+            let Some(tag) = read_varint(bytes, &mut pos) else {
+                break;
+            };
+            let field_num = tag >> 3;
+            let wire_type = tag & 7;
+            match wire_type {
+                0 => {
+                    let start = pos;
+                    if read_varint(bytes, &mut pos).is_none() {
+                        break;
+                    }
+                    out.push((field_num, wire_type, &bytes[start..pos]));
+                }
+                1 => {
+                    if pos + 8 > bytes.len() {
+                        break;
+                    }
+                    out.push((field_num, wire_type, &bytes[pos..pos + 8]));
+                    pos += 8;
+                }
+                2 => {
+                    let Some(len) = read_varint(bytes, &mut pos) else {
+                        break;
+                    };
+                    let len = len as usize;
+                    if pos + len > bytes.len() {
+                        break;
+                    }
+                    out.push((field_num, wire_type, &bytes[pos..pos + len]));
+                    pos += len;
+                }
+                5 => {
+                    if pos + 4 > bytes.len() {
+                        break;
+                    }
+                    out.push((field_num, wire_type, &bytes[pos..pos + 4]));
+                    pos += 4;
+                }
+                _ => break,
+            }
+        }
+        out
+    }
+
+    fn value_info_name(bytes: &[u8]) -> Option<String> {
+        for (field, wire, payload) in iter_proto_fields(bytes) {
+            if field == 1 && wire == 2 {
+                return std::str::from_utf8(payload).ok().map(str::to_owned);
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn committed_script_classifier_matches_recipe_digest_and_onnx_io_contract() {
+        let recipe = Recipe::load().expect("recipe should parse");
+        let repo_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(2)
+            .expect("helper sits under core/screen-ocr-helper");
+        let model_path = recipe
+            .models
+            .script_classifier
+            .repo_path
+            .split('/')
+            .fold(repo_root.to_path_buf(), |p, seg| p.join(seg));
+        let bytes = std::fs::read(&model_path).unwrap_or_else(|err| {
+            panic!(
+                "missing committed script classifier at {}: {err}",
+                model_path.display()
+            )
+        });
+        assert_eq!(
+            crate::protocol::sha256_hex(&bytes),
+            recipe.models.script_classifier.sha256,
+            "committed script_classifier.onnx sha256 disagrees with recipe.toml"
+        );
+
+        let mut opset_versions = Vec::new();
+        let mut graph_inputs = Vec::new();
+        let mut graph_outputs = Vec::new();
+        for (field, wire, payload) in iter_proto_fields(&bytes) {
+            if field == 8 && wire == 2 {
+                // ModelProto.opset_import (OperatorSetIdProto): field 2 is version varint.
+                for (of, ow, opayload) in iter_proto_fields(payload) {
+                    if of == 2 && ow == 0 {
+                        let mut p = 0;
+                        if let Some(v) = read_varint(opayload, &mut p) {
+                            opset_versions.push(v);
+                        }
+                    }
+                }
+            } else if field == 7 && wire == 2 {
+                // ModelProto.graph (GraphProto): field 11 = input, field 12 = output.
+                for (gf, gw, gpayload) in iter_proto_fields(payload) {
+                    if gf == 11
+                        && gw == 2
+                        && let Some(name) = value_info_name(gpayload)
+                    {
+                        graph_inputs.push(name);
+                    } else if gf == 12
+                        && gw == 2
+                        && let Some(name) = value_info_name(gpayload)
+                    {
+                        graph_outputs.push(name);
+                    }
+                }
+            }
+        }
+        assert!(
+            opset_versions.contains(&17),
+            "expected ONNX opset 17 in script_classifier.onnx, found {opset_versions:?}"
+        );
+        assert!(
+            graph_inputs.iter().any(|name| name == "input"),
+            "expected input tensor \"input\", found {graph_inputs:?}"
+        );
+        assert!(
+            graph_outputs
+                .iter()
+                .any(|name| name == &recipe.models.script_classifier.output_name),
+            "expected output tensor {:?}, found {graph_outputs:?}",
+            recipe.models.script_classifier.output_name
+        );
     }
 }

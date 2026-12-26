@@ -1,0 +1,24 @@
+solstone OCR line-script classifier
+Copyright (c) 2026 sol pbc.
+
+The model (../models/script_classifier.onnx), MODEL_CARD.md and sources.json
+are licensed under the Apache License, Version 2.0. See LICENSE.
+
+generate.py and train.py are licensed under AGPL-3.0-only. See ../LICENSE.
+
+sol pbc trained the model from scratch on synthetic images of text. Some of
+that text comes from two public datasets:
+
+FineWeb-2 by Hugging Face, made available under the Open Data Commons
+Attribution License (ODC-By) v1.0:
+https://huggingface.co/datasets/HuggingFaceFW/fineweb-2/tree/af9c13333eb981300149d5ca60a8e9d659b276b9
+https://opendatacommons.org/licenses/by/1-0/
+
+Asian Language Treebank (ALT) by NICT, licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+https://huggingface.co/datasets/mutiyama/alt/tree/afbd92e198bbcf17f660e03076fd2938f5a4bbb2
+https://creativecommons.org/licenses/by/4.0/
+
+sol pbc cut the text into short excerpts, combined some of them with generated
+characters and rendered them as images. The model file contains none of the
+dataset text, images or fonts.

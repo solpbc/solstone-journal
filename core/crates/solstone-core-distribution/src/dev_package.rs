@@ -282,6 +282,7 @@ mod tests {
         let recognizer = b"fixture recognizer";
         let dictionary_yaml = b"PostProcess:\n  character_dict:\n    - A\n    - B\n";
         let dictionary = materialize_dictionary(dictionary_yaml).unwrap();
+        let script_classifier = b"fixture script classifier";
         let wheel = crate::zip::write_stored_zip(&[
             (spec.runtime_member, b"fixture runtime"),
             (
@@ -304,6 +305,7 @@ mod tests {
              [models.detector]\nfilename = \"detector.onnx\"\nurl = \"https://example.invalid/detector\"\nsha256 = \"{}\"\n\
              [models.recognizer]\nfilename = \"recognizer.onnx\"\nurl = \"https://example.invalid/recognizer\"\nsha256 = \"{}\"\n\
              [models.dictionary]\nfilename = \"dictionary.txt\"\nsource_url = \"https://example.invalid/dictionary\"\nsource_sha256 = \"{}\"\nmaterialized_entries = 2\nmaterialized_final_newline = true\nmaterialized_sha256 = \"{}\"\n\
+             [models.script_classifier]\nfilename = \"script_classifier.onnx\"\nrepo_path = \"core/screen-ocr-helper/models/script_classifier.onnx\"\nsha256 = \"{}\"\noutput_name = \"probs\"\nclasses = [\"latin_num\", \"han\", \"ja_kana\", \"ko_hangul\", \"thai\", \"devanagari\", \"telugu\", \"burmese\", \"other\"]\n\
              [runtime]\nversion = \"1.31.0\"\nlinux_max_glibc = \"2.34\"\nlinux_build_lane = \"GNU Zig\"\n\
              [runtime.linux_x86_64]\nfilename = \"runtime.whl\"\nurl = \"https://example.invalid/runtime\"\nsha256 = \"{wheel_sha}\"\n\
              [runtime.linux_aarch64]\nfilename = \"runtime.whl\"\nurl = \"https://example.invalid/runtime\"\nsha256 = \"{wheel_sha}\"\n\
@@ -314,6 +316,7 @@ mod tests {
             crate::digest::sha256_hex(recognizer),
             crate::digest::sha256_hex(dictionary_yaml),
             crate::digest::sha256_hex(&dictionary),
+            crate::digest::sha256_hex(script_classifier),
         );
         let recipe_bytes = recipe.as_bytes();
         Recipe::load(recipe_bytes).unwrap();
@@ -350,6 +353,10 @@ mod tests {
         put(
             "core/screen-ocr-helper/NOTICE",
             b"OAR and model attribution",
+        );
+        put(
+            "core/screen-ocr-helper/models/script_classifier.onnx",
+            script_classifier,
         );
         put(crate::screen_ocr::CARGO_NOTICES, rust_notices);
         put(crate::screen_ocr::CARGO_SOURCE_INDEX, &index);
@@ -530,6 +537,12 @@ mod tests {
                 .member("lib/solstone-screen-ocr/models/detector.onnx")
                 .unwrap(),
             out.join("lib/solstone-screen-ocr/models/detector.onnx")
+        );
+        assert_eq!(
+            package
+                .member("lib/solstone-screen-ocr/models/script_classifier.onnx")
+                .unwrap(),
+            out.join("lib/solstone-screen-ocr/models/script_classifier.onnx")
         );
         assert_eq!(
             package
