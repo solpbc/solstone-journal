@@ -7930,6 +7930,62 @@ for (const old of [false, true]) for (const yes of [true, false]) {
   });
 }
 
+// In a tab from before the update a no gives the page an entry of its own, after the page its
+// link opened. However the work ends there, it isn't the way back of that page any more. What
+// the owner keeps is there as they have it now. The first work waits for the menu throughout.
+for (const how of ['sent', 'let go', 'written on and let go', 'kept', 'written on and kept']) {
+  const keeps = how.endsWith('kept'); const newer = how.startsWith('written on') ? 'second, newer' : 'second';
+  historyCase(`places: a second unfinished work that is ${how} after a no, in a tab from before the update, stays ${keeps ? 'as it is now' : 'gone'}`, async () => {
+    const page = await twoDrafts({ old: true });
+    const { support } = page.kept;
+    // Past it to the older entry and forward again: which way the browser went is lost.
+    page.history.go(-2);
+    await page.clock.advance(1500);
+    page.history.forward();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([support.text(), page.asked.length], ['second', 0], page.where());
+    const entry = page.history.index();
+    page.history.forward();
+    await page.clock.advance(100);
+    await page.answer(false);
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.address(), support.text(), page.asked.length, page.history.index()], [page.second, 'second', 1, entry + 2], page.where());
+    if (how === 'sent') support.save = {}; else support.write(newer);
+    await page.back();
+    await page.clock.advance(1500);
+    if (how !== 'sent') {
+      assert.strictEqual(page.asked.length, 2, page.where());
+      await page.answer(!keeps);
+      await page.clock.advance(1500);
+    }
+    if (keeps) {
+      assert.deepStrictEqual([page.view('support'), support.text()], [true, newer], page.where());
+      await page.press('/app/sources/?item=7');
+      await page.clock.advance(300);
+      assert.deepStrictEqual([page.view('sources'), page.asked.length, last(page.returns)?.view], [true, 2, 'support'], page.where());
+      last(page.returns).onReturn();
+      await page.clock.advance(1500);
+      assert.deepStrictEqual([support.text(), page.asked.length], [newer, 2], page.where());
+      await page.menu('agents');
+      assert.strictEqual(page.asked.length, 3, page.where());
+      await page.answer(true);
+      await page.clock.advance(1500);
+      await page.menu('support');
+      assert.deepStrictEqual([support.text(), page.asked.length], ['first', 3], page.where());
+      return;
+    }
+    const asked = page.asked.length;
+    assert.deepStrictEqual([page.view('sources'), page.window.solPlaces.risk({ intent: 'menu' })], [true, null], page.where());
+    assert.strictEqual(last(page.returns)?.view, 'support', page.where());
+    last(page.returns).onReturn();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view('support'), support.text() || null, page.asked.length], [true, null, asked], page.where());
+    await page.menu('agents');
+    await page.menu('support');
+    assert.deepStrictEqual([support.text(), page.asked.length], ['first', asked], page.where());
+  });
+}
+
 // A plain link in the page itself, not the menu's.
 function ownLink(page, href, { stays = false } = {}) {
   const link = page.document.createElement('a');

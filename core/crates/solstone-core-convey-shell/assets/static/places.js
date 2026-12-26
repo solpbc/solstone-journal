@@ -205,10 +205,11 @@
   // `place` the one the new view was opened with.
   function turn({ view, mode, intent, place = null, left = null, entry, at, sameView = false }) {
     // An entry left again is as the owner has it now, also for a page further on that
-    // was opened from it before.
+    // was opened from it before. The page can have been given another entry since it was
+    // opened there, so what it was opened with counts too.
     if (left) trail.forEach((record) => {
       const from = showing(record.origin);
-      if (from && from.place.view === left.view && from.place.entry === left.entry) from.place = left;
+      if (from && from.place.view === left.view && (from.place.entry === left.entry || from.place === on?.place)) from.place = left;
     });
     if (mode === 'pop') {
       if (intent === 'return' && trail.has(entry)) trail.get(entry).via = intent;
