@@ -2,7 +2,7 @@
   "cases": [
     {
       "exit_code": 1,
-      "human_stdout": "solstone journal check — can this computer run the journal with the bundled local models?\n  [ok]      platform  Linux (x86_64)\n  [unknown] gpu       a GPU render node exists under /dev/dri but this user cannot open it — add yourself to the render group with `sudo usermod -aG render $USER`, then log out and back in and run `solstone journal check` again\n  [ok]      ram       64 GB of system memory\n  [ok]      disk      500 GB free at /journal (need 20 GB)\n  [warn]    ced       Sound tagging is degraded because its CED assets are unavailable. Transcription will continue. Use `journal install-models` to check or repair the CED assets. If the signed CED app payload is unavailable on Windows, reinstall the journal app.\nMostly ready (see the warnings above) — you can install the journal:  see INSTALL.md\n\nThink this readout is wrong for your machine? We'd love a patch — https://github.com/solpbc/solstone-journal\n",
+      "human_stdout": "solstone journal check — can this computer run the journal with the bundled local models?\n  [ok]      platform  Linux (x86_64)\n  [unknown] gpu       a GPU render node exists under /dev/dri, but your account can't open it. add yourself to the render group with `sudo usermod -aG render $USER`, restart the computer, and run `solstone journal check` again\n  [ok]      ram       64 GB of system memory\n  [ok]      disk      500 GB free at /journal (need 20 GB)\n  [warn]    ced       Sound tagging is degraded because its CED assets are unavailable. Transcription will continue. Use `journal install-models` to check or repair the CED assets. If the signed CED app payload is unavailable on Windows, reinstall the journal app.\nMostly ready (see the warnings above) — you can install the journal:  see INSTALL.md\n\nThink this readout is wrong for your machine? We'd love a patch — https://github.com/solpbc/solstone-journal\n",
       "inputs": {
         "bundled_local_selected_or_planned": true,
         "disk": {
@@ -50,7 +50,7 @@
           },
           {
             "available_bytes": null,
-            "detail": "a GPU render node exists under /dev/dri but this user cannot open it — add yourself to the render group with `sudo usermod -aG render $USER`, then log out and back in and run `solstone journal check` again",
+            "detail": "a GPU render node exists under /dev/dri, but your account can't open it. add yourself to the render group with `sudo usermod -aG render $USER`, restart the computer, and run `solstone journal check` again",
             "name": "gpu",
             "required_bytes": null,
             "severity": "unknown",

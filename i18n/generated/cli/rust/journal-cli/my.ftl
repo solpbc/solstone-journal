@@ -1008,7 +1008,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = NVID
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = GPU အသင့်ဖြစ်မဖြစ် မသတ်မှတ်နိုင်ပါ။ { $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = { "/dev/dri" } အောက်တွင် GPU render node ရှိသော်လည်း ဤအကောင့်က ဖွင့်၍မရပါ။ `{ "sudo usermod -aG render $USER" }` ဖြင့် render အုပ်စုသို့ မိမိအကောင့်ကို ထည့်ပါ။ ထို့နောက် ထွက်၍ ပြန်ဝင်ပြီး `{ "solstone journal check" }` ကို ပြန်လုပ်ဆောင်ပါ။
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = { $gb } GB ပါသော NVIDIA GPU (ပေါင်းစည်း မမ်မိုရီ)
 

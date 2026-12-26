@@ -1018,7 +1018,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = se d
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = no se pudo determinar si la GPU es apta: { $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = existe un nodo render de la GPU en { "/dev/dri" }, pero este usuario no puede abrirlo — agrégate al grupo render con `{ "sudo usermod -aG render $USER" }`, luego cierra sesión, vuelve a entrar y ejecuta `{ "solstone journal check" }` de nuevo
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = GPU NVIDIA con { $gb } GB (memoria unificada)
 

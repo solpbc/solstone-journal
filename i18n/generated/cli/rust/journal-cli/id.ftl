@@ -1008,7 +1008,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = GPU 
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = kesiapan GPU tidak dapat ditentukan: { $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = node render GPU ada di bawah { "/dev/dri" } tetapi akun ini tidak dapat membukanya — tambahkan diri Anda ke grup render dengan `{ "sudo usermod -aG render $USER" }`, keluar dari sesi lalu masuk lagi, kemudian jalankan `{ "solstone journal check" }` lagi
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = GPU NVIDIA dengan { $gb } GB (memori terpadu)
 

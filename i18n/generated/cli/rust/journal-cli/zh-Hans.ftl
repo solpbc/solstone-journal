@@ -1008,7 +1008,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = 检�
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = 无法确定 GPU 就绪情况：{ $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = { "/dev/dri" } 下有 GPU 渲染节点，但当前用户无法打开。运行 "{ "sudo usermod -aG render $USER" }" 将当前用户加入 render 组，然后退出登录并重新登录，再运行一次 "{ "solstone journal check" }"
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = NVIDIA GPU，统一内存 { $gb } GB
 

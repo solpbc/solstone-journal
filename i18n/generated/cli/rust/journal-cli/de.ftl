@@ -1013,7 +1013,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = Nvid
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = die GPU-Bereitschaft konnte nicht bestimmt werden: { $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = unter { "/dev/dri" } liegt ein GPU-Render-Knoten, den dein Konto nicht öffnen kann. füge dein Konto mit `{ "sudo usermod -aG render $USER" }` zur Gruppe render hinzu, melde dich ab und wieder an und führe `{ "solstone journal check" }` erneut aus
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = Nvidia-GPU mit { $gb } GB (gemeinsamer Speicher)
 

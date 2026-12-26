@@ -11673,7 +11673,7 @@ journal.cli.check.gpu.nvidia.unknown = NVIDIA GPU detected but its memory could 
 
 journal.cli.check.gpu.readiness.unknown = GPU readiness could not be determined: { $error }
 
-journal.cli.check.gpu.render.permission = a GPU render node exists under { $path } but this user cannot open it — add yourself to the render group with `{ $repair }`, then log out and back in and run `{ $command }` again
+journal.cli.check.gpu.render.permission = a GPU render node exists under { $path }, but your account can't open it. add yourself to the render group with `{ $repair }`, restart the computer, and run `{ $command }` again
 
 journal.cli.check.gpu.unified = NVIDIA GPU with { $gb } GB (unified memory)
 

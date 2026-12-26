@@ -1018,7 +1018,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = GPU 
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = não foi possível determinar a prontidão da GPU: { $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = há um nó de renderização da GPU em { "/dev/dri" }, mas esta conta do sistema não consegue abri-lo — adicione sua conta ao grupo render com `{ "sudo usermod -aG render $USER" }`, depois saia da sessão, entre novamente e execute `{ "solstone journal check" }` de novo
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = GPU NVIDIA com { $gb } GB (memória unificada)
 
