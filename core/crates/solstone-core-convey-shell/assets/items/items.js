@@ -1567,8 +1567,10 @@
     ctx.keep?.({
       save: () => {
         const open = state.item ? items.findIndex((item) => item.id === state.item) : -1;
-        // While another list is on its way, these rows are of the one before.
-        const rows = drawnList === listNow() ? { start, loaded: items.length, row: firstRowInView()?.getAttribute('data-item-id') || null } : {};
+        // While another list is on its way, these rows are of the one before. One that
+        // was never drawn is left as it was found.
+        const at = drawnList === listNow() ? { start, loaded: items.length, row: firstRowInView()?.getAttribute('data-item-id') || null } : place;
+        const rows = at ? { start: at.start, loaded: at.loaded, row: at.row } : {};
         return {
           state: Object.assign({ filters: filtersOpen }, rows),
           position: open < 0 ? null : { at: start + open + 1, of: Number(payload?.total_matching) },

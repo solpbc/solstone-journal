@@ -1364,6 +1364,18 @@ test('a place is never kept from one list for another, and one that has shrunk o
   assert.strictEqual(loaded(few).length, SAMPLE_LIST.items.length);
 });
 
+test('a list left again before it was read is left as it was found', async () => {
+  for (const read of [() => new Promise(() => {}), () => { throw lost(); }]) {
+    page('?kind=documents');
+    let hooks = null;
+    const place = { filters: true, start: 200, loaded: 144, row: 'doc-210' };
+    const ctx = Object.assign(viewCtx(read), { place, keep: (given) => { hooks = given; } });
+    items.mount(ctx);
+    await ticks();
+    assert.deepStrictEqual(hooks.save().state, place);
+  }
+});
+
 test('what it needs to open is the list it then asks for', async () => {
   for (const search of ['', '?kind=photos&scope=folder:trip&item=a', '?q=two words&sub=nope']) {
     page(new URL(search, 'https://journal.example/app/items/').search);
