@@ -24,7 +24,14 @@ use crate::store::RegistryStore;
 use crate::{MAX_STORE_KEY_BYTES, MAX_STORE_KEYS, MAX_STORE_TOTAL_BYTES, MAX_STORE_VALUE_BYTES};
 
 const STORE_SCHEMA_VERSION: u32 = 1;
-const MAX_STORE_FILE_BYTES: usize = 256 * 1024;
+/// JSON writes a control character, one byte in a value, as `\u0001`.
+const MAX_JSON_BYTES_PER_BYTE: usize = 6;
+/// More than an entry's indent, quotes, colon, comma and newline take, or the
+/// lines around all of them.
+const MAX_JSON_FRAME_BYTES: usize = 64;
+/// The largest file a store within its quotas can be written as.
+const MAX_STORE_FILE_BYTES: usize =
+    MAX_STORE_TOTAL_BYTES * MAX_JSON_BYTES_PER_BYTE + (MAX_STORE_KEYS + 1) * MAX_JSON_FRAME_BYTES;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -382,6 +389,53 @@ mod tests {
             .unwrap()
             .record;
         (rec.tile_id, rec.active.manifest_cid)
+    }
+
+    #[test]
+    fn a_store_within_its_quotas_is_read_back_however_long_its_json_is() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (tile, _) = install_tile(&RegistryStore::new(tmp.path()), "A", b"<h1>a</h1>");
+        let kv = TileKvStore::new(tmp.path());
+        kv.put(&tile, None, "theme", "dark").unwrap();
+        let control = "\u{1}".repeat(MAX_STORE_VALUE_BYTES);
+        for n in 0..11 {
+            kv.put(&tile, None, &format!("k{n}"), &control).unwrap();
+        }
+
+        let kv = TileKvStore::new(tmp.path());
+        let value = |key: &str| kv.get(&tile, None, key).unwrap();
+        assert_eq!(value("theme").as_deref(), Some("dark"));
+        for n in 0..11 {
+            assert_eq!(value(&format!("k{n}")).as_deref(), Some(control.as_str()));
+        }
+
+        // Every key and every byte the quotas allow, with the shortest keys, so as
+        // much as can be is written at its longest.
+        let each = MAX_STORE_TOTAL_BYTES / MAX_STORE_KEYS - 1;
+        let mut file = StoreFile::default();
+        for key in ('0'..).take(MAX_STORE_KEYS) {
+            file.entries.insert(key.to_string(), "\u{1}".repeat(each));
+        }
+        let full = validate_store_file(&file).unwrap();
+        assert_eq!(full.used_bytes, MAX_STORE_TOTAL_BYTES);
+        for key in ["theme".to_owned()]
+            .into_iter()
+            .chain((0..11).map(|n| format!("k{n}")))
+        {
+            kv.delete(&tile, None, &key).unwrap();
+        }
+        for (key, value) in &file.entries {
+            kv.put(&tile, None, key, value).unwrap();
+        }
+        assert_eq!(TileKvStore::new(tmp.path()).stats(&tile).unwrap(), full);
+
+        // The bound still holds for a file no store can grow to.
+        let path = tmp.path().join(format!("tiles/stores/{tile}.json"));
+        let mut bytes = std::fs::read(&path).unwrap();
+        assert!(bytes.len() <= MAX_STORE_FILE_BYTES);
+        bytes.resize(MAX_STORE_FILE_BYTES + 1, b' ');
+        std::fs::write(&path, bytes).unwrap();
+        assert!(matches!(kv.stats(&tile), Err(KvError::StoreCorrupt(_))));
     }
 
     #[test]
