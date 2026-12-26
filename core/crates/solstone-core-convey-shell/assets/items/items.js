@@ -671,7 +671,11 @@
         opts.clearFilter();
       }
     });
+    // On a phone the hint stands above the field, where a long one can wrap.
+    const filterHint = el(doc, 'span', 'items-filter-hint', t('journal.window.items.filter.placeholder'));
+    filterHint.setAttribute('aria-hidden', 'true');
     filterGroup.appendChild(filterLabel);
+    filterGroup.appendChild(filterHint);
     filterGroup.appendChild(filterInput);
     return filterGroup;
   }
