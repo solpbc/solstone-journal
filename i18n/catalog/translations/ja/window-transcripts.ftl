@@ -1855,7 +1855,7 @@ journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time =
 
 journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = この時間帯を今すぐ消去しますか？
 
-journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = この時間帯が丸1日には及ばない日の、1日単位のからだのデータ（睡眠スコアやレディネススコアなど）
+journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = この時間帯が丸1日には及ばない日の、1日単位のからだのデータ（睡眠スコアやコンディションスコアなど）
 
 journal.window.transcripts.consent.stretch.erase.range = ジャーナル内の{ $start_time }～{ $end_time }のすべてを消去します。
 
