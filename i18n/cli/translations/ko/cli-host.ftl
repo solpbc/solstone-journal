@@ -2432,7 +2432,7 @@ journal.cli.host.windows.service.service.readiness.identity.changed = 서비스 
 
 journal.cli.host.windows.service.service.run.exited.during.admission = 실행 진입 심사 중 서비스가 종료되었습니다
 
-journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = 서비스 스케줄러 인스턴스가 승인된 전달자와 일치하지 않습니다
+journal.cli.host.windows.service.service.scheduler.instance.does.not.match.its.admitted.forwarder = 서비스 스케줄러 인스턴스가 진입 심사를 통과한 전달자와 일치하지 않습니다
 
 journal.cli.host.windows.service.service.stop.deadline.elapsed.cleanup.remains.unverified = 서비스 중지 제한 시간이 지났습니다. 정리가 검증되지 않은 상태로 남아 있습니다
 
