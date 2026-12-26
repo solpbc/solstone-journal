@@ -2355,7 +2355,7 @@ journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] 래퍼: { $pa
 
 journal.cli.setup.clean.journal.line = 저널: { $path }
 
-journal.cli.setup.clean.no.binding = 완전 제거 작업 거부됨: 넘겨받은 설치 신원이 없습니다
+journal.cli.setup.clean.no.binding = 완전 제거 작업 거부됨: 넘겨받은 설치 식별 정보가 없습니다
 
 journal.cli.setup.clean.no.owned.path = 설치 소유 경로 없음
 
