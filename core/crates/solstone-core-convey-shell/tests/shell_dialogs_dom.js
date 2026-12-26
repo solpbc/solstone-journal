@@ -2445,6 +2445,156 @@ async function main() {
     await said('on the page');
   });
 
+  // The panel beside a list, as Activities has it: the last thing in a wide page, and a
+  // sheet in a narrow one. It is drawn again around a notice in it.
+  function beside(p) {
+    const panel = p.doc.createElement('aside');
+    panel.setAttribute('tabindex', '-1');
+    panel.setAttribute('data-notice-end', '');
+    const draw = (head) => {
+      const notices = panel.children.filter((node) => node.hasAttribute('data-notice'));
+      const at = panel.contains(p.doc.activeElement) && p.doc.activeElement.getAttribute('href');
+      panel.children.filter((node) => !notices.includes(node)).forEach((node) => node.remove());
+      const links = ['/app/memories/20260309', '/app/today/'].map((href) => {
+        const link = p.doc.createElement('a');
+        link.setAttribute('href', href);
+        return link;
+      });
+      panel.append(...(head ? [head] : []), ...notices, ...links);
+      if (at) links.find((link) => link.getAttribute('href') === at).focus();
+      return links;
+    };
+    const width = (narrow) => {
+      let head = null;
+      if (narrow) {
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        head = p.doc.createElement('div');
+        head.setAttribute('data-notice-after', '');
+      } else ['role', 'aria-modal'].forEach((name) => panel.removeAttribute(name));
+      const links = draw(head);
+      p.frame();
+      return links;
+    };
+    const card = p.doc.createElement('button');
+    p.el('main-content').append(card, panel);
+    const views = p.doc.createElement('a');
+    views.setAttribute('href', '/app/today/');
+    const dock = p.doc.createElement('nav');
+    dock.setAttribute('data-notice-after', '');
+    dock.append(views);
+    p.doc.body.append(dock, resting(p), p.el('errorModal'));
+    card.focus();
+    const links = draw();
+    p.frame();
+    const kids = () => p.doc.body.children;
+    const ends = [];
+    const press = async (link, keys = true) => {
+      if (keys) { link.focus(); p.key('Enter'); }
+      p.doc.dispatch(link, { type: 'click', bubbles: true, detail: keys ? 0 : 1 });
+      const go = () => p.win.solMoves.run({ to: { view: 'today' }, again: go }, ({ signal }) => new Promise((yes, no) => {
+        ends.push({ yes, no });
+        signal.addEventListener('abort', () => no(signal.reason));
+      }));
+      go();
+      await settle();
+    };
+    const answer = async (label, keys = true) => {
+      const button = p.el('move-notice').querySelectorAll('button').find((node) => node.textContent === label);
+      if (keys) { button.focus(); p.key('Enter'); }
+      p.doc.dispatch(button, { type: 'click', bubbles: true, detail: keys ? 0 : 1 });
+      await settle();
+    };
+    return {
+      panel, card, links, views, width, draw, press, answer,
+      last: (node) => kids().at(-1) === node,
+      early: (node) => kids()[kids().indexOf(dock) + 1] === node,
+      fail: async () => { ends.at(-1).no(new Error('no')); await settle(); },
+      come: async () => { ends.at(-1).yes(); await settle(); },
+    };
+  }
+
+  await test('a slow open from the panel at the end of a page is told after it, every other one early', async () => {
+    for (const which of [0, 1]) for (const keys of [true, false]) {
+      const p = glancePage();
+      const hear = listener(p);
+      const b = beside(p);
+      const stands = resting(p);
+      const why = `link ${which + 1}, ${keys ? 'by key' : 'by pointer'}`;
+      const link = b.links[which];
+      assert.ok(b.early(stands), `${why}: at rest`);
+      await b.press(link, keys);
+      assert.ok(b.last(stands) && !stands.id && lines(p).length === 0, `${why}: there at once, still empty`);
+      assert.deepStrictEqual([hear(4000), lines(p), b.last(p.el('move-notice')), p.el('move-notice') === stands], [[OPENING], [OPENING], true, true], why);
+      await b.answer('cancel', keys);
+      assert.ok(p.doc.activeElement === link && b.early(stands) && !stands.id, `${why}: cancel`);
+      if (keys) {
+        await b.press(link);
+        hear(4000);
+        p.key('Escape');
+        await settle();
+        assert.ok(p.doc.activeElement === link && b.early(stands) && !p.el('move-notice'), `${why}: Escape`);
+      }
+      await b.press(link, keys);
+      hear(500);
+      await b.fail();
+      assert.deepStrictEqual([hear(4000), lines(p), b.last(p.el('move-notice'))], [[NOT_OPENED], [NOT_OPENED], true], `${why}: failed`);
+      assert.ok(b.early(stands), `${why}: the other one is at rest`);
+      await b.answer('try again', keys);
+      assert.deepStrictEqual([hear(4000), lines(p), b.last(stands), stands.id], [[OPENING], [OPENING], true, 'move-notice'], `${why}: tried again`);
+      await b.press(b.views, keys);
+      assert.ok(b.early(stands) && !stands.id, `${why}: then one from the menu`);
+      assert.deepStrictEqual([hear(4000), lines(p), b.early(p.el('move-notice'))], [[OPENING], [OPENING], true], `${why}: which is told early`);
+      await b.answer('cancel', keys);
+      await b.press(link, keys);
+      assert.ok(b.last(stands));
+      hear(300);
+      await b.come();
+      assert.deepStrictEqual([hear(8000), lines(p), b.early(stands), p.el('move-notice')], [[], [], true, null], `${why}: one that comes at once says nothing`);
+    }
+  });
+
+  await test('a window that gets narrow and wide again keeps the notice, its words said once, and focus', async () => {
+    for (const on of ['the link', 'cancel']) for (const from of ['wide', 'narrow']) for (const kind of ['slow', 'failed']) {
+      const p = glancePage();
+      const hear = listener(p);
+      const b = beside(p);
+      const why = `focus on ${on}, from ${from}, ${kind}`;
+      let links = from === 'narrow' ? b.width(true) : b.links;
+      const at = (narrow) => {
+        const node = p.el('move-notice');
+        assert.ok(narrow ? node.parentNode === b.panel : b.last(node), `${why}: ${narrow ? 'in the sheet' : 'at the end of the page'}`);
+        assert.ok(!node.inInert() && node.querySelectorAll('button').length > 0, `${why}: it can be pressed`);
+        assert.ok(p.doc.activeElement === (on === 'cancel' ? node.querySelectorAll('button').at(-1) : links[0]), `${why}: focus stays, ${narrow ? 'narrow' : 'wide'}`);
+      };
+      await b.press(links[0]);
+      if (kind === 'failed') await b.fail();
+      assert.strictEqual(hear(4000).length, 1, why);
+      if (on === 'cancel') p.el('move-notice').querySelectorAll('button').at(-1).focus();
+      at(from === 'narrow');
+      for (const narrow of [from === 'wide', from !== 'wide', from === 'wide', from !== 'wide']) {
+        links = b.width(narrow);
+        at(narrow);
+        assert.deepStrictEqual([hear(4000), lines(p).length], [[], 1], `${why}: nothing again`);
+      }
+      await b.answer(kind === 'slow' ? 'cancel' : 'close');
+      assert.ok(p.doc.activeElement === links[0] && !p.el('move-notice'), `${why}: and back to the link, which has been drawn again`);
+    }
+  });
+
+  await test('a sheet that is closed while its open is slow leaves the notice early in the page', async () => {
+    const p = glancePage();
+    const hear = listener(p);
+    const b = beside(p);
+    const [link] = b.width(true);
+    await b.press(link);
+    assert.deepStrictEqual(hear(4000), [OPENING]);
+    b.panel.hidden = true;
+    b.width(false);
+    assert.ok(b.early(p.el('move-notice')));
+    assert.deepStrictEqual([hear(4000), lines(p)], [[], [OPENING]]);
+  });
+
   await test('a notice has nothing to press before its words are there', async () => {
     const p = glancePage();
     const move = () => p.win.solMoves.current();

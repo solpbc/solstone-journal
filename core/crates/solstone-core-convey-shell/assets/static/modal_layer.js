@@ -308,7 +308,10 @@
       clearMarkers();
       applyInert(null);
       restoreDialogTabIndex(null);
-      if (previousDialog && restore) {
+      // One that only stopped being a dialog, as a sheet does in a wider window, is still
+      // there, and so is what has focus in it.
+      const stays = previousDialog?.contains(document.activeElement) && isRenderedOpen(previousDialog);
+      if (previousDialog && restore && !stays) {
         // The reconnect layer comes and goes by itself, over whatever was being
         // read, and what last had focus can be a long way from there. Focus goes
         // back to it and the page stays put.
@@ -320,6 +323,8 @@
 
     bodyElement().classList.add(BODY_ACTIVE_CLASS);
     applyMarkers(dialog);
+    // Before the page is inert: what has focus in a notice there takes it along.
+    global.solMoves?.seatNotice?.();
     applyInert(dialog);
     restoreDialogTabIndex(dialog);
 
@@ -329,7 +334,6 @@
         focusReturning(dialog);
       }
     }
-    global.solMoves?.seatNotice?.();
   }
 
   function scheduleReconcile() {

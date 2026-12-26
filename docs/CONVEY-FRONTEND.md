@@ -260,7 +260,9 @@ drop focus to the page) or when that heading isn't drawn (an empty state's,
 shipped hidden). A view whose first heading isn't its title marks its root
 `data-arrival-focus="main"`, and its arrivals focus `<main>`.
 `#view-announcer` says the view's name, `[data-notice="standing"]` that an open is slow
-(`moves.js`: the notice itself, which rests on the page or in the open dialog, empty), and scroll is
+(`moves.js`: the notice itself, which rests on the page or in the open dialog, empty).
+It comes early in the page. For an open asked for in a panel marked `data-notice-end`, the last
+thing in its page, it is at the end instead, so Tab from there gets to its cancel. Scroll is
 restored per history entry. `solRouter.arrival()` says how the view on the
 page arrived: `'push'`, `'pop'` (a back or forward) or `'replace'`, and `null`
 for the page's first view; a view reads it once, at mount. Code is fetched ahead on a press or

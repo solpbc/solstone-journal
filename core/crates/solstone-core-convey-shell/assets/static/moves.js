@@ -87,11 +87,30 @@
   const FIELDS = 'input, textarea, select, [contenteditable]';
   const focusOn = (node, byPointer) => node.focus({ preventScroll: true, ...(byPointer && !node.matches?.(FIELDS) ? { focusVisible: false } : {}) });
 
+  // The panel a move was asked for in, if that is the last thing in the page: it says so
+  // itself. A notice about it comes after it there, at the end, where Tab gets to it next.
+  // Every other one is early in the page. Held loosely, or it would keep a view that is gone.
+  function lastPanel(control) {
+    const panel = control?.closest?.('[data-notice-end]');
+    return panel ? new WeakRef(panel) : null;
+  }
+  function comesLast(about) {
+    const panel = about?.panel?.deref();
+    return !!panel?.isConnected && !panel.hidden;
+  }
+  // Such a panel can be drawn again meanwhile. Then it's the link to the same place.
+  function backOf({ back, panel }) {
+    const href = !back?.isConnected && back?.getAttribute?.('href');
+    const links = (href && panel?.deref()?.querySelectorAll('a[href]')) || [];
+    return [...links].find((link) => link.getAttribute('href') === href) || back;
+  }
+
   function clearNotice() {
     if (!notice) return;
     // A button that is taken away leaves focus on nothing.
     const gone = notice;
-    const { node, back, answered } = gone;
+    const { node, answered } = gone;
+    const back = backOf(gone);
     window.clearTimeout(gone.timer);
     notice = null;
     sized?.unobserve(node);
@@ -116,10 +135,13 @@
 
   // Early in the page or the layer for who goes through it in order, however much there
   // is: after the views, or after a layer's own close. The styles say where it is seen.
-  function place(node, home) {
-    const head = home.querySelector('[data-notice-after]');
+  const atEnd = new WeakSet();
+  function place(node, home, last) {
+    const head = last ? null : home.querySelector('[data-notice-after]');
     if (head?.parentNode === home) head.after(node);
     else home.appendChild(node);
+    if (last) atEnd.add(node);
+    else atEnd.delete(node);
   }
 
   // Puts a notice where it is seen and can be pressed: the page is inert under a glance
@@ -128,12 +150,13 @@
   function seat(node) {
     const glance = window.SolGlance?.current();
     const home = dialogOver() || document.body;
-    if (glance ? glance.layer.contains(node) : node.parentNode === home) return false;
+    const last = home === document.body && comesLast(notice?.node === node ? notice : out);
+    if (glance ? glance.layer.contains(node) : node.parentNode === home && atEnd.has(node) === last) return false;
     const focused = node.contains(document.activeElement) ? document.activeElement : null;
     // Words that have been announced would be again where they come to now.
     if (notice?.node === node && notice.said) notice.line.setAttribute('role', 'none');
     if (glance) glance.showNotice(node);
-    else place(node, home);
+    else place(node, home, last);
     focused?.focus({ preventScroll: true });
     return true;
   }
@@ -169,10 +192,15 @@
     }, WORDS_MS);
   }
 
-  // A dialog or a glance opened or closed, or a dialog was drawn again (modal_layer.js).
-  function seatNotice() {
+  // The one that waits goes where it will be needed while it is empty.
+  function seatStanding() {
     const rests = theStanding();
     if (rests && rests.node !== notice?.node) seat(rests.node);
+  }
+
+  // A dialog or a glance opened or closed, or a dialog was drawn again (modal_layer.js).
+  function seatNotice() {
+    seatStanding();
     if (!notice) return;
     if (seat(notice.node)) intoView(notice.node);
     if (notice.due ? notice.layer !== notice.node.parentNode : !notice.said && !covered(notice.node)) say();
@@ -251,8 +279,8 @@
       button.addEventListener('click', act);
       return button;
     });
+    notice = { kind, node, line, text, buttons, back, from: asked.from, panel: asked.panel };
     seat(node);
-    notice = { kind, node, line, text, buttons, back, from: asked.from };
     say();
     measure();
     sized?.observe(node);
@@ -372,6 +400,7 @@
     clearNotice();
     const controller = window.SolStore.createAbort();
     const { signal } = controller;
+    const opener = mode === 'pop' ? null : justPressed();
     let ended = null;
     let committed = false;
     let release = null;
@@ -392,7 +421,8 @@
       before,
       // The glance the owner asked for it from, if there was one.
       from: (asked && window.SolGlance?.current()) || null,
-      opener: mode === 'pop' ? null : justPressed(),
+      opener,
+      panel: lastPanel(opener),
       place: null,
       posted: false,
       unsent: Date.now() - stoppedAt < PRESS_MS,
@@ -402,13 +432,19 @@
         if (ended) return;
         ended = result;
         quiet();
-        if (out === held) out = null;
+        over();
         controller.abort();
         if (!committed) restore?.(result);
       }
     };
+    const over = () => {
+      if (out !== held) return;
+      out = null;
+      seatStanding();
+    };
     out = held;
     settle();
+    seatStanding();
 
     let slow = false;
     const progress = () => {
@@ -478,7 +514,7 @@
       return 'failed';
     } finally {
       stopLink();
-      if (out === held) out = null;
+      over();
     }
   }
 
@@ -497,7 +533,7 @@
     const answers = !!notice?.node.contains(control);
     if (answers) notice.answered = true;
     // Held loosely, or it would keep a view that is gone.
-    const from = answers ? notice.back : control;
+    const from = answers ? backOf(notice) : control;
     pressed = from ? new WeakRef(from) : null;
   }
   ['click', 'change', 'submit'].forEach((type) => {
