@@ -51,6 +51,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the import view, the instructions, search box and categories now follow your browser's text size. when the columns in import history get too narrow, each import's details stack instead of splitting words across lines.
 - if you switch to another journal while a page from the first is still open, that page now opens the today view in the other journal. before, it could go on showing the first one, and anything you searched for or changed there was sent to the other one.
 - if the connection to your journal dropped and a different journal then answered at the same address, something you'd typed could be saved in that other journal. now the page first checks that it's still the same journal, and saves nothing if it isn't.
+- on the settings view, what you type in your profile is now saved if you reload, close the tab or go to another page while you're still in the field. before, it was lost unless you'd left the field first.
+- with your dashboard PIN on, entering it no longer closes an activity you were editing underneath. before, in a narrow window, what you'd typed there was lost.
 - with your dashboard PIN on, "lock" in the side rail and bottom bar now has an icon and lines up with the other names. on a narrow phone, it no longer cuts "memories" short.
 - on a phone or in a narrow window, moving through a view with the tab key now keeps what you're on above the bottom bar. before, the bar could hide it.
 - on the suggestions view, an entry listed under a suggestion now opens the recording it came from. before, when you had recordings from two devices at the same time, it could open the other one.

@@ -5115,6 +5115,26 @@ function sendPendingSaves(how) {
   saveTimeouts.clear();
   Array.from(unsentSaves.values()).forEach(save => save.go(how));
 }
+// The page is going, and so is a field the owner is still in: what was typed there and
+// not seen to yet saves as it does when the field is left.
+let typingIn = null;
+function pageGoing() {
+  if (typingIn) handleFieldChange(typingIn);
+  sendPendingSaves({ keepalive: true });
+}
+// Some browsers end the page's connection just before `pagehide`, and from then on
+// nothing says whose journal a save would reach. `beforeunload` comes while it's still
+// open. Not every browser keeps a page that listens for it for Back, so this one does
+// only while there is something to send.
+let stopUnloading = null;
+function watchUnloading() {
+  const needed = !ctx.disposed && (typingIn !== null || unsentSaves.size > 0);
+  if (needed) stopUnloading ??= ctx.on(window, 'beforeunload', pageGoing);
+  else {
+    stopUnloading?.();
+    stopUnloading = null;
+  }
+}
 
 // A confirm that closes its dialog and starts a write: the page is out from
 // under the dialog before focus goes back to its opener, so the opener has
@@ -5247,13 +5267,9 @@ const saveTimeouts = new Map();
 // sends them as well, and so does its app's word that it takes the page away,
 // which comes first. Nothing is aborted here: a page the browser keeps and
 // shows again still has its reads.
-for (const going of ['pagehide', 'sol-page-resting']) {
-  ctx.on(window, going, () => {
-    sendPendingSaves({ keepalive: true });
-  });
-}
+for (const going of ['pagehide', 'sol-page-resting']) ctx.on(window, going, pageGoing);
 ctx.on(window.document, 'visibilitychange', () => {
-  if (document.visibilityState === 'hidden') sendPendingSaves({ keepalive: true });
+  if (document.visibilityState === 'hidden') pageGoing();
 });
 let logNextCursor = null;
 let transcribeResource = null;
@@ -6668,12 +6684,22 @@ function setupAutoSave() {
       if (picked) window.SolFocus.keepAfterPick(el, ctx);
     });
     el.addEventListener('blur', () => handleFieldChange(el));
+    // A list or a box saves as it's picked.
+    if (el.tagName === 'SELECT' || el.type === 'checkbox') return;
+    el.addEventListener('input', () => {
+      typingIn = el;
+      watchUnloading();
+    });
   });
   setupTimezoneExplicitSave();
   setupJournalLanguageSave();
 }
 
 function handleFieldChange(el, picked = false) {
+  if (typingIn === el) {
+    typingIn = null;
+    watchUnloading();
+  }
   const section = el.dataset.section;
   const key = el.dataset.key;
   let value = el.type === 'checkbox' ? el.checked : el.value;
@@ -6752,6 +6778,7 @@ function queueSave(save, wait) {
   fieldSending.set(save.field, save.sending);
   unsentSaves.set(save.field, save);
   newestSaves.set(save.field, save);
+  watchUnloading();
   clearTimeout(saveTimeouts.get(save.field));
   saveTimeouts.delete(save.field);
   if (wait) saveTimeouts.set(save.field, setTimeout(save.go, wait));
@@ -6763,7 +6790,10 @@ function queueSave(save, wait) {
 async function sendSave(save, how) {
   const { field, url, body } = save;
   saveTimeouts.delete(field);
-  const sent = () => { if (unsentSaves.get(field) === save) unsentSaves.delete(field); };
+  const sent = () => {
+    if (unsentSaves.get(field) === save) unsentSaves.delete(field);
+    watchUnloading();
+  };
   const on = window.SolWrites.page();
   const send = keepalive => on.read(url, {
     method: 'PUT',

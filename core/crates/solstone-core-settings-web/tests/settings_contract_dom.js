@@ -47,9 +47,9 @@ class Target {
     const list = this.listeners.get(type) || [];
     this.listeners.set(type, list.filter((l) => !(l.fn === fn && l.capture === capture)));
   }
-  listenerCount() {
+  listenerCount(type = null) {
     let n = 0;
-    this.listeners.forEach((list) => { n += list.length; });
+    this.listeners.forEach((list, at) => { if (type === null || type === at) n += list.length; });
     return n;
   }
   fire(event) {
@@ -2448,6 +2448,68 @@ module.exports = async function settingsContractCases(crateDir) {
     p.clock.advance(1000);
     await settle();
     assert.ok(configPuts(p).length === 1, `once: ${configPuts(p).length}`);
+  });
+
+  // Some browsers end the page's connection before `pagehide`, and with it what says
+  // whose journal answers.
+  const GOING = {
+    beforeunload: (p) => p.window.fire({ type: 'beforeunload' }),
+    pagehide: (p) => p.window.fire({ type: 'pagehide', persisted: false }),
+    'sol-page-resting': (p) => p.window.fire({ type: 'sol-page-resting' }),
+    hidden: (p) => { p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' }); },
+  };
+  const shownAgain = (p) => { p.doc.visibilityState = 'visible'; p.doc.fire({ type: 'visibilitychange' }); };
+  const typeOn = (p, field, text) => { typeInto(field, text); p.doc.dispatch(field, { type: 'input' }); };
+  const putNames = (p) => configPuts(p).map((call) => JSON.parse(call.body).data.preferred);
+
+  await test("a field left just before the page goes, and one the owner is still in, save as it goes, once, with keepalive", async () => {
+    for (const still of [false, true]) {
+      for (const [going, go] of Object.entries(GOING)) {
+        const why = `${going}, ${still ? 'still in the field' : 'left'}`;
+        const p = await boot(env, '/app/settings/#profile');
+        if (still) {
+          p.holds.push((call) => call.method === 'PUT');
+          typeOn(p, p.byId('field-preferred'), 'lab');
+        } else await pendingPreferred(p);
+        go(p);
+        assert.deepStrictEqual(putNames(p), ['lab'], why);
+        assert.ok(configPuts(p)[0].keepalive === true, `${why}: with keepalive`);
+        for (const then of Object.values(GOING)) then(p);
+        p.clock.advance(1000);
+        await settle();
+        assert.deepStrictEqual(putNames(p), ['lab'], `${why}: once`);
+      }
+    }
+  });
+
+  await test('the page listens for beforeunload only while there is something to send', async () => {
+    const p = await boot(env, '/app/settings/#profile');
+    const listens = () => p.window.listenerCount('beforeunload');
+    const field = p.byId('field-preferred');
+    const drawn = field.value;
+    assert.strictEqual(listens(), 0, 'nothing changed');
+    typeOn(p, field, 'lab');
+    typeOn(p, field, 'labs');
+    assert.strictEqual(listens(), 1, 'typing');
+    typeOn(p, field, drawn);
+    leaveField(p, field);
+    assert.strictEqual(listens(), 0, 'left as it was');
+    typeOn(p, field, 'lab');
+    leaveField(p, field);
+    assert.strictEqual(listens(), 1, 'waiting its half second');
+    const other = p.byId('field-name');
+    typeOn(p, other, 'a new name');
+    p.clock.advance(600);
+    await settle();
+    assert.deepStrictEqual(putNames(p), ['lab']);
+    assert.strictEqual(listens(), 1, 'the owner is in another field by then');
+    leaveField(p, other);
+    p.clock.advance(600);
+    await settle();
+    assert.strictEqual(listens(), 0, 'both are sent');
+    typeOn(p, field, 'lab two');
+    p.leave();
+    assert.strictEqual(listens(), 0, 'settings has gone');
   });
 
   await test('an in-page leave still sends a pending save without keepalive, and adds no listener that outlives settings', async () => {
@@ -6063,6 +6125,60 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.strictEqual(p.notices.length, 0);
       if (leave === 'stays') assert.strictEqual(p.byId('field-name').value, 'first and more');
     }
+  });
+
+  await test('the owner who stays after all has the field as it was, and what they type on is saved, once', async () => {
+    for (const going of ['beforeunload', 'hidden', 'sol-page-resting']) {
+      for (const mode of [null, 'late']) {
+        const why = `${going}, ${mode === null ? 'answered' : 'still out'}`;
+        const p = await keptPage('/app/settings/#profile');
+        p.journal.mode = mode;
+        const field = p.byId('field-name');
+        typeOn(p, field, 'one');
+        GOING[going](p);
+        await settle();
+        shownAgain(p);
+        assert.deepStrictEqual([p.doc.activeElement === field, field.value, !!field.disabled], [true, 'one', false], why);
+        // Nothing typed since: another hide has nothing to send.
+        GOING.hidden(p);
+        shownAgain(p);
+        await settle();
+        assert.deepStrictEqual(sentNames(p), ['one'], `${why}: nothing new`);
+        typeOn(p, field, 'one two');
+        GOING.hidden(p);
+        shownAgain(p);
+        await settle();
+        assert.deepStrictEqual(sentNames(p), ['one', 'one two'], why);
+        typeOn(p, field, 'one two three');
+        leaveField(p, field);
+        GOING.beforeunload(p);
+        GOING.pagehide(p);
+        assert.deepStrictEqual(sentNames(p), ['one', 'one two', 'one two three'], `${why}: the last words go as the page does`);
+        p.journal.mode = null;
+        p.journal.late.splice(0).forEach((answer) => answer());
+        p.clock.advance(1000);
+        await settle();
+        assert.strictEqual(p.journal.kept.config.identity.name, 'one two three', why);
+        assert.strictEqual(field.value, 'one two three', why);
+        assert.strictEqual(p.notices.length, 0, why);
+        // Answered each time, no value goes twice.
+        if (mode === null) assert.strictEqual(p.journal.sent.length, 3, why);
+        assert.strictEqual(p.window.listenerCount('beforeunload'), 0, `${why}: nothing left to send`);
+      }
+    }
+  });
+
+  await test('words still in the field that nothing vouches for go once, however often the page is hidden after', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'none';
+    typeOn(p, p.byId('field-name'), 'one');
+    for (let i = 0; i < 3; i += 1) {
+      GOING.hidden(p);
+      shownAgain(p);
+      p.clock.advance(20000);
+      await settle();
+    }
+    assert.deepStrictEqual(p.journal.sent.map((call) => JSON.parse(call.body).data), [{ name: 'one' }]);
   });
 
   await test('the page going, or hidden, while a save is out sends the newest text at once with keepalive, and again in its turn if the page stays', async () => {
