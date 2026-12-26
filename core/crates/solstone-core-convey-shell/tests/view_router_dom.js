@@ -8010,6 +8010,18 @@ for (const old of [false, true]) for (const [steps, presses] of [[0, 1], [0, 2],
   });
 }
 
+historyCase('away: "back to" pressed again right after it got there and the page was opened again goes there again', async () => {
+  const page = await wayBack();
+  const press = async () => { last(page.returns).onReturn(); await page.clock.advance(200); };
+  await press();
+  assert.deepStrictEqual([page.view('agents'), page.history.index()], [true, 2], page.where());
+  page.history.go(1);
+  await page.clock.advance(200);
+  assert.deepStrictEqual([page.view('support'), page.history.index()], [true, 3], page.where());
+  await press();
+  assert.deepStrictEqual([page.view('agents'), page.kept.agents.text(), page.history.index(), page.asked.length, page.loads()], [true, 'words', 2, 0, 0], page.where());
+});
+
 historyCase('away: "back to" pressed as a back is given up waits until the browser is back', async () => {
   const page = await wayBack();
   await page.pending(-2);
