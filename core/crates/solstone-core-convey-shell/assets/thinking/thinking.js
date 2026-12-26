@@ -173,6 +173,7 @@ window.SolViews.register('thinking', (() => {
     selectedByoProvider: '',
     byoMode: 'pick',
     byoSelectedModel: '',
+    byoModelTyped: false,
     byoModelResolutionTargets: [],
     byoModelStatus: {},
     byoModelVerified: {},
@@ -271,6 +272,7 @@ window.SolViews.register('thinking', (() => {
     const endpoint = userEndpointConfigured() ? (state.providers.local_override || {}) : {};
     return (state.scheduleDirty && !saving('localScheduleSave'))
       || (differs('byoKeyInput') && !saving('byoSaveKey'))
+      || (state.byoModelTyped && differs('byoModelInput', preselectByoModel(selectedByoProvider(), state.providers)) && !saving('byoModelSave'))
       || (differs('chatgptRedirectUrl') && !saving('chatgptFinish'))
       || (!saving('localEndpointSave') && (differs('localEndpointCredential')
         || differs('localEndpointUrl', endpoint.endpoint_url || '', keptEndpointUrl)
@@ -4531,6 +4533,7 @@ window.SolViews.register('thinking', (() => {
 
   function resetByoDraft() {
     state.byoSelectedModel = '';
+    state.byoModelTyped = false;
   }
 
   function changeByoProvider(provider) {
@@ -8313,6 +8316,7 @@ window.SolViews.register('thinking', (() => {
     $('byoCheckAgain')?.addEventListener('click', () => pressed('byoCheckAgain', () => [$('byoKeyInput')], recheckByoKey));
     $('byoModelInput')?.addEventListener('input', (event) => {
       state.byoSelectedModel = String(event.target.value || '').trim();
+      state.byoModelTyped = true;
       delete state.byoModelStatus[selectedByoProvider()];
       renderByo();
     });

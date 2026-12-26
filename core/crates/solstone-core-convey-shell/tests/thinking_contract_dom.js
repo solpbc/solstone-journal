@@ -6205,6 +6205,26 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.strictEqual(blocks(), false);
   });
 
+  await test('a model typed and not saved is asked about, and one the view put there is not', async () => {
+    const fx = googleFixture({
+      apiKeys: { google: true, anthropic: false, openai: false },
+      keyValidation: { google: { valid: true } },
+      byoModels: { google: 'gemini-2.5-flash' },
+    });
+    const p = await bootByoModel({ 'GET /app/thinking/api/providers': fx.providers, 'GET /app/thinking/api/keys': fx.keys });
+    const blocks = () => Boolean(keptIn(p).blocks());
+    const typed = (value) => {
+      p.byId('byoModelInput').value = value;
+      p.byId('byoModelInput').dispatchEvent({ type: 'input', bubbles: true });
+    };
+    assert.strictEqual(p.byId('byoModelInput').value, 'gemini-2.5-flash');
+    assert.strictEqual(blocks(), false);
+    typed('another-model');
+    assert.strictEqual(blocks(), true);
+    typed('gemini-2.5-flash');
+    assert.strictEqual(blocks(), false, 'as it was saved');
+  });
+
   await test('a schedule chosen and not saved is asked about', async () => {
     const p = await boot(env, '/app/thinking/#local-setup');
     assert.strictEqual(Boolean(keptIn(p).blocks()), false);
