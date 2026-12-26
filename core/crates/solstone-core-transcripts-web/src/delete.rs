@@ -615,7 +615,12 @@ fn trash_recording(
     };
     let erased = erase
         && match solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
-            solstone_core_trash::erase_with(root, kinds, &item.id, action, surface, None, backups)
+            let id = &item.id;
+            solstone_core_import::trash_kinds::erased(
+                root,
+                id,
+                solstone_core_trash::erase_with(root, kinds, id, action, surface, None, backups),
+            )
         }) {
             Ok(()) => true,
             Err(error) => {

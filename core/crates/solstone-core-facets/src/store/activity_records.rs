@@ -167,6 +167,17 @@ impl std::fmt::Display for ActivityRecordStoreError {
     }
 }
 
+impl ActivityRecordStoreError {
+    /// As [`ExperienceStoreError::unsaved`](super::experiences::ExperienceStoreError::unsaved).
+    pub fn unsaved(&self) -> Option<super::experiences::Unsaved> {
+        match self {
+            Self::Lock(error) => Some(error.into()),
+            Self::Write(_) => Some(super::experiences::Unsaved::Failed),
+            _ => None,
+        }
+    }
+}
+
 impl std::error::Error for ActivityRecordStoreError {}
 
 impl ActivityRecordStoreError {

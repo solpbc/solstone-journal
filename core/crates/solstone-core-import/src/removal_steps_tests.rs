@@ -117,6 +117,10 @@ impl IndexNotify for Heard {
 }
 
 impl MadeFrom for Heard {
+    fn forget_recordings(&self, _: &Path, _: &Item) -> Result<(), String> {
+        Ok(())
+    }
+
     fn recordings_changed(
         &self,
         _: &Path,

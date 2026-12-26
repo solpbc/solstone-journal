@@ -1708,6 +1708,7 @@ fn streamless_named_stream_exclusions_and_rearrival() {
                     .any(|asked| asked.activity == "meeting_keep")),
             "{shape}: must queue OwnerAsk"
         );
+        made.forget_recordings(rp, &item).unwrap();
         made.recordings_erased(rp, &item, std::slice::from_ref(&target))
             .unwrap();
         let raw =
@@ -2330,6 +2331,9 @@ fn purging_an_email_narrows_its_activity_and_clears_the_experience_over_it() {
     }
     let mut thread = activity("email_thread", &[A, B], "mail talk");
     thread["stream"] = json!("import.email");
+    // The owner can edit it while the delete is on its way.
+    thread["edits"] = json!([{"actor": "owner:web", "fields": ["title"],
+        "timestamp": "2126-11-10T09:00:00Z", "before": {"title": "osprey mail"}}]);
     write(
         rp,
         &format!("facets/work/activities/{DAY}.jsonl"),
@@ -2370,6 +2374,7 @@ fn purging_an_email_narrows_its_activity_and_clears_the_experience_over_it() {
     assert!(asked_to_compose(rp, &seeded.id));
     let rows = fs::read_to_string(day_file(rp)).unwrap();
     assert!(!rows.contains(A), "{rows}");
+    assert!(!rows.contains("osprey"), "{rows}");
 }
 
 /// Three activities over their own recordings: `alpha` over A, `bravo` over D and
@@ -2466,6 +2471,10 @@ fn erase(root: &Path, item: &solstone_core_trash::Item) {
 fn heron_words(rp: &Path) -> Vec<String> {
     let stored = fs::read_to_string(rp.join(format!("facets/work/experiences/{DAY}.jsonl")))
         .unwrap_or_default();
+    heron_words_in(&stored)
+}
+
+fn heron_words_in(stored: &str) -> Vec<String> {
     let mut found: Vec<String> = stored
         .match_indices("heron-")
         .map(|(at, _)| {
@@ -2982,12 +2991,11 @@ fn a_recording_deleted_once_is_not_counted_as_out_once_its_activity_is_taken_out
     }
 }
 
-#[test]
-fn an_import_of_two_recordings_that_was_erased_leaves_both_out() {
-    const ID: &str = "20261111_120000";
-    let root = separate_activities();
-    let rp = root.path();
-    let segments: Vec<Value> = [C, D]
+const IMPORT: &str = "20261111_120000";
+
+/// These recordings came with one import.
+fn came_with_an_import(rp: &Path, recordings: &[&str]) {
+    let segments: Vec<Value> = recordings
         .iter()
         .map(|key| {
             json!({"day": DAY, "segment": key, "stream": "laptop",
@@ -3003,16 +3011,29 @@ fn an_import_of_two_recordings_that_was_erased_leaves_both_out() {
         ),
         (
             "import.json",
-            json!({"import_id": ID, "original_filename": "talk.m4a"}),
+            json!({"import_id": IMPORT, "original_filename": "talk.m4a"}),
         ),
         ("manifest.json", json!({"source_type": "audio"})),
     ] {
         write(
             rp,
-            &format!("imports/{ID}/{name}"),
+            &format!("imports/{IMPORT}/{name}"),
             body.to_string().as_bytes(),
         );
     }
+}
+
+fn delete_the_import(rp: &Path, made: &MadeFromIt) -> solstone_core_trash::Item {
+    crate::import_trash::Imports::new(&NoIndex, made)
+        .trash(rp, IMPORT, Action::ImportDelete, surface())
+        .unwrap()
+}
+
+#[test]
+fn an_import_of_two_recordings_that_was_erased_leaves_both_out() {
+    let root = separate_activities();
+    let rp = root.path();
+    came_with_an_import(rp, &[C, D]);
     let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
         row.moments[0].summary = "Planning.".to_owned();
         row.moments.push(exp_moment(
@@ -3024,10 +3045,7 @@ fn an_import_of_two_recordings_that_was_erased_leaves_both_out() {
     });
     let made = MadeFromIt::new();
     let a = delete(rp, A, &made);
-    let imports = crate::import_trash::Imports::new(&NoIndex, &made);
-    let both = imports
-        .trash(rp, ID, Action::ImportDelete, surface())
-        .unwrap();
+    let both = delete_the_import(rp, &made);
     assert!(experience(rp, &seeded.id).is_none(), "both were in it");
     erase(rp, &both);
     recover(rp, &a);
@@ -5606,4 +5624,462 @@ fn words_are_saved_over_the_version_they_were_read_from() {
         assert_eq!(saved.title, format!("Mine {over}"));
         assert_eq!(saved.revision, over + 1);
     }
+}
+
+/// Files the only Experience under `day` instead, over an activity of that day and one
+/// that is no longer there too.
+fn filed_under(
+    rp: &Path,
+    was: &solstone_core_facets::ExperienceRecord,
+    day: &str,
+) -> solstone_core_facets::ExperienceRecord {
+    let walk = activity("walk", &["080000_300"], "a walk");
+    let rows = format!("facets/work/activities/{day}.jsonl");
+    write(rp, &rows, format!("{walk}\n").as_bytes());
+    let mut row = was.clone();
+    row.anchor_day = day.to_owned();
+    for id in ["gone", "walk"] {
+        let mut act = exp_ref("laptop", id);
+        act.day = day.to_owned();
+        row.activities.insert(0, act);
+    }
+    fs::remove_file(rp.join(format!("facets/work/experiences/{DAY}.jsonl"))).unwrap();
+    let path = format!("facets/work/experiences/{day}.jsonl");
+    write(rp, &path, format!("{}\n", json!(row)).as_bytes());
+    filed(rp, day)
+}
+
+fn filed(rp: &Path, day: &str) -> solstone_core_facets::ExperienceRecord {
+    let mut rows = solstone_core_facets::load_experiences(rp, "work", day, true).unwrap();
+    assert_eq!(rows.len(), 1);
+    rows.remove(0)
+}
+
+fn filed_bytes(rp: &Path, day: &str) -> String {
+    let path = rp.join(format!("facets/work/experiences/{day}.jsonl"));
+    String::from_utf8_lossy(&fs::read(path).unwrap()).into_owned()
+}
+
+/// What a cut leaves on the row until it is composed again, which it is asked for.
+const UNTIL_COMPOSED: [&str; 3] = ["heron-person", "heron-place", "heron-title"];
+/// The same in the trash, with what the owner's edits say it was before.
+const IN_THE_TRASH: [&str; 4] = ["heron-before", "heron-person", "heron-place", "heron-title"];
+
+/// Nothing says what the Experience was before the recording was erased.
+fn assert_forgotten(rp: &Path) {
+    for words in ["before", "prior", "summary", "moment", "shared"] {
+        let found = files_holding(rp, &format!("heron-{words}"));
+        assert_eq!(found, Vec::<String>::new(), "{words}");
+    }
+}
+
+/// It can begin on any day, and an activity of an earlier one can be added to it.
+#[test]
+fn a_deleted_recording_leaves_an_experience_filed_under_any_day() {
+    for day in ["20261101", "20261109", "20261120"] {
+        let root = separate_activities();
+        let rp = root.path();
+        let was = filed_under(rp, &seed_over_two(rp), day);
+        let made = MadeFromIt::new();
+        let item = delete(rp, D, &made);
+        assert!(made.skipped().is_empty(), "{day}: {:?}", made.skipped());
+
+        let row = filed(rp, day);
+        assert_eq!(heron_words_in(&filed_bytes(rp, day)), IN_THE_TRASH, "{day}");
+        assert_eq!(links(&row), ["walk", "gone", "alpha"], "{day}");
+        assert_eq!(moment_ids(&row), ["m1"], "{day}");
+        assert_eq!(row.cut_revision, Some(row.revision), "{day}");
+        assert_eq!(row.cuts_out.len(), 1, "{day}");
+        assert!(asked_to_compose(rp, &was.id), "{day}");
+        assert_eq!(
+            kept_experience_ids(rp, &item),
+            std::slice::from_ref(&was.id),
+            "{day}"
+        );
+
+        recover_with(rp, &item, &MadeFromIt::new());
+        // One of its activities is gone, so nothing says its words are up to date.
+        let mut owed = was.clone();
+        (owed.revision, owed.composed_at) = (filed(rp, day).revision, None);
+        assert_eq!(filed(rp, day), owed, "{day}");
+        assert!(asked_to_compose(rp, &was.id), "{day}");
+
+        erase(rp, &delete(rp, D, &MadeFromIt::new()));
+        assert_eq!(
+            heron_words_in(&filed_bytes(rp, day)),
+            UNTIL_COMPOSED,
+            "{day}"
+        );
+        assert_forgotten(rp);
+    }
+}
+
+#[test]
+fn an_experience_the_deleted_recording_wasnt_in_stays_byte_for_byte() {
+    for day in ["20261101", "20261109"] {
+        let root = separate_activities();
+        let rp = root.path();
+        let alpha = exp_ref("laptop", "alpha");
+        let was = seed_experience(
+            rp,
+            vec![alpha.clone()],
+            "Planning for 20261110.",
+            vec![exp_moment("m1", "Planning.", vec![alpha], &[at(A)])],
+            &[],
+            |_| {},
+        );
+        filed_under(rp, &was, day);
+        let before = filed_bytes(rp, day);
+        delete(rp, D, &MadeFromIt::new());
+        assert_eq!(filed_bytes(rp, day), before, "{day}");
+    }
+}
+
+/// One that can't all be read is told of when it names the day, and stays as it is.
+#[test]
+fn an_unreadable_experience_file_keeps_no_other_from_being_cut() {
+    let names_it = format!("{{\"activities\": [{{\"day\": \"{DAY}\"").into_bytes();
+    let another = b"{\"activities\": [{\"day\": \"20261102\"".to_vec();
+    let not_text = [&[0xff, b'"'], DAY.as_bytes(), b"\""].concat();
+    for (day, bytes, told) in [
+        ("20261102", names_it, true),
+        ("20261102", another.clone(), false),
+        ("20261102", not_text, true),
+        // The day before is always read.
+        ("20261109", another, false),
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        filed_under(rp, &seed_over_two(rp), "20261103");
+        let damaged = &format!("facets/work/experiences/{day}.jsonl");
+        write(rp, damaged, &bytes);
+        let made = MadeFromIt::new();
+        delete(rp, D, &made);
+        let case = format!("{day}: {}", String::from_utf8_lossy(&bytes));
+        let skipped = made.skipped().contains(&"experiences".to_owned());
+        assert_eq!(skipped, told, "{case}");
+        let left = heron_words_in(&filed_bytes(rp, "20261103"));
+        assert_eq!(left, IN_THE_TRASH, "{case}");
+        assert_eq!(fs::read(rp.join(damaged)).unwrap(), bytes, "{case}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn an_experience_file_that_cannot_be_opened_keeps_no_other_from_being_cut() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = separate_activities();
+    let rp = root.path();
+    filed_under(rp, &seed_over_two(rp), "20261103");
+    let shut = rp.join("facets/work/experiences/20261102.jsonl");
+    fs::write(&shut, "{}\n").unwrap();
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read(&shut).is_ok() {
+        eprintln!("skipping: the file can still be read, as by root");
+        return;
+    }
+    let made = MadeFromIt::new();
+    delete(rp, D, &made);
+    assert!(made.skipped().contains(&"experiences".to_owned()));
+    let left = heron_words_in(&filed_bytes(rp, "20261103"));
+    assert_eq!(left, IN_THE_TRASH);
+}
+
+/// Others wait for what a delete holds, so it has read the days of Experiences before the
+/// first thing it can be refused.
+#[test]
+fn a_delete_reads_the_experiences_before_it_holds_anything() {
+    let root = separate_activities();
+    let rp = root.path();
+    filed_under(rp, &seed_over_two(rp), "20261103");
+    // One just written isn't kept, as it can change again.
+    let path = rp.join("facets/work/experiences/20261103.jsonl");
+    let file = fs::File::options().append(true).open(path).unwrap();
+    let minute = std::time::Duration::from_secs(60);
+    file.set_modified(std::time::SystemTime::now() - minute)
+        .unwrap();
+    let mut item = delete(rp, C, &MadeFromIt::new());
+    item.unit = Unit::Faces;
+    item.paths = Vec::new();
+    for (state, reads) in [
+        (solstone_core_trash::State::Detaching, true),
+        (solstone_core_trash::State::Trashed, false),
+    ] {
+        item.state = state;
+        for import in [false, true] {
+            let made = MadeFromIt::new();
+            let (recordings, imports) = (
+                solstone_core_retention::recording_trash::Recordings::new(&NoIndex, &made),
+                crate::import_trash::Imports::new(&NoIndex, &made),
+            );
+            let kind: &dyn solstone_core_trash::Kind = if import { &imports } else { &recordings };
+            assert!(kind.hold(rp, &item).is_err());
+            let read = format!("{:?}", made.experience_days).contains("20261103.jsonl");
+            assert_eq!(read, reads, "{state:?}, import: {import}");
+        }
+    }
+}
+
+/// Its summary is the owner's, so what it said before stays until the recording is erased.
+fn with_an_old_summary(rp: &Path) -> solstone_core_facets::ExperienceRecord {
+    seed_over(rp, &["alpha", "bravo"], |row| {
+        row.summary = "Mine.".to_owned();
+        row.owner_holds.summary = true;
+        row.edits = vec![json!({"actor": "owner:web", "fields": ["summary"],
+            "timestamp": "2026-11-10T12:10:00Z", "before": {"summary": "heron-before"}})];
+    })
+}
+
+/// An erase that can't take the old words out yet keeps the copies that say where they
+/// are, and the next sweep takes them out. `said` is what the erase answers.
+fn an_erase_waits_for(in_the_way: impl FnOnce(&Path) -> Box<dyn FnOnce()>, said: &str) {
+    let root = separate_activities();
+    let rp = root.path();
+    let was = with_an_old_summary(rp);
+    let item = delete(rp, D, &MadeFromIt::new());
+    let in_the_trash = heron_words(rp);
+    for words in ["heron-before", "heron-prior-summary"] {
+        assert!(in_the_trash.contains(&words.to_owned()), "{in_the_trash:?}");
+    }
+    let copies = || {
+        [super::KEPT, super::KEPT_EXPERIENCES]
+            .map(|name| solstone_core_trash::kept(rp, &item.id, name).unwrap())
+    };
+    let kept = copies();
+    assert!(kept.iter().all(Option::is_some));
+
+    let out_of_the_way = in_the_way(rp);
+    let answer = crate::trash_kinds::with_kinds(rp, |kinds| {
+        solstone_core_trash::erase(rp, kinds, &item.id, Action::Erase, surface())
+    });
+    out_of_the_way();
+    assert!(
+        matches!(&answer, Err(solstone_core_trash::TrashError::Io(why)) if why.starts_with(said)),
+        "{answer:?}"
+    );
+    // The next sweep finishes one that only waits, so it's told as erased.
+    let told = crate::trash_kinds::erased(rp, &item.id, answer);
+    assert_eq!(told.is_ok(), said == BUSY, "{told:?}");
+    assert_eq!(kept_experience_ids(rp, &item), [was.id]);
+    assert_eq!(copies(), kept);
+    assert_eq!(heron_words(rp), in_the_trash);
+
+    crate::trash_kinds::sweep(rp, jiff::Timestamp::now());
+    assert!(solstone_core_trash::item(rp, &item.id).unwrap().is_none());
+    assert_eq!(heron_words(rp), UNTIL_COMPOSED);
+    assert_forgotten(rp);
+}
+
+const BUSY: &str = solstone_core_retention::let_go::RECORDING_BUSY;
+
+#[test]
+fn an_erase_waits_for_the_facets() {
+    an_erase_waits_for(
+        |rp| {
+            let held = solstone_core_facets::hold_facet_trust_lock_raw_for_test(rp).unwrap();
+            Box::new(move || drop(held))
+        },
+        BUSY,
+    );
+}
+
+#[test]
+fn erasing_an_import_takes_the_old_words_of_what_it_made() {
+    let root = separate_activities();
+    let rp = root.path();
+    came_with_an_import(rp, &[D]);
+    with_an_old_summary(rp);
+    let item = delete_the_import(rp, &MadeFromIt::new());
+    assert!(heron_words(rp).contains(&"heron-before".to_owned()));
+    erase(rp, &item);
+    assert_eq!(heron_words(rp), UNTIL_COMPOSED);
+    assert_forgotten(rp);
+}
+
+/// The facets are free, and one file they hold is not.
+fn hold_the_file(rp: &Path, kind: &str) -> Box<dyn FnOnce()> {
+    let held = solstone_core_journal_io::hold_lock(
+        rp.join(format!("facets/work/{kind}/{DAY}.jsonl")),
+        solstone_core_journal_io::LockOptions::default(),
+    )
+    .unwrap();
+    Box::new(move || drop(held))
+}
+
+#[test]
+fn an_erase_waits_for_a_day_of_experiences() {
+    an_erase_waits_for(|rp| hold_the_file(rp, "experiences"), BUSY);
+}
+
+#[test]
+fn an_erase_waits_for_a_day_of_activities() {
+    an_erase_waits_for(|rp| hold_the_file(rp, "activities"), BUSY);
+}
+
+#[cfg(unix)]
+#[test]
+fn an_erase_waits_until_the_history_can_be_written() {
+    use std::os::unix::fs::PermissionsExt;
+    let probe = TempDir::new().unwrap();
+    fs::set_permissions(probe.path(), fs::Permissions::from_mode(0o500)).unwrap();
+    if fs::write(probe.path().join("probe"), "").is_ok() {
+        eprintln!("skipping: the folder can still be written to, as by root");
+        return;
+    }
+    an_erase_waits_for(
+        |rp| {
+            let folder = rp.join("facets/work/experiences");
+            fs::set_permissions(&folder, fs::Permissions::from_mode(0o500)).unwrap();
+            Box::new(move || {
+                fs::set_permissions(&folder, fs::Permissions::from_mode(0o700)).unwrap();
+            })
+        },
+        "its history can't be changed yet: work/",
+    );
+}
+
+/// The day of activities can't be written, and the Experience can.
+#[cfg(unix)]
+#[test]
+fn an_erase_does_what_it_can_before_it_waits() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = separate_activities();
+    let rp = root.path();
+    with_an_old_summary(rp);
+    // It goes on without the recording, and an edit says what it was before.
+    let mut both = activity("both", &[C, D], "reviewing the launch");
+    both["edits"] = json!([{"actor": "owner:web", "fields": ["title"],
+        "timestamp": "2026-11-10T09:00:00Z", "before": {"title": "heron-before"}}]);
+    let rows = fs::read_to_string(day_file(rp)).unwrap();
+    fs::write(day_file(rp), format!("{rows}{both}\n")).unwrap();
+    let item = delete(rp, D, &MadeFromIt::new());
+    let folder = rp.join("facets/work/activities");
+    fs::set_permissions(&folder, fs::Permissions::from_mode(0o500)).unwrap();
+    if fs::write(folder.join("probe"), "").is_ok() {
+        eprintln!("skipping: the folder can still be written to, as by root");
+        return;
+    }
+    let answer = crate::trash_kinds::with_kinds(rp, |kinds| {
+        solstone_core_trash::erase(rp, kinds, &item.id, Action::Erase, surface())
+    });
+    fs::set_permissions(&folder, fs::Permissions::from_mode(0o700)).unwrap();
+    let said = format!("its history can't be changed yet: {DAY}/work: ");
+    assert!(
+        matches!(&answer, Err(solstone_core_trash::TrashError::Io(why)) if why.starts_with(&said)),
+        "{answer:?}"
+    );
+    assert_eq!(heron_words(rp), UNTIL_COMPOSED);
+    let activities = fs::read_to_string(day_file(rp)).unwrap();
+    assert!(activities.contains("heron-before"), "{activities}");
+    for name in [super::KEPT, super::KEPT_EXPERIENCES] {
+        let kept = solstone_core_trash::kept(rp, &item.id, name).unwrap();
+        assert!(kept.is_some(), "{name}");
+    }
+
+    crate::trash_kinds::sweep(rp, jiff::Timestamp::now());
+    assert!(solstone_core_trash::item(rp, &item.id).unwrap().is_none());
+    assert_forgotten(rp);
+}
+
+/// Waiting mends no damage. What the owner wants gone goes, and the other copy is still used.
+#[test]
+fn an_erase_goes_on_past_a_damaged_copy() {
+    for name in [super::KEPT, super::KEPT_EXPERIENCES] {
+        let root = separate_activities();
+        let rp = root.path();
+        with_an_old_summary(rp);
+        let item = delete(rp, D, &MadeFromIt::new());
+        write(rp, &format!(".trash/{}/kept/{name}", item.id), b"{");
+        erase(rp, &item);
+        assert!(solstone_core_trash::item(rp, &item.id).unwrap().is_none());
+        let stays = name == super::KEPT_EXPERIENCES;
+        let before = "heron-before".to_owned();
+        assert_eq!(heron_words(rp).contains(&before), stays, "{name}");
+    }
+
+    // Nor is a file that can't be read waited for, or a facet nothing can be saved in.
+    for (damaged, bytes) in [
+        (format!("experiences/{DAY}.jsonl"), &[0xff][..]),
+        ("facet.json".to_owned(), br#"{"id": "not an id"}"#),
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        with_an_old_summary(rp);
+        let item = delete(rp, D, &MadeFromIt::new());
+        write(rp, &format!("facets/work/{damaged}"), bytes);
+        erase(rp, &item);
+        let left = solstone_core_trash::item(rp, &item.id).unwrap();
+        assert!(left.is_none(), "{damaged}");
+    }
+}
+
+/// What an Experience said before goes with the email in one write. When that can't be
+/// done, the activities go back, as they are all that says the email was in it.
+#[cfg(unix)]
+#[test]
+fn an_email_delete_that_could_not_write_an_experience_is_done_again() {
+    use std::os::unix::fs::PermissionsExt;
+    let (root, mut was) = with_a_letter();
+    let rp = root.path();
+    was.title = "Planning".to_owned();
+    was.summary = "Mine.".to_owned();
+    was.owner_holds.summary = true;
+    // One can be made while the delete is on its way, and one can say no time.
+    was.edits = ["2026-11-10T12:10:00Z", "2126-11-10T12:10:00Z", ""]
+        .map(|at| {
+            json!({"actor": "owner:web", "fields": ["summary"], "timestamp": at,
+                "before": {"summary": "an old letter"}})
+        })
+        .to_vec();
+    was.moments.retain(|moment| moment.id != "m3");
+    let day = "20261101";
+    let was = filed_under(rp, &was, day);
+
+    let folder = rp.join("facets/work/experiences");
+    fs::set_permissions(&folder, fs::Permissions::from_mode(0o500)).unwrap();
+    if fs::write(folder.join("probe"), "").is_ok() {
+        eprintln!("skipping: the folder can still be written to, as by root");
+        return;
+    }
+    let done = purge_the_letter(rp);
+    fs::set_permissions(&folder, fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(matches!(done, Err(EmailDeleteError::Failed(_))), "{done:?}");
+    assert_eq!(filed(rp, day), was);
+    let activities = fs::read_to_string(day_file(rp)).unwrap();
+    assert!(activities.contains(LETTER), "{activities}");
+
+    purge_the_letter(rp).unwrap();
+    let row = filed(rp, day);
+    assert_eq!(links(&row), ["walk", "gone", "alpha", "bravo"]);
+    assert!(!filed_bytes(rp, day).contains("letter"), "{row:?}");
+    let activities = fs::read_to_string(day_file(rp)).unwrap();
+    assert!(!activities.contains(LETTER), "{activities}");
+}
+
+/// A facet whose own id is damaged can't be written to, now or on another try. It would
+/// hold up every sync after this one.
+#[test]
+fn an_email_delete_isnt_held_up_by_a_damaged_facet() {
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    filed_under(rp, &was, "20261101");
+    let damaged = json!({"id": "not an id", "title": "work"}).to_string();
+    write(rp, "facets/work/facet.json", damaged.as_bytes());
+    let done = purge_the_letter(rp);
+    assert!(done.is_ok(), "{done:?}");
+}
+
+/// Nor is one that another job is only using now a failure, which would stop the mailbox.
+#[test]
+fn an_email_delete_waits_for_a_day_of_experiences() {
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    let held = hold_the_file(rp, "experiences");
+    let done = purge_the_letter(rp);
+    held();
+    assert!(matches!(done, Err(EmailDeleteError::Busy(_))), "{done:?}");
+    assert_eq!(experience(rp, &was.id).unwrap(), was);
+
+    purge_the_letter(rp).unwrap();
+    assert_eq!(links(&experience(rp, &was.id).unwrap()), ["alpha", "bravo"]);
 }

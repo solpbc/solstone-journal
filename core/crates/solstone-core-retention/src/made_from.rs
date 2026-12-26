@@ -16,6 +16,10 @@ use crate::receipt::Target;
 
 /// What was made from recordings.
 pub trait MadeFrom {
+    /// Recordings are about to be deleted, and nothing is held for it yet. What takes
+    /// long to read is read now, as others wait for those holds.
+    fn before_delete(&self, _journal: &Path) {}
+
     /// The item's recordings `segments` just left (`Detached`) or came back
     /// (`Attached`), under the hold the trash took for them. Runs again, with
     /// the same item, when a stopped change is finished by the sweep, so it
@@ -28,8 +32,17 @@ pub trait MadeFrom {
         segments: &[Target],
     ) -> Result<(), String>;
 
+    /// The item is being erased: take its recordings' words out of the earlier
+    /// versions of what was made from them. It comes before anything is unlinked,
+    /// while the item's own copies still say where those are. An error leaves the
+    /// item erasing with its copies, and the erase is tried again:
+    /// [`RECORDING_BUSY`](crate::let_go::RECORDING_BUSY) when another job is in
+    /// the way, or why something couldn't be saved. A file that can't be read is
+    /// only logged, as it would be in the way every time.
+    fn forget_recordings(&self, journal: &Path, item: &Item) -> Result<(), String>;
+
     /// The item's recordings `segments` are being erased: let go of what was
-    /// made from them that still keeps their words. Runs again when a stopped
+    /// made from them that still names them. Runs again when a stopped
     /// erase is finished, so it must be safe to repeat.
     fn recordings_erased(
         &self,
@@ -45,6 +58,10 @@ pub trait MadeFrom {
 pub struct NothingMade;
 
 impl MadeFrom for NothingMade {
+    fn forget_recordings(&self, _journal: &Path, _item: &Item) -> Result<(), String> {
+        Ok(())
+    }
+
     fn recordings_changed(
         &self,
         _journal: &Path,

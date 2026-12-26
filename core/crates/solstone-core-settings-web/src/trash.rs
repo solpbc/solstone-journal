@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use axum::body::Bytes;
 use axum::response::Response;
 use serde_json::{Value, json};
+use solstone_core_import::trash_kinds::erased;
 use solstone_core_removals::{Action, OperationId, Page, Surface, Unit};
 use solstone_core_retention::tombstone::TOMBSTONE_NAME;
 use solstone_core_trash::{Item, Kind, State, TrashError};
@@ -1105,26 +1106,6 @@ fn erase_one(
         )
         .map(|()| vec![id.to_owned()]),
     })
-}
-
-/// An item that is no longer in the trash when its erase comes was erased
-/// with one it needed or that held it: what erase asked for. One that waits for
-/// its recording to be free is on its way out: nothing recovers it any more,
-/// and the trash's next sweep finishes it.
-fn erased(root: &Path, id: &str, result: Result<(), TrashError>) -> Result<(), TrashError> {
-    match result {
-        Err(TrashError::NotInTrash) => Ok(()),
-        Err(TrashError::Io(reason))
-            if reason == solstone_core_retention::let_go::RECORDING_BUSY
-                && solstone_core_trash::item(root, id)
-                    .ok()
-                    .flatten()
-                    .is_some_and(|item| item.state == solstone_core_trash::State::Erasing) =>
-        {
-            Ok(())
-        }
-        result => result,
-    }
 }
 
 /// Erased together, what needs another item goes first: erasing an import

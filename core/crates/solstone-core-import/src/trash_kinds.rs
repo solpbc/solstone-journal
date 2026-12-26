@@ -22,6 +22,32 @@ use crate::made_from::{MadeFromIt, SearchNow};
 use crate::merged_zip_trash::MergedZips;
 use crate::segment_trash::ImportSegments;
 
+/// What came of an erase the owner asked for.
+/// An item that is no longer in the trash when its erase comes was erased
+/// with one it needed or that held it: what erase asked for. One that waits for
+/// its recording to be free is on its way out: nothing recovers it any more,
+/// and the trash's next sweep finishes it.
+pub fn erased(
+    root: &Path,
+    id: &str,
+    result: Result<(), solstone_core_trash::TrashError>,
+) -> Result<(), solstone_core_trash::TrashError> {
+    use solstone_core_trash::TrashError;
+    match result {
+        Err(TrashError::NotInTrash) => Ok(()),
+        Err(TrashError::Io(reason))
+            if reason == solstone_core_retention::let_go::RECORDING_BUSY
+                && solstone_core_trash::item(root, id)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|item| item.state == solstone_core_trash::State::Erasing) =>
+        {
+            Ok(())
+        }
+        result => result,
+    }
+}
+
 /// Run `act` with every kind of thing the trash holds, then bring search up
 /// to date for what was made from any recording it moved.
 pub fn with_kinds<T>(journal: &Path, act: impl FnOnce(&[&dyn Kind]) -> T) -> T {

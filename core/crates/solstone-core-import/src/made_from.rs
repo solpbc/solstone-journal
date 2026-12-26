@@ -136,6 +136,8 @@ pub struct MadeFromIt {
     earlier: RefCell<Earlier>,
     /// Items found on their way back.
     recovering: Recovering,
+    /// Which days each Experience file names, for every recording of the change.
+    experience_days: RefCell<solstone_core_facets::ExperienceDays>,
 }
 
 impl MadeFromIt {
@@ -871,6 +873,7 @@ impl MadeFromIt {
             })
         };
         tell_copies(&[])?;
+        self.experience_days.borrow_mut().read_ahead(journal);
         let mut done = Ok(());
         let mut removed_activities: Vec<(String, String, String, String)> = Vec::new();
         for day in all_days.keys() {
@@ -904,9 +907,13 @@ impl MadeFromIt {
             let mut asked = Vec::new();
             let mut removed_today = Vec::new();
             let edited_today = edited_days.get(day).cloned().unwrap_or_default();
+            let mut as_they_were = Vec::new();
             for ((_, facet), ids) in by_place.iter().filter(|((on, _), _)| on == day) {
+                if let Ok(read) = solstone_core_facets::read_activity_day(journal, facet, day) {
+                    as_they_were.push((facet, read.rows));
+                }
                 let (kept, gone) =
-                    self.remake_for_email_purge(journal, day, facet, ids, &edited_today, now);
+                    self.remake_for_email_purge(journal, day, facet, ids, &edited_today);
                 for (stream, id) in gone {
                     removed_today.push((day.clone(), facet.clone(), stream, id));
                 }
@@ -931,9 +938,29 @@ impl MadeFromIt {
                     .filter(of_today)
                     .cloned()
                     .collect::<Vec<_>>(),
-                operation,
+                solstone_core_facets::CutBy::ForGood(operation),
+                &mut self.experience_days.borrow_mut(),
                 &now_iso,
             );
+            // Its activities say what the email was in, so they go back for the next sync,
+            // which does this day again.
+            if cascade
+                .as_ref()
+                .map_or(true, |cascade| cascade.unsaved.is_some())
+            {
+                removed_today.clear();
+                for (facet, rows) in as_they_were {
+                    if let Err(error) =
+                        solstone_core_facets::remake_activity_day(journal, facet, day, |_| {
+                            (Some(rows), ())
+                        })
+                    {
+                        log::warn!(
+                            "email delete: activities of {facet} on {day} weren't put back: {error}"
+                        );
+                    }
+                }
+            }
             drop(hold);
             removed_activities.extend(removed_today);
 
@@ -944,15 +971,20 @@ impl MadeFromIt {
             self.touch_day(journal, day);
             match cascade {
                 Ok(cascade) => {
-                    if !cascade.snapshots.is_empty()
-                        && let Ok(changed) = solstone_core_facets::scrub_experience_edit_befores(
-                            journal,
-                            &cascade.snapshots,
-                            &now_iso,
-                        )
-                    {
-                        for path in changed {
-                            self.touch(journal, path);
+                    if !cascade.failed.is_empty() {
+                        let why = cascade.failed.join(", ");
+                        log::warn!("email delete: {day}: experiences not all cut: {why}");
+                        self.skipped.borrow_mut().insert("experiences".to_owned());
+                        // Only trying again helps. Damage would hold up every sync after this.
+                        let why = format!("experiences weren't all cut: {why}");
+                        match cascade.unsaved {
+                            Some(solstone_core_facets::Unsaved::Busy) => {
+                                done = Err(EmailDeleteError::Busy(why));
+                            }
+                            Some(solstone_core_facets::Unsaved::Failed) => {
+                                done = Err(EmailDeleteError::Failed(why));
+                            }
+                            None => {}
                         }
                     }
                     let experiences_changed = !cascade.changed_files.is_empty();
@@ -991,17 +1023,9 @@ impl MadeFromIt {
                 Err(error) => {
                     log::warn!("email delete: experiences cascade failed: {error}");
                     self.skipped.borrow_mut().insert("experiences".to_owned());
-                    // Only waiting helps. Damage would hold up every sync after this one.
-                    if matches!(
-                        error,
-                        solstone_core_facets::ExperienceStoreError::Lock(_)
-                            | solstone_core_facets::ExperienceStoreError::TrustLock(_)
-                    ) {
-                        done = Err(EmailDeleteError::Busy(format!(
-                            "experiences weren't cut: {error}"
-                        )));
-                        break;
-                    }
+                    done = Err(EmailDeleteError::Failed(format!(
+                        "experiences weren't cut: {error}"
+                    )));
                 }
             }
         }
@@ -1026,8 +1050,9 @@ impl MadeFromIt {
         facet: &str,
         ids: &BTreeSet<String>,
         edited_for_day: &BTreeSet<(String, String)>,
-        now: jiff::Timestamp,
     ) -> (Vec<String>, Vec<(String, String)>) {
+        // Whatever a row says it was before, it said before this.
+        let ever = jiff::Timestamp::MAX;
         let mut gone: Vec<(String, String)> = Vec::new();
         let remade = solstone_core_facets::remake_activity_day(journal, facet, day, |rows| {
             let mut next = Vec::with_capacity(rows.len());
@@ -1052,14 +1077,14 @@ impl MadeFromIt {
                     match rederive_with_facet(journal, day, Some(facet), row, false) {
                         Rederived::Unchanged => {
                             let mut updated = row.clone();
-                            if drop_old_words(&mut updated, now) {
+                            if drop_old_words(&mut updated, ever) {
                                 changed = true;
                             }
                             next.push(updated);
                             kept.push(id);
                         }
                         Rederived::Changed(mut record) => {
-                            let _ = drop_old_words(&mut record, now);
+                            let _ = drop_old_words(&mut record, ever);
                             changed = true;
                             next.push(record);
                             kept.push(id);
@@ -1098,7 +1123,7 @@ impl MadeFromIt {
                 match rederive_with_facet(journal, day, Some(facet), &probe, true) {
                     Rederived::Changed(mut rebuilt) => {
                         rebuilt.insert("segments".into(), Value::from(surviving_live));
-                        let _ = drop_old_words(&mut rebuilt, now);
+                        let _ = drop_old_words(&mut rebuilt, ever);
                         changed = true;
                         next.push(rebuilt);
                         kept.push(id);
@@ -1106,7 +1131,7 @@ impl MadeFromIt {
                     Rederived::Unchanged => {
                         let mut updated = row.clone();
                         updated.insert("segments".into(), Value::from(surviving_live));
-                        let _ = drop_old_words(&mut updated, now);
+                        let _ = drop_old_words(&mut updated, ever);
                         changed = true;
                         next.push(updated);
                         kept.push(id);
@@ -1182,7 +1207,28 @@ fn drop_old_words(record: &mut Map<String, Value>, before: jiff::Timestamp) -> b
     changed
 }
 
+/// A copy the trash kept, with nothing in it when there is none or it can't be read,
+/// which `failed` is told.
+fn read_copy<T: Default + serde::de::DeserializeOwned>(
+    name: &str,
+    bytes: Option<Vec<u8>>,
+    failed: &mut Vec<String>,
+) -> T {
+    bytes
+        .map(|bytes| serde_json::from_slice(&bytes))
+        .transpose()
+        .unwrap_or_else(|error| {
+            failed.push(format!("{name} can't be read: {error}"));
+            None
+        })
+        .unwrap_or_default()
+}
+
 impl MadeFrom for MadeFromIt {
+    fn before_delete(&self, journal: &Path) {
+        self.experience_days.borrow_mut().read_ahead(journal);
+    }
+
     fn recordings_erased(
         &self,
         journal: &Path,
@@ -1230,24 +1276,42 @@ impl MadeFrom for MadeFromIt {
                 failed.push(format!("photo receipt suppression: {error}"));
             }
         }
+        if failed.is_empty() {
+            Ok(())
+        } else {
+            Err(failed.join(", "))
+        }
+    }
+
+    fn forget_recordings(&self, journal: &Path, item: &Item) -> Result<(), String> {
         let Some(before) = item.trashed_at() else {
-            return if failed.is_empty() {
-                Ok(())
-            } else {
-                Err(failed.join(", "))
-            };
+            return Ok(());
         };
-        let Some(bytes) = solstone_core_trash::kept(journal, &item.id, KEPT)
-            .map_err(|error| error.to_string())?
-        else {
-            return if failed.is_empty() {
-                Ok(())
-            } else {
-                Err(failed.join(", "))
-            };
+        let mut failed = Vec::new();
+        let mut copy = |name| match solstone_core_trash::kept(journal, &item.id, name) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                failed.push(format!("{name}: {error}"));
+                None
+            }
         };
-        let kept: Kept = serde_json::from_slice(&bytes)
-            .map_err(|error| format!("what was kept is unreadable: {error}"))?;
+        let (activities, experiences) = (copy(KEPT), copy(KEPT_EXPERIENCES));
+        if activities.is_none() && experiences.is_none() && failed.is_empty() {
+            return Ok(());
+        }
+        // These copies are all that says where to look, and they go with the item. So what
+        // can't be saved yet keeps the item, and what can't be read doesn't: a damaged file
+        // would keep it for ever.
+        let busy = || Err(solstone_core_retention::let_go::RECORDING_BUSY.to_owned());
+        let mut unsaved = Vec::new();
+        let _hold = match solstone_core_facets::hold_facet_trust_lock(journal) {
+            Ok(hold) => hold,
+            Err(solstone_core_facets::FacetTrustLockError::Lock(
+                solstone_core_journal_io::LockError::Timeout(_),
+            )) => return busy(),
+            Err(error) => return Err(format!("its history can't be changed yet: {error}")),
+        };
+        let kept: Kept = read_copy(KEPT, activities, &mut failed);
         let mut by_place = BTreeMap::<(String, String), BTreeSet<String>>::new();
         for record in &kept.records {
             by_place
@@ -1269,28 +1333,46 @@ impl MadeFrom for MadeFromIt {
                     self.touch(journal, format!("facets/{facet}/activities/{day}.jsonl"))
                 }
                 Ok(_) => {}
-                Err(error) => failed.push(format!("{day}/{facet}: {error}")),
+                Err(error) => match error.unsaved() {
+                    Some(solstone_core_facets::Unsaved::Busy) => return busy(),
+                    Some(solstone_core_facets::Unsaved::Failed) => {
+                        unsaved.push(format!("{day}/{facet}: {error}"));
+                    }
+                    None => failed.push(format!("{day}/{facet}: {error}")),
+                },
             }
         }
-        let before_iso = solstone_core_time::utc_z(before, solstone_core_time::Precision::Secs);
-        if let Ok(Some(exp_bytes)) = solstone_core_trash::kept(journal, &item.id, KEPT_EXPERIENCES)
-            && let Ok(kept_exps) = serde_json::from_slice::<KeptExperiences>(&exp_bytes)
-            && let Ok(changed) = solstone_core_facets::scrub_experience_edit_befores(
-                journal,
-                &kept_exps.records,
-                &before_iso,
-            )
-        {
-            for path in changed {
-                self.touch(journal, path);
+        let kept: KeptExperiences = read_copy(KEPT_EXPERIENCES, experiences, &mut failed);
+        let (changed, stay) = solstone_core_facets::scrub_experience_edit_befores(
+            journal,
+            &kept.records,
+            &solstone_core_time::utc_z(before, solstone_core_time::Precision::Secs),
+        );
+        for path in changed {
+            self.touch(journal, path);
+        }
+        for (place, error) in stay {
+            match error.unsaved() {
+                Some(solstone_core_facets::Unsaved::Busy) => return busy(),
+                Some(solstone_core_facets::Unsaved::Failed) => {
+                    unsaved.push(format!("{place}: {error}"));
+                }
+                None => failed.push(format!("{place}: {error}")),
             }
         }
-        if failed.is_empty() {
+        if !failed.is_empty() {
+            log::warn!(
+                "trash item {}: old words in what was made from it stay: {}",
+                item.id,
+                failed.join(", ")
+            );
+        }
+        if unsaved.is_empty() {
             Ok(())
         } else {
             Err(format!(
-                "old words of activities stay: {}",
-                failed.join(", ")
+                "its history can't be changed yet: {}",
+                unsaved.join(", ")
             ))
         }
     }
@@ -1554,10 +1636,19 @@ impl MadeFrom for MadeFromIt {
                     &removed_segments,
                     &[],
                     &touched,
-                    &item.id,
+                    solstone_core_facets::CutBy::Trash(&item.id),
+                    &mut self.experience_days.borrow_mut(),
                     &now_iso,
                 ) {
                     Ok(cascade) => {
+                        if !cascade.failed.is_empty() {
+                            log::warn!(
+                                "trash item {}: experiences not all cut: {}",
+                                item.id,
+                                cascade.failed.join(", ")
+                            );
+                            self.skipped.borrow_mut().insert("experiences".to_owned());
+                        }
                         if !cascade.snapshots.is_empty()
                             && let Err(error) =
                                 self.keep_experiences(journal, item, &segments, cascade.snapshots)

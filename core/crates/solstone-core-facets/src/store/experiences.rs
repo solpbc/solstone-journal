@@ -31,10 +31,13 @@ use super::error::FacetStoreError;
 use super::paths::{FacetContentKind, content_file_path, experiences_dir};
 use super::publication;
 
+mod days;
 mod merge;
 mod moments;
 mod restore;
 
+pub use days::ExperienceDays;
+use days::named_days;
 pub use merge::ReturningActivities;
 pub use moments::moment_taken_out;
 pub use restore::{ExperienceLosses, drop_unwritten_words, restore_experiences_snapshot};
@@ -116,6 +119,39 @@ impl std::fmt::Display for ExperienceStoreError {
 }
 
 impl std::error::Error for ExperienceStoreError {}
+
+impl ExperienceStoreError {
+    /// What was in the way of saving, which another try can find gone. A file that
+    /// can't be read stays as it is, so that isn't.
+    pub fn unsaved(&self) -> Option<Unsaved> {
+        match self {
+            Self::Lock(error)
+            | Self::TrustLock(crate::trust_lock::FacetTrustLockError::Lock(error)) => {
+                Some(error.into())
+            }
+            Self::Write(_) => Some(Unsaved::Failed),
+            _ => None,
+        }
+    }
+}
+
+/// Why something couldn't be saved for now, the worse of two last.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Unsaved {
+    /// Another job holds a lock.
+    Busy,
+    /// The lock or the file couldn't be written.
+    Failed,
+}
+
+impl From<&LockError> for Unsaved {
+    fn from(error: &LockError) -> Self {
+        match error {
+            LockError::Timeout(_) => Self::Busy,
+            LockError::Io { .. } => Self::Failed,
+        }
+    }
+}
 
 impl From<PathError> for ExperienceStoreError {
     fn from(error: PathError) -> Self {
@@ -204,6 +240,20 @@ pub struct ExperienceCascadeResult {
     pub changed_files: Vec<String>,
     /// Experience IDs retired cleanly because zero constituent activities remained live.
     pub retired_ids: Vec<String>,
+    /// What couldn't be read or written, and why. The rest is still cut.
+    pub failed: Vec<String>,
+    /// An Experience it's in couldn't be saved for now. Another try can do that.
+    pub unsaved: Option<Unsaved>,
+}
+
+/// Who a cut is for.
+#[derive(Debug, Clone, Copy)]
+pub enum CutBy<'a> {
+    /// An item in the trash, which keeps each Experience as it was.
+    Trash(&'a str),
+    /// A delete for good, by its operation. What a cut Experience said before
+    /// goes in the same write, as nothing could find it by a second one.
+    ForGood(&'a str),
 }
 
 /// Preserve malformed or non-Experience JSONL lines at their original positions on rewrite.
@@ -1984,12 +2034,16 @@ pub const STREAMLESS_REF_STREAM: &str = "audio";
 /// over the removed span, whether it was narrowed or removed. An Experience over
 /// one of them is touched even when no moment ref names a removed segment: moment
 /// refs are a sample, and a streamless row's refs carry the `audio` placeholder.
+///
+/// An Experience is found by the days it names, whichever it is filed under. One
+/// that can't be read or written keeps no other from being cut.
 pub fn cascade_experiences_for_removed_segments(
     root: &Path,
     removed_segments: &[(String, String, String)],
     removed_activities: &[(String, String, String, String)],
     touched_activities: &[(String, String, String)],
-    by: &str,
+    by: CutBy,
+    days: &mut ExperienceDays,
     now_iso: &str,
 ) -> Result<ExperienceCascadeResult, ExperienceStoreError> {
     let mut result = ExperienceCascadeResult::default();
@@ -2015,28 +2069,59 @@ pub fn cascade_experiences_for_removed_segments(
     let removed_act_set: BTreeSet<(String, String, String, String)> =
         removed_activities.iter().cloned().collect();
 
+    let (CutBy::Trash(cut_by) | CutBy::ForGood(cut_by)) = by;
     let facets = crate::list_declared_facet_names(root)?;
     for facet in facets {
-        let stems = list_experience_day_stems(root, &facet)?;
-        for anchor_day in stems {
-            if !candidate_anchor_days.contains(&anchor_day) {
+        let stems = match list_experience_day_stems(root, &facet) {
+            Ok(stems) => stems,
+            Err(error) => {
+                result.failed.push(format!("{facet}: {error}"));
                 continue;
             }
-            let current = load_experiences(root, &facet, &anchor_day, true)?;
-            if current.is_empty() {
-                continue;
+        };
+        for anchor_day in stems {
+            let near = candidate_anchor_days.contains(&anchor_day);
+            let current = experience_day_path(root, &facet, &anchor_day).and_then(|path| {
+                if !near && !days.name(&path, &seg_days)? {
+                    return Ok(None);
+                }
+                read_facet_day(root, &facet, &path).map(|(day, _)| Some(day))
+            });
+            let current = match current {
+                Ok(Some(current)) => current,
+                Ok(None) => continue,
+                Err(error) => {
+                    result.failed.push(format!("{facet}/{anchor_day}: {error}"));
+                    continue;
+                }
+            };
+            if current
+                .kept
+                .iter()
+                .any(|(_, line)| !named_days(line).is_disjoint(&seg_days))
+            {
+                result.failed.push(format!(
+                    "{facet}/{anchor_day}: a line that can't be read names a deleted day"
+                ));
             }
             // Check quickly whether any row touches the removed segments/activities.
             let unread = UnreadDays::new(root, removed_segments);
-            let touches = current.iter().any(|exp| {
+            let touches = current.rows.iter().any(|exp| {
                 let touched = unread.touched_by(exp, &touched);
-                experience_touches_removed(root, exp, &seg_keys, &removed_act_set, &touched)
+                experience_touches_removed(
+                    root,
+                    exp,
+                    &seg_keys,
+                    &seg_days,
+                    &removed_act_set,
+                    &touched,
+                )
             });
             if !touches {
                 continue;
             }
 
-            let (snaps, recomposes, retired, changed) = locked_modify_experiences_inner(
+            let cut = locked_modify_experiences_inner(
                 root,
                 &facet,
                 &anchor_day,
@@ -2059,6 +2144,7 @@ pub fn cascade_experiences_for_removed_segments(
                             root,
                             &exp,
                             &seg_keys,
+                            &seg_days,
                             &removed_act_set,
                             &touched,
                         ) {
@@ -2069,12 +2155,14 @@ pub fn cascade_experiences_for_removed_segments(
                         any_changed = true;
                         let pfacet = exp.primary_facet.clone();
 
-                        // Prune activities that were explicitly removed or are no longer on disk.
+                        // Prune activities that were explicitly removed or are no longer on
+                        // disk. One of a day nothing was deleted from isn't this delete's.
                         let still_backed = cut_recordings(&mut exp, &seg_keys, &touched, |act| {
                             !removed_act_set.contains(&owned_key(&pfacet, act))
-                                && activity_on_disk(root, &pfacet, act, false).unwrap_or_else(
-                                    || !had_row.contains(&touched_key(&pfacet, act)),
-                                )
+                                && (!seg_days.contains(&act.day)
+                                    || activity_on_disk(root, &pfacet, act, false).unwrap_or_else(
+                                        || !had_row.contains(&touched_key(&pfacet, act)),
+                                    ))
                         });
                         // With only rows the composer can't read left, nothing would ever
                         // write over the title the removed recording gave.
@@ -2099,12 +2187,16 @@ pub fn cascade_experiences_for_removed_segments(
                         exp.cut_revision = Some(exp.revision);
                         // One that stopped and ran again, or cut here on two days, is still the
                         // one delete, as of the last time.
-                        match exp.cuts_out.iter_mut().find(|cut| cut.by == by) {
+                        match exp.cuts_out.iter_mut().find(|cut| cut.by == cut_by) {
                             Some(cut) => cut.revision = exp.revision,
                             None => exp.cuts_out.push(ExperienceCut {
-                                by: by.to_owned(),
+                                by: cut_by.to_owned(),
                                 revision: exp.revision,
                             }),
+                        }
+                        if matches!(by, CutBy::ForGood(_)) {
+                            // Whatever is in its history was there before this.
+                            forget_until(&mut exp, None);
                         }
                         exp.updated_at = Some(now_iso.to_owned());
                         recomposes.push((pfacet, exp.anchor_day.clone(), exp.id.clone()));
@@ -2112,7 +2204,15 @@ pub fn cascade_experiences_for_removed_segments(
                     }
                     Ok((next, any_changed, (snaps, recomposes, retired, any_changed)))
                 },
-            )?;
+            );
+            let (snaps, recomposes, retired, changed) = match cut {
+                Ok(cut) => cut,
+                Err(error) => {
+                    result.failed.push(format!("{facet}/{anchor_day}: {error}"));
+                    result.unsaved = result.unsaved.max(error.unsaved());
+                    continue;
+                }
+            };
             if changed {
                 result.snapshots.extend(snaps);
                 result.recompose.extend(recomposes);
@@ -2253,12 +2353,36 @@ fn cut_recordings(
     true
 }
 
+/// Take what `row` said at or before `until`, or ever, out of its history, and say
+/// whether there was anything.
+fn forget_until(row: &mut ExperienceRecord, until: Option<&str>) -> bool {
+    let mut forgot = false;
+    let earlier = |at: &str| until.is_none_or(|until| !at.is_empty() && at <= until);
+    moments::keep_taken_out(row);
+    for edit in &mut row.edits {
+        if let Some(obj) = edit.as_object_mut() {
+            let ts = obj.get("timestamp").and_then(Value::as_str).unwrap_or("");
+            if earlier(ts) && restore::drop_before(obj) {
+                forgot = true;
+            }
+        }
+    }
+    for addition in &mut row.journal_additions {
+        if earlier(&addition.timestamp) && addition.prior.take().is_some() {
+            forgot = true;
+        }
+    }
+    forgot
+}
+
 /// On trash erase, scrub `before` edit values recorded at or before `before_iso`.
+/// Gives the files it changed, and what stays because it couldn't be, and why. It stops
+/// at a lock another job holds, as the rest would wait for it too.
 pub fn scrub_experience_edit_befores(
     root: &Path,
     snapshots: &[ExperienceRecord],
     before_iso: &str,
-) -> Result<Vec<String>, ExperienceStoreError> {
+) -> (Vec<String>, Vec<(String, ExperienceStoreError)>) {
     let mut by_day: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
     for snap in snapshots {
         by_day
@@ -2266,38 +2390,32 @@ pub fn scrub_experience_edit_befores(
             .or_default()
             .insert(snap.id.clone());
     }
-    let mut changed_files = Vec::new();
+    let (mut changed_files, mut failed) = (Vec::new(), Vec::new());
     for ((facet, anchor_day), ids) in by_day {
         let changed =
             locked_modify_experiences(root, &facet, &anchor_day, false, true, |mut rows, _| {
                 let mut modified = false;
                 for row in rows.iter_mut().filter(|row| ids.contains(&row.id)) {
-                    moments::keep_taken_out(row);
-                    for edit in &mut row.edits {
-                        if let Some(obj) = edit.as_object_mut() {
-                            let ts = obj.get("timestamp").and_then(Value::as_str).unwrap_or("");
-                            if !ts.is_empty() && ts <= before_iso && restore::drop_before(obj) {
-                                modified = true;
-                            }
-                        }
-                    }
-                    for addition in &mut row.journal_additions {
-                        if !addition.timestamp.is_empty()
-                            && addition.timestamp.as_str() <= before_iso
-                            && addition.prior.take().is_some()
-                        {
-                            modified = true;
-                        }
-                    }
+                    modified |= forget_until(row, Some(before_iso));
                 }
                 Ok((rows, modified, modified))
-            })
-            .unwrap_or(false);
-        if changed {
-            changed_files.push(format!("facets/{facet}/experiences/{anchor_day}.jsonl"));
+            });
+        match changed {
+            Ok(true) => {
+                changed_files.push(format!("facets/{facet}/experiences/{anchor_day}.jsonl"));
+            }
+            // Everything filed under that day has gone since.
+            Ok(false) | Err(ExperienceStoreError::MissingExperience { .. }) => {}
+            Err(error) => {
+                let busy = error.unsaved() == Some(Unsaved::Busy);
+                failed.push((format!("{facet}/{anchor_day}"), error));
+                if busy {
+                    break;
+                }
+            }
         }
     }
-    Ok(changed_files)
+    (changed_files, failed)
 }
 
 /// Which activities a delete couldn't read, and that may be over what it removed.
@@ -2366,13 +2484,16 @@ fn experience_touches_removed(
     root: &Path,
     exp: &ExperienceRecord,
     seg_keys: &BTreeSet<String>,
+    seg_days: &BTreeSet<String>,
     removed_act_set: &BTreeSet<(String, String, String, String)>,
     touched: &BTreeSet<(String, String, String)>,
 ) -> bool {
     if exp.activities.iter().any(|act| {
         removed_act_set.contains(&owned_key(&exp.primary_facet, act))
             || touched.contains(&touched_key(&exp.primary_facet, act))
-            || !activity_still_live(root, &exp.primary_facet, act)
+            // One missing from another day was gone before this delete.
+            || (seg_days.contains(&act.day)
+                && !activity_still_live(root, &exp.primary_facet, act))
     }) {
         return true;
     }
@@ -3124,7 +3245,8 @@ mod tests {
                 &[("20260304".into(), "watch".into(), segment.into())],
                 &[],
                 &[],
-                "deleted",
+                CutBy::Trash("deleted"),
+                &mut ExperienceDays::default(),
                 "2026-03-04T23:00:00Z",
             )
             .unwrap()

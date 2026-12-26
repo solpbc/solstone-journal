@@ -212,6 +212,9 @@ impl Kind for Recordings<'_> {
     }
 
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
+        if item.state == solstone_core_trash::State::Detaching {
+            self.made.before_delete(journal);
+        }
         let target = target_of(item)
             .ok_or_else(|| "this isn't a recording your journal can place".to_owned())?;
         let source = match target.stream.strip_prefix("import.") {
@@ -256,6 +259,9 @@ impl Kind for Recordings<'_> {
     }
 
     fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        if matches!(item.unit, Unit::Segment { .. }) {
+            self.made.forget_recordings(journal, item)?;
+        }
         crate::restore_intent::erase_set_aside(journal, item)
     }
 

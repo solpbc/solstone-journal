@@ -311,14 +311,18 @@ pub(crate) async fn delete(
             };
         let erased = request.erase
             && match solstone_core_import::trash_kinds::with_kinds(&root, |kinds| {
-                solstone_core_trash::erase_with(
+                solstone_core_import::trash_kinds::erased(
                     &root,
-                    kinds,
                     &item.id,
-                    Action::ImportDelete,
-                    surface,
-                    None,
-                    request.backups,
+                    solstone_core_trash::erase_with(
+                        &root,
+                        kinds,
+                        &item.id,
+                        Action::ImportDelete,
+                        surface,
+                        None,
+                        request.backups,
+                    ),
                 )
             }) {
                 Ok(()) => true,

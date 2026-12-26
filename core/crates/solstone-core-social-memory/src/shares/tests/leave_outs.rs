@@ -6,8 +6,9 @@
 
 use super::*;
 use solstone_core_facets::{
-    ExperienceLosses, ExperienceRecord, cascade_experiences_for_removed_segments,
-    restore_experiences_snapshot, scrub_experience_edit_befores,
+    CutBy, ExperienceDays, ExperienceLosses, ExperienceRecord,
+    cascade_experiences_for_removed_segments, restore_experiences_snapshot,
+    scrub_experience_edit_befores,
 };
 
 use solstone_core_import::trash_kinds::with_kinds;
@@ -248,7 +249,8 @@ impl Shared {
             &segments,
             &[of],
             &[],
-            &act.id,
+            CutBy::Trash(&act.id),
+            &mut ExperienceDays::default(),
             now,
         )
         .unwrap();
@@ -477,7 +479,8 @@ fn deleting_a_recording_goes_at_once_and_recovering_it_waits() {
             coffee.id.clone(),
         )],
         &[],
-        "deleted",
+        CutBy::Trash("deleted"),
+        &mut ExperienceDays::default(),
         "2026-11-20T15:00:00Z",
     )
     .unwrap();
@@ -867,7 +870,11 @@ fn what_was_there_before_can_be_erased_and_nothing_unseen_goes() {
         ],
         "2026-11-20T15:01:00Z",
     );
-    scrub_experience_edit_befores(shared.root(), &[before], "2026-11-20T16:00:00Z").unwrap();
+    assert!(
+        scrub_experience_edit_befores(shared.root(), &[before], "2026-11-20T16:00:00Z")
+            .1
+            .is_empty()
+    );
     let last = shared.row().journal_additions.pop().unwrap();
     assert!(last.prior.is_none());
     let sent = shared.sync().expect("only what is known goes");
@@ -975,7 +982,11 @@ fn a_picture_of_a_left_out_moment_is_new_wherever_it_turns_up() {
     shared.edit(patch, "2026-11-20T15:05:00Z");
     shared.sync();
     assert_eq!(waiting(&shared.pending(), "media", "media_ref"), [PHOTO]);
-    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:10:00Z").unwrap();
+    assert!(
+        scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:10:00Z")
+            .1
+            .is_empty()
+    );
     shared.sync();
     assert_eq!(waiting(&shared.pending(), "media", "media_ref"), [PHOTO]);
 }
@@ -1105,7 +1116,8 @@ fn a_recording_deleted_and_recovered_untouched_needs_no_second_look() {
             pharmacy.id.clone(),
         )],
         &[],
-        "deleted",
+        CutBy::Trash("deleted"),
+        &mut ExperienceDays::default(),
         "2026-11-20T15:00:00Z",
     )
     .unwrap();
@@ -1163,7 +1175,11 @@ fn a_moment_the_owner_deleted_stays_out_once_that_edit_is_erased() {
     std::fs::write(day, format!("{row}\n")).unwrap();
     shared.save(Mask::default(), Some(shared.row().revision));
     shared.sent();
-    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T14:30:00Z").unwrap();
+    assert!(
+        scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T14:30:00Z")
+            .1
+            .is_empty()
+    );
     shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
     shared.compose(
         overview("Clinic and pharmacy", "The clinic, then the pharmacy.", &[]),
@@ -1171,7 +1187,11 @@ fn a_moment_the_owner_deleted_stays_out_once_that_edit_is_erased() {
         "2026-11-20T15:01:00Z",
     );
     Shared::kept_out(shared.sync().as_ref());
-    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:30:00Z").unwrap();
+    assert!(
+        scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:30:00Z")
+            .1
+            .is_empty()
+    );
     let edits = serde_json::to_string(&shared.row().edits).unwrap();
     assert!(!edits.contains("before"), "the edit no longer says so");
     Shared::kept_out(shared.sync().as_ref());
@@ -1412,7 +1432,11 @@ fn a_shared_photo_that_moved_is_not_taken_back_once_an_erase_forgets_where_it_wa
     );
     shared.sync();
     assert!(shared.pending().is_null());
-    scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:30:00Z").unwrap();
+    assert!(
+        scrub_experience_edit_befores(shared.root(), &[shared.row()], "2026-11-20T15:30:00Z")
+            .1
+            .is_empty()
+    );
     shared.sync();
     assert!(shared.pending().is_null());
 }

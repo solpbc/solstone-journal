@@ -1168,6 +1168,9 @@ impl Kind for Imports<'_> {
     }
 
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
+        if item.state == solstone_core_trash::State::Detaching {
+            self.made.before_delete(journal);
+        }
         let id = match &item.unit {
             Unit::Import { id, .. } => Some(id.clone()),
             Unit::Workout { .. } => None,
@@ -1465,6 +1468,7 @@ impl Kind for Imports<'_> {
 
     fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
         crate::made_from::check_photo_claims(journal, item, true)?;
+        self.made.forget_recordings(journal, item)?;
         for target in targets_of(item) {
             let rel = segment_rel(&target.day, &target.stream, &target.dir);
             let held = solstone_core_trash::held_file(journal, &item.id, &rel)
