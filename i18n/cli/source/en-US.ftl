@@ -6709,6 +6709,8 @@ journal.cli.journal.facet.retire.name = '{ $name }' isn't a facet name
 
 journal.cli.journal.facet.retire.target = '{ $target }' isn't a facet with a stable id; run '{ $backfill_command }' first
 
+journal.cli.journal.facet.retire.trashed = '{ $name }' is in the trash; recover it in settings, or erase it first to retire its name
+
 journal.cli.journal.facet.transaction.exists = transaction path already exists: { $path }
 
 journal.cli.journal.facet.transaction.rollback = transaction failed and was rolled back: { $primary }

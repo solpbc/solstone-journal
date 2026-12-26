@@ -201,8 +201,9 @@ pub use relationship_scans::{
 };
 pub use retired::{
     RETIRED_FACETS_FILE, RetiredFacet, RetiredFacetState, RetiredFacets, RetiredFilesSnapshot,
-    RetiredRecordError, facet_name_is_free, first_free_facet_name, parse_retired_facets,
-    read_retired_facets, record_retired_facet, restore_retired_files, retired_facet_entry,
+    RetiredRecordError, RetiredRepairOutcome, facet_name_is_free, first_free_facet_name,
+    parse_retired_facets, read_retired_facets, record_retired_facet,
+    repair_malformed_retired_facets, restore_retired_files, retired_facet_entry,
     retired_facets_path, snapshot_retired_files,
 };
 pub(crate) use review_candidates::left_the_list;

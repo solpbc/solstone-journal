@@ -17,9 +17,10 @@ use std::{fs, io};
 
 use serde_json::Value;
 use solstone_core_facets::{
-    RetiredFacet, RetiredFacetState, RetiredFacets, append_action_log, hold_facet_trust_lock,
-    is_well_formed_facet_id, observe_declared_facet_inventory, read_facet_declaration,
-    read_retired_facets, record_retired_facet, retired_facets_path,
+    RetiredFacet, RetiredFacetState, RetiredRecordError, RetiredRepairOutcome, append_action_log,
+    hold_facet_trust_lock, is_well_formed_facet_id, observe_declared_facet_inventory,
+    read_facet_declaration, read_retired_facets, record_retired_facet,
+    repair_malformed_retired_facets,
 };
 use solstone_core_journal_io::{
     PathError, PathOrDay, cli_diagnostics::path_detail, day_dirs, is_not_there, iter_segments,
@@ -281,14 +282,30 @@ fn live_facets(journal: &Path) -> Result<BTreeMap<String, Option<String>>, Strin
     Ok(live)
 }
 
+/// Direct facet folder names currently held in the trash (any non-erasing item
+/// at `facets/<name>`). Fails closed on trash listing errors so callers never
+/// treat an unreadable trash as empty.
+fn trashed_facet_names(journal: &Path) -> Result<BTreeSet<String>, String> {
+    Ok(solstone_core_trash::held_paths(journal)
+        .map_err(|e| facet_copy::trash(&e))?
+        .into_iter()
+        .filter_map(|path| {
+            path.strip_prefix("facets/")
+                .filter(|name| solstone_core_facets::facet_trash::facet_name(name))
+                .map(str::to_owned)
+        })
+        .collect())
+}
+
 /// Propose retired entries from the action logs. Only names that are neither
-/// live nor already recorded are proposed. A delete proposes nothing: a
-/// deleted facet waits in the trash, and its name is free.
+/// live, waiting in the trash, nor already recorded are proposed. A delete
+/// proposes nothing: a deleted facet waits in the trash, and its name is free.
 pub(crate) fn scan_history(
     journal: &Path,
     retired: &BTreeMap<String, RetiredFacet>,
 ) -> Result<HistoryScan, String> {
     let live = live_facets(journal)?;
+    let trashed = trashed_facet_names(journal)?;
     let events = read_log_events(journal);
     // Where each name went next, in log order; the last event for a name wins.
     let mut next: BTreeMap<String, Option<String>> = BTreeMap::new();
@@ -322,7 +339,7 @@ pub(crate) fn scan_history(
     }
     let mut scan = HistoryScan::default();
     for name in mentioned {
-        if retired.contains_key(&name) {
+        if retired.contains_key(&name) || trashed.contains(&name) {
             continue;
         }
         if live.contains_key(&name) {
@@ -411,15 +428,7 @@ pub(crate) fn scan_unresolved_references(
     let live = live_facets(journal)?;
     // A facet waiting in the trash is still the owner's: its name isn't one
     // to retire into another facet.
-    let trashed: BTreeSet<String> = solstone_core_trash::held_paths(journal)
-        .map_err(|e| facet_copy::trash(&e))?
-        .into_iter()
-        .filter_map(|path| {
-            path.strip_prefix("facets/")
-                .filter(|name| !name.contains('/'))
-                .map(str::to_owned)
-        })
-        .collect();
+    let trashed = trashed_facet_names(journal)?;
     let known = |name: &str| {
         live.contains_key(name) || retired.contains_key(name) || trashed.contains(name)
     };
@@ -514,67 +523,112 @@ pub(crate) fn sort_merge_leftovers(
         .map_err(|e| facet_copy::store(&e))
 }
 
-/// Repair a `facets/retired.json` that exists but does not parse. It is moved
-/// aside, and the record is rebuilt from its last good copy, then the action
-/// logs, then every name the damaged file still shows. A name neither traces
-/// is recorded as deleted, which leads nowhere. A file that can't be read at
-/// all is left alone.
-pub(crate) fn repair_malformed_retired_file(journal: &Path) -> Result<Option<String>, String> {
-    let RetiredFacets::Malformed(detail) = read_retired_facets(journal) else {
-        return Ok(None);
-    };
-    let _trust = hold_facet_trust_lock(journal).map_err(|e| facet_copy::trust(&e))?;
-    let path = retired_facets_path(journal).map_err(|e| facet_copy::write(&e))?;
-    let damaged = fs::read_to_string(&path).map_err(|e| e.to_string())?;
-    let aside = path.with_file_name(format!(
-        "retired.json.malformed-{}",
-        jiff::Timestamp::now().strftime("%Y%m%dT%H%M%SZ")
-    ));
-    fs::rename(&path, &aside).map_err(|e| e.to_string())?;
-    let mut prev = path.clone().into_os_string();
-    prev.push(".prev");
-    let mut recovered = match fs::read_to_string(&prev) {
-        Ok(text) => match solstone_core_facets::parse_retired_facets(&text) {
-            RetiredFacets::Loaded(entries) => entries,
-            _ => BTreeMap::new(),
-        },
-        Err(_) => BTreeMap::new(),
-    };
-    let history = scan_history(journal, &recovered)?;
-    for proposal in history.proposals {
-        recovered.entry(proposal.name).or_insert(proposal.entry);
-    }
-    let live = live_facets(journal)?;
-    let mut reserved = Vec::new();
-    for name in names_in_damaged_file(&damaged) {
-        if recovered.contains_key(&name) || live.contains_key(&name) {
-            continue;
+/// Result of checking and, if malformed, rebuilding `facets/retired.json`.
+#[derive(Debug)]
+pub(crate) enum RetiredRepair {
+    NotMalformed,
+    Unreadable(RetiredRecordError),
+    Repaired(String),
+}
+
+#[cfg(test)]
+thread_local! {
+    static BEFORE_REPAIR_HOOK: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
+        std::cell::RefCell::new(None);
+}
+
+#[cfg(test)]
+pub(crate) fn with_before_repair<T>(hook: impl FnOnce() + 'static, op: impl FnOnce() -> T) -> T {
+    BEFORE_REPAIR_HOOK.with(|slot| {
+        assert!(slot.borrow().is_none(), "before-repair hook already set");
+        *slot.borrow_mut() = Some(Box::new(hook));
+    });
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            BEFORE_REPAIR_HOOK.with(|slot| {
+                slot.borrow_mut().take();
+            });
         }
-        recovered.insert(name.clone(), RetiredFacet::deleted(None, None));
-        reserved.push(name);
     }
-    for (name, entry) in recovered {
-        record_retired_facet(journal, &name, entry).map_err(|e| facet_copy::write(&e))?;
+    let _reset = Reset;
+    op()
+}
+
+/// Repair a `facets/retired.json` that exists but does not parse. The damaged
+/// bytes are preserved exclusively beside it, and the rebuilt record is
+/// published in one atomic write from its last good copy, then the action
+/// logs, then every name the damaged file still shows, without modifying
+/// `.prev`. A name neither traces is recorded as deleted, which leads nowhere.
+/// An unreadable record is left alone; an unreadable or malformed `.prev`
+/// backup stops safely without modifying any file.
+pub(crate) fn repair_malformed_retired_file(journal: &Path) -> Result<RetiredRepair, String> {
+    #[cfg(test)]
+    if let Some(hook) = BEFORE_REPAIR_HOOK.with(|slot| slot.borrow_mut().take()) {
+        hook();
     }
-    let mut message = cli_copy::display_for(
-        crate::terminal_language(),
-        "journal.cli.journal.facet.doctor.retired.rebuilt",
-        [
-            ("path", &(aside.display())),
-            ("detail", &facet_copy::retired(&detail)),
-        ],
-    );
-    if !reserved.is_empty() {
-        message.push_str(&format!(
-            " {}",
-            cli_copy::display_for(
+
+    enum RepairError {
+        Write(solstone_core_facets::FacetWriteError),
+        Message(String),
+    }
+
+    impl From<solstone_core_facets::FacetWriteError> for RepairError {
+        fn from(error: solstone_core_facets::FacetWriteError) -> Self {
+            Self::Write(error)
+        }
+    }
+
+    let outcome = repair_malformed_retired_facets(journal, |damaged, mut recovered| {
+        let history = scan_history(journal, &recovered).map_err(RepairError::Message)?;
+        for proposal in history.proposals {
+            recovered.entry(proposal.name).or_insert(proposal.entry);
+        }
+        let live = live_facets(journal).map_err(RepairError::Message)?;
+        let mut reserved = Vec::new();
+        for name in names_in_damaged_file(damaged) {
+            if recovered.contains_key(&name) || live.contains_key(&name) {
+                continue;
+            }
+            recovered.insert(name.clone(), RetiredFacet::deleted(None, None));
+            reserved.push(name);
+        }
+        Ok((recovered, reserved))
+    })
+    .map_err(|error| match error {
+        RepairError::Write(error) => facet_copy::write(&error),
+        RepairError::Message(message) => message,
+    })?;
+
+    match outcome {
+        RetiredRepairOutcome::NotMalformed => Ok(RetiredRepair::NotMalformed),
+        RetiredRepairOutcome::Unreadable(detail) => Ok(RetiredRepair::Unreadable(detail)),
+        RetiredRepairOutcome::Repaired {
+            detail,
+            evidence_path,
+            report: reserved,
+        } => {
+            let mut message = cli_copy::display_for(
                 crate::terminal_language(),
-                "journal.cli.journal.facet.doctor.retired.reserved",
-                [("names", &(reserved.join(", ")))]
-            )
-        ));
+                "journal.cli.journal.facet.doctor.retired.rebuilt",
+                [
+                    ("path", &(evidence_path.display())),
+                    ("detail", &facet_copy::retired(&detail)),
+                ],
+            );
+            if !reserved.is_empty() {
+                message.push_str(&format!(
+                    " {}",
+                    cli_copy::display_for(
+                        crate::terminal_language(),
+                        "journal.cli.journal.facet.doctor.retired.reserved",
+                        [("names", &(reserved.join(", ")))]
+                    )
+                ));
+            }
+            Ok(RetiredRepair::Repaired(message))
+        }
     }
-    Ok(Some(message))
 }
 
 /// Keys that sit directly under `"names"` in a damaged file, found by a
@@ -651,6 +705,13 @@ pub(crate) fn retire_name(
         }
         let entry = match into {
             Some(target) => {
+                if trashed_facet_names(journal)?.contains(name) {
+                    return Err(cli_copy::display_for(
+                        crate::terminal_language(),
+                        "journal.cli.journal.facet.retire.trashed",
+                        [("name", &(name))],
+                    ));
+                }
                 let Some((Some(id), _)) = declared_id(journal, target)? else {
                     return Err(cli_copy::display_for(
                         crate::terminal_language(),
@@ -707,9 +768,14 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    use solstone_core_facets::{RetiredFacetState, read_retired_facets, retired_facet_entry};
+    use solstone_core_facets::{
+        RetiredFacet, RetiredFacetState, create_facet, facet_name_is_free, read_retired_facets,
+        record_retired_facet, retired_facet_entry,
+    };
 
-    use super::{admit_facet_merge, repair_malformed_retired_file, retire_name, scan_history};
+    use super::{
+        RetiredRepair, admit_facet_merge, repair_malformed_retired_file, retire_name, scan_history,
+    };
 
     const PERSONAL: &str = "44444444-4444-4444-8444-444444444444";
     const WORK: &str = "55555555-5555-4555-8555-555555555555";
@@ -843,9 +909,11 @@ mod tests {
             br#"{"names":{"job":{"state":"merged"},"later":{},"mystery":{"state":"merged"},"work":{},"#,
         )
         .expect("damage");
-        let message = repair_malformed_retired_file(journal.path())
-            .expect("repair")
-            .expect("repaired");
+        let RetiredRepair::Repaired(message) =
+            repair_malformed_retired_file(journal.path()).expect("repair")
+        else {
+            panic!("expected repaired");
+        };
         assert!(message.contains("mystery"), "{message}");
         let entries = read_retired_facets(journal.path()).entries();
         assert_eq!(entries["job"].successor.as_deref(), Some(WORK));
@@ -880,11 +948,10 @@ mod tests {
             // Running with privileges that ignore file modes; nothing to prove.
             return;
         }
-        assert!(
-            repair_malformed_retired_file(journal.path())
-                .unwrap()
-                .is_none()
-        );
+        assert!(matches!(
+            repair_malformed_retired_file(journal.path()).unwrap(),
+            RetiredRepair::Unreadable(_)
+        ));
         fs::set_permissions(&record, fs::Permissions::from_mode(0o600)).expect("chmod back");
         assert_eq!(fs::read(&record).unwrap(), b"{}");
     }
@@ -986,6 +1053,386 @@ mod tests {
                 .err()
                 .expect("refused")
                 .contains("no stable id")
+        );
+    }
+
+    const ORCHID: &str = "88888888-8888-4888-8888-888888888888";
+    const JUNIPER: &str = "99999999-9999-4999-8999-999999999999";
+    const CEDAR: &str = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+    fn trash_facet(journal: &Path, name: &str) -> solstone_core_trash::Item {
+        let index = solstone_core_indexer_store::RetentionIndex::with_locale(
+            journal,
+            crate::terminal_language(),
+        );
+        let facets = solstone_core_facets::facet_trash::Facets::new(&index);
+        facets
+            .trash(
+                journal,
+                name,
+                solstone_core_removals::Action::FacetDelete,
+                solstone_core_removals::Surface::Cli,
+            )
+            .expect("trash facet")
+    }
+
+    fn recover_facet(
+        journal: &Path,
+        item_id: &str,
+    ) -> Result<solstone_core_trash::Item, solstone_core_trash::TrashError> {
+        let index = solstone_core_indexer_store::RetentionIndex::with_locale(
+            journal,
+            crate::terminal_language(),
+        );
+        let facets = solstone_core_facets::facet_trash::Facets::new(&index);
+        solstone_core_trash::attach(
+            journal,
+            &[&facets],
+            item_id,
+            solstone_core_removals::Action::Recover,
+            solstone_core_removals::Surface::Cli,
+        )
+    }
+
+    fn action_log_files(journal: &Path) -> Vec<PathBuf> {
+        let dir = journal.join("config/actions");
+        let Ok(entries) = fs::read_dir(&dir) else {
+            return Vec::new();
+        };
+        entries
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.extension().and_then(|ext| ext.to_str()) == Some("jsonl"))
+            .collect()
+    }
+
+    #[test]
+    fn retire_into_refuses_trashed_facet_without_side_effects_and_recovery_reopens_it() {
+        let journal = Journal::new();
+        journal.declare("juniper", JUNIPER, false);
+        journal.declare("orchid", ORCHID, false);
+        let segment = journal
+            .path()
+            .join("chronicle/20260801/default/090000_300/talents");
+        fs::create_dir_all(&segment).expect("segment");
+        fs::write(segment.join("facets.json"), br#"[{"facet":"orchid"}]"#).expect("facets");
+
+        let trashed = trash_facet(journal.path(), "orchid");
+
+        // Doctor unresolved-reference scan excludes the trashed facet.
+        let unresolved =
+            super::scan_unresolved_references(journal.path(), &Default::default()).expect("scan");
+        assert!(unresolved.is_empty(), "{unresolved:?}");
+
+        // Manual --retire --into refuses with the localized refusal and writes nothing.
+        let refusal = retire_name(journal.path(), "orchid", Some("juniper"))
+            .expect_err("trashed facet must not be redirected");
+        let expected = solstone_core_cli_copy::display_for(
+            crate::terminal_language(),
+            "journal.cli.journal.facet.retire.trashed",
+            [("name", &"orchid")],
+        );
+        assert_eq!(refusal, expected);
+        assert!(!journal.path().join("facets/retired.json").exists());
+        assert!(action_log_files(journal.path()).is_empty());
+        let todo = solstone_core_indexer_todo::inspect(journal.path()).expect("inspect todo");
+        assert!(
+            !todo
+                .keys
+                .iter()
+                .any(|key| key == solstone_core_indexer_todo::Token::Reclassify.key()),
+            "refused retire must not enqueue Reclassify: {:?}",
+            todo.keys
+        );
+
+        // Recovery succeeds and reopens the declared facet with its original identity.
+        let recovered = recover_facet(journal.path(), &trashed.id).expect("recover trashed facet");
+        assert_eq!(recovered.id, trashed.id);
+        let reopened: serde_json::Value = serde_json::from_slice(
+            &fs::read(journal.path().join("facets/orchid/facet.json")).expect("reopened facet"),
+        )
+        .expect("valid json");
+        assert_eq!(reopened["id"], ORCHID);
+        assert_eq!(reopened["title"], "orchid");
+
+        // Keep Facets::hold's NAME_REDIRECTED refusal intact when a redirect does exist.
+        let trashed_again = trash_facet(journal.path(), "orchid");
+        record_retired_facet(
+            journal.path(),
+            "orchid",
+            RetiredFacet::merged(None, JUNIPER.to_owned(), None),
+        )
+        .expect("foreign redirect");
+        let blocked = recover_facet(journal.path(), &trashed_again.id)
+            .expect_err("redirected name must still refuse recovery");
+        assert_eq!(
+            solstone_core_facets::facet_trash::failure_key(&blocked),
+            "name_redirected"
+        );
+    }
+
+    #[test]
+    fn retire_into_refuses_when_trash_listing_fails_without_writing_anything() {
+        let journal = Journal::new();
+        journal.declare("juniper", JUNIPER, false);
+
+        // Cross-platform trash listing failure: malformed item.json inside a valid-id trash folder.
+        let bad_item = journal
+            .path()
+            .join(".trash/0190a3c5-6f9b-4c4e-9d5c-0123456789ab");
+        fs::create_dir_all(&bad_item).expect("trash item dir");
+        fs::write(bad_item.join("item.json"), b"{not valid json").expect("corrupt item");
+
+        assert!(retire_name(journal.path(), "legacy", Some("juniper")).is_err());
+        assert!(!journal.path().join("facets/retired.json").exists());
+        assert!(action_log_files(journal.path()).is_empty());
+        let todo = solstone_core_indexer_todo::inspect(journal.path()).expect("inspect todo");
+        assert!(
+            !todo
+                .keys
+                .iter()
+                .any(|key| key == solstone_core_indexer_todo::Token::Reclassify.key()),
+            "trash listing failure must not enqueue Reclassify: {:?}",
+            todo.keys
+        );
+
+        // Clean up the corrupt trash item and confirm a real orphan still redirects.
+        fs::remove_dir_all(&bad_item).expect("clean corrupt item");
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let trash_dir = journal.path().join(".trash");
+            fs::set_permissions(&trash_dir, fs::Permissions::from_mode(0o000)).expect("shut trash");
+            if fs::read_dir(&trash_dir).is_err() {
+                assert!(retire_name(journal.path(), "legacy", Some("juniper")).is_err());
+                assert!(!journal.path().join("facets/retired.json").exists());
+                assert!(action_log_files(journal.path()).is_empty());
+                let todo =
+                    solstone_core_indexer_todo::inspect(journal.path()).expect("inspect todo");
+                assert!(
+                    !todo
+                        .keys
+                        .iter()
+                        .any(|key| key == solstone_core_indexer_todo::Token::Reclassify.key()),
+                    "unreadable trash must not enqueue Reclassify: {:?}",
+                    todo.keys
+                );
+            }
+            fs::set_permissions(&trash_dir, fs::Permissions::from_mode(0o755)).expect("open trash");
+        }
+
+        retire_name(journal.path(), "legacy", Some("juniper")).expect("real orphan redirects");
+        let entry = retired_facet_entry(journal.path(), "legacy")
+            .expect("read")
+            .expect("recorded");
+        assert_eq!(entry.successor.as_deref(), Some(JUNIPER));
+    }
+
+    #[test]
+    fn retire_deleted_unchanged_and_non_facet_trash_paths_do_not_block_retire_into() {
+        let journal = Journal::new();
+        journal.declare("juniper", JUNIPER, false);
+        journal.declare("orchid", ORCHID, false);
+        let trashed = trash_facet(journal.path(), "orchid");
+
+        // --deleted stays unchanged and does not block recovery of a trashed facet.
+        retire_name(journal.path(), "orchid", None).expect("--deleted succeeds");
+        let entry = retired_facet_entry(journal.path(), "orchid")
+            .expect("read")
+            .expect("deleted entry");
+        assert_eq!(entry.state, RetiredFacetState::Deleted);
+        recover_facet(journal.path(), &trashed.id)
+            .expect("recovery still succeeds after --deleted");
+
+        // Dot-prefixed merge-drop folders and nested facet paths in Trash are not direct facet holds.
+        let write_trash_item = |id: &str, original: &str| {
+            let mut item = trashed.clone();
+            item.id = id.to_owned();
+            item.paths = vec![original.to_owned()];
+            let dir = journal.path().join(".trash").join(id);
+            fs::create_dir_all(&dir).expect("trash dir");
+            fs::write(
+                dir.join("item.json"),
+                serde_json::to_string(&item).expect("serialize trash item"),
+            )
+            .expect("item.json");
+        };
+        write_trash_item(
+            "0190a3c5-6f9b-4c4e-9d5c-111111111111",
+            "facets/.facet-merge-tx1.dropped",
+        );
+        write_trash_item(
+            "0190a3c5-6f9b-4c4e-9d5c-222222222222",
+            "facets/legacy/notes.md",
+        );
+
+        let segment = journal
+            .path()
+            .join("chronicle/20260801/default/090000_300/talents");
+        fs::create_dir_all(&segment).expect("segment");
+        fs::write(segment.join("facets.json"), br#"[{"facet":"legacy"}]"#).expect("facets");
+        let unresolved =
+            super::scan_unresolved_references(journal.path(), &Default::default()).expect("scan");
+        assert!(unresolved.contains_key("legacy"), "{unresolved:?}");
+
+        retire_name(journal.path(), "legacy", Some("juniper"))
+            .expect("nested/dot trash items do not block retiring direct orphan name");
+        assert_eq!(
+            retired_facet_entry(journal.path(), "legacy")
+                .expect("read")
+                .expect("entry")
+                .successor
+                .as_deref(),
+            Some(JUNIPER)
+        );
+    }
+
+    #[test]
+    fn scan_history_skips_trashed_facet_while_proposing_other_history_and_fails_closed() {
+        let journal = Journal::new();
+        journal.declare("juniper", JUNIPER, false);
+        journal.declare("orchid", ORCHID, false);
+        journal.log(&[
+            r#"{"timestamp":"2026-01-01T00:00:01Z","action":"facet_rename","params":{"old_name":"orchid","new_name":"juniper"}}"#,
+            r#"{"timestamp":"2026-01-01T00:00:02Z","action":"facet_rename","params":{"old_name":"legacy","new_name":"juniper"}}"#,
+        ]);
+
+        // Trash orchid without writing a facet_delete action log.
+        let trashed = trash_facet(journal.path(), "orchid");
+
+        let scan = scan_history(journal.path(), &Default::default()).expect("scan");
+        let proposed: Vec<&str> = scan.proposals.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(proposed, vec!["legacy"]);
+
+        // Applying the proposed history leaves orchid recoverable from Trash.
+        for proposal in scan.proposals {
+            record_retired_facet(journal.path(), &proposal.name, proposal.entry).expect("record");
+        }
+        recover_facet(journal.path(), &trashed.id).expect("orchid recovers cleanly");
+
+        // Corrupt Trash listing fails scan_history closed.
+        let bad_item = journal
+            .path()
+            .join(".trash/0190a3c5-6f9b-4c4e-9d5c-333333333333");
+        fs::create_dir_all(&bad_item).expect("bad dir");
+        fs::write(bad_item.join("item.json"), b"{bad").expect("bad item");
+        assert!(scan_history(journal.path(), &Default::default()).is_err());
+    }
+
+    #[test]
+    fn repair_recovers_prev_redirects_history_and_deleted_with_real_lookup_and_creation() {
+        let journal = Journal::new();
+        journal.declare("juniper", JUNIPER, false);
+        journal.declare("cedar", CEDAR, false);
+        journal.log(&[
+            r#"{"timestamp":"2026-01-01T00:00:01Z","action":"facet_merge","params":{"source":"birch","dest":"juniper"}}"#,
+        ]);
+
+        let prev_body = format!(
+            "{{\n  \"names\": {{\n    \"alder\": {{\"state\": \"merged\", \"id\": null, \"successor\": \"{JUNIPER}\"}},\n    \"maple\": {{\"state\": \"renamed\", \"id\": \"{ORCHID}\", \"successor\": \"{CEDAR}\"}}\n  }}\n}}\n"
+        );
+        let prev = journal.path().join("facets/retired.json.prev");
+        let primary = journal.path().join("facets/retired.json");
+        fs::write(&prev, prev_body.as_bytes()).expect("prev");
+        let damaged =
+            br#"{"names":{"alder":{},"maple":{},"willow":{"state":"merged"},"juniper":{},"#;
+        fs::write(&primary, damaged).expect("damaged");
+
+        let RetiredRepair::Repaired(message) =
+            repair_malformed_retired_file(journal.path()).expect("repair")
+        else {
+            panic!("expected repaired");
+        };
+        assert!(message.contains("willow"), "{message}");
+        assert_eq!(
+            fs::read(&prev).expect("prev untouched"),
+            prev_body.as_bytes()
+        );
+
+        let entries = read_retired_facets(journal.path()).entries();
+        assert_eq!(entries["alder"].successor.as_deref(), Some(JUNIPER));
+        assert_eq!(entries["maple"].successor.as_deref(), Some(CEDAR));
+        assert_eq!(entries["maple"].id.as_deref(), Some(ORCHID));
+        assert_eq!(entries["birch"].successor.as_deref(), Some(JUNIPER));
+        assert_eq!(entries["willow"].state, RetiredFacetState::Deleted);
+        assert!(entries["willow"].successor.is_none());
+        assert!(!entries.contains_key("juniper"));
+
+        // Verify actual indexer lookup resolution after repair.
+        let declarations =
+            solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(
+                journal.path(),
+            )
+            .expect("declarations");
+        assert_eq!(
+            declarations.live_name_for_reference("alder").as_deref(),
+            Some("juniper")
+        );
+        assert_eq!(
+            declarations.live_name_for_reference("maple").as_deref(),
+            Some("cedar")
+        );
+        assert_eq!(
+            declarations.live_name_for_reference("birch").as_deref(),
+            Some("juniper")
+        );
+        assert_eq!(declarations.live_name_for_reference("willow"), None);
+
+        // Verify actual creation enforcement: redirects refused, deleted-only reusable.
+        assert!(!facet_name_is_free(journal.path(), "alder").expect("free"));
+        assert!(!facet_name_is_free(journal.path(), "maple").expect("free"));
+        assert!(create_facet(journal.path(), "alder", "Alder", "", "", "", None).is_err());
+        assert!(create_facet(journal.path(), "maple", "Maple", "", "", "", None).is_err());
+        assert!(facet_name_is_free(journal.path(), "willow").expect("reusable"));
+        create_facet(journal.path(), "willow", "Willow", "", "", "", None)
+            .expect("deleted-only name can be reused");
+    }
+
+    #[test]
+    fn repair_stops_safely_on_unreadable_or_malformed_prev_then_retries() {
+        let journal = Journal::new();
+        journal.declare("juniper", JUNIPER, false);
+        let primary = journal.path().join("facets/retired.json");
+        let prev = journal.path().join("facets/retired.json.prev");
+        let damaged = b"{\"names\":{\"willow\":";
+        fs::write(&primary, damaged).expect("damaged");
+
+        // Directory at .prev (cross-platform unreadable) stops before writing anything.
+        fs::create_dir(&prev).expect("dir prev");
+        assert!(repair_malformed_retired_file(journal.path()).is_err());
+        assert_eq!(fs::read(&primary).expect("primary intact"), damaged);
+        assert!(
+            !fs::read_dir(journal.path().join("facets"))
+                .unwrap()
+                .flatten()
+                .any(|e| e
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with("retired.json.malformed-"))
+        );
+        fs::remove_dir(&prev).expect("rm dir prev");
+
+        // Malformed .prev stops before writing anything.
+        fs::write(&prev, b"{bad").expect("bad prev");
+        assert!(repair_malformed_retired_file(journal.path()).is_err());
+        assert_eq!(fs::read(&primary).expect("primary intact"), damaged);
+        assert_eq!(fs::read(&prev).expect("prev intact"), b"{bad");
+
+        // Fixing .prev lets retry complete cleanly.
+        let good_prev = format!(
+            r#"{{"names":{{"alder":{{"state":"merged","id":null,"successor":"{JUNIPER}"}}}}}}"#
+        );
+        fs::write(&prev, &good_prev).expect("good prev");
+        assert!(matches!(
+            repair_malformed_retired_file(journal.path()).expect("retry"),
+            RetiredRepair::Repaired(_)
+        ));
+        assert_eq!(
+            read_retired_facets(journal.path()).entries()["alder"]
+                .successor
+                .as_deref(),
+            Some(JUNIPER)
         );
     }
 }

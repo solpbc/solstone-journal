@@ -1,0 +1,21 @@
+{
+  "description": "Printed on stderr when solstone journal facet doctor --retire refuses a facet name that is currently waiting in the journal's trash.",
+  "context": "Journal command-line error printed after 'solstone journal facet doctor: ', so it starts lowercase and has no trailing full stop. '{ $name }' is a facet's folder name. 'the trash' is the journal's recoverable trash inside Settings (not the computer's OS trash), where the owner can either 'recover' the facet or 'erase' it permanently. Keep the two options distinct in translation: recovering brings the facet back as a live facet (it is NOT a step before retiring), while erasing it first is what allows retiring its name. Match 'retire' to the facet-name meaning in journal.cli.journal.facet.retire.folder, 'recover'/'erase' to journal.cli.journal.facet.trash.busy, and 'settings' to journal.cli.grab.missing.reason.trash.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2aa71be14db22dfe37660e4a1c86c1df28b795b6bd7142f7aa59cb670cc4f6ab",
+  "max_length": 125,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

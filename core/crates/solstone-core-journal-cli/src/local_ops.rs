@@ -2029,55 +2029,91 @@ fn facet_doctor_all(journal: &Path, fix: bool, adopt: bool, merge: bool) -> Outc
     use crate::facet_names;
     use solstone_core_facets::RetiredFacets;
 
+    fn record_retired_problem(
+        key: &str,
+        detail: &solstone_core_facets::RetiredRecordError,
+        retired_readable: &mut bool,
+        stdout: &mut String,
+        failures: &mut Vec<String>,
+    ) {
+        *retired_readable = false;
+        let line = cli_copy::display_for(
+            crate::terminal_language(),
+            key,
+            [("detail", &facet_copy::retired(detail))],
+        );
+        stdout.push_str(&format!("{line}\n"));
+        failures.push(line);
+    }
+
+    fn read_retired_strict(
+        journal: &Path,
+        retired_readable: &mut bool,
+        stdout: &mut String,
+        failures: &mut Vec<String>,
+    ) -> Option<std::collections::BTreeMap<String, solstone_core_facets::RetiredFacet>> {
+        match solstone_core_facets::read_retired_facets(journal) {
+            RetiredFacets::Absent => Some(std::collections::BTreeMap::new()),
+            RetiredFacets::Loaded(entries) => Some(entries),
+            RetiredFacets::Malformed(detail) => {
+                record_retired_problem(
+                    "journal.cli.journal.facet.doctor.retired.malformed",
+                    &detail,
+                    retired_readable,
+                    stdout,
+                    failures,
+                );
+                None
+            }
+            RetiredFacets::Unreadable(detail) => {
+                record_retired_problem(
+                    "journal.cli.journal.facet.doctor.retired.unreadable",
+                    &detail,
+                    retired_readable,
+                    stdout,
+                    failures,
+                );
+                None
+            }
+        }
+    }
+
     let mut stdout = String::new();
     let mut failures = Vec::new();
     let mut retired_readable = true;
-    match solstone_core_facets::read_retired_facets(journal) {
-        RetiredFacets::Malformed(detail) => {
-            if fix {
-                match facet_names::repair_malformed_retired_file(journal) {
-                    Ok(Some(message)) => stdout.push_str(&format!("{message}\n")),
-                    Ok(None) => {}
-                    Err(error) => {
-                        retired_readable = false;
-                        failures.push(cli_copy::display_for(
-                            crate::terminal_language(),
-                            "journal.cli.journal.facet.doctor.repair.failed",
-                            [("error", &(error))],
-                        ));
-                    }
-                }
-            } else {
+    if fix {
+        match facet_names::repair_malformed_retired_file(journal) {
+            Ok(facet_names::RetiredRepair::Repaired(message)) => {
+                stdout.push_str(&format!("{message}\n"));
+            }
+            Ok(facet_names::RetiredRepair::NotMalformed) => {}
+            Ok(facet_names::RetiredRepair::Unreadable(detail)) => {
+                record_retired_problem(
+                    "journal.cli.journal.facet.doctor.retired.unreadable",
+                    &detail,
+                    &mut retired_readable,
+                    &mut stdout,
+                    &mut failures,
+                );
+            }
+            Err(error) => {
                 retired_readable = false;
-                stdout.push_str(&format!(
-                    "{}\n",
-                    cli_copy::display_for(
-                        crate::terminal_language(),
-                        "journal.cli.journal.facet.doctor.retired.malformed",
-                        [("detail", &facet_copy::retired(&detail))]
-                    )
+                failures.push(cli_copy::display_for(
+                    crate::terminal_language(),
+                    "journal.cli.journal.facet.doctor.repair.failed",
+                    [("error", &(error))],
                 ));
             }
         }
-        RetiredFacets::Unreadable(detail) => {
-            retired_readable = false;
-            stdout.push_str(&format!(
-                "{}\n",
-                cli_copy::display_for(
-                    crate::terminal_language(),
-                    "journal.cli.journal.facet.doctor.retired.unreadable",
-                    [("detail", &facet_copy::retired(&detail))]
-                )
-            ));
-        }
-        RetiredFacets::Absent | RetiredFacets::Loaded(_) => {}
     }
 
     // Names the action logs show were retired, not yet recorded: no folder of
     // that name is registered until --fix records them.
     let mut held = std::collections::BTreeSet::new();
-    if retired_readable {
-        let retired = solstone_core_facets::read_retired_facets(journal).entries();
+    if retired_readable
+        && let Some(retired) =
+            read_retired_strict(journal, &mut retired_readable, &mut stdout, &mut failures)
+    {
         match facet_names::scan_history(journal, &retired) {
             Ok(scan) => {
                 if !fix {
@@ -2148,7 +2184,11 @@ fn facet_doctor_all(journal: &Path, fix: bool, adopt: bool, merge: bool) -> Outc
                 [("error", &(error))],
             )),
         }
-        let retired = solstone_core_facets::read_retired_facets(journal).entries();
+    }
+    if retired_readable
+        && let Some(retired) =
+            read_retired_strict(journal, &mut retired_readable, &mut stdout, &mut failures)
+    {
         match facet_names::scan_unresolved_references(journal, &retired) {
             Ok(found) if !found.is_empty() => {
                 stdout.push_str(&format!(
@@ -2192,18 +2232,20 @@ fn facet_doctor_all(journal: &Path, fix: bool, adopt: bool, merge: bool) -> Outc
         }
     }
 
-    let orphans = facet_doctor_orphans(journal, adopt, merge, &held);
-    match orphans {
-        Outcome::LocalSuccess { stdout: text, .. } => stdout.push_str(&text),
-        Outcome::LocalFailure {
-            stdout: text,
-            stderr,
-            ..
-        } => {
-            stdout.push_str(&text);
-            failures.push(stderr.trim_end().to_owned());
+    if retired_readable {
+        let orphans = facet_doctor_orphans(journal, adopt, merge, &held);
+        match orphans {
+            Outcome::LocalSuccess { stdout: text, .. } => stdout.push_str(&text),
+            Outcome::LocalFailure {
+                stdout: text,
+                stderr,
+                ..
+            } => {
+                stdout.push_str(&text);
+                failures.push(stderr.trim_end().to_owned());
+            }
+            other => return other,
         }
-        other => return other,
     }
 
     entity_link_section(journal, fix, &mut stdout, &mut failures);
@@ -2327,7 +2369,7 @@ fn facet_doctor_all(journal: &Path, fix: bool, adopt: bool, merge: bool) -> Outc
         }
     }
 
-    if stdout.is_empty() {
+    if stdout.is_empty() && failures.is_empty() {
         stdout.push_str(&format!(
             "{}\n",
             cli_copy::render_for(
@@ -7224,5 +7266,178 @@ mod tests {
         assert!(stderr.is_empty());
 
         fs::remove_dir_all(base).unwrap();
+    }
+}
+
+#[cfg(all(test, not(target_os = "ios")))]
+mod facet_doctor_retired_tests {
+    use super::{Outcome, facet_doctor_all};
+    use solstone_core_facets::{hold_facet_trust_lock, read_retired_facets};
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::thread;
+
+    const JUNIPER: &str = "11111111-1111-4111-8111-111111111111";
+    const CEDAR: &str = "22222222-2222-4222-8222-222222222222";
+
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+
+    struct DoctorJournal(PathBuf);
+    impl DoctorJournal {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "solstone-core-journal-cli-doctor-retired-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            fs::create_dir_all(path.join("config/actions")).expect("actions dir");
+            Self(path)
+        }
+        fn path(&self) -> &Path {
+            &self.0
+        }
+        fn declare(&self, name: &str, id: &str) {
+            let dir = self.0.join("facets").join(name);
+            fs::create_dir_all(&dir).expect("facet dir");
+            fs::write(
+                dir.join("facet.json"),
+                format!(r#"{{"id":"{id}","title":"{name}"}}"#),
+            )
+            .expect("declaration");
+        }
+    }
+    impl Drop for DoctorJournal {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn facet_doctor_fix_does_not_partially_rebuild_on_failed_repair_then_retries() {
+        let journal = DoctorJournal::new();
+        journal.declare("juniper", JUNIPER);
+        journal.declare("cedar", CEDAR);
+        fs::write(
+            journal.path().join("config/actions/20260101.jsonl"),
+            r#"{"timestamp":"2026-01-01T00:00:01Z","action":"facet_merge","params":{"source":"birch","dest":"juniper"}}
+"#,
+        )
+        .expect("history log");
+
+        let primary = journal.path().join("facets/retired.json");
+        let prev = journal.path().join("facets/retired.json.prev");
+        let damaged = b"{\"names\":{\"willow\":";
+        fs::write(&primary, damaged).expect("damaged primary");
+        fs::write(&prev, b"{corrupt prev").expect("malformed prev");
+
+        let Outcome::LocalFailure { stdout, stderr, .. } =
+            facet_doctor_all(journal.path(), true, false, false)
+        else {
+            panic!("failed repair must exit non-zero");
+        };
+        assert!(
+            !stderr.contains("solstone journal facet doctor --fix"),
+            "failed --fix must not emit recursive --fix hint: {stderr}"
+        );
+        assert!(
+            !stdout.contains("Nothing to report."),
+            "failed repair must not print Nothing to report: {stdout}"
+        );
+        assert_eq!(fs::read(&primary).expect("primary intact"), damaged);
+        assert_eq!(fs::read(&prev).expect("prev intact"), b"{corrupt prev");
+
+        // Restore a valid backup with two redirects and retry --fix: full rebuild succeeds.
+        let good_prev = format!(
+            r#"{{"names":{{"alder":{{"state":"merged","id":null,"successor":"{JUNIPER}"}},"maple":{{"state":"renamed","id":null,"successor":"{CEDAR}"}}}}}}"#
+        );
+        fs::write(&prev, &good_prev).expect("restore prev");
+        let Outcome::LocalSuccess { stdout, .. } =
+            facet_doctor_all(journal.path(), true, false, false)
+        else {
+            panic!("retry after fixing .prev must succeed");
+        };
+        assert!(stdout.contains("willow"), "{stdout}");
+        let entries = read_retired_facets(journal.path()).entries();
+        assert_eq!(entries["alder"].successor.as_deref(), Some(JUNIPER));
+        assert_eq!(entries["maple"].successor.as_deref(), Some(CEDAR));
+        assert_eq!(entries["birch"].successor.as_deref(), Some(JUNIPER));
+        assert_eq!(fs::read_to_string(&prev).expect("prev kept"), good_prev);
+    }
+
+    #[test]
+    fn facet_doctor_skips_history_and_fails_on_unreadable_or_lock_changed_record() {
+        let journal = DoctorJournal::new();
+        journal.declare("juniper", JUNIPER);
+        fs::write(
+            journal.path().join("config/actions/20260101.jsonl"),
+            r#"{"timestamp":"2026-01-01T00:00:01Z","action":"facet_merge","params":{"source":"birch","dest":"juniper"}}
+"#,
+        )
+        .expect("history log");
+
+        // Cross-platform unreadable primary: directory at facets/retired.json.
+        let primary = journal.path().join("facets/retired.json");
+        fs::create_dir(&primary).expect("dir primary");
+        for fix in [false, true] {
+            let Outcome::LocalFailure { stdout, stderr, .. } =
+                facet_doctor_all(journal.path(), fix, false, false)
+            else {
+                panic!("unreadable retired.json must exit non-zero (fix={fix})");
+            };
+            assert!(
+                !stderr.contains("solstone journal facet doctor --fix"),
+                "unreadable record must not emit --fix hint: {stderr}"
+            );
+            assert!(
+                !stdout.contains("Recorded retired facet names"),
+                "unreadable record must skip history recording: {stdout}"
+            );
+        }
+        assert!(primary.is_dir(), "unreadable record stays untouched");
+        fs::remove_dir(&primary).expect("rm dir primary");
+
+        // Read-only mode (fix=false) on malformed primary must also exit non-zero.
+        fs::write(&primary, b"{bad").expect("malformed");
+        let Outcome::LocalFailure { stdout, stderr, .. } =
+            facet_doctor_all(journal.path(), false, false, false)
+        else {
+            panic!("read-only doctor must exit non-zero on malformed retired.json");
+        };
+        assert!(stdout.contains("--fix"), "{stdout}");
+        assert!(!stderr.is_empty(), "{stderr}");
+
+        // State changing under trust lock from Malformed to Unreadable must skip history and fail.
+        // Synchronize via the pre-repair barrier so the worker deterministically enters repair
+        // while `primary` is still malformed and `trust` is held, then blocks on the trust lock.
+        let trust = hold_facet_trust_lock(journal.path()).expect("lock");
+        let entered = std::sync::Arc::new(std::sync::Barrier::new(2));
+        let worker_entered = std::sync::Arc::clone(&entered);
+        let root = journal.path().to_path_buf();
+        let handle = thread::spawn(move || {
+            crate::facet_names::with_before_repair(
+                move || {
+                    worker_entered.wait();
+                },
+                || facet_doctor_all(&root, true, false, false),
+            )
+        });
+        entered.wait();
+        fs::remove_file(&primary).expect("rm malformed");
+        fs::create_dir(&primary).expect("replace with dir under lock");
+        drop(trust);
+
+        let Outcome::LocalFailure { stdout, stderr, .. } = handle.join().expect("join") else {
+            panic!("lock-changed unreadable state must fail non-zero");
+        };
+        assert!(
+            !stderr.contains("solstone journal facet doctor --fix"),
+            "must not emit recursive --fix hint: {stderr}"
+        );
+        assert!(
+            !stdout.contains("Recorded retired facet names"),
+            "must not partially record history: {stdout}"
+        );
+        assert!(primary.is_dir());
     }
 }
