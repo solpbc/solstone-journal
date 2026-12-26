@@ -217,6 +217,8 @@ pub struct InstalledOcrPack {
     pub generation_dir: PathBuf,
     pub recognizer_sha256: String,
     pub dictionary_sha256: String,
+    pub routing_mode: crate::OcrPackRoutingMode,
+    pub route_scripts: Vec<String>,
     pub lease: GenerationUseLease,
 }
 

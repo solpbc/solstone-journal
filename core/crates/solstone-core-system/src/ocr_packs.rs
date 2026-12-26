@@ -20,12 +20,23 @@ pub const OCR_PACK_DEMAND_EVENT: &str = "pack_demand";
 /// Per-journal lock name under `<journal>/health/` serializing `ocr.packs` policy mutations.
 pub const OCR_PACK_POLICY_LOCK_NAME: &str = "ocr-pack-policy";
 
+/// Routing mode for a resolved regional OCR pack (unconditional local mirror so
+/// non-desktop targets do not depend on desktop-only `solstone-core-ocr-packs`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RegionalOcrRoutingMode {
+    #[default]
+    WholeScreen,
+    LineScript,
+}
+
 /// Verified, lease-pinned regional OCR pack returned to desktop OCR helpers.
 pub struct ResolvedRegionalOcrPack {
     pub pack_id: String,
     pub generation_dir: PathBuf,
     pub recognizer_sha256: String,
     pub dictionary_sha256: String,
+    pub routing_mode: RegionalOcrRoutingMode,
+    pub route_scripts: Vec<String>,
     pub lease: Arc<dyn Any + Send + Sync>,
 }
 
@@ -34,6 +45,8 @@ impl std::fmt::Debug for ResolvedRegionalOcrPack {
         f.debug_struct("ResolvedRegionalOcrPack")
             .field("pack_id", &self.pack_id)
             .field("generation_dir", &self.generation_dir)
+            .field("routing_mode", &self.routing_mode)
+            .field("route_scripts", &self.route_scripts)
             .finish_non_exhaustive()
     }
 }
@@ -392,7 +405,7 @@ mod desktop {
     use super::{
         HostOcrPackBackend, OCR_PACK_DEMAND_EVENT, OCR_PACK_DEMAND_TRACT, OcrPackCancelPayload,
         OcrPackNoticePayload, OcrPackReconcileStepOutcome, OcrPackRemovePayload,
-        OcrPackServiceError, ResolvedRegionalOcrPack,
+        OcrPackServiceError, RegionalOcrRoutingMode, ResolvedRegionalOcrPack,
     };
 
     const DEMAND_SIGNAL_TIMEOUT: Duration = Duration::from_millis(500);
@@ -488,6 +501,11 @@ mod desktop {
                 generation_dir: installed.generation_dir,
                 recognizer_sha256: installed.recognizer_sha256,
                 dictionary_sha256: installed.dictionary_sha256,
+                routing_mode: match installed.routing_mode {
+                    op::OcrPackRoutingMode::WholeScreen => RegionalOcrRoutingMode::WholeScreen,
+                    op::OcrPackRoutingMode::LineScript => RegionalOcrRoutingMode::LineScript,
+                },
+                route_scripts: installed.route_scripts,
                 lease: installed.lease.into_opaque_guard(),
             }),
             Ok(None) => {
@@ -1663,6 +1681,8 @@ origin_key = "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt"
                 resolve_regional_ocr_pack_with_manager(&journal, &manager, record_demand)
                     .expect("sealed te resolves");
             assert_eq!(resolved.pack_id, "te");
+            assert_eq!(resolved.routing_mode, RegionalOcrRoutingMode::WholeScreen);
+            assert!(resolved.route_scripts.is_empty());
             let rec_path = resolved.generation_dir.join("recognizer.onnx");
             drop(resolved);
 
@@ -1746,6 +1766,154 @@ origin_key = "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt"
                 manager.acquire_installed_pack("te").unwrap().is_some(),
                 "shared generation must remain intact for journal 2"
             );
+        }
+
+        #[test]
+        fn line_script_korean_pack_resolves_mode_scripts_demand_opt_out_and_latin_exclusion() {
+            let tmp = TempDir::new().unwrap();
+            let rec = b"synthetic-ko-onnx".to_vec();
+            let dict = "한\n글\n".as_bytes().to_vec();
+            let notice = b"KO NOTICE\n".to_vec();
+            let license = b"APACHE\n".to_vec();
+            let toml = format!(
+                r#"
+schema_version = 1
+[[pack]]
+pack_id = "korean"
+unit = "ocr-ppocrv5-korean"
+revision = "r1"
+enabled = true
+routing_mode = "line_script"
+route_scripts = ["ko_hangul"]
+language_tags = ["ko"]
+excluded_language_tags = ["ko-Latn"]
+upstream_repo = "PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "5c6f574b8e2230adf4287b33e736d71b9fabd28e"
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = {}
+sha256 = "{}"
+origin_key = "assets/ocr-ppocrv5-korean/r1/recognizer.onnx"
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "{}"
+size_bytes = {}
+sha256 = "{}"
+materialized_entries = 2
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-korean/r1/dictionary.txt"
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+origin_key = "assets/ocr-ppocrv5-korean/r1/NOTICE.txt"
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = {}
+sha256 = "{}"
+origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
+"#,
+                rec.len(),
+                sha256_hex(&rec),
+                sha256_hex(&rec),
+                dict.len(),
+                sha256_hex(&dict),
+                notice.len(),
+                sha256_hex(&notice),
+                license.len(),
+                sha256_hex(&license),
+            );
+            let mut payloads = BTreeMap::new();
+            payloads.insert("assets/ocr-ppocrv5-korean/r1/recognizer.onnx".into(), rec);
+            payloads.insert("assets/ocr-ppocrv5-korean/r1/dictionary.txt".into(), dict);
+            payloads.insert("assets/ocr-ppocrv5-korean/r1/NOTICE.txt".into(), notice);
+            payloads.insert(
+                "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt".into(),
+                license,
+            );
+            let paths = op::OcrPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+            let manager = Arc::new(
+                op::HostOcrPackManager::new(
+                    paths.clone(),
+                    op::OcrPackCatalog::from_toml(&toml).unwrap(),
+                    Arc::new(FakeAuth),
+                    Arc::new(FakeTransport(payloads)),
+                    Arc::new(op::StaticMeteredProvider(
+                        op::MeteredConnectionState::Unmetered,
+                    )),
+                    Arc::new(FakeDisk),
+                )
+                .with_headroom_bytes(1024),
+            );
+
+            let journal = tmp.path().join("journal-ko");
+            let demands: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
+            let record_demand = |_root: &Path, pack_id: &str, lang: &str| {
+                demands
+                    .lock()
+                    .unwrap()
+                    .push((pack_id.to_owned(), lang.to_owned()));
+            };
+
+            // 1. Checked-in dormant catalog returns None and emits zero demand for `ko`.
+            let shipped = op::HostOcrPackManager::production(
+                paths,
+                Arc::new(op::StaticMeteredProvider(
+                    op::MeteredConnectionState::Unmetered,
+                )),
+            )
+            .unwrap();
+            write_journal_cfg(&journal, r#"{"identity":{"language":"ko"}}"#);
+            assert!(
+                resolve_regional_ocr_pack_with_manager(&journal, &shipped, record_demand).is_none()
+            );
+            assert!(demands.lock().unwrap().is_empty());
+
+            // 2. Opted out, auto_download=false, and ko-Latn emit zero demand.
+            for cfg in [
+                r#"{"identity":{"language":"ko"},"ocr":{"packs":{"disabled_packs":["korean"]}}}"#,
+                r#"{"identity":{"language":"ko"},"ocr":{"packs":{"auto_download":false}}}"#,
+                r#"{"identity":{"language":"ko-Latn"}}"#,
+            ] {
+                write_journal_cfg(&journal, cfg);
+                assert!(
+                    resolve_regional_ocr_pack_with_manager(&journal, &manager, record_demand)
+                        .is_none()
+                );
+            }
+            assert!(demands.lock().unwrap().is_empty());
+
+            // 3. Absent active korean pack with auto_download=true emits demand ("korean", "ko").
+            write_journal_cfg(&journal, r#"{"identity":{"language":"ko"}}"#);
+            assert!(
+                resolve_regional_ocr_pack_with_manager(&journal, &manager, record_demand).is_none()
+            );
+            assert_eq!(
+                demands.lock().unwrap().drain(..).collect::<Vec<_>>(),
+                vec![("korean".to_owned(), "ko".to_owned())]
+            );
+
+            // 4. Installed active korean pack resolves with LineScript + ["ko_hangul"].
+            let scope = op::JournalScope::for_journal_path("inst-ko", &journal).unwrap();
+            manager.install_or_resume(&scope, "korean", false).unwrap();
+            let resolved =
+                resolve_regional_ocr_pack_with_manager(&journal, &manager, record_demand)
+                    .expect("installed korean resolves");
+            assert_eq!(resolved.pack_id, "korean");
+            assert_eq!(resolved.routing_mode, RegionalOcrRoutingMode::LineScript);
+            assert_eq!(resolved.route_scripts, vec!["ko_hangul".to_owned()]);
+            let rec_path = resolved.generation_dir.join("recognizer.onnx");
+            drop(resolved);
+
+            // 5. Tampered korean pack falls back cleanly with zero demand.
+            let mut bytes = fs::read(&rec_path).unwrap();
+            bytes[0] ^= 0xff;
+            fs::write(&rec_path, bytes).unwrap();
+            assert!(
+                resolve_regional_ocr_pack_with_manager(&journal, &manager, record_demand).is_none()
+            );
+            assert!(demands.lock().unwrap().is_empty());
         }
     }
 }

@@ -399,6 +399,8 @@ impl HostOcrPackManager {
                 generation_dir: gen_dir.clone(),
                 recognizer_sha256: pack.recognizer.sha256.clone(),
                 dictionary_sha256: pack.dictionary.sha256.clone(),
+                routing_mode: pack.routing_mode,
+                route_scripts: pack.route_scripts.clone(),
                 lease: GenerationUseLease::new(gen_dir, lock),
             }));
         }

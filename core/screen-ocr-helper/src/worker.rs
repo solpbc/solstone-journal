@@ -113,9 +113,13 @@ pub(crate) struct OcrPipeline {
     recognition_config: TextRecognitionConfig,
     region_batch_size: usize,
     route_threshold: f32,
+    #[cfg(test)]
+    last_region_route_packs: Vec<Option<String>>,
 }
 
 struct LazyRecognizer {
+    #[cfg(test)]
+    pack_id: String,
     recognizer_path: PathBuf,
     expected_size_bytes: u64,
     expected_sha256: String,
@@ -325,6 +329,8 @@ impl OcrPipeline {
                 }
             }
             routed_recognizers.push(LazyRecognizer {
+                #[cfg(test)]
+                pack_id: pack.pack_id.clone(),
                 recognizer_path: pack.recognizer_path.clone(),
                 expected_size_bytes: pack.recognizer_size_bytes,
                 expected_sha256: pack.recognizer_sha256.clone(),
@@ -343,7 +349,21 @@ impl OcrPipeline {
             recognition_config,
             region_batch_size: recipe.settings.region_batch_size.max(1),
             route_threshold: recipe.settings.script_classifier_route_threshold,
+            #[cfg(test)]
+            last_region_route_packs: Vec::new(),
         })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn routed_session_loaded(&self, pack_id: &str) -> bool {
+        self.routed_recognizers
+            .iter()
+            .any(|rec| rec.pack_id == pack_id && rec.adapter.is_some())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn last_region_route_packs(&self) -> &[Option<String>] {
+        &self.last_region_route_packs
     }
 
     pub(crate) fn recognize(
@@ -374,6 +394,8 @@ impl OcrPipeline {
             .map(|item| item.bbox)
             .collect();
         if raw_boxes.is_empty() {
+            #[cfg(test)]
+            self.last_region_route_packs.clear();
             return Ok(ResponseBody {
                 regions: Vec::new(),
             });
@@ -404,6 +426,8 @@ impl OcrPipeline {
             return Err(ErrorCode::ResponseLimit);
         }
         if lines.is_empty() {
+            #[cfg(test)]
+            self.last_region_route_packs.clear();
             return Ok(ResponseBody {
                 regions: Vec::new(),
             });
@@ -425,6 +449,20 @@ impl OcrPipeline {
             }
         } else {
             targets.resize(lines.len(), RouteTarget::Base);
+        }
+
+        #[cfg(test)]
+        {
+            self.last_region_route_packs = targets
+                .iter()
+                .map(|target| match target {
+                    RouteTarget::Base => None,
+                    RouteTarget::Routed(slot) => self
+                        .routed_recognizers
+                        .get(*slot)
+                        .map(|rec| rec.pack_id.clone()),
+                })
+                .collect();
         }
 
         // Stage 4: dispatch per-target width-sorted chunks and scatter back into reading order.
@@ -1814,5 +1852,353 @@ mod tests {
                 Err(ErrorCode::InferenceFailed)
             );
         }
+    }
+
+    fn strip_ws(text: &str) -> String {
+        text.chars().filter(|ch| !ch.is_whitespace()).collect()
+    }
+
+    fn levenshtein(a: &[char], b: &[char]) -> usize {
+        let mut prev: Vec<usize> = (0..=b.len()).collect();
+        let mut curr = vec![0; b.len() + 1];
+        for (i, ca) in a.iter().enumerate() {
+            curr[0] = i + 1;
+            for (j, cb) in b.iter().enumerate() {
+                let cost = usize::from(ca != cb);
+                curr[j + 1] = (prev[j + 1] + 1).min(curr[j] + 1).min(prev[j] + cost);
+            }
+            std::mem::swap(&mut prev, &mut curr);
+        }
+        prev[b.len()]
+    }
+
+    fn is_hangul(ch: char) -> bool {
+        ('\u{AC00}'..='\u{D7AF}').contains(&ch)
+            || ('\u{1100}'..='\u{11FF}').contains(&ch)
+            || ('\u{3130}'..='\u{318F}').contains(&ch)
+    }
+
+    fn is_cjk_ideograph(ch: char) -> bool {
+        ('\u{4E00}'..='\u{9FFF}').contains(&ch)
+    }
+
+    fn filtered_multiset_hits(
+        truth: &str,
+        pred: &str,
+        pred_fn: fn(char) -> bool,
+    ) -> (usize, usize) {
+        let mut truth_counts: BTreeMap<char, usize> = BTreeMap::new();
+        let mut pred_counts: BTreeMap<char, usize> = BTreeMap::new();
+        let mut total = 0_usize;
+        for ch in truth.chars().filter(|&c| pred_fn(c)) {
+            *truth_counts.entry(ch).or_default() += 1;
+            total += 1;
+        }
+        for ch in pred.chars().filter(|&c| pred_fn(c)) {
+            *pred_counts.entry(ch).or_default() += 1;
+        }
+        let hits: usize = truth_counts
+            .iter()
+            .map(|(ch, &count)| count.min(pred_counts.get(ch).copied().unwrap_or(0)))
+            .sum();
+        (hits, total)
+    }
+
+    fn hangul_multiset_hits(truth: &str, pred: &str) -> (usize, usize) {
+        filtered_multiset_hits(truth, pred, is_hangul)
+    }
+
+    fn assert_non_vacuous_match(context: &str, tag: &str, truth: &str, got: &str, cer: f64) {
+        if tag == "ja_line" {
+            // Bundled PP-OCRv6_tiny carries Kanji + English (not Kana), and korean
+            // only routes ko_hangul; verify genuine Kanji detection on the paired crop.
+            let (kanji_hits, kanji_total) = filtered_multiset_hits(truth, got, is_cjk_ideograph);
+            assert!(
+                kanji_total >= 4 && kanji_hits * 2 >= kanji_total,
+                "{context} row ({tag}) failed Kanji detection bound ({kanji_hits}/{kanji_total}): truth={truth:?} got={got:?}"
+            );
+        } else {
+            assert!(
+                cer <= 0.15,
+                "{context} row ({tag}) failed CER bound ({cer:.3}): truth={truth:?} got={got:?}"
+            );
+        }
+    }
+
+    fn match_distinct_region<'a>(
+        truth: &str,
+        candidates: &'a [Region],
+        used: &mut std::collections::BTreeSet<usize>,
+    ) -> (usize, &'a str, f64) {
+        let t_chars: Vec<char> = strip_ws(truth).chars().collect();
+        let (idx, region, edits) = candidates
+            .iter()
+            .enumerate()
+            .filter(|(idx, _)| !used.contains(idx))
+            .map(|(idx, region)| {
+                let c_chars: Vec<char> = strip_ws(&region.text).chars().collect();
+                (idx, region, levenshtein(&t_chars, &c_chars))
+            })
+            .min_by_key(|(_, _, edits)| *edits)
+            .expect("candidate regions must contain an unmatched region for every manifest row");
+        used.insert(idx);
+        let cer = edits as f64 / t_chars.len().max(1) as f64;
+        (idx, region.text.as_str(), cer)
+    }
+
+    #[test]
+    #[ignore = "requires staged ORT 1.31.0 runtime, bundled models, and local korean pack"]
+    fn mixed_script_real_onnx_routes_korean_and_preserves_chinese_japanese_lines() {
+        let asset_dir = PathBuf::from(
+            std::env::var_os("SOLSTONE_OCR_TEST_ASSET_DIR")
+                .expect("SOLSTONE_OCR_TEST_ASSET_DIR must point to staged helper models dir"),
+        )
+        .canonicalize()
+        .expect("canonicalize SOLSTONE_OCR_TEST_ASSET_DIR");
+        let runtime_lib = PathBuf::from(
+            std::env::var_os("SOLSTONE_OCR_TEST_RUNTIME_LIB")
+                .expect("SOLSTONE_OCR_TEST_RUNTIME_LIB must point to libonnxruntime 1.31.0"),
+        )
+        .canonicalize()
+        .expect("canonicalize SOLSTONE_OCR_TEST_RUNTIME_LIB");
+        let ko_pack_dir = PathBuf::from(
+            std::env::var_os("SOLSTONE_OCR_TEST_KOREAN_PACK_DIR")
+                .expect("SOLSTONE_OCR_TEST_KOREAN_PACK_DIR must point to staged korean pack dir"),
+        )
+        .canonicalize()
+        .expect("canonicalize SOLSTONE_OCR_TEST_KOREAN_PACK_DIR");
+
+        unsafe {
+            std::env::set_var("ORT_DISABLE_TELEMETRY", "1");
+            std::env::remove_var("ORT_DYLIB_PATH");
+        }
+        let _ = ort::init_from(&runtime_lib)
+            .expect("init ORT")
+            .with_telemetry(false)
+            .commit();
+
+        let recipe = Recipe::load().expect("load recipe");
+        let mut manifest = PacksManifest::load().expect("load packs manifest");
+        manifest
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .expect("korean pack declared")
+            .enabled = true;
+
+        let bundled_verified =
+            verify_assets_and_packs(&asset_dir, None, &[], &recipe, None).expect("verify bundled");
+        let ko_opts = PackOverrideOptions {
+            pack_id: "korean".into(),
+            pack_dir: ko_pack_dir,
+        };
+        let routed_verified = verify_assets_and_packs(
+            &asset_dir,
+            None,
+            std::slice::from_ref(&ko_opts),
+            &recipe,
+            Some(&manifest),
+        )
+        .expect("verify routed korean");
+
+        let mut bundled = OcrPipeline::from_verified(&bundled_verified, &recipe).expect("bundled");
+        let mut routed = OcrPipeline::from_verified(&routed_verified, &recipe).expect("routed");
+        assert!(
+            !routed.routed_session_loaded("korean"),
+            "korean ORT session must start unloaded (lazy)"
+        );
+
+        let fixtures_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("test-fixtures");
+        let manifest_json: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(fixtures_dir.join("manifest.json")).expect("read manifest.json"),
+        )
+        .expect("parse manifest.json");
+
+        // 1. Control screen (Chinese + Japanese + English only): verify every manifest
+        //    category is actually detected with bounded CER, zero crops route to korean,
+        //    and the lazy korean ORT session stays unloaded.
+        let ctrl_png =
+            std::fs::read(fixtures_dir.join("ctrl_zh_ja_en_only.png")).expect("read ctrl png");
+        let ctrl_img =
+            decode_png(&ctrl_png, recipe.limits.max_decoded_pixels).expect("decode ctrl");
+        let (cw, ch) = ctrl_img.dimensions();
+        let ctrl_bundled = bundled
+            .recognize(ctrl_img.clone(), cw, ch)
+            .expect("bundled ctrl");
+        let ctrl_routed = routed.recognize(ctrl_img, cw, ch).expect("routed ctrl");
+        assert_eq!(
+            ctrl_routed.regions.len(),
+            ctrl_bundled.regions.len(),
+            "control screen must preserve exact 1:1 region count with bundled tiny"
+        );
+        let ctrl_rows = manifest_json["ctrl_zh_ja_en_only.png"]
+            .as_array()
+            .expect("ctrl rows");
+        let mut ctrl_used = std::collections::BTreeSet::new();
+        let mut ctrl_categories: BTreeMap<&str, usize> = BTreeMap::new();
+        for row in ctrl_rows {
+            let tag = row["tag"].as_str().unwrap();
+            let truth = row["text"].as_str().unwrap();
+            let (idx, line, cer) =
+                match_distinct_region(truth, &ctrl_routed.regions, &mut ctrl_used);
+            assert_non_vacuous_match("control screen", tag, truth, line, cer);
+            assert_eq!(
+                ctrl_routed.regions[idx].points, ctrl_bundled.regions[idx].points,
+                "control screen row ({tag}) geometry diverged from bundled tiny"
+            );
+            *ctrl_categories.entry(tag).or_default() += 1;
+        }
+        for required_tag in ["zh_line", "ja_line", "en_code"] {
+            assert!(
+                ctrl_categories.get(required_tag).copied().unwrap_or(0) > 0,
+                "control screen missing detected fixture category {required_tag}"
+            );
+        }
+        assert!(
+            !routed.routed_session_loaded("korean"),
+            "pure Chinese/Japanese/English screen must NOT load lazy korean recognizer"
+        );
+        assert!(
+            routed.last_region_route_packs().iter().all(Option::is_none),
+            "control screen must route zero crops to korean: {:?}",
+            routed.last_region_route_packs()
+        );
+        assert_eq!(
+            ctrl_routed.regions, ctrl_bundled.regions,
+            "control screen output must be byte-identical to bundled tiny"
+        );
+
+        // 2. Mixed screen (Korean + Chinese + Japanese + English):
+        let mixed_png =
+            std::fs::read(fixtures_dir.join("mixed_ko_zh_ja_en.png")).expect("read mixed png");
+        let mixed_img =
+            decode_png(&mixed_png, recipe.limits.max_decoded_pixels).expect("decode mixed");
+        let (mw, mh) = mixed_img.dimensions();
+        let mixed_bundled = bundled
+            .recognize(mixed_img.clone(), mw, mh)
+            .expect("bundled mixed");
+        let mixed_routed = routed.recognize(mixed_img, mw, mh).expect("routed mixed");
+        assert!(
+            routed.routed_session_loaded("korean"),
+            "mixed Korean screen must lazily load korean recognizer"
+        );
+        assert_eq!(
+            routed.last_region_route_packs().len(),
+            mixed_routed.regions.len()
+        );
+        assert_eq!(
+            mixed_routed.regions.len(),
+            mixed_bundled.regions.len(),
+            "routing must preserve exact 1:1 region count with bundled tiny"
+        );
+
+        let rows = manifest_json["mixed_ko_zh_ja_en.png"]
+            .as_array()
+            .expect("mixed rows");
+        let mut mixed_used = std::collections::BTreeSet::new();
+        let mut ko_region_indices = std::collections::BTreeSet::new();
+        let mut ko_truth_chars = 0_usize;
+        let mut ko_edits = 0_usize;
+        let mut ko_hangul_total = 0_usize;
+        let mut ko_hangul_routed_hits = 0_usize;
+        let mut ko_hangul_bundled_hits = 0_usize;
+        let mut non_ko_checked = 0_usize;
+        let mut category_counts: BTreeMap<&str, usize> = BTreeMap::new();
+
+        for row in rows {
+            let tag = row["tag"].as_str().unwrap();
+            let truth = row["text"].as_str().unwrap();
+            let (routed_idx, routed_line, cer) =
+                match_distinct_region(truth, &mixed_routed.regions, &mut mixed_used);
+            let bundled_region = &mixed_bundled.regions[routed_idx];
+            assert_eq!(
+                mixed_routed.regions[routed_idx].points, bundled_region.points,
+                "row ({tag}) paired region geometry diverged between routed and bundled pipelines"
+            );
+            assert_non_vacuous_match("mixed screen", tag, truth, routed_line, cer);
+            let routed_pack = routed.last_region_route_packs()[routed_idx].as_deref();
+            *category_counts.entry(tag).or_default() += 1;
+            if tag.starts_with("ko_") {
+                ko_region_indices.insert(routed_idx);
+                assert_eq!(
+                    routed_pack,
+                    Some("korean"),
+                    "Korean line ({tag}) was not routed to korean: truth={truth:?} routed={routed_line:?}"
+                );
+                let t_ns: Vec<char> = strip_ws(truth).chars().collect();
+                let r_ns: Vec<char> = strip_ws(routed_line).chars().collect();
+                ko_truth_chars += t_ns.len();
+                ko_edits += levenshtein(&t_ns, &r_ns);
+                let (r_hits, total) = hangul_multiset_hits(truth, routed_line);
+                let (b_hits, _) = hangul_multiset_hits(truth, &bundled_region.text);
+                ko_hangul_total += total;
+                ko_hangul_routed_hits += r_hits;
+                ko_hangul_bundled_hits += b_hits;
+            } else {
+                non_ko_checked += 1;
+                assert_eq!(
+                    routed_pack, None,
+                    "non-Korean line ({tag}) falsely routed to {routed_pack:?}: truth={truth:?} routed={routed_line:?}"
+                );
+                assert_eq!(
+                    mixed_routed.regions[routed_idx], *bundled_region,
+                    "non-Korean line ({tag}) regressed vs bundled tiny: truth={truth:?} routed={routed_line:?} bundled={:?}",
+                    bundled_region.text
+                );
+            }
+        }
+
+        // Every region not matched to a Korean manifest row (including any extra/split
+        // detections) must route zero crops to korean and remain identical to bundled tiny.
+        for idx in 0..mixed_routed.regions.len() {
+            if !ko_region_indices.contains(&idx) {
+                assert_eq!(
+                    routed.last_region_route_packs()[idx],
+                    None,
+                    "extra/non-Korean region {idx} falsely routed to {:?}: {:?}",
+                    routed.last_region_route_packs()[idx],
+                    mixed_routed.regions[idx].text
+                );
+                assert_eq!(
+                    mixed_routed.regions[idx], mixed_bundled.regions[idx],
+                    "extra/non-Korean region {idx} diverged from bundled tiny"
+                );
+            }
+        }
+
+        for required_tag in [
+            "ko_pure",
+            "ko_mixed_ascii",
+            "ko_short_ui",
+            "zh_line",
+            "ja_line",
+            "en_code",
+        ] {
+            assert!(
+                category_counts.get(required_tag).copied().unwrap_or(0) > 0,
+                "missing required fixture category {required_tag}"
+            );
+        }
+        assert!(
+            non_ko_checked >= 6,
+            "expected >=6 non-Korean lines verified"
+        );
+        assert!(ko_hangul_total >= 25, "expected >=25 Hangul chars verified");
+        let hangul_recall = ko_hangul_routed_hits as f64 / ko_hangul_total as f64;
+        let ko_cer = ko_edits as f64 / ko_truth_chars as f64;
+        let bundled_hangul_recall = ko_hangul_bundled_hits as f64 / ko_hangul_total as f64;
+        eprintln!(
+            "mixed_script_real_onnx: ctrl_categories={ctrl_categories:?} mixed_categories={category_counts:?} ko_hangul_recall={hangul_recall:.4} ({ko_hangul_routed_hits}/{ko_hangul_total}) ko_cer_ns={ko_cer:.4} ({ko_edits}/{ko_truth_chars}) bundled_hangul_recall={bundled_hangul_recall:.4} ({ko_hangul_bundled_hits}/{ko_hangul_total}) non_ko_checked={non_ko_checked} total_regions={}",
+            mixed_routed.regions.len()
+        );
+        assert_eq!(
+            ko_hangul_bundled_hits, 0,
+            "negative twin failed: bundled tiny unexpectedly read Hangul ({bundled_hangul_recall:.4})"
+        );
+        assert!(
+            hangul_recall >= 0.98,
+            "routed korean Hangul recall {hangul_recall:.4} < 0.98"
+        );
+        assert!(ko_cer <= 0.02, "routed korean CER(ns) {ko_cer:.4} > 0.02");
     }
 }

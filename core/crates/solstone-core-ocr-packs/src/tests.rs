@@ -15,7 +15,7 @@ use solstone_core_assets::RuntimeFetchHandle;
 use solstone_core_journal_config::ocr_packs::JournalOcrPackPolicy;
 use tempfile::TempDir;
 
-use crate::catalog::{OcrPackCatalog, OcrPackMember, OcrPackResolution};
+use crate::catalog::{OcrPackCatalog, OcrPackMember, OcrPackResolution, OcrPackRoutingMode};
 use crate::manager::{
     DiskSpaceProvider, FetchAuthority, FetchTransport, HostOcrPackManager, MeteredProvider,
     OcrPackError, StaticMeteredProvider,
@@ -1335,4 +1335,203 @@ mod full_suite {
         stop.store(true, Ordering::Release);
         let _ = server.join();
     }
+}
+
+#[test]
+fn line_script_catalog_schema_latin_exclusions_and_cross_crate_vocabulary_parity() {
+    let catalog = OcrPackCatalog::load().expect("checked-in packs.toml must parse");
+    let ko = catalog.find_pack("korean").expect("korean pack declared");
+    assert_eq!(ko.routing_mode, OcrPackRoutingMode::LineScript);
+    assert_eq!(ko.route_scripts, vec!["ko_hangul".to_owned()]);
+    for whole_id in ["devanagari", "te", "th", "burmese"] {
+        let pack = catalog
+            .find_pack(whole_id)
+            .expect("active whole-screen pack");
+        assert_eq!(pack.routing_mode, OcrPackRoutingMode::WholeScreen);
+        assert!(pack.route_scripts.is_empty());
+    }
+
+    // Latin exclusions and configured language resolution.
+    assert_eq!(
+        catalog.resolve_language("ko-Latn"),
+        OcrPackResolution::BundledDefault
+    );
+    assert_eq!(
+        catalog.resolve_language("ko-Latn-KR"),
+        OcrPackResolution::BundledDefault
+    );
+    assert!(matches!(
+        catalog.resolve_language("ko"),
+        OcrPackResolution::DormantPack(p) | OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
+    ));
+    assert!(matches!(
+        catalog.resolve_language("ko-KR"),
+        OcrPackResolution::DormantPack(p) | OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
+    ));
+
+    let ko_cfg: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_value(json!({"identity": {"language": "ko"}})).unwrap();
+    let (lang, res) = catalog
+        .resolve_configured_journal_language(&ko_cfg)
+        .expect("ko is a packaged interface language");
+    assert_eq!(lang, "ko");
+    assert!(matches!(
+        res,
+        OcrPackResolution::DormantPack(p) | OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
+    ));
+
+    let ko_latn_cfg: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_value(json!({"identity": {"language": "ko-Latn"}})).unwrap();
+    if let Some((_, res)) = catalog.resolve_configured_journal_language(&ko_latn_cfg) {
+        assert_eq!(res, OcrPackResolution::BundledDefault);
+    }
+
+    // Negative controls on routing_mode and route_scripts.
+    let base = crate::PACKS_TOML;
+    let bad_mode = base.replace("routing_mode = \"line_script\"", "routing_mode = \"line\"");
+    assert_ne!(bad_mode, base);
+    assert!(OcrPackCatalog::from_toml(&bad_mode).is_err());
+
+    let empty_scripts = base.replace("route_scripts = [\"ko_hangul\"]", "route_scripts = []");
+    assert_ne!(empty_scripts, base);
+    assert!(OcrPackCatalog::from_toml(&empty_scripts).is_err());
+
+    let dup_scripts = base.replace(
+        "route_scripts = [\"ko_hangul\"]",
+        "route_scripts = [\"ko_hangul\", \"ko_hangul\"]",
+    );
+    assert_ne!(dup_scripts, base);
+    assert!(OcrPackCatalog::from_toml(&dup_scripts).is_err());
+
+    let unsorted_scripts = base.replace(
+        "route_scripts = [\"ko_hangul\"]",
+        "route_scripts = [\"ko_hangul\", \"ja_kana\"]",
+    );
+    assert_ne!(unsorted_scripts, base);
+    assert!(OcrPackCatalog::from_toml(&unsorted_scripts).is_err());
+
+    let unknown_scripts = base.replace(
+        "route_scripts = [\"ko_hangul\"]",
+        "route_scripts = [\"unknown_script\"]",
+    );
+    assert_ne!(unknown_scripts, base);
+    assert!(OcrPackCatalog::from_toml(&unknown_scripts).is_err());
+
+    let whole_with_scripts = base.replace(
+        "pack_id = \"te\"\n",
+        "pack_id = \"te\"\nroute_scripts = [\"telugu\"]\n",
+    );
+    assert_ne!(whole_with_scripts, base);
+    assert!(OcrPackCatalog::from_toml(&whole_with_scripts).is_err());
+
+    // Cross-crate vocabulary drift check against core/screen-ocr-helper/src/classifier.rs.
+    let recipe_classes = crate::known_script_classes().expect("recipe classes");
+    let classifier_rs = include_str!("../../../screen-ocr-helper/src/classifier.rs");
+    let block_start = classifier_rs
+        .find("pub const SCRIPT_CLASSES")
+        .expect("SCRIPT_CLASSES const present");
+    let after = &classifier_rs[block_start..];
+    let assign_start = after.find('=').expect("SCRIPT_CLASSES assignment");
+    let after_eq = &after[assign_start..];
+    let bracket_start = after_eq.find('[').unwrap() + 1;
+    let bracket_end = after_eq[bracket_start..].find(']').unwrap();
+    let helper_classes: Vec<String> = after_eq[bracket_start..bracket_start + bracket_end]
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .map(str::to_owned)
+        .collect();
+    assert_eq!(
+        recipe_classes, helper_classes,
+        "recipe.toml [models.script_classifier].classes drifted from helper classifier.rs SCRIPT_CLASSES"
+    );
+}
+
+#[test]
+fn acquire_installed_pack_propagates_line_script_routing_mode_and_scripts() {
+    let dir = TempDir::new().unwrap();
+    let rec = b"synthetic-ko-rec".to_vec();
+    let dict = "한\n글\n".as_bytes().to_vec();
+    let notice = b"NOTICE\n".to_vec();
+    let license = b"APACHE\n".to_vec();
+    let toml = format!(
+        r#"
+schema_version = 1
+[[pack]]
+pack_id = "korean"
+unit = "ocr-ppocrv5-korean"
+revision = "r1"
+enabled = true
+routing_mode = "line_script"
+route_scripts = ["ko_hangul"]
+language_tags = ["ko"]
+excluded_language_tags = ["ko-Latn"]
+upstream_repo = "PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx"
+upstream_revision = "5c6f574b8e2230adf4287b33e736d71b9fabd28e"
+[pack.recognizer]
+filename = "recognizer.onnx"
+size_bytes = {}
+sha256 = "{}"
+origin_key = "assets/ocr-ppocrv5-korean/r1/recognizer.onnx"
+[pack.dictionary]
+filename = "dictionary.txt"
+source_filename = "inference.yml"
+source_sha256 = "{}"
+size_bytes = {}
+sha256 = "{}"
+materialized_entries = 2
+materialized_final_newline = true
+origin_key = "assets/ocr-ppocrv5-korean/r1/dictionary.txt"
+[pack.notice]
+filename = "NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+origin_key = "assets/ocr-ppocrv5-korean/r1/NOTICE.txt"
+[pack.license]
+filename = "Apache-2.0.txt"
+size_bytes = {}
+sha256 = "{}"
+origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
+"#,
+        rec.len(),
+        sha256_hex(&rec),
+        sha256_hex(&rec),
+        dict.len(),
+        sha256_hex(&dict),
+        notice.len(),
+        sha256_hex(&notice),
+        license.len(),
+        sha256_hex(&license),
+    );
+    let catalog = OcrPackCatalog::from_toml(&toml).unwrap();
+    let mut payloads = BTreeMap::new();
+    payloads.insert("assets/ocr-ppocrv5-korean/r1/recognizer.onnx".into(), rec);
+    payloads.insert("assets/ocr-ppocrv5-korean/r1/dictionary.txt".into(), dict);
+    payloads.insert("assets/ocr-ppocrv5-korean/r1/NOTICE.txt".into(), notice);
+    payloads.insert(
+        "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt".into(),
+        license,
+    );
+    let paths = OcrPackPaths::new(dir.path().join("cache"), dir.path().join("state"));
+    let manager = HostOcrPackManager::new(
+        paths,
+        catalog,
+        Arc::new(PathKeyedFakeAuthority),
+        Arc::new(DirectFakeTransport::new(payloads)),
+        Arc::new(StaticMeteredProvider(MeteredConnectionState::Unmetered)),
+        Arc::new(FakeDisk {
+            available: Ok(100 * 1024 * 1024),
+            same_vol: true,
+        }),
+    )
+    .with_headroom_bytes(1024);
+
+    let scope = JournalScope::new("inst-ko", "j-ko");
+    manager.install_or_resume(&scope, "korean", false).unwrap();
+    let installed = manager
+        .acquire_installed_pack("korean")
+        .unwrap()
+        .expect("korean installed");
+    assert_eq!(installed.routing_mode, OcrPackRoutingMode::LineScript);
+    assert_eq!(installed.route_scripts, vec!["ko_hangul".to_owned()]);
 }
