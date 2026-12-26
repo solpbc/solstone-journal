@@ -32,7 +32,7 @@ use std::os::unix::fs::PermissionsExt;
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct FileMeta {
     is_dir: bool,
-    len: u64,
+    bytes: Vec<u8>,
     mtime_nanos: u128,
 }
 
@@ -59,7 +59,11 @@ fn snapshot_tree(root: &Path) -> BTreeMap<PathBuf, FileMeta> {
                 rel,
                 FileMeta {
                     is_dir: meta.is_dir(),
-                    len: if meta.is_dir() { 0 } else { meta.len() },
+                    bytes: if meta.is_file() {
+                        fs::read(&path).expect("file bytes")
+                    } else {
+                        Vec::new()
+                    },
                     mtime_nanos,
                 },
             );
@@ -304,6 +308,92 @@ fn seed_established_journal_with_entity_and_faces(root: &Path) {
     // Remove lock sidecars left behind by seeding so read-only checks start clean.
     let _ = fs::remove_dir_all(root.join("health/locks"));
     let _ = fs::remove_file(root.join("entities/alice/faceprints.npz.lock"));
+}
+
+/// Files an ordinary journal repairs when a page reads them: a damaged
+/// awareness state, a log row cut off inside a character, a facet that isn't
+/// one, and a health marker that isn't one, on a day older than the days that
+/// are always scanned.
+fn seed_damaged_files(root: &Path) {
+    write_file(
+        root,
+        "config/journal.json",
+        br#"{"setup":{"completed_at":1767225600},"timezone":"UTC"}"#,
+    );
+    write_file(root, "awareness/current.json", b"{ not json");
+    write_file(root, "facets/odd/facet.json", b"[]");
+    write_file(
+        root,
+        "awareness/20261222.jsonl",
+        b"{\"n\":1}\n{\"n\":\"\xe2\x82\n{\"n\":2}\n",
+    );
+    write_file(root, "chronicle/20260409/120000_60/screen.jsonl", b"{}\n");
+    write_file(
+        root,
+        "chronicle/20260409/health/stream.updated",
+        b"not a marker",
+    );
+    for day in 10..=30 {
+        fs::create_dir_all(root.join(format!("chronicle/202604{day}"))).unwrap();
+    }
+    for day in 1..=15 {
+        fs::create_dir_all(root.join(format!("chronicle/202605{day:02}"))).unwrap();
+    }
+}
+
+/// Browsing answers as an ordinary journal would and leaves damaged files as
+/// they are, on media that can be written and on media that can't. The caller
+/// has turned read-only mode on.
+async fn browsing_leaves_damaged_files_as_they_are() {
+    for writable in [true, false] {
+        let journal = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        seed_damaged_files(journal.path());
+        #[cfg(unix)]
+        let _guard = (!writable).then(|| ReadOnlyTreeGuard::lock_tree(journal.path()));
+        let before = snapshot_tree(journal.path());
+        let app = read_only_router(
+            journal.path().to_path_buf(),
+            Some("2026-12-22T12:00:00Z".parse().unwrap()),
+            vec![],
+        );
+        let mut answers = Vec::new();
+        for path in [
+            "/app/awareness/api/state",
+            "/app/awareness/api/log?day=20261222",
+            "/app/health/api/media-backlog",
+            "/app/entities/api/journal",
+        ] {
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::get(path)
+                        .header(header::HOST, "localhost")
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(
+                response.status(),
+                StatusCode::OK,
+                "writable={writable} {path}"
+            );
+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+            answers.push(serde_json::from_slice::<Value>(&body).unwrap());
+        }
+        assert_eq!(answers[0], json!({}), "writable={writable}");
+        assert_eq!(
+            answers[1],
+            json!({"items": [{"n": 1}, {"n": 2}], "total": 2}),
+            "writable={writable}"
+        );
+        assert_eq!(
+            answers[2]["segment_backlog"]["not_sensed"], 1,
+            "writable={writable}"
+        );
+        assert_eq!(snapshot_tree(journal.path()), before, "writable={writable}");
+    }
 }
 
 #[cfg(unix)]
@@ -712,4 +802,7 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         before_ro, after_ro,
         "journal tree must be byte-for-byte unchanged after all read-only operations"
     );
+
+    // 5. Files an ordinary journal would repair while they are read.
+    browsing_leaves_damaged_files_as_they_are().await;
 }

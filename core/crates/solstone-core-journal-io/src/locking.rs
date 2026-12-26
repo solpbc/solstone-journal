@@ -657,6 +657,9 @@ static READ_ONLY_LOCKS: AtomicBool = AtomicBool::new(false);
 /// authority checkpoints and return a no-op [`FileLock`] without creating
 /// `.lock` sidecars on disk. Retained exclusive parent locks
 /// (`hold_exclusive_parent_lock_bound_checked`) never bypass OS locking.
+///
+/// A no-op lock protects no repair, so durable reads and health markers also
+/// leave a damaged file as they found it in this mode.
 pub fn set_read_only_locks(enabled: bool) {
     READ_ONLY_LOCKS.store(enabled, Ordering::Release);
 }

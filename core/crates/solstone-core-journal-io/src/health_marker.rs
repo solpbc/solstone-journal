@@ -612,7 +612,9 @@ fn read_health_marker_path(path: &Path) -> Result<HealthMarkerState, HealthMarke
     match decode_versioned_marker(&bytes) {
         Some(marker) => Ok(HealthMarkerState::Versioned { marker, modified }),
         None => {
-            let _ = crate::durability::copy_aside(path);
+            if !crate::read_only_locks_enabled() {
+                let _ = crate::durability::copy_aside(path);
+            }
             Ok(HealthMarkerState::MalformedNonEmpty { modified })
         }
     }

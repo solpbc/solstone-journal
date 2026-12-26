@@ -6,7 +6,8 @@ use std::path::Path;
 use serde_json::Value;
 use solstone_core_journal_io::DirEntryKind;
 use solstone_core_journal_io::durability::{
-    ArtifactId, DurableObservation, DurableRead, observe_json_durable, read_json_durable, set_aside,
+    ArtifactId, DurableObservation, DurableRead, observe_json_durable, read_json_durable,
+    set_aside_unless_read_only,
 };
 
 use super::error::{FacetStoreError, FacetWriteError};
@@ -57,7 +58,7 @@ pub fn read_facet_declaration(
         return Ok(None);
     }
     let Some(object) = value.as_object() else {
-        let _ = set_aside(&path);
+        let _ = set_aside_unless_read_only(&path);
         return Ok(None);
     };
     Ok(Some(FacetDeclarationSnapshot {

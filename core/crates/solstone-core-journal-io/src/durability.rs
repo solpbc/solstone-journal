@@ -695,10 +695,12 @@ pub fn artifacts() -> &'static [DurableArtifact] {
 pub enum DurableRead<T> {
     Present(T),
     Absent,
-    /// The artifact could not be parsed and was set aside at this path.
-    SetAside(PathBuf),
+    /// The artifact could not be parsed. It was set aside at this path, or left
+    /// where it is (`None`) by a process in read-only mode.
+    SetAside(Option<PathBuf>),
     /// The artifact could not be read (e.g. permission denied or wrong file kind)
-    /// and could not be set aside. Non-MustBeValid callers treat this as Absent.
+    /// and is still where it was: it could not be set aside, or this process is
+    /// in read-only mode. Non-MustBeValid callers treat this as Absent.
     Unreadable {
         path: PathBuf,
         error: String,
@@ -810,9 +812,9 @@ pub fn read_json_durable<T: DeserializeOwned>(
             if class == DurabilityClass::MustBeValid {
                 return Err(error);
             }
-            match set_aside(path) {
-                Ok(aside) => return Ok(DurableRead::SetAside(aside)),
-                Err(_) => {
+            match set_aside_unless_read_only(path) {
+                Ok(Some(aside)) => return Ok(DurableRead::SetAside(Some(aside))),
+                Ok(None) | Err(_) => {
                     return Ok(DurableRead::Unreadable {
                         path: path.to_path_buf(),
                         error: error.to_string(),
@@ -832,7 +834,7 @@ pub fn read_json_durable<T: DeserializeOwned>(
             io::ErrorKind::InvalidData,
             format!("{}: {error}", path.display()),
         )),
-        Err(_) => set_aside(path).map(DurableRead::SetAside),
+        Err(_) => set_aside_unless_read_only(path).map(DurableRead::SetAside),
     }
 }
 
@@ -855,7 +857,7 @@ pub fn read_json_durable_validated<T: DeserializeOwned>(
                         format!("{}: {semantic_err}", path.display()),
                     ))
                 } else {
-                    set_aside(path).map(DurableRead::SetAside)
+                    set_aside_unless_read_only(path).map(DurableRead::SetAside)
                 }
             }
         },
@@ -871,7 +873,8 @@ pub fn read_json_durable_validated<T: DeserializeOwned>(
 /// rewrite happens only under the file's canonical lock, reused when this
 /// thread already holds it, and re-reads the file under that lock first. When
 /// another writer holds the lock past a short wait, the valid records are still
-/// returned and the damaged lines are left for a later read to set aside.
+/// returned and the damaged lines are left for a later read to set aside. A
+/// process in read-only mode returns the same and never takes the lock.
 /// Owner transcripts are not read through here: they are never rewritten by a
 /// passive read.
 pub fn read_jsonl_durable<T: DeserializeOwned>(
@@ -882,7 +885,7 @@ pub fn read_jsonl_durable<T: DeserializeOwned>(
         return Ok(DurableJsonl::empty());
     };
     let first = parse_jsonl_records::<T>(&bytes);
-    if first.damaged.is_empty() {
+    if first.damaged.is_empty() || crate::read_only_locks_enabled() {
         return Ok(first.into_read(Vec::new()));
     }
     let lock = match crate::hold_or_reuse_lock(path, heal_lock_options()) {
@@ -1014,6 +1017,15 @@ pub fn set_aside(path: &Path) -> io::Result<PathBuf> {
     }
     fs::rename(path, &aside)?;
     Ok(aside)
+}
+
+/// [`set_aside`] for a damaged artifact met while reading. `None` means the
+/// process is in read-only mode, and the artifact is still where it was.
+pub fn set_aside_unless_read_only(path: &Path) -> io::Result<Option<PathBuf>> {
+    if crate::read_only_locks_enabled() {
+        return Ok(None);
+    }
+    set_aside(path).map(Some)
 }
 
 /// Move an artifact whole into `directory` as `<name>.wedged-<unix seconds>`,
@@ -1191,7 +1203,7 @@ mod tests {
             fs::write(&path, b"{ not json").expect("write");
             let read =
                 read_json_durable::<serde_json::Value>(id, &path).expect("set aside, not error");
-            let DurableRead::SetAside(aside) = read else {
+            let DurableRead::SetAside(Some(aside)) = read else {
                 panic!("expected a set-aside read for {id:?}");
             };
             assert!(
@@ -1226,7 +1238,7 @@ mod tests {
             },
         )
         .expect("set aside on semantic failure");
-        assert!(matches!(read, DurableRead::SetAside(_)));
+        assert!(matches!(read, DurableRead::SetAside(Some(_))));
         assert!(!path.exists());
     }
 

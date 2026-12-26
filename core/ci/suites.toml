@@ -4031,6 +4031,19 @@ required_features = ["test-hooks"]
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-journal-io::read_only_durability"
+package = "solstone-core-journal-io"
+target = "read_only_durability"
+set = "component"
+areas = ["journal"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-journal-io::windows_cloud_sync_root_registration"
 package = "solstone-core-journal-io"
 target = "windows_cloud_sync_root_registration"

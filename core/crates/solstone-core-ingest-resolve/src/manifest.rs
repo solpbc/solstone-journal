@@ -33,10 +33,13 @@ fn read_ingest_json(path: &Path) -> Result<Option<Value>, ApplyError> {
         DurableRead::SetAside(aside) => {
             Err(ApplyError::Read(solstone_core_journal_io::ReadError::Io {
                 path: path.to_path_buf(),
-                source: io::Error::other(format!(
-                    "ingest manifest was damaged and set aside as {}",
-                    aside.display()
-                )),
+                source: io::Error::other(match aside {
+                    Some(aside) => format!(
+                        "ingest manifest was damaged and set aside as {}",
+                        aside.display()
+                    ),
+                    None => "ingest manifest is damaged".to_owned(),
+                }),
             }))
         }
         DurableRead::Unreadable { path, error } => {

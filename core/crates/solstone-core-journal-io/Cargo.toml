@@ -39,6 +39,12 @@ nix = { workspace = true, features = ["signal", "resource"] }
 [lints.rust]
 unsafe_code = "deny"
 
+# Read-only mode is one process-wide switch, so its reads get a process of their
+# own.
+[[test]]
+name = "read_only_durability"
+path = "tests/read_only_durability.rs"
+
 [[test]]
 name = "journal_io_lock_component"
 path = "tests/journal_io_lock_component.rs"

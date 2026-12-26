@@ -1843,7 +1843,8 @@ fn load_record_for_closure(
         Ok(DurableRead::SetAside(aside)) => Ok((
             None,
             aside
-                .file_name()
+                .as_deref()
+                .and_then(Path::file_name)
                 .map(|name| vec![name.to_string_lossy().into_owned()])
                 .unwrap_or_default(),
         )),
