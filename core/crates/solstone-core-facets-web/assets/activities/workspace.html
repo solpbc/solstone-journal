@@ -1152,7 +1152,7 @@
     max-height: 72vh;
     padding: 0;
     gap: 0;
-    overflow: hidden;
+    overflow: hidden auto;
     background: var(--paper);
     border-left: none;
     border-top: 1px solid var(--hairline);
@@ -1213,8 +1213,11 @@
     overflow-y: auto;
   }
 
+  /* The words keep room for some lines however large the type is, by whichever way
+     it was made large. Where that is more than is left, the sheet scrolls too. */
   .act-panel-scroll,
   .act-panel-step {
+    min-height: 6lh;
     padding: 12px 16px 16px;
   }
 
