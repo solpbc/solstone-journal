@@ -2506,7 +2506,7 @@ bootstrap_lookup() {
 		_bs_lookup='penurunan versi dan pengembalian ke versi sebelumnya tidak didukung; pembaruan hanya bergerak maju ({1} < {2})'
 		;;
 	id:newer-release)
-		_bs_lookup='file yang terinstal tidak dapat diverifikasi terhadap rilis yang ditandatangani. Instal rilis yang lebih baru.'
+		_bs_lookup='file yang terinstal tidak dapat diverifikasi dengan rilis yang ditandatangani. Instal rilis yang lebih baru.'
 		;;
 	id:version-compare)
 		_bs_lookup='tidak dapat membandingkan {1} dengan {2}; instal ulang versi saat ini'
@@ -2554,7 +2554,7 @@ bootstrap_lookup() {
 		_bs_lookup='transaksi instalasi lain memperoleh {1}; tunggu hingga selesai, lalu coba lagi'
 		;;
 	id:lock-held)
-		_bs_lookup='transaksi instalasi lain mungkin memegang {1}; tunggu hingga selesai, atau jika tidak ada install.sh yang berjalan hapus direktori kunci tersebut lalu coba lagi'
+		_bs_lookup='transaksi instalasi lain mungkin memegang {1}; tunggu hingga selesai, atau jika tidak ada install.sh yang berjalan, hapus hanya direktori kunci itu lalu coba lagi'
 		;;
 	id:path-changed)
 		_bs_lookup='jalur versi yang dipilih berubah saat instalasi; coba lagi'
@@ -2587,22 +2587,22 @@ bootstrap_lookup() {
 		_bs_lookup='Instalasi saat ini tidak diubah dan tetap berjalan.'
 		;;
 	id:libc-undetermined)
-		_bs_lookup='versi glibc tidak dapat ditentukan, dan jurnal memerlukan glibc 2.34 atau lebih baru. Tidak ada yang diubah. Untuk memperbaiki: jalankan penginstal di linux berbasis glibc seperti Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35, atau rilis yang lebih baru.'
+		_bs_lookup='versi glibc tidak dapat ditentukan, dan jurnal memerlukan glibc 2.34 atau lebih baru. Tidak ada yang diubah. Untuk memperbaikinya: jalankan penginstal di linux berbasis glibc seperti Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35, atau rilis yang lebih baru.'
 		;;
 	id:glibc-too-old)
-		_bs_lookup='sistem ini memiliki glibc {1}, dan jurnal memerlukan glibc 2.34 atau lebih baru. Tidak ada yang diubah. Untuk memperbaiki: beralih ke rilis yang menyertakannya, seperti Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35, atau rilis yang lebih baru, lalu jalankan perintah ini lagi.'
+		_bs_lookup='sistem ini memiliki glibc {1}, dan jurnal memerlukan glibc 2.34 atau lebih baru. Tidak ada yang diubah. Untuk memperbaikinya: beralih ke rilis yang menyertakannya, seperti Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35, atau rilis yang lebih baru, lalu jalankan perintah ini lagi.'
 		;;
 	id:cxx-missing)
-		_bs_lookup='libstdc++.so.6 tidak ditemukan, dan jurnal memerlukan runtime C++ GCC 11. Tidak ada yang diubah. Untuk memperbaiki: instal libstdc++6 (Debian, Ubuntu) atau libstdc++ (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		_bs_lookup='libstdc++.so.6 tidak ditemukan, dan jurnal memerlukan runtime C++ GCC 11. Tidak ada yang diubah. Untuk memperbaikinya: instal libstdc++6 (Debian, Ubuntu) atau libstdc++ (Fedora, RHEL), lalu jalankan perintah ini lagi.'
 		;;
 	id:cxx-too-old)
-		_bs_lookup='runtime C++ pada sistem ini (libstdc++.so.6) lebih lama daripada GCC 11 (tidak ada GLIBCXX_3.4.29), dan jurnal memerlukan GCC 11 atau lebih baru. Tidak ada yang diubah. Untuk memperbaiki: perbarui libstdc++6 (Debian, Ubuntu) atau libstdc++ (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		_bs_lookup='runtime C++ pada sistem ini (libstdc++.so.6) lebih lama daripada GCC 11 (tidak ada GLIBCXX_3.4.29), dan jurnal memerlukan GCC 11 atau lebih baru. Tidak ada yang diubah. Untuk memperbaikinya: perbarui libstdc++6 (Debian, Ubuntu) atau libstdc++ (Fedora, RHEL), lalu jalankan perintah ini lagi.'
 		;;
 	id:libgomp-missing)
-		_bs_lookup='libgomp.so.1 tidak ditemukan, dan jurnal memerlukannya. Tidak ada yang diubah. Untuk memperbaiki: instal libgomp1 (Debian, Ubuntu) atau libgomp (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		_bs_lookup='libgomp.so.1 tidak ditemukan, dan jurnal memerlukannya. Tidak ada yang diubah. Untuk memperbaikinya: instal libgomp1 (Debian, Ubuntu) atau libgomp (Fedora, RHEL), lalu jalankan perintah ini lagi.'
 		;;
 	id:libgcc-missing)
-		_bs_lookup='libgcc_s.so.1 tidak ditemukan, dan jurnal memerlukannya. Tidak ada yang diubah. Untuk memperbaiki: instal libgcc-s1 (Debian, Ubuntu) atau libgcc (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		_bs_lookup='libgcc_s.so.1 tidak ditemukan, dan jurnal memerlukannya. Tidak ada yang diubah. Untuk memperbaikinya: instal libgcc-s1 (Debian, Ubuntu) atau libgcc (Fedora, RHEL), lalu jalankan perintah ini lagi.'
 		;;
 	id:libz-missing)
 		_bs_lookup='libz.so.1 tidak ada; instal pustaka tersebut'
