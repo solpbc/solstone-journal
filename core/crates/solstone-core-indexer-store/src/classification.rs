@@ -190,6 +190,23 @@ impl FacetDeclarationSet {
         self.live_ids.contains_key(id)
     }
 
+    /// The id of the live facet `name`, when no other facet has it.
+    pub fn live_id(&self, name: &str) -> Option<&str> {
+        match self.names.get(name) {
+            Some(FacetResolution::Id(id)) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// Whether `id` is recorded for any facet, live or retired.
+    pub fn knows_id(&self, id: &str) -> bool {
+        self.live_ids.contains_key(id)
+            || self
+                .retired
+                .values()
+                .any(|entry| entry.id.as_deref() == Some(id))
+    }
+
     /// The live facet name a stored reference to `name` belongs to: the name
     /// itself when it is live, or the live facet a retired name was merged or
     /// renamed into. `None` for a deleted, unknown or ambiguous name.

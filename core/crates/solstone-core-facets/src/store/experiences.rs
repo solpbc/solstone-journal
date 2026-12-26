@@ -279,6 +279,95 @@ fn read_day_lines_tolerant(path: &Path) -> Result<ExperienceDayLines, Experience
     Ok(lines)
 }
 
+/// Read one of `facet`'s days. A row that a facet merge moved here reads as
+/// this facet's before anything has saved it. Also says how many did.
+fn read_facet_day(
+    root: &Path,
+    facet: &str,
+    path: &Path,
+) -> Result<(ExperienceDayLines, usize), ExperienceStoreError> {
+    let mut day = read_day_lines_tolerant(path)?;
+    let moved = adopt_moved_experiences(root, facet, &mut day.rows);
+    Ok((day, moved))
+}
+
+/// Read each of `rows`, found in `facet`'s folder, as that facet's when a facet
+/// merge moved it there, and count them.
+///
+/// The row's facet id says so: this facet's, or a retired one's whose merges
+/// lead here. A row with no id, or one the journal has no record of, goes by its
+/// facet's name in the same way. ⛔ A name that merely isn't this facet's says
+/// nothing.
+///
+/// Only whose the row is changes. ⛔ Its references stay as written: a share
+/// remembers what the owner left out by the facet each one names.
+fn adopt_moved_experiences(root: &Path, facet: &str, rows: &mut [ExperienceRecord]) -> usize {
+    if rows.iter().all(|row| row.primary_facet == facet) {
+        return 0;
+    }
+    let Ok(facets) =
+        solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(root)
+    else {
+        return 0;
+    };
+    let Some(here) = facets.live_id(facet) else {
+        return 0;
+    };
+    let mut adopted = 0;
+    for row in rows.iter_mut().filter(|row| row.primary_facet != facet) {
+        let moved = match row.destination_id.as_deref() {
+            Some(id) if facets.knows_id(id) => id == here || facets.id_resolves_to(id, here),
+            _ => {
+                facets
+                    .live_name_for_reference(&row.primary_facet)
+                    .as_deref()
+                    == Some(facet)
+            }
+        };
+        if moved {
+            row.primary_facet = facet.to_owned();
+            row.destination_id = Some(here.to_owned());
+            adopted += 1;
+        }
+    }
+    adopted
+}
+
+/// Save the Experiences a facet merge moved into `facet` as that facet's, and
+/// count them. Each day is saved on its own. One that can't be is only logged:
+/// it is still read as this facet's, and its next change saves it.
+pub fn save_moved_experiences(root: &Path, facet: &str) -> usize {
+    let save_day = |day: &str| -> Result<usize, ExperienceStoreError> {
+        let path = experience_day_path(root, facet, day)?;
+        let (_, moved) = read_facet_day(root, facet, &path)?;
+        if moved > 0 {
+            locked_modify_experiences_inner(root, facet, day, false, true, false, |rows, _| {
+                Ok((rows, true, ()))
+            })?;
+        }
+        Ok(moved)
+    };
+    let unsaved = |error: ExperienceStoreError| {
+        log::warn!("facet {facet}: an experience moved to it isn't saved yet: {error}");
+        0
+    };
+    let _facet_lock = match crate::hold_facet_trust_lock(root) {
+        Ok(lock) => lock,
+        Err(error) => return unsaved(error.into()),
+    };
+    let saved: usize = match list_experience_day_stems(root, facet) {
+        Ok(days) => days
+            .iter()
+            .map(|day| save_day(day).unwrap_or_else(unsaved))
+            .sum(),
+        Err(error) => return unsaved(error),
+    };
+    if saved > 0 {
+        crate::wake_experience_shares(root);
+    }
+    saved
+}
+
 fn write_day_lines(
     path: &Path,
     rows: &[ExperienceRecord],
@@ -366,7 +455,7 @@ fn locked_modify_experiences_inner<T>(
                 id: String::new(),
             });
         }
-        let ExperienceDayLines { rows, kept } = read_day_lines_tolerant(&path)?;
+        let (ExperienceDayLines { rows, kept }, _) = read_facet_day(root, facet, &path)?;
         let (mut next_rows, changed, output) = modify(rows, &expected_facet_id)?;
         if changed {
             next_rows.sort_by(|a, b| a.started_at.cmp(&b.started_at).then(a.id.cmp(&b.id)));
@@ -461,7 +550,7 @@ pub fn load_experiences(
     include_hidden: bool,
 ) -> Result<Vec<ExperienceRecord>, ExperienceStoreError> {
     let path = experience_day_path(root, facet, anchor_day)?;
-    let mut rows = read_day_lines_tolerant(&path)?.rows;
+    let mut rows = read_facet_day(root, facet, &path)?.0.rows;
     if !include_hidden {
         rows.retain(|row| !row.hidden);
     }
@@ -537,7 +626,7 @@ pub fn experience_needs_composition(
 ) -> Result<bool, ExperienceStoreError> {
     validate_exp_id(id)?;
     let path = experience_day_path(root, facet, anchor_day)?;
-    let day = read_day_lines_tolerant(&path)?;
+    let (day, _) = read_facet_day(root, facet, &path)?;
     let Some(record) = day.rows.into_iter().find(|r| r.id == id) else {
         return if day.kept.is_empty() {
             Ok(false)
@@ -590,40 +679,6 @@ pub fn experience_composition_inputs(
         return Err(error);
     }
     Ok(inputs)
-}
-
-/// Adopt `destination_id` and `primary_facet` on Experience rows moved into `facet` by a facet merge.
-pub fn adopt_moved_experience_rows(
-    root: &Path,
-    facet: &str,
-    anchor_day: &str,
-) -> Result<usize, ExperienceStoreError> {
-    let facets_set =
-        solstone_core_indexer_store::classification::FacetDeclarationSet::from_journal(root).ok();
-    locked_modify_experiences(
-        root,
-        facet,
-        anchor_day,
-        false,
-        true,
-        |mut rows, facet_id| {
-            let mut adopted = 0usize;
-            for row in &mut rows {
-                let needs_adopt = row.destination_id.as_deref().is_some_and(|dest| {
-                    dest != facet_id
-                        && facets_set
-                            .as_ref()
-                            .is_some_and(|set| set.id_resolves_to(dest, facet_id))
-                }) || row.primary_facet != facet;
-                if needs_adopt {
-                    row.destination_id = Some(facet_id.to_owned());
-                    row.primary_facet = facet.to_owned();
-                    adopted += 1;
-                }
-            }
-            Ok((rows, adopted > 0, adopted))
-        },
-    )
 }
 
 /// Deterministic experience ID derived from primary facet, anchor day, and sorted constituent keys.
@@ -2789,6 +2844,177 @@ mod tests {
         )
         .expect("upsert")
         .expect("written")
+    }
+
+    const MERGED: &str = "77777777-7777-4777-8777-777777777777";
+    const EARLIER: &str = "88888888-8888-4888-8888-888888888888";
+    const DELETED: &str = "66666666-6666-4666-8666-666666666666";
+    const UNKNOWN: &str = "55555555-5555-4555-8555-555555555555";
+
+    /// `project`, and `older` before it, were merged into `personal`; `club`
+    /// was too, before it had an id; `gone` was deleted.
+    fn merged_into_personal(dir: &TempDir) -> (String, String) {
+        let id = |facet: &str| crate::observe_facet_write_identity(dir.path(), facet).unwrap();
+        let (personal, work) = (id("personal"), id("work"));
+        std::fs::write(
+            dir.path().join("facets/retired.json"),
+            json!({"names": {
+                "older": {"state": "merged", "id": EARLIER, "successor": MERGED},
+                "project": {"state": "merged", "id": MERGED, "successor": personal},
+                "club": {"state": "merged", "id": null, "successor": personal},
+                "gone": {"state": "deleted", "id": DELETED},
+            }})
+            .to_string(),
+        )
+        .unwrap();
+        (personal, work)
+    }
+
+    fn moved_row(id: &str, facet: &str, destination: Option<&str>) -> ExperienceRecord {
+        let of = |id: &str, facet: Option<&str>| ActivityRef {
+            facet: facet.map(str::to_owned),
+            ..act(id)
+        };
+        serde_json::from_value(json!({
+            "id": id,
+            "primary_facet": facet,
+            "destination_id": destination,
+            "anchor_day": "20260304",
+            "started_at": "2026-03-04 18:00",
+            "ended_at": "2026-03-04 18:05",
+            "title": "A walk",
+            "revision": 3,
+            "activities": [act("walk"), act("talk"), of("call", Some("work")), of("swim", Some("older"))],
+            "owner_holds": {"title": true, "excluded_activities": [act("nap")]},
+            "edits": [{"actor": "owner:web", "fields": ["title"]}],
+            "moments": [{"id": "m1", "started_at": "", "ended_at": "", "summary": "By the creek.",
+                "activity_refs": [act("talk")]}],
+            "journal_additions": [{"revision": 2, "activities": [act("talk")],
+                "prior": {"started_at": "", "ended_at": "", "activities": [act("walk")]}}],
+        }))
+        .unwrap()
+    }
+
+    fn write_day(dir: &TempDir, rows: &[ExperienceRecord]) -> (PathBuf, String) {
+        let path = dir
+            .path()
+            .join("facets/personal/experiences/20260304.jsonl");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let text = rows
+            .iter()
+            .map(|row| serde_json::to_string(row).unwrap() + "\n")
+            .collect::<String>()
+            + "not a row\n";
+        std::fs::write(&path, &text).unwrap();
+        (path, text)
+    }
+
+    #[test]
+    fn an_experience_a_facet_merge_moved_reads_and_saves_as_its_new_facets() {
+        let dir = test_journal();
+        let (personal, work) = merged_into_personal(&dir);
+        for (facet, destination, moved) in [
+            ("project", Some(MERGED), true),
+            ("older", Some(EARLIER), true),
+            // Its facet had no id when it was merged.
+            ("club", None, true),
+            ("club", Some(UNKNOWN), true),
+            // An archive from another journal says whose it is by the id alone.
+            ("nowhere", Some(personal.as_str()), true),
+            // Any other facet's row stays what it says it is.
+            ("gone", Some(DELETED), false),
+            ("gone", None, false),
+            ("work", Some(work.as_str()), false),
+            ("work", None, false),
+            ("project", Some(work.as_str()), false),
+            ("nowhere", Some(UNKNOWN), false),
+            ("nowhere", None, false),
+        ] {
+            let case = format!("{facet} {destination:?}");
+            let row = moved_row("exp_moved", facet, destination);
+            let own = ExperienceRecord {
+                started_at: "2026-03-04 07:00".to_owned(),
+                ..moved_row("exp_own", "personal", Some(&personal))
+            };
+            let (path, text) = write_day(&dir, &[own.clone(), row.clone()]);
+            let mut expected = row.clone();
+            if moved {
+                expected.primary_facet = "personal".to_owned();
+                expected.destination_id = Some(personal.clone());
+            }
+            let read = || load_experiences(dir.path(), "personal", "20260304", true).unwrap();
+            assert_eq!(read(), [own.clone(), expected.clone()], "{case}");
+            // Reading writes nothing.
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), text, "{case}");
+
+            let saved = save_moved_experiences(dir.path(), "personal");
+            assert_eq!(saved, usize::from(moved), "{case}");
+            let lines = [
+                serde_json::to_string(&own).unwrap(),
+                serde_json::to_string(&expected).unwrap(),
+                "not a row".to_owned(),
+                String::new(),
+            ];
+            assert_eq!(
+                std::fs::read_to_string(&path).unwrap(),
+                lines.join("\n"),
+                "{case}"
+            );
+            assert_eq!(save_moved_experiences(dir.path(), "personal"), 0);
+        }
+    }
+
+    /// The rows an earlier merge left are never saved until something writes
+    /// their day. A delete elsewhere in the day must not take them, a story can
+    /// be asked for, and the first edit saves them.
+    #[test]
+    fn an_experience_left_by_an_earlier_facet_merge_keeps_its_activities() {
+        let dir = test_journal();
+        merged_into_personal(&dir);
+        write_activities(&dir, &[("walk", "180000_300"), ("talk", "180500_300")]);
+        let mut row = moved_row("exp_moved", "project", Some(MERGED));
+        row.activities.truncate(2);
+        let (path, text) = write_day(&dir, &[row]);
+        let delete = |segment: &str| {
+            cascade_experiences_for_removed_segments(
+                dir.path(),
+                &[("20260304".into(), "watch".into(), segment.into())],
+                &[],
+                &[],
+                "2026-03-04T23:00:00Z",
+            )
+            .unwrap()
+        };
+        assert!(delete("090000_300").changed_files.is_empty());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+        assert!(
+            experience_needs_composition(dir.path(), "personal", "20260304", "exp_moved", 1)
+                .unwrap()
+        );
+
+        set_experience_hidden(
+            dir.path(),
+            "personal",
+            "20260304",
+            "exp_moved",
+            true,
+            "owner:web",
+            None,
+            "2026-03-04T23:00:00Z",
+        )
+        .unwrap();
+        let first = std::fs::read_to_string(&path).unwrap();
+        let stored: Value = serde_json::from_str(first.lines().next().unwrap()).unwrap();
+        assert_eq!(stored["primary_facet"], "personal");
+        assert_eq!(stored["revision"], 4);
+
+        // One of its own activities is gone, so that one is taken out.
+        write_activities(&dir, &[("talk", "180500_300")]);
+        assert_eq!(delete("180000_300").snapshots.len(), 1);
+        let left = get_experience(dir.path(), "personal", "20260304", "exp_moved")
+            .unwrap()
+            .expect("still there");
+        assert_eq!(left.activities, [act("talk")]);
     }
 
     #[test]

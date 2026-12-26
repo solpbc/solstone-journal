@@ -33542,6 +33542,71 @@ fn mcp_search_person_pushdown_list_entities_query_and_whole_journal_aka() {
     );
 }
 
+#[test]
+fn an_experience_left_by_an_earlier_facet_merge_opens_with_its_activities() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    let merged = "123e4567-e89b-42d3-a456-426614174009";
+    fs::write(
+        root.join("facets/retired.json"),
+        json!({"names": {"old": {"state": "merged", "id": merged, "successor": FACET_A}}})
+            .to_string(),
+    )
+    .unwrap();
+    let mut activity = Map::new();
+    activity.insert("id".to_owned(), json!("walk_1"));
+    activity.insert("stream".to_owned(), json!("desk"));
+    activity.insert("activity".to_owned(), json!("meeting"));
+    activity.insert("title".to_owned(), json!("Harbor walk"));
+    let added =
+        solstone_core_facets::append_activity_record(root, "alpha", "20260312", activity).unwrap();
+    assert!(matches!(
+        added,
+        solstone_core_facets::AppendOutcome::Written(_)
+    ));
+    let day = root.join("facets/alpha/experiences/20260312.jsonl");
+    fs::create_dir_all(day.parent().unwrap()).unwrap();
+    let row = json!({
+        "id": "exp_moved",
+        "primary_facet": "old",
+        "destination_id": merged,
+        "anchor_day": "20260312",
+        "started_at": "2026-03-12 18:00",
+        "ended_at": "2026-03-12 18:05",
+        "title": "Beacon Summit",
+        "activities": [{"day": "20260312", "stream": "desk", "id": "walk_1"}],
+    });
+    fs::write(&day, format!("{row}\n")).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let grant = |facet: &str| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: vec!["facets".to_owned()],
+                    scope: ReadScope::Facets {
+                        ids: vec![facet.to_owned()],
+                    },
+                },
+            )
+            .unwrap();
+    };
+    grant(FACET_A);
+    let found = probe(&journal, "search", json!({"query": "Beacon", "limit": 5})).unwrap();
+    let hit = &found["results"][0]["reference"];
+    let opened = probe(&journal, "fetch", json!({"reference": hit})).unwrap();
+    assert_eq!(opened["primary_facet"], "alpha", "{opened}");
+    assert_eq!(opened["activities"][0]["title"], "Harbor walk", "{opened}");
+
+    // Moving it gave no other connection anything.
+    grant(FACET_B);
+    let found = probe(&journal, "search", json!({"query": "Beacon", "limit": 5})).unwrap();
+    assert_eq!(found["results"], json!([]), "{found}");
+    assert!(probe(&journal, "fetch", json!({"reference": hit})).is_err());
+}
+
 /// The owner's log of this connection's calls, newest first.
 fn recorded_calls(root: &Path) -> Vec<crate::activity::ActivityEntry> {
     crate::activity::read_activity(

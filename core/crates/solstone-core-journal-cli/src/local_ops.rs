@@ -3799,6 +3799,8 @@ fn facet_merge_transaction_in_journal(
         post_commit_failure,
         source_removed,
     } = committed;
+    // The moved Experiences are the destination's now, however the rest went.
+    solstone_core_facets::save_moved_experiences(journal, destination);
     if post_commit_failure.is_some() {
         return Ok(FacetMergeCommit {
             report,
@@ -4623,6 +4625,81 @@ mod facet_merge_tests {
 
     fn day_of(folder: &str) -> PathBuf {
         Path::new(folder).join("20261002.jsonl")
+    }
+
+    #[test]
+    fn facet_merge_saves_the_experiences_it_moved_as_the_destinations() {
+        let journal = TempJournal::new();
+        let facets = journal.path().join("facets");
+        for (facet, id, segment) in [
+            ("source", "walk_180000_300", "180000_300"),
+            ("destination", "lunch_120000_300", "120000_300"),
+        ] {
+            let day = facets.join(facet).join("activities/20260304.jsonl");
+            fs::create_dir_all(day.parent().expect("folder")).expect("folder");
+            fs::write(
+                day,
+                serde_json::json!({"id":id,"stream":"watch","activity":"social","segments":[segment]})
+                    .to_string()
+                    + "\n",
+            )
+            .expect("activity");
+            solstone_core_facets::create_owner_experience(
+                journal.path(),
+                facet,
+                vec![solstone_core_facets::ActivityRef {
+                    day: "20260304".to_owned(),
+                    stream: "watch".to_owned(),
+                    id: id.to_owned(),
+                    facet: None,
+                }],
+                Some(format!("From {facet}")),
+                None,
+                "owner:create",
+                "2026-03-04T21:00:00Z",
+            )
+            .expect("experience");
+        }
+        let stored = |facet: &str| {
+            fs::read_to_string(facets.join(facet).join("experiences/20260304.jsonl"))
+                .expect("experiences")
+        };
+        let (moved, own) = (stored("source"), stored("destination"));
+        assert!(matches!(
+            facet_merge_preview_in_journal(journal.path(), "source", "destination"),
+            Outcome::LocalSuccess { .. }
+        ));
+        assert_eq!(
+            (stored("source"), stored("destination")),
+            (moved.clone(), own.clone())
+        );
+        assert!(matches!(
+            facet_merge_in_journal(journal.path(), "source", "destination", false),
+            Outcome::LocalSuccess { .. }
+        ));
+        // Only whose it is changed, and only in the row that moved.
+        let expected = moved
+            .replace(
+                "\"primary_facet\":\"source\"",
+                "\"primary_facet\":\"destination\"",
+            )
+            .replace(
+                "11111111-1111-4111-8111-111111111111",
+                "22222222-2222-4222-8222-222222222222",
+            );
+        assert_ne!(expected, moved);
+        assert_eq!(stored("destination"), own + &expected);
+
+        // Another recording of the day is deleted, and takes neither with it.
+        let cascade = solstone_core_facets::cascade_experiences_for_removed_segments(
+            journal.path(),
+            &[("20260304".into(), "watch".into(), "090000_300".into())],
+            &[],
+            &[],
+            "2026-03-04T23:00:00Z",
+        )
+        .expect("cascade");
+        assert!(cascade.changed_files.is_empty());
     }
 
     #[test]
