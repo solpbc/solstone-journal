@@ -6294,6 +6294,11 @@ module.exports = async function settingsContractCases(crateDir) {
       Promise.resolve().then(() => {
         if (mode === null) call.answer(reply);
         else if (mode === 'commit-500') call.answer({ error: 'boom' }, 500);
+        else if (mode === 'commit-history') {
+          const patch = JSON.parse(call.body);
+          const fields = Object.keys(patch.data || patch).filter(key => key !== 'expected_id');
+          call.answer({ ...historyFailure, saved_fields: fields, history_unconfirmed: fields }, 500);
+        }
         else if (mode === 'commit-cut') { call.cut = true; call.answer(reply); }
         else if (mode === 'twice') call.answer({ error: 'the second copy finds it made', reason_code: 'second_copy' }, 409);
         else if (mode === 'busy') call.answer({ error: 'the first copy is still in it', reason: 'busy', reason_code: 'journal_busy' }, 409);
@@ -6478,6 +6483,31 @@ module.exports = async function settingsContractCases(crateDir) {
     });
   }
 
+  const historyFailure = {
+    error: 'saved with a history problem', reason_code: 'settings_operation_failed',
+    detail: 'No space left on device (os error 28)', saved_fields: ['name'], history_unconfirmed: ['name'],
+  };
+  const checkHistory = p => {
+    const blocks = p.qa('[data-save-history]');
+    assert.strictEqual(blocks.length, 1, 'one warning for the edit');
+    assert.strictEqual(blocks[0].querySelector('details').holds[0].message, historyFailure.detail);
+    assert.strictEqual(blocks[0].querySelector('.backup-way-out-help').asks.help.message, historyFailure.detail);
+  };
+  for (const name of ['a typed field', 'faces', 'the transcriber', "a facet's name", "a facet's mute"]) {
+    await test(name + ': a saved value and a failed history write are both shown', async () => {
+      const change = CHANGES[name];
+      const p = await keptPage('/app/settings/' + change.at, change.given);
+      p.journal.mode = 'commit-history';
+      await change.press(p);
+      await settle();
+      await waited(p);
+      assert.ok(change.shows(p), name);
+      assert.strictEqual(p.journal.sent.length, 1);
+      checkHistory(p);
+      p.leave();
+    });
+  }
+
   // ---- text that saves itself, and what comes after it
 
   const sentNames = (p) => p.journal.sent.map((call) => JSON.parse(call.body).data?.name);
@@ -6488,6 +6518,83 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.deepStrictEqual(sentNames(p), ['first']);
     typed(p, 'field-name', 'first and more');
   };
+
+  await test('a history warning belongs to the facet that was edited, even after leaving', async () => {
+    const from = '/app/settings/' + CHANGES["a facet's name"].at;
+    for (const late of [false, true]) {
+      const p = await keptPage(from);
+      p.journal.mode = late ? 'held' : 'commit-history';
+      p.press(p.byId('facetMuteAction'));
+      await settle();
+      if (!late) checkHistory(p);
+      p.window.solRouter.navigate('/app/settings/facets/home');
+      await settle();
+      if (late) {
+        p.journal.sent[0].answer({ ...historyFailure, saved_fields: ['muted'], history_unconfirmed: ['muted'] }, 500);
+        await settle();
+        assert.strictEqual(p.notices.length, 1, JSON.stringify(p.notices));
+        assert.ok(p.notices[0].action.startsWith(from));
+        assert.strictEqual(p.notices[0].message, historyFailure.detail);
+      }
+      assert.strictEqual(p.byId('facetTitleDisplay').textContent, 'Home');
+      assert.ok(!p.q('[data-save-history]'));
+      p.leave();
+    }
+  });
+
+  await test('typing a new time zone before the queued save goes leaves it unsaved', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'commit-history';
+    CHANGES['the time zone'].press(p);
+    typed(p, 'field-timezone', 'Asia/Tokyo');
+    assert.strictEqual(p.journal.sent.length, 0);
+    await waited(p);
+    assert.strictEqual(p.journal.kept.config.identity.timezone, 'Europe/Paris');
+    assert.strictEqual(p.byId('field-timezone').value, 'Asia/Tokyo');
+    checkHistory(p);
+    assert.strictEqual(p.q('[data-save-history] p').textContent,
+      p.window.JournalI18n.render('journal.window.settings.logs.response.earlier'));
+    p.leave();
+  });
+
+  await test('the log error arrives after readback confirmed the edit and typing continued', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'held';
+    typed(p, 'field-name', 'first');
+    await waited(p);
+    p.clock.advance(31000);
+    await settle();
+    assert.ok(p.q('.status-saved'));
+    assert.ok(!p.q('[data-save-history]'));
+    typed(p, 'field-name', 'new words');
+    p.journal.sent[0].answer(historyFailure, 500);
+    await settle();
+    checkHistory(p);
+    assert.strictEqual(p.byId('field-name').value, 'new words');
+    assert.strictEqual(p.journal.sent.length, 1);
+    const earlier = p.window.JournalI18n.render('journal.window.settings.logs.response.earlier');
+    assert.strictEqual(p.q('[data-save-history] p').textContent, earlier);
+    p.journal.mode = 'refuse';
+    await waited(p);
+    assert.strictEqual(p.journal.sent.length, 2);
+    assert.ok(p.said().includes('the journal says why'));
+    assert.strictEqual(p.q('[data-save-history] p').textContent, earlier);
+    p.leave();
+  });
+
+  await test('an early copy sent on leaving can report a history problem independently', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    await nameOut(p);
+    p.journal.mode = 'commit-history';
+    p.window.fire({ type: 'pagehide', persisted: true });
+    await settle();
+    p.journal.mode = null;
+    p.journal.late[0]();
+    await settle();
+    checkHistory(p);
+    assert.deepStrictEqual(sentNames(p), ['first', 'first and more', 'first and more']);
+    p.leave();
+  });
 
   await test('text typed while a save is out goes once that one is answered, also after leaving, and the journal ends with it', async () => {
     for (const leave of ['stays', 'typing', 'waiting']) {
@@ -7923,6 +8030,45 @@ module.exports = async function settingsContractCases(crateDir) {
     p.holds.unshift(hold);
     return () => p.holds.splice(p.holds.indexOf(hold), 1);
   };
+  await test('clearing a pinned description restores the suggestion even if its log fails', async () => {
+    for (const blind of [false, true]) {
+      const p = await keptPage('/app/settings/facets/' + SLUG, kept => {
+        Object.assign(kept.facets[0], { description: 'pinned', description_suggestion: 'suggested' });
+      });
+      if (blind) blindAfter(p, '/app/settings/api/facet/' + SLUG);
+      p.journal.mode = 'held';
+      const input = p.byId('facetDescInput');
+      input.select = () => {};
+      p.press(p.byId('facetDescDisplay'));
+      input.value = '';
+      p.doc.dispatch(input, { type: 'blur', bubbles: false });
+      await settle();
+      assert.strictEqual(p.journal.kept.facets[0].description, '');
+      // GET projects the automatic text in place of the empty stored value.
+      Object.assign(p.journal.kept.facets[0], { description: 'suggested', description_automatic: true });
+      p.journal.sent[0].answer({ ...historyFailure, saved_fields: ['description'], history_unconfirmed: ['description'] }, 500);
+      await settle();
+      checkHistory(p);
+      assert.strictEqual(p.byId('facetDescDisplay').textContent, 'suggested');
+      assert.ok(!p.byId('facetDescKeep').hidden);
+      assert.ok(!p.said().includes(p.unsettled('unconfirmed')));
+      assert.strictEqual(p.journal.sent.length, 1);
+      p.leave();
+    }
+  });
+
+  await test('a saved change still has its receipt when the next read fails', async () => {
+    const p = await keptPage('/app/settings/#vision');
+    blindAfter(p, '/app/settings/api/config');
+    p.journal.mode = 'commit-history';
+    tick(p, p.byId('facesEnabled'));
+    await settle();
+    checkHistory(p);
+    assert.ok(!p.byId('facesEnabled').checked && !p.byId('facesEnabled').disabled);
+    assert.ok(!p.said().includes(p.unsettled('unconfirmed')));
+    p.leave();
+  });
+
   const HISTORY = '/app/settings/api/storage/removals';
   const FACETS = '/app/settings/api/facets?all=true';
   const done = async (p, name) => { await CHANGES[name].press(p); await settle(); await waited(p); };

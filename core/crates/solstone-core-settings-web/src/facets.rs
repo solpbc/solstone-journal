@@ -371,27 +371,14 @@ pub async fn update(
         );
     }
     let mut changed_fields = Map::new();
-    for (key, value) in [
-        ("title", data.get("title")),
-        ("description", data.get("description")),
-        ("color", data.get("color")),
-        ("emoji", data.get("emoji")),
-        ("icon", data.get("icon")),
-    ] {
-        if let Some(value) = value
-            && current.get(key) != Some(value)
-        {
-            changed_fields.insert(
-                key.to_owned(),
-                json!({
-                    "old": current.get(key),
-                    "new": if key == "icon" && value.as_str() == Some("") {
-                        Value::Null
-                    } else {
-                        value.clone()
-                    },
-                }),
-            );
+    for key in ["title", "description", "color", "emoji", "icon"] {
+        let Some(value) = data.get(key).and_then(Value::as_str) else {
+            continue;
+        };
+        // Clearing the icon removes the key. A repeat is no further change.
+        let new = (key != "icon" || !value.is_empty()).then_some(value);
+        if current.get(key).and_then(Value::as_str) != new {
+            changed_fields.insert(key.to_owned(), json!({"old": current.get(key), "new": new}));
         }
     }
     if solstone_core_facets::update_facet(
@@ -407,8 +394,10 @@ pub async fn update(
     {
         return settings_operation_failed(locale);
     }
-    if !changed_fields.is_empty()
-        && solstone_core_facets::append_action_log(
+    let mut saved: Vec<_> = changed_fields.keys().map(String::as_str).collect();
+    let mute = data.get("muted").and_then(Value::as_bool);
+    if !saved.is_empty()
+        && let Err(error) = solstone_core_facets::append_action_log(
             &journal_root,
             Some(&facet_name),
             "call",
@@ -416,36 +405,44 @@ pub async fn update(
             "facet_update",
             json!({"changed_fields": changed_fields}),
         )
-        .is_err()
     {
-        return settings_operation_failed(locale);
+        return crate::http::history_unconfirmed(locale, &saved, &saved, mute.is_some(), error);
     }
-    if let Some(muted) = data.get("muted").and_then(Value::as_bool) {
+    if let Some(muted) = mute {
         match solstone_core_facets::set_facet_muted(&journal_root, &facet_name, muted) {
             Ok(()) => {}
             Err(solstone_core_facets::FacetWriteError::LastEnabledFacet { .. }) => {
-                return last_enabled_facet(locale);
+                return last_enabled_facet(locale, &saved);
+            }
+            Err(_) if !saved.is_empty() => {
+                let body = json!({
+                    "error": text(locale, "journal.window.settings.logs.response.mute"),
+                    "reason_code": "settings_operation_failed",
+                    "detail": text(locale, "journal.window.settings.http.detail.status"),
+                    "saved_fields": saved,
+                    "mute": "unconfirmed",
+                });
+                return (StatusCode::INTERNAL_SERVER_ERROR, axum::Json(body)).into_response();
             }
             Err(_) => return settings_operation_failed(locale),
         }
-    }
-    if let Some(muted) = data.get("muted").and_then(Value::as_bool)
-        && current
+        if current
             .get("muted")
             .and_then(Value::as_bool)
             .unwrap_or(false)
             != muted
-        && solstone_core_facets::append_action_log(
-            &journal_root,
-            Some(&facet_name),
-            "call",
-            "agent",
-            if muted { "facet_mute" } else { "facet_unmute" },
-            json!({"muted": muted}),
-        )
-        .is_err()
-    {
-        return settings_operation_failed(locale);
+            && let Err(error) = solstone_core_facets::append_action_log(
+                &journal_root,
+                Some(&facet_name),
+                "call",
+                "agent",
+                if muted { "facet_mute" } else { "facet_unmute" },
+                json!({"muted": muted}),
+            )
+        {
+            saved.push("muted");
+            return crate::http::history_unconfirmed(locale, &saved, &["muted"], false, error);
+        }
     }
     let config = facet(&journal_root, &facet_name).unwrap_or(Value::Null);
     json_response(json!({"success":true,"facet":facet_name,"config":config}))

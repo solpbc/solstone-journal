@@ -4983,6 +4983,48 @@ function placeNow() {
   return `${ctx.route.pathname}#${tab}`;
 }
 
+// A history warning can outlast the words it belongs to. As soon as the
+// control changes again, it mustn't say that this new edit was saved.
+const saveHistory = new WeakMap();
+function editingAgain(control) {
+  const last = saveHistory.get(control);
+  if (!last) return;
+  last.earlier = true;
+  if (last.reason) last.reason.textContent = window.JournalI18n.render('journal.window.settings.logs.response.earlier');
+}
+
+// A fresh read can settle the value before its PUT even answers. Listen for
+// the activity log problem on the PUT itself, independently of that read.
+function historyWarning(error, history, where) {
+  if (error?.reasonCode !== 'settings_operation_failed' || !error.payload?.history_unconfirmed?.length) return false;
+  if (window.solDashboardLock?.left || window.solDashboardLock?.pinNeeded) return false;
+  const { control } = history;
+  const says = history.notice?.earlier ? window.JournalI18n.render('journal.window.settings.logs.response.earlier') : error.serverMessage;
+  const issue = { says, code: error.reasonCode, message: error.rawDetail };
+  const host = control?.closest('.settings-field') || control;
+  const away = host?.closest('.settings-section, .facet-detail-tabpanel, .facet-detail-page');
+  if (ctx.disposed || !host || !document.contains(host) || away?.hidden ||
+      (away && !away.matches('.facet-detail-page') && !away.classList.contains('active'))) {
+    const help = window.BackupStatus.helpAction({ app: 'settings', code: issue.code, message: issue.message }, issue.says);
+    window.AppServices?.notifications?.show({
+      app: 'settings', icon: 'triangle-alert', title: issue.says, message: issue.message,
+      dismissible: true, action: where, buttons: [{ label: help.textContent, onClick: () => help.click() }],
+    });
+  } else {
+    const block = logWayOut(issue);
+    if (history.notice) history.notice.reason = block.querySelector('p');
+    block.setAttribute('role', 'alert');
+    const field = host.matches('.settings-field');
+    const parent = field ? host : host.parentElement;
+    const key = field ? '' : host.id;
+    block.dataset.saveHistory = key;
+    parent.querySelector(`[data-save-history="${key}"]`)?.remove();
+    if (field) host.append(block);
+    else parent.insertBefore(block, host.nextSibling);
+  }
+  return true;
+}
+
 // A change to the journal, sent once. When its reply is lost, writes.js reads
 // what the journal holds. `on` is the page for one whose ending still has to be
 // told once settings has gone.
@@ -4994,12 +5036,17 @@ function placeNow() {
 // `body` is a function where what it holds may be kept nowhere: it's asked once,
 // as the change goes, and the change then has an `intent` of its own. `where` is the place
 // the owner made it in, and what a notice about it opens once settings has gone.
-async function settingsChange(url, { method = 'PUT', body, keepalive = pageGoes, on = ctx, first, anew = false, request, late, goesWithPage = false, send, where = placeNow(), ...change }) {
+async function settingsChange(url, { method = 'PUT', body, keepalive = pageGoes, on = ctx, first, anew = false, request, late, goesWithPage = false, send, history, where = placeNow(), ...change }) {
   const options = { method, noAuthRedirect: true, ...request };
   if (keepalive) options.keepalive = true;
   if (body !== undefined) options.headers = { 'Content-Type': 'application/json' };
   const section = document.getElementById(`section-${facetDetailSlugState ? currentSettingsSection : where.split('#')[1]}`);
   const { subject, check, shown, refused = [] } = change;
+  if (history?.control) {
+    editingAgain(history.control);
+    history.notice = { earlier: history.earlier };
+    saveHistory.set(history.control, history.notice);
+  }
   const seen = async () => Boolean(check) && shown(await check()) === true;
   // The browser can send a change twice by itself, and then the answer is the
   // second one's, which finds it made. So a refusal is read back.
@@ -5028,14 +5075,22 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = pageGoes,
   };
   const settle = async () => {
     let instead = null;
+    let acknowledged = false;
     const goes = waitsToGo(goesWithPage);
     const result = await window.SolWrites.settle(on, {
       intent: `${method} ${url} ${typeof body === 'object' ? JSON.stringify(body) : ''}`,
       send: () => {
         goes();
-        if (send) return send();
-        const sent = typeof body === 'function' ? body() : body;
-        return on.read(url, { ...options, ...(sent && { body: JSON.stringify(sent) }) });
+        const sent = send ? null : typeof body === 'function' ? body() : body;
+        const reply = send ? send() : on.read(url, { ...options, ...(sent && { body: JSON.stringify(sent) }) });
+        if (!history) return reply;
+        return reply.catch(error => {
+          acknowledged = historyWarning(error, history, where);
+          // Once the view is gone there is no readback. The receipt settles
+          // the write, so the shell needn't also say the save is uncertain.
+          if (acknowledged && on.disposed) return;
+          throw error;
+        });
       },
       ...change,
       first: first && (async end => {
@@ -5045,7 +5100,12 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = pageGoes,
         });
         if (instead) end(instead);
       }),
-      check: check && (() => now(check)),
+      check: check && (() => !history ? now(check) : now(check).catch(error => {
+        // A failed read doesn't undo a receipt. Keep just the edit the owner
+        // made here. A readable answer still has to match, including facet id.
+        if (!acknowledged || error?.status === 404 || window.readOutcome(error) === 'denied') throw error;
+        return history.saved();
+      })),
       refused: isRefusal,
       late: tell,
       where,
@@ -5150,11 +5210,22 @@ function tellUnsaved(result, title = window.JournalI18n.render('journal.window.s
 
 // One change to the journal's config. These answers come before it's changed.
 const CONFIG_REFUSED = [400, 'owner_voice_consent_required'];
-async function changeConfig(section, data, { extra = {}, holds, ...change } = {}) {
+function savedSection(section, data) {
+  const previous = configData?.[section];
+  const values = { ...previous };
+  for (const [key, value] of Object.entries(data)) {
+    values[key] = section === 'transcribe' && value && typeof value === 'object'
+      ? { ...previous?.[key], ...value } : value;
+  }
+  return { ...configData, [section]: values };
+}
+
+async function changeConfig(section, data, { extra = {}, holds, control, ...change } = {}) {
   let read = null;
   const setting = `${section}.${Object.keys(data).join('+')}`;
   const result = await settingsChange(CONFIG_URL, {
     subject: `config:${setting}`,
+    history: { control, saved: () => (read = savedSection(section, data)) },
     kind: setting,
     body: { section, data, ...extra },
     repeatable: true,
@@ -5531,7 +5602,10 @@ for (const now of ['input', 'change', 'focusout']) {
   ctx.on(window.document, now, ({ target }) => {
     // The owner is still here, whatever the page was asked.
     if (now === 'input') pageGoes = false;
-    if (now === 'input') typedIn.add(target);
+    if (now === 'input') {
+      typedIn.add(target);
+      editingAgain(target);
+    }
     if (!savedByLeaving(target)) return;
     typingIn = now === 'input' ? target : null;
     watchUnloading();
@@ -7395,10 +7469,17 @@ async function sendSave(save, how) {
   if (!save.asked) {
     save.asked = true;
     save.start();
+    save.history = url === CONFIG_URL && {
+      control: save.el,
+      // An explicit save can still be queued when the next edit starts.
+      earlier: save.el && readAutoSaveControlValue(save.el) !== save.shown,
+      saved: () => (save.read = savedSection(body.section, body.data)),
+    };
     answer = settingsChange(url, {
       on,
       body,
       subject: save.subject,
+      history: save.history,
       kind: save.kind,
       repeatable: true,
       carries: save.carries,
@@ -7415,7 +7496,8 @@ async function sendSave(save, how) {
   // goes, and once more in its turn if the page stays after all.
   if (how?.keepalive && unsentSaves.get(field) === save) {
     sent();
-    save.direct = send(true).then(() => true, () => false);
+    save.direct = send(true).then(() => true, error =>
+      url === CONFIG_URL && historyWarning(error, save.history, save.where));
   }
   if (!answer) return;
   let result = await answer;
@@ -7599,6 +7681,7 @@ function hydrateFacetDetail(facet) {
   facetConfig = facet.config || {};
   facetDetailTitleRead = facetConfig.title || '';
   facetDetailTitleGivesName = facet.title_gives_name === true;
+  document.querySelectorAll('#settings-facet-detail-view [data-save-history]').forEach(block => block.remove());
   facetSending = new Map();
   facetDescUndo = null;
   setFacetDescriptionBusy(false);
@@ -8466,6 +8549,7 @@ async function saveFacetFields(key, patch, triggerEl, went = null) {
     return JSON.stringify(current) === JSON.stringify(value);
   });
   const description = key === 'description';
+  const clearing = description && !patch.description.trim();
   const typed = description ? 'facetDescInput' : key === 'title' ? 'facetTitleInput' : '';
   const input = document.getElementById(description ? 'facetDescInput' : 'facetTitleInput');
   const pending = facetSending;
@@ -8561,12 +8645,27 @@ async function saveFacetFields(key, patch, triggerEl, went = null) {
   draw(await settingsChange(url, {
     body,
     subject: `facet:${id || slug}:${key}`,
+    history: {
+      get control() {
+        if (pending !== facetSending || slug !== facetDetailSlugState) return null;
+        if (key === 'muted') return document.getElementById('facetMuteToast');
+        if (key === 'color') return document.getElementById('colorTrigger');
+        return typed ? input : triggerEl;
+      },
+      saved: () => (read = {
+        ...facetConfig, ...patch, id,
+        ...(description && { description_automatic: clearing }),
+        ...(clearing && { description: facetConfig.description_suggestion || '' }),
+      }),
+    },
     repeatable: true,
     carries,
     refused: [400, 404, 'last_enabled_facet'],
     check: async () => (read = (await readFresh(url)).config),
-    shown: config => Boolean(config) && (!id || config.id === id) && !(description && config.description_automatic)
-      && entries.every(([field, value]) => String(config[field] || '').trim() === String(value || '').trim()),
+    shown: config => Boolean(config) && (!id || config.id === id) && (clearing
+      ? config.description_automatic === true
+      : !(description && config.description_automatic)
+        && entries.every(([field, value]) => String(config[field] || '').trim() === String(value || '').trim())),
     late: draw,
   }));
 }
@@ -10800,7 +10899,7 @@ async function saveTranscribeProcessing(value) {
     if (result.state === 'saved' && !other) showFieldStatus(select, 'saved');
     else showSaveError(prepareFieldErrorHost(select), other ? window.JournalI18n.render('journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the') : settingsUnsaved(result), result);
   };
-  draw(await changeConfig('transcribe', data, { kind: 'transcribe.backend', late: result => draw({ ...result, config: result.value?.config }) }));
+  draw(await changeConfig('transcribe', data, { control: select, kind: 'transcribe.backend', late: result => draw({ ...result, config: result.value?.config }) }));
 }
 
 document.getElementById('field-transcribe-processing').addEventListener('change', (event) => {
@@ -11495,6 +11594,7 @@ function renderSpeechLanguageField(speechLanguage) {
         else if (result.error) window.logError(result.error, { context: 'settings: save spoken language failed' });
       };
       await draw(await changeConfig('transcribe', { language: nextVal === 'follow' ? null : nextVal }, {
+        control: select,
         late: result => draw({ ...result, config: result.value?.config }),
       }));
     });
@@ -12488,6 +12588,7 @@ function renderSpeechPacksSection(speechPacks) {
       settingsLand(held, [document.getElementById('speechPacksPolicyReceipt')]);
     };
     await draw(await changeConfig('transcribe', { speech_packs: { auto_download: nextAuto } }, {
+      control: document.getElementById('transcribeSpeechPacks'),
       // On is what a journal that says nothing does.
       holds: config => (config?.transcribe?.speech_packs?.auto_download !== false) === nextAuto,
       late: result => draw({ ...result, config: result.value?.config }),
@@ -13442,6 +13543,7 @@ async function saveChoice(control, section, data, { saved = () => {}, undo = () 
     if (result.error) window.logError(result.error, { context: `settings: save ${control.id} failed` });
   };
   draw(await changeConfig(section, data, {
+    control,
     ...(kind && { kind }),
     late: result => {
       draw({ ...result, config: result.value?.config });
@@ -13542,6 +13644,7 @@ async function saveOwnerVoice(value) {
     else showSaveError(prepareFieldErrorHost(toggle), settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.save.not.saved')), result);
   };
   draw(await changeConfig('transcribe', { owner_voice_only: value }, {
+    control: toggle,
     extra: value ? { owner_voice_consent: true } : {},
     late: result => draw({ ...result, config: result.value?.config }),
   }));
@@ -13698,6 +13801,7 @@ async function saveFacesSetting(value) {
     else showSaveError(prepareFieldErrorHost(toggle), settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.save.not.saved')), result);
   };
   draw(await changeConfig('faces', { enabled: value }, {
+    control: toggle,
     holds: config => (config?.faces?.enabled !== false) === value,
     late: result => draw({ ...result, config: result.value?.config }),
   }));

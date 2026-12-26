@@ -34049,3 +34049,11 @@ journal.window.entities.faces.self.facet.hint = choose your profile pic
 journal.window.transcripts.attachment.sender = from { $sender }
 
 journal.window.health.capture.audio.quiet = quiet
+
+journal.window.settings.logs.response.saved = your change was saved. it may be missing from the activity log.
+
+journal.window.settings.logs.response.beforemute = your other changes were saved. they may be missing from the activity log. the mute setting stayed the same.
+
+journal.window.settings.logs.response.mute = your other changes were saved. the mute setting couldn't be confirmed.
+
+journal.window.settings.logs.response.earlier = an earlier change here was saved. it may be missing from the activity log.

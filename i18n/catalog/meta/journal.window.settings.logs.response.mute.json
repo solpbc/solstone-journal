@@ -1,0 +1,16 @@
+{
+  "description": "Result of a change in settings.",
+  "context": "A combined facet edit saved and logged its other changes before the mute write failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c50025560618b14f5978e7bb37d0faec61b511f04e80d6ed238e7063e69dede2",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

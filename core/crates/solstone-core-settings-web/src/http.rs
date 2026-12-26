@@ -27,8 +27,8 @@ pub fn facet_not_found(locale: &str) -> Response {
         .into_response()
 }
 
-pub fn last_enabled_facet(locale: &str) -> Response {
-    error_envelope(
+pub fn last_enabled_facet(locale: &str, saved: &[&str]) -> Response {
+    let (status, Json(error)) = error_envelope(
         "last_enabled_facet",
         text(
             locale,
@@ -39,8 +39,46 @@ pub fn last_enabled_facet(locale: &str) -> Response {
             "journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first",
         ),
         StatusCode::CONFLICT,
-    )
-    .into_response()
+    );
+    if saved.is_empty() {
+        return (status, Json(error)).into_response();
+    }
+    let mut body = json!(error);
+    body["saved_fields"] = json!(saved);
+    body["mute"] = json!("refused");
+    (status, Json(body)).into_response()
+}
+
+/// The action file can already contain the entire row when its sync fails.
+/// Only report the cause. Both the path and a wrapped lock error can name the owner.
+pub fn history_unconfirmed(
+    locale: &str,
+    saved: &[&str],
+    uncertain: &[&str],
+    skipped_mute: bool,
+    error: solstone_core_journal_io::AppendError,
+) -> Response {
+    let solstone_core_journal_io::AppendError::Io { source, .. } = error;
+    let detail = source
+        .raw_os_error()
+        .map(std::io::Error::from_raw_os_error)
+        .unwrap_or_else(|| source.kind().into());
+    let message = if skipped_mute {
+        "journal.window.settings.logs.response.beforemute"
+    } else {
+        "journal.window.settings.logs.response.saved"
+    };
+    let mut body = json!({
+        "error": text(locale, message),
+        "reason_code": "settings_operation_failed",
+        "detail": detail.to_string(),
+        "saved_fields": saved,
+        "history_unconfirmed": uncertain,
+    });
+    if skipped_mute {
+        body["mute"] = json!("not_attempted");
+    }
+    (StatusCode::INTERNAL_SERVER_ERROR, Json(body)).into_response()
 }
 
 pub fn retired_facet_names_unreadable(locale: &str) -> Response {

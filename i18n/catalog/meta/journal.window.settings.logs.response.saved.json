@@ -1,0 +1,16 @@
+{
+  "description": "Result of a change in settings.",
+  "context": "A settings edit was saved but the journal could not confirm writing its history entry. Shown beside the control with the error and a way to ask for help.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b1e384df92de64ece85c757ae7db9ee45232ee16116ee9740cf2fc29fc435eed",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

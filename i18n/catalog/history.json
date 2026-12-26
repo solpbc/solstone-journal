@@ -174927,6 +174927,54 @@
       }
     },
     {
+      "id": "journal.window.settings.logs.response.beforemute",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e6265666f72656d757465",
+      "namespace": "journal.window.settings.logs.response",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.logs.response.earlier",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e6561726c696572",
+      "namespace": "journal.window.settings.logs.response",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.logs.response.mute",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e6d757465",
+      "namespace": "journal.window.settings.logs.response",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.logs.response.saved",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e7361766564",
+      "namespace": "journal.window.settings.logs.response",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.logs.response.unreadable",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e756e7265616461626c65",
       "namespace": "journal.window.settings.logs.response",

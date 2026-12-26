@@ -903,17 +903,16 @@ async fn update_inner(
         if section == "transcribe" && owner_voice_consent && owner_voice_enabled {
             log_body["consent"] = json!("owner_confirmed");
         }
-        if solstone_core_facets::append_action_log(
+        if let Err(error) = solstone_core_facets::append_action_log(
             &journal_root,
             None,
             "app",
             "settings",
             &format!("{section}_update"),
             log_body,
-        )
-        .is_err()
-        {
-            return settings_operation_failed(locale);
+        ) {
+            let saved: Vec<_> = log_fields.keys().map(String::as_str).collect();
+            return crate::http::history_unconfirmed(locale, &saved, &saved, false, error);
         }
     }
     let key_validation = config

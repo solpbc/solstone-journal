@@ -156,11 +156,22 @@ mod tests {
     ];
 
     async fn get(root: &Path, path: &str) -> (StatusCode, Value) {
+        request(root, Request::get(path), None).await
+    }
+
+    async fn request(
+        root: &Path,
+        builder: axum::http::request::Builder,
+        data: Option<Value>,
+    ) -> (StatusCode, Value) {
         let response = shell_router(root)
             .oneshot(
-                Request::get(path)
-                    .body(axum::body::Body::empty())
-                    .expect("request"),
+                builder
+                    .header("content-type", "application/json")
+                    .body(data.map_or_else(axum::body::Body::empty, |data| {
+                        axum::body::Body::from(data.to_string())
+                    }))
+                    .unwrap(),
             )
             .await
             .expect("response");
@@ -169,6 +180,101 @@ mod tests {
             .await
             .expect("body");
         (status, serde_json::from_slice(&body).expect("JSON"))
+    }
+
+    #[tokio::test]
+    async fn saved_settings_report_the_failed_history_write_without_exposing_values() {
+        let root = crate::test_support::established_root();
+        let root = root.path();
+        let logs = root.join("config/actions");
+        fs::write(&logs, "blocked").unwrap();
+        let path = "/app/settings/api/config";
+        let bio = json!({"section":"identity","data":{"bio":"private words"}});
+        let token = json!({"section":"env","data":{"PLAUD_ACCESS_TOKEN":"private key"}});
+        for (method, edit, field) in [
+            (Request::put(path), bio.clone(), "bio"),
+            (Request::post(path), token, "PLAUD_ACCESS_TOKEN"),
+        ] {
+            let (status, body) = request(root, method, Some(edit)).await;
+            assert_eq!(status, 500);
+            assert_eq!(body["reason_code"], "settings_operation_failed");
+            assert_eq!(body["saved_fields"], json!([field]));
+            assert_eq!(body["history_unconfirmed"], json!([field]));
+            assert!(!body["detail"].as_str().unwrap().is_empty());
+            assert!(!body.to_string().contains("private"));
+            assert!(
+                !body["detail"]
+                    .as_str()
+                    .unwrap()
+                    .contains(&*root.to_string_lossy())
+            );
+        }
+        let (_, read) = get(root, path).await;
+        assert_eq!(read["identity"]["bio"], "private words");
+        assert_eq!(read["env"]["PLAUD_ACCESS_TOKEN"], true);
+        fs::remove_file(&logs).unwrap();
+        assert_eq!(request(root, Request::put(path), Some(bio)).await.0, 200);
+        assert!(
+            get(root, ROUTES[0].0).await.1["entries"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[tokio::test]
+    async fn facet_history_stops_before_mute_or_fails_after_it() {
+        let root = populated_root();
+        let root = root.path();
+        let path = "/app/settings/api/facet/work-life";
+        let logs = root.join(ROUTES[1].1);
+        fs::rename(&logs, root.join("previous")).unwrap();
+        fs::write(&logs, "blocked").unwrap();
+        let edit = json!({"description":"new words","icon":"","emoji":"🌱","muted":true});
+        let put = async |edit| request(root, Request::put(path), Some(edit)).await;
+        let (status, body) = put(edit.clone()).await;
+        assert_eq!(status, 500);
+        assert_eq!(body["mute"], "not_attempted");
+        assert_eq!(body["history_unconfirmed"], body["saved_fields"]);
+        let saved = body["saved_fields"].as_array().unwrap();
+        assert_eq!(saved.len(), 3);
+        for field in ["icon", "emoji", "description"] {
+            assert!(saved.contains(&json!(field)));
+        }
+        let read = get(root, path).await.1;
+        assert_eq!(read["config"]["description"], "new words");
+        assert_eq!(read["config"]["muted"], false);
+        assert!(read["config"].get("icon").is_none());
+        // The same empty icon no longer counts as a change. Only mute is left.
+        let (status, body) = put(edit.clone()).await;
+        assert_eq!(status, 500);
+        assert_eq!(body["saved_fields"], json!(["muted"]));
+        assert_eq!(body["history_unconfirmed"], json!(["muted"]));
+        assert_eq!(get(root, path).await.1["config"]["muted"], true);
+        fs::remove_file(&logs).unwrap();
+        assert_eq!(put(edit).await.0, 200);
+        assert!(actions(&get(root, ROUTES[1].0).await.1).is_empty());
+        assert_eq!(put(json!({"emoji":"🌳"})).await.0, 200);
+        assert_eq!(actions(&get(root, ROUTES[1].0).await.1), ["facet_update"]);
+    }
+
+    #[tokio::test]
+    async fn last_facet_refusal_keeps_the_first_edit_and_its_history() {
+        let root = populated_root();
+        let root = root.path();
+        let route = "/app/settings/api/facet/work-life";
+        fs::remove_dir_all(root.join("facets/zeta-project")).unwrap();
+        let edit = json!({"title":"changed","muted":true});
+        let (status, body) = request(root, Request::put(route), Some(edit)).await;
+        assert_eq!(status, 409);
+        assert_eq!(body["reason_code"], "last_enabled_facet");
+        assert_eq!(body["saved_fields"], json!(["title"]));
+        assert_eq!(body["mute"], "refused");
+        assert!(body.get("history_unconfirmed").is_none());
+        let read = get(root, route).await.1;
+        assert_eq!(read["config"]["title"], "changed");
+        assert_eq!(read["config"]["muted"], false);
+        assert_eq!(actions(&get(root, ROUTES[1].0).await.1), ["facet_update"]);
     }
 
     /// Every answer from the first page on, each asked for with the cursor the
