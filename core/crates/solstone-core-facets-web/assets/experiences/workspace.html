@@ -1325,7 +1325,7 @@ button[data-exp-open-photo] {
 
   /* The page is what scrolls here. */
   html:has(.exp-form-actions) {
-    scroll-padding-bottom: 6rem;
+    scroll-padding-block: 1.5rem 6rem;
   }
 
   .exp-form-actions {
@@ -1360,8 +1360,9 @@ button[data-exp-open-photo] {
 
 /* The dock is at the bottom, and the bar stands on it. */
 @media (max-width: 700px) {
+  /* With large type the bar is two rows high. */
   html:has(.exp-form-actions) {
-    scroll-padding-bottom: calc(6rem + var(--app-dock-height) + var(--app-dock-safe-bottom));
+    scroll-padding-bottom: calc(7.5rem + var(--app-dock-height) + var(--app-dock-safe-bottom));
   }
 
   .exp-form-actions {
