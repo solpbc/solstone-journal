@@ -13510,7 +13510,7 @@ journal.window.shared.typed.discard = discard what you typed
 
 journal.window.shared.change.not.saved = that didn't go through. do it again once your journal is connected.
 
-journal.window.shared.change.page.over = that wasn't saved, and this page can't save anymore. copy what you've typed, then open the page again.
+journal.window.shared.change.page.over = that didn't go through, and this page can't save anymore. copy anything you want to keep, then open the page again.
 
 journal.window.shared.question.visible.text.cancel = cancel
 
