@@ -1350,10 +1350,12 @@ fn agent_label_for_locale(locale: &str, agent: &str) -> String {
         "desktop_activity" => Some("journal.window.search.agent.desktop.activity"),
         "document_transcript" => Some("journal.window.search.agent.document.transcript"),
         "documents" => Some("journal.window.search.agent.documents"),
+        "entity" => Some("journal.window.settings.trash.kind.label.entity.entity"),
         "entity:attached" => Some("journal.window.search.agent.entity.attached"),
         "entity:detected" => Some("journal.window.search.agent.entity.detected"),
         "event" => Some("journal.window.search.agent.event"),
         "event_transcript" => Some("journal.window.search.agent.event.transcript"),
+        "experience" => Some("journal.window.year.source.or.date.unit.label.experience"),
         "flow" => Some("journal.window.search.agent.flow"),
         "granola" => Some("journal.window.search.agent.granola"),
         "image_transcript" => Some("journal.window.search.agent.image.transcript"),
@@ -2752,6 +2754,20 @@ mod highlight_phrase_tests {
 mod facet_reader_tests {
     #![allow(clippy::disallowed_methods)]
     use super::*;
+
+    #[test]
+    fn a_found_entity_or_experience_is_labelled_in_the_readers_language() {
+        // The index files each entity's own record under `entity`, and each
+        // experience under `experience`.
+        for kind in ["entity", "experience"] {
+            assert_eq!(agent_label(kind), kind);
+            for locale in solstone_core_journal_config::packaged_locales() {
+                if *locale != ENGLISH {
+                    assert_ne!(agent_label_for_locale(locale, kind), kind, "{locale}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn facets_come_from_the_store_and_a_damaged_one_is_left_out() {
