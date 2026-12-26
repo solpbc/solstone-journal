@@ -122,7 +122,7 @@ journal.window.settings.activity.default.travel.description = 예정된 여행
 
 journal.window.settings.activity.default.travel.name = 여행
 
-journal.window.settings.activity.default.video.description = 동영상 시청 및 화면 스트리밍 콘텐츠 감상
+journal.window.settings.activity.default.video.description = 화면에서 동영상 및 스트리밍 콘텐츠 시청
 
 journal.window.settings.activity.default.video.name = 동영상
 
@@ -259,7 +259,7 @@ journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
 journal.window.settings.clues.appearance.bridge.review = 단서 검토
 
 journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
-       *[other] 이 패싯의 공유 이름이 활성 패싯 전체에서 메모의 절반을 넘지 않아, 아직 단서로 사용하는 이름이 없습니다.
+       *[other] 이 패싯의 공유 이름은 활성 패싯 전체의 메모 가운데 이 패싯에 있는 것이 절반을 넘지 않아, 아직 단서로 사용하는 이름이 없습니다.
     }
 
 journal.window.settings.clues.appearance.bridge.why = 이유 보기
@@ -390,7 +390,7 @@ journal.window.settings.clues.ripple.none = 상위 { $cap }개 단서가 바뀌�
 
 journal.window.settings.clues.ripple.reason.majority = { $other_facet } 패싯이 남은 활성 패싯에서 이 이름의 메모 { $remaining_total }개 중 { $other_notes }개를 갖게 됩니다
 
-journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } 패싯이 이 이름의 유일한 남은 활성 패싯이 됩니다
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } 패싯이 이 이름의 유일하게 남은 활성 패싯이 됩니다
 
 journal.window.settings.clues.ripple.reason.only.note = { $other_facet } 패싯이 남은 활성 패싯에서 이 이름의 유일한 메모를 갖게 됩니다
 
@@ -462,7 +462,7 @@ journal.window.settings.clues.shared.waiting.in = { $quantity ->
        *[other] { $other_facet } 패싯의 { $cap }위 뒤에서 대기 중 (그곳의 메모 { $total }개 중 { $other_notes }개 · 이곳 { $here }개)
     }
 
-journal.window.settings.clues.state.empty = { $facet_name } 패싯에 아직 이름이 없습니다. 위에서 주요 사람, 프로젝트 또는 도구를 추가해 바로 이 패싯을 안내하거나, 내 저널이 하루 중에 나오는 이름을 추가하도록 두세요.
+journal.window.settings.clues.state.empty = { $facet_name } 패싯에 아직 이름이 없습니다. 위에서 주요 사람, 프로젝트 또는 도구를 추가해 이 패싯에 무엇이 들어가는지 바로 알려 주거나, 내 저널이 하루 중에 나오는 이름을 추가하도록 두세요.
 
 journal.window.settings.clues.state.error.body = 내 저널에서 단서 목록을 불러오지 못했습니다. 다시 시도하세요.
 
@@ -472,11 +472,11 @@ journal.window.settings.clues.state.loading = 내 저널이 단서로 사용하�
 
 journal.window.settings.clues.state.muted = { $facet_name } 패싯이 일시 중지되어 있습니다. 내 저널은 일시 중지된 패싯에 새 순간을 배치하지 않으며, 다른 패싯의 단서를 고를 때도 이 패싯의 메모를 세지 않습니다. 다시 켜려면 위에서 일시 중지를 해제하세요.
 
-journal.window.settings.clues.state.no.match = "{ $query }"에 일치하는 이름이 없습니다.
+journal.window.settings.clues.state.no.match = "{ $query }" 검색어와 일치하는 이름이 없습니다.
 
 journal.window.settings.clues.state.retry = 다시 시도
 
-journal.window.settings.clues.state.shared.only = 여기서는 아직 단서로 사용하는 이름이 없습니다. { $facet_name } 패싯의 공유 이름이 활성 패싯 전체에서 메모의 절반을 넘지 않습니다. { $facet_name } 패싯에만 있는 이름을 추가하거나, 잘못 배치된 이름을 다른 패싯에서 여기로 옮기세요.
+journal.window.settings.clues.state.shared.only = 여기서는 아직 단서로 사용하는 이름이 없습니다. { $facet_name } 패싯의 공유 이름은 활성 패싯 전체의 메모 가운데 이 패싯에 있는 것이 절반을 넘지 않습니다. { $facet_name } 패싯에만 있는 이름을 추가하거나, 잘못 배치된 이름을 다른 패싯에서 여기로 옮기세요.
 
 journal.window.settings.clues.state.single.facet = 현재 활성 패싯이 1개뿐입니다. 패싯을 하나 더 추가하면 내 저널이 각 패싯의 설명과 단서 이름 최대 20개를 읽어 패싯을 구분합니다.
 
@@ -512,9 +512,9 @@ journal.window.settings.config.detail.owner.name.invalid = 이름을 일반 텍�
 
 journal.window.settings.config.detail.owner.name.must.not.be.a = 파일 경로가 아니라 이름을 입력하세요.
 
-journal.window.settings.config.detail.owner.name.placeholder = 일반적인 레이블이 아니라 실제로 사용하는 이름을 입력하세요. 내 저널이 다른 사람과 구분할 때 이 이름을 사용합니다.
+journal.window.settings.config.detail.owner.name.placeholder = 일반적인 호칭이 아니라 평소 쓰는 이름을 입력하세요. 내 저널은 이 이름으로 나를 다른 사람과 구별합니다.
 
-journal.window.settings.config.detail.photo.suggestions.run.only.in.a = 프로필 사진 추천은 컴퓨터에 있는 저널에서만 실행됩니다
+journal.window.settings.config.detail.photo.suggestions.run.only.in.a = 프로필 사진 제안은 컴퓨터에 있는 저널에서만 실행됩니다
 
 journal.window.settings.config.detail.processing.condition.enabled.boolean = { $name }.enabled 값은 불린이어야 합니다
 
@@ -568,11 +568,11 @@ journal.window.settings.consent.facet.delete.copy.lead.this.moves.everything.in.
 
 journal.window.settings.consent.facet.delete.copy.list.its.activity.log = 활동 로그
 
-journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.activities.it = 설정 및 찾는 활동
+journal.window.settings.consent.facet.delete.copy.list.its.settings.and.the.activities.it = 패싯 설정과 이 패싯이 찾는 활동
 
-journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.and.what = 찾은 활동 및 그에 대해 작성된 내용
+journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.and.what = 이 패싯이 찾은 활동과 그에 대해 작성된 내용
 
-journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = 개체에 대해 보관하는 메모
+journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = 이 패싯이 개체에 대해 보관하는 메모
 
 journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = 이미 내 저널에 돌아와 있을 수 있습니다. 새로 고침하여 확인하세요.
 
@@ -594,17 +594,17 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = 휴지통 열기
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = 이 패싯은 지금 내 저널에서 나가며 복구할 수 없습니다.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = 이 패싯은 지금 내 저널에서 사라지며 복원할 수 없습니다.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 이 패싯은 지금 내 저널에서 나가 휴지통에서 대기한 뒤 영구 삭제됩니다. 그전까지 복구할 수 있습니다.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 이 패싯은 지금 내 저널에서 휴지통으로 이동해 대기한 뒤 영구 삭제됩니다. 그전까지 복원할 수 있습니다.
 
-journal.window.settings.consent.facet.delete.copy.recover.recover = 복구
+journal.window.settings.consent.facet.delete.copy.recover.recover = 복원
 
-journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = 복구하더라도 휴지통에 있던 동안 내 저널에 들어온 내용은 이 패싯으로 분류되지 않으며, 다른 패싯과 공유하던 구간은 돌아오지 않을 수 있습니다.
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = 복원하더라도 휴지통에 있던 동안 내 저널에 들어온 내용은 이 패싯으로 분류되지 않으며, 다른 패싯과 공유하던 구간은 돌아오지 않을 수 있습니다.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = 이 패싯으로 분류된 구간과 연결된 개체는 내 저널에 남습니다. 내 저널의 다른 곳에 있는 요약은 영구 삭제되지 않으며 계속 이 패싯을 언급할 수 있습니다.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = 이 패싯으로 분류된 구간과 연결된 개체는 내 저널에 남습니다. 내 저널의 다른 곳에 있는 요약은 영구 삭제되지 않으며 여전히 이 패싯을 언급할 수 있습니다.
 
-journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = 이 패싯으로 분류된 구간과 연결된 개체는 내 저널에 남습니다. 내 저널의 다른 곳에 있는 요약은 그 자리에 남으며 계속 이 패싯을 언급할 수 있습니다.
+journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = 이 패싯으로 분류된 구간과 연결된 개체는 내 저널에 남습니다. 내 저널의 다른 곳에 있는 요약은 그 자리에 남으며 여전히 이 패싯을 언급할 수 있습니다.
 
 journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = 휴지통으로 옮기지 못했습니다
 
@@ -632,7 +632,7 @@ journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.r
 
 journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = 에이전트가 이미 읽은 내용은 해당 에이전트에 남습니다.
 
-journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = 복구하던 중 중간에 멈췄습니다. 내 저널이 계속해서 복구 마무리를 시도합니다.
+journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = 복원하던 중 중간에 멈췄습니다. 내 저널이 계속해서 복원 마무리를 시도합니다.
 
 journal.window.settings.consent.trash.copy.audio.audio = 오디오
 
@@ -640,9 +640,9 @@ journal.window.settings.consent.trash.copy.backuplink.backup = 백업 →
 
 journal.window.settings.consent.trash.copy.body.body.data = 신체 데이터
 
-journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = 이 작업 후에는 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.bodymany.they.can.t.be.recovered.after = 이 작업 후에는 복원할 수 없습니다.
 
-journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = 이 작업 후에는 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.bodyone.it.can.t.be.recovered.after = 이 작업 후에는 복원할 수 없습니다.
 
 journal.window.settings.consent.trash.copy.busy.something.else.is.changing.this.right = 지금 다른 작업이 이 항목을 변경하고 있습니다. 잠시 후에 다시 시도하세요.
 
@@ -660,9 +660,9 @@ journal.window.settings.consent.trash.copy.emptytrash.empty.trash = 휴지통 �
 
 journal.window.settings.consent.trash.copy.entityhidden.hidden = 숨겨짐
 
-journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = 복구하면 숨겨진 상태로 돌아옵니다.
+journal.window.settings.consent.trash.copy.entityhiddenback.recovering.puts.it.back.hidden = 복원하면 숨겨진 상태로 돌아옵니다.
 
-journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = 같은 이름의 다른 개체가 현재 내 저널에 있습니다. 복구하면 이 개체가 그 옆에 돌아옵니다.
+journal.window.settings.consent.trash.copy.entitysamename.another.entity.with.this.name.is = 같은 이름의 다른 개체가 현재 내 저널에 있습니다. 복원하면 이 개체가 그 옆에 돌아옵니다.
 
 journal.window.settings.consent.trash.copy.erasefailedmany.couldn.t.erase.those.so.they = 해당 항목을 영구 삭제하지 못해 아직 휴지통에 있습니다. 다시 시도하세요.
 
@@ -674,7 +674,7 @@ journal.window.settings.consent.trash.copy.erasingsoon.erasing.soon = 곧 영구
 
 journal.window.settings.consent.trash.copy.error.couldn.t.load.your.trash.reload = 휴지통을 불러오지 못했습니다. 페이지를 새로 고쳐 다시 시도하세요.
 
-journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복구하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 이 패싯이 돌아옵니다.
+journal.window.settings.consent.trash.copy.facetreplaces.another.facet.with.this.name.is = 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복원하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 이 패싯이 돌아옵니다.
 
 journal.window.settings.consent.trash.copy.gonemany.those.are.no.longer.in.the = 해당 항목은 더 이상 휴지통에 없습니다.
 
@@ -686,13 +686,13 @@ journal.window.settings.consent.trash.copy.hidden.files.the.key.your.journal.use
 
 journal.window.settings.consent.trash.copy.imported.things.you.imported = 가져온 항목
 
-journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = 이 항목의 가져오기 작업이 더 이상 내 저널에 없으므로 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.importgone.its.import.is.no.longer.in = 이 항목의 가져오기 작업이 더 이상 내 저널에 없으므로 복원할 수 없습니다.
 
-journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = 먼저 휴지통에서 이 항목의 가져오기 작업을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.consent.trash.copy.importintrash.recover.its.import.from.the.trash = 먼저 휴지통에서 이 항목의 가져오기 작업을 복원한 다음 이 항목을 복원하세요.
 
-journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = 이 항목의 가져오기 작업이 휴지통에 있습니다. 먼저 가져오기 작업을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.consent.trash.copy.importtrashed.its.import.is.in.the.trash = 이 항목의 가져오기 작업이 휴지통에 있습니다. 먼저 가져오기 작업을 복원한 다음 이 항목을 복원하세요.
 
-journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = 내 저널이 각 파일의 위치를 표시하기 전에 보관한 미디어는 해당 압축 파일에서 안전하게 꺼낼 수 없으므로 그 압축 파일에 남습니다.
+journal.window.settings.consent.trash.copy.legacy.archive.media.your.journal.archived.before.it = 내 저널이 각 파일의 위치를 적어 두기 전에 보관한 미디어는 해당 압축 파일에서 안전하게 꺼낼 수 없으므로 그 압축 파일에 남습니다.
 
 journal.window.settings.consent.trash.copy.location.location = 위치
 
@@ -706,21 +706,21 @@ journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.yo
 
 journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.your.journal.that = 내 저널의 다른 곳에서 이를 언급하는 내용은 영구 삭제되지 않습니다.
 
-journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = 이 항목들이 합쳐진 패싯이 더 이상 내 저널에 없으므로 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = 이 항목들이 합쳐진 패싯이 더 이상 내 저널에 없으므로 복원할 수 없습니다.
 
-journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = 복구하면 합치기 직후 위치인 모든 패싯 밖으로 돌아옵니다.
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = 복원하면 합치기가 끝났을 때의 위치, 곧 어느 패싯에도 속하지 않은 상태로 돌아옵니다.
 
-journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = 구간 안의 같은 자리에 다른 파일이 있는 동안에는 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = 구간 안의 같은 자리에 다른 파일이 있는 동안에는 복원할 수 없습니다.
 
 journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash = 휴지통에 있는 원본 미디어도 함께 영구 삭제됩니다.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = 휴지통에 있는 원본 미디어도 함께 영구 삭제됩니다.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 복구하면 원래 구간으로 돌아옵니다. 보존 설정이 여전히 이 항목을 표시하고 있으면 다음에 목록을 다시 만들 때 원본 페이지에 다시 나타납니다.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 복원하면 원래 구간으로 돌아옵니다. 보존 설정에서 이 항목이 여전히 제거 대상이면 다음에 목록을 다시 만들 때 원본 페이지에 다시 나타납니다.
 
-journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = 해당 구간이 더 이상 내 저널에 없으므로 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = 해당 구간이 더 이상 내 저널에 없으므로 복원할 수 없습니다.
 
-journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = 해당 구간이 휴지통에 있습니다. 먼저 구간을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.consent.trash.copy.originalssegmenttrashed.its.segment.is.in.the.trash = 해당 구간이 휴지통에 있습니다. 먼저 구간을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.consent.trash.copy.originalsstaysmany.their.segments.and.everything.made.from = 해당 구간과 그 구간에서 만들어진 모든 내용은 함께 영구 삭제되지 않습니다.
 
@@ -732,33 +732,33 @@ journal.window.settings.consent.trash.copy.part.get.help.with.older.backups = �
 
 journal.window.settings.consent.trash.copy.range.choose.a.number.from.to = 1부터 30 사이의 숫자를 선택하세요.
 
-journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = 먼저 휴지통에서 해당 구간을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.consent.trash.copy.recordingintrash.recover.its.segment.from.the.trash = 먼저 휴지통에서 해당 구간을 복원한 다음 이 항목을 복원하세요.
 
-journal.window.settings.consent.trash.copy.recover.recover = 복구
+journal.window.settings.consent.trash.copy.recover.recover = 복원
 
-journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = 해당 항목을 복구하지 못해 아직 휴지통에 있습니다. 다시 시도하세요.
+journal.window.settings.consent.trash.copy.recoverfailedmany.couldn.t.recover.those.so.they = 해당 항목을 복원하지 못해 아직 휴지통에 있습니다. 다시 시도하세요.
 
-journal.window.settings.consent.trash.copy.recoverfailedone.couldn.t.recover.that.so.it = 해당 항목을 복구하지 못해 아직 휴지통에 있습니다. 다시 시도하세요.
+journal.window.settings.consent.trash.copy.recoverfailedone.couldn.t.recover.that.so.it = 해당 항목을 복원하지 못해 아직 휴지통에 있습니다. 다시 시도하세요.
 
-journal.window.settings.consent.trash.copy.recoverstuckmany.couldn.t.recover.those.so.they = 해당 항목을 복구하지 못해 아직 휴지통에 있습니다.
+journal.window.settings.consent.trash.copy.recoverstuckmany.couldn.t.recover.those.so.they = 해당 항목을 복원하지 못해 아직 휴지통에 있습니다.
 
-journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that.so.it = 해당 항목을 복구하지 못해 아직 휴지통에 있습니다.
+journal.window.settings.consent.trash.copy.recoverstuckone.couldn.t.recover.that.so.it = 해당 항목을 복원하지 못해 아직 휴지통에 있습니다.
 
-journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = 이 패싯의 이름이 이제 다른 패싯을 가리키므로 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.redirected.this.facet.s.name.now.leads = 이 패싯의 이름이 이제 다른 패싯을 가리키므로 복원할 수 없습니다.
 
-journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = 복구 및 교체
+journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = 복원 및 교체
 
-journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복구하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 이 패싯이 돌아옵니다.
+journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복원하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 이 패싯이 돌아옵니다.
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 선택한 패싯 1개와 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복구하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 이 패싯이 돌아옵니다.
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = 선택한 패싯 1개와 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복원하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 이 패싯이 돌아옵니다.
 
-journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = 복구 및 교체하시겠습니까?
+journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = 복원하고 교체하시겠습니까?
 
-journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = 같은 구간이 내 저널에 돌아왔습니다. 복구하면 그 사본을 교체합니다.
+journal.window.settings.consent.trash.copy.returned.the.same.segment.is.back.in = 같은 구간이 내 저널에 돌아왔습니다. 복원하면 그 사본을 교체합니다.
 
-journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = 가져온 내용 일부가 내 저널에 돌아왔습니다. 복구하면 그 사본들을 교체합니다.
+journal.window.settings.consent.trash.copy.returnedimport.some.of.what.it.brought.in = 가져온 내용 일부가 내 저널에 돌아왔습니다. 복원하면 그 사본들을 교체합니다.
 
-journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = 같은 운동이 내 저널에 돌아왔습니다. 복구하면 그 사본을 교체합니다.
+journal.window.settings.consent.trash.copy.returnedworkout.the.same.workout.is.back.in = 같은 운동이 내 저널에 돌아왔습니다. 복원하면 그 사본을 교체합니다.
 
 journal.window.settings.consent.trash.copy.screen.screen = 화면
 
@@ -766,13 +766,13 @@ journal.window.settings.consent.trash.copy.settinglabel.also.remove.erased.thing
 
 journal.window.settings.consent.trash.copy.settingmore.how.this.works = 작동 방식
 
-journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = 해당 항목을 담은 각 백업을 그 항목 없이 다시 쓴 다음, 저장 공간이 허용하는 경우 차지하던 공간을 비웁니다. 어떤 백업도 손실되지 않으며 모든 백업 시점으로 내 저널을 복원할 수 있습니다.
+journal.window.settings.consent.trash.copy.settingmorelines.each.backup.that.holds.it.is = 해당 항목을 담은 각 백업을 그 항목 없이 다시 쓴 다음, 저장소가 허용하는 경우 차지하던 공간을 비웁니다. 어떤 백업도 손실되지 않으며 여전히 어느 백업 시점으로든 내 저널을 복원할 수 있습니다.
 
-journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = 영구 삭제는 내 저널에서 항상 제때 진행됩니다. 백업이 일시 중지되어 있거나 저장 공간에 연결할 수 없으면 가능해질 때 백업이 뒤따라 처리됩니다.
+journal.window.settings.consent.trash.copy.settingmorelines.erase.always.happens.on.time.in = 영구 삭제는 내 저널에서 항상 제때 진행됩니다. 백업이 일시 중지되어 있거나 저장소에 연결할 수 없으면 가능해질 때 백업이 뒤따라 처리됩니다.
 
 journal.window.settings.consent.trash.copy.settingmorelines.if.something.you.kept.is.identical = 보관한 항목이 영구 삭제한 항목과 동일하면(예: 같은 파일의 사본) 그 부분은 보관한 항목의 일부로 남습니다.
 
-journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = 이전 백업 위치, 내 저널이 다른 폴더에 있을 때 만든 백업, 각 파일의 위치를 표시하기 전에 보관한 미디어, 다른 기기가 만든 사본, 또는 내 저널이 이 기능을 지원하기 전에 영구 삭제된 항목에는 적용되지 않습니다.
+journal.window.settings.consent.trash.copy.settingmorelines.it.doesn.t.reach.a.place = 이전 백업 위치, 내 저널이 다른 폴더에 있을 때 만든 백업, 각 파일의 위치를 적어 두기 전에 보관한 미디어, 다른 기기가 만든 사본, 또는 내 저널이 이 기능을 지원하기 전에 영구 삭제된 항목에는 적용되지 않습니다.
 
 journal.window.settings.consent.trash.copy.settingmorelines.lines.your.journal.wrote.about.it = 보관하는 항목(예: 사람 세부 정보)에 내 저널이 적어 둔 내용은 영구 삭제 이전의 백업에 남을 수 있습니다.
 
@@ -788,15 +788,15 @@ journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.sta
 
 journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = 화자 정보를 비울 때 휴지통에 있던 사람과 구간은 기존 화자 정보를 유지했습니다.
 
-journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = 복구하면 비운 내용을 되돌려, 이름을 지정한 화자를 포함해 같은 구간과 사람에 대해 그 이후 다시 작업한 내용을 교체합니다.
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = 복원하면 비운 내용을 되돌려, 이름을 지정한 화자를 포함해 같은 구간과 사람에 대해 그 이후 다시 작업한 내용을 교체합니다.
 
-journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 영구 삭제되지 않으며 계속 이를 언급할 수 있습니다.
+journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 영구 삭제되지 않으며 여전히 이를 언급할 수 있습니다.
 
-journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 영구 삭제되지 않으며 계속 이를 언급할 수 있습니다.
+journal.window.settings.consent.trash.copy.staysone.summaries.made.from.it.elsewhere.in = 내 저널의 다른 곳에서 이를 바탕으로 만들어진 요약은 영구 삭제되지 않으며 여전히 이를 언급할 수 있습니다.
 
-journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = 백업에서 영구 삭제한 항목을 제거하는 작업이 중간에 멈췄습니다. 내 저널이 자동으로 다시 이어서 처리합니다.
+journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups = 영구 삭제한 항목을 백업에서 제거하는 작업이 중간에 멈췄습니다. 내 저널이 자동으로 다시 이어서 처리합니다.
 
-journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = 이 항목의 일부는 휴지통에 있는 가져오기 작업에서 왔습니다. 먼저 가져오기 작업을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.consent.trash.copy.stretchblocked.part.of.it.comes.from.an = 이 항목의 일부는 휴지통에 있는 가져오기 작업에서 왔습니다. 먼저 가져오기 작업을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.consent.trash.copy.stretcherasesone.the.import.it.holds.and.the = 담고 있는 가져오기 작업과 보관하던 파일도 함께 영구 삭제됩니다.
 
@@ -804,17 +804,17 @@ journal.window.settings.consent.trash.copy.stretcherasesonenone.the.import.it.ho
 
 journal.window.settings.consent.trash.copy.stretchfinishing.this.is.still.moving.into.the = 이 항목은 아직 휴지통으로 이동 중입니다. 끝나면 다시 시도하세요.
 
-journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = 이 항목은 휴지통으로 옮기던 중 중간에 멈췄습니다. 내 저널이 계속해서 이동 마무리를 시도하며, 완료되면 복구하거나 영구 삭제할 수 있습니다.
+journal.window.settings.consent.trash.copy.stretchfinishing.this.stopped.part.way.into.the = 이 항목은 휴지통으로 옮기던 중 중간에 멈췄습니다. 내 저널이 계속해서 이동 마무리를 시도하며, 완료되면 복원하거나 영구 삭제할 수 있습니다.
 
 journal.window.settings.consent.trash.copy.stretchholdsone.it.holds.an.import.too = 가져오기 작업도 함께 담고 있습니다.
 
-journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = 먼저 이 항목을 가져온 가져오기 작업을 복구하세요. 휴지통에 있습니다.
+journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.import.part.of.it = 먼저 이 항목을 가져온 가져오기 작업을 복원하세요. 휴지통에 있습니다.
 
-journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = 내 저널의 다른 개체가 이 자리에 있으므로 복구할 수 없습니다.
+journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = 내 저널의 다른 개체가 이 자리에 있으므로 복원할 수 없습니다.
 
 journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = 사본이 사라졌는지 확인하려면 버킷의 버전 관리, 수명 주기 및 잠금 설정을 확인하세요.
 
-journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = 백업 저장소에 영구 삭제한 항목이 들어 있는 파일이 있을 수 있습니다. 보관한 항목이나 내 저널의 다른 사본에 여전히 필요할 수 있으므로 해당 파일은 남습니다.
+journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = 백업 저장소의 파일에 영구 삭제한 항목이 들어 있을 수 있습니다. 보관한 항목이나 내 저널의 다른 사본에 여전히 필요할 수 있으므로 해당 파일은 남습니다.
 
 journal.window.settings.consent.trash.copy.uploaded.zip.merge.may.hold = 다른 저널을 합치기 위해 업로드한 ZIP 파일에 영구 삭제한 항목이 들어 있을 수 있습니다. 내 저널은 ZIP 파일에서 한 항목만 꺼낼 수 없으므로 해당 ZIP 파일과 백업의 사본은 그대로 남습니다.
 
@@ -834,7 +834,7 @@ journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.h
 
 journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = 내 저널이 지금 백업을 사용할 수 없습니다. 백업을 열어 확인하세요.
 
-journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = 먼저 음성 데이터를 비운 구간과 가져오기 작업을 복구하세요. 휴지통에 있습니다.
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = 먼저 음성 데이터를 비운 구간과 가져오기 작업을 복원하세요. 휴지통에 있습니다.
 
 journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = 이유 및 해결 방법
 
@@ -852,7 +852,7 @@ journal.window.settings.disclosure.label.installation.and.licenses = 설치 및 
 
 journal.window.settings.faces.state.off.note = 프로필 사진이 숨겨지고 새 얼굴을 찾지 않습니다. 영구 삭제된 것은 없으며, 언제든 다시 켜서 표시할 수 있습니다.
 
-journal.window.settings.faces.state.on.note = 끄면 내 저널 전반에서 선택한 프로필 사진이 숨겨지고 새 얼굴 찾기를 중지합니다. 영구 삭제되는 것은 없습니다.
+journal.window.settings.faces.state.on.note = 끄면 선택한 프로필 사진이 내 저널 전체에서 숨겨지고 새 얼굴을 더 이상 찾지 않습니다. 영구 삭제되는 것은 없습니다.
 
 journal.window.settings.facet.action.labels.activity.add.added.an.activity = 활동 추가함
 
@@ -947,16 +947,16 @@ journal.window.settings.facet.mute.toast.unmute = 일시 중지 해제
 journal.window.settings.facet.receipt.erase.failed = 해당 패싯을 영구 삭제하지 못했습니다
 
 journal.window.settings.facet.receipt.erase.when = { $when ->
-        [today] 복구하지 않으면 오늘 영구 삭제됩니다.
-        [tomorrow] 복구하지 않으면 내일 영구 삭제됩니다.
-       *[date] 복구하지 않으면 { $erase_day }에 영구 삭제됩니다.
+        [today] 복원하지 않으면 오늘 영구 삭제됩니다.
+        [tomorrow] 복원하지 않으면 내일 영구 삭제됩니다.
+       *[date] 복원하지 않으면 { $erase_day }에 영구 삭제됩니다.
     }
 
 journal.window.settings.facet.receipt.erased = 내 저널에서 패싯이 영구 삭제됨
 
-journal.window.settings.facet.receipt.recover.failed = 해당 패싯을 복구하지 못했습니다
+journal.window.settings.facet.receipt.recover.failed = 해당 패싯을 복원하지 못했습니다
 
-journal.window.settings.facet.receipt.recovered = 패싯 복구됨
+journal.window.settings.facet.receipt.recovered = 패싯 복원됨
 
 journal.window.settings.facet.unmute = 일시 중지 해제
 
@@ -988,7 +988,7 @@ journal.window.settings.field.label.aliases = 별칭
 
 journal.window.settings.field.label.audio.with.no.speech = 음성이 없는 오디오
 
-journal.window.settings.field.label.backend = 음성 엔진
+journal.window.settings.field.label.backend = 음성 인식 엔진
 
 journal.window.settings.field.label.backend.european.baseline = 유럽 언어용 백엔드
 
@@ -1062,9 +1062,9 @@ journal.window.settings.field.label.spoken.language = 음성 언어
 
 journal.window.settings.field.label.stream.filter.optional = 스트림 필터 (선택 사항)
 
-journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = 회의 및 사진의 프로필 사진
+journal.window.settings.field.label.suggest.profile.pics.from.meetings.and.photos = 회의와 사진에서 가져온 프로필 사진
 
-journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = 회의의 프로필 사진
+journal.window.settings.field.label.suggest.profile.pics.from.your.meetings = 회의에서 가져온 프로필 사진
 
 journal.window.settings.field.label.timeout.seconds = 제한 시간 (초)
 
@@ -1111,7 +1111,7 @@ journal.window.settings.field.placeholder.your.full.name = 성명 입력
 journal.window.settings.field.placeholder.your.preferred.name = 사용할 이름 입력
 
 journal.window.settings.garmin.attention.kept.days = { $quantity ->
-       *[other] { $garmin } 데이터 { $days }일분이 아직 내 저널에 있습니다.
+       *[other] { $garmin } 데이터 { $days }일분이 여전히 내 저널에 있습니다.
     }
 
 journal.window.settings.garmin.attention.kept.none = 내 저널에서 변경된 내용은 없습니다.
@@ -1202,7 +1202,7 @@ journal.window.settings.garmin.response.busy = 내 저널이 이미 { $slot1 } �
 
 journal.window.settings.garmin.response.invalidexpiry = 만료일을 { $slot1 } 형식으로 입력하거나 비워 두세요.
 
-journal.window.settings.garmin.response.invalidkey = 올바른 { $slot1 } Personal API 키가 아닙니다. 키는 { $slot2 } 접두사로 시작합니다.
+journal.window.settings.garmin.response.invalidkey = 완전한 { $slot1 } Personal API 키가 아닙니다. 키는 { $slot2 } 접두사로 시작합니다.
 
 journal.window.settings.garmin.response.invalidrange = 오늘 이전 또는 오늘로 끝나는 올바른 날짜 범위를 입력하세요.
 
@@ -1232,12 +1232,12 @@ journal.window.settings.garmin.run.invalidrequest = 해당 동기화 실행을 �
 
 journal.window.settings.garmin.run.notfound = 해당 { $slot1 } 동기화 실행이 내 저널에 없습니다.
 
-journal.window.settings.garmin.runs.modal.recovery = 영구 삭제되기 전까지 설정의 휴지통에서 복구할 수 있습니다. 정기적인 매시간 확인에서는 제거된 항목을 자동으로 다시 가져오지 않습니다.
+journal.window.settings.garmin.runs.modal.recovery = 영구 삭제되기 전까지 설정의 휴지통에서 복원할 수 있습니다. 정기적인 매시간 확인에서는 제거된 항목을 자동으로 다시 가져오지 않습니다.
 
 journal.window.settings.garmin.runs.modal.scope = 이 동기화 실행이 단독으로 가져온 항목만 휴지통으로 옮깁니다. 다른 동기화 실행이나 다른 소스가 가져온 항목은 내 저널에 남습니다.
 
 journal.window.settings.garmin.runs.modal.shared = { $quantity ->
-       *[other] 이 범위의 { $count }일에는 다른 { $garmin } 동기화 실행의 데이터도 있으며, 그 데이터는 그대로 남습니다.
+       *[other] 이 범위에는 다른 { $garmin } 동기화 실행의 데이터도 있는 날이 { $count }일 있으며, 그 다른 데이터는 그대로 남습니다.
     }
 
 journal.window.settings.garmin.runs.modal.title = 이 동기화 실행을 휴지통으로 옮기시겠습니까?
@@ -1253,14 +1253,14 @@ journal.window.settings.garmin.runs.receipt.failed = 해당 동기화 실행을 
 journal.window.settings.garmin.runs.receipt.moved = 해당 { $garmin } 동기화 실행을 휴지통으로 옮겼습니다.
 
 journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
-        [today] 해당 { $garmin } 동기화 실행을 휴지통으로 옮겼습니다. 복구하지 않으면 오늘 영구 삭제됩니다.
-        [tomorrow] 해당 { $garmin } 동기화 실행을 휴지통으로 옮겼습니다. 복구하지 않으면 내일 영구 삭제됩니다.
-       *[date] 해당 { $garmin } 동기화 실행을 휴지통으로 옮겼습니다. 복구하지 않으면 { $erase_day }에 영구 삭제됩니다.
+        [today] 해당 { $garmin } 동기화 실행을 휴지통으로 옮겼습니다. 복원하지 않으면 오늘 영구 삭제됩니다.
+        [tomorrow] 해당 { $garmin } 동기화 실행을 휴지통으로 옮겼습니다. 복원하지 않으면 내일 영구 삭제됩니다.
+       *[date] 해당 { $garmin } 동기화 실행을 휴지통으로 옮겼습니다. 복원하지 않으면 { $erase_day }에 영구 삭제됩니다.
     }
 
-journal.window.settings.garmin.runs.receipt.recover.failed = 여기서는 해당 동기화 실행을 복구하지 못했습니다. 휴지통을 열어 다시 시도하세요.
+journal.window.settings.garmin.runs.receipt.recover.failed = 여기서는 해당 동기화 실행을 복원하지 못했습니다. 휴지통을 열어 다시 시도하세요.
 
-journal.window.settings.garmin.runs.receipt.recovered = 해당 { $garmin } 동기화 실행을 복구했습니다.
+journal.window.settings.garmin.runs.receipt.recovered = 해당 { $garmin } 동기화 실행을 복원했습니다.
 
 journal.window.settings.garmin.runs.rows = { $quantity ->
        *[other] 항목 { $count }개
@@ -1292,7 +1292,7 @@ journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
 
 journal.window.settings.granola.disconnected.reconnect = 최신 상태로 유지하려면 다시 연결하세요. 중복으로 들어오는 항목은 없습니다.
 
-journal.window.settings.granola.disconnected.status = 연결 끊어짐.
+journal.window.settings.granola.disconnected.status = 연결 끊김.
 
 journal.window.settings.granola.guide.connectors = API 아래에서 { $connectors } 항목을 선택한 다음 { $personal_keys } 항목을 선택하세요.
 
@@ -1326,7 +1326,7 @@ journal.window.settings.granola.response.access = { $slot1 }에서 이 키를 �
 
 journal.window.settings.granola.response.busy = 내 저널이 이미 { $slot1 } 상태를 확인하고 있습니다. 끝나면 다시 시도하세요.
 
-journal.window.settings.granola.response.invalidkey = 올바른 { $slot1 } 개인 API 키가 아닙니다. 키는 { $slot2 } 접두사로 시작합니다.
+journal.window.settings.granola.response.invalidkey = 완전한 { $slot1 } 개인 API 키가 아닙니다. 키는 { $slot2 } 접두사로 시작합니다.
 
 journal.window.settings.granola.response.key = { $slot1 }에서 더 이상 이 키를 수락하지 않습니다. 폐기되었거나 만료일이 지났을 수 있습니다. 계속 진행하려면 새 키를 추가하세요.
 
@@ -1520,7 +1520,7 @@ journal.window.settings.logs.skipped.count = { $quantity ->
 
 journal.window.settings.maintenance.time.invalid = 시간과 분을 선택하세요.
 
-journal.window.settings.maintenance.time.label = 매일 유지 관리 시각
+journal.window.settings.maintenance.time.label = 일일 유지 관리 시각
 
 journal.window.settings.maintenance.time.zone = 내 저널의 시간대를 사용합니다.
 
@@ -1544,7 +1544,7 @@ journal.window.settings.ocr.packs.error.journal.changed = 이 설정 화면에 �
 
 journal.window.settings.ocr.packs.error.low.disk = 내 저널이 있는 컴퓨터에 { $language } 화면 및 PDF 텍스트 파일을 저장할 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.
 
-journal.window.settings.ocr.packs.error.metered.hold = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중입니다. 지금 다운로드하려면 그래도 다운로드를 선택하세요.
+journal.window.settings.ocr.packs.error.metered.hold = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중입니다. 지금 다운로드하려면 "그래도 다운로드"를 선택하세요.
 
 journal.window.settings.ocr.packs.error.notices.unavailable = 지금은 출처 표시 및 라이선스를 불러오지 못했습니다.
 
@@ -1568,7 +1568,7 @@ journal.window.settings.ocr.packs.meta.removed = 여기서 다운로드하지 �
 
 journal.window.settings.ocr.packs.meta.shared.journal = 이 파일은 내 저널이 있는 컴퓨터의 다른 저널에서도 사용합니다.
 
-journal.window.settings.ocr.packs.meta.waiting.metered = 데이터 제한이 없는 네트워크에 연결해 여기서 다운로드를 선택하거나, 지금 그래도 다운로드를 선택하세요. 그전까지는 새 { $language } 화면 텍스트와 스캔한 PDF가 안정적으로 검색되지 않습니다.
+journal.window.settings.ocr.packs.meta.waiting.metered = 데이터 제한이 없는 네트워크에 연결해 여기서 "다운로드"를 선택하거나, 지금 "그래도 다운로드"를 선택하세요. 그전까지는 새 { $language } 화면 텍스트와 스캔한 PDF가 안정적으로 검색되지 않습니다.
 
 journal.window.settings.ocr.packs.notices.origin = 이 파일은 sol pbc가 운영하는 updates.solstone.app에서 다운로드되며, 이 요청은 일반 웹사이트를 방문할 때와 같은 종류의 로그를 남깁니다. 화면, PDF, 저널 식별자는 전송되지 않습니다.
 
@@ -1878,359 +1878,359 @@ journal.window.settings.removal.detail.the.selection.couldn.t.be.read = 선택�
 
 journal.window.settings.removal.history.action.backup.erase = { $presentation ->
        *[none-plain] 백업에서 제거됨
-        [none-erasing] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-plain] 기억 화면에서 백업에서 제거됨
-        [transcripts-erasing] 기억 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [transcripts-except] 기억 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-plain] 신체 화면에서 백업에서 제거됨
-        [body-erasing] 신체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [body-except] 신체 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-plain] 가져오기 화면에서 백업에서 제거됨
-        [import-erasing] 가져오기 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [import-except] 가져오기 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-plain] 개체 화면에서 백업에서 제거됨
-        [entities-erasing] 개체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [entities-except] 개체 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-plain] 설정에서 백업에서 제거됨
-        [settings-erasing] 설정에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [settings-except] 설정에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-plain] 오늘 페이지에서 백업에서 제거됨
-        [home-erasing] 오늘 페이지에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [home-except] 오늘 페이지에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-plain] 기억 화면을 통해 백업에서 제거됨
+        [transcripts-erasing] 기억 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [transcripts-except] 기억 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-plain] 신체 화면을 통해 백업에서 제거됨
+        [body-erasing] 신체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [body-except] 신체 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-plain] 가져오기 화면을 통해 백업에서 제거됨
+        [import-erasing] 가져오기 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [import-except] 가져오기 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-plain] 개체 화면을 통해 백업에서 제거됨
+        [entities-erasing] 개체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [entities-except] 개체 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-plain] 설정을 통해 백업에서 제거됨
+        [settings-erasing] 설정을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [settings-except] 설정을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-plain] 오늘 페이지를 통해 백업에서 제거됨
+        [home-erasing] 오늘 페이지를 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [home-except] 오늘 페이지를 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지를 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업에서 제거됨
-        [backup-erasing] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-plain] 에이전트 화면에서 백업에서 제거됨
-        [agents-erasing] 에이전트 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [agents-except] 에이전트 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-plain] 활동 화면에서 백업에서 제거됨
-        [activities-erasing] 활동 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [activities-except] 활동 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-plain] 화자 화면에서 백업에서 제거됨
-        [speakers-erasing] 화자 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [speakers-except] 화자 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-plain] 명령줄에서 백업에서 제거됨
-        [cli-erasing] 명령줄에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [cli-except] 명령줄에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-plain] 에이전트 화면을 통해 백업에서 제거됨
+        [agents-erasing] 에이전트 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [agents-except] 에이전트 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-plain] 활동 화면을 통해 백업에서 제거됨
+        [activities-erasing] 활동 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [activities-except] 활동 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-plain] 화자 화면을 통해 백업에서 제거됨
+        [speakers-erasing] 화자 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [speakers-except] 화자 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-plain] 명령줄을 통해 백업에서 제거됨
+        [cli-erasing] 명령줄을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [cli-except] 명령줄을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
-       *[none-plain] 일부 오래된 백업을 제외한 백업에서 제거됨
-        [none-erasing] 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [none-except] 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-plain] 기억 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [transcripts-erasing] 기억 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [transcripts-except] 기억 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-plain] 신체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [body-erasing] 신체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [body-except] 신체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-plain] 가져오기 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [import-erasing] 가져오기 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [import-except] 가져오기 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-plain] 개체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [entities-erasing] 개체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [entities-except] 개체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-plain] 설정에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [settings-erasing] 설정에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [settings-except] 설정에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-plain] 오늘 페이지에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [home-erasing] 오늘 페이지에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [home-except] 오늘 페이지에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-plain] 일부 오래된 백업을 제외한 백업에서 제거됨
-        [backup-erasing] 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [backup-except] 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-plain] 에이전트 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [agents-erasing] 에이전트 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [agents-except] 에이전트 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-plain] 활동 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [activities-erasing] 활동 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [activities-except] 활동 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-plain] 화자 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [speakers-erasing] 화자 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [speakers-except] 화자 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-plain] 명령줄에서 일부 오래된 백업을 제외한 백업에서 제거됨
-        [cli-erasing] 명령줄에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
-        [cli-except] 명령줄에서 일부 오래된 백업을 제외한 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 일부 오래된 백업을 제외한 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+       *[none-plain] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [none-erasing] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [none-except] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-plain] 기억 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [transcripts-erasing] 기억 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [transcripts-except] 기억 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-plain] 신체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [body-erasing] 신체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [body-except] 신체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-plain] 가져오기 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [import-erasing] 가져오기 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [import-except] 가져오기 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-plain] 개체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [entities-erasing] 개체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [entities-except] 개체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-plain] 설정을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [settings-erasing] 설정을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [settings-except] 설정을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-plain] 오늘 페이지를 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [home-erasing] 오늘 페이지를 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [home-except] 오늘 페이지를 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지를 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-plain] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [backup-erasing] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [backup-except] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-plain] 에이전트 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [agents-erasing] 에이전트 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [agents-except] 에이전트 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-plain] 활동 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [activities-erasing] 활동 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [activities-except] 활동 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-plain] 화자 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [speakers-erasing] 화자 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [speakers-except] 화자 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-plain] 명령줄을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음
+        [cli-erasing] 명령줄을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [cli-except] 명령줄을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄을 통해 백업에서 제거됨, 단 일부 오래된 백업에는 여전히 남아 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
        *[none-plain] 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [none-erasing] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [none-erasing] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
         [none-except] 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [none-both] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [transcripts-plain] 기억 화면에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [transcripts-erasing] 기억 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [transcripts-except] 기억 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [transcripts-both] 기억 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [body-plain] 신체 화면에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [body-erasing] 신체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [body-except] 신체 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [body-both] 신체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [import-plain] 가져오기 화면에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [import-erasing] 가져오기 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [import-except] 가져오기 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [import-both] 가져오기 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [entities-plain] 개체 화면에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [entities-erasing] 개체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [entities-except] 개체 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [entities-both] 개체 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [settings-plain] 설정에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [settings-erasing] 설정에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [settings-except] 설정에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [settings-both] 설정에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [home-plain] 오늘 페이지에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [home-erasing] 오늘 페이지에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [home-except] 오늘 페이지에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [home-both] 오늘 페이지에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [none-both] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [transcripts-plain] 기억 화면을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [transcripts-erasing] 기억 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [transcripts-except] 기억 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [transcripts-both] 기억 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [body-plain] 신체 화면을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [body-erasing] 신체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [body-except] 신체 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [body-both] 신체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [import-plain] 가져오기 화면을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [import-erasing] 가져오기 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [import-except] 가져오기 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [import-both] 가져오기 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [entities-plain] 개체 화면을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [entities-erasing] 개체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [entities-except] 개체 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [entities-both] 개체 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [settings-plain] 설정을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [settings-erasing] 설정을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [settings-except] 설정을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [settings-both] 설정을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [home-plain] 오늘 페이지를 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [home-erasing] 오늘 페이지를 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [home-except] 오늘 페이지를 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [home-both] 오늘 페이지를 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
         [backup-plain] 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [backup-erasing] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [backup-erasing] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
         [backup-except] 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [backup-both] 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [agents-plain] 에이전트 화면에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [agents-erasing] 에이전트 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [agents-except] 에이전트 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [agents-both] 에이전트 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [activities-plain] 활동 화면에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [activities-erasing] 활동 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [activities-except] 활동 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [activities-both] 활동 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [speakers-plain] 화자 화면에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [speakers-erasing] 화자 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [speakers-except] 화자 화면에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [speakers-both] 화자 화면에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [cli-plain] 명령줄에서 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [cli-erasing] 명령줄에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [cli-except] 명령줄에서 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
-        [cli-both] 명령줄에서 백업에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [backup-both] 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [agents-plain] 에이전트 화면을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [agents-erasing] 에이전트 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [agents-except] 에이전트 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [agents-both] 에이전트 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [activities-plain] 활동 화면을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [activities-erasing] 활동 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [activities-except] 활동 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [activities-both] 활동 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [speakers-plain] 화자 화면을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [speakers-erasing] 화자 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [speakers-except] 화자 화면을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [speakers-both] 화자 화면을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [cli-plain] 명령줄을 통해 백업에서 제거됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [cli-erasing] 명령줄을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [cli-except] 명령줄을 통해 백업에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
+        [cli-both] 명령줄을 통해 백업에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외 · 보관한 항목과 동일한 부분은 보관한 항목의 일부로 남음
     }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
        *[none-plain] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [none-erasing] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-plain] 기억 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [transcripts-erasing] 기억 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [transcripts-except] 기억 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-plain] 신체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [body-erasing] 신체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [body-except] 신체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-plain] 가져오기 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [import-erasing] 가져오기 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [import-except] 가져오기 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-plain] 개체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [entities-erasing] 개체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [entities-except] 개체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-plain] 설정에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [settings-erasing] 설정에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [settings-except] 설정에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-plain] 오늘 페이지에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [home-erasing] 오늘 페이지에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [home-except] 오늘 페이지에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-plain] 기억 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [transcripts-erasing] 기억 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [transcripts-except] 기억 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-plain] 신체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [body-erasing] 신체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [body-except] 신체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-plain] 가져오기 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [import-erasing] 가져오기 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [import-except] 가져오기 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-plain] 개체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [entities-erasing] 개체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [entities-except] 개체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-plain] 설정을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [settings-erasing] 설정을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [settings-except] 설정을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-plain] 오늘 페이지를 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [home-erasing] 오늘 페이지를 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [home-except] 오늘 페이지를 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지를 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [backup-erasing] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-plain] 에이전트 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [agents-erasing] 에이전트 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [agents-except] 에이전트 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-plain] 활동 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [activities-erasing] 활동 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [activities-except] 활동 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-plain] 화자 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [speakers-erasing] 화자 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [speakers-except] 화자 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-plain] 명령줄에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
-        [cli-erasing] 명령줄에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며
-        [cli-except] 명령줄에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-plain] 에이전트 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [agents-erasing] 에이전트 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [agents-except] 에이전트 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-plain] 활동 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [activities-erasing] 활동 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [activities-except] 활동 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-plain] 화자 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [speakers-erasing] 화자 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [speakers-except] 화자 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-plain] 명령줄을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음
+        [cli-erasing] 명령줄을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨
+        [cli-except] 명령줄을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄을 통해 백업에서 제거되었으나 저장소에 사본이 남을 수 있음, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
        *[none-plain] 백업을 끌 때 삭제됨
-        [none-erasing] 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 백업을 끌 때 삭제됨
-        [transcripts-erasing] 기억 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 백업을 끌 때 삭제됨
-        [body-erasing] 신체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 백업을 끌 때 삭제됨
-        [import-erasing] 가져오기 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 백업을 끌 때 삭제됨
-        [entities-erasing] 개체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 백업을 끌 때 삭제됨
-        [settings-erasing] 설정에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 백업을 끌 때 삭제됨
-        [home-erasing] 오늘 페이지에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업을 끌 때 삭제됨
-        [backup-erasing] 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 백업을 끌 때 삭제됨
-        [agents-erasing] 에이전트 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 백업을 끌 때 삭제됨
-        [activities-erasing] 활동 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 백업을 끌 때 삭제됨
-        [speakers-erasing] 화자 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 백업을 끌 때 삭제됨
-        [cli-erasing] 명령줄에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 백업을 끌 때 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 백업을 끌 때 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.facet.merge = { $presentation ->
        *[none-plain] 다른 패싯으로 합쳐짐
-        [none-erasing] 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 다른 패싯으로 합쳐짐
-        [transcripts-erasing] 기억 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 다른 패싯으로 합쳐짐
-        [body-erasing] 신체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 다른 패싯으로 합쳐짐
-        [import-erasing] 가져오기 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 다른 패싯으로 합쳐짐
-        [entities-erasing] 개체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 다른 패싯으로 합쳐짐
-        [settings-erasing] 설정에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 다른 패싯으로 합쳐짐
-        [home-erasing] 오늘 페이지에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 다른 패싯으로 합쳐짐
-        [backup-erasing] 백업 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 다른 패싯으로 합쳐짐
-        [agents-erasing] 에이전트 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 다른 패싯으로 합쳐짐
-        [activities-erasing] 활동 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 다른 패싯으로 합쳐짐
-        [speakers-erasing] 화자 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 다른 패싯으로 합쳐짐
-        [cli-erasing] 명령줄에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 다른 패싯으로 합쳐짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 다른 패싯으로 합쳐짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
        *[none-plain] 삭제 완료됨
-        [none-erasing] 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 삭제 완료됨
-        [transcripts-erasing] 기억 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 삭제 완료됨
-        [body-erasing] 신체 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 삭제 완료됨
-        [import-erasing] 가져오기 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 삭제 완료됨
-        [entities-erasing] 개체 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 삭제 완료됨
-        [settings-erasing] 설정에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 원본 페이지에서 삭제 완료됨
-        [home-erasing] 원본 페이지에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 원본 페이지에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 원본 페이지에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 원본 페이지에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 원본 페이지에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 삭제 완료됨
-        [backup-erasing] 백업 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 삭제 완료됨
-        [agents-erasing] 에이전트 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 삭제 완료됨
-        [activities-erasing] 활동 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 삭제 완료됨
-        [speakers-erasing] 화자 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 삭제 완료됨
-        [cli-erasing] 명령줄에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 삭제 완료됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 삭제 완료됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 삭제 완료됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
@@ -2239,464 +2239,464 @@ journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
 
 journal.window.settings.removal.history.action.originals.release = { $presentation ->
        *[none-plain] 승인 후 제거됨
-        [none-erasing] 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 승인 후 제거됨
-        [transcripts-erasing] 기억 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 승인 후 제거됨
-        [body-erasing] 신체 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 승인 후 제거됨
-        [import-erasing] 가져오기 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 승인 후 제거됨
-        [entities-erasing] 개체 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 승인 후 제거됨
-        [settings-erasing] 설정에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 원본 페이지에서 승인 후 제거됨
-        [home-erasing] 원본 페이지에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 원본 페이지에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 원본 페이지에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 원본 페이지에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 원본 페이지에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 승인 후 제거됨
-        [backup-erasing] 백업 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 승인 후 제거됨
-        [agents-erasing] 에이전트 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 승인 후 제거됨
-        [activities-erasing] 활동 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 승인 후 제거됨
-        [speakers-erasing] 화자 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 승인 후 제거됨
-        [cli-erasing] 명령줄에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 승인 후 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 승인 후 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 승인 후 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.other = { $presentation ->
        *[none-plain] 제거됨
-        [none-erasing] 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 제거됨
-        [transcripts-erasing] 기억 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 제거됨
-        [body-erasing] 신체 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 제거됨
-        [import-erasing] 가져오기 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 제거됨
-        [entities-erasing] 개체 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 제거됨
-        [settings-erasing] 설정에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 제거됨
-        [home-erasing] 오늘 페이지에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 제거됨
-        [backup-erasing] 백업 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 제거됨
-        [agents-erasing] 에이전트 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 제거됨
-        [activities-erasing] 활동 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 제거됨
-        [speakers-erasing] 화자 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 제거됨
-        [cli-erasing] 명령줄에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.segment.delete = { $presentation ->
        *[none-plain] 삭제됨
-        [none-erasing] 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 삭제됨
-        [transcripts-erasing] 기억 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 삭제됨
-        [body-erasing] 신체 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 삭제됨
-        [import-erasing] 가져오기 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 삭제됨
-        [entities-erasing] 개체 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 삭제됨
-        [settings-erasing] 설정에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 삭제됨
-        [home-erasing] 오늘 페이지에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 삭제됨
-        [backup-erasing] 백업 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 삭제됨
-        [agents-erasing] 에이전트 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 삭제됨
-        [activities-erasing] 활동 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 삭제됨
-        [speakers-erasing] 화자 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 삭제됨
-        [cli-erasing] 명령줄에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
        *[none-plain] 비워짐
-        [none-erasing] 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 비워짐
-        [transcripts-erasing] 기억 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 비워짐
-        [body-erasing] 신체 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 비워짐
-        [import-erasing] 가져오기 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 비워짐
-        [entities-erasing] 개체 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 비워짐
-        [settings-erasing] 설정에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 비워짐
-        [home-erasing] 오늘 페이지에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 비워짐
-        [backup-erasing] 백업 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 비워짐
-        [agents-erasing] 에이전트 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 비워짐
-        [activities-erasing] 활동 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 비워짐
-        [speakers-erasing] 화자 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 비워짐
-        [cli-erasing] 명령줄에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 비워짐, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 비워짐, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 비워짐, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
        *[none-plain] "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [none-erasing] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [transcripts-erasing] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [body-erasing] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [import-erasing] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [entities-erasing] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [settings-erasing] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [home-erasing] 오늘 페이지에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [backup-erasing] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [agents-erasing] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [activities-erasing] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [speakers-erasing] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [cli-erasing] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
        *[none-plain] 영구 삭제됨
-        [none-erasing] 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 영구 삭제됨
-        [transcripts-erasing] 기억 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 영구 삭제됨
-        [body-erasing] 신체 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 영구 삭제됨
-        [import-erasing] 가져오기 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 영구 삭제됨
-        [entities-erasing] 개체 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 영구 삭제됨
-        [settings-erasing] 설정에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 영구 삭제됨
-        [home-erasing] 오늘 페이지에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 영구 삭제됨
-        [backup-erasing] 백업 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 영구 삭제됨
-        [agents-erasing] 에이전트 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 영구 삭제됨
-        [activities-erasing] 활동 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 영구 삭제됨
-        [speakers-erasing] 화자 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 영구 삭제됨
-        [cli-erasing] 명령줄에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
        *[none-plain] 예정일에 영구 삭제됨
-        [none-erasing] 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 예정일에 영구 삭제됨
-        [transcripts-erasing] 기억 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 예정일에 영구 삭제됨
-        [body-erasing] 신체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 예정일에 영구 삭제됨
-        [import-erasing] 가져오기 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 예정일에 영구 삭제됨
-        [entities-erasing] 개체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 예정일에 영구 삭제됨
-        [settings-erasing] 설정에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 오늘 페이지에서 예정일에 영구 삭제됨
-        [home-erasing] 오늘 페이지에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 오늘 페이지에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 오늘 페이지에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 예정일에 영구 삭제됨
-        [backup-erasing] 백업 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 예정일에 영구 삭제됨
-        [agents-erasing] 에이전트 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 예정일에 영구 삭제됨
-        [activities-erasing] 활동 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 예정일에 영구 삭제됨
-        [speakers-erasing] 화자 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 예정일에 영구 삭제됨
-        [cli-erasing] 명령줄에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 예정일에 영구 삭제됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
-       *[none-plain] 복구됨
-        [none-erasing] 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [none-except] 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-plain] 기억 화면에서 복구됨
-        [transcripts-erasing] 기억 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [transcripts-except] 기억 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-plain] 신체 화면에서 복구됨
-        [body-erasing] 신체 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [body-except] 신체 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-plain] 가져오기 화면에서 복구됨
-        [import-erasing] 가져오기 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [import-except] 가져오기 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-plain] 개체 화면에서 복구됨
-        [entities-erasing] 개체 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [entities-except] 개체 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-plain] 설정에서 복구됨
-        [settings-erasing] 설정에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [settings-except] 설정에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-plain] 오늘 페이지에서 복구됨
-        [home-erasing] 오늘 페이지에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [home-except] 오늘 페이지에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 페이지에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-plain] 백업 화면에서 복구됨
-        [backup-erasing] 백업 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [backup-except] 백업 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-plain] 에이전트 화면에서 복구됨
-        [agents-erasing] 에이전트 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [agents-except] 에이전트 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-plain] 활동 화면에서 복구됨
-        [activities-erasing] 활동 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [activities-except] 활동 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-plain] 화자 화면에서 복구됨
-        [speakers-erasing] 화자 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [speakers-except] 화자 화면에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-plain] 명령줄에서 복구됨
-        [cli-erasing] 명령줄에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며
-        [cli-except] 명령줄에서 복구됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 복구됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+       *[none-plain] 복원됨
+        [none-erasing] 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [none-except] 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-plain] 기억 화면에서 복원됨
+        [transcripts-erasing] 기억 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [transcripts-except] 기억 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-plain] 신체 화면에서 복원됨
+        [body-erasing] 신체 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [body-except] 신체 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-plain] 가져오기 화면에서 복원됨
+        [import-erasing] 가져오기 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [import-except] 가져오기 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-plain] 개체 화면에서 복원됨
+        [entities-erasing] 개체 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [entities-except] 개체 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-plain] 설정에서 복원됨
+        [settings-erasing] 설정에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [settings-except] 설정에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-plain] 오늘 페이지에서 복원됨
+        [home-erasing] 오늘 페이지에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [home-except] 오늘 페이지에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 페이지에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-plain] 백업 화면에서 복원됨
+        [backup-erasing] 백업 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [backup-except] 백업 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-plain] 에이전트 화면에서 복원됨
+        [agents-erasing] 에이전트 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [agents-except] 에이전트 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-plain] 활동 화면에서 복원됨
+        [activities-erasing] 활동 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [activities-except] 활동 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-plain] 화자 화면에서 복원됨
+        [speakers-erasing] 화자 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [speakers-except] 화자 화면에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-plain] 명령줄에서 복원됨
+        [cli-erasing] 명령줄에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨
+        [cli-except] 명령줄에서 복원됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 복원됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.event.trashed = { $presentation ->
        *[none-plain] 휴지통으로 이동됨
-        [none-erasing] 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [none-erasing] 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [transcripts-plain] 기억 화면에서 휴지통으로 이동됨
-        [transcripts-erasing] 기억 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [transcripts-erasing] 기억 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [transcripts-except] 기억 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [body-plain] 신체 화면에서 휴지통으로 이동됨
-        [body-erasing] 신체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [body-erasing] 신체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [body-except] 신체 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [import-plain] 가져오기 화면에서 휴지통으로 이동됨
-        [import-erasing] 가져오기 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [import-erasing] 가져오기 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [import-except] 가져오기 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [entities-plain] 개체 화면에서 휴지통으로 이동됨
-        [entities-erasing] 개체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [entities-erasing] 개체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [entities-except] 개체 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [settings-plain] 설정에서 휴지통으로 이동됨
-        [settings-erasing] 설정에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [settings-erasing] 설정에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [settings-except] 설정에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [home-plain] 원본 페이지에서 휴지통으로 이동됨
-        [home-erasing] 원본 페이지에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [home-erasing] 원본 페이지에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [home-except] 원본 페이지에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 원본 페이지에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 원본 페이지에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [backup-plain] 백업 화면에서 휴지통으로 이동됨
-        [backup-erasing] 백업 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [backup-erasing] 백업 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [backup-except] 백업 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [agents-plain] 에이전트 화면에서 휴지통으로 이동됨
-        [agents-erasing] 에이전트 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [agents-erasing] 에이전트 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [agents-except] 에이전트 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [activities-plain] 활동 화면에서 휴지통으로 이동됨
-        [activities-erasing] 활동 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [activities-erasing] 활동 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [activities-except] 활동 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-plain] 화자 화면에서 휴지통으로 이동됨
-        [speakers-erasing] 화자 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [speakers-erasing] 화자 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [cli-plain] 명령줄에서 휴지통으로 이동됨
-        [cli-erasing] 명령줄에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며
+        [cli-erasing] 명령줄에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨
         [cli-except] 명령줄에서 휴지통으로 이동됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 휴지통으로 이동됨, 그 자리에 있던 항목을 영구 삭제하며, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 휴지통으로 이동됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
-journal.window.settings.removal.history.event.trashed.by.update = 업데이트로 휴지통으로 이동됨
+journal.window.settings.removal.history.event.trashed.by.update = 업데이트 과정에서 휴지통으로 이동됨
 
 journal.window.settings.removal.history.group.backup.count = { $quantity ->
        *[other] 백업본 { $count }개
@@ -2769,7 +2769,7 @@ journal.window.settings.removal.history.group.segment.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.speakers.count = { $quantity ->
-       *[other] 내 저널이 음성에 대해 보관하는 항목 { $count }개
+       *[other] 내 저널이 목소리에 대해 보관하는 항목 { $count }개
     }
 
 journal.window.settings.removal.history.group.unknown.count = { $quantity ->
@@ -2816,13 +2816,13 @@ journal.window.settings.removal.kind.quarantined.ingest = 따로 둔 수신 파�
 
 journal.window.settings.removal.kind.segment.segment = 구간
 
-journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = 내 저널이 음성에 대해 보관하는 항목
+journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = 내 저널이 목소리에 대해 보관하는 항목
 
 journal.window.settings.removal.kind.workout.workout = 운동
 
 journal.window.settings.removal.response.action.failure = 내 저널이 이 작업을 마치지 못했습니다. 휴지통을 새로 고쳐 확인하세요.
 
-journal.window.settings.removal.response.busy = 이미 복구하거나 영구 삭제하고 있는 항목입니다
+journal.window.settings.removal.response.busy = 이미 복원하거나 영구 삭제하고 있는 항목입니다
 
 journal.window.settings.removal.response.finishing = 휴지통에 있으며 정리 작업을 마무리합니다
 
@@ -2834,7 +2834,7 @@ journal.window.settings.removal.response.unavailable = 휴지통을 변경하지
 
 journal.window.settings.removal.response.unreadable = 휴지통을 읽지 못했습니다.
 
-journal.window.settings.removal.source.audio.archive.audio.archive = 오디오 보관 폴더
+journal.window.settings.removal.source.audio.archive.audio.archive = 오디오 보관함
 
 journal.window.settings.removal.source.audio.audio = 오디오
 
@@ -2903,15 +2903,15 @@ journal.window.settings.retention.executor.stdout.unavailable = 보존 도구를
 journal.window.settings.retention.executor.timeout = 보존 도구가 60초 안에 끝나지 않았습니다.
 
 journal.window.settings.retention.logs.keep.days = { $quantity ->
-       *[other] 현재 설정: 운영 로그 { $days }일 보관
+       *[other] 현재: 운영 로그 { $days }일 보관
     }
 
 journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
-       *[other] 현재 설정: 음성이 없는 오디오를 제외하고 { $days }일 후 제거할 원본 목록 만들기.
+       *[other] 현재: 음성이 없는 오디오를 제외하고 { $days }일 후 원본을 제거 목록에 표시.
     }
 
 journal.window.settings.retention.originals.after.days.include.silent.audio = { $quantity ->
-       *[other] 현재 설정: { $days }일 후 제거할 원본 목록 만들기(음성이 없는 오디오는 처리 후 포함).
+       *[other] 현재: { $days }일 후 원본을 제거 목록에 표시하고, 음성이 없는 오디오는 처리 후 표시.
     }
 
 journal.window.settings.retention.unknown.error = 알 수 없는 오류
@@ -3012,7 +3012,7 @@ journal.window.settings.settings.copy.text.face.data.couldn.t.be.erased = 얼굴
 
 journal.window.settings.settings.copy.text.loading.settings = 설정을 불러오는 중…
 
-journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = 프로필 사진 추천이 켜져 있어 아무것도 영구 삭제되지 않았습니다. 먼저 끄세요.
+journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so = 프로필 사진 제안이 켜져 있어 아무것도 영구 삭제되지 않았습니다. 먼저 끄세요.
 
 journal.window.settings.settings.copy.text.your.journal.is.using.face.data = 내 저널이 지금 얼굴 데이터를 사용 중이어서 아무것도 영구 삭제되지 않았습니다. 잠시 후에 다시 시도하세요.
 
@@ -3144,7 +3144,7 @@ journal.window.settings.speech.packs.error.journal.changed = 이 설정 화면�
 
 journal.window.settings.speech.packs.error.low.disk = 내 저널이 있는 컴퓨터에 { $language } 음성 인식 파일을 설치할 디스크 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.
 
-journal.window.settings.speech.packs.error.metered.hold = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중입니다. 지금 다운로드하려면 그래도 다운로드를 선택하세요.
+journal.window.settings.speech.packs.error.metered.hold = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중입니다. 지금 다운로드하려면 "그래도 다운로드"를 선택하세요.
 
 journal.window.settings.speech.packs.error.notices.unavailable = 지금은 출처 표시 및 라이선스를 불러오지 못했습니다.
 
@@ -3158,13 +3158,13 @@ journal.window.settings.speech.packs.error.unavailable = 지금은 내 저널이
 
 journal.window.settings.speech.packs.heading = 음성 인식 팩
 
-journal.window.settings.speech.packs.intro = 선택 언어 파일은 내 저널이 있는 컴퓨터에 저장됩니다. 다운로드 설정은 내 저널과 함께 이동합니다.
+journal.window.settings.speech.packs.intro = 선택 사항인 언어 파일은 내 저널이 있는 컴퓨터에 저장됩니다. 다운로드 설정은 내 저널과 함께 이동합니다.
 
 journal.window.settings.speech.packs.metered.active = 내 저널이 있는 컴퓨터에서 데이터 통신 연결이 감지되었습니다. 데이터 제한이 없는 네트워크에 연결될 때까지 자동 다운로드가 일시 중지됩니다.
 
-journal.window.settings.speech.packs.metered.unknown = 내 저널이 있는 컴퓨터가 연결이 데이터 통신 연결인지 확인할 수 없습니다. 데이터 한도가 있는 연결이라면 자동 다운로드를 끄세요.
+journal.window.settings.speech.packs.metered.unknown = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중인지 확인할 수 없습니다. 데이터 한도가 있는 연결이라면 자동 다운로드를 끄세요.
 
-journal.window.settings.speech.packs.policy.auto.help = 켜면 녹음 파일에 선택 음성 인식 팩이 처음 필요할 때 내 저널이 있는 컴퓨터가 다운로드합니다. 끄면 팩이 필요한 녹음 파일은 여기서 설치할 때까지 대기합니다. 설치된 팩은 오프라인에서도 계속 작동합니다.
+journal.window.settings.speech.packs.policy.auto.help = 켜면 녹음 파일에 음성 인식 팩(선택 사항)이 처음 필요할 때 내 저널이 있는 컴퓨터가 그 팩을 다운로드합니다. 끄면 팩이 필요한 녹음 파일은 여기서 설치할 때까지 대기합니다. 설치된 팩은 오프라인에서도 계속 작동합니다.
 
 journal.window.settings.speech.packs.policy.auto.label = 음성 인식 팩 자동 다운로드
 
@@ -3236,33 +3236,33 @@ journal.window.settings.speech.packs.state.downloading.received.only = 다운로
 
 journal.window.settings.speech.packs.state.failed = 설정을 마치지 못했습니다 · 다시 시도해 복구하세요
 
-journal.window.settings.speech.packs.state.installed = 설치됨 · 내 저널이 있는 컴퓨터의 { $disk_used } · 오프라인 작동
+journal.window.settings.speech.packs.state.installed = 설치됨 · 내 저널이 있는 컴퓨터에서 { $disk_used } 사용 · 오프라인 작동
 
-journal.window.settings.speech.packs.state.installed.update.failed = 설치됨 · 내 저널이 있는 컴퓨터의 { $disk_used } · 오프라인 작동(업데이트를 마치지 못했습니다. 준비되면 다시 시도하세요)
+journal.window.settings.speech.packs.state.installed.update.failed = 설치됨 · 내 저널이 있는 컴퓨터에서 { $disk_used } 사용 · 오프라인 작동(업데이트를 마치지 못했습니다. 준비되면 다시 시도하세요)
 
-journal.window.settings.speech.packs.state.installed.update.metered = 설치됨 · 내 저널이 있는 컴퓨터의 { $disk_used } · 오프라인 작동(데이터 통신 연결에서 업데이트 일시 중지됨)
+journal.window.settings.speech.packs.state.installed.update.metered = 설치됨 · 내 저널이 있는 컴퓨터에서 { $disk_used } 사용 · 오프라인 작동(데이터 통신 연결에서 업데이트 일시 중지됨)
 
-journal.window.settings.speech.packs.state.installed.updating = 설치됨 · 내 저널이 있는 컴퓨터의 { $disk_used } · 오프라인 작동(업데이트 다운로드 중 · { $total } 중 { $received })
+journal.window.settings.speech.packs.state.installed.updating = 설치됨 · 내 저널이 있는 컴퓨터에서 { $disk_used } 사용 · 오프라인 작동(업데이트 다운로드 중 · { $total } 중 { $received })
 
-journal.window.settings.speech.packs.state.installed.updating.received.only = 설치됨 · 내 저널이 있는 컴퓨터의 { $disk_used } · 오프라인 작동(업데이트 다운로드 중 · { $received } 다운로드됨)
+journal.window.settings.speech.packs.state.installed.updating.received.only = 설치됨 · 내 저널이 있는 컴퓨터에서 { $disk_used } 사용 · 오프라인 작동(업데이트 다운로드 중 · { $received } 다운로드됨)
 
-journal.window.settings.speech.packs.state.installed.verifying = 설치됨 · 내 저널이 있는 컴퓨터의 { $disk_used } · 오프라인 작동(업데이트 확인 중…)
+journal.window.settings.speech.packs.state.installed.verifying = 설치됨 · 내 저널이 있는 컴퓨터에서 { $disk_used } 사용 · 오프라인 작동(업데이트 확인 중…)
 
 journal.window.settings.speech.packs.state.low.disk = 디스크 공간 부족 · 남은 공간 약 { $required } 필요({ $free } 남음)
 
-journal.window.settings.speech.packs.state.metered.model.only = 일시 중지됨 · 데이터 통신 연결(모델 파일 약 { $model_size } + 음성 보조 프로그램)
+journal.window.settings.speech.packs.state.metered.model.only = 일시 중지됨 · 데이터 통신 연결(모델 파일 약 { $model_size } + 음성 인식 보조 프로그램)
 
 journal.window.settings.speech.packs.state.metered.total = 일시 중지됨 · 데이터 통신 연결(약 { $total_size })
 
 journal.window.settings.speech.packs.state.metered.zero.extra = 일시 중지됨 · 데이터 통신 연결(추가 다운로드 불필요)
 
-journal.window.settings.speech.packs.state.not.installed.auto.model.only = 설치되지 않음 · 필요할 때 자동 다운로드(모델 파일 약 { $model_size } + 음성 보조 프로그램)
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = 설치되지 않음 · 필요할 때 자동 다운로드(모델 파일 약 { $model_size } + 음성 인식 보조 프로그램)
 
 journal.window.settings.speech.packs.state.not.installed.auto.total = 설치되지 않음 · 필요할 때 자동 다운로드(약 { $total_size })
 
 journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = 설치되지 않음 · 필요할 때 내 저널이 있는 컴퓨터에 이미 있는 음성 인식 파일 사용(추가 다운로드 없음)
 
-journal.window.settings.speech.packs.state.not.installed.manual.model.only = 설치되지 않음 · 모델 파일 약 { $model_size } + 음성 보조 프로그램
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = 설치되지 않음 · 모델 파일 약 { $model_size } + 음성 인식 보조 프로그램
 
 journal.window.settings.speech.packs.state.not.installed.manual.total = 설치되지 않음 · 약 { $total_size }
 
@@ -3296,11 +3296,11 @@ journal.window.settings.spoken.language.saved = 저장했습니다. 내 저널�
 
 journal.window.settings.spoken.language.saved.follow = 저장했습니다. 내 저널에 새로 들어오는 녹음 파일은 내 저널의 언어를 따릅니다.
 
-journal.window.settings.spoken.readiness.auto.model.only = 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중이거나 새 녹음 파일을 위해 약 { $model_size } 분량의 { $language } 음성 모델 파일과 로컬 음성 보조 프로그램을 다운로드합니다. 내 저널을 보는 다른 기기에는 아무것도 다운로드되지 않으며, 이 페이지를 열어 둘 필요는 없습니다.
+journal.window.settings.spoken.readiness.auto.model.only = 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중이거나 새로 들어오는 녹음 파일을 위해 약 { $model_size } 분량의 { $language } 음성 인식 모델 파일과 로컬 음성 인식 보조 프로그램을 다운로드합니다. 내 저널을 보는 다른 기기에는 아무것도 다운로드되지 않으며, 이 페이지를 열어 둘 필요는 없습니다.
 
-journal.window.settings.spoken.readiness.auto.total = 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중이거나 새 녹음 파일을 위해 약 { $total_size } 분량의 { $language } 음성 인식 파일을 다운로드합니다. 내 저널을 보는 다른 기기에는 아무것도 다운로드되지 않으며, 이 페이지를 열어 둘 필요는 없습니다.
+journal.window.settings.spoken.readiness.auto.total = 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중이거나 새로 들어오는 녹음 파일을 위해 약 { $total_size } 분량의 { $language } 음성 인식 파일을 다운로드합니다. 내 저널을 보는 다른 기기에는 아무것도 다운로드되지 않으며, 이 페이지를 열어 둘 필요는 없습니다.
 
-journal.window.settings.spoken.readiness.auto.zero.extra = { $language } 언어는 내 저널이 있는 컴퓨터에 이미 있는 음성 모델 파일을 공유하므로 추가 모델 다운로드가 필요하지 않습니다.
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } 언어는 내 저널이 있는 컴퓨터에 이미 있는 음성 인식 모델 파일을 공유하므로 추가 모델 다운로드가 필요하지 않습니다.
 
 journal.window.settings.spoken.readiness.downloading = 내 저널이 있는 컴퓨터에서 { $language } 음성 인식 파일을 다운로드 중입니다({ $total } 중 { $received }).
 
@@ -3322,7 +3322,7 @@ journal.window.settings.spoken.readiness.low.disk = 내 저널이 있는 컴퓨�
 
 journal.window.settings.spoken.readiness.manual = 이 저널에서는 음성 인식 팩 자동 다운로드가 꺼져 있습니다. { $language } 언어로 설정된 녹음 파일은 아래 음성 인식 팩에서 { $language } 파일을 설치할 때까지 대기합니다.
 
-journal.window.settings.spoken.readiness.metered = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중이어서 자동 다운로드가 일시 중지되었습니다. 데이터 제한이 없는 네트워크에서 { $language } 언어로 설정된 대기 중이거나 새 녹음 파일용 { $language } 음성 인식 파일을 다운로드하거나, 아래 음성 인식 팩에서 다운로드를 시작할 수 있습니다.
+journal.window.settings.spoken.readiness.metered = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중이어서 자동 다운로드가 일시 중지되었습니다. 데이터 제한이 없는 네트워크에서 { $language } 언어로 설정된 대기 중이거나 새로 들어오는 녹음 파일용 { $language } 음성 인식 파일을 다운로드합니다. 아래 음성 인식 팩에서 직접 다운로드를 시작할 수도 있습니다.
 
 journal.window.settings.spoken.readiness.offline = { $language } 다운로드가 일시 중지되었습니다. 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다({ $saved } 저장됨). 자동으로 다시 시도합니다.
 
@@ -3340,9 +3340,9 @@ journal.window.settings.spoken.readiness.ready.shared = 내 저널이 있는 컴
 
 journal.window.settings.spoken.readiness.ready.update.failed = 내 저널이 있는 컴퓨터에서 준비됨(설치된 { $language } 음성 인식 파일 사용). 업데이트를 마치지 못했습니다. 아래 음성 인식 팩에서 다시 시도하세요.
 
-journal.window.settings.spoken.readiness.route.local.indic = 내 저널이 있는 컴퓨터의 { $language } 전사는 Parakeet가 아니라 CPU의 IndicConformer 600M 음성 인식 팩을 사용합니다.
+journal.window.settings.spoken.readiness.route.local.indic = 내 저널이 있는 컴퓨터의 { $language } 전사는 Parakeet 엔진이 아니라 CPU에서 실행되는 IndicConformer 600M 음성 인식 팩을 사용합니다.
 
-journal.window.settings.spoken.readiness.route.local.pack = 내 저널이 있는 컴퓨터의 { $language } 전사는 Parakeet가 아니라 CPU의 로컬 음성 인식 팩을 사용합니다.
+journal.window.settings.spoken.readiness.route.local.pack = 내 저널이 있는 컴퓨터의 { $language } 전사는 Parakeet 엔진이 아니라 CPU에서 실행되는 로컬 음성 인식 팩을 사용합니다.
 
 journal.window.settings.spoken.readiness.suppressed = 이 저널에서 { $language } 음성 인식 파일이 꺼졌습니다. 음성 언어를 바꿔도 다시 설치되지 않습니다. { $language } 언어를 다시 켜려면 아래 음성 인식 팩에서 설치하세요.
 
@@ -3458,7 +3458,7 @@ journal.window.settings.storage.whole.only = 휴지통을 제외하고 총 { $to
 
 journal.window.settings.storage.whole.total = 휴지통을 제외하고 내 저널의 나머지 용량이 { $rest } 더해집니다. 합계는 { $total }입니다. 전체 내보내기 파일과 비슷한 크기입니다.
 
-journal.window.settings.stream.override.description = 개별 스트림의 전체 보존 모드를 재정의합니다.
+journal.window.settings.stream.override.description = 스트림별로 전체 보존 모드와 다른 모드를 지정합니다.
 
 journal.window.settings.stream.override.label = 스트림별 개별 설정
 
@@ -3480,9 +3480,9 @@ journal.window.settings.timezone.save.action = 시간대 저장
 
 journal.window.settings.timezone.saved.receipt = 기준 시간대를 { $tz } 시간대로 설정했습니다. 백그라운드에서 일정 날짜와 검색 시각을 업데이트합니다.
 
-journal.window.settings.timezone.scope.generic = 저장하면 이미 내 저널에 있는 일정 날짜와 검색 시각이 선택한 시간대에 맞게 업데이트되고 매일 유지 관리 실행 시각이 바뀝니다. 아무것도 제거되지 않습니다.
+journal.window.settings.timezone.scope.generic = 저장하면 이미 내 저널에 있는 일정 날짜와 검색 시각이 선택한 시간대에 맞게 업데이트되고 일일 유지 관리 실행 시각이 바뀝니다. 아무것도 제거되지 않습니다.
 
-journal.window.settings.timezone.scope.named = 저장하면 이미 내 저널에 있는 일정 날짜와 검색 시각이 { $tz } 시간대에 맞게 업데이트되고 매일 유지 관리 실행 시각이 바뀝니다. 아무것도 제거되지 않습니다.
+journal.window.settings.timezone.scope.named = 저장하면 이미 내 저널에 있는 일정 날짜와 검색 시각이 { $tz } 시간대에 맞게 업데이트되고 일일 유지 관리 실행 시각이 바뀝니다. 아무것도 제거되지 않습니다.
 
 journal.window.settings.tooltip.double.click.to.edit = 선택하여 편집
 
@@ -3492,13 +3492,13 @@ journal.window.settings.tooltip.remove = 제거
 
 journal.window.settings.tooltip.show.token = 토큰 표시
 
-journal.window.settings.transcribe.backend.description.local.multilingual = 내 저널이 있는 컴퓨터에서 실행됩니다. Parakeet가 영어와 기타 유럽 언어 24개를 처리하고, 지원하는 다른 언어를 선택하면 선택 로컬 음성 인식 팩이 CPU에서 실행됩니다.
+journal.window.settings.transcribe.backend.description.local.multilingual = 내 저널이 있는 컴퓨터에서 실행됩니다. Parakeet 엔진이 영어와 기타 유럽 언어 24개를 처리하고, 지원하는 다른 언어를 선택하면 선택 사항인 로컬 음성 인식 팩이 CPU에서 실행됩니다.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } 엔진으로 기기 내 음성 인식을 실행합니다. mac에서는 { $slot2 } 보조 프로그램, linux와 windows에서는 기본 포함된 { $slot3 } 보조 프로그램을 사용합니다.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = { $slot1 } 엔진으로 기기 내 음성 인식을 실행합니다. mac에서는 { $slot2 } 보조 프로그램, linux와 windows에서는 함께 제공되는 { $slot3 } 보조 프로그램을 사용합니다.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = linux와 windows에 기본 포함된 { $slot1 }(mudler/{ $slot2 }) 보조 프로그램으로 기기 내 음성 인식을 실행합니다. linux에서는 `{ $slot3 }` 명령으로 음성 모델을 다운로드하며, windows에서는 모델이 저널에 포함되어 있습니다.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = linux와 windows에 함께 제공되는 { $slot1 }(mudler/{ $slot2 }) 보조 프로그램으로 기기 내 음성 인식을 실행합니다. linux에서는 `{ $slot3 }` 명령으로 음성 인식 모델을 다운로드하며, windows에서는 모델이 저널에 포함되어 있습니다.
 
-journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 모델은 앱에 포함된 음성 모델로 이 기기에서 실행됩니다.
+journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 엔진은 앱에 포함된 음성 인식 모델을 사용해 이 기기에서 실행됩니다.
 
 journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 내 저널이 있는 컴퓨터에서 로컬 실행 (linux 및 windows)
 
@@ -3518,7 +3518,7 @@ journal.window.settings.transcribe.language.name.te = 텔루구어
 
 journal.window.settings.transcribe.language.name.th = 태국어
 
-journal.window.settings.transcribe.language.name.zh.hans = 만다린(중국어 간체)
+journal.window.settings.transcribe.language.name.zh.hans = 표준 중국어(간체)
 
 journal.window.settings.transcribe.languages.body = 전사는 영어와 기타 유럽 언어 24개에서 작동합니다. 중국어, 힌디어, 태국어, 텔루구어, 버마어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 다른 언어의 음성 전사문은 읽을 수 없습니다.
 
@@ -3536,7 +3536,7 @@ journal.window.settings.transcribe.languages.detail.pilot = 지원되는 컴퓨�
 
 journal.window.settings.transcribe.languages.detail.summary = 지원 언어 보기
 
-journal.window.settings.transcribe.languages.tell = 지원의 "문제 신고"를 통해 이 언어에서 전사가 잘 작동하는지 또는 문제가 있는지 알려 주세요.
+journal.window.settings.transcribe.languages.tell = 사용하는 언어의 전사가 잘되는지, 문제가 있는지 지원의 "보고서 만들기"로 알려 주세요.
 
 journal.window.settings.transcribe.memory.detected = 내 저널이 있는 컴퓨터에서 남은 메모리 { $available }{ $slot1 }{ $slot2 }가 감지되었습니다.
 
@@ -3555,7 +3555,7 @@ journal.window.settings.transcribe.runtime.unsupported = 지원되지 않음
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
 
 journal.window.settings.trash.aside.count = { $quantity ->
-       *[other] 내 저널을 복원할 때 녹음 파일과 짝짓지 못해 따로 둔 파일이 { $count }개 있습니다. 이 중 하나가 영구 삭제한 항목의 사본일 수 있습니다.
+       *[other] 내 저널을 복원할 때 녹음 파일과 짝짓지 못해 따로 둔 파일이 { $count }개 있습니다. 이 파일이 영구 삭제한 항목의 사본일 수 있습니다.
     }
 
 journal.window.settings.trash.aside.link = 백업을 열어 자세히 보기
@@ -3567,7 +3567,7 @@ journal.window.settings.trash.backup.failed.count = { $quantity ->
     }
 
 journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
-       *[other] 영구 삭제한 항목 { $erased }개를 백업에서 제거했지만, 일부 오래된 백업에는 아직 남아 있습니다.
+       *[other] 영구 삭제한 항목 { $erased }개를 백업에서 제거했지만, 일부 오래된 백업에는 여전히 남아 있습니다.
     }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
@@ -3579,14 +3579,14 @@ journal.window.settings.trash.backup.retry.clock = 내 저널이 { $time }에 �
 journal.window.settings.trash.backup.retry.later = 내 저널이 나중에 다시 시도합니다.
 
 journal.window.settings.trash.backup.running.count = { $quantity ->
-       *[other] 백업에서 영구 삭제한 항목 { $erased }개를 제거하는 중…
+       *[other] 영구 삭제한 항목 { $erased }개를 백업에서 제거하는 중…
     }
 
 journal.window.settings.trash.backup.stays.count = { $quantity ->
        *[other] 영구 삭제한 항목 { $remaining }개를 복원할 수 있는 백업은 없지만, 버킷에 사본이 남아 있습니다.
     }
 
-journal.window.settings.trash.backup.storage.refused = 저장소가 거부했거나 수락하고도 보관했습니다. 내 저널이 사용하는 저장소 키가 파일을 삭제할 수 없다면 해당 권한을 부여하세요.
+journal.window.settings.trash.backup.storage.refused = 저장소가 거부했거나, 수락하고도 파일을 그대로 두었습니다. 내 저널이 사용하는 저장소 키가 파일을 삭제할 수 없다면 해당 권한을 부여하세요.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
        *[other] 영구 삭제한 항목 { $remaining }개를 복원할 수 있는 백업은 없습니다. 버킷에서 사본이 사라졌는지 내 저널이 확인하지 못했습니다.
@@ -3599,35 +3599,35 @@ journal.window.settings.trash.backup.waiting.count = { $quantity ->
 journal.window.settings.trash.body.span = { $first_day }~{ $last_day }
 
 journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
-       *[other] 이 작업 후에는 개체 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 개체 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
-       *[other] 이 작업 후에는 패싯 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 패싯 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
-       *[other] 이 작업 후에는 항목 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 항목 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
-       *[other] 이 작업 후에는 가져오기 항목 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 가져오기 항목 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
-       *[other] 이 작업 후에는 기억 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 기억 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
-       *[other] 이 작업 후에는 구간 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 구간 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
-       *[other] 이 작업 후에는 이어진 시간 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 이어진 시간 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
-       *[other] 이 작업 후에는 운동 { $count }개를 복구할 수 없습니다.
+       *[other] 이 작업 후에는 운동 { $count }개를 복원할 수 없습니다.
     }
 
 journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
@@ -3663,7 +3663,7 @@ journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
     }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
-       *[other] 선택한 패싯 { $facets }개와 각각 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복구하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 선택한 패싯이 돌아옵니다.
+       *[other] 선택한 패싯 { $facets }개와 각각 같은 이름의 다른 패싯이 현재 내 저널에 있습니다. 복원하면 현재 있는 패싯과 그 안의 모든 내용이 영구 삭제되고 선택한 패싯이 돌아옵니다.
     }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
@@ -3754,7 +3754,7 @@ journal.window.settings.trash.kind.label.quarantined.ingest = 따로 둔 수신 
 
 journal.window.settings.trash.kind.label.segment.segment = 구간
 
-journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = 내 저널이 음성에 대해 보관하는 항목
+journal.window.settings.trash.kind.label.speakers.what.your.journal.keeps.about.voices = 내 저널이 목소리에 대해 보관하는 항목
 
 journal.window.settings.trash.kind.label.stretch.stretch.of.time = 이어진 시간
 
@@ -3779,75 +3779,75 @@ journal.window.settings.trash.receipt.gone.additional = { $quantity ->
 journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
        *[other] { $selected_quantity ->
        *[other] { $selected }개
-    } 중 { $recovered }개를 복구했습니다. 나머지는 복구하지 못해 아직 휴지통에 있습니다.
+    } 중 { $recovered }개를 복원했습니다. 나머지는 복원하지 못해 아직 휴지통에 있습니다.
     }
 
 journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
        *[other] { $selected_quantity ->
        *[other] { $selected }개
-    } 중 { $recovered }개를 복구했습니다. 나머지 1개는 복구하지 못해 아직 휴지통에 있습니다.
+    } 중 { $recovered }개를 복원했습니다. 나머지 1개는 복원하지 못해 아직 휴지통에 있습니다.
     }
 
 journal.window.settings.trash.recover.entity.count = { $quantity ->
-       *[other] 개체 { $count }개를 복구했습니다.
+       *[other] 개체 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.facet.count = { $quantity ->
-       *[other] 패싯 { $count }개를 복구했습니다.
+       *[other] 패싯 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.generic.count = { $quantity ->
-       *[other] 항목 { $count }개를 복구했습니다.
+       *[other] 항목 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.import.count = { $quantity ->
-       *[other] 가져오기 항목 { $count }개를 복구했습니다.
+       *[other] 가져오기 항목 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.memory.count = { $quantity ->
-       *[other] 기억 { $count }개를 복구했습니다.
+       *[other] 기억 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.segment.count = { $quantity ->
-       *[other] 구간 { $count }개를 복구했습니다.
+       *[other] 구간 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.stretch.count = { $quantity ->
-       *[other] 이어진 시간 { $count }개를 복구했습니다.
+       *[other] 이어진 시간 { $count }개를 복원했습니다.
     }
 
 journal.window.settings.trash.recover.workout.count = { $quantity ->
-       *[other] 운동 { $count }개를 복구했습니다.
+       *[other] 운동 { $count }개를 복원했습니다.
     }
 
-journal.window.settings.trash.refusal.facets.named = 먼저 휴지통에서 { $facet_name } 패싯을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.trash.refusal.facets.named = 먼저 휴지통에서 { $facet_name } 패싯을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity ->
-       *[other] 먼저 휴지통에서 { $facet_name } 패싯 외 { $other_facets }개를 복구한 다음 이 항목을 복구하세요.
+       *[other] 먼저 휴지통에서 { $facet_name } 패싯 외 { $other_facets }개를 복원한 다음 이 항목을 복원하세요.
     }
 
-journal.window.settings.trash.refusal.facets.named.one.other = 먼저 휴지통에서 { $facet_name } 패싯 외 1개를 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.trash.refusal.facets.named.one.other = 먼저 휴지통에서 { $facet_name } 패싯 외 1개를 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-       *[other] 먼저 음성 데이터를 비운 가져오기 항목 { $imports }개를 복구하세요. 휴지통에 있습니다.
+       *[other] 먼저 음성 데이터를 비운 가져오기 항목 { $imports }개를 복원하세요. 휴지통에 있습니다.
     }
 
-journal.window.settings.trash.refusal.people.named = 먼저 휴지통에서 { $person_name } 님을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.trash.refusal.people.named = 먼저 휴지통에서 { $person_name } 님을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity ->
-       *[other] 먼저 휴지통에서 { $person_name } 님 외 { $other_people }명을 복구한 다음 이 항목을 복구하세요.
+       *[other] 먼저 휴지통에서 { $person_name } 님 외 { $other_people }명을 복원한 다음 이 항목을 복원하세요.
     }
 
-journal.window.settings.trash.refusal.people.named.one.other = 먼저 휴지통에서 { $person_name } 님 외 1명을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.trash.refusal.people.named.one.other = 먼저 휴지통에서 { $person_name } 님 외 1명을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-       *[other] 먼저 음성 데이터를 비운 구간 { $segments }개를 복구하세요. 휴지통에 있습니다.
+       *[other] 먼저 음성 데이터를 비운 구간 { $segments }개를 복원하세요. 휴지통에 있습니다.
     }
 
 journal.window.settings.trash.replace.item.body.dated = 이 작업은 현재 내 저널에 있는 사본을 영구 삭제하고 { $day }에 휴지통으로 옮긴 사본을 다시 돌려놓습니다. 그 이후 바뀐 내용은 사라집니다.
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
-       *[other] 복구하면 이미 내 저널에 있는 사본 { $count }개를 영구적으로 교체합니다. 그 이후 바뀐 내용은 사라집니다.
+       *[other] 복원하면 이미 내 저널에 있는 사본 { $count }개를 영구적으로 교체합니다. 그 이후 바뀐 내용은 사라집니다.
     }
 
 journal.window.settings.trash.replace.item.body.undated = 이 작업은 현재 내 저널에 있는 사본을 영구 삭제하고 휴지통의 사본을 다시 돌려놓습니다. 그 이후 바뀐 내용은 사라집니다.
@@ -3864,19 +3864,19 @@ journal.window.settings.trash.row.facets.count = { $quantity ->
        *[other] 패싯 { $facets }개에 있음
     }
 
-journal.window.settings.trash.row.import.source.trashed = 이 항목의 가져오기 작업({ $import_label })이 휴지통에 있습니다. 먼저 그것을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.trash.row.import.source.trashed = 이 항목의 가져오기 작업({ $import_label })이 휴지통에 있습니다. 먼저 그 가져오기 작업을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.trash.row.merge.destination = { $destination } 패싯으로 합쳐짐
 
-journal.window.settings.trash.row.merge.destination.live = 두 패싯에 같은 이름의 파일이 있던 곳에서는 합칠 때 { $destination } 패싯의 파일을 유지했습니다. 복구하면 { $destination } 패싯의 파일을 영구 삭제하고 다른 패싯의 파일로 바꿉니다.
+journal.window.settings.trash.row.merge.destination.live = 두 패싯에 같은 이름의 파일이 있던 곳에서는 합칠 때 { $destination } 패싯의 파일을 유지했습니다. 복원하면 { $destination } 패싯의 파일을 영구 삭제하고 다른 패싯의 파일로 바꿉니다.
 
-journal.window.settings.trash.row.merge.destination.trashed = 이 항목들이 합쳐진 패싯({ $destination })이 휴지통에 있습니다. 먼저 그 패싯을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.trash.row.merge.destination.trashed = 이 항목들이 합쳐진 패싯({ $destination })이 휴지통에 있습니다. 먼저 그 패싯을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.trash.row.segment.count = { $quantity ->
        *[other] 구간 { $segments }개
     }
 
-journal.window.settings.trash.row.stretch.blocked.by.import = 이 항목의 일부가 휴지통에 있는 가져오기 작업({ $import_label })에서 왔습니다. 먼저 가져오기 작업을 복구한 다음 이 항목을 복구하세요.
+journal.window.settings.trash.row.stretch.blocked.by.import = 이 항목의 일부가 휴지통에 있는 가져오기 작업({ $import_label })에서 왔습니다. 먼저 가져오기 작업을 복원한 다음 이 항목을 복원하세요.
 
 journal.window.settings.trash.row.stretch.held.import.label = { $import_label } 항목과 보관하던 파일도 함께 담고 있습니다.
 
@@ -3893,12 +3893,12 @@ journal.window.settings.trash.selection.count = { $quantity ->
     }
 
 journal.window.settings.trash.unread.count = { $quantity ->
-       *[other] 휴지통의 항목 { $count }개를 읽지 못해 내 저널이 복구할 수 없고 영구 삭제하지도 않습니다. 이 항목에 대해 도움을 받으세요.
+       *[other] 휴지통의 항목 { $count }개를 읽지 못해 내 저널이 복원할 수 없고 영구 삭제하지도 않습니다. 이 항목에 대해 도움을 받으세요.
     }
 
 journal.window.settings.validation.invalid = 잘못됨
 
-journal.window.settings.visible.text.a.line.when.you.remove.something = 항목을 제거하거나 휴지통에서 복구하거나 영구 삭제할 때마다 무엇을, 언제, 어디서 처리했는지 한 줄씩 남습니다. 이 기록에는 내용은 전혀 보관되지 않습니다.
+journal.window.settings.visible.text.a.line.when.you.remove.something = 항목을 제거하거나 휴지통에서 복원하거나 영구 삭제할 때마다 무엇을, 언제, 어디서 처리했는지 한 줄씩 남습니다. 이 기록에는 내용은 전혀 보관되지 않습니다.
 
 journal.window.settings.visible.text.abort.parakeet.model.work.if.it = 이 제한 시간을 초과하면 { $slot1 } 모델 작업 중단
 
@@ -3908,7 +3908,7 @@ journal.window.settings.visible.text.action.log = 작업 기록
 
 journal.window.settings.visible.text.add.activity = 활동 추가
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = 내 저널에 연결한 에이전트는 사람의 프로필 사진을 받을 수 있으며, 추천된 사진은 추천됨 표시와 함께 전달됩니다. 각 에이전트별로 프로필 사진을 끌 수 있습니다. 일부 패싯만 볼 수 있는 연결된 에이전트는 해당 패싯의 회의에서 나온 사진만 받습니다.
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = 내 저널에 연결한 에이전트는 사람의 프로필 사진을 받을 수 있으며, 제안된 사진은 제안됨 표시와 함께 전달됩니다. 에이전트별로 프로필 사진을 끌 수 있습니다. 일부 패싯만 볼 수 있는 연결된 에이전트는 해당 패싯의 회의에서 나온 사진만 받습니다.
 
 journal.window.settings.visible.text.ai = AI
 
@@ -3940,7 +3940,7 @@ journal.window.settings.visible.text.by.class = 종류별
 
 journal.window.settings.visible.text.by.day = 날짜별
 
-journal.window.settings.visible.text.categories = 분류
+journal.window.settings.visible.text.categories = 카테고리
 
 journal.window.settings.visible.text.checking = 확인 중…
 
@@ -3956,7 +3956,7 @@ journal.window.settings.visible.text.click.to.change.emoji = 클릭하여 이모
 
 journal.window.settings.visible.text.click.to.choose.a.color = 클릭하여 색상 선택
 
-journal.window.settings.visible.text.closed.only.your.account.on.this = 닫힘: 내 저널이 있는 컴퓨터에서 내 계정만 내 저널을 열 수 있습니다. 다른 계정에는 내 저널의 내용이 전혀 표시되지 않는 페이지가 보입니다. 서비스, 다른 계정 또는 WSL 안에서 실행되는 프로그램은 연결할 수 없습니다. 연결된 에이전트와 페어링된 기기는 각자의 접근 권한을 유지합니다. 해당 컴퓨터의 관리자는 여전히 내 저널 폴더에 접근할 수 있습니다.
+journal.window.settings.visible.text.closed.only.your.account.on.this = 닫힘: 내 저널이 있는 컴퓨터에서 내 계정만 내 저널을 열 수 있습니다. 다른 계정에는 내 저널의 내용이 전혀 표시되지 않는 페이지가 보입니다. 서비스로, 다른 계정으로, 또는 WSL 안에서 실행되는 프로그램은 연결할 수 없습니다. 연결된 에이전트와 페어링된 기기는 각자의 접근 권한을 유지합니다. 해당 컴퓨터의 관리자는 여전히 내 저널 폴더에 접근할 수 있습니다.
 
 journal.window.settings.visible.text.closed.to.open.your.journal.in = 닫힘: 브라우저에서 내 저널을 열려면 mac의 journal 앱이나 solstone journal open 명령으로 받은 일회용 링크를 사용하세요. 내 저널이 있는 컴퓨터의 다른 계정에는 내 저널의 내용이 전혀 표시되지 않는 페이지가 보입니다.
 
@@ -3966,7 +3966,7 @@ journal.window.settings.visible.text.comma.separated.alternative.names.that.may 
 
 journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = 참석자 감지에 사용할 이메일 주소를 쉼표로 구분해 입력
 
-journal.window.settings.visible.text.confidential.processing.needs = 기밀 컴퓨팅에 필요한 설정
+journal.window.settings.visible.text.confidential.processing.needs = 기밀 컴퓨팅을 사용하는 데 필요한 항목:
 
 journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = 외부 기기 자료의 자동 동기화를 설정하세요.
 
@@ -3984,7 +3984,7 @@ journal.window.settings.visible.text.couldn.t.confirm.which.choice.is = 저장�
 
 journal.window.settings.visible.text.couldn.t.copy.select.the.text = 복사하지 못했습니다. 텍스트를 선택한 다음 복사하세요.
 
-journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = { $slot1 } 연결을 해제하지 못했습니다. 다시 시도하세요.
+journal.window.settings.visible.text.couldn.t.disconnect.granola.try.again = { $slot1 } 연결을 끊지 못했습니다. 다시 시도하세요.
 
 journal.window.settings.visible.text.couldn.t.load.devices.try.again = 기기를 불러오지 못했습니다. 다시 시도하세요.
 
@@ -4012,13 +4012,13 @@ journal.window.settings.visible.text.days = 일
 
 journal.window.settings.visible.text.deleting = 삭제 중…
 
-journal.window.settings.visible.text.derived.content = 파생 콘텐츠
+journal.window.settings.visible.text.derived.content = 원본에서 만든 내용
 
 journal.window.settings.visible.text.devices = 기기
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = 이미 페어링된 기기와 이미 연결된 에이전트는 접근 권한을 유지하므로, 다른 계정이 기기나 에이전트를 추가하지 않았는지 확인하세요.
 
-journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = 연결을 해제하면 새 회의가 들어오지 않습니다. 이미 내 저널에 있는 회의는 유지됩니다.
+journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = 연결을 끊으면 새 회의가 들어오지 않습니다. 이미 내 저널에 있는 회의는 유지됩니다.
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = 선택하거나 Enter 키를 눌러 편집
 
@@ -4038,7 +4038,7 @@ journal.window.settings.visible.text.errors = 오류
 
 journal.window.settings.visible.text.export = 내보내기
 
-journal.window.settings.visible.text.faces.photos.clear.body = 회의 녹음과 사진에서 내 저널이 찾은 모든 얼굴 데이터, 사람에게 선택한 프로필 사진, 얼굴에 대한 답변, 얼굴로 생성된 병합 제안이 휴지통의 사본까지 포함해 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
+journal.window.settings.visible.text.faces.photos.clear.body = 회의 녹음과 사진에서 내 저널이 찾은 모든 얼굴 데이터, 사람에게 선택한 프로필 사진, 얼굴에 대한 답변, 얼굴에서 나온 합치기 제안이 휴지통의 사본까지 포함해 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
 
 journal.window.settings.visible.text.faces.photos.clear.stays = 사람 목록과 이름, 녹음 파일, 사진은 그대로 유지됩니다. 이전에 만든 백업에는 얼굴 데이터가 남아 있을 수 있습니다.
 
@@ -4046,7 +4046,7 @@ journal.window.settings.visible.text.faces.photos.description = 내 저널이 �
 
 journal.window.settings.visible.text.faces.photos.how.agents = 내 저널에 연결한 에이전트는 사람의 프로필 사진을 받을 수 있으며, 제안된 사진은 제안됨 표시와 함께 전달됩니다. 에이전트별로 프로필 사진 전달을 끌 수 있습니다. 일부 패싯만 볼 수 있는 에이전트는 해당 패싯의 회의나 사진에서 나온 사진만 받습니다.
 
-journal.window.settings.visible.text.faces.photos.how.matching = 회의에서는 얼굴이 이름 옆에 있거나 해당 사람의 영상 타일에 혼자 있을 때만 사람과 연결합니다. 사진에서는 내 저널이 회의에서 이미 알고 있는 사람하고만 대조합니다. 사진 기능을 켜면 다른 사람이 내 순간 근처에서 찍어 저장하거나 공유한 사진도 가져올지 판단하기 위해 확인합니다. 직접 선택해야 해당 사람의 프로필 사진이 됩니다.
+journal.window.settings.visible.text.faces.photos.how.matching = 회의에서는 얼굴이 이름 옆에 있거나 해당 사람의 영상 타일에 혼자 있을 때만 사람과 연결합니다. 사진에서는 내 저널이 회의에서 이미 알고 있는 사람하고만 대조합니다. 사진 기능을 켜면 저장하거나 공유받은 사진 중 내 순간과 가까운 때에 다른 사람이 찍은 사진도 가져올지 판단하기 위해 확인합니다. 직접 선택해야 해당 사람의 프로필 사진이 됩니다.
 
 journal.window.settings.visible.text.faces.photos.how.pace = 과거 회의 녹음은 내 저널에 남아 있는 동안 백그라운드에서 조금씩 읽고, 사진은 들어오는 대로 확인합니다.
 
@@ -4070,7 +4070,7 @@ journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = �
 
 journal.window.settings.visible.text.failed.to.load.facets = 패싯을 불러오지 못했습니다.
 
-journal.window.settings.visible.text.from.now.on.after.each.recording = 지금부터는 각 녹음 파일 처리가 끝나면 내 저널이 원본 오디오를 완전히 삭제합니다. 내 말, 말한 시각, 화자 정보는 유지됩니다. 일부 말이 누락될 수 있으며 누락된 부분은 되살릴 수 없습니다.
+journal.window.settings.visible.text.from.now.on.after.each.recording = 지금부터는 각 녹음 파일 처리가 끝나면 내 저널이 원본 오디오를 영구 삭제합니다. 내 말, 말한 시각, 화자 정보는 유지됩니다. 일부 말이 누락될 수 있으며 누락된 부분은 되살릴 수 없습니다.
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = 영구 삭제되기 전 휴지통에서 기다리는 기간입니다. 이미 휴지통에 있는 항목의 날짜는 바뀌지 않습니다.
 
@@ -4094,7 +4094,7 @@ journal.window.settings.visible.text.leave.out.other.voices.is.on = "다른 사�
 
 journal.window.settings.visible.text.list.originals.for.removal.after.processing = 처리 후 원본을 제거 목록에 표시
 
-journal.window.settings.visible.text.lists.original.media.ready.for.removal = 보관 설정에 따라 제거할 준비가 된 원본 미디어를 표시합니다.
+journal.window.settings.visible.text.lists.original.media.ready.for.removal = 보존 설정에 따라 제거할 준비가 된 원본 미디어를 표시합니다.
 
 journal.window.settings.visible.text.loading = 불러오는 중…
 
@@ -4122,7 +4122,7 @@ journal.window.settings.visible.text.manage.what.ai.models.your.journal = 내 �
 
 journal.window.settings.visible.text.manually.clean.up.operational.logs.older = 지정한 일수보다 오래된 운영 로그를 미리 보고 영구 삭제합니다.
 
-journal.window.settings.visible.text.measuring.storage.use.you.can.edit = 저장 공간 사용량 측정 중… 진행 중에도 보관 설정을 편집할 수 있습니다.
+journal.window.settings.visible.text.measuring.storage.use.you.can.edit = 저장 공간 사용량 측정 중… 진행 중에도 보존 설정을 편집할 수 있습니다.
 
 journal.window.settings.visible.text.muted = 일시 중지됨
 
@@ -4130,7 +4130,7 @@ journal.window.settings.visible.text.network = 네트워크
 
 journal.window.settings.visible.text.newest.first = 최신순
 
-journal.window.settings.visible.text.no.actions.logged = 남은 작업 없음
+journal.window.settings.visible.text.no.actions.logged = 작업 기록 없음
 
 journal.window.settings.visible.text.no.activities.attached.yet = 아직 연결된 활동 없음
 
@@ -4160,7 +4160,7 @@ journal.window.settings.visible.text.no.speech.left.out.today = 오늘 제외된
 
 journal.window.settings.visible.text.nothing.new.to.add.to.the = 목록에 새로 추가할 항목이 없습니다.
 
-journal.window.settings.visible.text.nothing.on.this.computer.has.reached = 내 저널이 시작된 이후 이 컴퓨터에서 브라우저 없이 저널에 연결한 항목이 없습니다.
+journal.window.settings.visible.text.nothing.on.this.computer.has.reached = 내 저널이 시작된 이후 내 저널이 있는 컴퓨터에서 브라우저 없이 내 저널에 연결한 프로그램이 없습니다.
 
 journal.window.settings.visible.text.notifications = 알림
 
@@ -4172,13 +4172,13 @@ journal.window.settings.visible.text.optional = (선택 사항)
 
 journal.window.settings.visible.text.overview = 개요
 
-journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } 프로그램과 음성 모델은 저널에 기본 포함되어 내 저널이 있는{ $slot2 }{ $slot3 }컴퓨터의 프로세서에서 실행되므로 따로 설치할 필요가 없습니다. { $slot4 } 파일을 참고하세요.
+journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } 프로그램과 음성 인식 모델은 저널에 기본 포함되어 내 저널이 있는{ $slot2 }{ $slot3 }컴퓨터의 프로세서에서 실행되므로 따로 설치할 필요가 없습니다. { $slot4 } 파일을 참고하세요.
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 엔진은 mac에서 실행할 수 없습니다. 내 저널이 있는 컴퓨터에서 전사하려면{ $slot3 }{ $slot4 }"{ $slot2 } - 로컬 처리"를 선택하세요.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } 실행 파일은 저널에 기본 포함되어 있습니다. 실행하기 전에 내 저널이 { $slot3 }에서 이 저널의 제공자 캐시로 음성 모델({ $slot2 })을 가져옵니다. { $slot4 } 파일을 참고하세요. 다음 명령으로 설치:
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } 실행 파일은 저널에 기본 포함되어 있습니다. 실행하기 전에 내 저널이 { $slot3 }에서 이 저널의 제공자 캐시로 음성 인식 모델({ $slot2 })을 가져옵니다. { $slot4 } 파일을 참고하세요. 다음 명령으로 설치:
 
-journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } 모델은 이 기기에서 실행됩니다. 음성 모델이 앱에 기본 포함되어 있습니다.
+journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } 모델은 이 기기에서 실행됩니다. 음성 인식 모델이 앱에 기본 포함되어 있습니다.
 
 journal.window.settings.visible.text.personal.notes.covers.the.notes.you = 개인 메모에는 직접 소유한 메모와 공유받은 메모가 포함됩니다. { $slot1 } 환경에서는 관리자가 먼저 API 접근을 허용해야 할 수 있습니다.
 
@@ -4220,7 +4220,7 @@ journal.window.settings.visible.text.speech.to.text.backend.and.processing = 음
 
 journal.window.settings.visible.text.speech.to.text.engine.to.use = 음성을 텍스트로 바꾸는 엔진
 
-journal.window.settings.visible.text.storage.use.couldn.t.be.measured = 저장 공간 사용량을 측정하지 못했습니다. 보관 설정은 계속 사용할 수 있습니다.{ $slot1 }
+journal.window.settings.visible.text.storage.use.couldn.t.be.measured = 저장 공간 사용량을 측정하지 못했습니다. 보존 설정은 계속 사용할 수 있습니다.{ $slot1 }
 
 journal.window.settings.visible.text.sync.and.import.plaud.material.every = 매시간 { $slot1 } 녹음 파일 동기화
 
@@ -4234,25 +4234,25 @@ journal.window.settings.visible.text.the.words.are.saved.but.the = 말한 내용
 
 journal.window.settings.visible.text.these.programs.reached.your.journal.without = 내 저널이 시작된 이후 다음 프로그램들이 브라우저 없이 저널에 연결했으며, 업데이트하기 전까지 작동하지 않습니다:
 
-journal.window.settings.visible.text.things.you.delete.wait.here.until = 삭제한 항목은 옆에 표시된 날짜까지 여기에 머문 뒤 영구 삭제됩니다. 복구하면 내 저널로 돌아갑니다.
+journal.window.settings.visible.text.things.you.delete.wait.here.until = 삭제한 항목은 옆에 표시된 날짜까지 여기에 머문 뒤 영구 삭제됩니다. 복원하면 내 저널로 돌아갑니다.
 
-journal.window.settings.visible.text.thinking = 생각 중
+journal.window.settings.visible.text.thinking = 생각
 
 journal.window.settings.visible.text.this.computer = 저널 컴퓨터
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = 회의 녹음에서 내 저널이 찾은 모든 얼굴, 사람에게 선택한 프로필 사진, 얼굴에 대한 답변, 얼굴로 생성된 병합 제안이 휴지통의 사본까지 포함해 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
+journal.window.settings.visible.text.this.erases.every.face.your.journal = 회의 녹음에서 내 저널이 찾은 모든 얼굴, 사람에게 선택한 프로필 사진, 얼굴에 대한 답변, 얼굴에서 나온 합치기 제안이 휴지통의 사본까지 포함해 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 오디오가 내 저널에 들어온 뒤 실행됩니다. 녹음 파일 처리가 끝나면 내 목소리가 담긴 부분을 포함해 원본 오디오가 삭제됩니다. 이 기능을 켜기 전에 처리된 오디오와 기존 백업은 바뀌지 않습니다. 처리 전에 만든 백업에는 원본 오디오가 남아 있을 수 있습니다.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = 이 설정을 읽지 못했습니다. 잠시 후 다시 시도하세요.
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = 얼굴 데이터를 완전히 영구 삭제하려면 먼저 이 기능을 끈 다음 "얼굴 데이터 영구 삭제"를 선택하세요.
+journal.window.settings.visible.text.to.erase.the.face.data.your = 얼굴 데이터를 영구 삭제하려면 먼저 이 기능을 끈 다음 "얼굴 데이터 영구 삭제"를 선택하세요.
 
 journal.window.settings.visible.text.try.again = 다시 시도
 
 journal.window.settings.visible.text.turn.this.on.if.you.want = 내 저널에 원본의 로컬 사본을 두려면 켜세요.
 
-journal.window.settings.visible.text.turning.this.off.stops.new.reading = 끄면 새로운 읽기가 중단됩니다.
+journal.window.settings.visible.text.turning.this.off.stops.new.reading = 끄면 더 이상 새로 읽지 않습니다.
 
 journal.window.settings.visible.text.unavailable = 사용할 수 없음
 
@@ -4268,7 +4268,7 @@ journal.window.settings.visible.text.what.happens.to.the.audio = 오디오 처�
 
 journal.window.settings.visible.text.what.the.solstone.app.reads.from = solstone 앱이 화면에서 읽는 내용, 읽는 수준, 내 저널에 들어오는 항목.
 
-journal.window.settings.visible.text.when.no.speech.is.found.in = 오디오에서 음성이 감지되지 않을 때, 원본 미디어 설정(스트림별 재정의 포함)과 관계없이 처리 후 보관할지 제거 목록에 표시할지 정합니다. 직접 허락하기 전에는 아무것도 삭제되지 않습니다.
+journal.window.settings.visible.text.when.no.speech.is.found.in = 오디오에서 음성이 감지되지 않을 때, 원본 미디어 설정(스트림별 개별 설정 포함)과 관계없이 처리 후 보관할지 제거 목록에 표시할지 정합니다. 직접 허락하기 전에는 아무것도 삭제되지 않습니다.
 
 journal.window.settings.visible.text.whether.other.accounts.and.programs.on = 내 저널이 있는 컴퓨터의 다른 계정과 프로그램이 별도 링크 없이 내 저널을 열 수 있는지 여부입니다.
 
@@ -4278,19 +4278,19 @@ journal.window.settings.visible.text.you.can.change.all.of.these.later = 이 항
 
 journal.window.settings.visible.text.you.can.change.both.later = 두 항목 모두 나중에 변경할 수 있습니다.
 
-journal.window.settings.visible.text.your.browser.your.programs.and.the = 브라우저, 프로그램, 연결된 에이전트는 계속 작동합니다. 서비스, 다른 계정 또는 WSL 안에서 실행되는 프로그램은 내 저널에 연결할 수 없습니다.
+journal.window.settings.visible.text.your.browser.your.programs.and.the = 브라우저, 프로그램, 연결된 에이전트는 계속 작동합니다. 서비스로, 다른 계정으로, 또는 WSL 안에서 실행되는 프로그램은 내 저널에 연결할 수 없습니다.
 
 journal.window.settings.visible.text.your.choice.could.not.be.saved = 선택을 저장하지 못했습니다. 다시 시도하세요.
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = 법적 성명 또는 공식 이름
 
-journal.window.settings.visible.text.your.granola.meetings.come.into.your = { $slot1 } 회의가 녹취록, 메모와 함께 열린 시각에 맞춰 내 저널로 들어옵니다. 새 회의와 수정된 회의는 1시간 이내에 반영됩니다.
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = { $slot1 } 회의가 열린 시각에 맞춰 전사문, 메모와 함께 내 저널로 들어옵니다. 새 회의와 수정된 회의는 1시간 이내에 반영됩니다.
 
 journal.window.settings.visible.text.your.identity.information.used.in.ai = 요약, 메모, 전사에 사용되는 신원 정보.
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = 내 저널이 키를 보관하며 { $slot1 }에서 메모를 읽는 데에만 사용합니다.
 
-journal.window.settings.visible.text.your.journal.looks.for.faces.in = 내 저널이 회의 녹음에서 얼굴을 찾아 등장인물의 프로필 사진을 제안합니다. 사진은 직접 선택하거나 선택하지 않을 수 있습니다.
+journal.window.settings.visible.text.your.journal.looks.for.faces.in = 내 저널이 회의 녹음에서 얼굴을 찾아 회의에 나온 사람의 프로필 사진을 제안합니다. 사진은 직접 선택하거나 선택하지 않을 수 있습니다.
 
 journal.window.settings.visible.text.your.meetings.stay.in.your.journal = 회의는 내 저널에 남으며 같은 항목이 두 번 들어오지 않습니다.
 
@@ -4334,7 +4334,7 @@ journal.window.settings.vision.category.one = 카테고리{ $slot1 }{ $count }�
 
 journal.window.settings.vision.category.reset = { $slot1 }{ $label }{ $slot2 }설정을 기본값으로 재설정
 
-journal.window.settings.vision.detail.categories.must.be.an.object = categories는 객체여야 합니다
+journal.window.settings.vision.detail.categories.must.be.an.object = categories 값은 객체여야 합니다
 
 journal.window.settings.vision.detail.category.config.must.be.an.object = 카테고리 설정은 객체여야 합니다
 
@@ -4344,10 +4344,10 @@ journal.window.settings.vision.detail.extraction = { $slot1 }{ $name }{ $slot2 }
 
 journal.window.settings.vision.detail.importance = { $slot1 }{ $name }의 중요도가 올바르지 않습니다:{ $slot2 }{ $importance }. 다음 중 하나여야 합니다: { $slot3 }
 
-journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions는 5 이상 100 이하의 정수여야 합니다
+journal.window.settings.vision.detail.max.extractions.must.be.an.integer = max_extractions 값은 5 이상 100 이하의 정수여야 합니다
 
 journal.window.settings.vision.detail.redact.may.contain.at.most.rules = 규칙은 최대 50개까지 추가할 수 있습니다
 
-journal.window.settings.vision.detail.redact.must.be.a.list.of = redact는 문자열 목록이어야 합니다
+journal.window.settings.vision.detail.redact.must.be.a.list.of = redact 값은 문자열 목록이어야 합니다
 
 journal.window.settings.vision.detail.unknown.category = 알 수 없는 카테고리:{ $slot1 }{ $name }
