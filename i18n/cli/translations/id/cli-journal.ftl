@@ -2068,7 +2068,7 @@ journal.cli.journal.indexer.hidden.days = tidak dapat menentukan hari data tubuh
 
 journal.cli.journal.indexer.hidden.trash = tidak dapat menentukan apa yang sedang dibuat ulang jurnal: { $error }
 
-journal.cli.journal.indexer.hidden.week = tidak dapat menentukan apa yang tidak disertakan dari halaman minggu ini: { $path } tidak dapat dibaca
+journal.cli.journal.indexer.hidden.week = tidak dapat menentukan apa yang tidak disertakan dari halaman minggu tersebut: { $path } tidak dapat dibaca
 
 journal.cli.journal.indexer.hidden.weeks = tidak dapat menentukan apa yang tidak disertakan dari halaman mingguan: { $path } tidak dapat dibaca
 

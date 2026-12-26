@@ -1564,6 +1564,10 @@ journal.window.search.response.segment.several.streams = lebih dari satu segmen 
 
 journal.window.search.response.stream.misplaced = { $slot1 } memerlukan { $slot2 } dan tidak dapat digabungkan dengan { $slot3 }
 
+journal.window.search.status.changed = pencarian ini untuk "{ $query }". Anda sudah mengubahnya sejak itu, jadi cari lagi.
+
+journal.window.search.status.changed.no.words = Anda sudah mengubah pencarian ini sejak dijalankan, jadi cari lagi.
+
 journal.window.search.status.details = detail
 
 journal.window.search.status.empty.query = ketik kata atau frasa untuk mencari di jurnal Anda.
@@ -1679,6 +1683,8 @@ journal.window.transcripts.analysis.state.pending = menunggu
 journal.window.transcripts.analysis.state.purged = file asli tidak tersedia
 
 journal.window.transcripts.analyzing.label.label.analyzing = menganalisis…
+
+journal.window.transcripts.attachment.sender = dari { $sender }
 
 journal.window.transcripts.audio.warning.capture = audio mungkin tidak lengkap untuk segmen ini.{ $slot1 }{ $stage }:{ $slot2 }{ $domain }{ $slot3 }({ $code })
 
@@ -3207,6 +3213,8 @@ journal.window.transcripts.state.empty.screen.desc = jurnal Anda memeriksa media
 
 journal.window.transcripts.state.failed.final.audio.desc = file audio rusak, jadi mencoba lagi tidak akan berhasil.
 
+journal.window.transcripts.state.failed.final.audio.part = sebagian audio rekaman ini tidak dapat diubah menjadi teks. jurnal Anda tidak akan mencoba lagi.
+
 journal.window.transcripts.state.failed.final.exhausted.desc = segmen ini tidak dapat diproses setelah beberapa kali percobaan.
 
 journal.window.transcripts.state.failed.final.no.audio.stream.desc = file ini tidak memiliki trek audio, jadi mencoba lagi tidak akan berhasil.
@@ -3214,6 +3222,8 @@ journal.window.transcripts.state.failed.final.no.audio.stream.desc = file ini ti
 journal.window.transcripts.state.failed.final.other.desc = file ini rusak, jadi mencoba lagi tidak akan berhasil.
 
 journal.window.transcripts.state.failed.final.screen.desc = file media layar rusak, jadi mencoba lagi tidak akan berhasil.
+
+journal.window.transcripts.state.failed.final.screen.part = sebagian dari yang ada di layar dalam rekaman ini tidak dapat dideskripsikan. jurnal Anda tidak akan mencoba lagi.
 
 journal.window.transcripts.status.text.hide.location.segments = sembunyikan segmen lokasi
 
@@ -3599,5 +3609,3 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = foto dan penekanan tombol
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = segmen ini hanya menyimpan lokasi.
-
-journal.window.transcripts.attachment.sender = dari { $sender }

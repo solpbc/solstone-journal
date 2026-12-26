@@ -598,6 +598,8 @@ journal.window.health.button.label.previous = sebelumnya
 
 journal.window.health.button.label.try.again = coba lagi
 
+journal.window.health.capture.audio.quiet = sepi
+
 journal.window.health.capture.audio.sounds = { $quantity ->
    *[other] { $count } suara terdeteksi
 }
@@ -1248,7 +1250,7 @@ journal.window.health.label.view.queued.work = lihat pekerjaan dalam antrean
 
 journal.window.health.label.view.set.aside = lihat item yang disisihkan
 
-journal.window.health.link.label.get.help = dapatkan bantuan →
+journal.window.health.link.label.get.help = minta bantuan →
 
 journal.window.health.link.label.manage.backup = kelola cadangan →
 
@@ -3870,5 +3872,3 @@ journal.window.view.year.keywords = tahun, kalender, tempat, orang, nama, minggu
 journal.window.view.year.label = tahun
 
 journal.window.view.year.source = dihitung dari yang disimpan jurnal Anda
-
-journal.window.health.capture.audio.quiet = sepi

@@ -938,7 +938,7 @@ journal.window.settings.facet.mute = jeda
 
 journal.window.settings.facet.mute.name = jeda{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = menjaga riwayat dan catatan sebelumnya tetap utuh, berhenti menempatkan momen baru di faset ini, dan menyembunyikannya dari tampilan default serta petunjuk.
+journal.window.settings.facet.mute.scope.note = jika Anda menjeda faset ini, momen baru tidak lagi ditempatkan di sini, dan faset ini tidak lagi muncul di tampilan default serta petunjuk. momen dan catatan Anda sebelumnya tetap ada.
 
 journal.window.settings.facet.mute.toast = "{ $facet }" dijeda. riwayat dan catatan sebelumnya tetap ada, dan momen baru tidak akan ditempatkan di sini.
 

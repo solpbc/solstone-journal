@@ -3751,6 +3751,10 @@ journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
    *[other] { $count } transkrip yang dibuat sebelum "jangan sertakan suara lain" aktif dipertahankan: nonaktifkan opsi tersebut untuk memproses ulang transkrip itu
 }
 
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+   *[other] { $count } file output yang tidak akan dibuat lagi oleh proses ini dipertahankan
+}
+
 journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
    *[other] { $count } file output yang dibuat saat "jangan sertakan suara lain" aktif dipertahankan: file tersebut tidak diproses ulang
 }

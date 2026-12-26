@@ -742,6 +742,10 @@ journal.window.facets.activities.history.undo.receipt.body = edit diurungkan.
 
 journal.window.facets.activities.history.undo.subline = juga mengurungkan perubahan pada aktivitas yang tumpang tindih.
 
+journal.window.facets.activities.journal.now = di jurnal sekarang tertulis: { $text }
+
+journal.window.facets.activities.left.words = yang Anda ketik
+
 journal.window.facets.activities.line.correction.help = jawaban Anda hanya berlaku untuk baris yang Anda centang, bukan suara pembicara. untuk mengajarkan jurnal Anda mengenali suara, atau merapikan suara yang dikenalnya, buka { $speakers_start }pembicara{ $speakers_end }.
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
@@ -753,6 +757,16 @@ journal.window.facets.activities.line.play.time = putar baris pada { $time }
 journal.window.facets.activities.line.question.selected = { $quantity ->
     *[other] siapa yang mengucapkan { $count } baris yang Anda centang?
 }
+
+journal.window.facets.activities.linked.day = lihat hari itu
+
+journal.window.facets.activities.linked.missing = tidak dapat menemukan aktivitas ini pada tanggal ini. aktivitas tersebut mungkin sudah berubah.
+
+journal.window.facets.activities.linked.reason.facet = aktivitas ini ada di { $facet }, bukan di faset yang sedang Anda lihat
+
+journal.window.facets.activities.linked.reason.muted = aktivitas ini ada di { $facet }, faset yang Anda jeda
+
+journal.window.facets.activities.look.empty = tidak ada hal lain yang tertulis tentang aktivitas ini.
 
 journal.window.facets.activities.media.action.move = pindahkan ke…
 
@@ -1190,7 +1204,13 @@ journal.window.facets.curation.facet.create.scope = sebagian jurnal Anda kurang 
 
 journal.window.facets.curation.facet.dismissed.receipt = saran "{ $facet_name }" ditutup. faset ini tidak akan disarankan lagi.
 
+journal.window.facets.curation.gone = saran ini sudah dijawab, atau tidak lagi diajukan.
+
+journal.window.facets.curation.gone.typed = yang sudah Anda ketik di sini: { $text }
+
 journal.window.facets.curation.list.items = { $preceding_items } dan { $last_item }
+
+journal.window.facets.curation.look.person = tentang { $person_name }
 
 journal.window.facets.curation.pair.combined.receipt = digabungkan menjadi satu suara.
 
@@ -2322,6 +2342,8 @@ journal.window.facets.experiences.sheet.act.stays = tetap di jurnal Anda
 
 journal.window.facets.experiences.sheet.action.retry = coba lagi
 
+journal.window.facets.experiences.sheet.changed.meanwhile = pengalaman ini berubah saat Anda menautkan seseorang. bagian yang baru atau yang kata-katanya diubah awalnya tidak dicentang. judul dan ringkasan selalu dikirim, jadi baca lagi keduanya.
+
 journal.window.facets.experiences.sheet.custody = data dikirim dari jurnal Anda ke akun Atmosphere Anda, ke ruang untuk orang-orang yang Anda izinkan masuk. sol pbc tidak pernah melihatnya.
 
 journal.window.facets.experiences.sheet.custody.hosts = ruang tidak dienkripsi ujung ke ujung. siapa pun yang menjalankan host akun Atmosphere Anda, serta host orang-orang yang Anda ajak berbagi, dapat membaca apa yang disimpan di sana, seperti mereka dapat membaca postingan Anda.
@@ -2630,6 +2652,8 @@ journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.ma
 
 journal.window.shared.change.not.saved = tindakan itu tidak terkirim. lakukan lagi setelah jurnal Anda terhubung.
 
+journal.window.shared.change.page.over = tindakan itu tidak terkirim, dan halaman ini tidak dapat menyimpan apa pun lagi. salin apa pun yang ingin Anda simpan, lalu buka lagi halaman ini.
+
 journal.window.shared.console.link.message.count = { $quantity ->
     *[other] pesan sistem ({ $count })
 }
@@ -2716,15 +2740,35 @@ journal.window.shared.date.format.months.since.oct = Okt
 
 journal.window.shared.date.format.months.since.sep = Sep
 
+journal.window.shared.date.format.source.agent = agen Anda
+
 journal.window.shared.date.format.source.browser = browser Anda
 
+journal.window.shared.date.format.source.computer = komputer Anda
+
+journal.window.shared.date.format.source.device = perangkat Anda
+
+journal.window.shared.date.format.source.ipad = ipad Anda
+
+journal.window.shared.date.format.source.iphone = iphone Anda
+
+journal.window.shared.date.format.source.mac = mac Anda
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = catatan Obsidian
+
 journal.window.shared.date.format.source.phone = ponsel Anda
+
+journal.window.shared.date.format.source.tablet = tablet Anda
 
 journal.window.shared.date.format.source.terminal = terminal Anda
 
 journal.window.shared.date.format.source.unknown = sumber tidak diketahui
 
 journal.window.shared.date.format.source.watch = jam tangan Anda
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
 
 journal.window.shared.date.format.time.unavailable = waktu tidak tersedia
 
@@ -2944,7 +2988,15 @@ journal.window.shared.import.item.source.pdf = PDF
 
 journal.window.shared.import.item.text.unavailable = teks tidak tersedia
 
+journal.window.shared.leave.action = tinggalkan halaman
+
+journal.window.shared.leave.page.question = membuka tampilan ini akan memuat ulang halaman, dan apa yang belum Anda selesaikan akan hilang. tetap buka?
+
+journal.window.shared.leave.question = jika Anda meninggalkan halaman ini sekarang, apa yang belum Anda selesaikan akan hilang. tetap tinggalkan halaman ini?
+
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.look.person.empty = jurnal Anda tidak memiliki detail tentang { $person_name }, atau nama itu sudah digabungkan atau dihapus.
 
 journal.window.shared.mount.workspace.button.label.try.again = coba lagi
 
@@ -2971,6 +3023,10 @@ journal.window.shared.report.error.journal.version = jurnal{ $slot1 }{ $version 
 journal.window.shared.report.error.status.text.your.versions = versi Anda
 
 journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = tidak ada yang keluar dari jurnal ini sampai Anda mengirim formulir di situs web dukungan.
+
+journal.window.shared.return.label = kembali ke tampilan { $view }
+
+journal.window.shared.return.position = { $position } dari { $total }
 
 journal.window.shared.shell.boot.accessible.name.about = tentang
 
@@ -3211,6 +3267,10 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = perbarui jurnal Anda secara otomatis?
 
 journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = apa yang ditambahkannya tidak sampai ke jurnal Anda.
+
+journal.window.shared.typed.discard = buang yang Anda ketik
+
+journal.window.shared.typed.unsaved = teks ini Anda ketik di sini dan tidak tersimpan: { $text }
 
 journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ada perangkat yang belum menambahkan apa pun baru-baru ini
 

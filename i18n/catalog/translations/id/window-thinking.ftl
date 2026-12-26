@@ -210,6 +210,8 @@ journal.window.more.agents.count = { $quantity ->
 
 journal.window.more.coverage.since = sejak{ $slot1 }{ $date }
 
+journal.window.more.dock.pins = bilah bawah menampilkan dua tampilan pertama yang disematkan.
+
 journal.window.more.entities.count = { $quantity ->
        *[other] { $count } disimpan
     }
@@ -313,6 +315,10 @@ journal.window.more.tiles.state.updates = { $quantity ->
     }
 
 journal.window.more.tooltip.always.in.the.side.rail = selalu di bilah samping
+
+journal.window.more.unfinished.heading = lanjutkan dari tempat Anda berhenti
+
+journal.window.more.unfinished.position = { $at } dari { $of }
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = tidak dapat menyimpannya. coba lagi.
 
@@ -490,6 +496,8 @@ journal.window.speakers.copy.discovery.error = tidak dapat mencari suara tanpa n
 
 journal.window.speakers.copy.exit.not.person = bukan orang
 
+journal.window.speakers.copy.exit.off.list = keluarkan suara ini dari daftar
+
 journal.window.speakers.copy.filter.by.prefix = memfilter berdasarkan:
 
 journal.window.speakers.copy.filter.no.segments.today = tidak ada segmen yang diatribusikan ke pembicara ini hari ini
@@ -514,6 +522,9 @@ journal.window.speakers.copy.load.error = tidak dapat memuat suara ini. coba lag
 
 journal.window.speakers.copy.near.match.band = sudah ada di jurnal Anda?
 
+journal.window.speakers.copy.not.person.off.list.done = baik, bukan orang. suara ini sudah dikeluarkan dari daftar, dan akan kembali jika muncul jauh lebih sering.
+
+journal.window.speakers.copy.off.list.done = suara ini sudah dikeluarkan dari daftar, dan akan kembali jika muncul jauh lebih sering.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = terakhir di jurnal Anda
 
@@ -773,6 +784,8 @@ journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
        *[other] suara tanpa nama di seluruh jurnal Anda ({ $count })
     }
 
+journal.window.speakers.day.up = kembali ke halaman pembicara
+
 journal.window.speakers.disclosure.label.why.not.yet = mengapa belum?
 
 journal.window.speakers.discovery.invalid.embeddings = beberapa sampel suara dilewati karena tidak dapat dipakai.
@@ -914,6 +927,8 @@ journal.window.speakers.known.count.sample.other = { $count }{ $slot1 }sampel
 journal.window.speakers.known.count.segment.one = { $count }{ $slot1 }segmen
 
 journal.window.speakers.known.count.segment.other = { $count }{ $slot1 }segmen
+
+journal.window.speakers.known.fix.lines = perbaiki siapa yang mengatakan apa
 
 journal.window.speakers.known.inactive = tidak digunakan untuk pencocokan suara
 
@@ -1387,7 +1402,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = tabel aktiv
 
 journal.window.stats.accessible.name.selected.token.day = tanggal token yang dipilih
 
-journal.window.stats.activities.accessible = grafik batang aktivitas yang menampilkan jumlah aktivitas selama 30 hari terakhir
+journal.window.stats.activities.accessible = jumlah aktivitas menurut jenis untuk 30 hari terakhir yang memiliki aktivitas
 
 journal.window.stats.activities.empty = belum ada data aktivitas
 
@@ -1513,7 +1528,7 @@ journal.window.stats.empty.processing.link = { $heading_start }belum ada statist
 
 journal.window.stats.empty.processing.status.link = { $heading_start }belum ada statistik. { $heading_end }periksa pemrosesan di { $health_start }status{ $health_end }.
 
-journal.window.stats.facets.accessible = grafik batang faset yang menampilkan distribusi faset selama 30 hari terakhir
+journal.window.stats.facets.accessible = jumlah aktivitas menurut faset untuk 30 hari terakhir yang memiliki aktivitas
 
 journal.window.stats.facets.empty = belum ada data faset
 
@@ -1591,7 +1606,7 @@ journal.window.stats.section.heading.activities = aktivitas
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = peta panas aktivitas (sejak jurnal Anda dimulai)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = jam audio dan layar di jurnal Anda, per hari
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = jam audio dan layar per hari, keduanya dihitung saat tumpang tindih
 
 journal.window.stats.section.heading.facets = faset
 
@@ -1681,7 +1696,7 @@ journal.window.stats.visible.text.since.your.journal.began = sejak jurnal Anda d
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = grafik menampilkan ringkasan harian. angka total untuk hari yang dipilih mencakup entri terbaru, sehingga untuk sementara dapat berbeda dari grafik.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = 30 hari terakhir, dibagi dua cara: berdasarkan faset di bawah, lalu berdasarkan aktivitas.
+journal.window.stats.visible.text.the.last.days.split.two.ways = jumlah aktivitas untuk 30 hari terakhir yang memiliki aktivitas, menurut faset lalu menurut jenis
 
 journal.window.thinking.accessible.name.provider = penyedia
 
@@ -2577,9 +2592,9 @@ journal.window.thinking.local.hardware.gpu.required = komputer jurnal Anda belum
 
 journal.window.thinking.local.install.button.sized = instal model lokal ({ $size })
 
-journal.window.thinking.local.install.note.sized = sekitar { $size } akan diunduh ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
+journal.window.thinking.local.install.note.sized = sekitar { $size } akan diunduh ke komputer jurnal Anda. pemikiran tidak otomatis beralih ke model ini, dan model ini tidak dapat dihapus dari dalam jurnal Anda.
 
-journal.window.thinking.local.install.note.unsized = model lokal akan diunduh ke komputer jurnal Anda. tindakan ini tidak mengaktifkan pemikiran dengan sendirinya, dan model tersebut tidak dapat dihapus dari dalam jurnal Anda.
+journal.window.thinking.local.install.note.unsized = model lokal akan diunduh ke komputer jurnal Anda. pemikiran tidak otomatis beralih ke model ini, dan model ini tidak dapat dihapus dari dalam jurnal Anda.
 
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link } atau gunakan { $own_model_button }
 

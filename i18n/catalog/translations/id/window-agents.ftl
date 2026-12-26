@@ -3459,6 +3459,8 @@ journal.window.items.screenshot.untitled = tangkapan layar
 
 journal.window.items.show.more = tampilkan lebih banyak ({ $remaining } tersisa)
 
+journal.window.items.show.newer = tampilkan yang lebih baru ({ $remaining } tersisa)
+
 journal.window.items.source.email = email
 
 journal.window.items.source.import = impor

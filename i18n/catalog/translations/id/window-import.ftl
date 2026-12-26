@@ -1840,6 +1840,8 @@ journal.window.import.label.source.oura = { $slot1 }
 
 journal.window.import.label.source.plaud = { $slot1 }
 
+journal.window.import.leave.file.question = file yang Anda pilih belum diimpor. jika Anda meninggalkan halaman ini sekarang, Anda perlu memilihnya lagi. tetap tinggalkan halaman ini?
+
 journal.window.import.link.label.back.to.imports = ← kembali ke impor
 
 journal.window.import.link.label.back.to.sources = ← kembali ke sumber
