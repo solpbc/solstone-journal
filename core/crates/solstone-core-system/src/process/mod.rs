@@ -113,8 +113,8 @@ pub use platform::{
     windows_launch_path_preparation_receipt_for_test,
 };
 pub use restart::{
-    EXIT_EMPTY, EXIT_TEMPFAIL, RestartPolicy, STRUGGLING_THRESHOLD, TEMPFAIL_DELAY, describe_exit,
-    exit_status_for_code,
+    EXIT_EMPTY, EXIT_TEMPFAIL, HEALTHY_UPTIME_THRESHOLD, RestartPolicy, STRUGGLING_THRESHOLD,
+    TEMPFAIL_DELAY, describe_exit, exit_status_for_code,
 };
 
 /// Match Python `Popen.returncode`: normal exits are non-negative and signals

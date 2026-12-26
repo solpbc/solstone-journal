@@ -343,7 +343,7 @@ mod tests {
     use solstone_core_callosum::{CallosumSocketConnection, CallosumSocketServer};
     use solstone_core_system::cap::DefaultCapResolver;
     use solstone_core_system::lifecycle::{
-        ShutdownDisposition, ShutdownPhase, ShutdownRegime, shutdown,
+        HostedServiceKind, ShutdownDisposition, ShutdownPhase, ShutdownRegime, shutdown,
     };
     use solstone_core_system::process::{ManagedProcess, SpawnOptions, TerminationError};
     use solstone_core_system::provider_runtime::WedgeState;
@@ -351,7 +351,7 @@ mod tests {
     use tempfile::TempDir;
 
     use super::super::runtime::{
-        AppService, DailyState, FlushState, ManagedAppProcess, SupervisorState, SupervisorTiming,
+        DailyState, FlushState, ManagedAppProcess, SupervisorState, SupervisorTiming,
     };
     use super::super::test_support::stopped_providers;
     use super::{BoundedShutdownDiagnosticSink, SupervisorShutdownDriver};
@@ -415,7 +415,7 @@ mod tests {
     }
 
     async fn fixture(
-        services: &[AppService],
+        services: &[HostedServiceKind],
         diagnostic_sink: Arc<dyn BoundedShutdownDiagnosticSink>,
     ) -> Fixture {
         let journal = TempDir::new().expect("temporary journal");
@@ -516,7 +516,7 @@ mod tests {
         result.expect("bounded shutdown must not panic")
     }
 
-    fn expected_message(service: AppService) -> String {
+    fn expected_message(service: HostedServiceKind) -> String {
         format!(
             "supervisor: failed to terminate {} during bounded shutdown: {}",
             service.as_str(),
@@ -552,21 +552,24 @@ mod tests {
     async fn bounded_shutdown_ignores_failed_diagnostic_write_and_preserves_report() {
         let sink = Arc::new(RecordingSink::failed());
         let diagnostic_sink: Arc<dyn BoundedShutdownDiagnosticSink> = sink.clone();
-        let report = run_shutdown(fixture(&[AppService::Spl], diagnostic_sink).await);
+        let report = run_shutdown(fixture(&[HostedServiceKind::Spl], diagnostic_sink).await);
 
         assert_eq!(
             sink.events(),
-            vec![("spl".to_owned(), expected_message(AppService::Spl))]
+            vec![("spl".to_owned(), expected_message(HostedServiceKind::Spl))]
         );
         assert_forced_stop_children(&report);
     }
 
     #[tokio::test(flavor = "multi_thread")]
     async fn bounded_shutdown_emits_each_failure_when_diagnostics_succeed_or_fail() {
-        let services = [AppService::Cortex, AppService::Spl];
+        let services = [HostedServiceKind::Cortex, HostedServiceKind::Spl];
         let expected_events = vec![
-            ("spl".to_owned(), expected_message(AppService::Spl)),
-            ("cortex".to_owned(), expected_message(AppService::Cortex)),
+            ("spl".to_owned(), expected_message(HostedServiceKind::Spl)),
+            (
+                "cortex".to_owned(),
+                expected_message(HostedServiceKind::Cortex),
+            ),
         ];
 
         let usable_sink = Arc::new(RecordingSink::default());

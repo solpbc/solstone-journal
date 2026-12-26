@@ -986,9 +986,7 @@ impl ParentLossLedger {
                 .iter()
                 .copied()
                 .filter(|service| {
-                    self.generation_path(active.generation)
-                        .join("witness")
-                        .join(format!("{}.json", service_filename(*service)))
+                    super::parent_loss_admission::witness_path(self, active.generation, *service)
                         .is_file()
                 })
                 .collect();
@@ -1123,17 +1121,6 @@ fn sort_json_value(value: &mut serde_json::Value) {
 pub(crate) fn digest_bytes(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     format!("{digest:x}")
-}
-
-fn service_filename(service: HostedServiceKind) -> &'static str {
-    match service {
-        HostedServiceKind::Convey => "convey",
-        HostedServiceKind::Sense => "sense",
-        HostedServiceKind::Cortex => "cortex",
-        HostedServiceKind::Spl => "spl",
-        HostedServiceKind::Mcp => "mcp",
-        HostedServiceKind::McpLocalDoor => "mcp_local_door",
-    }
 }
 
 #[cfg(test)]
@@ -1438,10 +1425,12 @@ mod tests {
     #[test]
     fn completed_reader_requires_the_full_witness_set() {
         let directory = TempDir::new().expect("temporary root");
-        let (ledger, active, coordinator) = ready_generation(
-            &directory,
-            [HostedServiceKind::Convey, HostedServiceKind::Sense],
-        );
+        let expected = [
+            HostedServiceKind::Convey,
+            HostedServiceKind::Sense,
+            HostedServiceKind::McpLocalDoor,
+        ];
+        let (ledger, active, coordinator) = ready_generation(&directory, expected);
         write_terminal(
             &ledger,
             &active,
@@ -1473,15 +1462,25 @@ mod tests {
             read_parent_loss_outcome(directory.path()).expect("partial witness read"),
             ParentLossReaderOutcome::PartialWitnessSet {
                 generation: active.generation,
-                expected: vec![HostedServiceKind::Convey, HostedServiceKind::Sense],
+                expected: expected.to_vec(),
                 found: vec![HostedServiceKind::Convey],
             }
         );
-        write_parent_loss_service_witness(
-            directory.path(),
-            &witness(active.generation, HostedServiceKind::Sense),
-        )
-        .expect("second witness");
+        for service in [HostedServiceKind::Sense, HostedServiceKind::McpLocalDoor] {
+            write_parent_loss_service_witness(
+                directory.path(),
+                &witness(active.generation, service),
+            )
+            .expect("remaining witness");
+        }
+        assert!(
+            directory
+                .path()
+                .join("health/parent-loss/generations")
+                .join(active.generation.to_string())
+                .join("witness/mcp_local_door.json")
+                .is_file()
+        );
         assert!(matches!(
             read_parent_loss_outcome(directory.path()).expect("complete witness read"),
             ParentLossReaderOutcome::Completed { .. }

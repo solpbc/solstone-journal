@@ -77,6 +77,30 @@ pub enum HostedServiceKind {
     McpLocalDoor,
 }
 
+impl HostedServiceKind {
+    /// Every hosted app service the supervisor can own, in canonical startup order.
+    pub const ALL: [Self; 6] = [
+        Self::Convey,
+        Self::Sense,
+        Self::Cortex,
+        Self::Spl,
+        Self::Mcp,
+        Self::McpLocalDoor,
+    ];
+
+    /// Canonical wire, filename, and diagnostic name for this hosted service.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Convey => "convey",
+            Self::Sense => "sense",
+            Self::Cortex => "cortex",
+            Self::Spl => "spl",
+            Self::Mcp => "mcp",
+            Self::McpLocalDoor => "mcp_local_door",
+        }
+    }
+}
+
 #[cfg(unix)]
 pub(crate) use parent_loss_admission::discharge_replaced_service_roots;
 #[cfg(unix)]
@@ -89,7 +113,7 @@ pub use parent_loss_admission::{
     acknowledge_parent_loss_admission, discharge, discharge_holding_lock,
     generate_helper_launch_id, hosted_child_launch_provenance,
     read_parent_loss_admission_acknowledgement, read_parent_loss_admission_spawn_identity,
-    service_name, write_parent_loss_admission_intent, write_parent_loss_admission_result,
+    write_parent_loss_admission_intent, write_parent_loss_admission_result,
     write_parent_loss_admission_spawn_identity, write_parent_loss_service_witness,
 };
 #[cfg(unix)]
@@ -1838,5 +1862,32 @@ mod tests_platform_hostname {
             super::local_hostname(),
             super::sync::sanitize_hostname(&name)
         );
+    }
+}
+
+#[cfg(test)]
+mod tests_hosted_service_kind {
+    use super::HostedServiceKind;
+
+    #[test]
+    fn hosted_service_kind_all_names_and_serde_match() {
+        let expected = [
+            (HostedServiceKind::Convey, "convey"),
+            (HostedServiceKind::Sense, "sense"),
+            (HostedServiceKind::Cortex, "cortex"),
+            (HostedServiceKind::Spl, "spl"),
+            (HostedServiceKind::Mcp, "mcp"),
+            (HostedServiceKind::McpLocalDoor, "mcp_local_door"),
+        ];
+        assert_eq!(HostedServiceKind::ALL.len(), expected.len());
+        for (kind, expected_name) in HostedServiceKind::ALL.into_iter().zip(expected) {
+            assert_eq!(kind, expected_name.0);
+            assert_eq!(kind.as_str(), expected_name.1);
+            let encoded = serde_json::to_string(&kind).expect("serialize hosted service kind");
+            assert_eq!(encoded, format!("\"{}\"", expected_name.1));
+            let decoded: HostedServiceKind =
+                serde_json::from_str(&encoded).expect("deserialize hosted service kind");
+            assert_eq!(decoded, kind);
+        }
     }
 }

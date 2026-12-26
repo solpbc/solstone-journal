@@ -664,18 +664,7 @@ pub(crate) fn witness_path(
     ledger
         .generation_path(generation)
         .join("witness")
-        .join(format!("{}.json", service_name(service)))
-}
-
-pub fn service_name(service: HostedServiceKind) -> &'static str {
-    match service {
-        HostedServiceKind::Convey => "convey",
-        HostedServiceKind::Sense => "sense",
-        HostedServiceKind::Cortex => "cortex",
-        HostedServiceKind::Spl => "spl",
-        HostedServiceKind::Mcp => "mcp",
-        HostedServiceKind::McpLocalDoor => "mcp_local_door",
-    }
+        .join(format!("{}.json", service.as_str()))
 }
 
 pub(crate) fn intent_path(

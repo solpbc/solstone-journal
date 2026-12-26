@@ -220,23 +220,11 @@ where
                 "{}",
                 host_display(
                     "journal.cli.host.hosted.service.hosted.service.admission.refused",
-                    [("service", &(kind_name(kind))), ("error", &(error))]
+                    [("service", &(kind.as_str())), ("error", &(error))]
                 )
             );
             ExitCode::from(EXIT_HOSTED_SERVICE_ADMISSION_REFUSED)
         }
-    }
-}
-
-#[cfg(any(unix, windows))]
-const fn kind_name(kind: HostedServiceKind) -> &'static str {
-    match kind {
-        HostedServiceKind::Convey => "convey",
-        HostedServiceKind::Sense => "sense",
-        HostedServiceKind::Cortex => "cortex",
-        HostedServiceKind::Spl => "spl",
-        HostedServiceKind::Mcp => "mcp",
-        HostedServiceKind::McpLocalDoor => "mcp_local_door",
     }
 }
 

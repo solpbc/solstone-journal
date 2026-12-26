@@ -11,6 +11,8 @@ pub const EXIT_EMPTY: i32 = 66;
 pub const EXIT_TEMPFAIL: i32 = 75;
 /// Consecutive short-uptime exits before a service is reported as struggling.
 pub const STRUGGLING_THRESHOLD: usize = 5;
+/// Live uptime after which a service is considered healthy and retry warnings reset.
+pub const HEALTHY_UPTIME_THRESHOLD: Duration = Duration::from_secs(60);
 
 /// Restart backoff state for long-lived services only.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -50,16 +52,16 @@ impl RestartPolicy {
 
     /// Apply the supervisor's tempfail bypass and sixty-second uptime gate.
     pub fn decide_after_exit(&mut self, exit_code: i32, uptime: Duration) -> Duration {
-        if uptime >= Duration::from_secs(60) {
+        if uptime >= HEALTHY_UPTIME_THRESHOLD {
             self.unsuccessful_starts = 0;
         }
         if exit_code == EXIT_TEMPFAIL {
-            if uptime < Duration::from_secs(60) {
+            if uptime < HEALTHY_UPTIME_THRESHOLD {
                 self.unsuccessful_starts = self.unsuccessful_starts.saturating_add(1);
             }
             return TEMPFAIL_DELAY;
         }
-        if uptime >= Duration::from_secs(60) {
+        if uptime >= HEALTHY_UPTIME_THRESHOLD {
             self.reset_attempts();
             return self.next_delay();
         }

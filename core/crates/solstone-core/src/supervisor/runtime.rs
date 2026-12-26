@@ -43,8 +43,9 @@ use solstone_core_system::process::{
     ProcessInstance, ProcessInstanceSource, SystemProcessInstanceSource, launch_command,
 };
 use solstone_core_system::process::{
-    Disposition, HostedLaunchProvenance, ManagedLaunchRequest, ManagedProcess, RestartPolicy,
-    STRUGGLING_THRESHOLD, SpawnOptions, describe_exit, launch_managed_hosted,
+    Disposition, HEALTHY_UPTIME_THRESHOLD, HostedLaunchProvenance, ManagedLaunchRequest,
+    ManagedProcess, RestartPolicy, STRUGGLING_THRESHOLD, SpawnOptions, describe_exit,
+    launch_managed_hosted,
 };
 use solstone_core_system::provider_runtime::{
     FileRuntimeStore, LocalLifecycleSeam, LocalProbeSeam, LocalRuntimeShared, LocalTruthConfig,
@@ -238,7 +239,7 @@ pub(crate) struct SupervisorState {
     pub parent_loss_coordinator: Option<ParentLossCoordinatorSession>,
     /// Inherited speakers-analyze installation generation (see
     /// `solstone-core-transcribe::SpeakersAnalyzeGeneration`), merged into
-    /// `AppService::Sense`'s spawn environment and into scheduled catchup
+    /// `HostedServiceKind::Sense`'s spawn environment and into scheduled catchup
     /// think tasks so native transcribe children borrow this supervisor's
     /// generation instead of each attempting their own acquisition.
     pub sense_child_environment: solstone_core_system::process::ChildLaunchContext,
@@ -362,74 +363,31 @@ pub(crate) struct DailyState {
     pub last_day: Option<jiff::civil::Date>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum AppService {
-    Convey,
-    Sense,
-    Cortex,
-    Spl,
-    #[cfg_attr(not(feature = "journal-mcp-endpoint"), allow(dead_code))]
-    Mcp,
-    #[cfg_attr(not(feature = "journal-mcp-endpoint"), allow(dead_code))]
-    McpLocalDoor,
-}
-
-impl AppService {
-    /// Every hosted app service the supervisor can own; the public stop
-    /// deadline is derived from this count.
-    pub(crate) const ALL: [Self; 6] = [
-        Self::Convey,
-        Self::Sense,
-        Self::Cortex,
-        Self::Spl,
-        Self::Mcp,
-        Self::McpLocalDoor,
-    ];
-
-    pub(crate) const fn as_str(self) -> &'static str {
-        match self {
-            Self::Convey => "convey",
-            Self::Sense => "sense",
-            Self::Cortex => "cortex",
-            Self::Spl => "spl",
-            Self::Mcp => "mcp",
-            Self::McpLocalDoor => "mcp_local_door",
-        }
+fn production_argv(
+    service: HostedServiceKind,
+    journal_binary: &Path,
+    convey_port: u16,
+) -> Vec<String> {
+    let mut argv = vec![journal_binary.display().to_string()];
+    #[cfg(windows)]
+    argv.push("journal".to_owned());
+    match service {
+        HostedServiceKind::Convey => argv.extend([
+            "convey".to_owned(),
+            "--port".to_owned(),
+            convey_port.to_string(),
+        ]),
+        HostedServiceKind::Sense => argv.push("sense".to_owned()),
+        HostedServiceKind::Cortex => argv.push("cortex".to_owned()),
+        // why: `-v` is what logs the relay link's lifecycle and health
+        // transitions. It goes after the token: the dispatcher takes a
+        // leading `-v` as its own flag, and the native spec already
+        // supplies `service`.
+        HostedServiceKind::Spl => argv.extend(["spl".to_owned(), "-v".to_owned()]),
+        HostedServiceKind::Mcp => argv.extend(["mcp".to_owned(), "service".to_owned()]),
+        HostedServiceKind::McpLocalDoor => argv.extend(["mcp".to_owned(), "local-door".to_owned()]),
     }
-
-    const fn hosted_service_kind(self) -> HostedServiceKind {
-        match self {
-            Self::Convey => HostedServiceKind::Convey,
-            Self::Sense => HostedServiceKind::Sense,
-            Self::Cortex => HostedServiceKind::Cortex,
-            Self::Spl => HostedServiceKind::Spl,
-            Self::Mcp => HostedServiceKind::Mcp,
-            Self::McpLocalDoor => HostedServiceKind::McpLocalDoor,
-        }
-    }
-
-    fn production_argv(self, journal_binary: &Path, convey_port: u16) -> Vec<String> {
-        let mut argv = vec![journal_binary.display().to_string()];
-        #[cfg(windows)]
-        argv.push("journal".to_owned());
-        match self {
-            Self::Convey => argv.extend([
-                "convey".to_owned(),
-                "--port".to_owned(),
-                convey_port.to_string(),
-            ]),
-            Self::Sense => argv.push("sense".to_owned()),
-            Self::Cortex => argv.push("cortex".to_owned()),
-            // why: `-v` is what logs the relay link's lifecycle and health
-            // transitions. It goes after the token: the dispatcher takes a
-            // leading `-v` as its own flag, and the native spec already
-            // supplies `service`.
-            Self::Spl => argv.extend(["spl".to_owned(), "-v".to_owned()]),
-            Self::Mcp => argv.extend(["mcp".to_owned(), "service".to_owned()]),
-            Self::McpLocalDoor => argv.extend(["mcp".to_owned(), "local-door".to_owned()]),
-        }
-        argv
-    }
+    argv
 }
 
 #[cfg(unix)]
@@ -718,7 +676,7 @@ struct BackoffRecord {
 }
 
 pub(crate) struct ManagedAppProcess {
-    pub service: AppService,
+    pub service: HostedServiceKind,
     pub enabled: bool,
     pub argv: Vec<String>,
     pub process: Option<ManagedProcess>,
@@ -734,7 +692,7 @@ pub(crate) struct ManagedAppProcess {
 
 impl ManagedAppProcess {
     pub(super) fn new(
-        service: AppService,
+        service: HostedServiceKind,
         enabled: bool,
         journal: &Path,
         fixture_binary: Option<&str>,
@@ -745,7 +703,7 @@ impl ManagedAppProcess {
         let argv = fixture_binary.map_or_else(
             || {
                 journal_binary.map_or_else(Vec::new, |binary| {
-                    service.production_argv(binary, convey_port)
+                    production_argv(service, binary, convey_port)
                 })
             },
             |binary| fixture_argv(service, binary, journal),
@@ -765,11 +723,11 @@ impl ManagedAppProcess {
         }
     }
 
-    pub(crate) fn record_exit(&mut self, exit: AppExit) -> Duration {
+    fn record_exit_at(&mut self, exit: AppExit, now: Instant) -> Duration {
         let uptime = self
             .started_at
             .take()
-            .map(|started| started.elapsed())
+            .map(|started| now.saturating_duration_since(started))
             .unwrap_or(Duration::ZERO);
         self.process = None;
         let (policy_code, reason, exit_code) = match exit {
@@ -778,12 +736,11 @@ impl ManagedAppProcess {
         };
         let delay = self.restart_policy.decide_after_exit(policy_code, uptime);
         self.restart_at = Some(
-            Instant::now()
-                + if self.fast_fixture_timing {
-                    delay.min(Duration::from_millis(10))
-                } else {
-                    delay
-                },
+            now + if self.fast_fixture_timing {
+                delay.min(Duration::from_millis(10))
+            } else {
+                delay
+            },
         );
         self.backoff =
             (self.restart_policy.unsuccessful_starts() >= STRUGGLING_THRESHOLD).then(|| {
@@ -797,6 +754,20 @@ impl ManagedAppProcess {
         delay
     }
 
+    pub(crate) fn clear_backoff_if_healthy_at(&mut self, now: Instant) -> bool {
+        if self.backoff.is_none() {
+            return false;
+        }
+        let Some(started_at) = self.started_at else {
+            return false;
+        };
+        if now.saturating_duration_since(started_at) < HEALTHY_UPTIME_THRESHOLD {
+            return false;
+        }
+        self.backoff = None;
+        true
+    }
+
     pub(crate) fn crashed_candidate(&self) -> Option<CrashedServiceCandidate> {
         let backoff = self.backoff.as_ref()?;
         Some(CrashedServiceCandidate {
@@ -808,7 +779,7 @@ impl ManagedAppProcess {
     }
 }
 
-fn backoff_path(journal: &Path, service: AppService) -> PathBuf {
+fn backoff_path(journal: &Path, service: HostedServiceKind) -> PathBuf {
     journal
         .join("health")
         .join(format!("{}.backoff", service.as_str()))
@@ -834,8 +805,21 @@ fn write_backoff_record(journal: &Path, app: &ManagedAppProcess) {
     }
 }
 
-fn clear_backoff_record(journal: &Path, service: AppService) {
-    let _ = std::fs::remove_file(backoff_path(journal, service));
+fn remove_backoff_record(journal: &Path, service: HostedServiceKind) -> std::io::Result<()> {
+    match std::fs::remove_file(backoff_path(journal, service)) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error),
+    }
+}
+
+fn clear_backoff_record(journal: &Path, service: HostedServiceKind) {
+    if let Err(error) = remove_backoff_record(journal, service) {
+        log::warn!(
+            "supervisor: failed to clear {}.backoff: {error}",
+            service.as_str()
+        );
+    }
 }
 
 fn selected_direct_door_port(journal: &Path, requested: Option<u16>) -> Result<u16, String> {
@@ -845,10 +829,19 @@ fn selected_direct_door_port(journal: &Path, requested: Option<u16>) -> Result<u
 }
 
 pub(crate) fn apply_app_exit(app: &mut ManagedAppProcess, journal: &Path, exit: AppExit) {
+    apply_app_exit_at(app, journal, exit, Instant::now());
+}
+
+pub(crate) fn apply_app_exit_at(
+    app: &mut ManagedAppProcess,
+    journal: &Path,
+    exit: AppExit,
+    now: Instant,
+) {
     if let Err(error) = withhold_app_direct_door(app, journal) {
         log::warn!("supervisor: failed to withhold direct-door record: {error}");
     }
-    app.record_exit(exit);
+    app.record_exit_at(exit, now);
     if app.backoff.is_some() {
         write_backoff_record(journal, app);
     } else {
@@ -856,8 +849,49 @@ pub(crate) fn apply_app_exit(app: &mut ManagedAppProcess, journal: &Path, exit: 
     }
 }
 
+fn apply_app_started_at(app: &mut ManagedAppProcess, journal: &Path, now: Instant) {
+    app.started_at = Some(now);
+    app.restart_at = None;
+    if app.backoff.is_none() {
+        clear_backoff_record(journal, app.service);
+    }
+}
+
+/// Apply a non-exit poll outcome (`Ok(None)` or `Err(_)`) to a running app
+/// process.
+///
+/// Clears an active retry warning in memory and on disk only when the poll
+/// positively confirms the process is still running (`Ok(None)`) at or past
+/// `HEALTHY_UPTIME_THRESHOLD`. Poll errors leave the warning intact. Returns
+/// `true` when an active backoff warning was cleared.
+pub(crate) fn reconcile_non_exit_app_poll(
+    app: &mut ManagedAppProcess,
+    journal: &Path,
+    poll: &std::io::Result<Option<i32>>,
+    now: Instant,
+) -> bool {
+    match poll {
+        Ok(None) => {
+            if app.clear_backoff_if_healthy_at(now) {
+                clear_backoff_record(journal, app.service);
+                true
+            } else {
+                false
+            }
+        }
+        Ok(Some(_)) => false,
+        Err(error) => {
+            log::warn!(
+                "supervisor: failed to poll {}: {error}",
+                app.service.as_str()
+            );
+            false
+        }
+    }
+}
+
 fn withhold_app_direct_door(app: &mut ManagedAppProcess, journal: &Path) -> Result<(), String> {
-    if app.service != AppService::Convey {
+    if app.service != HostedServiceKind::Convey {
         return Ok(());
     }
     let Some(generation) = app.direct_door_generation else {
@@ -880,7 +914,7 @@ fn withhold_app_direct_door(app: &mut ManagedAppProcess, journal: &Path) -> Resu
     }
 }
 
-fn fixture_marker_path(journal: &Path, service: AppService) -> String {
+fn fixture_marker_path(journal: &Path, service: HostedServiceKind) -> String {
     journal
         .join("health")
         .join(format!("fixture-{}.marker", service.as_str()))
@@ -888,8 +922,8 @@ fn fixture_marker_path(journal: &Path, service: AppService) -> String {
         .to_string()
 }
 
-fn fixture_argv(service: AppService, binary: &str, journal: &Path) -> Vec<String> {
-    if service == AppService::Sense
+fn fixture_argv(service: HostedServiceKind, binary: &str, journal: &Path) -> Vec<String> {
+    if service == HostedServiceKind::Sense
         && let Ok(holder) = std::env::var(SENSE_GENERATION_HOLDER_ENV)
     {
         return vec![
@@ -899,7 +933,7 @@ fn fixture_argv(service: AppService, binary: &str, journal: &Path) -> Vec<String
         ];
     }
     let mut argv = vec![binary.to_owned()];
-    if service == AppService::Convey {
+    if service == HostedServiceKind::Convey {
         if let Ok(override_argv) = std::env::var(APP_FIXTURE_CONVEY_ARGV_ENV) {
             argv.extend(override_argv.split_whitespace().map(str::to_owned));
             return argv;
@@ -1627,20 +1661,24 @@ fn app_processes(
         .collect()
 }
 
-fn app_service_enablement(options: &SupervisorOptions) -> Vec<(AppService, bool)> {
-    let services = vec![
-        (AppService::Convey, !options.no_convey),
-        (AppService::Sense, true),
-        (AppService::Cortex, !options.no_cortex),
-        (AppService::Spl, !options.no_spl),
-    ];
-    #[cfg(feature = "journal-mcp-endpoint")]
-    let services = {
-        let mut services = services;
-        services.push((AppService::Mcp, true));
-        services.push((AppService::McpLocalDoor, true));
-        services
-    };
+fn app_service_enablement(options: &SupervisorOptions) -> Vec<(HostedServiceKind, bool)> {
+    let mut services = Vec::with_capacity(HostedServiceKind::ALL.len());
+    for service in HostedServiceKind::ALL {
+        let enabled = match service {
+            HostedServiceKind::Convey => !options.no_convey,
+            HostedServiceKind::Sense => true,
+            HostedServiceKind::Cortex => !options.no_cortex,
+            HostedServiceKind::Spl => !options.no_spl,
+            HostedServiceKind::Mcp | HostedServiceKind::McpLocalDoor => {
+                if cfg!(feature = "journal-mcp-endpoint") {
+                    true
+                } else {
+                    continue;
+                }
+            }
+        };
+        services.push((service, enabled));
+    }
     services
 }
 
@@ -1657,7 +1695,7 @@ pub(crate) async fn bootstrap_parent_loss_before_speakers(
         app_service_enablement(options)
             .into_iter()
             .filter(|(_, enabled)| *enabled)
-            .map(|(service, _)| service.hosted_service_kind())
+            .map(|(service, _)| service)
             .collect(),
         supervisor_heartbeat_filename,
     )
@@ -1671,7 +1709,7 @@ pub(crate) fn spawn_app_process(
     sink: Arc<CallosumSocketServer>,
     sense_child_environment: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<(), String> {
-    if app.service == AppService::Convey {
+    if app.service == HostedServiceKind::Convey {
         // A cleanup that failed at exit is retried here before a new child may claim the door.
         withhold_app_direct_door(app, journal).map_err(|error| {
             format!("previous direct-door cleanup authority is still retained: {error}")
@@ -1715,7 +1753,7 @@ pub(crate) fn spawn_app_process(
             solstone_core_local_endpoint::SOCKET_ENV.into(),
             socket.map_or_else(OsString::new, |path| path.into_os_string()),
         );
-        if app.service == AppService::Convey {
+        if app.service == HostedServiceKind::Convey {
             let generation = solstone_core_local_endpoint::fresh_generation();
             environment.insert(
                 solstone_core_local_endpoint::GENERATION_ENV.into(),
@@ -1726,13 +1764,16 @@ pub(crate) fn spawn_app_process(
     }
     // Convey's transcript reprocessing and discovery helpers must borrow the
     // supervisor generation just as the resident Sense service does.
-    let needs_generation = matches!(app.service, AppService::Sense | AppService::Convey);
+    let needs_generation = matches!(
+        app.service,
+        HostedServiceKind::Sense | HostedServiceKind::Convey
+    );
     if needs_generation {
         environment.extend(sense_child_environment.environment.clone());
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    if app.service != AppService::Convey {
+    if app.service != HostedServiceKind::Convey {
         environment.remove(std::ffi::OsStr::new("SOLSTONE_CONVEY_PORT"));
         environment.extend(solstone_core_local_endpoint::internal_environment(journal));
     }
@@ -1742,7 +1783,7 @@ pub(crate) fn spawn_app_process(
         journal: journal.to_path_buf(),
         generation: active.generation,
         launch_id,
-        service: Some(app.service.hosted_service_kind()),
+        service: Some(app.service),
         parent_launch_id: None,
         acknowledgement_timeout: PARENT_LOSS_CHILD_ADMISSION_TIMEOUT,
     };
@@ -1770,7 +1811,7 @@ pub(crate) fn spawn_app_process(
             journal: journal.to_path_buf(),
             generation: binding.generation.get(),
             launch_id,
-            service: Some(app.service.hosted_service_kind()),
+            service: Some(app.service),
             parent_launch_id: None,
             acknowledgement_timeout: PARENT_LOSS_CHILD_ADMISSION_TIMEOUT,
         }
@@ -1801,11 +1842,7 @@ pub(crate) fn spawn_app_process(
         .into_managed()
         .map_err(|error| error.to_string())?;
     app.process = Some(process);
-    app.started_at = Some(Instant::now());
-    app.restart_at = None;
-    if app.backoff.is_none() {
-        clear_backoff_record(journal, app.service);
-    }
+    apply_app_started_at(app, journal, Instant::now());
     Ok(())
 }
 
@@ -1895,39 +1932,12 @@ async fn start_app_stack(
     heartbeat_interval: Duration,
     sense_child_environment: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<(), SyncTickOutcome> {
-    let services = vec![
-        AppService::Convey,
-        AppService::Sense,
-        AppService::Cortex,
-        AppService::Spl,
-    ];
-    #[cfg(feature = "journal-mcp-endpoint")]
-    let services = {
-        let mut services = services;
-        if app_processes
-            .iter()
-            .any(|app| app.service == AppService::Mcp)
-        {
-            services.push(AppService::Mcp);
-        }
-        if app_processes
-            .iter()
-            .any(|app| app.service == AppService::McpLocalDoor)
-        {
-            services.push(AppService::McpLocalDoor);
-        }
-        services
-    };
-    for service in services {
-        let app = app_processes
-            .iter_mut()
-            .find(|app| app.service == service)
-            .expect("app process inventory is complete");
+    for app in app_processes.iter_mut() {
         if !app.enabled {
             continue;
         }
         start_app_process(app, journal, sink.clone(), sense_child_environment);
-        if service == AppService::Convey && app.process.is_some() {
+        if app.service == HostedServiceKind::Convey && app.process.is_some() {
             let _ =
                 wait_for_convey_ready(app, journal, probe, lifecycle, heartbeat_interval).await?;
         }
@@ -2667,8 +2677,11 @@ fn ensure_owner_principal(journal: &Path) -> Result<Option<String>, String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        AppService, ManagedAppProcess, RuntimeBootError, cleanup_result, ensure_owner_principal,
+        AppExit, ManagedAppProcess, RuntimeBootError, app_service_enablement, apply_app_exit_at,
+        apply_app_started_at, backoff_path, cleanup_result, ensure_owner_principal,
+        production_argv, reconcile_non_exit_app_poll, remove_backoff_record,
         selected_direct_door_port, shutdown_regime_for, withhold_app_direct_door,
+        write_backoff_record,
     };
     #[cfg(unix)]
     use super::{
@@ -2682,6 +2695,10 @@ mod tests {
         ParentLossCoordinatorBootstrapFailure, ParentLossCoordinatorBootstrapTestFault,
         bootstrap_parent_loss_coordinator, parent_loss_coordinator_bootstrap_test_spawned,
         read_coordinator_refusal, set_parent_loss_coordinator_bootstrap_test_fault,
+    };
+    use solstone_core_system::lifecycle::HostedServiceKind;
+    use solstone_core_system::process::{
+        EXIT_TEMPFAIL, HEALTHY_UPTIME_THRESHOLD, STRUGGLING_THRESHOLD, TEMPFAIL_DELAY,
     };
     #[cfg(unix)]
     use std::path::{Path, PathBuf};
@@ -3158,26 +3175,64 @@ mod tests {
     }
 
     #[test]
-    fn mcp_local_door_is_hosted_with_the_local_door_argv() {
-        assert!(super::AppService::ALL.contains(&super::AppService::McpLocalDoor));
-        assert_eq!(super::AppService::McpLocalDoor.as_str(), "mcp_local_door");
+    fn hosted_service_order_enablement_and_argv_match_canonical_list() {
         assert_eq!(
-            super::AppService::McpLocalDoor.hosted_service_kind(),
-            solstone_core_system::lifecycle::HostedServiceKind::McpLocalDoor
+            crate::supervisor::HOSTED_APP_SERVICE_COUNT,
+            HostedServiceKind::ALL.len()
         );
-        let argv =
-            super::AppService::McpLocalDoor.production_argv(std::path::Path::new("journal"), 5015);
-        assert_eq!(
-            &argv[if cfg!(windows) { 2 } else { 1 }..],
-            ["mcp".to_owned(), "local-door".to_owned()].as_slice()
-        );
+        let binary = std::path::Path::new("journal-bin");
+        let expected_argv: [(HostedServiceKind, &[&str]); 6] = [
+            (HostedServiceKind::Convey, &["convey", "--port", "5015"]),
+            (HostedServiceKind::Sense, &["sense"]),
+            (HostedServiceKind::Cortex, &["cortex"]),
+            (HostedServiceKind::Spl, &["spl", "-v"]),
+            (HostedServiceKind::Mcp, &["mcp", "service"]),
+            (HostedServiceKind::McpLocalDoor, &["mcp", "local-door"]),
+        ];
+        for (service, tail) in expected_argv {
+            let argv = production_argv(service, binary, 5015);
+            assert_eq!(argv[0], "journal-bin");
+            if cfg!(windows) {
+                assert_eq!(argv[1], "journal");
+                assert_eq!(&argv[2..], tail);
+            } else {
+                assert_eq!(&argv[1..], tail);
+            }
+        }
+
+        let options = solstone_core_cli::SupervisorOptions {
+            port: 5015,
+            direct_port: None,
+            journal_override: None,
+            hosted_parent: false,
+            no_convey: true,
+            no_cortex: true,
+            no_spl: true,
+            no_schedule: false,
+            no_daily: false,
+        };
+        let mut expected = vec![
+            (HostedServiceKind::Convey, false),
+            (HostedServiceKind::Sense, true),
+            (HostedServiceKind::Cortex, false),
+            (HostedServiceKind::Spl, false),
+        ];
+        if cfg!(feature = "journal-mcp-endpoint") {
+            expected.push((HostedServiceKind::Mcp, true));
+            expected.push((HostedServiceKind::McpLocalDoor, true));
+        }
+        assert_eq!(app_service_enablement(&options), expected);
     }
 
     #[test]
     fn spl_is_launched_verbose_through_the_journal_dispatcher() {
         use std::ffi::OsString;
 
-        let argv = super::AppService::Spl.production_argv(std::path::Path::new("journal"), 5015);
+        let argv = production_argv(
+            HostedServiceKind::Spl,
+            std::path::Path::new("journal"),
+            5015,
+        );
         let args = argv[if cfg!(windows) { 2 } else { 1 }..]
             .iter()
             .map(OsString::from)
@@ -3190,6 +3245,230 @@ mod tests {
                 verbose: false,
             }
         );
+    }
+
+    fn enter_sense_backoff(
+        journal: &std::path::Path,
+        origin: std::time::Instant,
+        exit_code: i32,
+    ) -> (ManagedAppProcess, std::time::Instant) {
+        let mut app = ManagedAppProcess::new(
+            HostedServiceKind::Sense,
+            true,
+            journal,
+            None,
+            None,
+            5015,
+            false,
+        );
+        let mut now = origin;
+        for _ in 0..STRUGGLING_THRESHOLD {
+            apply_app_started_at(&mut app, journal, now);
+            now += std::time::Duration::from_secs(2);
+            apply_app_exit_at(&mut app, journal, AppExit::Process { code: exit_code }, now);
+        }
+        assert!(app.backoff.is_some());
+        assert!(backoff_path(journal, app.service).is_file());
+        (app, now)
+    }
+
+    #[test]
+    fn live_recovery_clears_backoff_only_at_healthy_threshold() {
+        let journal = tempfile::TempDir::new().expect("temporary journal");
+        std::fs::create_dir_all(journal.path().join("health")).expect("health directory");
+        let path = backoff_path(journal.path(), HostedServiceKind::Sense);
+        let origin = std::time::Instant::now();
+
+        // Fresh startup clears leftover backoff file when in-memory backoff is None.
+        std::fs::write(&path, br#"{"leftover":true}"#).expect("seed leftover");
+        let mut fresh = ManagedAppProcess::new(
+            HostedServiceKind::Sense,
+            true,
+            journal.path(),
+            None,
+            None,
+            5015,
+            false,
+        );
+        apply_app_started_at(&mut fresh, journal.path(), origin);
+        assert!(!path.exists());
+
+        let (mut app, after_failures) = enter_sense_backoff(journal.path(), origin, 1);
+        let started = after_failures + std::time::Duration::from_secs(1);
+        apply_app_started_at(&mut app, journal.path(), started);
+        assert!(app.backoff.is_some() && app.crashed_candidate().is_some() && path.is_file());
+
+        // Below threshold, poll Err, missing start_time, and out-of-band file deletion keep backoff.
+        let below = started + HEALTHY_UPTIME_THRESHOLD - std::time::Duration::from_secs(1);
+        let at_threshold = started + HEALTHY_UPTIME_THRESHOLD;
+        assert!(!reconcile_non_exit_app_poll(
+            &mut app,
+            journal.path(),
+            &Ok(None),
+            below
+        ));
+        let poll_err: std::io::Result<Option<i32>> = Err(std::io::Error::other("poll failed"));
+        assert!(!reconcile_non_exit_app_poll(
+            &mut app,
+            journal.path(),
+            &poll_err,
+            at_threshold
+        ));
+        app.started_at = None;
+        assert!(!reconcile_non_exit_app_poll(
+            &mut app,
+            journal.path(),
+            &Ok(None),
+            at_threshold
+        ));
+        app.started_at = Some(started);
+        std::fs::remove_file(&path).expect("out-of-band delete");
+        assert!(!reconcile_non_exit_app_poll(
+            &mut app,
+            journal.path(),
+            &Ok(None),
+            below
+        ));
+        assert!(app.backoff.is_some());
+
+        // Rewrite file and confirm live recovery clears memory, candidate, and file idempotently.
+        write_backoff_record(journal.path(), &app);
+        assert!(reconcile_non_exit_app_poll(
+            &mut app,
+            journal.path(),
+            &Ok(None),
+            at_threshold
+        ));
+        assert!(app.backoff.is_none() && app.crashed_candidate().is_none() && !path.exists());
+        assert!(!reconcile_non_exit_app_poll(
+            &mut app,
+            journal.path(),
+            &Ok(None),
+            at_threshold + std::time::Duration::from_secs(1),
+        ));
+
+        // Non-NotFound removal error surfaces from remove_backoff_record while memory still clears.
+        let (mut blocked, blocked_end) = enter_sense_backoff(journal.path(), origin, 1);
+        let blocked_started = blocked_end + std::time::Duration::from_secs(1);
+        apply_app_started_at(&mut blocked, journal.path(), blocked_started);
+        std::fs::remove_file(&path).expect("replace backoff file with directory");
+        std::fs::create_dir(&path).expect("blocking directory");
+        std::fs::write(path.join("sentinel"), b"x").expect("non-empty dir");
+        assert_ne!(
+            remove_backoff_record(journal.path(), blocked.service)
+                .expect_err("directory removal must fail")
+                .kind(),
+            std::io::ErrorKind::NotFound
+        );
+        assert!(reconcile_non_exit_app_poll(
+            &mut blocked,
+            journal.path(),
+            &Ok(None),
+            blocked_started + HEALTHY_UPTIME_THRESHOLD,
+        ));
+        assert!(blocked.backoff.is_none());
+    }
+
+    #[test]
+    fn relapse_before_and_after_live_recovery_preserves_restart_and_tempfail_policy() {
+        let journal = tempfile::TempDir::new().expect("temporary journal");
+        std::fs::create_dir_all(journal.path().join("health")).expect("health directory");
+        let origin = std::time::Instant::now();
+
+        // Relapse before threshold increments restart_attempts in memory and on disk.
+        let (mut app, mut now) = enter_sense_backoff(journal.path(), origin, 1);
+        now += std::time::Duration::from_secs(1);
+        apply_app_started_at(&mut app, journal.path(), now);
+        now += HEALTHY_UPTIME_THRESHOLD - std::time::Duration::from_secs(1);
+        apply_app_exit_at(&mut app, journal.path(), AppExit::Process { code: 1 }, now);
+        assert_eq!(
+            app.backoff.as_ref().map(|state| state.restart_attempts),
+            Some((STRUGGLING_THRESHOLD + 1) as u32)
+        );
+        let saved: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(backoff_path(journal.path(), app.service)).expect("saved backoff"),
+        )
+        .expect("backoff json");
+        assert_eq!(saved["restart_attempts"], (STRUGGLING_THRESHOLD + 1) as u64);
+
+        // Live recovery, then healthy exit >= 60s, then short relapse resets counters cleanly.
+        now += std::time::Duration::from_secs(1);
+        apply_app_started_at(&mut app, journal.path(), now);
+        now += HEALTHY_UPTIME_THRESHOLD;
+        assert!(reconcile_non_exit_app_poll(
+            &mut app,
+            journal.path(),
+            &Ok(None),
+            now
+        ));
+        now += std::time::Duration::from_secs(10);
+        assert_eq!(
+            app.record_exit_at(AppExit::Process { code: 1 }, now),
+            std::time::Duration::ZERO
+        );
+        assert_eq!(
+            (
+                app.restart_policy.unsuccessful_starts(),
+                app.restart_policy.attempts()
+            ),
+            (0, 1)
+        );
+        apply_app_started_at(&mut app, journal.path(), now);
+        now += std::time::Duration::from_secs(2);
+        assert_eq!(
+            app.record_exit_at(AppExit::Process { code: 1 }, now),
+            std::time::Duration::from_secs(1)
+        );
+        assert_eq!(app.restart_policy.unsuccessful_starts(), 1);
+        assert!(app.backoff.is_none());
+
+        // EXIT_TEMPFAIL keeps flat 15s cadence and attempts == 0 through live recovery and relapse.
+        let (mut tempfail, mut t) = enter_sense_backoff(journal.path(), origin, EXIT_TEMPFAIL);
+        t += std::time::Duration::from_secs(1);
+        apply_app_started_at(&mut tempfail, journal.path(), t);
+        t += HEALTHY_UPTIME_THRESHOLD;
+        assert!(reconcile_non_exit_app_poll(
+            &mut tempfail,
+            journal.path(),
+            &Ok(None),
+            t
+        ));
+        t += std::time::Duration::from_secs(10);
+        assert_eq!(
+            tempfail.record_exit_at(
+                AppExit::Process {
+                    code: EXIT_TEMPFAIL
+                },
+                t
+            ),
+            TEMPFAIL_DELAY
+        );
+        assert_eq!(
+            (
+                tempfail.restart_policy.unsuccessful_starts(),
+                tempfail.restart_policy.attempts()
+            ),
+            (0, 0)
+        );
+        apply_app_started_at(&mut tempfail, journal.path(), t);
+        t += std::time::Duration::from_secs(2);
+        assert_eq!(
+            tempfail.record_exit_at(
+                AppExit::Process {
+                    code: EXIT_TEMPFAIL
+                },
+                t
+            ),
+            TEMPFAIL_DELAY
+        );
+        assert_eq!(
+            (
+                tempfail.restart_policy.unsuccessful_starts(),
+                tempfail.restart_policy.attempts()
+            ),
+            (1, 0)
+        );
+        assert!(tempfail.backoff.is_none());
     }
 
     #[test]
@@ -3218,7 +3497,7 @@ mod tests {
         )
         .expect("journal config");
         let mut app = ManagedAppProcess::new(
-            AppService::Convey,
+            HostedServiceKind::Convey,
             true,
             journal.path(),
             Some("/bin/true"),

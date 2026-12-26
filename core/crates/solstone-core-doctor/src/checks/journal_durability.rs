@@ -305,7 +305,7 @@ fn scan_generations(journal: &Path, report: &mut DurabilityReport, form: ReportF
                 };
                 let row = |language: ReportForm| match admission.service {
                     Some(service) => {
-                        let identity = solstone_core_system::lifecycle::service_name(service);
+                        let identity = service.as_str();
                         copy::display_for(
                             language.locale(),
                             "journal.cli.doctor.durability.admission.service",

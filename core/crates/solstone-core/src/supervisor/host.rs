@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! [check] Lifecycle termination classification: the hosted supervisor route, AppService (including
+//! [check] Lifecycle termination classification: the hosted supervisor route, HostedServiceKind (including
 //! restart signalling), and TaskQueue are supervisor-owned exact-instance routes; they use birth-validated
 //! direct-PID signalling and must not use process-group fallback. provider_runtime launch/parakeet and
 //! retention-client retain the legacy terminate() route and are out of scope for this lifecycle contract.

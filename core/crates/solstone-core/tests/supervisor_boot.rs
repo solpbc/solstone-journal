@@ -1384,6 +1384,93 @@ fn struggling_backoff_clears_after_a_healthy_run() {
 }
 
 #[test]
+fn struggling_backoff_clears_while_replacement_stays_running_without_extra_exit() {
+    use std::io::{BufRead, BufReader};
+
+    let journal = TempJournal::new();
+    let attempts = journal.0.join("live-recovery-attempts");
+    let mut child = start_with_convey_argv(
+        &journal,
+        Some(format!("fail-count-then-park {} 5 1", attempts.display())),
+    );
+    assert_eq!(
+        wait_for_backoff_record(&mut child, &journal, 5)["restart_attempts"],
+        5
+    );
+    let socket = journal.0.join("health/callosum.sock");
+    wait_for_socket(&mut child, &socket);
+
+    let connect_status = || {
+        let stream = UnixStream::connect(&socket).expect("connect Callosum socket");
+        stream
+            .set_read_timeout(Some(Duration::from_secs(10)))
+            .expect("timeout");
+        BufReader::new(stream)
+    };
+    let next_status = |reader: &mut BufReader<UnixStream>, deadline: Instant| {
+        let mut line = String::new();
+        while Instant::now() < deadline {
+            line.clear();
+            assert!(reader.read_line(&mut line).expect("read line") > 0);
+            let value: serde_json::Value = serde_json::from_str(&line).expect("Callosum JSON");
+            if value["tract"] == "supervisor" && value["event"] == "status" {
+                return value;
+            }
+        }
+        panic!("timed out waiting for supervisor status");
+    };
+    let convey_pid = |status: &serde_json::Value| {
+        status["services"].as_array().and_then(|rows| {
+            rows.iter()
+                .find(|row| row["name"] == "convey")
+                .and_then(|row| row["pid"].as_u64())
+        })
+    };
+
+    let mut reader = connect_status();
+    let pre_deadline = Instant::now() + Duration::from_secs(30);
+    let initial_pid = loop {
+        let status = next_status(&mut reader, pre_deadline);
+        let parked = fs::read_to_string(&attempts)
+            .ok()
+            .is_some_and(|value| value.trim() == "6");
+        let in_backoff = status["crashed"].as_array().is_some_and(|rows| {
+            rows.iter()
+                .any(|row| row["name"] == "convey" && row["phase"] == "backoff")
+        });
+        if let Some(pid) = convey_pid(&status)
+            && parked
+            && in_backoff
+        {
+            break pid;
+        }
+    };
+
+    let backoff = journal.0.join("health/convey.backoff");
+    let recovery_deadline = Instant::now() + Duration::from_secs(90);
+    loop {
+        assert!(child.try_wait().expect("supervisor status").is_none());
+        let status = next_status(&mut reader, recovery_deadline);
+        if convey_pid(&status) == Some(initial_pid)
+            && status["crashed"].as_array().is_some_and(Vec::is_empty)
+            && !backoff.exists()
+        {
+            break;
+        }
+    }
+    assert_eq!(fs::read_to_string(&attempts).expect("attempts").trim(), "6");
+
+    let fresh = next_status(
+        &mut connect_status(),
+        Instant::now() + Duration::from_secs(10),
+    );
+    assert_eq!(convey_pid(&fresh), Some(initial_pid));
+    assert_eq!(fresh["crashed"].as_array().map(Vec::len), Some(0));
+    assert!(child.try_wait().expect("supervisor status").is_none());
+    assert!(journal.0.join("health/supervisor.ready").exists());
+}
+
+#[test]
 fn ac3_ac7_hosted_refusals_are_typed_and_leave_no_lifecycle_artifacts() {
     let unbound_journal = TempJournal::new();
     let unbound_home = super::installation_binding::admit_for(&unbound_journal.0);

@@ -13,7 +13,7 @@ use solstone_core_journal_config::read_journal_config;
 use solstone_core_journal_io::day_path;
 use solstone_core_local::{LocalEndpointResolution, resolve_local_endpoint};
 use solstone_core_system::lifecycle::{
-    DEFAULT_INTERVAL_SECONDS, ParentLossReason, ParentWatch, ParentWatchStatus,
+    DEFAULT_INTERVAL_SECONDS, HostedServiceKind, ParentLossReason, ParentWatch, ParentWatchStatus,
     SupervisorLifecycle, SyncPeerObservation, SyncTickOutcome, sync_conflict_event,
     sync_peer_diagnostic,
 };
@@ -41,8 +41,8 @@ use solstone_core_system::status_wire::{
 
 use super::bus::{SupervisorProviderSink, SupervisorScheduleSink, emit};
 use super::runtime::{
-    AppExit, AppService, FlushState, ManagedAppProcess, RetainedSenseStatus, SupervisorState,
-    apply_app_exit,
+    AppExit, FlushState, ManagedAppProcess, RetainedSenseStatus, SupervisorState, apply_app_exit,
+    reconcile_non_exit_app_poll,
 };
 #[cfg(test)]
 use super::{config, runtime};
@@ -54,7 +54,7 @@ const MAX_INBOUND_PER_TICK: usize = 256;
 const SCRATCH_SWEEP_INTERVAL: Duration = Duration::from_secs(3600);
 
 struct AppProcessSample {
-    service: AppService,
+    service: HostedServiceKind,
     process_count: usize,
     tuple: Option<ProcessObservationTuple<i32>>,
 }
@@ -182,7 +182,7 @@ impl ShutdownSignals {
 }
 
 struct StatusEmissionInputs<'a> {
-    app_observations: Vec<(AppService, SystemProcessObservation)>,
+    app_observations: Vec<(HostedServiceKind, SystemProcessObservation)>,
     app_crashed: Vec<CrashedServiceCandidate>,
     local_observation: SystemProcessObservation,
     parakeet_observation: SystemProcessObservation,
@@ -713,6 +713,10 @@ fn submit_task(
 }
 
 fn reconcile_app_processes(state: &mut SupervisorState) -> Vec<AppProcessSample> {
+    reconcile_app_processes_at(state, Instant::now())
+}
+
+fn reconcile_app_processes_at(state: &mut SupervisorState, now: Instant) -> Vec<AppProcessSample> {
     let journal = state.journal.clone();
     let server = state.server.clone();
     let sense_child_environment = state.sense_child_environment.clone();
@@ -721,11 +725,7 @@ fn reconcile_app_processes(state: &mut SupervisorState) -> Vec<AppProcessSample>
         if !app.enabled {
             continue;
         }
-        if app.process.is_none()
-            && app
-                .restart_at
-                .is_some_and(|restart_at| Instant::now() >= restart_at)
-        {
+        if app.process.is_none() && app.restart_at.is_some_and(|restart_at| now >= restart_at) {
             server.clear_retained_status();
             if let Err(error) = super::runtime::spawn_app_process(
                 app,
@@ -756,12 +756,10 @@ fn reconcile_app_processes(state: &mut SupervisorState) -> Vec<AppProcessSample>
                     );
                     apply_app_exit(app, &journal, AppExit::Process { code: *exit_code });
                 }
-                Ok(None) => {}
-                Err(error) => {
-                    log::warn!(
-                        "supervisor: failed to poll {}: {error}",
-                        app.service.as_str()
-                    );
+                Ok(None) | Err(_) => {
+                    if reconcile_non_exit_app_poll(app, &journal, &poll, now) {
+                        server.clear_retained_status();
+                    }
                 }
             }
             let sample = AppProcessSample {
@@ -2235,7 +2233,7 @@ mod tests {
         let now = started_at + Duration::from_secs(4);
         let live = observe_app_process(
             AppProcessSample {
-                service: AppService::Convey,
+                service: HostedServiceKind::Convey,
                 process_count: 1,
                 tuple: Some(ProcessObservationTuple {
                     reference: "supervisor-app-convey".into(),
@@ -2257,7 +2255,7 @@ mod tests {
         assert_eq!(
             observe_app_process(
                 AppProcessSample {
-                    service: AppService::Convey,
+                    service: HostedServiceKind::Convey,
                     process_count: 1,
                     tuple: None,
                 },
@@ -2268,7 +2266,7 @@ mod tests {
         assert_eq!(
             observe_app_process(
                 AppProcessSample {
-                    service: AppService::Convey,
+                    service: HostedServiceKind::Convey,
                     process_count: 1,
                     tuple: Some(ProcessObservationTuple {
                         reference: "supervisor-app-convey".into(),
@@ -2348,7 +2346,7 @@ mod tests {
 
         let plan = plan_status_emission(StatusEmissionInputs {
             app_observations: vec![(
-                AppService::Convey,
+                HostedServiceKind::Convey,
                 live_observation("supervisor-app-convey", 11),
             )],
             app_crashed: Vec::new(),
@@ -2404,7 +2402,7 @@ mod tests {
 
         let plan = plan_status_emission(StatusEmissionInputs {
             app_observations: vec![(
-                AppService::Convey,
+                HostedServiceKind::Convey,
                 live_observation("supervisor-app-convey", 11),
             )],
             app_crashed: Vec::new(),
@@ -2495,7 +2493,7 @@ mod tests {
 
         let plan = plan_status_emission(StatusEmissionInputs {
             app_observations: vec![(
-                AppService::Convey,
+                HostedServiceKind::Convey,
                 live_observation("supervisor-app-convey", 11),
             )],
             app_crashed: Vec::new(),
@@ -2528,7 +2526,10 @@ mod tests {
         let local = provider_state(ProviderName::Local, RuntimePhase::Ready);
         let parakeet = provider_state(ProviderName::Parakeet, RuntimePhase::Ready);
         let app_plan = plan_status_emission(StatusEmissionInputs {
-            app_observations: vec![(AppService::Convey, SystemProcessObservation::Indeterminate)],
+            app_observations: vec![(
+                HostedServiceKind::Convey,
+                SystemProcessObservation::Indeterminate,
+            )],
             app_crashed: Vec::new(),
             local_observation: live_observation("local:12", 12),
             parakeet_observation: live_observation("parakeet:13", 13),
@@ -3097,6 +3098,139 @@ mod tests {
 
         post_exit.stop().await;
         observer.stop().await;
+        server.stop().await;
+    }
+
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[tokio::test(flavor = "current_thread")]
+    async fn reconcile_app_processes_clears_retained_status_on_live_recovery_at_threshold() {
+        use nix::sys::signal::{Signal, kill};
+        use nix::unistd::Pid;
+        use solstone_core_system::process::{
+            HEALTHY_UPTIME_THRESHOLD, ManagedProcess, STRUGGLING_THRESHOLD, SpawnOptions,
+        };
+
+        let dir = TempDir::new().expect("tempdir");
+        let journal = dir.path();
+        fs::create_dir_all(journal.join("health")).expect("health dir");
+        let mut state = queue_only_state(journal).await;
+        let socket_path = journal.join("callosum.sock");
+        let server = Arc::clone(&state.server);
+
+        let mut app = ManagedAppProcess::new(
+            HostedServiceKind::Sense,
+            true,
+            journal,
+            None,
+            None,
+            5015,
+            false,
+        );
+        let mut now = Instant::now();
+        for _ in 0..STRUGGLING_THRESHOLD {
+            app.started_at = Some(now);
+            now += Duration::from_secs(2);
+            super::runtime::apply_app_exit_at(&mut app, journal, AppExit::Process { code: 1 }, now);
+        }
+        let child = ManagedProcess::spawn(
+            vec!["/bin/sleep".to_owned(), "60".to_owned()],
+            SpawnOptions {
+                journal_root: journal.to_path_buf(),
+                reference: "supervisor-app-sense".to_owned(),
+                day: None,
+                sink: None,
+                environment: BTreeMap::new(),
+            },
+        )
+        .expect("spawn sleep child");
+        let child_pid = child.pid();
+        let started = now + Duration::from_secs(1);
+        app.process = Some(child);
+        app.started_at = Some(started);
+        app.restart_at = None;
+        state.app_processes.push(app);
+
+        let broadcast_retained = |crashed: Value| {
+            assert!(server.broadcast_retained_status(
+                CallosumEnvelope {
+                    tract: "supervisor".into(),
+                    event: "status".into(),
+                    ts: None,
+                    extra: Map::from_iter([("crashed".into(), crashed)]),
+                },
+                Duration::from_secs(30),
+            ));
+        };
+        let probe_first = |tag: &'static str| {
+            let socket_path = socket_path.clone();
+            let server = Arc::clone(&server);
+            async move {
+                let mut client = CallosumSocketConnection::new(&socket_path, Map::new());
+                client.start();
+                let deadline = Instant::now() + Duration::from_secs(2);
+                while server.client_count() == 0 {
+                    assert!(Instant::now() < deadline);
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+                assert!(server.broadcast(CallosumEnvelope {
+                    tract: "test".into(),
+                    event: tag.into(),
+                    ts: None,
+                    extra: Map::new(),
+                }));
+                let msg = tokio::time::timeout(Duration::from_secs(2), async {
+                    client.next_message().await.expect("probe message")
+                })
+                .await
+                .expect("probe receive");
+                client.stop().await;
+                while server.client_count() != 0 {
+                    assert!(Instant::now() < deadline);
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+                (msg.tract, msg.event)
+            }
+        };
+
+        // Below threshold keeps retained status; at threshold clears memory, disk, and retained frame;
+        // a later live poll leaves fresh retained status intact.
+        let backoff_file = journal.join("health/sense.backoff");
+        broadcast_retained(json!([{"name": "sense", "phase": "backoff"}]));
+        let _ = reconcile_app_processes_at(
+            &mut state,
+            started + HEALTHY_UPTIME_THRESHOLD - Duration::from_secs(1),
+        );
+        assert!(state.app_processes[0].backoff.is_some() && backoff_file.is_file());
+        assert_eq!(
+            probe_first("below").await,
+            ("supervisor".into(), "status".into())
+        );
+
+        let _ = reconcile_app_processes_at(&mut state, started + HEALTHY_UPTIME_THRESHOLD);
+        assert!(state.app_processes[0].backoff.is_none() && !backoff_file.exists());
+        assert_eq!(
+            probe_first("cleared").await,
+            ("test".into(), "cleared".into())
+        );
+
+        broadcast_retained(json!([]));
+        let _ = reconcile_app_processes_at(
+            &mut state,
+            started + HEALTHY_UPTIME_THRESHOLD + Duration::from_secs(1),
+        );
+        assert_eq!(
+            probe_first("repeat").await,
+            ("supervisor".into(), "status".into())
+        );
+
+        let _ = kill(
+            Pid::from_raw(i32::try_from(child_pid).expect("pid")),
+            Signal::SIGKILL,
+        );
+        if let Some(process) = state.app_processes[0].process.as_mut() {
+            let _ = process.wait();
+            process.cleanup();
+        }
         server.stop().await;
     }
 }
