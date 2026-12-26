@@ -62,6 +62,76 @@ pub fn list_scoped_facet_entities(
     )
 }
 
+enum ScopedIdentities<'a> {
+    Dirs(&'a HashMap<String, String>),
+    Loaded(&'a solstone_core_entity::ResolvedEntityIdentities),
+}
+
+enum ReadMode {
+    Strict,
+    Tolerant,
+}
+
+fn walk_scoped_entities(
+    journal_root: &Path,
+    facet_dir: &str,
+    include_detached: bool,
+    include_blocked: bool,
+    identities: ScopedIdentities<'_>,
+    mode: ReadMode,
+) -> Result<Vec<ScopedFacetEntity>, FacetEntityWriteError> {
+    let strict = matches!(mode, ReadMode::Strict);
+    let mut entities = Vec::new();
+    for relationship_dir in list_facet_entity_directories(journal_root, facet_dir)? {
+        let link = match read_facet_entity_link(journal_root, facet_dir, &relationship_dir) {
+            Ok(Some(link)) => link,
+            Ok(None) => continue,
+            Err(error) if strict => return Err(error.into()),
+            Err(_) => continue,
+        };
+        let detached = link.value().get("detached") == Some(&Value::Bool(true));
+        if detached && !include_detached {
+            continue;
+        }
+        let entity_id = link.entity_id().to_owned();
+        let loaded_snapshot;
+        let (entity_dir, identity) = match identities {
+            ScopedIdentities::Dirs(resolved) => {
+                let Some(entity_dir) = resolved.get(&entity_id) else {
+                    continue;
+                };
+                loaded_snapshot = match read_entity_identity(journal_root, entity_dir) {
+                    Ok(Some(identity)) => identity,
+                    Ok(None) => continue,
+                    Err(error) if strict => return Err(error.into()),
+                    Err(_) => continue,
+                };
+                (entity_dir.as_str(), loaded_snapshot.value())
+            }
+            ScopedIdentities::Loaded(resolved_identities) => {
+                let Some((entity_dir, identity)) = resolved_identities.get(&entity_id) else {
+                    continue;
+                };
+                (entity_dir.as_str(), identity)
+            }
+        };
+        let blocked = identity.get("blocked") == Some(&Value::Bool(true));
+        if blocked && !include_blocked {
+            continue;
+        }
+        entities.push(ScopedFacetEntity {
+            entity_id,
+            entity_dir: entity_dir.to_owned(),
+            relationship_dir,
+            relationship: link.into_value(),
+            identity: identity.clone(),
+            detached,
+            blocked,
+        });
+    }
+    Ok(entities)
+}
+
 /// [`list_scoped_facet_entities`] for a request that reads several facets. It
 /// joins them against one read of the identity map, which reads every entity.
 /// The caller must obtain `resolved` from the identity map, preserving its
@@ -73,37 +143,14 @@ pub fn list_scoped_facet_entities_with_resolved_ids(
     include_blocked: bool,
     resolved: &HashMap<String, String>,
 ) -> Result<Vec<ScopedFacetEntity>, FacetEntityWriteError> {
-    let mut entities = Vec::new();
-    for relationship_dir in list_facet_entity_directories(journal_root, facet_dir)? {
-        let Some(link) = read_facet_entity_link(journal_root, facet_dir, &relationship_dir)? else {
-            continue;
-        };
-        let detached = link.value().get("detached") == Some(&Value::Bool(true));
-        if detached && !include_detached {
-            continue;
-        }
-        let entity_id = link.entity_id().to_owned();
-        let Some(entity_dir) = resolved.get(&entity_id) else {
-            continue;
-        };
-        let Some(identity) = read_entity_identity(journal_root, entity_dir)? else {
-            continue;
-        };
-        let blocked = identity.value().get("blocked") == Some(&Value::Bool(true));
-        if blocked && !include_blocked {
-            continue;
-        }
-        entities.push(ScopedFacetEntity {
-            entity_id,
-            entity_dir: entity_dir.clone(),
-            relationship_dir,
-            relationship: link.value().clone(),
-            identity: identity.value().clone(),
-            detached,
-            blocked,
-        });
-    }
-    Ok(entities)
+    walk_scoped_entities(
+        journal_root,
+        facet_dir,
+        include_detached,
+        include_blocked,
+        ScopedIdentities::Dirs(resolved),
+        ReadMode::Strict,
+    )
 }
 
 /// Like [`list_scoped_facet_entities_with_resolved_ids`], reusing already-loaded
@@ -116,34 +163,14 @@ pub fn list_scoped_facet_entities_with_identities(
     include_blocked: bool,
     resolved_identities: &solstone_core_entity::ResolvedEntityIdentities,
 ) -> Result<Vec<ScopedFacetEntity>, FacetEntityWriteError> {
-    let mut entities = Vec::new();
-    for relationship_dir in list_facet_entity_directories(journal_root, facet_dir)? {
-        let Some(link) = read_facet_entity_link(journal_root, facet_dir, &relationship_dir)? else {
-            continue;
-        };
-        let detached = link.value().get("detached") == Some(&Value::Bool(true));
-        if detached && !include_detached {
-            continue;
-        }
-        let entity_id = link.entity_id().to_owned();
-        let Some((entity_dir, identity)) = resolved_identities.get(&entity_id) else {
-            continue;
-        };
-        let blocked = identity.get("blocked") == Some(&Value::Bool(true));
-        if blocked && !include_blocked {
-            continue;
-        }
-        entities.push(ScopedFacetEntity {
-            entity_id,
-            entity_dir: entity_dir.clone(),
-            relationship_dir,
-            relationship: link.value().clone(),
-            identity: identity.clone(),
-            detached,
-            blocked,
-        });
-    }
-    Ok(entities)
+    walk_scoped_entities(
+        journal_root,
+        facet_dir,
+        include_detached,
+        include_blocked,
+        ScopedIdentities::Loaded(resolved_identities),
+        ReadMode::Strict,
+    )
 }
 
 /// List facet links joined through their stored effective journal identity IDs,
@@ -173,39 +200,14 @@ pub fn list_scoped_facet_entities_tolerant_with_resolved_ids(
     include_blocked: bool,
     resolved: &HashMap<String, String>,
 ) -> Result<Vec<ScopedFacetEntity>, FacetEntityWriteError> {
-    let mut entities = Vec::new();
-    for relationship_dir in list_facet_entity_directories(journal_root, facet_dir)? {
-        let link = match read_facet_entity_link(journal_root, facet_dir, &relationship_dir) {
-            Ok(Some(link)) => link,
-            Ok(None) | Err(_) => continue,
-        };
-        let detached = link.value().get("detached") == Some(&Value::Bool(true));
-        if detached && !include_detached {
-            continue;
-        }
-        let entity_id = link.entity_id().to_owned();
-        let Some(entity_dir) = resolved.get(&entity_id) else {
-            continue;
-        };
-        let identity = match read_entity_identity(journal_root, entity_dir) {
-            Ok(Some(identity)) => identity,
-            Ok(None) | Err(_) => continue,
-        };
-        let blocked = identity.value().get("blocked") == Some(&Value::Bool(true));
-        if blocked && !include_blocked {
-            continue;
-        }
-        entities.push(ScopedFacetEntity {
-            entity_id,
-            entity_dir: entity_dir.clone(),
-            relationship_dir,
-            relationship: link.value().clone(),
-            identity: identity.value().clone(),
-            detached,
-            blocked,
-        });
-    }
-    Ok(entities)
+    walk_scoped_entities(
+        journal_root,
+        facet_dir,
+        include_detached,
+        include_blocked,
+        ScopedIdentities::Dirs(resolved),
+        ReadMode::Tolerant,
+    )
 }
 
 /// Tolerant sibling of [`list_scoped_facet_entities_with_identities`]: joins
@@ -219,35 +221,14 @@ pub fn list_scoped_facet_entities_tolerant_with_identities(
     include_blocked: bool,
     resolved_identities: &solstone_core_entity::ResolvedEntityIdentities,
 ) -> Result<Vec<ScopedFacetEntity>, FacetEntityWriteError> {
-    let mut entities = Vec::new();
-    for relationship_dir in list_facet_entity_directories(journal_root, facet_dir)? {
-        let link = match read_facet_entity_link(journal_root, facet_dir, &relationship_dir) {
-            Ok(Some(link)) => link,
-            Ok(None) | Err(_) => continue,
-        };
-        let detached = link.value().get("detached") == Some(&Value::Bool(true));
-        if detached && !include_detached {
-            continue;
-        }
-        let entity_id = link.entity_id().to_owned();
-        let Some((entity_dir, identity)) = resolved_identities.get(&entity_id) else {
-            continue;
-        };
-        let blocked = identity.get("blocked") == Some(&Value::Bool(true));
-        if blocked && !include_blocked {
-            continue;
-        }
-        entities.push(ScopedFacetEntity {
-            entity_id,
-            entity_dir: entity_dir.clone(),
-            relationship_dir,
-            relationship: link.value().clone(),
-            identity: identity.clone(),
-            detached,
-            blocked,
-        });
-    }
-    Ok(entities)
+    walk_scoped_entities(
+        journal_root,
+        facet_dir,
+        include_detached,
+        include_blocked,
+        ScopedIdentities::Loaded(resolved_identities),
+        ReadMode::Tolerant,
+    )
 }
 
 /// Find every relationship link in `facet_dir` targeting a single resolved
@@ -1923,4 +1904,513 @@ fn object_clone(value: &Value) -> Result<Map<String, Value>, FacetEntityWriteErr
             path: std::path::PathBuf::new(),
         })
     })
+}
+
+#[cfg(test)]
+mod scoped_entity_walk_tests {
+    use std::collections::HashMap;
+    use std::fs;
+    use std::path::Path;
+
+    use serde_json::{Value, json};
+    use solstone_core_entity::test_instrumentation::{
+        entities_dir_listing_count, identity_read_count, reset_test_counters,
+        total_relationship_read_count,
+    };
+    use solstone_core_entity::{
+        ResolvedEntityIdentities, every_journal_entity_with_resolved_identities, read_identity_map,
+    };
+
+    use super::{
+        FacetEntityWriteError, ScopedFacetEntity, list_scoped_facet_entities as list_strict,
+        list_scoped_facet_entities_tolerant as list_tol,
+        list_scoped_facet_entities_tolerant_with_identities as by_ids_tol,
+        list_scoped_facet_entities_tolerant_with_resolved_ids as by_dirs_tol,
+        list_scoped_facet_entities_with_identities as by_ids_strict,
+        list_scoped_facet_entities_with_resolved_ids as by_dirs_strict,
+        list_scoped_facet_links_for_entity as links_for_entity,
+    };
+    use crate::store::error::FacetStoreError;
+
+    fn write_raw(path: &Path, bytes: &[u8]) {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, bytes).unwrap();
+    }
+
+    fn write_entity(root: &Path, dir: &str, value: &Value) {
+        let p = root.join("entities").join(dir).join("entity.json");
+        write_raw(&p, &serde_json::to_vec(value).unwrap());
+    }
+
+    fn write_link(root: &Path, facet: &str, dir: &str, value: &Value) {
+        let p = root
+            .join("facets")
+            .join(facet)
+            .join("entities")
+            .join(dir)
+            .join("entity.json");
+        write_raw(&p, &serde_json::to_vec(value).unwrap());
+    }
+
+    fn dirs(rows: &[ScopedFacetEntity]) -> Vec<&str> {
+        rows.iter().map(|r| r.relationship_dir.as_str()).collect()
+    }
+
+    fn assert_counts(listings: usize, id_reads: usize, rel_reads: usize) {
+        assert_eq!(entities_dir_listing_count(), listings);
+        assert_eq!(identity_read_count(), id_reads);
+        assert_eq!(total_relationship_read_count(), rel_reads);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn assert_all_four_ok(
+        root: &Path,
+        facet: &str,
+        inc_det: bool,
+        inc_blk: bool,
+        resolved: &HashMap<String, String>,
+        loaded: &ResolvedEntityIdentities,
+        rel_reads: usize,
+        id_reads: usize,
+    ) -> Vec<ScopedFacetEntity> {
+        reset_test_counters();
+        let a = by_dirs_strict(root, facet, inc_det, inc_blk, resolved).unwrap();
+        assert_counts(0, id_reads, rel_reads);
+
+        reset_test_counters();
+        let b = by_ids_strict(root, facet, inc_det, inc_blk, loaded).unwrap();
+        assert_counts(0, 0, rel_reads);
+
+        reset_test_counters();
+        let c = by_dirs_tol(root, facet, inc_det, inc_blk, resolved).unwrap();
+        assert_counts(0, id_reads, rel_reads);
+
+        reset_test_counters();
+        let d = by_ids_tol(root, facet, inc_det, inc_blk, loaded).unwrap();
+        assert_counts(0, 0, rel_reads);
+
+        assert_eq!(a, b);
+        assert_eq!(a, c);
+        assert_eq!(a, d);
+        a
+    }
+
+    #[test]
+    fn readers_match_on_empty_order_multi_links_flags_and_skips() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        fs::create_dir_all(root.join("facets").join("empty").join("entities")).unwrap();
+
+        for (dir, val) in [
+            (
+                "opaque_winner",
+                json!({"id": "winner", "name": "Morgan Reid"}),
+            ),
+            (
+                "z_loser",
+                json!({"id": "winner", "name": "Collision Loser"}),
+            ),
+            ("m_fallback", json!({"name": "Casey Lin"})),
+            ("unlinked", json!({"id": "unlinked", "name": "Unlinked"})),
+            (
+                "e_det",
+                json!({"id": "e_det", "name": "Det", "blocked": false}),
+            ),
+            (
+                "e_blk",
+                json!({"id": "e_blk", "name": "Blk", "blocked": true}),
+            ),
+            (
+                "e_both",
+                json!({"id": "e_both", "name": "Both", "blocked": true}),
+            ),
+            (
+                "e_str",
+                json!({"id": "e_str", "name": "Str", "blocked": "true"}),
+            ),
+            ("e_num", json!({"id": "e_num", "name": "Num", "blocked": 1})),
+            (
+                "e_arr",
+                json!({"id": "e_arr", "name": "Arr", "blocked": [true]}),
+            ),
+            (
+                "e_cross",
+                json!({"id": "e_cross", "name": "Cross", "detached": true}),
+            ),
+        ] {
+            write_entity(root, dir, &val);
+        }
+        for (dir, bytes) in [
+            ("null_id", b"null".as_slice()),
+            ("bad_id", b"{broken".as_slice()),
+            ("arr_id", b"[\"arr\"]".as_slice()),
+        ] {
+            write_raw(&root.join("entities").join(dir).join("entity.json"), bytes);
+        }
+
+        for (dir, val) in [
+            (
+                "a_link_1",
+                json!({"entity_id": "winner", "description": "one"}),
+            ),
+            ("d1_det", json!({"entity_id": "e_det", "detached": true})),
+            ("d2_blk", json!({"entity_id": "e_blk", "detached": false})),
+            ("d3_both", json!({"entity_id": "e_both", "detached": true})),
+            ("d4_str", json!({"entity_id": "e_str", "detached": "true"})),
+            ("d5_num", json!({"entity_id": "e_num", "detached": 1})),
+            ("d5b_arr", json!({"entity_id": "e_arr", "detached": [true]})),
+            ("d6_cross", json!({"entity_id": "e_cross", "blocked": true})),
+            ("m_fallback", json!({"description": "fallback"})),
+            ("s1_unmapped", json!({"entity_id": "no_such_id"})),
+            ("s2_missing", json!({"entity_id": "missing_id"})),
+            ("s3_null_id", json!({"entity_id": "null_id"})),
+            ("s4_bad_id", json!({"entity_id": "bad_id"})),
+            ("s5_arr_id", json!({"entity_id": "arr_id"})),
+            (
+                "z_link_2",
+                json!({"entity_id": "winner", "description": "two"}),
+            ),
+        ] {
+            write_link(root, "work", dir, &val);
+        }
+        let null_link = root
+            .join("facets")
+            .join("work")
+            .join("entities")
+            .join("s0_null")
+            .join("entity.json");
+        write_raw(&null_link, b"null");
+
+        let map = read_identity_map(root).unwrap();
+        let (_, loaded) = every_journal_entity_with_resolved_identities(root).unwrap();
+        let mut resolved = map.resolved.clone();
+        for (id, dir) in [
+            ("missing_id", "missing_dir"),
+            ("null_id", "null_id"),
+            ("bad_id", "bad_id"),
+            ("arr_id", "arr_id"),
+        ] {
+            resolved.insert(id.to_owned(), dir.to_owned());
+        }
+
+        for facet in ["absent", "empty"] {
+            assert!(
+                assert_all_four_ok(root, facet, true, true, &resolved, &loaded, 0, 0).is_empty()
+            );
+        }
+
+        let base = [
+            "a_link_1",
+            "d4_str",
+            "d5_num",
+            "d5b_arr",
+            "d6_cross",
+            "m_fallback",
+            "z_link_2",
+        ];
+        for (inc_det, inc_blk, extra, id_reads) in [
+            (false, false, &[][..], 12usize),
+            (true, false, &["d1_det"][..], 14),
+            (false, true, &["d2_blk"][..], 12),
+            (true, true, &["d1_det", "d2_blk", "d3_both"][..], 14),
+        ] {
+            let rows = assert_all_four_ok(
+                root, "work", inc_det, inc_blk, &resolved, &loaded, 16, id_reads,
+            );
+            let mut expected: Vec<&str> = base.iter().chain(extra.iter()).copied().collect();
+            expected.sort_unstable();
+            assert_eq!(dirs(&rows), expected);
+            assert_eq!(list_strict(root, "work", inc_det, inc_blk).unwrap(), rows);
+            assert_eq!(list_tol(root, "work", inc_det, inc_blk).unwrap(), rows);
+
+            for row in &rows {
+                assert_eq!(
+                    row.detached,
+                    matches!(row.relationship_dir.as_str(), "d1_det" | "d3_both")
+                );
+                assert_eq!(
+                    row.blocked,
+                    matches!(row.relationship_dir.as_str(), "d2_blk" | "d3_both")
+                );
+                match row.relationship_dir.as_str() {
+                    "a_link_1" | "z_link_2" => {
+                        let desc = if row.relationship_dir == "a_link_1" {
+                            "one"
+                        } else {
+                            "two"
+                        };
+                        assert_eq!(
+                            (row.entity_id.as_str(), row.entity_dir.as_str()),
+                            ("winner", "opaque_winner")
+                        );
+                        assert_eq!(
+                            row.relationship,
+                            json!({"entity_id": "winner", "description": desc})
+                        );
+                        assert_eq!(row.identity, json!({"id": "winner", "name": "Morgan Reid"}));
+                    }
+                    "m_fallback" => {
+                        assert_eq!(
+                            (row.entity_id.as_str(), row.entity_dir.as_str()),
+                            ("m_fallback", "m_fallback")
+                        );
+                        assert_eq!(row.relationship, json!({"description": "fallback"}));
+                        assert_eq!(
+                            row.identity,
+                            json!({"id": "m_fallback", "name": "Casey Lin"})
+                        );
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn early_detached_skip_and_supplied_identity_reuse() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+
+        write_entity(root, "ok_dir", &json!({"id": "ok", "name": "Ok"}));
+        write_entity(root, "det_dir", &json!({"id": "det_ok", "name": "DetOk"}));
+        write_entity(
+            root,
+            "disk_dir",
+            &json!({"id": "disk", "name": "Disk", "blocked": true}),
+        );
+
+        write_link(
+            root,
+            "det",
+            "a_det_bad",
+            &json!({"entity_id": "bad", "detached": true}),
+        );
+        write_link(
+            root,
+            "det",
+            "b_det_ok",
+            &json!({"entity_id": "det_ok", "detached": true}),
+        );
+        write_link(root, "det", "c_ok", &json!({"entity_id": "ok"}));
+        let resolved: HashMap<String, String> = HashMap::from([
+            ("bad".to_owned(), "../escape".to_owned()),
+            ("det_ok".to_owned(), "det_dir".to_owned()),
+            ("ok".to_owned(), "ok_dir".to_owned()),
+        ]);
+
+        reset_test_counters();
+        let strict_excl = by_dirs_strict(root, "det", false, false, &resolved).unwrap();
+        assert_counts(0, 1, 3);
+        reset_test_counters();
+        let tol_excl = by_dirs_tol(root, "det", false, false, &resolved).unwrap();
+        assert_counts(0, 1, 3);
+        assert_eq!(dirs(&strict_excl), vec!["c_ok"]);
+        assert_eq!(strict_excl, tol_excl);
+
+        assert!(matches!(
+            by_dirs_strict(root, "det", true, false, &resolved),
+            Err(FacetEntityWriteError::EntityStore(_))
+        ));
+        reset_test_counters();
+        let tol_incl = by_dirs_tol(root, "det", true, false, &resolved).unwrap();
+        assert_counts(0, 2, 3);
+        assert_eq!(dirs(&tol_incl), vec!["b_det_ok", "c_ok"]);
+
+        write_link(root, "reuse", "a_disk", &json!({"entity_id": "disk"}));
+        write_link(root, "reuse", "b_ghost", &json!({"entity_id": "ghost"}));
+        let supplied: ResolvedEntityIdentities = HashMap::from([
+            (
+                "disk".to_owned(),
+                (
+                    "disk_dir".to_owned(),
+                    json!({"id": "disk", "name": "Supplied", "blocked": false}),
+                ),
+            ),
+            (
+                "ghost".to_owned(),
+                (
+                    "ghost_dir".to_owned(),
+                    json!({"id": "ghost", "name": "Ghost", "blocked": false}),
+                ),
+            ),
+        ]);
+        for run in [by_ids_strict, by_ids_tol] {
+            reset_test_counters();
+            let rows = run(root, "reuse", false, false, &supplied).unwrap();
+            assert_counts(0, 0, 2);
+            assert_eq!(dirs(&rows), vec!["a_disk", "b_ghost"]);
+            assert_eq!(rows[0].relationship, json!({"entity_id": "disk"}));
+            assert_eq!(rows[0].identity, supplied["disk"].1);
+            assert!(!rows[0].blocked);
+            assert_eq!(rows[1].entity_dir, "ghost_dir");
+            assert_eq!(rows[1].relationship, json!({"entity_id": "ghost"}));
+            assert_eq!(rows[1].identity, supplied["ghost"].1);
+        }
+    }
+
+    #[test]
+    fn strict_vs_tolerant_errors_outer_listing_and_wrappers() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+
+        write_entity(
+            root,
+            "before_dir",
+            &json!({"id": "before", "name": "Before"}),
+        );
+        write_entity(root, "after_dir", &json!({"id": "after", "name": "After"}));
+        let resolved: HashMap<String, String> = HashMap::from([
+            ("before".to_owned(), "before_dir".to_owned()),
+            ("after".to_owned(), "after_dir".to_owned()),
+        ]);
+        let (_, loaded) = every_journal_entity_with_resolved_identities(root).unwrap();
+
+        for (facet, bad_bytes, expect_not_object) in [
+            ("malformed", b"{invalid".as_slice(), false),
+            ("non_obj", b"[\"arr\"]".as_slice(), true),
+        ] {
+            write_link(root, facet, "a_before", &json!({"entity_id": "before"}));
+            let bad = root
+                .join("facets")
+                .join(facet)
+                .join("entities")
+                .join("b_bad")
+                .join("entity.json");
+            write_raw(&bad, bad_bytes);
+            write_link(root, facet, "z_after", &json!({"entity_id": "after"}));
+
+            for err in [
+                by_dirs_strict(root, facet, true, true, &resolved).unwrap_err(),
+                by_ids_strict(root, facet, true, true, &loaded).unwrap_err(),
+            ] {
+                if expect_not_object {
+                    assert!(matches!(
+                        err,
+                        FacetEntityWriteError::FacetStore(
+                            FacetStoreError::EntityLinkNotObject { .. }
+                        )
+                    ));
+                } else {
+                    assert!(matches!(err, FacetEntityWriteError::FacetStore(_)));
+                }
+            }
+            let tol_r = by_dirs_tol(root, facet, true, true, &resolved).unwrap();
+            let tol_i = by_ids_tol(root, facet, true, true, &loaded).unwrap();
+            assert_eq!(dirs(&tol_r), vec!["a_before", "z_after"]);
+            assert_eq!(tol_r, tol_i);
+        }
+
+        write_link(root, "bad_id", "a_before", &json!({"entity_id": "before"}));
+        write_link(root, "bad_id", "b_bad", &json!({"entity_id": "bad"}));
+        write_link(root, "bad_id", "z_after", &json!({"entity_id": "after"}));
+        let mut bad_resolved = resolved.clone();
+        bad_resolved.insert("bad".to_owned(), "../escape".to_owned());
+        assert!(matches!(
+            by_dirs_strict(root, "bad_id", true, true, &bad_resolved),
+            Err(FacetEntityWriteError::EntityStore(_))
+        ));
+        assert_eq!(
+            dirs(&by_dirs_tol(root, "bad_id", true, true, &bad_resolved).unwrap()),
+            vec!["a_before", "z_after"]
+        );
+
+        let check_outer_err = |facet: &str| {
+            assert!(matches!(
+                by_dirs_strict(root, facet, true, true, &resolved),
+                Err(FacetEntityWriteError::FacetStore(_))
+            ));
+            assert!(matches!(
+                by_ids_strict(root, facet, true, true, &loaded),
+                Err(FacetEntityWriteError::FacetStore(_))
+            ));
+            assert!(matches!(
+                by_dirs_tol(root, facet, true, true, &resolved),
+                Err(FacetEntityWriteError::FacetStore(_))
+            ));
+            assert!(matches!(
+                by_ids_tol(root, facet, true, true, &loaded),
+                Err(FacetEntityWriteError::FacetStore(_))
+            ));
+        };
+        check_outer_err("../escape");
+
+        let invalid_root = Path::new("invalid\0journal");
+        assert!(matches!(
+            list_strict(invalid_root, "work", true, true),
+            Err(FacetEntityWriteError::EntityStore(_))
+        ));
+        assert!(matches!(
+            list_tol(invalid_root, "work", true, true),
+            Err(FacetEntityWriteError::EntityStore(_))
+        ));
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+
+            let outside = tempfile::tempdir().unwrap();
+            let escaped = root.join("facets").join("escaped");
+            fs::create_dir_all(&escaped).unwrap();
+            symlink(outside.path(), escaped.join("entities")).unwrap();
+            check_outer_err("escaped");
+
+            let escaped_journal = tempfile::tempdir().unwrap();
+            symlink(outside.path(), escaped_journal.path().join("entities")).unwrap();
+            assert!(matches!(
+                list_strict(escaped_journal.path(), "work", true, true),
+                Err(FacetEntityWriteError::EntityStore(_))
+            ));
+            assert!(matches!(
+                list_tol(escaped_journal.path(), "work", true, true),
+                Err(FacetEntityWriteError::EntityStore(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn targeted_links_for_entity_stays_separate() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+
+        write_link(root, "work", "a_t1", &json!({"entity_id": "target"}));
+        let bad = root
+            .join("facets")
+            .join("work")
+            .join("entities")
+            .join("b_bad")
+            .join("entity.json");
+        write_raw(&bad, b"{broken");
+        write_link(root, "work", "c_other", &json!({"entity_id": "other"}));
+        write_link(
+            root,
+            "work",
+            "d_det",
+            &json!({"entity_id": "target", "detached": true}),
+        );
+        write_link(root, "work", "e_t2", &json!({"entity_id": "target"}));
+
+        let identity = json!({"id": "target", "name": "Target", "blocked": true});
+        reset_test_counters();
+        let active = links_for_entity(root, "work", "opaque", "target", &identity, false).unwrap();
+        assert_counts(0, 0, 5);
+        assert_eq!(dirs(&active), vec!["a_t1", "e_t2"]);
+        assert_eq!(active[0].relationship, json!({"entity_id": "target"}));
+        assert_eq!(active[0].identity, identity);
+        assert!(
+            active
+                .iter()
+                .all(|r| r.blocked && !r.detached && r.entity_dir == "opaque")
+        );
+
+        reset_test_counters();
+        let all = links_for_entity(root, "work", "opaque", "target", &identity, true).unwrap();
+        assert_counts(0, 0, 5);
+        assert_eq!(dirs(&all), vec!["a_t1", "d_det", "e_t2"]);
+        assert!(all[1].detached && all[1].blocked);
+
+        assert!(matches!(
+            links_for_entity(root, "../escape", "opaque", "target", &identity, true),
+            Err(FacetEntityWriteError::FacetStore(_))
+        ));
+    }
 }
