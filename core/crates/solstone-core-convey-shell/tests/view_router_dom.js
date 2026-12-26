@@ -7809,6 +7809,105 @@ for (const old of [false, true]) {
   });
 }
 
+// The one on the page and the one behind the way back are asked about in turn, and
+// nothing goes until both have a yes.
+for (const last2 of [false, true]) {
+  historyCase(`places: a yes for the work on the page and then a ${last2 ? 'yes lets both go' : 'no for the one behind the way back keep both'}`, async () => {
+    const page = await twoDrafts({ before: 'support' });
+    const { support } = page.kept;
+    page.history.go(-2);
+    await page.clock.advance(1500);
+    support.write('third');
+    const at = page.history.index();
+    await page.menu('agents');
+    assert.strictEqual(page.asked.length, 1, page.where());
+    await page.answer(true);
+    await page.clock.advance(300);
+    assert.deepStrictEqual([page.asked.length, page.asked.at(-1).done], [2, false], page.where());
+    await page.answer(last2);
+    await page.clock.advance(300);
+    if (last2) {
+      assert.deepStrictEqual([page.view('agents'), last(page.returns) ?? null], [true, null], page.where());
+    } else {
+      assert.deepStrictEqual([page.address(), page.history.index(), support.text(), last(page.returns)?.view], ['/app/support/', at, 'third', 'support'], page.where());
+      // The yes was for that press only.
+      last(page.returns).onReturn();
+      await page.clock.advance(100);
+      assert.deepStrictEqual([page.asked.length, page.asked.at(-1).done], [3, false], page.where());
+      await page.answer(true);
+      await page.clock.advance(1500);
+      assert.strictEqual(support.text(), 'second', page.where());
+      await page.menu('agents');
+      await page.answer(true);
+      await page.clock.advance(300);
+    }
+    await page.menu('support');
+    assert.strictEqual(support.text(), 'first', page.where());
+  });
+}
+
+// What the owner let go is gone: no way back has it, and nothing asks about it again.
+for (const old of [false, true]) for (const before of ['agents', 'support']) {
+  historyCase(`places: a second unfinished work that was let go on the way back to ${before}${old ? ' from before the update' : ''} doesn't come back`, async () => {
+    const page = await twoDrafts({ old, before });
+    const { support } = page.kept;
+    await page.back();
+    await page.clock.advance(1500);
+    await page.back();
+    await page.clock.advance(100);
+    await page.answer(true);
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view(before), page.history.index(), page.asked.length], [true, 1, 1], page.where());
+    // The question at a step of unknown length cut off what was further on.
+    page.history.go(old ? 1 : 2);
+    await page.clock.advance(1500);
+    assert.ok(page.view(old ? 'support' : 'sources'), page.where());
+    assert.strictEqual(page.window.solPlaces.risk({ intent: 'menu' }), null, page.where());
+    last(page.returns)?.onReturn();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([support.text(), page.asked.length], [null, 1], page.where());
+    await page.menu('agents');
+    await page.menu('support');
+    assert.deepStrictEqual([support.text(), page.asked.length], ['first', 1], page.where());
+  });
+}
+
+// Forward to the page its link opened, whose way back is this work.
+for (const old of [false, true]) for (const yes of [true, false]) {
+  historyCase(`places: forward from a second unfinished work${old ? ' in a tab from before the update' : ''}, a ${yes ? 'yes lets it go' : 'no keeps it'}`, async () => {
+    const page = await twoDrafts({ old });
+    const { support } = page.kept;
+    await page.back();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.address(), support.text(), page.asked.length], [page.second, 'second', 0], page.where());
+    page.history.forward();
+    await page.clock.advance(100);
+    assert.deepStrictEqual([page.asked.length, page.asked.at(-1)?.done], [1, false], page.where());
+    await page.answer(yes);
+    await page.clock.advance(1500);
+    if (yes) {
+      assert.ok(page.view('sources'), page.where());
+      assert.strictEqual(page.window.solPlaces.risk({ intent: 'menu' }), null, page.where());
+      last(page.returns)?.onReturn();
+      await page.clock.advance(1500);
+      assert.deepStrictEqual([support.text(), page.asked.length], [null, 1], page.where());
+    } else {
+      assert.deepStrictEqual([page.address(), support.text()], [page.second, 'second'], page.where());
+      // Its link still makes it the way back, and nothing asks.
+      await page.press('/app/sources/?item=7');
+      await page.clock.advance(300);
+      assert.deepStrictEqual([page.view('sources'), page.asked.length, last(page.returns)?.view], [true, 1, 'support'], page.where());
+      last(page.returns).onReturn();
+      await page.clock.advance(1500);
+      assert.deepStrictEqual([support.text(), page.asked.length], ['second', 1], page.where());
+      support.save = {};
+    }
+    await page.menu('agents');
+    await page.menu('support');
+    assert.deepStrictEqual([support.text(), page.asked.length], ['first', 1], page.where());
+  });
+}
+
 historyCase('places: the way back to a second unfinished work lets no third one go unasked', async () => {
   const page = await twoDrafts({ before: 'support' });
   const { support } = page.kept;

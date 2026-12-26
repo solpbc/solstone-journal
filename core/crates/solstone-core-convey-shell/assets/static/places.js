@@ -182,6 +182,8 @@
   // or the owner has let it go.
   const onlyIn = (from) => !!showing(from) && !from.place.own && unfinishedIn(from.place);
 
+  const letGo = (place) => Object.assign(place, { state: null, unfinished: false });
+
   function endOrigin() {
     if (origin) {
       origin.ended = true;
@@ -221,11 +223,14 @@
       trail.set(entry, { at, via: mode === 'push' ? intent : trail.get(entry)?.via ?? null, origin });
     }
     if (left && !sameView && left.own) stored.set(left.view, left);
+    // A second one stays only as the way back that its link has just made. Left any other
+    // way it was asked about, and the owner let it go, from every way back there is.
+    else if (left && !sameView && left.unfinished && !(mode === 'push' && origin?.place === left)) letGo(left);
     lastFocus = null;
     if (sameView) {
       // The list stays kept while a detail of the same view is open. A draft in
       // it was asked about, and the owner let it go.
-      if (left?.unfinished) Object.assign(left, { state: null, unfinished: false });
+      if (left?.unfinished) letGo(left);
       const parent = place ? place.parent : on?.parent || left;
       on = { view, own: (place || !on || on.own) && takesOver(stored.get(view), place), place, parent: parent || null };
     } else {
