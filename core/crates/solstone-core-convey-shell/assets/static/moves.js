@@ -40,6 +40,7 @@
   let notice = null;
   let pressedAt = -Infinity;
   let pressed = null;
+  let pointed = false;
   let stoppedAt = -Infinity;
 
   // ---- what is shown over the view
@@ -51,6 +52,11 @@
     if (notice) document.documentElement.style.setProperty(NOTICE_HEIGHT, `${notice.node.offsetHeight}px`);
   };
   const sized = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(measure) : null;
+
+  // Focus a script sets is drawn with a ring, as if a key had brought it there. After a
+  // touch or a click there is none, except on a field, which always shows it.
+  const FIELDS = 'input, textarea, select, [contenteditable]';
+  const focusOn = (node, byPointer) => node.focus({ preventScroll: true, ...(byPointer && !node.matches?.(FIELDS) ? { focusVisible: false } : {}) });
 
   function clearNotice() {
     if (!notice) return;
@@ -67,7 +73,7 @@
     // The page under a glance or a dialog can't take it.
     const top = window.SolGlance?.current()?.layer || dialogOver();
     const next = top && !top.contains(back) ? top.querySelector('[data-glance-close]') || top : back;
-    if (next?.isConnected) next.focus({ preventScroll: true });
+    if (next?.isConnected) focusOn(next, answered && pointed);
   }
 
   // The dialog on top, if there is one. The reconnect dialog speaks for itself, and what
@@ -400,6 +406,8 @@
     const control = event.isTrusted !== false && event.target?.closest?.(CONTROLS);
     if (!control) return;
     pressedAt = Date.now();
+    // A key that presses a control sends a click too, with no count.
+    if (event.type === 'click') pointed = event.detail > 0;
     // One in the notice is about what the notice came from, so "try again" goes back there.
     const answers = !!notice?.node.contains(control);
     if (answers) notice.answered = true;
@@ -472,7 +480,8 @@
     // focus, or to the top of the page, and a touch gives what it presses none. A field
     // keeps its focus. It can save as it loses it.
     focusPressed() {
-      if (!document.activeElement?.matches?.('input, textarea, select, [contenteditable]')) justPressed()?.focus({ preventScroll: true });
+      const control = justPressed();
+      if (control && !document.activeElement?.matches?.(FIELDS)) focusOn(control, pointed);
     },
     // What the owner was opening goes with the layer they closed. A press only: not what
     // the page began by itself, one that has already arrived, or a Back. True when it

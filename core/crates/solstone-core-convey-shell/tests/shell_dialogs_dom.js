@@ -241,6 +241,7 @@ class Element extends Target {
     if (!this.shown() || this.disabled || this.inInert()) return;
     const doc = this.ownerDocument;
     if (!options?.preventScroll) doc.broughtIntoView = this;
+    doc.focusedWith = options;
     if (doc.focused === this) return;
     const was = doc.focused;
     doc.focused = this;
@@ -1925,7 +1926,7 @@ async function main() {
   });
 
   // A touch: the press alone, with focus left where it was.
-  const touch = (p, node) => p.doc.dispatch(node, { type: 'click', bubbles: true });
+  const touch = (p, node) => p.doc.dispatch(node, { type: 'click', bubbles: true, detail: 1 });
   for (const prior of ['nothing', 'another control']) {
     await test(`an answer by touch gives focus back to the link the open came from: focus was on ${prior}`, async () => {
       const p = glancePage();
@@ -1947,7 +1948,10 @@ async function main() {
       };
       for (const link of [first, second]) {
         const open = async () => { stand(); touch(p, link); go(); await settle(); };
-        const is = (why) => assert.ok(p.doc.activeElement === link, `${link.textContent}: ${why}, not ${p.doc.activeElement.textContent}`);
+        const is = (why) => {
+          assert.ok(p.doc.activeElement === link, `${link.textContent}: ${why}, not ${p.doc.activeElement.textContent}`);
+          assert.strictEqual(p.doc.focusedWith.focusVisible, false, `${link.textContent}: ${why}: no ring after a touch`);
+        };
         await open();
         p.tick(2200);
         await press('cancel');
@@ -2012,6 +2016,7 @@ async function main() {
         if (when !== 'beside it') p.tick(2200);
         await press('cancel');
         assert.ok(p.doc.activeElement === field, `typed on ${when}: the next key goes to the field, not to ${p.doc.activeElement.textContent}`);
+        assert.ok(!('focusVisible' in (p.doc.focusedWith || {})), 'a field shows its ring as ever');
       }
       // By keyboard, from there into the notice and back.
       await start();
@@ -2019,9 +2024,10 @@ async function main() {
       unrelated.focus();
       const cancel = p.el('move-notice').querySelector('button');
       cancel.focus();
-      touch(p, cancel);
+      p.doc.dispatch(cancel, { type: 'click', bubbles: true, detail: 0 });
       await settle();
       stays('cancel by keyboard');
+      assert.ok(!('focusVisible' in p.doc.focusedWith), 'a key leaves the ring as it is');
     });
   }
 
