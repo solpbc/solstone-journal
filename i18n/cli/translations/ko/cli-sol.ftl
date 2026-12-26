@@ -1270,13 +1270,13 @@ journal.cli.segment.move.fail.tail.no.record = 옮긴 후 4단계 스트림 끝 
 
 journal.cli.segment.move.fail.tail.write = 옮긴 후 4단계 스트림 끝 복구가 일치하지 않음: 원자적 반영에 실패했습니다
 
-journal.cli.segment.move.held.changed = 옮기기를 시작하는 동안 이 녹음·녹화 뒤에 다른 녹음·녹화가 들어왔거나, 바로 다음 녹음·녹화가 옮겨졌습니다. 아무것도 변경하지 않았습니다. 같은 명령을 다시 실행하세요.
+journal.cli.segment.move.held.changed = 옮기기를 시작하는 동안 이 구간 뒤에 다른 구간이 들어왔거나, 바로 다음 구간이 옮겨졌습니다. 아무것도 변경하지 않았습니다. 같은 명령을 다시 실행하세요.
 
-journal.cli.segment.move.held.destination = { $path }에 있는 녹음·녹화에서 옮긴 원본이 아직 백업에 있어 그 위치로는 아무것도 옮길 수 없습니다. 아무것도 변경하지 않았습니다. 다른 날짜나 시각을 선택하세요. 녹음·녹화를 이곳으로 되돌리는 중이라면 먼저 도움을 받고, 그때까지 백업을 지금 그대로 두세요. 백업을 끄거나 백업 위치를 변경하지 마세요.
+journal.cli.segment.move.held.destination = { $path }에 있는 구간에서 옮긴 원본이 아직 백업에 있어 그 위치로는 아무것도 옮길 수 없습니다. 아무것도 변경하지 않았습니다. 다른 날짜나 시각을 선택하세요. 구간을 이곳으로 되돌리는 중이라면 먼저 도움을 받고, 그때까지 백업을 지금 그대로 두세요. 백업을 끄거나 백업 위치를 변경하지 마세요.
 
-journal.cli.segment.move.held.source = { $path }의 원본 일부를 백업으로 옮겼기 때문에, 이 녹음·녹화를 옮기면 그 원본과 연결이 끊깁니다. 아무것도 변경하지 않았습니다. 그날의 원본을 다시 가져오려면 `{ $command } { $day }` 명령을 실행한 다음 녹음·녹화를 옮기세요.
+journal.cli.segment.move.held.source = { $path }의 원본 일부를 백업으로 옮겼기 때문에, 이 구간을 옮기면 그 원본과 연결이 끊깁니다. 아무것도 변경하지 않았습니다. 그날의 원본을 다시 가져오려면 `{ $command } { $day }` 명령을 실행한 다음 구간을 옮기세요.
 
-journal.cli.segment.move.held.unknown = { $day }의 백업 내용을 적은 기록 일부가 없거나 읽을 수 없어, 이 녹음·녹화를 옮겨도 안전한지 내 저널이 알 수 없습니다. 아무것도 변경하지 않았습니다. 이 문제는 도움을 받고, 그때까지 백업을 지금 그대로 두세요. 백업을 끄거나 백업 위치를 변경하지 마세요.
+journal.cli.segment.move.held.unknown = { $day }의 백업 내용을 적은 기록 일부가 없거나 읽을 수 없어, 이 구간을 옮겨도 안전한지 내 저널이 알 수 없습니다. 아무것도 변경하지 않았습니다. 이 문제는 도움을 받고, 그때까지 백업을 지금 그대로 두세요. 백업을 끄거나 백업 위치를 변경하지 마세요.
 
 journal.cli.segment.move.markers.touched = 시스템 상태 표시를 갱신함: { $days }
 
@@ -1332,7 +1332,7 @@ journal.cli.segment.relocation.location = 구간 위치가 계획한 이동과 �
 
 journal.cli.segment.relocation.marker = 표시를 읽지 못했습니다
 
-journal.cli.segment.relocation.successor = 다음 녹음·녹화가 더 이상 이 녹음·녹화 뒤에 이어지지 않아, 다음 녹음·녹화는 그대로 두었습니다
+journal.cli.segment.relocation.successor = 다음 구간이 더 이상 이 구간 뒤에 이어지지 않아, 다음 구간은 그대로 두었습니다
 
 journal.cli.segment.status.pass = 통과
 

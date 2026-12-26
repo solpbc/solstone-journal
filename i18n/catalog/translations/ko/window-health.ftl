@@ -75,7 +75,7 @@ journal.window.calendar.note.when.time.zoned = 일시: { $date }, { $time } ({ $
 journal.window.calendar.note.where = 장소: { $location }
 
 journal.window.day.speech.waits = { $count ->
-   *[other] 항목 { $count }개에 { $language } 전사를 기다리는 녹음 파일이 있습니다. 녹음 파일에서 말한 내용은 전사되면 이날에 추가됩니다.
+   *[other] 항목 { $count }개에 { $language } 전사를 기다리는 녹음 파일이 있습니다. 녹음 파일이 전사되면 말한 내용이 이날에 추가됩니다.
 }
 
 journal.window.export.action.prepare.full = 전체 사본 준비
@@ -1664,7 +1664,7 @@ journal.window.health.status.processing = 처리 중…
 
 journal.window.health.status.queued.processing = 대기 중인 처리
 
-journal.window.health.status.quiet = 조용함
+journal.window.health.status.quiet = 추가된 항목 없음
 
 journal.window.health.status.recent.days = 최근 날짜
 
