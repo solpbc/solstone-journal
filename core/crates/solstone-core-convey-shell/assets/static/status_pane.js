@@ -283,8 +283,8 @@ window.whenShellReady(() => {
 
   function revealInitialDestination() {
     if (!statusPaneOpen || !initialDestinationPending) return;
-    // A back is put where it was, by the router.
-    if (window.solRouter?.arrival?.() === 'pop') return;
+    // A page the owner is back on is put where it was, by the shell.
+    if (window.solRouter?.arrival?.() === 'pop' || window.SolViews?.current()?.ctx.place) return;
     const id = window.location.hash.slice(1);
     // Health may have signalled readiness before this script loaded. The
     // quiet section is rendered here on mount and needs no health reads.

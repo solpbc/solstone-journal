@@ -5862,7 +5862,7 @@ const PAGE_READS = {
   '/app/network/api/clients': { clients: [] },
 };
 
-async function openHealth(reads = {}, { hash = '', arrival = null } = {}) {
+async function openHealth(reads = {}, { hash = '', arrival = null, place = null } = {}) {
   const doc = new Document();
   doc.hidden = false;
   const markup = doc.createElement('main');
@@ -5892,6 +5892,7 @@ async function openHealth(reads = {}, { hash = '', arrival = null } = {}) {
     ...timers,
     location: { href: `http://journal.test/app/health/${hash}`, origin: 'http://journal.test', pathname: '/app/health/', hash, search: '' },
     solRouter: { arrival: () => arrival },
+    solPlaces: { arriving: () => place, drew() {} },
     createViewReady: () => () => {},
     addEventListener: (type, fn) => heard.set(type, [...(heard.get(type) || []), fn]),
     AppServices: { escapeHtml: String },
@@ -6039,6 +6040,33 @@ test('a link to a part of the page is followed once the shell has placed the pag
       assert.strictEqual(page.el('#healthSystemDetails').dataset.read, 'true', 'the shell can tell when it comes later');
     }
   }
+});
+
+test('back from the menu or by the return button, the page is as it was left, and its address does not move it', async () => {
+  const holds = Array.from({ length: 75 }, (_, i) => ({ day: String(20260101 + i), reason: 'spending_confirmation', count: 1 }));
+  const reads = { [BACKUP_READ]: okBackup(), '/app/health/api/state': { ...PAGE_READS['/app/health/api/state'],
+    work: { ...PAGE_READS['/app/health/api/state'].work, inventory: { ...PAGE_READS['/app/health/api/state'].work.inventory, holds } } } };
+  const keys = (page) => page.doc.querySelectorAll('.held-work-row').map(row => row.dataset.key);
+  const page = await openHealth(reads, { hash: '#processingHolds', arrival: 'push' });
+  await page.advance(1000);
+  assert.strictEqual(page.el('#processingHolds').scrolledIntoView, true, 'a link leads to it');
+  page.el('[data-held-list="work"] [data-held-next]').onclick();
+  page.el('#technicalDetails').open = true;
+  page.el('#logLevelFilter').value = 'error';
+  page.el('#logLevelFilter').dispatchEvent({ type: 'change' });
+  const shown = keys(page);
+  assert.ok(shown.length === 30, 'the second page');
+  page.doc.querySelectorAll('.held-work-row').forEach(row => assert.strictEqual(row.dataset.place, `held:${row.dataset.key}`));
+  const { state: place } = JSON.parse(JSON.stringify(page.context.window.SolViews.current().ctx.kept.save()));
+
+  const back = await openHealth(reads, { hash: '#processingHolds', arrival: 'push', place });
+  await back.advance(1000);
+  assert.deepStrictEqual(keys(back), shown);
+  assert.deepStrictEqual(['[data-held-list="work"]', '#technicalDetails'].map(fold => Boolean(back.el(fold).open)), [true, true]);
+  assert.strictEqual(back.el('#logLevelFilter').value, 'error');
+  assert.strictEqual(back.state.logLevelFilter, 'error');
+  assert.ok(!back.el('#processingHolds').scrolledIntoView, 'the shell puts it where it was');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(back.context.window.SolViews.current().ctx.kept.save())).state, place, 'and it can be left again');
 });
 
 test('the link to where the page is goes there again, and stays with the page', async () => {

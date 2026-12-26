@@ -562,7 +562,10 @@ window.SolViews.register('health', {
 
   // The shell puts a page it opens at its top once the page says it is ready, so
   // a link to a part of it is followed after that. A back is put where it was.
-  let landed = window.solRouter?.arrival?.() === 'pop';
+  // So is a page the owner is back on from the menu or the return button.
+  const kept = ctx.place;
+  const cameBack = Boolean(kept) || window.solRouter?.arrival?.() === 'pop';
+  let landed = cameBack;
   function landOnce() {
     if (landed) return;
     landed = true;
@@ -1265,6 +1268,7 @@ window.SolViews.register('health', {
           a.className = 'speech-packs-link';
           a.setAttribute('href', linkSpec.href);
           a.setAttribute('data-role', linkSpec.role);
+          a.dataset.placePart = linkSpec.role;
           a.textContent = window.JournalI18n.render(linkSpec.id);
           linksDiv.appendChild(a);
         }
@@ -1606,6 +1610,7 @@ window.SolViews.register('health', {
     settingsLink.className = 'speech-packs-link';
     settingsLink.setAttribute('href', '/app/settings/#profile');
     settingsLink.setAttribute('data-role', 'open-profile-settings');
+    settingsLink.dataset.placePart = 'open-profile-settings';
     settingsLink.textContent = window.JournalI18n.render('journal.window.health.ocr.packs.open.settings');
     linksDiv.appendChild(settingsLink);
     row.appendChild(linksDiv);
@@ -1829,6 +1834,7 @@ window.SolViews.register('health', {
           link.className = 'backlog-verdict-day';
           // The failed activity runs are in Thinking, not on the day's timeline.
           link.href = `/app/thinking/#runs/${encodeURIComponent(oldestDay)}`;
+          link.dataset.placePart = 'oldest-day';
           link.textContent = text;
           drawLinkLine(unfinishedLine, link, link);
           unfinishedLine.hidden = false;
@@ -2727,6 +2733,7 @@ window.SolViews.register('health', {
     const link = document.createElement('a');
     link.className = 'integrity-link';
     link.href = href;
+    link.dataset.placePart = `open:${href}`;
     link.textContent = label;
     return link;
   }
@@ -4828,17 +4835,17 @@ window.SolViews.register('health', {
   }
 
   // Leaving for an item keeps the open list and its row on this history entry,
-  // so back lands on them. A later entry copies the state but not the entry's
-  // id, so it opens as usual.
+  // so back lands on them also when the page was loaded anew since. A later entry
+  // copies the state but not the entry's id, so it opens as usual.
   function rememberHeldPlace(key) {
     const kept = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
     window.history.replaceState({ ...kept, healthHeld: { entry: kept.solRoute?.id || '', key } }, '');
   }
 
   let heldPlace = (() => {
-    const kept = window.history?.state;
-    const place = kept?.healthHeld;
-    return place && place.entry === (kept.solRoute?.id || '') ? place : null;
+    const entry = window.history?.state;
+    const place = kept ? null : entry?.healthHeld;
+    return place && place.entry === (entry.solRoute?.id || '') ? place : null;
   })();
 
   function restoreHeldPlace(section) {
@@ -4914,9 +4921,9 @@ window.SolViews.register('health', {
     } : null;
   }
 
-  let heldWorkDeepLinkScrolled = window.solRouter?.arrival?.() === 'pop';
+  let heldWorkDeepLinkScrolled = cameBack;
   // The page each part of the list is on.
-  const heldWorkPage = { work: 0, files: 0 };
+  const heldWorkPage = { work: 0, files: 0, ...kept?.heldPages };
   const HELD_WORK_PAGE_SIZE = 30;
 
   // One page of a part's rows, with that part's page buttons drawn to match.
@@ -5083,6 +5090,7 @@ window.SolViews.register('health', {
       }
       row.heldUnits = unitsOf(hold);
       row.heldDay = row.heldUnits.length || unretryableHold(hold) ? null : hold.day;
+      row.dataset.place = `held:${hold.key}`;
       row.querySelector('p').textContent = line;
       const feedback = row.querySelector('[data-retry-feedback]');
       const said = row.asking ? feedback.textContent : retriedLine(hold, holds);
@@ -5102,6 +5110,7 @@ window.SolViews.register('health', {
           if (href && !guidance.querySelector('a')) {
             const link = document.createElement('a');
             link.href = href;
+            link.dataset.placePart = 'open';
             link.textContent = window.JournalI18n.render('journal.window.health.work.hold.open.transcripts');
             link.addEventListener('click', () => rememberHeldPlace(hold.key));
             guidance.appendChild(link);
@@ -5128,6 +5137,7 @@ window.SolViews.register('health', {
           if (hold.talent && typeof hold.day === 'string' && /^\d{8}$/.test(hold.day)) {
             const link = document.createElement('a');
             link.href = `/app/thinking/#runs/${encodeURIComponent(hold.day)}/${encodeURIComponent(hold.talent)}`;
+            link.dataset.placePart = 'open';
             link.textContent = window.JournalI18n.render('journal.window.health.work.hold.see.what.went.wrong');
             links.push(link);
           }
@@ -5691,6 +5701,7 @@ window.SolViews.register('health', {
         const tokens = document.createElement('p');
         const link = document.createElement('a');
         link.className = 'brain-tokens-link';
+        link.dataset.placePart = 'tokens';
         link.href = '/app/stats/#tokens';
         link.textContent = tokensText;
         tokens.append(link);
@@ -6873,6 +6884,7 @@ window.SolViews.register('health', {
       if (hostCid) {
         const hostLink = document.createElement('a');
         hostLink.href = deviceDetailHref(hostCid);
+        hostLink.dataset.placePart = `source:${hostCid}`;
         hostLink.textContent = labelText;
         hostLink.style.color = 'inherit';
         nameEl.appendChild(hostLink);
@@ -6967,7 +6979,7 @@ window.SolViews.register('health', {
   // list, which is after the browser has already tried to honour the hash. The
   // first time it appears we take the owner there ourselves, once: a later
   // refresh must not pull the page out from under them.
-  let devicesDeepLinkScrolled = window.solRouter?.arrival?.() === 'pop';
+  let devicesDeepLinkScrolled = cameBack;
 
   function renderIngestRejection(row, rejection, sourceName, key, openKeys) {
     const detail = document.createElement('span');
@@ -7079,6 +7091,7 @@ window.SolViews.register('health', {
       const pairLink = document.createElement('a');
       pairLink.className = 'registered-clients-manage';
       pairLink.href = '/app/network/#devices';
+      pairLink.dataset.placePart = 'devices';
       pairLink.textContent = HEALTH_GLANCE_COPY.HEALTH_DEVICES_PAIR_LINK;
       elements.registeredClientsStrip.appendChild(pairLink);
       return;
@@ -7147,9 +7160,11 @@ window.SolViews.register('health', {
       const row = document.createElement('div');
       row.className = 'registered-client-row';
       row.dataset.cid = client.cid;
+      row.dataset.place = `device:${client.cid}`;
 
       const nameEl = document.createElement('a');
       nameEl.className = 'registered-client-name';
+      nameEl.dataset.placePart = 'name';
       nameEl.href = deviceDetailHref(client);
       nameEl.style.color = 'inherit';
       nameEl.style.textDecoration = 'none';
@@ -7237,6 +7252,7 @@ window.SolViews.register('health', {
       const manage = document.createElement('a');
       manage.className = 'registered-clients-manage';
       manage.href = deviceDetailHref(client);
+      manage.dataset.placePart = 'manage';
       manage.textContent = HEALTH_GLANCE_COPY.HEALTH_DEVICES_INSPECT_LINK;
       row.appendChild(manage);
 
@@ -7247,6 +7263,7 @@ window.SolViews.register('health', {
       const seeDevices = document.createElement('a');
       seeDevices.className = 'registered-clients-manage';
       seeDevices.href = '/app/network/#devices';
+      seeDevices.dataset.placePart = 'devices';
       seeDevices.textContent = HEALTH_GLANCE_COPY.HEALTH_DEVICES_SEE_LINK;
       elements.registeredClientsStrip.appendChild(seeDevices);
     }
@@ -7715,15 +7732,18 @@ window.SolViews.register('health', {
     }
 
     // Update service filter dropdown if new service
-    if (isNew) {
-      const opt = document.createElement('option');
-      opt.value = name;
-      opt.textContent = serviceName(name);
-      elements.logServiceFilter.appendChild(opt);
-    }
+    if (isNew) listLogService(name);
 
     renderLogs(name, record);
     updateLogsBadge();
+  }
+
+  function listLogService(name) {
+    if (Array.from(elements.logServiceFilter.children).some(opt => opt.value === name)) return;
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = serviceName(name);
+    elements.logServiceFilter.appendChild(opt);
   }
 
   function renderLogs(newService, newRecord) {
@@ -8339,14 +8359,14 @@ window.SolViews.register('health', {
       const details = document.getElementById('healthSystemDetails');
       if (details) details.dataset.read = 'true';
       document.dispatchEvent(new CustomEvent('health:initial-ready'));
-      if (window.solRouter?.arrival?.() === 'pop') return;
+      if (cameBack) return;
       requestAnimationFrame(focusTechnicalDetails);
       if (typeof focusIntegrityCard === 'function') requestAnimationFrame(focusIntegrityCard);
     });
     Promise.all([initialReady, backupReady]).then(() => {
-      if (window.solRouter?.arrival?.() !== 'pop') requestAnimationFrame(focusBackupDetails);
+      if (!cameBack) requestAnimationFrame(focusBackupDetails);
     });
-	    focusRecentErrors();
+	    if (!kept) focusRecentErrors();
 	    ctx.on(window, 'hashchange', focusRecentErrors);
 	    document.getElementById('glanceErrors')?.addEventListener('click', (e) => {
 	      e.preventDefault();
@@ -8495,6 +8515,40 @@ window.SolViews.register('health', {
       connectionHealthTimer = setInterval(keepTime, 5000);
     }
   });
+
+  // What the owner has open and chosen here, for when they are back.
+  const FOLDS = ['#technicalDetails', '[data-work-details]', '#integrityCoverage', '#speechSetupDetails',
+    '[data-held-list="work"]', '[data-held-list="files"]'];
+  ctx.keep({
+    save: () => ({
+      state: {
+        open: FOLDS.filter(fold => page?.querySelector(fold)?.open),
+        heldPages: heldWorkPage,
+        errors: state.recentErrorsFilter,
+        logs: deepLinkLog ? kept?.logs : {
+          shown: !state.logsCollapsed,
+          service: elements.logServiceFilter.value,
+          level: state.logLevelFilter,
+          stream: elements.logStreamFilter.value,
+        },
+      },
+    }),
+  });
+  if (kept) {
+    kept.open.forEach((fold) => {
+      const drawn = page?.querySelector(fold);
+      if (drawn) drawn.open = true;
+    });
+    state.recentErrorsFilter = kept.errors;
+    if (kept.logs && !deepLinkLog) {
+      const { shown, service, level, stream } = kept.logs;
+      if (service !== 'all') listLogService(service);
+      elements.logServiceFilter.value = service;
+      elements.logLevelFilter.value = state.logLevelFilter = level;
+      elements.logStreamFilter.value = stream;
+      if (shown) toggleLogsCollapse();
+    }
+  }
   initHealth();
   }
 });

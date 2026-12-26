@@ -11226,7 +11226,7 @@ journal.window.health.brain.unknown = unknown
 
 journal.window.health.button.label.allow.older.work = allow older work
 
-journal.window.health.button.label.back.to.dashboard = ← back to dashboard
+journal.window.health.button.label.back.to.dashboard = ← back to status
 
 journal.window.health.button.label.check.again = check again
 
