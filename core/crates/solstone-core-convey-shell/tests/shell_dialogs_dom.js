@@ -1964,6 +1964,113 @@ async function main() {
     }
   });
 
+  await test('focus that moves by itself at a touch in a sheet isn\'t where the owner went', async () => {
+    const p = glancePage();
+    const { sheet, link } = sheetOver(p);
+    const [close, field] = ['button', 'input'].map((tag) => p.doc.createElement(tag));
+    sheet.append(close, field);
+    // As in Safari: neither a link nor a button gets focus, the sheet around it does.
+    const tap = (node) => {
+      p.doc.dispatch(node, { type: 'mousedown', bubbles: true });
+      sheet.focus();
+      p.doc.dispatch(node, { type: 'click', bubbles: true, detail: 1 });
+    };
+    const open = async () => {
+      p.tick(2000);
+      close.focus();
+      tap(link);
+      p.win.solMoves.run({ to: { view: 'memories' } }, ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason))));
+      await settle();
+    };
+    const cancelled = async (node, why) => {
+      tap(p.el('move-notice').querySelector('button'));
+      await settle();
+      assert.strictEqual(p.el('move-notice'), null);
+      assert.ok(p.doc.activeElement === node, why);
+    };
+    await open();
+    p.tick(2200);
+    assert.ok(p.doc.activeElement === sheet, 'control: the touch put it on the sheet');
+    await cancelled(link, 'back on the link');
+    // VoiceOver goes on to the sheet's first button at once.
+    await open();
+    p.tick(50);
+    close.focus();
+    p.tick(2150);
+    await cancelled(link, 'back on the link, though a screen reader stood on close');
+    // Where the owner goes themselves is where they are.
+    await open();
+    p.tick(50);
+    p.key('ArrowDown');
+    close.focus();
+    p.tick(2150);
+    await cancelled(close, 'by a key');
+    await open();
+    p.tick(1000);
+    close.focus();
+    p.tick(1200);
+    await cancelled(close, 'later on, with a screen reader');
+    await open();
+    p.tick(50);
+    field.focus();
+    p.tick(2150);
+    await cancelled(field, 'in a field');
+  });
+
+  await test('what Tab comes past on the way to cancel isn\'t where the owner went, unless they typed there', async () => {
+    for (const where of ['page', 'sheet']) for (const when of ['before the notice', 'beside it']) {
+      const p = glancePage();
+      const home = where === 'sheet' ? sheetOver(p).sheet : p.el('main-content');
+      const [link, card, field, box] = ['a', 'a', 'input', 'input'].map((tag) => p.doc.createElement(tag));
+      [link, card].forEach((node) => node.setAttribute('href', '/app/memories/20260309'));
+      home.append(link, card, field, box);
+      const why = `${where}, ${when}`;
+      const open = async () => {
+        link.focus();
+        p.key('Enter');
+        p.doc.dispatch(link, { type: 'click', bubbles: true, detail: 0 });
+        p.win.solMoves.run({ to: { view: 'memories' } }, ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason))));
+        await settle();
+        p.tick(when === 'beside it' ? 2200 : 700);
+      };
+      // Focus comes while the key is down.
+      const tab = (node) => {
+        p.key('Tab');
+        node.focus();
+        p.doc.dispatch(node, { type: 'keyup', key: 'Tab', bubbles: true });
+      };
+      const cancel = async () => {
+        if (when !== 'beside it') p.tick(1500);
+        const button = p.el('move-notice').querySelector('button');
+        tab(button);
+        p.key('Enter');
+        p.doc.dispatch(button, { type: 'click', bubbles: true, detail: 0 });
+        await settle();
+        assert.strictEqual(p.el('move-notice'), null);
+        return p.doc.activeElement;
+      };
+      const at = (node) => ['link', 'card', 'field', 'box'][[link, card, field, box].indexOf(node)];
+      await open();
+      tab(card);
+      tab(field);
+      assert.strictEqual(at(await cancel()), 'link', `${why}: past others`);
+      await open();
+      tab(field);
+      p.doc.dispatch(field, { type: 'input', bubbles: true });
+      tab(card);
+      assert.strictEqual(at(await cancel()), 'field', `${why}: past others, after typing in a field`);
+      await open();
+      tab(card);
+      box.focus();
+      assert.strictEqual(at(await cancel()), 'box', `${why}: gone there without Tab`);
+      await open();
+      if (when !== 'beside it') p.tick(1500);
+      p.key('Escape');
+      await settle();
+      if (where === 'page') assert.deepStrictEqual([p.el('move-notice'), at(p.doc.activeElement)], [null, 'link'], `${why}: Escape from the link`);
+    }
+  });
+
   // A touch: the press alone, with focus left where it was.
   const touch = (p, node) => p.doc.dispatch(node, { type: 'click', bubbles: true, detail: 1 });
   for (const prior of ['nothing', 'another control']) {
@@ -2018,10 +2125,11 @@ async function main() {
       // Where the owner has moved focus since is where they are, whenever that was.
       const stays = (why) => assert.ok(p.doc.activeElement === unrelated, `${why}: focus stays, not on ${p.doc.activeElement.textContent}`);
       const start = async () => { stand(); touch(p, first); go(); await settle(); };
-      const failed = async () => { fail(new Error('no')); await settle(); p.tick(200); };
+      const failed = async () => { fail(new Error('no')); await settle(); p.tick(600); };
       await start();
+      p.tick(600);
       unrelated.focus();
-      p.tick(2200);
+      p.tick(1600);
       await press('cancel');
       stays('moved before the notice, cancel');
       await start();

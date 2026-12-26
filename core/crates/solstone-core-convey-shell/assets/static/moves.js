@@ -16,6 +16,7 @@
   const PROGRESS_MS = 2000;
   // How long after a press something it set off still counts as its doing.
   const PRESS_MS = 1000;
+  const SETTLE_MS = 500;
   // What a screen reader announces are words that come into a live region it already
   // knows, so a notice is on the page this long before its words and its buttons are.
   const WORDS_MS = 150;
@@ -148,11 +149,48 @@
   // still be on something else.
   const justPressed = () => (Date.now() - pressedAt < PRESS_MS && pressed?.deref()) || null;
 
-  // As a notice goes, focus goes back to what a move was asked with, or to what has had
-  // focus since, before the notice came or beside it. A field that had focus all along and
-  // is typed in is where the owner is, too.
+  // Focus that moves by itself as a control is pressed isn't where the owner went. Safari
+  // gives a touched link or button none, but what holds it, such as a sheet, and VoiceOver
+  // goes on from there to the first button in it. After a key or a touch it is theirs, and
+  // in a field it always is. It only matters while there is a move or a notice.
+  // Nor is what Tab only comes past, on the way to cancel for one, until something is typed
+  // or changed in it.
+  let touched = null;
+  let settling = null;
+  let tabbed = false;
+  function settled() {
+    window.clearTimeout(settling);
+    settling = null;
+  }
+  function settle() {
+    settled();
+    settling = window.setTimeout(settled, SETTLE_MS);
+  }
+  window.addEventListener('keydown', ({ key }) => {
+    settled();
+    tabbed = key === 'Tab';
+  }, { capture: true, passive: true });
+  window.addEventListener('keyup', () => { tabbed = false; }, { capture: true, passive: true });
+  window.addEventListener('mousedown', ({ target }) => {
+    settled();
+    tabbed = false;
+    const control = target?.closest?.(CONTROLS);
+    touched = control ? new WeakRef(control) : null;
+  }, { capture: true, passive: true });
+  function passing(type, node) {
+    if (type === 'input') return false;
+    if (tabbed) return true;
+    if (node.matches?.(FIELDS)) return false;
+    const control = touched?.deref();
+    if (control && node !== control && node.contains?.(control)) return true;
+    return settling !== null;
+  }
+
+  // As a notice goes, focus goes back to what a move was asked with, or to where the owner
+  // has gone since, before the notice came or beside it. A field that had focus all along
+  // and is typed in is where they are, too.
   ['focusin', 'input'].forEach((type) => document.addEventListener(type, ({ target }) => {
-    if (notice?.node.contains(target)) return;
+    if (notice?.node.contains(target) || passing(type, target)) return;
     if (out) out.place = target;
     if (notice) notice.back = target;
   }));
@@ -310,6 +348,7 @@
 
     const quiet = () => {
       window.clearTimeout(timer);
+      if (out === held) settled();
       release?.();
       release = null;
       if (out === held) clearNotice();
@@ -338,6 +377,7 @@
       }
     };
     out = held;
+    settle();
 
     let slow = false;
     const progress = () => {
@@ -419,6 +459,7 @@
     const control = event.isTrusted !== false && event.target?.closest?.(CONTROLS);
     if (!control) return;
     pressedAt = Date.now();
+    if (out || notice) settle();
     // A key that presses a control sends a click too, with no count.
     if (event.type === 'click') pointed = event.detail > 0;
     // One in the notice is about what the notice came from, so "try again" goes back there.
