@@ -7,6 +7,7 @@
 // last. Every compare is of plain values: never an element.
 
 const assert = require('assert');
+const { domainToASCII } = require('node:url');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -58,7 +59,8 @@ function journalOf(state) {
     lookup: ({ label }) => ({ handle: `${label}.solstone.me`, ...(label.startsWith('odd') ? { state: 'review', ticket: null, ...j.tickets[label] } : { state: 'eligible' }) }),
     review: ({ label }) => { j.tickets[label] = { ticket: 'T-1', expires: 1763020800000 }; return { state: 'review', ...j.tickets[label] }; },
     preview: (draft) => {
-      const handle = draft.kind === 'default' ? draft.host : draft.kind === 'chosen' ? `${draft.label}.solstone.me` : draft.label;
+      // A name is saved the way addresses are written, whatever letters it was typed in.
+      const handle = draft.kind === 'default' ? draft.host : domainToASCII(draft.kind === 'chosen' ? `${draft.label}.solstone.me` : draft.label);
       const row = j.rows.find((one) => `${one.label}.solstone.me` === handle);
       j.token = `token-${j.tokens += 1}`;
       return { token: j.token, plan: { host: draft.host, ingress: draft.ingress, purpose: draft.purpose, kind: draft.kind, handle, attempt: row?.attempt ?? null, identity: j.state.identity ?? null, email: draft.purpose === 'create' ? draft.email : '' } };
@@ -103,7 +105,7 @@ module.exports = async function atmosphereCases(crateDir) {
 
   // A page on that journal. `changes` names the request whose reply `mode`
   // decides; every other one is answered.
-  async function open(state, { change = null, mode = 'ok', refusal = null, before = null, ...more } = {}) {
+  async function open(state, { change = null, mode = 'ok', refusal = null, before = null, place = null, ...more } = {}) {
     const j = journalOf(state);
     Object.assign(j, more);
     const t = { mode, sent: 0, commits: 0, asked: 0, yes: null, bodies: [] };
@@ -142,7 +144,7 @@ module.exports = async function atmosphereCases(crateDir) {
       page.window.SolQuestion = { ask: async () => { t.asked += 1; t.meanwhile?.(); return t.yes; } };
       page.holds.push((call) => call.method !== 'GET' && call.url.startsWith('/app/atmosphere/') && answered(call));
       before?.(page);
-    } }, '/app/atmosphere/', { overrides });
+    } }, '/app/atmosphere/', { overrides, place });
     const say = (key, args = {}) => p.window.JournalI18n.render(`journal.window.atmosphere.${key.replaceAll('_', '.')}`, Object.entries(args));
     const view = () => p.byId('atmosphere-view');
     const find = (key, args) => view().querySelectorAll('button').find((node) => node.textContent === say(key, args)) || null;
@@ -930,6 +932,105 @@ module.exports = async function atmosphereCases(crateDir) {
     assert.ok(t.sent === 0 && t.alert().startsWith(lines(t)) && t.has('stop.button'), `nothing sent (${t.sent}, ${t.alert()})`);
   });
 
+  await test('a restore ends what was typed for another way in, unless it was refused', async () => {
+    for (const [mode, left] of [['ok', false], ['refused', true]]) {
+      const t = await open(none(), { change: 'restore', mode, refusal: { reason_code: 'invalid_backup' } });
+      await t.press('backup.restore.cta');
+      t.type('host', 'pds.example.com');
+      await t.press('reach.sme.cta');
+      t.type('file', 'server-1.snapshot');
+      assert.strictEqual(t.p.kept().unfinished, true);
+      await t.press('backup.restore.cta');
+      assert.deepStrictEqual([t.sent, t.p.kept().unfinished], [1, left], mode);
+      assert.strictEqual(t.view().textContent.includes('pds.example.com'), false, mode);
+    }
+  });
+
+  await test('what was typed says it is on its way with the change that has it, and not once that was refused', async () => {
+    for (const [mode, out] of [['held', 'going'], ['never', null], ['refused', null]]) {
+      const t = await open(none(), { change: 'restore', mode, refusal: { reason_code: 'invalid_backup' } });
+      await t.press('backup.restore.cta');
+      t.type('host', 'pds.example.com');
+      await t.press('reach.sme.cta');
+      t.type('file', 'server-1.snapshot');
+      const at = () => [t.p.kept().unfinished, t.p.window.SolWrites.standing(t.p.kept().out)];
+      assert.deepStrictEqual(at(), [true, null], 'only typed');
+      await t.press('backup.restore.cta');
+      assert.deepStrictEqual([t.sent, ...at()], [1, true, out], mode);
+    }
+  });
+
+  await test('a reason typed for a review says it is on its way with it, and not once that was refused', async () => {
+    for (const [mode, out] of [['held', 'going'], ['refused', null]]) {
+      const t = await open(none(), { change: 'review', mode });
+      await toReview(t);
+      const at = () => [t.p.kept().unfinished, t.p.window.SolWrites.standing(t.p.kept().out)];
+      assert.deepStrictEqual(at(), [true, null], 'only typed');
+      await t.press('handle.review.cta');
+      assert.deepStrictEqual([t.sent, ...at()], [1, true, out], mode);
+      if (out) t.type('reason', 'it is mine, and more');
+      assert.deepStrictEqual(at(), [true, null], `${mode}: more was typed`);
+    }
+  });
+
+  await test('what went as the owner left is still known to be on its way when they leave again, and until it has ended', async () => {
+    for (const what of ['restore', 'review']) {
+      const t = await open(none(), { change: what, mode: 'held' });
+      if (what === 'review') {
+        await toReview(t);
+        await t.press('handle.review.cta');
+      } else {
+        await t.press('backup.restore.cta');
+        t.type('host', 'pds.example.com');
+        await t.press('reach.sme.cta');
+        t.type('file', 'server-1.snapshot');
+        await t.press('backup.restore.cta');
+      }
+      const at = () => [t.p.kept().unfinished, t.p.window.SolWrites.standing(t.p.kept().out)];
+      assert.deepStrictEqual(at(), [true, 'going'], what);
+      for (let trip = 1; trip <= 2; trip += 1) {
+        const { state, out } = t.p.kept();
+        t.p.leave();
+        t.p.window.solPlaces = new Proxy({ arriving: () => JSON.parse(JSON.stringify(state)), arrivingOut: () => out }, { get: (places, name) => places[name] || (() => null) });
+        await t.p.arrive('/app/atmosphere/');
+        assert.deepStrictEqual([t.sent, ...at()], [1, true, 'going'], `${what}, trip ${trip}`);
+      }
+      // A review has its field only once the name has been looked up again.
+      t.type(what === 'review' ? 'name' : 'file', 'something-else');
+      assert.deepStrictEqual(at(), [true, null], `${what}: other words went with nothing`);
+      t.p.leave();
+    }
+  });
+
+  await test('a reason that went as the owner left isn\'t called unsaved once the review shows', async () => {
+    const t = await open(none(), { change: 'review', mode: 'held' });
+    await toReview(t);
+    await t.press('handle.review.cta');
+    const { state, out } = t.p.kept();
+    const reason = () => t.p.kept().state.step?.typed?.reason;
+    t.p.leave();
+    // The shell hands back what the view gave it, and has nothing to say to the router.
+    t.p.window.solPlaces = new Proxy({ arriving: () => state, arrivingOut: () => out }, { get: (places, name) => places[name] || (() => null) });
+    await t.p.arrive('/app/atmosphere/');
+    assert.strictEqual(reason(), 'it is mine');
+    t.answer();
+    await settle();
+    await t.press('handle.check.cta');
+    assert.ok(t.view().textContent.includes('T-1'), 'the review shows');
+    assert.deepStrictEqual([reason(), t.sent], [undefined, 1]);
+  });
+
+  await test('what is typed for another way to a handle doesn\'t go with a review', async () => {
+    const t = await open(none(), { change: 'review', mode: 'held' });
+    await toReview(t);
+    t.type('domain', 'romeo.example.test');
+    await t.press('handle.review.cta');
+    const at = () => [t.p.kept().unfinished, t.p.window.SolWrites.standing(t.p.kept().out)];
+    assert.deepStrictEqual([t.sent, ...at()], [1, true, null], 'the domain was never sent');
+    t.type('domain', '');
+    assert.deepStrictEqual(at(), [true, 'going'], 'all that is left went');
+  });
+
   await test('a server that appears while the owner is asked about an earlier restore keeps the next one from going', async () => {
     const t = await open(none(), { change: 'restore', mode: 'never' });
     await toRestore(t);
@@ -1552,6 +1653,539 @@ module.exports = async function atmosphereCases(crateDir) {
     t.p.window.SolViews.register = register;
     await registered.needs({ pathname: '/app/atmosphere/', search: '', hash: '', day: null }, async (url) => { asked.push(url); });
     assert.deepStrictEqual(asked, [t.p.calls.find((call) => call.url.startsWith('/app/atmosphere/')).asked]);
+  });
+
+  // ---- coming back
+
+  const sentTo = (t) => t.p.calls.filter((call) => call.method !== 'GET').length;
+  // Another view takes the page, `meanwhile` happens in the journal, and the owner returns.
+  const comeBack = async (t, meanwhile = null, more = {}) => {
+    const { state: place } = t.p.kept();
+    t.p.leave();
+    await settle();
+    meanwhile?.(t.j);
+    const { rows, operation, address, tickets } = t.j;
+    return open(clone(t.j.state), { place, rows, operation, address, tickets, ...more });
+  };
+  const SECRETS = ['a long password', 'password', 'invite-1', 'token-', 'verify', 'secret-code', PORTAL];
+  const keepsNoSecret = (t, where) => SECRETS.forEach((secret) => assert.ok(!JSON.stringify(t.p.kept()).includes(secret), `${where}: ${secret} isn't kept`));
+
+  const toReach = async (t) => {
+    await t.press('entry.new.cta');
+    t.type('host', 'my.example.com');
+    t.type('ingress', '9000');
+  };
+  const toChoose = async (t) => {
+    await t.press('entry.new.cta');
+    await t.press('reach.sme.cta');
+    t.type('name', 'lab-name');
+    t.type('domain', 'lab.example.com');
+  };
+  const toAccount = async (t) => {
+    await toChoose(t);
+    await t.press('handle.check.cta');
+    await t.view().querySelectorAll('section').find((one) => one.contains(t.field('name'))).querySelectorAll('button').slice(-1)[0].click();
+    await settle();
+    t.type('email', 'lab@example.com');
+  };
+  const values = (t) => Object.fromEntries(t.view().querySelectorAll('input').map((node) => [node.name, node.value]));
+  const leaving = {
+    'where it is reached': { to: toReach, title: 'reach.title', fields: { host: 'my.example.com', ingress: '9000' } },
+    'the choice of a name': { to: toChoose, title: 'handle.title', fields: { name: 'lab-name', domain: 'lab.example.com' } },
+    'the account': { to: toAccount, title: 'account', fields: { email: 'lab@example.com' } },
+    'a backup to restore': { to: toRestore, title: 'backup.restore.title', fields: { file: 'server-1.snapshot' } },
+    'a move': { to: async (t) => { await toMove(t); }, title: 'handle.title', fields: { name: '', domain: '' }, stepBefore: true, typed: false },
+    'the last confirmation': { to: toConfirm, title: 'account', fields: { email: 'lab@example.com' }, stepBefore: true },
+    'a change of handle': { state: live, to: async (t) => { await t.press('handle.title'); t.type('domain', 'lab.example.com'); }, title: 'change_handle.title', fields: { name: '', domain: 'lab.example.com' } },
+    'the confirmation of a change': { state: live, to: toChange, title: 'change_handle.title', fields: { name: '', domain: 'lab.example.com' }, stepBefore: true },
+  };
+  for (const [name, one] of Object.entries(leaving)) {
+    await test(`${name}: the owner comes back to it with what they typed, twice, and nothing is sent`, async () => {
+      const t = await open((one.state || none)());
+      await one.to(t);
+      keepsNoSecret(t, name);
+      assert.strictEqual(t.p.kept().unfinished, one.typed !== false);
+      assert.deepStrictEqual([Object.keys(t.p.kept().state).sort(), Object.keys(t.p.kept().state.step).sort()], [['over', 'snapshot', 'step'], ['draft', 'sent', 'server', 'step', 'tries', 'typed']]);
+      let back = await comeBack(t);
+      for (let trip = 1; trip <= 2; trip += 1) {
+        assert.ok(back.titled(one.title), `trip ${trip}: ${back.view().querySelector('h1').textContent}`);
+        assert.deepStrictEqual(values(back), one.fields);
+        assert.ok(back.alert() === '' && back.free() && sentTo(back) === 0, 'and nothing went');
+        assert.strictEqual(back.p.kept().unfinished, one.typed !== false);
+        back = await comeBack(back);
+      }
+    });
+  }
+
+  await test('a field set back to what it began with is not kept', async () => {
+    const t = await open(none());
+    await toReach(t);
+    const back = await comeBack(t);
+    back.type('host', '');
+    back.type('ingress', '8766');
+    assert.deepStrictEqual([back.p.kept().unfinished, back.p.kept().state.step.typed], [false, {}]);
+    const again = await comeBack(back);
+    assert.deepStrictEqual(values(again), { host: '', ingress: '8766' });
+    again.type('host', 'my.example.com');
+    assert.strictEqual(again.p.kept().unfinished, true);
+  });
+
+  await test('a return that could not be read opens the step once a try does', async () => {
+    const t = await open(none());
+    await toChoose(t);
+    const { state: place } = t.p.kept();
+    t.p.leave();
+    await settle();
+    let down = true;
+    const back = await open(none(), { place, before: (p) => { p.statuses.push([(call) => down && call.url === STATE, 500]); } });
+    assert.ok(back.p.ready.at(-1) === 'error' && back.p.kept().unfinished, back.p.ready.join());
+    down = false;
+    await back.press('refresh');
+    assert.deepStrictEqual([values(back), back.p.ready], [leaving['the choice of a name'].fields, ['error', 'content']]);
+  });
+
+  await test('what is typed in a step that opened meanwhile stays when an older read is answered', async () => {
+    const t = await open(none());
+    await toChoose(t);
+    const { state: place } = t.p.kept();
+    t.p.leave();
+    await settle();
+    // The page is shown again while its first read is out, so it reads once more
+    // when that one is refused.
+    const out = [];
+    const back = await open(none(), { place, before: (p) => p.holds.unshift((call) => {
+      if (call.url !== STATE || out.length === 2) return false;
+      out.push(call);
+      return true;
+    }) });
+    assert.strictEqual(out.length, 1);
+    back.p.hide(true);
+    back.p.hide(false);
+    await run(back.p, 2000);
+    out[0].answer({ error: 'boom' }, 500);
+    await run(back.p, 2000);
+    assert.deepStrictEqual([out.length, out[1]?.settled, back.p.ready], [2, false, ['error']]);
+    await back.press('refresh', undefined, 2000);
+    assert.deepStrictEqual(values(back), leaving['the choice of a name'].fields);
+    back.type('name', 'another-name');
+    out[1].answer(none());
+    await run(back.p, 2000);
+    assert.deepStrictEqual([values(back).name, back.p.ready.at(-1)], ['another-name', 'content']);
+  });
+
+  await test('a step that can\'t be opened on a return leaves the page itself there', async () => {
+    const start = async () => { const t = await open(none(), { address: { reason_code: 'invalid_token' } }); await t.press('entry.new.cta'); await t.press('reach.sme.cta'); return t; };
+    const t = await start();
+    const { state: place } = t.p.kept();
+    const { operation } = t.j;
+    t.p.leave();
+    await settle();
+    let down = true;
+    const back = await open(none(), { place, operation, before: (p) => { p.statuses.push([(call) => (down ? call.url === STATE : call.url === ENABLE), 500]); } });
+    assert.strictEqual(back.p.ready.at(-1), 'error');
+    down = false;
+    await back.press('refresh');
+    assert.deepStrictEqual([back.p.ready.at(-1), back.alert() !== ''], ['content', true]);
+  });
+
+  await test('an approval found by a later look at the return leaves the page alone until it is known', async () => {
+    const t = await open(none(), { address: { reason_code: 'invalid_token' } });
+    await t.press('entry.new.cta');
+    await t.press('reach.sme.cta');
+    const { state: place } = t.p.kept();
+    const { operation } = t.j;
+    t.p.leave();
+    await settle();
+    let down = true;
+    const asked = [];
+    const back = await open(none(), { place, operation, before: (p) => {
+      p.statuses.push([(call) => down && call.url === STATE, 500]);
+      p.holds.unshift((call) => { if (down || call.url !== ENABLE) return false; asked.push(call); return true; });
+    } });
+    assert.strictEqual(back.p.ready.at(-1), 'error');
+    down = false;
+    back.p.hide(true);
+    back.p.hide(false);
+    await run(back.p, 2000);
+    assert.strictEqual(asked.length, 1, 'the approval is read');
+    const buttons = Array.from(back.view().querySelectorAll('button'));
+    assert.ok(buttons.length > 0 && buttons.every((one) => one.disabled), 'nothing can be pressed under it');
+    asked[0].answer({ error: 'boom' }, 500);
+    await settle();
+    assert.deepStrictEqual([back.p.ready.at(-1), back.alert() !== '', buttons.every((one) => !one.disabled), sentTo(back)], ['content', true, true, 0]);
+  });
+
+  await test('the name chosen before the account is still the one that is asked for', async () => {
+    const t = await open(none());
+    await toAccount(t);
+    const back = await comeBack(t, null, { change: 'preview' });
+    await back.press('existing.move.cta');
+    assert.deepStrictEqual([back.bodies.length, back.bodies[0].label, back.bodies[0].kind, back.bodies[0].email, back.bodies[0].host], [1, 'lab-name', 'chosen', 'lab@example.com', HOST]);
+  });
+
+  await test('a step back and forth keeps what was typed on each', async () => {
+    const t = await open(none());
+    await toChoose(t);
+    await t.press('confirm.cta.back');
+    await t.press('reach.sme.cta');
+    assert.deepStrictEqual(values(t), { name: 'lab-name', domain: 'lab.example.com' });
+  });
+
+  await test('a trip to confirm the recovery key goes on with the name that was chosen', async () => {
+    for (const [to, title, fields] of [[toAccount, 'account', { email: '' }], [toRestore, 'backup.restore.title', { file: '' }]]) {
+      const t = await open({ ...none(), confirmed: false });
+      if (to === toAccount) {
+        await toChoose(t);
+        await t.press('handle.check.cta');
+        await t.view().querySelectorAll('section').find((one) => one.contains(t.field('name'))).querySelectorAll('button').slice(-1)[0].click();
+        await settle();
+      } else {
+        await t.press('backup.restore.cta');
+        await t.press('reach.sme.cta');
+      }
+      assert.ok(t.titled('reckey.step.title'), 'the key comes first');
+      const still = await comeBack(t);
+      assert.ok(still.titled('reckey.step.title'), 'and still does, unconfirmed');
+      const back = await comeBack(still, (j) => { j.state.confirmed = true; });
+      assert.ok(back.titled(title), back.view().querySelector('h1').textContent);
+      assert.deepStrictEqual(values(back), fields);
+      assert.ok(sentTo(back) === 0);
+    }
+  });
+
+  await test('an approval that is waiting is shown again, one that ended is not, and none is asked for', async () => {
+    const start = async () => { const t = await open(none(), { address: { reason_code: 'invalid_token' } }); await t.press('entry.new.cta'); await t.press('reach.sme.cta'); return t; };
+    const t = await start();
+    keepsNoSecret(t, 'the approval');
+    const back = await comeBack(t);
+    assert.ok(back.titled('reach.sme.waiting.title') && back.view().querySelector('a').href.startsWith(PORTAL));
+    const ended = await comeBack(await start(), (j) => { j.operation = { phase: 'expired' }; });
+    assert.ok(ended.titled('reach.title') && sentTo(back) + sentTo(ended) === 0);
+  });
+
+  await test('a question whether to stop, retire or give up a name is not asked again by a return', async () => {
+    for (const [state, to, more] of [[live, (t) => t.press('stop.button')], [stopped, toDetach], [live, toWithdraw, named]]) {
+      const t = await open(state(), clone(more || {}));
+      await to(t);
+      keepsNoSecret(t, 'the question');
+      assert.ok(!JSON.stringify(t.p.kept()).includes(HOST) && !t.p.kept().unfinished, 'nothing of it is kept');
+      const back = await comeBack(t);
+      assert.ok(back.titled('page.title') && back.view().querySelector('[data-overview]') !== null && sentTo(back) === 0);
+    }
+  });
+
+  const beside = (t) => t.view().querySelectorAll('[data-words-over]');
+
+  await test('a step that has gone by the return shows where things stand, with what was typed there until it is discarded', async () => {
+    for (const [name, state, to, meanwhile, words] of [
+      ['another server', none, toChoose, (j) => { j.state = live(); }, ['lab-name', 'lab.example.com']],
+      ['retired', live, leaving['a change of handle'].to, (j) => { j.state.retired = true; }, ['lab.example.com']],
+      ['no server any more', live, leaving['a change of handle'].to, (j) => { j.state = none(); }, ['lab.example.com']],
+      ['stopped', live, leaving['a change of handle'].to, (j) => { Object.assign(j.state, { running: false, paused: true }); }, ['lab.example.com']],
+      ['nobody can say if it runs', live, leaving['a change of handle'].to, (j) => { j.state.running = null; }, ['lab.example.com']],
+    ]) {
+      const t = await open(state());
+      await to(t);
+      let back = await comeBack(t, meanwhile);
+      for (let trip = 1; trip <= 2; trip += 1) {
+        const why = `${name}, trip ${trip}`;
+        assert.ok(back.titled('page.title') && back.field('name') === null, why);
+        assert.deepStrictEqual(beside(back).map((box, i) => box.textContent.includes(words[i])), words.map(() => true), why);
+        assert.deepStrictEqual([back.p.kept().unfinished, sentTo(back)], [true, 0], why);
+        back = await comeBack(back);
+      }
+      for (let left = words.length; left > 0; left -= 1) {
+        const drop = beside(back)[0].querySelector('button');
+        drop.focus();
+        drop.click();
+        assert.strictEqual(beside(back).length, left - 1, name);
+        assert.strictEqual(back.p.doc.activeElement, beside(back)[0]?.querySelector('button') || back.view().querySelector('h1'), `${name}: focus goes on`);
+      }
+      assert.strictEqual(back.p.kept().unfinished, false, name);
+      const again = await comeBack(back);
+      assert.strictEqual(beside(again).length, 0, name);
+    }
+  });
+
+  await test('a handle that was changed after the owner left is not called unsaved', async () => {
+    const t = await open(live());
+    await leaving['a change of handle'].to(t);
+    const back = await comeBack(t, (j) => { j.state.identity.handle = 'lab.example.com'; });
+    assert.ok(back.titled('page.title') && back.view().querySelector('[data-overview]') !== null);
+    assert.deepStrictEqual([beside(back).length, back.p.kept().unfinished, sentTo(back)], [0, false, 0]);
+  });
+
+  // Pressed, and out when the owner leaves.
+  const sentAndLeft = async (t, meanwhile) => {
+    t.p.holds.unshift((call) => call.method === 'POST' && call.url.endsWith('/action') && JSON.parse(call.body).action === 'confirm');
+    await t.view().querySelectorAll('button.primary').slice(-1)[0].click();
+    await settle();
+    assert.ok(JSON.parse(t.p.calls.at(-1).body)?.action === 'confirm' && t.p.kept().state.step, 'the change is on its way');
+    return comeBack(t, meanwhile);
+  };
+  const madeAs = (kind, handle, more = {}) => (j) => { j.state = live({ plan: { host: HOST, ingress: '', purpose: 'create', kind, handle }, identity: { did: DID, handle: kind === 'domain' ? HOST : handle, state: 'active' }, pending: kind === 'domain', ...more }); };
+  const confirmWith = async (t, choice, domain = null) => {
+    await toChoose(t);
+    if (domain) t.type('domain', domain);
+    if (choice === 'default') await t.view().querySelectorAll('section')[0].querySelector('button').click();
+    else if (choice === 'domain') await t.view().querySelectorAll('section').slice(-1)[0].querySelector('button').click();
+    await settle();
+    t.type('email', 'lab@example.com');
+    await t.press('existing.move.cta');
+    t.tick();
+    t.type('password', 'a long password');
+  };
+
+  await test('an account that was made as the owner left it calls nothing unsaved, whichever handle they chose and whatever they typed for another', async () => {
+    for (const [choice, handle] of [['domain', 'lab.example.com'], ['default', HOST]]) {
+      const t = await open(none());
+      await confirmWith(t, choice);
+      const back = await sentAndLeft(t, madeAs(choice, handle));
+      assert.ok(back.titled('page.title') && back.view().querySelector('[data-overview]') !== null, choice);
+      assert.deepStrictEqual([[...beside(back)].map((box) => box.textContent), back.p.kept().unfinished, sentTo(back)], [[], false, 0], choice);
+    }
+  });
+
+  await test('a server that was made without its account keeps the email address the owner typed', async () => {
+    const t = await open(none());
+    await confirmWith(t, 'domain');
+    const back = await sentAndLeft(t, madeAs('domain', 'lab.example.com', { identity: null }));
+    assert.deepStrictEqual(beside(back).map((box) => ['lab-name', 'lab.example.com', 'lab@example.com'].filter((words) => box.textContent.includes(words))), [['lab-name'], ['lab@example.com']]);
+    assert.strictEqual(back.p.kept().unfinished, true);
+  });
+
+  const named3 = (t) => beside(t).map((box) => ['lab-name', 'lab.example.com', 'lab@example.com'].find((words) => box.textContent.includes(words)));
+
+  await test('an account made elsewhere takes no words the owner had typed for theirs, their email address too', async () => {
+    const t = await open(none());
+    await toAccount(t);
+    t.type('email', 'lab@example.com');
+    const back = await comeBack(t, madeAs('default', HOST));
+    assert.deepStrictEqual([named3(back), back.p.kept().unfinished], [['lab-name', 'lab.example.com', 'lab@example.com'], true]);
+  });
+
+  await test('a domain typed in letters of its own is known in the way the journal writes it', async () => {
+    const t = await open(none());
+    await confirmWith(t, 'domain', 'M\u00fcnchen.Example');
+    const back = await sentAndLeft(t, madeAs('domain', 'xn--mnchen-3ya.example'));
+    assert.deepStrictEqual([beside(back).length, back.p.kept().unfinished], [0, false]);
+    const other = await open(live());
+    await other.press('handle.title');
+    other.type('domain', 'M\u00fcnchen.Example');
+    const there = await comeBack(other, (j) => { j.state.identity.handle = 'xn--mnchen-3ya.example'; });
+    assert.ok(there.view().querySelector('[data-overview]') !== null);
+    assert.strictEqual(beside(there).length, 0);
+  });
+
+  await test("the account's own name isn't called unsaved while another handle waits", async () => {
+    const t = await open(live());
+    await t.press('handle.title');
+    t.type('name', 'Lab-Name');
+    const back = await comeBack(t, (j) => { Object.assign(j.state, { pending: true, plan: { ...j.state.plan, purpose: 'change', kind: 'domain', handle: 'lab.example.com' }, identity: { ...j.state.identity, handle: 'lab-name.solstone.me' } }); });
+    assert.deepStrictEqual([beside(back).length, back.p.kept().unfinished], [0, false]);
+  });
+
+  await test('the outcome of a change ends what was typed for it, also when it is known only later', async () => {
+    // Its reply came, and the read after it is out as the owner leaves.
+    let t = await open(none());
+    await confirmWith(t, 'default');
+    t.p.holds.unshift((call) => call.method === 'GET' && call.url === STATE && t.p.calls.some((one) => one.body && JSON.parse(one.body).action === 'confirm'));
+    await t.view().querySelectorAll('button.primary').slice(-1)[0].click();
+    await settle();
+    assert.ok(t.p.kept().state.step, 'the step is still on the page');
+    let back = await comeBack(t);
+    assert.deepStrictEqual([named3(back), back.p.kept().unfinished], [[], false], 'the read');
+
+    // Nobody could say, and then it went through.
+    t = await open(none(), { change: 'confirm', mode: 'lost' });
+    await confirmWith(t, 'default');
+    await t.view().querySelectorAll('button.primary').slice(-1)[0].click();
+    await run(t.p, 130000);
+    assert.ok(t.alert() !== '' && t.p.kept().state.step, 'the page says so, on the step before');
+    back = await comeBack(t, madeAs('default', HOST));
+    assert.deepStrictEqual([named3(back), back.p.kept().unfinished], [[], false], 'no reply');
+
+    // The server is there, and the account is still being made. The page looks again by itself.
+    t = await open(none());
+    await confirmWith(t, 'default');
+    back = await sentAndLeft(t, madeAs('default', HOST, { identity: null, pending: false }));
+    assert.deepStrictEqual(named3(back), ['lab-name', 'lab.example.com', 'lab@example.com'], 'not yet');
+    madeAs('default', HOST)(back.j);
+    back.p.hide(true);
+    back.p.hide(false);
+    await run(back.p, 2000);
+    assert.deepStrictEqual([named3(back), back.p.kept().unfinished], [[], false], 'made since');
+  });
+
+  await test('a change that fails partway leaves what was typed for it beside the page, until it has gone through', async () => {
+    const t = await open(none(), { change: 'confirm', mode: 'refused', refusal: { reason_code: 'outside_unreachable' } });
+    t.partway = () => madeAs('default', HOST, { identity: null, pending: false })(t.j);
+    await confirmWith(t, 'default');
+    await t.view().querySelectorAll('button.primary').slice(-1)[0].click();
+    await settle();
+    assert.ok(t.alert() !== '' && t.view().querySelector('[data-overview]') !== null, 'the server is there, and the page says what went wrong');
+    assert.deepStrictEqual([named3(t), t.p.kept().unfinished], [['lab-name', 'lab.example.com', 'lab@example.com'], true]);
+    assert.deepStrictEqual(t.p.kept().state.over.map((one) => one.name).sort(), ['domain', 'email', 'name'], 'and nothing secret');
+    // Coming back to it later says the same.
+    const back = await comeBack(t);
+    assert.deepStrictEqual(named3(back), ['lab-name', 'lab.example.com', 'lab@example.com']);
+    const made = await comeBack(back, madeAs('default', HOST));
+    assert.deepStrictEqual([named3(made), made.p.kept().unfinished], [[], false], 'the account is there');
+  });
+
+  await test('a later try that goes through settles what an earlier one asked for, and one that never went settles nothing', async () => {
+    const partway = async () => {
+      const t = await open(none(), { change: 'confirm', mode: 'refused', refusal: { reason_code: 'outside_unreachable' } });
+      t.partway = () => madeAs('default', HOST, { identity: null, pending: false })(t.j);
+      await confirmWith(t, 'default');
+      await t.view().querySelectorAll('button.primary').slice(-1)[0].click();
+      await settle();
+      t.partway = null;
+      return t;
+    };
+    const confirm = async (t) => { t.tick(); t.type('password', 'a long password'); await t.view().querySelectorAll('button.primary').slice(-1)[0].click(); await settle(); };
+    const all = ['lab-name', 'lab.example.com', 'lab@example.com'];
+    // Another handle, with the email address the page fills in by itself.
+    let t = await partway();
+    await t.press('entry.new.cta');
+    t.type('name', 'other-name');
+    await t.press('handle.check.cta');
+    await t.view().querySelectorAll('section').find((one) => one.contains(t.field('name'))).querySelectorAll('button').slice(-1)[0].click();
+    await settle();
+    assert.strictEqual(t.field('email').value, 'lab@example.com');
+    await t.press('existing.move.cta');
+    t.p.holds.unshift((call) => {
+      if (!(call.method === 'POST' && call.url.endsWith('/action') && JSON.parse(call.body).action === 'confirm')) return false;
+      madeAs('chosen', 'other-name.solstone.me')(t.j);
+      Promise.resolve().then(() => call.answer({}));
+      return true;
+    });
+    await confirm(t);
+    assert.deepStrictEqual([t.j.state.identity?.handle, named3(t), t.p.kept().unfinished], ['other-name.solstone.me', [], false]);
+    assert.deepStrictEqual(named3(await comeBack(t)), []);
+    // Typed again for a change the journal had no time for.
+    t = await comeBack(await partway(), null, { change: 'confirm', mode: 'refused', refusal: { reason_code: 'busy' } });
+    assert.deepStrictEqual(named3(t), all);
+    await t.press('entry.new.cta');
+    await t.view().querySelectorAll('section')[0].querySelector('button').click();
+    await settle();
+    t.type('email', 'lab@example.com');
+    await t.press('existing.move.cta');
+    await confirm(t);
+    assert.notStrictEqual(t.alert(), '');
+    await t.press('confirm.cta.back');
+    await t.press('confirm.cta.back');
+    assert.deepStrictEqual([named3(t), t.p.kept().unfinished], [all, true], 'nothing was done with them');
+    // The later one is on its way as the page is left, and has gone through on the return.
+    t = await partway();
+    await t.press('entry.new.cta');
+    await t.view().querySelectorAll('section')[0].querySelector('button').click();
+    await settle();
+    await t.press('existing.move.cta');
+    t.tick();
+    t.type('password', 'a long password');
+    assert.deepStrictEqual(named3(await comeBack(await sentAndLeft(t), madeAs('default', HOST))), []);
+  });
+
+  await test('what was typed in a step stays beside the page when the server turns up meanwhile, and goes when the owner steps back', async () => {
+    const t = await open(none(), { change: 'lookup', mode: 'refused', refusal: { reason_code: 'outside_unreachable' } });
+    await toChoose(t);
+    await t.press('handle.check.cta');
+    assert.notStrictEqual(t.alert(), '');
+    madeAs('default', HOST, { identity: null, pending: false })(t.j);
+    await t.press('refresh');
+    assert.ok(t.view().querySelector('[data-overview]') !== null);
+    assert.deepStrictEqual([named3(t), t.p.kept().unfinished], [['lab-name', 'lab.example.com'], true]);
+    const other = await open(live());
+    await other.press('handle.title');
+    other.type('domain', 'lab.example.com');
+    await other.press('confirm.cta.back');
+    assert.deepStrictEqual([named3(other), other.p.kept().unfinished], [[], false], 'their own step back');
+  });
+
+  await test('a refused change settles nothing that was typed before it, also when it asked for the handle the account has', async () => {
+    const account = (more = {}) => live({ identity: { did: DID, handle: 'lab-name.solstone.me', state: 'active' }, plan: { host: HOST, ingress: '', purpose: 'create', kind: 'chosen', handle: 'lab-name.solstone.me' }, ...more });
+    const refusing = { change: 'confirm', mode: 'refused', refusal: { reason_code: 'busy' } };
+    let t = await open(account(), refusing);
+    const refused = async (submit) => {
+      await submit();
+      await settle();
+      t.tick();
+      t.type('password', 'a long password');
+      await t.view().querySelectorAll('button.primary').slice(-1)[0].click();
+      await settle();
+      assert.ok(t.sent === 1 && t.alert() !== '');
+    };
+    // The domain is asked for and refused, and then the handle that is there already.
+    await t.press('handle.title');
+    t.type('domain', 'lab.example.com');
+    await refused(() => t.view().querySelectorAll('section').slice(-1)[0].querySelector('button').click());
+    t = await comeBack(t, (j) => { j.state = account({ running: false, paused: true }); });
+    assert.deepStrictEqual(named3(t), ['lab.example.com']);
+    t = await comeBack(t, (j) => { j.state = account(); }, refusing);
+    await t.press('handle.title');
+    t.type('name', 'lab-name');
+    await refused(async () => {
+      await t.press('handle.check.cta');
+      return t.view().querySelectorAll('section').find((one) => one.contains(t.field('name'))).querySelectorAll('button').slice(-1)[0].click();
+    });
+    await t.press('confirm.cta.back');
+    await t.press('confirm.cta.back');
+    assert.deepStrictEqual([named3(t), t.p.kept().unfinished], [['lab.example.com'], true]);
+  });
+
+  await test('a change that has not gone through ends nothing, and neither does it end what was typed after it', async () => {
+    const waiting = () => live({ pending: true, plan: { host: HOST, ingress: '', purpose: 'change', kind: 'domain', handle: 'lab.example.com' } });
+    const t = await open(waiting());
+    await t.press('handle.title');
+    t.type('name', 'lab-name');
+    await t.view().querySelectorAll('section').slice(-1)[0].querySelector('button').click();
+    await settle();
+    t.tick();
+    t.type('password', 'a long password');
+    const back = await sentAndLeft(t);
+    assert.deepStrictEqual([back.field('name')?.value, back.p.kept().unfinished], ['lab-name', true], 'the pending one was there before the press');
+    back.type('name', 'other-name');
+    const done = await comeBack(back, (j) => { j.state.pending = false; j.state.identity.handle = 'lab.example.com'; });
+    assert.deepStrictEqual(beside(done).map((box) => box.textContent.includes('other-name')), [true]);
+  });
+
+  await test('words beside the page are there once, and go when the journal has them', async () => {
+    const paused = (j) => { Object.assign(j.state, { running: false, paused: true }); };
+    const t = await open(live());
+    await leaving['a change of handle'].to(t);
+    let back = await comeBack(t, paused);
+    assert.strictEqual(beside(back).length, 1);
+    back = await comeBack(back, (j) => { Object.assign(j.state, { running: true, paused: false }); });
+    await leaving['a change of handle'].to(back);
+    back = await comeBack(back, paused);
+    assert.strictEqual(beside(back).length, 1, 'the same words again');
+    back = await comeBack(back, (j) => { Object.assign(j.state, { running: true, paused: false }); });
+    await toChange(back);
+    await back.press('change_handle.cta.apply', { new_handle: 'lab.example.com' });
+    assert.ok(back.view().textContent.includes('@lab.example.com'));
+    assert.deepStrictEqual([beside(back).length, back.p.kept().unfinished], [0, false]);
+  });
+
+  await test('on a device that can only look, the notice shows, and the step waits', async () => {
+    const t = await open(none());
+    await toChoose(t);
+    const back = await comeBack(t, (j) => { j.state.viewer_host = false; });
+    assert.ok(back.shows('entry.remote.notice') && back.field('name') === null);
+    const again = await comeBack(back, (j) => { j.state.viewer_host = true; });
+    assert.deepStrictEqual(values(again), leaving['the choice of a name'].fields);
+  });
+
+  await test('the name of the last backup is there on a return, and an invite is not', async () => {
+    const t = await open(live());
+    await t.press(...backUp);
+    const back = await comeBack(t);
+    assert.ok(back.shows('saved', { file: 'server-1.snapshot' }) && sentTo(back) === 0);
+    const move = await open(none());
+    await toMove(move);
+    await move.press('confirm.cta.migrate');
+    assert.ok(move.view().textContent.includes('invite-1'));
+    keepsNoSecret(move, 'the invite');
   });
 
   return cases;
