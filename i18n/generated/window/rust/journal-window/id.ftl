@@ -22583,14 +22583,16 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = Mandarin (Tionghoa Sederhana)
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk Tionghoa, Hindi, Thai, Telugu, dan Burma. hingga saat itu, transkrip ucapan dalam bahasa lain tidak akan terbaca.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, speech in other languages won't have a readable transcript.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
-   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk { $working_on_languages }. hingga saat itu, transkrip ucapan dalam bahasa yang tidak didukung tidak akan terbaca.
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265 = { $i18nCategory ->
-   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain. hingga saat itu, transkrip ucapan dalam bahasa yang tidak didukung tidak akan terbaca.
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = Belanda, Bulgaria, Ceko, Denmark, Estonia, Finlandia, Hungaria, Inggris, Italia, Jerman, Kroasia, Latvia, Lituania, Malta, Polandia, Portugis, Prancis, Rumania, Rusia, Slovakia, Slovenia, Spanyol, Swedia, Ukraina, dan Yunani.

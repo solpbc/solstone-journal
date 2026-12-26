@@ -22583,14 +22583,16 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = 普通话（简体中文）
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = 转写适用于英语和其他 24 种欧洲语言。我们正在努力为更多语言提供完整支持，包括中文、印地语、泰语、泰卢固语和缅甸语。在此之前，其他语言的语音转写内容还无法阅读。
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, speech in other languages won't have a readable transcript.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
-   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持，包括{ $working_on_languages }。在此之前，不受支持语言的语音转写内容还无法阅读。
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265 = { $i18nCategory ->
-   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持。在此之前，不受支持语言的语音转写内容还无法阅读。
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = 爱沙尼亚语、保加利亚语、波兰语、丹麦语、德语、俄语、法语、芬兰语、荷兰语、捷克语、克罗地亚语、拉脱维亚语、立陶宛语、罗马尼亚语、马耳他语、葡萄牙语、瑞典语、斯洛伐克语、斯洛文尼亚语、乌克兰语、西班牙语、希腊语、匈牙利语、意大利语和英语。

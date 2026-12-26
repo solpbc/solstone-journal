@@ -19056,7 +19056,7 @@ journal.window.settings.trash.aside.count = { $quantity ->
 
 journal.window.settings.trash.aside.link = open backup to see more
 
-journal.window.settings.transcribe.languages.body = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, transcripts of speech in other languages won't be readable.
+journal.window.settings.transcribe.languages.body = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, speech in other languages won't have a readable transcript.
 
 journal.window.settings.transcribe.languages.tell = tell us how transcription works for your language, good or bad, with "make a report" in support.
 
@@ -31424,13 +31424,13 @@ journal.window.home.languages.pilot.hosted.unavailable.action = open thinking
 journal.window.home.languages.pilot.hosted.unavailable.tell = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
-   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more languages. until then, transcripts of speech in unsupported languages won't be readable.
-   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more languages. until then, transcripts of speech in unsupported languages won't be readable.
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = local pilot on supported computers: { $pilot_languages }.
