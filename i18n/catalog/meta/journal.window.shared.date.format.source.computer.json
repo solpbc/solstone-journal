@@ -1,0 +1,16 @@
+{
+  "description": "A computer the owner paired, named as the source of something in the journal.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dffac15a467ab29df9c593318dbfa2864bb8c4b41a4cd508e1033fe8f0514498",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

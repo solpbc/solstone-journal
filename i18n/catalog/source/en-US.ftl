@@ -13312,15 +13312,35 @@ journal.window.shared.date.format.months.since.oct = oct
 
 journal.window.shared.date.format.months.since.sep = sep
 
+journal.window.shared.date.format.source.agent = your agent
+
 journal.window.shared.date.format.source.browser = your browser
 
+journal.window.shared.date.format.source.computer = your computer
+
+journal.window.shared.date.format.source.device = your device
+
+journal.window.shared.date.format.source.ipad = your ipad
+
+journal.window.shared.date.format.source.iphone = your iphone
+
+journal.window.shared.date.format.source.mac = your mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidian notes
+
 journal.window.shared.date.format.source.phone = your phone
+
+journal.window.shared.date.format.source.tablet = your tablet
 
 journal.window.shared.date.format.source.terminal = your terminal
 
 journal.window.shared.date.format.source.unknown = source unknown
 
 journal.window.shared.date.format.source.watch = your watch
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
 
 journal.window.shared.date.format.time.unavailable = time unavailable
 

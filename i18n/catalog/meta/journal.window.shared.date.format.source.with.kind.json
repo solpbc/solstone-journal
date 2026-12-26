@@ -1,0 +1,25 @@
+{
+  "description": "A source and what it sent, such as \"your iphone · screen\" or \"your agent · 56ef\". source is one of the \"your iphone\" labels. kind is a word such as screen, audio or location, a folder's name, or the start of an agent's key.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    },
+    {
+      "name": "kind",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e0ab2bd234f6a21b087c7cac03b4417c9423df8c3fbc00dd1a451cdac10761fc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

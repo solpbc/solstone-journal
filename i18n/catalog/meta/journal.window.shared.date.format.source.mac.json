@@ -1,0 +1,16 @@
+{
+  "description": "A Mac the owner paired, named as the source of something in the journal.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1cad5e000e519bd358ee3e30e2a5d94568108ab5a459f8fff1bd216a0ccd539c",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

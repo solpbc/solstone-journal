@@ -8,6 +8,7 @@ use solstone_core_segment::{StreamAllocationBase, list_stream_records};
 use solstone_core_sol_link::Platform;
 use solstone_core_sol_link::client_description_store::read_descriptions;
 use solstone_core_sol_link::ledger::{AuthorizedClientsRead, ClientEntry, read_authorized_clients};
+use solstone_core_window_catalog::{ENGLISH, strings, text};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum DeviceWord {
@@ -35,6 +36,11 @@ impl DeviceWord {
             Self::Ipad => "ipad",
             Self::Browser => "browser",
         }
+    }
+
+    /// "your mac", in `locale`.
+    fn owned_in(self, locale: &str) -> String {
+        source_text(locale, self.as_str())
     }
 }
 
@@ -67,6 +73,55 @@ impl WhatWord {
             Self::Glow => "glow",
         }
     }
+
+    fn word_in(self, locale: &str) -> String {
+        let id = match self {
+            Self::Audio => "journal.window.sources.source.or.date.unit.label.audio",
+            Self::Screen => "journal.window.sources.source.or.date.unit.label.screen",
+            Self::Camera => "journal.window.sources.source.or.date.unit.label.camera",
+            Self::Location => "journal.window.sources.source.or.date.unit.label.location",
+            Self::Calendar => "journal.window.sources.source.or.date.unit.label.calendar",
+            Self::Notes => "journal.window.shared.date.format.source.obsidian.notes",
+            Self::Screenshots => "journal.window.sources.source.or.date.unit.label.screenshots",
+            Self::Photos => "journal.window.sources.source.or.date.unit.label.photos",
+            Self::Folder => "journal.window.transcripts.folder.rail.label",
+            // The feature's name. Search takes this word off a glow's label.
+            Self::Glow => return self.as_str().to_owned(),
+        };
+        text(locale, id)
+    }
+}
+
+fn source_text(locale: &str, name: &str) -> String {
+    text(
+        locale,
+        &format!("journal.window.shared.date.format.source.{name}"),
+    )
+}
+
+/// "your iphone · screen". The parts lose the isolation marks a filled slot adds,
+/// so the page can compare and trim the label as plain text.
+fn source_with_kind(locale: &str, source: &str, kind: &str) -> String {
+    strings(
+        locale,
+        "journal.window.shared.date.format.source.with.kind",
+        [("source", source), ("kind", kind)],
+    )
+    .replacen(&format!("\u{2068}{source}\u{2069}"), source, 1)
+    .replacen(&format!("\u{2068}{kind}\u{2069}"), kind, 1)
+}
+
+/// "your mac (studio)", when two of one kind need telling apart.
+fn source_named(locale: &str, source: &str, name: Option<&str>) -> String {
+    let Some(name) = name else {
+        return source.to_owned();
+    };
+    strings(
+        locale,
+        "journal.window.shared.date.format.source.named",
+        [("source", source), ("name", name)],
+    )
+    .replacen(&format!("\u{2068}{source}\u{2069}"), source, 1)
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -562,89 +617,95 @@ pub fn resolve_stream_label(table: &StreamLabelTable, name: &str) -> ProvenanceP
         })
 }
 
+/// The English label, which agents are given and pass back.
 pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> String {
-    match part {
-        ProvenancePart::Import { source } => {
-            let words = match source.as_str() {
-                "apple_health" => "Apple Health".to_owned(),
-                "oura" => "Oura".to_owned(),
-                "garmin" => "Garmin".to_owned(),
-                "strava" => "Strava".to_owned(),
-                "chatgpt" => "ChatGPT".to_owned(),
-                "claude" => "Claude".to_owned(),
-                "gemini" => "Gemini".to_owned(),
-                "kindle" => "Kindle".to_owned(),
-                "obsidian" => "notes".to_owned(),
-                "evernote" => "Evernote".to_owned(),
-                "old_blogs" => "old blogs".to_owned(),
-                "facebook" => "Facebook".to_owned(),
-                "linkedin" => "LinkedIn".to_owned(),
-                "facebook_messenger" => "Messenger".to_owned(),
-                "whatsapp" => "WhatsApp".to_owned(),
-                "apple_notes" => "Apple Notes".to_owned(),
-                "day_one" => "Day One".to_owned(),
-                "google_keep" => "Google Keep".to_owned(),
-                "mem" => "Mem".to_owned(),
-                "daylio" => solstone_core_window_catalog::text(
-                    solstone_core_window_catalog::ENGLISH,
-                    "journal.window.import.source.daylio.name",
-                ),
-                "apple_journal" => "Apple Journal".to_owned(),
-                "granola" => "Granola".to_owned(),
-                "email" => "Email".to_owned(),
-                "ics" => "calendar".to_owned(),
-                "document" => "documents".to_owned(),
-                "image" => "images".to_owned(),
-                "audio" => "audio".to_owned(),
-                "journal_archive" => "another journal".to_owned(),
-                _ => source
-                    .split(['_', '-'])
-                    .filter(|s| !s.is_empty())
-                    .map(|s| s.to_lowercase())
-                    .collect::<Vec<_>>()
-                    .join(" "),
-            };
-            format!("{words} · imported")
-        }
-        ProvenancePart::HomeAssistant => "Home Assistant".to_owned(),
-        ProvenancePart::Bluesky => "Bluesky".to_owned(),
-        ProvenancePart::Photos => "photos".to_owned(),
-        ProvenancePart::Agent => "your agent".to_owned(),
-        ProvenancePart::Bound {
-            device: Some(device),
-            what,
-            ..
-        } => {
-            let mut label = format!("your {}", device.as_str());
-            if let Some(paren) = parenthetical {
-                label.push_str(&format!(" ({paren})"));
-            }
-            if let Some(what) = what {
-                label.push_str(&format!(" · {}", what.as_str()));
-            }
-            label
-        }
-        ProvenancePart::Bound {
-            device: None, what, ..
-        } => {
-            let mut label = "your device".to_owned();
-            if let Some(paren) = parenthetical {
-                label.push_str(&format!(" ({paren})"));
-            }
-            if let Some(what) = what {
-                label.push_str(&format!(" · {}", what.as_str()));
-            }
-            label
-        }
-        ProvenancePart::Unbound { device, .. } => {
-            let mut label = format!("your {}", device.as_str());
-            if let Some(paren) = parenthetical {
-                label.push_str(&format!(" ({paren})"));
-            }
-            label
-        }
-        ProvenancePart::Unknown => "source unknown".to_owned(),
+    provenance_label_in(ENGLISH, part, parenthetical, None)
+}
+
+/// A label in `locale`. `folder` is the owner's name for a watched folder, said
+/// in place of the word "folder".
+fn provenance_label_in(
+    locale: &str,
+    part: &ProvenancePart,
+    parenthetical: Option<&str>,
+    folder: Option<&str>,
+) -> String {
+    let (source, what) = match part {
+        ProvenancePart::Import { source } => return import_label(locale, source),
+        ProvenancePart::HomeAssistant => return "Home Assistant".to_owned(),
+        ProvenancePart::Bluesky => return "Bluesky".to_owned(),
+        ProvenancePart::Photos => return WhatWord::Photos.word_in(locale),
+        ProvenancePart::Agent => return source_text(locale, "agent"),
+        ProvenancePart::Unknown => return source_text(locale, "unknown"),
+        ProvenancePart::Bound { device, what, .. } => (
+            device.map_or_else(
+                || source_text(locale, "device"),
+                |device| device.owned_in(locale),
+            ),
+            *what,
+        ),
+        ProvenancePart::Unbound { device, .. } => (device.owned_in(locale), None),
+    };
+    let source = source_named(locale, &source, parenthetical);
+    match what {
+        Some(what) => source_with_kind(locale, &source, &kind_word(locale, what, folder)),
+        None => source,
     }
+}
+
+fn kind_word(locale: &str, what: WhatWord, folder: Option<&str>) -> String {
+    match folder {
+        Some(name) if what == WhatWord::Folder => name.to_owned(),
+        _ => what.word_in(locale),
+    }
+}
+
+fn import_label(locale: &str, source: &str) -> String {
+    let words = match source {
+        "apple_health" => "Apple Health".to_owned(),
+        "oura" => "Oura".to_owned(),
+        "garmin" => "Garmin".to_owned(),
+        "strava" => "Strava".to_owned(),
+        "chatgpt" => "ChatGPT".to_owned(),
+        "claude" => "Claude".to_owned(),
+        "gemini" => "Gemini".to_owned(),
+        "kindle" => "Kindle".to_owned(),
+        "obsidian" => text(locale, "journal.window.shared.date.format.import.obsidian"),
+        "evernote" => "Evernote".to_owned(),
+        "old_blogs" => text(locale, "journal.window.import.source.blog.name"),
+        "facebook" => "Facebook".to_owned(),
+        "linkedin" => "LinkedIn".to_owned(),
+        "facebook_messenger" => "Messenger".to_owned(),
+        "whatsapp" => "WhatsApp".to_owned(),
+        "apple_notes" => "Apple Notes".to_owned(),
+        "day_one" => "Day One".to_owned(),
+        "google_keep" => "Google Keep".to_owned(),
+        "mem" => "Mem".to_owned(),
+        "daylio" => text(locale, "journal.window.import.source.daylio.name"),
+        "apple_journal" => "Apple Journal".to_owned(),
+        "granola" => "Granola".to_owned(),
+        "email" => "Email".to_owned(),
+        "ics" => text(locale, "journal.window.shared.date.format.import.ics"),
+        "document" => text(locale, "journal.window.shared.date.format.import.document"),
+        "image" => text(locale, "journal.window.shared.date.format.import.image"),
+        "audio" => text(locale, "journal.window.shared.date.format.import.audio"),
+        "journal_archive" => text(
+            locale,
+            "journal.window.shared.date.format.import.journal.archive",
+        ),
+        _ => source
+            .split(['_', '-'])
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_lowercase())
+            .collect::<Vec<_>>()
+            .join(" "),
+    };
+    strings(
+        locale,
+        "journal.window.shared.date.format.imported.source.label",
+        [("source_name", &words)],
+    )
+    .replacen(&format!("\u{2068}{words}\u{2069}"), &words, 1)
 }
 
 /// What tells two agents apart for the owner: the start of the key its stream
@@ -700,30 +761,28 @@ fn load_folder_names(journal: &Path) -> BTreeMap<String, String> {
     map
 }
 
-fn render_row_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> String {
+fn render_row_label(locale: &str, row: &StreamLabelRow, parenthetical: Option<&str>) -> String {
+    let folder = row.folder_name.as_deref();
     if row.owner_named
         && let ProvenancePart::Bound {
             device: None, what, ..
         } = &row.part
         && let Some(owner_label) = parenthetical
     {
-        let mut label = owner_label.to_owned();
-        if let Some(what) = what {
-            let suffix = row.folder_name.as_deref().unwrap_or(what.as_str());
-            label.push_str(&format!(" · {suffix}"));
-        }
-        return label;
+        return match what {
+            Some(what) => source_with_kind(locale, owner_label, &kind_word(locale, *what, folder)),
+            None => owner_label.to_owned(),
+        };
     }
-    let rendered = provenance_label(&row.part, parenthetical);
-    if let Some(folder_name) = row.folder_name.as_deref()
-        && let Some(prefix) = rendered.strip_suffix(" · folder")
-    {
-        return format!("{prefix} · {folder_name}");
-    }
-    rendered
+    provenance_label_in(locale, &row.part, parenthetical, folder)
 }
 
-pub fn rendered_stream_labels(table: &StreamLabelTable) -> Option<BTreeMap<String, String>> {
+/// The dashboard's label for every stream, in the reader's language. Agents get
+/// English ones from [`agent_stream_labels`].
+pub fn rendered_stream_labels(
+    locale: &str,
+    table: &StreamLabelTable,
+) -> Option<BTreeMap<String, String>> {
     if table.status == LabelTableStatus::Failed {
         return None;
     }
@@ -731,12 +790,11 @@ pub fn rendered_stream_labels(table: &StreamLabelTable) -> Option<BTreeMap<Strin
     let mut result = BTreeMap::new();
     for row in &table.rows {
         let parenthetical = compute_parenthetical(row, &table.rows);
-        let mut rendered = render_row_label(row, parenthetical);
+        let mut rendered = render_row_label(locale, row, parenthetical);
         if row.part == ProvenancePart::Agent
             && let Some(key) = agent_short_key(&row.name)
         {
-            rendered.push_str(" · ");
-            rendered.push_str(key);
+            rendered = source_with_kind(locale, &rendered, key);
         }
         result.insert(row.name.clone(), rendered);
     }
@@ -745,7 +803,7 @@ pub fn rendered_stream_labels(table: &StreamLabelTable) -> Option<BTreeMap<Strin
     // requiring a separate `streams/photos.json` registry file.
     result
         .entry(solstone_core_segment::PHOTOS_SOURCE.to_owned())
-        .or_insert_with(|| provenance_label(&ProvenancePart::Photos, None));
+        .or_insert_with(|| WhatWord::Photos.word_in(locale));
 
     Some(result)
 }
@@ -771,10 +829,7 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
             "google_keep" => ("Google Keep".to_owned(), true),
             "mem" => ("Mem".to_owned(), true),
             "daylio" => (
-                solstone_core_window_catalog::text(
-                    solstone_core_window_catalog::ENGLISH,
-                    "journal.window.import.source.daylio.name",
-                ),
+                text(ENGLISH, "journal.window.import.source.daylio.name"),
                 true,
             ),
             "apple_journal" => ("Apple Journal".to_owned(), true),
@@ -788,7 +843,7 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
             what: Some(WhatWord::Notes),
             ..
         } => ("Obsidian".to_owned(), true),
-        _ => (render_row_label(row, parenthetical), false),
+        _ => (render_row_label(ENGLISH, row, parenthetical), false),
     }
 }
 
@@ -1072,7 +1127,10 @@ mod tests {
                 },
             ],
         };
-        assert_eq!(rendered_stream_labels(&table).unwrap()[&a], "Bluesky");
+        assert_eq!(
+            rendered_stream_labels(ENGLISH, &table).unwrap()[&a],
+            "Bluesky"
+        );
         assert!(!rendered_stream_says(&table).unwrap()[&a].imported);
         let agent = agent_stream_labels(&table);
         assert_eq!(agent.get(&a).map(String::as_str), Some("Bluesky"));
@@ -1137,7 +1195,7 @@ mod tests {
         let table = load_stream_labels(root.path());
         assert_eq!(table.status, LabelTableStatus::Failed);
         assert!(table.rows.is_empty());
-        assert_eq!(rendered_stream_labels(&table), None);
+        assert_eq!(rendered_stream_labels(ENGLISH, &table), None);
     }
 
     #[test]
@@ -1634,7 +1692,7 @@ mod tests {
             status: LabelTableStatus::Complete,
             rows: vec![row("agent-memory-a3f29c41"), row("agent-memory-0d7b1111")],
         };
-        let owner = rendered_stream_labels(&table).unwrap();
+        let owner = rendered_stream_labels(ENGLISH, &table).unwrap();
         assert_ne!(
             owner["agent-memory-a3f29c41"],
             owner["agent-memory-0d7b1111"]
@@ -2229,7 +2287,7 @@ mod tests {
         write_file(root.path(), "streams", "not a directory");
         let table = load_stream_labels(root.path());
         assert_eq!(table.status, LabelTableStatus::Failed);
-        assert_eq!(rendered_stream_labels(&table), None);
+        assert_eq!(rendered_stream_labels(ENGLISH, &table), None);
     }
 
     #[test]
@@ -2461,7 +2519,7 @@ mod tests {
         let labels = agent_stream_labels(&table);
         assert_eq!(labels["zqmvecair"], "your mac (1)");
         assert_eq!(labels["zqboronstudio"], "your mac (2)");
-        let dashboard = rendered_stream_labels(&table).unwrap();
+        let dashboard = rendered_stream_labels(ENGLISH, &table).unwrap();
         assert_eq!(dashboard["zqboronstudio"], "your mac (zqboronstudio)");
     }
 
@@ -2561,7 +2619,7 @@ mod tests {
         );
         let table = load_stream_labels(root.path());
         let agent = agent_stream_labels(&table);
-        let dashboard = rendered_stream_labels(&table).unwrap();
+        let dashboard = rendered_stream_labels(ENGLISH, &table).unwrap();
 
         // Unified agent labels share their source word without synthetic numbering.
         assert_eq!(agent["import.text"], "imported file");
@@ -2620,7 +2678,7 @@ mod tests {
             Some("ios"),
         );
         let table = load_stream_labels(root.path());
-        let dashboard = rendered_stream_labels(&table).unwrap();
+        let dashboard = rendered_stream_labels(ENGLISH, &table).unwrap();
         let says = rendered_stream_says(&table).unwrap();
         let agent = agent_stream_labels(&table);
         assert_eq!(dashboard.get("photos").map(String::as_str), Some("photos"));
@@ -2731,7 +2789,7 @@ mod tests {
 
         let table = load_stream_labels(root.path());
         let agent = agent_stream_labels(&table);
-        let dashboard = rendered_stream_labels(&table).unwrap();
+        let dashboard = rendered_stream_labels(ENGLISH, &table).unwrap();
 
         // Distinct owner_labels on device:None streams surface cleanly instead
         // of collapsing to "your device (1)/(2)/(3)", even when an English word
@@ -2768,7 +2826,7 @@ mod tests {
         let table = load_stream_labels(root.path());
         assert_eq!(agent_stream_labels(&table)["accessory"], "lapel recorder");
         assert_eq!(
-            rendered_stream_labels(&table).unwrap()["accessory"],
+            rendered_stream_labels(ENGLISH, &table).unwrap()["accessory"],
             "lapel recorder"
         );
     }
@@ -2901,7 +2959,7 @@ mod tests {
             &[("sha256:1", Some("work laptop"), None, None, None)],
         );
         let table = load_stream_labels(root.path());
-        let labels = rendered_stream_labels(&table).unwrap();
+        let labels = rendered_stream_labels(ENGLISH, &table).unwrap();
         assert_eq!(labels["laptop_downloads"], "work laptop · Downloads");
         let says = rendered_stream_says(&table).unwrap();
         assert_eq!(
@@ -3025,7 +3083,7 @@ mod tests {
             return;
         }
 
-        let labels = rendered_stream_labels(&table).unwrap();
+        let labels = rendered_stream_labels(ENGLISH, &table).unwrap();
         let says = rendered_stream_says(&table).unwrap();
         for (stream, _, expected_device, expected_label) in cases {
             assert_eq!(
@@ -3448,7 +3506,7 @@ mod tests {
         if solstone_core_format::GLOW_ENABLED {
             assert_eq!(after["iphone_b_glow"], "your iphone (Work) · glow");
             assert_eq!(after["mac_glow"], "your mac · glow");
-            let owner = rendered_stream_labels(&table).unwrap();
+            let owner = rendered_stream_labels(ENGLISH, &table).unwrap();
             assert_eq!(owner["iphone_b_glow"], "your iphone (Work) · glow");
             assert_eq!(owner["mac_glow"], "your mac · glow");
         } else {
@@ -3509,7 +3567,7 @@ mod tests {
         );
         if solstone_core_format::GLOW_ENABLED {
             assert_eq!(after["phone_b_watch_glow"], "your watch (Work) · glow");
-            let owner = rendered_stream_labels(&table).unwrap();
+            let owner = rendered_stream_labels(ENGLISH, &table).unwrap();
             assert_eq!(owner["phone_b_watch_glow"], "your watch (Work) · glow");
 
             // Single-watch owner renders bare "your watch · glow" without parenthetical.
@@ -3534,12 +3592,12 @@ mod tests {
             );
             let solo_table = load_stream_labels(single.path());
             assert_eq!(
-                rendered_stream_labels(&solo_table).unwrap()["solo_watch_glow"],
+                rendered_stream_labels(ENGLISH, &solo_table).unwrap()["solo_watch_glow"],
                 "your watch · glow"
             );
         } else {
             assert!(!after.contains_key("phone_b_watch_glow"));
-            let owner = rendered_stream_labels(&table).unwrap();
+            let owner = rendered_stream_labels(ENGLISH, &table).unwrap();
             assert!(!owner.contains_key("phone_b_watch_glow"));
         }
     }
@@ -3553,7 +3611,7 @@ mod tests {
             resolve_stream_label(&table, solstone_core_segment::PHOTOS_SOURCE),
             ProvenancePart::Photos
         );
-        let labels = rendered_stream_labels(&table).expect("labels");
+        let labels = rendered_stream_labels(ENGLISH, &table).expect("labels");
         assert_eq!(labels.get("photos").map(String::as_str), Some("photos"));
         let agent = agent_stream_labels(&table);
         assert_eq!(agent.get("photos").map(String::as_str), Some("photos"));
@@ -3565,5 +3623,81 @@ mod tests {
                 imported: false,
             })
         );
+    }
+
+    #[test]
+    fn labels_follow_the_readers_language_and_agents_keep_english() {
+        let row = |name: &str, part: ProvenancePart, folder_name: Option<&str>| StreamLabelRow {
+            name: name.into(),
+            part,
+            created_at: 1,
+            owner_named: false,
+            folder_name: folder_name.map(str::to_owned),
+        };
+        let bound = |device, what| ProvenancePart::Bound {
+            device,
+            what: Some(what),
+            identity: None,
+        };
+        let import = |source: &str| ProvenancePart::Import {
+            source: source.into(),
+        };
+        let table = StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: vec![
+                row(
+                    "watch",
+                    bound(Some(DeviceWord::Watch), WhatWord::Audio),
+                    None,
+                ),
+                row(
+                    "notes",
+                    bound(Some(DeviceWord::Phone), WhatWord::Folder),
+                    Some("Notes"),
+                ),
+                row("glow", bound(Some(DeviceWord::Phone), WhatWord::Glow), None),
+                row("import.evernote", import("evernote"), None),
+                row("import.document", import("document"), None),
+                row("agent-memory-56ef", ProvenancePart::Agent, None),
+                row("gone", ProvenancePart::Unknown, None),
+            ],
+        };
+        let english = rendered_stream_labels(ENGLISH, &table).unwrap();
+        for (name, label) in [
+            ("watch", "your watch · audio"),
+            ("notes", "your phone · Notes"),
+            ("glow", "your phone · glow"),
+            ("import.evernote", "Evernote · imported"),
+            ("import.document", "documents · imported"),
+            ("agent-memory-56ef", "your agent · 56ef"),
+            ("gone", "source unknown"),
+            ("photos", "photos"),
+        ] {
+            assert_eq!(english[name], label);
+        }
+
+        let word = |id: &str| text("de", id);
+        let source = |name: &str| word(&format!("journal.window.shared.date.format.source.{name}"));
+        let german = rendered_stream_labels("de", &table).unwrap();
+        assert_eq!(
+            german["watch"],
+            format!(
+                "{} · {}",
+                source("watch"),
+                word("journal.window.sources.source.or.date.unit.label.audio")
+            )
+        );
+        assert_ne!(german["watch"], english["watch"]);
+        assert_eq!(german["notes"], format!("{} · Notes", source("phone")));
+        // Search takes the word "glow" off the end of a label.
+        assert!(german["glow"].ends_with(" · glow"));
+        assert!(german["import.evernote"].starts_with("Evernote · "));
+        assert_ne!(german["import.evernote"], english["import.evernote"]);
+        assert!(german["agent-memory-56ef"].ends_with(" · 56ef"));
+        // The page compares this one with its own word for an unknown source.
+        assert_eq!(german["gone"], source("unknown"));
+        assert!(german.values().all(|label| !label.contains('\u{2068}')));
+
+        assert_eq!(agent_stream_labels(&table)["watch"], "your watch · audio");
     }
 }

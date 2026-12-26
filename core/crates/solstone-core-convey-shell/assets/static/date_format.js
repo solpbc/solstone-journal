@@ -211,7 +211,7 @@
     obsidian: 'journal.window.shared.date.format.import.obsidian',
     evernote: 'Evernote',
     apple_notes: 'Apple Notes',
-    old_blogs: 'old blogs',
+    old_blogs: 'journal.window.import.source.blog.name',
     facebook: 'Facebook',
     linkedin: 'LinkedIn',
     mem: 'Mem',
@@ -251,7 +251,7 @@
 
   function dottedFallback(raw, render) {
     if (!raw || raw === '_default') return render('journal.window.shared.date.format.source.unknown');
-    if (raw === 'photos') return 'photos';
+    if (raw === 'photos') return render('journal.window.sources.source.or.date.unit.label.photos');
     // Three-part per-item source streams (`import.bluesky.<hash>`, `import.granola.<id>`)
     // share one source label in provenance.rs.
     if (raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length) {

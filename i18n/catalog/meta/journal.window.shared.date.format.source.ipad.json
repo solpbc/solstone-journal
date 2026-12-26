@@ -1,0 +1,16 @@
+{
+  "description": "An iPad the owner paired, named as the source of something in the journal.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e287c25cd7499bd6a96a5113dfd7e0de4eb391f5eb87d96cfdfe70a0a6e162e1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

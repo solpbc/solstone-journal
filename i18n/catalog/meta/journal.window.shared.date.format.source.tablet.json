@@ -1,0 +1,16 @@
+{
+  "description": "A tablet the owner paired, named as the source of something in the journal.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "195d46c99fcfb93bfef7f8971f55903d625bc12f566b35073aa36d6ce6bdf825",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

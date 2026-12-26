@@ -1,0 +1,16 @@
+{
+  "description": "A device the owner paired, when the journal does not know which kind, named as the source of something in the journal.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "622b78fb1755583f15b50f5ecb2a42d68ddf3b9060dcfe3d22cc215dcd63e2b4",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

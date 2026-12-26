@@ -3795,7 +3795,11 @@ async fn sources_static(Path(rest): Path<String>) -> Response {
     asset_response(&format!("/app/sources/static/{rest}"))
 }
 
-async fn streams_labels_api(Extension(journal): Extension<Arc<JournalRoot>>) -> Response {
+async fn streams_labels_api(
+    locale: Option<axum::Extension<ResponseLocale>>,
+    Extension(journal): Extension<Arc<JournalRoot>>,
+) -> Response {
+    let locale = window_catalog::response_locale(locale);
     let table = solstone_core_home::provenance::load_stream_labels(&journal.0);
     match table.status {
         solstone_core_home::provenance::LabelTableStatus::Failed => {
@@ -3807,7 +3811,7 @@ async fn streams_labels_api(Extension(journal): Extension<Arc<JournalRoot>>) -> 
                 solstone_core_home::provenance::LabelTableStatus::Partial => "partial",
                 solstone_core_home::provenance::LabelTableStatus::Failed => unreachable!(),
             };
-            let labels = solstone_core_home::provenance::rendered_stream_labels(&table);
+            let labels = solstone_core_home::provenance::rendered_stream_labels(locale, &table);
             let says = solstone_core_home::provenance::rendered_stream_says(&table);
             Json(serde_json::json!({
                 "status": status_str,

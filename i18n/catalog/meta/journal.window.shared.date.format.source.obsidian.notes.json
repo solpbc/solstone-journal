@@ -1,0 +1,16 @@
+{
+  "description": "What a device sent, after the device in a source label: \"your mac · Obsidian notes\". Obsidian is a product name.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a3dcec347b20db3ac5948eaf3cc13df163179f1365ec623db76f939cebe04714",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "An iPhone the owner paired, named as the source of something in the journal.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "af092750d5bd97fff28841dc383181cb33d96add9cba18fecd0820d91b91d1c4",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

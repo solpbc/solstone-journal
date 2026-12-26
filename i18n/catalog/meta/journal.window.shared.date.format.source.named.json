@@ -1,0 +1,25 @@
+{
+  "description": "A source with its own name, when two of one kind need telling apart, such as \"your mac (studio)\". source is one of the \"your mac\" labels. name is the device's own name.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b4c18acb89115138e7358b08feaa9e7687a0267e56decdbc7616fb6b4852f75c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

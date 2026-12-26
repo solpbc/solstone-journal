@@ -1,0 +1,16 @@
+{
+  "description": "An agent the owner connected, named as the source of what it saved, such as a note.",
+  "context": "Journal window. The source of an entry, on search results, memories, items and activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cfe712b92e8119ea0924162d57db6ddd6c7e874c9db0786c76e1dae96aa2d6a5",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
