@@ -1883,6 +1883,11 @@ impl AdmittedSpeechRoute {
     }
 }
 
+/// Where an added language is transcribed. The command has already turned an audio setting nobody
+/// wrote into the service, which is right for the languages the standard engine covers. An added
+/// language stays here until the owner chooses the service for audio, so only the journal's own
+/// setting says that, as it does for the wake and the settings page. That includes a backend named on
+/// the command line, which reaches here looking the same.
 fn active_speech_lane_for_stage(
     explicit_backend: Option<&str>,
     config: &JournalConfigRead,
@@ -1890,7 +1895,6 @@ fn active_speech_lane_for_stage(
 ) -> solstone_core_journal_config::speech_language::ActiveSpeechLane {
     use solstone_core_journal_config::speech_language::ActiveSpeechLane;
     match explicit_backend {
-        Some("confidential") => ActiveSpeechLane::Confidential,
         Some("parakeet" | "parakeet-cpp") => ActiveSpeechLane::Local,
         _ => solstone_core_system::speech_routing::active_speech_lane_from_config(
             config.config.as_ref(),
@@ -7006,6 +7010,183 @@ mod tests {
                 };
                 assert_eq!(requested, expected, "{label}");
             }
+        }
+
+        #[test]
+        fn an_added_language_is_transcribed_here_until_the_service_is_chosen_for_audio() {
+            use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+            use solstone_core_system::speech_routing::{
+                SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink,
+                bind_intent_at_admission, list_intents,
+            };
+
+            #[derive(Default)]
+            struct Woken(Mutex<Vec<SpeechWakeEnvelope>>);
+            impl SpeechWakeSink for Woken {
+                fn emit_wake(&self, envelope: &SpeechWakeEnvelope) -> Result<(), String> {
+                    self.0.lock().unwrap().push(envelope.clone());
+                    Ok(())
+                }
+            }
+
+            // Records what would have been sent, for as long as the test runs.
+            let _hook = ConfidentialHookReset;
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+
+            // Confidential processing is set up and its audio setting was never written.
+            let journal = |language: &str, pilot: &str| {
+                let mut config = hosted_v2_config(None);
+                let stored = config.config.as_mut().unwrap();
+                stored.insert("identity".to_owned(), json!({ "language": language }));
+                stored.insert("transcribe".to_owned(), json!({ "pilots": [pilot] }));
+                config
+            };
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let speech = || VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.8,
+                speech_segments: vec![(0.0, 0.8)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            };
+
+            let (day, stream, key, raw) = ("20260812", "field", "120000_60", "mic_audio.wav");
+            for language in ["zh-Hans", "hi", "th", "te", "my", "id"] {
+                for already_waiting in [false, true] {
+                    let label = format!("{language}, already waiting {already_waiting}");
+                    let tmp = tempfile::tempdir().unwrap();
+                    let root = tmp.path();
+                    let segment = root.join("chronicle").join(day).join(stream).join(key);
+                    fs::create_dir_all(&segment).unwrap();
+                    let wav = segment.join(raw);
+                    write_wav(&wav, 1);
+
+                    let config = journal(language, language);
+                    // What the command hands the stage in that journal.
+                    let backend = crate::backend::resolve_default_backend(
+                        None,
+                        Some("parakeet"),
+                        Some(u64::MAX),
+                        Some(1),
+                        crate::backend::confidential::confidential_channel_plausible(&config),
+                        crate::config::confidential_audio_enabled(&config),
+                    )
+                    .unwrap()
+                    .backend;
+                    assert_eq!(backend, "confidential", "{label}");
+
+                    let catalog = ReleaseCatalog::default();
+                    let readiness =
+                        FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+                    let recognizer = FakeRecognizer {
+                        mode: FakeRecognizerMode::TokenStarts,
+                        open_calls: Arc::new(AtomicUsize::new(0)),
+                        window_calls: Arc::new(AtomicUsize::new(0)),
+                        active_leases: Arc::clone(&readiness.active_leases),
+                        observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+                    };
+                    let runtime = SpeechRuntime {
+                        catalog: &catalog,
+                        readiness: &readiness,
+                        hosted_caps: &hosted_caps,
+                        recognizer: &recognizer,
+                        os: "linux",
+                        arch: "x86_64",
+                    };
+
+                    if already_waiting {
+                        let digest = hash_raw_file(&wav).unwrap();
+                        let unit = unit_for_segment_raw(day, stream, key, raw, false).unwrap();
+                        bind_intent_at_admission(
+                            root,
+                            &unit,
+                            raw,
+                            &digest.sha256,
+                            digest.size,
+                            language,
+                            SpeechLanguageOrigin::JournalFollow,
+                        )
+                        .unwrap();
+                    } else {
+                        let err = run_stage(&wav, root, Some(&backend), &config, None, &runtime)
+                            .unwrap_err();
+                        assert!(
+                            matches!(&err, TranscribeError::SpeechPrerequisiteDeferred { reason, .. }
+                                if reason == HostPackReadinessState::NotInstalledAuto.defer_reason()),
+                            "{label}: {err:?}"
+                        );
+                        assert_eq!(
+                            readiness.ensure_calls.lock().unwrap().len(),
+                            1,
+                            "{label}: its pack is asked for"
+                        );
+                    }
+
+                    readiness.set_ready("gen-ready");
+                    let woken = Woken::default();
+                    SpeechWakeCoordinator::new().wake_runnable(
+                        root,
+                        config.config.as_ref(),
+                        &catalog,
+                        &readiness,
+                        &hosted_caps,
+                        &woken,
+                        "linux",
+                        "x86_64",
+                    );
+                    assert_eq!(woken.0.lock().unwrap().len(), 1, "{label}");
+
+                    install_vad(speech());
+                    install_passthrough_speakers(|| {});
+                    let outcome = run_stage(&wav, root, Some(&backend), &config, None, &runtime)
+                        .unwrap_or_else(|error| panic!("{label}: {error:?}"));
+                    assert_eq!(outcome, ProcessOutcome::Transcribed, "{label}");
+                    let header = &read_jsonl_lines(&wav.with_extension("jsonl"))[0];
+                    assert_eq!(
+                        header["speech_provenance"]["spoken_tag"], language,
+                        "{label}"
+                    );
+                    assert!(list_intents(root).0.is_empty(), "{label}");
+                    assert!(
+                        crate::backend::confidential::take_confidential_sends().is_empty(),
+                        "{label}: nothing was sent"
+                    );
+                }
+            }
+
+            // A language the standard engine covers still goes to the service in that journal.
+            let tmp = tempfile::tempdir().unwrap();
+            let wav = tmp.path().join("english.wav");
+            write_wav(&wav, 1);
+            let catalog = ReleaseCatalog::default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let runtime = SpeechRuntime {
+                catalog: &catalog,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            install_vad(speech());
+            install_passthrough_speakers(|| {});
+            let outcome = run_stage(
+                &wav,
+                tmp.path(),
+                Some("confidential"),
+                &journal("en-US", "id"),
+                None,
+                &runtime,
+            );
+            assert_eq!(outcome.unwrap(), ProcessOutcome::Transcribed);
+            assert_eq!(
+                crate::backend::confidential::take_confidential_sends().len(),
+                1
+            );
         }
 
         #[test]
