@@ -728,7 +728,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       kept: (p) => ONLY(p, '.facet-rel-inline-edit textarea', facetsBox(p)).value === 'lead' && !ONLY(p, '.facet-rel-inline-edit .btn-primary', facetsBox(p)).disabled,
     },
     'adding an entity to a facet': {
-      at: '/app/entities/#p1', commit: 'attach Person p1 home', refuse: [400, 'invalid_entity_type'], item: 'Person p1',
+      at: '/app/entities/#p1', commit: 'attach Person p1 home', refuse: [400, 'invalid_entity_type'], item: 'neighbour',
       press: (p) => {
         if (ONLY(p, '.facet-add-composer', facetsBox(p)).hidden) facetDo(p, 'add-toggle');
         ONLY(p, '.facet-add-composer input', facetsBox(p)).value = 'neighbour';

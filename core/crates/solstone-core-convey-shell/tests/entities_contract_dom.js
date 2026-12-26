@@ -636,10 +636,14 @@ function makePage(env, address = '/app/entities/', { answers, storage, place, lo
   parseInto(doc, doc.body, '<nav id="app-rail"><a href="/app/home/" data-app-name="home">home</a><a href="/app/entities/" data-app-name="entities">entities</a></nav><main id="main-content" tabindex="-1"></main><div id="view-announcer"></div>');
   const main = doc.getElementById('main-content');
 
+  // It goes on with the clock the cases move, as the timers do.
+  const began = Date.now();
+  const PageDate = class extends Date {};
+  PageDate.now = () => began + clock.now();
   const context = journalContext({
     window, document: doc, location, history: window.history,
     fetch: ask, URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, TextEncoder, WeakMap, WeakRef, Map, Set, Promise,
-    console, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
+    console, Math, Number, String, Object, Array, Boolean, Date: PageDate, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
     performance: { mark() {}, clearMarks() {} },
@@ -2981,7 +2985,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const link = (name) => ({ name, title: name, color: '#2f6fdd', description: { work: now.context, club: now.added }[name] || '', observation_count: 1, detached: now.out.includes(name) });
       const record = { name: now.name, type: now.type, aka: now.aka, entity_id: now.entity_id, blocked: now.blocked };
       const missing = () => new Response(JSON.stringify({ error: 'gone', reason_code: 'entity_not_found' }), { status: 404 });
-      if (u.pathname === '/app/settings/api/facets') return { facets: ['work', 'home', 'club'].map((name) => ({ name, title: name, color: '#2f6fdd' })) };
+      if (u.pathname === '/app/settings/api/facets') return { facets: ['work', 'home', 'club', ...(now.also || [])].map((name) => ({ name, title: name, color: '#2f6fdd' })) };
       if (u.pathname === '/app/entities/api/journal/entity/p3') {
         if (now.gone) return missing();
         const body = detail('p3');
@@ -3021,11 +3025,11 @@ module.exports = async function entitiesContractCases(manifestDir) {
     'the name': { at: '?tab=manage#p3', open: async () => {}, field: (p) => p.byId('journal-detail-edit-name'), save: (p) => p.byId('journal-detail-save-btn'), change: (now) => { now.name = 'Annika'; }, later: 'Annika', saved: (now) => { now.name = WRITING; }, form: 'journal-detail-edit-form' },
     'other names': { at: '?tab=manage#p3', open: async () => {}, field: (p) => p.byId('journal-detail-edit-akas'), save: (p) => p.byId('journal-detail-save-btn'), change: (now) => { now.aka = ['B']; }, later: 'B', saved: (now) => { now.aka = [WRITING]; }, form: 'journal-detail-edit-form' },
     'a description': { at: '?facet=work#p3', open: async (p) => p.q('.entity-desc-display').click(), field: inside('detail-description-container', 'textarea'), save: inside('detail-description-container', '.btn-primary'), cancel: inside('detail-description-container', '.btn-secondary'), change: (now) => { now.context = 'someone else wrote this'; }, later: 'someone else wrote this', saved: (now) => { now.context = WRITING; } },
-    'attaching': { at: '?facet=work#p3', first: (now) => { now.attached = false; }, open: async () => {}, field: (p) => p.byId('attach-description'), save: (p) => p.byId('attach-entity-btn'), saved: (now) => { now.attached = true; now.context = WRITING; } },
+    'attaching': { at: '?facet=work#p3', first: (now) => { now.attached = false; now.facets = ['home']; }, open: async () => {}, field: (p) => p.byId('attach-description'), save: (p) => p.byId('attach-entity-btn'), saved: (now) => { now.attached = true; now.facets = ['work', 'home']; now.context = WRITING; } },
   };
-  const begin = async (editor, journalOf = written(), text = WRITING) => {
+  const begin = async (editor, journalOf = written(), text = WRITING, more = {}) => {
     editor.first?.(journalOf.now);
-    const p = await boot(env, `/app/entities/${editor.at}`, journalOf.options);
+    const p = await boot(env, `/app/entities/${editor.at}`, { ...journalOf.options, ...more });
     await editor.open(p);
     const field = editor.field(p);
     field.value = text;
@@ -3045,6 +3049,464 @@ module.exports = async function entitiesContractCases(manifestDir) {
   };
   const wordsShown = (p) => p.doc.querySelectorAll('.entity-kept-words').map((box) => box.textContent);
   const unfinished = (p) => p.window.SolViews.current().ctx.kept.save().unfinished;
+
+  await test('words typed in a note with two copies are saved once both have them, also when the owner left meanwhile', async () => {
+    for (const answer of ['taken', 'refused']) {
+      const { p } = await begin(EDITORS['a note'], written(), WRITING, { place: {} });
+      const { solPlaces } = p.window;
+      solPlaces.start({ view: 'entities', entry: 'r1', at: 0 });
+      solPlaces.drew('entities');
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, EDITORS['a note']);
+      p.writes()[0].answer({ success: true });
+      await settle();
+      assert.strictEqual(p.writes().length, 2, 'the other copy has its turn');
+      const left = solPlaces.capture({ href: '/app/entities/#p3', entry: 'r1', at: 0 });
+      p.leave();
+      solPlaces.turn({ view: 'home', mode: 'push', intent: 'menu', left, entry: 'r2', at: 1 });
+      assert.ok(solPlaces.risk({ whole: true }), 'it can still be refused');
+      p.writes()[1].answer(...(answer === 'taken' ? [{ success: true }] : [{ error: 'no', reason_code: 'missing_required_field' }, 400]));
+      await settle();
+      assert.strictEqual(Boolean(solPlaces.risk({ whole: true })), answer === 'refused', answer);
+    }
+  });
+
+  const stands = (p) => {
+    const kept = p.window.SolViews.current().ctx.kept.save();
+    return [kept.unfinished, p.window.SolWrites.standing(kept.out)];
+  };
+  // Answers every change that is out, and those that go after it.
+  const answerAll = async (p, from = 0) => {
+    for (let n = from; n < p.writes().length; n += 1) {
+      p.writes()[n].answer({ success: true });
+      await settle();
+    }
+  };
+
+  await test('the same words typed again, after their save and after the journal has gone on, are unsaved', async () => {
+    for (const [name, editor] of Object.entries(EDITORS)) {
+      const { p, now } = await begin(editor);
+      const before = JSON.stringify({ facets: now.facets, copies: now.copies, attached: now.attached, note: now.note, context: now.context, name: now.name, aka: now.aka, extra: now.extra });
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      editor.saved(now);
+      await answerAll(p);
+      assert.deepStrictEqual(stands(p), [false, null], `${name}: saved`);
+      // Another device puts back what was there.
+      Object.assign(now, JSON.parse(before));
+      await readAgain(p);
+      if (!editor.field(p) || editor.field(p).closest('[hidden]')) await editor.open(p);
+      const field = editor.field(p);
+      field.value = WRITING;
+      p.doc.dispatch(field, { type: 'input' });
+      assert.deepStrictEqual(stands(p), [true, null], `${name}: typed again`);
+      p.leave();
+    }
+  });
+
+  await test('what was there before a save, typed again with the editor still open, is unsaved', async () => {
+    const seen = [];
+    for (const [name, editor] of Object.entries(EDITORS)) {
+      const { now, options } = written();
+      editor.first?.(now);
+      const p = await boot(env, `/app/entities/${editor.at}`, options);
+      await editor.open(p);
+      const field = editor.field(p);
+      const had = field.value;
+      field.value = WRITING;
+      p.doc.dispatch(field, { type: 'input' });
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      field.value = `${WRITING} and more`;
+      p.doc.dispatch(field, { type: 'input' });
+      editor.saved(now);
+      await answerAll(p);
+      if (had && editor.field(p) === field) {
+        field.value = had;
+        p.doc.dispatch(field, { type: 'input' });
+        assert.deepStrictEqual(stands(p), [true, null], name);
+        seen.push(name);
+      }
+      p.leave();
+    }
+    assert.ok(seen.includes('a note') && seen.includes('a description') && seen.includes('the name'), seen.join());
+  });
+
+  await test('words for another facet than the one they are being saved for are unsaved', async () => {
+    for (const [name, facets] of [['a new note', ['work', 'home']], ['adding to a facet', ['club', 'garden']]]) {
+      const editor = EDITORS[name];
+      const journalOf = written();
+      if (name === 'adding to a facet') journalOf.now.also = ['garden'];
+      const { p } = await begin(editor, journalOf);
+      const select = editor.field(p).closest('.facet-add-composer, #journal-notes-composer').querySelector('select');
+      assert.deepStrictEqual(select.querySelectorAll('option').map((one) => one.value), facets, name);
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      assert.deepStrictEqual(stands(p), [true, 'going'], name);
+      select.value = facets[1];
+      p.doc.dispatch(select, { type: 'change' });
+      assert.deepStrictEqual(stands(p), [true, null], `${name}: the other one`);
+      select.value = facets[0];
+      p.doc.dispatch(select, { type: 'change' });
+      assert.deepStrictEqual(stands(p), [true, 'going'], `${name}: the first again`);
+      p.leave();
+    }
+  });
+
+  // Typed and pressed, and the owner leaves and is back while that has no answer.
+  // `after`: what the owner does between the press and leaving.
+  const backWhileOut = async (editor, journalOf = written(), before = () => {}, after = () => {}) => {
+    editor.first?.(journalOf.now);
+    const p = await boot(env, `/app/entities/${editor.at}`, { ...journalOf.options, place: {} });
+    await editor.open(p);
+    const field = editor.field(p);
+    const had = field.value;
+    field.value = WRITING;
+    p.doc.dispatch(field, { type: 'input' });
+    before(p);
+    p.holds.push((call) => call.method !== 'GET');
+    await press(p, editor);
+    after(p, had);
+    const again = async () => {
+      const { state, out } = p.window.SolViews.current().ctx.kept.save();
+      const given = JSON.parse(JSON.stringify(state));
+      p.leave();
+      p.window.history.pushState({ solRoute: { id: 'back', owner: 'router' } }, '', `/app/entities/${editor.at}`);
+      p.window.solPlaces = { ...p.window.solPlaces, arriving: () => given, arrivingOut: () => out };
+      p.place();
+      await p.mount();
+      await settle();
+    };
+    await again();
+    return { back: { p, again }, had, now: journalOf.now };
+  };
+  // What the journal answers each before it has changed anything. Another answer proves
+  // nothing: the change may have been made.
+  const REFUSED = {
+    'a facet\'s context': 'missing_request_body',
+    'the name': 'missing_request_body', 'other names': 'missing_request_body', 'a description': 'missing_request_body',
+  };
+  const no = (name) => [{ error: 'no', reason_code: REFUSED[name] || 'missing_required_field' }, 400];
+  const end = async (p, answer, name = '') => {
+    p.writes()[0].answer(...(answer === 'taken' ? [{ success: true }] : no(name)));
+    await settle();
+  };
+
+  await test('once a save that was out on the return has ended, the page is read again until it can be', async () => {
+    for (const name of ['the name', 'a description', 'a facet\'s context']) {
+      const { back: { p }, now } = await backWhileOut(EDITORS[name]);
+      let lost = true;
+      p.holds.push((call) => lost && call.method === 'GET');
+      EDITORS[name].saved(now);
+      await end(p, 'taken');
+      const fail = async () => {
+        p.calls.filter((call) => call.method === 'GET' && !call.settled).forEach((call) => { call.settled = true; call.fail(new TypeError('Failed to fetch')); });
+        await settle();
+      };
+      await fail();
+      for (let n = 0; n < 3; n += 1) { p.clock.advance(2000); await settle(); await fail(); }
+      lost = false;
+      for (let n = 0; n < 6; n += 1) { p.clock.advance(5000); await settle(); }
+      const shown = p.byId(name === 'a description' ? 'detail-description-container' : 'journal-detail-view') || p.main;
+      assert.ok(shown.textContent.includes(WRITING) || EDITORS[name].field(p)?.value === WRITING, name);
+      assert.deepStrictEqual([unfinished(p), p.writes().length], [false, 1], name);
+      p.leave();
+    }
+  });
+
+  await test('a type picked after coming back while a save is out is neither lost nor taken for saved', async () => {
+    for (const next of ['Company', 'Person']) {
+      const { back: { p }, now } = await backWhileOut(EDITORS['the name'], written(), (page) => { page.byId('journal-detail-edit-type').value = 'Project'; });
+      const type = p.byId('journal-detail-edit-type');
+      assert.deepStrictEqual([type.value, unfinished(p)], ['Project', true]);
+      type.value = next;
+      assert.strictEqual(unfinished(p), true, next);
+      EDITORS['the name'].saved(now);
+      now.type = 'Project';
+      p.writes()[0].answer({ success: true, entity: { ...now, id: 'p3', name: WRITING, type: 'Project', aka: now.aka || [] } });
+      await settle();
+      assert.deepStrictEqual([type.value, unfinished(p), p.writes().length], [next, true, 1], next);
+      p.leave();
+    }
+  });
+
+  // Typed in another field of the form after the press, which the page doesn't hold.
+  const SINCE = {
+    'other names': [(p) => p.byId('journal-detail-edit-akas'), 'A, TYPED SINCE'],
+    'the type': [(p) => p.byId('journal-detail-edit-type'), 'Company'],
+  };
+  await test('what is typed in the form after its save went isn\'t taken for saved on a return, whatever becomes of the save', async () => {
+    for (const [name, [field, text]] of Object.entries(SINCE)) for (const answer of ['taken', 'refused', 'never']) for (const again of [false, true]) {
+      const why = `${name}, ${answer}${again ? ', left once more' : ''}`;
+      const typing = (p) => { field(p).value = text; p.doc.dispatch(field(p), { type: 'input' }); };
+      const { back, now } = await backWhileOut(EDITORS['the name'], written(), undefined, typing);
+      const { p } = back;
+      assert.deepStrictEqual([field(p).value, EDITORS['the name'].field(p).value, unfinished(p)], [text, WRITING, true], why);
+      if (answer === 'taken') EDITORS['the name'].saved(now);
+      if (again) await back.again();
+      if (answer === 'never') { for (let n = 0; n < 8; n += 1) { p.clock.advance(10000); await settle(); } }
+      else await end(p, answer);
+      for (let n = 0; n < 3; n += 1) { p.clock.advance(5000); await settle(); }
+      if (again && answer !== 'never') await back.again();
+      assert.deepStrictEqual([field(p).value, EDITORS['the name'].field(p).value, unfinished(p), p.writes().length], [text, WRITING, true, 1], why);
+      const words = p.window.SolViews.current().ctx.kept.save().state.entity.words.map(({ now: one }) => one);
+      assert.ok(words.includes(text), why);
+      assert.strictEqual(words.includes(WRITING), answer !== 'taken', `${why}: the name`);
+      p.leave();
+    }
+  });
+
+  await test('the journal\'s own text, saved again while another save has no answer, stays the owner\'s until it is saved', async () => {
+    for (const name of ['a note', 'a facet\'s context', 'the name', 'a description']) for (const away of [false, true]) {
+      const why = `${name}${away ? ', left and back' : ''}`;
+      const editor = EDITORS[name];
+      const { options, now } = written();
+      const p = await boot(env, `/app/entities/${editor.at}`, { ...options, place: {} });
+      await editor.open(p);
+      const had = editor.field(p).value;
+      const write = (text) => { const field = editor.field(p); field.value = text; p.doc.dispatch(field, { type: 'input' }); };
+      const wait = async (times) => { for (let n = 0; n < times; n += 1) { p.clock.advance(10000); await settle(); } };
+      write(WRITING);
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      await wait(8);
+      write(had);
+      assert.strictEqual(unfinished(p), true, `${why}: typed`);
+      await press(p, editor);
+      await wait(5);
+      assert.deepStrictEqual([editor.field(p)?.value, unfinished(p), p.writes().length], [had, true, 1], `${why}: it didn't go`);
+      if (away) {
+        const { state, out } = p.window.SolViews.current().ctx.kept.save();
+        const given = JSON.parse(JSON.stringify(state));
+        p.leave();
+        p.window.history.pushState({ solRoute: { id: 'back', owner: 'router' } }, '', `/app/entities/${editor.at}`);
+        p.window.solPlaces = { ...p.window.solPlaces, arriving: () => given, arrivingOut: () => out };
+        p.place();
+        await p.mount();
+        await settle();
+        assert.deepStrictEqual([editor.field(p)?.value, unfinished(p)], [had, true], `${why}: back`);
+      }
+      editor.saved(now);
+      p.writes()[0].answer({ success: true });
+      await settle();
+      await wait(2);
+      await readAgain(p);
+      assert.deepStrictEqual([editor.field(p)?.value, unfinished(p)], [had, true], `${why}: the other one landed`);
+      p.leave();
+    }
+  });
+
+  // A save whose answer is lost, then another page of the dashboard and back with nothing kept.
+  const lostThen = async (editor, at) => {
+    const { options, now } = written();
+    const p = await boot(env, `/app/entities/${editor.at}`, { ...options, place: {} });
+    const wait = async (times) => { for (let n = 0; n < times; n += 1) { p.clock.advance(10000); await settle(); } };
+    const write = (field, text) => { field.value = text; p.doc.dispatch(field, { type: 'input' }); };
+    await editor.open(p);
+    const had = editor.field(p).value;
+    write(editor.field(p), WRITING);
+    let hold = true;
+    p.holds.push((call) => hold && call.method !== 'GET');
+    await press(p, editor);
+    p.writes()[0].answer({ error: 'boom' }, 500);
+    await settle();
+    await wait(2);
+    p.leave();
+    p.window.history.pushState({ solRoute: { id: 'back', owner: 'router' } }, '', `/app/entities/${at}`);
+    p.window.solPlaces = { ...p.window.solPlaces, arriving: () => null, arrivingOut: () => null };
+    p.place();
+    await p.mount();
+    await settle();
+    await wait(1);
+    return { p, now, had, wait, write, answers: () => { hold = false; } };
+  };
+
+  await test('a field nobody typed in is no change on a later visit, though a save of it can still land', async () => {
+    for (const name of ['a note', 'a facet\'s context', 'the name', 'a description']) {
+      const editor = EDITORS[name];
+      const { p } = await lostThen(editor, editor.at);
+      if (!editor.field(p) || editor.cancel) await editor.open(p);
+      await settle();
+      assert.deepStrictEqual([unfinished(p), (p.window.SolViews.current().ctx.kept.save().state.entity?.words || []).length], [false, 0], name);
+      p.leave();
+    }
+  });
+
+  await test('a name nobody typed in follows the journal, and saving another field sends the name it has', async () => {
+    for (const how of ['the lost one lands', 'another device renames']) {
+      const editor = EDITORS['the name'];
+      const { p, now, wait, write, answers } = await lostThen(editor, editor.at);
+      if (how === 'the lost one lands') editor.saved(now);
+      else now.name = 'Annika';
+      await readAgain(p);
+      await wait(1);
+      assert.strictEqual(editor.field(p).value, now.name, `${how}: drawn`);
+      write(p.byId('journal-detail-edit-akas'), 'Another');
+      const before = p.writes().length;
+      answers();
+      await press(p, editor);
+      await wait(1);
+      for (let n = 0; n < 4 && p.q('.convey-question'); n += 1) { answerQuestion(p); await settle(); await wait(1); }
+      assert.deepStrictEqual(p.writes().slice(before).map(({ body }) => body.name), [now.name], how);
+      p.leave();
+    }
+  });
+
+  await test('fields nobody typed in follow the journal while a save of the form they are in has no answer', async () => {
+    const editor = EDITORS['the name'];
+    const { options, now } = written();
+    const p = await boot(env, `/app/entities/${editor.at}`, { ...options, place: {} });
+    const wait = async (times) => { for (let n = 0; n < times; n += 1) { p.clock.advance(10000); await settle(); } };
+    const write = (field, text) => { field.value = text; p.doc.dispatch(field, { type: 'input' }); };
+    write(editor.field(p), WRITING);
+    let hold = true;
+    p.holds.push((call) => hold && call.method !== 'GET');
+    await press(p, editor);
+    p.writes()[0].answer({ error: 'boom' }, 500);
+    await settle();
+    await wait(2);
+    for (const names of [['Bee'], ['Cee'], ['Dee']]) {
+      now.aka = names;
+      await readAgain(p);
+      await wait(1);
+      assert.strictEqual(p.byId('journal-detail-edit-akas').value, names[0]);
+    }
+    hold = false;
+    const before = p.writes().length;
+    await press(p, editor);
+    await wait(1);
+    for (let n = 0; n < 4 && p.q('.convey-question'); n += 1) { answerQuestion(p); await settle(); await wait(1); }
+    const sent = p.writes().slice(before).map(({ body }) => JSON.stringify([body.name, body.aka]));
+    assert.deepStrictEqual(sent, [JSON.stringify([WRITING, ['Dee']])]);
+    p.leave();
+  });
+
+  await test('what a facet says about an entity is the same text on both pages that edit it', async () => {
+    for (const [from, to] of [['a facet\'s context', 'a description'], ['a description', 'a facet\'s context']]) {
+      const editor = EDITORS[to];
+      const { p, write } = await lostThen(EDITORS[from], editor.at);
+      await editor.open(p);
+      const had = editor.field(p).value;
+      write(editor.field(p), `${had}x`);
+      write(editor.field(p), had);
+      assert.strictEqual(unfinished(p), true, `${from}, then ${to}`);
+      p.leave();
+    }
+  });
+
+  await test('the journal\'s own text, typed on a return after a save whose answer was lost, is unsaved', async () => {
+    for (const name of ['a note', 'a facet\'s context', 'the name', 'a description']) for (const how of ['lost', 'never answered', 'a second one waited']) {
+      const why = `${name}, ${how}`;
+      const editor = EDITORS[name];
+      const { options } = written();
+      const p = await boot(env, `/app/entities/${editor.at}`, { ...options, place: {} });
+      await editor.open(p);
+      const had = editor.field(p).value;
+      const write = (text) => { const field = editor.field(p); field.value = text; p.doc.dispatch(field, { type: 'input' }); };
+      const wait = async (times) => { for (let n = 0; n < times; n += 1) { p.clock.advance(10000); await settle(); } };
+      write(WRITING);
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      if (how === 'lost') { p.writes()[0].answer({ error: 'boom' }, 500); await settle(); }
+      await wait(8);
+      const mine = how === 'a second one waited' ? `${WRITING}, and more` : WRITING;
+      if (mine !== WRITING) { write(mine); await press(p, editor); }
+      const { state, out } = p.window.SolViews.current().ctx.kept.save();
+      const given = JSON.parse(JSON.stringify(state));
+      p.leave();
+      p.window.history.pushState({ solRoute: { id: 'back', owner: 'router' } }, '', `/app/entities/${editor.at}`);
+      p.window.solPlaces = { ...p.window.solPlaces, arriving: () => given, arrivingOut: () => out };
+      p.place();
+      await p.mount();
+      await settle();
+      await wait(8);
+      assert.deepStrictEqual([editor.field(p)?.value, unfinished(p)], [mine, true], `${why}: back`);
+      write(had);
+      assert.strictEqual(unfinished(p), true, why);
+      p.leave();
+    }
+  });
+
+  await test('a field changed back after its save went is still a change on a return, and stays as the owner left it', async () => {
+    for (const [name, editor] of [['the type', null], ['a note', EDITORS['a note']], ['a description', EDITORS['a description']]]) {
+      const type = (p) => p.byId('journal-detail-edit-type');
+      const field = editor ? editor.field : type;
+      let had = 'Person';
+      const { back, now } = await backWhileOut(editor || EDITORS['the name'], written(), (page) => { if (!editor) type(page).value = 'Project'; }, (page, was) => {
+        if (editor) had = was;
+        field(page).value = had;
+        page.doc.dispatch(field(page), { type: 'input' });
+      });
+      const { p } = back;
+      assert.deepStrictEqual([field(p)?.value, unfinished(p)], [had, true], name);
+      if (editor) editor.saved(now);
+      else { EDITORS['the name'].saved(now); now.type = 'Project'; }
+      await end(p, 'taken');
+      for (let n = 0; n < 3; n += 1) { p.clock.advance(5000); await settle(); }
+      assert.deepStrictEqual([field(p)?.value, unfinished(p)], [had, true], `${name}: saved`);
+      p.leave();
+    }
+  });
+
+  await test('another facet picked after coming back while a save is out keeps the editor open', async () => {
+    for (const [name, facets] of [['a new note', ['work', 'home']], ['adding to a facet', ['club', 'garden']]]) {
+      const slot = name === 'a new note' ? 'journal-notes-composer' : 'journal-detail-facets';
+      const journalOf = written();
+      if (name === 'adding to a facet') journalOf.now.also = ['garden'];
+      const { back: { p }, now } = await backWhileOut(EDITORS[name], journalOf);
+      const select = () => p.byId(slot).querySelector(name === 'a new note' ? 'select' : '.facet-add-composer select');
+      const other = facets.find((value) => value !== select().value);
+      select().value = other;
+      p.doc.dispatch(select(), { type: 'change' });
+      assert.strictEqual(unfinished(p), true, name);
+      EDITORS[name].saved(now);
+      await end(p, 'taken');
+      assert.deepStrictEqual([unfinished(p), EDITORS[name].field(p)?.value, select()?.value, p.writes().length], [true, WRITING, other, 1], name);
+      p.leave();
+    }
+  });
+
+  await test('the journal\'s own text typed again while a save of another is out takes that back, and isn\'t lost', async () => {
+    for (const name of ['a note', 'a facet\'s context', 'the name', 'other names', 'a description']) for (const answer of ['taken', 'refused', 'unclear']) {
+      const editor = EDITORS[name];
+      const journalOf = written();
+      const p = await boot(env, `/app/entities/${editor.at}`, journalOf.options);
+      await editor.open(p);
+      const first = editor.field(p).value;
+      const write = (text) => { editor.field(p).value = text; p.doc.dispatch(editor.field(p), { type: 'input' }); };
+      write(WRITING);
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      write(first);
+      assert.deepStrictEqual(stands(p), [true, null], name);
+      const place = p.saved();
+      const url = p.entries[p.index()].url;
+      if (answer !== 'taken') {
+        p.writes()[0].answer(...(answer === 'refused' ? no(name) : [{ error: 'boom' }, 500]));
+        await settle();
+        assert.deepStrictEqual(stands(p), [answer === 'unclear', null], `${name}: ${answer === 'unclear' ? 'it may have been made' : 'there is nothing to take back'}`);
+        continue;
+      }
+      p.leave();
+      editor.saved(journalOf.now);
+      const back = await boot(env, url, { ...journalOf.options, place });
+      assert.deepStrictEqual([editor.field(back)?.value, unfinished(back)], [first, true], `${name}: it is there to be saved`);
+    }
+  });
+
+  await test('words typed in a note that was refused aren\'t on their way with the change that hides it', async () => {
+    const { p } = await begin(EDITORS['a note']);
+    p.holds.push((call) => call.method !== 'GET');
+    await press(p, EDITORS['a note']);
+    p.writes()[0].answer({ error: 'no', reason_code: 'missing_required_field' }, 400);
+    await settle();
+    const { length } = p.writes();
+    p.q('[data-note-action="hide"]').click();
+    await settle();
+    assert.strictEqual(p.writes().length, length + 1, 'hiding it is on its way');
+    const kept = p.window.SolViews.current().ctx.kept.save();
+    assert.deepStrictEqual([kept.unfinished, p.window.SolWrites.standing(kept.out)], [true, null]);
+  });
 
   for (const [name, editor] of Object.entries(EDITORS)) {
     await test(`words typed in ${name} are in it again, unsaved, and saving sends what it would have`, async () => {
@@ -3070,6 +3532,83 @@ module.exports = async function entitiesContractCases(manifestDir) {
       for (const page of [p, back, twice]) {
         page.window.fire({ type: 'pagehide' });
         assert.ok(!JSON.stringify([[...page.store], page.entries]).includes(WRITING), 'no words in storage or an address');
+      }
+    });
+
+    await test(`words typed in ${name} say they are on their way while their save is out`, async () => {
+      const { p } = await begin(editor);
+      const out = () => p.window.SolWrites.standing(p.window.SolViews.current().ctx.kept.save().out) === 'going';
+      assert.strictEqual(out(), false, 'only typed');
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      assert.ok(p.writes().length, 'the save is out');
+      assert.strictEqual(out(), name !== 'a note', 'the other copy of the note is still to go');
+      editor.field(p).value = `${WRITING}, and more`;
+      p.doc.dispatch(editor.field(p), { type: 'input' });
+      assert.strictEqual(out(), false, 'more was typed since');
+    });
+
+    await test(`words typed in ${name}, left while their save is out, are unsaved for the page until the journal has all of it`, async () => {
+      for (const answer of ['taken', 'refused']) {
+        const { p } = await begin(editor, written(), WRITING, { place: {} });
+        const { solPlaces } = p.window;
+        solPlaces.start({ view: 'entities', entry: 'r1', at: 0 });
+        solPlaces.drew('entities');
+        p.holds.push((call) => call.method !== 'GET');
+        await press(p, editor);
+        const left = solPlaces.capture({ href: `/app/entities/${editor.at}`, entry: 'r1', at: 0 });
+        p.leave();
+        solPlaces.turn({ view: 'home', mode: 'push', intent: 'menu', left, entry: 'r2', at: 1 });
+        assert.ok(solPlaces.risk({ whole: true }), 'it can still be refused');
+        assert.strictEqual(p.writes().length, 1);
+        p.writes()[0].answer(...(answer === 'taken' ? [{ success: true }] : [{ error: 'no', reason_code: 'missing_required_field' }, 400]));
+        await settle();
+        // The other copy of the note never went.
+        const some = name === 'a note';
+        assert.deepStrictEqual([p.writes().length, Boolean(solPlaces.risk({ whole: true }))], [1, some || answer === 'refused'], answer);
+      }
+    });
+
+    await test(`words typed in ${name}, come back to while their save is out, are saved or not as if the owner had stayed, and never sent twice`, async () => {
+      for (const answer of ['taken', 'refused', 'never']) {
+        const { back, now } = await backWhileOut(editor);
+        const { p } = back;
+        assert.deepStrictEqual([editor.field(p)?.value, unfinished(p), editor.field(p).readOnly || false], [WRITING, true, false], `${answer}: nobody knows yet`);
+        await press(p, editor);
+        assert.strictEqual(p.writes().length, 1, `${answer}: not sent again`);
+        // The other copy of the note never went, and only a press sends it.
+        const some = name === 'a note';
+        if (answer === 'taken' && !some) editor.saved(now);
+        if (answer === 'never') {
+          for (let n = 0; n < 7; n += 1) { p.clock.advance(10000); await settle(); }
+        } else await end(p, answer, name);
+        const saved = answer === 'taken' && !some;
+        if (saved) assert.deepStrictEqual([unfinished(p), wordsShown(p)], [false, []], 'saved, and nothing is left to do');
+        else assert.deepStrictEqual([unfinished(p), editor.field(p)?.value, Boolean(editor.save(p).disabled)], [true, WRITING, false], `${answer}: they are the owner's to save`);
+        assert.strictEqual(p.writes().length, 1);
+        p.leave();
+      }
+    });
+
+    await test(`what else is typed in ${name} after coming back while its save is out stays, and is unsaved`, async () => {
+      for (const answer of ['taken', 'refused']) for (const text of ['other words', 'what was there']) {
+        const { back: { p }, now, had } = await backWhileOut(editor);
+        const next = text === 'other words' ? text : had;
+        const why = `${answer}, ${text}`;
+        if (next) {
+          const field = editor.field(p);
+          field.value = next;
+          p.doc.dispatch(field, { type: 'input' });
+          assert.deepStrictEqual(stands(p), [true, null], why);
+          if (answer === 'taken' && name !== 'a note') editor.saved(now);
+          await end(p, answer, name);
+          const shown = [...p.doc.querySelectorAll('textarea, input')].some((one) => one.value === next && !one.closest('[hidden]'));
+          assert.deepStrictEqual([shown || wordsShown(p).some((box) => box.includes(next)), p.writes().length], [true, 1], why);
+          // Taken back, and refused: there is nothing left to save.
+          const nothing = answer === 'refused' && next === had;
+          assert.strictEqual(unfinished(p), !nothing, why);
+        }
+        p.leave();
       }
     });
 
@@ -3498,6 +4037,25 @@ module.exports = async function entitiesContractCases(manifestDir) {
     back.byId('journal-detail-error-slot').querySelector('.surface-state-retry').click();
     await settle();
     assert.deepStrictEqual([wordsShown(back), EDITORS['a note'].field(back)?.value], [[], WRITING]);
+  });
+
+  await test('words whose save is refused once the owner is at somebody else are in the notice', async () => {
+    for (const [name, editor] of Object.entries(EDITORS)) {
+      const { p } = await begin(editor);
+      p.holds.push((call) => call.method !== 'GET');
+      await press(p, editor);
+      const link = p.doc.createElement('a');
+      link.href = '/app/entities/#p4';
+      p.main.append(link);
+      link.click();
+      await turn(p);
+      assert.deepStrictEqual([Boolean(p.q('.convey-question')), p.location.hash], [false, '#p4'], `${name}: on its way`);
+      const { length } = p.notices;
+      p.writes()[0].answer({ error: 'no', reason_code: 'missing_required_field' }, 400);
+      await settle();
+      assert.ok(p.notices.length === length + 1 && JSON.stringify(p.notices.at(-1)).includes(WRITING), `${name}: ${JSON.stringify(p.notices.at(-1))}`);
+      p.leave();
+    }
   });
 
   await test('a step inside entities that would lose what is typed asks first', async () => {

@@ -1455,6 +1455,8 @@ async function main() {
     logError() {},
     SurfaceState: {replaceLoading() {}, error() {}},
     CONVEY_COPY: {RELOAD_HINT: ''},
+    // Nothing is saved here, so no words are counted.
+    SolWrites: {sentWords: () => ({went() {}, over() {}, drawn() {}, others: () => false})},
   };
   window.window = window;
   // What the mount gives the slices: its context and its own-entry helpers.

@@ -4246,7 +4246,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   }
 
   // Attaches an entity to a facet, or detaches it.
-  function changeEntityLink(ctx, entity, facet, attach, { description = '', late } = {}) {
+  const linkSubject = (facet, entityId) => `link:${facet}:${entityId}`;
+  function changeEntityLink(ctx, entity, facet, attach, { description = '', late, carries } = {}) {
     const url = `/app/entities/api/${encodeURIComponent(facet)}`;
     // Someone else can have its name, so its id says who to attach.
     const { id: chosenId, folder } = chosenEntity(entity);
@@ -4260,8 +4261,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         method: 'DELETE',
       }),
       from: journalEntityUrl(entity.id),
-      subject: `link:${facet}:${entity.id}`,
+      subject: linkSubject(facet, entity.id),
       kind: attach ? 'attach' : 'detach',
+      carries,
       check: () => readEntitiesRecord(ctx, entity.id),
       // One that is gone is in no facet, and someone else in its folder says nothing.
       shown: (read) => (read ? sameEntity(read, entity) && linkedToFacet(read, facet) === attach : !attach),
@@ -4349,7 +4351,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Changes a note of an entity's in one facet: its words, or whether it's hidden.
   // `keep` is the copy that stays in place of this one, so this one is hidden only
   // if a read right before shows that one, and nothing open here can hide it.
-  function changeEntityNote(ctx, entity, note, { content, over, hide, keep }, late) {
+  function changeEntityNote(ctx, entity, note, { content, over, hide, keep, carries }, late) {
     const entityId = entity.id;
     const subject = noteSubject(entityId, note);
     const refused = ['missing_required_field'];
@@ -4361,6 +4363,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       repeatable: true,
       refused,
       basis: keep && noteSubject(entityId, keep),
+      carries,
       first: async (end, { asked } = {}) => {
         if (asked) noteChangeOpen = true;
         if (!keep) return;
@@ -4680,13 +4683,14 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // receipt of a saved change, for wherever the owner is by then.
   // `same` says whether what was pressed for is still what the fields hold. Then
   // the owner is asked before it goes over a change that the page hadn't shown,
-  // and the yes is for that one only.
-  async function followChange(start, { item, fallback, done, failed, told, same }) {
+  // and the yes is for that one only. `press` is what `sendsFrom` made of it.
+  async function followChange(start, { item, fallback, done, failed, told, same, press }) {
     const { pathname, search, hash } = window.location;
     const facet = currentFacet;
     const { token } = detailObservationState;
     let unsaid = null;
     const draw = async (result) => {
+      press?.over(result.state === 'saved');
       if (result.gone && result.left) tellUnsent(ctx, item, `${pathname}${search}${hash}`);
       if (result.state === 'dropped' || ctx.disposed) return;
       if (unsaid) window.AppServices.notifications.dismiss(unsaid);
@@ -4774,8 +4778,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     if (waits()) return;
     const id = location.hash.slice(1);
     const listed = currentFacet ? entitiesData?.facet === currentFacet : journalSummary !== null;
-    if (id && currentDetailEntity) await (currentFacet ? reloadFacetEntity() : reloadCurrentJournalEntity());
-    else if (id && facetRoster.length) await showDetailView(id);
+    if (id && currentDetailEntity) return currentFacet ? reloadFacetEntity() : reloadCurrentJournalEntity();
+    if (id && facetRoster.length) await showDetailView(id);
     else if (listed) {
       const row = document.activeElement?.closest?.('[data-entity-id]')?.dataset.entityId;
       await holdFocus(false, () => refreshEntitiesAfterMutation({ behind: true }), () => (
@@ -4787,7 +4791,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   function askAfterRest({ state }) {
     return rested && state === 'unconfirmed' ? askEntityDoubts(ctx.view, pageShows) : undefined;
   }
-  // A change from an earlier visit has ended, which what is shown may not know.
+  // A change from an earlier visit has ended, which what is shown may not know. Answers
+  // false when it couldn't be read.
   let askedAgain = false;
   function readAgain() {
     askedAgain = !entitiesInitialized;
@@ -4795,6 +4800,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     return readOnReturn();
   }
   ctx.onReturn(readOnReturn);
+  ctx.whenSent(readAgain);
   ctx.onDispose(window.solContinuity.onReturn(() => {}, { onRest: () => { rested = true; } }));
 
   // What a part of an entity's page was drawn from. Read again and the same, it
@@ -4821,7 +4827,6 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Made at the press, for once that is saved: closes the editor, unless another
   // is open in its place by then, or the owner has changed what they sent.
   function closesSaved(slot, fields, button, close, box) {
-    sendsFrom(fields[0], button);
     const sent = fields.map((field) => field.value);
     return () => {
       if (!slot.contains(fields[0])) return;
@@ -5857,7 +5862,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       textarea.value = text;
       textarea.dataset.placePart = 'words';
       let filled = row.content || '';
-      writesIn(noteKey, { slot: editorSlot, field: textarea, was: () => filled });
+      writesIn(noteKey, { slot: editorSlot, field: textarea, was: () => filled, send: (taken) => save(taken) });
       const helper = document.createElement('p');
       helper.className = 'note-edit-helper';
       helper.textContent = isFolded
@@ -5879,18 +5884,22 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       cancelBtn.className = 'btn btn-secondary btn-sm';
       cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
       cancelBtn.onclick = () => editorSlot.replaceChildren();
-      saveBtn.onclick = async () => {
+      const save = async (taken = null) => {
         const nextText = textarea.value.trim();
         if (!nextText) return;
         saveBtn.disabled = true;
         errBox.hidden = true;
+        // Every copy has to have the words, also those that go later.
+        const went = new Map(copies.map((copy, n) => [copy, carriesOf(taken, n)]));
+        const press = sendsFrom([textarea], [...went.values()]);
         const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
         const there = entityStaysOpen();
         const same = () => textarea.isConnected && textarea.value.trim() === nextText;
-        await holdNote(ctx, subjects, () => followChange((late, drew = filled, before) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity, copy, { content: nextText, over: { drew, same, there } }, ending), late, before), {
+        await holdNote(ctx, subjects, () => followChange((late, drew = filled, before) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity, copy, { content: nextText, over: { drew, same, there }, carries: went.get(copy) }, ending), late, before), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           same,
+          press,
           done: () => {
             filled = nextText;
             // The next edit starts from here, also before the page has read it.
@@ -5903,6 +5912,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           failed: failedCopies(saveBtn, errBox),
         }));
       };
+      saveBtn.onclick = () => save();
       actions.append(saveBtn, cancelBtn);
       wrap.append(textarea, helper, errBox, actions);
       editorSlot.appendChild(wrap);
@@ -6265,6 +6275,11 @@ let openNewNote = null;
 // takes its part once it has been read, and all of it goes when another entity
 // is opened.
 let keptEntity = ctx.place?.entity || null;
+// What its words went with, in the same order (places.js). State can't hold that.
+(keptEntity?.words || []).reduce((at, words) => {
+  words.went = (ctx.placeOut || []).slice(at, at + words.outs);
+  return at + words.outs;
+}, 0);
 const keptFor = (entityId) => (keptEntity?.id === entityId ? keptEntity : null);
 
 // How much of each list was shown, what was open in it, and what was ticked: what
@@ -6272,6 +6287,8 @@ const keptFor = (entityId) => (keptEntity?.id === entityId ? keptEntity : null);
 function savePlace() {
   nameFields();
   const entity = currentDetailEntity;
+  const words = wordsInFields();
+  const left = keptEntity?.words || [];
   const picked = (pick, folder) => (pick.on ? { folder, items: [...pick.items.values()].map(entityDeleteItem) } : null);
   return {
     state: {
@@ -6280,9 +6297,9 @@ function savePlace() {
       facetPicks: picked(facetPick, facetPick.facet),
       ids: tidyState.captured ? { ticked: idSelection(), page: tidyState.idsPage } : tidyBack.ids,
       dups: { ticked: [...tidyState.dupSelected], page: tidyState.dupsPage },
-      entity: !entity ? keptEntity : {
+      entity: !entity ? keptEntity && { ...keptEntity, words: wordsToKeep(left) } : {
         id: entity.id,
-        words: [...wordsInFields(), ...(keptFor(entity.id)?.words || [])],
+        words: wordsToKeep([...words, ...(keptFor(entity.id) ? left : [])]),
         notes: keptFor(entity.id)?.notes || { facet: journalMoments.filterFacet, shown: journalMoments.items.length },
         connections: keptFor(entity.id)?.connections || {
           shown: connectionsLimit,
@@ -6291,20 +6308,28 @@ function savePlace() {
         voices: entityVoiceRows.get(entitiesEntryId()),
       },
     },
-    unfinished: Boolean(wordsInFields().length || keptEntity?.words?.length),
+    unfinished: Boolean(words.length || left.length),
+    out: [...words, ...left].flatMap(sentWith),
   };
 }
 
 // ---- what the owner is writing on the entity that is open
 
 // The fields that are open, by what they are for: `was` answers with what the
-// journal had when the field was opened, `key` says what it is for by now when the
-// owner can change that in the editor, and `tidy` is how its text is saved.
+// journal had when the field was opened, unless it is for something new, `key` says
+// what it is for by now when the owner can change that in the editor, and `tidy` is how
+// its text is saved. `send` is the press that saves it. On the owner's return it is given
+// what that press sent (`SolWrites.takeUp`), and goes on as if they had never left.
+// `typed` is that the owner has typed in it since the journal's text was put there.
 const writing = new Map();
 const tidyText = (text) => String(text ?? '').trim();
-function writesIn(name, { slot, field, was = () => '', key = () => name, tidy = tidyText }) {
+ctx.on(document, 'input', ({ target }) => {
+  writing.forEach((one) => { if (one.field === target) one.typed = true; });
+}, true);
+function writesIn(name, { slot, field, was = null, key = () => name, tidy = tidyText, send = () => {} }) {
   const open = writing.get(name);
-  writing.set(name, { sent: null, button: null, ...(open?.field === field ? open : {}), slot, field, was, key, tidy });
+  if (open?.field !== field) sentHere.drawn(wordsOf(key()));
+  writing.set(name, { presses: [], ...(open?.field === field ? open : {}), slot, field, was: was || (() => ''), edits: Boolean(was), key, tidy, send });
   nameFields();
 }
 
@@ -6314,31 +6339,83 @@ function nameFields() {
   writing.forEach(({ field, key }) => { field.dataset.place = key(); });
 }
 
-function sendsFrom(field, button) {
+// A press that saves what is typed in these fields. `went` is what each change that the
+// words need has as its `carries`, and `busy` is until this page is done with the press,
+// also with a change that is still to go. It speaks for a field only while that holds the
+// same words for the same thing: the owner can type on or pick another facet meanwhile.
+// Once it is saved, the field starts from what was saved, and what is typed from there
+// on went with nothing, even if it is the same again.
+// What went on earlier visits is in `sentHere`, by record and what is saved: a facet's words
+// about it are the same ones on its own page and on the facet's.
+const sentHere = window.SolWrites.sentWords('entities');
+const wordsOf = (key) => `${ownId(currentDetailEntity)} ${key.replace(/^(describe|context|attach|add) /, 'about ')}`;
+function sendsFrom(fields, went) {
+  const about = [];
+  const press = {
+    busy: true,
+    went,
+    over(saved) {
+      press.busy = false;
+      press.saved = saved;
+      if (!saved) {
+        about.forEach((one) => sentHere.over(one, went));
+        return;
+      }
+      press.went = null;
+      about.forEach((one) => sentHere.drawn(one));
+    }
+  };
   writing.forEach((one) => {
-    if (one.field === field) Object.assign(one, { sent: one.tidy(field.value), button });
+    if (!fields.includes(one.field)) return;
+    const now = one.tidy(one.field.value);
+    one.presses = [...livePresses(one), { press, key: one.key(), now }];
+    about.push(wordsOf(one.key()));
+    sentHere.went(about.at(-1), now, went);
   });
+  return press;
+}
+// Those of a field that say what the journal has, or will have, the newest last. A change
+// goes only after the one before it, so the last that was saved leaves none before it.
+function livePresses({ presses, key }) {
+  const all = presses.filter((one) => one.key === key());
+  return all.slice(all.map(({ press }) => Boolean(press.saved)).lastIndexOf(true) + 1)
+    .filter(({ press }) => press.busy || press.went?.some(window.SolWrites.canLand));
 }
 
 // Only what differs from the journal's own text. `of` is the record it was written
-// about, which another one can have the address of later, and `out` is with a save
-// of just that.
+// about, which another one can have the address of later, and `press` what sent just
+// that, if it was sent. The journal's own text typed again takes back a save of another
+// that is still out, or that one copy of a note already has, so it is a change as well.
+// `went` stands for them in the changes they went with. After others went, it starts with
+// null and is what stands for those: they can still land.
 function wordsInFields() {
   if (!currentDetailEntity) return [];
   return [...writing.values()]
     .filter(({ slot, field }) => slot.contains(field) && !slot.hidden && slot.style.display !== 'none')
-    .map(({ field, was, key, tidy, sent, button }) => {
-      const now = tidy(field.value);
-      return { key: key(), of: ownId(currentDetailEntity), was: tidy(was()), now, sent, out: sent === now && Boolean(button?.disabled) };
-    })
-    .filter(({ was, now }) => now !== was);
+    .flatMap((one) => {
+      const { field, was, edits, key, tidy, presses } = one;
+      const live = livePresses(one);
+      const last = live.at(-1);
+      const words = { key: key(), of: ownId(currentDetailEntity), was: tidy(was()), now: tidy(field.value), sent: (last || presses.at(-1))?.now ?? null };
+      const others = live.filter((press) => press.now !== words.now);
+      const may = Boolean(one.typed) && (others.length > 0 || sentHere.others(wordsOf(words.key), words.now));
+      if (words.now === words.was && !(edits && may)) return [];
+      if (last?.now === words.now) return [{ ...words, press: last.press, went: last.press.went }];
+      return [{ ...words, press: null, went: may ? [null, ...others.flatMap(({ press }) => press.went || [])] : null }];
+    });
 }
+const stands = (went) => Boolean(went?.some((one) => one && window.SolWrites.standing([one]) !== null));
+const sentWith = ({ went }) => (went?.length ? went : [null]);
+// As they are kept: a press belongs to the page it was made on, and `outs` is how many
+// of those there are.
+const wordsToKeep = (words) => words.map(({ press, went, ...one }) => ({ ...one, outs: sentWith({ went }).length }));
 
 // Another entity, the list or another facet takes the page: what is written here
 // and not on its way would be lost, so the owner is asked first.
-const losesWords = () => Boolean(wordsInFields().some(({ out }) => !out) || keptEntity?.words?.length);
+const notGoing = ({ press }) => !press?.busy;
+const losesWords = () => Boolean(wordsInFields().some(notGoing) || keptEntity?.words?.length);
 // Those words, as one text.
-const wordsAtRisk = () => JSON.stringify([...wordsInFields().filter(({ out }) => !out), ...(keptEntity?.words || [])]
+const wordsAtRisk = () => JSON.stringify([...wordsInFields().filter(notGoing), ...(keptEntity?.words || [])]
   .map(({ key, now }) => [key, now]));
 function letGoOfWords() {
   writing.clear();
@@ -6347,7 +6424,10 @@ function letGoOfWords() {
 // A change has an answer that takes the page elsewhere, or closes a form. What is
 // written by then goes along to the page of `id`: into its editor there, or a box.
 function carryWords(id, only = () => true) {
-  const words = [...wordsInFields().filter(({ key }) => only(key)), ...(keptEntity?.words || [])];
+  const words = [
+    ...wordsInFields().filter(({ key }) => only(key)).map(({ press, ...one }) => one),
+    ...(keptEntity?.words || []),
+  ];
   if (!words.length) return false;
   writing.forEach(({ key }, name) => { if (only(key())) writing.delete(name); });
   keptEntity = { ...keptFor(id), id, words };
@@ -6368,19 +6448,35 @@ function stepOff(step) {
 // Once the journal's text for `key` is on the page. `open`, when there is an editor
 // for it, puts the words in that, and only when they were written about this very
 // record and the journal has what the owner started from: nothing is written over a
-// change they haven't seen. What the journal has by now was saved.
+// change they haven't seen. What the journal has by now was saved, unless others went
+// before it and can still land. A press goes on when its words are the ones that are back.
 function putWordsBack(key, now, open, tidy = tidyText) {
   const kept = keptFor(currentDetailEntity?.id);
   const one = kept?.words?.find((words) => words.key === key && isWhose(words.of, currentDetailEntity));
   if (!one) return;
   const has = tidy(now);
-  if (has !== one.now) {
+  const same = one.sent === one.now;
+  const out = same ? stands(one.went) : Boolean(one.went?.some(window.SolWrites.canLand));
+  if ((has !== one.now || (out && !same) || sentHere.others(wordsOf(key), one.now)) && !hasTaken(one)) {
     if (!open || (has !== one.was && has !== one.sent)) return;
     open(one.now);
     nameFields();
+    // Added to a facet since, they are in the editor of what it says there.
+    const editor = [...writing.values()].find((each) => wordsOf(each.key()) === wordsOf(key));
+    if (editor) editor.typed = true;
+    if (out && editor) {
+      editor.presses = [{ press: { busy: false, went: one.went.filter(Boolean) }, key: editor.key(), now: one.sent }];
+      if (same && editor.key() === key) editor.send(window.SolWrites.takeUp(one.went));
+    }
   }
   kept.words = kept.words.filter((words) => words !== one);
 }
+
+// The journal has taken them, also when the page was read before that.
+const hasTaken = ({ went }) => window.SolWrites.standing(went) === 'saved';
+
+// What the n-th change of a press goes with. One taken up again has only what it sent.
+const carriesOf = (taken, n = 0) => (taken ? taken[n] || window.SolWrites.takeUp([null])[0] : {});
 
 // What found no editor is shown on the entity's page until the owner discards it.
 // Until its notes have been read (`all`), what is written on one can still find its own,
@@ -6392,7 +6488,7 @@ function drawKeptWords(all) {
   const settled = ({ key }) => all || shown.has(key) || !/^(new-)?note /.test(key);
   // A field that was only cleared leaves nothing of the owner's to show, so it
   // isn't kept from here on either.
-  if (kept?.words) kept.words = kept.words.filter((words) => words.now || !settled(words));
+  if (kept?.words) kept.words = kept.words.filter((words) => (words.now || !settled(words)) && !hasTaken(words));
   const left = (kept?.words || []).filter(settled);
   if (left.map(({ key }) => key).join('\n') === [...slot.children].map((box) => box.dataset.place).join('\n')) return;
   slot.replaceChildren(...left.map((one) => {
@@ -6496,7 +6592,7 @@ async function reloadCurrentJournalEntity({ again = false } = {}) {
     if (!current()) return;
     if (error?.reasonCode === 'entity_not_found') entitiesShowed(journalEntityUrl(id), null);
     const outcome = window.readOutcome(error);
-    if (outcome === 'transient' || location.hash.slice(1) !== id) return;
+    if (outcome === 'transient' || location.hash.slice(1) !== id) return outcome !== 'transient';
     if (outcome === 'denied') renderJournalDetailFailed(id, error);
     else sayDetailNotRead('journal-detail-error-slot', error, () => reloadCurrentJournalEntity({ again: returned }));
     return;
@@ -6542,7 +6638,8 @@ async function reloadFacetEntity({ anew = false, lists = true } = {}) {
     data = await apiJson(facetEntityUrl(facet, id));
   } catch (error) {
     const outcome = window.readOutcome(error);
-    if (!detailObservationTokenCurrent(token) || outcome === 'transient' || currentFacet !== facet || location.hash.slice(1) !== id) return;
+    if (!detailObservationTokenCurrent(token) || currentFacet !== facet || location.hash.slice(1) !== id) return;
+    if (outcome === 'transient') return false;
     if (outcome === 'denied') renderFacetDetailFailed(id, error);
     else sayDetailNotRead('detail-error-slot', error, () => reloadFacetEntity({ anew }));
     return;
@@ -6613,7 +6710,7 @@ function setupJournalNoteComposer(entity) {
     textarea.rows = 3;
     textarea.value = text;
     textarea.dataset.placePart = 'new note';
-    writesIn('new-note', { slot: composer, field: textarea, key: () => `new-note ${select.value}` });
+    writesIn('new-note', { slot: composer, field: textarea, key: () => `new-note ${select.value}`, send: (taken) => save(taken) });
     textarea.placeholder = entityWindowText('journal.window.entities.curation.notes.add.placeholder', { entity_name: entity.name || '' });
 
     const errBox = document.createElement('div');
@@ -6635,20 +6732,24 @@ function setupJournalNoteComposer(entity) {
       composer.replaceChildren();
     };
     cancelBtn.onclick = shut;
-    saveBtn.onclick = async () => {
+    const save = async (taken = null) => {
       const text = textarea.value.trim();
       const chosenFacet = select.value;
       if (!text || !chosenFacet) return;
       saveBtn.disabled = true;
       errBox.hidden = true;
+      // Another note is another change: neither waits for the other.
+      const subject = `note-add:${chosenFacet}:${entity.id}:${text}`;
+      const carries = carriesOf(taken);
+      const press = sendsFrom([textarea], [carries]);
       const close = closesSaved(composer, [textarea, select], saveBtn, shut, errBox);
       await followChange((late) => withFacetEntityId(entity, (id) => settleChange({
         url: `/app/entities/api/${encodeURIComponent(chosenFacet)}/observe`,
         // The id says whose note it is: someone else can have the name.
         payload: { entity_id: id, name: entity.name, content: text },
-        // Another note is another change: neither waits for the other.
-        subject: `note-add:${chosenFacet}:${entity.id}:${text}`,
+        subject,
         kind: 'note',
+        carries,
         refused: ['missing_required_field', 'invalid_request_value', 'entity_merged', 'entity_changed', 'entity_record_damaged'],
         from: `${entityNotesUrl(entity.id)} ${chosenFacet}`,
         // The same words can be there already.
@@ -6659,6 +6760,7 @@ function setupJournalNoteComposer(entity) {
       })), {
         item: text,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
+        press,
         done: () => {
           close();
           reloadCurrentJournalEntity();
@@ -6666,6 +6768,7 @@ function setupJournalNoteComposer(entity) {
         failed: failIn(errBox, saveBtn),
       });
     };
+    saveBtn.onclick = () => save();
     actions.append(saveBtn, cancelBtn);
     composer.append(head, textarea, errBox, actions);
     composer.hidden = false;
@@ -9012,7 +9115,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           textarea.rows = 2;
           textarea.value = text;
           textarea.dataset.placePart = 'words';
-          writesIn(`context ${facet.name}`, { slot: inlineSlot, field: textarea, was: () => facet.description });
+          writesIn(`context ${facet.name}`, { slot: inlineSlot, field: textarea, was: () => facet.description, send: (taken) => save(taken) });
           textarea.placeholder = entityWindowText('journal.window.entities.curation.facets.context.placeholder', {
             entity_name: entity.name || '',
           });
@@ -9030,17 +9133,20 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           cancelBtn.className = 'btn btn-secondary btn-sm';
           cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.cancel');
           cancelBtn.onclick = () => inlineSlot.replaceChildren();
-          saveBtn.onclick = async () => {
+          const save = async (taken = null) => {
             saveBtn.disabled = true;
             errBox.hidden = true;
             const description = textarea.value.trim();
+            const carries = carriesOf(taken);
+            const press = sendsFrom([textarea], [carries]);
             const close = closesSaved(inlineSlot, [textarea], saveBtn, () => inlineSlot.replaceChildren(), errBox);
             const there = entityStaysOpen();
             const same = () => textarea.isConnected && textarea.value.trim() === description;
-            await followChange((late, drew = facet.description || '') => changeEntityDescription(entity, facet.name, description, { drew, same, there }, late), {
+            await followChange((late, drew = facet.description || '') => changeEntityDescription(entity, facet.name, description, { drew, same, there }, late, carries), {
               item: description || entity.name,
               fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
               same,
+              press,
               done: () => {
                 // The next edit starts from here, also before the page has read it.
                 facet.description = description;
@@ -9051,6 +9157,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
               failed: failIn(errBox, saveBtn),
             });
           };
+          saveBtn.onclick = () => save();
           btnRow.append(saveBtn, cancelBtn);
           editBox.append(textarea, errBox, btnRow);
           inlineSlot.appendChild(editBox);
@@ -9230,16 +9337,18 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       cancelBtn.onclick = () => { composer.hidden = true; };
       contextInput.dataset.placePart = 'add';
 
-      submitBtn.onclick = async () => {
+      const submit = async (taken = null) => {
         const targetFacet = select.value;
         if (!targetFacet) return;
         submitBtn.disabled = true;
-        sendsFrom(contextInput, submitBtn);
+        const carries = carriesOf(taken);
+        const press = sendsFrom([contextInput], [carries]);
         errBox.hidden = true;
         const description = contextInput.value.trim();
-        await followChange((late) => changeEntityLink(ctx, entity, targetFacet, true, { description, late }), {
-          item: entity.name,
+        await followChange((late) => changeEntityLink(ctx, entity, targetFacet, true, { description, late, carries }), {
+          item: description || entity.name,
           fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
+          press,
           done: ({ value }) => {
             submitBtn.disabled = false;
             errBox.hidden = true;
@@ -9251,10 +9360,11 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
         });
       };
 
+      submitBtn.onclick = () => submit();
       composerRow.append(select, contextInput, submitBtn, cancelBtn);
       if (!kept) {
         composer.append(composerRow, errBox);
-        writesIn('facet-add', { slot: composer, field: contextInput, key: () => `add ${select.value}` });
+        writesIn('facet-add', { slot: composer, field: contextInput, key: () => `add ${select.value}`, send: (taken) => submit(taken) });
         unattachedActiveFacets.forEach((f) => putWordsBack(`add ${f.name}`, '', (text) => {
           select.value = f.name;
           contextInput.value = text;
@@ -9514,14 +9624,22 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   fillJournalEdit(entity, isBlocked ? null : before);
   if (!before) document.getElementById('journal-detail-edit-error').style.display = 'none';
   const form = document.getElementById('journal-detail-edit-form');
+  // The three fields go with one press. It goes on only while they all have what it sent:
+  // else it is over here, and what is in them is the owner's to save.
+  let sentEdit = null;
   Object.entries(journalEditFields).forEach(([name, { id, text, tidy }]) => {
     const field = document.getElementById(id);
-    writesIn(`edit ${name}`, { slot: form, field, was: () => text(journalEditDrew), tidy });
+    writesIn(`edit ${name}`, {
+      slot: form, field, was: () => text(journalEditDrew), tidy,
+      send: (taken) => { sentEdit = taken; },
+    });
     putWordsBack(`edit ${name}`, text(entity), isBlocked ? null : (words) => {
       if (name === 'type') setJournalEditType(words);
       else field.value = words;
     }, tidy);
   });
+  if (sentEdit && Object.keys(journalEditFields).map((name) => writing.get(`edit ${name}`))
+    .every(({ presses, field, tidy }) => !presses.length || presses.at(-1).now === tidy(field.value))) saveJournalEdit(sentEdit);
 
   selectJournalDetailTab(tab);
   drawKeptWords(false);
@@ -10161,29 +10279,34 @@ const journalEditFields = {
 };
 
 // Fills the form. When what it was filled from is read again, a field the owner
-// has changed keeps what they put in it, and what it was filled from.
+// has changed keeps what they put in it, and what it was filled from, unless the journal
+// has what they sent by now. One changed back while that was out is a change as well.
 function fillJournalEdit(entity, before) {
   const nameInput = document.getElementById('journal-detail-edit-name');
   const typeSelect = document.getElementById('journal-detail-edit-type');
   const akasInput = document.getElementById('journal-detail-edit-akas');
   const akasText = (record) => (record.aka || []).join(', ');
-  if (!before || nameInput.value === (before.name || '')) {
-    nameInput.value = entity.name || '';
-    journalEditDrew.name = entity.name;
-  }
-  if (!before || typeSelect.value === before.type) {
-    setJournalEditType(entity.type);
-    journalEditDrew.type = entity.type;
-  }
-  if (!before || akasInput.value === akasText(before)) {
-    akasInput.value = akasText(entity);
-    journalEditDrew.aka = entity.aka;
-  }
+  const written = before ? wordsInFields() : [];
+  const draws = (name, shows) => {
+    const one = written.find(({ key }) => key === `edit ${name}`);
+    const back = one && one.now === one.was;
+    const { text, tidy = tidyText } = journalEditFields[name];
+    if (!before || (shows && !back) || (one && tidy(text(entity)) === one.sent)) journalEditDrew[name] = entity[name];
+    const drawn = !before || (shows && !back);
+    if (drawn && writing.has(`edit ${name}`)) writing.get(`edit ${name}`).typed = false;
+    return drawn;
+  };
+  if (draws('name', nameInput.value === (before?.name || ''))) nameInput.value = entity.name || '';
+  if (draws('type', typeSelect.value === before?.type)) setJournalEditType(entity.type);
+  if (draws('aka', akasInput.value === akasText(before || {}))) akasInput.value = akasText(entity);
 }
 
 document.getElementById('journal-detail-edit-form').addEventListener('submit', function(e) {
   e.preventDefault();
+  saveJournalEdit();
+});
 
+function saveJournalEdit(taken = null) {
   const edited = currentDetailEntity;
   const entityId = edited?.id;
   if (!entityId) return;
@@ -10202,12 +10325,16 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
     return;
   }
 
+  const carries = carriesOf(taken);
   saveBtn.disabled = true;
   saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saving');
-  Object.values(journalEditFields).forEach(({ id }) => sendsFrom(document.getElementById(id), saveBtn));
+  const press = sendsFrom(Object.values(journalEditFields).map(({ id }) => document.getElementById(id)), [carries]);
 
   const identity = (record) => JSON.stringify([record.name, record.type, record.aka || []]);
   const filled = identity(journalEditDrew);
+  const changed = Object.values(journalEditFields).map(({ id, text, tidy = tidyText }) => [document.getElementById(id), tidy(text(journalEditDrew)), tidy])
+    .filter(([field, was, tidy]) => tidy(field.value) !== was)
+    .map(([field]) => (field.selectedOptions?.[0]?.textContent || field.value).trim()).filter(Boolean);
   const there = entityStaysOpen();
   const same = () => currentDetailEntity?.id === entityId
     && document.getElementById('journal-detail-edit-name').value.trim() === name
@@ -10221,22 +10348,28 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
     from: journalEntityUrl(entityId),
     subject: `identity:${entityId}`,
     repeatable: true,
+    carries,
     refused: ['missing_request_body', 'invalid_entity_type', 'entity_blocked', 'entity_changed'],
     check: () => readEntitiesRecord(ctx, entityId),
     shown: (read) => sameEntity(read, edited) && read.name === name && read.type === type && JSON.stringify(read.aka || []) === JSON.stringify(aka),
     late,
   }), {
-    item: name,
+    // All of the words that are not saved then.
+    item: changed.join(', ') || name,
     fallback: window.JournalI18n.render('journal.window.entities.visible.text.failed.to.save.changes'),
     same,
+    press,
     done: ({ value }) => {
       const record = value?.entity || { name, type, aka };
       const saved = { name: record.name, type: record.type, aka: record.aka };
       const before = { ...currentDetailEntity };
       Object.assign(currentDetailEntity, saved);
       // Opened anew since, the form was filled from before this was saved.
-      if (there()) Object.assign(journalEditDrew, saved);
-      else fillJournalEdit(saved, before);
+      if (there()) {
+        Object.assign(journalEditDrew, saved);
+        // The journal can have tidied what was pressed.
+        fillJournalEdit(saved, { name, type, aka });
+      } else fillJournalEdit(saved, before);
       document.getElementById('journal-detail-name').textContent = saved.name;
       document.getElementById('journal-detail-type').textContent = saved.type;
       renderEntityOtherNames('journal-detail-aka', saved.aka);
@@ -10251,7 +10384,7 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
       resetJournalEditSave();
     },
   });
-});
+}
 
 // Block/Unblock/Delete handlers for journal entities
 function blockJournalEntity() {
@@ -11803,7 +11936,7 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
     }
     attachDescInput.oninput = null;
     attachDescInput.dataset.placePart = 'attach';
-    writesIn(`attach ${currentFacet}`, { slot: attachSection, field: attachDescInput });
+    writesIn(`attach ${currentFacet}`, { slot: attachSection, field: attachDescInput, send: (taken) => attachEntityToFacet(entity, attachDescInput, taken) });
     putWordsBack(`attach ${currentFacet}`, '', (text) => { attachDescInput.value = text; });
 
     // Handle attach
@@ -11910,7 +12043,7 @@ function renderDescriptionSection(entity) {
 function startDescriptionEdit(entity, text = entity.description || '') {
   const container = document.getElementById('detail-description-container');
   container.innerHTML = '';
-  const filled = entity.description || '';
+  let filled = entity.description || '';
 
   const editContainer = document.createElement('div');
   editContainer.className = 'entity-desc-edit-container';
@@ -11919,7 +12052,7 @@ function startDescriptionEdit(entity, text = entity.description || '') {
   textarea.className = 'entity-desc-input';
   textarea.value = text;
   textarea.dataset.placePart = 'description';
-  writesIn(`describe ${currentFacet}`, { slot: container, field: textarea, was: () => filled });
+  writesIn(`describe ${currentFacet}`, { slot: container, field: textarea, was: () => filled, send: (taken) => save(taken) });
   textarea.placeholder = window.JournalI18n.render('journal.window.entities.field.placeholder.enter.description');
 
   const btnContainer = document.createElement('div');
@@ -11945,7 +12078,8 @@ function startDescriptionEdit(entity, text = entity.description || '') {
   container.appendChild(editContainer);
 
   // Event handlers
-  saveBtn.onclick = () => saveDescription(entity, textarea, saveBtn, filled);
+  const save = (taken = null) => saveDescription(entity, textarea, saveBtn, filled, (saved) => { filled = saved; }, taken);
+  saveBtn.onclick = () => save();
   cancelBtn.onclick = () => renderDescriptionSection(currentDetailEntity);
 
   textarea.onkeydown = (e) => {
@@ -11957,7 +12091,7 @@ function startDescriptionEdit(entity, text = entity.description || '') {
   return textarea;
 }
 
-function changeEntityDescription(entity, facet, description, over, late) {
+function changeEntityDescription(entity, facet, description, over, late, carries) {
   return withFacetEntityId(entity, (id) => settleChange({
     url: `/app/entities/api/${encodeURIComponent(facet)}/entity/${encodeURIComponent(id)}/description`,
     method: 'PUT',
@@ -11965,6 +12099,7 @@ function changeEntityDescription(entity, facet, description, over, late) {
     from: journalEntityUrl(entity.id),
     subject: `description:${facet}:${entity.id}`,
     repeatable: true,
+    carries,
     refused: ['missing_request_body'],
     check: () => readEntitiesRecord(ctx, entity.id),
     shown: (read) => sameEntity(read, entity) && (read.facets || []).some((link) => link.name === facet && (link.description || '') === description),
@@ -11979,19 +12114,24 @@ function changeEntityDescription(entity, facet, description, over, late) {
   }));
 }
 
-function saveDescription(entity, field, button, filled) {
+function saveDescription(entity, field, button, filled, start, taken = null) {
   const newDescription = field.value.trim();
   const box = document.getElementById('detail-description-container');
+  const carries = carriesOf(taken);
+  const press = sendsFrom([field], [carries]);
   const close = closesSaved(box, [field], button, () => renderDescriptionSection(currentDetailEntity));
   button.disabled = true;
   const there = entityStaysOpen();
   const same = () => field.isConnected && field.value.trim() === newDescription;
-  return followChange((late, drew = filled) => changeEntityDescription(entity, currentFacet, newDescription, { drew, same, there }, late), {
+  return followChange((late, drew = filled) => changeEntityDescription(entity, currentFacet, newDescription, { drew, same, there }, late, carries), {
     item: newDescription || entity.name,
     same,
+    press,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.save.description'),
     done: () => {
       currentDetailEntity.description = newDescription;
+      // With more typed since, the editor stays, and starts from here.
+      start(newDescription);
       hideInlineError('description-save-error');
       if (box.querySelector('textarea')) close();
       else renderDescriptionSection(currentDetailEntity);
@@ -12099,20 +12239,22 @@ function reattachEntity(entity, button) {
   });
 }
 
-function attachEntityToFacet(entity, field) {
+function attachEntityToFacet(entity, field, taken = null) {
   const facet = currentFacet;
   const description = field.value.trim();
   const attachBtn = document.getElementById('attach-entity-btn');
   const attachError = document.getElementById('attach-error');
 
+  const carries = carriesOf(taken);
   attachBtn.disabled = true;
-  sendsFrom(field, attachBtn);
+  const press = sendsFrom([field], [carries]);
   attachBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.attaching');
   attachError.style.display = 'none';
 
-  return followChange((late) => changeEntityLink(ctx, entity, facet, true, { description, late }), {
-    item: entity.name,
+  return followChange((late) => changeEntityLink(ctx, entity, facet, true, { description, late, carries }), {
+    item: description || entity.name,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.failed.to.attach.variant2'),
+    press,
     done: async ({ value }) => {
       // Only the journal's own answer says that these words went with it. What is
       // typed since is a change to them.
