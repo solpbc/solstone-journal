@@ -37,9 +37,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on most views, if you close or reload the dashboard, or leave it with back, while something you typed isn't saved, your browser now asks first. before, it was lost without a word. some phones and apps don't ask.
 - on a phone, you can now pin views from the more view. the bottom bar shows the two pinned first.
 - on a phone or in a narrow window, the bottom bar now shows each name in full, even with large text. if they don't all fit, the ones left out come first on the more view. before, long names could be cut short.
-- on the status, stats, thinking and support views, the side rail or bottom bar now brings you back to where you left off. status keeps its open sections and how you'd filtered its logs, stats keeps how its tables are sorted, and thinking keeps the runs you'd narrowed the list to. this lasts while the dashboard stays open. before, each view started over.
-- on the thinking view, leaving now asks first when you've typed a key or a server's details, or changed when your journal processes, and haven't saved it. before, it was lost without a word.
-- "review this report" now keeps what you changed when you close it by pressing outside it, the escape key or the back button. it's there again when you open the report for the same problem, while the dashboard stays open. "cancel" still discards it. before, any of these lost it.
+- on the status, stats, thinking and support views, the side rail or bottom bar now brings you back to where you left off. status keeps its open sections and how you'd filtered its logs, stats keeps how its tables are sorted, and thinking keeps how you'd narrowed its list of runs. this lasts while the dashboard stays open. before, each view started over.
+- on the thinking view, leaving now asks first when you've typed a key, a model or a server's details, or changed the processing schedule, and haven't saved it. before, it was lost without a word.
+- "review this report" now keeps what you changed when you close it by pressing outside it, the escape key or the back button. it's there again when you open the report for the same problem, while the dashboard stays open. "cancel" still discards it. before, closing it any way lost it.
 
 ### Fixed
 
@@ -74,8 +74,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the items view on a phone, the hint for the filter field now stands above it, where all of it shows. before, it was cut short in some languages.
 - when you close an item, an entry, an activity or an experience, or open another in its place, a link you'd just chosen in the one you left no longer opens its page afterwards. before, if the page was slow, it still opened after you'd moved on.
 - "review this report" now opens at once. before, it waited until your journal had said which version it runs, and could open over a view you'd moved on to.
-- on the status view, the link above the logs now says "back to status", which is where it goes. before, it said "back to dashboard".
-- in some languages, at the largest text sizes, a long weekday no longer pushes the arrow to the next day past the edge of the page.
+- in some languages, at the largest text sizes, a long weekday no longer pushes the "next day" arrow past the edge of the page.
 - on linux, when `solstone journal check` finds a GPU your account can't open, it now tells you to restart the computer after adding yourself to the render group. before, it said to log out and back in, which could leave a running journal without access to the GPU.
 - a press in the side rail or bottom bar while the dashboard is still loading now opens the view you picked. before, the press could be lost.
 - on an iphone, editing an activity or an experience no longer zooms the page in. before, part of the form and the save button could end up off the screen.
