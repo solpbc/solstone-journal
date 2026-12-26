@@ -4869,10 +4869,12 @@ asyncCase('a failed Settings write rechecks a revision broadcast while its recei
   const h = dashboardLockHarness();
   const gate = h.window.solDashboardLock;
   gate.changed({ ...h.policy, enabled: false, revision: 'off' });
+  // The page asked once as it loaded.
+  const asked = h.requests.length;
   const write = gate.beginSettingsWrite();
   gate.heartbeat(h.policy.revision);
   write.finish();
-  assert.deepStrictEqual(h.requests, ['/api/dashboard-lock']);
+  assert.deepStrictEqual(h.requests.slice(asked), ['/api/dashboard-lock']);
   await gate.refresh();
   assert.strictEqual(gate.covered, true, 'a failed write grants no admission');
 });
@@ -4881,10 +4883,13 @@ asyncCase('a Settings write deadline aborts its request and independently rechec
   const h = dashboardLockHarness();
   const gate = h.window.solDashboardLock;
   gate.changed({ ...h.policy, enabled: false, revision: 'off' });
+  // The page asked once as it loaded.
+  const asked = h.requests.length;
   const write = gate.beginSettingsWrite();
-  [...h.timers.values()].find(row => row.ms === 8000).fn();
+  // The last one: what the page asked has a deadline too.
+  [...h.timers.values()].filter(row => row.ms === 8000).at(-1).fn();
   assert.strictEqual(write.signal.aborted, true);
-  assert.deepStrictEqual(h.requests, ['/api/dashboard-lock']);
+  assert.deepStrictEqual(h.requests.slice(asked), ['/api/dashboard-lock']);
   await gate.refresh();
   assert.strictEqual(gate.covered, true);
 });
