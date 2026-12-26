@@ -3992,11 +3992,17 @@
       const mdStems = Object.keys(data.md_files || {})
         .filter(stem => String((stem === 'sense' && data.sense_display) || data.md_files[stem] || '').trim())
         .sort((a, b) => a.localeCompare(b));
+      // Search already names these. One without a name here keeps its own.
+      const mdLabels = {
+        activity: 'journal.window.search.agent.activity',
+        documents: 'journal.window.search.agent.documents',
+        objects: 'journal.window.search.agent.objects',
+        screen_text: 'journal.window.transcripts.tab.screen.text',
+        sense: data.sense_display ? 'journal.window.transcripts.tab.names' : 'journal.window.search.agent.sense',
+        topics: 'journal.window.search.agent.topics',
+      };
       mdStems.forEach(stem => {
-        const label = stem === 'sense' && data.sense_display
-          ? window.JournalI18n.render('journal.window.transcripts.tab.names')
-          : stem === 'screen_text' ? window.JournalI18n.render('journal.window.transcripts.tab.screen.text') : stem;
-        addTab(`md-${stem}`, label);
+        addTab(`md-${stem}`, Object.hasOwn(mdLabels, stem) ? window.JournalI18n.render(mdLabels[stem]) : stem);
       });
 
       // An entry always keeps one tab, even with nothing in it.

@@ -10820,6 +10820,18 @@ test('a photo opens on its photos from the list and from the strip', async () =>
   }
 });
 
+test("the tabs of what the journal wrote are in the reader's language", async () => {
+  const env = await createEnvironment(MEMORIES + '?view=list&from=660', 'analyzed', false, [PHOTO_SEGMENT]);
+  const { JournalI18n } = env.window;
+  env.window.JournalI18n = { ...JournalI18n, render: (...args) => `translated ${JournalI18n.render(...args)}` };
+  env.doc.querySelector('#trBrowse .tr-b-row').dispatchEvent({ type: 'click' });
+  const wrote = Object.fromEntries(['activity', 'documents', 'notes', 'objects', 'screen_text', 'sense', 'topics'].map((stem) => [stem, 'words']));
+  await env.releasePendingSegmentGets('analyzed', { ...PHOTO_PAYLOAD, md_files: wrote });
+  const labels = env.doc.querySelectorAll('#trTabs .tr-tab').filter((tab) => tab.dataset.tab.startsWith('md-')).map((tab) => tab.textContent);
+  assert.deepStrictEqual(labels, ['translated activity', 'translated documents', 'notes', 'translated objects',
+    'translated screen text', 'translated segment analysis', 'translated topics'], 'only one the page has no name for keeps its own');
+});
+
 test('after a back, no small picture is asked for before the journal has said who it is', async () => {
   const asks = [];
   const env = await createEnvironment(MEMORIES + '?view=list&from=660', 'analyzed', false, [PHOTO_SEGMENT],
