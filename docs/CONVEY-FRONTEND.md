@@ -265,6 +265,8 @@ root, as before.
   the page, when the owner's access ends, and when another journal answers.
 - When `save()` or `blocks()` throws, or `state` can't be written as JSON, the
   owner is asked before the view goes.
+- Until the view has drawn what it was given, `save()` carries that too, beside
+  whatever the owner began meanwhile. The first load can fail, and they can leave then.
 - `blocks()` is for work `state` can't hold, such as a chosen file. It answers
   true, or `{ message, action }`, and the owner is asked before they leave. A view
   asks the same question about a step of its own with `ctx.confirmLoss()`, and can
@@ -295,11 +297,14 @@ What opens at the place, and what doesn't:
   lists those views. So does a step back to an older place of that view: only the
   visit that was opened with the unfinished work can replace it.
 - What a view was opened with stays its place until the view has drawn, however often
-  it fails. From then on `save()` has the last word.
+  it fails, unless `save()` says that the owner has begun something. From the moment it
+  has drawn, `save()` has the last word. A failed view that is mounted again gets what
+  it held just before it is replaced.
 - A page that holds unfinished work, in any view, never loads itself again
   (`reloadOnce` in `static/api.js`). When the owner presses "try again" and that needs
   a page load, they are asked first: once for each thing that would be lost, because a
-  question speaks of one view only.
+  question speaks of one view only. That comes after any wait for the link, so it covers
+  what they did meanwhile.
 - A detail opened from a list in the same view keeps the list. Back, or a link to
   the list's exact address, opens it as it was.
 - Whatever comes from memory waits for the journal: a kept place, the return button,
@@ -308,18 +313,26 @@ What opens at the place, and what doesn't:
   own, and nothing kept is read or drawn until it has said its name. It is asked again
   after a lost link, before a page load that takes the address with it, and when the
   event stream broke while a read was out: that read is then made again, because
-  another journal can have answered it. `ctx.move` with `mode: 'pop'` does this by
-  itself. A view's own `popstate`, heard through `ctx.on`, is told only once the
-  journal is known, so it needs nothing. For any other read out of what the page
-  remembers, a view first awaits `ctx.sameJournal()`: true to go on, false when there
-  is nothing more to do.
-- `static/api.js` asks the same before it sends any read a second time, or one that
-  waited because the page was off screen, unless the stream that was open when the
-  read was made still is. A browser that sends a cut request again by itself is
-  outside this.
+  another journal can have answered it. When the stream breaks under it three times,
+  the move has failed. `ctx.move` with `mode: 'pop'` does this by itself. A view's own
+  `popstate`, heard through `ctx.on`, is told only once the journal is known, so it
+  needs nothing. For any other read out of what the page remembers, a view first awaits
+  `ctx.sameJournal()`: true to go on, false when there is nothing more to do.
+- No read leaves the page while it isn't sure which journal answers (`gateFor` in
+  `static/api.js`). It is sure from its start until a stream breaks, and again once the
+  journal has said its name on the stream that is open. Until then a read waits, a
+  view's own first ones too, and one question does for all that wait on one stream. A
+  read sent a second time, or late because the page was off screen, asks unless the
+  stream it was made on is still open. When nobody says the name after three tries, the
+  read ends as `transient`. Only the questions themselves (`/api/dashboard-lock`,
+  `/api/system/about`) and `/static/` files never wait. A browser that sends a cut
+  request again by itself is outside this.
+- A stream that fails before the journal has answered anything parts the page from no
+  journal, so a restart during the first load costs nothing.
 - A journal that never had a name is known by the page's first event stream. Once that
   has broken, nothing kept goes on: a new page opens the view at its root, and the
-  owner is asked first when something is unfinished.
+  owner is asked first when something is unfinished. What a view asks for afresh still
+  goes, because two journals without a name can't be told apart.
 - A layer over the view (a glance) calls `solRouter.holdBack(close)` as it opens, and
   the release it returns as it goes. One Back then closes only that layer. A dialog a
   link opened, with the way back inside it, marks that slot `data-view-return`. It is

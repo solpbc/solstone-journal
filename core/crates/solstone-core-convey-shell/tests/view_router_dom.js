@@ -6213,6 +6213,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         if (k.throws) throw new Error('no view');
         ctx.keep({ save: () => { k.saves += 1; return k.save; }, blocks: () => k.blocks });
         ctx.on(window, 'popstate', () => k.heard?.push(location.pathname + location.search));
+        ctx.on(window, 'hashchange', () => k.heard?.push('hash'));
         ctx.ready(k.fails ? 'error' : 'content');
         return () => { k.disposes += 1; };
       }
@@ -7336,12 +7337,13 @@ asyncCase('whose journal: "try again" sends nothing while the link is lost, show
     if (end === 'cancel') [...page.wanted].at(-1).cancel();
     if (end === 'another view') { page.setLinkLost(false); lock.says = 'unread'; await page.menu('agents'); await page.clock.advance(100); assert.ok(page.view('agents')); }
     await page.clock.advance(50);
-    if (end !== 'the link returns') assert.strictEqual(page.wanted.size, wanted, `${end}: the wait is over`);
+    if (end !== 'the link returns') assert.deepStrictEqual([page.wanted.size, seen()], [wanted, before], `${end}: the wait is over`);
     lock.says = 'same';
     page.setLinkLost(false);
     await page.clock.advance(12000);
     if (end === 'another view') assert.deepStrictEqual([page.view('agents'), seen()], [true, before], end);
-    else if (end === 'cancel') { assert.ok(seen() <= before + 1, end); }
+    // The page reads a failed view again by itself once the link is back.
+    else if (end === 'cancel') assert.strictEqual(seen(), before + 1, end);
     else assert.deepStrictEqual([seen(), last(support.places)], [before + 1, DRAFT.state], end);
   }
 });
@@ -7422,6 +7424,43 @@ asyncCase('whose journal: a back the view hears for itself waits after a break, 
   }
 });
 
+asyncCase('whose journal: a back given up while the journal is still being asked holds nothing that comes after it', async () => {
+  const { page, lock, support } = await leftDraft();
+  const heard = support.heard = [];
+  support.ctx.history.push('/app/support/?ticket=5');
+  lock.proven = false;
+  lock.says = () => new Promise(() => {});
+  page.history.back();
+  await page.clock.advance(3000);
+  page.pressNotice(page.window.JournalI18n.render('journal.window.shared.question.visible.text.cancel'));
+  await page.clock.advance(100);
+  assert.deepStrictEqual([heard, page.address()], [[], '/app/support/?ticket=5']);
+  lock.proven = true;
+  page.history.back();
+  page.window.dispatchEvent({ type: 'hashchange' });
+  await page.clock.advance(100);
+  assert.deepStrictEqual([heard, page.address()], [['/app/support/?ticket=4', 'hash'], '/app/support/?ticket=4']);
+});
+
+asyncCase('whose journal: a stream that breaks at every read ends the back as failed', async () => {
+  const ALPHA = '/app/search/api/search?q=alpha';
+  const { page, find, at } = await finding('search');
+  named(page);
+  page.stream = {};
+  await find('beta');
+  page.server.answers.set(ALPHA, null);
+  const reads = page.server.of(ALPHA).length;
+  page.history.back();
+  for (let n = 0; n < 6; n += 1) {
+    await page.clock.advance(1000);
+    page.stream = {};
+    page.server.of(ALPHA).slice(reads).forEach((call) => call.respond(200, '{"q":"alpha"}', { 'content-type': 'application/json' }));
+  }
+  await page.clock.advance(1000);
+  assert.deepStrictEqual([page.server.of(ALPHA).length - reads, page.notice()?.getAttribute('data-kind')], [3, 'failed']);
+  assert.ok(at().startsWith('beta '));
+});
+
 asyncCase('whose journal: when nothing can tell, one yes is asked for each thing held, and nothing unless the owner pressed', async () => {
   // The view on the page holds something of its own, and another has a draft.
   const { page, lock } = await leftDraft();
@@ -7486,6 +7525,72 @@ asyncCase('drafts: what is begun in a view that failed, or before it is ready, i
   support.fails = false;
   await page.menu('support');
   assert.deepStrictEqual(last(support.places), DRAFT.state, 'and the menu brings it back');
+});
+
+asyncCase('drafts: a failed view that is mounted again has what the owner typed in it, up to the moment it is replaced', async () => {
+  for (const [typed, blocks] of [[DRAFT, null], [{ state: 'a filter' }, true]]) {
+    const { page, lock, support, seen } = await leftDraft();
+    support.save = { state: 'a filter' };
+    await page.menu('sources');
+    support.fails = true;
+    await page.menu('support');
+    const before = seen();
+    support.fails = false;
+    lock.says = 'unread';
+    page.setConnected(true);
+    await page.clock.advance(3000);
+    assert.strictEqual(seen(), before);
+    Object.assign(support, { save: typed, blocks });
+    lock.says = 'same';
+    await page.clock.advance(6000);
+    // Work it can't keep, such as a chosen file, holds it there: nobody pressed for this.
+    assert.deepStrictEqual([seen(), last(support.places), page.asked.length], blocks ? [before, 'a filter', 0] : [before + 1, DRAFT.state, 0]);
+  }
+});
+
+asyncCase('drafts: "try again" asks about a page load last, so what began while it waited is asked about too', async () => {
+  for (const yes of [true, false]) {
+    const { page, lock, support } = await leftDraft();
+    support.save = {};
+    await page.menu('sources');
+    support.throws = true;
+    await page.menu('support');
+    page.setBuildChanged(true);
+    lock.says = 'unread';
+    page.main().walk().find((node) => node.tagName === 'BUTTON' && node.classList.contains('surface-state-retry')).click();
+    await page.clock.advance(3000);
+    assert.strictEqual(page.asked.length, 0);
+    page.window.solPlaces.holdPage(() => true);
+    lock.says = 'same';
+    await page.clock.advance(6000);
+    assert.deepStrictEqual([page.asked.length, page.record.reloads.length], [1, 0]);
+    await page.answer(yes);
+    await page.clock.advance(500);
+    assert.deepStrictEqual([page.asked.length, page.record.reloads.length], [1, yes ? 1 : 0]);
+    // The browser goes on asking about a page that stays.
+    const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { event.defaultPrevented = true; } };
+    page.window.dispatchEvent(event);
+    assert.strictEqual(event.defaultPrevented, !yes);
+  }
+});
+
+asyncCase('drafts: a yes to losing one thing is no yes to the next, on a move as on a page load', async () => {
+  for (const second of [true, false]) {
+    const { page, support } = await leftDraft();
+    await page.menu('agents');
+    // One draft of support is waiting, and this visit begins another, with a file.
+    await page.press('/app/support/?ticket=9');
+    support.save = { state: 'another', unfinished: true };
+    support.blocks = { message: 'the file' };
+    await page.menu('sources');
+    assert.deepStrictEqual(page.asked.map((one) => one.message), ['the file']);
+    await page.answer(true);
+    assert.deepStrictEqual([page.asked.length, page.address()], [2, '/app/support/?ticket=9'], 'the draft is another thing');
+    await page.answer(second);
+    await page.clock.advance(500);
+    assert.deepStrictEqual([page.asked.length, page.address()], [2, second ? '/app/sources/' : '/app/support/?ticket=9']);
+    if (second) assert.deepStrictEqual([...page.window.solPlaces.held().unfinished], ['support'], 'the one that was waiting still is');
+  }
 });
 
 asyncCase('drafts: an older place of a view never takes the one with the draft away', async () => {

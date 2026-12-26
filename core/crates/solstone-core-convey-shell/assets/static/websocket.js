@@ -30,7 +30,9 @@
   const parseErrorHandlers = new Set();
   const connectionStateHandlers = new Set();
   let eventSource;
-  // How many streams the page has tried to open.
+  // Whether the page has had anything from a journal, and how many streams it has tried
+  // since. Before that there is none it could have been parted from.
+  let reached = false;
   let streams = 0;
   let statusIcon = null;
 
@@ -876,6 +878,14 @@
 
   // Nothing came from the journal: no answer, or a gateway's or the phone app's
   // that it couldn't reach it. Any other bad answer decides nothing.
+  const trying = () => !!eventSource && eventSource.readyState !== 2;
+
+  function reach() {
+    if (reached) return;
+    reached = true;
+    streams = trying() ? 1 : 0;
+  }
+
   function silent(response) {
     return !response || window.isGatewayFailure(response);
   }
@@ -1206,8 +1216,10 @@
   function leaveIfRefused(response) {
     if (window.isGatewayFailure(response)) return false;
     if (window.isLoopbackRefusal?.(response)) {
+      // With work in hand, or loaded again a moment ago, the page stays. It has no link
+      // then, says so, and goes on asking.
+      if (window.recoverFromLoopbackRefusal?.() === false && !window.solDashboardLock?.left) return false;
       stopWatching();
-      window.recoverFromLoopbackRefusal?.();
       return true;
     }
     if (response.status === 401 || response.status === 403) {
@@ -1416,6 +1428,7 @@
 
     source.onopen = () => {
       if (source !== eventSource) return;
+      reach();
       window.solDashboardLock?.refresh(true);
       lastEventAt = Date.now();
       answered();
@@ -1615,16 +1628,17 @@
     // The stream that is open, or null. As long as it is the same one, nothing
     // came between the page and the journal.
     openStream: () => (eventSource?.readyState === 1 ? eventSource : null),
-    // Nothing has come between the page and the journal since the page began: its
-    // first stream is open, on its way, or not tried yet. One that failed before it
-    // opened is a break like any other.
-    unbroken: () => streams === 0 || (streams === 1 && !!eventSource && eventSource.readyState !== 2),
+    // Nothing has come between the page and the journal since the journal first
+    // answered: the first stream after that is open, on its way, or not tried yet. One
+    // that failed before it opened is a break like any other.
+    unbroken: () => !reached || streams === 0 || (streams === 1 && trying()),
 
     // For api.js: which visit a read belongs to, and that part of its answer
     // arrived.
     visit: () => visits,
     arriving(visit) {
       if (visit === visits) arrivals += 1;
+      reach();
     },
 
     onLink(fn) {

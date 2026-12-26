@@ -40,7 +40,8 @@
     const view = window.SolViews?.current();
     return !!on?.place && !on.drew && (!view || view.state === null || view.state === 'error');
   };
-  // The owner can have begun something in it all the same. That is newer.
+  // The owner can have begun something in it all the same. That is newer, and has the
+  // view's old place in it: `save()` carries that until the view has drawn it.
   const typedEarly = () => {
     const saved = ask('save');
     return saved?.unfinished ? saved : null;
@@ -322,7 +323,8 @@
   // Null, or the question to ask before a move. `key` says what it was asked about,
   // and `place` is the one the move opens.
   // `past`: what the owner has agreed to lose already, so what else there is comes next.
-  function risk({ whole = false, intent = null, sameView = false, place = null, past = [] } = {}) {
+  // `again`: the view is mounted once more where it is, with what it holds.
+  function risk({ whole = false, again = false, intent = null, sameView = false, place = null, past = [] } = {}) {
     const blocked = !past.includes('blocks') && ask('blocks');
     const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
     if (blocked) return question(blocked, 'blocks');
@@ -337,11 +339,12 @@
         || [...stored.values()].some(unfinishedIn)) return { key: 'whole' };
       return null;
     }
+    if (again) return null;
     // The view keeps one place, and this would mount it at another.
-    if (unsaved && sameView && !(place && place === on?.place)) return { key: 'same' };
+    if (unsaved && sameView && !(place && place === on?.place) && !past.includes('same')) return { key: 'same' };
     // One view holds one unfinished place. This visit would make a second.
-    if (unsaved && on && !on.own && !(intent === 'link' && !origin)) return { key: 'second' };
-    if (intent === 'menu' && origin && !origin.place.own && unfinishedIn(origin.place)) return { key: 'origin' };
+    if (unsaved && on && !on.own && !(intent === 'link' && !origin) && !past.includes('second')) return { key: 'second' };
+    if (intent === 'menu' && !past.includes('origin') && origin && !origin.place.own && unfinishedIn(origin.place)) return { key: 'origin' };
     return null;
   }
 
@@ -414,10 +417,11 @@
     if (on?.view === view) on.drew = true;
   }
 
-  // The view is about to be mounted again where it is. What it holds goes with it,
-  // when it had drawn: the place it was opened with is old by then.
+  // The view is about to be mounted again where it is. What it holds now goes with it.
+  // One that never drew holds the place it was opened with, or what the owner began in
+  // it all the same.
   function mountsAgain(stands) {
-    if (!on || undrawn() || !hooks()) return;
+    if (!on || !hooks() || (undrawn() && !typedEarly())) return;
     Object.assign(on, { place: capture(stands), drew: false });
   }
 

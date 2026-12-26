@@ -16,6 +16,8 @@
   const PROGRESS_MS = 2000;
   // How long after a press something it set off still counts as its doing.
   const PRESS_MS = 1000;
+  // How often a move's read may lose its stream before the move has failed.
+  const MAX_BROKEN = 3;
   const CONTROLS = 'a[href], button, input, select, textarea, label, summary, [role="button"], [role="switch"], [role="tab"], [role="option"]';
 
   const words = (id, args) => window.JournalI18n.render(id, args);
@@ -123,7 +125,7 @@
   // back, and the move waits for the return. No answer on a link that is
   // thought to work is asked about first: if it does work, that is a failure.
   async function attempt(held, ask) {
-    for (;;) {
+    for (let broken = 0; ;) {
       await (held.before ? ready(held) : attemptable(held));
       // A cancel, or another loss, from just before this turn has no event left
       // to tell.
@@ -149,6 +151,8 @@
         // Once this one has said it is there, it is asked again.
         await ready(held);
         if (!on && !openStream()) return answer;
+        broken += 1;
+        if (broken === MAX_BROKEN) throw new Error('The stream broke each time it was asked');
       } catch (error) {
         if (held.signal.aborted) throw error;
         if (lost) continue;

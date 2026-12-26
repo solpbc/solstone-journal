@@ -950,7 +950,7 @@
       const answer = await window.solDashboardLock.sameJournal();
       if (held.signal.aborted) return false;
       // Another stream since then, and the answer can be from before it.
-      if (['same', 'unread'].includes(answer) && open() && before !== open()) return false;
+      if (answer === 'late' || (['same', 'unread'].includes(answer) && open() && before !== open())) return false;
       if (answer === 'same') {
         stream = before;
         return true;
@@ -997,11 +997,16 @@
     }
     if (!active || window.solDashboardLock?.proven !== false) return false;
     const held = { event, tells: [tell] };
+    const putAddressBack = holdAddress('pop', previous || drawn(), true);
     backHeld = held;
     window.solMoves.run({
       mode: 'pop',
       to: placeName(here(), knownApp(viewNow())),
-      restore: holdAddress('pop', previous || drawn(), true),
+      restore(result) {
+        // What comes while the move winds down is a back of its own.
+        if (backHeld === held) backHeld = null;
+        putAddressBack(result);
+      },
       before: ownJournal(viewNow())
     }, async (move) => {
       if (restoring) await restoring.over;
@@ -1009,21 +1014,26 @@
       if (!move.commit()) return;
       backHeld = null;
       held.tells.forEach((fn) => fn());
-    }).then(() => { if (backHeld === held) backHeld = null; });
+    });
     return true;
   }
 
-  // Whether the page may be replaced by a new one, which takes everything it holds.
-  // That is asked about, one thing at a time, when the owner pressed for it.
-  async function mayLoad({ agreed = null, pressed = true } = {}) {
-    let yes = agreed;
-    for (let risk = wholeRisk(yes); risk; risk = wholeRisk(yes)) {
-      if (!pressed || !(await askLeave(risk, true))) return false;
+  // Whether the page may load again, or the view be mounted once more (`mayMount`),
+  // with what the owner has in hand: true, or false when they say no or nobody pressed
+  // for it and there is something to ask. `still` waits until the journal is known to be
+  // the same, and null is its no. It comes before each question, which is looked at
+  // again after it: the owner can type for as long as the link is out.
+  const may = (riskNow, whole) => async ({ agreed = null, pressed = true, still = null } = {}) => {
+    for (let yes = agreed; ;) {
+      if (still && !(await still())) return null;
+      const risk = riskNow(yes);
+      if (!risk) return true;
+      if (!pressed || !(await askLeave(risk, whole))) return false;
       yes = agreement(risk, yes);
     }
-    window.solPlaces?.loadAgreed();
-    return true;
-  }
+  };
+  const mayLoad = may(wholeRisk, true);
+  const mayMount = may((yes) => window.solPlaces?.risk({ again: true, past: pastOf(yes) }) || null, false);
 
   // Nothing can tell whose journal this is any more, so nothing of this page goes on
   // into it: a new page opens the view as if for the first time. Unfinished work
@@ -1032,6 +1042,7 @@
   async function startOver(view, { agreed = null, pressed = true } = {}) {
     await browserStill();
     if (!(await mayLoad({ agreed, pressed }))) return;
+    window.solPlaces?.loadAgreed();
     window.solDashboardLock.startOver(`/app/${encodeURIComponent(view)}/`);
   }
 
@@ -1158,7 +1169,7 @@
     const trip = { view: name, intent, place, anchor, remount, remembered };
     // What the owner would lose by this move, if they haven't said yes to it.
     const unasked = () => {
-      const risk = asked && window.solPlaces?.risk({ intent, sameView, place });
+      const risk = asked && window.solPlaces?.risk({ intent, sameView, place, past: pastOf(agreed) });
       return risk && !covers(agreed, risk) ? risk : null;
     };
     const to = poppedTo(mode);
@@ -1588,7 +1599,7 @@
     journalCheck,
     awaitBack,
     mayLoad,
-    // The owner's yes to a page load that takes unfinished work with it.
+    mayMount,
     // The view on the page is about to be put there once more (mount-workspace.js).
     mountsAgain: () => window.solPlaces?.mountsAgain({ href: drawnHref, entry: entryId, at: position }),
     renew,

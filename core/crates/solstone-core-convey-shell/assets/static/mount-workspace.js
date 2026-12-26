@@ -380,22 +380,24 @@
   // Whether the page can be loaded again. The page holds what the owner left
   // unfinished in every view, so it never goes by itself then. It asks them when
   // they pressed for it.
-  const mayLoadAgain = async (pressed) => window.solRouter?.mayLoad?.({ pressed }) ?? true;
+  const mayLoadAgain = async (pressed, still) => (window.solRouter?.mayLoad ? window.solRouter.mayLoad({ pressed, still }) : true);
 
   // What a mount does by itself when it can't have what it needs. It puts a
   // view where there is none, a page's first or one that failed, so it can load
   // the page again, once, when the journal is another build or the phone app's
   // proxy refused it. A denial leaves for the front door, as it does for any read.
-  // `still` answers whether the mount is to go on, in this journal: a question can
-  // stand open for long, and the address goes with the load.
+  // `still` answers whether the mount is to go on, in this journal: the address goes
+  // with the load. Answers whether there is nothing left for the mount to do.
   async function leavesFor(error, pressed, still) {
     if (error?.reason === 'denied') {
       window.accessEnded('/');
       return true;
     }
     const another = ['build', 'stale'].includes(error?.reason);
-    if ((!another && error?.reason !== 'refused') || !(await mayLoadAgain(pressed))) return false;
-    if (!(await still())) return true;
+    if (!another && error?.reason !== 'refused') return false;
+    const may = await mayLoadAgain(pressed, still);
+    if (may === null) return true;
+    if (!may) return false;
     return (another ? window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY, { asked: true }) : window.recoverFromLoopbackRefusal?.({ asked: true })) === true;
   }
 
@@ -411,7 +413,10 @@
   // always simply mounted again.
   async function retryAfter(chain, again) {
     if (chain.ran && !chain.contract) {
-      if (await mayLoadAgain(true)) window.location.reload();
+      if (await mayLoadAgain(true)) {
+        window.solPlaces?.loadAgreed();
+        window.location.reload();
+      }
       return;
     }
     await again();
@@ -575,32 +580,46 @@
 
     const contract = isContractView(options.appName);
     const pressed = options.again === 'pressed';
+    const inPlace = !!options.again && contract;
     let still = async () => true;
     let over = null;
-    if (options.again && contract) {
+    // The view that failed stays on the page, with what the owner has typed in it,
+    // until the one that takes its place is ready.
+    let stands = inPlace;
+    const mayMount = () => window.solRouter.mayMount({ pressed, still });
+    if (inPlace) {
       // Its address, and the place it was opened with, are of this page's journal. A
       // press that has to wait for the link says so, and can be given up there.
       over = window.SolStore.createAbort();
       setMount(activeMount, over);
-      still = window.solRouter.journalCheck(over.signal, { pressed });
-      const release = pressed ? window.appEvents.want(() => over.abort()) : null;
-      try {
-        if (!(await still())) return;
-      } finally {
-        release?.();
-      }
+      const check = window.solRouter.journalCheck(over.signal, { pressed });
+      still = async () => {
+        const release = pressed ? window.appEvents.want(() => over.abort()) : null;
+        try {
+          return await check();
+        } finally {
+          release?.();
+        }
+      };
+      if (!(await mayMount())) return;
     }
     // The journal was upgraded under this page. A mount here would mix this
     // page's code with the new build's, so load the page from the new build.
     if (window.appEvents?.buildChanged?.()) {
-      if (options.again && !((await mayLoadAgain(pressed)) && (await still()))) return;
+      if (options.again && !(await mayLoadAgain(pressed, still))) return;
       if (window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY, { asked: true })) return;
     }
-    if (options.again && contract) window.solRouter.mountsAgain();
-    window.beginViewGeneration?.();
-    const startedEarly = window.claimEarlyView?.(options.appName || null) === true;
-    setMount({ view: options.appName || null, ready: false }, over);
-    const reportReady = window.createViewReady(activeMount.view);
+    let startedEarly = false;
+    let reportReady = null;
+    const begin = () => {
+      if (stands) window.solRouter.mountsAgain();
+      stands = false;
+      window.beginViewGeneration?.();
+      startedEarly = window.claimEarlyView?.(options.appName || null) === true;
+      setMount({ view: options.appName || null, ready: false }, over);
+      reportReady = window.createViewReady(activeMount.view);
+    };
+    if (!stands) begin();
     const chain = { ran: false, contract, missing: false };
     const superseded = () => !!options.signal?.aborted || !!over?.signal.aborted;
     const retry = () => retryAfter(chain, () => {
@@ -622,7 +641,12 @@
         const fragment = await prepareContractView(options.appName, html, {
           chain, signal: options.signal, allMessages: options.allMessages
         });
-        if (!fragment || !(await still()) || superseded()) return;
+        if (!fragment || superseded()) return;
+        // Asked again here: the owner can have typed all the while.
+        if (stands) {
+          if (!(await mayMount()) || superseded()) return;
+          begin();
+        }
         await placeContractView(target, options.appName, fragment, reportReady);
         // The owner may have moved on while this view was still mounting.
         // Publishing it now would announce it over the view they opened.
@@ -652,7 +676,12 @@
       if (!contract) window.loadShellRest?.();
       publishWorkspaceMount({ appName: options.appName || null, url: url });
     } catch (error) {
-      if (superseded() || await leavesFor(error, pressed, still)) return;
+      if (superseded() || await leavesFor(error, pressed, still) || superseded()) return;
+      if (stands) {
+        // What is on the page goes for the error, unless that would lose something.
+        if (window.SolViews.current() && window.solPlaces?.risk({ again: true })) throw error;
+        begin();
+      }
       chain.missing = error?.name === 'MissingMessageError';
       window.settleEarly?.();
       // The error state is this view's, at its address: the view it replaces

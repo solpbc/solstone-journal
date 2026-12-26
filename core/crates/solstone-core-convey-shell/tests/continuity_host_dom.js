@@ -327,6 +327,8 @@ test('lock: an answer from another journal lets go of every unanswered change, a
 });
 
 // A page with its stream open, of a journal by this name.
+// A read of what the owner searched for.
+const WORDS = '/app/search/api/search?q=words';
 async function pageOf(name, options = {}) {
   const page = makePage(options);
   if (name) page.policy.journal_id = name;
@@ -648,19 +650,41 @@ test('journal: what comes out of the page\'s memory goes on only in the journal 
   assert.deepStrictEqual(page.assigned, ['/']);
 });
 
-test('journal: a page that never had a name takes none from after a break, though no stream had opened yet', async () => {
-  // The first stream fails before it opens, and another journal is there for the next.
-  const first = await pageOf('one', { stream: false, policyAnswers: false });
-  first.sources[0].onerror({});
-  await first.clock.advance(1000);
-  first.calls.filter((call) => !call.settled && !call.url.includes('dashboard-lock')).forEach((call) => call.respond(200));
-  await first.clock.advance(1000);
-  assert.strictEqual(first.sources.length, 2);
-  first.policy.journal_id = 'two';
-  first.policyAnswers = true;
-  first.sources[1].open();
-  await flush();
-  assert.strictEqual(await first.window.solDashboardLock.sameJournal(), 'unproved');
+test('journal: a first stream that fails parts the page from the journal it had an answer from, and from no other', async () => {
+  // Whether anything had come before the break, and who is there after it.
+  for (const [had, who, answer] of [
+    ['nothing', 'one', 'same'], ['nothing', 'two', 'same'],
+    ['a read', 'one', 'unproved'], ['a read', 'two', 'unproved'],
+    ['its name', 'one', 'same'], ['its name', 'two', 'other'],
+  ]) {
+    const why = `${had}, then ${who}`;
+    const page = await pageOf('one', { stream: false, policyAnswers: false });
+    const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+    assert.strictEqual(names().length, 1, `${why}: it asks as the page begins`);
+    const read = settledState(page.window.apiJson('/api/shell'));
+    await flush();
+    assert.strictEqual(page.of('/api/shell').length, 1, `${why}: and holds nothing for it`);
+    if (had === 'a read') page.of('/api/shell')[0].respond(200, '{"n":1}');
+    if (had === 'its name') names()[0].respond(200, JSON.stringify(page.policy));
+    await flush();
+    names().forEach((call) => call.fail(page.noAnswer()));
+    if (had !== 'a read') page.of('/api/shell')[0].fail(page.noAnswer());
+    page.sources[0].onerror({});
+    await flush();
+    page.policy.journal_id = who;
+    page.policyAnswers = true;
+    await reopen(page);
+    assert.strictEqual(page.sources.length, 2, why);
+    if (answer !== 'other') assert.strictEqual(await page.window.solDashboardLock.sameJournal(), answer, why);
+    assert.strictEqual(page.left.length, answer === 'other' ? 1 : 0, why);
+    for (let n = 0; n < 10 && !read.done; n += 1) {
+      page.of('/api/shell').forEach((call) => call.respond(200, '{"n":2}'));
+      await flush();
+      await page.clock.advance(500);
+    }
+    // A restart on the way costs the page nothing.
+    if (answer === 'same') same(read.value, { n: 2 }, why);
+  }
 
   // Asked directly, with no stream there: an answer without a name is no answer then.
   const page = await pageOf(null, { policyAnswers: false });
@@ -671,8 +695,143 @@ test('journal: a page that never had a name takes none from after a break, thoug
   assert.strictEqual(page.window.solDashboardLock.proven, false);
 });
 
-// A read of what the owner searched for, and every way api.js has of sending it again.
-const WORDS = '/app/search/api/search?q=words';
+// A view's own first read, once the stream has broken since the page began.
+test('sent at first: no read goes while the page isn\'t sure whose journal answers, and none waits for ever', async () => {
+  const ends = {
+    one: { value: 1, left: 0 }, two: { value: null, left: 1 }, unread: { value: null, left: 0 }, unmarked: { value: null, left: 0 }
+  };
+  for (const plain of [false, true]) {
+    for (const shown of [false, true]) {
+      for (const [who, end] of Object.entries(ends)) {
+        const why = `${plain ? 'fetch' : 'apiJson'}, ${shown ? 'shown again' : 'the stream is back'}, ${who}`;
+        const page = await pageOf('one', shown ? { start: state(1, 'visible') } : {});
+        page.policyAnswers = false;
+        if (shown) page.says(state(2, 'hidden'));
+        else page.sources[0].onerror({});
+        await page.clock.advance(1000);
+        page.policy.journal_id = who === 'unread' ? 'one' : who;
+        if (shown) page.says(state(3, 'visible'));
+        await reopen(page);
+        const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled).length;
+        const own = names();
+        const read = settledState(plain ? page.window.fetch(WORDS).then((response) => response.json()) : page.window.apiJson(WORDS));
+        const second = settledState(page.window.apiJson('/app/items/api/list'));
+        await flush();
+        await page.clock.advance(1500);
+        assert.deepStrictEqual([page.of(WORDS).length, page.of('/app/items/api/list').length], [0, 0], `${why}: not before it has said`);
+        assert.deepStrictEqual([own > 0, names()], [true, own], `${why}: the page's own question does for all of them`);
+        for (let n = 0; n < 60 && !(read.done && second.done); n += 1) {
+          page.of('/api/dashboard-lock').filter((call) => !call.settled)
+            .forEach((call) => (who === 'unread' ? call.respond(503) : call.respond(200, JSON.stringify(page.policy))));
+          page.of('/api/system/about').filter((call) => !call.settled).forEach((call) => call.respond(200));
+          [WORDS, '/app/items/api/list'].flatMap((url) => page.of(url)).forEach((call) => call.respond(200, '{"n":1}'));
+          await flush();
+          await page.clock.advance(500);
+        }
+        assert.strictEqual(page.left.length, end.left, why);
+        assert.strictEqual(page.of(WORDS).length, end.value ? 1 : 0, why);
+        // On a page that is on its way out nothing has to end.
+        if (end.left) continue;
+        assert.ok(read.done && second.done, `${why}: it ended`);
+        if (end.value) same(read.value, { n: 1 }, why);
+        else assert.strictEqual(page.window.readOutcome(read.error), 'transient', why);
+      }
+    }
+  }
+});
+
+test('sent at first: a page opened cold holds nothing, and one whose journal never had a name still reads', async () => {
+  const cold = await pageOf('one', { stream: false, policyAnswers: false });
+  settledState(cold.window.apiJson(WORDS));
+  settledState(cold.window.fetch('/app/items/api/list'));
+  assert.deepStrictEqual([cold.of(WORDS).length, cold.of('/app/items/api/list').length], [1, 1], 'in the same turn');
+  // The first stream fails with nothing answered yet, and the page is asking whether the link works.
+  cold.sources[0].onerror({});
+  await cold.clock.advance(100);
+  assert.ok(cold.of('/api/system/about').some((call) => !call.settled));
+  settledState(cold.window.apiJson('/app/items/api/one'));
+  assert.strictEqual(cold.of('/app/items/api/one').length, 1, 'nor then');
+
+  const page = await pageOf('unmarked', { start: state(1, 'visible') });
+  const parked = settledState(page.window.apiJson(WORDS));
+  await flush();
+  page.says(state(2, 'hidden'));
+  await page.clock.advance(1000);
+  page.says(state(3, 'visible'));
+  await reopen(page);
+  await page.clock.advance(5000);
+  assert.strictEqual(page.of(WORDS).length, 1, 'what was out before could be of another');
+  assert.strictEqual(page.window.readOutcome(parked.error), 'transient');
+  const read = settledState(page.window.apiJson(WORDS));
+  await flush();
+  assert.strictEqual(page.of(WORDS).length, 2, 'what the view asks now goes');
+  page.of(WORDS)[1].respond(200, '{"n":1}');
+  await flush();
+  same(read.value, { n: 1 });
+});
+
+test('sent at first: a read, the PIN and the question whether the link works never wait for each other', async () => {
+  // What is answered, in which order, after the stream has gone behind the lock.
+  for (const order of [['pin', 'name', 'link'], ['link', 'pin', 'name'], ['name', 'pin', 'link'], ['pin', 'name'], ['pin', 'link'], ['pin']]) {
+    const why = order.join(', ');
+    const page = await pageOf('one', { pin: true, grant: true });
+    page.window.solDashboardLock.lock();
+    await flush();
+    assert.ok(page.covered(), why);
+    page.policyAnswers = false;
+    page.sources[0].onerror({});
+    const read = settledState(page.window.apiJson(WORDS));
+    await page.clock.advance(100);
+    const out = { name: () => page.of('/api/dashboard-lock'), link: () => page.of('/api/system/about') };
+    assert.deepStrictEqual([page.of(WORDS).length, out.name().some((call) => !call.settled), out.link().some((call) => !call.settled)], [0, true, true], why);
+    const answered = new Set();
+    for (let n = 0; n < 70; n += 1) {
+      const next = order[answered.size];
+      if (next) answered.add(next);
+      if (next === 'pin') {
+        page.document.getElementById('dashboard-lock-pin').value = '1234';
+        page.document.getElementById('dashboard-lock-form').dispatchEvent({ type: 'submit', preventDefault() {} });
+        await flush();
+        page.of('/api/dashboard-lock/verify', 'POST').forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+        await flush();
+        assert.ok(!page.covered(), `${why}: the PIN opens it`);
+      }
+      for (const [what, calls] of Object.entries(out)) {
+        if (answered.has(what)) calls().filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+      }
+      if (answered.has('link') && !page.sources.at(-1).closed && page.sources.at(-1).readyState === 0) page.sources.at(-1).open();
+      page.of(WORDS).forEach((call) => call.respond(200, '{"n":1}'));
+      await flush();
+      await page.clock.advance(500);
+    }
+    assert.ok(read.done, `${why}: it ended`);
+    if (answered.has('name')) same(read.value, { n: 1 }, why);
+    else assert.deepStrictEqual([page.of(WORDS).length, page.window.readOutcome(read.error)], [0, 'transient'], why);
+    assert.strictEqual(page.left.length, 0, why);
+  }
+});
+
+test('refusals: a page with unfinished work goes on asking when it is refused, and loads again once nothing is held', async () => {
+  const page = await pageOf('one');
+  let held = true;
+  page.window.solPlaces = { risk: () => (held ? { key: 'whole' } : null) };
+  page.sources[0].onerror({});
+  const refused = async (ms) => {
+    for (let at = 0; at < ms; at += 500) {
+      await page.clock.advance(500);
+      page.of('/api/system/about').filter((call) => !call.settled).forEach((call) => call.respond(403, '', REFUSED));
+      await flush();
+    }
+  };
+  await refused(30_000);
+  const asked = page.of('/api/system/about').length;
+  assert.deepStrictEqual([asked > 2, page.reloads], [true, []], `asked ${asked} times`);
+  held = false;
+  await refused(60_000);
+  assert.strictEqual(page.reloads.length, 1);
+});
+
+// Every way api.js has of sending a read again.
 const again = {
   'a retry': { cut: (page, call) => { call.fail(page.noAnswer()); page.sources[0].onerror({}); } },
   'a gateway failure': { cut: (page, call) => { call.respond(502, ''); page.sources[0].onerror({}); } },
@@ -728,7 +887,7 @@ test('sent again: a read goes out once more only to the journal it was for', asy
       if (goes) {
         same(read.value, { n: 2 }, why);
       } else if (who === 'nobody') {
-        assert.strictEqual(plain ? read.error.name : page.window.readOutcome(read.error), plain ? 'TypeError' : 'transient', `${why}: it ends as a read without an answer`);
+        assert.strictEqual(page.window.readOutcome(read.error), 'transient', `${why}: it ends as a read without an answer`);
       }
       assert.strictEqual(page.left.length, who === 'two' ? 1 : 0, why);
     }
@@ -758,6 +917,36 @@ test('sent late: a read made while the page is off screen goes out only to the j
       }
       assert.deepStrictEqual([page.of(WORDS).length, page.left.length], who === 'one' ? [1, 0] : [0, 1], why);
       if (who === 'one') same(read.value, { n: 1 }, why);
+    }
+  }
+});
+
+test('sent late: a page the app prepared and hid again before it was ever shown asks too', async () => {
+  for (const plain of [false, true]) {
+    for (const who of ['one', 'two']) {
+      const why = `${plain ? 'fetch' : 'apiJson'}, then ${who}`;
+      const page = await pageOf('one', { start: state(1, 'preparing'), stream: false });
+      await page.window.solDashboardLock.refresh();
+      const read = settledState(plain ? page.window.fetch(WORDS).then((response) => response.json()) : page.window.apiJson(WORDS));
+      await flush();
+      assert.deepStrictEqual([page.of(WORDS).length, page.sources.length], [1, 0], `${why}: a prepared page reads, and has no stream`);
+      page.says(state(2, 'hidden'));
+      const later = settledState(plain ? page.window.fetch(WORDS) : page.window.apiJson(WORDS));
+      await page.clock.advance(5000);
+      page.policy.journal_id = who;
+      page.policyAnswers = false;
+      page.says(state(3, 'visible'));
+      await flush();
+      await page.clock.advance(200);
+      assert.strictEqual(page.of(WORDS).length, 1, `${why}: not before it has said`);
+      page.policyAnswers = true;
+      page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+      for (let n = 0; n < 20 && !(read.done && later.done); n += 1) {
+        page.of(WORDS).slice(1).forEach((call) => call.respond(200, '{"n":1}'));
+        await flush();
+        await page.clock.advance(500);
+      }
+      assert.deepStrictEqual([page.of(WORDS).length, page.left.length], who === 'one' ? [3, 0] : [1, 1], why);
     }
   }
 });

@@ -275,6 +275,7 @@
     } catch (_) {
       return false;
     }
+    if (asked) window.solPlaces?.loadAgreed?.();
     window.location.reload();
     return true;
   }
@@ -560,6 +561,12 @@
     if (stats) stats[field] = (stats[field] || 0) + 1;
   }
 
+  // The ordinary request, for a read whose early one didn't do.
+  function resend(gate, ask) {
+    const how = { resent: true };
+    return () => (!gate || gate.sure(how) ? ask() : gate.ask(how).then(ask));
+  }
+
   // Resolves as the request would. `ask` makes the ordinary request. A gateway
   // failure comes back as itself, so it spends one of the ordinary retries.
   function adoptEarly(entry, signal, ask, usable = []) {
@@ -642,7 +649,7 @@
   // One attempt of one request, under both clocks. Resolves with the
   // response once its headers are in; `readText()` then reads the body under
   // the stall clock. Any signal in `signals` aborts it.
-  function boundedAttempt(url, fetchOptions, bounds, signals, { early: table, usable } = {}) {
+  function boundedAttempt(url, fetchOptions, bounds, signals, { early: table, usable, gate } = {}) {
     const controller = new Abort();
     const arrived = arrivalsOf(url);
     let failure = null;
@@ -679,7 +686,7 @@
       if (bounds?.firstByteMs) {
         arm('first-byte', bounds.firstByteMs, earlyFirstByteMs(early, bounds.firstByteMs));
       }
-      started = adoptEarly(early, controller.signal, ask, usable);
+      started = adoptEarly(early, controller.signal, resend(gate, ask), usable);
     } else {
       started = ask();
     }
@@ -754,46 +761,69 @@
     return error;
   }
 
-  // A read that goes out again, or late because the page was off screen, can reach
-  // another journal than the one it was for, and its address can hold what the owner
-  // searched for in this one. So this asks first who answers now, unless the stream
-  // that was open when the read was made still is. What asks that, or whether the link
-  // works, is never held, nor anything at all before the page has had a stream. Rejects when nobody says it
-  // is still this journal: the read then ends as one without an answer.
-  function sender(url, signals) {
+  // A read goes only to the journal this page is of. Its address can hold what the
+  // owner searched for in it, and its answer is drawn as that journal's. The stream
+  // that is open says which journal answers, once it has said its name on it. While
+  // that isn't so, a read asks who answers now before it goes, and one sent again asks
+  // unless the stream it was made on is still open. What asks that itself, or whether
+  // the link works, is never held, nor are the files that are the same in any journal.
+  //
+  // `sure()` answers whether it may go at once. `ask()` waits until it may, and rejects
+  // when nobody says it is still this journal: the read then ends as one without an
+  // answer. `resent`: it was out before. `late`: the page was off its screen since it
+  // was made. A journal that never had a name can't be told from another, so there
+  // only a read made just now goes.
+  const NEVER_HELD = /^\/(?:api\/dashboard-lock|api\/system\/about|static\/.*)$/;
+
+  function gateFor(url, signals) {
     const lock = window.solDashboardLock;
     const events = window.appEvents;
     const open = () => events?.openStream?.() || null;
     let on = open();
-    const mine = !!lock?.sameJournal && isOwnUrl(url)
-      && !['/api/dashboard-lock', '/api/system/about'].includes(new URL(url, window.location.href).pathname);
-    const whole = () => (on ? on === open() : events?.unbroken?.() !== false);
-    return async function again() {
-      for (let asked = 0; mine && !whole(); asked += 1) {
-        const stream = open();
-        const answer = events.linkLost?.() ? 'unread' : await lock.sameJournal();
-        const stopped = signals.find((signal) => signal.aborted);
-        if (stopped) throw reasonOf(stopped);
-        if (answer === 'same') {
-          on = stream;
-          return;
+    const mine = !!lock?.sameForReads && isOwnUrl(url)
+      && !NEVER_HELD.test(new URL(url, window.location.href).pathname);
+    const fresh = ({ resent = false, late = false }) => !resent && !late;
+    return {
+      sure(how) {
+        if (!mine || (lock.unproved && fresh(how))) return true;
+        return lock.proven !== false && (on ? on === open() : !how.late && events?.unbroken?.() !== false);
+      },
+      async ask(how) {
+        for (let asked = 0; ; asked += 1) {
+          const stream = open();
+          const answer = events?.linkLost?.() ? 'unread' : await lock.sameForReads();
+          const stopped = signals.find((signal) => signal.aborted);
+          if (stopped) throw reasonOf(stopped);
+          if (answer === 'same' || (answer === 'unproved' && fresh(how))) {
+            on = stream;
+            return;
+          }
+          if (!['unread', 'late'].includes(answer) || asked === RETRY_DELAYS_MS.length) {
+            events?.checkLink?.();
+            const error = new TypeError('Not sent: the journal has not said who it is');
+            outcomes.set(error, 'transient');
+            throw error;
+          }
+          if (answer === 'unread') await waitFor(jittered(RETRY_DELAYS_MS[asked]), signals);
         }
-        if (answer !== 'unread' || asked === RETRY_DELAYS_MS.length) {
-          events.checkLink?.();
-          throw new TypeError('Not sent: the journal has not said who it is');
-        }
-        await waitFor(jittered(RETRY_DELAYS_MS[asked]), signals);
       }
     };
   }
 
-  // Waits until a read may go: the page is on screen, and `again` has let it when it
-  // had to wait for that or `resent` says it goes out once more.
-  async function untilSent(waits, signals, again, resent) {
-    for (let ask = resent; ; ask = false) {
-      if (waits()) await shownAgain(signals);
-      else if (!ask) return;
-      await again();
+  // Waits until a read may go: the page is on its screen, and the gate lets it. That
+  // is looked at again after each wait.
+  async function untilSent(waits, signals, gate, resent = false, late = false) {
+    for (let asked = false; ;) {
+      if (waits()) {
+        await shownAgain(signals);
+        late = true;
+        asked = false;
+      } else if (asked || gate.sure({ resent, late })) {
+        return;
+      } else {
+        await gate.ask({ resent, late });
+        asked = true;
+      }
     }
   }
 
@@ -804,14 +834,14 @@
     const signals = (options.signals || []).filter(Boolean);
     let reasked = false;
     let parked = options.parked === true;
-    const again = options.again || sender(url, signals);
+    const gate = options.gate || gateFor(url, signals);
     let out = parked;
     for (let attempt = 0; ; attempt += 1) {
       let result;
       if (method !== 'GET') {
         if (waitsToBeShown(method)) await shownAgain(signals);
-      } else if (out || waitsToBeShown(method)) {
-        await untilSent(() => waitsToBeShown(method), signals, again, out);
+      } else if (waitsToBeShown(method) || !gate.sure({ resent: out, late: parked })) {
+        await untilSent(() => waitsToBeShown(method), signals, gate, out, parked);
       }
       out = true;
       const stopped = stoppedChange(url, method, options.resumes);
@@ -819,11 +849,10 @@
       const sent = window.solDashboardHost?.sending();
       try {
         result = await boundedAttempt(url, fetchOptions, bounds,
-          method === 'GET' ? [...signals, parking.signal] : signals, options);
+          method === 'GET' ? [...signals, parking.signal] : signals, { ...options, gate });
       } catch (error) {
         if (PARKED && error === PARKED && !parked) {
           parked = true;
-          await shownAgain(signals);
           continue;
         }
         if (retriable && attempt < RETRY_DELAYS_MS.length && isTransportFailure(error)
@@ -845,7 +874,7 @@
         continue;
       }
       if (method !== 'GET' || parked) return result;
-      return { ...result, readText: () => readParked(result, url, fetchOptions, { ...options, again }) };
+      return { ...result, readText: () => readParked(result, url, fetchOptions, { ...options, gate }) };
     }
   }
 
@@ -856,7 +885,6 @@
       return await result.readText();
     } catch (error) {
       if (!PARKED || error !== PARKED) throw error;
-      await shownAgain((options.signals || []).filter(Boolean));
       const next = await boundedRequest(url, fetchOptions, { ...options, parked: true });
       if (next.response.status !== result.response.status) {
         next.discard();
@@ -969,12 +997,16 @@
       return wait ? wait.then(send) : send();
     }
     const signals = caller ? [caller] : [];
-    const again = sender(url, signals);
+    const gate = gateFor(url, signals);
     const waits = () => !init?.offScreen && waitsToBeShown(method);
     const ask = (parked, reasked, resent = false) => {
-      if (resent || waits()) return untilSent(waits, signals, again, resent).then(() => ask(parked, reasked));
+      const late = parked;
+      if (waits() || !gate.sure({ resent, late })) return untilSent(waits, signals, gate, resent, late).then(() => send(parked, reasked));
+      return send(parked, reasked);
+    };
+    const send = (parked, reasked) => {
       const sent = window.solDashboardHost?.sending();
-      return fetchOnce(input, init, url).then(async (response) => {
+      return fetchOnce(input, init, url, gate).then(async (response) => {
         if (reasked || !isLoopbackRefusal(response) || !(await window.solDashboardHost?.restoreAccess(sent))) return response;
         response.body?.cancel?.()?.catch?.(() => {});
         return ask(parked, true, true);
@@ -1021,7 +1053,7 @@
     }
   }
 
-  function fetchOnce(input, init, url) {
+  function fetchOnce(input, init, url, gate) {
     const fetchImpl = nativeFetch;
     const bounds = readBoundsFor(url);
     const arrived = arrivalsOf(url);
@@ -1073,7 +1105,7 @@
     const early = isRequest(input) ? null : takeEarly(url, init);
     if (early) {
       arm('first-byte', bounds.firstByteMs, earlyFirstByteMs(early, bounds.firstByteMs));
-      started = adoptEarly(early, controller.signal, ask);
+      started = adoptEarly(early, controller.signal, resend(gate, ask));
     } else {
       started = ask();
     }

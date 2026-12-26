@@ -591,6 +591,7 @@
   // Whether the journal that answers now is the one this page is of, for what comes
   // out of the page's memory or its history (router.js). 'same', or 'unread' while it
   // hasn't said: a journal answers without its name when it can't read it just then.
+  // 'late' when a new stream opened meanwhile, so the answer can be from before it.
   // 'unproved' when it never had one and the stream has broken since, so nothing can
   // tell it from another. 'other' when this page is on its way out.
   async function sameJournal() {
@@ -598,9 +599,31 @@
     const answer = await whoAnswers();
     if (left) return 'other';
     if (unproved) return 'unproved';
-    if (!answer?.name || answer.late) return 'unread';
+    if (!answer?.name) return 'unread';
+    if (answer.late) return 'late';
     if (journal) return answer.name === 'unmarked' ? 'unread' : 'same';
     return openNow() || (!heard && window.appEvents?.unbroken?.() !== false) ? 'same' : 'unread';
+  }
+
+  // The same for reads (api.js), which can be many at once. While a stream is open, one
+  // question that went out on it does for all of them, the page's own included.
+  let asking = null;
+  async function sameForReads() {
+    const stream = openNow();
+    if (!stream) return sameJournal();
+    if (pending && pendingOn === stream) {
+      await pending;
+      if (left) return 'other';
+      if (unproved) return 'unproved';
+      if (stream !== openNow()) return 'late';
+      return stream === heardOn ? 'same' : 'unread';
+    }
+    if (asking?.stream !== stream) {
+      const mine = { stream, answer: sameJournal() };
+      asking = mine;
+      mine.answer.finally(() => { if (asking === mine) asking = null; });
+    }
+    return asking.answer;
   }
 
   // Which journal answers now: `{ name }`, `{ refused: true }` when it answers but
@@ -994,12 +1017,15 @@
     get journalName() { return journal ?? journalName; },
     whoAnswers,
     sameJournal,
+    sameForReads,
     // Nothing has come between since the page began, or this journal has said its
     // name on the stream that is open now.
     get proven() {
       const stream = openNow();
       return !left && !unproved && (window.appEvents?.unbroken?.() !== false || (!!stream && stream === heardOn));
     },
+    // It never had a name, and the stream has broken since.
+    get unproved() { return unproved; },
     startOver,
     stay,
     // The owner's access has ended (api.js).
@@ -1056,7 +1082,8 @@
   }
   if ((deviceHost() && document.hidden) || !onScreen()) suspended = true;
   if (covered()) { cover(); refresh(); scheduleColdCheck(); }
-  else if (deviceHost()) refresh();
+  // Whose page this is, before anything can come between.
+  else refresh();
   if (continuityHost()) {
     if (hostState) answerHost();
     tellHost(hostWords.ready).then(reply => hostSays(readHostState(reply)));
