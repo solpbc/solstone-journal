@@ -520,14 +520,18 @@
   // back or forward: the address returns to what is on the page while it asks. A
   // yes then answers false and takes the step again, and that time it is true.
   let stepAgreed = null;
+  let stepsAsked = 0;
   async function confirmLoss({ back: popped = false, message, action, signal } = {}) {
     const agreed = stepAgreed;
     stepAgreed = null;
     if (popped && covers(agreed)) return true;
     const stays = popped ? previous : null;
     const to = position;
+    const step = popped ? stepsAsked += 1 : null;
     if (stays) putBack(stays);
     await browserStill();
+    // Another step came before this one could ask, and that one asks.
+    if (popped && step !== stepsAsked) return false;
     const yes = await askLeave({ message, action }, false, signal);
     if (!stays || !yes) return yes;
     // A link to the hash that is there already took no step, and going none would
@@ -596,6 +600,7 @@
         window.history.replaceState(Object.assign({}, window.history.state, { solRoute: route }), '');
       }
       if (made) window.solPlaces?.step({ mode: 'push', entry: route.id, at: route.at });
+      else window.solPlaces?.lost();
     }
     if (restoring) {
       take(event);
@@ -615,13 +620,19 @@
       try { onBack(); } finally { closing = false; }
       if (layer) {
         take(event);
-        if (Number.isInteger(route?.at)) walkTo(position + 1, route.at);
+        if (cutOff.has(entryId)) {
+          // No way back is known, so the page and the layer get new entries, after this one.
+          standAnew();
+          window.history.pushState(spareState('router'), '', drawnHref);
+        } else if (Number.isInteger(route?.at)) {
+          walkTo(position + 1, route.at);
+        }
         return restoring?.over;
       }
       // What it was opening goes with it.
       const opening = window.solMoves.current();
       if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
-      if (route?.at === position) {
+      if (route?.at === position && !cutOff.has(entryId)) {
         take(event);
         correctAddress();
         return;
@@ -633,7 +644,7 @@
     // is there already. The owner never saw a new day being read, so their back
     // goes back.
     if (held?.asked && !held.committed && held.mode !== 'pop' && !made && Number.isInteger(route?.at)
-        && (route.at !== position || spareOut)) {
+        && (route.at !== position || cutOff.has(entryId) || spareOut)) {
       const stays = drawn();
       take(event);
       held.end('cancelled');
@@ -653,7 +664,10 @@
       mountedPath = path;
       const here = !Number.isInteger(route?.at) || route.at === position;
       entryId = route?.id || (here ? entryId : newEntryId());
+      cutOff.delete(entryId);
       if (!here) position = route.at;
+      // Its own entry again, numbered anew on the way there: that is where a no leads.
+      if (previous.entryId === entryId) previous.position = position;
       drawnHref = window.location.href;
       // One the browser made is the view's own from here on, like one the view adds. So
       // is one from before this page numbered them, and the spare entry of a move that
@@ -947,6 +961,7 @@
         } else {
           if (mode === 'pop') {
             entryId = popped.id || null;
+            cutOff.delete(entryId);
             if (Number.isInteger(popped.at)) position = popped.at;
           }
           if (target.url.href !== window.location.href) window.history.replaceState(window.history.state, '', address);
@@ -1621,6 +1636,8 @@
     entryId = window.history.state?.solRoute?.id || newEntryId();
     position = window.history.state?.solRoute?.at ?? 0;
     window.history.replaceState(stateWith(entryId, window.history.state?.solRoute?.owner || 'router'), '');
+    // The page's first script knows the number, also of an entry the browser emptied.
+    position = window.history.state?.solRoute?.at ?? position;
     drawnHref = window.location.href;
     drawnDay = window.JournalClock.today();
     window.solPlaces?.start({ view: name, entry: entryId, at: position });

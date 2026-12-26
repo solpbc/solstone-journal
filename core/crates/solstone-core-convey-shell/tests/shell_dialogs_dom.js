@@ -664,7 +664,8 @@ async function main() {
       let returned = 0;
       p.el('unpair').addEventListener('focusin', () => { returned += 1; });
       if (how === 'abort') controller.abort();
-      else p.doc.dispatch(p.win, {type: how});
+      if (how === 'hashchange') p.win.location.href += '#other';
+      if (how !== 'abort') p.doc.dispatch(p.win, {type: how});
       p.el('support-title').focus();
       p.frame();
       oldAccept.click();
@@ -675,6 +676,15 @@ async function main() {
       assert.strictEqual([...p.win.listeners.values()].reduce((n, list) => n + list.length, 0), before, 'no question listeners remain');
     });
   }
+  await test('a hash told late, with the address as it was when the question came, leaves the question open', async () => {
+    const p = makePage();
+    const answer = p.win.SolQuestion.ask({message: 'leave?', action: 'leave'});
+    p.doc.dispatch(p.win, {type: 'hashchange'});
+    p.frame();
+    assert.ok(p.doc.querySelector('.convey-question'), 'still there');
+    p.doc.querySelector('[data-question-accept]').click();
+    assert.strictEqual(await answer, true, 'and it can be answered');
+  });
   // ---- the report review
 
   for (const [how, close] of [

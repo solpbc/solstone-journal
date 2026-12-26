@@ -61,8 +61,8 @@
       var writing = false;
       var length = 0;
       // The numbers that go together have the same word (`solRoute.run`). A page opened
-      // on an entry without a number starts its own, so in a tab from before there were
-      // numbers its neighbours can have others, and between two runs nothing says how far
+      // on an entry without them starts its own, so in a tab from before there were
+      // runs its neighbours can have others, and between two runs nothing says how far
       // a step went. Not the browser's own order either: WebKit can count one entry twice.
       var run = null;
       function newRun() { return Math.random().toString(36).slice(2); }
@@ -74,7 +74,9 @@
         if (writing) return;
         var state = history.state;
         var route = state && state.solRoute;
-        var numbered = !!route && typeof route.at === 'number';
+        // The pages before this one wrote a number without a run. It counts from
+        // wherever each of them was opened, so it says nothing.
+        var numbered = !!route && typeof route.at === 'number' && !!route.run;
         var same = how === 'replace' && window.location.href === href;
         // Firefox empties that entry, where others leave it as it was.
         if (same && !state) {
@@ -117,8 +119,18 @@
         history.pushState = function () { push.apply(history, arguments); look('push'); };
         history.replaceState = function () { replace.apply(history, arguments); look('replace'); };
         window.addEventListener('popstate', function (event) {
-          if (!event.state && window.location.href === href) look('replace');
+          // None told, while the entry has one: its own hash, pressed again. An empty entry
+          // is no such sign: an older one can have the same address.
+          if (!event.state && history.state) look('replace');
           else look(!event.state && history.length !== length ? 'push' : 'traverse');
+        });
+        // Firefox before 147 empties the entry when its address is opened again, and says
+        // nothing. A step back to it wouldn't know it then, so it is written again before
+        // there are words to lose, and before a key or a press takes the owner back.
+        ['pointerdown', 'keydown', 'input'].forEach(function (name) {
+          window.addEventListener(name, function () {
+            if (!history.state && window.location.href === href) look('replace');
+          }, true);
         });
       }
       // A page the browser kept can come back on another of its entries.

@@ -185,6 +185,14 @@
     origin = null;
   }
 
+  // The browser is on an entry of before. It is counted from now on, also one that
+  // wasn't, or whose number was forgotten: the next link is followed from it.
+  function stand(entry, at) {
+    const record = trail.get(entry);
+    if (record) origin = showing(record.origin);
+    if (entry) trail.set(entry, { at, via: record?.via ?? null, origin: record ? record.origin : origin });
+  }
+
   // The page has changed hands. `left` is the place of the view that went, and
   // `place` the one the new view was opened with.
   function turn({ view, mode, intent, place = null, left = null, entry, at, sameView = false }) {
@@ -195,11 +203,8 @@
       if (from && from.place.view === left.view && from.place.entry === left.entry) from.place = left;
     });
     if (mode === 'pop') {
-      const record = trail.get(entry);
-      if (record) {
-        if (intent === 'return') record.via = intent;
-        origin = showing(record.origin);
-      }
+      if (intent === 'return' && trail.has(entry)) trail.get(entry).via = intent;
+      stand(entry, at);
     } else {
       if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
       if (intent === 'menu' || intent === 'return') endOrigin();
@@ -229,7 +234,7 @@
   function step({ mode, intent = 'view', entry, at }) {
     if (!entry) return;
     if (mode === 'pop') {
-      if (trail.has(entry)) origin = showing(trail.get(entry).origin);
+      stand(entry, at);
     } else {
       if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
       trail.set(entry, { at, via: mode === 'push' ? intent : trail.get(entry)?.via ?? null, origin });
@@ -271,6 +276,10 @@
     }
     return null;
   }
+
+  // The browser went to an entry that isn't counted from this page's: how far it is to
+  // any of those before isn't known.
+  const lost = () => trail.forEach((record) => { record.at = null; });
 
   const standsAt = (place) => trail.get(place.entry)?.at === place.at;
   const isOrigin = (place) => !!place && origin?.place === place;
@@ -526,6 +535,7 @@
     forMenu,
     backAt,
     linkFrom,
+    lost,
     standsAt,
     isOrigin,
     showReturn,

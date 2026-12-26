@@ -234,9 +234,11 @@ numbers every entry as it is made (`solRoute.at` in the entry's state), one more
 than the entry the browser was on, also before the page's code is there. The
 browser's Navigation API tells it of each change, and it puts back what Firefox
 drops from an entry when its hash is pressed again. Numbers go together only within
-one `solRoute.run`: a page opened on an entry without a number starts a new one, and
-nothing says how far a step to another run went. Without that API (Firefox before 147,
-WebKit before 26.2) an entry that comes back empty is such a step too. When the way
+one `solRoute.run`: a page opened on an entry without a number or a run (older pages
+wrote no run) starts a new one, and nothing says how far a step to another run went.
+Without that API (Firefox before 147, WebKit before 26.2) an emptied entry is written
+again at the next key, press or input, and one that still comes back empty is such a
+step too. When the way
 back isn't known, or something the browser added took the place of the page's entry,
 a page that stays gets its address on a new entry after the current one, and the
 entries before stay as they are.

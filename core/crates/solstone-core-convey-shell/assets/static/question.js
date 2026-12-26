@@ -58,7 +58,7 @@
         signal?.removeEventListener('abort', leave);
         global.removeEventListener('keydown', onStrayKey, true);
         global.removeEventListener('popstate', leave);
-        global.removeEventListener('hashchange', leave);
+        global.removeEventListener('hashchange', onHash);
         global.removeEventListener('pagehide', leave);
         overlay.remove();
         global.ConveyModalLayer.reconcile({ restore: false });
@@ -70,6 +70,8 @@
         resolve(moving || signal?.aborted || global.location.href !== address ? null : answer);
       }
       function leave() { finish(null, true); }
+      // Firefox before 147 tells it late: then it is of the step the question is about.
+      function onHash() { if (global.location.href !== address) leave(); }
       // A covered question never hears Escape from the dialog above it.
       function onKey(event) {
         if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -94,7 +96,7 @@
       global.addEventListener('keydown', onStrayKey, true);
       signal?.addEventListener('abort', leave, { once: true });
       global.addEventListener('popstate', leave);
-      global.addEventListener('hashchange', leave);
+      global.addEventListener('hashchange', onHash);
       global.addEventListener('pagehide', leave);
       document.body.appendChild(overlay);
       global.ConveyModalLayer.reconcile();
