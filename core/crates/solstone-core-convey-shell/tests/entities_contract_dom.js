@@ -3548,6 +3548,26 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.ok(!saving.p.q('.convey-question') && !saving.p.location.hash, 'a save on its way');
   });
 
+  await test('a page still opening is given up before typed words are asked about, and never when nothing is', async () => {
+    const editor = EDITORS['a note'];
+    for (const [mode, typed, given] of [['push', true, ['cancelled']], ['pop', true, []], ['push', false, []]]) {
+      const why = `${mode}, ${typed ? 'words' : 'none'}`;
+      const p = typed ? (await begin(editor)).p : await boot(env, '/app/entities/#p3', written().options);
+      const ended = [];
+      const { current } = p.window.solMoves || {};
+      p.window.solMoves = { ...p.window.solMoves, current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+      p.q('#journal-entity-detail-view [data-entities-action="list"]').click();
+      assert.deepStrictEqual([ended, Boolean(p.q('.convey-question'))], [given, false], `${why}: before the question`);
+      p.window.solMoves.current = current || (() => null);
+      await turn(p);
+      assert.strictEqual(Boolean(p.q('.convey-question')), typed, why);
+      if (!typed) continue;
+      answerQuestion(p, null);
+      await turn(p);
+      assert.deepStrictEqual([p.location.hash, editor.field(p)?.value], ['#p3', WRITING], `${why}: no stays`);
+    }
+  });
+
   await test('what is typed while a back waits for the journal is asked about before the page turns', async () => {
     const editor = EDITORS['a note'];
     for (const first of ['', WRITING]) for (const yes of [false, true]) {

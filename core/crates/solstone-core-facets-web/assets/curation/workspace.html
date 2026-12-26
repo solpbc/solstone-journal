@@ -1940,7 +1940,13 @@
   // What is being typed on a card goes with a list that hasn't got it.
   async function turnAgents(url, mode) {
     const lost = agents.losesTo(url);
-    if (lost && !(await ctx.confirmLoss({back: mode === 'pop'}))) return;
+    if (lost) {
+      // A page that opens by itself would take the question's place. A back the owner
+      // took goes on.
+      const opening = window.solMoves?.current?.();
+      if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+      if (!(await ctx.confirmLoss({back: mode === 'pop'}))) return;
+    }
     showAgents(url, mode, lost);
   }
 

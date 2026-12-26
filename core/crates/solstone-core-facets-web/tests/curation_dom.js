@@ -2305,6 +2305,21 @@ asyncTest("another agent's list asks before it takes a card being typed on, and 
   assert.deepStrictEqual([asked, fieldOf(root, 's1')?.value], [[], 'my own words']);
 });
 
+asyncTest("a page still opening is given up before another agent's list asks about words, and not without any", async () => {
+  for (const [typed, given] of [['my own words', ['cancelled']], ['', []]]) {
+    const root = await ofAgents();
+    const asked = [];
+    root.page.solRouter = { ...root.page.solRouter, confirmLoss: async () => { asked.push(ended.length); return false; } };
+    if (typed) await typeOn(root, 's3', typed);
+    const ended = [];
+    const { current } = root.page.solMoves;
+    root.page.solMoves = { ...root.page.solMoves, current: () => (ended.length ? current() : { asked: true, committed: false, mode: 'push', end: (how) => ended.push(how) }) };
+    await root.menu(`/app/curation/${FROM_ONE}`);
+    assert.deepStrictEqual([ended, asked], [given, typed ? [1] : []]);
+    if (typed) assert.deepStrictEqual([fieldOf(root, 's3')?.value, shownAgents(root)], [typed, EVERYONE]);
+  }
+});
+
 // The looks themselves are the shell's. What each is given is this view's.
 const looked = (root) => {
   const seen = [];

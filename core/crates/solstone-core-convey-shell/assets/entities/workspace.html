@@ -6355,6 +6355,9 @@ function carryWords(id, only = () => true) {
 }
 function stepOff(step) {
   if (!losesWords()) return step();
+  // A page that opens by itself would take the question's place. A back the owner took goes on.
+  const opening = window.solMoves?.current?.();
+  if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
   return ctx.confirmLoss().then((yes) => {
     if (!yes) return;
     letGoOfWords();
