@@ -314,6 +314,10 @@ window.SurfaceState = (() => {
         + `</div>`;
     },
 
+    // The card's fold alone, for a view that draws the rest of an error itself. Empty
+    // when nothing more is known than that no answer came.
+    errorDetail: (error) => renderErrorDetail(error, ''),
+
     /**
      * Replace an initial loading scaffold or append a singleton refresh error beside it.
      * Prevents the apps/entities anti-pattern where an `.error-message` is stuffed inside

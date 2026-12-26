@@ -54,6 +54,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the imports view, if you left while a file was still being added, the message about it was empty. now it says the upload was interrupted, and to check your import history before you try again.
 - on the imports view, if you tried to choose a file for Apple Health or Strava as soon as the steps opened, nothing happened. now you can choose one right away.
 - on the memories view, more of an entry's tabs, such as activity and topics, are now in your language. before, they were in English.
+- on the items view, if the list can't be loaded when you open the view, the words you filtered by now stay on the page, so you can change or clear them. "show details" says what went wrong, when that's known. before, only "try again" was left.
 
 ## [2.0.122] - 2026-12-26
 

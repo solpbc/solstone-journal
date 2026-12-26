@@ -812,6 +812,41 @@ test('a first list that failed and is then read reports itself as content', asyn
   assert.deepStrictEqual(ready, ['error', 'content'], 'so a return no longer opens it afresh');
 });
 
+test('a first list that never came leaves the filter to change or clear, and the error to open', async () => {
+  for (const clears of [false, true]) {
+    const root = page('?q=trail');
+    const failure = lost();
+    const lists = [];
+    let answer = () => { throw failure; };
+    globalThis.SurfaceState = { errorDetail: (error) => (error === failure ? '<details>what is known of it</details>' : '') };
+    items.mount(viewCtx((url) => {
+      if (!isList(url)) return SAMPLE_DETAIL;
+      lists.push(url);
+      return answer();
+    }));
+    await ticks();
+    const field = () => root.querySelector('#items-filter');
+    assert.strictEqual(field().value, 'trail');
+    assert.ok(root.querySelector('.items-error-detail').innerHTML.includes('what is known of it'));
+    let arrive;
+    answer = () => new Promise((resolve) => { arrive = () => resolve(SAMPLE_LIST); });
+    if (clears) root.querySelector('[data-focus-key="clear"]').click();
+    else {
+      field().value = 'creek';
+      field().fire('input');
+    }
+    await ticks();
+    assert.strictEqual(new URLSearchParams(lists.at(-1).split('?')[1]).get('q'), clears ? null : 'creek');
+    assert.strictEqual(root.querySelector('.items-error'), null);
+    assert.strictEqual(field().value, clears ? '' : 'creek', 'still there to type in while the list is read');
+    arrive();
+    await ticks();
+    assert.strictEqual(root.querySelectorAll('.items-row').length, 2);
+    assert.strictEqual(root.querySelectorAll('#items-filter').length, 1);
+  }
+  delete globalThis.SurfaceState;
+});
+
 test('a move that is cancelled or fails changes nothing, and typed text is still looked for', async () => {
   const root = page();
   let answer = () => SAMPLE_LIST;

@@ -596,15 +596,28 @@
     bar.setAttribute('data-at-end', left + bar.clientWidth >= bar.scrollWidth - 2 ? 'true' : 'false');
   }
 
-  function renderListError(doc, opts) {
+  function renderListError(doc, model, opts) {
     const box = el(doc, 'div', 'items-state items-error');
     box.setAttribute('role', 'alert');
     box.appendChild(el(doc, 'p', '', t('journal.window.items.error.list')));
-    const retry = el(doc, 'button', 'items-btn', t('journal.window.items.retry'));
-    retry.setAttribute('type', 'button');
-    retry.setAttribute('data-focus-key', 'retry');
-    retry.addEventListener('click', () => opts.reload());
-    box.appendChild(retry);
+    const actions = el(doc, 'div', 'items-state-actions');
+    const act = (key, text, run) => {
+      const button = el(doc, 'button', 'items-btn', text);
+      button.setAttribute('type', 'button');
+      button.setAttribute('data-focus-key', key);
+      button.addEventListener('click', run);
+      actions.appendChild(button);
+    };
+    act('retry', t('journal.window.items.retry'), () => opts.reload());
+    // With a list on the page the field above it does this.
+    if (model.state.q && !model.payload) act('clear', t('journal.window.items.action.clear.filter'), () => opts.clearFilter());
+    box.appendChild(actions);
+    const said = global.SurfaceState?.errorDetail?.(model.listError);
+    if (said) {
+      const detail = el(doc, 'div', 'items-error-detail');
+      detail.innerHTML = said;
+      box.appendChild(detail);
+    }
     return box;
   }
 
@@ -640,6 +653,29 @@
     return readiness;
   }
 
+  function filterField(doc, state, opts) {
+    const filterGroup = el(doc, 'div', 'items-control-group items-control-group--filter');
+    const filterLabel = el(doc, 'label', 'items-visually-hidden', t('journal.window.items.filter.label'));
+    filterLabel.setAttribute('for', 'items-filter');
+    const filterInput = el(doc, 'input', 'items-filter');
+    filterInput.setAttribute('id', 'items-filter');
+    filterInput.setAttribute('data-focus-key', 'query');
+    filterInput.setAttribute('type', 'search');
+    filterInput.setAttribute('autocomplete', 'off');
+    filterInput.setAttribute('placeholder', t('journal.window.items.filter.placeholder'));
+    filterInput.value = state.q || '';
+    filterInput.addEventListener('input', () => opts.setQuery(filterInput.value));
+    filterInput.addEventListener('keydown', (event) => {
+      if (event && event.key === 'Escape' && filterInput.value) {
+        filterInput.value = '';
+        opts.clearFilter();
+      }
+    });
+    filterGroup.appendChild(filterLabel);
+    filterGroup.appendChild(filterInput);
+    return filterGroup;
+  }
+
   function renderView(doc, root, model, opts) {
     root.textContent = '';
 
@@ -669,14 +705,17 @@
     pinHost.setAttribute('hidden', '');
     root.appendChild(pinHost);
 
-    if (model.listStatus === 'loading' && !model.payload) {
-      root.appendChild(renderLoadingBox(doc, false));
-      return 'loading';
-    }
-
     if (!model.payload) {
-      root.appendChild(renderListError(doc, opts));
-      return 'error';
+      // After a first read that failed, the filter stays in reach, also while the
+      // next one is on its way.
+      if (model.listError) {
+        const controls = el(doc, 'div', 'items-controls');
+        controls.appendChild(filterField(doc, model.state, opts));
+        root.appendChild(controls);
+      }
+      const loading = model.listStatus === 'loading';
+      root.appendChild(loading ? renderLoadingBox(doc, false) : renderListError(doc, model, opts));
+      return loading ? 'loading' : 'error';
     }
 
     const payload = model.payload;
@@ -751,26 +790,7 @@
     scopeGroup.appendChild(select);
     controls.appendChild(scopeGroup);
 
-    const filterGroup = el(doc, 'div', 'items-control-group items-control-group--filter');
-    const filterLabel = el(doc, 'label', 'items-visually-hidden', t('journal.window.items.filter.label'));
-    filterLabel.setAttribute('for', 'items-filter');
-    const filterInput = el(doc, 'input', 'items-filter');
-    filterInput.setAttribute('id', 'items-filter');
-    filterInput.setAttribute('data-focus-key', 'query');
-    filterInput.setAttribute('type', 'search');
-    filterInput.setAttribute('autocomplete', 'off');
-    filterInput.setAttribute('placeholder', t('journal.window.items.filter.placeholder'));
-    filterInput.value = state.q || '';
-    filterInput.addEventListener('input', () => opts.setQuery(filterInput.value));
-    filterInput.addEventListener('keydown', (event) => {
-      if (event && event.key === 'Escape' && filterInput.value) {
-        filterInput.value = '';
-        opts.clearFilter();
-      }
-    });
-    filterGroup.appendChild(filterLabel);
-    filterGroup.appendChild(filterInput);
-    controls.appendChild(filterGroup);
+    controls.appendChild(filterField(doc, state, opts));
     root.appendChild(controls);
 
     if (payload.scope && payload.scope.missing) {
@@ -835,7 +855,7 @@
 
     // The list under these is still the last one read.
     if (model.listStatus === 'loading' && model.slow) root.appendChild(renderLoadingBox(doc, true));
-    if (model.listStatus === 'error') root.appendChild(renderListError(doc, opts));
+    if (model.listStatus === 'error') root.appendChild(renderListError(doc, model, opts));
 
     if (items.length === 0) {
       root.appendChild(renderEmptyState(doc, payload, state, opts));
@@ -980,6 +1000,8 @@
 
     let state = stateFromSearch(global.location.search);
     let listStatus = 'loading';
+    // What the last read of the list failed with, until one is answered.
+    let listError = null;
     // Which end of the list couldn't be read, if one couldn't.
     let loadMoreError = null;
     let payload = null;
@@ -1076,6 +1098,7 @@
       const readiness = render(doc, root, {
         state,
         listStatus,
+        listError,
         slow,
         loadMoreError,
         payload,
@@ -1215,6 +1238,7 @@
       listSerial += 1;
       cutListRead();
       payload = body;
+      listError = null;
       setListStatus('ready');
       loadMoreError = null;
       if (!state.kind && body.kind) {
@@ -1281,6 +1305,7 @@
       } catch (error) {
         if (ctx.disposed || ask !== listSerial) return;
         listRead = null;
+        listError = error;
         setListStatus('error');
         if (global.readOutcome(error) === 'denied') {
           payload = null;
