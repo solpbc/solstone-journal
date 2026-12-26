@@ -8792,6 +8792,27 @@ for (const old of [false, true]) for (const how of ['a link', 'code']) for (cons
   });
 }
 
+// As "skip to workspace" does: its own handler takes the press, so there is no new address.
+for (const steps of [-1, -2]) {
+  historyCase(`away: a link that takes the press itself does so once the browser is back from a back of ${-steps}, and the page stays`, async () => {
+    const page = await wayBack();
+    const release = await page.pending(steps);
+    const link = page.document.createElement('a');
+    link.setAttribute('href', '#main-content');
+    const taken = [];
+    link.addEventListener('click', (event) => { event.preventDefault(); taken.push(page.whole()); });
+    page.document.getElementById('main-content').appendChild(link);
+    const [drawn, entries] = [page.kept.support.places.length, entriesOf(page)];
+    link.click();
+    assert.deepStrictEqual(taken, [], 'the browser is at another address');
+    await settled(page);
+    release();
+    await settled(page);
+    assert.deepStrictEqual([taken, page.whole(), page.history.index(), entriesOf(page)], [[WAY], WAY, 3, entries], page.where());
+    assert.deepStrictEqual([page.view('support'), page.kept.support.places.length, page.asked.length, page.loads()], [true, drawn, 0, 0], page.where());
+  });
+}
+
 // Another query of the view on the page is a page of its own here, and asks first.
 for (const how of ['a link', 'code']) for (const yes of [false, true]) {
   historyCase(`away: another query of the view by ${how} under a back asks before the page is loaded, and ${yes ? 'yes loads it' : 'no stays'}`, async () => {
