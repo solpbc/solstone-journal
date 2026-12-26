@@ -376,7 +376,8 @@
     let nameTouched = false;
     let proposalMutationInFlight = false;
     let localCapability = null;
-    let capabilityLoaded = false;
+    let localCapabilityCheck = null;
+    let continueWaitsForCheck = false;
     let userPicked = false;
     let pickedChoice = null;
     let selectionEpoch = 0;
@@ -1054,13 +1055,7 @@
         input.name = 'thinking-choice';
         input.value = choice.id;
         input.addEventListener('change', () => {
-          if (input.checked) {
-            clearThinkingError();
-            userPicked = true;
-            pickedChoice = choice.id;
-            selectionEpoch++;
-            renderThinkingUI();
-          }
+          if (input.checked) pickThinkingChoice(choice.id);
         });
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
@@ -1112,13 +1107,7 @@
       laterInput.name = 'thinking-choice';
       laterInput.value = 'later';
       laterInput.addEventListener('change', () => {
-        if (laterInput.checked) {
-          clearThinkingError();
-          userPicked = true;
-          pickedChoice = 'later';
-          selectionEpoch++;
-          renderThinkingUI();
-        }
+        if (laterInput.checked) pickThinkingChoice('later');
       });
       laterInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -1130,6 +1119,24 @@
       laterSpan.textContent = (setupCopy && setupCopy.thinking && setupCopy.thinking.later) || '';
       laterLabel.append(laterInput, laterSpan);
       container.appendChild(laterLabel);
+    }
+
+    function pickThinkingChoice(choice) {
+      clearThinkingError();
+      userPicked = true;
+      pickedChoice = choice;
+      selectionEpoch++;
+      if (continueWaitsForCheck) {
+        continueWaitsForCheck = false;
+        releaseThinkingContinue();
+      }
+      renderThinkingUI();
+    }
+
+    function releaseThinkingContinue() {
+      thinkingContinueInFlight = false;
+      const button = document.getElementById('thinking-continue');
+      if (button) button.disabled = false;
     }
 
     function localChoiceAdmitted(capability) {
@@ -1171,6 +1178,30 @@
       return (stateCapability === 'ok' && localSelectable) ? 'local' : null;
     }
 
+    function thinkingCapability() {
+      return (setupState && setupState.thinking && setupState.thinking.capability) || 'unknown';
+    }
+
+    // Until the check answers, only a computer already known to be blocked rules local out.
+    function localChoiceSelectable() {
+      return localCapability === null
+        ? thinkingCapability() !== 'blocked'
+        : localChoiceAdmitted(localCapability);
+    }
+
+    function savedThinkingChoice() {
+      const thinking = setupState && setupState.thinking;
+      return thinking && thinking.saved === true && ['local', 'byo', 'spp', 'later'].includes(thinking.choice)
+        ? thinking.choice
+        : null;
+    }
+
+    // The choice the owner sees, or null. Continue sends this one and no other.
+    function shownThinkingChoice() {
+      if (userPicked) return pickedChoice;
+      return savedThinkingChoice() || resolvedRecommendedChoice(localChoiceSelectable(), thinkingCapability());
+    }
+
     function renderThinkingUI() {
       renderThinkingOptions();
 
@@ -1185,18 +1216,12 @@
         }
       }
 
-      const stateCapability = (setupState && setupState.thinking && setupState.thinking.capability) || 'unknown';
-      const localSelectable = (localCapability === null)
-        ? (stateCapability !== 'blocked')
-        : localChoiceAdmitted(localCapability);
+      const stateCapability = thinkingCapability();
+      const localSelectable = localChoiceSelectable();
       const isBlocked = !localSelectable;
       const fitBand = resolvedFitBand();
       const fitSummary = resolvedFitSummary();
-      const recommendedChoice = resolvedRecommendedChoice(localSelectable, stateCapability);
       const isTightOrBlocked = fitBand === 'tight' || fitBand === 'blocked';
-
-      const saved = setupState && setupState.thinking && setupState.thinking.saved === true && ['local', 'byo', 'spp', 'later'].includes(setupState.thinking.choice);
-      const savedChoice = saved ? setupState.thinking.choice : null;
 
       const summaryRow = document.getElementById('thinking-summary-row');
       const summaryEl = document.getElementById('thinking-summary');
@@ -1239,7 +1264,7 @@
         summaryRow.hidden = false;
       }
 
-      const activeChoiceId = userPicked ? pickedChoice : (savedChoice || recommendedChoice);
+      const activeChoiceId = shownThinkingChoice();
 
       if (activeChoiceId === 'byo' || activeChoiceId === 'spp') {
         const choiceObj = setupCopy && setupCopy.thinking && Array.isArray(setupCopy.thinking.choices)
@@ -1327,25 +1352,28 @@
         }
       }
 
-      const radioValueToSelect = userPicked ? pickedChoice : (savedChoice ? savedChoice : recommendedChoice);
       const radios = document.querySelectorAll('input[name="thinking-choice"]');
       radios.forEach(radio => {
-        radio.checked = Boolean(radioValueToSelect && radio.value === radioValueToSelect);
+        radio.checked = Boolean(activeChoiceId && radio.value === activeChoiceId);
       });
     }
 
-    async function loadLocalCapabilityOnce() {
-      if (capabilityLoaded) return;
-      capabilityLoaded = true;
+    function loadLocalCapabilityOnce() {
+      if (!localCapabilityCheck) localCapabilityCheck = checkLocalCapability();
+      return localCapabilityCheck;
+    }
+
+    async function checkLocalCapability() {
+      let capability;
       try {
-        const res = await apiCall('/init/api/local-capability');
-        localCapability = res;
+        capability = await apiCall('/init/api/local-capability');
       } catch (_) {
-        localCapability = {
-          overall: (setupState && setupState.thinking && setupState.thinking.capability) || 'unknown',
-          checks: []
-        };
+        capability = { overall: thinkingCapability(), checks: [] };
       }
+      const localWasShown = shownThinkingChoice() === 'local';
+      localCapability = capability;
+      // Local is no longer on offer, so a save of it that is still on its way must not finish setup.
+      if (localWasShown && !localChoiceAdmitted(capability) && !finalizeInFlight) selectionEpoch++;
       renderThinkingUI();
     }
 
@@ -2164,15 +2192,22 @@
       if (thinkingContinueBtn) thinkingContinueBtn.disabled = true;
       clearThinkingError();
 
+      if (shownThinkingChoice() === 'local' && localCapability === null && thinkingCapability() !== 'ok') {
+        continueWaitsForCheck = true;
+        await loadLocalCapabilityOnce();
+        // Another pick ended the wait, and Continue is the owner's again.
+        if (!continueWaitsForCheck) return;
+        continueWaitsForCheck = false;
+        if (!localChoiceAdmitted(localCapability)) {
+          releaseThinkingContinue();
+          document.getElementById('thinking-options').hidden = false;
+          return;
+        }
+      }
+
       const currentEpoch = selectionEpoch;
-      const stateCap = (setupState && setupState.thinking && setupState.thinking.capability) || 'unknown';
-      const localAdmitted = (localCapability === null) ? (stateCap === 'ok') : localChoiceAdmitted(localCapability);
-      const recommended = resolvedRecommendedChoice(localAdmitted, stateCap);
-      const saved = setupState && setupState.thinking && setupState.thinking.saved === true && ['local', 'byo', 'spp', 'later'].includes(setupState.thinking.choice);
-      let chosen = userPicked ? pickedChoice : (saved ? setupState.thinking.choice : (recommended || 'later'));
-      if (chosen === 'local' && !localAdmitted) chosen = (recommended && recommended !== 'local') ? recommended : 'later';
-      const effectiveChoice = chosen;
-      const needsSave = !saved || (userPicked && pickedChoice !== setupState.thinking.choice);
+      const effectiveChoice = shownThinkingChoice() || 'later';
+      const needsSave = effectiveChoice !== savedThinkingChoice();
 
       if (needsSave) {
         saveThinkingInFlight = true;
@@ -2183,21 +2218,18 @@
           saveThinkingInFlight = false;
           if (saveRes && saveRes.downloads) applyActionDownloads(saveRes.downloads, seq);
           managePollInterval();
+          mergeSetupResponse(saveRes);
           if (currentEpoch !== selectionEpoch) {
-            thinkingContinueInFlight = false;
-            if (thinkingContinueBtn) thinkingContinueBtn.disabled = false;
+            releaseThinkingContinue();
+            renderThinkingUI();
             return;
           }
-          const existingDownloads = setupState ? setupState.downloads : undefined;
-          setupState = saveRes ? {
-            ...saveRes,
-            downloads: existingDownloads
-          } : saveRes;
         } catch (err) {
           saveThinkingInFlight = false;
+          // The answer may be lost after the save, so what the journal has saved is unknown.
+          if (setupState && setupState.thinking) setupState.thinking.saved = false;
           reconcileDownloadsSoon();
-          thinkingContinueInFlight = false;
-          if (thinkingContinueBtn) thinkingContinueBtn.disabled = false;
+          releaseThinkingContinue();
           showThinkingError(errorText(err));
           return;
         }

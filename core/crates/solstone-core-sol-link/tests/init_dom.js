@@ -1212,6 +1212,160 @@ async function runTests(manifestDir, setupCopy) {
     assert.strictEqual(errorEl.textContent, '');
   }
 
+  // CASE: Continue sends the choice the page shows, whichever way and whenever the computer check answers.
+  {
+    const CHECK = '/init/api/local-capability';
+    const ACTION = '/init/api/action';
+    const ADMITTED = { overall: 'unknown', local_admitted: true, checks: [] };
+    const REFUSED = { overall: 'unknown', local_admitted: false, checks: [] };
+    const thinkingState = (thinking) => ({
+      ...defaultState(),
+      mark: { state: 'locked', proposal_id: 'L', render: makeMark() },
+      thinking: { choice: null, saved: false, capability: 'unknown', download_bytes: null, ...thinking },
+    });
+    const open = async (thinking = {}) => {
+      const env = createPageEnvironment(markup, scriptCode);
+      env.boot();
+      await settle();
+      env.nextPending('/init/api/state').resolve(thinkingState(thinking));
+      await settle();
+      assert.ok(env.nextPending(CHECK));
+      return env;
+    };
+    const button = (env) => env.doc.getElementById('thinking-continue');
+    const click = async (element) => { element.click(); await settle(); };
+    const pick = (env, choice) => click(
+      env.doc.querySelectorAll('input[name="thinking-choice"]').find(radio => radio.value === choice)
+    );
+    const checked = (env) => env.doc.querySelectorAll('input[name="thinking-choice"]:checked').map(radio => radio.value);
+    const check = async (env, answer) => { env.nextPending(CHECK).resolve(answer); await settle(); };
+    const actions = (env) => env.allRequests.filter(req => req.url === ACTION)
+      .map(req => JSON.parse(req.opts.body))
+      .map(({ action, choice }) => (choice ? `${action} ${choice}` : action));
+    const saveAs = async (env, choice, capability = 'unknown') => {
+      env.nextPending(ACTION).resolve(thinkingState({ choice, saved: true, capability }));
+      await settle();
+    };
+    const assertStopped = (env, sent) => {
+      assert.deepStrictEqual(actions(env), sent);
+      assert.strictEqual(button(env).disabled, false);
+      assert.strictEqual(checked(env).includes('local'), false);
+      assert.strictEqual(env.doc.getElementById('thinking-options').hidden, false);
+      assert.strictEqual(env.doc.getElementById('thinking-local-reason').hidden, false);
+      assert.ok(env.doc.getElementById('thinking-local-reason').textContent.length > 0);
+    };
+
+    // Continue before the check answers, and after it: Local is sent once the check admits it.
+    const early = await open();
+    await pick(early, 'local');
+    await click(button(early));
+    assert.deepStrictEqual(actions(early), []);
+    assert.strictEqual(button(early).disabled, true);
+    assert.deepStrictEqual(checked(early), ['local']);
+    await check(early, ADMITTED);
+    assert.deepStrictEqual(actions(early), ['save_thinking local']);
+    await saveAs(early, 'local');
+    assert.deepStrictEqual(actions(early), ['save_thinking local', 'finalize']);
+
+    const late = await open();
+    await pick(late, 'local');
+    await check(late, ADMITTED);
+    await click(button(late));
+    await saveAs(late, 'local');
+    assert.deepStrictEqual(actions(late), ['save_thinking local', 'finalize']);
+
+    // The check refuses, or can't run: nothing is sent until the owner continues with what is shown then.
+    for (const settleCheck of [
+      (env) => check(env, REFUSED),
+      async (env) => { env.nextPending(CHECK).reject(new Error('probe failed')); await settle(); },
+    ]) {
+      const refused = await open();
+      await pick(refused, 'local');
+      await click(button(refused));
+      await settleCheck(refused);
+      assertStopped(refused, []);
+      await pick(refused, 'spp');
+      await click(button(refused));
+      assert.deepStrictEqual(actions(refused), ['save_thinking spp']);
+    }
+
+    // Local saved earlier: it needs no second save, and it isn't finished with once the check refuses it.
+    const savedLocal = await open({ choice: 'local', saved: true });
+    await click(button(savedLocal));
+    assert.deepStrictEqual(actions(savedLocal), []);
+    await check(savedLocal, ADMITTED);
+    assert.deepStrictEqual(actions(savedLocal), ['finalize']);
+
+    // Its options were folded away, so the reason comes into view with them.
+    const savedLocalRefused = await open({ choice: 'local', saved: true });
+    assert.strictEqual(savedLocalRefused.doc.getElementById('thinking-options').hidden, true);
+    await click(button(savedLocalRefused));
+    await check(savedLocalRefused, REFUSED);
+    assertStopped(savedLocalRefused, []);
+
+    // Another pick ends the wait, and the late answer sends nothing.
+    const changed = await open();
+    await pick(changed, 'local');
+    await click(button(changed));
+    await pick(changed, 'byo');
+    assert.strictEqual(button(changed).disabled, false);
+    await check(changed, ADMITTED);
+    assert.deepStrictEqual(actions(changed), []);
+    assert.deepStrictEqual(checked(changed), ['byo']);
+    await click(button(changed));
+    assert.deepStrictEqual(actions(changed), ['save_thinking byo']);
+
+    // Away from Local and back while waiting: one save, not two.
+    const backToLocal = await open();
+    await pick(backToLocal, 'local');
+    await click(button(backToLocal));
+    await pick(backToLocal, 'later');
+    await pick(backToLocal, 'local');
+    await click(button(backToLocal));
+    await check(backToLocal, ADMITTED);
+    assert.deepStrictEqual(actions(backToLocal), ['save_thinking local']);
+
+    // The check refuses a pick while its save is on the way: setup doesn't finish with it.
+    const refusedDuringSave = await open({ capability: 'ok' });
+    await pick(refusedDuringSave, 'local');
+    await click(button(refusedDuringSave));
+    assert.deepStrictEqual(actions(refusedDuringSave), ['save_thinking local']);
+    await check(refusedDuringSave, REFUSED);
+    await saveAs(refusedDuringSave, 'local', 'ok');
+    assert.deepStrictEqual(actions(refusedDuringSave), ['save_thinking local']);
+    assert.strictEqual(button(refusedDuringSave).disabled, false);
+    assert.strictEqual(checked(refusedDuringSave).includes('local'), false);
+    await click(button(refusedDuringSave));
+    assert.deepStrictEqual(actions(refusedDuringSave), ['save_thinking local', 'save_thinking later']);
+
+    // Too late to matter: setup is already finishing, and the page still moves on.
+    const refusedDuringFinish = await open({ choice: 'local', saved: true, capability: 'ok' });
+    await click(button(refusedDuringFinish));
+    assert.deepStrictEqual(actions(refusedDuringFinish), ['finalize']);
+    await check(refusedDuringFinish, REFUSED);
+    refusedDuringFinish.nextPending(ACTION).resolve({ done: true, redirect: '/app/home' });
+    await settle();
+    assert.strictEqual(refusedDuringFinish.window.location.href, '/app/home');
+
+    // Back to the saved choice while another one is being saved: the journal holds the other by then,
+    // or may hold it when the answer is lost, so the first is saved again before setup finishes.
+    for (const answerSave of [
+      (env) => saveAs(env, 'spp', 'ok'),
+      async (env) => { env.nextPending(ACTION).reject(new Error('answer lost')); await settle(); },
+    ]) {
+      const returned = await open({ choice: 'byo', saved: true, capability: 'ok' });
+      await check(returned, { overall: 'ok', checks: [] });
+      await pick(returned, 'spp');
+      await click(button(returned));
+      await pick(returned, 'byo');
+      await answerSave(returned);
+      assert.deepStrictEqual(checked(returned), ['byo']);
+      await click(button(returned));
+      await saveAs(returned, 'byo', 'ok');
+      assert.deepStrictEqual(actions(returned), ['save_thinking spp', 'save_thinking byo', 'finalize']);
+    }
+  }
+
   // CASE 5: Options revealed, poll does not clear user pick, continue paths, done:false leaves /init
   {
     const choices = ['byo', 'local', 'spp', 'later'];
