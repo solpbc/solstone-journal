@@ -201,16 +201,20 @@ const MORE_STATE_FIELDS = [
   // The views left with work unfinished, pinned or not. Only a view's name and
   // how far along it was: what is in it is the owner's and stays there.
   function unfinishedMarkup(shell) {
-    const cards = (window.solPlaces?.unfinished() || []).map(({ view, position }) => {
+    const cards = (window.solPlaces?.unfinished() || []).map(({ view, position, href }) => {
       const app = (shell.apps || []).find((item) => item.name === view);
       if (!app) return '';
       const at = position && window.JournalI18n.render('journal.window.more.unfinished.position', [
         ['at', formatCount(position.at)], ['of', formatCount(position.of)]
       ]);
+      // The one page of today's that keeps work. Its card is a link to it, and not
+      // today's in the menu.
+      const label = href ? window.JournalI18n.render('journal.window.home.originals.page.title') : app.label;
       return (
-        `<a class="more-resume" data-menu-view="${escapeHtml(view)}" href="/app/${encodeURIComponent(view)}/">` +
+        (href ? `<a class="more-resume" href="${escapeHtml(href)}">`
+          : `<a class="more-resume" data-menu-view="${escapeHtml(view)}" href="/app/${encodeURIComponent(view)}/">`) +
         `<span class="more-card-icon app-chrome-icon" aria-hidden="true">${app.icon_svg || ''}</span>` +
-        `<span class="more-card-label">${escapeHtml(app.label)}</span>` +
+        `<span class="more-card-label">${escapeHtml(label)}</span>` +
         (at ? `<span class="more-state">${escapeHtml(at)}</span>` : '') +
         '</a>'
       );

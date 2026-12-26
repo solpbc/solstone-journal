@@ -310,10 +310,10 @@
   const forMenu = (view) => (view === 'home' ? null : stored.get(view) || (on?.view === view && undrawn() ? on.place : null));
 
   // The place a link goes back to, when it names just that address: the origin,
-  // the list the detail on the page was opened from, or from today the work left
-  // unfinished on another of its pages.
+  // the list the detail on the page was opened from, or from today and from More the
+  // work left unfinished on another of today's pages.
   function backAt(address) {
-    return [origin?.place, on?.parent, on?.view === 'home' && !on.own ? stored.get('home') : null]
+    return [origin?.place, on?.parent, (on?.view === 'home' && !on.own) || on?.view === 'more' ? stored.get('home') : null]
       .find((place) => place?.href === address) || null;
   }
 
@@ -491,11 +491,12 @@
   }
 
   // The views with work waiting, for the menu to say so: a name and a position,
-  // never what is in it.
+  // never what is in it. Today in the menu opens today, so work on another of its
+  // pages comes with the address that leads there.
   function unfinished() {
     return [...stored.values()]
       .filter((place) => place.view !== on?.view && unfinishedIn(place))
-      .map(({ view, position }) => ({ view, position }));
+      .map(({ view, position, href }) => ({ view, position, ...(view === 'home' && { href }) }));
   }
 
   // ---- putting the owner back

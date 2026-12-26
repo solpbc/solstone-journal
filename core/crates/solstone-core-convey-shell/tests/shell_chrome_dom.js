@@ -1307,6 +1307,14 @@ asyncCase('more page names the views with unfinished work, and a filter leaves t
   assert.ok(at.includes('4') && at.includes('7'));
   assert.ok(links[0].querySelector('.more-state') && root.innerHTML.includes(`<span class="more-state">${at}</span>`));
   assert.strictEqual(links[1].querySelector('.more-state'), null);
+  // Today in the menu opens today, so the review kept on another of its pages has a link of its own.
+  harness.window.SolViews.dispose();
+  harness.window.solPlaces.unfinished = () => [{ view: 'home', position: null, href: '/app/home/originals/' }, { view: 'import', position: null }];
+  root = await paintMore(harness);
+  const [review, other] = root.querySelectorAll('.more-resume');
+  assert.deepStrictEqual([review.getAttribute('data-menu-view'), review.getAttribute('href')], [null, '/app/home/originals/']);
+  assert.ok(root.innerHTML.includes(`<span class="more-card-label">${harness.window.JournalI18n.render('journal.window.home.originals.page.title')}</span>`));
+  assert.deepStrictEqual([other.getAttribute('data-menu-view'), other.getAttribute('href')], ['import', '/app/import/']);
   const input = root.querySelector('#more-filter');
   input.value = 'map';
   input.dispatchEvent(event('input'));

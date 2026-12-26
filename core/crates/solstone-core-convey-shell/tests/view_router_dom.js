@@ -6784,6 +6784,22 @@ asyncCase('places: a review left unfinished is kept while today is open, and tod
   assert.ok(support.disposes > 0);
 });
 
+asyncCase('places: from More, the link to a review left unfinished opens it as it was, and any other view opens it afresh', async () => {
+  for (const from of ['more', 'support']) {
+    const page = await keeperPage(from, '', { keepers: ['home'] });
+    await page.menu('home');
+    const { home } = page.kept;
+    await page.press('/app/home/one');
+    home.save = { state: { ticked: ['a'] }, unfinished: true };
+    await page.menu(from);
+    assert.strictEqual(JSON.stringify(page.window.solPlaces.unfinished()), JSON.stringify([{ view: 'home', position: null, href: '/app/home/one' }]), from);
+    home.save = { state: { side: 'left' } };
+    page.window.solRouter.navigate('/app/home/one');
+    await page.clock.advance(50);
+    assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/one', from === 'more' ? { ticked: ['a'] } : null, 0], from);
+  }
+});
+
 // A link on the page itself, where the menu has one to the same address.
 async function pressOnPage(page, href) {
   page.main().querySelector(`a[href="${href}"]`).click();
