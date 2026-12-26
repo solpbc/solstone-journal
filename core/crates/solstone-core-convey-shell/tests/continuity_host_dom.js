@@ -3043,6 +3043,22 @@ test('refusals: a PIN the proxy refused is checked once access is back, with no 
   assert.deepStrictEqual(page.reloads, []);
 });
 
+test('the lock: its own keys and taps reach nothing of the page, and the press that locks counts as taken', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true });
+  await page.clock.advance(0);
+  const screen = page.document.getElementById('dashboard-lock-screen');
+  for (const type of ['keydown', 'pointerdown', 'click']) {
+    const event = { type, stopped: 0, prevented: 0, stopPropagation() { this.stopped += 1; }, preventDefault() { this.prevented += 1; } };
+    screen.dispatchEvent(event);
+    assert.deepStrictEqual([event.stopped, event.prevented], [1, 0], type);
+  }
+  for (const own of [true, false]) {
+    const event = { type: 'click', prevented: 0, preventDefault() { this.prevented += 1; }, target: { closest: (at) => (own && at.includes('data-sol-lock-now') ? {} : null) } };
+    page.document.dispatchEvent(event);
+    assert.strictEqual(event.prevented, own ? 1 : 0, own ? 'the lock button' : 'another');
+  }
+});
+
 test('the app\'s word is a hint: it never uncovers a locked page', async () => {
   const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN });
   await page.clock.advance(0);

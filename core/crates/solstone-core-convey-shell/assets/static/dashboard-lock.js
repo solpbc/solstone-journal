@@ -960,14 +960,21 @@
   });
   pin.addEventListener('input', () => { pin.value = pin.value.replace(/[^0-9]/g, ''); });
   document.addEventListener('click', event => {
-    if (event.target.closest?.('#dashboard-lock-now, [data-sol-lock-now]')) lock();
+    if (!event.target.closest?.('#dashboard-lock-now, [data-sol-lock-now]')) return;
+    // Taken here, so a view doesn't take it for a tap outside what it has open.
+    event.preventDefault();
+    lock();
   });
   node('retry').addEventListener('click', () => {
     if (bootFailed) window.solPageAnswers().then(answers => { if (answers) location.reload(); });
     else refresh(true);
   });
   screen.addEventListener('cancel', event => event.preventDefault());
-  screen.addEventListener('keydown', event => event.stopPropagation());
+  // The lock is over the page, not in it. A view would take a tap on its keys for one
+  // outside what the owner has open there, and close that.
+  for (const kind of ['keydown', 'pointerdown', 'click']) {
+    screen.addEventListener(kind, event => event.stopPropagation());
+  }
 
   // The page was shown or hidden, so what is asked from here on is asked anew.
   function turned() {
