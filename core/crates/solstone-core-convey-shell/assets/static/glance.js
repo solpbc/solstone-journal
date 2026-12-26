@@ -93,7 +93,8 @@
     top.append(named, dismiss);
     const body = element('div', 'sol-glance-body');
     // The page's own live regions are inert under a dialog. This one says that
-    // what was being waited for has come.
+    // what was being waited for has come. It repeats the title, so it stands last,
+    // not in the way of a screen reader going from close to what is shown.
     const said = element('p', 'visually-hidden');
     said.setAttribute('role', 'status');
     const foot = element('div', 'sol-glance-foot');
@@ -102,7 +103,11 @@
     // started it, so it covers nothing.
     const told = element('div', 'sol-glance-told');
     foot.append(told, full);
-    card.append(top, said, body, foot);
+    // The foot comes before what is shown, however much that is, and is seen under it.
+    // At a press on the link, Safari puts a screen reader back at the first line, and
+    // from there cancel is a few steps away. The link can't have a tabindex to keep it:
+    // then swiping goes past the notice, though it is there.
+    card.append(top, foot, body, said);
     overlay.append(card);
 
     let finished = false;

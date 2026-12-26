@@ -1499,9 +1499,24 @@ async function main() {
     asked[0].resolve(node);
     await settle();
     assert.ok(node.parentNode === p.part('body') && p.part('body').children.length === 1, 'the node itself is there, alone');
-    assert.strictEqual(p.layer().querySelector('[role="status"]').textContent, 'Mia Torres', 'its arrival is said');
+    const said = p.part('card').children.at(-1);
+    assert.deepStrictEqual([said.getAttribute('role'), said.textContent], ['status', 'Mia Torres'], 'its arrival is said');
     assert.ok(p.doc.activeElement === p.part('close'), 'focus did not move');
     assert.strictEqual(await ended(handle), null);
+  });
+
+  await test('cancel is right after close and right before the full link, ahead of the content, and the title is repeated last', async () => {
+    const p = glancePage();
+    const { asked } = p.glance({ full: { label: 'open it', href: '/app/entities/#mia' } });
+    asked[0].resolve(p.node('met in march'));
+    await settle();
+    // With one, a screen reader on an iPhone swipes past the notice (glance.js).
+    assert.strictEqual(p.part('full').getAttribute('tabindex'), null);
+    const named = p.layer().querySelectorAll('h2, p').filter((node) => node.textContent === 'Mia Torres');
+    assert.deepStrictEqual(named.map((node) => node.getAttribute('role')), [null, 'status']);
+    const order = p.part('card').children;
+    assert.deepStrictEqual(order, [p.part('head'), p.part('foot'), p.part('body'), named[1]], 'close, the foot, the content, and the title again after all of it');
+    assert.deepStrictEqual(p.part('foot').children, [p.part('told'), p.part('full')], 'cancel, then the link');
   });
 
   for (const how of ['close', 'Escape', 'backdrop', 'code']) {

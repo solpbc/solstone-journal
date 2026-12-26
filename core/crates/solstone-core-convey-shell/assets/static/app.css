@@ -1781,7 +1781,10 @@ a.notification-card:active {
   scrollbar-gutter: stable;
 }
 .sol-glance-card {
+  position: relative;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 600px;
   max-height: 100%;
@@ -1850,7 +1853,9 @@ a.notification-card:active {
 .sol-glance-body audio {
   width: 100%;
 }
+/* Early in the page for who goes through it in order, seen at the end (glance.js). */
 .sol-glance-foot {
+  order: 1;
   position: sticky;
   bottom: 0;
   z-index: 1;
@@ -1915,8 +1920,6 @@ a.notification-card:active {
   .sol-glance-card {
     max-width: none;
     min-height: min(45dvh, 100%);
-    display: flex;
-    flex-direction: column;
     border-width: 1px 0 0;
     border-radius: var(--radius) var(--radius) 0 0;
   }
