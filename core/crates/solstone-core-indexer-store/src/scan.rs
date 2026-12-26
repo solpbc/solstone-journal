@@ -5944,6 +5944,128 @@ mod tests {
     }
 
     #[test]
+    fn editing_entity_type_refreshes_polite_edge_lookups_even_when_names_are_unchanged() {
+        let root = temp_root("edge-refresh-polite-type");
+        write(
+            &root,
+            "entities/tanaka/entity.json",
+            r#"{"name":"田中","type":"Company"}"#,
+        );
+        write(
+            &root,
+            "facets/work/entities/tanaka/entity.json",
+            r#"{"entity_id":"tanaka"}"#,
+        );
+        seed_edge_entity(&root, "bob", "Bob Edge");
+        let named = "facets/work/entities/20260304.jsonl";
+        write(
+            &root,
+            named,
+            "{\"name\":\"田中さん\",\"segments\":[\"s1\"]}\n{\"name\":\"Bob Edge\",\"segments\":[\"s1\"]}\n",
+        );
+
+        scan_journal(&root, true).expect("scan before type change");
+        let conn = Connection::open(db_path(&root)).expect("open db");
+        assert!(edge_rowids(&conn, named).is_empty());
+        drop(conn);
+
+        // Changing only `type` ("Company" -> "Person") leaves `candidates_digest`
+        // unchanged yet must invalidate via `polite_meta_digest`.
+        write(
+            &root,
+            "entities/tanaka/entity.json",
+            r#"{"name":"田中","type":"Person"}"#,
+        );
+        let admission = IndexAdmission::acquire(&root, "test").expect("admission");
+        let stale = invalidate_edges_admitted(&root, &admission, &|| Ok(())).expect("invalidate");
+        drop(admission);
+        assert_eq!(stale, 1);
+
+        let report = rebuild_edges(&root).expect("refresh after type change");
+        assert_eq!((report.files, report.rows, report.remaining), (1, 1, 0));
+        let conn = Connection::open(db_path(&root)).expect("open db after type change");
+        assert_eq!(edge_rowids(&conn, named).len(), 1);
+        drop(conn);
+
+        // Non-Person co-presence row ("鈴木", type: "Company") must NOT link to
+        // saved Person("鈴木さん"), and must not pollute the Person cache key.
+        write(
+            &root,
+            "entities/suzuki_person/entity.json",
+            r#"{"name":"鈴木さん","type":"Person"}"#,
+        );
+        write(
+            &root,
+            "facets/work/entities/suzuki_person/entity.json",
+            r#"{"entity_id":"suzuki_person"}"#,
+        );
+        let typed_file = "facets/work/entities/20260305.jsonl";
+        write(
+            &root,
+            typed_file,
+            "{\"name\":\"鈴木\",\"type\":\"Company\",\"segments\":[\"s1\"]}\n{\"name\":\"Bob Edge\",\"type\":\"Person\",\"segments\":[\"s1\"]}\n",
+        );
+        let person_file = "facets/work/entities/20260306.jsonl";
+        write(
+            &root,
+            person_file,
+            "{\"name\":\"鈴木\",\"type\":\"Person\",\"segments\":[\"s1\"]}\n{\"name\":\"Bob Edge\",\"type\":\"Person\",\"segments\":[\"s1\"]}\n",
+        );
+
+        // Cross-facet guard & invalidation: Person("山田", aka:["山田部長"]) linked in
+        // `work` resolves "山田さん" initially, then invalidates and drops its edge once
+        // conflicting Person("山田課長") is added in `home`.
+        write(
+            &root,
+            "entities/yamada_bucho/entity.json",
+            r#"{"name":"山田","aka":["山田部長"],"type":"Person"}"#,
+        );
+        write(
+            &root,
+            "facets/work/entities/yamada_bucho/entity.json",
+            r#"{"entity_id":"yamada_bucho"}"#,
+        );
+        let yamada_file = "facets/work/entities/20260307.jsonl";
+        write(
+            &root,
+            yamada_file,
+            "{\"name\":\"山田さん\",\"type\":\"Person\",\"segments\":[\"s1\"]}\n{\"name\":\"Bob Edge\",\"type\":\"Person\",\"segments\":[\"s1\"]}\n",
+        );
+
+        scan_journal(&root, true).expect("scan typed and yamada copresence");
+        let conn = Connection::open(db_path(&root)).expect("open db for typed/yamada");
+        assert!(edge_rowids(&conn, typed_file).is_empty());
+        assert_eq!(edge_rowids(&conn, person_file).len(), 1);
+        assert_eq!(edge_rowids(&conn, yamada_file).len(), 1);
+        drop(conn);
+
+        // Add conflicting colleague in `home` only (no change in `work`'s links).
+        write(
+            &root,
+            "entities/yamada_kacho/entity.json",
+            r#"{"name":"山田課長","type":"Person"}"#,
+        );
+        write(
+            &root,
+            "facets/home/entities/yamada_kacho/entity.json",
+            r#"{"entity_id":"yamada_kacho"}"#,
+        );
+        let admission = IndexAdmission::acquire(&root, "test").expect("admission cross-facet");
+        let stale = invalidate_edges_admitted(&root, &admission, &|| Ok(()))
+            .expect("invalidate cross-facet");
+        drop(admission);
+        assert_eq!(stale, 1);
+
+        let report = rebuild_edges(&root).expect("rebuild after cross-facet conflict");
+        assert_eq!((report.files, report.rows, report.remaining), (1, 0, 0));
+        let conn = Connection::open(db_path(&root)).expect("open db after cross-facet conflict");
+        assert!(edge_rowids(&conn, yamada_file).is_empty());
+        drop(conn);
+
+        fs::remove_dir_all(root).expect("cleanup polite type refresh root");
+    }
+
+    #[test]
     fn a_refresh_that_reads_the_same_rows_leaves_them_unwritten() {
         let root = temp_root("edge-refresh-unchanged");
         seed_edge_entity(&root, "alice", "Alice Edge");

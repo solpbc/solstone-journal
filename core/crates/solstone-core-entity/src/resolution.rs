@@ -11,10 +11,11 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use solstone_core_entity_matching::{
-    EntityNameCandidate, EntityNameMatchOutcome, MatchTier, char_len,
+    ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, MatchTier, NameMatcher,
+    PoliteCandidateMeta, PoliteGuards, candidate_has_role_title_mismatch, char_len,
     find_matching_entity_detailed, first_word_match, matchable_resolution_query,
-    normalize_resolution_query, prefix_token_match, single_token_first_word_match, token_sort,
-    token_subset_match,
+    normalize_resolution_query, polite_heuristic_veto_untyped, prefix_token_match,
+    single_token_first_word_match, token_sort, token_subset_match,
 };
 
 use crate::{
@@ -180,9 +181,26 @@ pub(crate) fn rank_resolution_candidates(
 }
 
 /// Collect all low-confidence candidates without the matcher's uniqueness guards.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn collect_low_confidence_candidates(
     match_query: &str,
     entities: &[EntityResolutionEntity],
+    fuzzy_threshold: f64,
+) -> (Option<MatchTier>, Vec<ResolutionCandidate>) {
+    collect_low_confidence_candidates_with_polite(
+        match_query,
+        entities,
+        None,
+        true,
+        fuzzy_threshold,
+    )
+}
+
+pub(crate) fn collect_low_confidence_candidates_with_polite(
+    match_query: &str,
+    entities: &[EntityResolutionEntity],
+    polite_guard: Option<&ConfidentMatcher>,
+    allow_polite_query: bool,
     fuzzy_threshold: f64,
 ) -> (Option<MatchTier>, Vec<ResolutionCandidate>) {
     if match_query.is_empty() || entities.is_empty() {
@@ -190,16 +208,43 @@ pub(crate) fn collect_low_confidence_candidates(
     }
 
     let normalized_query = normalize_resolution_query(match_query);
+    let candidate_vetoed = |index: usize, entity: &EntityResolutionEntity| {
+        let forms: Vec<String> = std::iter::once(entity.name.as_str())
+            .chain(entity.aka.iter().map(String::as_str))
+            .filter(|form| !form.is_empty())
+            .map(str::to_owned)
+            .collect();
+        candidate_has_role_title_mismatch(match_query, &forms)
+            || match polite_guard {
+                Some(guard) => guard.vetoes_polite_heuristic(
+                    index,
+                    &normalized_query,
+                    &forms,
+                    allow_polite_query,
+                ),
+                None => polite_heuristic_veto_untyped(&normalized_query, &forms),
+            }
+    };
+
     if char_len(match_query) >= 3 {
         let first_word_matches: Vec<_> = entities
             .iter()
-            .filter(|entity| first_word_match(&normalized_query, &entity.name))
+            .enumerate()
+            .filter(|(_, entity)| first_word_match(&normalized_query, &entity.name))
             .collect();
         if !first_word_matches.is_empty() {
-            return (
-                Some(MatchTier::FirstWord),
-                rank_resolution_candidates(match_query, MatchTier::FirstWord, &first_word_matches),
-            );
+            let allowed: Vec<_> = first_word_matches
+                .into_iter()
+                .filter_map(|(index, entity)| (!candidate_vetoed(index, entity)).then_some(entity))
+                .collect();
+            return if allowed.is_empty() {
+                (None, Vec::new())
+            } else {
+                (
+                    Some(MatchTier::FirstWord),
+                    rank_resolution_candidates(match_query, MatchTier::FirstWord, &allowed),
+                )
+            };
         }
 
         let query_first = match_query
@@ -212,59 +257,107 @@ pub(crate) fn collect_low_confidence_candidates(
         {
             let long_to_short_matches: Vec<_> = entities
                 .iter()
-                .filter(|entity| single_token_first_word_match(&query_first, &entity.name))
+                .enumerate()
+                .filter(|(_, entity)| single_token_first_word_match(&query_first, &entity.name))
                 .collect();
             if !long_to_short_matches.is_empty() {
-                return (
-                    Some(MatchTier::FirstWord),
-                    rank_resolution_candidates(
-                        match_query,
-                        MatchTier::FirstWord,
-                        &long_to_short_matches,
-                    ),
-                );
+                let allowed: Vec<_> = long_to_short_matches
+                    .into_iter()
+                    .filter_map(|(index, entity)| {
+                        (!candidate_vetoed(index, entity)).then_some(entity)
+                    })
+                    .collect();
+                return if allowed.is_empty() {
+                    (None, Vec::new())
+                } else {
+                    (
+                        Some(MatchTier::FirstWord),
+                        rank_resolution_candidates(match_query, MatchTier::FirstWord, &allowed),
+                    )
+                };
             }
         }
     }
 
     let subset_matches: Vec<_> = entities
         .iter()
-        .filter(|entity| {
+        .enumerate()
+        .filter(|(_, entity)| {
             !entity.name.is_empty()
                 && token_subset_match(&normalized_query, &normalize_resolution_query(&entity.name))
         })
         .collect();
     if !subset_matches.is_empty() {
-        return (
-            Some(MatchTier::TokenSubset),
-            rank_resolution_candidates(match_query, MatchTier::TokenSubset, &subset_matches),
-        );
+        let allowed: Vec<_> = subset_matches
+            .into_iter()
+            .filter_map(|(index, entity)| (!candidate_vetoed(index, entity)).then_some(entity))
+            .collect();
+        return if allowed.is_empty() {
+            (None, Vec::new())
+        } else {
+            (
+                Some(MatchTier::TokenSubset),
+                rank_resolution_candidates(match_query, MatchTier::TokenSubset, &allowed),
+            )
+        };
     }
 
     let prefix_matches: Vec<_> = entities
         .iter()
-        .filter(|entity| {
+        .enumerate()
+        .filter(|(_, entity)| {
             !entity.name.is_empty()
                 && prefix_token_match(&normalized_query, &normalize_resolution_query(&entity.name))
         })
         .collect();
     if !prefix_matches.is_empty() {
-        return (
-            Some(MatchTier::Prefix),
-            rank_resolution_candidates(match_query, MatchTier::Prefix, &prefix_matches),
-        );
+        let allowed: Vec<_> = prefix_matches
+            .into_iter()
+            .filter_map(|(index, entity)| (!candidate_vetoed(index, entity)).then_some(entity))
+            .collect();
+        return if allowed.is_empty() {
+            (None, Vec::new())
+        } else {
+            (
+                Some(MatchTier::Prefix),
+                rank_resolution_candidates(match_query, MatchTier::Prefix, &allowed),
+            )
+        };
     }
 
     if char_len(match_query) >= 4 {
-        let fuzzy_matches: Vec<_> = entities
+        let fuzzy_scored: Vec<_> = entities
             .iter()
-            .filter(|entity| candidate_similarity_score(match_query, entity) >= fuzzy_threshold)
+            .enumerate()
+            .filter_map(|(index, entity)| {
+                let score = candidate_similarity_score(match_query, entity);
+                (score >= fuzzy_threshold).then_some((index, entity, score))
+            })
             .collect();
-        if !fuzzy_matches.is_empty() {
-            return (
-                Some(MatchTier::Fuzzy),
-                rank_resolution_candidates(match_query, MatchTier::Fuzzy, &fuzzy_matches),
-            );
+        if !fuzzy_scored.is_empty() {
+            let best_score = fuzzy_scored
+                .iter()
+                .map(|(_, _, score)| *score)
+                .fold(f64::NEG_INFINITY, f64::max);
+            if fuzzy_scored.iter().any(|(index, entity, score)| {
+                *score == best_score && candidate_vetoed(*index, entity)
+            }) {
+                return (None, Vec::new());
+            }
+            let allowed: Vec<_> = fuzzy_scored
+                .into_iter()
+                .filter_map(|(index, entity, _)| {
+                    (!candidate_vetoed(index, entity)).then_some(entity)
+                })
+                .collect();
+            return if allowed.is_empty() {
+                (None, Vec::new())
+            } else {
+                (
+                    Some(MatchTier::Fuzzy),
+                    rank_resolution_candidates(match_query, MatchTier::Fuzzy, &allowed),
+                )
+            };
         }
     }
 
@@ -272,6 +365,11 @@ pub(crate) fn collect_low_confidence_candidates(
 }
 
 /// Resolve a query, recording an ambiguity in mutation mode.
+///
+/// Fail-closed with respect to Layer A polite matching so untyped or mixed-type
+/// callers (such as archive merges and entity seeding) never cross-match
+/// `Person("田中さん")` against `Company("田中")`. Callers with typed
+/// candidate metadata opt in via [`record_entity_resolution_with_polite_meta`].
 pub fn record_entity_resolution(
     journal_root: &Path,
     query: &str,
@@ -293,6 +391,46 @@ pub fn record_entity_resolution(
     )
 }
 
+/// Guarded Layer A polite-aware variant of [`record_entity_resolution`].
+///
+/// Pass `polite_guards: Some(&guards)` when whole-journal [`PoliteGuards`] have
+/// already been loaded; passing `None` loads whole-journal guards from
+/// `journal_root` and merges `entities` so facet- or day-scoped callers remain
+/// guarded against cross-facet conflicting titles and colliding principals.
+/// Pass `allow_polite_query = false` when the query itself is known to be a
+/// non-`Person` or when a mutating caller keeps Layer A polite matching off
+/// while still enforcing [`ConfidentMatcher::vetoes_polite_heuristic`] against
+/// 4+ character cross-type/guarded polite pairs in Tiers 5-8 and low-confidence
+/// candidate collection.
+#[allow(clippy::too_many_arguments)]
+pub fn record_entity_resolution_with_polite_meta(
+    journal_root: &Path,
+    query: &str,
+    entities: &[EntityResolutionEntity],
+    polite_meta: &[PoliteCandidateMeta],
+    polite_guards: Option<&PoliteGuards>,
+    allow_polite_query: bool,
+    scope: Value,
+    origin: Value,
+    fuzzy_threshold: f64,
+    read_only: bool,
+) -> Result<EntityResolution, EntityResolutionError> {
+    record_entity_resolution_impl(
+        journal_root,
+        query,
+        entities,
+        Some(polite_meta),
+        polite_guards,
+        allow_polite_query,
+        scope,
+        origin,
+        fuzzy_threshold,
+        read_only,
+        false,
+        &|| Ok(()),
+    )
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn record_entity_resolution_checked(
     journal_root: &Path,
@@ -308,6 +446,9 @@ pub fn record_entity_resolution_checked(
         journal_root,
         query,
         entities,
+        None,
+        None,
+        false,
         scope,
         origin,
         fuzzy_threshold,
@@ -335,6 +476,40 @@ pub fn record_entity_resolution_from_name_evidence(
         journal_root,
         query,
         entities,
+        None,
+        None,
+        false,
+        scope,
+        origin,
+        fuzzy_threshold,
+        read_only,
+        true,
+        &|| Ok(()),
+    )
+}
+
+/// Guarded Layer A polite-aware variant of
+/// [`record_entity_resolution_from_name_evidence`].
+#[allow(clippy::too_many_arguments)]
+pub fn record_entity_resolution_from_name_evidence_with_polite_meta(
+    journal_root: &Path,
+    query: &str,
+    entities: &[EntityResolutionEntity],
+    polite_meta: &[PoliteCandidateMeta],
+    polite_guards: Option<&PoliteGuards>,
+    allow_polite_query: bool,
+    scope: Value,
+    origin: Value,
+    fuzzy_threshold: f64,
+    read_only: bool,
+) -> Result<EntityResolution, EntityResolutionError> {
+    record_entity_resolution_impl(
+        journal_root,
+        query,
+        entities,
+        Some(polite_meta),
+        polite_guards,
+        allow_polite_query,
         scope,
         origin,
         fuzzy_threshold,
@@ -391,6 +566,59 @@ pub fn activity_name(
     origin: Value,
     fuzzy_threshold: f64,
 ) -> Result<ActivityName, EntityResolutionError> {
+    activity_name_impl(
+        journal_root,
+        query,
+        detected,
+        None,
+        None,
+        false,
+        facet,
+        origin,
+        fuzzy_threshold,
+    )
+}
+
+/// Guarded Layer A polite-aware variant of [`activity_name`] for callers whose
+/// candidate slice carries typed [`PoliteCandidateMeta`] (for example
+/// `Person`-only participation rosters or typed day-detected rows).
+#[allow(clippy::too_many_arguments)]
+pub fn activity_name_with_polite_meta(
+    journal_root: &Path,
+    query: &str,
+    detected: &[EntityResolutionEntity],
+    polite_meta: &[PoliteCandidateMeta],
+    polite_guards: Option<&PoliteGuards>,
+    allow_polite_query: bool,
+    facet: &str,
+    origin: Value,
+    fuzzy_threshold: f64,
+) -> Result<ActivityName, EntityResolutionError> {
+    activity_name_impl(
+        journal_root,
+        query,
+        detected,
+        Some(polite_meta),
+        polite_guards,
+        allow_polite_query,
+        facet,
+        origin,
+        fuzzy_threshold,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn activity_name_impl(
+    journal_root: &Path,
+    query: &str,
+    detected: &[EntityResolutionEntity],
+    polite_meta: Option<&[PoliteCandidateMeta]>,
+    polite_guards: Option<&PoliteGuards>,
+    allow_polite_query: bool,
+    facet: &str,
+    origin: Value,
+    fuzzy_threshold: f64,
+) -> Result<ActivityName, EntityResolutionError> {
     let scope = serde_json::json!({"kind":"facet","facet":facet});
     if let Some(answer) =
         load_resolved_ambiguity_choice(journal_root, &scope, &normalize_resolution_query(query))?
@@ -403,15 +631,29 @@ pub fn activity_name(
             answered: true,
         });
     }
-    let result = record_entity_resolution(
-        journal_root,
-        query,
-        detected,
-        scope,
-        origin,
-        fuzzy_threshold,
-        false,
-    )?;
+    let result = match polite_meta {
+        Some(meta) => record_entity_resolution_with_polite_meta(
+            journal_root,
+            query,
+            detected,
+            meta,
+            polite_guards,
+            allow_polite_query,
+            scope,
+            origin,
+            fuzzy_threshold,
+            false,
+        )?,
+        None => record_entity_resolution(
+            journal_root,
+            query,
+            detected,
+            scope,
+            origin,
+            fuzzy_threshold,
+            false,
+        )?,
+    };
     Ok(ActivityName {
         entity_id: (result.outcome == EntityResolutionOutcome::Resolved)
             .then(|| {
@@ -459,6 +701,9 @@ fn record_entity_resolution_impl(
     journal_root: &Path,
     query: &str,
     entities: &[EntityResolutionEntity],
+    polite_meta: Option<&[PoliteCandidateMeta]>,
+    polite_guards: Option<&PoliteGuards>,
+    allow_polite_query: bool,
     scope: Value,
     origin: Value,
     fuzzy_threshold: f64,
@@ -526,21 +771,51 @@ fn record_entity_resolution_impl(
         return Ok(no_match());
     }
 
+    let candidates: Vec<_> = entities
+        .iter()
+        .map(|entity| EntityNameCandidate {
+            id: if name_evidence_only {
+                None
+            } else {
+                entity.id.clone()
+            },
+            name: entity.name.clone(),
+            aka: entity.aka.clone(),
+            emails: entity.emails.clone(),
+        })
+        .collect();
+    let effective_guards = match polite_meta {
+        Some(meta) => Some(match polite_guards {
+            Some(guards) => guards.clone(),
+            None => {
+                let mut guards = crate::load_journal_polite_guards(journal_root)
+                    .map_err(EntityResolutionError::Read)?;
+                for (entity, m) in entities.iter().zip(meta.iter()) {
+                    if !m.is_person || entity.name.is_empty() {
+                        continue;
+                    }
+                    let forms = std::iter::once(entity.name.as_str())
+                        .chain(entity.aka.iter().map(String::as_str));
+                    if entity.blocked {
+                        guards.record_blocked_person_forms(forms);
+                    } else {
+                        guards.record_person_forms(m.is_principal, forms);
+                    }
+                }
+                guards
+            }
+        }),
+        None => None,
+    };
     if !is_placeholder {
-        let candidates: Vec<_> = entities
-            .iter()
-            .map(|entity| EntityNameCandidate {
-                id: if name_evidence_only {
-                    None
-                } else {
-                    entity.id.clone()
-                },
-                name: entity.name.clone(),
-                aka: entity.aka.clone(),
-                emails: entity.emails.clone(),
-            })
-            .collect();
-        match find_matching_entity_detailed(&match_query, &candidates, fuzzy_threshold) {
+        let outcome = match (polite_meta, effective_guards.as_ref()) {
+            (Some(meta), Some(guards)) => {
+                NameMatcher::with_explicit_polite_guards(&candidates, meta, guards.clone())
+                    .find_detailed_with_polite(&match_query, fuzzy_threshold, allow_polite_query)
+            }
+            _ => find_matching_entity_detailed(&match_query, &candidates, fuzzy_threshold),
+        };
+        match outcome {
             EntityNameMatchOutcome::Matched {
                 candidate_index,
                 tier,
@@ -580,8 +855,16 @@ fn record_entity_resolution_impl(
         }
     }
 
-    let (tier, candidates) =
-        collect_low_confidence_candidates(&match_query, entities, fuzzy_threshold);
+    let polite_guard = polite_meta.zip(effective_guards).map(|(meta, guards)| {
+        ConfidentMatcher::with_explicit_polite_guards(&candidates, meta, guards)
+    });
+    let (tier, candidates) = collect_low_confidence_candidates_with_polite(
+        &match_query,
+        entities,
+        polite_guard.as_ref(),
+        allow_polite_query,
+        fuzzy_threshold,
+    );
     if let Some(tier) = tier
         && !candidates.is_empty()
     {

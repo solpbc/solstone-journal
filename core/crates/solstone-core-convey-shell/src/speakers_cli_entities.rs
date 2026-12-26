@@ -201,11 +201,19 @@ pub async fn link_import(
         let Some(target) = entities.iter().find(|entity| entity.id == entity_id) else {
             return err(locale, "entity_not_found", &entity_id, StatusCode::NOT_FOUND);
         };
-        let candidates = entities
+        let target_is_person = target
+            .entity_type()
+            .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
+        let owner_names = solstone_core_entity::journal_identity_names(&root.0);
+        let polite_guards = solstone_core_entity::polite_guards_from_entities(
+            &entities,
+            owner_names.iter().map(String::as_str),
+        );
+        let (candidates, polite_meta): (Vec<_>, Vec<_>) = entities
             .iter()
             .filter(|entity| entity.id != entity_id)
-            .map(
-                |entity| solstone_core_entity_matching::EntityNameCandidate {
+            .map(|entity| {
+                let candidate = solstone_core_entity_matching::EntityNameCandidate {
                     id: Some(entity.id.clone()),
                     name: entity
                         .value
@@ -231,11 +239,23 @@ pub async fn link_import(
                         .filter_map(Value::as_str)
                         .map(str::to_owned)
                         .collect(),
-                },
-            )
-            .collect::<Vec<_>>();
+                };
+                let meta = solstone_core_entity_matching::PoliteCandidateMeta {
+                    is_person: entity.entity_type().is_none_or(|t| {
+                        t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person")
+                    }),
+                    is_principal: entity.is_principal(),
+                };
+                (candidate, meta)
+            })
+            .unzip();
+        let matcher = solstone_core_entity_matching::NameMatcher::with_explicit_polite_guards(
+            &candidates,
+            &polite_meta,
+            polite_guards,
+        );
         if matches!(
-            solstone_core_entity_matching::find_matching_entity_detailed(&name, &candidates, 90.0),
+            matcher.find_detailed_with_polite(&name, 90.0, target_is_person),
             solstone_core_entity_matching::EntityNameMatchOutcome::Matched { .. }
                 | solstone_core_entity_matching::EntityNameMatchOutcome::Ambiguous { .. }
         ) {
@@ -356,5 +376,75 @@ fn merge_error(locale: &str, error: solstone_core_entity::EntityMergeError) -> R
             &detail,
             StatusCode::INTERNAL_SERVER_ERROR,
         )
+    }
+}
+
+#[cfg(test)]
+mod link_import_polite_tests {
+    use super::*;
+    use axum::body::Body;
+
+    fn post_link(root: &std::path::Path, body: Value) -> StatusCode {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let req = Request::builder()
+            .method("POST")
+            .uri("/api/speakers/link-import")
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        rt.block_on(async {
+            link_import(
+                Extension(Arc::new(JournalRoot(root.to_path_buf()))),
+                None,
+                req,
+            )
+            .await
+            .status()
+        })
+    }
+
+    #[test]
+    fn link_import_rejects_person_polite_alias_theft_and_allows_cross_type_non_conflict() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        for (id, value) in [
+            (
+                "tanaka",
+                json!({"id":"tanaka","name":"田中","type":"Person"}),
+            ),
+            (
+                "suzuki",
+                json!({"id":"suzuki","name":"鈴木","type":"Person"}),
+            ),
+            (
+                "alice_person",
+                json!({"id":"alice_person","name":"Alice","type":"Person"}),
+            ),
+            (
+                "alice_smith_co",
+                json!({"id":"alice_smith_co","name":"Alice Smith","type":"Company"}),
+            ),
+        ] {
+            solstone_core_entity::save_entity_identity(root, id, &value, None).unwrap();
+        }
+
+        // Alias theft: linking "田中さん" onto Person("鈴木") must 409 because Person("田中") exists.
+        assert_eq!(
+            post_link(root, json!({"name":"田中さん","entity_id":"suzuki"})),
+            StatusCode::CONFLICT
+        );
+
+        // Cross-type non-conflict: linking "Alice Smith님" onto Person("Alice") alongside
+        // Company("Alice Smith") must NOT falsely 409 via Tier 8 fuzzy similarity.
+        assert_eq!(
+            post_link(
+                root,
+                json!({"name":"Alice Smith님","entity_id":"alice_person"})
+            ),
+            StatusCode::OK
+        );
     }
 }

@@ -419,9 +419,21 @@ impl LivePrivacyState {
         self.hidden_keys.iter().any(|keys| keys.is_hidden(name))
     }
 
+    fn is_hidden_typed(&self, name: &str, entity_type: Option<&str>) -> bool {
+        self.hidden_keys
+            .iter()
+            .any(|keys| keys.is_hidden_typed(name, entity_type))
+    }
+
+    fn is_hidden_without_polite(&self, name: &str) -> bool {
+        self.hidden_keys
+            .iter()
+            .any(|keys| keys.is_hidden_without_polite(name))
+    }
+
     fn is_hidden_entity(&self, id: &str, folder: &str) -> bool {
         self.hidden_keys.iter().any(|keys| {
-            keys.is_hidden(id)
+            keys.is_hidden_without_polite(id)
                 || keys
                     .entities()
                     .iter()
@@ -497,8 +509,8 @@ impl LivePrivacyState {
                 if self.places_damaged
                     || self.hidden_or_work_places.contains(&entry.word)
                     || self.blocked_entity_keys.contains(&entry.word)
-                    || self.is_hidden(&entry.word)
-                    || self.is_hidden(&entry.display)
+                    || self.is_hidden_without_polite(&entry.word)
+                    || self.is_hidden_without_polite(&entry.display)
                 {
                     return None;
                 }
@@ -507,15 +519,17 @@ impl LivePrivacyState {
             InternalKind::Project => {
                 if self.projects_blocked()
                     || self.blocked_entity_keys.contains(&entry.word)
-                    || self.is_hidden(&entry.word)
-                    || self.is_hidden(&entry.display)
+                    || self.is_hidden_without_polite(&entry.word)
+                    || self.is_hidden_without_polite(&entry.display)
                 {
                     return None;
                 }
                 Some((entry.plain(WireKind::Project), None))
             }
             InternalKind::Theme | InternalKind::Moment | InternalKind::Health => {
-                if self.blocked_entity_keys.contains(&entry.word) || self.is_hidden(&entry.word) {
+                if self.blocked_entity_keys.contains(&entry.word)
+                    || self.is_hidden_without_polite(&entry.word)
+                {
                     return None;
                 }
                 let kind = entry.kind.wire();
@@ -756,18 +770,20 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
                     .filter(|s| !s.is_empty())
                     .map(str::to_owned)
                     .collect();
+                let etype = entity.entity_type().unwrap_or("");
                 let is_hidden_entity = hidden_keys.iter().any(|keys| {
-                    keys.is_hidden(&name)
-                        || keys.is_hidden(&entity.id)
+                    keys.is_hidden_typed(&name, Some(etype))
+                        || keys.is_hidden_without_polite(&entity.id)
                         || keys
                             .entities()
                             .iter()
                             .any(|hidden| hidden.id == entity.id || hidden.folder == folder)
-                        || akas.iter().any(|aka| keys.is_hidden(aka))
+                        || akas
+                            .iter()
+                            .any(|aka| keys.is_hidden_typed(aka, Some(etype)))
                 });
                 let is_owner = entity.is_principal()
                     || (!owner_entity_id.is_empty() && entity.id == owner_entity_id);
-                let etype = entity.entity_type().unwrap_or("");
 
                 if etype == "Person" && (entity.is_blocked() || is_owner || is_hidden_entity) {
                     insert_name_and_first(&mut blocked_or_owner_person_keys, &name);
@@ -870,8 +886,9 @@ fn entity_is_hidden(folder: &str, entity: &JournalEntity, state: &LivePrivacySta
     if state.is_hidden_entity(&entity.id, folder) {
         return true;
     }
+    let etype = entity.entity_type();
     if let Some(name) = entity.value.get("name").and_then(Value::as_str)
-        && state.is_hidden(name)
+        && state.is_hidden_typed(name, etype)
     {
         return true;
     }
@@ -879,7 +896,7 @@ fn entity_is_hidden(folder: &str, entity: &JournalEntity, state: &LivePrivacySta
         && akas
             .iter()
             .filter_map(Value::as_str)
-            .any(|aka| state.is_hidden(aka))
+            .any(|aka| state.is_hidden_typed(aka, etype))
     {
         return true;
     }
@@ -1025,4 +1042,95 @@ pub(super) fn serve(root: &Path, if_none_match: Option<&str>) -> Result<Response
 #[cfg(test)]
 pub(crate) fn serve_for_test(root: &Path, if_none_match: Option<&str>) -> Response {
     serve(root, if_none_match).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hidden_polite_person_does_not_hide_live_non_person_glow_words() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        solstone_core_facets::create_facet(root, "personal", "Personal", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "ling_mu_san",
+            &serde_json::json!({
+                "id": "ling_mu_san",
+                "name": "鈴木さん",
+                "type": "Person",
+                "blocked": true
+            }),
+            None,
+        )
+        .unwrap();
+        let link = root.join("facets/personal/entities/ling_mu_san");
+        std::fs::create_dir_all(&link).unwrap();
+        std::fs::write(
+            link.join("entity.json"),
+            serde_json::json!({"entity_id": "ling_mu_san", "detached": true, "detached_by": "hide"})
+                .to_string(),
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "ling_mu_co",
+            &serde_json::json!({
+                "id": "ling_mu_co",
+                "name": "鈴木",
+                "type": "Company"
+            }),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "ling_mu_proj",
+            &serde_json::json!({
+                "id": "ling_mu_proj",
+                "name": "鈴木",
+                "type": "Project"
+            }),
+            None,
+        )
+        .unwrap();
+
+        let state = load_live_privacy_state(root);
+        assert!(
+            !state.blocked_entity_keys.contains("鈴木"),
+            "hidden Person(鈴木さん) must not mark live Company/Project(鈴木) blocked: {:?}",
+            state.blocked_entity_keys
+        );
+        let proj = StoredEntry {
+            word: "鈴木".to_owned(),
+            kind: InternalKind::Project,
+            display: "鈴木".to_owned(),
+            entity_id: None,
+        };
+        assert!(
+            state.shown(root, proj).is_some(),
+            "Project glow word 鈴木 must remain visible despite hidden Person(鈴木さん)"
+        );
+        let place = StoredEntry {
+            word: "鈴木".to_owned(),
+            kind: InternalKind::Place,
+            display: "鈴木".to_owned(),
+            entity_id: None,
+        };
+        assert!(
+            state.shown(root, place).is_some(),
+            "Place glow word 鈴木 must remain visible despite hidden Person(鈴木さん)"
+        );
+        let person = StoredEntry {
+            word: "鈴木".to_owned(),
+            kind: InternalKind::Person,
+            display: "鈴木".to_owned(),
+            entity_id: None,
+        };
+        assert!(
+            state.shown(root, person).is_none(),
+            "Person glow word 鈴木 must still be hidden by hidden Person(鈴木さん)"
+        );
+    }
 }

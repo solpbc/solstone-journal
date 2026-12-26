@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use solstone_core_entity::{
     EncoderIdentity, EntityResolutionEntity, EntityResolutionError, EntityResolutionOutcome,
-    JournalEntity, VoiceprintItem, VoiceprintKey, load_all_journal_entities,
-    load_entity_voiceprints_file, record_entity_resolution_from_name_evidence,
+    JournalEntity, PoliteCandidateMeta, VoiceprintItem, VoiceprintKey, load_all_journal_entities,
+    load_entity_voiceprints_file, record_entity_resolution_from_name_evidence_with_polite_meta,
     save_voiceprints_batch,
 };
 use solstone_core_journal_io::{
@@ -22,7 +22,8 @@ use solstone_core_speaker_id::embeddings::load_embeddings_file;
 use thiserror::Error;
 
 use crate::admission::{
-    admissible_person_pool, admissible_resolution_entities, saved_choice_excluded_by_admission,
+    admissible_person_pool, admissible_polite_meta, admissible_resolution_entities,
+    saved_choice_excluded_by_admission,
 };
 use crate::evidence::load_segment_speakers_with_gaps;
 use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
@@ -162,6 +163,12 @@ pub fn bootstrap_voiceprints(
         .collect::<Vec<_>>();
     let pool = admissible_person_pool(&unblocked);
     let resolution_entities = admissible_resolution_entities(&pool);
+    let polite_meta = admissible_polite_meta(&pool);
+    let owner_names = solstone_core_entity::journal_identity_names(&request.journal_root);
+    let polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &entities,
+        owner_names.iter().map(String::as_str),
+    );
     let scope = json!({"kind": "journal"});
     let mut existing_keys = HashMap::<String, HashSet<VoiceprintKey>>::new();
     let mut batches = BTreeMap::<String, Vec<VoiceprintItem>>::new();
@@ -187,10 +194,13 @@ pub fn bootstrap_voiceprints(
             }
             continue;
         }
-        let resolution = record_entity_resolution_from_name_evidence(
+        let resolution = record_entity_resolution_from_name_evidence_with_polite_meta(
             &request.journal_root,
             speaker,
             &resolution_entities,
+            &polite_meta,
+            Some(&polite_guards),
+            true,
             scope.clone(),
             json!({"lane": "speaker_resolve.bootstrap", "day": segment.day, "segment_id": segment.key}),
             RESOLUTION_FUZZY_THRESHOLD,
@@ -330,6 +340,12 @@ pub fn seed_from_imports(
         .collect::<Vec<_>>();
     let pool = admissible_person_pool(&unblocked);
     let resolution_entities = admissible_resolution_entities(&pool);
+    let polite_meta = admissible_polite_meta(&pool);
+    let owner_names = solstone_core_entity::journal_identity_names(&request.journal_root);
+    let polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &entities,
+        owner_names.iter().map(String::as_str),
+    );
     let scope = json!({"kind": "journal"});
     let mut speaker_entity_cache = HashMap::<String, Option<(String, String)>>::new();
     let mut existing_keys = HashMap::<String, HashSet<VoiceprintKey>>::new();
@@ -398,15 +414,19 @@ pub fn seed_from_imports(
                     )? {
                         None
                     } else {
-                        let resolution = record_entity_resolution_from_name_evidence(
-                            &request.journal_root,
-                            speaker_name,
-                            &resolution_entities,
-                            scope.clone(),
-                            json!({"lane": "apps.speakers.seed_from_imports", "day": segment.day, "segment_id": segment.key, "field": "speaker"}),
-                            RESOLUTION_FUZZY_THRESHOLD,
-                            false,
-                        )?;
+                        let resolution =
+                            record_entity_resolution_from_name_evidence_with_polite_meta(
+                                &request.journal_root,
+                                speaker_name,
+                                &resolution_entities,
+                                &polite_meta,
+                                Some(&polite_guards),
+                                true,
+                                scope.clone(),
+                                json!({"lane": "apps.speakers.seed_from_imports", "day": segment.day, "segment_id": segment.key, "field": "speaker"}),
+                                RESOLUTION_FUZZY_THRESHOLD,
+                                false,
+                            )?;
                         (resolution.outcome == EntityResolutionOutcome::Resolved)
                             .then(|| {
                                 resolution
@@ -544,7 +564,28 @@ pub fn merge_names(
         .iter()
         .map(JournalEntity::resolution_entity)
         .collect::<Vec<_>>();
-    let alias = resolve_merge_name(journal_root, alias_name, &resolution_entities, "alias")?;
+    let polite_meta = entities
+        .iter()
+        .map(|entity| PoliteCandidateMeta {
+            is_person: entity
+                .entity_type()
+                .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person")),
+            is_principal: entity.is_principal(),
+        })
+        .collect::<Vec<_>>();
+    let owner_names = solstone_core_entity::journal_identity_names(journal_root);
+    let polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &entities,
+        owner_names.iter().map(String::as_str),
+    );
+    let alias = resolve_merge_name(
+        journal_root,
+        alias_name,
+        &resolution_entities,
+        &polite_meta,
+        &polite_guards,
+        "alias",
+    )?;
     let alias_id = match alias.outcome {
         EntityResolutionOutcome::Ambiguous => return Ok(ambiguous("alias", alias)),
         EntityResolutionOutcome::NoMatch => return Ok(MergeNamesOutcome::AliasNotFound),
@@ -554,6 +595,8 @@ pub fn merge_names(
         journal_root,
         canonical_name,
         &resolution_entities,
+        &polite_meta,
+        &polite_guards,
         "canonical",
     )?;
     let canonical_id = match canonical.outcome {
@@ -590,17 +633,24 @@ fn resolve_merge_name(
     journal_root: &Path,
     name: &str,
     entities: &[EntityResolutionEntity],
+    polite_meta: &[PoliteCandidateMeta],
+    polite_guards: &solstone_core_entity::PoliteGuards,
     field: &str,
 ) -> Result<solstone_core_entity::EntityResolution, BootstrapError> {
-    Ok(record_entity_resolution_from_name_evidence(
-        journal_root,
-        name,
-        entities,
-        json!({"kind": "journal"}),
-        json!({"lane": "speaker_resolve.bootstrap.merge_names", "field": field}),
-        RESOLUTION_FUZZY_THRESHOLD,
-        false,
-    )?)
+    Ok(
+        record_entity_resolution_from_name_evidence_with_polite_meta(
+            journal_root,
+            name,
+            entities,
+            polite_meta,
+            Some(polite_guards),
+            true,
+            json!({"kind": "journal"}),
+            json!({"lane": "speaker_resolve.bootstrap.merge_names", "field": field}),
+            RESOLUTION_FUZZY_THRESHOLD,
+            false,
+        )?,
+    )
 }
 
 fn ambiguous(
@@ -869,6 +919,41 @@ mod tests {
                 ("20260101", SegmentLayout::Named, "beta", "100000_300",),
                 ("20260102", SegmentLayout::Named, "zeta", "090000_300_b",),
             ]
+        );
+    }
+
+    #[test]
+    fn merge_names_enforces_polite_person_guards_and_blocks_cross_type_fuzzy() {
+        let root = tempfile::tempdir().unwrap();
+        for (id, value) in [
+            (
+                "alice_smith_co",
+                json!({"id":"alice_smith_co","name":"Alice Smith","type":"Company"}),
+            ),
+            (
+                "tanaka",
+                json!({"id":"tanaka","name":"田中","type":"Person"}),
+            ),
+            (
+                "suzuki",
+                json!({"id":"suzuki","name":"鈴木","type":"Person"}),
+            ),
+        ] {
+            solstone_core_entity::save_entity_identity(root.path(), id, &value, None).unwrap();
+        }
+
+        // Cross-type 4+ char polite fuzzy ("Alice Smith님" vs Company("Alice Smith")) must not match or create ambiguity.
+        assert_eq!(
+            merge_names(root.path(), "Alice Smith님", "鈴木").unwrap(),
+            MergeNamesOutcome::AliasNotFound
+        );
+        // Valid Person polite alias resolves to Person("田中").
+        assert_eq!(
+            merge_names(root.path(), "田中さん", "鈴木").unwrap(),
+            MergeNamesOutcome::Ready {
+                alias_entity_id: "tanaka".to_owned(),
+                canonical_entity_id: "suzuki".to_owned(),
+            }
         );
     }
 }

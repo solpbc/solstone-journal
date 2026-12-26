@@ -277,6 +277,130 @@ fn string_list_field(value: &Value, field: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// Whether a stored or detected entity `"type"` denotes a `Person`, treating
+/// absent or blank legacy `"type"` values as `Person` consistently across
+/// polite guards, hide/exclusion sets, and [`solstone_core_entity_matching::PoliteCandidateMeta`].
+pub fn entity_type_is_person(entity_type: Option<&str>) -> bool {
+    entity_type.is_none_or(|t| {
+        let trimmed = t.trim();
+        trimmed.is_empty() || trimmed.eq_ignore_ascii_case("Person")
+    })
+}
+
+fn record_entity_value_into_polite_guards(
+    guards: &mut solstone_core_entity_matching::PoliteGuards,
+    value: &Value,
+) {
+    if !entity_type_is_person(value.get("type").and_then(Value::as_str)) {
+        return;
+    }
+    let name = value
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let aka = value
+        .get("aka")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str);
+    if value.get("blocked").is_some_and(value_is_truthy) {
+        guards.record_blocked_person_forms(std::iter::once(name).chain(aka));
+    } else if !name.is_empty() && !is_placeholder_name(name) {
+        guards.record_person_forms(
+            super::lifecycle::identity_is_principal(value),
+            std::iter::once(name).chain(aka),
+        );
+    }
+}
+
+fn record_owner_names_into_polite_guards<'a, I>(
+    guards: &mut solstone_core_entity_matching::PoliteGuards,
+    owner_names: I,
+) where
+    I: IntoIterator<Item = &'a str>,
+{
+    guards.record_person_forms(
+        true,
+        owner_names.into_iter().map(str::trim).filter(|name| {
+            !name.is_empty() && !is_placeholder_name(name) && !is_non_entity_person_label(name)
+        }),
+    );
+}
+
+/// Build whole-journal Layer A [`solstone_core_entity_matching::PoliteGuards`]
+/// from `entities` plus configured owner names.
+///
+/// Live `Person` entities (including legacy records whose `type` is missing or
+/// empty) populate `conflicting_titles` and either `principal_polite_bases` or
+/// `other_person_guard_bases`. Blocked `Person` entities still populate
+/// `conflicting_titles` so a blocked titled person alongside a live colleague
+/// carrying a different title never hides or matches polite variants. Configured
+/// owner names populate `principal_polite_bases` even before a principal entity
+/// exists on disk.
+pub fn polite_guards_from_entities<'a, I>(
+    entities: &[JournalEntity],
+    owner_names: I,
+) -> solstone_core_entity_matching::PoliteGuards
+where
+    I: IntoIterator<Item = &'a str>,
+{
+    let mut guards = solstone_core_entity_matching::PoliteGuards::new();
+    for entity in entities {
+        record_entity_value_into_polite_guards(&mut guards, &entity.value);
+    }
+    record_owner_names_into_polite_guards(&mut guards, owner_names);
+    guards
+}
+
+/// Build whole-journal Layer A [`solstone_core_entity_matching::PoliteGuards`]
+/// from a preloaded map of [`super::IdentitySnapshot`] records plus configured
+/// owner names.
+pub fn polite_guards_from_identities<'a, I>(
+    identities: &std::collections::HashMap<String, super::IdentitySnapshot>,
+    owner_names: I,
+) -> solstone_core_entity_matching::PoliteGuards
+where
+    I: IntoIterator<Item = &'a str>,
+{
+    let mut guards = solstone_core_entity_matching::PoliteGuards::new();
+    for identity in identities.values() {
+        record_entity_value_into_polite_guards(&mut guards, identity.value());
+    }
+    record_owner_names_into_polite_guards(&mut guards, owner_names);
+    guards
+}
+
+/// Build whole-journal Layer A [`solstone_core_entity_matching::PoliteGuards`]
+/// from [`ResolvedEntityIdentities`] plus configured owner names.
+pub fn polite_guards_from_resolved<'a, I>(
+    resolved: &ResolvedEntityIdentities,
+    owner_names: I,
+) -> solstone_core_entity_matching::PoliteGuards
+where
+    I: IntoIterator<Item = &'a str>,
+{
+    let mut guards = solstone_core_entity_matching::PoliteGuards::new();
+    for (_, value) in resolved.values() {
+        record_entity_value_into_polite_guards(&mut guards, value);
+    }
+    record_owner_names_into_polite_guards(&mut guards, owner_names);
+    guards
+}
+
+/// Load whole-journal Layer A [`solstone_core_entity_matching::PoliteGuards`]
+/// from `entities/` and `config/journal.json`.
+pub fn load_journal_polite_guards(
+    journal_root: &Path,
+) -> Result<solstone_core_entity_matching::PoliteGuards, EntityStoreError> {
+    let entities = load_all_journal_entities(journal_root)?;
+    let owner_names = super::create::journal_identity_names(journal_root);
+    Ok(polite_guards_from_entities(
+        &entities,
+        owner_names.iter().map(String::as_str),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::disallowed_methods)]

@@ -37,18 +37,17 @@ fn review_days(day: &str) -> Vec<String> {
 }
 
 /// Whether `name` is, as written, the name of a known entity other than the
-/// owner: the confident tiers only (name or alias, ignoring case, email, id).
+/// owner: the confident tiers only (name or alias, ignoring case, email, id,
+/// guarded polite honorifics using whole-journal `PoliteGuards`).
 fn names_known_other(
     name: &str,
     candidates: &[solstone_core_entity_matching::EntityNameCandidate],
+    known_matcher: &solstone_core_entity_matching::ConfidentMatcher,
     owner: &crate::JournalOwner,
 ) -> bool {
-    solstone_core_entity_matching::find_matching_entity(name, candidates, 90.0).is_some_and(
-        |matched| {
-            matched.tier.is_high_confidence()
-                && candidates[matched.candidate_index].id.as_deref() != owner.id.as_deref()
-        },
-    )
+    known_matcher
+        .find(name)
+        .is_some_and(|index| candidates[index].id.as_deref() != owner.id.as_deref())
 }
 
 fn threshold(entity_type: &str) -> usize {
@@ -81,6 +80,9 @@ struct ReviewInputs {
     types: BTreeMap<String, String>,
     /// How many window days each pair name was seen, for ranking.
     name_days: BTreeMap<String, usize>,
+    /// Resolved proposal slug per normalized hint endpoint name (omitted for
+    /// unpromoted candidates whose raw slug is occupied by a distinct entity).
+    hint_slugs: BTreeMap<String, String>,
 }
 
 fn pair_key(left: &str, right: &str) -> BTreeSet<String> {
@@ -88,6 +90,25 @@ fn pair_key(left: &str, right: &str) -> BTreeSet<String> {
         solstone_core_entity_matching::entity_slug(left),
         solstone_core_entity_matching::entity_slug(right),
     ])
+}
+
+fn name_pair_key(left: &str, right: &str) -> BTreeSet<String> {
+    BTreeSet::from([
+        solstone_core_entity_matching::normalize_resolution_query(left),
+        solstone_core_entity_matching::normalize_resolution_query(right),
+    ])
+}
+
+fn row_name_pair_key(row: &Value) -> Option<BTreeSet<String>> {
+    let source = row["source"]
+        .as_str()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())?;
+    let target = row["target"]
+        .as_str()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())?;
+    Some(name_pair_key(source, target))
 }
 
 /// A suggestion row's source and target ids, from its names when it has none.
@@ -130,11 +151,28 @@ type PairRank = (
 /// pair whose names were seen on more days.
 fn pair_rank(inputs: &ReviewInputs, (left, right): &(String, String)) -> PairRank {
     let key = pair_key(left, right);
-    let touches = inputs
-        .eligible
-        .iter()
-        .any(|item| item["slug"].as_str().is_some_and(|slug| key.contains(slug)));
-    let proposed = inputs.prior.iter().any(|row| row_pair_key(row) == key);
+    let resolved_key = inputs
+        .hint_slugs
+        .get(&solstone_core_entity_matching::normalize_resolution_query(
+            left,
+        ))
+        .zip(
+            inputs
+                .hint_slugs
+                .get(&solstone_core_entity_matching::normalize_resolution_query(
+                    right,
+                )),
+        )
+        .map(|(l, r)| BTreeSet::from([l.clone(), r.clone()]));
+    let touches = inputs.eligible.iter().any(|item| {
+        item["slug"].as_str().is_some_and(|slug| {
+            key.contains(slug) || resolved_key.as_ref().is_some_and(|k| k.contains(slug))
+        })
+    });
+    let proposed = inputs.prior.iter().any(|row| {
+        let rk = row_pair_key(row);
+        rk == key || resolved_key.as_ref().is_some_and(|k| *k == rk)
+    });
     let days = inputs.name_days.get(left).copied().unwrap_or_default()
         + inputs.name_days.get(right).copied().unwrap_or_default();
     (
@@ -173,12 +211,37 @@ fn bound(inputs: &mut ReviewInputs) {
 }
 
 fn keep_prior_for_pairs(inputs: &mut ReviewInputs) {
-    let live = inputs
+    let live_hint_keys = inputs
         .hints
         .iter()
-        .map(|(left, right)| pair_key(left, right))
+        .flat_map(|(left, right)| [left, right])
+        .map(|name| solstone_core_entity_matching::normalize_resolution_query(name))
         .collect::<BTreeSet<_>>();
-    inputs.prior.retain(|row| live.contains(&row_pair_key(row)));
+    inputs
+        .hint_slugs
+        .retain(|key, _| live_hint_keys.contains(key));
+    let live_names = inputs
+        .hints
+        .iter()
+        .map(|(left, right)| name_pair_key(left, right))
+        .collect::<BTreeSet<_>>();
+    let live_resolved_slugs = inputs
+        .hints
+        .iter()
+        .filter_map(|(left, right)| {
+            let l = inputs.hint_slugs.get(
+                &solstone_core_entity_matching::normalize_resolution_query(left),
+            )?;
+            let r = inputs.hint_slugs.get(
+                &solstone_core_entity_matching::normalize_resolution_query(right),
+            )?;
+            Some(BTreeSet::from([l.clone(), r.clone()]))
+        })
+        .collect::<BTreeSet<_>>();
+    inputs.prior.retain(|row| {
+        live_resolved_slugs.contains(&row_pair_key(row))
+            || row_name_pair_key(row).is_some_and(|key| live_names.contains(&key))
+    });
 }
 
 /// The input budget at the floor window, less the talent's own text.
@@ -243,6 +306,9 @@ pub(super) const FORM_WORDS: [&str; 10] = [
 /// apart, so the pair is not asked: a wrong merge is worse than a missed one.
 /// A name that adds only a corporate suffix or a leading article is still asked.
 pub(super) fn narrows(left: &str, right: &str) -> bool {
+    if solstone_core_entity_matching::polite_names_match(left, right) {
+        return false;
+    }
     let words = |name: &str| {
         solstone_core_entity_matching::entity_slug(name)
             .split('_')
@@ -299,8 +365,512 @@ fn dominant_type(type_days: &BTreeMap<String, BTreeSet<String>>) -> Option<(&str
 /// empty, so it never collides with another candidate's bucket.
 const OWNER_BUCKET: &str = "";
 
+fn known_covers_candidate(
+    name: &str,
+    entity_type: &str,
+    known: &[solstone_core_facets::ScopedFacetEntity],
+    candidates: &[solstone_core_entity_matching::EntityNameCandidate],
+    owner: &crate::JournalOwner,
+    polite_guards: &solstone_core_entity_matching::PoliteGuards,
+) -> bool {
+    if name.is_empty() {
+        return false;
+    }
+    let norm = solstone_core_entity_matching::normalize_resolution_query(name);
+    let slug = solstone_core_entity_matching::entity_slug(name);
+
+    // 1. Non-polite high-confidence tiers (Tier 1 Exact, Tier 2 CaseInsensitive,
+    //    Tier 3 Email, Tier 4 Slug) in exact `ConfidentMatcher` priority order.
+    //    Evaluated independently of Layer A polite matching so a rejected polite
+    //    match (e.g., Person("Aliceさん") against Company("Alice")) can never
+    //    shadow a valid Tier 4 slug match (e.g., Company { id: "alice",
+    //    name: "A.L.I.C.E." }).
+    let exact_case_matches = candidates
+        .iter()
+        .filter(|candidate| {
+            if candidate.name.is_empty() {
+                return false;
+            }
+            candidate.name == name
+                || candidate
+                    .id
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                    .is_some_and(|id| id == name)
+                || candidate
+                    .aka
+                    .iter()
+                    .any(|aka| !aka.is_empty() && aka == name)
+        })
+        .count();
+    if exact_case_matches > 0 {
+        return exact_case_matches == 1;
+    }
+
+    let lower_matches = candidates
+        .iter()
+        .filter(|candidate| {
+            if candidate.name.is_empty() {
+                return false;
+            }
+            let id_matches_norm = candidate
+                .id
+                .as_deref()
+                .filter(|id| !id.is_empty())
+                .is_some_and(|id| {
+                    solstone_core_entity_matching::normalize_resolution_query(id) == norm
+                });
+            id_matches_norm
+                || solstone_core_entity_matching::normalize_resolution_query(&candidate.name)
+                    == norm
+                || candidate.aka.iter().any(|aka| {
+                    !aka.is_empty()
+                        && solstone_core_entity_matching::normalize_resolution_query(aka) == norm
+                })
+        })
+        .count();
+    if lower_matches > 0 {
+        return lower_matches == 1;
+    }
+
+    if name.contains('@') {
+        let email_matches = candidates
+            .iter()
+            .filter(|candidate| {
+                !candidate.name.is_empty()
+                    && candidate.emails.iter().any(|e| {
+                        !e.is_empty()
+                            && solstone_core_entity_matching::normalize_resolution_query(e) == norm
+                    })
+            })
+            .count();
+        if email_matches > 0 {
+            return email_matches == 1;
+        }
+    }
+
+    if !slug.is_empty() {
+        let slug_matches = known
+            .iter()
+            .zip(candidates.iter())
+            .filter(|(known_entity, candidate)| {
+                if candidate.name.is_empty() {
+                    return false;
+                }
+                let id_matches = match candidate.id.as_deref().filter(|id| !id.is_empty()) {
+                    Some(id) => id == slug,
+                    None => solstone_core_entity_matching::entity_slug(&candidate.name) == slug,
+                };
+                if !id_matches {
+                    return false;
+                }
+                let entity = solstone_core_entity::JournalEntity {
+                    id: known_entity.entity_id.clone(),
+                    value: known_entity.identity.clone(),
+                };
+                !entity_is_transliteration_collision_for_slug(&entity, name, &slug)
+            })
+            .count();
+        if slug_matches > 0 {
+            return slug_matches == 1;
+        }
+    }
+
+    // 2. Layer A polite match: Person-only, unconflicted base, and principal-guarded.
+    if !entity_type.eq_ignore_ascii_case("Person") {
+        return false;
+    }
+    let base = solstone_core_entity_matching::polite_base_normalized(&norm);
+    if base.is_empty()
+        || polite_guards.conflicting_titles.conflicts_with_base(base)
+        || polite_guards.is_blocked_principal_base(base)
+    {
+        return false;
+    }
+    let polite_matches = known
+        .iter()
+        .zip(candidates.iter())
+        .filter(|(known_entity, candidate)| {
+            let saved_type = known_entity
+                .identity
+                .get("type")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim();
+            if !(saved_type.is_empty() || saved_type.eq_ignore_ascii_case("Person")) {
+                return false;
+            }
+            let is_principal = known_entity
+                .identity
+                .get("is_principal")
+                .and_then(Value::as_bool)
+                == Some(true);
+            if !polite_guards.allows_polite_base(true, is_principal, base)
+                || (is_principal && owner.actor(name) != crate::NamedActor::Owner)
+            {
+                return false;
+            }
+            std::iter::once(candidate.name.as_str())
+                .chain(candidate.aka.iter().map(String::as_str))
+                .any(|form| {
+                    let form_norm = solstone_core_entity_matching::normalize_resolution_query(form);
+                    solstone_core_entity_matching::polite_base_normalized(&form_norm) == base
+                })
+        })
+        .count();
+    polite_matches == 1
+}
+
+fn alnum_filter_key(value: &str) -> String {
+    solstone_core_entity_matching::name_filter_key(value)
+        .chars()
+        .filter(|ch| ch.is_alphanumeric())
+        .collect()
+}
+
+fn same_written_identity_name(a: &str, b: &str) -> bool {
+    let fa = alnum_filter_key(a);
+    let fb = alnum_filter_key(b);
+    !fa.is_empty() && fa == fb
+}
+
+fn entity_answers_to_written_name(
+    entity: &solstone_core_entity::JournalEntity,
+    candidate_name: &str,
+) -> bool {
+    let primary = entity
+        .value
+        .get("name")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|name| !name.is_empty());
+    let Some(primary) = primary else {
+        return true;
+    };
+    if same_written_identity_name(primary, candidate_name) {
+        return true;
+    }
+    entity
+        .value
+        .get("aka")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .any(|alias| same_written_identity_name(alias, candidate_name))
+}
+
+/// Whether `entity` holds `slug` via a genuine transliteration collision with
+/// `candidate_name` (such as `杉本` vs `山本`, `김윤아` vs `김유나`), rather
+/// than being a renamed entity (`entities/jane` -> `"Jane Doe"`), an accented
+/// or punctuated spelling (`"José"`/`"Jose"`, ``"`make ci`"``/`"make ci"`), or
+/// an alias match.
+fn entity_is_transliteration_collision_for_slug(
+    entity: &solstone_core_entity::JournalEntity,
+    candidate_name: &str,
+    slug: &str,
+) -> bool {
+    if slug.is_empty() || entity.id != slug {
+        return false;
+    }
+    let Some(primary) = entity
+        .value
+        .get("name")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+    else {
+        return false;
+    };
+    solstone_core_entity_matching::entity_slug(primary) == slug
+        && !entity_answers_to_written_name(entity, candidate_name)
+}
+
+fn saved_polite_guards<'a, I>(
+    entities: &[solstone_core_entity::JournalEntity],
+    owner_names: I,
+) -> solstone_core_entity_matching::PoliteGuards
+where
+    I: IntoIterator<Item = &'a str>,
+{
+    solstone_core_entity::polite_guards_from_entities(entities, owner_names)
+}
+
+/// Resolve an endpoint name to an existing unblocked journal entity ID, using
+/// exact `name`/`aka`, non-colliding `id == slug` (preserving accents,
+/// punctuation, and renames while rejecting transliteration collisions like
+/// `杉本` vs `山本`), and unique unconflicted Layer A polite matches for
+/// `Person` endpoints. When `entity_type` is present and non-empty, every
+/// branch restricts candidates to type-compatible entities (stored type absent,
+/// empty, or matching `entity_type` case-insensitively).
+fn resolve_saved_endpoint_id(
+    name: &str,
+    entity_type: Option<&str>,
+    live_entities: &[solstone_core_entity::JournalEntity],
+    polite_guards: &solstone_core_entity_matching::PoliteGuards,
+) -> Option<String> {
+    let norm = solstone_core_entity_matching::normalize_resolution_query(name);
+    if norm.is_empty() {
+        return None;
+    }
+    let slug = solstone_core_entity_matching::entity_slug(name);
+    let expected_type = entity_type.map(str::trim).filter(|t| !t.is_empty());
+    let type_matches = |entity: &solstone_core_entity::JournalEntity| -> bool {
+        let Some(expected) = expected_type else {
+            return true;
+        };
+        entity.entity_type().is_none_or(|stored| {
+            let stored = stored.trim();
+            stored.is_empty() || stored.eq_ignore_ascii_case(expected)
+        })
+    };
+    let mut exact_name: Vec<&str> = live_entities
+        .iter()
+        .filter(|entity| !entity.is_blocked() && type_matches(entity))
+        .filter(|entity| {
+            entity
+                .value
+                .get("name")
+                .and_then(Value::as_str)
+                .is_some_and(|stored| {
+                    solstone_core_entity_matching::normalize_resolution_query(stored) == norm
+                })
+        })
+        .map(|entity| entity.id.as_str())
+        .collect();
+    exact_name.sort();
+    exact_name.dedup();
+    if exact_name.len() == 1 {
+        return Some(exact_name[0].to_owned());
+    }
+    if exact_name.len() > 1 {
+        return exact_name
+            .iter()
+            .find(|&&id| id == slug)
+            .map(|&id| id.to_owned());
+    }
+    let mut exact_aka: Vec<&str> = live_entities
+        .iter()
+        .filter(|entity| !entity.is_blocked() && type_matches(entity))
+        .filter(|entity| {
+            entity
+                .value
+                .get("aka")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .any(|alias| {
+                    solstone_core_entity_matching::normalize_resolution_query(alias) == norm
+                })
+        })
+        .map(|entity| entity.id.as_str())
+        .collect();
+    exact_aka.sort();
+    exact_aka.dedup();
+    if exact_aka.len() == 1 {
+        return Some(exact_aka[0].to_owned());
+    }
+    if exact_aka.len() > 1 {
+        return exact_aka
+            .iter()
+            .find(|&&id| id == slug)
+            .map(|&id| id.to_owned());
+    }
+    if !slug.is_empty()
+        && let Some(entity) = live_entities.iter().find(|entity| {
+            !entity.is_blocked()
+                && type_matches(entity)
+                && entity.id == slug
+                && !entity_is_transliteration_collision_for_slug(entity, name, &slug)
+        })
+    {
+        return Some(entity.id.clone());
+    }
+    let allows_person = expected_type.is_none_or(|t| t.eq_ignore_ascii_case("person"));
+    if allows_person {
+        let base = solstone_core_entity_matching::polite_base_normalized(&norm);
+        if !base.is_empty()
+            && !polite_guards.conflicting_titles.conflicts_with_base(base)
+            && !polite_guards.is_blocked_principal_base(base)
+        {
+            let mut polite_matches: Vec<&str> = live_entities
+                .iter()
+                .filter(|entity| {
+                    !entity.is_blocked()
+                        && !entity.is_principal()
+                        && entity.entity_type().is_none_or(|t| {
+                            let trimmed = t.trim();
+                            trimmed.is_empty() || trimmed.eq_ignore_ascii_case("person")
+                        })
+                })
+                .filter(|entity| {
+                    entity
+                        .value
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .into_iter()
+                        .chain(
+                            entity
+                                .value
+                                .get("aka")
+                                .and_then(Value::as_array)
+                                .into_iter()
+                                .flatten()
+                                .filter_map(Value::as_str),
+                        )
+                        .any(|form| {
+                            let form_norm =
+                                solstone_core_entity_matching::normalize_resolution_query(form);
+                            solstone_core_entity_matching::polite_base_normalized(&form_norm)
+                                == base
+                        })
+                })
+                .map(|entity| entity.id.as_str())
+                .collect();
+            polite_matches.sort();
+            polite_matches.dedup();
+            if polite_matches.len() == 1 {
+                return Some(polite_matches[0].to_owned());
+            }
+        }
+    }
+    None
+}
+
+fn normalized_hint_types(types: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+    let mut normalized = BTreeMap::new();
+    for (name, entity_type) in types {
+        let key = solstone_core_entity_matching::normalize_resolution_query(name);
+        if !key.is_empty() {
+            normalized.entry(key).or_insert_with(|| entity_type.clone());
+        }
+    }
+    normalized
+}
+
+fn lookup_hint_type<'a>(
+    types: &'a BTreeMap<String, String>,
+    norm_types: &'a BTreeMap<String, String>,
+    name: &str,
+) -> Option<&'a str> {
+    types.get(name).map(String::as_str).or_else(|| {
+        let key = solstone_core_entity_matching::normalize_resolution_query(name);
+        norm_types.get(&key).map(String::as_str)
+    })
+}
+
+/// Resolve a merge-proposal endpoint name to its actual journal entity ID so
+/// same-slug distinct people (`杉本` at `shan_ben`, `山本` at `shan_ben_2`)
+/// never collapse onto raw `entity_slug`, and polite references (`田中さん`)
+/// resolve to their saved `Person` ID (`tian_zhong`). Returns `None` when the
+/// raw slug is already occupied by a different (or blocked) entity.
+fn resolve_merge_entity_id(
+    name: &str,
+    entity_type: Option<&str>,
+    promoted_ids: &BTreeMap<String, String>,
+    live_entities: &[solstone_core_entity::JournalEntity],
+    polite_guards: &solstone_core_entity_matching::PoliteGuards,
+) -> Option<String> {
+    let norm = solstone_core_entity_matching::normalize_resolution_query(name);
+    if norm.is_empty() {
+        return None;
+    }
+    if let Some(id) = promoted_ids.get(&norm) {
+        return Some(id.clone());
+    }
+    if let Some(id) = resolve_saved_endpoint_id(name, entity_type, live_entities, polite_guards) {
+        return Some(id);
+    }
+    let slug = solstone_core_entity_matching::entity_slug(name);
+    if slug.is_empty() {
+        return None;
+    }
+    // Any existing entity (including a blocked one) holding `slug` still
+    // occupies `entities/<slug>` in the identity map and cannot be targeted by
+    // a different same-slug person.
+    let occupied_by_other = promoted_ids.values().any(|id| id == &slug)
+        || live_entities.iter().any(|entity| entity.id == slug);
+    if occupied_by_other { None } else { Some(slug) }
+}
+
+fn is_person_type_conflict(candidate_type: &str, stored_type: Option<&str>) -> bool {
+    let candidate = candidate_type.trim();
+    let Some(stored) = stored_type.map(str::trim).filter(|t| !t.is_empty()) else {
+        return false;
+    };
+    if candidate.is_empty() {
+        return false;
+    }
+    candidate.eq_ignore_ascii_case("Person") != stored.eq_ignore_ascii_case("Person")
+}
+
+/// Entity IDs that must be reserved away from `canonical_name` when promoting:
+/// 1. Any ID already claimed earlier in this batch (`batch_reserved_ids`).
+/// 2. Any existing entity ID whose stored `type` conflicts with `candidate_type`
+///    on the `Person` vs non-`Person` boundary (so promoting `Person("田中")` in
+///    `work` never attaches or targets cross-facet `Company("田中")` in `home`).
+/// 3. Any existing entity ID whose exact normalized `name` matches a *different*
+///    candidate in this batch (`batch_canonical_keys`), for order-independent
+///    same-slug promotion.
+/// 4. Any existing entity ID (active or blocked, in any facet) that holds this
+///    candidate's raw `entity_slug` via a genuine transliteration collision
+///    (such as `home` `杉本` at `entities/shan_ben` when `work` promotes `山本`),
+///    while leaving accented/punctuated spellings (`José`/`Jose`, `` `make ci` ``)
+///    and renamed entities (`entities/jane` -> `"Jane Doe"`) bound to their
+///    existing ID so blocked-entity refusals and reactivation remain intact.
+fn reserved_ids_for_promotion(
+    canonical_name: &str,
+    canonical_key: &str,
+    candidate_type: &str,
+    batch_reserved_ids: &BTreeSet<String>,
+    batch_canonical_keys: &BTreeSet<String>,
+    existing_entities: &[solstone_core_entity::JournalEntity],
+) -> BTreeSet<String> {
+    let mut effective_reserved = batch_reserved_ids.clone();
+    let slug = solstone_core_entity_matching::entity_slug(canonical_name);
+    for entity in existing_entities {
+        if is_person_type_conflict(candidate_type, entity.entity_type()) {
+            effective_reserved.insert(entity.id.clone());
+            continue;
+        }
+        if let Some(stored) = entity.value.get("name").and_then(Value::as_str) {
+            let owner_key = solstone_core_entity_matching::normalize_resolution_query(stored);
+            if batch_canonical_keys.contains(&owner_key)
+                && owner_key != canonical_key
+                && !same_written_identity_name(stored, canonical_name)
+            {
+                effective_reserved.insert(entity.id.clone());
+                continue;
+            }
+        }
+        if entity_is_transliteration_collision_for_slug(entity, canonical_name, &slug) {
+            effective_reserved.insert(entity.id.clone());
+        }
+    }
+    effective_reserved
+}
+
+struct WindowRow {
+    day: String,
+    name: String,
+    entity_type: String,
+    description: String,
+    slug: String,
+    normalized: String,
+    is_owner: bool,
+}
+
 fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewInputs, String> {
-    let owner = crate::JournalOwner::load(journal)?;
+    // Load saved entities once so `JournalOwner`, `names_known_other`, Layer A
+    // polite bucketing, and Layer B/polite merge hints all share whole-journal
+    // `PoliteGuards` (including cross-facet conflicting role titles and
+    // configured unpromoted owner names).
+    let all_entities = solstone_core_entity::load_all_journal_entities(journal)
+        .map_err(|error| error.to_string())?;
+    let owner = crate::JournalOwner::from_entities(journal, &all_entities);
+    let mut polite_guards =
+        saved_polite_guards(&all_entities, owner.forms.iter().map(String::as_str));
     let mut buckets: BTreeMap<String, CandidateBucket> = BTreeMap::new();
     // Detached and blocked entities are matched too, as suggest and the
     // observer match them: a name the owner removed is known, not new, and
@@ -339,11 +909,29 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             },
         )
         .collect::<Vec<_>>();
+    let candidate_polite_meta = known
+        .iter()
+        .map(
+            |entity| solstone_core_entity_matching::PoliteCandidateMeta {
+                is_person: solstone_core_entity::entity_type_is_person(
+                    entity.identity.get("type").and_then(Value::as_str),
+                ),
+                is_principal: entity.identity.get("is_principal").and_then(Value::as_bool)
+                    == Some(true),
+            },
+        )
+        .collect::<Vec<_>>();
+    let known_confident_matcher =
+        solstone_core_entity_matching::ConfidentMatcher::with_explicit_polite_guards(
+            &candidates,
+            &candidate_polite_meta,
+            polite_guards.clone(),
+        );
     // A name the owner hid here, or that a hidden entity linked here
     // matches, is never promoted behind the owner's back.
     let hides = solstone_core_entity::hidden_names::facet_hidden_keys(journal, facet)
         .map_err(|error| error.to_string())?;
-    let mut names = BTreeSet::new();
+    let mut window_rows = Vec::new();
     for review_day in review_days(day) {
         for entity in solstone_core_facets::read_detected_entities(journal, facet, &review_day)
             .map_err(|error| error.to_string())?
@@ -367,13 +955,12 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             if name.is_empty() || entity_type.is_empty() || slug.is_empty() {
                 continue;
             }
+            let normalized = solstone_core_entity_matching::normalize_resolution_query(name);
             // "Speaker 2" or "Unknown" stands for someone the moment never named.
-            if solstone_core_entity::is_placeholder_query(
-                &solstone_core_entity_matching::normalize_resolution_query(name),
-            ) {
+            if solstone_core_entity::is_placeholder_query(&normalized) {
                 continue;
             }
-            if hides.is_hidden(name) {
+            if hides.is_hidden_typed(name, Some(entity_type)) {
                 continue;
             }
             // Every name the owner answers to is one person: the owner. Saving
@@ -382,26 +969,123 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             // another known person's name as written.
             let is_owner = entity_type == "Person"
                 && (owner.actor(name) == crate::NamedActor::Owner
-                    || (owner.sounds_like(name) && !names_known_other(name, &candidates, &owner)));
-            let bucket = buckets
-                .entry(if is_owner {
-                    OWNER_BUCKET.to_owned()
-                } else {
-                    slug
-                })
-                .or_default();
-            bucket.0.insert(review_day.clone());
-            bucket
-                .1
-                .entry(entity_type.to_owned())
-                .or_default()
-                .insert(review_day.clone());
-            bucket
-                .2
-                .push(serde_json::json!({"day":review_day,"name":name,"description":description}));
-            if !is_owner {
-                names.insert(name.to_owned());
+                    || (owner.sounds_like(name)
+                        && !names_known_other(
+                            name,
+                            &candidates,
+                            &known_confident_matcher,
+                            &owner,
+                        )));
+            window_rows.push(WindowRow {
+                day: review_day.clone(),
+                name: name.to_owned(),
+                entity_type: entity_type.to_owned(),
+                description: description.to_owned(),
+                slug,
+                normalized,
+                is_owner,
+            });
+        }
+    }
+    for row in &window_rows {
+        if !row.is_owner && row.entity_type == "Person" {
+            polite_guards.conflicting_titles.record_form(&row.name);
+        }
+    }
+
+    // Pre-scan non-owner rows and saved non-Person entities for Layer A polite
+    // bucketing: a written base gets a shared Person polite bucket when at
+    // least one polite-stripped Person row maps to it, no non-Person row or
+    // saved non-Person entity collides with that base, and no conflicting role
+    // titles exist for that base across the whole journal.
+    let mut polite_stripped_person_bases = BTreeSet::new();
+    let mut non_person_bases = BTreeSet::new();
+    for entity in &all_entities {
+        if entity.entity_type().is_some_and(|t| {
+            let t = t.trim();
+            !t.is_empty() && !t.eq_ignore_ascii_case("Person")
+        }) {
+            for form in entity
+                .value
+                .get("name")
+                .and_then(Value::as_str)
+                .into_iter()
+                .chain(
+                    entity
+                        .value
+                        .get("aka")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(Value::as_str),
+                )
+            {
+                let norm = solstone_core_entity_matching::normalize_resolution_query(form);
+                if !norm.is_empty() {
+                    non_person_bases.insert(norm.clone());
+                    non_person_bases.insert(
+                        solstone_core_entity_matching::polite_base_normalized(&norm).to_owned(),
+                    );
+                }
             }
+        }
+    }
+    for row in &window_rows {
+        if row.is_owner {
+            continue;
+        }
+        if row.entity_type == "Person" {
+            if let Some(base) =
+                solstone_core_entity_matching::strip_polite_honorific_normalized(&row.normalized)
+            {
+                polite_stripped_person_bases.insert(base.to_owned());
+            }
+        } else {
+            non_person_bases.insert(row.normalized.clone());
+            non_person_bases.insert(
+                solstone_core_entity_matching::polite_base_normalized(&row.normalized).to_owned(),
+            );
+        }
+    }
+    let eligible_polite_bases: BTreeSet<String> = polite_stripped_person_bases
+        .into_iter()
+        .filter(|base| {
+            !non_person_bases.contains(base)
+                && !polite_guards.conflicting_titles.conflicts_with_base(base)
+                && !polite_guards.is_blocked_principal_base(base)
+        })
+        .collect();
+
+    let mut names = BTreeSet::new();
+    let mut name_buckets: BTreeMap<String, String> = BTreeMap::new();
+    for row in &window_rows {
+        let bucket_key = if row.is_owner {
+            OWNER_BUCKET.to_owned()
+        } else if row.entity_type == "Person" {
+            let base = solstone_core_entity_matching::polite_base_normalized(&row.normalized);
+            if eligible_polite_bases.contains(base) {
+                format!("person_polite:{base}")
+            } else {
+                row.slug.clone()
+            }
+        } else {
+            row.slug.clone()
+        };
+        let bucket = buckets.entry(bucket_key.clone()).or_default();
+        bucket.0.insert(row.day.clone());
+        bucket
+            .1
+            .entry(row.entity_type.clone())
+            .or_default()
+            .insert(row.day.clone());
+        bucket.2.push(serde_json::json!({
+            "day": row.day,
+            "name": row.name,
+            "description": row.description,
+        }));
+        if !row.is_owner {
+            names.insert(row.name.clone());
+            name_buckets.insert(row.name.clone(), bucket_key);
         }
     }
     // Each pair name's days and type, read from its own bucket before the
@@ -409,9 +1093,11 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
     let mut name_days = BTreeMap::new();
     let mut types = BTreeMap::new();
     for name in &names {
-        if let Some((days, type_days, _)) =
-            buckets.get(&solstone_core_entity_matching::entity_slug(name))
-        {
+        let bucket_key = name_buckets
+            .get(name)
+            .cloned()
+            .unwrap_or_else(|| solstone_core_entity_matching::entity_slug(name));
+        if let Some((days, type_days, _)) = buckets.get(&bucket_key) {
             name_days.insert(name.clone(), days.len());
             if let Some((entity_type, _)) = dominant_type(type_days) {
                 types.insert(name.clone(), entity_type.to_owned());
@@ -419,7 +1105,7 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         }
     }
     let mut eligible = Vec::new();
-    for (slug, (days, type_days, mut contexts)) in buckets {
+    for (bucket_key, (days, type_days, mut contexts)) in buckets {
         let Some((entity_type, type_day_count)) = dominant_type(&type_days) else {
             continue;
         };
@@ -436,27 +1122,39 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
                     .to_owned(),
             )
         });
-        let latest = contexts
+        let preferred_name = contexts
             .iter()
-            .map(|context| context["day"].as_str().unwrap_or_default())
-            .max()
-            .unwrap_or_default();
-        let latest_name = contexts
-            .iter()
-            .filter(|context| context["day"].as_str() == Some(latest))
-            .map(|context| context["name"].as_str().unwrap_or_default())
-            .min_by_key(|name| format_name_key(name))
+            .map(|context| {
+                (
+                    context["name"].as_str().unwrap_or_default(),
+                    context["day"].as_str().unwrap_or_default(),
+                )
+            })
+            .min_by_key(|(name, day)| {
+                (
+                    solstone_core_entity_matching::honorific_specificity(name),
+                    std::cmp::Reverse(*day),
+                    format_name_key(name),
+                )
+            })
+            .map(|(name, _)| name)
             .unwrap_or_default();
         // The owner is saved under one name whichever of theirs the days used:
         // the principal's own, so promotion reaches the principal. Before there
-        // is one, the fullest name the days used becomes it; "you" never does.
-        let name = if slug == OWNER_BUCKET {
+        // is one, prefer a bare name over a polite-suffixed variant, then the
+        // fullest name; if only a polite variant of a configured owner form was
+        // seen, resolve to that bare owner form so principal creation succeeds.
+        let name = if bucket_key == OWNER_BUCKET {
             let fullest = contexts
                 .iter()
                 .map(|context| context["name"].as_str().unwrap_or_default())
                 .filter(|name| !crate::is_owner_self_pronoun(name))
+                .map(|name| owner.canonical_polite_form(name).unwrap_or(name))
                 .max_by_key(|name| {
                     (
+                        std::cmp::Reverse(solstone_core_entity_matching::honorific_specificity(
+                            name,
+                        )),
                         name.split_whitespace().count(),
                         name.chars().count(),
                         std::cmp::Reverse(format_name_key(name)),
@@ -468,13 +1166,18 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
                 (None, None) => continue,
             }
         } else {
-            latest_name
+            preferred_name
         };
         let name = name.to_owned();
         let slug = solstone_core_entity_matching::entity_slug(&name);
-        if solstone_core_entity_matching::find_matching_entity(&name, &candidates, 90.0)
-            .is_some_and(|matched| matched.tier.is_high_confidence())
-        {
+        if known_covers_candidate(
+            &name,
+            entity_type,
+            &known,
+            &candidates,
+            &owner,
+            &polite_guards,
+        ) {
             continue;
         }
         eligible.push(serde_json::json!({"name":name,"slug":slug,"type":entity_type,"day_count":days.len(),"contexts":contexts}));
@@ -485,15 +1188,56 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             item["type"].as_str().unwrap_or_default().to_owned(),
         )
     });
+
     let names = names.into_iter().collect::<Vec<_>>();
     let mut hints = Vec::new();
     for (index, left) in names.iter().enumerate() {
         for right in names.iter().skip(index + 1) {
             if solstone_core_entity_matching::entity_slug(left)
-                != solstone_core_entity_matching::entity_slug(right)
-                && (solstone_core_entity_matching::is_name_variant_match(left, right)
-                    || crate::possible_names::retrieval::near_spelling(left, right))
+                == solstone_core_entity_matching::entity_slug(right)
             {
+                continue;
+            }
+            if name_buckets.contains_key(left) && name_buckets.get(left) == name_buckets.get(right)
+            {
+                continue;
+            }
+            if solstone_core_entity_matching::honorific_titles_conflict(left, right) {
+                continue;
+            }
+            let left_type = types.get(left).map(String::as_str);
+            let right_type = types.get(right).map(String::as_str);
+            let both_person = left_type == Some("Person") && right_type == Some("Person");
+            let is_polite_pair = solstone_core_entity_matching::polite_names_match(left, right);
+            let polite_pair_allowed = is_polite_pair && both_person && {
+                let left_norm = solstone_core_entity_matching::normalize_resolution_query(left);
+                let base = solstone_core_entity_matching::polite_base_normalized(&left_norm);
+                !polite_guards.conflicting_titles.conflicts_with_base(base)
+                    && !polite_guards.is_blocked_principal_base(base)
+            };
+            let is_variant = if is_polite_pair {
+                polite_pair_allowed
+            } else {
+                solstone_core_entity_matching::is_name_variant_match(left, right)
+            };
+            let is_near = !(is_polite_pair && !polite_pair_allowed)
+                && !solstone_core_entity_matching::has_role_title_mismatch(left, right)
+                && crate::possible_names::retrieval::near_spelling(left, right);
+            let is_person_title_hint = both_person
+                && !is_polite_pair
+                && solstone_core_entity_matching::person_title_variant_compatible(left, right)
+                && {
+                    let left_norm = solstone_core_entity_matching::normalize_resolution_query(left);
+                    let (base, _) =
+                        solstone_core_entity_matching::person_name_base_and_title_normalized(
+                            &left_norm,
+                        );
+                    let polite_side = solstone_core_entity_matching::has_polite_honorific(left)
+                        || solstone_core_entity_matching::has_polite_honorific(right);
+                    !polite_guards.conflicting_titles.conflicts_with_base(base)
+                        && !(polite_side && polite_guards.is_blocked_principal_base(base))
+                };
+            if is_variant || is_near || is_person_title_hint {
                 let pair = if format_name_key(left) <= format_name_key(right) {
                     (left.clone(), right.clone())
                 } else {
@@ -510,13 +1254,16 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         .map_err(|error| error.to_string())?;
     let merges = solstone_core_entity::ConfirmedMerges::load(journal)?;
     let dismissed = dismissed_canonical_entity_pairs(journal, Some(facet), &merges)?;
-    let saved = solstone_core_entity::load_all_journal_entities(journal)
-        .map_err(|error| error.to_string())?
-        .into_iter()
-        .map(|entity| entity.id)
-        .collect::<BTreeSet<_>>();
     select_review_inputs(
-        eligible, hints, prior, types, name_days, &saved, &merges, &dismissed,
+        eligible,
+        hints,
+        prior,
+        types,
+        name_days,
+        &all_entities,
+        &polite_guards,
+        &merges,
+        &dismissed,
     )
 }
 
@@ -542,6 +1289,12 @@ fn dismissed_canonical_entity_pairs(
     )
 }
 
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum HintEndpoint {
+    Saved(String),
+    Candidate(String),
+}
+
 /// Choose what one review reads from what the window holds: the candidates'
 /// latest notes, and the pairs a merge could settle, within the bounds.
 #[allow(clippy::too_many_arguments)]
@@ -551,7 +1304,8 @@ fn select_review_inputs(
     mut prior: Vec<Value>,
     types: BTreeMap<String, String>,
     name_days: BTreeMap<String, usize>,
-    saved: &BTreeSet<String>,
+    saved_entities: &[solstone_core_entity::JournalEntity],
+    polite_guards: &solstone_core_entity_matching::PoliteGuards,
     merges: &solstone_core_entity::ConfirmedMerges,
     dismissed: &BTreeSet<(String, String)>,
 ) -> Result<ReviewInputs, String> {
@@ -569,49 +1323,115 @@ fn select_review_inputs(
                 .collect();
         }
     }
-    // Two spellings of one pair of names ask one question.
-    let mut asked = BTreeSet::new();
-    hints.retain(|(left, right)| asked.insert(pair_key(left, right)));
-    // A pair the owner accepted or dismissed is settled and is not asked again.
-    let settled = prior
+    // A proposal is accepted as a merge of two saved entities, so a pair is
+    // asked only when both endpoints resolve to a live saved entity or are
+    // today's canonical candidates. Deduplicate by resolved endpoint pair,
+    // preferring bare names over polite spellings when both resolve to the
+    // same saved entity, and skip any pair already settled by name or by
+    // resolved proposal slugs.
+    let candidate_names: BTreeSet<String> = eligible
         .iter()
-        .filter(|row| {
-            matches!(
-                row["status"].as_str(),
-                Some("accepted" | "dismissed" | "resolved")
-            )
-        })
-        .map(row_pair_key)
-        .collect::<BTreeSet<_>>();
-    hints.retain(|(left, right)| !settled.contains(&pair_key(left, right)));
+        .filter_map(|item| item["name"].as_str())
+        .map(solstone_core_entity_matching::normalize_resolution_query)
+        .filter(|norm| !norm.is_empty())
+        .collect();
+    let resolve_endpoint = |name: &str| -> Option<HintEndpoint> {
+        if let Some(id) = resolve_saved_endpoint_id(
+            name,
+            types.get(name).map(String::as_str),
+            saved_entities,
+            polite_guards,
+        ) {
+            return Some(HintEndpoint::Saved(id));
+        }
+        let norm = solstone_core_entity_matching::normalize_resolution_query(name);
+        candidate_names
+            .contains(&norm)
+            .then_some(HintEndpoint::Candidate(norm))
+    };
+    let proposal_slug_for = |name: &str, endpoint: &HintEndpoint| -> Option<String> {
+        match endpoint {
+            HintEndpoint::Saved(id) => Some(id.clone()),
+            HintEndpoint::Candidate(_) => {
+                let slug = solstone_core_entity_matching::entity_slug(name);
+                (!slug.is_empty() && !saved_entities.iter().any(|e| e.id == slug)).then_some(slug)
+            }
+        }
+    };
+    let mut settled_names = BTreeSet::new();
+    let mut settled_slugs = BTreeSet::new();
+    for row in prior.iter().filter(|row| {
+        matches!(
+            row["status"].as_str(),
+            Some("accepted" | "dismissed" | "resolved")
+        )
+    }) {
+        if let Some(key) = row_name_pair_key(row) {
+            settled_names.insert(key);
+        }
+        settled_slugs.insert(row_pair_key(row));
+    }
+    hints.sort_by_key(|(left, right)| {
+        (
+            solstone_core_entity_matching::honorific_specificity(left)
+                + solstone_core_entity_matching::honorific_specificity(right),
+            format_name_key(left),
+            format_name_key(right),
+        )
+    });
+    let mut asked = BTreeSet::new();
+    let mut hint_slugs = BTreeMap::new();
     let mut kept_hints = Vec::with_capacity(hints.len());
     for (left, right) in hints {
-        let left_slug = solstone_core_entity_matching::entity_slug(&left);
-        let right_slug = solstone_core_entity_matching::entity_slug(&right);
-        if saved.contains(&left_slug) && saved.contains(&right_slug) {
-            let Some(canonical) = merges.canonical_pair(&left_slug, &right_slug)? else {
+        let (Some(left_ep), Some(right_ep)) = (resolve_endpoint(&left), resolve_endpoint(&right))
+        else {
+            continue;
+        };
+        if left_ep == right_ep {
+            continue;
+        }
+        let allows_narrowing = types.get(&left).map(String::as_str) == Some("Person")
+            && types.get(&right).map(String::as_str) == Some("Person")
+            && solstone_core_entity_matching::person_title_variant_compatible(&left, &right);
+        if narrows(&left, &right) && !allows_narrowing {
+            continue;
+        }
+        if settled_names.contains(&name_pair_key(&left, &right)) {
+            continue;
+        }
+        let left_slug = proposal_slug_for(&left, &left_ep);
+        let right_slug = proposal_slug_for(&right, &right_ep);
+        if let (Some(ls), Some(rs)) = (&left_slug, &right_slug)
+            && settled_slugs.contains(&BTreeSet::from([ls.clone(), rs.clone()]))
+        {
+            continue;
+        }
+        if let (HintEndpoint::Saved(ls), HintEndpoint::Saved(rs)) = (&left_ep, &right_ep) {
+            let Some(canonical) = merges.canonical_pair(ls, rs)? else {
                 continue;
             };
             if dismissed.contains(&canonical) {
                 continue;
             }
         }
+        if !asked.insert(BTreeSet::from([left_ep, right_ep])) {
+            continue;
+        }
+        if let Some(ls) = left_slug {
+            hint_slugs.insert(
+                solstone_core_entity_matching::normalize_resolution_query(&left),
+                ls,
+            );
+        }
+        if let Some(rs) = right_slug {
+            hint_slugs.insert(
+                solstone_core_entity_matching::normalize_resolution_query(&right),
+                rs,
+            );
+        }
         kept_hints.push((left, right));
     }
     hints = kept_hints;
-    // A proposal is accepted as a merge of two saved entities, so a pair is
-    // asked only when both names are saved, or are today's candidates.
-    let candidates = eligible
-        .iter()
-        .filter_map(|item| item["slug"].as_str())
-        .collect::<BTreeSet<_>>();
-    hints.retain(|(left, right)| {
-        [left, right].iter().all(|name| {
-            let slug = solstone_core_entity_matching::entity_slug(name);
-            saved.contains(&slug) || candidates.contains(slug.as_str())
-        })
-    });
-    hints.retain(|(left, right)| !narrows(left, right));
     prior.sort_by_key(|row| {
         (
             default_case_fold_str(row["source"].as_str().unwrap_or_default()),
@@ -625,6 +1445,7 @@ fn select_review_inputs(
         prior,
         types,
         name_days,
+        hint_slugs,
     };
     bound(&mut inputs);
     Ok(inputs)
@@ -773,12 +1594,34 @@ fn resolve_merges(output: &str, inputs: Option<&Value>) -> String {
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
+    let has_hint_slugs = inputs.and_then(|inputs| inputs.get("hint_slugs")).is_some();
+    let hint_slugs: BTreeMap<String, String> = inputs
+        .and_then(|inputs| inputs.get("hint_slugs"))
+        .and_then(|map| serde_json::from_value(map.clone()).ok())
+        .unwrap_or_default();
     let slug = solstone_core_entity_matching::entity_slug;
+    let norm = solstone_core_entity_matching::normalize_resolution_query;
     let open = |source: &str, target: &str| {
+        let s_norm = norm(source);
+        let t_norm = norm(target);
         prior.iter().find(|row| {
-            row["status"].as_str().unwrap_or("open") == "open"
-                && row["source_slug"].as_str() == Some(slug(source).as_str())
-                && row["target_slug"].as_str() == Some(slug(target).as_str())
+            if row["status"].as_str().unwrap_or("open") != "open" {
+                return false;
+            }
+            let (rs_slug, rt_slug) = row_slugs(row);
+            if has_hint_slugs
+                && let (Some(ss), Some(ts)) = (hint_slugs.get(&s_norm), hint_slugs.get(&t_norm))
+            {
+                return rs_slug == *ss && rt_slug == *ts;
+            }
+            if let (Some(rs), Some(rt)) = (
+                row["source"].as_str().filter(|v| !v.trim().is_empty()),
+                row["target"].as_str().filter(|v| !v.trim().is_empty()),
+            ) {
+                norm(rs) == s_norm && norm(rt) == t_norm
+            } else {
+                rs_slug == slug(source) && rt_slug == slug(target)
+            }
         })
     };
     let mut resolved = Vec::new();
@@ -796,13 +1639,21 @@ fn resolve_merges(output: &str, inputs: Option<&Value>) -> String {
             else {
                 continue;
             };
-            let keep = slug(row["keep"].as_str().unwrap_or_default().trim());
-            if keep == slug(left) {
+            let keep_raw = row["keep"].as_str().unwrap_or_default().trim();
+            let keep_norm = norm(keep_raw);
+            if keep_norm == norm(left) {
                 (right.clone(), left.clone())
-            } else if keep == slug(right) {
+            } else if keep_norm == norm(right) {
                 (left.clone(), right.clone())
             } else {
-                continue;
+                let keep = slug(keep_raw);
+                if keep == slug(left) && slug(left) != slug(right) {
+                    (right.clone(), left.clone())
+                } else if keep == slug(right) && slug(left) != slug(right) {
+                    (left.clone(), right.clone())
+                } else {
+                    continue;
+                }
             }
         } else {
             (
@@ -811,10 +1662,7 @@ fn resolve_merges(output: &str, inputs: Option<&Value>) -> String {
             )
         };
         let (source, canonical) = match (open(&source, &canonical), open(&canonical, &source)) {
-            (None, Some(reverse)) => (
-                reverse["source"].as_str().unwrap_or(&canonical).to_owned(),
-                reverse["target"].as_str().unwrap_or(&source).to_owned(),
-            ),
+            (None, Some(_)) => (canonical, source),
             _ => (source, canonical),
         };
         resolved
@@ -890,25 +1738,30 @@ pub fn build(
                 "candidate missing name",
             ))
         })?;
-        let slug = row["slug"].as_str().ok_or_else(|| {
+        let key = solstone_core_entity_matching::normalize_resolution_query(name);
+        if key.is_empty() {
+            return Err(RuntimeOutcome::StageFailed(stage_error(
+                "build",
+                "entities:entities_review",
+                prepared,
+                "candidate missing name",
+            )));
+        }
+        let snapshot = solstone_core_facets::review_promotion_snapshot_typed(
+            &context.journal,
+            facet,
+            row["type"].as_str(),
+            name,
+        )
+        .map_err(|e| {
             RuntimeOutcome::StageFailed(stage_error(
                 "build",
                 "entities:entities_review",
                 prepared,
-                "candidate missing slug",
+                e,
             ))
         })?;
-        let snapshot =
-            solstone_core_facets::review_promotion_snapshot(&context.journal, facet, name)
-                .map_err(|e| {
-                    RuntimeOutcome::StageFailed(stage_error(
-                        "build",
-                        "entities:entities_review",
-                        prepared,
-                        e,
-                    ))
-                })?;
-        owner_before.insert(slug.to_owned(), snapshot);
+        owner_before.insert(key, snapshot);
     }
     let after = build_review_inputs(&context.journal, facet, day).map_err(|e| {
         RuntimeOutcome::StageFailed(stage_error(
@@ -944,11 +1797,12 @@ pub fn build(
         .unwrap_or_default()
         .to_owned();
     fit_to_budget(&mut inputs, packet_budget(&template, max_output_tokens));
-    owner_before.retain(|slug, _| {
-        inputs
-            .eligible
-            .iter()
-            .any(|item| item["slug"].as_str() == Some(slug.as_str()))
+    owner_before.retain(|key, _| {
+        inputs.eligible.iter().any(|item| {
+            item["name"].as_str().is_some_and(|name| {
+                solstone_core_entity_matching::normalize_resolution_query(name) == *key
+            })
+        })
     });
     prepared.config.insert(
         "_daily_review_owner_before".to_owned(),
@@ -956,7 +1810,7 @@ pub fn build(
     );
     prepared.config.insert(
         "_daily_review_inputs".to_owned(),
-        serde_json::json!({"eligible":inputs.eligible,"hints":inputs.hints,"prior":inputs.prior}),
+        serde_json::json!({"eligible":inputs.eligible,"hints":inputs.hints,"prior":inputs.prior,"types":inputs.types,"hint_slugs":inputs.hint_slugs}),
     );
     Ok(PrePostState::EntitiesReview(ReviewState {
         packet: format_review_packet(&inputs),
@@ -1062,6 +1916,18 @@ pub fn prepare_publication(
     let mut skipped = 0usize;
     let mut seen = BTreeSet::new();
     let mut batch_principal_taken = false;
+    let mut batch_reserved_ids = BTreeSet::new();
+    let mut promoted_ids: BTreeMap<String, String> = BTreeMap::new();
+    let batch_canonical_keys: BTreeSet<String> = eligible
+        .iter()
+        .filter_map(|candidate| {
+            candidate
+                .get("name")
+                .and_then(Value::as_str)
+                .map(solstone_core_entity_matching::normalize_resolution_query)
+        })
+        .filter(|key| !key.is_empty())
+        .collect();
     // Every promotion is prepared before any publishes, so the journal cannot
     // show what earlier promotions in this batch will claim. It starts from
     // what every entity already answers to, so no alias is given to one entity
@@ -1073,6 +1939,7 @@ pub fn prepare_publication(
             .and_then(Value::as_str)
             .unwrap_or_default()
             .trim();
+        let norm_name = solstone_core_entity_matching::normalize_resolution_query(name);
         let slug = solstone_core_entity_matching::entity_slug(name);
         let description = row
             .get("description")
@@ -1081,18 +1948,46 @@ pub fn prepare_publication(
             .trim();
         if row.get("promote").and_then(Value::as_bool) != Some(true)
             || description.is_empty()
-            || !seen.insert(slug.clone())
+            || norm_name.is_empty()
         {
             skipped += 1;
             continue;
         }
         let Some(candidate) = eligible
             .iter()
-            .find(|candidate| candidate.get("slug").and_then(Value::as_str) == Some(slug.as_str()))
+            .find(|candidate| {
+                candidate
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .is_some_and(|candidate_name| {
+                        solstone_core_entity_matching::normalize_resolution_query(candidate_name)
+                            == norm_name
+                    })
+            })
+            .or_else(|| {
+                let mut by_slug = eligible.iter().filter(|candidate| {
+                    candidate.get("slug").and_then(Value::as_str) == Some(slug.as_str())
+                        && candidate.get("name").and_then(Value::as_str).is_some_and(
+                            |candidate_name| same_written_identity_name(candidate_name, name),
+                        )
+                });
+                let first = by_slug.next()?;
+                by_slug.next().is_none().then_some(first)
+            })
         else {
             skipped += 1;
             continue;
         };
+        let canonical_name = candidate
+            .get("name")
+            .and_then(Value::as_str)
+            .ok_or_else(|| MessageDetail::message("journal.cli.talent.daily.review.name", []))?;
+        let canonical_key =
+            solstone_core_entity_matching::normalize_resolution_query(canonical_name);
+        if !seen.insert(canonical_key.clone()) {
+            skipped += 1;
+            continue;
+        }
         let candidate_type = candidate
             .get("type")
             .and_then(Value::as_str)
@@ -1114,35 +2009,44 @@ pub fn prepare_publication(
             solstone_core_facets::hold_facet_trust_lock(journal).map_err(|e| e.to_string())?;
         let _entity_guard =
             solstone_core_entity::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?;
-        let canonical_name = candidate
-            .get("name")
-            .and_then(Value::as_str)
-            .ok_or_else(|| MessageDetail::message("journal.cli.talent.daily.review.name", []))?;
-        let expected = owner_before.get(&slug).ok_or_else(|| {
-            MessageDetail::message("journal.cli.talent.daily.review.promotion", [])
-        })?;
-        if &solstone_core_facets::review_promotion_snapshot(journal, facet, canonical_name)?
-            != expected
+        let expected = owner_before
+            .get(&canonical_key)
+            .or_else(|| owner_before.get(&slug))
+            .ok_or_else(|| {
+                MessageDetail::message("journal.cli.talent.daily.review.promotion", [])
+            })?;
+        if &solstone_core_facets::review_promotion_snapshot_typed(
+            journal,
+            facet,
+            Some(candidate_type),
+            canonical_name,
+        )? != expected
         {
             return Err(solstone_core_entity::ReviewOwnerError::conflict_message(
                 solstone_core_entity::ReviewOwnerConflictKind::PromotionOwnerState,
                 MessageDetail::message("journal.cli.talent.daily.review.promotion.changed", []),
             ));
         }
-        let promotion = solstone_core_facets::prepare_review_promotion(
+        let existing_entities =
+            solstone_core_entity::load_all_journal_entities(journal).map_err(|e| e.to_string())?;
+        let effective_reserved = reserved_ids_for_promotion(
+            canonical_name,
+            &canonical_key,
+            candidate_type,
+            &batch_reserved_ids,
+            &batch_canonical_keys,
+            &existing_entities,
+        );
+        let promotion = solstone_core_facets::prepare_review_promotion_with_reserved_ids(
             journal,
             facet,
             candidate_type,
-            candidate
-                .get("name")
-                .and_then(Value::as_str)
-                .ok_or_else(|| {
-                    MessageDetail::message("journal.cli.talent.daily.review.name", [])
-                })?,
+            canonical_name,
             description,
             &aliases,
             batch_principal_taken,
             &batch_claims,
+            &effective_reserved,
         )?;
         // A merged entity is never created again. A name a live entity
         // carries (one the owner added again under a new id) resolves to that
@@ -1153,6 +2057,10 @@ pub fn prepare_publication(
         {
             skipped += 1;
             continue;
+        }
+        batch_reserved_ids.insert(promotion.attachment.entity_id.clone());
+        if let Some(change) = &promotion.identity {
+            batch_reserved_ids.insert(change.entity_id.clone());
         }
         if let Some(change) = &promotion.identity
             && change.before.is_none()
@@ -1165,6 +2073,10 @@ pub fn prepare_publication(
                 .entry(claim.clone())
                 .or_insert_with(|| promotion.attachment.entity_id.clone());
         }
+        promoted_ids.insert(
+            canonical_key.clone(),
+            promotion.attachment.entity_id.clone(),
+        );
         if let Some(change) = promotion.identity {
             actions.push(PreparedDailyAction::Identity {
                 facet: facet.into(),
@@ -1186,31 +2098,37 @@ pub fn prepare_publication(
         }
         promoted += 1;
     }
-    let hints = hints
+    let hint_pairs = hints
         .into_iter()
-        .map(|(a, b)| {
-            BTreeSet::from([
-                solstone_core_entity_matching::entity_slug(&a),
-                solstone_core_entity_matching::entity_slug(&b),
-            ])
-        })
-        .collect::<Vec<_>>();
+        .map(|(a, b)| name_pair_key(&a, &b))
+        .collect::<BTreeSet<_>>();
+    let hint_types: BTreeMap<String, String> = inputs
+        .get("types")
+        .and_then(|value| serde_json::from_value(value.clone()).ok())
+        .unwrap_or_default();
+    let hint_types_norm = normalized_hint_types(&hint_types);
     let mut proposals = Vec::new();
     let _entity_guard = if merges.is_empty() {
         None
     } else {
         Some(solstone_core_entity::hold_entity_trust_lock(journal).map_err(|e| e.to_string())?)
     };
-    let (filed, confirmed, dismissed) = if merges.is_empty() {
+    let (filed, confirmed, dismissed, live_entities, live_polite_guards) = if merges.is_empty() {
         (
             BTreeMap::new(),
             solstone_core_entity::ConfirmedMerges::default(),
             BTreeSet::new(),
+            Vec::new(),
+            solstone_core_entity_matching::PoliteGuards::new(),
         )
     } else {
         let confirmed = solstone_core_entity::ConfirmedMerges::load(journal)?;
         let dismissed = dismissed_canonical_entity_pairs(journal, None, &confirmed)?;
-        (filed_pairs(journal)?, confirmed, dismissed)
+        let loaded =
+            solstone_core_entity::load_all_journal_entities(journal).map_err(|e| e.to_string())?;
+        let owner_names = solstone_core_entity::journal_identity_names(journal);
+        let guards = saved_polite_guards(&loaded, owner_names.iter().map(String::as_str));
+        (filed_pairs(journal)?, confirmed, dismissed, loaded, guards)
     };
     for row in merges {
         let source = row
@@ -1228,13 +2146,36 @@ pub fn prepare_publication(
             .and_then(Value::as_str)
             .unwrap_or_default()
             .trim();
-        let a = solstone_core_entity_matching::entity_slug(source);
-        let b = solstone_core_entity_matching::entity_slug(target);
+        if source.is_empty()
+            || target.is_empty()
+            || summary.is_empty()
+            || !hint_pairs.contains(&name_pair_key(source, target))
+        {
+            skipped += 1;
+            continue;
+        }
+        let (Some(a), Some(b)) = (
+            resolve_merge_entity_id(
+                source,
+                lookup_hint_type(&hint_types, &hint_types_norm, source),
+                &promoted_ids,
+                &live_entities,
+                &live_polite_guards,
+            ),
+            resolve_merge_entity_id(
+                target,
+                lookup_hint_type(&hint_types, &hint_types_norm, target),
+                &promoted_ids,
+                &live_entities,
+                &live_polite_guards,
+            ),
+        ) else {
+            skipped += 1;
+            continue;
+        };
         if a.is_empty()
             || b.is_empty()
             || a == b
-            || summary.is_empty()
-            || !hints.contains(&BTreeSet::from([a.clone(), b.clone()]))
             || filed_elsewhere(&filed, facet, &a, &b)
             || confirmed
                 .canonical_pair(&a, &b)?
@@ -1350,11 +2291,40 @@ pub(crate) fn apply_result_cancellable(
             ));
         };
         let inputs = build_review_inputs(journal, facet, day)?;
-        let eligible = inputs
+        let eligible_by_norm = inputs
             .eligible
             .iter()
-            .filter_map(|row| row["slug"].as_str().map(|slug| (slug.to_owned(), row)))
+            .filter_map(|row| {
+                row["name"].as_str().map(|name| {
+                    (
+                        solstone_core_entity_matching::normalize_resolution_query(name),
+                        row,
+                    )
+                })
+            })
             .collect::<BTreeMap<_, _>>();
+        let mut eligible_by_slug: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+        for row in &inputs.eligible {
+            if let Some(slug) = row["slug"].as_str() {
+                eligible_by_slug
+                    .entry(slug.to_owned())
+                    .or_default()
+                    .push(row);
+            }
+        }
+        let mut seen = BTreeSet::new();
+        let mut batch_reserved_ids = BTreeSet::new();
+        let mut promoted_ids: BTreeMap<String, String> = BTreeMap::new();
+        let batch_canonical_keys: BTreeSet<String> = inputs
+            .eligible
+            .iter()
+            .filter_map(|candidate| {
+                candidate["name"]
+                    .as_str()
+                    .map(solstone_core_entity_matching::normalize_resolution_query)
+            })
+            .filter(|key| !key.is_empty())
+            .collect();
         let mut claims: Option<BTreeMap<String, String>> = None;
         for row in promotions {
             let Some(row) = row.as_object() else {
@@ -1370,50 +2340,109 @@ pub(crate) fn apply_result_cancellable(
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
             };
+            let norm_name = solstone_core_entity_matching::normalize_resolution_query(name.trim());
             let slug = solstone_core_entity_matching::entity_slug(name.trim());
-            let Some(candidate) = eligible.get(&slug) else {
+            let Some(candidate) = eligible_by_norm.get(&norm_name).copied().or_else(|| {
+                eligible_by_slug
+                    .get(&slug)
+                    .filter(|list| list.len() == 1)
+                    .map(|list| list[0])
+                    .filter(|candidate| {
+                        candidate["name"].as_str().is_some_and(|candidate_name| {
+                            same_written_identity_name(candidate_name, name.trim())
+                        })
+                    })
+            }) else {
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
             };
-            if !promote || description.trim().is_empty() {
+            let canonical_name = candidate["name"].as_str().unwrap_or_default();
+            let canonical_key =
+                solstone_core_entity_matching::normalize_resolution_query(canonical_name);
+            if !promote || description.trim().is_empty() || !seen.insert(canonical_key.clone()) {
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
             }
-            let canonical_name = candidate["name"].as_str().unwrap_or_default();
             let canonical_slug = candidate["slug"].as_str().unwrap_or_default();
+            let candidate_type = candidate["type"].as_str().unwrap_or_default();
             crate::writers::check_cancellation(cancellation)?;
-            let entity_id = match solstone_core_facets::attach_or_reactivate_entity(
-                journal,
-                facet,
-                candidate["type"].as_str().unwrap_or_default(),
-                canonical_name,
-                description.trim(),
-            ) {
-                Ok(outcome) => {
-                    *counts.get_mut("promoted").unwrap() += 1;
-                    outcome.relationship["entity_id"]
-                        .as_str()
-                        .map(str::to_owned)
-                }
-                Err(solstone_core_facets::FacetEntityWriteError::EntityExists { .. }) => {
-                    *counts.get_mut("skipped").unwrap() += 1;
-                    Some(canonical_slug.to_owned())
-                }
-                // A merged entity is never created again; the detection is
-                // not an error, and nothing is attached for it.
-                Err(solstone_core_facets::FacetEntityWriteError::EntityWrite(
-                    solstone_core_entity::EntityWriteError::IdentityMerged { .. },
-                )) => {
-                    *counts.get_mut("skipped").unwrap() += 1;
-                    None
-                }
-                Err(error_value) => {
-                    *counts.get_mut("errored").unwrap() += 1;
-                    error = Some(super::outcome_error(
-                        "journal.cli.talent.outcome.facet.write",
-                        [("error", &error_value)],
-                    ));
-                    None
+            let entity_id = {
+                let _facet_guard = solstone_core_facets::hold_facet_trust_lock(journal)
+                    .map_err(|e| e.to_string())?;
+                let _entity_guard = solstone_core_entity::hold_entity_trust_lock(journal)
+                    .map_err(|e| e.to_string())?;
+                let existing_entities = solstone_core_entity::load_all_journal_entities(journal)
+                    .map_err(|e| e.to_string())?;
+                let effective_reserved = reserved_ids_for_promotion(
+                    canonical_name,
+                    &canonical_key,
+                    candidate_type,
+                    &batch_reserved_ids,
+                    &batch_canonical_keys,
+                    &existing_entities,
+                );
+                match solstone_core_facets::attach_or_reactivate_entity_with_reserved_ids(
+                    journal,
+                    facet,
+                    candidate_type,
+                    canonical_name,
+                    description.trim(),
+                    &effective_reserved,
+                ) {
+                    Ok(outcome) => {
+                        *counts.get_mut("promoted").unwrap() += 1;
+                        let id = outcome.relationship["entity_id"]
+                            .as_str()
+                            .map(str::to_owned);
+                        if let Some(ref created_id) = id {
+                            batch_reserved_ids.insert(created_id.clone());
+                            promoted_ids.insert(canonical_key.clone(), created_id.clone());
+                            if let Some(ref mut claim_map) = claims {
+                                claim_map
+                                    .entry(canonical_key)
+                                    .or_insert_with(|| created_id.clone());
+                            }
+                        }
+                        id
+                    }
+                    Err(solstone_core_facets::FacetEntityWriteError::EntityExists { .. }) => {
+                        *counts.get_mut("skipped").unwrap() += 1;
+                        let existing_entities =
+                            solstone_core_entity::load_all_journal_entities(journal)
+                                .map_err(|e| e.to_string())?;
+                        let owner_names = solstone_core_entity::journal_identity_names(journal);
+                        let existing_guards = saved_polite_guards(
+                            &existing_entities,
+                            owner_names.iter().map(String::as_str),
+                        );
+                        let existing_id = resolve_merge_entity_id(
+                            canonical_name,
+                            candidate["type"].as_str(),
+                            &promoted_ids,
+                            &existing_entities,
+                            &existing_guards,
+                        );
+                        if let Some(ref id) = existing_id {
+                            promoted_ids.insert(canonical_key, id.clone());
+                        }
+                        existing_id
+                    }
+                    // A merged entity is never created again; the detection is
+                    // not an error, and nothing is attached for it.
+                    Err(solstone_core_facets::FacetEntityWriteError::EntityWrite(
+                        solstone_core_entity::EntityWriteError::IdentityMerged { .. },
+                    )) => {
+                        *counts.get_mut("skipped").unwrap() += 1;
+                        None
+                    }
+                    Err(error_value) => {
+                        *counts.get_mut("errored").unwrap() += 1;
+                        error = Some(super::outcome_error(
+                            "journal.cli.talent.outcome.facet.write",
+                            [("error", &error_value)],
+                        ));
+                        None
+                    }
                 }
             };
             let Some(entity_id) = entity_id else { continue };
@@ -1469,21 +2498,19 @@ pub(crate) fn apply_result_cancellable(
                 }
             }
         }
-        let hints = inputs
+        let hint_pairs = inputs
             .hints
             .into_iter()
-            .map(|(left, right)| {
-                BTreeSet::from([
-                    solstone_core_entity_matching::entity_slug(&left),
-                    solstone_core_entity_matching::entity_slug(&right),
-                ])
-            })
-            .collect::<Vec<_>>();
+            .map(|(left, right)| name_pair_key(&left, &right))
+            .collect::<BTreeSet<_>>();
+        let input_types_norm = normalized_hint_types(&inputs.types);
         let mut filed = None;
         let mut confirmed_state: Option<(
             solstone_core_entity::ConfirmedMerges,
             BTreeSet<(String, String)>,
         )> = None;
+        let mut live_entities = None;
+        let mut live_polite_guards = None;
         for row in merges {
             let Some(row) = row.as_object() else {
                 *counts.get_mut("skipped").unwrap() += 1;
@@ -1506,8 +2533,42 @@ pub(crate) fn apply_result_cancellable(
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
             };
-            let source_slug = solstone_core_entity_matching::entity_slug(source);
-            let target_slug = solstone_core_entity_matching::entity_slug(canonical);
+            if !hint_pairs.contains(&name_pair_key(source, canonical)) {
+                *counts.get_mut("skipped").unwrap() += 1;
+                continue;
+            }
+            if live_entities.is_none() {
+                let loaded = solstone_core_entity::load_all_journal_entities(journal)
+                    .map_err(|e| e.to_string())?;
+                let owner_names = solstone_core_entity::journal_identity_names(journal);
+                live_polite_guards = Some(saved_polite_guards(
+                    &loaded,
+                    owner_names.iter().map(String::as_str),
+                ));
+                live_entities = Some(loaded);
+            }
+            let entities = live_entities.as_deref().unwrap_or(&[]);
+            let empty_guards = solstone_core_entity_matching::PoliteGuards::new();
+            let guards = live_polite_guards.as_ref().unwrap_or(&empty_guards);
+            let (Some(source_slug), Some(target_slug)) = (
+                resolve_merge_entity_id(
+                    source,
+                    lookup_hint_type(&inputs.types, &input_types_norm, source),
+                    &promoted_ids,
+                    entities,
+                    guards,
+                ),
+                resolve_merge_entity_id(
+                    canonical,
+                    lookup_hint_type(&inputs.types, &input_types_norm, canonical),
+                    &promoted_ids,
+                    entities,
+                    guards,
+                ),
+            ) else {
+                *counts.get_mut("skipped").unwrap() += 1;
+                continue;
+            };
             if filed.is_none() {
                 filed = Some(filed_pairs(journal)?);
             }
@@ -1524,9 +2585,6 @@ pub(crate) fn apply_result_cancellable(
                 || confirmed
                     .canonical_pair(&source_slug, &target_slug)?
                     .is_none_or(|pair| dismissed.contains(&pair))
-                || !hints
-                    .iter()
-                    .any(|hint| hint == &BTreeSet::from([source_slug.clone(), target_slug.clone()]))
             {
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
@@ -1745,6 +2803,13 @@ mod tests {
                     joined_same += 1;
                 } else {
                     split_same += 1;
+                    assert!(
+                        !matches!(
+                            (a, b),
+                            ("田中", "田中さん") | ("佐藤", "佐藤様") | ("김서연", "김서연님")
+                        ),
+                        "expected polite pair {a} / {b} to join in review"
+                    );
                 }
             }
         }
@@ -1756,9 +2821,10 @@ mod tests {
         assert_eq!(pairs, 1239);
         // Identical spellings of two people, one row for each of the two writes.
         assert!(merged_different <= 2 * 15, "{merged_different}");
-        // The slug-keyed store joined 227 of the 675 one-person pairs.
-        assert!(joined_same >= 227, "{joined_same}");
-        assert!(split_same <= 448, "{split_same}");
+        // The slug-keyed store joined 227 of the 675 one-person pairs; Layer A
+        // polite honorifics additionally join 田中/田中さん, 佐藤/佐藤様, and 김서연/김서연님.
+        assert!(joined_same >= 230, "{joined_same}");
+        assert!(split_same <= 445, "{split_same}");
     }
 
     /// Save a journal entity, so a pair naming it can be asked.
@@ -2639,13 +3705,22 @@ mod tests {
             let case: Value =
                 serde_json::from_str(&fs::read_to_string(entry.unwrap().path()).unwrap()).unwrap();
             let field = |key: &str| case[key].clone();
+            let saved_ids: BTreeSet<String> = serde_json::from_value(field("saved")).unwrap();
+            let saved_entities: Vec<solstone_core_entity::JournalEntity> = saved_ids
+                .into_iter()
+                .map(|id| solstone_core_entity::JournalEntity {
+                    value: serde_json::json!({"id": id}),
+                    id,
+                })
+                .collect();
             let inputs = select_review_inputs(
                 serde_json::from_value(field("eligible")).unwrap(),
                 serde_json::from_value(field("hints")).unwrap(),
                 serde_json::from_value(field("prior")).unwrap(),
                 serde_json::from_value(field("types")).unwrap(),
                 serde_json::from_value(field("name_days")).unwrap(),
-                &serde_json::from_value(field("saved")).unwrap(),
+                &saved_entities,
+                &solstone_core_entity_matching::PoliteGuards::new(),
                 &solstone_core_entity::ConfirmedMerges::default(),
                 &BTreeSet::new(),
             )
@@ -4075,6 +5150,2864 @@ mod tests {
             )
             .unwrap()
             .is_empty()
+        );
+    }
+
+    #[test]
+    fn polite_person_variants_bucket_under_bare_name_and_promote_same_slug_neighbors_cleanly() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+
+        // Day 1 bare, Day 2 polite (verify bare name wins over later polite spelling, and detection rows stay distinct).
+        detect_typed(
+            root.path(),
+            "20260108",
+            &[
+                ("田中", "Person"),
+                ("김서연", "Person"),
+                ("杉本", "Person"),
+                ("山本", "Person"),
+            ],
+        );
+        detect_typed(
+            root.path(),
+            "20260109",
+            &[
+                ("田中さん", "Person"),
+                ("田中様", "Person"),
+                ("김서연님", "Person"),
+                ("杉本さん", "Person"),
+                ("山本", "Person"),
+            ],
+        );
+
+        let inputs = build_review_inputs(root.path(), "work", "20260110").unwrap();
+        let names: Vec<&str> = inputs
+            .eligible
+            .iter()
+            .filter_map(|item| item["name"].as_str())
+            .collect();
+        assert_eq!(names, vec!["山本", "杉本", "田中", "김서연"]);
+        assert!(
+            inputs.hints.is_empty(),
+            "polite-bucketed window must emit zero self-hints: {:?}",
+            inputs.hints
+        );
+
+        // Detection rows on disk kept their distinct written spellings.
+        let day2 =
+            solstone_core_facets::read_detected_entities(root.path(), "work", "20260109").unwrap();
+        let day2_names: BTreeSet<&str> =
+            day2.iter().filter_map(|row| row["name"].as_str()).collect();
+        assert!(day2_names.contains("田中さん"));
+        assert!(day2_names.contains("田中様"));
+        assert!(day2_names.contains("杉本さん"));
+
+        // Promote both 杉本 and 山本 (both slug "shan_ben") through build -> prepare_publication -> publish.
+        let prepared = PreparedTalent::new(
+            "entities:entities_review".to_owned(),
+            serde_json::json!({
+                "day": "20260110",
+                "facet": "work",
+                "type": "generate",
+                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let context = ExecutionContext {
+            journal: root.path().to_path_buf(),
+        };
+        let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+        let (prepared, _) = crate::daily_prepare::thaw(&packet).unwrap();
+        let output = serde_json::json!({
+            "promotions": [
+                {"name": "杉本", "promote": true, "description": "Colleague Sugimoto.", "aliases": ["杉本さん"]},
+                {"name": "山本", "promote": true, "description": "Colleague Yamamoto.", "aliases": []}
+            ],
+            "merges": []
+        })
+        .to_string();
+        let actions =
+            prepare_publication(root.path(), &output, "work", "20260110", &prepared).unwrap();
+        for action in actions {
+            match action {
+                crate::writers::PreparedDailyAction::Identity { change, .. } => {
+                    solstone_core_entity::publish_identity_change(
+                        root.path(),
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                crate::writers::PreparedDailyAction::Attachment { change } => {
+                    solstone_core_facets::publish_review_attachment(
+                        root.path(),
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                crate::writers::PreparedDailyAction::Aliases { change, .. } => {
+                    solstone_core_facets::publish_review_aliases(
+                        root.path(),
+                        "work",
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                _ => {}
+            }
+        }
+        let shan_ben = solstone_core_entity::read_entity_identity(root.path(), "shan_ben")
+            .unwrap()
+            .unwrap();
+        let shan_ben_2 = solstone_core_entity::read_entity_identity(root.path(), "shan_ben_2")
+            .unwrap()
+            .unwrap();
+        assert_eq!(shan_ben.value()["name"], "杉本");
+        assert_eq!(shan_ben_2.value()["name"], "山本");
+
+        // Verify apply_result_cancellable promotes both cleanly as well.
+        let root2 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root2.path(), "work", "Work", "", "", "", None).unwrap();
+        detect_typed(
+            root2.path(),
+            "20260108",
+            &[("杉本", "Person"), ("山本", "Person")],
+        );
+        detect_typed(
+            root2.path(),
+            "20260109",
+            &[("杉本さん", "Person"), ("山本", "Person")],
+        );
+        apply_result(root2.path(), &output, "work", "20260110").unwrap();
+        let s1 = solstone_core_entity::read_entity_identity(root2.path(), "shan_ben")
+            .unwrap()
+            .unwrap();
+        let s2 = solstone_core_entity::read_entity_identity(root2.path(), "shan_ben_2")
+            .unwrap()
+            .unwrap();
+        assert_eq!(s1.value()["name"], "杉本");
+        assert_eq!(s2.value()["name"], "山本");
+    }
+
+    #[test]
+    fn saved_company_does_not_suppress_polite_person_or_emit_cross_type_hint() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        save(root.path(), "田中", "Company");
+        let link = root.path().join("facets/work/entities/tian_zhong");
+        fs::create_dir_all(&link).unwrap();
+        fs::write(
+            link.join("entity.json"),
+            serde_json::json!({"entity_id": "tian_zhong"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(root.path(), "20260108", &[("田中さん", "Person")]);
+        detect_typed(root.path(), "20260109", &[("田中さん", "Person")]);
+        let inputs = build_review_inputs(root.path(), "work", "20260110").unwrap();
+        assert_eq!(inputs.eligible.len(), 1);
+        assert_eq!(inputs.eligible[0]["name"], "田中さん");
+        assert_eq!(inputs.eligible[0]["type"], "Person");
+
+        // Unsaved Company("田中") + Person("田中さん") in one window emits zero cross-type hints.
+        let root2 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root2.path(), "work", "Work", "", "", "", None).unwrap();
+        for day in ["20260107", "20260108", "20260109"] {
+            detect_typed(
+                root2.path(),
+                day,
+                &[("田中", "Company"), ("田中さん", "Person")],
+            );
+        }
+        let inputs2 = build_review_inputs(root2.path(), "work", "20260110").unwrap();
+        assert_eq!(inputs2.eligible.len(), 2, "eligible={:?}", inputs2.eligible);
+        assert!(inputs2.hints.is_empty(), "hints={:?}", inputs2.hints);
+
+        // Attached principal "김민수" with colliding colleague "김민수 과장" must not suppress "김민수님".
+        let root3 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root3.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root3.path(),
+            "gim_min_su",
+            &serde_json::json!({
+                "id": "gim_min_su",
+                "name": "김민수",
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        let link3 = root3.path().join("facets/work/entities/gim_min_su");
+        fs::create_dir_all(&link3).unwrap();
+        fs::write(
+            link3.join("entity.json"),
+            serde_json::json!({"entity_id": "gim_min_su"}).to_string(),
+        )
+        .unwrap();
+        save(root3.path(), "김민수 과장", "Person");
+        for day in ["20260108", "20260109"] {
+            detect_typed(root3.path(), day, &[("김민수님", "Person")]);
+        }
+        let inputs3 = build_review_inputs(root3.path(), "work", "20260110").unwrap();
+        assert_eq!(inputs3.eligible.len(), 1, "eligible={:?}", inputs3.eligible);
+        assert_eq!(inputs3.eligible[0]["name"], "김민수님");
+    }
+
+    #[test]
+    fn layer_b_person_title_hints_respect_types_and_whole_journal_title_conflicts() {
+        // 1. Clean Person bare + role title stay separate buckets and emit hints.
+        let root_ok = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_ok.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        for day in ["20260108", "20260109"] {
+            detect_typed(
+                root_ok.path(),
+                day,
+                &[
+                    ("田中", "Person"),
+                    ("田中部長", "Person"),
+                    ("김서연", "Person"),
+                    ("김서연 과장님", "Person"),
+                ],
+            );
+        }
+        let ok = build_review_inputs(root_ok.path(), "work", "20260110").unwrap();
+        assert_eq!(ok.eligible.len(), 4);
+        assert!(
+            ok.hints
+                .contains(&("田中".to_owned(), "田中部長".to_owned())),
+            "hints={:?}",
+            ok.hints
+        );
+        assert!(
+            ok.hints
+                .contains(&("김서연".to_owned(), "김서연 과장님".to_owned())),
+            "hints={:?}",
+            ok.hints
+        );
+
+        // 2. Cross-type Company/CEO and conflicting near-spelling titles emit zero hints.
+        let root_block = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_block.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        for day in ["20260107", "20260108", "20260109"] {
+            detect_typed(
+                root_block.path(),
+                day,
+                &[
+                    ("トヨタ", "Company"),
+                    ("トヨタ社長", "Person"),
+                    ("네이버", "Company"),
+                    ("네이버 대표님", "Person"),
+                    ("김민수 부장님", "Person"),
+                    ("김민수 본부장님", "Person"),
+                    ("김민수 부사장님", "Person"),
+                    ("김민수 사장님", "Person"),
+                    ("長谷川副部長", "Person"),
+                    ("長谷川部長", "Person"),
+                    ("長谷川社長様", "Person"),
+                    ("長谷川副社長様", "Person"),
+                    ("田中太郎社長", "Person"),
+                    ("田中太郎副社長", "Person"),
+                ],
+            );
+        }
+        let blocked = build_review_inputs(root_block.path(), "work", "20260110").unwrap();
+        assert!(blocked.hints.is_empty(), "hints={:?}", blocked.hints);
+
+        // 3. 3-way conflicting-title triangle in window emits zero hints.
+        let root_tri = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_tri.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        for day in ["20260108", "20260109"] {
+            detect_typed(
+                root_tri.path(),
+                day,
+                &[
+                    ("田中", "Person"),
+                    ("田中部長", "Person"),
+                    ("田中課長", "Person"),
+                ],
+            );
+        }
+        let tri = build_review_inputs(root_tri.path(), "work", "20260110").unwrap();
+        assert!(tri.hints.is_empty(), "hints={:?}", tri.hints);
+
+        // 4. Whole-journal conflict: saved 田中部長 elsewhere blocks window 田中 + 田中課長 hint.
+        let root_cross = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_cross.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        save(root_cross.path(), "田中部長", "Person");
+        for day in ["20260108", "20260109"] {
+            detect_typed(
+                root_cross.path(),
+                day,
+                &[("田中", "Person"), ("田中課長", "Person")],
+            );
+        }
+        let cross = build_review_inputs(root_cross.path(), "work", "20260110").unwrap();
+        assert!(cross.hints.is_empty(), "hints={:?}", cross.hints);
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn identity_traps_different_pairs_add_zero_new_merges() {
+        let traps = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../fixtures/entity_identity_traps.jsonl"
+        ));
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let days = ["20260108", "20260109"];
+        let input = |name: &str| solstone_core_facets::DetectedEntityInput {
+            entity_type: "Person".to_owned(),
+            name: name.to_owned(),
+            description: format!("note about {name}"),
+        };
+        let (mut different_pairs, mut review_joined, mut confident_matched, mut name_matched) =
+            (0usize, 0usize, 0usize, 0usize);
+        for line in traps.lines() {
+            let trap: Value = serde_json::from_str(line).unwrap();
+            if trap["reading"].as_str().unwrap() != "different" {
+                continue;
+            }
+            different_pairs += 1;
+            let (a, b) = (trap["a"].as_str().unwrap(), trap["b"].as_str().unwrap());
+            for day in days {
+                let path = root
+                    .path()
+                    .join(format!("facets/work/entities/{day}.jsonl"));
+                if path.exists() {
+                    std::fs::remove_file(path).unwrap();
+                }
+                solstone_core_facets::upsert_detection_segment(
+                    root.path(),
+                    "work",
+                    day,
+                    "090000_300",
+                    &[input(a), input(b)],
+                )
+                .unwrap();
+            }
+            let inputs = build_review_inputs(root.path(), "work", "20260110").unwrap();
+            if inputs.eligible.len() == 1 {
+                review_joined += 1;
+            }
+            let cand_a = [solstone_core_entity_matching::EntityNameCandidate {
+                id: Some(solstone_core_entity_matching::entity_slug(a)),
+                name: a.to_owned(),
+                aka: vec![],
+                emails: vec![],
+            }];
+            let cand_b = [solstone_core_entity_matching::EntityNameCandidate {
+                id: Some(solstone_core_entity_matching::entity_slug(b)),
+                name: b.to_owned(),
+                aka: vec![],
+                emails: vec![],
+            }];
+            let person_meta = [solstone_core_entity_matching::PoliteCandidateMeta {
+                is_person: true,
+                is_principal: false,
+            }];
+            let confident_ab = matches!(
+                solstone_core_entity_matching::ConfidentMatcher::with_polite_guards(
+                    &cand_a,
+                    &person_meta
+                )
+                .outcome(b),
+                Some(solstone_core_entity_matching::EntityNameMatchOutcome::Matched { .. })
+            );
+            let confident_ba = matches!(
+                solstone_core_entity_matching::ConfidentMatcher::with_polite_guards(
+                    &cand_b,
+                    &person_meta
+                )
+                .outcome(a),
+                Some(solstone_core_entity_matching::EntityNameMatchOutcome::Matched { .. })
+            );
+            if confident_ab || confident_ba {
+                confident_matched += 1;
+            }
+            let name_ab = solstone_core_entity_matching::find_matching_entity_with_polite(
+                b,
+                &cand_a,
+                &person_meta,
+                90.0,
+            )
+            .is_some();
+            let name_ba = solstone_core_entity_matching::find_matching_entity_with_polite(
+                a,
+                &cand_b,
+                &person_meta,
+                90.0,
+            )
+            .is_some();
+            if name_ab || name_ba {
+                name_matched += 1;
+            }
+        }
+        eprintln!(
+            "different-pair safety: pairs={different_pairs} review_joined={review_joined} \
+             confident_matched={confident_matched} name_matched={name_matched}"
+        );
+        assert_eq!(different_pairs, 553);
+        // Exact upper bounds measured on unmodified baseline: zero new merges across all 553 pairs.
+        assert!(review_joined <= 257, "{review_joined}");
+        assert!(confident_matched <= 257, "{confident_matched}");
+        assert!(name_matched <= 341, "{name_matched}");
+    }
+
+    #[test]
+    fn first_principal_promotion_from_polite_owner_variants_uses_bare_configured_name() {
+        for (configured_name, detections, expected_name, expected_id, polite_probe) in [
+            (
+                "田中",
+                vec![("田中", "Person"), ("田中さん", "Person")],
+                "田中",
+                "tian_zhong",
+                "田中さん",
+            ),
+            (
+                "田中",
+                vec![("田中さん", "Person")],
+                "田中",
+                "tian_zhong",
+                "田中さん",
+            ),
+            (
+                "田中 太郎",
+                vec![("田中", "Person"), ("田中 太郎さん", "Person")],
+                "田中 太郎",
+                "tian_zhong_tai_lang",
+                "田中 太郎さん",
+            ),
+            (
+                "渡辺さん",
+                vec![("渡辺", "Person"), ("渡辺様", "Person")],
+                "渡辺さん",
+                "du_bian_san",
+                "渡辺",
+            ),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            fs::create_dir_all(root.path().join("config")).unwrap();
+            fs::write(
+                root.path().join("config/journal.json"),
+                serde_json::json!({"identity": {"name": configured_name}}).to_string(),
+            )
+            .unwrap();
+            solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            for day in ["20260108", "20260109"] {
+                detect_typed(root.path(), day, &detections);
+            }
+            let inputs = build_review_inputs(root.path(), "work", "20260110").unwrap();
+            assert_eq!(inputs.eligible.len(), 1, "detections={detections:?}");
+            assert_eq!(
+                inputs.eligible[0]["name"].as_str(),
+                Some(expected_name),
+                "detections={detections:?}"
+            );
+
+            let prepared = PreparedTalent::new(
+                "entities:entities_review".to_owned(),
+                serde_json::json!({
+                    "day": "20260110",
+                    "facet": "work",
+                    "type": "generate",
+                    "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let context = ExecutionContext {
+                journal: root.path().to_path_buf(),
+            };
+            let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+            let (prepared, _) = crate::daily_prepare::thaw(&packet).unwrap();
+            let output = serde_json::json!({
+                "promotions": [{
+                    "name": expected_name,
+                    "promote": true,
+                    "description": "Journal owner.",
+                    "aliases": []
+                }],
+                "merges": []
+            })
+            .to_string();
+            let actions =
+                prepare_publication(root.path(), &output, "work", "20260110", &prepared).unwrap();
+            for action in actions {
+                match action {
+                    crate::writers::PreparedDailyAction::Identity { change, .. } => {
+                        solstone_core_entity::publish_identity_change(
+                            root.path(),
+                            &change,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                    crate::writers::PreparedDailyAction::Attachment { change } => {
+                        solstone_core_facets::publish_review_attachment(
+                            root.path(),
+                            &change,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                    _ => {}
+                }
+            }
+            let saved = solstone_core_entity::read_entity_identity(root.path(), expected_id)
+                .unwrap()
+                .unwrap();
+            assert_eq!(saved.value()["name"], expected_name);
+            assert_eq!(saved.value()["is_principal"], Value::Bool(true));
+            let owner = crate::JournalOwner::load(root.path()).unwrap();
+            assert_eq!(owner.actor(polite_probe), crate::NamedActor::Owner);
+        }
+    }
+
+    #[test]
+    fn cross_facet_same_slug_batch_promotion_succeeds_in_either_order() {
+        for order in [["山本", "杉本"], ["杉本", "山本"]] {
+            // Prepare + publish path.
+            let root = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None)
+                .unwrap();
+            solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            save(root.path(), "杉本", "Person");
+            let home_link = root.path().join("facets/home/entities/shan_ben");
+            fs::create_dir_all(&home_link).unwrap();
+            fs::write(
+                home_link.join("entity.json"),
+                serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+            )
+            .unwrap();
+            detect_typed(
+                root.path(),
+                "20260108",
+                &[("杉本", "Person"), ("山本", "Person")],
+            );
+            detect_typed(
+                root.path(),
+                "20260109",
+                &[("杉本さん", "Person"), ("山本", "Person")],
+            );
+
+            let prepared = PreparedTalent::new(
+                "entities:entities_review".to_owned(),
+                serde_json::json!({
+                    "day": "20260110",
+                    "facet": "work",
+                    "type": "generate",
+                    "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let context = ExecutionContext {
+                journal: root.path().to_path_buf(),
+            };
+            let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+            let (prepared, _) = crate::daily_prepare::thaw(&packet).unwrap();
+            let output = serde_json::json!({
+                "promotions": order.map(|n| serde_json::json!({
+                    "name": n,
+                    "promote": true,
+                    "description": format!("Colleague {n}."),
+                    "aliases": []
+                })),
+                "merges": []
+            })
+            .to_string();
+            let actions =
+                prepare_publication(root.path(), &output, "work", "20260110", &prepared).unwrap();
+            for action in actions {
+                match action {
+                    crate::writers::PreparedDailyAction::Identity { change, .. } => {
+                        solstone_core_entity::publish_identity_change(
+                            root.path(),
+                            &change,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                    crate::writers::PreparedDailyAction::Attachment { change } => {
+                        solstone_core_facets::publish_review_attachment(
+                            root.path(),
+                            &change,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                    _ => {}
+                }
+            }
+            let e1 = solstone_core_entity::read_entity_identity(root.path(), "shan_ben")
+                .unwrap()
+                .unwrap();
+            let e2 = solstone_core_entity::read_entity_identity(root.path(), "shan_ben_2")
+                .unwrap()
+                .unwrap();
+            assert_eq!(e1.value()["name"], "杉本", "order={order:?}");
+            assert_eq!(e2.value()["name"], "山本", "order={order:?}");
+            assert!(
+                root.path()
+                    .join("facets/work/entities/shan_ben/entity.json")
+                    .is_file()
+            );
+            assert!(
+                root.path()
+                    .join("facets/work/entities/shan_ben_2/entity.json")
+                    .is_file()
+            );
+
+            // apply_result path.
+            let root2 = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(root2.path(), "home", "Home", "", "", "", None)
+                .unwrap();
+            solstone_core_facets::create_facet(root2.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            save(root2.path(), "杉本", "Person");
+            let home_link2 = root2.path().join("facets/home/entities/shan_ben");
+            fs::create_dir_all(&home_link2).unwrap();
+            fs::write(
+                home_link2.join("entity.json"),
+                serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+            )
+            .unwrap();
+            detect_typed(
+                root2.path(),
+                "20260108",
+                &[("杉本", "Person"), ("山本", "Person")],
+            );
+            detect_typed(
+                root2.path(),
+                "20260109",
+                &[("杉本さん", "Person"), ("山本", "Person")],
+            );
+            apply_result(root2.path(), &output, "work", "20260110").unwrap();
+            let a1 = solstone_core_entity::read_entity_identity(root2.path(), "shan_ben")
+                .unwrap()
+                .unwrap();
+            let a2 = solstone_core_entity::read_entity_identity(root2.path(), "shan_ben_2")
+                .unwrap()
+                .unwrap();
+            assert_eq!(a1.value()["name"], "杉本", "apply order={order:?}");
+            assert_eq!(a2.value()["name"], "山本", "apply order={order:?}");
+        }
+    }
+
+    #[test]
+    fn saved_polite_person_does_not_suppress_company_and_conflicting_aka_blocks_polite_hint() {
+        // Saved Person("鈴木さん") must not suppress detected Company("鈴木").
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        save(root.path(), "鈴木さん", "Person");
+        let link = root.path().join("facets/work/entities/ling_mu_san");
+        fs::create_dir_all(&link).unwrap();
+        fs::write(
+            link.join("entity.json"),
+            serde_json::json!({"entity_id": "ling_mu_san"}).to_string(),
+        )
+        .unwrap();
+        for day in ["20260107", "20260108", "20260109"] {
+            detect_typed(root.path(), day, &[("鈴木", "Company")]);
+        }
+        let inputs = build_review_inputs(root.path(), "work", "20260110").unwrap();
+        assert_eq!(inputs.eligible.len(), 1);
+        assert_eq!(inputs.eligible[0]["name"], "鈴木");
+        assert_eq!(inputs.eligible[0]["type"], "Company");
+
+        // Saved conflicting-title aliases on 田中 / 田中さん block polite hints between them.
+        let root2 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root2.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root2.path(),
+            "tian_zhong",
+            &serde_json::json!({
+                "id": "tian_zhong",
+                "name": "田中",
+                "type": "Person",
+                "aka": ["田中部長"]
+            }),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root2.path(),
+            "tian_zhong_san",
+            &serde_json::json!({
+                "id": "tian_zhong_san",
+                "name": "田中さん",
+                "type": "Person",
+                "aka": ["田中課長"]
+            }),
+            None,
+        )
+        .unwrap();
+        for day in ["20260108", "20260109"] {
+            detect_typed(
+                root2.path(),
+                day,
+                &[("田中", "Person"), ("田中さん", "Person")],
+            );
+        }
+        let inputs2 = build_review_inputs(root2.path(), "work", "20260110").unwrap();
+        assert_eq!(inputs2.eligible.len(), 2, "eligible={:?}", inputs2.eligible);
+        assert!(inputs2.hints.is_empty(), "hints={:?}", inputs2.hints);
+
+        // Hidden/blocked Person("鈴木さん") must hide Person("鈴木") but NOT drop Company("鈴木")
+        // from build_review_inputs.
+        let root3 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root3.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root3.path(),
+            "ling_mu_san",
+            &serde_json::json!({
+                "id": "ling_mu_san",
+                "name": "鈴木さん",
+                "type": "Person",
+                "blocked": true
+            }),
+            None,
+        )
+        .unwrap();
+        let link3 = root3.path().join("facets/work/entities/ling_mu_san");
+        fs::create_dir_all(&link3).unwrap();
+        fs::write(
+            link3.join("entity.json"),
+            serde_json::json!({"entity_id": "ling_mu_san", "detached": true, "detached_by": "hide"})
+                .to_string(),
+        )
+        .unwrap();
+        for day in ["20260107", "20260108", "20260109"] {
+            detect_typed(
+                root3.path(),
+                day,
+                &[("鈴木", "Person"), ("鈴木", "Company")],
+            );
+        }
+        let inputs3 = build_review_inputs(root3.path(), "work", "20260110").unwrap();
+        assert_eq!(inputs3.eligible.len(), 1, "eligible={:?}", inputs3.eligible);
+        assert_eq!(inputs3.eligible[0]["name"], "鈴木");
+        assert_eq!(inputs3.eligible[0]["type"], "Company");
+
+        // Partial same-slug promotion: "杉本" already saved in another facet at entities/shan_ben,
+        // both "杉本" and "山本" are eligible in work, model promotes ONLY "山本" (promote: false for "杉本").
+        // "山本" must mint "shan_ben_2" rather than attaching existing "shan_ben" ("杉本").
+        let root4 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root4.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(root4.path(), "home", "Home", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root4.path(),
+            "shan_ben",
+            &serde_json::json!({
+                "id": "shan_ben",
+                "name": "杉本",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let home_link = root4.path().join("facets/home/entities/shan_ben");
+        fs::create_dir_all(&home_link).unwrap();
+        fs::write(
+            home_link.join("entity.json"),
+            serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(
+            root4.path(),
+            "20260108",
+            &[("杉本", "Person"), ("山本", "Person")],
+        );
+        detect_typed(
+            root4.path(),
+            "20260109",
+            &[("杉本さん", "Person"), ("山本", "Person")],
+        );
+        let inputs4 = build_review_inputs(root4.path(), "work", "20260110").unwrap();
+        let eligible_names4: BTreeSet<&str> = inputs4
+            .eligible
+            .iter()
+            .filter_map(|e| e["name"].as_str())
+            .collect();
+        assert_eq!(eligible_names4, BTreeSet::from(["山本", "杉本"]));
+        let result4 = serde_json::json!({
+            "promotions": [
+                { "name": "杉本", "promote": false, "description": "", "aliases": [] },
+                { "name": "山本", "promote": true, "description": "Client lead", "aliases": [] }
+            ],
+            "merges": []
+        })
+        .to_string();
+        let prepared4 = PreparedTalent::new(
+            "entities:entities_review".to_owned(),
+            serde_json::json!({
+                "day": "20260110",
+                "facet": "work",
+                "type": "generate",
+                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let ctx4 = ExecutionContext {
+            journal: root4.path().to_path_buf(),
+        };
+        let packet4 = crate::daily_prepare::freeze(prepared4, &ctx4).unwrap();
+        let (prepared4, _) = crate::daily_prepare::thaw(&packet4).unwrap();
+        let actions4 =
+            prepare_publication(root4.path(), &result4, "work", "20260110", &prepared4).unwrap();
+        let attached_ids4: Vec<String> = actions4
+            .iter()
+            .filter_map(|action| match action {
+                crate::writers::PreparedDailyAction::Attachment { change } => {
+                    Some(change.entity_id.clone())
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            attached_ids4,
+            vec!["shan_ben_2".to_owned()],
+            "prepare_publication must mint shan_ben_2 for 山本 instead of attaching 杉本 (shan_ben)"
+        );
+
+        // apply_result path for the same partial-promotion batch.
+        apply_result(root4.path(), &result4, "work", "20260110").unwrap();
+        let shan_ben_work = root4
+            .path()
+            .join("facets/work/entities/shan_ben/entity.json");
+        assert!(
+            !shan_ben_work.exists(),
+            "杉本 (entities/shan_ben) must not be attached when only 山本 was promoted"
+        );
+        let yamamoto_id = solstone_core_entity::load_all_journal_entities(root4.path())
+            .unwrap()
+            .into_iter()
+            .find(|e| e.value.get("name").and_then(Value::as_str) == Some("山本"))
+            .map(|e| e.id)
+            .expect("山本 identity must be created");
+        assert_eq!(yamamoto_id, "shan_ben_2");
+    }
+
+    #[test]
+    fn same_slug_merge_proposals_resolve_minted_ids_and_veto_cross_person_merges() {
+        // 1. Both prepare_publication and apply_result must record target_slug == "shan_ben_2"
+        //    when 杉本 holds entities/shan_ben, 山本 is minted as shan_ben_2, and the model
+        //    confirms merging 山本部長 into 山本; a spoofed merge ("山本", "杉本部長") when
+        //    only ("杉本", "杉本部長") was hinted must be skipped.
+        let setup_journal = || {
+            let root = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None)
+                .unwrap();
+            solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            save(root.path(), "杉本", "Person");
+            let home_link = root.path().join("facets/home/entities/shan_ben");
+            fs::create_dir_all(&home_link).unwrap();
+            fs::write(
+                home_link.join("entity.json"),
+                serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+            )
+            .unwrap();
+            detect_typed(
+                root.path(),
+                "20260108",
+                &[
+                    ("杉本", "Person"),
+                    ("杉本課長", "Person"),
+                    ("山本", "Person"),
+                    ("山本部長", "Person"),
+                ],
+            );
+            detect_typed(
+                root.path(),
+                "20260109",
+                &[
+                    ("杉本さん", "Person"),
+                    ("杉本課長", "Person"),
+                    ("山本", "Person"),
+                    ("山本部長", "Person"),
+                ],
+            );
+            root
+        };
+
+        let output = serde_json::json!({
+            "promotions": [
+                { "name": "杉本", "promote": true, "description": "Home friend", "aliases": [] },
+                { "name": "山本", "promote": true, "description": "Work client", "aliases": [] },
+                { "name": "山本部長", "promote": true, "description": "Work client dept head", "aliases": [] }
+            ],
+            "merges": [
+                { "source": "山本部長", "canonical": "山本", "evidence": "same work client" },
+                { "source": "杉本課長", "canonical": "山本", "evidence": "spoofed cross-person slug collision" }
+            ]
+        })
+        .to_string();
+
+        // prepare_publication path.
+        let root_prep = setup_journal();
+        let inputs_prep = build_review_inputs(root_prep.path(), "work", "20260110").unwrap();
+        assert_eq!(
+            inputs_prep.hints,
+            vec![
+                ("山本".to_owned(), "山本部長".to_owned()),
+                ("杉本".to_owned(), "杉本課長".to_owned()),
+            ],
+            "expected exact canonical hints with zero folded polite spellings"
+        );
+        let prepared = PreparedTalent::new(
+            "entities:entities_review".to_owned(),
+            serde_json::json!({
+                "day": "20260110",
+                "facet": "work",
+                "type": "generate",
+                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let ctx = ExecutionContext {
+            journal: root_prep.path().to_path_buf(),
+        };
+        let packet = crate::daily_prepare::freeze(prepared, &ctx).unwrap();
+        let (prepared, _) = crate::daily_prepare::thaw(&packet).unwrap();
+        let actions =
+            prepare_publication(root_prep.path(), &output, "work", "20260110", &prepared).unwrap();
+        for action in actions {
+            match action {
+                crate::writers::PreparedDailyAction::Identity { change, .. } => {
+                    solstone_core_entity::publish_identity_change(
+                        root_prep.path(),
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                crate::writers::PreparedDailyAction::Attachment { change } => {
+                    solstone_core_facets::publish_review_attachment(
+                        root_prep.path(),
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                crate::writers::PreparedDailyAction::MergeProposals { batch, .. } => {
+                    solstone_core_entity::publish_merge_proposals(
+                        root_prep.path(),
+                        &batch,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                _ => {}
+            }
+        }
+        let prep_merges =
+            solstone_core_entity::load_merge_candidates(root_prep.path(), Some("work"), None)
+                .unwrap();
+        assert_eq!(prep_merges.len(), 1, "prep_merges={prep_merges:?}");
+        assert_eq!(prep_merges[0]["source"], "山本部長");
+        assert_eq!(prep_merges[0]["target"], "山本");
+        assert_eq!(prep_merges[0]["target_slug"], "shan_ben_2");
+
+        // apply_result path.
+        let root_apply = setup_journal();
+        apply_result(root_apply.path(), &output, "work", "20260110").unwrap();
+        let apply_merges =
+            solstone_core_entity::load_merge_candidates(root_apply.path(), Some("work"), None)
+                .unwrap();
+        assert_eq!(apply_merges.len(), 1, "apply_merges={apply_merges:?}");
+        assert_eq!(apply_merges[0]["source"], "山本部長");
+        assert_eq!(apply_merges[0]["target"], "山本");
+        assert_eq!(apply_merges[0]["target_slug"], "shan_ben_2");
+
+        // 2. Attached Person { name: "田中", aka: ["田中部長"] } with saved Person("田中課長")
+        //    must NOT silently suppress recurring Person("田中さん") as already_known.
+        let root_conflict = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_conflict.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_conflict.path(),
+            "tian_zhong",
+            &serde_json::json!({
+                "id": "tian_zhong",
+                "name": "田中",
+                "type": "Person",
+                "aka": ["田中部長"]
+            }),
+            None,
+        )
+        .unwrap();
+        let link = root_conflict.path().join("facets/work/entities/tian_zhong");
+        fs::create_dir_all(&link).unwrap();
+        fs::write(
+            link.join("entity.json"),
+            serde_json::json!({"entity_id": "tian_zhong"}).to_string(),
+        )
+        .unwrap();
+        save(root_conflict.path(), "田中課長", "Person");
+        for day in ["20260108", "20260109"] {
+            detect_typed(root_conflict.path(), day, &[("田中さん", "Person")]);
+        }
+        let inputs_conflict =
+            build_review_inputs(root_conflict.path(), "work", "20260110").unwrap();
+        assert_eq!(
+            inputs_conflict.eligible.len(),
+            1,
+            "eligible={:?}",
+            inputs_conflict.eligible
+        );
+        assert_eq!(inputs_conflict.eligible[0]["name"], "田中さん");
+
+        // 3. Conflicting department-qualified titles emit zero near_spelling hints.
+        let root_dept = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_dept.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        for day in ["20260108", "20260109"] {
+            detect_typed(
+                root_dept.path(),
+                day,
+                &[
+                    ("김민수 영업팀장님", "Person"),
+                    ("김민수 영업부장님", "Person"),
+                    ("박지훈 해외영업팀장님", "Person"),
+                    ("박지훈 해외영업부장님", "Person"),
+                    ("長谷川営業部長", "Person"),
+                    ("長谷川営業課長", "Person"),
+                ],
+            );
+        }
+        let inputs_dept = build_review_inputs(root_dept.path(), "work", "20260110").unwrap();
+        assert!(
+            inputs_dept.hints.is_empty(),
+            "department-qualified conflicting titles must emit zero hints: {:?}",
+            inputs_dept.hints
+        );
+
+        // 4. JournalOwner::actor per-form colliding colleague guard and polite-stored principal.
+        let root_owner = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_owner.path(),
+            "gim_seo_yeon",
+            &serde_json::json!({
+                "id": "gim_seo_yeon",
+                "name": "김서연",
+                "aka": ["서연"],
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        save(root_owner.path(), "서연 과장", "Person");
+        let owner = crate::JournalOwner::load(root_owner.path()).unwrap();
+        assert_eq!(owner.actor("김서연님"), crate::NamedActor::Owner);
+        assert_eq!(owner.actor("서연님"), crate::NamedActor::Other);
+
+        let root_polite_owner = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_polite_owner.path(),
+            "watanabe_san",
+            &serde_json::json!({
+                "id": "watanabe_san",
+                "name": "渡辺さん",
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        let polite_owner = crate::JournalOwner::load(root_polite_owner.path()).unwrap();
+        assert_eq!(polite_owner.actor("渡辺"), crate::NamedActor::Owner);
+        assert_eq!(polite_owner.actor("渡辺様"), crate::NamedActor::Owner);
+
+        // 5. Blocked same-slug entity ("杉本" at entities/shan_ben, blocked: true) in another
+        //    facet must neither receive a merge proposal targeting unpromoted "山本" nor abort
+        //    promotion of "山本" when both "杉本" and "山本" are eligible in work.
+        let root_blocked = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_blocked.path(), "home", "Home", "", "", "", None)
+            .unwrap();
+        solstone_core_facets::create_facet(root_blocked.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_blocked.path(),
+            "shan_ben",
+            &serde_json::json!({
+                "id": "shan_ben",
+                "name": "杉本",
+                "type": "Person",
+                "blocked": true
+            }),
+            None,
+        )
+        .unwrap();
+        let blocked_home_link = root_blocked.path().join("facets/home/entities/shan_ben");
+        fs::create_dir_all(&blocked_home_link).unwrap();
+        fs::write(
+            blocked_home_link.join("entity.json"),
+            serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(
+            root_blocked.path(),
+            "20260108",
+            &[
+                ("杉本", "Person"),
+                ("山本", "Person"),
+                ("山本部長", "Person"),
+            ],
+        );
+        detect_typed(
+            root_blocked.path(),
+            "20260109",
+            &[
+                ("杉本さん", "Person"),
+                ("山本", "Person"),
+                ("山本部長", "Person"),
+            ],
+        );
+
+        // 5a: If 山本 is left unpromoted while 山本部長->山本 is merged, resolve_merge_entity_id
+        //     must see entities/shan_ben is occupied by blocked 杉本 and skip the merge proposal.
+        let unpromoted_merge = serde_json::json!({
+            "promotions": [
+                { "name": "杉本", "promote": false, "description": "", "aliases": [] },
+                { "name": "山本", "promote": false, "description": "", "aliases": [] },
+                { "name": "山本部長", "promote": true, "description": "Dept head", "aliases": [] }
+            ],
+            "merges": [
+                { "source": "山本部長", "canonical": "山本", "evidence": "same person" }
+            ]
+        })
+        .to_string();
+        let prep_blocked_unpromoted = PreparedTalent::new(
+            "entities:entities_review".to_owned(),
+            serde_json::json!({
+                "day": "20260110",
+                "facet": "work",
+                "type": "generate",
+                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let ctx_blocked = ExecutionContext {
+            journal: root_blocked.path().to_path_buf(),
+        };
+        let pkt_blocked =
+            crate::daily_prepare::freeze(prep_blocked_unpromoted, &ctx_blocked).unwrap();
+        let (thawed_blocked, _) = crate::daily_prepare::thaw(&pkt_blocked).unwrap();
+        let acts_unpromoted = prepare_publication(
+            root_blocked.path(),
+            &unpromoted_merge,
+            "work",
+            "20260110",
+            &thawed_blocked,
+        )
+        .unwrap();
+        assert!(
+            !acts_unpromoted.iter().any(|action| matches!(
+                action,
+                crate::writers::PreparedDailyAction::MergeProposals { .. }
+            )),
+            "merge targeting unpromoted 山本 must not point at blocked 杉本 (shan_ben)"
+        );
+
+        // 5b: Promoting 山本 when blocked 杉本 holds entities/shan_ben must mint shan_ben_2
+        //     rather than aborting with PromotedEntityBlocked / EntityBlocked.
+        let promote_yamamoto = serde_json::json!({
+            "promotions": [
+                { "name": "杉本", "promote": false, "description": "", "aliases": [] },
+                { "name": "山本", "promote": true, "description": "Work client", "aliases": [] },
+                { "name": "山本部長", "promote": true, "description": "Dept head", "aliases": [] }
+            ],
+            "merges": [
+                { "source": "山本部長", "canonical": "山本", "evidence": "same person" }
+            ]
+        })
+        .to_string();
+        let acts_promoted = prepare_publication(
+            root_blocked.path(),
+            &promote_yamamoto,
+            "work",
+            "20260110",
+            &thawed_blocked,
+        )
+        .unwrap();
+        let attached_blocked: Vec<String> = acts_promoted
+            .iter()
+            .filter_map(|action| match action {
+                crate::writers::PreparedDailyAction::Attachment { change } => {
+                    Some(change.entity_id.clone())
+                }
+                _ => None,
+            })
+            .collect();
+        assert!(
+            attached_blocked.contains(&"shan_ben_2".to_owned()),
+            "山本 must mint shan_ben_2 past blocked 杉本: {attached_blocked:?}"
+        );
+        apply_result(root_blocked.path(), &promote_yamamoto, "work", "20260110").unwrap();
+        let merges_blocked =
+            solstone_core_entity::load_merge_candidates(root_blocked.path(), Some("work"), None)
+                .unwrap();
+        assert_eq!(merges_blocked.len(), 1, "merges_blocked={merges_blocked:?}");
+        assert_eq!(merges_blocked[0]["target_slug"], "shan_ben_2");
+
+        // 6. select_review_inputs endpoint existence by normalized written name:
+        //    (a) saved 山本 at suffixed entities/shan_ben_2 (shan_ben absent) keeps hint ("山本", "山本部長"),
+        //    (b) saved 杉本 at entities/shan_ben in home does NOT admit 1-day 山本 into ("山本", "山本部長").
+        let root_suffixed = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_suffixed.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_suffixed.path(),
+            "shan_ben_2",
+            &serde_json::json!({
+                "id": "shan_ben_2",
+                "name": "山本",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        detect_typed(
+            root_suffixed.path(),
+            "20260108",
+            &[("山本", "Person"), ("山本部長", "Person")],
+        );
+        detect_typed(root_suffixed.path(), "20260109", &[("山本部長", "Person")]);
+        let inputs_suffixed =
+            build_review_inputs(root_suffixed.path(), "work", "20260110").unwrap();
+        assert!(
+            inputs_suffixed
+                .hints
+                .contains(&("山本".to_owned(), "山本部長".to_owned())),
+            "saved 山本 at shan_ben_2 must keep hint: {:?}",
+            inputs_suffixed.hints
+        );
+
+        let root_spurious = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_spurious.path(), "home", "Home", "", "", "", None)
+            .unwrap();
+        solstone_core_facets::create_facet(root_spurious.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        save(root_spurious.path(), "杉本", "Person");
+        let spurious_link = root_spurious.path().join("facets/home/entities/shan_ben");
+        fs::create_dir_all(&spurious_link).unwrap();
+        fs::write(
+            spurious_link.join("entity.json"),
+            serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(
+            root_spurious.path(),
+            "20260108",
+            &[("山本", "Person"), ("山本部長", "Person")],
+        );
+        detect_typed(root_spurious.path(), "20260109", &[("山本部長", "Person")]);
+        let inputs_spurious =
+            build_review_inputs(root_spurious.path(), "work", "20260110").unwrap();
+        assert!(
+            inputs_spurious.hints.is_empty(),
+            "saved 杉本 (shan_ben) must not admit 1-day 山本 into hint: {:?}",
+            inputs_spurious.hints
+        );
+
+        // 7. Cross-facet same-slug isolation WITHOUT bare 杉本 detected in work:
+        //    (a) home holds active 杉本 at entities/shan_ben, work detects ONLY 山本 + 山本部長
+        //    (b) home holds blocked 杉本 at entities/shan_ben, work detects ONLY 山本 + 山本部長
+        //    (c) home holds active 杉本 at entities/shan_ben, work detects polite-only 杉本さん + 山本 + 山本部長
+        //    In all three cases, 山本 must mint shan_ben_2 (never attach or block on 杉本)
+        //    and the merge proposal ("山本部長" -> "山本") must carry target_slug == "shan_ben_2".
+        for (label, blocked, work_has_polite_sugimoto) in [
+            ("home_active_only", false, false),
+            ("home_blocked_only", true, false),
+            ("work_polite_sugimoto_only", false, true),
+        ] {
+            let setup_case = || {
+                let root = tempfile::tempdir().unwrap();
+                solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None)
+                    .unwrap();
+                solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                    .unwrap();
+                let mut id_json = serde_json::json!({
+                    "id": "shan_ben",
+                    "name": "杉本",
+                    "type": "Person"
+                });
+                if blocked {
+                    id_json["blocked"] = serde_json::json!(true);
+                }
+                solstone_core_entity::save_entity_identity(root.path(), "shan_ben", &id_json, None)
+                    .unwrap();
+                let home_link = root.path().join("facets/home/entities/shan_ben");
+                fs::create_dir_all(&home_link).unwrap();
+                fs::write(
+                    home_link.join("entity.json"),
+                    serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+                )
+                .unwrap();
+                for day in ["20260108", "20260109"] {
+                    let mut rows = vec![("山本", "Person"), ("山本部長", "Person")];
+                    if work_has_polite_sugimoto {
+                        rows.push(("杉本さん", "Person"));
+                    }
+                    detect_typed(root.path(), day, &rows);
+                }
+                root
+            };
+            let output_case = serde_json::json!({
+                "promotions": [
+                    { "name": "山本", "promote": true, "description": "Work client", "aliases": [] },
+                    { "name": "山本部長", "promote": true, "description": "Dept head", "aliases": [] }
+                ],
+                "merges": [
+                    { "source": "山本部長", "canonical": "山本", "evidence": "same work client" }
+                ]
+            })
+            .to_string();
+
+            // prepare_publication path.
+            let r_prep = setup_case();
+            let prep_talent = PreparedTalent::new(
+                "entities:entities_review".to_owned(),
+                serde_json::json!({
+                    "day": "20260110",
+                    "facet": "work",
+                    "type": "generate",
+                    "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let ctx_case = ExecutionContext {
+                journal: r_prep.path().to_path_buf(),
+            };
+            let pkt_case = crate::daily_prepare::freeze(prep_talent, &ctx_case).unwrap();
+            let (thawed_case, _) = crate::daily_prepare::thaw(&pkt_case).unwrap();
+            let acts_case = prepare_publication(
+                r_prep.path(),
+                &output_case,
+                "work",
+                "20260110",
+                &thawed_case,
+            )
+            .unwrap();
+            for action in acts_case {
+                match action {
+                    crate::writers::PreparedDailyAction::Identity { change, .. } => {
+                        solstone_core_entity::publish_identity_change(
+                            r_prep.path(),
+                            &change,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                    crate::writers::PreparedDailyAction::Attachment { change } => {
+                        solstone_core_facets::publish_review_attachment(
+                            r_prep.path(),
+                            &change,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                    crate::writers::PreparedDailyAction::MergeProposals { batch, .. } => {
+                        solstone_core_entity::publish_merge_proposals(
+                            r_prep.path(),
+                            &batch,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                    _ => {}
+                }
+            }
+            assert!(
+                !r_prep
+                    .path()
+                    .join("facets/work/entities/shan_ben/entity.json")
+                    .exists(),
+                "{label}: prepare_publication must not attach home's 杉本 (shan_ben) into work"
+            );
+            let prep_yamamoto =
+                solstone_core_entity::read_entity_identity(r_prep.path(), "shan_ben_2")
+                    .unwrap()
+                    .expect("山本 must mint shan_ben_2");
+            assert_eq!(prep_yamamoto.value()["name"], "山本", "{label}");
+            let prep_m =
+                solstone_core_entity::load_merge_candidates(r_prep.path(), Some("work"), None)
+                    .unwrap();
+            assert_eq!(prep_m.len(), 1, "{label}: {prep_m:?}");
+            assert_eq!(prep_m[0]["target_slug"], "shan_ben_2", "{label}");
+
+            // apply_result path.
+            let r_apply = setup_case();
+            apply_result(r_apply.path(), &output_case, "work", "20260110").unwrap();
+            assert!(
+                !r_apply
+                    .path()
+                    .join("facets/work/entities/shan_ben/entity.json")
+                    .exists(),
+                "{label}: apply_result must not attach home's 杉本 (shan_ben) into work"
+            );
+            let apply_yamamoto =
+                solstone_core_entity::read_entity_identity(r_apply.path(), "shan_ben_2")
+                    .unwrap()
+                    .expect("山本 must mint shan_ben_2");
+            assert_eq!(apply_yamamoto.value()["name"], "山本", "{label}");
+            let apply_m =
+                solstone_core_entity::load_merge_candidates(r_apply.path(), Some("work"), None)
+                    .unwrap();
+            assert_eq!(apply_m.len(), 1, "{label}: {apply_m:?}");
+            assert_eq!(apply_m[0]["target_slug"], "shan_ben_2", "{label}");
+        }
+    }
+
+    #[test]
+    fn accented_renamed_slug_custody_polite_shadowing_and_saved_polite_merge_resolution() {
+        // 1. Accented ("José"/"Jose") and renamed ("Jane Doe" at entities/jane / "Jane")
+        //    must stay bound to their existing entity IDs across blocked, cross-facet, and
+        //    detached states through both prepare_publication and apply_result.
+        for (entity_id, stored_name, detected_name) in
+            [("jose", "José", "Jose"), ("jane", "Jane Doe", "Jane")]
+        {
+            let duplicate_id = format!("{entity_id}_2");
+            let promote_output = serde_json::json!({
+                "promotions": [{
+                    "name": detected_name,
+                    "promote": true,
+                    "description": "Met at conference",
+                    "aliases": []
+                }],
+                "merges": []
+            })
+            .to_string();
+
+            // 1a. Blocked entity in `home` must refuse promotion (never mint `_2`).
+            let setup_blocked = || {
+                let root = tempfile::tempdir().unwrap();
+                solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None)
+                    .unwrap();
+                solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                    .unwrap();
+                solstone_core_entity::save_entity_identity(
+                    root.path(),
+                    entity_id,
+                    &serde_json::json!({
+                        "id": entity_id,
+                        "name": stored_name,
+                        "type": "Person",
+                        "blocked": true
+                    }),
+                    None,
+                )
+                .unwrap();
+                let home_link = root
+                    .path()
+                    .join(format!("facets/home/entities/{entity_id}"));
+                fs::create_dir_all(&home_link).unwrap();
+                fs::write(
+                    home_link.join("entity.json"),
+                    serde_json::json!({"entity_id": entity_id}).to_string(),
+                )
+                .unwrap();
+                for day in ["20260108", "20260109"] {
+                    detect_typed(root.path(), day, &[(detected_name, "Person")]);
+                }
+                root
+            };
+            let rb_prep = setup_blocked();
+            let pt = PreparedTalent::new(
+                "entities:entities_review".to_owned(),
+                serde_json::json!({
+                    "day": "20260110",
+                    "facet": "work",
+                    "type": "generate",
+                    "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let pkt = crate::daily_prepare::freeze(
+                pt,
+                &ExecutionContext {
+                    journal: rb_prep.path().to_path_buf(),
+                },
+            )
+            .unwrap();
+            let (thawed, _) = crate::daily_prepare::thaw(&pkt).unwrap();
+            let err =
+                prepare_publication(rb_prep.path(), &promote_output, "work", "20260110", &thawed)
+                    .expect_err("blocked entity must refuse promotion");
+            assert!(
+                matches!(
+                    err,
+                    solstone_core_entity::ReviewOwnerError::Conflict {
+                        kind: solstone_core_entity::ReviewOwnerConflictKind::PromotedEntityBlocked,
+                        ..
+                    }
+                ),
+                "{entity_id}: {err:?}"
+            );
+            assert!(
+                !rb_prep
+                    .path()
+                    .join(format!("entities/{duplicate_id}"))
+                    .exists(),
+                "{entity_id}: prepare_publication must not mint {duplicate_id}"
+            );
+
+            let rb_apply = setup_blocked();
+            apply_result(rb_apply.path(), &promote_output, "work", "20260110").unwrap();
+            assert!(
+                !rb_apply
+                    .path()
+                    .join(format!("entities/{duplicate_id}"))
+                    .exists(),
+                "{entity_id}: apply_result must not mint {duplicate_id} past blocked entity"
+            );
+            assert!(
+                !rb_apply
+                    .path()
+                    .join(format!("facets/work/entities/{entity_id}/entity.json"))
+                    .exists(),
+                "{entity_id}: apply_result must not attach blocked entity"
+            );
+
+            // 1b. Cross-facet active entity in `home` must attach existing ID (never mint `_2`).
+            let setup_cross = || {
+                let root = tempfile::tempdir().unwrap();
+                solstone_core_facets::create_facet(root.path(), "home", "Home", "", "", "", None)
+                    .unwrap();
+                solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                    .unwrap();
+                solstone_core_entity::save_entity_identity(
+                    root.path(),
+                    entity_id,
+                    &serde_json::json!({
+                        "id": entity_id,
+                        "name": stored_name,
+                        "type": "Person"
+                    }),
+                    None,
+                )
+                .unwrap();
+                let home_link = root
+                    .path()
+                    .join(format!("facets/home/entities/{entity_id}"));
+                fs::create_dir_all(&home_link).unwrap();
+                fs::write(
+                    home_link.join("entity.json"),
+                    serde_json::json!({"entity_id": entity_id}).to_string(),
+                )
+                .unwrap();
+                for day in ["20260108", "20260109"] {
+                    detect_typed(root.path(), day, &[(detected_name, "Person")]);
+                }
+                root
+            };
+            let rc_prep = setup_cross();
+            let pt_c = PreparedTalent::new(
+                "entities:entities_review".to_owned(),
+                serde_json::json!({
+                    "day": "20260110",
+                    "facet": "work",
+                    "type": "generate",
+                    "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let pkt_c = crate::daily_prepare::freeze(
+                pt_c,
+                &ExecutionContext {
+                    journal: rc_prep.path().to_path_buf(),
+                },
+            )
+            .unwrap();
+            let (thawed_c, _) = crate::daily_prepare::thaw(&pkt_c).unwrap();
+            let acts_c = prepare_publication(
+                rc_prep.path(),
+                &promote_output,
+                "work",
+                "20260110",
+                &thawed_c,
+            )
+            .unwrap();
+            let attached_c: Vec<String> = acts_c
+                .iter()
+                .filter_map(|action| match action {
+                    crate::writers::PreparedDailyAction::Attachment { change } => {
+                        Some(change.entity_id.clone())
+                    }
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(
+                attached_c,
+                vec![entity_id.to_owned()],
+                "{entity_id}: prepare_publication must reuse existing ID"
+            );
+
+            let rc_apply = setup_cross();
+            apply_result(rc_apply.path(), &promote_output, "work", "20260110").unwrap();
+            assert!(
+                rc_apply
+                    .path()
+                    .join(format!("facets/work/entities/{entity_id}/entity.json"))
+                    .is_file(),
+                "{entity_id}: apply_result must attach existing ID"
+            );
+            assert!(
+                !rc_apply
+                    .path()
+                    .join(format!("entities/{duplicate_id}"))
+                    .exists(),
+                "{entity_id}: apply_result must not mint duplicate {duplicate_id}"
+            );
+
+            // 1c. Detached entity in `work` stays known (never re-queued or duplicated).
+            let rd = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(rd.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            solstone_core_entity::save_entity_identity(
+                rd.path(),
+                entity_id,
+                &serde_json::json!({
+                    "id": entity_id,
+                    "name": stored_name,
+                    "type": "Person"
+                }),
+                None,
+            )
+            .unwrap();
+            let det_link = rd.path().join(format!("facets/work/entities/{entity_id}"));
+            fs::create_dir_all(&det_link).unwrap();
+            fs::write(
+                det_link.join("entity.json"),
+                serde_json::json!({"entity_id": entity_id, "detached": true}).to_string(),
+            )
+            .unwrap();
+            for day in ["20260108", "20260109"] {
+                detect_typed(rd.path(), day, &[(detected_name, "Person")]);
+            }
+            let inputs_d = build_review_inputs(rd.path(), "work", "20260110").unwrap();
+            assert!(
+                inputs_d.eligible.is_empty(),
+                "{entity_id}: detached entity must remain known: {:?}",
+                inputs_d.eligible
+            );
+            let loaded_d = solstone_core_entity::load_all_journal_entities(rd.path()).unwrap();
+            let reserved_d = reserved_ids_for_promotion(
+                detected_name,
+                &solstone_core_entity_matching::normalize_resolution_query(detected_name),
+                "Person",
+                &BTreeSet::new(),
+                &BTreeSet::new(),
+                &loaded_d,
+            );
+            assert!(
+                !reserved_d.contains(entity_id),
+                "{entity_id}: non-colliding detached entity ID must not be reserved away"
+            );
+        }
+
+        // 2. Rejected polite match on attached Person must never shadow Tier 4 Slug match
+        //    on another attached non-Person entity.
+        let root_shadow = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root_shadow.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        for (id, name, etype) in [
+            ("alice_san", "Aliceさん", "Person"),
+            ("alice", "A.L.I.C.E.", "Company"),
+            ("tian_zhong_san", "田中さん", "Person"),
+            ("tian_zhong", "『田中』", "Company"),
+        ] {
+            solstone_core_entity::save_entity_identity(
+                root_shadow.path(),
+                id,
+                &serde_json::json!({"id": id, "name": name, "type": etype}),
+                None,
+            )
+            .unwrap();
+            let link = root_shadow
+                .path()
+                .join(format!("facets/work/entities/{id}"));
+            fs::create_dir_all(&link).unwrap();
+            fs::write(
+                link.join("entity.json"),
+                serde_json::json!({"entity_id": id}).to_string(),
+            )
+            .unwrap();
+        }
+        for day in ["20260107", "20260108", "20260109"] {
+            detect_typed(
+                root_shadow.path(),
+                day,
+                &[("Alice", "Company"), ("田中", "Company")],
+            );
+        }
+        let inputs_shadow = build_review_inputs(root_shadow.path(), "work", "20260110").unwrap();
+        assert!(
+            inputs_shadow.eligible.is_empty(),
+            "attached Company slug matches must not be shadowed by Person polite forms: {:?}",
+            inputs_shadow.eligible
+        );
+
+        // 3. Saved Person("田中") (without "田中さん" in aka) + detected "田中さん" & "田中部長":
+        //    hint ("田中さん", "田中部長") survives select_review_inputs, and merging "田中部長"
+        //    into "田中さん" resolves target_slug == "tian_zhong" (not "tian_zhong_san").
+        let setup_saved_polite = || {
+            let root = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            solstone_core_entity::save_entity_identity(
+                root.path(),
+                "tian_zhong",
+                &serde_json::json!({"id": "tian_zhong", "name": "田中", "type": "Person"}),
+                None,
+            )
+            .unwrap();
+            let link = root.path().join("facets/work/entities/tian_zhong");
+            fs::create_dir_all(&link).unwrap();
+            fs::write(
+                link.join("entity.json"),
+                serde_json::json!({"entity_id": "tian_zhong"}).to_string(),
+            )
+            .unwrap();
+            for day in ["20260108", "20260109"] {
+                detect_typed(
+                    root.path(),
+                    day,
+                    &[("田中さん", "Person"), ("田中部長", "Person")],
+                );
+            }
+            root
+        };
+        let polite_merge_output = serde_json::json!({
+            "promotions": [
+                { "name": "田中部長", "promote": true, "description": "Dept head Tanaka", "aliases": [] }
+            ],
+            "merges": [
+                { "source": "田中部長", "canonical": "田中さん", "evidence": "same person" }
+            ]
+        })
+        .to_string();
+
+        let rp_prep = setup_saved_polite();
+        let inputs_rp = build_review_inputs(rp_prep.path(), "work", "20260110").unwrap();
+        assert_eq!(
+            inputs_rp.hints,
+            vec![("田中さん".to_owned(), "田中部長".to_owned())],
+            "saved Person(田中) must keep polite hint endpoint"
+        );
+        let pt_rp = PreparedTalent::new(
+            "entities:entities_review".to_owned(),
+            serde_json::json!({
+                "day": "20260110",
+                "facet": "work",
+                "type": "generate",
+                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let pkt_rp = crate::daily_prepare::freeze(
+            pt_rp,
+            &ExecutionContext {
+                journal: rp_prep.path().to_path_buf(),
+            },
+        )
+        .unwrap();
+        let (thawed_rp, _) = crate::daily_prepare::thaw(&pkt_rp).unwrap();
+        let acts_rp = prepare_publication(
+            rp_prep.path(),
+            &polite_merge_output,
+            "work",
+            "20260110",
+            &thawed_rp,
+        )
+        .unwrap();
+        for action in acts_rp {
+            if let crate::writers::PreparedDailyAction::MergeProposals { batch, .. } = action {
+                solstone_core_entity::publish_merge_proposals(
+                    rp_prep.path(),
+                    &batch,
+                    true,
+                    || Ok(()),
+                    || Ok(()),
+                )
+                .unwrap();
+            }
+        }
+        let prep_rp_merges =
+            solstone_core_entity::load_merge_candidates(rp_prep.path(), Some("work"), None)
+                .unwrap();
+        assert_eq!(prep_rp_merges.len(), 1);
+        assert_eq!(prep_rp_merges[0]["target_slug"], "tian_zhong");
+
+        let rp_apply = setup_saved_polite();
+        apply_result(rp_apply.path(), &polite_merge_output, "work", "20260110").unwrap();
+        let apply_rp_merges =
+            solstone_core_entity::load_merge_candidates(rp_apply.path(), Some("work"), None)
+                .unwrap();
+        assert_eq!(apply_rp_merges.len(), 1);
+        assert_eq!(apply_rp_merges[0]["target_slug"], "tian_zhong");
+
+        // 4. Saved accented entity ("Café" at entities/cafe) keeps hint ("Cafe", "Cafe Inc")
+        //    and resolves source_slug == "cafe".
+        let r_accent = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(r_accent.path(), "work", "Work", "", "", "", None)
+            .unwrap();
+        solstone_core_entity::save_entity_identity(
+            r_accent.path(),
+            "cafe",
+            &serde_json::json!({"id": "cafe", "name": "Café", "type": "Company"}),
+            None,
+        )
+        .unwrap();
+        let cafe_link = r_accent.path().join("facets/work/entities/cafe");
+        fs::create_dir_all(&cafe_link).unwrap();
+        fs::write(
+            cafe_link.join("entity.json"),
+            serde_json::json!({"entity_id": "cafe"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(
+            r_accent.path(),
+            "20260107",
+            &[("Cafe", "Company"), ("Cafe Inc", "Company")],
+        );
+        detect_typed(r_accent.path(), "20260108", &[("Cafe Inc", "Company")]);
+        detect_typed(r_accent.path(), "20260109", &[("Cafe Inc", "Company")]);
+        let inputs_acc = build_review_inputs(r_accent.path(), "work", "20260110").unwrap();
+        assert_eq!(
+            inputs_acc.hints,
+            vec![("Cafe".to_owned(), "Cafe Inc".to_owned())]
+        );
+        let acc_output = serde_json::json!({
+            "promotions": [
+                { "name": "Cafe Inc", "promote": true, "description": "Coffee roaster", "aliases": [] }
+            ],
+            "merges": [
+                { "source": "Cafe", "canonical": "Cafe Inc", "evidence": "same company" }
+            ]
+        })
+        .to_string();
+        apply_result(r_accent.path(), &acc_output, "work", "20260110").unwrap();
+        let acc_merges =
+            solstone_core_entity::load_merge_candidates(r_accent.path(), Some("work"), None)
+                .unwrap();
+        assert_eq!(acc_merges.len(), 1);
+        assert_eq!(acc_merges[0]["source_slug"], "cafe");
+        assert_eq!(acc_merges[0]["target_slug"], "cafe_inc");
+
+        // 5. Prior open and dismissed merge proposals under a different spelling of the same
+        //    saved entity (田中/田中さん on tian_zhong; Café/Cafe on cafe) must:
+        //    (a) remain in inputs.prior when open (zero MergeProposalPreparation conflict and
+        //        preserved direction when reversed in resolve_merges -> prepare_publication),
+        //    (b) suppress the hint when dismissed (never re-asked).
+        for (entity_id, stored_name, etype, other_name, other_slug, hint_variant, days) in [
+            (
+                "tian_zhong",
+                "田中",
+                "Person",
+                "田中部長",
+                "tian_zhong_bu_chang",
+                "田中さん",
+                &["20260108", "20260109"][..],
+            ),
+            (
+                "cafe",
+                "Café",
+                "Company",
+                "Cafe Inc",
+                "cafe_inc",
+                "Cafe",
+                &["20260107", "20260108", "20260109"][..],
+            ),
+        ] {
+            let root_prior = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(root_prior.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            solstone_core_entity::save_entity_identity(
+                root_prior.path(),
+                entity_id,
+                &serde_json::json!({"id": entity_id, "name": stored_name, "type": etype}),
+                None,
+            )
+            .unwrap();
+            let link = root_prior
+                .path()
+                .join(format!("facets/work/entities/{entity_id}"));
+            fs::create_dir_all(&link).unwrap();
+            fs::write(
+                link.join("entity.json"),
+                serde_json::json!({"entity_id": entity_id}).to_string(),
+            )
+            .unwrap();
+            for (idx, day) in days.iter().enumerate() {
+                if idx == 0 {
+                    detect_typed(
+                        root_prior.path(),
+                        day,
+                        &[(hint_variant, etype), (other_name, etype)],
+                    );
+                } else {
+                    detect_typed(root_prior.path(), day, &[(other_name, etype)]);
+                }
+            }
+            // Open prior row in reverse direction: stored_name -> other_name.
+            assert_eq!(
+                solstone_core_entity_matching::entity_slug(other_name),
+                other_slug
+            );
+            solstone_core_entity::record_merge_candidate(
+                root_prior.path(),
+                "work",
+                "20260106",
+                stored_name,
+                entity_id,
+                other_name,
+                other_slug,
+                "earlier open proposal",
+                Some("name-variant"),
+                None,
+                None,
+            )
+            .unwrap();
+            let inputs_open = build_review_inputs(root_prior.path(), "work", "20260110").unwrap();
+            assert_eq!(
+                inputs_open.prior.len(),
+                1,
+                "{entity_id}: open prior row under {stored_name} must be retained for {hint_variant}"
+            );
+            let pt_open = PreparedTalent::new(
+                "entities:entities_review".to_owned(),
+                serde_json::json!({
+                    "day": "20260110",
+                    "facet": "work",
+                    "type": "generate",
+                    "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let pkt_open = crate::daily_prepare::freeze(
+                pt_open,
+                &ExecutionContext {
+                    journal: root_prior.path().to_path_buf(),
+                },
+            )
+            .unwrap();
+            let (thawed_open, _) = crate::daily_prepare::thaw(&pkt_open).unwrap();
+            // Model replies in opposite direction (keep hint_variant -> source=other_name, canonical=hint_variant).
+            let raw_model_out = serde_json::json!({
+                "promotions": [
+                    { "name": other_name, "promote": true, "description": "Recurring", "aliases": [] }
+                ],
+                "merges": [
+                    { "pair": 1, "keep": hint_variant, "same": true, "evidence": "confirmed again" }
+                ]
+            })
+            .to_string();
+            let resolved_out = resolve_merges(
+                &raw_model_out,
+                thawed_open.config.get("_daily_review_inputs"),
+            );
+            let acts_open = prepare_publication(
+                root_prior.path(),
+                &resolved_out,
+                "work",
+                "20260110",
+                &thawed_open,
+            )
+            .unwrap();
+            assert!(
+                acts_open.iter().any(|action| matches!(
+                    action,
+                    crate::writers::PreparedDailyAction::MergeProposals { .. }
+                )),
+                "{entity_id}: reversed open proposal must refresh cleanly without MergeProposalPreparation conflict"
+            );
+
+            // Once dismissed, the variant-spelled pair must never be re-asked.
+            solstone_core_entity::dismiss_merge_candidate(
+                root_prior.path(),
+                "work",
+                entity_id,
+                other_slug,
+            )
+            .unwrap();
+            let inputs_dismissed =
+                build_review_inputs(root_prior.path(), "work", "20260110").unwrap();
+            assert!(
+                inputs_dismissed.hints.is_empty(),
+                "{entity_id}: dismissed proposal must suppress variant hint: {:?}",
+                inputs_dismissed.hints
+            );
+        }
+
+        // 6. Same-facet same-slug collision: when Person("山本") is ALREADY attached at
+        //    entities/shan_ben in `work`, polite-bucketed Person("杉本") + Person("杉本さん")
+        //    must NOT be suppressed as already_known and must promote cleanly to `shan_ben_2`.
+        let root_same_facet = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(
+            root_same_facet.path(),
+            "work",
+            "Work",
+            "",
+            "",
+            "",
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_same_facet.path(),
+            "shan_ben",
+            &serde_json::json!({"id": "shan_ben", "name": "山本", "type": "Person"}),
+            None,
+        )
+        .unwrap();
+        let y_link = root_same_facet.path().join("facets/work/entities/shan_ben");
+        fs::create_dir_all(&y_link).unwrap();
+        fs::write(
+            y_link.join("entity.json"),
+            serde_json::json!({"entity_id": "shan_ben"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(root_same_facet.path(), "20260108", &[("杉本", "Person")]);
+        detect_typed(
+            root_same_facet.path(),
+            "20260109",
+            &[("杉本さん", "Person")],
+        );
+        let inputs_sf = build_review_inputs(root_same_facet.path(), "work", "20260110").unwrap();
+        assert_eq!(
+            inputs_sf.eligible.len(),
+            1,
+            "杉本/杉本さん must stay eligible alongside attached 山本 (shan_ben): {:?}",
+            inputs_sf.eligible
+        );
+        assert_eq!(inputs_sf.eligible[0]["name"], "杉本");
+        let sf_output = serde_json::json!({
+            "promotions": [
+                { "name": "杉本", "promote": true, "description": "Colleague Sugimoto", "aliases": ["杉本さん"] }
+            ],
+            "merges": []
+        })
+        .to_string();
+        apply_result(root_same_facet.path(), &sf_output, "work", "20260110").unwrap();
+        let sugimoto =
+            solstone_core_entity::read_entity_identity(root_same_facet.path(), "shan_ben_2")
+                .unwrap()
+                .expect("杉本 must mint shan_ben_2 alongside attached 山本");
+        assert_eq!(sugimoto.value()["name"], "杉本");
+    }
+
+    #[test]
+    fn cross_type_saved_entities_do_not_hijack_person_hints_or_polite_buckets_and_narrows_precedes_dedup()
+     {
+        // 1. Saved Company("田中") alone must never satisfy a Person Layer B hint
+        //    ("田中", "田中部長") in select_review_inputs, prepare_publication, or apply_result.
+        let r1 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(r1.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            r1.path(),
+            "tian_zhong",
+            &serde_json::json!({"id": "tian_zhong", "name": "田中", "type": "Company"}),
+            None,
+        )
+        .unwrap();
+        let co_link = r1.path().join("facets/work/entities/tian_zhong");
+        fs::create_dir_all(&co_link).unwrap();
+        fs::write(
+            co_link.join("entity.json"),
+            serde_json::json!({"entity_id": "tian_zhong"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(
+            r1.path(),
+            "20260108",
+            &[("田中", "Person"), ("田中部長", "Person")],
+        );
+        detect_typed(r1.path(), "20260109", &[("田中部長", "Person")]);
+        let inputs1 = build_review_inputs(r1.path(), "work", "20260110").unwrap();
+        assert!(
+            inputs1.hints.is_empty(),
+            "Company(田中) must not satisfy Person(田中) hint: {:?}",
+            inputs1.hints
+        );
+
+        // 2. With BOTH Company("田中") (tian_zhong) and Person("田中さん") (tian_zhong_san)
+        //    saved, Person("田中") + Person("田中部長") resolves to Person("田中さん")
+        //    (tian_zhong_san), never Company("田中"), even when model output varies whitespace
+        //    or NFKC width in the merge endpoints.
+        for use_prepared in [true, false] {
+            let r2 = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(r2.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            solstone_core_entity::save_entity_identity(
+                r2.path(),
+                "tian_zhong",
+                &serde_json::json!({"id": "tian_zhong", "name": "田中", "type": "Company"}),
+                None,
+            )
+            .unwrap();
+            solstone_core_entity::save_entity_identity(
+                r2.path(),
+                "tian_zhong_san",
+                &serde_json::json!({"id": "tian_zhong_san", "name": "田中さん", "type": "Person"}),
+                None,
+            )
+            .unwrap();
+            // Case/NFKC-variant lookup: halfwidth "ﾀﾅｶ" trims to "ﾀﾅｶ" (missing raw
+            // hint_types key "タナカ") and relies on normalized hint_types lookup to keep
+            // entity_type=Some("Person") and pick Person(ta_na_ka_san) over Company(ta_na_ka).
+            solstone_core_entity::save_entity_identity(
+                r2.path(),
+                "ta_na_ka",
+                &serde_json::json!({"id": "ta_na_ka", "name": "タナカ", "type": "Company"}),
+                None,
+            )
+            .unwrap();
+            solstone_core_entity::save_entity_identity(
+                r2.path(),
+                "ta_na_ka_san",
+                &serde_json::json!({"id": "ta_na_ka_san", "name": "タナカさん", "type": "Person"}),
+                None,
+            )
+            .unwrap();
+            for eid in ["tian_zhong", "tian_zhong_san", "ta_na_ka", "ta_na_ka_san"] {
+                let link = r2.path().join(format!("facets/work/entities/{eid}"));
+                fs::create_dir_all(&link).unwrap();
+                fs::write(
+                    link.join("entity.json"),
+                    serde_json::json!({"entity_id": eid}).to_string(),
+                )
+                .unwrap();
+            }
+            detect_typed(
+                r2.path(),
+                "20260108",
+                &[
+                    ("田中", "Person"),
+                    ("田中部長", "Person"),
+                    ("タナカ", "Person"),
+                    ("タナカ部長", "Person"),
+                ],
+            );
+            detect_typed(
+                r2.path(),
+                "20260109",
+                &[("田中部長", "Person"), ("タナカ部長", "Person")],
+            );
+            let inputs2 = build_review_inputs(r2.path(), "work", "20260110").unwrap();
+            assert!(
+                inputs2
+                    .hints
+                    .contains(&("田中".to_owned(), "田中部長".to_owned()))
+                    && inputs2
+                        .hints
+                        .contains(&("タナカ".to_owned(), "タナカ部長".to_owned())),
+                "unexpected hints: {:?}",
+                inputs2.hints
+            );
+            assert_eq!(
+                inputs2.hint_slugs.get("田中").map(String::as_str),
+                Some("tian_zhong_san"),
+                "Person(田中) must resolve to Person(tian_zhong_san), not Company(tian_zhong)"
+            );
+            assert_eq!(
+                inputs2.hint_slugs.get("タナカ").map(String::as_str),
+                Some("ta_na_ka_san"),
+                "Person(タナカ) must resolve to Person(ta_na_ka_san), not Company(ta_na_ka)"
+            );
+            let out2 = serde_json::json!({
+                "promotions": [
+                    { "name": "田中部長", "promote": true, "description": "Department lead", "aliases": [] },
+                    { "name": "タナカ部長", "promote": true, "description": "Katakana lead", "aliases": [] }
+                ],
+                "merges": [
+                    { "source": "田中部長", "canonical": "田中", "evidence": "same person" },
+                    { "source": "タナカ部長", "canonical": "ﾀﾅｶ", "evidence": "same person via NFKC" }
+                ]
+            })
+            .to_string();
+            if use_prepared {
+                let pt = PreparedTalent::new(
+                    "entities:entities_review".to_owned(),
+                    serde_json::json!({
+                        "day": "20260110",
+                        "facet": "work",
+                        "type": "generate",
+                        "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                    })
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                );
+                let pkt = crate::daily_prepare::freeze(
+                    pt,
+                    &ExecutionContext {
+                        journal: r2.path().to_path_buf(),
+                    },
+                )
+                .unwrap();
+                let (thawed, _) = crate::daily_prepare::thaw(&pkt).unwrap();
+                let acts =
+                    prepare_publication(r2.path(), &out2, "work", "20260110", &thawed).unwrap();
+                for action in acts {
+                    if let crate::writers::PreparedDailyAction::MergeProposals { batch, .. } =
+                        action
+                    {
+                        solstone_core_entity::publish_merge_proposals(
+                            r2.path(),
+                            &batch,
+                            true,
+                            || Ok(()),
+                            || Ok(()),
+                        )
+                        .unwrap();
+                    }
+                }
+                let merges =
+                    solstone_core_entity::load_merge_candidates(r2.path(), Some("work"), None)
+                        .unwrap();
+                let targets: BTreeSet<String> = merges
+                    .iter()
+                    .filter_map(|m| m["target_slug"].as_str().map(str::to_owned))
+                    .collect();
+                assert_eq!(
+                    targets,
+                    BTreeSet::from(["tian_zhong_san".to_owned(), "ta_na_ka_san".to_owned()]),
+                    "prepared merge proposals must target Person entities only"
+                );
+            } else {
+                apply_result(r2.path(), &out2, "work", "20260110").unwrap();
+                let merges =
+                    solstone_core_entity::load_merge_candidates(r2.path(), Some("work"), None)
+                        .unwrap();
+                let targets: BTreeSet<String> = merges
+                    .iter()
+                    .filter_map(|m| m["target_slug"].as_str().map(str::to_owned))
+                    .collect();
+                assert_eq!(
+                    targets,
+                    BTreeSet::from(["tian_zhong_san".to_owned(), "ta_na_ka_san".to_owned()]),
+                    "apply_result merge proposals must target Person entities only"
+                );
+            }
+        }
+
+        // 3. Saved Company("田中") — whether attached to `work` or only in another facet `home`
+        //    — must seed non_person_bases so window Person("田中さん") (2 days) + Person("田中")
+        //    (1 day) does NOT fold onto bare "田中" (neither suppressing Person("田中さん") nor
+        //    attaching Company("田中")).
+        for attach_to_work in [true, false] {
+            let r3 = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(r3.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            solstone_core_facets::create_facet(r3.path(), "home", "Home", "", "", "", None)
+                .unwrap();
+            solstone_core_entity::save_entity_identity(
+                r3.path(),
+                "tian_zhong",
+                &serde_json::json!({"id": "tian_zhong", "name": "田中", "type": "Company"}),
+                None,
+            )
+            .unwrap();
+            let target_facet = if attach_to_work { "work" } else { "home" };
+            let link = r3
+                .path()
+                .join(format!("facets/{target_facet}/entities/tian_zhong"));
+            fs::create_dir_all(&link).unwrap();
+            fs::write(
+                link.join("entity.json"),
+                serde_json::json!({"entity_id": "tian_zhong"}).to_string(),
+            )
+            .unwrap();
+            detect_typed(
+                r3.path(),
+                "20260108",
+                &[("田中さん", "Person"), ("田中", "Person")],
+            );
+            detect_typed(r3.path(), "20260109", &[("田中さん", "Person")]);
+            let inputs3 = build_review_inputs(r3.path(), "work", "20260110").unwrap();
+            assert_eq!(
+                inputs3.eligible.len(),
+                1,
+                "attach_to_work={attach_to_work}: Person(田中さん) must stay eligible: {:?}",
+                inputs3.eligible
+            );
+            assert_eq!(inputs3.eligible[0]["name"], "田中さん");
+            assert!(
+                inputs3.hints.is_empty(),
+                "attach_to_work={attach_to_work}: Company(田中) must not create cross-type hint: {:?}",
+                inputs3.hints
+            );
+            let out3 = serde_json::json!({
+                "promotions": [
+                    { "name": "田中さん", "promote": true, "description": "Colleague Tanaka", "aliases": [] }
+                ],
+                "merges": []
+            })
+            .to_string();
+            apply_result(r3.path(), &out3, "work", "20260110").unwrap();
+            let promoted_person =
+                solstone_core_entity::read_entity_identity(r3.path(), "tian_zhong_san")
+                    .unwrap()
+                    .expect("Person(田中さん) must promote to tian_zhong_san");
+            assert_eq!(promoted_person.value()["type"], "Person");
+            assert_eq!(
+                r3.path().join("facets/work/entities/tian_zhong").exists(),
+                attach_to_work,
+                "cross-facet Company(田中) must never be attached to work"
+            );
+        }
+
+        // 4. In select_review_inputs, narrows() runs before endpoint-pair deduplication (`asked`)
+        //    so a narrowing variant ("Acme", "Acme Labs") never shadows a valid non-narrowing
+        //    variant ("Acme Corp", "Acme Labs") that resolves to the same saved entity.
+        let r4 = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            r4.path(),
+            "acme",
+            &serde_json::json!({
+                "id": "acme",
+                "name": "Acme",
+                "aka": ["Acme Corp"],
+                "type": "Company"
+            }),
+            None,
+        )
+        .unwrap();
+        let saved4 = solstone_core_entity::load_all_journal_entities(r4.path()).unwrap();
+        let eligible4 = vec![serde_json::json!({
+            "name": "Acme Labs",
+            "slug": "acme_labs",
+            "type": "Company",
+            "day_count": 3,
+            "contexts": []
+        })];
+        let hints4 = vec![
+            ("Acme".to_owned(), "Acme Labs".to_owned()),
+            ("Acme Corp".to_owned(), "Acme Labs".to_owned()),
+        ];
+        let types4 = BTreeMap::from([
+            ("Acme".to_owned(), "Company".to_owned()),
+            ("Acme Corp".to_owned(), "Company".to_owned()),
+            ("Acme Labs".to_owned(), "Company".to_owned()),
+        ]);
+        let name_days4 = BTreeMap::from([
+            ("Acme".to_owned(), 1),
+            ("Acme Corp".to_owned(), 1),
+            ("Acme Labs".to_owned(), 3),
+        ]);
+        let selected4 = select_review_inputs(
+            eligible4,
+            hints4,
+            Vec::new(),
+            types4,
+            name_days4,
+            &saved4,
+            &solstone_core_entity_matching::PoliteGuards::new(),
+            &solstone_core_entity::ConfirmedMerges::default(),
+            &BTreeSet::new(),
+        )
+        .unwrap();
+        assert_eq!(
+            selected4.hints,
+            vec![("Acme Corp".to_owned(), "Acme Labs".to_owned())],
+            "non-narrowing pair must survive when an earlier-sorted narrowing pair shares endpoints"
+        );
+
+        // 5. Department-qualified conflicting role titles across saved entities
+        //    (attached { name: "田中", aka: ["田中営業部長"] } + saved "田中営業課長")
+        //    must block Layer A polite suppression of recurring Person("田中さん").
+        let r5 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(r5.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            r5.path(),
+            "tian_zhong",
+            &serde_json::json!({
+                "id": "tian_zhong",
+                "name": "田中",
+                "aka": ["田中営業部長"],
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            r5.path(),
+            "tanaka_sales_kacho",
+            &serde_json::json!({
+                "id": "tanaka_sales_kacho",
+                "name": "田中営業課長",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let link5 = r5.path().join("facets/work/entities/tian_zhong");
+        fs::create_dir_all(&link5).unwrap();
+        fs::write(
+            link5.join("entity.json"),
+            serde_json::json!({"entity_id": "tian_zhong"}).to_string(),
+        )
+        .unwrap();
+        detect_typed(r5.path(), "20260108", &[("田中さん", "Person")]);
+        detect_typed(r5.path(), "20260109", &[("田中さん", "Person")]);
+        let inputs5 = build_review_inputs(r5.path(), "work", "20260110").unwrap();
+        assert_eq!(
+            inputs5.eligible.len(),
+            1,
+            "department-qualified conflicting titles must block polite suppression of 田中さん: {:?}",
+            inputs5.eligible
+        );
+        assert_eq!(inputs5.eligible[0]["name"], "田中さん");
+
+        // 6. Cross-facet Company("田中") in `home` + 2-day Person("田中") and 2-day
+        //    Person("田中さん") / Person("田中部長") in `work`: promoting both Persons and
+        //    proposing a merge into "田中" must mint a fresh Person entity (`tian_zhong_2`),
+        //    never attach Company("田中") to `work` or target `tian_zhong` in any proposal.
+        for (variant_name, use_prepared) in [
+            ("田中さん", true),
+            ("田中さん", false),
+            ("田中部長", true),
+            ("田中部長", false),
+        ] {
+            let r6 = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(r6.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            solstone_core_facets::create_facet(r6.path(), "home", "Home", "", "", "", None)
+                .unwrap();
+            solstone_core_entity::save_entity_identity(
+                r6.path(),
+                "tian_zhong",
+                &serde_json::json!({"id": "tian_zhong", "name": "田中", "type": "Company"}),
+                None,
+            )
+            .unwrap();
+            let home_co = r6.path().join("facets/home/entities/tian_zhong");
+            fs::create_dir_all(&home_co).unwrap();
+            fs::write(
+                home_co.join("entity.json"),
+                serde_json::json!({"entity_id": "tian_zhong"}).to_string(),
+            )
+            .unwrap();
+            for day in ["20260108", "20260109"] {
+                detect_typed(
+                    r6.path(),
+                    day,
+                    &[("田中", "Person"), (variant_name, "Person")],
+                );
+            }
+            let out6 = serde_json::json!({
+                "promotions": [
+                    { "name": "田中", "promote": true, "description": "Colleague Tanaka", "aliases": [] },
+                    { "name": variant_name, "promote": true, "description": "Colleague Tanaka variant", "aliases": [] }
+                ],
+                "merges": [
+                    { "source": variant_name, "canonical": "田中", "evidence": "same person" }
+                ]
+            })
+            .to_string();
+            if use_prepared {
+                let pt = PreparedTalent::new(
+                    "entities:entities_review".to_owned(),
+                    serde_json::json!({
+                        "day": "20260110",
+                        "facet": "work",
+                        "type": "generate",
+                        "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                    })
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                );
+                let pkt = crate::daily_prepare::freeze(
+                    pt,
+                    &ExecutionContext {
+                        journal: r6.path().to_path_buf(),
+                    },
+                )
+                .unwrap();
+                let (thawed, _) = crate::daily_prepare::thaw(&pkt).unwrap();
+                let acts =
+                    prepare_publication(r6.path(), &out6, "work", "20260110", &thawed).unwrap();
+                for action in acts {
+                    match action {
+                        crate::writers::PreparedDailyAction::Identity { change, .. } => {
+                            solstone_core_entity::publish_identity_change(
+                                r6.path(),
+                                &change,
+                                true,
+                                || Ok(()),
+                                || Ok(()),
+                            )
+                            .unwrap();
+                        }
+                        crate::writers::PreparedDailyAction::Attachment { change } => {
+                            solstone_core_facets::publish_review_attachment(
+                                r6.path(),
+                                &change,
+                                true,
+                                || Ok(()),
+                                || Ok(()),
+                            )
+                            .unwrap();
+                        }
+                        crate::writers::PreparedDailyAction::MergeProposals { batch, .. } => {
+                            solstone_core_entity::publish_merge_proposals(
+                                r6.path(),
+                                &batch,
+                                true,
+                                || Ok(()),
+                                || Ok(()),
+                            )
+                            .unwrap();
+                        }
+                        _ => {}
+                    }
+                }
+            } else {
+                apply_result(r6.path(), &out6, "work", "20260110").unwrap();
+            }
+            let company = solstone_core_entity::read_entity_identity(r6.path(), "tian_zhong")
+                .unwrap()
+                .expect("Company(田中) must remain intact");
+            assert_eq!(company.value()["type"], "Company");
+            assert!(
+                !r6.path().join("facets/work/entities/tian_zhong").exists(),
+                "variant={variant_name} prep={use_prepared}: Company(田中) must never attach to work"
+            );
+            let person = solstone_core_entity::read_entity_identity(r6.path(), "tian_zhong_2")
+                .unwrap()
+                .expect("Person(田中) must mint tian_zhong_2");
+            assert_eq!(person.value()["type"], "Person");
+            assert_eq!(person.value()["name"], "田中");
+            let merges =
+                solstone_core_entity::load_merge_candidates(r6.path(), Some("work"), None).unwrap();
+            assert_eq!(
+                merges.len(),
+                1,
+                "variant={variant_name} prep={use_prepared}: merges={merges:?}"
+            );
+            assert_eq!(merges[0]["target_slug"], "tian_zhong_2");
+            assert_ne!(merges[0]["source_slug"], "tian_zhong");
+        }
+
+        // 7. Tier 1 exact-case parity in known_covers_candidate: when both "Ada" and "ada"
+        //    are attached, detecting "Ada" resolves uniquely at Tier 1 (not re-queued).
+        let r7 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(r7.path(), "work", "Work", "", "", "", None).unwrap();
+        for (eid, ename) in [("ada", "Ada"), ("ada_2", "ada")] {
+            solstone_core_entity::save_entity_identity(
+                r7.path(),
+                eid,
+                &serde_json::json!({"id": eid, "name": ename, "type": "Person"}),
+                None,
+            )
+            .unwrap();
+            let link = r7.path().join(format!("facets/work/entities/{eid}"));
+            fs::create_dir_all(&link).unwrap();
+            fs::write(
+                link.join("entity.json"),
+                serde_json::json!({"entity_id": eid}).to_string(),
+            )
+            .unwrap();
+        }
+        detect_typed(r7.path(), "20260108", &[("Ada", "Person")]);
+        detect_typed(r7.path(), "20260109", &[("Ada", "Person")]);
+        let inputs7 = build_review_inputs(r7.path(), "work", "20260110").unwrap();
+        assert!(
+            inputs7.eligible.is_empty(),
+            "exact-case Tier 1 match must cover Ada even when ada is also attached: {:?}",
+            inputs7.eligible
+        );
+
+        // 8. Slug fallback in prepare_publication and apply_result rejects same-slug
+        //    transliteration hallucinations (eligible has only 杉本, model outputs 山本).
+        for use_prepared in [true, false] {
+            let r8 = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(r8.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            detect_typed(r8.path(), "20260108", &[("杉本", "Person")]);
+            detect_typed(r8.path(), "20260109", &[("杉本", "Person")]);
+            let hallucinated = serde_json::json!({
+                "promotions": [
+                    { "name": "山本", "promote": true, "description": "Wrong person description", "aliases": [] }
+                ],
+                "merges": []
+            })
+            .to_string();
+            if use_prepared {
+                let pt = PreparedTalent::new(
+                    "entities:entities_review".to_owned(),
+                    serde_json::json!({
+                        "day": "20260110",
+                        "facet": "work",
+                        "type": "generate",
+                        "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+                    })
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+                );
+                let pkt = crate::daily_prepare::freeze(
+                    pt,
+                    &ExecutionContext {
+                        journal: r8.path().to_path_buf(),
+                    },
+                )
+                .unwrap();
+                let (thawed, _) = crate::daily_prepare::thaw(&pkt).unwrap();
+                let acts =
+                    prepare_publication(r8.path(), &hallucinated, "work", "20260110", &thawed)
+                        .unwrap();
+                assert!(
+                    !acts.iter().any(|action| matches!(
+                        action,
+                        crate::writers::PreparedDailyAction::Identity { .. }
+                            | crate::writers::PreparedDailyAction::Attachment { .. }
+                    )),
+                    "prepare_publication must not promote 杉本 from hallucinated 山本"
+                );
+            } else {
+                apply_result(r8.path(), &hallucinated, "work", "20260110").unwrap();
+                assert!(
+                    solstone_core_entity::load_all_journal_entities(r8.path())
+                        .unwrap()
+                        .is_empty(),
+                    "apply_result must not promote 杉本 from hallucinated 山本"
+                );
+            }
+        }
+
+        // 9. Colliding-principal parity in known_covers_candidate and resolve_saved_endpoint_id:
+        //    principal Person("Alice Smith") + colleague Person("Alice Smith님") must keep
+        //    recurring "Alice Smith 씨" visible in review and refuse polite endpoint resolution.
+        let r9 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(r9.path(), "work", "Work", "", "", "", None).unwrap();
+        for (id, value) in [
+            (
+                "alice_owner",
+                serde_json::json!({"id":"alice_owner","name":"Alice Smith","type":"Person","is_principal":true}),
+            ),
+            (
+                "alice_colleague",
+                serde_json::json!({"id":"alice_colleague","name":"Alice Smith님","type":"Person"}),
+            ),
+        ] {
+            solstone_core_entity::save_entity_identity(r9.path(), id, &value, None).unwrap();
+            solstone_core_facets::save_facet_entity_link(
+                r9.path(),
+                "work",
+                id,
+                id,
+                &serde_json::Map::new(),
+            )
+            .unwrap();
+        }
+        detect_typed(r9.path(), "20260108", &[("Alice Smith 씨", "Person")]);
+        detect_typed(r9.path(), "20260109", &[("Alice Smith 씨", "Person")]);
+        let r9_inputs = build_review_inputs(r9.path(), "work", "20260110").unwrap();
+        assert!(
+            r9_inputs
+                .eligible
+                .iter()
+                .any(|item| item["name"] == "Alice Smith 씨"),
+            "colliding-principal base must not silently suppress Alice Smith 씨 in known_covers_candidate: {:?}",
+            r9_inputs.eligible
+        );
+        let r9_entities = solstone_core_entity::load_all_journal_entities(r9.path()).unwrap();
+        let r9_owner = solstone_core_entity::journal_identity_names(r9.path());
+        let r9_guards = saved_polite_guards(&r9_entities, r9_owner.iter().map(String::as_str));
+        assert_eq!(
+            resolve_saved_endpoint_id("Alice Smith 씨", Some("Person"), &r9_entities, &r9_guards),
+            None,
+            "colliding-principal base must not resolve onto colleague in resolve_saved_endpoint_id"
+        );
+
+        // 10. Parity across facet-hidden (`detached_by: "hide"`) blocked titled Person,
+        //     untyped legacy Person, and unpromoted configured owner in config/journal.json.
+        let r10 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(r10.path(), "work", "Work", "", "", "", None).unwrap();
+        std::fs::create_dir_all(r10.path().join("config")).unwrap();
+        std::fs::write(
+            r10.path().join("config/journal.json"),
+            serde_json::json!({"identity":{"name":"김민수"}}).to_string(),
+        )
+        .unwrap();
+        // Blocked titled Person hidden in `work` via `detached_by: "hide"` + live untyped legacy `山田課長`.
+        solstone_core_entity::save_entity_identity(
+            r10.path(),
+            "yamada_bucho",
+            &serde_json::json!({"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person","blocked":true}),
+            None,
+        )
+        .unwrap();
+        let hide_dir = r10.path().join("facets/work/entities/yamada_bucho");
+        std::fs::create_dir_all(&hide_dir).unwrap();
+        std::fs::write(
+            hide_dir.join("entity.json"),
+            serde_json::json!({"entity_id":"yamada_bucho","detached":true,"detached_by":"hide"})
+                .to_string(),
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            r10.path(),
+            "yamada_kacho",
+            &serde_json::json!({"id":"yamada_kacho","name":"山田課長"}),
+            None,
+        )
+        .unwrap();
+        // Saved colleague sharing configured (unpromoted) owner name "김민수".
+        solstone_core_entity::save_entity_identity(
+            r10.path(),
+            "kim_colleague",
+            &serde_json::json!({"id":"kim_colleague","name":"김민수님","type":"Person"}),
+            None,
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            r10.path(),
+            "work",
+            "kim_colleague",
+            "kim_colleague",
+            &serde_json::Map::new(),
+        )
+        .unwrap();
+        detect_typed(
+            r10.path(),
+            "20260108",
+            &[("山田さん", "Person"), ("김민수 씨", "Person")],
+        );
+        detect_typed(
+            r10.path(),
+            "20260109",
+            &[("山田さん", "Person"), ("김민수 씨", "Person")],
+        );
+        let r10_inputs = build_review_inputs(r10.path(), "work", "20260110").unwrap();
+        assert!(
+            r10_inputs
+                .eligible
+                .iter()
+                .any(|item| item["name"] == "山田さん"),
+            "facet-hidden blocked 山田部長 + untyped 山田課長 must keep 山田さん visible: {:?}",
+            r10_inputs.eligible
+        );
+        assert!(
+            r10_inputs
+                .eligible
+                .iter()
+                .any(|item| item["name"] == "김민수 씨"),
+            "configured unpromoted owner 김민수 must guard saved colleague 김민수님 from suppressing 김민수 씨: {:?}",
+            r10_inputs.eligible
+        );
+        let r10_entities = solstone_core_entity::load_all_journal_entities(r10.path()).unwrap();
+        let r10_owner = solstone_core_entity::journal_identity_names(r10.path());
+        let r10_guards = saved_polite_guards(&r10_entities, r10_owner.iter().map(String::as_str));
+        assert_eq!(
+            resolve_saved_endpoint_id("김민수 씨", Some("Person"), &r10_entities, &r10_guards),
+            None,
+            "configured unpromoted owner must guard colleague in resolve_saved_endpoint_id"
+        );
+
+        // 11. Colliding-principal base (`is_blocked_principal_base`) must block
+        //     pure polite pairs (`김민수 씨` + `김민수님`) AND polite-vs-titled
+        //     pairs (`김민수 씨` + `김민수 과장님`) from leaking through
+        //     `is_person_title_hint` in `build_review_inputs`.
+        let r11 = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(r11.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            r11.path(),
+            "kim_owner",
+            &serde_json::json!({"id":"kim_owner","name":"김민수","type":"Person","is_principal":true}),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            r11.path(),
+            "kim_colleague_mgr",
+            &serde_json::json!({"id":"kim_colleague_mgr","name":"김민수 과장","type":"Person"}),
+            None,
+        )
+        .unwrap();
+        detect_typed(
+            r11.path(),
+            "20260108",
+            &[
+                ("김민수 씨", "Person"),
+                ("김민수님", "Person"),
+                ("김민수 과장님", "Person"),
+            ],
+        );
+        detect_typed(
+            r11.path(),
+            "20260109",
+            &[
+                ("김민수 씨", "Person"),
+                ("김민수님", "Person"),
+                ("김민수 과장님", "Person"),
+            ],
+        );
+        let r11_inputs = build_review_inputs(r11.path(), "work", "20260110").unwrap();
+        assert!(
+            r11_inputs.hints.is_empty(),
+            "colliding-principal polite pairs must emit zero review hints: {:?}",
+            r11_inputs.hints
         );
     }
 }

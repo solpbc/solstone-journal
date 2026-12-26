@@ -9,7 +9,7 @@ use crate::matcher::{
     EntityNameCandidate, EntityNameMatch, find_matching_entity, prefix_token_match,
     token_subset_match,
 };
-use crate::normalize::normalize_resolution_query;
+use crate::normalize::{has_role_title_mismatch, normalize_resolution_query, polite_names_match};
 
 /// Resolve every non-empty query through the canonical tiered matcher.
 ///
@@ -49,6 +49,12 @@ pub fn find_entity_by_email(email: &str, candidates: &[EntityNameCandidate]) -> 
 
 /// Return whether two names are plausible variants under the shared matching rules.
 pub fn is_name_variant_match(name_a: &str, name_b: &str) -> bool {
+    if has_role_title_mismatch(name_a, name_b) {
+        return false;
+    }
+    if polite_names_match(name_a, name_b) {
+        return true;
+    }
     let normalized_a = normalize_resolution_query(name_a);
     let normalized_b = normalize_resolution_query(name_b);
     if normalized_a.is_empty() || normalized_b.is_empty() {
@@ -260,6 +266,38 @@ mod tests {
     #[test]
     fn name_variant_matching_rejects_unrelated_names() {
         assert!(!is_name_variant_match("Alice Smith", "Bob Jones"));
+    }
+
+    #[test]
+    fn name_variant_matching_accepts_polite_honorifics_and_vetoes_role_titles() {
+        assert!(is_name_variant_match("田中", "田中さん"));
+        assert!(is_name_variant_match("田中", "田中様"));
+        assert!(is_name_variant_match("김서연", "김서연님"));
+        assert!(is_name_variant_match("김서연", "김서연 씨"));
+
+        // Role-title mismatches and conflicting titles are vetoed even when space-separated.
+        assert!(!is_name_variant_match("김서연", "김서연 과장님"));
+        assert!(!is_name_variant_match("네이버", "네이버 대표님"));
+        assert!(!is_name_variant_match("네이버", "네이버 개발팀장님"));
+        assert!(!is_name_variant_match("김민수", "김민수 영업팀장님"));
+        assert!(!is_name_variant_match("長谷川", "長谷川 営業部長"));
+        assert!(!is_name_variant_match(
+            "김민수 영업팀장님",
+            "김민수 영업부장님"
+        ));
+        assert!(!is_name_variant_match("長谷川営業部長", "長谷川営業課長"));
+        assert!(!is_name_variant_match("トヨタ", "トヨタ社長"));
+        assert!(!is_name_variant_match("田中", "田中部長"));
+        assert!(!is_name_variant_match("田中部長", "田中課長"));
+        assert!(!is_name_variant_match("김민수 부장님", "김민수 본부장님"));
+        assert!(!is_name_variant_match("김민수 부사장님", "김민수 사장님"));
+        assert!(!is_name_variant_match("김민수 대표이사님", "김민수 이사님"));
+        assert!(!is_name_variant_match("長谷川副部長", "長谷川部長"));
+        assert!(!is_name_variant_match("長谷川社長", "長谷川副社長"));
+        assert!(!is_name_variant_match("佐々木教授", "佐々木准教授"));
+        assert!(!is_name_variant_match("杉本さん", "山本"));
+        assert!(!is_name_variant_match("김유나님", "김윤아"));
+        assert!(!is_name_variant_match("田中太郎", "田中花子"));
     }
 
     #[test]

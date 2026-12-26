@@ -189,15 +189,34 @@ pub(crate) fn apply_result_cancellable(
     let journal_entities = solstone_core_entity::load_all_journal_entities(journal)
         .map_err(|error| error.to_string())?;
     let owner = crate::JournalOwner::from_entities(journal, &journal_entities);
-    let people = journal_entities
+    let (people, people_meta): (Vec<_>, Vec<_>) = journal_entities
         .iter()
         .filter(|entity| solstone_core_entity::is_admissible_person(entity))
-        .map(solstone_core_entity::JournalEntity::resolution_entity)
-        .collect::<Vec<_>>();
+        .map(|entity| {
+            (
+                entity.resolution_entity(),
+                solstone_core_entity_matching::PoliteCandidateMeta {
+                    is_person: true,
+                    is_principal: entity.is_principal(),
+                },
+            )
+        })
+        .unzip();
     let admitted_people_by_id = admitted_non_owner_people_map(&people, owner.id.as_deref());
     let hidden_ids = solstone_core_entity::hidden_participation_entity_ids(journal);
     let detected_day_people =
         detected_day_person_entities(journal, facet, day, &owner, &hidden_ids)?;
+    let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &journal_entities,
+        owner.forms.iter().map(String::as_str),
+    );
+    for person in &detected_day_people {
+        if !person.name.is_empty() {
+            polite_guards.record_blocked_person_forms(
+                std::iter::once(person.name.as_str()).chain(person.aka.iter().map(String::as_str)),
+            );
+        }
+    }
     let origin = |field: &str| json!({"lane":"talent.participation","facet":facet,"day":day,"record_id":record_id,"field":field});
     let mut resolved = Vec::new();
     // Names the owner has said who they are: a voice that answers to one of
@@ -225,6 +244,8 @@ pub(crate) fn apply_result_cancellable(
             name,
             &detected_day_people,
             &people,
+            &people_meta,
+            &polite_guards,
             &admitted_people_by_id,
             &hidden_ids,
             owner.id.as_deref(),
@@ -378,9 +399,17 @@ pub(crate) fn apply_result_cancellable(
                 let entity_id = entry.get("entity_id").and_then(Value::as_str);
                 let corroborated = !(entity_id.is_none()
                     && is_known_non_person_name(&journal_entities, &people, &name))
-                    && (spoken
-                        .corroborates(journal, &people, facet, day, record_id, &name, entity_id)?
-                        || roster.corroborates(&name, entity_id, &people));
+                    && (spoken.corroborates(
+                        journal,
+                        &people,
+                        &people_meta,
+                        &polite_guards,
+                        facet,
+                        day,
+                        record_id,
+                        &name,
+                        entity_id,
+                    )? || roster.corroborates(&name, entity_id, &people));
                 if !corroborated {
                     entry.insert("role".to_owned(), Value::String("mentioned".to_owned()));
                 }
@@ -389,9 +418,17 @@ pub(crate) fn apply_result_cancellable(
                 let entity_id = entry.get("entity_id").and_then(Value::as_str);
                 let corroborated = !(entity_id.is_none()
                     && is_known_non_person_name(&journal_entities, &people, &name))
-                    && (spoken
-                        .corroborates(journal, &people, facet, day, record_id, &name, entity_id)?
-                        || roster.corroborates(&name, entity_id, &people));
+                    && (spoken.corroborates(
+                        journal,
+                        &people,
+                        &people_meta,
+                        &polite_guards,
+                        facet,
+                        day,
+                        record_id,
+                        &name,
+                        entity_id,
+                    )? || roster.corroborates(&name, entity_id, &people));
                 if !corroborated {
                     entry.insert("role".to_owned(), Value::String("mentioned".to_owned()));
                 }
@@ -769,6 +806,8 @@ impl Spoken {
         &self,
         journal: &std::path::Path,
         people: &[solstone_core_entity::EntityResolutionEntity],
+        people_meta: &[solstone_core_entity_matching::PoliteCandidateMeta],
+        polite_guards: &solstone_core_entity_matching::PoliteGuards,
         facet: &str,
         day: &str,
         record_id: &str,
@@ -795,6 +834,8 @@ impl Spoken {
             &SpeakerEvidence {
                 journal,
                 people,
+                people_meta,
+                polite_guards,
                 facet,
                 day,
                 record_id,
@@ -1025,15 +1066,34 @@ pub fn judge_again(
     let journal_entities = solstone_core_entity::load_all_journal_entities(journal)
         .map_err(|error| error.to_string())?;
     let owner = crate::JournalOwner::from_entities(journal, &journal_entities);
-    let people = journal_entities
+    let (people, people_meta): (Vec<_>, Vec<_>) = journal_entities
         .iter()
         .filter(|entity| solstone_core_entity::is_admissible_person(entity))
-        .map(solstone_core_entity::JournalEntity::resolution_entity)
-        .collect::<Vec<_>>();
+        .map(|entity| {
+            (
+                entity.resolution_entity(),
+                solstone_core_entity_matching::PoliteCandidateMeta {
+                    is_person: true,
+                    is_principal: entity.is_principal(),
+                },
+            )
+        })
+        .unzip();
     let admitted_people_by_id = admitted_non_owner_people_map(&people, owner.id.as_deref());
     let hidden_ids = solstone_core_entity::hidden_participation_entity_ids(journal);
     let detected_day_people =
         detected_day_person_entities(journal, facet, day, &owner, &hidden_ids)?;
+    let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &journal_entities,
+        owner.forms.iter().map(String::as_str),
+    );
+    for person in &detected_day_people {
+        if !person.name.is_empty() {
+            polite_guards.record_blocked_person_forms(
+                std::iter::once(person.name.as_str()).chain(person.aka.iter().map(String::as_str)),
+            );
+        }
+    }
     let voices = solstone_core_transcripts::VoiceNames {
         principal: owner.id.clone().unwrap_or_default(),
         owner_voice_confirmed: false,
@@ -1100,6 +1160,8 @@ pub fn judge_again(
                 &listed_name,
                 &detected_day_people,
                 &people,
+                &people_meta,
+                &polite_guards,
                 &admitted_people_by_id,
                 &hidden_ids,
                 owner.id.as_deref(),
@@ -1145,6 +1207,8 @@ pub fn judge_again(
                     && (spoken.corroborates(
                         journal,
                         &people,
+                        &people_meta,
+                        &polite_guards,
                         facet,
                         day,
                         record_id,
@@ -1377,6 +1441,8 @@ fn collect_numbered_lines(
 /// leave it unlinked too.
 fn known_person(
     people: &[solstone_core_entity::EntityResolutionEntity],
+    people_meta: &[solstone_core_entity_matching::PoliteCandidateMeta],
+    polite_guards: &solstone_core_entity_matching::PoliteGuards,
     name: &str,
 ) -> Option<String> {
     if name.split_whitespace().count() < 2 {
@@ -1393,7 +1459,13 @@ fn known_person(
             },
         )
         .collect::<Vec<_>>();
-    match solstone_core_entity_matching::find_matching_entity_detailed(name, &candidates, 90.0) {
+    match solstone_core_entity_matching::NameMatcher::with_explicit_polite_guards(
+        &candidates,
+        people_meta,
+        polite_guards.clone(),
+    )
+    .find_detailed(name, 90.0)
+    {
         solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
             candidate_index,
             tier,
@@ -1421,6 +1493,8 @@ fn resolved_id(
 struct SpeakerEvidence<'a> {
     journal: &'a std::path::Path,
     people: &'a [solstone_core_entity::EntityResolutionEntity],
+    people_meta: &'a [solstone_core_entity_matching::PoliteCandidateMeta],
+    polite_guards: &'a solstone_core_entity_matching::PoliteGuards,
     facet: &'a str,
     day: &'a str,
     record_id: &'a str,
@@ -1432,10 +1506,13 @@ fn name_resolves_to(
     entity_id: Option<&str>,
 ) -> Result<bool, String> {
     for name in evidence.names {
-        let result = solstone_core_entity::record_entity_resolution(
+        let result = solstone_core_entity::record_entity_resolution_with_polite_meta(
             evidence.journal,
             name,
             evidence.people,
+            evidence.people_meta,
+            Some(evidence.polite_guards),
+            true,
             json!({"kind":"facet","facet":evidence.facet}),
             json!({"lane":"talent.participation","facet":evidence.facet,"day":evidence.day,"record_id":evidence.record_id,"field":"speaker.name"}),
             90.0,
@@ -1946,6 +2023,8 @@ fn resolve_participation_person(
     name: &str,
     detected_day_people: &[solstone_core_entity::EntityResolutionEntity],
     people: &[solstone_core_entity::EntityResolutionEntity],
+    people_meta: &[solstone_core_entity_matching::PoliteCandidateMeta],
+    polite_guards: &solstone_core_entity_matching::PoliteGuards,
     admitted_by_id: &BTreeMap<String, solstone_core_entity::EntityResolutionEntity>,
     hidden_ids: &BTreeSet<String>,
     owner_id: Option<&str>,
@@ -1959,10 +2038,20 @@ fn resolve_participation_person(
     {
         return Ok(solstone_core_entity::ActivityName::default());
     }
-    let mut resolved = solstone_core_entity::activity_name(
+    let detected_meta = vec![
+        solstone_core_entity_matching::PoliteCandidateMeta {
+            is_person: true,
+            is_principal: false,
+        };
+        detected_day_people.len()
+    ];
+    let mut resolved = solstone_core_entity::activity_name_with_polite_meta(
         journal,
         name,
         detected_day_people,
+        &detected_meta,
+        Some(polite_guards),
+        true,
         facet,
         origin,
         90.0,
@@ -1972,8 +2061,8 @@ fn resolve_participation_person(
         .entity_id
         .filter(|id| !hidden_ids.contains(id) && owner_id != Some(id.as_str()));
     if resolved.entity_id.is_none() && !resolved.answered {
-        resolved.entity_id =
-            known_person(people, name).filter(|id| admitted_by_id.contains_key(id));
+        resolved.entity_id = known_person(people, people_meta, polite_guards, name)
+            .filter(|id| admitted_by_id.contains_key(id));
     }
     Ok(resolved)
 }

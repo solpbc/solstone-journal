@@ -9,11 +9,13 @@ use std::path::Path;
 use serde_json::json;
 use solstone_core_entity::{
     EntityResolutionEntity, EntityResolutionError, EntityResolutionOutcome, JournalEntity,
-    record_entity_resolution_from_name_evidence,
+    record_entity_resolution_from_name_evidence_with_polite_meta,
 };
+use solstone_core_entity_matching::{PoliteCandidateMeta, PoliteGuards};
 
 use crate::admission::{
-    admissible_person_pool, admissible_resolution_entities, saved_choice_excluded_by_admission,
+    admissible_person_pool, admissible_polite_meta, admissible_resolution_entities,
+    saved_choice_excluded_by_admission,
 };
 use crate::evidence::{
     CandidateEvidence, assemble_candidate_evidence, candidate_name_channels, ordered_dedup,
@@ -73,6 +75,12 @@ pub fn apply_structural_heuristics(
     let all_entity_refs = inputs.all_entities.iter().collect::<Vec<_>>();
     let pool = admissible_person_pool(&available_entities);
     let resolution_entities = admissible_resolution_entities(&pool);
+    let polite_meta = admissible_polite_meta(&pool);
+    let owner_names = solstone_core_entity::journal_identity_names(inputs.journal_root);
+    let polite_guards = solstone_core_entity::polite_guards_from_entities(
+        inputs.all_entities,
+        owner_names.iter().map(String::as_str),
+    );
     let mut candidate_entity_ids = BTreeSet::new();
     let mut name_entity_ids = HashMap::new();
 
@@ -82,6 +90,8 @@ pub fn apply_structural_heuristics(
             &all_entity_refs,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             name,
             "candidate_name",
         )? {
@@ -110,6 +120,8 @@ pub fn apply_structural_heuristics(
             &all_entity_refs,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             &inputs.speakers[0],
             "structural_single_speaker",
         )? && !entity.is_principal()
@@ -129,6 +141,8 @@ pub fn apply_structural_heuristics(
             &all_entity_refs,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             &inputs.setting_names[0],
             "structural_setting",
         )?
@@ -151,11 +165,14 @@ pub fn apply_structural_heuristics(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn resolve_entity<'a>(
     inputs: &Layer2Inputs<'_>,
     all_entities: &[&JournalEntity],
     pool: &[&'a JournalEntity],
     resolution_entities: &[EntityResolutionEntity],
+    polite_meta: &[PoliteCandidateMeta],
+    polite_guards: &PoliteGuards,
     name: &str,
     field: &str,
 ) -> Result<Option<&'a JournalEntity>, EntityResolutionError> {
@@ -163,10 +180,13 @@ fn resolve_entity<'a>(
     if saved_choice_excluded_by_admission(inputs.journal_root, &scope, name, all_entities)? {
         return Ok(None);
     }
-    let resolution = record_entity_resolution_from_name_evidence(
+    let resolution = record_entity_resolution_from_name_evidence_with_polite_meta(
         inputs.journal_root,
         name,
         resolution_entities,
+        polite_meta,
+        Some(polite_guards),
+        true,
         scope,
         json!({
             "lane": "apps.speakers.attribution",
@@ -243,9 +263,12 @@ mod tests {
         let all_entities = vec![&person_entity, &tool_entity];
         let pool = vec![&person_entity];
         let resolution_entities = vec![person_entity.resolution_entity()];
+        let polite_meta = admissible_polite_meta(&pool);
 
         let empty_names: Vec<String> = Vec::new();
         let entity_slice = vec![person_entity.clone(), tool_entity.clone()];
+        let polite_guards =
+            solstone_core_entity::polite_guards_from_entities(&entity_slice, std::iter::empty());
         let sids: Vec<i64> = Vec::new();
         let margin_declined: HashSet<i64> = HashSet::new();
 
@@ -270,6 +293,8 @@ mod tests {
             &all_entities,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             "Dr. Marcus Vance",
             "test_field",
         )
@@ -282,6 +307,8 @@ mod tests {
             &all_entities,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             "Marc Vance",
             "test_field",
         )
@@ -318,6 +345,8 @@ mod tests {
             &all_entities,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             "Vance",
             "test_field",
         )
@@ -330,6 +359,8 @@ mod tests {
             &all_entities,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             "Quantum Compiler Tool",
             "test_field",
         )
@@ -342,6 +373,8 @@ mod tests {
             &all_entities,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             "QCompiler",
             "test_field",
         )
@@ -382,6 +415,8 @@ mod tests {
             &all_entities,
             &pool,
             &resolution_entities,
+            &polite_meta,
+            &polite_guards,
             "Compiler",
             "test_field",
         )

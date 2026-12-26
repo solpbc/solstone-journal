@@ -633,8 +633,33 @@ pub(crate) fn apply_story_cancellable(
         })
     });
     let value = grounded.as_ref().unwrap_or(value);
-    let entities = crate::detected_resolution_entities(root, facet, day)?;
-    let owner = crate::JournalOwner::load(root)?;
+    let (entities, mut entity_polite_meta) =
+        crate::detected_resolution_entities_with_polite_meta(root, facet, day)?;
+    let journal_entities =
+        solstone_core_entity::load_all_journal_entities(root).map_err(|error| error.to_string())?;
+    let owner = crate::JournalOwner::from_entities(root, &journal_entities);
+    for (entity, meta) in entities.iter().zip(entity_polite_meta.iter_mut()) {
+        if (owner.id.is_some() && entity.id.as_deref() == owner.id.as_deref())
+            || (meta.is_person && owner.actor(&entity.name) == NamedActor::Owner)
+        {
+            meta.is_principal = true;
+        }
+    }
+    let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &journal_entities,
+        owner.forms.iter().map(String::as_str),
+    );
+    // Raw day detections are unpromoted mentions (and may include polite forms
+    // of the owner, e.g. `"田中さん"` with slug `"tian_zhong_san"`): feed only
+    // `conflicting_titles` so they never poison `other_person_guard_bases`.
+    for (entity, meta) in entities.iter().zip(entity_polite_meta.iter()) {
+        if !meta.is_person || entity.name.is_empty() {
+            continue;
+        }
+        let forms =
+            std::iter::once(entity.name.as_str()).chain(entity.aka.iter().map(String::as_str));
+        polite_guards.record_blocked_person_forms(forms);
+    }
     // In a spoken conversation, "you" rests on the owner's recognized voice.
     let heard = (talent == "conversation"
         && record.get("activity").and_then(Value::as_str) == Some("meeting"))
@@ -650,21 +675,25 @@ pub(crate) fn apply_story_cancellable(
     let said = heard.as_deref().map(normalize_words).unwrap_or_default();
     // The owner's own references always resolve to the owner; "your agent" and
     // "unknown" never resolve, so neither can be matched to the owner by name.
-    let resolve = |name: &str, field: &str| -> Result<Value, String> {
-        match owner.actor(name) {
+    let resolve = |name: &str, field: &str, allow_polite: bool| -> Result<Value, String> {
+        match owner.actor_with_polite(name, allow_polite) {
             NamedActor::Owner => return Ok(owner.id.clone().map_or(Value::Null, Value::String)),
             NamedActor::Agent | NamedActor::Unknown => return Ok(Value::Null),
             NamedActor::Other => {}
         }
-        Ok(solstone_core_entity::resolve_activity_name(
+        Ok(solstone_core_entity::activity_name_with_polite_meta(
             root,
             name,
             &entities,
+            &entity_polite_meta,
+            Some(&polite_guards),
+            allow_polite,
             facet,
             json!({"lane":"talent.story","facet":facet,"day":day,"record_id":record_id,"field":field}),
             90.0,
         )
         .map_err(|error| error.to_string())?
+        .entity_id
         .map_or(Value::Null, Value::String))
     };
     let mut relations = Vec::new();
@@ -698,11 +727,15 @@ pub(crate) fn apply_story_cancellable(
                 .and_then(Value::as_str)
                 .map(str::to_owned)
             {
+                let allow_polite =
+                    actor_field == "from" || !matches!(kind, "works-at" | "uses" | "created");
                 let mut name = name.as_str();
-                if owner.actor(name) == NamedActor::Agent {
+                if owner.actor_with_polite(name, allow_polite) == NamedActor::Agent {
                     row.insert(actor_field.into(), Value::String(AGENT_ACTOR.to_owned()));
                 }
-                if owner.actor(name) == NamedActor::Owner && heard.is_some() {
+                if owner.actor_with_polite(name, allow_polite) == NamedActor::Owner
+                    && heard.is_some()
+                {
                     if row
                         .get("quote")
                         .and_then(Value::as_str)
@@ -725,7 +758,7 @@ pub(crate) fn apply_story_cancellable(
                         name = UNKNOWN_ACTOR;
                     }
                 }
-                let resolved = resolve(name, &format!("relations.{actor_field}"))?;
+                let resolved = resolve(name, &format!("relations.{actor_field}"), allow_polite)?;
                 row.insert(id_field.into(), resolved);
             }
         }
@@ -2141,5 +2174,129 @@ mod tests {
             spoken_lines(&one, true, true).unwrap(),
             [(Framing::Unknown, "It shipped.")]
         );
+    }
+
+    #[test]
+    fn story_non_person_relation_respects_allow_polite_on_owner_and_day_detections_do_not_poison_guards()
+     {
+        // Spoken meeting with owner named "渡辺さん" (`is_principal: true`) and a
+        // `works-at` target `"渡辺"` (a company sharing the owner's bare base).
+        // `apply_story_cancellable` must neither overwrite `to` with `"unknown"` nor
+        // link `to_entity_id` to `"watanabe_owner"`, while a corroborated `from: "渡辺"`
+        // on `knows` still resolves to `watanabe_owner` even with raw day detection
+        // `{"id":"du_bian_san","name":"渡辺さん"}` present.
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "watanabe_owner",
+            &json!({"id":"watanabe_owner","name":"渡辺さん","type":"Person","is_principal":true}),
+            None,
+        )
+        .unwrap();
+        let seg = root.join("chronicle/20260101/watch/100000_60");
+        fs::create_dir_all(seg.join("talents")).unwrap();
+        fs::write(
+            seg.join("audio.jsonl"),
+            format!(
+                "{}\n",
+                json!({"start":"00:00:01","speaker":1,"sentence_id":1,"text":"We talked about Watanabe Corp."})
+            ),
+        )
+        .unwrap();
+        fs::write(
+            seg.join("talents/speaker_labels.json"),
+            json!({"labels":[{"sentence_id":1,"speaker":"watanabe_owner","method":"user_confirmed"}]})
+                .to_string(),
+        )
+        .unwrap();
+        let activity_path = root.join("facets/work/activities/20260101.jsonl");
+        fs::create_dir_all(activity_path.parent().unwrap()).unwrap();
+        fs::write(
+            &activity_path,
+            format!(
+                "{}\n",
+                json!({"id":"act-1","activity":"meeting","segments":["100000_60"]})
+            ),
+        )
+        .unwrap();
+        let entity_path = root.join("facets/work/entities/20260101.jsonl");
+        fs::create_dir_all(entity_path.parent().unwrap()).unwrap();
+        fs::write(
+            &entity_path,
+            format!(
+                "{}\n{}\n",
+                json!({"id":"du_bian_san","name":"渡辺さん","type":"Person"}),
+                json!({"id":"sato","name":"佐藤","type":"Person"})
+            ),
+        )
+        .unwrap();
+        let prepared = PreparedTalent::new(
+            "conversation".into(),
+            Map::from_iter([
+                ("max_output_tokens".to_owned(), json!(1024)),
+                ("facet".into(), json!("work")),
+                (
+                    "destination_id".into(),
+                    json!(
+                        solstone_core_facets::observe_facet_write_identity(root, "work").unwrap()
+                    ),
+                ),
+                ("day".into(), json!("20260101")),
+                ("activity".into(), json!({"id":"act-1"})),
+            ]),
+        );
+        let value = json!({
+            "body": "Discussed employment at Watanabe.",
+            "topics": ["work"],
+            "confidence": 0.9,
+            "relations": [
+                {
+                    "from": "佐藤",
+                    "to": "渡辺",
+                    "kind": "works-at",
+                    "note": "company",
+                    "quote": "Sato works at Watanabe."
+                },
+                {
+                    "from": "佐藤",
+                    "to": "渡辺",
+                    "kind": "works-at",
+                    "note": "company spoken by owner",
+                    "quote": "We talked about Watanabe Corp."
+                },
+                {
+                    "from": "渡辺",
+                    "to": "佐藤",
+                    "kind": "knows",
+                    "note": "colleague",
+                    "quote": "We talked about Watanabe Corp."
+                }
+            ]
+        });
+        let ctx = ExecutionContext {
+            journal: root.to_path_buf(),
+        };
+        let plan = commit(
+            parse(&value.to_string(), &prepared, &PrePostState::None).unwrap(),
+            &prepared,
+            &PrePostState::None,
+        )
+        .unwrap();
+        crate::writers::apply(plan, &ctx).unwrap();
+        let saved = solstone_core_facets::get_activity_record(root, "work", "20260101", "act-1")
+            .unwrap()
+            .unwrap();
+        let rels = saved["relations"].as_array().unwrap();
+        assert_eq!(rels[0]["to"], json!("渡辺"));
+        assert_eq!(rels[0]["to_entity_id"], Value::Null);
+        assert!(rels[0].get("owner_evidence").is_none());
+        assert_eq!(rels[1]["to"], json!("渡辺"));
+        assert_eq!(rels[1]["to_entity_id"], Value::Null);
+        assert!(rels[1].get("owner_evidence").is_none());
+        assert_eq!(rels[2]["from_entity_id"], json!("watanabe_owner"));
+        assert_eq!(rels[2]["to_entity_id"], json!("sato"));
+        assert_eq!(rels[2]["owner_evidence"], json!("voice"));
     }
 }

@@ -3135,46 +3135,77 @@ fn read_email_owner_aliases(journal: &std::path::Path) -> Vec<String> {
 /// replaying many historical activities reads the journal entity identities
 /// lazily on first person candidate and at most once per pass (never re-reading
 /// `entities/*/entity.json` per facet or on 0-person days).
+type FacetCandidatesWithMeta = (
+    Vec<solstone_core_entity_matching::EntityNameCandidate>,
+    Vec<solstone_core_entity_matching::PoliteCandidateMeta>,
+);
+
+const BACKFILL_BUILTIN_OWNER_LABELS: &[&str] = &[
+    "you",
+    "me",
+    "self",
+    "user",
+    "assistant",
+    "system",
+    "your agent",
+];
+
 #[derive(Default)]
 struct BackfillDefaultsCache {
     loaded: bool,
     #[cfg(test)]
     entity_scan_count: usize,
     owner_names: BTreeSet<String>,
+    /// Actual owner person names (configured `identity.name` plus single-principal
+    /// `name` and `aka`), excluding built-in self-pronouns/role labels and emails,
+    /// used for guarded Layer A polite owner recognition.
+    owner_person_forms: Vec<String>,
     owner_emails: BTreeSet<String>,
     resolved_identities: Option<solstone_core_entity::ResolvedEntityIdentities>,
-    facet_candidates: BTreeMap<String, Vec<solstone_core_entity_matching::EntityNameCandidate>>,
+    /// Populated only when `every_journal_entity_with_resolved_identities` succeeds;
+    /// `None` fails closed and disables polite matching / polite owner filtering.
+    polite_guards: Option<solstone_core_entity_matching::PoliteGuards>,
+    facet_candidates: BTreeMap<String, FacetCandidatesWithMeta>,
 }
 
 impl BackfillDefaultsCache {
+    fn push_owner_person_form(&mut self, raw: &str) {
+        let trimmed = raw.trim();
+        let lowered = trimmed.to_lowercase();
+        if trimmed.is_empty()
+            || trimmed.contains('@')
+            || BACKFILL_BUILTIN_OWNER_LABELS.contains(&lowered.as_str())
+        {
+            return;
+        }
+        if !self
+            .owner_person_forms
+            .iter()
+            .any(|existing| existing == trimmed)
+        {
+            self.owner_person_forms.push(trimmed.to_owned());
+        }
+    }
+
     fn ensure_loaded(&mut self, journal: &std::path::Path) {
         if self.loaded {
             return;
         }
         self.loaded = true;
-        for builtin in [
-            "you",
-            "me",
-            "self",
-            "user",
-            "assistant",
-            "system",
-            "your agent",
-        ] {
-            self.owner_names.insert(builtin.to_owned());
+        for builtin in BACKFILL_BUILTIN_OWNER_LABELS {
+            self.owner_names.insert((*builtin).to_owned());
         }
-        // The name the owner gave the journal counts before the journal has
-        // made an entity of them.
-        if let Ok(bytes) = std::fs::read(journal.join("config/journal.json"))
-            && let Ok(config) = serde_json::from_slice::<Value>(&bytes)
-            && let Some(name) = config
-                .get("identity")
-                .and_then(|identity| identity.get("name"))
-                .and_then(Value::as_str)
-                .map(str::trim)
-                .filter(|name| !name.is_empty())
-        {
-            self.owner_names.insert(name.to_lowercase());
+        // Every configured owner name (`identity.name`, `identity.preferred`,
+        // `identity.aliases`) counts before the journal has made an entity of
+        // them, keeping `is_owner` in parity with `JournalOwner::actor` and
+        // `PoliteGuards`.
+        let owner_names_cfg = solstone_core_entity::journal_identity_names(journal);
+        for name in &owner_names_cfg {
+            let trimmed = name.trim();
+            if !trimmed.is_empty() {
+                self.owner_names.insert(trimmed.to_lowercase());
+                self.push_owner_person_form(trimmed);
+            }
         }
         #[cfg(test)]
         {
@@ -3203,10 +3234,12 @@ impl BackfillDefaultsCache {
             {
                 if let Some(name) = principal.value.get("name").and_then(Value::as_str) {
                     self.owner_names.insert(name.trim().to_lowercase());
+                    self.push_owner_person_form(name);
                 }
                 if let Some(aka) = principal.value.get("aka").and_then(Value::as_array) {
                     for a in aka.iter().filter_map(Value::as_str) {
                         self.owner_names.insert(a.trim().to_lowercase());
+                        self.push_owner_person_form(a);
                     }
                 }
                 if let Some(emails) = principal.value.get("emails").and_then(Value::as_array) {
@@ -3215,6 +3248,10 @@ impl BackfillDefaultsCache {
                     }
                 }
             }
+            self.polite_guards = Some(solstone_core_entity::polite_guards_from_resolved(
+                &resolved,
+                owner_names_cfg.iter().map(String::as_str),
+            ));
             self.resolved_identities = Some(resolved);
         }
         for alias in read_email_owner_aliases(journal) {
@@ -3227,7 +3264,7 @@ impl BackfillDefaultsCache {
         &mut self,
         journal: &std::path::Path,
         facet: &str,
-    ) -> &[solstone_core_entity_matching::EntityNameCandidate] {
+    ) -> &FacetCandidatesWithMeta {
         self.ensure_loaded(journal);
         if !self.facet_candidates.contains_key(facet) {
             let scoped = self
@@ -3270,9 +3307,22 @@ impl BackfillDefaultsCache {
                         .collect(),
                 })
                 .collect();
-            self.facet_candidates.insert(facet.to_owned(), candidates);
+            let meta = scoped
+                .iter()
+                .map(|e| solstone_core_entity_matching::PoliteCandidateMeta {
+                    is_person: solstone_core_entity::entity_type_is_person(
+                        e.identity.get("type").and_then(Value::as_str),
+                    ),
+                    is_principal: e.identity.get("is_principal").and_then(Value::as_bool)
+                        == Some(true),
+                })
+                .collect();
+            self.facet_candidates
+                .insert(facet.to_owned(), (candidates, meta));
         }
-        self.facet_candidates.get(facet).map_or(&[], Vec::as_slice)
+        self.facet_candidates
+            .get(facet)
+            .expect("facet candidates inserted above")
     }
 }
 
@@ -3479,10 +3529,16 @@ fn populate_backfill_activity_defaults_with_cache(
     // the journal has that address on the owner's entity yet.
     owner_emails.extend(exchange_owner_emails);
 
-    let candidates = cache
+    let (candidates, candidate_meta) = cache
         .facet_candidates
         .get(facet)
-        .map_or(&[][..], Vec::as_slice);
+        .map_or((&[][..], &[][..]), |(c, m)| (c.as_slice(), m.as_slice()));
+    let allow_polite = cache.polite_guards.is_some();
+    let matcher = solstone_core_entity_matching::NameMatcher::with_explicit_polite_guards(
+        candidates,
+        candidate_meta,
+        cache.polite_guards.clone().unwrap_or_default(),
+    );
 
     let resolve_id = |name: &str, email: Option<&str>| -> Option<String> {
         if let Some(em) = email {
@@ -3494,8 +3550,13 @@ fn populate_backfill_activity_defaults_with_cache(
                 return cand.id.clone();
             }
         }
-        solstone_core_entity_matching::find_matching_entity(name, candidates, 90.0)
-            .and_then(|m| candidates[m.candidate_index].id.clone())
+        match matcher.find_detailed_with_polite(name, 90.0, allow_polite) {
+            solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
+                candidate_index,
+                ..
+            } => candidates[candidate_index].id.clone(),
+            _ => None,
+        }
     };
 
     let is_owner = |name: &str, email: Option<&str>| -> bool {
@@ -3508,7 +3569,19 @@ fn populate_backfill_activity_defaults_with_cache(
         {
             return true;
         }
-        false
+        let Some(polite_guards) = cache.polite_guards.as_ref() else {
+            return false;
+        };
+        let norm = solstone_core_entity_matching::normalize_resolution_query(name);
+        let base = solstone_core_entity_matching::polite_base_normalized(&norm);
+        !base.is_empty()
+            && polite_guards.allows_polite_base(true, true, base)
+            && cache.owner_person_forms.iter().any(|owner_form| {
+                let owner_norm =
+                    solstone_core_entity_matching::normalize_resolution_query(owner_form);
+                owner_norm != norm
+                    && solstone_core_entity_matching::polite_base_normalized(&owner_norm) == base
+            })
     };
 
     struct ParticipantDraft {
@@ -4191,6 +4264,7 @@ fn consolidate_span_days(
 
     let mut owner_forms = SpanOwnerForms::default();
     let mut owner_or_blocked = solstone_core_entity_matching::ExclusionKeys::default();
+    let mut polite_guards = solstone_core_entity_matching::PoliteGuards::new();
     // Read owner configs and entities/*/entity.json once across the entire
     // consolidation pass; without owner/blocked exclusions nobody can be
     // promoted safely, so fail closed before reading any facet.
@@ -4205,15 +4279,6 @@ fn consolidate_span_days(
                     return failures;
                 }
             };
-        for name in owner_names {
-            owner_forms.add_owner(&name);
-            owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
-                id: None,
-                name,
-                aka: Vec::new(),
-                emails: Vec::new(),
-            });
-        }
         for email in owner_emails {
             owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
                 id: None,
@@ -4249,6 +4314,22 @@ fn consolidate_span_days(
                         }
                     }
                 }
+                polite_guards = solstone_core_entity::polite_guards_from_entities(
+                    &entities,
+                    owner_names.iter().map(String::as_str),
+                );
+                for name in owner_names {
+                    owner_forms.add_owner(&name);
+                    let candidate = solstone_core_entity_matching::EntityNameCandidate {
+                        id: None,
+                        name,
+                        aka: Vec::new(),
+                        emails: Vec::new(),
+                    };
+                    owner_or_blocked.add_candidate_with_polite_filter(&candidate, |base| {
+                        polite_guards.allows_polite_base(true, true, base)
+                    });
+                }
                 for entity in entities {
                     if solstone_core_entity::is_admissible_person(&entity) {
                         let person = entity.resolution_entity();
@@ -4275,14 +4356,23 @@ fn consolidate_span_days(
                         } else {
                             res.name
                         };
-                        owner_or_blocked.add_candidate(
-                            &solstone_core_entity_matching::EntityNameCandidate {
-                                id: res.id.or(Some(entity.id)),
-                                name,
-                                aka: res.aka,
-                                emails: res.emails,
-                            },
-                        );
+                        let candidate = solstone_core_entity_matching::EntityNameCandidate {
+                            id: res.id.or(Some(entity.id.clone())),
+                            name,
+                            aka: res.aka,
+                            emails: res.emails,
+                        };
+                        let allow_polite = entity.entity_type().is_none_or(|t| {
+                            t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person")
+                        });
+                        if allow_polite {
+                            let is_principal = entity.is_principal();
+                            owner_or_blocked.add_candidate_with_polite_filter(&candidate, |base| {
+                                polite_guards.allows_polite_base(true, is_principal, base)
+                            });
+                        } else {
+                            owner_or_blocked.add_candidate_without_polite(&candidate);
+                        }
                     }
                 }
                 resolved_identities
@@ -4478,14 +4568,27 @@ fn consolidate_span_days(
                 } else {
                     item_name
                 };
-                detached_or_blocked.add_candidate(
-                    &solstone_core_entity_matching::EntityNameCandidate {
-                        id: Some(item.entity_id.clone()),
-                        name: exclusion_name,
-                        aka: item_aka,
-                        emails: item_emails,
-                    },
-                );
+                let item_type = item
+                    .identity
+                    .get("type")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .trim();
+                let candidate = solstone_core_entity_matching::EntityNameCandidate {
+                    id: Some(item.entity_id.clone()),
+                    name: exclusion_name,
+                    aka: item_aka,
+                    emails: item_emails,
+                };
+                if item_type.is_empty() || item_type.eq_ignore_ascii_case("Person") {
+                    let is_principal =
+                        item.identity.get("is_principal").and_then(Value::as_bool) == Some(true);
+                    detached_or_blocked.add_candidate_with_polite_filter(&candidate, |base| {
+                        polite_guards.allows_polite_base(true, is_principal, base)
+                    });
+                } else {
+                    detached_or_blocked.add_candidate_without_polite(&candidate);
+                }
             } else if solstone_core_entity::is_placeholder_name_or_slug(&item.entity_id)
                 || solstone_core_entity::is_placeholder_name_or_slug(&item_name)
             {
@@ -4584,7 +4687,7 @@ fn consolidate_span_days(
                         || email
                             .as_deref()
                             .is_some_and(|em| owner_or_blocked.contains(em))
-                        || hides.is_hidden(name)
+                        || hides.is_hidden_typed(name, Some("Person"))
                         || detached_or_blocked.contains(name)
                         || solstone_core_entity::is_placeholder_name_or_slug(name)
                         || solstone_core_entity::is_non_entity_person_label(name)
@@ -4694,9 +4797,17 @@ fn consolidate_span_days(
                     "Tool" => centrality == "high",
                     _ => false,
                 };
-                if owner_or_blocked.contains(name)
-                    || hides.is_hidden(name)
-                    || detached_or_blocked.contains(name)
+                let is_person = etype.eq_ignore_ascii_case("person") || etype.is_empty();
+                let excluded = if is_person {
+                    owner_or_blocked.contains(name)
+                        || hides.is_hidden_typed(name, Some(etype))
+                        || detached_or_blocked.contains(name)
+                } else {
+                    owner_or_blocked.contains_without_polite(name)
+                        || hides.is_hidden_typed(name, Some(etype))
+                        || detached_or_blocked.contains_without_polite(name)
+                };
+                if excluded
                     || solstone_core_entity::is_placeholder_name_or_slug(name)
                     || (etype == "Person" && solstone_core_entity::is_non_entity_person_label(name))
                     || (etype == "Person" && signs_as_a_service(name))
@@ -12252,4 +12363,576 @@ fn entity_write_declined_treats_post_commit_cache_removal_as_non_declined() {
         ),
     );
     assert!(!entity_write_declined(&error));
+}
+
+#[cfg(test)]
+#[test]
+fn consolidate_span_owner_polite_exclusion_respects_colliding_colleague_guard() {
+    use serde_json::json;
+
+    // 1. Uncollided Korean principal: polite variant is excluded as owner, while
+    //    other recurring people are promoted.
+    let clean = tempfile::tempdir().unwrap();
+    let c = clean.path();
+    std::fs::create_dir_all(c.join("config")).unwrap();
+    std::fs::write(
+        c.join("config/journal.json"),
+        r#"{"identity":{"name":"김서연","timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    solstone_core_facets::create_facet(c, "work", "work", "", "", "", None).unwrap();
+    span_write_entity(
+        c,
+        "gim_seo_yeon",
+        json!({"id":"gim_seo_yeon","name":"김서연","is_principal":true,"type":"Person"}),
+    );
+    std::fs::create_dir_all(c.join("facets/work/entities")).unwrap();
+    for day in ["20210510", "20210512"] {
+        span_email(c, day, "100000_0", "a", "박지은", "jieun@example.com");
+        let rows = ["김서연님", "박지은"].map(|name| {
+            json!({"name":name, "type":"Person", "centrality":"high",
+                "description":format!("{name} spoke {day}"),
+                "segments":["import.email/100000_0"]})
+            .to_string()
+        });
+        std::fs::write(
+            c.join(format!("facets/work/entities/{day}.jsonl")),
+            rows.join("\n") + "\n",
+        )
+        .unwrap();
+    }
+    consolidate_historical_backfill_span(c, SPAN_NOW).unwrap();
+    let clean_names: Vec<String> = solstone_core_entity::load_all_journal_entities(c)
+        .unwrap()
+        .into_iter()
+        .filter_map(|e| {
+            e.value
+                .get("name")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        })
+        .collect();
+    assert!(clean_names.iter().any(|n| n == "김서연"), "{clean_names:?}");
+    assert!(
+        clean_names.iter().any(|n| n == "박지은"),
+        "expected 박지은 promoted: {clean_names:?}"
+    );
+    assert!(
+        !clean_names.iter().any(|n| n == "김서연님"),
+        "uncollided owner polite form must be excluded: {clean_names:?}"
+    );
+
+    // 2. Colliding colleague ("김민수 과장"): principal polite exclusion is disabled so
+    //    both "김민수님" and "김민수 과장님" are not dropped by owner_or_blocked.
+    let guarded = tempfile::tempdir().unwrap();
+    let g = guarded.path();
+    std::fs::create_dir_all(g.join("config")).unwrap();
+    std::fs::write(
+        g.join("config/journal.json"),
+        r#"{"identity":{"name":"김민수","timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    solstone_core_facets::create_facet(g, "work", "work", "", "", "", None).unwrap();
+    span_write_entity(
+        g,
+        "gim_min_su",
+        json!({"id":"gim_min_su","name":"김민수","is_principal":true,"type":"Person"}),
+    );
+    span_write_entity(
+        g,
+        "colleague",
+        json!({"id":"colleague","name":"김민수 과장","type":"Person"}),
+    );
+    std::fs::create_dir_all(g.join("facets/work/entities")).unwrap();
+    for day in ["20210510", "20210512"] {
+        span_email(
+            g,
+            day,
+            "100000_0",
+            "a",
+            "김민수님",
+            "minsu.colleague@example.com",
+        );
+        let rows = ["김민수님", "김민수 과장님"].map(|name| {
+            json!({"name":name, "type":"Person", "centrality":"high",
+                "description":format!("{name} spoke {day}"),
+                "segments":["import.email/100000_0"]})
+            .to_string()
+        });
+        std::fs::write(
+            g.join(format!("facets/work/entities/{day}.jsonl")),
+            rows.join("\n") + "\n",
+        )
+        .unwrap();
+    }
+    consolidate_historical_backfill_span(g, SPAN_NOW).unwrap();
+    let guarded_entities: Vec<String> = solstone_core_entity::load_all_journal_entities(g)
+        .unwrap()
+        .into_iter()
+        .filter_map(|e| {
+            e.value
+                .get("name")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        })
+        .collect();
+    assert!(
+        guarded_entities.iter().any(|n| n == "김민수님"),
+        "colliding colleague must prevent owner exclusion of 김민수님: {guarded_entities:?}"
+    );
+    assert!(
+        guarded_entities.iter().any(|n| n == "김민수 과장님"),
+        "role-titled colleague 김민수 과장님 must not be owner-excluded: {guarded_entities:?}"
+    );
+
+    // 3. Blocked, hidden, detached, and principal Person entities with polite forms never
+    //    suppress non-Person detections (Company / Project / Tool) sharing the base name.
+    let cross = tempfile::tempdir().unwrap();
+    let x = cross.path();
+    std::fs::create_dir_all(x.join("config")).unwrap();
+    std::fs::write(
+        x.join("config/journal.json"),
+        r#"{"identity":{"name":"渡辺さん","timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    solstone_core_facets::create_facet(x, "work", "work", "", "", "", None).unwrap();
+    span_write_entity(
+        x,
+        "watanabe_san",
+        json!({"id":"watanabe_san","name":"渡辺さん","is_principal":true,"type":"Person"}),
+    );
+    span_write_entity(
+        x,
+        "ling_mu_san",
+        json!({"id":"ling_mu_san","name":"鈴木さん","type":"Person","blocked":true}),
+    );
+    span_write_entity(
+        x,
+        "sato_san",
+        json!({"id":"sato_san","name":"佐藤さん","type":"Person"}),
+    );
+    std::fs::create_dir_all(x.join("facets/work/entities/sato_san")).unwrap();
+    std::fs::write(
+        x.join("facets/work/entities/sato_san/entity.json"),
+        json!({"entity_id":"sato_san","detached":true,"detached_by":"hide"}).to_string(),
+    )
+    .unwrap();
+    span_write_entity(
+        x,
+        "takahashi_san",
+        json!({"id":"takahashi_san","name":"高橋さん","type":"Person"}),
+    );
+    std::fs::create_dir_all(x.join("facets/work/entities/takahashi_san")).unwrap();
+    std::fs::write(
+        x.join("facets/work/entities/takahashi_san/entity.json"),
+        json!({"entity_id":"takahashi_san","detached":true}).to_string(),
+    )
+    .unwrap();
+    for day in ["20210510", "20210511", "20210512", "20210513", "20210514"] {
+        span_email(x, day, "100000_0", "a", "Sender", "sender@example.com");
+        let rows = [
+            ("Person", "鈴木"),
+            ("Company", "鈴木"),
+            ("Person", "佐藤"),
+            ("Project", "佐藤"),
+            ("Person", "高橋"),
+            ("Tool", "高橋"),
+            ("Person", "渡辺"),
+            ("Company", "渡辺"),
+        ]
+        .map(|(etype, name)| {
+            json!({"name":name, "type":etype, "centrality":"high",
+                "description":format!("{etype} {name} on {day}"),
+                "segments":["import.email/100000_0"]})
+            .to_string()
+        });
+        std::fs::write(
+            x.join(format!("facets/work/entities/{day}.jsonl")),
+            rows.join("\n") + "\n",
+        )
+        .unwrap();
+    }
+    consolidate_historical_backfill_span(x, SPAN_NOW).unwrap();
+    let cross_entities: std::collections::BTreeSet<(String, String)> =
+        solstone_core_entity::load_all_journal_entities(x)
+            .unwrap()
+            .into_iter()
+            .filter_map(|e| {
+                Some((
+                    e.value.get("type")?.as_str()?.to_owned(),
+                    e.value.get("name")?.as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+    for expected in [
+        ("Company", "鈴木"),
+        ("Project", "佐藤"),
+        ("Tool", "高橋"),
+        ("Company", "渡辺"),
+    ] {
+        assert!(
+            cross_entities.contains(&(expected.0.to_owned(), expected.1.to_owned())),
+            "expected {expected:?} promoted despite polite Person exclusion: {cross_entities:?}"
+        );
+    }
+    for suppressed in [
+        ("Person", "鈴木"),
+        ("Person", "佐藤"),
+        ("Person", "高橋"),
+        ("Person", "渡辺"),
+    ] {
+        assert!(
+            !cross_entities.contains(&(suppressed.0.to_owned(), suppressed.1.to_owned())),
+            "expected {suppressed:?} suppressed by polite Person exclusion: {cross_entities:?}"
+        );
+    }
+
+    // Blocked + facet-hidden (`detached_by: "hide"`) titled Person("山田", aka:["山田部長"])
+    // alongside live Person("山田課長") must NOT exclude recurring Person("山田さん") in
+    // span consolidation; similarly a hidden colleague Person("김민수님") alongside
+    // principal Person("김민수") must NOT exclude recurring Person("김민수 씨").
+    let guard_tmp = tempfile::tempdir().unwrap();
+    let g = guard_tmp.path();
+    solstone_core_facets::create_facet(g, "work", "Work", "", "", "", None).unwrap();
+    span_write_entity(
+        g,
+        "yamada_bucho",
+        json!({"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person","blocked":true}),
+    );
+    std::fs::create_dir_all(g.join("facets/work/entities/yamada_bucho")).unwrap();
+    std::fs::write(
+        g.join("facets/work/entities/yamada_bucho/entity.json"),
+        json!({"entity_id":"yamada_bucho","detached":true,"detached_by":"hide"}).to_string(),
+    )
+    .unwrap();
+    span_write_entity(
+        g,
+        "yamada_kacho",
+        json!({"id":"yamada_kacho","name":"山田課長","type":"Person"}),
+    );
+    span_write_entity(
+        g,
+        "kim_owner",
+        json!({"id":"kim_owner","name":"김민수","type":"Person","is_principal":true}),
+    );
+    span_write_entity(
+        g,
+        "kim_colleague",
+        json!({"id":"kim_colleague","name":"김민수님","type":"Person"}),
+    );
+    std::fs::create_dir_all(g.join("facets/work/entities/kim_colleague")).unwrap();
+    std::fs::write(
+        g.join("facets/work/entities/kim_colleague/entity.json"),
+        json!({"entity_id":"kim_colleague","detached":true,"detached_by":"hide"}).to_string(),
+    )
+    .unwrap();
+    for day in ["20210510", "20210511", "20210512", "20210513", "20210514"] {
+        span_email(g, day, "100000_0", "a", "Sender", "sender@example.com");
+        let rows = [("Person", "山田さん"), ("Person", "김민수 씨")].map(|(etype, name)| {
+            json!({"name":name, "type":etype, "centrality":"high",
+                "description":format!("{etype} {name} on {day}"),
+                "segments":["import.email/100000_0"]})
+            .to_string()
+        });
+        std::fs::write(
+            g.join(format!("facets/work/entities/{day}.jsonl")),
+            rows.join("\n") + "\n",
+        )
+        .unwrap();
+    }
+    consolidate_historical_backfill_span(g, SPAN_NOW).unwrap();
+    let guard_entities: std::collections::BTreeSet<(String, String)> =
+        solstone_core_entity::load_all_journal_entities(g)
+            .unwrap()
+            .into_iter()
+            .filter_map(|e| {
+                Some((
+                    e.value.get("type")?.as_str()?.to_owned(),
+                    e.value.get("name")?.as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+    assert!(
+        guard_entities.contains(&("Person".to_owned(), "山田さん".to_owned())),
+        "conflicting blocked/hidden 山田部長 + 山田課長 must not exclude 山田さん: {guard_entities:?}"
+    );
+    assert!(
+        guard_entities.contains(&("Person".to_owned(), "김민수 씨".to_owned())),
+        "hidden colleague 김민수님 + principal 김민수 must not exclude 김민수 씨: {guard_entities:?}"
+    );
+
+    // Backfill defaults: polite owner mention (`김서연님`) must be filtered out
+    // by `is_owner` even when a linked *blocked* colleague (`김서연 과장`) is
+    // present in the facet, while a *live* colliding colleague (`김민수 과장`)
+    // beside principal `김민수` must prevent `김민수님` from being filtered as
+    // owner OR resolved onto the principal.
+    let bf_tmp = tempfile::tempdir().unwrap();
+    let bf = bf_tmp.path();
+    solstone_core_facets::create_facet(bf, "work", "Work", "", "", "", None).unwrap();
+    span_write_entity(
+        bf,
+        "kim_sy_owner",
+        json!({"id":"kim_sy_owner","name":"김서연","type":"Person","is_principal":true}),
+    );
+    solstone_core_facets::save_facet_entity_link(
+        bf,
+        "work",
+        "kim_sy_owner",
+        "kim_sy_owner",
+        &serde_json::Map::new(),
+    )
+    .unwrap();
+    span_write_entity(
+        bf,
+        "kim_sy_blocked_mgr",
+        json!({"id":"kim_sy_blocked_mgr","name":"김서연 과장","type":"Person","blocked":true}),
+    );
+    solstone_core_facets::save_facet_entity_link(
+        bf,
+        "work",
+        "kim_sy_blocked_mgr",
+        "kim_sy_blocked_mgr",
+        &serde_json::Map::new(),
+    )
+    .unwrap();
+    span_write_entity(
+        bf,
+        "suzuki",
+        json!({"id":"suzuki","name":"鈴木","type":"Person"}),
+    );
+    solstone_core_facets::save_facet_entity_link(
+        bf,
+        "work",
+        "suzuki",
+        "suzuki",
+        &serde_json::Map::new(),
+    )
+    .unwrap();
+    let bf_seg = bf.join("chronicle/20210510/import.email/100000_0");
+    std::fs::create_dir_all(&bf_seg).unwrap();
+    let bf_line = json!({
+        "speaker": "Sender",
+        "is_owner": false,
+        "text": "Hello",
+        "to": ["김서연님", "鈴木さん"],
+    });
+    std::fs::write(
+        bf_seg.join("conversation_transcript.jsonl"),
+        format!("{bf_line}\n"),
+    )
+    .unwrap();
+    let mut bf_rec = json!({"id":"a","title":"Mail","segments":["100000_0"]})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(bf, "20210510", "work", "import.email", &mut bf_rec);
+    let bf_parts = bf_rec["participation"].as_array().unwrap();
+    assert!(
+        !bf_parts
+            .iter()
+            .any(|p| p["name"] == "김서연님" || p["entity_id"] == "kim_sy_owner"),
+        "polite owner mention must be filtered out even with a linked blocked colleague: {bf_parts:?}"
+    );
+    assert!(
+        bf_parts
+            .iter()
+            .any(|p| p["name"] == "鈴木さん" && p["entity_id"] == "suzuki"),
+        "polite colleague mention should still resolve in backfill defaults: {bf_parts:?}"
+    );
+
+    // Colliding *live* colleague (`김민수 과장`) beside principal (`김민수`):
+    // `김민수님` must neither be swallowed by `is_owner` nor resolve onto principal.
+    let col_tmp = tempfile::tempdir().unwrap();
+    let col = col_tmp.path();
+    solstone_core_facets::create_facet(col, "work", "Work", "", "", "", None).unwrap();
+    span_write_entity(
+        col,
+        "kim_ms_owner",
+        json!({"id":"kim_ms_owner","name":"김민수","type":"Person","is_principal":true}),
+    );
+    solstone_core_facets::save_facet_entity_link(
+        col,
+        "work",
+        "kim_ms_owner",
+        "kim_ms_owner",
+        &serde_json::Map::new(),
+    )
+    .unwrap();
+    span_write_entity(
+        col,
+        "kim_ms_mgr",
+        json!({"id":"kim_ms_mgr","name":"김민수 과장","type":"Person"}),
+    );
+    solstone_core_facets::save_facet_entity_link(
+        col,
+        "work",
+        "kim_ms_mgr",
+        "kim_ms_mgr",
+        &serde_json::Map::new(),
+    )
+    .unwrap();
+    let col_seg = col.join("chronicle/20210510/import.email/100000_0");
+    std::fs::create_dir_all(&col_seg).unwrap();
+    let col_line = json!({
+        "speaker": "Sender",
+        "is_owner": false,
+        "text": "Hello",
+        "to": ["김민수님"],
+    });
+    std::fs::write(
+        col_seg.join("conversation_transcript.jsonl"),
+        format!("{col_line}\n"),
+    )
+    .unwrap();
+    let mut col_rec = json!({"id":"a","title":"Mail","segments":["100000_0"]})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(col, "20210510", "work", "import.email", &mut col_rec);
+    let col_parts = col_rec["participation"].as_array().unwrap();
+    let kim_part = col_parts
+        .iter()
+        .find(|p| p["name"] == "김민수님")
+        .expect("colliding live colleague must keep 김민수님 out of is_owner");
+    assert!(
+        kim_part.get("entity_id").is_none() || kim_part["entity_id"].is_null(),
+        "colliding live colleague must prevent 김민수님 from resolving onto principal: {kim_part:?}"
+    );
+
+    // Built-in self-pronouns (`you`, `me`) must NOT trigger polite owner
+    // suppression for real participants named `You님`, `Youさん`, or `Meさん`,
+    // and unreadable `entities/` must fail closed (disabling polite owner
+    // filtering even when `config/journal.json` sets `identity.name`).
+    let pro_tmp = tempfile::tempdir().unwrap();
+    let pro = pro_tmp.path();
+    solstone_core_facets::create_facet(pro, "work", "Work", "", "", "", None).unwrap();
+    let pro_seg = pro.join("chronicle/20210510/import.email/100000_0");
+    std::fs::create_dir_all(&pro_seg).unwrap();
+    let pro_line = json!({
+        "speaker": "Sender",
+        "is_owner": false,
+        "text": "Hello",
+        "to": ["You님", "Youさん", "Meさん"],
+    });
+    std::fs::write(
+        pro_seg.join("conversation_transcript.jsonl"),
+        format!("{pro_line}\n"),
+    )
+    .unwrap();
+    let mut pro_rec = json!({"id":"a","title":"Mail","segments":["100000_0"]})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(pro, "20210510", "work", "import.email", &mut pro_rec);
+    let pro_names: Vec<&str> = pro_rec["participation"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|p| p["name"].as_str())
+        .collect();
+    for expected in ["You님", "Youさん", "Meさん"] {
+        assert!(
+            pro_names.contains(&expected),
+            "built-in self-pronoun must not suppress {expected} via polite matching: {pro_names:?}"
+        );
+    }
+
+    #[cfg(unix)]
+    {
+        let err_tmp = tempfile::tempdir().unwrap();
+        let outside_tmp = tempfile::tempdir().unwrap();
+        let err = err_tmp.path();
+        solstone_core_facets::create_facet(err, "work", "Work", "", "", "", None).unwrap();
+        std::fs::create_dir_all(err.join("config")).unwrap();
+        std::fs::write(
+            err.join("config/journal.json"),
+            json!({"identity":{"name":"김서연"}}).to_string(),
+        )
+        .unwrap();
+        // Make `entities` fail containment so `every_journal_entity_with_resolved_identities` returns Err.
+        std::os::unix::fs::symlink(outside_tmp.path(), err.join("entities")).unwrap();
+        assert!(
+            solstone_core_entity::every_journal_entity_with_resolved_identities(err).is_err(),
+            "test precondition: symlink-escaped entities/ must return Err"
+        );
+        let err_seg = err.join("chronicle/20210510/import.email/100000_0");
+        std::fs::create_dir_all(&err_seg).unwrap();
+        let err_line = json!({
+            "speaker": "Sender",
+            "is_owner": false,
+            "text": "Hello",
+            "to": ["김서연님"],
+        });
+        std::fs::write(
+            err_seg.join("conversation_transcript.jsonl"),
+            format!("{err_line}\n"),
+        )
+        .unwrap();
+        let mut err_rec = json!({"id":"a","title":"Mail","segments":["100000_0"]})
+            .as_object()
+            .unwrap()
+            .clone();
+        populate_backfill_activity_defaults(err, "20210510", "work", "import.email", &mut err_rec);
+        let err_names: Vec<&str> = err_rec["participation"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|p| p["name"].as_str())
+            .collect();
+        assert!(
+            err_names.contains(&"김서연님"),
+            "unreadable entities/ must fail closed and disable polite owner filtering: {err_names:?}"
+        );
+    }
+
+    // Configured `identity.preferred` and `identity.aliases` polite variants
+    // must also be filtered as owner in backfill defaults, matching `JournalOwner::actor`.
+    let pref_tmp = tempfile::tempdir().unwrap();
+    let pref = pref_tmp.path();
+    solstone_core_facets::create_facet(pref, "work", "Work", "", "", "", None).unwrap();
+    std::fs::create_dir_all(pref.join("config")).unwrap();
+    std::fs::write(
+        pref.join("config/journal.json"),
+        json!({
+            "identity": {
+                "name": "田中太郎",
+                "preferred": "タロウ",
+                "aliases": ["서연"]
+            }
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let pref_seg = pref.join("chronicle/20210510/import.email/100000_0");
+    std::fs::create_dir_all(&pref_seg).unwrap();
+    let pref_line = json!({
+        "speaker": "Sender",
+        "is_owner": false,
+        "text": "Hello",
+        "to": ["タロウさん", "서연님", "鈴木さん"],
+    });
+    std::fs::write(
+        pref_seg.join("conversation_transcript.jsonl"),
+        format!("{pref_line}\n"),
+    )
+    .unwrap();
+    let mut pref_rec = json!({"id":"a","title":"Mail","segments":["100000_0"]})
+        .as_object()
+        .unwrap()
+        .clone();
+    populate_backfill_activity_defaults(pref, "20210510", "work", "import.email", &mut pref_rec);
+    let pref_names: Vec<&str> = pref_rec["participation"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|p| p["name"].as_str())
+        .collect();
+    assert!(
+        !pref_names.contains(&"タロウさん") && !pref_names.contains(&"서연님"),
+        "configured preferred/aliases polite variants must be filtered as owner: {pref_names:?}"
+    );
+    assert!(
+        pref_names.contains(&"鈴木さん"),
+        "unrelated participant must remain visible: {pref_names:?}"
+    );
 }

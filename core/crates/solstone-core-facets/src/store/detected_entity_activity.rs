@@ -96,12 +96,12 @@ pub fn load_detected_entities_recent_at(
         HiddenNames::Present(names) => names,
     };
     let hides = facet_hidden_keys(journal_root, facet_dir)?;
-    let keys = ExclusionKeys::from_candidates(&exclusion_candidates(journal_root, facet_dir)?);
+    let (keys_exact, keys_person) = exclusion_keys_for_facet(journal_root, facet_dir)?;
     let today = now
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
         .date();
     let cutoff = cutoff_day(today, days);
-    let mut verdicts: HashMap<String, Verdict> = HashMap::new();
+    let mut verdicts: HashMap<(String, String), Verdict> = HashMap::new();
     let mut detected: Vec<Value> = Vec::new();
     let mut detected_indices: HashMap<(String, String), usize> = HashMap::new();
     let hidden_keys: Vec<String> = hidden_names.iter().map(HiddenName::key).collect();
@@ -121,16 +121,20 @@ pub fn load_detected_entities_recent_at(
                 .get("type")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            let verdict = *verdicts.entry(name.clone()).or_insert_with(|| {
-                if keys.contains(&name) {
-                    return Verdict::Covered;
-                }
-                match hides.hidden_by(&name) {
-                    Some(HiddenBy::Owner) => Verdict::OwnerHidden,
-                    Some(HiddenBy::Entity(_)) => Verdict::Covered,
-                    None => Verdict::Shown,
-                }
-            });
+            let verdict = *verdicts
+                .entry((entity_type.to_owned(), name.clone()))
+                .or_insert_with(|| {
+                    let is_person =
+                        entity_type.is_empty() || entity_type.eq_ignore_ascii_case("Person");
+                    if keys_exact.contains(&name) || (is_person && keys_person.contains(&name)) {
+                        return Verdict::Covered;
+                    }
+                    match hides.hidden_by_typed(&name, Some(entity_type)) {
+                        Some(HiddenBy::Owner) => Verdict::OwnerHidden,
+                        Some(HiddenBy::Entity(_)) => Verdict::Covered,
+                        None => Verdict::Shown,
+                    }
+                });
             match verdict {
                 Verdict::Covered => continue,
                 Verdict::OwnerHidden => {
@@ -231,6 +235,34 @@ pub fn read_detected_entity_names_strict(
     })
 }
 
+/// Read one detected-day file strictly, returning `(name, type)` pairs in source-row order.
+pub fn read_detected_entity_names_and_types_strict(
+    journal_root: &Path,
+    facet_dir: &str,
+    day: &str,
+) -> Result<Vec<(String, String)>, FacetEntityWriteError> {
+    read_detected_entities_strict(journal_root, facet_dir, day).map(|entities| {
+        entities
+            .into_iter()
+            .map(|entity| {
+                let name = entity
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .expect("strict detected reader requires a name")
+                    .trim()
+                    .to_owned();
+                let entity_type = entity
+                    .get("type")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .trim()
+                    .to_owned();
+                (name, entity_type)
+            })
+            .collect()
+    })
+}
+
 /// Return every strictly-valid detected name at or after `since`, optionally within one facet.
 pub fn iter_detected_entity_names_since_strict(
     journal_root: &Path,
@@ -243,6 +275,61 @@ pub fn iter_detected_entity_names_since_strict(
         facet,
         read_detected_entities_strict,
     )
+}
+
+/// Return every strictly-valid detected `(name, type, facet, day)` at or after `since`,
+/// optionally within one facet.
+pub fn iter_detected_entity_names_and_types_since_strict(
+    journal_root: &Path,
+    since: &str,
+    facet: Option<&str>,
+) -> Result<Vec<(String, String, String, String)>, FacetEntityWriteError> {
+    let mut files = Vec::new();
+    let facet_dirs = if let Some(facet) = facet {
+        vec![facet.to_owned()]
+    } else {
+        let facets = contained_path(journal_root, "facets")
+            .map_err(|error| FacetEntityWriteError::FacetStore(error.into()))?;
+        list_dir_entries(&facets)
+            .map_err(FacetStoreError::from)?
+            .into_iter()
+            .filter(|facet| facet.kind == DirEntryKind::Directory)
+            .map(|facet| facet.name.to_string_lossy().into_owned())
+            .collect()
+    };
+    for facet_dir in facet_dirs {
+        for day in detected_days(journal_root, &facet_dir)? {
+            if day.as_str() >= since {
+                files.push((facet_dir.clone(), day));
+            }
+        }
+    }
+    files.sort();
+
+    let mut rows = Vec::new();
+    for (facet, day) in files {
+        for entity in read_detected_entities_strict(journal_root, &facet, &day)? {
+            let name = entity
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim();
+            if !name.is_empty() {
+                let entity_type = entity
+                    .get("type")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .trim();
+                rows.push((
+                    name.to_owned(),
+                    entity_type.to_owned(),
+                    facet.clone(),
+                    day.clone(),
+                ));
+            }
+        }
+    }
+    Ok(rows)
 }
 
 fn iter_detected_entity_names_since_with_reader(
@@ -316,6 +403,80 @@ pub(crate) fn cutoff_day(local_today: Date, days: i64) -> String {
     )
 }
 
+fn exclusion_keys_for_facet(
+    journal_root: &Path,
+    facet_dir: &str,
+) -> Result<(ExclusionKeys, ExclusionKeys), FacetEntityWriteError> {
+    let scoped = list_scoped_facet_entities(journal_root, facet_dir, false, true)?;
+    let has_attached_person = scoped.iter().any(|entity| {
+        let entity_type = entity
+            .identity
+            .get("type")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .trim();
+        entity_type.is_empty() || entity_type.eq_ignore_ascii_case("Person")
+    });
+    let has_attached_principal = scoped
+        .iter()
+        .any(|entity| entity.identity.get("is_principal").and_then(Value::as_bool) == Some(true));
+    let mut polite_guards = if has_attached_person || has_attached_principal {
+        solstone_core_entity::load_journal_polite_guards(journal_root)
+            .map_err(FacetEntityWriteError::EntityStore)?
+    } else {
+        solstone_core_entity_matching::PoliteGuards::new()
+    };
+    let mut exact = ExclusionKeys::default();
+    let mut person = ExclusionKeys::default();
+    let mut staged_persons = Vec::new();
+    for entity in scoped {
+        let enriched =
+            enrich_relationship_with_journal(&entity.relationship, Some(&entity.identity));
+        let Some(name) = enriched
+            .get("name")
+            .and_then(Value::as_str)
+            .filter(|name| !name.is_empty())
+        else {
+            continue;
+        };
+        let entity_type = enriched
+            .get("type")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .trim();
+        let is_person = entity_type.is_empty() || entity_type.eq_ignore_ascii_case("Person");
+        let is_principal =
+            entity.identity.get("is_principal").and_then(Value::as_bool) == Some(true);
+        let candidate = EntityNameCandidate {
+            id: enriched
+                .get("id")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                .or(Some(entity.entity_id)),
+            name: name.to_owned(),
+            aka: string_values(enriched.get("aka")),
+            emails: string_values(enriched.get("emails")),
+        };
+        exact.add_candidate_without_polite(&candidate);
+        if is_person {
+            polite_guards
+                .conflicting_titles
+                .record_form(&candidate.name);
+            for alias in &candidate.aka {
+                polite_guards.conflicting_titles.record_form(alias);
+            }
+            staged_persons.push((candidate, is_principal));
+        }
+    }
+    for (candidate, is_principal) in staged_persons {
+        person.add_candidate_with_polite_filter(&candidate, |base| {
+            polite_guards.allows_polite_base(true, is_principal, base)
+        });
+    }
+    Ok((exact, person))
+}
+
+#[cfg(all(test, feature = "full-tests"))]
 fn exclusion_candidates(
     journal_root: &Path,
     facet_dir: &str,
@@ -478,7 +639,8 @@ fn string_values(value: Option<&Value>) -> Vec<String> {
 mod suppression_tests {
     use super::{ExclusionKeys, suppresses_detection};
     use solstone_core_entity_matching::{
-        EntityNameCandidate, EntityNameMatchOutcome, MatchTier, find_matching_entity_detailed,
+        EntityNameCandidate, EntityNameMatchOutcome, MatchTier, PoliteCandidateMeta,
+        find_matching_entity_detailed_with_polite,
     };
 
     #[test]
@@ -496,8 +658,33 @@ mod suppression_tests {
                 aka: vec!["Sunstone".into()],
                 emails: vec![],
             },
+            EntityNameCandidate {
+                id: Some("tian_zhong".into()),
+                name: "田中".into(),
+                aka: vec![],
+                emails: vec![],
+            },
+            EntityNameCandidate {
+                id: Some("gim_seo_yeon".into()),
+                name: "김서연".into(),
+                aka: vec![],
+                emails: vec![],
+            },
+            EntityNameCandidate {
+                id: Some("neibeo".into()),
+                name: "네이버".into(),
+                aka: vec![],
+                emails: vec![],
+            },
         ];
         let keys = ExclusionKeys::from_candidates(&candidates);
+        let person_meta = vec![
+            PoliteCandidateMeta {
+                is_person: true,
+                is_principal: false,
+            };
+            candidates.len()
+        ];
         for name in [
             "Sunstone App",
             "sunstone app",
@@ -509,10 +696,24 @@ mod suppression_tests {
             "solstone",
             "Sunston",
             "Unrelated Person",
+            "田中",
+            "田中さん",
+            "田中様",
+            "田中部長",
+            "김서연",
+            "김서연님",
+            "김서연 씨",
+            "김서연 과장님",
+            "네이버",
+            "네이버 대표님",
             "",
         ] {
-            let expected =
-                suppresses_detection(&find_matching_entity_detailed(name, &candidates, 90.0));
+            let expected = suppresses_detection(&find_matching_entity_detailed_with_polite(
+                name,
+                &candidates,
+                &person_meta,
+                90.0,
+            ));
             assert_eq!(keys.contains(name), expected, "{name}");
         }
     }
@@ -710,5 +911,205 @@ mod suppression_tests {
             .filter(|msg| msg.contains(facet) && msg.contains(bad_day))
             .count();
         assert_eq!(matching_warns, 1);
+    }
+
+    #[test]
+    fn recent_detections_respect_cross_type_and_colliding_principal_polite_guards() {
+        use super::load_detected_entities_recent_at;
+        use jiff::Timestamp;
+        use serde_json::json;
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        crate::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+
+        let write_attached = |id: &str, identity: serde_json::Value| {
+            let e = root.join("entities").join(id);
+            std::fs::create_dir_all(&e).unwrap();
+            std::fs::write(e.join("entity.json"), identity.to_string()).unwrap();
+            let l = root.join("facets/work/entities").join(id);
+            std::fs::create_dir_all(&l).unwrap();
+            std::fs::write(l.join("entity.json"), json!({"entity_id": id}).to_string()).unwrap();
+        };
+
+        // Attached principal "김민수" + journal colleague "김민수 과장" (unattached in work).
+        write_attached(
+            "gim_min_su",
+            json!({"id": "gim_min_su", "name": "김민수", "type": "Person", "is_principal": true}),
+        );
+        let col = root.join("entities/gim_min_su_gwa_jang");
+        std::fs::create_dir_all(&col).unwrap();
+        std::fs::write(
+            col.join("entity.json"),
+            json!({"id": "gim_min_su_gwa_jang", "name": "김민수 과장", "type": "Person"})
+                .to_string(),
+        )
+        .unwrap();
+
+        // Attached Company("田中") and attached Person("鈴木さん") + hidden Place("渋谷").
+        write_attached(
+            "tian_zhong_co",
+            json!({"id": "tian_zhong_co", "name": "田中", "type": "Company"}),
+        );
+        write_attached(
+            "ling_mu_san",
+            json!({"id": "ling_mu_san", "name": "鈴木さん", "type": "Person"}),
+        );
+        write_attached(
+            "shibuya_place",
+            json!({"id": "shibuya_place", "name": "渋谷", "type": "Place", "blocked": true}),
+        );
+        // Hidden/blocked Person("佐藤さん") must hide Person("佐藤") but not Company("佐藤").
+        write_attached(
+            "sato_san_hidden",
+            json!({"id": "sato_san_hidden", "name": "佐藤さん", "type": "Person", "blocked": true}),
+        );
+
+        let rows = [
+            json!({"type": "Person", "name": "김민수", "description": "owner exact"}),
+            json!({"type": "Person", "name": "김민수님", "description": "colliding polite"}),
+            json!({"type": "Person", "name": "田中さん", "description": "person vs company"}),
+            json!({"type": "Company", "name": "鈴木", "description": "company vs polite person"}),
+            json!({"type": "Person", "name": "鈴木", "description": "person vs polite person"}),
+            json!({"type": "Person", "name": "渋谷さん", "description": "person vs hidden place"}),
+            json!({"type": "Company", "name": "佐藤", "description": "company vs blocked polite person"}),
+            json!({"type": "Person", "name": "佐藤", "description": "person vs blocked polite person"}),
+        ]
+        .map(|v| v.to_string())
+        .join("\n")
+            + "\n";
+        std::fs::write(root.join("facets/work/entities/20260929.jsonl"), rows).unwrap();
+
+        let now: Timestamp = "2026-09-30T12:00:00Z".parse().unwrap();
+        let recent = load_detected_entities_recent_at(root, "work", 7, now).unwrap();
+        let mut shown: Vec<(&str, &str)> = recent
+            .detected
+            .iter()
+            .map(|r| (r["type"].as_str().unwrap(), r["name"].as_str().unwrap()))
+            .collect();
+        shown.sort();
+        assert_eq!(
+            shown,
+            vec![
+                ("Company", "佐藤"),
+                ("Company", "鈴木"),
+                ("Person", "渋谷さん"),
+                ("Person", "田中さん"),
+                ("Person", "김민수님"),
+            ]
+        );
+
+        // Attached Person("山田", aka: ["山田部長"]) + saved Person("山田課長")
+        // must NOT suppress Person("山田さん") in Recent Detections.
+        write_attached(
+            "yamada_bucho",
+            json!({"id": "yamada_bucho", "name": "山田", "aka": ["山田部長"], "type": "Person"}),
+        );
+        let kacho = root.join("entities/yamada_kacho");
+        std::fs::create_dir_all(&kacho).unwrap();
+        std::fs::write(
+            kacho.join("entity.json"),
+            json!({"id": "yamada_kacho", "name": "山田課長", "type": "Person"}).to_string(),
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("facets/work/entities/20260930.jsonl"),
+            format!(
+                "{}\n",
+                json!({"type": "Person", "name": "山田さん", "description": "ambiguous polite"})
+            ),
+        )
+        .unwrap();
+        let recent_conflict = load_detected_entities_recent_at(root, "work", 7, now).unwrap();
+        assert!(
+            recent_conflict
+                .detected
+                .iter()
+                .any(|r| r["type"] == "Person" && r["name"] == "山田さん"),
+            "conflicting role titles must keep 山田さん visible in Recent Detections"
+        );
+
+        // Colliding-principal parity: attached principal "Alice Smith" + attached colleague
+        // "Alice Smith님" must keep "Alice Smith 씨" visible (blocked for BOTH principal and colleague).
+        let tmp_colliding = tempfile::tempdir().unwrap();
+        let root_c = tmp_colliding.path();
+        crate::create_facet(root_c, "work", "Work", "", "", "", None).unwrap();
+        for (id, identity) in [
+            (
+                "alice_owner",
+                json!({"id": "alice_owner", "name": "Alice Smith", "type": "Person", "is_principal": true}),
+            ),
+            (
+                "alice_colleague",
+                json!({"id": "alice_colleague", "name": "Alice Smith님", "type": "Person"}),
+            ),
+        ] {
+            let e = root_c.join("entities").join(id);
+            std::fs::create_dir_all(&e).unwrap();
+            std::fs::write(e.join("entity.json"), identity.to_string()).unwrap();
+            let l = root_c.join("facets/work/entities").join(id);
+            std::fs::create_dir_all(&l).unwrap();
+            std::fs::write(l.join("entity.json"), json!({"entity_id": id}).to_string()).unwrap();
+        }
+        std::fs::write(
+            root_c.join("facets/work/entities/20260930.jsonl"),
+            format!(
+                "{}\n",
+                json!({"type": "Person", "name": "Alice Smith 씨", "description": "colliding polite"})
+            ),
+        )
+        .unwrap();
+        let recent_colliding = load_detected_entities_recent_at(root_c, "work", 7, now).unwrap();
+        assert!(
+            recent_colliding
+                .detected
+                .iter()
+                .any(|r| r["type"] == "Person" && r["name"] == "Alice Smith 씨"),
+            "colliding principal base must keep Alice Smith 씨 visible in Recent Detections"
+        );
+
+        // Facet-hidden (`detached_by: "hide"`) titled Person("山田", aka:["山田部長"])
+        // alongside live Person("山田課長") must NOT hide polite Person("山田さん") in Recent Detections.
+        let tmp_hidden = tempfile::tempdir().unwrap();
+        let root_h = tmp_hidden.path();
+        crate::create_facet(root_h, "work", "Work", "", "", "", None).unwrap();
+        for (id, identity) in [
+            (
+                "yamada_bucho",
+                json!({"id": "yamada_bucho", "name": "山田", "aka": ["山田部長"], "type": "Person", "blocked": true}),
+            ),
+            (
+                "yamada_kacho",
+                json!({"id": "yamada_kacho", "name": "山田課長", "type": "Person"}),
+            ),
+        ] {
+            let e = root_h.join("entities").join(id);
+            std::fs::create_dir_all(&e).unwrap();
+            std::fs::write(e.join("entity.json"), identity.to_string()).unwrap();
+        }
+        let hide_link = root_h.join("facets/work/entities/yamada_bucho");
+        std::fs::create_dir_all(&hide_link).unwrap();
+        std::fs::write(
+            hide_link.join("entity.json"),
+            json!({"entity_id": "yamada_bucho", "detached": true, "detached_by": "hide"})
+                .to_string(),
+        )
+        .unwrap();
+        std::fs::write(
+            root_h.join("facets/work/entities/20260930.jsonl"),
+            format!(
+                "{}\n",
+                json!({"type": "Person", "name": "山田さん", "description": "live polite"})
+            ),
+        )
+        .unwrap();
+        let recent_hidden = load_detected_entities_recent_at(root_h, "work", 7, now).unwrap();
+        assert!(
+            recent_hidden
+                .detected
+                .iter()
+                .any(|r| r["type"] == "Person" && r["name"] == "山田さん"),
+            "facet-hidden titled Person must not hide polite 山田さん when conflicting title exists"
+        );
     }
 }

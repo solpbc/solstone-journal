@@ -39,6 +39,7 @@ const RETIRE_SPEAKER_MENTIONS_PATH: &str = "edges:retire-speaker-mentions";
 const PRINCIPAL_PATH: &str = "edges:principal";
 const SPEAKERS_PATH: &str = "edges:speakers";
 const CANDIDATES_PREFIX: &str = "edges:candidates:";
+const CANDIDATE_POLITE_META_PREFIX: &str = "edges:candidates:meta:";
 const SPEAKER_LABELS_SUFFIX: &str = "/talents/speaker_labels.json";
 
 /// What one invalidation found.
@@ -233,8 +234,10 @@ pub(crate) fn invalidate_edges(
     for facet in facets {
         crate::db::admit_scan_journal(checkpoint)?;
         let marker = format!("{CANDIDATES_PREFIX}{facet}");
+        let meta_marker = format!("{CANDIDATE_POLITE_META_PREFIX}{facet}");
         let digest = resolver.candidates_digest(&facet).map_err(edge_error)?;
-        if known.get(&marker) == Some(&digest) {
+        let meta_digest = resolver.polite_meta_digest(&facet).map_err(edge_error)?;
+        if known.get(&marker) == Some(&digest) && known.get(&meta_marker) == Some(&meta_digest) {
             continue;
         }
         let asked = {
@@ -267,6 +270,7 @@ pub(crate) fn invalidate_edges(
             )?;
         }
         set_marker(&tx, &marker, digest)?;
+        set_marker(&tx, &meta_marker, meta_digest)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
         if facet.is_empty() {

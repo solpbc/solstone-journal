@@ -9,13 +9,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
 
-use solstone_core_entity_matching::{EntityNameCandidate, MatchTier, find_matching_entity};
+use solstone_core_entity_matching::{
+    EntityNameCandidate, MatchTier, PoliteCandidateMeta, find_matching_entity,
+};
 
 use crate::resolution::collect_low_confidence_candidates;
 use crate::{
     AmbiguityChoiceEntity, AmbiguityChoiceRequest, EntityResolutionEntity, EntityResolutionError,
     EntityResolutionOutcome, record_ambiguity_choice, record_entity_resolution,
-    record_entity_resolution_from_name_evidence, resolve_activity_name,
+    record_entity_resolution_from_name_evidence, record_entity_resolution_with_polite_meta,
+    resolve_activity_name,
 };
 
 static NEXT_TEMP_DIR: AtomicU64 = AtomicU64::new(0);
@@ -822,6 +825,166 @@ fn scope_discriminator_creates_separate_ambiguity_rows() {
     assert_eq!(ambiguity_rows(temporary.path()).len(), 2);
 }
 
+#[test]
+fn low_confidence_and_resolution_veto_role_title_mismatches_while_resolving_polite_variants() {
+    let temporary = TempDir::new();
+    let entities = [
+        entity(Some("tian_zhong"), "田中", false),
+        entity(Some("gim_seo_yeon"), "김서연", false),
+        entity(Some("naver"), "네이버", false),
+        entity(Some("kim_bucho"), "김민수 부장님", false),
+        entity(Some("hasegawa_bucho"), "長谷川部長", false),
+        entity(Some("alice_co"), "Alice Smith", false),
+    ];
+    let person = PoliteCandidateMeta {
+        is_person: true,
+        is_principal: false,
+    };
+    let non_person = PoliteCandidateMeta {
+        is_person: false,
+        is_principal: false,
+    };
+    let meta = [person, person, non_person, person, person, non_person];
+
+    // Untyped default `record_entity_resolution` is fail-closed for Layer A polite matching.
+    let untyped_ja = resolve(
+        temporary.path(),
+        "田中さん",
+        &entities,
+        journal_scope(),
+        origin("untyped_ja"),
+        false,
+    )
+    .unwrap();
+    assert_eq!(untyped_ja.outcome, EntityResolutionOutcome::NoMatch);
+
+    // Typed `record_entity_resolution_with_polite_meta` resolves Person polite variants confidently.
+    let ja_polite = record_entity_resolution_with_polite_meta(
+        temporary.path(),
+        "田中さん",
+        &entities,
+        &meta,
+        None,
+        true,
+        journal_scope(),
+        origin("ja_polite"),
+        90.0,
+        false,
+    )
+    .unwrap();
+    assert_eq!(ja_polite.outcome, EntityResolutionOutcome::Resolved);
+    assert_eq!(ja_polite.entity_index, Some(0));
+
+    let ko_polite = record_entity_resolution_with_polite_meta(
+        temporary.path(),
+        "김서연님",
+        &entities,
+        &meta,
+        None,
+        true,
+        journal_scope(),
+        origin("ko_polite"),
+        90.0,
+        false,
+    )
+    .unwrap();
+    assert_eq!(ko_polite.outcome, EntityResolutionOutcome::Resolved);
+    assert_eq!(ko_polite.entity_index, Some(1));
+
+    // Long-name polite query against non-Person ("Alice Smith님" vs Company("Alice Smith"),
+    // 95.65% fuzzy) must return NoMatch and record ZERO low-confidence ambiguity rows.
+    let cross_type_fuzzy = record_entity_resolution_with_polite_meta(
+        temporary.path(),
+        "Alice Smith님",
+        &entities,
+        &meta,
+        None,
+        true,
+        journal_scope(),
+        origin("cross_type_fuzzy"),
+        90.0,
+        false,
+    )
+    .unwrap();
+    assert_eq!(cross_type_fuzzy.outcome, EntityResolutionOutcome::NoMatch);
+    assert!(cross_type_fuzzy.candidates.is_empty());
+    assert!(!ambiguities_path(temporary.path()).exists());
+
+    // Non-Person queries (`allow_polite_query = false`) against 4+ char polite Person
+    // candidates ("田中太郎" vs Person("田中太郎さん"), "Alice Smith" vs Person("Alice Smith님"),
+    // "Alice Smith님" vs Person("Alice Smith")) must veto Tiers 7-8 and low-confidence collection.
+    let polite_people = [
+        entity(Some("tanaka_taro_san"), "田中太郎さん", false),
+        entity(Some("alice_smith_nim"), "Alice Smith님", false),
+        entity(Some("alice_smith_person"), "Alice Smith", false),
+    ];
+    let polite_people_meta = [person, person, person];
+    for (query, slice, slice_meta) in [
+        ("田中太郎", &polite_people[0..1], &polite_people_meta[0..1]),
+        (
+            "Alice Smith",
+            &polite_people[1..2],
+            &polite_people_meta[1..2],
+        ),
+        (
+            "Alice Smith님",
+            &polite_people[2..3],
+            &polite_people_meta[2..3],
+        ),
+    ] {
+        let res = record_entity_resolution_with_polite_meta(
+            temporary.path(),
+            query,
+            slice,
+            slice_meta,
+            None,
+            false,
+            journal_scope(),
+            origin(query),
+            90.0,
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            res.outcome,
+            EntityResolutionOutcome::NoMatch,
+            "non-person query={query}"
+        );
+        assert!(res.candidates.is_empty(), "non-person query={query}");
+    }
+    assert!(!ambiguities_path(temporary.path()).exists());
+
+    // Role-title mismatches and conflicting titles return NoMatch and produce zero low-confidence candidates.
+    for query in [
+        "田中部長",
+        "김서연 과장님",
+        "네이버 대표님",
+        "김민수 본부장님",
+        "長谷川副部長",
+    ] {
+        let (_, low) = collect_low_confidence_candidates(query, &entities, 70.0);
+        assert!(low.is_empty(), "query={query} low={low:?}");
+        let res = record_entity_resolution_with_polite_meta(
+            temporary.path(),
+            query,
+            &entities,
+            &meta,
+            None,
+            true,
+            journal_scope(),
+            origin(query),
+            90.0,
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            res.outcome,
+            EntityResolutionOutcome::NoMatch,
+            "query={query}"
+        );
+    }
+}
+
 fn resolve(
     root: &Path,
     query: &str,
@@ -977,4 +1140,148 @@ fn speaker_placeholder_cannot_reuse_saved_choice_but_participation_can_match_it(
     )
     .unwrap();
     assert_eq!(participation.outcome, EntityResolutionOutcome::Resolved);
+}
+
+#[test]
+fn role_title_veto_in_resolution_never_falls_through_to_lower_tier_or_lower_fuzzy_score() {
+    for (label, query, candidates, threshold) in [
+        (
+            "first_word_to_prefix",
+            "長谷川健",
+            vec![
+                entity(Some("hk_bucho"), "長谷川健 部長", false),
+                entity(Some("hk_ta"), "長谷川健太", false),
+            ],
+            90.0,
+        ),
+        (
+            "long_to_short_first_word_to_prefix",
+            "Alice 과장님",
+            vec![
+                entity(Some("alice"), "Alice", false),
+                entity(Some("alicea_mgr"), "Alicea 과장님", false),
+            ],
+            90.0,
+        ),
+        (
+            "token_subset_to_prefix",
+            "John Smith",
+            vec![
+                entity(Some("js_mgr"), "John Smith 과장님", false),
+                entity(Some("js_son"), "John Smithson", false),
+            ],
+            90.0,
+        ),
+        (
+            "prefix_to_fuzzy",
+            "Christopher",
+            vec![
+                entity(Some("chris_vb"), "Christopher副部長", false),
+                entity(Some("christophes"), "Christophes", false),
+            ],
+            90.0,
+        ),
+        (
+            "fuzzy_top_score_veto",
+            "김민수 부장님",
+            vec![
+                entity(Some("kms_bb"), "김민수 본부장님", false),
+                entity(Some("kms_bw"), "김민수 부원", false),
+            ],
+            70.0,
+        ),
+    ] {
+        let temporary = TempDir::new();
+        let result = record_entity_resolution(
+            temporary.path(),
+            query,
+            &candidates,
+            journal_scope(),
+            origin(label),
+            threshold,
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            result.outcome,
+            EntityResolutionOutcome::NoMatch,
+            "{label}: vetoed tier winner must not fall through: {result:?}"
+        );
+        assert!(
+            result.candidates.is_empty(),
+            "{label}: must not surface lower-tier/lower-score candidate: {:?}",
+            result.candidates
+        );
+        assert!(
+            !ambiguities_path(temporary.path()).exists(),
+            "{label}: must not record false ambiguity"
+        );
+    }
+}
+
+#[test]
+fn untyped_record_entity_resolution_fails_closed_on_polite_tiers_5_to_8() {
+    for (label, query, candidates) in [
+        (
+            "tier5_first_word_ko",
+            "네이버 씨",
+            vec![entity(Some("naver"), "네이버", false)],
+        ),
+        (
+            "tier5_first_word_en",
+            "Alice 님",
+            vec![entity(Some("alice"), "Alice", false)],
+        ),
+        (
+            "tier6_token_subset",
+            "Alice Smith 님",
+            vec![entity(Some("alice_smith"), "Alice Smith", false)],
+        ),
+        (
+            "tier7_prefix_ko",
+            "Alice Smith님",
+            vec![entity(Some("alice_smith"), "Alice Smith", false)],
+        ),
+        (
+            "tier7_prefix_ja",
+            "Alice Smithさん",
+            vec![entity(Some("alice_smith"), "Alice Smith", false)],
+        ),
+        (
+            "tier8_fuzzy_ja",
+            "佐藤健太郎様",
+            vec![entity(Some("sato_k"), "佐藤健太郎", false)],
+        ),
+        (
+            "tier8_fuzzy_reverse",
+            "佐藤健太郎",
+            vec![entity(Some("sato_k_sama"), "佐藤健太郎様", false)],
+        ),
+    ] {
+        let temporary = TempDir::new();
+        let result = record_entity_resolution(
+            temporary.path(),
+            query,
+            &candidates,
+            journal_scope(),
+            origin(label),
+            90.0,
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            result.outcome,
+            EntityResolutionOutcome::NoMatch,
+            "{label}: untyped resolution must fail closed on polite query {query:?}: {result:?}"
+        );
+        assert!(
+            result.candidates.is_empty(),
+            "{label}: must not collect polite candidate without typed metadata: {:?}",
+            result.candidates
+        );
+        assert!(
+            !ambiguities_path(temporary.path()).exists(),
+            "{label}: must not record false polite ambiguity"
+        );
+    }
 }

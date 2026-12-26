@@ -130,12 +130,20 @@ fn owner_patch(
                     return item.clone();
                 };
                 let mut object = object.clone();
+                let is_non_person_target_relation = key == "relations"
+                    && matches!(
+                        object.get("kind").and_then(Value::as_str),
+                        Some("works-at" | "uses" | "created")
+                    );
                 for (field, id_field) in ACTOR_FIELDS {
+                    let allow_polite = field == "from" || !is_non_person_target_relation;
                     if object.get(id_field) == Some(&Value::Null)
                         && object
                             .get(field)
                             .and_then(Value::as_str)
-                            .is_some_and(|name| owner.actor(name) == NamedActor::Owner)
+                            .is_some_and(|name| {
+                                owner.actor_with_polite(name, allow_polite) == NamedActor::Owner
+                            })
                     {
                         object.insert(id_field.to_owned(), Value::String(owner_id.to_owned()));
                         changed = true;
@@ -299,5 +307,46 @@ mod tests {
         let items = relations_on(root.path(), "20251226", "a1");
         assert_eq!(items[0]["from_entity_id"], "jordan");
         assert_eq!(items[1]["from_entity_id"], "jordan");
+    }
+
+    #[test]
+    fn non_person_relation_target_matching_polite_owner_base_stays_null() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let write = |path: &str, text: String| {
+            let path = root.path().join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write(
+            "config/journal.json",
+            json!({"identity":{"name":"渡辺さん","timezone":"UTC"}}).to_string(),
+        );
+        write(
+            "entities/watanabe_owner/entity.json",
+            json!({"id":"watanabe_owner","name":"渡辺さん","type":"Person","is_principal":true})
+                .to_string(),
+        );
+        write(
+            "facets/work/activities/20260101.jsonl",
+            format!(
+                "{}\n",
+                json!({"id":"a1","activity":"coding","relations":[
+                    {"from":"佐藤","from_entity_id":"sato","to":"渡辺","to_entity_id":null,"kind":"works-at","note":""},
+                    {"from":"佐藤","from_entity_id":"sato","to":"渡辺","to_entity_id":null,"kind":"uses","note":""},
+                    {"from":"佐藤","from_entity_id":"sato","to":"渡辺","to_entity_id":null,"kind":"created","note":""},
+                    {"from":"渡辺","from_entity_id":null,"to":"佐藤","to_entity_id":"sato","kind":"works-with","note":""}
+                ]})
+            ),
+        );
+
+        // Only `from: "渡辺"` on `works-with` gains the owner's id; all three
+        // non-Person `to: "渡辺"` targets stay null.
+        assert_eq!(resolve_owner_actors_at(root.path(), now()).unwrap(), 1);
+        let items = relations(root.path(), "a1");
+        assert!(items[0]["to_entity_id"].is_null());
+        assert!(items[1]["to_entity_id"].is_null());
+        assert!(items[2]["to_entity_id"].is_null());
+        assert_eq!(items[3]["from_entity_id"], "watanabe_owner");
     }
 }

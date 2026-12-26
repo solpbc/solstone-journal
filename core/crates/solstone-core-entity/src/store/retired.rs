@@ -567,10 +567,21 @@ pub fn retired_state(
 /// or an `entity_id`. Reviving a deleted name, or giving a second entity the
 /// same display name, is an owner action and gets such an id.
 pub fn fresh_entity_id(journal_root: &Path, base: &str) -> Result<String, String> {
+    fresh_entity_id_excluding(journal_root, base, &std::collections::BTreeSet::new())
+}
+
+pub fn fresh_entity_id_excluding(
+    journal_root: &Path,
+    base: &str,
+    reserved: &std::collections::BTreeSet<String>,
+) -> Result<String, String> {
     let map = super::map::read_identity_map(journal_root).map_err(|e| e.to_string())?;
     let deleted = deleted_entities(journal_root)?;
     let linked = linked_entity_ids(journal_root)?;
     let taken = |candidate: &str| -> Result<bool, String> {
+        if reserved.contains(candidate) {
+            return Ok(true);
+        }
         let occupied = match contained_path(journal_root, &format!("entities/{candidate}")) {
             Ok(path) => path_lexists(&path).map_err(|e| e.to_string())?,
             Err(error) => return Err(error.to_string()),

@@ -192,30 +192,56 @@ fn entity_read_detail(locale: &str, error: &solstone_core_entity::EntityStoreErr
     }
 }
 
+#[cfg(test)]
 pub(crate) fn detected_resolution_entities(
     journal: &Path,
     facet: &str,
     day: &str,
 ) -> Result<Vec<solstone_core_entity::EntityResolutionEntity>, String> {
-    let entities = solstone_core_facets::read_detected_entities(journal, facet, day)
+    Ok(detected_resolution_entities_with_polite_meta(journal, facet, day)?.0)
+}
+
+pub(crate) fn detected_resolution_entities_with_polite_meta(
+    journal: &Path,
+    facet: &str,
+    day: &str,
+) -> Result<
+    (
+        Vec<solstone_core_entity::EntityResolutionEntity>,
+        Vec<solstone_core_entity_matching::PoliteCandidateMeta>,
+    ),
+    String,
+> {
+    let pairs = solstone_core_facets::read_detected_entities(journal, facet, day)
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter_map(|value| value.as_object().cloned())
-        .map(|item| solstone_core_entity::EntityResolutionEntity {
-            id: item.get("id").and_then(Value::as_str).map(str::to_owned),
-            name: item
-                .get("name")
+        .map(|item| {
+            let is_person = item
+                .get("type")
                 .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned(),
-            aka: string_values(&item, "aka"),
-            emails: string_values(&item, "emails"),
-            blocked: item
-                .get("blocked")
-                .is_some_and(solstone_core_facets::activity_value_truthy),
+                .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
+            let entity = solstone_core_entity::EntityResolutionEntity {
+                id: item.get("id").and_then(Value::as_str).map(str::to_owned),
+                name: item
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned(),
+                aka: string_values(&item, "aka"),
+                emails: string_values(&item, "emails"),
+                blocked: item
+                    .get("blocked")
+                    .is_some_and(solstone_core_facets::activity_value_truthy),
+            };
+            let meta = solstone_core_entity_matching::PoliteCandidateMeta {
+                is_person,
+                is_principal: false,
+            };
+            (entity, meta)
         })
-        .collect::<Vec<_>>();
-    Ok(entities)
+        .unzip();
+    Ok(pairs)
 }
 
 /// Who a Story or participation row names, read before any fuzzy matching.
@@ -252,7 +278,10 @@ pub(crate) struct JournalOwner {
     pub(crate) name: Option<String>,
     names: Vec<String>,
     /// The owner's own names as written, for multi-word and surname [`Self::sounds_like`].
-    forms: Vec<String>,
+    pub(crate) forms: Vec<String>,
+    /// Normalized full owner forms (excluding pronouns and derived given/initial
+    /// forms), for Layer A polite honorific matching in [`Self::actor`].
+    normalized_forms: Vec<String>,
     /// Single-word owner tokens (>= 4 chars) admitted for guarded phonetic
     /// [`Self::sounds_like`] only when no admitted non-principal `Person`
     /// shares or phonetically collides with them.
@@ -260,6 +289,11 @@ pub(crate) struct JournalOwner {
     /// Exact folded names and aliases of admitted non-principal `Person`
     /// entities, which [`Self::sounds_like`] never claims for the owner.
     other_person_exact_names: BTreeSet<String>,
+    /// Whole-journal Layer A polite guards (colliding colleagues, including
+    /// legacy untyped `Person` records, and conflicting role titles across live
+    /// and blocked `Person` records), shared with every `PoliteGuards`-backed
+    /// matcher.
+    polite_guards: solstone_core_entity_matching::PoliteGuards,
 }
 
 /// The fewest letters a multi-word or surname variant needs before it can be
@@ -426,12 +460,24 @@ impl JournalOwner {
             }
         }
 
+        let mut normalized_forms = Vec::new();
+        for form in &forms {
+            let normalized = solstone_core_entity_matching::normalize_resolution_query(form);
+            if !normalized.is_empty() && !normalized_forms.contains(&normalized) {
+                normalized_forms.push(normalized);
+            }
+        }
+
         let mut folded = Vec::new();
         for name in names.iter().map(|name| fold_name(name)) {
             if !name.is_empty() && !folded.contains(&name) {
                 folded.push(name);
             }
         }
+        let polite_guards = solstone_core_entity::polite_guards_from_entities(
+            entities,
+            forms.iter().map(String::as_str),
+        );
         Self {
             id: principal.map(|entity| entity.id.clone()),
             name: principal
@@ -442,22 +488,70 @@ impl JournalOwner {
                 .map(str::to_owned),
             names: folded,
             forms,
+            normalized_forms,
             single_word_targets,
             other_person_exact_names,
+            polite_guards,
         }
     }
 
     pub(crate) fn actor(&self, name: &str) -> NamedActor {
-        let name = fold_name(name);
-        if name == AGENT_ACTOR {
+        self.actor_with_polite(name, true)
+    }
+
+    pub(crate) fn actor_with_polite(&self, name: &str, allow_polite: bool) -> NamedActor {
+        let folded = fold_name(name);
+        if folded == AGENT_ACTOR {
             NamedActor::Agent
-        } else if name.is_empty() || name == UNKNOWN_ACTOR {
+        } else if folded.is_empty() || folded == UNKNOWN_ACTOR {
             NamedActor::Unknown
-        } else if self.names.contains(&name) {
+        } else if self.names.contains(&folded) {
             NamedActor::Owner
+        } else if allow_polite && !self.other_person_exact_names.contains(&folded) {
+            let normalized = solstone_core_entity_matching::normalize_resolution_query(name);
+            let probe_base = solstone_core_entity_matching::polite_base_normalized(&normalized);
+            if !probe_base.is_empty()
+                && self
+                    .polite_guards
+                    .allows_polite_base(true, true, probe_base)
+                && self.normalized_forms.iter().any(|form| {
+                    form != &normalized
+                        && solstone_core_entity_matching::polite_base_normalized(form) == probe_base
+                })
+            {
+                NamedActor::Owner
+            } else {
+                NamedActor::Other
+            }
         } else {
             NamedActor::Other
         }
+    }
+
+    /// If `name` matches one of the owner's configured full forms via Layer A
+    /// polite-base equivalence (whether the detected name or the configured
+    /// owner form carries the polite honorific), return the matching configured
+    /// form as written — preferring a bare form when multiple configured forms
+    /// share the base — so first-principal promotion resolves to the configured
+    /// owner identity.
+    pub(crate) fn canonical_polite_form(&self, name: &str) -> Option<&str> {
+        let normalized = solstone_core_entity_matching::normalize_resolution_query(name);
+        let probe_base = solstone_core_entity_matching::polite_base_normalized(&normalized);
+        if probe_base.is_empty()
+            || !self
+                .polite_guards
+                .allows_polite_base(true, true, probe_base)
+        {
+            return None;
+        }
+        self.forms
+            .iter()
+            .filter(|form| {
+                let form_norm = solstone_core_entity_matching::normalize_resolution_query(form);
+                solstone_core_entity_matching::polite_base_normalized(&form_norm) == probe_base
+            })
+            .min_by_key(|form| solstone_core_entity_matching::honorific_specificity(form))
+            .map(String::as_str)
     }
 
     /// Whether `name`, which [`Self::actor`] does not take as the owner, is
@@ -469,6 +563,47 @@ impl JournalOwner {
     /// collides with them.
     pub(crate) fn sounds_like(&self, name: &str) -> bool {
         if self.other_person_exact_names.contains(&fold_name(name)) {
+            return false;
+        }
+        let normalized = solstone_core_entity_matching::normalize_resolution_query(name);
+        // Valid full-form owner polite matches already return `NamedActor::Owner`
+        // in `actor`; anything remaining with a Layer A polite suffix is either a
+        // derived given/surname polite form (`Alice님`, `Aliceさん`) or a form
+        // blocked by `polite_guards`, so phonetic `sounds_like` must never claim
+        // it.
+        if solstone_core_entity_matching::strip_polite_honorific_normalized(&normalized).is_some() {
+            return false;
+        }
+        if self.forms.iter().any(|form| {
+            solstone_core_entity_matching::has_role_title_mismatch(name, form)
+                || owner_targets(form).iter().any(|(target, _)| {
+                    solstone_core_entity_matching::has_role_title_mismatch(name, target)
+                })
+        }) || self
+            .single_word_targets
+            .iter()
+            .any(|form| solstone_core_entity_matching::has_role_title_mismatch(name, form))
+        {
+            return false;
+        }
+        let probe_base = solstone_core_entity_matching::polite_base_normalized(&normalized);
+        if !probe_base.is_empty()
+            && !self
+                .polite_guards
+                .allows_polite_base(true, true, probe_base)
+            && (self.normalized_forms.iter().any(|form| {
+                solstone_core_entity_matching::polite_base_normalized(form) == probe_base
+            }) || self
+                .forms
+                .iter()
+                .flat_map(|form| owner_targets(form))
+                .any(|(target, _)| {
+                    let target_norm =
+                        solstone_core_entity_matching::normalize_resolution_query(&target);
+                    solstone_core_entity_matching::polite_base_normalized(&target_norm)
+                        == probe_base
+                }))
+        {
             return false;
         }
         let heard = possible_names::retrieval::compact(name);
@@ -7149,6 +7284,343 @@ mod entity_detection_trust_retry_tests {
         // Real owner forms still work.
         assert_eq!(owner.actor("Jordy"), NamedActor::Owner);
         assert!(owner.sounds_like("Jordie"));
+    }
+
+    #[test]
+    fn journal_owner_recognizes_polite_honorifics_and_guards_titled_and_colliding_colleagues() {
+        // Japanese owner with no colliding colleague: polite matches Owner, role title stays Other.
+        let root_ja = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_ja.path(),
+            "tian_zhong",
+            &json!({
+                "id": "tian_zhong",
+                "name": "田中",
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_ja = JournalOwner::load(root_ja.path()).unwrap();
+        assert_eq!(owner_ja.actor("田中"), NamedActor::Owner);
+        assert_eq!(owner_ja.actor("田中さん"), NamedActor::Owner);
+        assert_eq!(owner_ja.actor("田中様"), NamedActor::Owner);
+        assert_eq!(owner_ja.actor("田中部長"), NamedActor::Other);
+
+        // Korean owner with multi-word name: full-name polite matches Owner, derived given-name polite and role titles stay Other.
+        let root_ko = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_ko.path(),
+            "gim_seo_yeon",
+            &json!({
+                "id": "gim_seo_yeon",
+                "name": "김서연",
+                "type": "Person",
+                "is_principal": true,
+                "aka": ["민수 김"]
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_ko = JournalOwner::load(root_ko.path()).unwrap();
+        assert_eq!(owner_ko.actor("김서연님"), NamedActor::Owner);
+        assert_eq!(owner_ko.actor("김서연 님"), NamedActor::Owner);
+        assert_eq!(owner_ko.actor("김서연 씨"), NamedActor::Owner);
+        assert_eq!(owner_ko.actor("김서연 과장님"), NamedActor::Other);
+        assert_eq!(owner_ko.actor("민수님"), NamedActor::Other);
+        assert_eq!(owner_ko.actor("민수 과장님"), NamedActor::Other);
+
+        // Colleague sharing a base (including bare Korean title) blocks polite recognition on that base.
+        let root_guard = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_guard.path(),
+            "gim_min_su",
+            &json!({
+                "id": "gim_min_su",
+                "name": "김민수",
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_guard.path(),
+            "gim_min_su_gwa_jang",
+            &json!({
+                "id": "gim_min_su_gwa_jang",
+                "name": "김민수 과장",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_guard = JournalOwner::load(root_guard.path()).unwrap();
+        assert_eq!(owner_guard.actor("김민수"), NamedActor::Owner);
+        assert_eq!(owner_guard.actor("김민수님"), NamedActor::Other);
+        assert_eq!(owner_guard.actor("김민수 과장님"), NamedActor::Other);
+        assert!(!owner_guard.sounds_like("김민수님"));
+        assert!(!owner_guard.sounds_like("김민수 과장님"));
+
+        // Multi-word owner: sounds_like must never swallow role-titled colleagues
+        // or polite forms blocked by other_person_guard_bases (including
+        // department-qualified colleagues).
+        let root_ja_multi = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root_ja_multi.path().join("config")).unwrap();
+        fs::write(
+            root_ja_multi.path().join("config/journal.json"),
+            json!({"identity": {"name": "長谷川 健太郎"}}).to_string(),
+        )
+        .unwrap();
+        let owner_ja_no_colleague = JournalOwner::load(root_ja_multi.path()).unwrap();
+        assert_eq!(
+            owner_ja_no_colleague.actor("長谷川 健太郎部長"),
+            NamedActor::Other
+        );
+        assert!(
+            !owner_ja_no_colleague.sounds_like("長谷川 健太郎部長"),
+            "role-titled colleague must never match multi-word owner via sounds_like"
+        );
+        assert!(
+            !owner_ja_no_colleague.sounds_like("長谷川 健太郎営業部長"),
+            "department-qualified colleague must never match owner via sounds_like"
+        );
+        assert_eq!(
+            owner_ja_no_colleague.actor("長谷川 健太郎さん"),
+            NamedActor::Owner
+        );
+        solstone_core_entity::save_entity_identity(
+            root_ja_multi.path(),
+            "colleague_bucho",
+            &json!({
+                "id": "colleague_bucho",
+                "name": "長谷川 健太郎部長",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_ja_guarded = JournalOwner::load(root_ja_multi.path()).unwrap();
+        assert_eq!(
+            owner_ja_guarded.actor("長谷川 健太郎さん"),
+            NamedActor::Other
+        );
+        assert!(
+            !owner_ja_guarded.sounds_like("長谷川 健太郎さん"),
+            "guarded polite form must not bypass actor via sounds_like"
+        );
+
+        let root_en_guard = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root_en_guard.path().join("config")).unwrap();
+        fs::write(
+            root_en_guard.path().join("config/journal.json"),
+            json!({"identity": {"name": "Alice Smith"}}).to_string(),
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_en_guard.path(),
+            "alice_smith_dept",
+            &json!({
+                "id": "alice_smith_dept",
+                "name": "Alice Smith 영업과장님",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_en_guarded = JournalOwner::load(root_en_guard.path()).unwrap();
+        assert_eq!(owner_en_guarded.actor("Alice Smith님"), NamedActor::Other);
+        assert!(
+            !owner_en_guarded.sounds_like("Alice Smith님"),
+            "department-qualified colleague must block owner polite match in both actor and sounds_like"
+        );
+        assert!(!owner_en_guarded.sounds_like("Alice Smith 과장님"));
+        assert!(!owner_en_guarded.sounds_like("Alice Smith 部長"));
+
+        // Parity with whole-journal `PoliteGuards`:
+        // (a) principal with `aka: ["山田部長"]` + blocked `山田課長` must block
+        //     `山田さん` in `actor`, `canonical_polite_form`, and `sounds_like`.
+        let root_blocked_conflict = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_blocked_conflict.path(),
+            "yamada_owner",
+            &json!({
+                "id": "yamada_owner",
+                "name": "山田",
+                "aka": ["山田部長"],
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_blocked_conflict.path(),
+            "yamada_kacho",
+            &json!({
+                "id": "yamada_kacho",
+                "name": "山田課長",
+                "type": "Person",
+                "blocked": true
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_conflict = JournalOwner::load(root_blocked_conflict.path()).unwrap();
+        assert_eq!(owner_conflict.actor("山田"), NamedActor::Owner);
+        assert_eq!(owner_conflict.actor("山田さん"), NamedActor::Other);
+        assert_eq!(owner_conflict.canonical_polite_form("山田さん"), None);
+        assert!(!owner_conflict.sounds_like("山田さん"));
+
+        // (b) principal `김민수` + legacy untyped colleague `{"name": "김민수 과장"}`
+        //     must block `김민수님` in `actor`, `canonical_polite_form`, and `sounds_like`.
+        let root_untyped_colleague = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_untyped_colleague.path(),
+            "kim_owner",
+            &json!({
+                "id": "kim_owner",
+                "name": "김민수",
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_untyped_colleague.path(),
+            "kim_colleague_legacy",
+            &json!({
+                "id": "kim_colleague_legacy",
+                "name": "김민수 과장"
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_untyped = JournalOwner::load(root_untyped_colleague.path()).unwrap();
+        assert_eq!(owner_untyped.actor("김민수"), NamedActor::Owner);
+        assert_eq!(owner_untyped.actor("김민수님"), NamedActor::Other);
+        assert_eq!(owner_untyped.canonical_polite_form("김민수님"), None);
+        assert!(!owner_untyped.sounds_like("김민수님"));
+
+        // Symmetric Japanese-titled colleague guard on Latin multi-word owner.
+        let root_en_ja_guard = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root_en_ja_guard.path().join("config")).unwrap();
+        fs::write(
+            root_en_ja_guard.path().join("config/journal.json"),
+            json!({"identity": {"name": "Alice Smith"}}).to_string(),
+        )
+        .unwrap();
+        let owner_en_ja_plain = JournalOwner::load(root_en_ja_guard.path()).unwrap();
+        assert_eq!(owner_en_ja_plain.actor("Alice님"), NamedActor::Other);
+        assert_eq!(owner_en_ja_plain.actor("Aliceさん"), NamedActor::Other);
+        assert!(
+            !owner_en_ja_plain.sounds_like("Alice님"),
+            "derived given-name polite form must not match owner via sounds_like"
+        );
+        assert!(
+            !owner_en_ja_plain.sounds_like("Aliceさん"),
+            "derived given-name Japanese polite form must not match owner via sounds_like"
+        );
+        assert!(!owner_en_ja_plain.sounds_like("Alice Smith 과장"));
+        assert!(!owner_en_ja_plain.sounds_like("Alice Smith 部長"));
+        assert!(!owner_en_ja_plain.sounds_like("Alice Smith 営業部長"));
+        solstone_core_entity::save_entity_identity(
+            root_en_ja_guard.path(),
+            "alice_smith_ja_dept",
+            &json!({
+                "id": "alice_smith_ja_dept",
+                "name": "Alice Smith 営業部長",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_en_ja_guarded = JournalOwner::load(root_en_ja_guard.path()).unwrap();
+        assert_eq!(
+            owner_en_ja_guarded.actor("Alice Smithさん"),
+            NamedActor::Other
+        );
+        assert!(
+            !owner_en_ja_guarded.sounds_like("Alice Smithさん"),
+            "Japanese-titled colleague must block Latin owner polite match in both actor and sounds_like"
+        );
+
+        // Multi-word owner with bare Korean title colleague ("Alice Smith 과장",
+        // "김 민수 과장"): blocks both polite actor and sounds_like.
+        let root_bare_ko = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root_bare_ko.path().join("config")).unwrap();
+        fs::write(
+            root_bare_ko.path().join("config/journal.json"),
+            json!({"identity": {"name": "Alice Smith"}}).to_string(),
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_bare_ko.path(),
+            "alice_smith_ko_bare",
+            &json!({
+                "id": "alice_smith_ko_bare",
+                "name": "Alice Smith 과장",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_bare_ko = JournalOwner::load(root_bare_ko.path()).unwrap();
+        assert_eq!(owner_bare_ko.actor("Alice Smith님"), NamedActor::Other);
+        assert!(!owner_bare_ko.sounds_like("Alice Smith님"));
+        assert!(!owner_bare_ko.sounds_like("Alice Smith 과장"));
+
+        let root_ko_spaced = tempfile::tempdir().unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_ko_spaced.path(),
+            "gim_min_su_spaced",
+            &json!({
+                "id": "gim_min_su_spaced",
+                "name": "김 민수",
+                "type": "Person",
+                "is_principal": true
+            }),
+            None,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root_ko_spaced.path(),
+            "gim_min_su_spaced_gwajang",
+            &json!({
+                "id": "gim_min_su_spaced_gwajang",
+                "name": "김 민수 과장",
+                "type": "Person"
+            }),
+            None,
+        )
+        .unwrap();
+        let owner_ko_spaced = JournalOwner::load(root_ko_spaced.path()).unwrap();
+        assert_eq!(owner_ko_spaced.actor("김 민수님"), NamedActor::Other);
+        assert!(!owner_ko_spaced.sounds_like("김 민수님"));
+        assert!(!owner_ko_spaced.sounds_like("김 민수 과장"));
+
+        // Configured polite owner form ("渡辺さん"): canonical_polite_form resolves
+        // bare ("渡辺") and alternate polite ("渡辺様") detections symmetrically with actor.
+        let root_polite_cfg = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root_polite_cfg.path().join("config")).unwrap();
+        fs::write(
+            root_polite_cfg.path().join("config/journal.json"),
+            json!({"identity": {"name": "渡辺さん"}}).to_string(),
+        )
+        .unwrap();
+        let owner_polite_cfg = JournalOwner::load(root_polite_cfg.path()).unwrap();
+        assert_eq!(owner_polite_cfg.actor("渡辺"), NamedActor::Owner);
+        assert_eq!(owner_polite_cfg.actor("渡辺様"), NamedActor::Owner);
+        assert_eq!(
+            owner_polite_cfg.canonical_polite_form("渡辺"),
+            Some("渡辺さん")
+        );
+        assert_eq!(
+            owner_polite_cfg.canonical_polite_form("渡辺様"),
+            Some("渡辺さん")
+        );
     }
 
     #[test]

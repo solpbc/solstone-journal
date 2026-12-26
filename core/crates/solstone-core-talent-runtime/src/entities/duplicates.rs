@@ -19,7 +19,11 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_entity::DiscoveredMergeCandidate;
-use solstone_core_entity_matching::{is_name_variant_match, normalize_resolution_query};
+use solstone_core_entity_matching::{
+    ConflictingTitleIndex, honorific_specificity, honorific_titles_conflict, is_name_variant_match,
+    normalize_resolution_query, person_name_base_and_title_normalized,
+    person_title_variant_compatible, polite_base_normalized, polite_names_match,
+};
 
 use super::review::{FORM_WORDS, narrows};
 
@@ -72,10 +76,10 @@ pub fn record_duplicate_candidates(
     journal: &Path,
     day: &str,
 ) -> Result<DuplicateDiscovery, String> {
-    let (saved, links_complete) = saved_entities(journal)?;
-    let (mut pairs, compared) = find_pairs(&saved);
+    let (saved, conflicting_titles, links_complete) = saved_entities(journal)?;
+    let (mut pairs, compared) = find_pairs(&saved, &conflicting_titles);
     if links_complete {
-        add_person_pairs(&saved, &mut pairs);
+        add_person_pairs(&saved, &conflicting_titles, &mut pairs);
     }
     let found = pairs.len();
     log::debug!(
@@ -117,7 +121,7 @@ pub fn record_duplicate_candidates(
     Ok(DuplicateDiscovery { found, recorded })
 }
 
-fn saved_entities(journal: &Path) -> Result<(Vec<Saved>, bool), String> {
+fn saved_entities(journal: &Path) -> Result<(Vec<Saved>, ConflictingTitleIndex, bool), String> {
     let mut facets: HashMap<String, BTreeSet<String>> = HashMap::new();
     let plan = solstone_core_facets::plan_facet_entity_relationships(journal)
         .map_err(|error| error.to_string())?;
@@ -148,8 +152,30 @@ fn saved_entities(journal: &Path) -> Result<(Vec<Saved>, bool), String> {
             .map(str::to_owned)
             .collect()
     };
-    let saved = solstone_core_entity::load_all_journal_entities(journal)
-        .map_err(|error| error.to_string())?
+    let all_entities = solstone_core_entity::load_all_journal_entities(journal)
+        .map_err(|error| error.to_string())?;
+    // Compute conflicting role titles across ALL saved Person entities
+    // (including principal, blocked, and untyped legacy Person records) before
+    // filtering out principal/blocked entities from pair discovery.
+    let mut conflicting_titles = ConflictingTitleIndex::new();
+    for entity in &all_entities {
+        if !solstone_core_entity::entity_type_is_person(entity.entity_type()) {
+            continue;
+        }
+        if let Some(name) = entity
+            .value
+            .get("name")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        {
+            conflicting_titles.record_form(name);
+        }
+        for aka in strings(&entity.value, "aka") {
+            conflicting_titles.record_form(&aka);
+        }
+    }
+    let saved = all_entities
         .into_iter()
         .filter(|entity| !entity.is_principal() && !entity.is_blocked())
         .filter_map(|entity| {
@@ -167,7 +193,7 @@ fn saved_entities(journal: &Path) -> Result<(Vec<Saved>, bool), String> {
             })
         })
         .collect();
-    Ok((saved, links_complete))
+    Ok((saved, conflicting_titles, links_complete))
 }
 
 type Pairs = BTreeMap<(usize, usize), (&'static str, String)>;
@@ -175,7 +201,7 @@ type Pairs = BTreeMap<(usize, usize), (&'static str, String)>;
 /// Every pair found, keyed by the two entities' places in `saved`, with the
 /// strongest basis that found it: an email, then an alias, then the names;
 /// and how many name pairs were compared.
-fn find_pairs(saved: &[Saved]) -> (Pairs, usize) {
+fn find_pairs(saved: &[Saved], conflicting_titles: &ConflictingTitleIndex) -> (Pairs, usize) {
     let mut pairs = Pairs::new();
 
     let mut emails: HashMap<String, Vec<(usize, &str)>> = HashMap::new();
@@ -222,6 +248,8 @@ fn find_pairs(saved: &[Saved]) -> (Pairs, usize) {
                 .find(|(index, _, is_alias)| *is_alias && (*index == left || *index == right));
             if let Some((_, written, _)) = alias
                 && same_kind(&saved[left], &saved[right])
+                && !(solstone_core_entity::entity_type_is_person(Some(&saved[left].entity_type))
+                    && has_person_title_conflict(&saved[left], &saved[right], conflicting_titles))
             {
                 pairs
                     .entry((left, right))
@@ -259,10 +287,14 @@ fn find_pairs(saved: &[Saved]) -> (Pairs, usize) {
                     continue;
                 }
                 let (a, b) = (&saved[key.0], &saved[key.1]);
+                let both_person = solstone_core_entity::entity_type_is_person(Some(&a.entity_type))
+                    && solstone_core_entity::entity_type_is_person(Some(&b.entity_type));
                 if a.facets.is_disjoint(&b.facets)
                     && same_kind(a, b)
                     && is_name_variant_match(&a.name, &b.name)
+                    && !(polite_names_match(&a.name, &b.name) && !both_person)
                     && !narrows(&a.name, &b.name)
+                    && !(both_person && has_person_title_conflict(a, b, conflicting_titles))
                 {
                     pairs.insert(key, (NAME_VARIANT, String::new()));
                 }
@@ -272,11 +304,45 @@ fn find_pairs(saved: &[Saved]) -> (Pairs, usize) {
     (pairs, compared.len())
 }
 
-fn add_person_pairs(saved: &[Saved], pairs: &mut Pairs) {
+fn has_person_title_conflict(
+    left: &Saved,
+    right: &Saved,
+    conflicting_titles: &ConflictingTitleIndex,
+) -> bool {
+    for left_form in std::iter::once(left.name.as_str()).chain(left.akas.iter().map(String::as_str))
+    {
+        for right_form in
+            std::iter::once(right.name.as_str()).chain(right.akas.iter().map(String::as_str))
+        {
+            if honorific_titles_conflict(left_form, right_form) {
+                return true;
+            }
+        }
+    }
+    let left_norm = normalize_resolution_query(&left.name);
+    let right_norm = normalize_resolution_query(&right.name);
+    if person_title_variant_compatible(&left.name, &right.name) {
+        let (base, _) = person_name_base_and_title_normalized(&left_norm);
+        if conflicting_titles.conflicts_with_base(base) {
+            return true;
+        }
+    }
+    let left_base = polite_base_normalized(&left_norm);
+    let right_base = polite_base_normalized(&right_norm);
+    left_base == right_base && conflicting_titles.conflicts_with_base(left_base)
+}
+
+fn add_person_pairs(
+    saved: &[Saved],
+    conflicting_titles: &ConflictingTitleIndex,
+    pairs: &mut Pairs,
+) {
     // The broader comparison needs separate facets. Identical
-    // personal names, or one added middle word, also warrant review
-    // within a facet or when only one person has a facet.
+    // personal names, one added middle word, or compatible Japanese/Korean
+    // honorific/title variants also warrant review within a facet or when
+    // only one person has a facet.
     let mut people = HashMap::new();
+    let mut honorific_people: HashMap<String, Vec<usize>> = HashMap::new();
     for (index, entity) in saved.iter().enumerate() {
         if entity.entity_type != "Person"
             || solstone_core_entity::is_placeholder_name_or_slug(&entity.name)
@@ -293,6 +359,13 @@ fn add_person_pairs(saved: &[Saved], pairs: &mut Pairs) {
                 .or_insert_with(Vec::new)
                 .push((index, middle.map(str::to_owned)));
         }
+        let (base, _) = person_name_base_and_title_normalized(&folded);
+        if !base.is_empty() {
+            honorific_people
+                .entry(base.to_owned())
+                .or_default()
+                .push(index);
+        }
     }
     for holders in people.values() {
         if holders.len() > MAX_HOLDERS {
@@ -305,6 +378,7 @@ fn add_person_pairs(saved: &[Saved], pairs: &mut Pairs) {
                 }
                 let (x, y) = (&saved[*left], &saved[*right]);
                 if (x.facets.is_empty() && y.facets.is_empty())
+                    || has_person_title_conflict(x, y, conflicting_titles)
                     || (!x.emails.is_empty()
                         && !y.emails.is_empty()
                         && !x.emails.iter().any(|email| {
@@ -318,6 +392,37 @@ fn add_person_pairs(saved: &[Saved], pairs: &mut Pairs) {
                 pairs
                     .entry((*left, *right))
                     .or_insert((NAME_VARIANT, String::new()));
+            }
+        }
+    }
+    for (base, holders) in &honorific_people {
+        if holders.len() < 2
+            || holders.len() > MAX_HOLDERS
+            || conflicting_titles.conflicts_with_base(base)
+        {
+            continue;
+        }
+        for (pos, &left) in holders.iter().enumerate() {
+            for &right in &holders[pos + 1..] {
+                let key = (left.min(right), left.max(right));
+                if pairs.contains_key(&key) {
+                    continue;
+                }
+                let (x, y) = (&saved[key.0], &saved[key.1]);
+                if (x.facets.is_empty() && y.facets.is_empty())
+                    || (!x.emails.is_empty()
+                        && !y.emails.is_empty()
+                        && !x.emails.iter().any(|email| {
+                            y.emails
+                                .iter()
+                                .any(|other| email.eq_ignore_ascii_case(other))
+                        }))
+                    || !person_title_variant_compatible(&x.name, &y.name)
+                    || has_person_title_conflict(x, y, conflicting_titles)
+                {
+                    continue;
+                }
+                pairs.insert(key, (NAME_VARIANT, String::new()));
             }
         }
     }
@@ -349,9 +454,21 @@ fn same_kind(a: &Saved, b: &Saved) -> bool {
     a.entity_type.eq_ignore_ascii_case(&b.entity_type)
 }
 
-/// Whether `a`'s name is the fuller of the two, so it is kept: more words,
-/// then more characters, then the earlier id.
+/// Whether `a`'s name is the fuller of the two, so it is kept: for compatible
+/// Japanese/Korean honorific or title variants of a person, the bare or less
+/// decorated name is preferred; otherwise more words, then more characters,
+/// then the earlier id.
 fn fuller(a: &Saved, b: &Saved) -> bool {
+    if solstone_core_entity::entity_type_is_person(Some(&a.entity_type))
+        && solstone_core_entity::entity_type_is_person(Some(&b.entity_type))
+        && person_title_variant_compatible(&a.name, &b.name)
+    {
+        let spec_a = honorific_specificity(&a.name);
+        let spec_b = honorific_specificity(&b.name);
+        if spec_a != spec_b {
+            return spec_a < spec_b;
+        }
+    }
     let size = |entity: &Saved| {
         (
             entity.name.split_whitespace().count(),

@@ -77,9 +77,12 @@ impl FileHide {
             Self::DetectedNames(keys) => !chunk
                 .source
                 .as_ref()
-                .and_then(|source| source.get("name"))
-                .and_then(Value::as_str)
-                .is_some_and(|name| keys.is_hidden(name)),
+                .and_then(|source| {
+                    let name = source.get("name").and_then(Value::as_str)?;
+                    let entity_type = source.get("type").and_then(Value::as_str);
+                    Some((name, entity_type))
+                })
+                .is_some_and(|(name, entity_type)| keys.is_hidden_typed(name, entity_type)),
             Self::ActivityRows { body_out, gone, .. } => {
                 !(*body_out && is_body_chunk(chunk))
                     && !chunk
@@ -197,9 +200,12 @@ impl SearchVisibility {
                 chunk
                     .source
                     .as_ref()
-                    .and_then(|row| row.get("name"))
-                    .and_then(Value::as_str)
-                    .is_some_and(|name| !keys.is_hidden(name))
+                    .and_then(|row| {
+                        let name = row.get("name").and_then(Value::as_str)?;
+                        let entity_type = row.get("type").and_then(Value::as_str);
+                        Some((name, entity_type))
+                    })
+                    .is_some_and(|(name, entity_type)| !keys.is_hidden_typed(name, entity_type))
             })
     }
 }

@@ -36,13 +36,15 @@ pub(crate) const TIGHT_OUTPUT_BUDGET_CEILING: u64 = 512;
 /// prose fixtures covering the tight output shapes (`observe.describe.frame`,
 /// `observe.depict`, `pulse`, `observe.detect.topics`, `entities:entity_describe`,
 /// `facet_description`, `import.strava.names`, plus technical desktop prose).
-/// English, European Latin, and Simplified Chinese stay at `1/1` (unchanged).
+/// English, European Latin, and Simplified Chinese stay at `1/1` (unchanged);
+/// Japanese (`ja`) and Korean (`ko`) share Thai's `3/2` ceiling (`1.31x–1.54x`
+/// measured Qwen3.5-4B BPE expansion across the tight shapes and technical prose).
 /// Burmese (`my`) is included in the table so headroom applies automatically if it
 /// leaves `ENGLISH_ONLY_OUTPUT_LOCALES`; end-to-end dispatch still holds `my` back
 /// while it remains in `ENGLISH_ONLY_OUTPUT_LOCALES`.
 pub(crate) fn output_budget_multiplier(tag: &str) -> (u64, u64) {
     match tag {
-        "th" => (3, 2),
+        "th" | "ja" | "ko" => (3, 2),
         "hi" => (5, 2),
         "te" => (7, 2),
         "my" => (4, 1),
@@ -268,11 +270,20 @@ mod tests {
                 );
                 assert_eq!(applied.as_ref(), candidate);
             }
-            for tag in ["en-US", "my", "zh-TW", "vi"] {
+            for tag in ["en-US", "my", "zh-TW", "vi", "zz"] {
                 let applied = apply(candidate, &cfg(Some(json!(tag))));
                 assert!(
                     matches!(applied, Cow::Borrowed(_)),
                     "prod borrowed: {} {tag}",
+                    candidate.context
+                );
+                assert_eq!(applied.as_ref(), candidate);
+            }
+            for tag in ["ja", "ko"] {
+                let applied = apply_for(candidate, &cfg(Some(json!(tag))), &["en-US", "th"]);
+                assert!(
+                    matches!(applied, Cow::Borrowed(_)),
+                    "unpackaged borrowed: {} {tag}",
                     candidate.context
                 );
                 assert_eq!(applied.as_ref(), candidate);
@@ -494,7 +505,9 @@ mod tests {
             ("it", 192, 256, 512),
             ("fr", 192, 256, 512),
             ("zh-Hans", 192, 256, 512),
-            ("ja", 192, 256, 512),
+            ("zz", 192, 256, 512),
+            ("ja", 288, 384, 768),
+            ("ko", 288, 384, 768),
             ("th", 288, 384, 768),
             ("hi", 480, 640, 1280),
             ("te", 672, 896, 1792),
@@ -523,6 +536,7 @@ mod tests {
     fn tight_non_ascii_shapes_scale_while_ascii_only_large_low_expansion_and_burmese_stay_unscaled()
     {
         // All 6 tight prose shapes scale max_output_tokens and carry `# output_language`.
+        let with_ja_ko: Vec<&'static str> = ALL_TEN.iter().copied().chain(["ja", "ko"]).collect();
         let tight_prose = [
             ("facet_description", 192_u64),
             ("observe.describe.frame", 256),
@@ -533,8 +547,8 @@ mod tests {
         ];
         for (ctx, base) in tight_prose {
             let r = req_with_budget(ctx, Some("sys"), base);
-            for tag in ["th", "hi", "te"] {
-                let applied = apply_for(&r, &cfg(Some(json!(tag))), ALL_TEN);
+            for tag in ["th", "ja", "ko", "hi", "te"] {
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), &with_ja_ko);
                 assert!(matches!(applied, Cow::Owned(_)), "{ctx}/{tag}");
                 assert_eq!(
                     applied.max_output_tokens,
@@ -551,22 +565,28 @@ mod tests {
             }
             // Low-expansion Latin and Simplified Chinese keep exact English ceilings.
             for tag in ["es-419", "de", "it", "fr", "zh-Hans"] {
-                let applied = apply_for(&r, &cfg(Some(json!(tag))), ALL_TEN);
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), &with_ja_ko);
                 assert_eq!(applied.max_output_tokens, base, "{ctx}/{tag}");
             }
             // English and held-back Burmese (`ENGLISH_ONLY_OUTPUT_LOCALES`) stay Borrowed & unchanged.
             for tag in ["en-US", "my"] {
-                let applied = apply_for(&r, &cfg(Some(json!(tag))), ALL_TEN);
+                let applied = apply_for(&r, &cfg(Some(json!(tag))), &with_ja_ko);
                 assert!(matches!(applied, Cow::Borrowed(_)), "{ctx}/{tag}");
                 assert_eq!(applied.max_output_tokens, base, "{ctx}/{tag}");
             }
         }
 
-        // `import.strava.names` (256): verbatim non-ASCII strings scale on th/hi/te with
+        // `import.strava.names` (256): verbatim non-ASCII strings scale on th/ja/ko/hi/te with
         // ZERO `# output_language` prose instruction injected, and stay Borrowed on 1.0x locales & my.
         let strava = req_with_budget("import.strava.names", Some("keep"), 256);
-        for (tag, expected) in [("th", 384), ("hi", 640), ("te", 896)] {
-            let applied = apply_for(&strava, &cfg(Some(json!(tag))), ALL_TEN);
+        for (tag, expected) in [
+            ("th", 384),
+            ("ja", 384),
+            ("ko", 384),
+            ("hi", 640),
+            ("te", 896),
+        ] {
+            let applied = apply_for(&strava, &cfg(Some(json!(tag))), &with_ja_ko);
             assert!(matches!(applied, Cow::Owned(_)), "strava/{tag}");
             assert_eq!(applied.max_output_tokens, expected, "strava/{tag}");
             assert_eq!(applied.system_instruction.as_deref(), Some("keep"));
@@ -574,7 +594,7 @@ mod tests {
             assert_eq!(applied.overflow_text, strava.overflow_text);
         }
         for tag in ["en-US", "es-419", "de", "it", "fr", "zh-Hans", "my"] {
-            let applied = apply_for(&strava, &cfg(Some(json!(tag))), ALL_TEN);
+            let applied = apply_for(&strava, &cfg(Some(json!(tag))), &with_ja_ko);
             assert!(matches!(applied, Cow::Borrowed(_)), "strava/{tag}");
             assert_eq!(applied.max_output_tokens, 256, "strava/{tag}");
         }

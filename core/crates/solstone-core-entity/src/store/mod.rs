@@ -66,11 +66,12 @@ pub use identity::{
     observe_entity_identity, read_entity_identity,
 };
 pub use journal_entities::{
-    JournalEntity, ResolvedEntityIdentities, every_journal_entity,
+    JournalEntity, ResolvedEntityIdentities, entity_type_is_person, every_journal_entity,
     every_journal_entity_with_resolved_identities, is_admissible_person,
     is_non_entity_person_label, is_placeholder_name, is_placeholder_name_or_slug,
     live_journal_entities, live_journal_entities_with_malformed_check, load_all_journal_entities,
-    load_all_journal_entities_in,
+    load_all_journal_entities_in, load_journal_polite_guards, polite_guards_from_entities,
+    polite_guards_from_identities, polite_guards_from_resolved,
 };
 pub use lifecycle::{
     ChosenEntity, EntityLifecycleError, adopt_configured_principal, delete_entity_directory,
@@ -114,9 +115,10 @@ pub use repair::{
 pub use retired::{
     ConfirmedMerges, EntityEdgeAlias, MergeLogRow, MergedEntity, RETIRED_ENTITIES_FILE,
     RetiredEntities, RetiredState, damaged_record_detail, entity_edge_aliases, fresh_entity_id,
-    hidden_participation_entity_ids, hidden_participation_ids_for_live, live_merge_successor,
-    live_merge_successor_in, merged_away, merged_successor, parse_retired_entities, read_merge_log,
-    read_retired_entities, record_deleted_entity, retired_record_damage, retired_state,
+    fresh_entity_id_excluding, hidden_participation_entity_ids, hidden_participation_ids_for_live,
+    live_merge_successor, live_merge_successor_in, merged_away, merged_successor,
+    parse_retired_entities, read_merge_log, read_retired_entities, record_deleted_entity,
+    retired_record_damage, retired_state,
 };
 pub use review_candidates::{
     DiscoveredMergeCandidate, record_discovered_merge_candidates, remove_open_merge_candidates_for,

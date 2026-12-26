@@ -1163,3 +1163,48 @@ fn attaching_the_configured_owner_by_name_marks_the_principal() {
     assert!(!principal("sam_lee"));
     assert!(principal("jordan_rivera"));
 }
+
+#[test]
+fn hidden_polite_person_does_not_block_company_promotion_snapshot_or_attachment() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    create_test_facet(root, "work");
+    write_identity(
+        root,
+        "ling_mu_san",
+        json!({"id":"ling_mu_san","name":"鈴木さん","type":"Person","blocked":true}),
+    );
+    let link_dir = root.join("facets/work/entities/ling_mu_san");
+    fs::create_dir_all(&link_dir).unwrap();
+    fs::write(
+        link_dir.join("entity.json"),
+        json!({"entity_id":"ling_mu_san","detached":true,"detached_by":"hide"}).to_string(),
+    )
+    .unwrap();
+
+    let person_snap =
+        crate::review_promotion_snapshot_typed(root, "work", Some("Person"), "鈴木").unwrap();
+    assert_eq!(person_snap["hidden"], json!(true));
+    let company_snap =
+        crate::review_promotion_snapshot_typed(root, "work", Some("Company"), "鈴木").unwrap();
+    assert_eq!(company_snap["hidden"], json!(false));
+
+    let promotion = crate::prepare_review_promotion(
+        root,
+        "work",
+        "Company",
+        "鈴木",
+        "Manufacturer",
+        &[],
+        false,
+        &std::collections::BTreeMap::new(),
+    )
+    .unwrap();
+    if let Some(identity) = &promotion.identity {
+        solstone_core_entity::publish_identity_change(root, identity, true, || Ok(()), || Ok(()))
+            .unwrap();
+    }
+    crate::publish_review_attachment(root, &promotion.attachment, true, || Ok(()), || Ok(()))
+        .unwrap();
+    assert_eq!(promotion.attachment.entity_id, "ling_mu");
+}

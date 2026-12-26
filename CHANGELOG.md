@@ -15,6 +15,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- people's names with Japanese or Korean polite honorifics (such as さん, 様, 님 and 씨) now match the same person automatically across notes, entities and speakers, while names with Japanese role titles (such as 部長) or Korean titles with 님 (such as 과장님) are suggested for your review instead of matched automatically.
 - when you open a specific day on the memories view and a non-photo entry folder can't be read, any other readable entries from that day now stay visible instead of the whole day failing to load. the day shows a warning, technical details, and ways to try again or get help. a link that may point to an unreadable entry waits so you can try again instead of opening another entry or saying it isn't in your journal, and "select all" and deleting a stretch of time aren't available while the day is incomplete.
 - search now finds Japanese words written without spaces and Korean words with attached particles, whether you search for a bare word or one with a particle.
 - if your journal can't read part of a day's activities, deleting something from that day can now clear the summary and some moments of any experience from that day, shared or not. your journal can't tell whether they came from what you deleted, so some that didn't can go too. what you wrote yourself stays.

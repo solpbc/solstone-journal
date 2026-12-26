@@ -18,7 +18,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_entity_matching::{
-    EntityNameCandidate, entity_slug, find_matching_entity as match_entity_name,
+    EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, PoliteCandidateMeta, entity_slug,
 };
 use solstone_core_format::segment::{past_midnight_seconds, segment_start_and_length};
 use solstone_core_journal_io::{SegmentLayout, is_day_key};
@@ -80,14 +80,14 @@ pub async fn segment_speakers(
             return Json(json!({"matched": [], "unmatched": []})).into_response();
         }
 
-        let entities = load_all_journal_entities(&root.0)
-            .into_iter()
-            .filter(|(_, entity)| !entity.get("blocked").is_some_and(value_truthy))
-            .collect::<Vec<_>>();
+        let entities = load_all_journal_entities(&root.0);
+        let owner_names = solstone_core_entity::journal_identity_names(&root.0);
         let mut matched = Vec::new();
         let mut unmatched = Vec::new();
         for speaker in speakers {
-            if let Some(entity) = find_matching_entity(&speaker, &entities) {
+            if let Some(entity) =
+                find_matching_entity_with_owner_names(&speaker, &entities, &owner_names)
+            {
                 matched.push(json!({
                     "detected_name": speaker,
                     "entity_name": entity.get("name").cloned().unwrap_or(Value::Null),
@@ -597,10 +597,30 @@ fn time_to_seconds(time: &str) -> Option<i64> {
 
 /// Resolve names through the shared Python-compatible eight-tier matcher,
 /// including its rapidfuzz-based fuzzy tier.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn find_matching_entity<'a>(
     detected_name: &str,
     entities: &'a [(String, Value)],
 ) -> Option<&'a Value> {
+    find_matching_entity_with_owner_names(detected_name, entities, &[])
+}
+
+pub(crate) fn find_matching_entity_with_owner_names<'a>(
+    detected_name: &str,
+    entities: &'a [(String, Value)],
+    owner_names: &[String],
+) -> Option<&'a Value> {
+    let journal_entities: Vec<solstone_core_entity::JournalEntity> = entities
+        .iter()
+        .map(|(dir, entity)| solstone_core_entity::JournalEntity {
+            id: effective_entity_id(dir, entity).to_owned(),
+            value: entity.clone(),
+        })
+        .collect();
+    let polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &journal_entities,
+        owner_names.iter().map(String::as_str),
+    );
     let admitted_entities = entities
         .iter()
         .filter(|(_, entity)| is_admissible_speaker_entity(entity))
@@ -622,8 +642,21 @@ pub(crate) fn find_matching_entity<'a>(
             emails: string_values(entity, "emails"),
         })
         .collect::<Vec<_>>();
-    let matched = match_entity_name(detected_name, &candidates, 90.0)?;
-    let (matched_directory_id, matched_entity) = *admitted_entities.get(matched.candidate_index)?;
+    let meta = admitted_entities
+        .iter()
+        .map(|(_, entity)| PoliteCandidateMeta {
+            is_person: true,
+            is_principal: entity.get("is_principal").is_some_and(value_truthy),
+        })
+        .collect::<Vec<_>>();
+    let EntityNameMatchOutcome::Matched {
+        candidate_index, ..
+    } = NameMatcher::with_explicit_polite_guards(&candidates, &meta, polite_guards)
+        .find_detailed(detected_name, 90.0)
+    else {
+        return None;
+    };
+    let (matched_directory_id, matched_entity) = *admitted_entities.get(candidate_index)?;
     let emitted_id = effective_entity_id(matched_directory_id, matched_entity);
     let requires_independent_resolution = matched_directory_id.as_str() != emitted_id;
     let mut resolved_entities = entities.iter().filter(|(directory_id, entity)| {
@@ -811,5 +844,35 @@ mod tests {
         );
         assert_eq!(admitted["speaker_entity_id"], "person");
         assert_eq!(admitted["speaker_name"], "Ada Lovelace");
+    }
+
+    #[test]
+    fn find_matching_entity_respects_blocked_conflicting_titles_and_configured_owner() {
+        let entities = vec![
+            (
+                "yamada_live".to_owned(),
+                json!({"id":"yamada_live","name":"山田","type":"Person"}),
+            ),
+            (
+                "yamada_bucho".to_owned(),
+                json!({"id":"yamada_bucho","name":"山田部長","type":"Person","blocked":true}),
+            ),
+            (
+                "yamada_kacho".to_owned(),
+                json!({"id":"yamada_kacho","name":"山田課長","type":"Person"}),
+            ),
+            (
+                "kim_colleague".to_owned(),
+                json!({"id":"kim_colleague","name":"김민수님","type":"Person"}),
+            ),
+        ];
+        // Blocked conflicting title + live conflicting title must guard polite "山田さん".
+        assert!(find_matching_entity("山田さん", &entities).is_none());
+        // Configured owner name "김민수" must guard colleague "김민수님" from claiming "김민수 씨".
+        let owner_names = vec!["김민수".to_owned()];
+        assert!(
+            super::find_matching_entity_with_owner_names("김민수 씨", &entities, &owner_names)
+                .is_none()
+        );
     }
 }

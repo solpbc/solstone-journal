@@ -5,8 +5,13 @@
 
 use std::path::Path;
 
-use solstone_core_entity::{EntityResolutionEntity, JournalEntity, load_all_journal_entities};
-use solstone_core_entity_matching::{EntityNameCandidate, find_matching_entity};
+use solstone_core_entity::{
+    EntityResolutionEntity, JournalEntity, entity_type_is_person, journal_identity_names,
+    load_all_journal_entities, polite_guards_from_entities,
+};
+use solstone_core_entity_matching::{
+    EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, PoliteCandidateMeta,
+};
 
 use crate::error::{ProfileError, ProfileResult};
 
@@ -34,11 +39,25 @@ pub(crate) fn resolve_target(
 ) -> ProfileResult<Option<ResolvedEntity>> {
     let entities = load_all_journal_entities(journal_root).map_err(ProfileError::internal)?;
     let candidates = entities.iter().map(entity_candidate).collect::<Vec<_>>();
-    let Some(found) = find_matching_entity(name, &candidates, RESOLUTION_FUZZY_THRESHOLD) else {
+    let polite_meta = entities
+        .iter()
+        .map(|entity| PoliteCandidateMeta {
+            is_person: entity_type_is_person(entity.entity_type()),
+            is_principal: entity.is_principal(),
+        })
+        .collect::<Vec<_>>();
+    let owner_names = journal_identity_names(journal_root);
+    let polite_guards =
+        polite_guards_from_entities(&entities, owner_names.iter().map(String::as_str));
+    let EntityNameMatchOutcome::Matched {
+        candidate_index, ..
+    } = NameMatcher::with_explicit_polite_guards(&candidates, &polite_meta, polite_guards)
+        .find_detailed(name, RESOLUTION_FUZZY_THRESHOLD)
+    else {
         return Ok(None);
     };
     let entity = entities
-        .get(found.candidate_index)
+        .get(candidate_index)
         .expect("matcher candidate index originated from journal entities")
         .clone();
     let resolution = entity.resolution_entity();
@@ -138,5 +157,66 @@ mod tests {
             assert_eq!(resolved.r#type, "Person");
             assert!(resolved.is_self);
         }
+    }
+
+    #[test]
+    fn polite_resolution_matches_persons_only_and_guards_non_persons() {
+        let temporary = journal();
+        write_json(
+            temporary.path(),
+            "entities/tanaka_co/entity.json",
+            json!({"id":"tanaka_co","name":"田中","type":"Company"}),
+        );
+        write_json(
+            temporary.path(),
+            "entities/sato/entity.json",
+            json!({"id":"sato","name":"佐藤","type":"Person"}),
+        );
+
+        let person = resolve_target(temporary.path(), "佐藤さん")
+            .expect("resolution")
+            .expect("person polite match");
+        assert_eq!(person.entity_id, "sato");
+        assert!(
+            resolve_target(temporary.path(), "田中さん")
+                .expect("resolution")
+                .is_none(),
+            "Company must not resolve from Person polite honorific"
+        );
+
+        // Blocked colleague sharing the principal's base must NOT poison live
+        // principal polite resolution, while a blocked conflicting title must
+        // still guard polite resolution when a live entity carries another title.
+        write_json(
+            temporary.path(),
+            "entities/owner_kim/entity.json",
+            json!({"id":"owner_kim","name":"김민수","type":"Person","is_principal":true}),
+        );
+        write_json(
+            temporary.path(),
+            "entities/blocked_kim_mgr/entity.json",
+            json!({"id":"blocked_kim_mgr","name":"김민수 과장","type":"Person","blocked":true}),
+        );
+        let owner = resolve_target(temporary.path(), "김민수 씨")
+            .expect("resolution")
+            .expect("blocked colleague must not poison live principal polite match");
+        assert_eq!(owner.entity_id, "owner_kim");
+
+        write_json(
+            temporary.path(),
+            "entities/yamada_bucho/entity.json",
+            json!({"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person","blocked":true}),
+        );
+        write_json(
+            temporary.path(),
+            "entities/yamada_kacho/entity.json",
+            json!({"id":"yamada_kacho","name":"山田課長","type":"Person"}),
+        );
+        assert!(
+            resolve_target(temporary.path(), "山田さん")
+                .expect("resolution")
+                .is_none(),
+            "blocked conflicting title + live conflicting title must block polite match"
+        );
     }
 }

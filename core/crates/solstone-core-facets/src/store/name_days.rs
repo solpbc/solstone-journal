@@ -100,21 +100,31 @@ pub fn detected_name_days_with_basis(
         )
     });
 
-    // Whether a name is left out, and its key when it isn't, rest on the name
-    // alone: each distinct spelling is weighed once, however often it is found.
-    let mut verdicts: HashMap<String, Option<String>> = HashMap::new();
+    let is_person_type = |entity_type: &str| {
+        let trimmed = entity_type.trim();
+        trimmed.is_empty() || trimmed.eq_ignore_ascii_case("person")
+    };
+
+    // Whether a name is left out, and its key when it isn't, rest on whether
+    // the row is a Person (eligible for Layer A polite matching) and the name.
+    let mut verdicts: HashMap<(bool, String), Option<String>> = HashMap::new();
     let mut found: BTreeMap<(String, String), (String, String, BTreeSet<&str>)> = BTreeMap::new();
     let mut stamps = Vec::with_capacity(files.len());
     for ((_, day), (stamp, rows)) in files.iter().zip(read) {
         stamps.push(stamp);
         for (entity_type, name) in rows? {
-            let key = match verdicts.get(&name) {
+            let is_person = is_person_type(&entity_type);
+            let key = match verdicts.get(&(is_person, name.clone())) {
                 Some(key) => key.clone(),
                 None => {
                     let probe = NameProbe::new(&name);
-                    let key = (!rules.left_out.contains_probe(&probe))
-                        .then(|| probe.normalized().to_owned());
-                    verdicts.insert(name.clone(), key.clone());
+                    let excluded = if is_person {
+                        rules.left_out.contains_probe(&probe)
+                    } else {
+                        rules.left_out.contains_probe_without_polite(&probe)
+                    };
+                    let key = (!excluded).then(|| probe.normalized().to_owned());
+                    verdicts.insert((is_person, name.clone()), key.clone());
                     key
                 }
             };
@@ -138,7 +148,12 @@ pub fn detected_name_days_with_basis(
         } else {
             2
         };
-        days >= enough || rules.promoted.contains(name)
+        let promoted = if is_person_type(entity_type) {
+            rules.promoted.contains(name)
+        } else {
+            rules.promoted.contains_without_polite(name)
+        };
+        days >= enough || promoted
     };
     let in_question: BTreeSet<&str> = found
         .values()
@@ -199,6 +214,11 @@ impl NameRules {
         // collect exclusion and promoted keys without scanning `entities/`
         // twice.
         let entities = read_entities(journal_root)?;
+        let owner_names = solstone_core_entity::journal_identity_names(journal_root);
+        let polite_guards = solstone_core_entity::polite_guards_from_identities(
+            &entities,
+            owner_names.iter().map(String::as_str),
+        );
         let mut rules = Self::default();
         for identity in entities.values() {
             let entity = JournalEntity {
@@ -212,10 +232,21 @@ impl NameRules {
                 aka: names.aka,
                 emails: names.emails,
             };
-            if entity.is_blocked() || entity.is_principal() {
-                rules.left_out.add_candidate(&candidate);
+            let allow_polite = entity
+                .entity_type()
+                .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
+            let is_principal = entity.is_principal();
+            let target = if entity.is_blocked() || is_principal {
+                &mut rules.left_out
             } else {
-                rules.promoted.add_candidate(&candidate);
+                &mut rules.promoted
+            };
+            if allow_polite {
+                target.add_candidate_with_polite_filter(&candidate, |base| {
+                    polite_guards.allows_polite_base(true, is_principal, base)
+                });
+            } else {
+                target.add_candidate_without_polite(&candidate);
             }
         }
         // Hides are read from every facet folder, muted or undeclared
@@ -227,12 +258,13 @@ impl NameRules {
             hides?.add_to(&mut rules.left_out);
         }
         for name in also_left_out {
-            rules.left_out.add_candidate(&EntityNameCandidate {
+            let candidate = EntityNameCandidate {
                 id: None,
                 name: name.clone(),
                 aka: Vec::new(),
                 emails: Vec::new(),
-            });
+            };
+            rules.left_out.add_candidate_without_polite(&candidate);
         }
         for facet in list_declared_facet_names(journal_root)? {
             let muted = observe_facet_declaration(journal_root, &facet)?
@@ -259,6 +291,10 @@ impl NameRules {
 fn rule_stamps(journal_root: &Path) -> FileStamps {
     let files = || -> Result<Vec<PathBuf>, FacetEntityWriteError> {
         let mut files = entity_identity_files(journal_root)?;
+        files.push(
+            contained_path(journal_root, "config/journal.json")
+                .map_err(|error| FacetEntityWriteError::FacetStore(error.into()))?,
+        );
         for facet in list_facet_directories(journal_root)? {
             files.push(declaration_path(journal_root, &facet)?);
             files.extend(facet_hide_files(journal_root, &facet).map_err(FacetStoreError::from)?);
@@ -361,9 +397,11 @@ impl NameDaysBasis {
         let rules;
         let mut facets = &self.rules.facets;
         // An empty name leaves nothing out, so there is nothing to look for.
+        // External `also_left_out` hides are exact/non-polite, so a Person's
+        // polite key never satisfies them.
         let left_out = also_left_out
             .iter()
-            .all(|name| name.is_empty() || self.rules.left_out.contains(name));
+            .all(|name| name.is_empty() || self.rules.left_out.contains_without_polite(name));
         if !left_out {
             return Ok(Standing::Withdrawn);
         }
@@ -913,6 +951,329 @@ mod tests {
         assert_eq!(basis.standing(root, &[]), Standing::Same);
         assert_eq!(
             basis.standing(root, &["blue door".to_owned()]),
+            Standing::Withdrawn
+        );
+    }
+
+    #[test]
+    fn principal_polite_exclusion_respects_colliding_colleague_guard() {
+        // Without a colliding colleague, the principal's polite variant is excluded.
+        let clean = tempfile::tempdir().unwrap();
+        facet(clean.path(), "work");
+        entity(
+            clean.path(),
+            "gim_seo_yeon",
+            serde_json::json!({"id":"gim_seo_yeon","name":"김서연","type":"Person","is_principal":true}),
+        );
+        detect(
+            clean.path(),
+            "work",
+            "20250310",
+            &[
+                ("Person", "김서연"),
+                ("Person", "김서연님"),
+                ("Person", "김서연 과장님"),
+                ("Person", "박지은"),
+            ],
+        );
+        let clean_names: Vec<String> = names(clean.path()).into_iter().map(|(n, _)| n).collect();
+        assert_eq!(clean_names, vec!["김서연 과장님", "박지은"]);
+
+        // With an admitted colleague sharing the base (bare Korean title), polite form stays visible.
+        let guarded = tempfile::tempdir().unwrap();
+        facet(guarded.path(), "work");
+        entity(
+            guarded.path(),
+            "gim_min_su",
+            serde_json::json!({"id":"gim_min_su","name":"김민수","type":"Person","is_principal":true}),
+        );
+        entity(
+            guarded.path(),
+            "gim_min_su_gwa_jang",
+            serde_json::json!({"id":"gim_min_su_gwa_jang","name":"김민수 과장","type":"Person"}),
+        );
+        detect(
+            guarded.path(),
+            "work",
+            "20250310",
+            &[
+                ("Person", "김민수"),
+                ("Person", "김민수님"),
+                ("Person", "김민수 과장님"),
+            ],
+        );
+        let guarded_names: Vec<String> =
+            names(guarded.path()).into_iter().map(|(n, _)| n).collect();
+        assert_eq!(guarded_names, vec!["김민수 과장님", "김민수님"]);
+
+        // External `also_left_out` hides (such as hidden places) never expand via polite honorifics.
+        let place_root = tempfile::tempdir().unwrap();
+        facet(place_root.path(), "work");
+        detect(
+            place_root.path(),
+            "work",
+            "20250310",
+            &[("Place", "渋谷"), ("Person", "渋谷さん")],
+        );
+        let visible: Vec<String> = detected_name_days(
+            place_root.path(),
+            "20250101",
+            "20251231",
+            &["渋谷".to_owned()],
+        )
+        .unwrap()
+        .into_iter()
+        .map(|found| found.name)
+        .collect();
+        assert_eq!(visible, vec!["渋谷さん"]);
+
+        // Blocked or hidden non-Person entities never expand via polite honorifics to hide a Person,
+        // and blocked/hidden/principal Person entities never expand via polite honorifics to hide
+        // a Company/Place/Project/Tool.
+        let cross_type = tempfile::tempdir().unwrap();
+        facet(cross_type.path(), "work");
+        entity(
+            cross_type.path(),
+            "tian_zhong_co",
+            serde_json::json!({"id":"tian_zhong_co","name":"田中","type":"Company","blocked":true}),
+        );
+        entity(
+            cross_type.path(),
+            "shibuya_place",
+            serde_json::json!({"id":"shibuya_place","name":"渋谷","type":"Place"}),
+        );
+        link(
+            cross_type.path(),
+            "work",
+            "shibuya_place",
+            serde_json::json!({"entity_id":"shibuya_place","detached":true,"detached_by":"hide"}),
+        );
+        entity(
+            cross_type.path(),
+            "ling_mu_san",
+            serde_json::json!({"id":"ling_mu_san","name":"鈴木さん","type":"Person","blocked":true}),
+        );
+        entity(
+            cross_type.path(),
+            "sato_san",
+            serde_json::json!({"id":"sato_san","name":"佐藤さん","type":"Person"}),
+        );
+        link(
+            cross_type.path(),
+            "work",
+            "sato_san",
+            serde_json::json!({"entity_id":"sato_san","detached":true,"detached_by":"hide"}),
+        );
+        entity(
+            cross_type.path(),
+            "watanabe_san",
+            serde_json::json!({"id":"watanabe_san","name":"渡辺さん","type":"Person","is_principal":true}),
+        );
+        detect(
+            cross_type.path(),
+            "work",
+            "20250310",
+            &[
+                ("Company", "田中"),
+                ("Person", "田中さん"),
+                ("Place", "渋谷"),
+                ("Person", "渋谷さん"),
+                ("Person", "鈴木"),
+                ("Company", "鈴木"),
+                ("Person", "佐藤"),
+                ("Place", "佐藤"),
+                ("Person", "渡辺"),
+                ("Project", "渡辺"),
+            ],
+        );
+        let mut cross_visible: Vec<(String, String)> =
+            detected_name_days(cross_type.path(), "20250101", "20251231", &[])
+                .unwrap()
+                .into_iter()
+                .map(|found| (found.entity_type, found.name))
+                .collect();
+        cross_visible.sort();
+        assert_eq!(
+            cross_visible,
+            vec![
+                ("Company".to_owned(), "鈴木".to_owned()),
+                ("Person".to_owned(), "渋谷さん".to_owned()),
+                ("Person".to_owned(), "田中さん".to_owned()),
+                ("Place".to_owned(), "佐藤".to_owned()),
+                ("Project".to_owned(), "渡辺".to_owned()),
+            ]
+        );
+
+        // Saved Person("高橋さん") must not treat a 1-day backfill-only Company("高橋") as promoted.
+        let backfill = tempfile::tempdir().unwrap();
+        facet(backfill.path(), "work");
+        entity(
+            backfill.path(),
+            "takahashi_san",
+            serde_json::json!({"id":"takahashi_san","name":"高橋さん","type":"Person"}),
+        );
+        let hist = backfill
+            .path()
+            .join("chronicle/20250310/import.email/100000_0");
+        fs::create_dir_all(&hist).unwrap();
+        fs::write(hist.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+        detect(
+            backfill.path(),
+            "work",
+            "20250310",
+            &[("Person", "高橋"), ("Company", "高橋")],
+        );
+        let backfill_visible: Vec<(String, String)> =
+            detected_name_days(backfill.path(), "20250101", "20251231", &[])
+                .unwrap()
+                .into_iter()
+                .map(|found| (found.entity_type, found.name))
+                .collect();
+        assert_eq!(
+            backfill_visible,
+            vec![("Person".to_owned(), "高橋".to_owned())]
+        );
+
+        // Conflicting role titles (blocked Person("山田", aka: ["山田部長"]) with
+        // a real facet hide link `detached_by: "hide"` + live Person("山田課長"))
+        // and colliding-principal bases (principal "Alice Smith" + hidden colleague
+        // "Alice Smith님" with `detached_by: "hide"`) must keep polite detections visible.
+        let guards_dir = tempfile::tempdir().unwrap();
+        facet(guards_dir.path(), "work");
+        entity(
+            guards_dir.path(),
+            "yamada_bucho",
+            serde_json::json!({"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person","blocked":true}),
+        );
+        fs::create_dir_all(guards_dir.path().join("facets/work/entities/yamada_bucho")).unwrap();
+        fs::write(
+            guards_dir
+                .path()
+                .join("facets/work/entities/yamada_bucho/entity.json"),
+            r#"{"entity_id":"yamada_bucho","detached":true,"detached_by":"hide"}"#,
+        )
+        .unwrap();
+        entity(
+            guards_dir.path(),
+            "yamada_kacho",
+            serde_json::json!({"id":"yamada_kacho","name":"山田課長","type":"Person"}),
+        );
+        entity(
+            guards_dir.path(),
+            "alice_owner",
+            serde_json::json!({"id":"alice_owner","name":"Alice Smith","type":"Person","is_principal":true}),
+        );
+        entity(
+            guards_dir.path(),
+            "alice_colleague",
+            serde_json::json!({"id":"alice_colleague","name":"Alice Smith님","type":"Person"}),
+        );
+        fs::create_dir_all(
+            guards_dir
+                .path()
+                .join("facets/work/entities/alice_colleague"),
+        )
+        .unwrap();
+        fs::write(
+            guards_dir
+                .path()
+                .join("facets/work/entities/alice_colleague/entity.json"),
+            r#"{"entity_id":"alice_colleague","detached":true,"detached_by":"hide"}"#,
+        )
+        .unwrap();
+        detect(
+            guards_dir.path(),
+            "work",
+            "20250310",
+            &[("Person", "山田さん"), ("Person", "Alice Smith 씨")],
+        );
+        detect(
+            guards_dir.path(),
+            "work",
+            "20250311",
+            &[("Person", "山田さん"), ("Person", "Alice Smith 씨")],
+        );
+        let mut guards_visible: Vec<(String, String)> =
+            detected_name_days(guards_dir.path(), "20250101", "20251231", &[])
+                .unwrap()
+                .into_iter()
+                .map(|found| (found.entity_type, found.name))
+                .collect();
+        guards_visible.sort();
+        assert_eq!(
+            guards_visible,
+            vec![
+                ("Person".to_owned(), "Alice Smith 씨".to_owned()),
+                ("Person".to_owned(), "山田さん".to_owned()),
+            ]
+        );
+
+        // Editing `config/journal.json` (`identity.name`) changes whole-journal
+        // colliding-principal `PoliteGuards`, so `NameDaysBasis::standing` must
+        // withdraw standing even when `entities/` and `facets/` are untouched.
+        let cfg_dir = tempfile::tempdir().unwrap();
+        facet(cfg_dir.path(), "work");
+        entity(
+            cfg_dir.path(),
+            "kim_colleague",
+            serde_json::json!({"id":"kim_colleague","name":"김민수님","type":"Person"}),
+        );
+        fs::create_dir_all(cfg_dir.path().join("facets/work/entities/kim_colleague")).unwrap();
+        fs::write(
+            cfg_dir
+                .path()
+                .join("facets/work/entities/kim_colleague/entity.json"),
+            r#"{"entity_id":"kim_colleague","detached":true,"detached_by":"hide"}"#,
+        )
+        .unwrap();
+        detect(
+            cfg_dir.path(),
+            "work",
+            "20250310",
+            &[("Person", "김민수 씨")],
+        );
+        detect(
+            cfg_dir.path(),
+            "work",
+            "20250311",
+            &[("Person", "김민수 씨")],
+        );
+        let (before_visible, before_basis) =
+            detected_name_days_with_basis(cfg_dir.path(), "20250101", "20251231", &[]).unwrap();
+        assert!(before_visible.is_empty());
+        assert_eq!(before_basis.standing(cfg_dir.path(), &[]), Standing::Same);
+
+        fs::create_dir_all(cfg_dir.path().join("config")).unwrap();
+        fs::write(
+            cfg_dir.path().join("config/journal.json"),
+            r#"{"identity":{"name":"김민수"}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            before_basis.standing(cfg_dir.path(), &[]),
+            Standing::Withdrawn
+        );
+
+        let (after_visible, after_basis) =
+            detected_name_days_with_basis(cfg_dir.path(), "20250101", "20251231", &[]).unwrap();
+        assert_eq!(
+            after_visible
+                .iter()
+                .map(|found| (found.entity_type.as_str(), found.name.as_str()))
+                .collect::<Vec<_>>(),
+            vec![("Person", "김민수 씨")]
+        );
+        assert_eq!(after_basis.standing(cfg_dir.path(), &[]), Standing::Same);
+
+        // Changing `identity.name` away removes the collision so the colleague's
+        // hide covers `"김민수 씨"` again, withdrawing `after_basis`.
+        fs::write(
+            cfg_dir.path().join("config/journal.json"),
+            r#"{"identity":{"name":"박영희"}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            after_basis.standing(cfg_dir.path(), &[]),
             Standing::Withdrawn
         );
     }

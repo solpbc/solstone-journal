@@ -879,7 +879,14 @@ pub fn normalize_word(
     if TELEMETRY_UNIT_RE.is_match(&w) {
         return None;
     }
-    if catalog.blocked_entities.contains(&w) || catalog.is_hidden_name(&w) {
+    let word_is_hidden = |s: &str| {
+        if kind == WordKind::Person {
+            catalog.is_hidden_name(s)
+        } else {
+            catalog.is_hidden_name_without_polite(s)
+        }
+    };
+    if catalog.blocked_entities.contains(&w) || word_is_hidden(&w) {
         return None;
     }
     if kind == WordKind::Person && words.len() == 1 && w.ends_with('s') && w.chars().count() >= 4 {
@@ -909,7 +916,7 @@ pub fn normalize_word(
         w = canon.clone();
     }
     if catalog.blocked_entities.contains(&w)
-        || catalog.is_hidden_name(&w)
+        || word_is_hidden(&w)
         || HARD_SYSTEM_TOKENS.contains(&w.as_str())
         || GENERIC_STOPWORDS.contains(&w.as_str())
         || RETAIL_CHAIN_PHRASES.contains(&w.as_str())
@@ -927,7 +934,7 @@ pub fn normalize_word(
         HARD_SYSTEM_TOKENS.contains(tok)
             || UNPEACEFUL_SUBTOKENS.contains(tok)
             || catalog.blocked_entities.contains(*tok)
-            || catalog.is_hidden_name(tok)
+            || word_is_hidden(tok)
             || SEMVER_RE.is_match(tok)
     }) {
         return None;

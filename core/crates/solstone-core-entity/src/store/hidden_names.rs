@@ -22,17 +22,23 @@
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use serde_json::{Value, json};
 use solstone_core_entity_matching::{
-    EntityNameCandidate, ExclusionKeys, NameProbe, normalize_resolution_query,
+    EntityNameCandidate, ExclusionKeys, NameProbe, PoliteGuards, normalize_resolution_query,
+    polite_base_normalized,
 };
 use solstone_core_journal_io::PathError;
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
 
+use super::create::journal_identity_names;
 use super::facet_links::{LinkDirs, is_folder_name};
 use super::identity::{IdentityObservation, IdentitySnapshot, observe_entity_identity};
-use super::lifecycle::value_is_truthy;
+use super::journal_entities::{
+    entity_type_is_person, load_journal_polite_guards, polite_guards_from_identities,
+};
+use super::lifecycle::{identity_is_principal, value_is_truthy};
 
 /// The file name of a facet's hidden names, in the facet's folder.
 pub const HIDDEN_NAMES_FILE: &str = "hidden-names.json";
@@ -279,13 +285,23 @@ pub struct HidingEntity {
     pub id: String,
     /// The entity's name, or its id when it has none on record.
     pub name: String,
+    /// Exact/case-insensitive/email/slug keys (never polite-expanded).
     keys: ExclusionKeys,
+    is_person: bool,
+    is_principal: bool,
+    /// Raw Layer A polite bases of this entity's `name` and `aka` (empty for
+    /// non-`Person` entities). Evaluated against whole-journal `PoliteGuards`
+    /// lazily only when a probe actually matches a polite base.
+    polite_bases: HashSet<String>,
+    /// Written `name` and `aka` forms (for `Person` entities) recorded into
+    /// `conflicting_titles` when guards are initialized.
+    title_forms: Vec<String>,
 }
 
 impl HidingEntity {
-    /// Whether this entity keeps the detected name hidden.
+    /// Whether this entity keeps the detected name hidden (exact/slug keys).
     pub fn covers(&self, name: &str) -> bool {
-        self.keys.contains(name)
+        self.keys.contains_without_polite(name)
     }
 }
 
@@ -300,25 +316,98 @@ pub enum HiddenBy<'a> {
 
 /// Everything a facet keeps hidden: the owner's hidden names and the keys of
 /// every hidden entity linked there.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Default)]
 pub struct HiddenKeys {
     owner: HashSet<String>,
     entities: Vec<HidingEntity>,
+    journal: PathBuf,
+    polite_guards: OnceLock<Option<PoliteGuards>>,
 }
 
+impl Clone for HiddenKeys {
+    fn clone(&self) -> Self {
+        let polite_guards = OnceLock::new();
+        if let Some(cached) = self.polite_guards.get() {
+            let _ = polite_guards.set(cached.clone());
+        }
+        Self {
+            owner: self.owner.clone(),
+            entities: self.entities.clone(),
+            journal: self.journal.clone(),
+            polite_guards,
+        }
+    }
+}
+
+impl PartialEq for HiddenKeys {
+    fn eq(&self, other: &Self) -> bool {
+        self.owner == other.owner && self.entities == other.entities
+    }
+}
+
+impl Eq for HiddenKeys {}
+
 impl HiddenKeys {
+    fn polite_guards(&self) -> Option<&PoliteGuards> {
+        self.polite_guards
+            .get_or_init(|| {
+                if self.journal.as_os_str().is_empty() {
+                    return None;
+                }
+                // Fail closed on I/O/containment errors by returning `None`,
+                // which disables unguarded Layer A polite expansion rather than
+                // failing open with an empty guard table.
+                let mut guards = load_journal_polite_guards(&self.journal).ok()?;
+                for entity in &self.entities {
+                    if entity.is_person {
+                        guards.record_blocked_person_forms(
+                            entity.title_forms.iter().map(String::as_str),
+                        );
+                    }
+                }
+                Some(guards)
+            })
+            .as_ref()
+    }
+
     /// What hides the detected `name`, the owner's own hide first.
     pub fn hidden_by(&self, name: &str) -> Option<HiddenBy<'_>> {
+        self.hidden_by_typed(name, None)
+    }
+
+    /// What hides the detected `name` of `entity_type`, applying Layer A
+    /// polite-honorific matching only for `Person` (or untyped) probes.
+    pub fn hidden_by_typed(&self, name: &str, entity_type: Option<&str>) -> Option<HiddenBy<'_>> {
+        self.hidden_by_inner(name, entity_type_is_person(entity_type))
+    }
+
+    /// What hides `name` without Layer A polite-honorific matching.
+    pub fn hidden_by_without_polite(&self, name: &str) -> Option<HiddenBy<'_>> {
+        self.hidden_by_inner(name, false)
+    }
+
+    fn hidden_by_inner(&self, name: &str, allow_polite: bool) -> Option<HiddenBy<'_>> {
         let probe = NameProbe::new(name);
         if self.owner.contains(probe.normalized()) {
             return Some(HiddenBy::Owner);
         }
-        self.entity_probe(&probe).map(HiddenBy::Entity)
+        self.entity_probe_inner(&probe, allow_polite)
+            .map(HiddenBy::Entity)
     }
 
     /// Whether the detected `name` is hidden in the facet, by either kind.
     pub fn is_hidden(&self, name: &str) -> bool {
         self.hidden_by(name).is_some()
+    }
+
+    /// Whether the detected `name` of `entity_type` is hidden in the facet.
+    pub fn is_hidden_typed(&self, name: &str, entity_type: Option<&str>) -> bool {
+        self.hidden_by_typed(name, entity_type).is_some()
+    }
+
+    /// Whether `name` is hidden in the facet without Layer A polite-honorific matching.
+    pub fn is_hidden_without_polite(&self, name: &str) -> bool {
+        self.hidden_by_without_polite(name).is_some()
     }
 
     /// Whether the owner hid the detected `name` itself.
@@ -328,13 +417,44 @@ impl HiddenKeys {
 
     /// The first hidden entity that matches the detected `name`.
     pub fn hidden_by_entity(&self, name: &str) -> Option<&HidingEntity> {
-        self.entity_probe(&NameProbe::new(name))
+        self.hidden_by_entity_typed(name, None)
     }
 
-    fn entity_probe(&self, probe: &NameProbe<'_>) -> Option<&HidingEntity> {
-        self.entities
+    /// The first hidden entity that matches the detected `name` of `entity_type`.
+    pub fn hidden_by_entity_typed(
+        &self,
+        name: &str,
+        entity_type: Option<&str>,
+    ) -> Option<&HidingEntity> {
+        self.entity_probe_inner(&NameProbe::new(name), entity_type_is_person(entity_type))
+    }
+
+    fn entity_probe_inner(
+        &self,
+        probe: &NameProbe<'_>,
+        allow_polite: bool,
+    ) -> Option<&HidingEntity> {
+        if let Some(exact) = self
+            .entities
             .iter()
-            .find(|entity| entity.keys.contains_probe(probe))
+            .find(|entity| entity.keys.contains_probe_without_polite(probe))
+        {
+            return Some(exact);
+        }
+        if !allow_polite {
+            return None;
+        }
+        let probe_base = probe.polite_base();
+        if probe_base.is_empty() {
+            return None;
+        }
+        self.entities.iter().find(|entity| {
+            entity.is_person
+                && entity.polite_bases.contains(probe_base)
+                && self.polite_guards().is_some_and(|guards| {
+                    guards.allows_polite_base(true, entity.is_principal, probe_base)
+                })
+        })
     }
 
     /// The hidden entities linked in the facet, in link-folder order.
@@ -361,6 +481,22 @@ impl HiddenKeys {
         for entity in &self.entities {
             keys.add_keys(&entity.keys);
         }
+        let has_polite = self
+            .entities
+            .iter()
+            .any(|entity| entity.is_person && !entity.polite_bases.is_empty());
+        if has_polite && let Some(guards) = self.polite_guards() {
+            for entity in &self.entities {
+                if !entity.is_person {
+                    continue;
+                }
+                for base in &entity.polite_bases {
+                    if guards.allows_polite_base(true, entity.is_principal, base) {
+                        keys.add_polite_base(base);
+                    }
+                }
+            }
+        }
     }
 
     /// Whether nothing is hidden in the facet.
@@ -384,16 +520,29 @@ impl HiddenKeys {
 /// entity file exists but can't be read (whether it hides, or what, is
 /// unknown).
 pub fn facet_hidden_keys(journal: &Path, facet: &str) -> Result<HiddenKeys, HideUndecidable> {
-    facet_hidden_keys_given(journal, facet, &HashMap::new())
+    facet_hidden_keys_inner(journal, facet, None)
 }
 
-/// [`facet_hidden_keys`] for a caller that has read the journal's entities
-/// already, by folder name. An entity it hasn't is read here.
+/// [`facet_hidden_keys`] for a caller that has already read the journal's
+/// complete `entities/` map by folder name. Any facet-linked entity absent from
+/// `given` is read on demand, while whole-journal Layer A polite guards are
+/// derived from `given` plus those on-demand reads without re-scanning
+/// `entities/`.
 pub fn facet_hidden_keys_given(
     journal: &Path,
     facet: &str,
     given: &HashMap<String, IdentitySnapshot>,
 ) -> Result<HiddenKeys, HideUndecidable> {
+    facet_hidden_keys_inner(journal, facet, Some(given))
+}
+
+fn facet_hidden_keys_inner(
+    journal: &Path,
+    facet: &str,
+    given: Option<&HashMap<String, IdentitySnapshot>>,
+) -> Result<HiddenKeys, HideUndecidable> {
+    let empty_given = HashMap::new();
+    let given_map = given.unwrap_or(&empty_given);
     let owner = match read_hidden_names(journal, facet) {
         HiddenNames::Absent => HashSet::new(),
         HiddenNames::Present(names) => names.iter().map(HiddenName::key).collect(),
@@ -406,7 +555,7 @@ pub fn facet_hidden_keys_given(
         path: journal.join(dirs.entities_rel()),
         detail: error.to_string(),
     })?;
-    let mut entities = Vec::new();
+    let mut pending: Vec<(String, String, Value, bool)> = Vec::new();
     let mut read: HashMap<String, Option<IdentitySnapshot>> = HashMap::new();
     for (folder, link) in links {
         let link_path = || journal.join(dirs.link_rel(&folder));
@@ -429,16 +578,12 @@ pub fn facet_hidden_keys_given(
             if !is_folder_name(&link.entity_id) {
                 continue;
             }
-            let Ok(identity) = identity_of(journal, &link.entity_id, given, &mut read) else {
+            let Ok(identity) = identity_of(journal, &link.entity_id, given_map, &mut read) else {
                 continue;
             };
             if identity.is_some_and(is_hidden_entity) {
-                entities.push(hiding_entity(
-                    folder,
-                    &link.entity_id,
-                    &link.value,
-                    identity,
-                ));
+                let is_person = hiding_link_is_person(&link.value, identity);
+                pending.push((folder, link.entity_id, link.value, is_person));
             }
             continue;
         }
@@ -450,21 +595,79 @@ pub fn facet_hidden_keys_given(
         }
         let marked =
             link.value.get("detached_by").and_then(Value::as_str) == Some(HIDE_DETACHED_BY);
-        let identity = identity_of(journal, &link.entity_id, given, &mut read)?;
+        let identity = identity_of(journal, &link.entity_id, given_map, &mut read)?;
         // A detached link without the hide's mark hides only when its entity
         // is hidden: the owner detached it before the hide, the hide came
         // before the mark existed, or a block was interrupted after saving.
         if !marked && !identity.is_some_and(is_hidden_entity) {
             continue;
         }
-        entities.push(hiding_entity(
-            folder,
-            &link.entity_id,
-            &link.value,
-            identity,
-        ));
+        let is_person = hiding_link_is_person(&link.value, identity);
+        pending.push((folder, link.entity_id, link.value, is_person));
     }
-    Ok(HiddenKeys { owner, entities })
+
+    let entities: Vec<HidingEntity> = pending
+        .into_iter()
+        .map(|(folder, entity_id, link, _)| {
+            let identity = given_map
+                .get(&entity_id)
+                .or_else(|| read.get(&entity_id).and_then(Option::as_ref));
+            hiding_entity(folder, &entity_id, &link, identity)
+        })
+        .collect();
+
+    let polite_guards = OnceLock::new();
+    if let Some(preloaded) = given
+        && entities.iter().any(|entity| entity.is_person)
+    {
+        let owner_names = journal_identity_names(journal);
+        let mut guards =
+            polite_guards_from_identities(preloaded, owner_names.iter().map(String::as_str));
+        for snapshot in read.values().flatten() {
+            if entity_type_is_person(snapshot.value().get("type").and_then(Value::as_str)) {
+                let name = snapshot
+                    .value()
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let aka = snapshot
+                    .value()
+                    .get("aka")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str);
+                if is_hidden_entity(snapshot) {
+                    guards.record_blocked_person_forms(std::iter::once(name).chain(aka));
+                } else if !name.is_empty() && !super::journal_entities::is_placeholder_name(name) {
+                    guards.record_person_forms(
+                        identity_is_principal(snapshot.value()),
+                        std::iter::once(name).chain(aka),
+                    );
+                }
+            }
+        }
+        for entity in &entities {
+            if entity.is_person {
+                guards.record_blocked_person_forms(entity.title_forms.iter().map(String::as_str));
+            }
+        }
+        let _ = polite_guards.set(Some(guards));
+    }
+
+    Ok(HiddenKeys {
+        owner,
+        entities,
+        journal: journal.to_path_buf(),
+        polite_guards,
+    })
+}
+
+fn hiding_link_is_person(link: &Value, identity: Option<&IdentitySnapshot>) -> bool {
+    let entity_type = identity
+        .and_then(|snapshot| snapshot.value().get("type").and_then(Value::as_str))
+        .or_else(|| link.get("type").and_then(Value::as_str));
+    entity_type_is_person(entity_type)
 }
 
 fn is_hidden_entity(identity: &IdentitySnapshot) -> bool {
@@ -552,18 +755,40 @@ fn hiding_entity(
         None => (text(link, "name"), strings(link.get("aka"))),
     };
     let name = name.unwrap_or_else(|| entity_id.to_owned());
-    let mut keys = ExclusionKeys::default();
-    keys.add_candidate(&EntityNameCandidate {
+    let is_person = hiding_link_is_person(link, identity);
+    let is_principal = identity.is_some_and(|snapshot| identity_is_principal(snapshot.value()));
+    let mut polite_bases = HashSet::new();
+    let mut title_forms = Vec::new();
+    if is_person {
+        for raw in std::iter::once(name.as_str()).chain(aka.iter().map(String::as_str)) {
+            if raw.is_empty() {
+                continue;
+            }
+            title_forms.push(raw.to_owned());
+            let norm = normalize_resolution_query(raw);
+            let base = polite_base_normalized(&norm);
+            if !base.is_empty() {
+                polite_bases.insert(base.to_owned());
+            }
+        }
+    }
+    let candidate = EntityNameCandidate {
         id: Some(entity_id.to_owned()),
         name: name.clone(),
         aka,
         emails,
-    });
+    };
+    let mut keys = ExclusionKeys::default();
+    keys.add_candidate_without_polite(&candidate);
     HidingEntity {
         folder,
         id: entity_id.to_owned(),
         name,
         keys,
+        is_person,
+        is_principal,
+        polite_bases,
+        title_forms,
     }
 }
 

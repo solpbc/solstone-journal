@@ -10,9 +10,10 @@ use solstone_core_entity::{
     EntityResolutionError, EntityResolutionOutcome, EntityTrustLockError, JournalEntity,
     entity_identity_destination_occupied, hold_entity_trust_lock, is_admissible_person,
     is_valid_entity_type, load_all_journal_entities, load_entity_voiceprints_file,
-    read_entity_identity, read_identity_map, record_entity_resolution_from_name_evidence,
+    read_entity_identity, read_identity_map,
+    record_entity_resolution_from_name_evidence_with_polite_meta,
 };
-use solstone_core_entity_matching::{MatchTier, entity_slug, token_sort};
+use solstone_core_entity_matching::{MatchTier, PoliteCandidateMeta, entity_slug, token_sort};
 use thiserror::Error;
 
 use crate::eligibility::{
@@ -139,10 +140,20 @@ pub fn resolve_identify_target(
         .iter()
         .map(|entity| entity.resolution_entity())
         .collect::<Vec<_>>();
-    let resolution = record_entity_resolution_from_name_evidence(
+    let polite_meta = eligible
+        .iter()
+        .map(|entity| PoliteCandidateMeta {
+            is_person: true,
+            is_principal: entity.is_principal(),
+        })
+        .collect::<Vec<_>>();
+    let resolution = record_entity_resolution_from_name_evidence_with_polite_meta(
         &request.journal_root,
         name,
         &resolution_entities,
+        &polite_meta,
+        None,
+        true,
         json!({"kind": "journal"}),
         json!({
             "lane": "speaker_resolve.identify_cluster",

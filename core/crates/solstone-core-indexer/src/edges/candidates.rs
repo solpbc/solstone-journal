@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use solstone_core_entity_matching::{
     ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, NameMatcher,
+    PoliteCandidateMeta, PoliteGuards,
 };
 
 use crate::edges::speaker::SpeakerEntityIndex;
@@ -48,6 +49,10 @@ pub enum LookupMode {
     /// Messaging sender resolution (`EdgeResolver::resolve_messaging_sender`): owner self-pronouns
     /// map exclusively to the unique live admissible principal; other names match as `Standard`.
     MessagingSender,
+    /// Standard fuzzy entity matching for a known non-`Person` mention
+    /// (`EdgeResolver::resolve_non_polite`): Layer A polite matching is disabled
+    /// and 4+ char cross-type polite fuzzy/prefix pairs are vetoed.
+    StandardNonPolite,
 }
 
 impl LookupMode {
@@ -56,6 +61,7 @@ impl LookupMode {
             Self::Standard => 0,
             Self::Confident => 1,
             Self::MessagingSender => 2,
+            Self::StandardNonPolite => 3,
         }
     }
 
@@ -63,6 +69,7 @@ impl LookupMode {
         match value {
             1 => Self::Confident,
             2 => Self::MessagingSender,
+            3 => Self::StandardNonPolite,
             _ => Self::Standard,
         }
     }
@@ -92,10 +99,14 @@ pub struct EdgeLookup {
 pub struct EdgeResolver {
     journal: PathBuf,
     cache: BTreeMap<String, Vec<EntityNameCandidate>>,
+    meta: BTreeMap<String, Vec<PoliteCandidateMeta>>,
     confident: BTreeMap<String, ConfidentMatcher>,
     matchers: BTreeMap<String, NameMatcher>,
     /// The journal's entities, read once and shared by every facet.
     journal_entities: Option<JournalEntities>,
+    /// Whole-journal Layer A polite guards (including blocked conflicting titles
+    /// and configured owner names), built once from `journal_entities`.
+    journal_polite_guards: Option<PoliteGuards>,
     /// Cached unique live admissible principal folder, read at most once.
     principal_dir: Option<Option<String>>,
     // A resolver reads the entities once, so a name resolves the same way for
@@ -112,9 +123,11 @@ impl EdgeResolver {
         Self {
             journal: journal.to_path_buf(),
             cache: BTreeMap::new(),
+            meta: BTreeMap::new(),
             confident: BTreeMap::new(),
             matchers: BTreeMap::new(),
             journal_entities: None,
+            journal_polite_guards: None,
             principal_dir: None,
             answers: BTreeMap::new(),
             file_lookups: BTreeSet::new(),
@@ -165,6 +178,15 @@ impl EdgeResolver {
         name: &str,
     ) -> Result<Option<String>, EdgeError> {
         self.resolve_with(context, name, LookupMode::Standard)
+    }
+
+    /// Resolve a known non-`Person` mention without Layer A polite matching.
+    pub fn resolve_non_polite(
+        &mut self,
+        context: &EdgeContext,
+        name: &str,
+    ) -> Result<Option<String>, EdgeError> {
+        self.resolve_with(context, name, LookupMode::StandardNonPolite)
     }
 
     /// Resolve a name only to an entity it names with high confidence: as
@@ -231,26 +253,56 @@ impl EdgeResolver {
             return self.principal_dir();
         }
         self.load_facet(&context.facet)?;
-        let candidates = self.cache.get(&context.facet).ok_or_else(|| {
-            EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
-        })?;
         let candidate = match mode {
             LookupMode::Confident => {
+                if !self.confident.contains_key(&context.facet) {
+                    let guards = self.facet_polite_guards(&context.facet)?;
+                    let candidates = self.cache.get(&context.facet).ok_or_else(|| {
+                        EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
+                    })?;
+                    let meta = self.meta.get(&context.facet).ok_or_else(|| {
+                        EdgeError::Io(format!("candidate meta missing for {:?}", context.facet))
+                    })?;
+                    self.confident.insert(
+                        context.facet.clone(),
+                        ConfidentMatcher::with_explicit_polite_guards(candidates, meta, guards),
+                    );
+                }
+                let candidates = self.cache.get(&context.facet).ok_or_else(|| {
+                    EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
+                })?;
                 let matcher = self
                     .confident
-                    .entry(context.facet.clone())
-                    .or_insert_with(|| ConfidentMatcher::new(candidates));
+                    .get(&context.facet)
+                    .expect("confident matcher inserted above");
                 matcher
                     .find(name)
                     .and_then(|index| candidates.get(index))
                     .filter(|candidate| candidate.id.as_deref().is_some_and(|id| !id.is_empty()))
             }
-            LookupMode::Standard | LookupMode::MessagingSender => {
+            LookupMode::Standard | LookupMode::MessagingSender | LookupMode::StandardNonPolite => {
+                let allow_polite = mode != LookupMode::StandardNonPolite;
+                if !self.matchers.contains_key(&context.facet) {
+                    let guards = self.facet_polite_guards(&context.facet)?;
+                    let candidates = self.cache.get(&context.facet).ok_or_else(|| {
+                        EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
+                    })?;
+                    let meta = self.meta.get(&context.facet).ok_or_else(|| {
+                        EdgeError::Io(format!("candidate meta missing for {:?}", context.facet))
+                    })?;
+                    self.matchers.insert(
+                        context.facet.clone(),
+                        NameMatcher::with_explicit_polite_guards(candidates, meta, guards),
+                    );
+                }
+                let candidates = self.cache.get(&context.facet).ok_or_else(|| {
+                    EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
+                })?;
                 let matcher = self
                     .matchers
-                    .entry(context.facet.clone())
-                    .or_insert_with(|| NameMatcher::new(candidates));
-                match matcher.find_detailed(name, 90.0) {
+                    .get(&context.facet)
+                    .expect("name matcher inserted above");
+                match matcher.find_detailed_with_polite(name, 90.0, allow_polite) {
                     EntityNameMatchOutcome::Matched {
                         candidate_index, ..
                     } => candidates.get(candidate_index),
@@ -293,6 +345,41 @@ impl EdgeResolver {
         Ok(digest_i64(self.principal_dir()?.unwrap_or_default()))
     }
 
+    fn ensure_journal_entities(&mut self, facet: &str) -> Result<&JournalEntities, EdgeError> {
+        if self.journal_entities.is_none() {
+            let loaded = load_journal_entities(&self.journal).map_err(|error| {
+                EdgeError::Io(format!(
+                    "candidate load failed for facet {facet:?}: {error}"
+                ))
+            })?;
+            self.journal_entities = Some(loaded);
+        }
+        Ok(self
+            .journal_entities
+            .as_ref()
+            .expect("journal entities were just loaded"))
+    }
+
+    fn ensure_journal_polite_guards(&mut self, facet: &str) -> Result<PoliteGuards, EdgeError> {
+        if let Some(guards) = &self.journal_polite_guards {
+            return Ok(guards.clone());
+        }
+        let journal = self.journal.clone();
+        let (entities, _) = self.ensure_journal_entities(facet)?;
+        let guards = polite_guards_from_journal_map(&journal, entities);
+        self.journal_polite_guards = Some(guards.clone());
+        Ok(guards)
+    }
+
+    fn facet_polite_guards(&mut self, facet: &str) -> Result<PoliteGuards, EdgeError> {
+        self.load_facet(facet)?;
+        let mut guards = self.ensure_journal_polite_guards(facet)?;
+        if let (Some(candidates), Some(meta)) = (self.cache.get(facet), self.meta.get(facet)) {
+            guards.extend_from_candidates(candidates, meta);
+        }
+        Ok(guards)
+    }
+
     fn load_facet(&mut self, facet: &str) -> Result<(), EdgeError> {
         if self.cache.contains_key(facet) {
             return Ok(());
@@ -302,19 +389,18 @@ impl EdgeResolver {
                 "candidate load failed for facet {facet:?}: {error}"
             ))
         };
-        let candidates = if facet.is_empty() {
-            load_journal_candidates(&self.journal).map_err(failed)?
+        let (candidates, meta) = if facet.is_empty() {
+            load_journal_candidates_with_meta(&self.journal).map_err(failed)?
         } else {
-            if self.journal_entities.is_none() {
-                self.journal_entities = Some(load_journal_entities(&self.journal).map_err(failed)?);
-            }
+            self.ensure_journal_entities(facet)?;
             let entities = self
                 .journal_entities
                 .as_ref()
                 .expect("entities were just read");
-            load_facet_candidates_with(&self.journal, facet, entities).map_err(failed)?
+            load_facet_candidates_with_meta(&self.journal, facet, entities).map_err(failed)?
         };
         self.cache.insert(facet.to_owned(), candidates);
+        self.meta.insert(facet.to_owned(), meta);
         Ok(())
     }
 
@@ -324,6 +410,22 @@ impl EdgeResolver {
         self.load_facet(facet)?;
         let candidates = self.cache.get(facet).map(Vec::as_slice).unwrap_or_default();
         Ok(digest_i64(candidates_digest_text(candidates)))
+    }
+
+    /// A digest of the [`PoliteCandidateMeta`] (`is_person`, `is_principal`) for
+    /// `facet`'s candidates together with whole-journal [`PoliteGuards`], paired
+    /// with [`Self::candidates_digest`] in edge invalidation so entity `type`,
+    /// `is_principal`, or cross-facet conflicting-title/colleague edits refresh
+    /// affected edge lookups without altering existing `candidates_digest` markers.
+    pub fn polite_meta_digest(&mut self, facet: &str) -> Result<i64, EdgeError> {
+        self.load_facet(facet)?;
+        let guards = self.facet_polite_guards(facet)?;
+        let meta = self.meta.get(facet).map(Vec::as_slice).unwrap_or_default();
+        Ok(digest_i64(format!(
+            "{}|{}",
+            polite_meta_digest_text(meta),
+            guards.digest_text()
+        )))
     }
 
     /// A digest of everything speaker labels resolve against.
@@ -381,7 +483,14 @@ pub struct KnownPeople {
 
 impl KnownPeople {
     pub fn load(journal: &Path) -> io::Result<Self> {
-        Ok(Self::new(load_journal_candidates(journal)?))
+        let (entities, _) = load_journal_entities(journal)?;
+        let guards = polite_guards_from_journal_map(journal, &entities);
+        let (candidates, meta) = load_journal_candidates_with_meta(journal)?;
+        let matcher = ConfidentMatcher::with_explicit_polite_guards(&candidates, &meta, guards);
+        Ok(Self {
+            candidates,
+            matcher,
+        })
     }
 
     pub fn new(candidates: Vec<EntityNameCandidate>) -> Self {
@@ -415,31 +524,41 @@ impl KnownPeople {
     }
 }
 
+#[cfg(test)]
 fn load_journal_candidates(journal: &Path) -> io::Result<Vec<EntityNameCandidate>> {
+    Ok(load_journal_candidates_with_meta(journal)?.0)
+}
+
+fn load_journal_candidates_with_meta(
+    journal: &Path,
+) -> io::Result<(Vec<EntityNameCandidate>, Vec<PoliteCandidateMeta>)> {
     let mut candidates = Vec::new();
+    let mut meta = Vec::new();
     for (entity_dir, mut entity) in journal_entities_by_folder(journal)? {
         entity.insert("id".to_string(), Value::String(entity_dir));
         if json_truthy(entity.get("blocked")) {
             continue;
         }
-        if let Some(candidate) = candidate_from_entity(&entity) {
+        if let Some((candidate, candidate_meta)) = candidate_and_meta_from_entity(&entity) {
             candidates.push(candidate);
+            meta.push(candidate_meta);
         }
     }
-    Ok(candidates)
+    Ok((candidates, meta))
 }
 
 #[cfg(test)]
 fn load_facet_candidates(journal: &Path, facet: &str) -> io::Result<Vec<EntityNameCandidate>> {
-    load_facet_candidates_with(journal, facet, &load_journal_entities(journal)?)
+    Ok(load_facet_candidates_with_meta(journal, facet, &load_journal_entities(journal)?)?.0)
 }
 
-fn load_facet_candidates_with(
+fn load_facet_candidates_with_meta(
     journal: &Path,
     facet: &str,
     (journal_entities, dirs_by_id): &JournalEntities,
-) -> io::Result<Vec<EntityNameCandidate>> {
+) -> io::Result<(Vec<EntityNameCandidate>, Vec<PoliteCandidateMeta>)> {
     let mut candidates = Vec::new();
+    let mut meta = Vec::new();
     for (linked_dir, relationship) in facet_link_per_entity(journal, facet, dirs_by_id)? {
         let mut relationship = relationship;
         relationship.insert("entity_id".to_string(), Value::String(linked_dir.clone()));
@@ -448,11 +567,47 @@ fn load_facet_candidates_with(
         if json_truthy(enriched.get("blocked")) {
             continue;
         }
-        if let Some(candidate) = candidate_from_entity(&enriched) {
+        if let Some((candidate, candidate_meta)) = candidate_and_meta_from_entity(&enriched) {
             candidates.push(candidate);
+            meta.push(candidate_meta);
         }
     }
-    Ok(candidates)
+    Ok((candidates, meta))
+}
+
+fn polite_guards_from_journal_map(
+    journal: &Path,
+    entities: &BTreeMap<String, JsonObject>,
+) -> PoliteGuards {
+    let mut guards = PoliteGuards::new();
+    for entity in entities.values() {
+        if !solstone_core_entity::entity_type_is_person(entity.get("type").and_then(Value::as_str))
+        {
+            continue;
+        }
+        let name = string_field(entity.get("name")).unwrap_or_default();
+        let aka = string_array(entity.get("aka"));
+        if json_truthy(entity.get("blocked")) {
+            guards.record_blocked_person_forms(
+                std::iter::once(name.as_str()).chain(aka.iter().map(String::as_str)),
+            );
+        } else if !name.is_empty() && !solstone_core_entity::is_placeholder_name(&name) {
+            guards.record_person_forms(
+                json_truthy(entity.get("is_principal")),
+                std::iter::once(name.as_str()).chain(aka.iter().map(String::as_str)),
+            );
+        }
+    }
+    let owner_names = solstone_core_entity::journal_identity_names(journal);
+    guards.record_person_forms(
+        true,
+        owner_names.iter().map(|s| s.trim()).filter(|name| {
+            !name.is_empty()
+                && !solstone_core_entity::is_placeholder_name(name)
+                && !solstone_core_entity::is_non_entity_person_label(name)
+        }),
+    );
+    guards
 }
 
 type JournalEntities = (BTreeMap<String, JsonObject>, BTreeMap<String, String>);
@@ -620,18 +775,29 @@ fn enrich_relationship_with_journal(
     relationship
 }
 
-fn candidate_from_entity(entity: &JsonObject) -> Option<EntityNameCandidate> {
+fn candidate_and_meta_from_entity(
+    entity: &JsonObject,
+) -> Option<(EntityNameCandidate, PoliteCandidateMeta)> {
     let name = string_field(entity.get("name"))?;
     if name.is_empty() {
         return None;
     }
     let id = string_field(entity.get("id")).filter(|value| !value.is_empty());
-    Some(EntityNameCandidate {
-        id,
-        name,
-        aka: string_array(entity.get("aka")),
-        emails: string_array(entity.get("emails")),
-    })
+    let is_person =
+        solstone_core_entity::entity_type_is_person(entity.get("type").and_then(Value::as_str));
+    let is_principal = json_truthy(entity.get("is_principal"));
+    Some((
+        EntityNameCandidate {
+            id,
+            name,
+            aka: string_array(entity.get("aka")),
+            emails: string_array(entity.get("emails")),
+        },
+        PoliteCandidateMeta {
+            is_person,
+            is_principal,
+        },
+    ))
 }
 
 fn sorted_child_dirs(root: &Path) -> io::Result<Vec<(String, PathBuf)>> {
@@ -712,6 +878,20 @@ fn candidates_digest_text(candidates: &[EntityNameCandidate]) -> String {
         .collect::<Vec<_>>()
         .join(", ");
     format!("Some([{rows}])")
+}
+
+fn polite_meta_digest_text(meta: &[PoliteCandidateMeta]) -> String {
+    let mut text = String::with_capacity(meta.len() * 4 + 2);
+    text.push('[');
+    for (index, item) in meta.iter().enumerate() {
+        if index > 0 {
+            text.push(',');
+        }
+        text.push(if item.is_person { 'P' } else { 'O' });
+        text.push(if item.is_principal { '1' } else { '0' });
+    }
+    text.push(']');
+    text
 }
 
 fn digest_i64(text: String) -> i64 {
@@ -1141,5 +1321,178 @@ mod tests {
         );
 
         fs::remove_dir_all(root).expect("cleanup messaging principal root");
+    }
+
+    #[test]
+    fn edge_resolver_applies_person_only_title_and_principal_polite_guards() {
+        let root = temp_root("polite-guards");
+        write_json(
+            &root,
+            "entities/tanaka_co/entity.json",
+            json!({"id":"tanaka_co","name":"田中","type":"Company"}),
+        );
+        write_json(
+            &root,
+            "entities/sato_person/entity.json",
+            json!({"id":"sato_person","name":"佐藤","type":"Person"}),
+        );
+        write_json(
+            &root,
+            "entities/yamada_bucho/entity.json",
+            json!({"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person"}),
+        );
+        write_json(
+            &root,
+            "entities/yamada_kacho/entity.json",
+            json!({"id":"yamada_kacho","name":"山田課長","type":"Person"}),
+        );
+        write_json(
+            &root,
+            "entities/owner_kim/entity.json",
+            json!({"id":"owner_kim","name":"김민수","type":"Person","is_principal":true}),
+        );
+        write_json(
+            &root,
+            "entities/colleague_kim/entity.json",
+            json!({"id":"colleague_kim","name":"김민수 과장","type":"Person"}),
+        );
+
+        let ctx = EdgeContext {
+            path: "notes/test.md".to_owned(),
+            day: "20261226".to_owned(),
+            facet: String::new(),
+        };
+        let mut resolver = EdgeResolver::new(&root);
+        // Person polite matches cleanly in both Standard and Confident modes.
+        assert_eq!(
+            resolver.resolve(&ctx, "佐藤さん").unwrap(),
+            Some("sato_person".to_owned())
+        );
+        assert_eq!(
+            resolver.resolve_confident(&ctx, "佐藤様").unwrap(),
+            Some("sato_person".to_owned())
+        );
+        // Company("田中") must NOT match Person-polite "田中さん".
+        assert_eq!(resolver.resolve(&ctx, "田中さん").unwrap(), None);
+        assert_eq!(resolver.resolve_confident(&ctx, "田中さん").unwrap(), None);
+        // Conflicting titles on 山田 block polite match for "山田さん".
+        assert_eq!(resolver.resolve(&ctx, "山田さん").unwrap(), None);
+        assert_eq!(resolver.resolve_confident(&ctx, "山田さん").unwrap(), None);
+        // Principal 김민수 shadowed by colleague 김민수 과장 must NOT match "김민수님".
+        assert_eq!(resolver.resolve(&ctx, "김민수님").unwrap(), None);
+        assert_eq!(resolver.resolve_confident(&ctx, "김민수님").unwrap(), None);
+
+        let known = KnownPeople::load(&root).expect("load known people");
+        assert_eq!(
+            known
+                .invitee(Some("佐藤さん"), None)
+                .and_then(|c| c.id.as_deref()),
+            Some("sato_person")
+        );
+        assert_eq!(known.invitee(Some("田中さん"), None), None);
+        assert_eq!(known.invitee(Some("山田さん"), None), None);
+        assert_eq!(known.invitee(Some("김민수님"), None), None);
+
+        // Editing an entity's type (`Company` -> `Person`) without changing name/aka/emails
+        // leaves `candidates_digest` untouched while changing `polite_meta_digest`.
+        let before_cand = resolver.candidates_digest("").unwrap();
+        let before_meta = resolver.polite_meta_digest("").unwrap();
+        write_json(
+            &root,
+            "entities/tanaka_co/entity.json",
+            json!({"id":"tanaka_co","name":"田中","type":"Person"}),
+        );
+        let mut resolver_after = EdgeResolver::new(&root);
+        assert_eq!(resolver_after.candidates_digest("").unwrap(), before_cand);
+        assert_ne!(resolver_after.polite_meta_digest("").unwrap(), before_meta);
+        assert_eq!(
+            resolver_after.resolve(&ctx, "田中さん").unwrap(),
+            Some("tanaka_co".to_owned())
+        );
+
+        // Cross-facet guard and invalidation: principal and titled person linked
+        // in `work` must respect a colliding colleague or conflicting title in
+        // another facet (`home`) or journal-only, and adding that colleague must
+        // change `work`'s `polite_meta_digest`.
+        let cross_root = temp_root("polite-guards-cross-facet");
+        write_json(
+            &cross_root,
+            "entities/owner_kim/entity.json",
+            json!({"id":"owner_kim","name":"김민수","type":"Person","is_principal":true}),
+        );
+        write_json(
+            &cross_root,
+            "entities/yamada_bucho/entity.json",
+            json!({"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person"}),
+        );
+        write_json(
+            &cross_root,
+            "facets/work/entities/owner_kim/entity.json",
+            json!({"entity_id":"owner_kim"}),
+        );
+        write_json(
+            &cross_root,
+            "facets/work/entities/yamada_bucho/entity.json",
+            json!({"entity_id":"yamada_bucho"}),
+        );
+        let work_ctx = EdgeContext {
+            path: "facets/work/entities/20261226.jsonl".to_owned(),
+            day: "20261226".to_owned(),
+            facet: "work".to_owned(),
+        };
+        let mut work_before = EdgeResolver::new(&cross_root);
+        assert_eq!(
+            work_before.resolve(&work_ctx, "김민수님").unwrap(),
+            Some("owner_kim".to_owned())
+        );
+        assert_eq!(
+            work_before.resolve(&work_ctx, "山田さん").unwrap(),
+            Some("yamada_bucho".to_owned())
+        );
+        assert_eq!(
+            work_before
+                .resolve_non_polite(&work_ctx, "山田さん")
+                .unwrap(),
+            None
+        );
+        let work_cand_before = work_before.candidates_digest("work").unwrap();
+        let work_meta_before = work_before.polite_meta_digest("work").unwrap();
+
+        // Add colliding colleague and conflicting-title person in `home` only.
+        write_json(
+            &cross_root,
+            "entities/colleague_kim/entity.json",
+            json!({"id":"colleague_kim","name":"김민수 과장","type":"Person"}),
+        );
+        write_json(
+            &cross_root,
+            "entities/yamada_kacho/entity.json",
+            json!({"id":"yamada_kacho","name":"山田課長","type":"Person"}),
+        );
+        write_json(
+            &cross_root,
+            "facets/home/entities/colleague_kim/entity.json",
+            json!({"entity_id":"colleague_kim"}),
+        );
+        write_json(
+            &cross_root,
+            "facets/home/entities/yamada_kacho/entity.json",
+            json!({"entity_id":"yamada_kacho"}),
+        );
+
+        let mut work_after = EdgeResolver::new(&cross_root);
+        assert_eq!(
+            work_after.candidates_digest("work").unwrap(),
+            work_cand_before
+        );
+        assert_ne!(
+            work_after.polite_meta_digest("work").unwrap(),
+            work_meta_before
+        );
+        assert_eq!(work_after.resolve(&work_ctx, "김민수님").unwrap(), None);
+        assert_eq!(work_after.resolve(&work_ctx, "山田さん").unwrap(), None);
+        fs::remove_dir_all(cross_root).expect("cleanup cross-facet polite guards root");
+
+        fs::remove_dir_all(root).expect("cleanup polite guards root");
     }
 }

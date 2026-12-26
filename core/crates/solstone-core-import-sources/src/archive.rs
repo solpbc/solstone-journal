@@ -16,9 +16,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::{
-    AmbiguityObservation, EntityResolutionOutcome, archive_dedupe_akas, archive_dedupe_emails,
-    every_journal_entity, live_journal_entities, notify_entity_change, read_journal_principal,
-    record_ambiguity_observations, record_entity_resolution_from_name_evidence,
+    AmbiguityObservation, EntityResolutionOutcome, PoliteCandidateMeta, archive_dedupe_akas,
+    archive_dedupe_emails, every_journal_entity, live_journal_entities, notify_entity_change,
+    read_journal_principal, record_ambiguity_observations,
+    record_entity_resolution_from_name_evidence_with_polite_meta,
 };
 use solstone_core_entity_matching::normalize_resolution_query;
 use solstone_core_facets::{
@@ -1970,6 +1971,11 @@ fn stage_entities(
             entity_id: "principal".to_owned(),
             detail: archive_detail(&error),
         })?;
+    let mut target_polite_guards = solstone_core_entity::load_journal_polite_guards(target)
+        .map_err(|error| ImportSourcesError::EntityMerge {
+            entity_id: "target".to_owned(),
+            detail: archive_detail(&error),
+        })?;
     // Ids this merge creates, so a second archive entity claiming one is an
     // id collision.
     let mut created_ids = std::collections::HashSet::new();
@@ -1981,13 +1987,27 @@ fn stage_entities(
             .and_then(Value::as_str)
             .unwrap_or_default();
         let source_claims_principal = source_value.get("is_principal") == Some(&Value::Bool(true));
-        let resolution = record_entity_resolution_from_name_evidence(
+        let target_resolution_entities: Vec<_> = target_entities
+            .iter()
+            .map(|(_, entity)| entity.resolution_entity())
+            .collect();
+        let target_polite_meta: Vec<_> = target_entities
+            .iter()
+            .map(|(_, entity)| PoliteCandidateMeta {
+                is_person: solstone_core_entity::entity_type_is_person(entity.entity_type()),
+                is_principal: entity.is_principal(),
+            })
+            .collect();
+        // Keep Layer A polite merging off (`allow_polite = false`) while passing
+        // typed candidate metadata so 4+ char cross-type / guarded polite pairs
+        // veto Tiers 7-8 and low-confidence ambiguity collection cleanly.
+        let resolution = record_entity_resolution_from_name_evidence_with_polite_meta(
             target,
             name,
-            &target_entities
-                .iter()
-                .map(|(_, entity)| entity.resolution_entity())
-                .collect::<Vec<_>>(),
+            &target_resolution_entities,
+            &target_polite_meta,
+            Some(&target_polite_guards),
+            false,
             json!({"kind":"journal"}),
             json!({"source_entity_id": source_id, "lane":"archive_merge"}),
             ENTITY_FUZZY_THRESHOLD,
@@ -2033,6 +2053,26 @@ fn stage_entities(
                     let relative = identity_relative(target, target_dir)?;
                     stage_json_file(state, &relative, &merged)?;
                     target_entity.value = merged.clone();
+                    if solstone_core_entity::entity_type_is_person(
+                        merged.get("type").and_then(Value::as_str),
+                    ) {
+                        let forms = merged
+                            .get("name")
+                            .and_then(Value::as_str)
+                            .into_iter()
+                            .chain(
+                                merged
+                                    .get("aka")
+                                    .and_then(Value::as_array)
+                                    .into_iter()
+                                    .flat_map(|items| items.iter().filter_map(Value::as_str)),
+                            );
+                        if merged.get("blocked") == Some(&Value::Bool(true)) {
+                            target_polite_guards.record_blocked_person_forms(forms);
+                        } else {
+                            target_polite_guards.record_person_forms(target_is_principal, forms);
+                        }
+                    }
                     state.summary.entities_merged += 1;
                     state.writes += 1;
                     state.owner_entity_after = Some(merged);
@@ -8219,5 +8259,135 @@ mod tests {
         }));
         assert!(panicked.is_err());
         assert_eq!(hidden_here(&target), HiddenDays::Days(days(&["20260102"])));
+    }
+
+    #[test]
+    fn archive_merge_does_not_cross_merge_polite_variants_across_types_titles_or_principal() {
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        write_target(
+            &target,
+            "entities/tanaka_co/entity.json",
+            r#"{"id":"tanaka_co","name":"田中","type":"Company"}"#.as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/suzuki_person/entity.json",
+            r#"{"id":"suzuki_person","name":"鈴木さん","type":"Person"}"#.as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/yamada_bucho/entity.json",
+            r#"{"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person"}"#.as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/yamada_kacho/entity.json",
+            r#"{"id":"yamada_kacho","name":"山田課長","type":"Person"}"#.as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/owner_kim/entity.json",
+            r#"{"id":"owner_kim","name":"김민수","type":"Person","is_principal":true}"#.as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/colleague_kim/entity.json",
+            r#"{"id":"colleague_kim","name":"김민수 과장","type":"Person"}"#.as_bytes(),
+        );
+        // 4+ char cross-type and colliding-principal pairs that would otherwise hit
+        // Tier 7 Prefix / Tier 8 Fuzzy without polite-heuristic vetoes.
+        write_target(
+            &target,
+            "entities/tanaka_taro_co/entity.json",
+            r#"{"id":"tanaka_taro_co","name":"田中太郎","type":"Company"}"#.as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/alice_smith_person/entity.json",
+            r#"{"id":"alice_smith_person","name":"Alice Smith님","type":"Person"}"#.as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/bob_owner/entity.json",
+            r#"{"id":"bob_owner","name":"Bob Martin","type":"Person","is_principal":true}"#
+                .as_bytes(),
+        );
+        write_target(
+            &target,
+            "entities/bob_colleague/entity.json",
+            r#"{"id":"bob_colleague","name":"Bob Martin 과장","type":"Person"}"#.as_bytes(),
+        );
+
+        let archive = write_zip(
+            &tree.path,
+            &[
+                (
+                    "entities/arc_tanaka_san/entity.json",
+                    r#"{"id":"arc_tanaka_san","name":"田中さん","type":"Person","aka":["Tanaka-san"]}"#
+                        .as_bytes(),
+                ),
+                (
+                    "entities/arc_suzuki_co/entity.json",
+                    r#"{"id":"arc_suzuki_co","name":"鈴木","type":"Company","aka":["Suzuki Corp"]}"#
+                        .as_bytes(),
+                ),
+                (
+                    "entities/arc_yamada_san/entity.json",
+                    r#"{"id":"arc_yamada_san","name":"山田さん","type":"Person","aka":["Yamada-san"]}"#
+                        .as_bytes(),
+                ),
+                (
+                    "entities/arc_kim_nim/entity.json",
+                    r#"{"id":"arc_kim_nim","name":"김민수님","type":"Person","aka":["Minsoo-nim"]}"#
+                        .as_bytes(),
+                ),
+                (
+                    "entities/arc_tanaka_taro_san/entity.json",
+                    r#"{"id":"arc_tanaka_taro_san","name":"田中太郎さん","type":"Person","aka":["Taro-san"]}"#
+                        .as_bytes(),
+                ),
+                (
+                    "entities/arc_alice_co/entity.json",
+                    r#"{"id":"arc_alice_co","name":"Alice Smith","type":"Company","aka":["Alice Corp"]}"#
+                        .as_bytes(),
+                ),
+                (
+                    "entities/arc_bob_nim/entity.json",
+                    r#"{"id":"arc_bob_nim","name":"Bob Martin님","type":"Person","aka":["Bob-nim"]}"#
+                        .as_bytes(),
+                ),
+            ],
+        );
+
+        let result = merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+        assert_eq!(result.merge_summary.entities_merged, 0);
+        for (dir, forbidden_aka) in [
+            ("tanaka_co", "Tanaka-san"),
+            ("suzuki_person", "Suzuki Corp"),
+            ("yamada_bucho", "Yamada-san"),
+            ("owner_kim", "Minsoo-nim"),
+            ("tanaka_taro_co", "Taro-san"),
+            ("alice_smith_person", "Alice Corp"),
+            ("bob_owner", "Bob-nim"),
+        ] {
+            let value: Value = serde_json::from_slice(
+                &fs::read(target.join(format!("entities/{dir}/entity.json"))).unwrap(),
+            )
+            .unwrap();
+            let akas = value
+                .get("aka")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            assert!(
+                !akas.contains(&json!(forbidden_aka)),
+                "{dir} must not absorb {forbidden_aka} across fail-closed archive merge"
+            );
+        }
+        assert!(
+            !target.join("entities/ambiguities.jsonl").exists(),
+            "cross-type / guarded 4+ char polite pairs must not record false ambiguity rows"
+        );
     }
 }

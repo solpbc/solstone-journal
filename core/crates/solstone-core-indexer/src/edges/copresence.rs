@@ -42,7 +42,13 @@ pub(crate) fn extract_copresence_edges(
         if segment_ids.is_empty() {
             continue;
         }
-        let Some(entity_id) = resolver.resolve(context, name)? else {
+        let allow_polite =
+            solstone_core_entity::entity_type_is_person(entry.get("type").and_then(Value::as_str));
+        let Some(entity_id) = (if allow_polite {
+            resolver.resolve(context, name)?
+        } else {
+            resolver.resolve_non_polite(context, name)?
+        }) else {
             continue;
         };
         resolved.push(ResolvedPresence {

@@ -25,7 +25,7 @@ use crate::speakers_calendar::{
     journal_principal_id, live_entities, load_segment_speakers, load_speaker_labels, value_truthy,
 };
 use crate::speakers_dismissals::{DiscoveryMember, dismissal_suppressed, fold_dismissal_members};
-use crate::speakers_review::{find_matching_entity, is_admissible_speaker_entity};
+use crate::speakers_review::is_admissible_speaker_entity;
 use solstone_core_speaker_resolve::audio_sample::audio_info;
 use solstone_core_speaker_resolve::discovery_cache::lines_digest;
 use solstone_core_speaker_resolve::segment_catalog::{
@@ -428,6 +428,7 @@ fn cluster_presence(root: &Path, cluster_id: i64) -> Result<Option<Value>, Strin
         .collect::<HashMap<_, _>>();
     let merged = merged_evidence_ids(root, &live);
     let principal_id = journal_principal_id(root);
+    let owner_names = solstone_core_entity::journal_identity_names(root);
     let mut buckets = BTreeMap::<String, EvidenceBuckets>::new();
     let mut evidence_gaps = Vec::new();
     for segment in &context.segment_order {
@@ -473,7 +474,7 @@ fn cluster_presence(root: &Path, cluster_id: i64) -> Result<Option<Value>, Strin
                 continue;
             }
         };
-        let (evidence, gaps) = segment_evidence(&segment_dir, &all_entities, &merged);
+        let (evidence, gaps) = segment_evidence(&segment_dir, &all_entities, &owner_names, &merged);
         for gap in gaps {
             evidence_gaps.push(json!({
                 "day": segment.0,
@@ -790,6 +791,7 @@ fn merged_evidence_ids(
 fn segment_evidence(
     segment_dir: &Path,
     entities: &[(String, Value)],
+    owner_names: &[String],
     merged: &HashMap<String, String>,
 ) -> (Evidence, EvidenceGaps) {
     if let Some(labels) = load_speaker_labels(segment_dir)
@@ -859,7 +861,11 @@ fn segment_evidence(
     let evidence = load_segment_speakers(segment_dir)
         .into_iter()
         .filter_map(|name| {
-            let entity = find_matching_entity(&name, entities)?;
+            let entity = crate::speakers_review::find_matching_entity_with_owner_names(
+                &name,
+                entities,
+                owner_names,
+            )?;
             entity
                 .get("id")
                 .and_then(Value::as_str)
@@ -1136,7 +1142,7 @@ mod tests {
             .map(|(_, entity)| (entity.id.clone(), entity.value.clone()))
             .collect::<Vec<_>>();
         let merged = merged_evidence_ids(root, &live);
-        let (evidence, gaps) = segment_evidence(&segment, &entities, &merged);
+        let (evidence, gaps) = segment_evidence(&segment, &entities, &[], &merged);
 
         assert_eq!(
             evidence,
@@ -1184,7 +1190,7 @@ mod tests {
             ),
         ];
 
-        let (evidence, gaps) = segment_evidence(temporary.path(), &entities, &HashMap::new());
+        let (evidence, gaps) = segment_evidence(temporary.path(), &entities, &[], &HashMap::new());
 
         assert_eq!(
             evidence,
@@ -1231,7 +1237,7 @@ mod tests {
             ),
         ];
 
-        let (evidence, gaps) = segment_evidence(temporary.path(), &entities, &HashMap::new());
+        let (evidence, gaps) = segment_evidence(temporary.path(), &entities, &[], &HashMap::new());
 
         assert_eq!(
             evidence,

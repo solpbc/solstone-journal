@@ -3,7 +3,7 @@
 
 //! Resolve or create imported entities and attach their facet observations.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::error::Error;
 use std::fmt;
 use std::path::Path;
@@ -13,8 +13,10 @@ use serde_json::{Map, Value, json};
 use solstone_core_entity::{
     EntityLifecycleError, EntityOperationContext, EntityOperationKind, EntityResolutionEntity,
     EntityResolutionError, EntityResolutionOutcome, EntityStoreError, EntityWriteError,
-    create_journal_entity, hold_entity_trust_lock, read_entity_identity, read_identity_map,
-    record_entity_resolution, save_entity_identity,
+    PoliteCandidateMeta, PoliteGuards, create_journal_entity, entity_type_is_person,
+    hold_entity_trust_lock, journal_identity_names, polite_guards_from_identities,
+    read_entity_identity, read_identity_map, record_entity_resolution_with_polite_meta,
+    save_entity_identity,
 };
 use solstone_core_entity_matching::{EntityNameCandidate, entity_slug, find_entity_by_email};
 use solstone_core_time::Precision;
@@ -192,7 +194,8 @@ pub fn seed_entities(
     day: &str,
     inputs: &[SeedEntityInput],
 ) -> Result<Vec<SeedEntityItemResult>, SeedEntitiesError> {
-    let (mut resolution_entities, mut candidates) = load_candidates(journal_root)?;
+    let (mut resolution_entities, mut candidates, mut polite_meta, mut polite_guards) =
+        load_candidates(journal_root)?;
     let mut results = Vec::with_capacity(inputs.len());
     let mut facet_ensured = false;
 
@@ -215,10 +218,17 @@ pub fn seed_entities(
 
         let mut matched = email.and_then(|email| find_entity_by_email(email, &candidates));
         if matched.is_none() {
-            let resolution = record_entity_resolution(
+            // Mutating seed resolution keeps Layer A polite matching off (`allow_polite = false`)
+            // while passing typed candidate metadata so 4+ char cross-type / guarded polite
+            // pairs ("田中太郎" vs "田中太郎さん", "Alice Smith" vs "Alice Smith님") veto
+            // Tiers 7-8 and low-confidence ambiguity collection cleanly.
+            let resolution = record_entity_resolution_with_polite_meta(
                 journal_root,
                 name,
                 &resolution_entities,
+                &polite_meta,
+                Some(&polite_guards),
+                false,
                 json!({"kind": "journal"}),
                 json!({
                     "lane": "think.entities.seed_entities",
@@ -292,6 +302,14 @@ pub fn seed_entities(
                         aka: Vec::new(),
                         emails,
                     });
+                    let is_person = entity_type_is_person(Some(entity_type));
+                    polite_meta.push(PoliteCandidateMeta {
+                        is_person,
+                        is_principal: false,
+                    });
+                    if is_person {
+                        polite_guards.record_person_forms(false, std::iter::once(name));
+                    }
                     (entity_id, SeedEntityBaseOutcome::Created)
                 }
                 Err(EntityLifecycleError::EntityAlreadyExists { entity_id }) => {
@@ -383,19 +401,26 @@ pub fn seed_entities(
     Ok(results)
 }
 
-fn load_candidates(
-    journal_root: &Path,
-) -> Result<(Vec<EntityResolutionEntity>, Vec<EntityNameCandidate>), SeedEntitiesError> {
+type LoadedSeedCandidates = (
+    Vec<EntityResolutionEntity>,
+    Vec<EntityNameCandidate>,
+    Vec<PoliteCandidateMeta>,
+    PoliteGuards,
+);
+
+fn load_candidates(journal_root: &Path) -> Result<LoadedSeedCandidates, SeedEntitiesError> {
     let identity_map = read_identity_map(journal_root)?;
     let mut entries: Vec<_> = identity_map.resolved.into_iter().collect();
     entries.sort_by(|left, right| left.0.cmp(&right.0));
     let mut resolution_entities = Vec::with_capacity(entries.len());
     let mut candidates = Vec::with_capacity(entries.len());
+    let mut polite_meta = Vec::with_capacity(entries.len());
+    let mut identities = HashMap::with_capacity(entries.len());
     for (entity_id, entity_dir) in entries {
-        let Some(identity) = read_entity_identity(journal_root, &entity_dir)? else {
+        let Some(snapshot) = read_entity_identity(journal_root, &entity_dir)? else {
             continue;
         };
-        let identity = identity.value();
+        let identity = snapshot.value();
         let name = identity
             .get("name")
             .and_then(Value::as_str)
@@ -403,6 +428,8 @@ fn load_candidates(
             .to_owned();
         let aka = string_array(identity, "aka");
         let emails = string_array(identity, "emails");
+        let is_person = entity_type_is_person(identity.get("type").and_then(Value::as_str));
+        let is_principal = solstone_core_entity::identity_is_principal(identity);
         resolution_entities.push(EntityResolutionEntity {
             id: Some(entity_id.clone()),
             name: name.clone(),
@@ -411,13 +438,21 @@ fn load_candidates(
             blocked: identity.get("blocked") == Some(&Value::Bool(true)),
         });
         candidates.push(EntityNameCandidate {
-            id: Some(entity_id),
+            id: Some(entity_id.clone()),
             name,
             aka,
             emails,
         });
+        polite_meta.push(PoliteCandidateMeta {
+            is_person,
+            is_principal,
+        });
+        identities.insert(entity_id, snapshot);
     }
-    Ok((resolution_entities, candidates))
+    let owner_names = journal_identity_names(journal_root);
+    let polite_guards =
+        polite_guards_from_identities(&identities, owner_names.iter().map(String::as_str));
+    Ok((resolution_entities, candidates, polite_meta, polite_guards))
 }
 
 fn merge_email(
@@ -931,5 +966,100 @@ mod tests {
             error,
             SeedEntitiesError::ResolvedEntityVanished { entity_id } if entity_id == "alice"
         ));
+    }
+
+    #[test]
+    fn seed_entities_does_not_cross_merge_polite_variants_across_types_or_titles() {
+        let temporary = TempDir::new();
+        create_facet(temporary.path(), "work", "Work", "", "#667eea", "📦", None).unwrap();
+        // Existing 2-char and 4+ char opposite-type entities.
+        save_entity_identity(
+            temporary.path(),
+            "tanaka_co",
+            &json!({"id": "tanaka_co", "name": "田中", "type": "Company"}),
+            None,
+        )
+        .unwrap();
+        save_entity_identity(
+            temporary.path(),
+            "suzuki_person",
+            &json!({"id": "suzuki_person", "name": "鈴木さん", "type": "Person"}),
+            None,
+        )
+        .unwrap();
+        save_entity_identity(
+            temporary.path(),
+            "tanaka_taro_co",
+            &json!({"id": "tanaka_taro_co", "name": "田中太郎", "type": "Company"}),
+            None,
+        )
+        .unwrap();
+        save_entity_identity(
+            temporary.path(),
+            "alice_smith_person",
+            &json!({"id": "alice_smith_person", "name": "Alice Smith님", "type": "Person"}),
+            None,
+        )
+        .unwrap();
+
+        let results = seed_entities(
+            temporary.path(),
+            "work",
+            "20260806",
+            &[
+                SeedEntityInput {
+                    name: "田中さん".to_owned(),
+                    entity_type: Some("Person".to_owned()),
+                    email: Some("tanaka-person@example.com".to_owned()),
+                    observations: Vec::new(),
+                },
+                SeedEntityInput {
+                    name: "鈴木".to_owned(),
+                    entity_type: Some("Company".to_owned()),
+                    email: Some("info@suzuki-co.example.com".to_owned()),
+                    observations: Vec::new(),
+                },
+                SeedEntityInput {
+                    name: "田中太郎さん".to_owned(),
+                    entity_type: Some("Person".to_owned()),
+                    email: Some("taro@example.com".to_owned()),
+                    observations: Vec::new(),
+                },
+                SeedEntityInput {
+                    name: "Alice Smith".to_owned(),
+                    entity_type: Some("Company".to_owned()),
+                    email: Some("info@alice-smith.example.com".to_owned()),
+                    observations: Vec::new(),
+                },
+            ],
+        )
+        .unwrap();
+
+        assert_eq!(results.len(), 4);
+        // All 4 must be created cleanly (never resolved onto opposite type or SkippedAmbiguous).
+        for item in &results {
+            assert!(
+                matches!(item.outcome, SeedEntityOutcome::Created { .. }),
+                "{}: {:?}",
+                item.input_name,
+                item.outcome
+            );
+        }
+        for existing_id in [
+            "tanaka_co",
+            "suzuki_person",
+            "tanaka_taro_co",
+            "alice_smith_person",
+        ] {
+            let identity =
+                solstone_core_entity::read_entity_identity(temporary.path(), existing_id)
+                    .unwrap()
+                    .unwrap();
+            assert_eq!(identity.value().get("emails"), None, "{existing_id}");
+        }
+        assert!(
+            !temporary.path().join("entities/ambiguities.jsonl").exists(),
+            "cross-type 4+ char polite pairs must not record false ambiguity rows"
+        );
     }
 }

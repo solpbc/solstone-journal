@@ -8,10 +8,14 @@ use std::path::Path;
 use serde::Serialize;
 use solstone_core_entity::{
     ConfirmedMerges, EncoderIdentity, EntityMergeOptions, EntityStoreError, commit_entity_merge,
-    hold_entity_trust_lock, is_admissible_person, load_all_journal_entities, normalize_embedding,
-    read_identity_map, try_load_entity_voiceprints_in_dir,
+    hold_entity_trust_lock, is_admissible_person, journal_identity_names,
+    load_all_journal_entities, normalize_embedding, polite_guards_from_entities, read_identity_map,
+    try_load_entity_voiceprints_in_dir,
 };
-use solstone_core_entity_matching::is_name_variant_match;
+use solstone_core_entity_matching::{
+    honorific_specificity, honorific_titles_conflict, is_name_variant_match,
+    normalize_resolution_query, polite_base_normalized, polite_names_match,
+};
 
 use crate::bootstrap::{NAME_MERGE_THRESHOLD, dot};
 use crate::pair_answers::{PairState, pair_state_with_merges, suggestion_dismissed_with_merges};
@@ -87,6 +91,7 @@ pub struct ResolveNameVariantsStats {
 struct Centroid {
     id: String,
     name: String,
+    forms: Vec<String>,
     values: Vec<f32>,
 }
 
@@ -96,6 +101,9 @@ pub fn detect_name_variant_candidates(
 ) -> Result<NameVariantScan, EntityStoreError> {
     let mut centroids = Vec::new();
     let entities = load_all_journal_entities(journal_root)?;
+    let owner_names = journal_identity_names(journal_root);
+    let polite_guards =
+        polite_guards_from_entities(&entities, owner_names.iter().map(String::as_str));
     // Reuse the owning store's identity resolution for the whole scan. Resolving
     // each person's voiceprints separately rereads every identity each time.
     let directories = read_identity_map(journal_root)?.resolved;
@@ -110,6 +118,19 @@ pub fn detect_name_variant_candidates(
             .unwrap_or_default();
         if name.is_empty() {
             continue;
+        }
+        let mut forms = vec![name.to_owned()];
+        if let Some(aka) = entity
+            .value
+            .get("aka")
+            .and_then(serde_json::Value::as_array)
+        {
+            for alias in aka.iter().filter_map(serde_json::Value::as_str) {
+                let alias = alias.trim();
+                if !alias.is_empty() {
+                    forms.push(alias.to_owned());
+                }
+            }
         }
         let Some(directory) = directories.get(&entity.id) else {
             continue;
@@ -147,6 +168,7 @@ pub fn detect_name_variant_candidates(
         centroids.push(Centroid {
             id: entity.id,
             name: name.to_owned(),
+            forms,
             values,
         });
     }
@@ -187,14 +209,38 @@ pub fn detect_name_variant_candidates(
         if i >= j || neighbors[j].len() != 1 {
             continue;
         }
-        let (target, source) =
-            if centroids[i].name.chars().count() >= centroids[j].name.chars().count() {
+        let (target, source) = if polite_names_match(&centroids[i].name, &centroids[j].name)
+            && honorific_specificity(&centroids[i].name)
+                != honorific_specificity(&centroids[j].name)
+        {
+            if honorific_specificity(&centroids[i].name) < honorific_specificity(&centroids[j].name)
+            {
                 (i, j)
             } else {
                 (j, i)
-            };
+            }
+        } else if centroids[i].name.chars().count() >= centroids[j].name.chars().count() {
+            (i, j)
+        } else {
+            (j, i)
+        };
         let rounded = round_similarity(similarity);
-        if is_name_variant_match(&centroids[source].name, &centroids[target].name) {
+        let has_title_conflict = centroids[source].forms.iter().any(|left| {
+            centroids[target]
+                .forms
+                .iter()
+                .any(|right| honorific_titles_conflict(left, right))
+        });
+        let polite_blocked = polite_names_match(&centroids[source].name, &centroids[target].name)
+            && {
+                let source_norm = normalize_resolution_query(&centroids[source].name);
+                let base = polite_base_normalized(&source_norm);
+                !polite_guards.allows_polite_base(true, false, base)
+            };
+        if !has_title_conflict
+            && !polite_blocked
+            && is_name_variant_match(&centroids[source].name, &centroids[target].name)
+        {
             scan.candidates.push(NameVariantCandidate {
                 source_id: centroids[source].id.clone(),
                 source_label: centroids[source].name.clone(),
@@ -390,5 +436,185 @@ mod tests {
     fn ac4_threshold_is_inclusive() {
         assert!(meets_name_merge_threshold(NAME_MERGE_THRESHOLD));
         assert!(!meets_name_merge_threshold(f64::from(0.899_999_f32)));
+    }
+
+    #[test]
+    fn polite_voiceprint_variants_prefer_bare_target_and_never_auto_merge_role_titles() {
+        use serde_json::json;
+        use solstone_core_entity::{EncoderIdentity, VoiceprintItem, save_voiceprints_batch};
+        use std::fs;
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let encoder = EncoderIdentity {
+            id: "test".to_owned(),
+            sha256: "0".repeat(64),
+            width: 256,
+        };
+
+        let save_speaker = |id: &str, name: &str, axis: usize| {
+            let entity_dir = root.join("entities").join(id);
+            fs::create_dir_all(&entity_dir).unwrap();
+            fs::write(
+                entity_dir.join("entity.json"),
+                json!({"id": id, "name": name, "type": "Person"}).to_string(),
+            )
+            .unwrap();
+            let mut embedding = vec![0.0_f32; 256];
+            embedding[axis] = 1.0;
+            let item = VoiceprintItem {
+                embedding,
+                metadata: json!({"stream": "mic", "added_at": 1}),
+            };
+            save_voiceprints_batch(root, id, &[item], &encoder).unwrap();
+        };
+
+        // Polite pairs with identical voiceprints must pick the bare name as target_label
+        // even though the suffixed name has more characters.
+        save_speaker("tanaka", "田中", 0);
+        save_speaker("tanaka_san", "田中さん", 0);
+        save_speaker("kim_sy", "김서연", 1);
+        save_speaker("kim_sy_nim", "김서연님", 1);
+
+        // Role-title pairs with identical voiceprints must NEVER become ready auto-merge candidates.
+        save_speaker("park_sy", "박서연", 2);
+        save_speaker("park_sy_gwajang", "박서연 과장님", 2);
+        save_speaker("sato", "佐藤", 3);
+        save_speaker("sato_bucho", "佐藤部長", 3);
+        save_speaker("suzuki_bucho", "鈴木部長", 4);
+        save_speaker("suzuki_kacho", "鈴木課長", 4);
+
+        let scan = super::detect_name_variant_candidates(root).unwrap();
+        let mut pairs: Vec<(&str, &str)> = scan
+            .candidates
+            .iter()
+            .map(|c| (c.source_label.as_str(), c.target_label.as_str()))
+            .collect();
+        pairs.sort();
+        assert_eq!(pairs, vec![("田中さん", "田中"), ("김서연님", "김서연")]);
+    }
+
+    #[test]
+    fn voiceprint_auto_merge_respects_aka_and_whole_journal_polite_guards() {
+        use serde_json::json;
+        use solstone_core_entity::{EncoderIdentity, VoiceprintItem, save_voiceprints_batch};
+        use std::fs;
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let encoder = EncoderIdentity {
+            id: "test".to_owned(),
+            sha256: "0".repeat(64),
+            width: 256,
+        };
+
+        let write_entity = |id: &str, value: serde_json::Value, axis: Option<usize>| {
+            let entity_dir = root.join("entities").join(id);
+            fs::create_dir_all(&entity_dir).unwrap();
+            fs::write(entity_dir.join("entity.json"), value.to_string()).unwrap();
+            if let Some(axis) = axis {
+                let mut embedding = vec![0.0_f32; 256];
+                embedding[axis] = 1.0;
+                let item = VoiceprintItem {
+                    embedding,
+                    metadata: json!({"stream": "mic", "added_at": 1}),
+                };
+                save_voiceprints_batch(root, id, &[item], &encoder).unwrap();
+            }
+        };
+
+        // 1. Conflicting role titles in `aka` on a polite voiceprint pair.
+        write_entity(
+            "tanaka",
+            json!({"id": "tanaka", "name": "田中", "aka": ["田中部長"], "type": "Person"}),
+            Some(0),
+        );
+        write_entity(
+            "tanaka_san",
+            json!({"id": "tanaka_san", "name": "田中さん", "aka": ["田中課長"], "type": "Person"}),
+            Some(0),
+        );
+
+        // 2. Conflicting role titles in `aka` on a non-polite name-variant pair.
+        write_entity(
+            "sato_short",
+            json!({"id": "sato_short", "name": "Sato", "aka": ["佐藤部長"], "type": "Person"}),
+            Some(1),
+        );
+        write_entity(
+            "sato_full",
+            json!({"id": "sato_full", "name": "Sato Kenji", "aka": ["佐藤課長"], "type": "Person"}),
+            Some(1),
+        );
+
+        // 3. Whole-journal conflicting role titles (one live, one blocked) guarding a bare+polite pair.
+        write_entity(
+            "takahashi",
+            json!({"id": "takahashi", "name": "高橋", "type": "Person"}),
+            Some(2),
+        );
+        write_entity(
+            "takahashi_san",
+            json!({"id": "takahashi_san", "name": "高橋さん", "type": "Person"}),
+            Some(2),
+        );
+        write_entity(
+            "takahashi_bucho",
+            json!({"id": "takahashi_bucho", "name": "高橋部長", "type": "Person"}),
+            None,
+        );
+        write_entity(
+            "takahashi_kacho",
+            json!({"id": "takahashi_kacho", "name": "高橋課長", "type": "Person", "blocked": true}),
+            None,
+        );
+
+        // 4. Colliding principal entity guarding non-principal polite voiceprint pair.
+        write_entity(
+            "kim_owner",
+            json!({"id": "kim_owner", "name": "김민수", "type": "Person", "is_principal": true}),
+            None,
+        );
+        write_entity(
+            "kim_nim",
+            json!({"id": "kim_nim", "name": "김민수님", "type": "Person"}),
+            Some(3),
+        );
+        write_entity(
+            "kim_ssi",
+            json!({"id": "kim_ssi", "name": "김민수 씨", "type": "Person"}),
+            Some(3),
+        );
+
+        // 5. Configured unpromoted owner in config/journal.json guarding polite voiceprint pair.
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            json!({"identity": {"name": "박영희"}}).to_string(),
+        )
+        .unwrap();
+        write_entity(
+            "park_nim",
+            json!({"id": "park_nim", "name": "박영희님", "type": "Person"}),
+            Some(4),
+        );
+        write_entity(
+            "park_ssi",
+            json!({"id": "park_ssi", "name": "박영희 씨", "type": "Person"}),
+            Some(4),
+        );
+
+        let scan = super::detect_name_variant_candidates(root).unwrap();
+        assert!(
+            scan.candidates.is_empty(),
+            "guarded voiceprint pairs must never become ready auto-merge candidates: {:?}",
+            scan.candidates
+        );
+        assert_eq!(
+            scan.ambiguous.len(),
+            5,
+            "every guarded voiceprint pair must be routed to scan.ambiguous: {:?}",
+            scan.ambiguous
+        );
     }
 }

@@ -283,6 +283,29 @@ pub fn attach_or_reactivate_entity(
         name,
         description,
         false,
+        &BTreeSet::new(),
+    )
+}
+
+/// Like [`attach_or_reactivate_entity`], reserving `reserved_ids` already claimed
+/// by earlier promotions in the same review batch so distinct names sharing a
+/// slug do not collide on the first promotion's freshly created id.
+pub fn attach_or_reactivate_entity_with_reserved_ids(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_type: &str,
+    name: &str,
+    description: &str,
+    reserved_ids: &BTreeSet<String>,
+) -> Result<FacetEntityAttachResult, FacetEntityWriteError> {
+    attach_or_reactivate(
+        journal_root,
+        facet_dir,
+        entity_type,
+        name,
+        description,
+        false,
+        reserved_ids,
     )
 }
 
@@ -304,6 +327,7 @@ pub fn attach_or_reactivate_entity_for_owner(
         name,
         description,
         true,
+        &BTreeSet::new(),
     )
 }
 
@@ -335,13 +359,21 @@ fn owner_entity_id(journal_root: &Path, slug: &str) -> Result<String, FacetEntit
 }
 
 /// The id a new entity of `slug` is made under: the slug itself, unless it
-/// is kept from an entity the owner deleted, when it is the next free one, so
-/// the new entity never inherits what still names the one deleted. A slug
-/// merged away stays as it is, and its create refuses.
-pub(crate) fn new_entity_id(journal_root: &Path, slug: &str) -> Result<String, String> {
+/// is kept from an entity the owner deleted or already claimed in the same
+/// batch, when it is the next free one, so the new entity never inherits what
+/// still names the one deleted. A slug merged away stays as it is, and its
+/// create refuses.
+pub(crate) fn new_entity_id_excluding(
+    journal_root: &Path,
+    slug: &str,
+    reserved: &BTreeSet<String>,
+) -> Result<String, String> {
+    if reserved.contains(slug) {
+        return solstone_core_entity::fresh_entity_id_excluding(journal_root, slug, reserved);
+    }
     match solstone_core_entity::retired_state(journal_root, slug)? {
         Some(solstone_core_entity::RetiredState::Deleted) => {
-            solstone_core_entity::fresh_entity_id(journal_root, slug)
+            solstone_core_entity::fresh_entity_id_excluding(journal_root, slug, reserved)
         }
         _ => Ok(slug.to_owned()),
     }
@@ -354,15 +386,15 @@ fn attach_or_reactivate(
     name: &str,
     description: &str,
     owner: bool,
+    reserved_ids: &BTreeSet<String>,
 ) -> Result<FacetEntityAttachResult, FacetEntityWriteError> {
     let _facet_trust = hold_facet_trust_lock(journal_root)?;
     let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)?;
     let query = normalize_resolution_query(name);
     let scoped = list_scoped_facet_entities(journal_root, facet_dir, true, true)?;
-    if let Some(mut entity) = scoped
-        .into_iter()
-        .find(|entity| identity_name(&entity.identity) == query)
-    {
+    if let Some(mut entity) = scoped.into_iter().find(|entity| {
+        !reserved_ids.contains(&entity.entity_id) && identity_name(&entity.identity) == query
+    }) {
         if entity.blocked {
             return Err(FacetEntityWriteError::EntityBlocked {
                 entity_id: entity.entity_id,
@@ -427,11 +459,16 @@ fn attach_or_reactivate(
     let mut winners = Vec::new();
     let mut loser = None;
     for (entity_id, directories) in groups.groups {
+        if reserved_ids.contains(&entity_id) {
+            continue;
+        }
         for (index, entity_dir) in directories.iter().enumerate() {
             let Some(identity) = read_entity_identity(journal_root, entity_dir)? else {
                 continue;
             };
-            if identity_name(identity.value()) != query {
+            if reserved_ids.contains(identity.entity_id())
+                || identity_name(identity.value()) != query
+            {
                 continue;
             }
             if index != 0 {
@@ -454,6 +491,7 @@ fn attach_or_reactivate(
     }
     let slug = entity_slug(name);
     if winners.is_empty()
+        && !reserved_ids.contains(&slug)
         && let Some(entity_dir) = read_identity_map(journal_root)?
             .resolved
             .get(&slug)
@@ -479,7 +517,7 @@ fn attach_or_reactivate(
         let entity_id = if owner {
             owner_entity_id(journal_root, &slug)?
         } else {
-            new_entity_id(journal_root, &slug).map_err(|detail| {
+            new_entity_id_excluding(journal_root, &slug, reserved_ids).map_err(|detail| {
                 FacetEntityWriteError::EntityWrite(
                     solstone_core_entity::EntityWriteError::InvalidIdentity {
                         identity_id: slug.clone(),
@@ -496,7 +534,14 @@ fn attach_or_reactivate(
         return Err(FacetEntityWriteError::EntityBlocked { entity_id });
     }
     let _ = created;
-    let (_, object) = link_new(journal_root, facet_dir, &entity_id, name, description)?;
+    let (_, object) = link_new_with_adoption(
+        journal_root,
+        facet_dir,
+        &entity_id,
+        name,
+        description,
+        !reserved_ids.contains(&slug),
+    )?;
     Ok(FacetEntityAttachResult {
         relationship: Value::Object(object),
         reactivated: false,
@@ -546,9 +591,27 @@ fn link_new(
     name: &str,
     description: &str,
 ) -> Result<(String, Map<String, Value>), FacetEntityWriteError> {
+    link_new_with_adoption(journal_root, facet_dir, entity_id, name, description, true)
+}
+
+fn link_new_with_adoption(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_id: &str,
+    name: &str,
+    description: &str,
+    allow_name_folder_adoption: bool,
+) -> Result<(String, Map<String, Value>), FacetEntityWriteError> {
     let relationship = json!({"entity_id": entity_id, "description": description, "attached_at": now_iso(), "updated_at": now_iso()});
     let object = object_clone(&relationship)?;
-    let relationship_dir = place_link(journal_root, facet_dir, entity_id, name, &object)?;
+    let relationship_dir = place_link_with_adoption(
+        journal_root,
+        facet_dir,
+        entity_id,
+        name,
+        &object,
+        allow_name_folder_adoption,
+    )?;
     Ok((relationship_dir, object))
 }
 
@@ -746,7 +809,7 @@ fn create_or_attach_facet_entity_inner(
     hook();
 
     let hides = solstone_core_entity::hidden_names::facet_hidden_keys(journal_root, facet_dir)?;
-    if !name.trim().is_empty() && hides.is_hidden(name) {
+    if !name.trim().is_empty() && hides.is_hidden_typed(name, Some(entity_type)) {
         return Ok(FacetEntityEnsureOutcome::Declined);
     }
 
@@ -769,11 +832,13 @@ fn create_or_attach_facet_entity_inner(
             let display_name = identity_display_name(&identity);
             let aliases = identity_aliases(&identity);
             let emails = identity_emails(&identity);
-            let matched_hidden = std::iter::once(entity_id.as_str())
-                .chain(std::iter::once(display_name.as_str()))
-                .chain(aliases.iter().map(String::as_str))
-                .chain(emails.iter().map(String::as_str))
-                .any(|value| !value.trim().is_empty() && hides.is_hidden(value));
+            let matched_hidden = hides.is_hidden_without_polite(&entity_id)
+                || std::iter::once(display_name.as_str())
+                    .chain(aliases.iter().map(String::as_str))
+                    .chain(emails.iter().map(String::as_str))
+                    .any(|value| {
+                        !value.trim().is_empty() && hides.is_hidden_typed(value, Some(entity_type))
+                    });
             if matched_hidden {
                 return Ok(FacetEntityEnsureOutcome::Declined);
             }
@@ -1183,6 +1248,17 @@ pub struct PreparedReviewPromotion {
 /// Owner state relevant to resolving one promotion name, captured alongside
 /// the review prompt. Unrelated entities do not invalidate this snapshot.
 pub fn review_promotion_snapshot(root: &Path, facet: &str, name: &str) -> Result<Value, String> {
+    review_promotion_snapshot_typed(root, facet, None, name)
+}
+
+/// Type-aware variant of [`review_promotion_snapshot`] so Layer A polite
+/// hiding applies only to `Person` (or untyped) candidates.
+pub fn review_promotion_snapshot_typed(
+    root: &Path,
+    facet: &str,
+    entity_type: Option<&str>,
+    name: &str,
+) -> Result<Value, String> {
     let _facet = hold_facet_trust_lock(root).map_err(|e| e.to_string())?;
     let _entity = solstone_core_entity::hold_entity_trust_lock(root).map_err(|e| e.to_string())?;
     let query = normalize_resolution_query(name);
@@ -1221,7 +1297,7 @@ pub fn review_promotion_snapshot(root: &Path, facet: &str, name: &str) -> Result
     // state the promotion was decided on, so publishing it conflicts.
     let hidden = solstone_core_entity::hidden_names::facet_hidden_keys(root, facet)
         .map_err(|e| e.to_string())?
-        .is_hidden(name);
+        .is_hidden_typed(name, entity_type);
     Ok(json!({"identities":identities,"relationships":links,"hidden":hidden}))
 }
 
@@ -1235,6 +1311,31 @@ pub fn prepare_review_promotion(
     aliases: &[String],
     batch_principal_taken: bool,
     batch_claims: &BTreeMap<String, String>,
+) -> Result<PreparedReviewPromotion, ReviewOwnerError> {
+    prepare_review_promotion_with_reserved_ids(
+        root,
+        facet,
+        entity_type,
+        name,
+        description,
+        aliases,
+        batch_principal_taken,
+        batch_claims,
+        &BTreeSet::new(),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn prepare_review_promotion_with_reserved_ids(
+    root: &Path,
+    facet: &str,
+    entity_type: &str,
+    name: &str,
+    description: &str,
+    aliases: &[String],
+    batch_principal_taken: bool,
+    batch_claims: &BTreeMap<String, String>,
+    reserved_ids: &BTreeSet<String>,
 ) -> Result<PreparedReviewPromotion, ReviewOwnerError> {
     let _facet = hold_facet_trust_lock(root).map_err(|e| e.to_string())?;
     let _entity = solstone_core_entity::hold_entity_trust_lock(root).map_err(|e| e.to_string())?;
@@ -1252,11 +1353,13 @@ pub fn prepare_review_promotion(
     let scoped = list_scoped_facet_entities(root, facet, true, true).map_err(|e| e.to_string())?;
     let existing = scoped
         .iter()
-        .find(|entity| identity_name(&entity.identity) == query)
+        .find(|entity| {
+            !reserved_ids.contains(&entity.entity_id) && identity_name(&entity.identity) == query
+        })
         .or_else(|| {
-            scoped
-                .iter()
-                .find(|entity| !slug.is_empty() && entity.entity_id == slug)
+            scoped.iter().find(|entity| {
+                !slug.is_empty() && !reserved_ids.contains(&slug) && entity.entity_id == slug
+            })
         });
     let mut relationship_dir = slug.clone();
     let mut before_link = None;
@@ -1284,13 +1387,19 @@ pub fn prepare_review_promotion(
     } else {
         let groups = read_identity_group_map(root).map_err(|e| e.to_string())?;
         let mut matches = Vec::new();
-        for directories in groups.groups.values() {
+        for (group_id, directories) in &groups.groups {
+            if reserved_ids.contains(group_id) {
+                continue;
+            }
             for (index, directory) in directories.iter().enumerate() {
                 let Some(identity) =
                     read_entity_identity(root, directory).map_err(|e| e.to_string())?
                 else {
                     continue;
                 };
+                if reserved_ids.contains(identity.entity_id()) {
+                    continue;
+                }
                 if identity_name(identity.value()) == query {
                     if index != 0 {
                         return Err(ReviewOwnerError::conflict_message(
@@ -1339,7 +1448,9 @@ pub fn prepare_review_promotion(
                     [("name", &format!("{name:?}"))],
                 ),
             ));
-        } else if let Some(directories) = groups.groups.get(&slug) {
+        } else if !reserved_ids.contains(&slug)
+            && let Some(directories) = groups.groups.get(&slug)
+        {
             // The id namespace already holds this promotion.  `entity_slug` is
             // the key the store's own identity map is keyed on, so an id match
             // is an identity match -- the same tier review eligibility already
@@ -1364,8 +1475,9 @@ pub fn prepare_review_promotion(
             };
             (owner.entity_id().to_owned(), owner.value().clone())
         } else {
-            // A slug kept from a deleted entity gives way to the next free id.
-            let id = new_entity_id(root, &slug)?;
+            // A slug kept from a deleted entity or already claimed in this batch
+            // gives way to the next free id.
+            let id = new_entity_id_excluding(root, &slug, reserved_ids)?;
             let mut new_identity = json!({"id":id,"name":name,"type":entity_type,"created_at":now});
             if !batch_principal_taken
                 && entity_type == "Person"
@@ -1412,9 +1524,12 @@ pub fn prepare_review_promotion(
             ));
         }
         relationship_dir = entity_id.clone();
-        adopt_folder =
+        adopt_folder = if reserved_ids.contains(&slug) {
+            None
+        } else {
             solstone_core_entity::facet_links::adoptable_name_folder(root, facet, &entity_id, name)
-                .map_err(|e| e.to_string())?;
+                .map_err(|e| e.to_string())?
+        };
         let actual =
             read_facet_entity_link(root, facet, &relationship_dir).map_err(|e| e.to_string())?;
         if actual.is_some() {
@@ -1565,7 +1680,8 @@ pub fn publish_review_attachment(
     // promotion and publishing it; hiding takes the lock held here.
     let hides = solstone_core_entity::hidden_names::facet_hidden_keys(root, &change.facet)
         .map_err(|e| ReviewOwnerError::failed(e.to_string()))?;
-    if hides.is_hidden(identity_name(identity.value()).as_str()) {
+    let entity_type = identity.value().get("type").and_then(Value::as_str);
+    if hides.is_hidden_typed(identity_name(identity.value()).as_str(), entity_type) {
         return Err(ReviewOwnerError::conflict_message(
             ReviewOwnerConflictKind::IdentityBlocked,
             solstone_core_cli_copy::MessageDetail::message(
@@ -1875,20 +1991,25 @@ fn identity_emails(identity: &Value) -> Vec<String> {
 /// Create an entity's link in the folder named by its id, bringing along the
 /// notes already written under the name's own folder. Returns the placed
 /// relationship folder name.
-fn place_link(
+fn place_link_with_adoption(
     journal_root: &Path,
     facet_dir: &str,
     entity_id: &str,
     name: &str,
     link: &Map<String, Value>,
+    allow_name_folder_adoption: bool,
 ) -> Result<String, FacetEntityWriteError> {
     let _trust = hold_facet_trust_lock(journal_root)?;
-    let name_folder = solstone_core_entity::facet_links::adoptable_name_folder(
-        journal_root,
-        facet_dir,
-        entity_id,
-        name,
-    )?;
+    let name_folder = if allow_name_folder_adoption {
+        solstone_core_entity::facet_links::adoptable_name_folder(
+            journal_root,
+            facet_dir,
+            entity_id,
+            name,
+        )?
+    } else {
+        None
+    };
     let (relationship_dir, _) = LinkDirs::for_facet(journal_root, facet_dir).place(
         entity_id,
         name_folder.as_deref(),

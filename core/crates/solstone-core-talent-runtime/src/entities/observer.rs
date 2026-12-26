@@ -112,12 +112,18 @@ fn relation_kind(value: Option<&Value>) -> Option<&'static str> {
 
 fn resolve_relation_target(
     candidates: &[solstone_core_entity_matching::EntityNameCandidate],
+    matcher: &solstone_core_entity_matching::NameMatcher,
     target_name: &str,
+    allow_polite: bool,
     current_entity_id: &str,
 ) -> Option<String> {
-    let matched =
-        solstone_core_entity_matching::find_matching_entity(target_name, candidates, 90.0)?;
-    let candidate = &candidates[matched.candidate_index];
+    let solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
+        candidate_index, ..
+    } = matcher.find_detailed_with_polite(target_name, 90.0, allow_polite)
+    else {
+        return None;
+    };
+    let candidate = &candidates[candidate_index];
     let id = candidate.id.as_deref()?;
     if id == current_entity_id {
         return None;
@@ -159,8 +165,14 @@ fn clean_relation(
     if kind == "other" && note.is_none() {
         return Ok((None, Some("refused")));
     }
-    let target_entity_id =
-        resolve_relation_target(context.candidates, target_name, context.entity_id);
+    let allow_polite = !matches!(kind, "works-at" | "uses" | "created");
+    let target_entity_id = resolve_relation_target(
+        context.candidates,
+        context.matcher,
+        target_name,
+        allow_polite,
+        context.entity_id,
+    );
     let status = target_entity_id.is_none().then_some("relation_unresolved");
     Ok((
         Some(
@@ -173,6 +185,7 @@ fn clean_relation(
 struct OperationContext<'a> {
     entity_id: &'a str,
     candidates: &'a [solstone_core_entity_matching::EntityNameCandidate],
+    matcher: &'a solstone_core_entity_matching::NameMatcher,
     shown_ids: &'a BTreeSet<u64>,
 }
 
@@ -864,7 +877,7 @@ pub fn prepare_publication(
             MessageDetail::message("journal.cli.talent.daily.validation.observer", [])
         })?;
 
-    let (attached_ids, candidates) = attached_entities(journal, facet)?;
+    let (attached_ids, candidates, matcher) = attached_entities(journal, facet)?;
     let combined = grouped_decisions(
         entries,
         served_ids,
@@ -885,6 +898,7 @@ pub fn prepare_publication(
             operations,
             shown_observation_ids,
             &candidates,
+            &matcher,
             &mut counts,
         )?;
         let relationship_dir =
@@ -997,6 +1011,7 @@ fn clean_decisions(
     operations: Vec<Value>,
     shown_observation_ids: &BTreeMap<String, BTreeSet<u64>>,
     candidates: &[solstone_core_entity_matching::EntityNameCandidate],
+    matcher: &solstone_core_entity_matching::NameMatcher,
     counts: &mut Counts,
 ) -> Result<Vec<Value>, String> {
     let mut clean = Vec::new();
@@ -1006,6 +1021,7 @@ fn clean_decisions(
     let context = OperationContext {
         entity_id,
         candidates,
+        matcher,
         shown_ids: entity_shown,
     };
 
@@ -1079,16 +1095,21 @@ pub(crate) fn retained_plan_matches(
         if batch.entity_id != id {
             return None;
         }
-        let candidates = if operations.iter().any(|op| !op["relation"].is_null()) {
-            attached_entities(journal, &batch.facet).ok()?.1
+        let (candidates, matcher) = if operations.iter().any(|op| !op["relation"].is_null()) {
+            let (_, candidates, matcher) = attached_entities(journal, &batch.facet).ok()?;
+            (candidates, matcher)
         } else {
-            Vec::new()
+            (
+                Vec::new(),
+                solstone_core_entity_matching::NameMatcher::new(&[]),
+            )
         };
         let clean = clean_decisions(
             &id,
             operations,
             &state.shown_observation_ids,
             &candidates,
+            &matcher,
             &mut counts,
         )
         .ok()?;
@@ -1129,16 +1150,13 @@ fn retained_batch_matches(
     (serialize_observation_rows(&expected) == batch.after).then_some(())
 }
 
-fn attached_entities(
-    journal: &Path,
-    facet: &str,
-) -> Result<
-    (
-        Vec<String>,
-        Vec<solstone_core_entity_matching::EntityNameCandidate>,
-    ),
-    String,
-> {
+type AttachedEntities = (
+    Vec<String>,
+    Vec<solstone_core_entity_matching::EntityNameCandidate>,
+    solstone_core_entity_matching::NameMatcher,
+);
+
+fn attached_entities(journal: &Path, facet: &str) -> Result<AttachedEntities, String> {
     let scoped = solstone_core_facets::list_scoped_facet_entities(journal, facet, true, true)
         .map_err(|e| e.to_string())?;
     // Name matching still sees every linked entity; only an attached, visible
@@ -1148,7 +1166,16 @@ fn attached_entities(
         .filter(|e| !e.detached && !e.blocked)
         .map(|e| e.entity_id.clone())
         .collect();
-    let candidates = scoped
+    let polite_meta: Vec<_> = scoped
+        .iter()
+        .map(|e| solstone_core_entity_matching::PoliteCandidateMeta {
+            is_person: solstone_core_entity::entity_type_is_person(
+                e.identity.get("type").and_then(Value::as_str),
+            ),
+            is_principal: e.identity.get("is_principal").and_then(Value::as_bool) == Some(true),
+        })
+        .collect();
+    let candidates: Vec<_> = scoped
         .into_iter()
         .map(|e| solstone_core_entity_matching::EntityNameCandidate {
             id: Some(e.entity_id),
@@ -1178,7 +1205,14 @@ fn attached_entities(
                 .collect(),
         })
         .collect();
-    Ok((attached_ids, candidates))
+    let guards =
+        solstone_core_entity::load_journal_polite_guards(journal).map_err(|e| e.to_string())?;
+    let matcher = solstone_core_entity_matching::NameMatcher::with_explicit_polite_guards(
+        &candidates,
+        &polite_meta,
+        guards,
+    );
+    Ok((attached_ids, candidates, matcher))
 }
 
 pub fn apply_result(
@@ -1229,7 +1263,7 @@ pub(crate) fn apply_result_cancellable(
                 [],
             ));
         };
-        let (attached_ids, candidates) = attached_entities(journal, facet)?;
+        let (attached_ids, candidates, matcher) = attached_entities(journal, facet)?;
 
         let mut served_entries = Vec::new();
         for entry in entries {
@@ -1272,6 +1306,7 @@ pub(crate) fn apply_result_cancellable(
             let operation_context = OperationContext {
                 entity_id,
                 candidates: &candidates,
+                matcher: &matcher,
                 shown_ids: entity_shown,
             };
             for operation in operations {
@@ -1901,5 +1936,144 @@ mod tests {
         assert_eq!(batches.len(), 1);
         assert_eq!(outcome["add"], 0);
         assert_eq!(outcome["refused"], 0);
+    }
+
+    #[test]
+    fn observer_blocks_polite_match_for_non_person_relations_and_cross_facet_title_conflicts() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(root, "home", "Home", "", "", "", None).unwrap();
+        solstone_core_facets::attach_or_reactivate_entity(
+            root, "work", "Person", "Ada", "Engineer",
+        )
+        .unwrap();
+        solstone_core_facets::attach_or_reactivate_entity(
+            root,
+            "work",
+            "Person",
+            "鈴木さん",
+            "Colleague",
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "yamada_bucho",
+            &serde_json::json!({"id":"yamada_bucho","name":"山田","aka":["山田部長"],"type":"Person"}),
+            None,
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "work",
+            "yamada_bucho",
+            "yamada_bucho",
+            &serde_json::Map::new(),
+        )
+        .unwrap();
+        // Conflicting colleague lives only in `home`, not in `work`.
+        solstone_core_entity::save_entity_identity(
+            root,
+            "yamada_kacho",
+            &serde_json::json!({"id":"yamada_kacho","name":"山田課長","type":"Person"}),
+            None,
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "home",
+            "yamada_kacho",
+            "yamada_kacho",
+            &serde_json::Map::new(),
+        )
+        .unwrap();
+
+        let (_, candidates, matcher) = attached_entities(root, "work").unwrap();
+        let shown = BTreeSet::new();
+        let ctx = OperationContext {
+            entity_id: "ada",
+            candidates: &candidates,
+            matcher: &matcher,
+            shown_ids: &shown,
+        };
+
+        // Non-Person relation kinds (`works-at`, `uses`, `created`) must NOT match
+        // saved Person("鈴木さん") via Layer A polite stripping.
+        for kind in ["works-at", "uses", "created"] {
+            let rel = serde_json::json!({"kind": kind, "target_name": "鈴木", "note": "org"});
+            let (cleaned, status) = clean_relation(Some(&rel), "add", &ctx).unwrap();
+            assert_eq!(status, Some("relation_unresolved"), "kind={kind}");
+            assert_eq!(
+                cleaned.unwrap()["target_entity_id"],
+                Value::Null,
+                "kind={kind} must not resolve onto Person(鈴木さん)"
+            );
+        }
+        // Person relation (`knows`) still matches Person("鈴木さん") cleanly.
+        let knows = serde_json::json!({"kind": "knows", "target_name": "鈴木", "note": "teammate"});
+        let (cleaned, status) = clean_relation(Some(&knows), "add", &ctx).unwrap();
+        assert_eq!(status, None);
+        assert!(
+            cleaned.unwrap()["target_entity_id"].as_str().is_some(),
+            "knows should resolve onto saved Person(鈴木さん)"
+        );
+
+        // Cross-facet conflicting title (山田部長 in work + 山田課長 in home) must
+        // refuse polite resolution of "山田さん" even on `knows`.
+        let conflict =
+            serde_json::json!({"kind": "knows", "target_name": "山田さん", "note": "ambiguous"});
+        let (cleaned, status) = clean_relation(Some(&conflict), "add", &ctx).unwrap();
+        assert_eq!(status, Some("relation_unresolved"));
+        assert_eq!(cleaned.unwrap()["target_entity_id"], Value::Null);
+
+        // Linked *blocked* colleague (`김민수 과장`) beside live linked principal
+        // (`김민수`) must NOT pollute `other_person_guard_bases`, so `김민수님`
+        // still resolves onto `kim_owner`.
+        solstone_core_entity::save_entity_identity(
+            root,
+            "kim_owner",
+            &serde_json::json!({"id":"kim_owner","name":"김민수","type":"Person","is_principal":true}),
+            None,
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "work",
+            "kim_owner",
+            "kim_owner",
+            &serde_json::Map::new(),
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "kim_blocked_mgr",
+            &serde_json::json!({"id":"kim_blocked_mgr","name":"김민수 과장","type":"Person","blocked":true}),
+            None,
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "work",
+            "kim_blocked_mgr",
+            "kim_blocked_mgr",
+            &serde_json::Map::new(),
+        )
+        .unwrap();
+        let (_, candidates2, matcher2) = attached_entities(root, "work").unwrap();
+        let ctx2 = OperationContext {
+            entity_id: "ada",
+            candidates: &candidates2,
+            matcher: &matcher2,
+            shown_ids: &shown,
+        };
+        let owner_rel =
+            serde_json::json!({"kind": "knows", "target_name": "김민수님", "note": "owner"});
+        let (cleaned, status) = clean_relation(Some(&owner_rel), "add", &ctx2).unwrap();
+        assert_eq!(status, None);
+        assert_eq!(
+            cleaned.unwrap()["target_entity_id"],
+            serde_json::json!("kim_owner"),
+            "linked blocked colleague must not break polite matching for live principal"
+        );
     }
 }

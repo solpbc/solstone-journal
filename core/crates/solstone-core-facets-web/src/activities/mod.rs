@@ -1103,31 +1103,91 @@ fn resolve_participation(
 ) -> Result<Vec<Value>, String> {
     // Python routes.py:_resolve_participation_entity_ids calls
     // load_entities(facet=facet, day=day), i.e. this facet day's detected rows.
-    let entities = read_detected_entities(root, facet, day)
+    let journal_entities =
+        solstone_core_entity::load_all_journal_entities(root).map_err(|error| error.to_string())?;
+    let principal_id = {
+        let principals: Vec<&str> = journal_entities
+            .iter()
+            .filter(|entity| {
+                entity.is_principal() && solstone_core_entity::is_admissible_person(entity)
+            })
+            .map(|entity| entity.id.as_str())
+            .collect();
+        (principals.len() == 1).then(|| principals[0].to_owned())
+    };
+    let owner_names = solstone_core_entity::journal_identity_names(root);
+    let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
+        &journal_entities,
+        owner_names.iter().map(String::as_str),
+    );
+    let (entities, polite_meta): (Vec<_>, Vec<_>) = read_detected_entities(root, facet, day)
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter_map(|entity| entity.as_object().cloned())
-        .map(|entity| EntityResolutionEntity {
-            id: entity.get("id").and_then(Value::as_str).map(str::to_owned),
-            name: entity
+        .map(|entity| {
+            let is_person = solstone_core_entity::entity_type_is_person(
+                entity.get("type").and_then(Value::as_str),
+            );
+            let id = entity.get("id").and_then(Value::as_str).map(str::to_owned);
+            let name = entity
                 .get("name")
                 .and_then(Value::as_str)
                 .unwrap_or_default()
-                .to_owned(),
-            aka: string_values(&entity, "aka"),
-            emails: string_values(&entity, "emails"),
-            blocked: entity
-                .get("blocked")
-                .is_some_and(solstone_core_facets::activity_value_truthy),
+                .to_owned();
+            let is_principal = (principal_id.is_some() && id.as_deref() == principal_id.as_deref())
+                || (is_person && polite_guards.matches_unshadowed_principal(&name));
+            let res = EntityResolutionEntity {
+                id,
+                name,
+                aka: string_values(&entity, "aka"),
+                emails: string_values(&entity, "emails"),
+                blocked: entity
+                    .get("blocked")
+                    .is_some_and(solstone_core_facets::activity_value_truthy),
+            };
+            let meta = solstone_core_entity::PoliteCandidateMeta {
+                is_person,
+                is_principal,
+            };
+            (res, meta)
         })
-        .collect::<Vec<_>>();
-    raw.and_then(Value::as_array).cloned().unwrap_or_default().into_iter().map(|entry| {
-        let mut entry = entry.as_object().cloned().unwrap_or_default();
-        let query = string(&entry, "name");
-        let entity_id = solstone_core_entity::resolve_activity_name(root, &query, &entities, facet, json!({"lane":"apps.activities.create","facet":facet,"day":day,"record_id":record_id,"field":"participation.name"}), 90.0).map_err(|error| error.to_string())?.map_or(Value::Null, Value::String);
-        entry.insert("entity_id".to_owned(), entity_id);
-        Ok(Value::Object(entry))
-    }).collect::<Result<Vec<_>, String>>()
+        .unzip();
+    // Raw day detections are unpromoted mentions (and may include polite forms
+    // of the owner, e.g. `"田中さん"` with slug `"tian_zhong_san"`): feed only
+    // `conflicting_titles` so they never poison `other_person_guard_bases`.
+    for (entity, meta) in entities.iter().zip(polite_meta.iter()) {
+        if !meta.is_person || entity.name.is_empty() {
+            continue;
+        }
+        let forms =
+            std::iter::once(entity.name.as_str()).chain(entity.aka.iter().map(String::as_str));
+        polite_guards.record_blocked_person_forms(forms);
+    }
+    raw.and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|entry| {
+            let mut entry = entry.as_object().cloned().unwrap_or_default();
+            let query = string(&entry, "name");
+            let entity_id = solstone_core_entity::activity_name_with_polite_meta(
+                root,
+                &query,
+                &entities,
+                &polite_meta,
+                Some(&polite_guards),
+                true,
+                facet,
+                json!({"lane":"apps.activities.create","facet":facet,"day":day,"record_id":record_id,"field":"participation.name"}),
+                90.0,
+            )
+            .map_err(|error| error.to_string())?
+            .entity_id
+            .map_or(Value::Null, Value::String);
+            entry.insert("entity_id".to_owned(), entity_id);
+            Ok(Value::Object(entry))
+        })
+        .collect::<Result<Vec<_>, String>>()
 }
 
 fn payload(mut record: ActivityRecord) -> Value {
@@ -4892,5 +4952,38 @@ mod tests {
         .await;
         assert_eq!(st, StatusCode::OK);
         assert_eq!(dst_body["media"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn resolve_participation_owner_day_detection_does_not_poison_polite_guards() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "tian_zhong",
+            &json!({"id":"tian_zhong","name":"田中","type":"Person","is_principal":true}),
+            None,
+        )
+        .unwrap();
+        std::fs::create_dir_all(root.join("facets/work/entities")).unwrap();
+        // Raw day detection uses slug id `"tian_zhong_san"` != saved `"tian_zhong"`.
+        std::fs::write(
+            root.join("facets/work/entities/20261226.jsonl"),
+            format!(
+                "{}\n",
+                json!({"id":"tian_zhong_san","name":"田中さん","type":"Person"})
+            ),
+        )
+        .unwrap();
+
+        let raw = json!([{"name": "田中", "role": "participant"}]);
+        let resolved =
+            resolve_participation(root, "work", "20261226", "rec_1", Some(&raw)).unwrap();
+        assert_eq!(
+            resolved[0]["entity_id"],
+            json!("tian_zhong_san"),
+            "day detection of owner's polite mention must not poison other_person_guard_bases"
+        );
     }
 }

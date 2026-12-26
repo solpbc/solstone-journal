@@ -25,7 +25,7 @@ use solstone_core_convey_http::refusal::MergeRepairRequired;
 use solstone_core_convey_http::window_catalog::{response_locale, strings, text};
 use solstone_core_entity::{ChosenEntity, EntityLifecycleError};
 use solstone_core_entity_matching::{
-    EntityNameCandidate, EntityNameMatchOutcome, find_matching_entity_detailed, name_filter_key,
+    EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, PoliteCandidateMeta, name_filter_key,
 };
 use solstone_core_indexer::entity_search::json_truthy;
 use solstone_core_indexer_query::{
@@ -671,14 +671,31 @@ fn find_journal_principal_dir(
     solstone_core_entity::journal_principal_entry(journal_root)
 }
 
+fn identity_polite_meta(identity: &Value) -> PoliteCandidateMeta {
+    PoliteCandidateMeta {
+        is_person: solstone_core_entity::entity_type_is_person(
+            identity.get("type").and_then(Value::as_str),
+        ),
+        is_principal: solstone_core_entity::identity_is_principal(identity),
+    }
+}
+
 fn journal_resolution_slice(
     entities: &[IndexPlateEntity],
-) -> Vec<solstone_core_entity::EntityResolutionEntity> {
+) -> (
+    Vec<solstone_core_entity::EntityResolutionEntity>,
+    Vec<PoliteCandidateMeta>,
+) {
     entities
         .iter()
         .filter(|entity| !entity.resolution.blocked)
-        .map(|entity| entity.resolution.clone())
-        .collect()
+        .map(|entity| {
+            (
+                entity.resolution.clone(),
+                identity_polite_meta(&entity.identity),
+            )
+        })
+        .unzip()
 }
 
 fn index_plate_entity_as_facet(entity: &IndexPlateEntity) -> FacetResolutionEntity {
@@ -828,10 +845,17 @@ async fn resolve_facet_entity_route(
             .iter()
             .map(|entity| entity.resolution.clone())
             .collect();
-        let resolution = solstone_core_entity::record_entity_resolution(
+        let polite_meta: Vec<_> = entities
+            .iter()
+            .map(|entity| identity_polite_meta(&entity.identity))
+            .collect();
+        let resolution = solstone_core_entity::record_entity_resolution_with_polite_meta(
             &primary_root,
             &primary_name,
             &resolution_entities,
+            &polite_meta,
+            None,
+            true,
             json!({"kind":"facet","facet":primary_facet}),
             Value::Null,
             RESOLUTION_FUZZY_THRESHOLD,
@@ -872,10 +896,17 @@ async fn resolve_facet_entity_route(
                     .iter()
                     .map(|entity| entity.resolution.clone())
                     .collect();
-                let resolution = solstone_core_entity::record_entity_resolution(
+                let polite_meta: Vec<_> = entities
+                    .iter()
+                    .map(|entity| identity_polite_meta(&entity.identity))
+                    .collect();
+                let resolution = solstone_core_entity::record_entity_resolution_with_polite_meta(
                     &blocked_root,
                     &blocked_name_query,
                     &resolution_entities,
+                    &polite_meta,
+                    None,
+                    true,
                     json!({"kind":"facet","facet":blocked_facet}),
                     Value::Null,
                     RESOLUTION_FUZZY_THRESHOLD,
@@ -1007,23 +1038,33 @@ async fn detect_entity_route(
     let primary_facet = facet_name.clone();
     let primary_day = day.clone();
     let primary_query = entity_query.clone();
+    let query_is_person = entity_type.eq_ignore_ascii_case("Person");
     let primary = match solstone_core_serving::seam::run_blocking(move || {
         let entities = load_facet_resolution_entities(&primary_root, &primary_facet, false)?;
         let resolution_entities: Vec<_> = entities
             .iter()
             .map(|entity| entity.resolution.clone())
             .collect();
-        let resolution = solstone_core_entity::record_entity_resolution(
+        let origin = json!({
+            "lane":"apps.entities.detect",
+            "facet":primary_facet,
+            "day":primary_day,
+            "field":"entity",
+        });
+        let scope = json!({"kind":"facet","facet":primary_facet});
+        let polite_meta: Vec<_> = entities
+            .iter()
+            .map(|entity| identity_polite_meta(&entity.identity))
+            .collect();
+        let resolution = solstone_core_entity::record_entity_resolution_with_polite_meta(
             &primary_root,
             &primary_query,
             &resolution_entities,
-            json!({"kind":"facet","facet":primary_facet}),
-            json!({
-                "lane":"apps.entities.detect",
-                "facet":primary_facet,
-                "day":primary_day,
-                "field":"entity",
-            }),
+            &polite_meta,
+            None,
+            query_is_person,
+            scope,
+            origin,
             RESOLUTION_FUZZY_THRESHOLD,
             false,
         )
@@ -1059,11 +1100,19 @@ async fn detect_entity_route(
                 .iter()
                 .map(|entity| entity.resolution.clone())
                 .collect();
-            let resolution = solstone_core_entity::record_entity_resolution(
+            let scope = json!({"kind":"facet","facet":blocked_facet});
+            let polite_meta: Vec<_> = entities
+                .iter()
+                .map(|entity| identity_polite_meta(&entity.identity))
+                .collect();
+            let resolution = solstone_core_entity::record_entity_resolution_with_polite_meta(
                 &blocked_root,
                 &blocked_query,
                 &resolution_entities,
-                json!({"kind":"facet","facet":blocked_facet}),
+                &polite_meta,
+                None,
+                query_is_person,
+                scope,
                 Value::Null,
                 RESOLUTION_FUZZY_THRESHOLD,
                 true,
@@ -1293,7 +1342,8 @@ fn mark_hidden_rows(
             .and_then(serde_json::Value::as_str)
             .unwrap_or_default()
             .to_owned();
-        let hidden_by = match keys.hidden_by(&name) {
+        let entity_type = row.get("type").and_then(serde_json::Value::as_str);
+        let hidden_by = match keys.hidden_by_typed(&name, entity_type) {
             Some(HiddenBy::Owner) => json!({"kind": "owner"}),
             Some(HiddenBy::Entity(entity)) => {
                 json!({"kind": "entity", "id": entity.id, "name": entity.name})
@@ -7853,10 +7903,17 @@ fn resolve_index_plate_target(
             .iter()
             .map(|entity| entity.resolution.clone())
             .collect();
-        let resolution = solstone_core_entity::record_entity_resolution(
+        let polite_meta: Vec<_> = entities
+            .iter()
+            .map(|entity| identity_polite_meta(&entity.identity))
+            .collect();
+        let resolution = solstone_core_entity::record_entity_resolution_with_polite_meta(
             journal_root,
             query,
             &resolution_entities,
+            &polite_meta,
+            None,
+            true,
             json!({"kind":"facet","facet":facet_name}),
             Value::Null,
             RESOLUTION_FUZZY_THRESHOLD,
@@ -7867,11 +7924,14 @@ fn resolve_index_plate_target(
             entity.entity_dir.clone()
         });
     }
-    let resolution_entities = journal_resolution_slice(journal_entities);
-    let resolution = solstone_core_entity::record_entity_resolution(
+    let (resolution_entities, polite_meta) = journal_resolution_slice(journal_entities);
+    let resolution = solstone_core_entity::record_entity_resolution_with_polite_meta(
         journal_root,
         query,
         &resolution_entities,
+        &polite_meta,
+        None,
+        true,
         json!({"kind":"journal"}),
         Value::Null,
         RESOLUTION_FUZZY_THRESHOLD,
@@ -8352,13 +8412,15 @@ fn entity_search_records_for_request(records: &[Value], params: &EntitySearchPar
         .collect()
 }
 
-fn entity_name_candidates(records: &[Value]) -> Vec<EntityNameCandidate> {
+fn entity_name_candidates(
+    records: &[Value],
+) -> (Vec<EntityNameCandidate>, Vec<PoliteCandidateMeta>) {
     records
         .iter()
         .filter_map(|record| {
             let id = entity_record_id(record)?.to_owned();
             let name = record.get("name").and_then(Value::as_str)?.to_owned();
-            Some(EntityNameCandidate {
+            let candidate = EntityNameCandidate {
                 id: Some(id),
                 name,
                 aka: record
@@ -8373,13 +8435,21 @@ fn entity_name_candidates(records: &[Value]) -> Vec<EntityNameCandidate> {
                     })
                     .unwrap_or_default(),
                 emails: Vec::new(),
-            })
+            };
+            let meta = identity_polite_meta(record);
+            Some((candidate, meta))
         })
-        .collect()
+        .unzip()
 }
 
-fn resolve_detected_entity_name(name: &str, candidates: &[EntityNameCandidate]) -> Option<String> {
-    match find_matching_entity_detailed(name, candidates, RESOLUTION_FUZZY_THRESHOLD) {
+fn resolve_detected_entity_name(
+    name: &str,
+    entity_type: &str,
+    candidates: &[EntityNameCandidate],
+    matcher: &NameMatcher,
+) -> Option<String> {
+    let allow_polite = entity_type.is_empty() || entity_type.eq_ignore_ascii_case("Person");
+    match matcher.find_detailed_with_polite(name, RESOLUTION_FUZZY_THRESHOLD, allow_polite) {
         EntityNameMatchOutcome::Matched {
             candidate_index, ..
         } => candidates.get(candidate_index)?.id.clone(),
@@ -8392,13 +8462,16 @@ fn entity_ids_detected_since(
     since: &str,
     facet: Option<&str>,
     candidates: &[EntityNameCandidate],
+    matcher: &NameMatcher,
 ) -> Result<HashSet<String>, EntitySearchFailure> {
-    solstone_core_facets::iter_detected_entity_names_since_strict(root, since, facet)
+    solstone_core_facets::iter_detected_entity_names_and_types_since_strict(root, since, facet)
         .map_err(|_| EntitySearchFailure::ActivityUnavailable)
         .map(|detections| {
             detections
                 .into_iter()
-                .filter_map(|(name, _, _)| resolve_detected_entity_name(&name, candidates))
+                .filter_map(|(name, entity_type, _, _)| {
+                    resolve_detected_entity_name(&name, &entity_type, candidates, matcher)
+                })
                 .collect()
         })
 }
@@ -8410,8 +8483,9 @@ fn is_entity_search_day(value: &str) -> bool {
 fn detected_hit_entity_id(
     root: &Path,
     hit: &SearchHit,
-    names_by_day: &mut HashMap<(String, String), Vec<String>>,
+    names_by_day: &mut HashMap<(String, String), Vec<(String, String)>>,
     candidates: &[EntityNameCandidate],
+    matcher: &NameMatcher,
 ) -> Result<Option<String>, EntitySearchFailure> {
     let facet = &hit.metadata.facet;
     let day = &hit.metadata.day;
@@ -8427,15 +8501,21 @@ fn detected_hit_entity_id(
     }
     let key = (facet.clone(), day.clone());
     if !names_by_day.contains_key(&key) {
-        let names = solstone_core_facets::read_detected_entity_names_strict(root, facet, day)
-            .map_err(|_| EntitySearchFailure::ActivityUnavailable)?;
+        let names =
+            solstone_core_facets::read_detected_entity_names_and_types_strict(root, facet, day)
+                .map_err(|_| EntitySearchFailure::ActivityUnavailable)?;
         names_by_day.insert(key.clone(), names);
     }
-    let name = names_by_day
+    let (name, entity_type) = names_by_day
         .get(&key)
         .and_then(|names| names.get(index))
         .ok_or(EntitySearchFailure::IndexStale)?;
-    Ok(resolve_detected_entity_name(name, candidates))
+    Ok(resolve_detected_entity_name(
+        name,
+        entity_type,
+        candidates,
+        matcher,
+    ))
 }
 
 fn entity_search_item(record: &Value) -> Value {
@@ -8479,10 +8559,21 @@ pub(crate) fn entity_search_work_at(
         coverage(root, QueryBoundary::Owner).map_err(entity_search_index_access_failure)?;
     entity_search_degradation_failure(coverage_response.degraded.as_ref())?;
 
-    let eligible = eligible_entity_records(
-        root,
-        assemble_journal_entity_records(root).map_err(|_| EntitySearchFailure::IndexStale)?,
-    )?;
+    let assembled =
+        assemble_journal_entity_records(root).map_err(|_| EntitySearchFailure::IndexStale)?;
+    let owner_names = solstone_core_entity::journal_identity_names(root);
+    let assembled_entities: Vec<solstone_core_entity::JournalEntity> = assembled
+        .iter()
+        .map(|record| solstone_core_entity::JournalEntity {
+            id: entity_record_id(record).unwrap_or_default().to_owned(),
+            value: record.clone(),
+        })
+        .collect();
+    let journal_guards = solstone_core_entity::polite_guards_from_entities(
+        &assembled_entities,
+        owner_names.iter().map(String::as_str),
+    );
+    let eligible = eligible_entity_records(root, assembled)?;
     let eligible_ids: BTreeSet<_> = eligible
         .iter()
         .filter_map(entity_record_id)
@@ -8494,7 +8585,9 @@ pub(crate) fn entity_search_work_at(
         return Err(EntitySearchFailure::IndexStale);
     }
 
-    let candidates = entity_name_candidates(&eligible);
+    let (candidates, polite_meta) = entity_name_candidates(&eligible);
+    let candidate_matcher =
+        NameMatcher::with_explicit_polite_guards(&candidates, &polite_meta, journal_guards);
     let requested_records = entity_search_records_for_request(&eligible, params);
     let requested_by_id: HashMap<_, _> = requested_records
         .into_iter()
@@ -8532,7 +8625,15 @@ pub(crate) fn entity_search_work_at(
     let since_ids = params
         .since
         .as_deref()
-        .map(|since| entity_ids_detected_since(root, since, params.facet.as_deref(), &candidates))
+        .map(|since| {
+            entity_ids_detected_since(
+                root,
+                since,
+                params.facet.as_deref(),
+                &candidates,
+                &candidate_matcher,
+            )
+        })
         .transpose()?;
 
     let mut records = if params.query.is_some() {
@@ -8561,8 +8662,13 @@ pub(crate) fn entity_search_work_at(
                     .map(str::to_owned)
                     .ok_or(EntitySearchFailure::IndexStale)?
             } else {
-                let Some(entity_id) =
-                    detected_hit_entity_id(root, &hit, &mut names_by_day, &candidates)?
+                let Some(entity_id) = detected_hit_entity_id(
+                    root,
+                    &hit,
+                    &mut names_by_day,
+                    &candidates,
+                    &candidate_matcher,
+                )?
                 else {
                     continue;
                 };

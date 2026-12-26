@@ -257,9 +257,23 @@ impl EntityCatalog {
     }
 
     #[must_use]
+    pub(crate) fn is_hidden_name_typed(&self, name: &str, entity_type: Option<&str>) -> bool {
+        self.hidden_keys
+            .iter()
+            .any(|keys| keys.is_hidden_typed(name, entity_type))
+    }
+
+    #[must_use]
+    pub(crate) fn is_hidden_name_without_polite(&self, name: &str) -> bool {
+        self.hidden_keys
+            .iter()
+            .any(|keys| keys.is_hidden_without_polite(name))
+    }
+
+    #[must_use]
     pub(crate) fn is_hidden_entity(&self, id: &str, folder: &str) -> bool {
         self.hidden_keys.iter().any(|keys| {
-            keys.is_hidden(id)
+            keys.is_hidden_without_polite(id)
                 || keys
                     .entities()
                     .iter()
@@ -715,9 +729,12 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
         let is_work_only_person = rec.etype == "Person"
             && !rec.has_personal_attach
             && WORK_ONLY_PERSON_RE.is_match(&rec.combined_desc);
-        let is_hidden_in_facet = catalog.is_hidden_name(&rec.name)
+        let is_hidden_in_facet = catalog.is_hidden_name_typed(&rec.name, Some(&rec.etype))
             || catalog.is_hidden_entity(&rec.id, &rec.folder)
-            || rec.akas.iter().any(|aka| catalog.is_hidden_name(aka));
+            || rec
+                .akas
+                .iter()
+                .any(|aka| catalog.is_hidden_name_typed(aka, Some(&rec.etype)));
 
         if rec.is_blocked || is_hidden_in_facet || is_media || is_work_org || is_work_only_person {
             catalog.blocked_entities.insert(rec.canon);

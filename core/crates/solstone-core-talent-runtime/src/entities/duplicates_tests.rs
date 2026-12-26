@@ -347,10 +347,10 @@ fn discovery_compares_only_names_that_share_a_word() {
         json!({"type": "Project"}),
     );
 
-    let (saved, complete) = saved_entities(root).unwrap();
+    let (saved, conflicting_titles, complete) = saved_entities(root).unwrap();
     assert!(complete);
     assert_eq!(saved.len(), 302);
-    let (pairs, compared) = find_pairs(&saved);
+    let (pairs, compared) = find_pairs(&saved, &conflicting_titles);
     let pairs = pairs
         .iter()
         .map(|((left, right), (basis, _))| {
@@ -448,7 +448,7 @@ fn person_forms_with_incomplete_links_keep_existing_email_suggestions() {
             json!({"emails":["shared@example.com"]}),
         );
     }
-    assert!(!saved_entities(root).unwrap().1);
+    assert!(!saved_entities(root).unwrap().2);
     assert_eq!(record_duplicate_candidates(root, DAY).unwrap().recorded, 1);
     assert_eq!(rows(root)[0]["evidence"]["basis"], SAME_EMAIL);
 }
@@ -603,4 +603,257 @@ fn duplicate_discovery_carries_refusals_across_merges_with_bounded_history_reads
     // never proportional to the 8 pairs.
     assert!((1..=2).contains(&counters::visible_history_read_count("target")));
     assert!((1..=6).contains(&counters::entities_dir_listing_count()));
+}
+
+#[test]
+fn honorific_and_title_person_variants_suggest_bare_target_without_wrong_merges() {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+
+    // Positive: Japanese and Korean polite + title variants (within facet and cross-facet).
+    save(root, "sato", "佐藤", &["work"], json!({}));
+    save(root, "sato_san", "佐藤さん", &["work"], json!({}));
+    save(root, "sato_bucho", "佐藤部長", &["home"], json!({}));
+    save(root, "kim_sy", "김서연", &["work"], json!({}));
+    save(root, "kim_sy_nim", "김서연님", &["home"], json!({}));
+    save(
+        root,
+        "kim_sy_gwajang",
+        "김서연 과장님",
+        &["work"],
+        json!({}),
+    );
+
+    // Negative: conflicting titles directly.
+    save(root, "suzuki_bucho", "鈴木部長", &["work"], json!({}));
+    save(root, "suzuki_kacho", "鈴木課長", &["work"], json!({}));
+
+    // Negative: post-merge { name, aka: [title] } vs conflicting title.
+    save(
+        root,
+        "tanaka",
+        "田中",
+        &["work"],
+        json!({"aka": ["田中部長"]}),
+    );
+    save(root, "tanaka_kacho", "田中課長", &["work"], json!({}));
+
+    // Negative: post-merge { name, aka: [title A] } vs { polite, aka: [title B] } across facets.
+    save(
+        root,
+        "watanabe",
+        "渡辺",
+        &["home"],
+        json!({"aka": ["渡辺部長"]}),
+    );
+    save(
+        root,
+        "watanabe_san",
+        "渡辺さん",
+        &["work"],
+        json!({"aka": ["渡辺課長"]}),
+    );
+    save(
+        root,
+        "park_sy",
+        "박서연",
+        &["home"],
+        json!({"aka": ["박서연 과장님"]}),
+    );
+    save(
+        root,
+        "park_sy_nim",
+        "박서연 님",
+        &["work"],
+        json!({"aka": ["박서연 팀장님"]}),
+    );
+
+    // Negative: cross-facet conflicting-title triangle.
+    save(root, "takahashi", "高橋", &["home"], json!({}));
+    save(root, "takahashi_bucho", "高橋部長", &["work"], json!({}));
+    save(root, "takahashi_kacho", "高橋課長", &["work"], json!({}));
+
+    // Negative: multi-word identical names carrying conflicting role-title aliases.
+    save(
+        root,
+        "tanaka_taro_bucho",
+        "田中 太郎",
+        &["work"],
+        json!({"aka": ["田中 太郎部長"]}),
+    );
+    save(
+        root,
+        "tanaka_taro_kacho",
+        "田中 太郎",
+        &["home"],
+        json!({"aka": ["田中 太郎課長"]}),
+    );
+
+    // Negative: single-word Western twins stay unpaired.
+    save(root, "ada", "Ada", &["work"], json!({}));
+    save(root, "ada_2", "Ada", &["work"], json!({}));
+
+    // Negative: cross-facet non-Person polite pairs must never match in find_pairs.
+    save(
+        root,
+        "samsung_co",
+        "삼성전자",
+        &["home"],
+        json!({"type": "Company"}),
+    );
+    save(
+        root,
+        "samsung_co_nim",
+        "삼성전자님",
+        &["work"],
+        json!({"type": "Company"}),
+    );
+    save(
+        root,
+        "alice_co",
+        "Alice",
+        &["home"],
+        json!({"type": "Company"}),
+    );
+    save(
+        root,
+        "alice_co_san",
+        "Aliceさん",
+        &["work"],
+        json!({"type": "Company"}),
+    );
+    save(
+        root,
+        "seoul_place",
+        "서울",
+        &["home"],
+        json!({"type": "Place"}),
+    );
+    save(
+        root,
+        "seoul_place_nim",
+        "서울 님",
+        &["work"],
+        json!({"type": "Place"}),
+    );
+
+    // Negative: department-qualified conflicting role-title aliases (both polite
+    // variants and identical-name twins) must veto duplicate suggestions.
+    save(
+        root,
+        "yamada_dept_a",
+        "山田",
+        &["home"],
+        json!({"aka": ["山田営業部長"]}),
+    );
+    save(
+        root,
+        "yamada_dept_b",
+        "山田さん",
+        &["work"],
+        json!({"aka": ["山田営業課長"]}),
+    );
+    save(
+        root,
+        "minsu_dept_a",
+        "김민수",
+        &["home"],
+        json!({"aka": ["김민수 영업팀장님"]}),
+    );
+    save(
+        root,
+        "minsu_dept_b",
+        "김민수님",
+        &["work"],
+        json!({"aka": ["김민수 영업부장님"]}),
+    );
+    save(
+        root,
+        "minsu_twin_a",
+        "이민수",
+        &["home"],
+        json!({"aka": ["이민수 영업팀장님"]}),
+    );
+    save(
+        root,
+        "minsu_twin_b",
+        "이민수",
+        &["work"],
+        json!({"aka": ["이민수 개발부장님"]}),
+    );
+
+    // Negative: Company vs titled CEO, Tool vs bare Korean title, romanization/given-name traps.
+    save(
+        root,
+        "toyota",
+        "トヨタ",
+        &["work"],
+        json!({"type": "Company"}),
+    );
+    save(root, "toyota_ceo", "トヨタ社長", &["work"], json!({}));
+    save(root, "macbook", "맥북", &["work"], json!({"type": "Tool"}));
+    save(
+        root,
+        "macbook_pro",
+        "맥북 프로",
+        &["home"],
+        json!({"type": "Tool"}),
+    );
+    save(root, "sugimoto_san", "杉本さん", &["work"], json!({}));
+    save(root, "yamamoto", "山本", &["work"], json!({}));
+    save(root, "yuna_nim", "김유나님", &["work"], json!({}));
+    save(root, "yoona", "김윤아", &["work"], json!({}));
+    save(root, "tanaka_taro", "田中太郎", &["work"], json!({}));
+    save(root, "tanaka_hanako", "田中花子", &["work"], json!({}));
+
+    // Negative: blocked titled Person + untyped legacy conflicting-title Person
+    // must populate ConflictingTitleIndex and suppress live polite suggestions.
+    save(
+        root,
+        "nakamura_blocked_bucho",
+        "中村",
+        &["work"],
+        json!({"aka": ["中村部長"], "blocked": true}),
+    );
+    save(
+        root,
+        "nakamura_legacy_kacho",
+        "中村課長",
+        &["work"],
+        json!({"type": ""}),
+    );
+    save(root, "nakamura_live", "中村", &["home"], json!({}));
+    save(root, "nakamura_san", "中村さん", &["work"], json!({}));
+
+    // Legacy untyped ("") cross-facet polite pair (4+ char base entering
+    // `find_pairs`'s `NAME_WORD_KEY = 4` bucket) must still prefer the bare name as target.
+    save(
+        root,
+        "hasegawa_legacy",
+        "長谷川健太郎",
+        &["work"],
+        json!({"type": ""}),
+    );
+    save(
+        root,
+        "hasegawa_legacy_san",
+        "長谷川健太郎さん",
+        &["home"],
+        json!({"type": ""}),
+    );
+
+    let report = record_duplicate_candidates(root, DAY).unwrap();
+    assert_eq!(
+        suggested(root),
+        BTreeSet::from([
+            "work:sato_san>sato:name-variant".to_owned(),
+            "home:sato_bucho>sato:name-variant".to_owned(),
+            "home:sato_bucho>sato_san:name-variant".to_owned(),
+            "home:kim_sy_nim>kim_sy:name-variant".to_owned(),
+            "work:kim_sy_gwajang>kim_sy:name-variant".to_owned(),
+            "work:kim_sy_gwajang>kim_sy_nim:name-variant".to_owned(),
+            "home:hasegawa_legacy_san>hasegawa_legacy:name-variant".to_owned(),
+        ])
+    );
+    assert_eq!(report.recorded, 7);
 }

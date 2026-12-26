@@ -344,6 +344,26 @@ fn assemble_suggest_context_in(
         )
         .collect::<Vec<_>>();
 
+    let meta = scoped
+        .iter()
+        .map(
+            |entity| solstone_core_entity_matching::PoliteCandidateMeta {
+                is_person: solstone_core_entity::entity_type_is_person(
+                    entity.identity.get("type").and_then(Value::as_str),
+                ),
+                is_principal: entity.identity.get("is_principal").and_then(Value::as_bool)
+                    == Some(true),
+            },
+        )
+        .collect::<Vec<_>>();
+    let polite_guards =
+        solstone_core_entity::load_journal_polite_guards(journal).map_err(|e| e.to_string())?;
+    let matcher = solstone_core_entity_matching::NameMatcher::with_explicit_polite_guards(
+        &candidates,
+        &meta,
+        polite_guards,
+    );
+
     let mut active =
         BTreeMap::<String, (solstone_core_facets::ScopedFacetEntity, Vec<Value>)>::new();
     for row in detected {
@@ -351,10 +371,16 @@ fn assemble_suggest_context_in(
         if name.is_empty() {
             continue;
         }
-        if let Some(found) =
-            solstone_core_entity_matching::find_matching_entity(name, &candidates, 90.0)
+        let row_is_person = row
+            .get("type")
+            .and_then(Value::as_str)
+            .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
+        if let solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
+            candidate_index,
+            ..
+        } = matcher.find_detailed_with_polite(name, 90.0, row_is_person)
         {
-            let entity = scoped[found.candidate_index].clone();
+            let entity = scoped[candidate_index].clone();
             active
                 .entry(entity.entity_id.clone())
                 .or_insert_with(|| (entity, Vec::new()))
@@ -940,5 +966,62 @@ mod tests {
         assert_eq!(parsed_json["facet"], "work");
         assert_eq!(parsed_json["day"], "20240512");
         assert_eq!(parsed_json["entities"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn suggest_context_linked_blocked_colleague_does_not_shadow_live_principal_polite_match() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "kim_owner",
+            &serde_json::json!({"id":"kim_owner","name":"김민수","type":"Person","is_principal":true}),
+            None,
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "work",
+            "kim_owner",
+            "kim_owner",
+            &serde_json::Map::new(),
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root,
+            "kim_blocked_mgr",
+            &serde_json::json!({"id":"kim_blocked_mgr","name":"김민수 과장","type":"Person","blocked":true}),
+            None,
+        )
+        .unwrap();
+        solstone_core_facets::save_facet_entity_link(
+            root,
+            "work",
+            "kim_blocked_mgr",
+            "kim_blocked_mgr",
+            &serde_json::Map::new(),
+        )
+        .unwrap();
+        std::fs::create_dir_all(root.join("facets/work/entities")).unwrap();
+        std::fs::write(
+            root.join("facets/work/entities/20260910.jsonl"),
+            serde_json::json!({
+                "name": "김민수님",
+                "type": "Person",
+                "description": "reviewed the budget",
+                "segments": ["mic/100000_0"]
+            })
+            .to_string()
+                + "\n",
+        )
+        .unwrap();
+
+        let assembled = assemble_suggest_context_in("en", root, "work", "20260910").unwrap();
+        assert!(
+            assembled.served_ids.contains("kim_owner"),
+            "linked blocked colleague must not break polite matching for live principal in suggest: {:?}",
+            assembled.served_ids
+        );
     }
 }

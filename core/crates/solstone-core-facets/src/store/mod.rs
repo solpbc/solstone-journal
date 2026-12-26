@@ -98,9 +98,10 @@ pub use detected_entities::{
     update_detected_entity, upsert_detection_segment,
 };
 pub use detected_entity_activity::{
-    DetectedLinkRef, DetectedRecent, iter_detected_entity_names_since,
-    iter_detected_entity_names_since_strict, load_detected_entities_recent,
-    load_detected_entities_recent_at, load_detected_link_days, read_detected_entity_names_strict,
+    DetectedLinkRef, DetectedRecent, iter_detected_entity_names_and_types_since_strict,
+    iter_detected_entity_names_since, iter_detected_entity_names_since_strict,
+    load_detected_entities_recent, load_detected_entities_recent_at, load_detected_link_days,
+    read_detected_entity_names_and_types_strict, read_detected_entity_names_strict,
 };
 #[cfg(all(test, feature = "full-tests"))]
 pub(crate) use detected_entity_activity::{cutoff_day, exclusion_tier};
@@ -125,13 +126,14 @@ pub use facet_entities::{
     FacetEntityAttachResult, FacetEntityCreateOutcome, FacetEntityEnsureOutcome,
     PreparedReviewAttachment, PreparedReviewPromotion, ScopedFacetEntity, add_entity_aka,
     attach_chosen_entity, attach_or_reactivate_entity, attach_or_reactivate_entity_for_owner,
-    create_facet_entity_if_absent, create_or_attach_facet_entity, detach_facet_entity,
-    list_scoped_facet_entities, list_scoped_facet_entities_tolerant,
-    list_scoped_facet_entities_tolerant_with_identities,
+    attach_or_reactivate_entity_with_reserved_ids, create_facet_entity_if_absent,
+    create_or_attach_facet_entity, detach_facet_entity, list_scoped_facet_entities,
+    list_scoped_facet_entities_tolerant, list_scoped_facet_entities_tolerant_with_identities,
     list_scoped_facet_entities_tolerant_with_resolved_ids,
     list_scoped_facet_entities_with_identities, list_scoped_facet_entities_with_resolved_ids,
-    list_scoped_facet_links_for_entity, prepare_review_promotion, publish_review_aliases,
-    publish_review_attachment, review_promotion_snapshot, update_facet_entity_description,
+    list_scoped_facet_links_for_entity, prepare_review_promotion,
+    prepare_review_promotion_with_reserved_ids, publish_review_aliases, publish_review_attachment,
+    review_promotion_snapshot, review_promotion_snapshot_typed, update_facet_entity_description,
     update_facet_entity_identity,
 };
 #[cfg(any(test, feature = "test-hooks"))]

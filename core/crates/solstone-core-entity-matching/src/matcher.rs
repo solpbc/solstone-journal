@@ -29,9 +29,13 @@
 
 use std::cmp::Ordering;
 use std::collections::btree_map::Entry;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use crate::normalize_resolution_query;
+use crate::normalize::{
+    ConflictingTitleIndex, candidate_has_role_title_mismatch, insert_person_guard_bases,
+    name_filter_key, normalize_resolution_query, polite_base_normalized,
+    strip_polite_honorific_normalized,
+};
 use crate::slug::entity_slug;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -59,6 +63,156 @@ pub struct EntityNameCandidate {
     pub name: String,
     pub aka: Vec<String>,
     pub emails: Vec<String>,
+}
+
+/// Per-candidate metadata controlling guarded Layer A polite-honorific matching.
+///
+/// Only candidates with `is_person == true` enter the polite index, excluding
+/// any base with conflicting role titles across the pool and any principal form
+/// shadowed by a non-principal `Person`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PoliteCandidateMeta {
+    pub is_person: bool,
+    pub is_principal: bool,
+}
+
+/// Shared Layer A polite-matching guard tables built from a pool of entities:
+/// - `conflicting_titles`: any written base held under two distinct role titles
+/// - `other_person_guard_bases`: bases held by non-principal `Person` entities
+/// - `principal_polite_bases`: polite bases held by principal `Person` entities
+///
+/// Whenever a base is held by both a principal and another `Person`
+/// (`is_blocked_principal_base`), Layer A polite matching is denied for *all*
+/// candidates on that base so ambiguous polite mentions cannot silently attach
+/// to either the principal or the colleague.
+#[derive(Clone, Debug, Default)]
+pub struct PoliteGuards {
+    pub conflicting_titles: ConflictingTitleIndex,
+    pub other_person_guard_bases: HashSet<String>,
+    pub principal_polite_bases: HashSet<String>,
+}
+
+impl PoliteGuards {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Record one admissible `Person` entity's written forms (`name` and `aka`).
+    pub fn record_person_forms<'a, I>(&mut self, is_principal: bool, forms: I)
+    where
+        I: IntoIterator<Item = &'a str>,
+    {
+        for raw in forms {
+            if raw.is_empty() {
+                continue;
+            }
+            self.conflicting_titles.record_form(raw);
+            if is_principal {
+                let norm = normalize_resolution_query(raw);
+                let base = polite_base_normalized(&norm);
+                if !base.is_empty() {
+                    self.principal_polite_bases.insert(base.to_owned());
+                }
+            } else {
+                insert_person_guard_bases(&mut self.other_person_guard_bases, raw);
+            }
+        }
+    }
+
+    /// Record a blocked `Person` entity's written forms (`name` and `aka`) into
+    /// `conflicting_titles` only so a blocked titled `Person` (`山田`, aka
+    /// `["山田部長"]`) alongside a live `山田課長` still blocks polite
+    /// matching/hiding on `山田` without polluting live collision tables.
+    pub fn record_blocked_person_forms<'a, I>(&mut self, forms: I)
+    where
+        I: IntoIterator<Item = &'a str>,
+    {
+        for raw in forms {
+            if !raw.is_empty() {
+                self.conflicting_titles.record_form(raw);
+            }
+        }
+    }
+
+    /// Merge live candidates and metadata into this guard set.
+    pub fn extend_from_candidates(
+        &mut self,
+        candidates: &[EntityNameCandidate],
+        meta: &[PoliteCandidateMeta],
+    ) {
+        for (candidate, m) in candidates.iter().zip(meta.iter()) {
+            if !m.is_person || candidate.name.is_empty() {
+                continue;
+            }
+            self.record_person_forms(
+                m.is_principal,
+                std::iter::once(candidate.name.as_str())
+                    .chain(candidate.aka.iter().map(String::as_str)),
+            );
+        }
+    }
+
+    /// Build guard tables from parallel `(candidates, meta)` slices.
+    pub fn from_candidates(
+        candidates: &[EntityNameCandidate],
+        meta: &[PoliteCandidateMeta],
+    ) -> Self {
+        let mut guards = Self::new();
+        guards.extend_from_candidates(candidates, meta);
+        guards
+    }
+
+    /// Whether `base` is shared by both a principal and a non-principal `Person`.
+    pub fn is_blocked_principal_base(&self, base: &str) -> bool {
+        !base.is_empty()
+            && self.principal_polite_bases.contains(base)
+            && self.other_person_guard_bases.contains(base)
+    }
+
+    /// Whether `raw_name` resolves to a principal polite base permitted by
+    /// every whole-journal guard (no shadowing live non-principal `Person`, no
+    /// conflicting role titles).
+    pub fn matches_unshadowed_principal(&self, raw_name: &str) -> bool {
+        let norm = normalize_resolution_query(raw_name);
+        let base = polite_base_normalized(&norm);
+        self.principal_polite_bases.contains(base) && self.allows_polite_base(true, true, base)
+    }
+
+    /// Whether a candidate with `(is_person, is_principal)` may participate in
+    /// Layer A polite matching on `base`.
+    pub fn allows_polite_base(&self, is_person: bool, is_principal: bool, base: &str) -> bool {
+        !base.is_empty()
+            && is_person
+            && !self.conflicting_titles.conflicts_with_base(base)
+            && !self.is_blocked_principal_base(base)
+            && !(is_principal && self.other_person_guard_bases.contains(base))
+            && !(!is_principal && self.principal_polite_bases.contains(base))
+    }
+
+    /// Deterministic canonical representation of the guard tables for cache
+    /// invalidation digests.
+    pub fn digest_text(&self) -> String {
+        let mut titles: Vec<(&str, &str)> = self
+            .conflicting_titles
+            .entries()
+            .iter()
+            .map(|(stem, role)| (stem.as_str(), *role))
+            .collect();
+        titles.sort_unstable();
+        let mut others: Vec<&str> = self
+            .other_person_guard_bases
+            .iter()
+            .map(String::as_str)
+            .collect();
+        others.sort_unstable();
+        let mut principals: Vec<&str> = self
+            .principal_polite_bases
+            .iter()
+            .map(String::as_str)
+            .collect();
+        principals.sort_unstable();
+        format!("titles:{titles:?}|others:{others:?}|principals:{principals:?}")
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -98,39 +252,181 @@ pub fn find_matching_entity(
     }
 }
 
+/// Guarded Layer A polite-aware variant of [`find_matching_entity`].
+pub fn find_matching_entity_with_polite(
+    detected_name: &str,
+    candidates: &[EntityNameCandidate],
+    meta: &[PoliteCandidateMeta],
+    fuzzy_threshold: f64,
+) -> Option<EntityNameMatch> {
+    match find_matching_entity_detailed_with_polite(
+        detected_name,
+        candidates,
+        meta,
+        fuzzy_threshold,
+    ) {
+        EntityNameMatchOutcome::Matched {
+            candidate_index,
+            tier,
+        } => Some(EntityNameMatch {
+            candidate_index,
+            tier,
+        }),
+        EntityNameMatchOutcome::Ambiguous { .. } | EntityNameMatchOutcome::NoMatch => None,
+    }
+}
+
 /// Find one entity name match, retaining collisions at deciding tiers.
 /// The high-confidence tiers of [`find_matching_entity_detailed`]: as
 /// written, ignoring case, by email, and by entity id or name slug. Its
 /// lookups are built once, so many names can be matched against the same
 /// candidates.
+///
+/// [`ConfidentMatcher::new`] is fail-closed with respect to Layer A polite
+/// matching (no polite honorific expansion) so untyped or mixed-type callers
+/// cannot cross-match `Person("田中さん")` against `Company("田中")` or bypass
+/// conflicting-title and colliding-principal guards. Callers with typed
+/// metadata opt in via [`ConfidentMatcher::with_polite_guards`].
+struct PoliteHeuristicGuards {
+    meta: Vec<PoliteCandidateMeta>,
+    guards: PoliteGuards,
+}
+
+impl PoliteHeuristicGuards {
+    fn allow_polite_base(&self, candidate_index: usize, base: &str) -> bool {
+        let Some(m) = self.meta.get(candidate_index).copied() else {
+            return false;
+        };
+        self.guards
+            .allows_polite_base(m.is_person, m.is_principal, base)
+    }
+}
+
 pub struct ConfidentMatcher {
     exact_case: BTreeMap<String, BTreeSet<usize>>,
     lower: BTreeMap<String, BTreeSet<usize>>,
+    polite: BTreeMap<String, BTreeSet<usize>>,
     email: BTreeMap<String, BTreeSet<usize>>,
     id: BTreeMap<String, BTreeSet<usize>>,
+    written_keys: Vec<Vec<String>>,
+    polite_guards: Option<PoliteHeuristicGuards>,
+}
+
+/// Whether Layer A polite matching is vetoed on heuristic Tiers 5-8 when a
+/// caller supplies no typed [`PoliteCandidateMeta`] / [`PoliteGuards`] (fail
+/// closed: untyped default matchers must never match `"네이버 씨"`,
+/// `"Alice Smith 님"`, `"Alice Smith님"`, or `"佐藤健太郎様"` onto bare
+/// entities through FirstWord, TokenSubset, Prefix, or Fuzzy tiers).
+pub fn polite_heuristic_veto_untyped(detected_lower: &str, candidate_forms: &[String]) -> bool {
+    polite_heuristic_veto_with(detected_lower, candidate_forms, |_| false)
+}
+
+fn polite_heuristic_veto_with(
+    detected_lower: &str,
+    candidate_forms: &[String],
+    base_allowed: impl Fn(&str) -> bool,
+) -> bool {
+    if let Some(query_base) = strip_polite_honorific_normalized(detected_lower) {
+        if !base_allowed(query_base) {
+            return candidate_forms.iter().any(|form| {
+                let form_norm = normalize_resolution_query(form);
+                polite_base_normalized(&form_norm) == query_base
+            });
+        }
+        return false;
+    }
+    candidate_forms.iter().any(|form| {
+        let form_norm = normalize_resolution_query(form);
+        strip_polite_honorific_normalized(&form_norm)
+            .is_some_and(|cand_base| cand_base == detected_lower && !base_allowed(cand_base))
+    })
 }
 
 impl ConfidentMatcher {
     pub fn new(candidates: &[EntityNameCandidate]) -> Self {
+        Self::build(candidates, None)
+    }
+
+    /// Build a high-confidence matcher with guarded Layer A polite-honorific
+    /// matching for `Person` candidates, deriving guards from `(candidates, meta)`.
+    pub fn with_polite_guards(
+        candidates: &[EntityNameCandidate],
+        meta: &[PoliteCandidateMeta],
+    ) -> Self {
+        Self::with_explicit_polite_guards(
+            candidates,
+            meta,
+            PoliteGuards::from_candidates(candidates, meta),
+        )
+    }
+
+    /// Build a high-confidence matcher using caller-supplied whole-journal
+    /// [`PoliteGuards`] so facet- or day-scoped candidate slices still respect
+    /// conflicting titles and colliding principals across the entire journal.
+    pub fn with_explicit_polite_guards(
+        candidates: &[EntityNameCandidate],
+        meta: &[PoliteCandidateMeta],
+        guards: PoliteGuards,
+    ) -> Self {
+        Self::build(
+            candidates,
+            Some(PoliteHeuristicGuards {
+                meta: meta.to_vec(),
+                guards,
+            }),
+        )
+    }
+
+    fn build(
+        candidates: &[EntityNameCandidate],
+        polite_guards: Option<PoliteHeuristicGuards>,
+    ) -> Self {
         let mut matcher = Self {
             exact_case: BTreeMap::new(),
             lower: BTreeMap::new(),
+            polite: BTreeMap::new(),
             email: BTreeMap::new(),
             id: BTreeMap::new(),
+            written_keys: Vec::with_capacity(candidates.len()),
+            polite_guards,
         };
         for (candidate_index, candidate) in candidates.iter().enumerate() {
             let name = candidate.name.as_str();
             let entity_id = candidate.id.as_deref().unwrap_or("");
             if name.is_empty() {
+                matcher.written_keys.push(Vec::new());
                 continue;
             }
 
+            let mut keys = Vec::new();
+            let name_key = alnum_written_key(name);
+            if !name_key.is_empty() {
+                keys.push(name_key);
+            }
+            for aka in &candidate.aka {
+                if !aka.is_empty() {
+                    let aka_key = alnum_written_key(aka);
+                    if !aka_key.is_empty() && !keys.contains(&aka_key) {
+                        keys.push(aka_key);
+                    }
+                }
+            }
+            matcher.written_keys.push(keys);
+
+            let allow_polite_base = |base: &str| -> bool {
+                matcher
+                    .polite_guards
+                    .as_ref()
+                    .is_some_and(|guards| guards.allow_polite_base(candidate_index, base))
+            };
+
             insert_candidate(&mut matcher.exact_case, name.to_string(), candidate_index);
-            insert_candidate(
-                &mut matcher.lower,
-                normalize_resolution_query(name),
-                candidate_index,
-            );
+            let name_lower = normalize_resolution_query(name);
+            let name_polite = polite_base_normalized(&name_lower);
+            if allow_polite_base(name_polite) {
+                insert_candidate(&mut matcher.polite, name_polite.to_owned(), candidate_index);
+            }
+            insert_candidate(&mut matcher.lower, name_lower, candidate_index);
 
             if entity_id.is_empty() {
                 let name_slug = entity_slug(name);
@@ -154,11 +450,16 @@ impl ConfidentMatcher {
             for aka in &candidate.aka {
                 if !aka.is_empty() {
                     insert_candidate(&mut matcher.exact_case, aka.clone(), candidate_index);
-                    insert_candidate(
-                        &mut matcher.lower,
-                        normalize_resolution_query(aka),
-                        candidate_index,
-                    );
+                    let aka_lower = normalize_resolution_query(aka);
+                    let aka_polite = polite_base_normalized(&aka_lower);
+                    if allow_polite_base(aka_polite) {
+                        insert_candidate(
+                            &mut matcher.polite,
+                            aka_polite.to_owned(),
+                            candidate_index,
+                        );
+                    }
+                    insert_candidate(&mut matcher.lower, aka_lower, candidate_index);
                 }
             }
 
@@ -175,9 +476,42 @@ impl ConfidentMatcher {
         matcher
     }
 
+    fn slug_matches_written_name(&self, outcome: &EntityNameMatchOutcome, query_key: &str) -> bool {
+        if query_key.is_empty() {
+            return false;
+        }
+        match outcome {
+            EntityNameMatchOutcome::Matched {
+                candidate_index, ..
+            } => self
+                .written_keys
+                .get(*candidate_index)
+                .is_some_and(|keys| keys.iter().any(|k| k == query_key)),
+            EntityNameMatchOutcome::Ambiguous {
+                candidate_indices, ..
+            } => candidate_indices.iter().all(|&index| {
+                self.written_keys
+                    .get(index)
+                    .is_some_and(|keys| keys.iter().any(|k| k == query_key))
+            }),
+            EntityNameMatchOutcome::NoMatch => false,
+        }
+    }
+
     /// The first high-confidence tier that knows the name, matched or tied;
     /// None when none does.
     pub fn outcome(&self, detected_name: &str) -> Option<EntityNameMatchOutcome> {
+        self.outcome_with_polite(detected_name, true)
+    }
+
+    /// Like [`Self::outcome`], allowing callers whose query carries a known
+    /// non-`Person` type to suppress Layer A polite matching even on a
+    /// polite-enabled matcher.
+    pub fn outcome_with_polite(
+        &self,
+        detected_name: &str,
+        allow_polite: bool,
+    ) -> Option<EntityNameMatchOutcome> {
         if detected_name.is_empty() {
             return None;
         }
@@ -195,12 +529,52 @@ impl ConfidentMatcher {
             return Some(outcome);
         }
         let detected_slug = entity_slug(detected_name);
-        if !detected_slug.is_empty()
-            && let Some(outcome) = map_outcome(&self.id, &detected_slug, MatchTier::Slug)
-        {
-            return Some(outcome);
+        let slug_outcome = if !detected_slug.is_empty() {
+            map_outcome(&self.id, &detected_slug, MatchTier::Slug)
+        } else {
+            None
+        };
+        // Non-transliteration Tier 4 Slug matches (e.g. `A.L.I.C.E.` at `alice`
+        // or `『田中』` at `tian_zhong`) take precedence over Layer A polite
+        // matching so polite variants cannot shadow an existing slug match.
+        // Genuine transliteration collisions (`山本` at `shan_ben` vs `杉本`)
+        // and renames (`entities/jane` -> `"Jane Doe"`) defer to Layer A polite
+        // matching first and still fall back to Tier 4 Slug if polite misses.
+        if let Some(ref outcome) = slug_outcome {
+            let query_key = alnum_written_key(detected_name);
+            if self.slug_matches_written_name(outcome, &query_key) {
+                return slug_outcome;
+            }
         }
-        None
+        if allow_polite && !self.polite.is_empty() {
+            let detected_polite = polite_base_normalized(&detected_lower);
+            if let Some(outcome) =
+                map_outcome(&self.polite, detected_polite, MatchTier::CaseInsensitive)
+            {
+                return Some(outcome);
+            }
+        }
+        slug_outcome
+    }
+
+    /// Whether Layer A polite guards veto heuristic (Tiers 5-8) matching of
+    /// `detected_lower` against `candidate_index`, so long names like
+    /// `"Alice Smith님"` vs `Company("Alice Smith")`, untyped default matchers,
+    /// or guarded principals cannot bypass Layer A guards through Tiers 5-8.
+    pub fn vetoes_polite_heuristic(
+        &self,
+        candidate_index: usize,
+        detected_lower: &str,
+        candidate_forms: &[String],
+        allow_polite: bool,
+    ) -> bool {
+        polite_heuristic_veto_with(detected_lower, candidate_forms, |base| {
+            allow_polite
+                && self
+                    .polite_guards
+                    .as_ref()
+                    .is_some_and(|guards| guards.allow_polite_base(candidate_index, base))
+        })
     }
 
     /// The one candidate a name names with high confidence; a tie is no match.
@@ -225,6 +599,19 @@ pub fn find_matching_entity_detailed(
     NameMatcher::new(candidates).find_detailed(detected_name, fuzzy_threshold)
 }
 
+/// Guarded Layer A polite-aware variant of [`find_matching_entity_detailed`].
+pub fn find_matching_entity_detailed_with_polite(
+    detected_name: &str,
+    candidates: &[EntityNameCandidate],
+    meta: &[PoliteCandidateMeta],
+    fuzzy_threshold: f64,
+) -> EntityNameMatchOutcome {
+    if detected_name.is_empty() || candidates.is_empty() {
+        return EntityNameMatchOutcome::NoMatch;
+    }
+    NameMatcher::with_polite_guards(candidates, meta).find_detailed(detected_name, fuzzy_threshold)
+}
+
 /// Every tier of [`find_matching_entity_detailed`], with the candidates'
 /// lookups built once, so many names can be matched against the same
 /// candidates at the cost of the name rather than of the candidate list.
@@ -232,6 +619,8 @@ pub struct NameMatcher {
     confident: ConfidentMatcher,
     /// Each candidate's name, and its normalized form; None when the name is empty.
     names: Vec<String>,
+    /// Each candidate's `name` and non-empty `aka` values for role-title mismatch vetoes.
+    forms: Vec<Vec<String>>,
     normalized: Vec<Option<String>>,
     first_word_map: BTreeMap<String, Vec<usize>>,
     /// Fuzzy keys in first-insertion order, each already token-sorted.
@@ -240,16 +629,48 @@ pub struct NameMatcher {
 
 impl NameMatcher {
     pub fn new(candidates: &[EntityNameCandidate]) -> Self {
+        Self::build(candidates, ConfidentMatcher::new(candidates))
+    }
+
+    /// Build a full-tier matcher with guarded Layer A polite-honorific matching
+    /// for `Person` candidates, deriving guards from `(candidates, meta)`.
+    pub fn with_polite_guards(
+        candidates: &[EntityNameCandidate],
+        meta: &[PoliteCandidateMeta],
+    ) -> Self {
+        Self::build(
+            candidates,
+            ConfidentMatcher::with_polite_guards(candidates, meta),
+        )
+    }
+
+    /// Build a full-tier matcher using caller-supplied whole-journal
+    /// [`PoliteGuards`].
+    pub fn with_explicit_polite_guards(
+        candidates: &[EntityNameCandidate],
+        meta: &[PoliteCandidateMeta],
+        guards: PoliteGuards,
+    ) -> Self {
+        Self::build(
+            candidates,
+            ConfidentMatcher::with_explicit_polite_guards(candidates, meta, guards),
+        )
+    }
+
+    fn build(candidates: &[EntityNameCandidate], confident: ConfidentMatcher) -> Self {
         let mut first_word_map: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         let mut fuzzy_candidates = OrderedFuzzyCandidates::default();
         let mut normalized = Vec::with_capacity(candidates.len());
+        let mut forms = Vec::with_capacity(candidates.len());
         for (candidate_index, candidate) in candidates.iter().enumerate() {
             let name = candidate.name.as_str();
             if name.is_empty() {
                 normalized.push(None);
+                forms.push(Vec::new());
                 continue;
             }
             normalized.push(Some(normalize_resolution_query(name)));
+            let mut candidate_forms = vec![name.to_owned()];
             if let Some(first_word) = first_word_key(name) {
                 first_word_map
                     .entry(first_word)
@@ -260,24 +681,43 @@ impl NameMatcher {
             fuzzy_candidates.insert(name, candidate_index);
             for aka in &candidate.aka {
                 if !aka.is_empty() {
+                    candidate_forms.push(aka.clone());
                     fuzzy_candidates.insert(aka, candidate_index);
                 }
             }
+            forms.push(candidate_forms);
         }
         let fuzzy = fuzzy_candidates
             .iter()
             .map(|(key, indices)| (token_sort(key), indices.clone()))
             .collect();
         Self {
-            confident: ConfidentMatcher::new(candidates),
+            confident,
             names: candidates
                 .iter()
                 .map(|candidate| candidate.name.clone())
                 .collect(),
+            forms,
             normalized,
             first_word_map,
             fuzzy,
         }
+    }
+
+    fn candidate_vetoed(
+        &self,
+        detected_name: &str,
+        detected_lower: &str,
+        candidate_index: usize,
+        allow_polite: bool,
+    ) -> bool {
+        candidate_has_role_title_mismatch(detected_name, &self.forms[candidate_index])
+            || self.confident.vetoes_polite_heuristic(
+                candidate_index,
+                detected_lower,
+                &self.forms[candidate_index],
+                allow_polite,
+            )
     }
 
     pub fn find_detailed(
@@ -285,12 +725,24 @@ impl NameMatcher {
         detected_name: &str,
         fuzzy_threshold: f64,
     ) -> EntityNameMatchOutcome {
+        self.find_detailed_with_polite(detected_name, fuzzy_threshold, true)
+    }
+
+    pub fn find_detailed_with_polite(
+        &self,
+        detected_name: &str,
+        fuzzy_threshold: f64,
+        allow_polite: bool,
+    ) -> EntityNameMatchOutcome {
         if detected_name.is_empty() || self.names.is_empty() {
             return EntityNameMatchOutcome::NoMatch;
         }
 
         let detected_lower = normalize_resolution_query(detected_name);
-        if let Some(outcome) = self.confident.outcome(detected_name) {
+        if let Some(outcome) = self
+            .confident
+            .outcome_with_polite(detected_name, allow_polite)
+        {
             return outcome;
         }
 
@@ -298,7 +750,16 @@ impl NameMatcher {
             if let Some(matches) = self.first_word_map.get(&detected_lower)
                 && matches.len() == 1
             {
-                return matched_outcome(matches[0], MatchTier::FirstWord);
+                return if self.candidate_vetoed(
+                    detected_name,
+                    &detected_lower,
+                    matches[0],
+                    allow_polite,
+                ) {
+                    EntityNameMatchOutcome::NoMatch
+                } else {
+                    matched_outcome(matches[0], MatchTier::FirstWord)
+                };
             }
 
             if let Some(detected_first) = detected_name.split_whitespace().next() {
@@ -310,7 +771,16 @@ impl NameMatcher {
                 {
                     let matched_name = self.names[matches[0]].as_str();
                     if single_token_first_word_match(&detected_first, matched_name) {
-                        return matched_outcome(matches[0], MatchTier::FirstWord);
+                        return if self.candidate_vetoed(
+                            detected_name,
+                            &detected_lower,
+                            matches[0],
+                            allow_polite,
+                        ) {
+                            EntityNameMatchOutcome::NoMatch
+                        } else {
+                            matched_outcome(matches[0], MatchTier::FirstWord)
+                        };
                     }
                 }
             }
@@ -325,7 +795,16 @@ impl NameMatcher {
             })
             .collect();
         if subset_matches.len() == 1 {
-            return matched_outcome(subset_matches[0], MatchTier::TokenSubset);
+            return if self.candidate_vetoed(
+                detected_name,
+                &detected_lower,
+                subset_matches[0],
+                allow_polite,
+            ) {
+                EntityNameMatchOutcome::NoMatch
+            } else {
+                matched_outcome(subset_matches[0], MatchTier::TokenSubset)
+            };
         }
 
         let prefix_matches: Vec<usize> = self
@@ -337,17 +816,45 @@ impl NameMatcher {
             })
             .collect();
         if prefix_matches.len() == 1 {
-            return matched_outcome(prefix_matches[0], MatchTier::Prefix);
+            return if self.candidate_vetoed(
+                detected_name,
+                &detected_lower,
+                prefix_matches[0],
+                allow_polite,
+            ) {
+                EntityNameMatchOutcome::NoMatch
+            } else {
+                matched_outcome(prefix_matches[0], MatchTier::Prefix)
+            };
         }
 
         if char_len(detected_name) >= 4
-            && let Some(outcome) = extract_one_fuzzy(detected_name, &self.fuzzy, fuzzy_threshold)
+            && let Some(outcome) = extract_one_fuzzy(
+                detected_name,
+                &self.fuzzy,
+                fuzzy_threshold,
+                |candidate_index| {
+                    self.candidate_vetoed(
+                        detected_name,
+                        &detected_lower,
+                        candidate_index,
+                        allow_polite,
+                    )
+                },
+            )
         {
             return outcome;
         }
 
         EntityNameMatchOutcome::NoMatch
     }
+}
+
+fn alnum_written_key(text: &str) -> String {
+    name_filter_key(text)
+        .chars()
+        .filter(|ch| ch.is_alphanumeric())
+        .collect()
 }
 
 fn insert_candidate(
@@ -455,6 +962,7 @@ fn extract_one_fuzzy(
     query: &str,
     fuzzy_candidates: &[(String, BTreeSet<usize>)],
     fuzzy_threshold: f64,
+    is_vetoed: impl Fn(usize) -> bool,
 ) -> Option<EntityNameMatchOutcome> {
     let sorted_query = token_sort(query);
     let mut best_score = None;
@@ -474,21 +982,22 @@ fn extract_one_fuzzy(
             }
         }
     }
-    (!best_indices.is_empty()).then(|| {
-        if best_indices.len() == 1 {
-            matched_outcome(
-                *best_indices
-                    .first()
-                    .expect("one fuzzy candidate index exists"),
-                MatchTier::Fuzzy,
-            )
-        } else {
-            EntityNameMatchOutcome::Ambiguous {
-                tier: MatchTier::Fuzzy,
-                candidate_indices: best_indices.into_iter().collect(),
-            }
-        }
-    })
+    if best_indices.is_empty() {
+        return None;
+    }
+    if best_indices.len() == 1 {
+        let winner = *best_indices
+            .first()
+            .expect("one fuzzy candidate index exists");
+        (!is_vetoed(winner)).then(|| matched_outcome(winner, MatchTier::Fuzzy))
+    } else if best_indices.iter().any(|&index| is_vetoed(index)) {
+        None
+    } else {
+        Some(EntityNameMatchOutcome::Ambiguous {
+            tier: MatchTier::Fuzzy,
+            candidate_indices: best_indices.into_iter().collect(),
+        })
+    }
 }
 
 pub fn char_len(text: &str) -> usize {
@@ -1227,5 +1736,591 @@ mod tests {
         assert_no_match("id_only", &candidates, 90.0);
         assert_no_match("Alias", &candidates, 90.0);
         assert_no_match("id@example.com", &candidates, 90.0);
+    }
+
+    #[test]
+    fn polite_honorifics_match_confidently_while_role_titles_and_conflicts_are_vetoed() {
+        let person = PoliteCandidateMeta {
+            is_person: true,
+            is_principal: false,
+        };
+        let company = PoliteCandidateMeta {
+            is_person: false,
+            is_principal: false,
+        };
+        let principal = PoliteCandidateMeta {
+            is_person: true,
+            is_principal: true,
+        };
+
+        // Untyped default ConfidentMatcher / find_matching_entity is fail-closed
+        // with respect to Layer A polite matching.
+        let ja = [candidate(Some("tian_zhong"), "田中", &[], &[])];
+        assert_eq!(ConfidentMatcher::new(&ja).outcome("田中さん"), None);
+        assert_no_match("田中さん", &ja, 90.0);
+
+        // Guarded Person Layer A polite matching across Japanese and Korean forms.
+        for query in ["田中さん", "田中様", "田中さま"] {
+            assert_eq!(
+                find_matching_entity_with_polite(query, &ja, &[person], 90.0),
+                Some(EntityNameMatch {
+                    candidate_index: 0,
+                    tier: MatchTier::CaseInsensitive,
+                })
+            );
+            assert_eq!(
+                ConfidentMatcher::with_polite_guards(&ja, &[person]).outcome(query),
+                Some(EntityNameMatchOutcome::Matched {
+                    candidate_index: 0,
+                    tier: MatchTier::CaseInsensitive,
+                })
+            );
+        }
+        let ko = [candidate(Some("gim_seo_yeon"), "김서연", &[], &[])];
+        for query in ["김서연님", "김서연 님", "김서연 씨"] {
+            assert_eq!(
+                find_matching_entity_with_polite(query, &ko, &[person], 90.0),
+                Some(EntityNameMatch {
+                    candidate_index: 0,
+                    tier: MatchTier::CaseInsensitive,
+                })
+            );
+        }
+
+        // Guarded polite matching excludes non-Person, conflicting-title, and guarded principals.
+        assert_eq!(
+            ConfidentMatcher::with_polite_guards(&ja, &[company]).outcome("田中さん"),
+            None
+        );
+        let conflict_pool = [
+            candidate(Some("t1"), "田中", &["田中部長"], &[]),
+            candidate(Some("t2"), "田中課長", &[], &[]),
+        ];
+        assert_eq!(
+            ConfidentMatcher::with_polite_guards(&conflict_pool, &[person, person])
+                .outcome("田中さん"),
+            None
+        );
+        let principal_pool = [
+            candidate(Some("owner"), "김민수", &[], &[]),
+            candidate(Some("colleague"), "김민수 과장", &[], &[]),
+        ];
+        assert_eq!(
+            ConfidentMatcher::with_polite_guards(&principal_pool, &[principal, person])
+                .outcome("김민수님"),
+            None
+        );
+
+        // Tier 4 Slug priority over Layer A polite for non-transliteration matches,
+        // while transliteration collisions still defer to Layer A polite, and renames stay matched.
+        let slug_vs_polite = [
+            candidate(None, "Alice.", &[], &[]),
+            candidate(Some("alice_san"), "Aliceさん", &[], &[]),
+        ];
+        assert_eq!(
+            ConfidentMatcher::with_polite_guards(&slug_vs_polite, &[company, person])
+                .outcome("Alice"),
+            Some(EntityNameMatchOutcome::Matched {
+                candidate_index: 0,
+                tier: MatchTier::Slug,
+            })
+        );
+        let ja_slug_vs_polite = [
+            candidate(Some("tian_zhong"), "『田中』", &[], &[]),
+            candidate(Some("tian_zhong_san"), "田中さん", &[], &[]),
+        ];
+        assert_eq!(
+            ConfidentMatcher::with_polite_guards(&ja_slug_vs_polite, &[company, person])
+                .outcome("田中"),
+            Some(EntityNameMatchOutcome::Matched {
+                candidate_index: 0,
+                tier: MatchTier::Slug,
+            })
+        );
+        let translit_vs_polite = [
+            candidate(Some("shan_ben"), "山本", &[], &[]),
+            candidate(Some("shan_ben_san"), "杉本さん", &[], &[]),
+        ];
+        assert_eq!(
+            ConfidentMatcher::with_polite_guards(&translit_vs_polite, &[person, person])
+                .outcome("杉本"),
+            Some(EntityNameMatchOutcome::Matched {
+                candidate_index: 1,
+                tier: MatchTier::CaseInsensitive,
+            })
+        );
+        let renamed = [candidate(Some("jane"), "Jane Doe", &[], &[])];
+        assert_eq!(
+            ConfidentMatcher::with_polite_guards(&renamed, &[person]).outcome("Jane!"),
+            Some(EntityNameMatchOutcome::Matched {
+                candidate_index: 0,
+                tier: MatchTier::Slug,
+            })
+        );
+
+        // Role titles never match automatically (including space-separated Tier 5 FirstWord).
+        assert_no_match("田中部長", &ja, 90.0);
+        assert_no_match("김서연 과장님", &ko, 90.0);
+        assert_no_match(
+            "トヨタ社長",
+            &[candidate(Some("toyota"), "トヨタ", &[], &[])],
+            90.0,
+        );
+        assert_no_match(
+            "네이버 대표님",
+            &[candidate(Some("naver"), "네이버", &[], &[])],
+            90.0,
+        );
+        assert_no_match(
+            "네이버",
+            &[candidate(Some("naver_ceo"), "네이버 대표님", &[], &[])],
+            90.0,
+        );
+        // Department-qualified role titles are also vetoed across Tier 5 FirstWord and Tier 8 Fuzzy.
+        assert_no_match(
+            "네이버 개발팀장님",
+            &[candidate(Some("naver"), "네이버", &[], &[])],
+            70.0,
+        );
+        assert_no_match(
+            "김민수 영업팀장님",
+            &[candidate(Some("gim_min_su"), "김민수", &[], &[])],
+            70.0,
+        );
+        assert_no_match(
+            "長谷川 営業部長",
+            &[candidate(Some("hasegawa"), "長谷川", &[], &[])],
+            70.0,
+        );
+        assert_no_match(
+            "長谷川営業部長",
+            &[candidate(Some("hasegawa"), "長谷川", &[], &[])],
+            70.0,
+        );
+        // Bare Korean titles/products stay out of ConfidentMatcher.
+        assert_eq!(
+            ConfidentMatcher::new(&[candidate(Some("macbook"), "맥북", &[], &[])])
+                .outcome("맥북 프로"),
+            None
+        );
+        assert_eq!(
+            ConfidentMatcher::new(&[candidate(Some("claude"), "클로드", &[], &[])])
+                .outcome("클로드 프로"),
+            None
+        );
+
+        // Post-merge { name: "田中", aka: ["田中部長"] } matches "田中さん" with polite guards
+        // and never matches "田中課長".
+        let merged = [candidate(Some("tian_zhong"), "田中", &["田中部長"], &[])];
+        assert_eq!(
+            find_matching_entity_with_polite("田中さん", &merged, &[person], 90.0),
+            Some(EntityNameMatch {
+                candidate_index: 0,
+                tier: MatchTier::CaseInsensitive,
+            })
+        );
+        assert_no_match("田中課長", &merged, 90.0);
+        assert_eq!(
+            find_matching_entity_with_polite("田中課長", &merged, &[person], 90.0),
+            None
+        );
+
+        // Conflicting role titles (including compound/prefixed ranks) are vetoed across all tiers including Fuzzy.
+        for (saved_name, query) in [
+            ("김민수 부장님", "김민수 본부장님"),
+            ("김민수 부사장님", "김민수 사장님"),
+            ("김민수 대표이사님", "김민수 이사님"),
+            ("長谷川副部長", "長谷川部長"),
+            ("長谷川社長", "長谷川副社長"),
+            ("長谷川社長様", "長谷川副社長様"),
+            ("長谷川部長さん", "長谷川副部長さん"),
+            ("佐々木教授", "佐々木准教授"),
+            ("田中部長", "田中課長"),
+            ("김민수 영업팀장님", "김민수 영업부장님"),
+            ("김민수 해외영업팀장님", "김민수 해외영업부장님"),
+            ("長谷川営業部長", "長谷川営業課長"),
+        ] {
+            let cands = [candidate(Some("c1"), saved_name, &[], &[])];
+            assert_no_match(query, &cands, 70.0);
+            let rev = [candidate(Some("c2"), query, &[], &[])];
+            assert_no_match(saved_name, &rev, 70.0);
+        }
+
+        // Pinyin/romanization collisions never match.
+        assert_no_match("杉本さん", &[candidate(None, "山本", &[], &[])], 90.0);
+        assert_no_match("김유나님", &[candidate(None, "김윤아", &[], &[])], 90.0);
+        assert_no_match("田中太郎", &[candidate(None, "田中花子", &[], &[])], 90.0);
+
+        // Vetoed candidates must NEVER drop out before uniqueness or best_score tracking
+        // and promote a different tied or lower-scoring candidate into a new auto-merge.
+        assert_no_match(
+            "John Kim",
+            &[
+                candidate(Some("jk_mgr"), "John Kim 과장님", &[], &[]),
+                candidate(Some("jk_jr"), "John Kim Jr", &[], &[]),
+            ],
+            90.0,
+        );
+        assert_no_match(
+            "박 김민수",
+            &[
+                candidate(Some("pkm_mgr"), "박 김민수 과장님", &[], &[]),
+                candidate(Some("pkm_daeri"), "박 김민수 대리", &[], &[]),
+            ],
+            90.0,
+        );
+        assert_no_match(
+            "Hasegawa Taro",
+            &[
+                candidate(Some("ht_bucho"), "Hasegawa Taro部長", &[], &[]),
+                candidate(Some("ht_tarosuke"), "Hasegawa Tarosuke", &[], &[]),
+            ],
+            90.0,
+        );
+        assert_no_match(
+            "長谷川 太郎副部長",
+            &[
+                candidate(Some("ht_b"), "長谷川 太郎部長", &[], &[]),
+                candidate(Some("ht_fb"), "長谷川 太副部長", &[], &[]),
+            ],
+            90.0,
+        );
+        assert_no_match(
+            "김민수 부장님",
+            &[
+                candidate(Some("kms_bb"), "김민수 본부장님", &[], &[]),
+                candidate(Some("kms_bw"), "김민수 부원", &[], &[]),
+            ],
+            70.0,
+        );
+
+        // Cross-tier non-fallthrough: a vetoed unique winner at Tiers 5–7 must
+        // return NoMatch immediately rather than falling through to a lower-tier candidate.
+        assert_no_match(
+            "長谷川健",
+            &[
+                candidate(Some("hk_bucho"), "長谷川健 部長", &[], &[]),
+                candidate(Some("hk_ta"), "長谷川健太", &[], &[]),
+            ],
+            90.0,
+        );
+        assert_no_match(
+            "Alice 과장님",
+            &[
+                candidate(Some("alice"), "Alice", &[], &[]),
+                candidate(Some("alicea_mgr"), "Alicea 과장님", &[], &[]),
+            ],
+            90.0,
+        );
+        assert_no_match(
+            "John Smith",
+            &[
+                candidate(Some("js_mgr"), "John Smith 과장님", &[], &[]),
+                candidate(Some("js_son"), "John Smithson", &[], &[]),
+            ],
+            90.0,
+        );
+        assert_no_match(
+            "Christopher",
+            &[
+                candidate(Some("chris_vb"), "Christopher副部長", &[], &[]),
+                candidate(Some("christophes"), "Christophes", &[], &[]),
+            ],
+            90.0,
+        );
+
+        // Latin-script + Japanese role titles and different-department conflicts veto cleanly.
+        assert_no_match(
+            "Toyota 社長",
+            &[candidate(Some("toyota"), "Toyota", &[], &[])],
+            70.0,
+        );
+        assert_no_match(
+            "Google社長",
+            &[candidate(Some("google"), "Google", &[], &[])],
+            70.0,
+        );
+        assert_no_match(
+            "Toyota 副社長",
+            &[candidate(Some("toyota_ceo"), "Toyota 社長", &[], &[])],
+            70.0,
+        );
+        assert_no_match(
+            "김민수 영업팀장님",
+            &[candidate(Some("kms_dev"), "김민수 개발부장님", &[], &[])],
+            70.0,
+        );
+        assert_no_match(
+            "長谷川営業部長",
+            &[candidate(Some("h_dev"), "長谷川開発課長", &[], &[])],
+            70.0,
+        );
+
+        // Long-name polite queries (>= 90% fuzzy ratio, e.g. "Alice Smith님" vs
+        // "Alice Smith" = 95.65%) must not bypass Layer A polite guards via Tier 8
+        // fuzzy matching or bare Korean role titles via TokenSubset/Prefix/Fuzzy.
+        let non_person = PoliteCandidateMeta {
+            is_person: false,
+            is_principal: false,
+        };
+        let person = PoliteCandidateMeta {
+            is_person: true,
+            is_principal: false,
+        };
+        let principal = PoliteCandidateMeta {
+            is_person: true,
+            is_principal: true,
+        };
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "Alice Smith님",
+                &[candidate(Some("alice_co"), "Alice Smith", &[], &[])],
+                &[non_person],
+                90.0,
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "Alice Smith님",
+                &[
+                    candidate(Some("alice_owner"), "Alice Smith", &[], &[]),
+                    candidate(Some("alice_mgr"), "Alice Smith 과장", &[], &[]),
+                ],
+                &[principal, person],
+                90.0,
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "Alice Smith 씨",
+                &[
+                    candidate(Some("alice_owner"), "Alice Smith", &[], &[]),
+                    candidate(Some("alice_colleague"), "Alice Smith님", &[], &[]),
+                ],
+                &[principal, person],
+                90.0,
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+        let polite_person_matcher = NameMatcher::with_polite_guards(
+            &[candidate(Some("alice_nim"), "Alice Smith님", &[], &[])],
+            &[person],
+        );
+        assert_eq!(
+            polite_person_matcher.find_detailed_with_polite("Alice Smith", 90.0, false),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "Alice Smith 과장",
+                &[candidate(Some("alice"), "Alice Smith", &[], &[])],
+                &[person],
+                90.0,
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+
+        // After an owner-approved merge attaches a titled alias to a bare person
+        // (`Minsu Kim` + aka `Minsu Kim 과장님`; `長谷川健太郎` + aka `長谷川健太郎部長`),
+        // bare heuristic queries (`Minsu`, `長谷川健`) still match cleanly, while
+        // title-only candidates and conflicting-title queries remain vetoed.
+        let merged_people = [
+            candidate(Some("minsu_kim"), "Minsu Kim", &["Minsu Kim 과장님"], &[]),
+            candidate(
+                Some("hasegawa_kentaro"),
+                "長谷川健太郎",
+                &["長谷川健太郎部長"],
+                &[],
+            ),
+            candidate(Some("tanaka"), "田中", &["田中部長"], &[]),
+        ];
+        let merged_meta = [person, person, person];
+        assert_eq!(
+            find_matching_entity_detailed_with_polite("Minsu", &merged_people, &merged_meta, 90.0),
+            EntityNameMatchOutcome::Matched {
+                candidate_index: 0,
+                tier: MatchTier::FirstWord,
+            }
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "長谷川健",
+                &merged_people,
+                &merged_meta,
+                90.0
+            ),
+            EntityNameMatchOutcome::Matched {
+                candidate_index: 1,
+                tier: MatchTier::Prefix,
+            }
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "田中課長",
+                &merged_people,
+                &merged_meta,
+                90.0
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "Minsu",
+                &[candidate(Some("minsu_mgr"), "Minsu Kim 과장님", &[], &[])],
+                &[person],
+                90.0,
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+
+        // Reverse post-merge direction: once an owner approves merging a titled
+        // alias onto a bare `Person` record, spacing/bare variants of that exact
+        // same title still match through heuristic tiers (`FirstWord`/`Prefix`),
+        // while conflicting titles remain vetoed.
+        let kim_merged = [candidate(Some("kim_sy"), "김서연", &["김서연 과장님"], &[])];
+        let namgung_merged = [candidate(
+            Some("namgung_sy"),
+            "남궁서연",
+            &["남궁서연 과장님"],
+            &[],
+        )];
+        let tanaka_merged = [candidate(
+            Some("tanaka_k"),
+            "田中健太郎",
+            &["田中健太郎部長"],
+            &[],
+        )];
+        assert!(matches!(
+            find_matching_entity_detailed_with_polite("김서연 과장", &kim_merged, &[person], 90.0),
+            EntityNameMatchOutcome::Matched {
+                candidate_index: 0,
+                ..
+            }
+        ));
+        assert!(matches!(
+            find_matching_entity_detailed_with_polite(
+                "남궁서연과장님",
+                &namgung_merged,
+                &[person],
+                90.0
+            ),
+            EntityNameMatchOutcome::Matched {
+                candidate_index: 0,
+                ..
+            }
+        ));
+        assert!(matches!(
+            find_matching_entity_detailed_with_polite(
+                "田中健太郎 部長",
+                &tanaka_merged,
+                &[person],
+                90.0
+            ),
+            EntityNameMatchOutcome::Matched {
+                candidate_index: 0,
+                ..
+            }
+        ));
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "김서연 부장님",
+                &kim_merged,
+                &[person],
+                90.0
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "남궁서연부장님",
+                &namgung_merged,
+                &[person],
+                90.0
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite(
+                "田中健太郎課長",
+                &tanaka_merged,
+                &[person],
+                90.0
+            ),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert!(!candidate_has_role_title_mismatch(
+            "김서연과장님",
+            &["김서연".to_string(), "김서연 과장님".to_string()],
+        ));
+        assert!(!candidate_has_role_title_mismatch(
+            "田中 部長",
+            &["田中".to_string(), "田中部長".to_string()],
+        ));
+        assert!(candidate_has_role_title_mismatch(
+            "田中課長",
+            &["田中".to_string(), "田中部長".to_string()],
+        ));
+
+        // Space-before-`님` Korean titles and unspaced Latin+Korean `-님` titles
+        // must never auto-match bare entities or conflicting titles across
+        // FirstWord / Prefix / Fuzzy tiers.
+        let naver = [candidate(Some("naver"), "네이버", &[], &[])];
+        let kim_bare = [candidate(Some("kim_sy"), "김서연", &[], &[])];
+        let kim_hq = [candidate(Some("kim_hq"), "김민수 본부장 님", &[], &[])];
+        let google = [candidate(Some("google"), "Google", &[], &[])];
+        let alice = [candidate(Some("alice"), "Alice", &[], &[])];
+        let company = PoliteCandidateMeta {
+            is_person: false,
+            is_principal: false,
+        };
+        assert_eq!(
+            find_matching_entity_detailed_with_polite("네이버 대표 님", &naver, &[company], 90.0),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite("김서연 과장 님", &kim_bare, &[person], 90.0),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite("김민수 부장 님", &kim_hq, &[person], 90.0),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite("Google대표님", &google, &[company], 90.0),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert_eq!(
+            find_matching_entity_detailed_with_polite("Alice과장님", &alice, &[person], 90.0),
+            EntityNameMatchOutcome::NoMatch
+        );
+        assert!(!crate::is_name_variant_match("네이버", "네이버 대표 님"));
+        assert!(!crate::is_name_variant_match("김서연", "김서연 과장 님"));
+        assert!(!crate::is_name_variant_match("Google", "Google대표님"));
+
+        // Untyped default `find_matching_entity` / `NameMatcher::new` must fail
+        // closed across Tiers 5-8 on polite-suffixed names (FirstWord,
+        // TokenSubset, Prefix, Fuzzy, and reverse bare->polite).
+        let alice_smith = [candidate(Some("alice_smith"), "Alice Smith", &[], &[])];
+        let sato_k = [candidate(Some("sato_k"), "佐藤健太郎", &[], &[])];
+        let sato_k_sama = [candidate(Some("sato_k_sama"), "佐藤健太郎様", &[], &[])];
+        assert_eq!(find_matching_entity("네이버 씨", &naver, 90.0), None);
+        assert_eq!(find_matching_entity("네이버 님", &naver, 90.0), None);
+        assert_eq!(find_matching_entity("Alice 님", &alice, 90.0), None);
+        assert_eq!(
+            find_matching_entity("Alice Smith 님", &alice_smith, 90.0),
+            None
+        );
+        assert_eq!(
+            find_matching_entity("Alice Smith님", &alice_smith, 90.0),
+            None
+        );
+        assert_eq!(
+            find_matching_entity("Alice Smithさん", &alice_smith, 90.0),
+            None
+        );
+        assert_eq!(find_matching_entity("佐藤健太郎様", &sato_k, 90.0), None);
+        assert_eq!(find_matching_entity("佐藤健太郎", &sato_k_sama, 90.0), None);
     }
 }

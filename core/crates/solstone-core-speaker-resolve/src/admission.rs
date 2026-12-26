@@ -10,7 +10,7 @@ use solstone_core_entity::{
     EntityResolutionEntity, EntityStoreError, JournalEntity, is_admissible_person,
     load_resolved_ambiguity_choice,
 };
-use solstone_core_entity_matching::normalize_resolution_query;
+use solstone_core_entity_matching::{PoliteCandidateMeta, normalize_resolution_query};
 
 /// Filter an already-unblocked entity slice to speaker-admissible Persons.
 pub fn admissible_person_pool<'a>(
@@ -27,6 +27,16 @@ pub fn admissible_person_pool<'a>(
 pub fn admissible_resolution_entities(pool: &[&JournalEntity]) -> Vec<EntityResolutionEntity> {
     pool.iter()
         .map(|entity| entity.resolution_entity())
+        .collect()
+}
+
+/// Project an admitted Person pool into guarded Layer A polite metadata.
+pub fn admissible_polite_meta(pool: &[&JournalEntity]) -> Vec<PoliteCandidateMeta> {
+    pool.iter()
+        .map(|entity| PoliteCandidateMeta {
+            is_person: true,
+            is_principal: entity.is_principal(),
+        })
         .collect()
 }
 

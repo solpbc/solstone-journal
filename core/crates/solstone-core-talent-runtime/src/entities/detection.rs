@@ -73,17 +73,22 @@ pub fn known_lines_for_active_facets(
     facets: &[Map<String, Value>],
 ) -> Vec<String> {
     let mut lookup = ActiveFacetLookup::load(journal, facets, None);
-    lookup.known_lines(journal, name, facets)
+    lookup.known_lines(journal, name, true, facets)
 }
 
 /// Preloaded per-facet entity candidates and lazily cached facet relationships
 /// shared across every candidate in [`build_packet`] so the journal entity
 /// store is scanned at most once per packet rather than once per
 /// `(candidate, facet)` pair.
+type FacetCandidatesWithMeta = (
+    Vec<solstone_core_entity_matching::EntityNameCandidate>,
+    Vec<solstone_core_entity_matching::PoliteCandidateMeta>,
+);
+
 struct ActiveFacetLookup {
-    candidates_by_facet:
-        BTreeMap<String, Option<Vec<solstone_core_entity_matching::EntityNameCandidate>>>,
+    candidates_by_facet: BTreeMap<String, Option<FacetCandidatesWithMeta>>,
     relationships_by_facet: BTreeMap<String, Option<BTreeMap<String, Value>>>,
+    polite_guards: solstone_core_entity_matching::PoliteGuards,
 }
 
 impl ActiveFacetLookup {
@@ -101,6 +106,7 @@ impl ActiveFacetLookup {
             return Self {
                 candidates_by_facet,
                 relationships_by_facet: BTreeMap::new(),
+                polite_guards: solstone_core_entity_matching::PoliteGuards::new(),
             };
         }
         let owned_identities;
@@ -114,6 +120,16 @@ impl ActiveFacetLookup {
                 owned_identities.as_ref()
             }
         };
+        let polite_guards = match resolved {
+            Some(resolved) => {
+                let owner_names = solstone_core_entity::journal_identity_names(journal);
+                solstone_core_entity::polite_guards_from_resolved(
+                    resolved,
+                    owner_names.iter().map(String::as_str),
+                )
+            }
+            None => solstone_core_entity_matching::PoliteGuards::new(),
+        };
         if let Some(resolved) = resolved {
             for facet in active_facets {
                 let candidates = solstone_core_facets::list_scoped_facet_entities_with_identities(
@@ -121,7 +137,7 @@ impl ActiveFacetLookup {
                 )
                 .ok()
                 .map(|scoped| {
-                    scoped
+                    let candidates = scoped
                         .iter()
                         .map(
                             |entity| solstone_core_entity_matching::EntityNameCandidate {
@@ -136,7 +152,23 @@ impl ActiveFacetLookup {
                                 emails: Vec::new(),
                             },
                         )
-                        .collect::<Vec<_>>()
+                        .collect::<Vec<_>>();
+                    let meta = scoped
+                        .iter()
+                        .map(
+                            |entity| solstone_core_entity_matching::PoliteCandidateMeta {
+                                is_person: solstone_core_entity::entity_type_is_person(
+                                    entity.identity.get("type").and_then(Value::as_str),
+                                ),
+                                is_principal: entity
+                                    .identity
+                                    .get("is_principal")
+                                    .and_then(Value::as_bool)
+                                    == Some(true),
+                            },
+                        )
+                        .collect::<Vec<_>>();
+                    (candidates, meta)
                 });
                 candidates_by_facet.insert(facet.to_owned(), candidates);
             }
@@ -144,6 +176,7 @@ impl ActiveFacetLookup {
         Self {
             candidates_by_facet,
             relationships_by_facet: BTreeMap::new(),
+            polite_guards,
         }
     }
 
@@ -151,6 +184,7 @@ impl ActiveFacetLookup {
         &mut self,
         journal: &std::path::Path,
         name: &str,
+        allow_polite: bool,
         facets: &[Map<String, Value>],
     ) -> Vec<String> {
         let mut lines = Vec::new();
@@ -158,15 +192,22 @@ impl ActiveFacetLookup {
             let Some(facet) = row.get("facet").and_then(Value::as_str) else {
                 continue;
             };
-            let Some(Some(candidates)) = self.candidates_by_facet.get(facet) else {
+            let Some(Some((candidates, meta))) = self.candidates_by_facet.get(facet) else {
                 continue;
             };
-            let Some(matched) =
-                solstone_core_entity_matching::find_matching_entity(name, candidates, 90.0)
+            let solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
+                candidate_index,
+                ..
+            } = solstone_core_entity_matching::NameMatcher::with_explicit_polite_guards(
+                candidates,
+                meta,
+                self.polite_guards.clone(),
+            )
+            .find_detailed_with_polite(name, 90.0, allow_polite)
             else {
                 continue;
             };
-            let entity_id = candidates[matched.candidate_index]
+            let entity_id = candidates[candidate_index]
                 .id
                 .as_deref()
                 .unwrap_or_default();
@@ -317,8 +358,11 @@ fn build_packet_with_resolved_identities(
             .unwrap_or_default()
             .trim();
         lines.extend([format!("### {name}"), "What's known:".to_owned()]);
+        let allow_polite = solstone_core_entity::entity_type_is_person(
+            candidate.get("type").and_then(Value::as_str),
+        );
         if let Some(lookup) = facet_lookup.as_mut() {
-            lines.extend(lookup.known_lines(journal, name, facets));
+            lines.extend(lookup.known_lines(journal, name, allow_polite, facets));
         }
         lines.extend(daily_summary_lines(journal, day, name, facets));
         lines.push(format!(
@@ -1827,5 +1871,50 @@ mod tests {
                 .unwrap();
         assert_eq!(outcome["wrote"], 2);
         assert_eq!(outcome["dropped_by"], serde_json::json!({"owner": 3}));
+    }
+
+    #[test]
+    fn detection_packet_does_not_leak_person_polite_notes_into_non_person_candidate() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::attach_or_reactivate_entity(
+            journal,
+            "work",
+            "Person",
+            "鈴木さん",
+            "Design lead on the team",
+        )
+        .unwrap();
+        let facets = vec![
+            serde_json::json!({"facet":"work","activity":"meeting","level":"high"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        ];
+        let company_candidate = vec![
+            serde_json::json!({"name":"鈴木","type":"Company","level":"high","context":"Vendor review"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        ];
+        let person_candidate = vec![
+            serde_json::json!({"name":"鈴木","type":"Person","level":"high","context":"Design sync"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        ];
+
+        let company_packet = build_packet(journal, "20260102", &facets, &company_candidate);
+        assert!(
+            !company_packet.contains("Design lead on the team"),
+            "Company(鈴木) must not inherit Person(鈴木さん) notes: {company_packet}"
+        );
+
+        let person_packet = build_packet(journal, "20260102", &facets, &person_candidate);
+        assert!(
+            person_packet.contains("Design lead on the team"),
+            "Person(鈴木) should receive Person(鈴木さん) notes: {person_packet}"
+        );
     }
 }

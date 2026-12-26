@@ -491,3 +491,91 @@ fn every_link_reads_as_it_does_on_its_own() {
     #[cfg(unix)]
     fs::remove_file(journal.0.with_extension("outside.json")).unwrap();
 }
+
+#[test]
+fn hidden_person_polite_form_does_not_hide_non_person_entities() {
+    let journal = Journal::new();
+    journal.entity(
+        "ling_mu_san",
+        json!({"id": "ling_mu_san", "name": "鈴木さん", "type": "Person", "blocked": true})
+            .to_string()
+            .as_bytes(),
+    );
+    journal.link("ling_mu_san", json!({"entity_id": "ling_mu_san"}));
+    journal.entity(
+        "shibuya_place",
+        json!({"id": "shibuya_place", "name": "渋谷", "type": "Place", "blocked": true})
+            .to_string()
+            .as_bytes(),
+    );
+    journal.link("shibuya_place", json!({"entity_id": "shibuya_place"}));
+
+    let keys = facet_hidden_keys(&journal.0, "work").unwrap();
+    // Hidden Person("鈴木さん") hides Person("鈴木") but not Company/Place/Project/Tool("鈴木").
+    assert!(keys.is_hidden_typed("鈴木", Some("Person")));
+    assert!(keys.is_hidden_typed("鈴木さん", Some("Person")));
+    assert!(!keys.is_hidden_typed("鈴木", Some("Company")));
+    assert!(!keys.is_hidden_typed("鈴木", Some("Place")));
+    assert!(!keys.is_hidden_typed("鈴木", Some("Project")));
+    assert!(!keys.is_hidden_typed("鈴木", Some("Tool")));
+    assert!(!keys.is_hidden_without_polite("鈴木"));
+    assert!(keys.is_hidden_without_polite("鈴木さん"));
+
+    // Hidden Place("渋谷") hides Place("渋谷") exact, but never Person("渋谷さん").
+    assert!(keys.is_hidden_typed("渋谷", Some("Place")));
+    assert!(!keys.is_hidden_typed("渋谷さん", Some("Person")));
+}
+
+#[test]
+fn hidden_person_polite_keys_respect_conflicting_titles_and_colliding_principals() {
+    let journal = Journal::new();
+    // Scenario 1: hidden Person("山田", aka: ["山田部長"]) via detached_by:"hide"
+    // alongside live Person("山田課長") must NOT hide polite "山田さん".
+    journal.entity(
+        "yamada_bucho",
+        json!({"id": "yamada_bucho", "name": "山田", "aka": ["山田部長"], "type": "Person", "blocked": true})
+            .to_string()
+            .as_bytes(),
+    );
+    journal.link(
+        "yamada_bucho",
+        json!({"entity_id": "yamada_bucho", "detached": true, "detached_by": "hide"}),
+    );
+    journal.entity(
+        "yamada_kacho",
+        json!({"id": "yamada_kacho", "name": "山田課長", "type": "Person"})
+            .to_string()
+            .as_bytes(),
+    );
+    // Scenario 2: hidden colleague Person("김민수님") alongside live principal
+    // Person("김민수", is_principal: true) must NOT hide "김민수" or "김민수 씨".
+    journal.entity(
+        "kim_minsu_owner",
+        json!({"id": "kim_minsu_owner", "name": "김민수", "type": "Person", "is_principal": true})
+            .to_string()
+            .as_bytes(),
+    );
+    journal.entity(
+        "kim_minsu_colleague",
+        json!({"id": "kim_minsu_colleague", "name": "김민수님", "type": "Person", "blocked": true})
+            .to_string()
+            .as_bytes(),
+    );
+    journal.link(
+        "kim_minsu_colleague",
+        json!({"entity_id": "kim_minsu_colleague", "detached": true, "detached_by": "hide"}),
+    );
+
+    let keys = facet_hidden_keys(&journal.0, "work").unwrap();
+    assert!(keys.is_hidden_typed("山田", Some("Person")));
+    assert!(keys.is_hidden_typed("山田部長", Some("Person")));
+    assert!(!keys.is_hidden_typed("山田さん", Some("Person")));
+    assert!(keys.is_hidden_typed("김민수님", Some("Person")));
+    assert!(!keys.is_hidden_typed("김민수", Some("Person")));
+    assert!(!keys.is_hidden_typed("김민수 씨", Some("Person")));
+
+    let mut combined = solstone_core_entity_matching::ExclusionKeys::default();
+    keys.add_to(&mut combined);
+    assert!(!combined.contains("山田さん"));
+    assert!(!combined.contains("김민수 씨"));
+}
