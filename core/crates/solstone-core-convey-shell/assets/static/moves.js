@@ -17,7 +17,7 @@
   // How long after a press something it set off still counts as its doing.
   const PRESS_MS = 1000;
   // What a screen reader announces are words that come into a live region it already
-  // knows, so a notice is on the page this long before its words are.
+  // knows, so a notice is on the page this long before its words and its buttons are.
   const WORDS_MS = 150;
   // After this they have been announced.
   const SAID_MS = 3000;
@@ -39,6 +39,7 @@
   let out = null;
   let notice = null;
   let pressedAt = -Infinity;
+  let pressed = null;
   let stoppedAt = -Infinity;
 
   // ---- what is shown over the view
@@ -102,9 +103,15 @@
     const mine = notice;
     window.clearTimeout(mine.timer);
     mine.line.textContent = '';
+    mine.buttons.forEach((button) => { if (button.parentNode) button.remove(); });
     Object.assign(mine, { layer: mine.node.parentNode, due: true, said: false });
     mine.timer = window.setTimeout(() => {
       mine.line.textContent = mine.text;
+      mine.buttons.forEach((button) => mine.node.appendChild(button));
+      if (document.activeElement === mine.node) {
+        mine.node.querySelector('[data-notice-close]').focus({ preventScroll: true });
+        mine.node.removeAttribute('tabindex');
+      }
       Object.assign(mine, { due: false, said: !covered(mine.node) });
       measure();
       intoView(mine.node);
@@ -122,7 +129,9 @@
   }
 
   function showNotice(kind, text, actions, from = null) {
-    const back = notice ? notice.back : document.activeElement;
+    // A link that is touched doesn't take focus. A screen reader is on it all the same.
+    const focused = document.activeElement;
+    const back = notice ? notice.back : focused && focused !== document.body ? focused : pressed;
     clearNotice();
     const node = document.createElement('div');
     node.id = 'move-notice';
@@ -132,7 +141,7 @@
     line.className = 'move-notice-text';
     line.setAttribute('role', kind === 'progress' ? 'status' : 'alert');
     node.appendChild(line);
-    for (const [label, act] of actions) {
+    const buttons = actions.map(([label, act]) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'move-notice-action';
@@ -140,10 +149,10 @@
       if (act === clearNotice) button.setAttribute('data-notice-close', '');
       button.textContent = label;
       button.addEventListener('click', act);
-      node.appendChild(button);
-    }
+      return button;
+    });
     seat(node);
-    notice = { kind, node, line, text, back, from };
+    notice = { kind, node, line, text, buttons, back, from };
     say();
     measure();
     sized?.observe(node);
@@ -355,8 +364,12 @@
         [words('journal.window.chrome.console.action.close'), clearNotice]
       ], held.from);
       // It can fail as its cancel is about to be pressed. Focus goes to close, which means
-      // the same, not to the one that tries again. A glance has a close of its own.
-      if (onCancel && !window.SolGlance?.current()) notice.node.querySelector('[data-notice-close]').focus({ preventScroll: true });
+      // the same, not to the one that tries again. Until close is there it waits on the
+      // notice, where a press does nothing. A glance has a close of its own.
+      if (onCancel && !window.SolGlance?.current()) {
+        notice.node.tabIndex = -1;
+        notice.node.focus({ preventScroll: true });
+      }
       return 'failed';
     } finally {
       stopLink();
@@ -369,7 +382,10 @@
   // The last thing the owner did was press a control. A scroll, or a tap on
   // nothing, isn't one.
   function onPress(event) {
-    if (event.isTrusted !== false && event.target?.closest?.(CONTROLS)) pressedAt = Date.now();
+    const control = event.isTrusted !== false && event.target?.closest?.(CONTROLS);
+    if (!control) return;
+    pressedAt = Date.now();
+    if (!notice?.node.contains(control)) pressed = control;
   }
   ['click', 'change', 'submit'].forEach((type) => {
     document.addEventListener(type, onPress, { capture: true, passive: true });
@@ -400,7 +416,7 @@
   const HOLDS_KEYS = 'input, textarea, select, [contenteditable], [aria-expanded="true"], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
 
   window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.isComposing || notice?.kind !== 'progress') return;
+    if (event.key !== 'Escape' || event.isComposing || notice?.kind !== 'progress' || notice.due) return;
     if (document.querySelector(OPEN) || document.activeElement?.closest?.(HOLDS_KEYS)) return;
     event.preventDefault();
     event.stopImmediatePropagation();

@@ -3901,6 +3901,7 @@ asyncCase('move: what a lock leaves of a notice: that a change wasn\'t saved, an
   assert.strictEqual(page.notice().getAttribute('data-kind'), 'unsaved');
   page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
   assert.strictEqual(page.notice()?.getAttribute('data-kind'), 'unsaved', 'going without a word would look as if it had been saved');
+  await page.clock.advance(200);
   page.pressNotice('close');
   page.server.answers.set(DAY, (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
   page.window.solRouter.navigate('/app/memories/20260102');
@@ -4741,6 +4742,7 @@ asyncCase('change: on a known loss nothing is sent, the caller hears not_sent, a
     assert.strictEqual(await change(send), 'not_sent', why);
     assert.strictEqual(page.wanted.size, 0, why);
     assert.strictEqual(page.notice().getAttribute('data-kind'), 'unsaved', why);
+    await page.clock.advance(200);
     page.pressNotice('close');
     page.later(2000);
     // The owner's own press gets the dialog, which says it when it goes.
@@ -4753,6 +4755,7 @@ asyncCase('change: on a known loss nothing is sent, the caller hears not_sent, a
     page.wanted.clear();
     entry.onReturn();
     assert.strictEqual(page.notice().getAttribute('data-kind'), 'unsaved', why);
+    await page.clock.advance(200);
     page.pressNotice('close');
     page.later(2000);
   }

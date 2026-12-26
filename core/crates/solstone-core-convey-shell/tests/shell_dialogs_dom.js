@@ -1762,6 +1762,7 @@ async function main() {
     assert.strictEqual(await failing, 'failed');
     assert.strictEqual(await ended(handle), null, 'one that failed leaves the glance');
     assert.ok(p.part('foot').contains(p.el('move-notice')));
+    p.tick(200);
     const closes = p.layer().querySelectorAll('[data-notice-close]');
     assert.strictEqual(closes.length, 1, 'the notice\'s own close is marked, for the stylesheet to leave out here');
 
@@ -1815,6 +1816,7 @@ async function main() {
     const p = glancePage();
     const { handle } = p.glance();
     await p.win.solMoves.run({ to: { view: 'entities' } }, async () => { throw new Error('no'); });
+    p.tick(200);
     p.part('foot').querySelector('button').focus();
     handle.close();
     assert.ok(!p.el('move-notice'));
@@ -1879,6 +1881,7 @@ async function main() {
     assert.ok(!p.el('move-notice'), 'control: the redraw took it away');
     p.win.ConveyModalLayer.reconcile();
     assert.ok(p.el('move-notice').parentNode === sheet, 'back in the sheet');
+    p.tick(200);
     p.el('move-notice').querySelector('button').click();
     assert.strictEqual(await run, 'cancelled');
     assert.ok(move.signal.aborted && !p.el('move-notice'));
@@ -1889,6 +1892,7 @@ async function main() {
     const { sheet, link } = sheetOver(p);
     let again = 0;
     await p.win.solMoves.run({ to: { view: 'memories' }, again() { again += 1; } }, async () => { throw new Error('no'); });
+    p.tick(200);
     const buttons = p.el('move-notice').querySelectorAll('button');
     assert.ok(p.el('move-notice').parentNode === sheet && buttons.length === 2, 'try again and close');
     buttons[1].focus();
@@ -1904,18 +1908,44 @@ async function main() {
     let again = 0;
     const run = p.win.solMoves.run({ to: { view: 'memories' }, again() { again += 1; } }, () => new Promise((_, reject) => { fail = reject; }));
     await settle();
-    p.tick(2000);
+    p.tick(2200);
     const cancel = p.el('move-notice').querySelector('button');
     assert.strictEqual(height(), '48px', 'the sheet can keep clear of it');
     cancel.focus();
     fail(new Error('no'));
     await run;
+    assert.ok(p.doc.activeElement === p.el('move-notice'), 'a press before close is there does nothing');
+    p.tick(200);
     const buttons = p.el('move-notice').querySelectorAll('button');
     assert.ok(buttons.length === 2 && p.doc.activeElement === buttons[1], 'on close, which means what cancel did');
     assert.strictEqual(height(), '96px', 'and of a taller one');
     buttons[1].click();
     assert.ok(!p.el('move-notice') && p.doc.activeElement === link && again === 0);
     assert.ok(sheet.contains(link) && !height(), 'nothing is kept clear once it has gone');
+  });
+
+  await test('cancel gives focus back to what was pressed, where a touch had given it none', async () => {
+    const p = glancePage();
+    const link = p.el('unpair');
+    p.doc.activeElement.blur?.();
+    p.doc.activeElement = p.doc.body;
+    const go = () => p.win.solMoves.run({ to: { view: 'today' }, again: go }, ({ signal }) => new Promise((_, reject) => { fail = reject; signal.addEventListener('abort', () => reject(signal.reason)); }));
+    let fail;
+    p.doc.dispatch(link, { type: 'click', bubbles: true });
+    go();
+    await settle();
+    p.tick(2200);
+    fail(new Error('no'));
+    await settle();
+    p.tick(200);
+    const press = () => { const button = p.el('move-notice').querySelector('button'); button.focus(); p.doc.dispatch(button, { type: 'click', bubbles: true }); };
+    press();
+    assert.ok(p.doc.activeElement === link, 'try again');
+    p.doc.activeElement = p.doc.body;
+    await settle();
+    p.tick(2200);
+    press();
+    assert.ok(p.doc.activeElement === link && !p.el('move-notice'), 'cancel');
   });
 
   await test('a notice that comes while focus is elsewhere leaves it there', async () => {
@@ -1934,6 +1964,7 @@ async function main() {
     assert.ok(notice.parentNode === p.doc.body);
     const { sheet } = sheetOver(p);
     assert.ok(notice.parentNode === sheet);
+    p.tick(200);
     const cancel = notice.querySelector('button');
     cancel.focus();
     p.glance();
@@ -2138,6 +2169,21 @@ async function main() {
     });
   }
 
+  await test('a notice has nothing to press before its words are there', async () => {
+    const p = glancePage();
+    const move = () => p.win.solMoves.current();
+    p.win.solMoves.run({ to: { view: 'today' } }, ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason))));
+    await settle();
+    p.tick(2100);
+    assert.deepStrictEqual([p.el('move-notice').textContent, p.el('move-notice').querySelectorAll('button').length], ['', 0]);
+    p.key('Escape');
+    assert.ok(move(), 'Escape means what it did');
+    p.tick(100);
+    assert.strictEqual(p.el('move-notice').querySelectorAll('button').length, 1);
+    p.key('Escape');
+    assert.deepStrictEqual([move(), p.el('move-notice')], [null, null], 'now it cancels');
+  });
+
   await test('a notice that goes before its words is never announced', async () => {
     for (const how of ['cancel', 'the view came', 'a newer open', 'failed', 'the PIN']) {
       const p = glancePage();
@@ -2149,7 +2195,7 @@ async function main() {
       await settle();
       assert.deepStrictEqual(hear(2100), [], how);
       assert.ok(p.el('move-notice'), `control: ${how}, the notice is there and has no words yet`);
-      if (how === 'cancel') p.el('move-notice').querySelector('button').click();
+      if (how === 'cancel') p.win.solMoves.current().end('cancelled');
       if (how === 'the view came') move.commit();
       if (how === 'a newer open') { go(); await settle(); }
       if (how === 'failed') { fail(new Error('no')); await settle(); }
