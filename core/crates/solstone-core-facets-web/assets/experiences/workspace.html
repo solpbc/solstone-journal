@@ -1124,6 +1124,14 @@ button[data-exp-open-photo] {
   font-size: 0.84rem;
 }
 
+/* A phone zooms the page in on a field whose text is under 16px, and stays there. */
+@media (max-width: 900px), (pointer: coarse) {
+  .exp-input,
+  .exp-textarea,
+  .exp-select { font-size: max(16px, 0.9rem); }
+  .exp-moment-time-input { font-size: max(16px, 0.84rem); }
+}
+
 .exp-moment-controls {
   display: inline-flex;
   align-items: center;

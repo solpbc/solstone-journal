@@ -785,6 +785,12 @@
   resize: vertical;
 }
 
+/* A phone zooms the page in on a field whose text is under 16px, and stays there. */
+@media (max-width: 900px), (pointer: coarse) {
+  .act-form-input,
+  .act-form-textarea { font-size: max(16px, 0.875rem); }
+}
+
 .act-form-actions {
   display: flex;
   align-items: center;
