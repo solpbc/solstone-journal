@@ -3455,8 +3455,8 @@ button[data-exp-open-photo] {
     showList(u.pathname + (u.search ? u.search : '') + u.hash, { facet: facet || null });
   }
 
-  // Closing what a link was pressed in gives up what the link was opening. A back
-  // the owner took goes on.
+  // Closing what a link was pressed in gives up what the link was opening, and so
+  // does starting a form beside it. A back the owner took goes on.
   function giveUpOpening() {
     const opening = window.solMoves?.current?.();
     if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
@@ -3531,6 +3531,7 @@ button[data-exp-open-photo] {
       // New experience button
       if (target.closest('[data-exp-new]')) {
         onceFormMayGo(() => {
+          giveUpOpening();
           openCreateMode();
           focusInSight('[data-exp-back]');
         });
@@ -3539,6 +3540,7 @@ button[data-exp-open-photo] {
       const createForDay = target.closest('[data-exp-create-for-day]');
       if (createForDay) {
         onceFormMayGo(() => {
+          giveUpOpening();
           openCreateMode({ day: createForDay.getAttribute('data-exp-create-for-day') });
           focusInSight('[data-exp-back]');
         });
@@ -3654,6 +3656,7 @@ button[data-exp-open-photo] {
 
       // Detail reading actions
       if (target.closest('[data-exp-edit]') && state.detail) {
+        giveUpOpening();
         openEdit(state.detail);
         return;
       }
@@ -3666,6 +3669,7 @@ button[data-exp-open-photo] {
         return;
       }
       if (target.closest('[data-exp-open-activities]') && state.detail) {
+        giveUpOpening();
         state.mode = 'activities';
         state.activitiesForm = { saving: false, error: null };
         renderDetail();

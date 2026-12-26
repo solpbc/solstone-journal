@@ -861,6 +861,19 @@ test('a page still opening is given up before unsaved words are asked about, and
   }
 });
 
+test('starting a form gives up what a link beside it was opening, and lets a back of the owner go on', async () => {
+  for (const [press, opened] of [['[data-action-edit]', '[data-edit-form]'], ['[data-action-correct]', '[data-correct-step]']]) {
+    for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+      const ended = [];
+      const env = await createPage({ items: [activity()] });
+      env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+      await env.click(env.panel().querySelector(press));
+      assert.deepStrictEqual(ended, given, `${press} ${mode}`);
+      assert.ok(env.panel().querySelector(opened), `${press} ${mode}`);
+    }
+  }
+});
+
 test('on a narrow screen, a tap outside the sheet still closes it', async () => {
   const env = await createPage({ items: [activity()], narrow: true });
   assert.ok(env.panel().querySelector('[data-action-correct]'));

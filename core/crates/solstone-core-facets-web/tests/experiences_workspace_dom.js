@@ -294,6 +294,19 @@ test('a page still opening is given up before unsaved words are asked about, and
   }
 });
 
+test('starting a form gives up what a link beside it was opening, and lets a back of the owner go on', async () => {
+  for (const press of ['[data-exp-edit]', '[data-exp-new]', '[data-exp-open-activities]']) {
+    for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+      const ended = [];
+      const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
+      if (!env.q('[data-exp-edit]')) await env.click('[data-exp-card-id]');
+      env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+      await env.click(press);
+      assert.deepStrictEqual(ended, given, `${press} ${mode}`);
+    }
+  }
+});
+
 test('what it needs to open is the list it then asks for', async () => {
   for (const url of ['/app/experiences/', `/app/experiences/${DAY}?facet=home work#work/standup`]) {
     const env = await createPage({ url });

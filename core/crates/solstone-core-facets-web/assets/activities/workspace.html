@@ -3499,6 +3499,7 @@
     bindEvidence(panelArea, item);
     bindActivityMediaHandlers(panelArea, item);
     panelArea.querySelector('[data-action-correct]')?.addEventListener('click', () => {
+      giveUpOpening();
       openCorrect(item);
     });
     panelArea.querySelectorAll('[data-history-remove]').forEach((btn) => {
@@ -3508,6 +3509,7 @@
       });
     });
     panelArea.querySelector('[data-action-edit]')?.addEventListener('click', () => {
+      giveUpOpening();
       state.notice = null;
       state.confirmingGroupHideKey = null;
       state.editing = {
@@ -5117,8 +5119,8 @@
     }
   }
 
-  // Closing what a link was pressed in gives up what the link was opening. A back
-  // the owner took goes on.
+  // Closing what a link was pressed in gives up what the link was opening, and so
+  // does starting a form beside it. A back the owner took goes on.
   function giveUpOpening() {
     const opening = window.solMoves?.current?.();
     if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
