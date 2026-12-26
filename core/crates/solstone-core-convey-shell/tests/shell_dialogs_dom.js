@@ -520,6 +520,14 @@ function makePage(options = {}) {
       await settle();
       return doc.querySelector('.report-error-modal');
     },
+    // The address a press on the review's send opens. Nothing is sent from here.
+    handOff(modal) {
+      const opened = [];
+      win.solstoneOutside = { openDelayed(url) { opened.push(url); return true; } };
+      modal.querySelector('[data-report-send]').click();
+      assert.strictEqual(opened.length, 1, 'opened once');
+      return new URL(opened[0]);
+    },
     errorOpen() { return page.el('errorModal').style.display === 'block'; },
     // Move the clock, running what falls due, in order.
     tick(ms) {
@@ -733,14 +741,14 @@ async function main() {
     });
   }
 
-  await test('a review with no recent lines says so, and focus goes to its send link', async () => {
+  await test('a review with no recent lines says so, and focus goes to its send button', async () => {
     const p = makePage();
     p.el('make-report').focus();
     const modal = await p.openReport({ source: 'support-page' });
     p.frame();
     assert.ok(!modal.querySelector('#report-error-recent'), 'no empty box');
     assert.ok(modal.querySelector('.report-error-none'), 'it says there are none');
-    assert.ok(p.doc.activeElement === modal.querySelector('.report-error-actions a'), 'focus is on send');
+    assert.ok(p.doc.activeElement === modal.querySelector('[data-report-send]'), 'focus is on send');
     p.key('Escape');
     focusIs(p, 'make-report', 'closed');
   });
@@ -751,8 +759,97 @@ async function main() {
     const modal = await p.openReport({ app: 'backup', apiError: { reasonCode: 'timeout', message: 'said by the tool' } });
     assert.ok(modal.querySelector('#report-error-recent').value === 'said by the tool', 'the error is there');
     assert.ok(modal.querySelector('.report-error-review dd').textContent === '\u2014', 'its versions are left open');
-    const sent = new URL(modal.querySelector('.report-error-actions a').href);
+    const sent = p.handOff(modal);
     assert.ok(sent.origin === 'https://support.solstone.app' && sent.hash.includes('recent=said+by+the+tool'), sent.hash);
+  });
+
+  await test('a review opens with the press, about what was on the page then, and its versions follow', async () => {
+    const p = makePage();
+    const answers = [];
+    p.win.fetch = () => new Promise((resolve) => { answers.push((about) => resolve({ ok: true, json: async () => ({ version: '2', os: 'linux', os_version: '6', about }) })); });
+    p.run('fetch = window.fetch');
+    const versions = () => p.doc.querySelector('.report-error-review dd').textContent;
+    p.win.convey.reportError({ app: 'backup', route: '/app/backup/', heading: 'one' });
+    const first = p.doc.querySelector('.report-error-modal');
+    assert.ok(first, 'there at once');
+    p.win.location.pathname = '/app/health/';
+    p.key('Escape');
+    answers[0]('late');
+    await settle();
+    assert.ok(!p.doc.querySelector('.report-error-modal'), 'a late answer opens nothing');
+    p.win.convey.reportError({ heading: 'two' });
+    p.win.convey.reportError({ heading: 'three' });
+    answers[1]('of the one before');
+    await settle();
+    assert.strictEqual(versions(), '\u2014');
+    answers[2]('journal 2');
+    await settle();
+    assert.strictEqual(versions(), 'journal 2');
+    const sent = new URLSearchParams(p.handOff(p.doc.querySelector('.report-error-modal')).hash.slice(1));
+    assert.deepStrictEqual(['app', 'route', 'about', 'recent'].map((name) => sent.get(name)), ['journal', '/app/health/', 'journal 2', 'three']);
+  });
+
+  const type = (p, words) => {
+    const box = p.el('report-error-recent');
+    box.value = words;
+    p.doc.dispatch(box, { type: 'input', bubbles: true });
+  };
+  const LEAVES = {
+    Escape: (p) => p.key('Escape'),
+    'a press beside it': (p, modal) => modal.click(),
+    'a back': (p) => p.back(),
+    'another view': (p) => { p.win.location.pathname = '/app/home/'; p.doc.dispatch(p.doc, { type: 'workspace:mounted' }); },
+  };
+  for (const [how, leave] of Object.entries(LEAVES)) {
+    await test(`what was changed in a review is in it again after ${how}, for that problem only`, async () => {
+      const p = makePage();
+      const about = { app: 'backup', route: '/app/backup/', heading: 'no copy yet' };
+      for (const words of ['no copy yet, since monday', '']) {
+        const modal = await p.openReport(about);
+        type(p, words);
+        leave(p, modal);
+        assert.ok(!p.doc.querySelector('.report-error-modal'), 'closed');
+        await p.openReport({ ...about, heading: 'another problem' });
+        assert.strictEqual(p.el('report-error-recent').value, 'another problem');
+        p.key('Escape');
+        const again = await p.openReport(about);
+        assert.strictEqual(p.el('report-error-recent').value, words, 'an emptied one stays empty');
+        assert.strictEqual(new URLSearchParams(p.handOff(again).hash.slice(1)).get('recent'), words || null);
+        p.key('Escape');
+        await p.openReport(about);
+        assert.strictEqual(p.el('report-error-recent').value, 'no copy yet', 'handed over, so the next one is new');
+        p.key('Escape');
+      }
+    });
+  }
+
+  await test('cancel drops what was changed in a review, and so does another journal', async () => {
+    for (const end of ['cancel', 'journal']) {
+      const p = makePage();
+      const modal = await p.openReport();
+      const box = p.el('report-error-recent');
+      type(p, 'my words');
+      if (end === 'cancel') modal.querySelector('[data-report-cancel]').click();
+      else p.win.dispatchEvent({ type: 'sol-dashboard-journal-left' });
+      assert.ok(!p.doc.querySelector('.report-error-modal'), end);
+      if (end === 'journal') assert.strictEqual(box.value, '', 'nothing is left in the page that went');
+      await p.openReport();
+      assert.strictEqual(p.el('report-error-recent').value, 'couldn\'t load this section', end);
+    }
+  });
+
+  await test('the words in a review are in no address until its send is pressed, and a view drawn again leaves it open', async () => {
+    const p = makePage();
+    const modal = await p.openReport();
+    type(p, 'only when i say so');
+    p.doc.dispatch(p.doc, { type: 'workspace:mounted' });
+    assert.ok(p.doc.querySelector('.report-error-modal') === modal, 'the same view');
+    assert.ok(![...p.doc.querySelectorAll('a')].some((link) => /say|report=/.test(link.getAttribute('href') || '')), 'no link has them');
+    assert.ok(p.handOff(modal).hash.includes('recent=only+when+i+say+so'));
+    type(p, 'and more');
+    p.key('Escape');
+    await p.openReport();
+    assert.strictEqual(p.el('report-error-recent').value, 'and more', 'typed after the handoff');
   });
 
   await test('the review closed when what opened it is gone puts focus on <main>', async () => {

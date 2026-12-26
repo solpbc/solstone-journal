@@ -2518,9 +2518,12 @@ asyncCase('failure-time context reaches a later report without its stack', async
   const recent = harness.document.querySelector('#report-error-recent');
   assert.strictEqual(recent.value, 'Request failed (HTTP 404)');
   assert.strictEqual(recent.value.includes('localhost'), false);
-  const send = harness.document.querySelector('a');
-  assert.strictEqual(send.hasAttribute('data-solstone-outside'), true);
-  const fragment = new URLSearchParams(new URL(send.href).hash.slice(1));
+  assert.ok(!harness.document.querySelector('a'), 'no link has the report in it');
+  const opened = [];
+  harness.window.open = (...given) => { opened.push(given); return null; };
+  harness.document.querySelector('[data-report-send]').dispatchEvent({ type: 'click', bubbles: true });
+  assert.deepStrictEqual(opened.map(([, ...rest]) => rest), [['_blank', 'noopener,noreferrer']]);
+  const fragment = new URLSearchParams(new URL(opened[0][0]).hash.slice(1));
   assert.strictEqual(fragment.get('about'), 'journal 2.0.3 · ubuntu 24.04 · x86_64');
   assert.strictEqual(fragment.get('app'), 'network');
   assert.strictEqual(fragment.get('route'), '/app/network/');
@@ -2528,7 +2531,7 @@ asyncCase('failure-time context reaches a later report without its stack', async
   assert.strictEqual(fragment.get('recent'), 'Request failed (HTTP 404)');
 });
 
-asyncCase('capable host intercepts report-error send link click and assigns dynamically updated URL', async () => {
+asyncCase('in an app\'s own window a report is handed over with the words as they are at the press', async () => {
   const harness = createHarness({
     report: true,
     capable: true,
@@ -2555,14 +2558,11 @@ asyncCase('capable host intercepts report-error send link click and assigns dyna
   recent.value = 'User updated error description';
   recent.dispatchEvent({ type: 'input', bubbles: true });
 
-  const send = harness.document.querySelector('a');
-  assert.ok(send, 'send anchor exists');
-  assert.strictEqual(send.hasAttribute('data-solstone-outside'), true);
-
+  assert.strictEqual(harness.window.location.assigned, null, 'not before the press');
   let within = 0;
   harness.window.solPlaces = { handOver(open) { assert.ok(!harness.window.location.assigned); open(); within += Boolean(harness.window.location.assigned); } };
-  send.dispatchEvent({ type: 'click', bubbles: true });
-  assert.ok(harness.window.location.assigned, 'location assigned by external navigation');
+  harness.document.querySelector('[data-report-send]').dispatchEvent({ type: 'click', bubbles: true });
+  assert.ok(harness.window.location.assigned, 'the app opens it');
   assert.strictEqual(within, 1, 'the page stays, so the browser asks nothing about it');
   assert.ok(harness.window.location.assigned.includes('User+updated+error+description') || harness.window.location.assigned.includes('User%20updated%20error%20description'));
 });

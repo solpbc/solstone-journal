@@ -10,6 +10,13 @@
 
   let currentModal = null;
   let keydownHandler = null;
+  // The view that was on the page as the review opened.
+  let openedOn = null;
+
+  // What the owner has changed in a review they closed without cancelling it, by the
+  // problem it is about. An emptied one counts. In this page's memory only: it goes with
+  // cancel, with the handoff, and with the journal.
+  const edits = new Map();
 
   // Closing gives focus back: the modal layer returns it to a dialog under
   // the review, or to what had focus before it opened, and if neither is
@@ -40,8 +47,18 @@
   }
 
   // A back with the review open closes it, as a view's dialog closes on one
-  // (modal_layer.js says when).
+  // (modal_layer.js says when). So does another view, which it isn't about.
   window.addEventListener('sol-dashboard-back', () => closeModal(false));
+  const viewOnPage = () => window.location.pathname.split('/')[2] || '';
+  document.addEventListener('workspace:mounted', () => { if (viewOnPage() !== openedOn) closeModal(false); });
+
+  // Nothing written here goes along to another journal.
+  window.addEventListener('sol-dashboard-journal-left', () => {
+    edits.clear();
+    const recent = currentModal?.querySelector('#report-error-recent');
+    if (recent) recent.value = '';
+    removeModal();
+  });
 
   function currentAppAndRoute(context) {
     const path = window.solPathContext?.() || {};
@@ -114,13 +131,13 @@
     return `${SUPPORT_URL}#${fragment.toString()}`;
   }
 
-  async function openModal(context) {
+  // The review is there with the press, and what it is about is settled then: the
+  // versions are filled in as they arrive, if it is still open.
+  function openModal(context) {
     removeModal();
-    const platform = await versions();
-    const location = currentAppAndRoute(context);
     const fields = {
-      ...platform,
-      ...location,
+      version: '', os: '', osVersion: '', about: '',
+      ...currentAppAndRoute(context),
       errorCode: String(context.apiError?.reasonCode || context.apiError?.status || ''),
     };
 
@@ -146,8 +163,9 @@
 
     const review = document.createElement('dl');
     review.className = 'report-error-review';
+    const yours = row(window.JournalI18n.render('journal.window.shared.report.error.status.text.your.versions'), '');
     review.append(
-      row(window.JournalI18n.render('journal.window.shared.report.error.status.text.your.versions'), fields.about || (fields.version && window.JournalI18n.render('journal.window.shared.report.error.journal.version', [['version', fields.version]]))),
+      yours,
       row(window.CONVEY_COPY.REPORT_APP_LABEL, fields.app),
       row(window.CONVEY_COPY.REPORT_ROUTE_LABEL, fields.route)
     );
@@ -163,12 +181,14 @@
     recent.id = 'report-error-recent';
     recent.className = 'report-error-detail';
     recent.maxLength = RECENT_CHARACTER_LIMIT;
-    recent.value = recentErrorLines(context);
+    const lines = recentErrorLines(context);
+    const problem = JSON.stringify([fields.app, fields.route, fields.errorCode, lines]);
+    recent.value = edits.get(problem) ?? lines;
     // With nothing to show, say so rather than open an empty box.
     const noRecent = document.createElement('p');
     noRecent.className = 'report-error-none';
     noRecent.textContent = window.JournalI18n.render('journal.window.health.visible.text.no.recent.errors.variant2');
-    const hasRecent = Boolean(recent.value.trim());
+    const hasRecent = Boolean(lines.trim());
     if (hasRecent) content.append(recentLabel, recent);
     else content.appendChild(noRecent);
 
@@ -176,20 +196,26 @@
     actions.className = 'report-error-actions';
     const cancel = document.createElement('button');
     cancel.type = 'button';
+    cancel.setAttribute('data-report-cancel', '');
     cancel.textContent = window.CONVEY_COPY.REPORT_ACTION_CANCEL;
-    const send = document.createElement('a');
+    // A button, so that no link on the page has the words in its address. They leave
+    // with this press and no other.
+    const send = document.createElement('button');
+    send.type = 'button';
+    send.className = 'report-error-send';
+    send.setAttribute('data-report-send', '');
     send.textContent = window.CONVEY_COPY.REPORT_ACTION_SEND;
-    send.href = destination(fields, recent.value.trim());
-    send.target = '_blank';
-    send.rel = 'noopener noreferrer';
-    send.setAttribute('data-solstone-outside', '');
     actions.append(cancel, send);
     content.appendChild(actions);
 
-    cancel.addEventListener('click', () => closeModal());
-    recent.addEventListener('input', () => {
-      send.href = destination(fields, recent.value.trim());
+    cancel.addEventListener('click', () => {
+      edits.delete(problem);
+      closeModal();
     });
+    send.addEventListener('click', () => {
+      if (window.solstoneOutside?.openDelayed(destination(fields, recent.value.trim()), 'noopener,noreferrer')) edits.delete(problem);
+    });
+    recent.addEventListener('input', () => { edits.set(problem, recent.value); });
     modal.addEventListener('click', event => {
       if (event.target === modal) closeModal();
     });
@@ -206,13 +232,24 @@
     document.addEventListener('keydown', keydownHandler, true);
     document.body.appendChild(modal);
     currentModal = modal;
+    openedOn = viewOnPage();
     if (hasRecent) recent.focus();
     else send.focus();
+
+    versions().then(platform => {
+      if (currentModal !== modal) return;
+      Object.assign(fields, platform);
+      yours.querySelector('dd').textContent = fields.about
+        || (fields.version && window.JournalI18n.render('journal.window.shared.report.error.journal.version', [['version', fields.version]]))
+        || '—';
+    });
   }
 
   window.convey.reportError = function(context) {
-    openModal(context || {}).catch(error => {
+    try {
+      openModal(context || {});
+    } catch (error) {
       window.logError?.(error, { context: 'local support report context' });
-    });
+    }
   };
 })();

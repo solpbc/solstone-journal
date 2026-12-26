@@ -2433,22 +2433,16 @@ html[data-window-top] dialog[open]:not(#dashboard-lock-screen) {
   color: var(--ink);
 }
 
-.report-error-actions a {
-  align-items: center;
+.report-error-actions .report-error-send {
   background: var(--orange);
+  border-color: var(--orange);
   color: var(--ink-on-brand);
-  border-radius: 6px;
-  display: inline-flex;
-  font-weight: 600;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.5rem 0.95rem;
-  text-align: center;
-  text-decoration: none;
 }
 
-.report-error-actions a:hover {
+.report-error-actions .report-error-send:hover {
   background: var(--orange-ink);
+  border-color: var(--orange-ink);
+  color: var(--ink-on-brand);
 }
 
 @media (max-width: 480px) {
@@ -2462,8 +2456,7 @@ html[data-window-top] dialog[open]:not(#dashboard-lock-screen) {
     align-items: stretch;
   }
 
-  .report-error-actions button,
-  .report-error-actions a {
+  .report-error-actions button {
     width: 100%;
     box-sizing: border-box;
   }

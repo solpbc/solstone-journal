@@ -25,6 +25,7 @@
       note.textContent = i18n.render('journal.window.chrome.portal.english.notice');
       actions.parentElement.appendChild(note);
     }
+    ctx.keep({});
     ctx.ready('content');
   }
 

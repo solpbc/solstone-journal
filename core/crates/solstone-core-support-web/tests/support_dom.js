@@ -214,6 +214,8 @@ function makePage(env) {
     assert.strictEqual(p.reports[0].source, 'support-page', 'as the support page');
     assert.deepStrictEqual(Object.keys(p.reports[0]), ['source'], 'and nothing else');
     assert.strictEqual(p.errors.length, 0, 'no error');
+    assert.ok(p.view.ctx.kept, 'its place is kept');
+    assert.strictEqual(p.button().getAttribute('data-place-part'), 'report', 'and the button takes focus back');
   });
 
   await test('dispose takes the listener back, and a second mount in the same document listens once', async () => {
