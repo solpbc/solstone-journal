@@ -1271,11 +1271,10 @@ pub(crate) fn stage_verified_upload_file(
     let was_unhinted = text_value(&data, "source_hint").trim().is_empty();
     if let Some(sentence) = evernote_upload_refusal(&data, Some(file_size)) {
         return StagedCommitOutcome {
-            response: error(
-                StatusCode::BAD_REQUEST,
+            response: failure(
+                ImportReasonCode::EvernoteExportTooBig,
                 "journal.window.import.response.error.this.export.is.over.gb.in",
-                "evernote_export_too_big",
-                sentence.to_owned(),
+                sentence,
                 None,
             ),
             import_id: None,
@@ -1524,11 +1523,10 @@ pub(crate) fn stage_verified_upload_file(
             );
         }
         return StagedCommitOutcome {
-            response: error(
-                StatusCode::BAD_REQUEST,
+            response: failure(
+                ImportReasonCode::EvernoteExportTooBig,
                 "journal.window.import.response.error.this.export.is.over.gb.in",
-                "evernote_export_too_big",
-                sentence.to_owned(),
+                sentence,
                 None,
             ),
             import_id: None,
@@ -2627,11 +2625,10 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
                     metadata.get("file_size").and_then(Value::as_u64),
                 )
             {
-                return error(
-                    StatusCode::BAD_REQUEST,
+                return failure(
+                    ImportReasonCode::EvernoteExportTooBig,
                     "journal.window.import.response.error.this.export.is.over.gb.in",
-                    "evernote_export_too_big",
-                    sentence.to_owned(),
+                    sentence,
                     None,
                 );
             }
@@ -8875,6 +8872,71 @@ mod tests {
             crate::multipart::MAX_PART_BYTES as u64 + 1
         ));
         assert!((crate::multipart::MAX_PART_BYTES as u64) < MAX_EXPORT_BYTES);
+    }
+
+    #[tokio::test]
+    async fn an_evernote_export_that_is_too_big_is_refused_as_the_contract_says() {
+        use crate::test_support::{assert_refusal_in_contract, populated_root};
+        let oversized = solstone_core_import_sources::evernote::MAX_EXPORT_BYTES + 1;
+        let export: &[u8] = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?><en-export><note><title>Test</title></note></en-export>";
+
+        // A create refuses it by the size it is told, before any of it is sent.
+        let root = populated_root();
+        let response = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/uploads")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "client_item_id": "too-big",
+                            "filename": "notes.enex",
+                            "total_bytes": oversized,
+                            "source_hint": "evernote",
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, body) = response_json(response).await;
+        assert_eq!(body["reason_code"], "evernote_export_too_big", "{body}");
+        assert_refusal_in_contract("upload_error_response", status, &body);
+
+        // A save and a commit share this step. It refuses a chosen card at once,
+        // and without one as soon as it has looked into the file.
+        for hint in [json!("evernote"), Value::Null] {
+            let root = populated_root();
+            let part = root.path().join("notes.part");
+            fs::write(&part, export).unwrap();
+            let outcome = super::stage_verified_upload_file(
+                &super::AppState {
+                    root: root.path().to_path_buf(),
+                    route: None,
+                },
+                super::VerifiedFileStageInput {
+                    filename: "notes.enex".to_owned(),
+                    original_filename: "notes.enex".to_owned(),
+                    mime_type: None,
+                    file_size: oversized,
+                    precomputed_hash: None,
+                    source_file: super::VerifiedSourceFile::UploadPart(part.clone()),
+                    client_item_id: "too-big".to_owned(),
+                    data: json!({"client_item_id": "too-big", "source_hint": hint}),
+                    context: None,
+                    replaces: None,
+                },
+            );
+            assert!(outcome.import_id.is_none(), "{hint}");
+            assert!(part.exists(), "{hint}: the upload is kept");
+            let (status, body) = response_json(outcome.response).await;
+            assert_eq!(
+                body["reason_code"], "evernote_export_too_big",
+                "{hint}: {body}"
+            );
+            assert_refusal_in_contract("error_response", status, &body);
+            assert_refusal_in_contract("upload_error_response", status, &body);
+        }
     }
 
     // Waits out the import lock's ten seconds, so it runs in the full gate.

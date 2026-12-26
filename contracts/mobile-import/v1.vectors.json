@@ -385,6 +385,14 @@
       {
         "status": 500,
         "reason_code": "import_metadata_failed"
+      },
+      {
+        "status": 409,
+        "reason_code": "another_journal"
+      },
+      {
+        "status": 400,
+        "reason_code": "evernote_export_too_big"
       }
     ],
     "upload_refusals": [

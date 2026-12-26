@@ -14,17 +14,16 @@ use std::path::Path;
 
 use axum::extract::Multipart;
 use axum::extract::multipart::Field;
-use axum::http::StatusCode;
 use axum::response::Response;
 use serde_json::Value;
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_sol_link::committed::answering_name;
 
 use crate::http::error;
+use crate::mobile_import_contract::ImportReasonCode;
 use crate::multipart;
 
 pub(crate) const FIELD: &str = "for_journal";
-pub(crate) const REASON: &str = "another_journal";
 
 fn is_named(root: &Path, name: &str) -> bool {
     JournalRoot::open(root).is_ok_and(|root| answering_name(&root) == name)
@@ -57,10 +56,11 @@ pub(crate) async fn refuse_rest(mut form: Multipart) -> Response {
 }
 
 fn refusal() -> Response {
+    let code = ImportReasonCode::AnotherJournal;
     error(
-        StatusCode::CONFLICT,
+        code.status(),
         "journal.window.import.window.explanation.failed.to.save.import",
-        REASON,
+        code.as_wire(),
         "the request is for another journal".to_owned(),
         None,
     )

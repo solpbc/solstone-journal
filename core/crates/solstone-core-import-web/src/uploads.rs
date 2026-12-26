@@ -1048,10 +1048,11 @@ pub(crate) async fn create(
         return invalid_state("unknown or unsupported importer", None);
     }
     if let Some(sentence) = evernote_upload_refusal(&data, Some(total_bytes)) {
+        let code = ImportReasonCode::EvernoteExportTooBig;
         return error(
-            StatusCode::BAD_REQUEST,
+            code.status(),
             "journal.window.import.response.error.this.export.is.over.gb.in",
-            "evernote_export_too_big",
+            code.as_wire(),
             sentence.to_owned(),
             None,
         );
@@ -2256,6 +2257,7 @@ mod tests {
 
     use super::*;
     use crate::routes;
+    use crate::test_support::assert_refusal_in_contract;
 
     struct FreeSpaceOverrideGuard {
         root: PathBuf,
@@ -2328,6 +2330,9 @@ mod tests {
             .expect("response body");
         let parsed = serde_json::from_slice::<Value>(&bytes)
             .unwrap_or_else(|_| json!({ "_raw": String::from_utf8_lossy(&bytes) }));
+        if !status.is_success() {
+            assert_refusal_in_contract("upload_error_response", status, &parsed);
+        }
         (status, parsed)
     }
 

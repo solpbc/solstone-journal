@@ -54,6 +54,8 @@ pub enum ImportReasonCode {
     ImportPreviewRequired,
     ImportQueueUnreachable,
     ImportMetadataFailed,
+    AnotherJournal,
+    EvernoteExportTooBig,
 }
 
 impl ImportReasonCode {
@@ -70,6 +72,8 @@ impl ImportReasonCode {
             Self::ImportPreviewRequired,
             Self::ImportQueueUnreachable,
             Self::ImportMetadataFailed,
+            Self::AnotherJournal,
+            Self::EvernoteExportTooBig,
         ]
     }
 
@@ -86,16 +90,21 @@ impl ImportReasonCode {
             Self::ImportPreviewRequired => "import_preview_required",
             Self::ImportQueueUnreachable => "import_queue_unreachable",
             Self::ImportMetadataFailed => "import_metadata_failed",
+            Self::AnotherJournal => "another_journal",
+            Self::EvernoteExportTooBig => "evernote_export_too_big",
         }
     }
 
     pub const fn status(self) -> StatusCode {
         match self {
-            Self::MissingRequiredField | Self::IngestNoFiles | Self::InvalidOperationForState => {
-                StatusCode::BAD_REQUEST
-            }
+            Self::MissingRequiredField
+            | Self::IngestNoFiles
+            | Self::InvalidOperationForState
+            | Self::EvernoteExportTooBig => StatusCode::BAD_REQUEST,
             Self::ImportNotFound => StatusCode::NOT_FOUND,
-            Self::ImportConflict | Self::ImportPreviewRequired => StatusCode::CONFLICT,
+            Self::ImportConflict | Self::ImportPreviewRequired | Self::AnotherJournal => {
+                StatusCode::CONFLICT
+            }
             Self::MultipartPartTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
             Self::StravaDownload | Self::UnsupportedImageFormat => StatusCode::UNPROCESSABLE_ENTITY,
             Self::ImportMetadataFailed => StatusCode::INTERNAL_SERVER_ERROR,
@@ -330,7 +339,7 @@ fn base_schema_defs() -> Value {
             }
         },
         "save_request": {
-            "description": "Multipart parts, each a string except file. One of file (with a filename) or text carries the item; a file wins when both are sent. The journal's own dashboard also sends for_journal, which names the journal the item is for; a journal that isn't the one named refuses the request. Other clients don't need to send it. A device_noun from the list in upload_create_request is recorded with a file. A part that isn't named here or in properties is not used, but it counts toward the limits below.",
+            "description": "Multipart parts, each a string except file. One of file (with a filename) or text carries the item; a file wins when both are sent. The journal's own dashboard also sends for_journal, which names the journal the item is for; a journal that isn't the one named refuses the request. Other clients don't need to send it. A part that isn't named here or in properties is not used, but it counts toward the limits below.",
             "type": "object",
             "required": ["client_item_id"],
             "x-solstone-multipart-limits": {
@@ -346,6 +355,7 @@ fn base_schema_defs() -> Value {
                 "text": {"description": "Pasted text, staged as paste.txt.", "type": "string"},
                 "imported_via": {"description": "The door the item came through; web_dashboard when absent.", "type": "string"},
                 "source_hint": {"description": "The import card selected by the owner. Omit for general file intake.", "type": "string"},
+                "device_noun": {"description": "Recorded with a file.", "$ref": "#/$defs/device_noun"},
                 "area": {"description": "Import area selected on the journal page.", "type":"string","maxLength":96},
                 "context": {"description": "JSON object of choices made on the import page. Unknown keys are retained inside context.", "type":"string","contentMediaType":"application/json"},
                 "setting": {"type": "string"},
@@ -438,7 +448,7 @@ fn resumable_route_defs() -> Value {
             }
         },
         "upload_create_request": {
-            "description": "JSON request (<= 64 KiB) to POST /app/import/api/uploads. Native apps supply sha256 upfront so pre-upload deduplication can skip sending bytes; browser clients may omit sha256 on create and supply it on POST /uploads/{upload_id}/commit.",
+            "description": "JSON request (<= 64 KiB) to POST /app/import/api/uploads. Native apps supply sha256 upfront so pre-upload deduplication can skip sending bytes; browser clients may omit sha256 on create and supply it on POST /uploads/{upload_id}/commit. The journal's own dashboard also sends for_journal, as in save_request, and adds_to, which names an import still waiting for review that this file is added to. Other clients don't need to send either. The refusals adds_to can lead to, on create or on commit, are outside this contract: neither list of reason codes has theirs, and they come without detail.",
             "type": "object",
             "required": ["client_item_id", "filename", "total_bytes"],
             "properties": {

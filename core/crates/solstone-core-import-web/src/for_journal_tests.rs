@@ -15,6 +15,8 @@ use tokio::io::AsyncWriteExt;
 use tokio_util::io::ReaderStream;
 use tower::ServiceExt;
 
+use crate::test_support::assert_refusal_in_contract;
+
 const SAVE: &str = "/app/import/api/save";
 const SAVE_PATH: &str = "/app/import/api/save-path";
 const UPLOADS: &str = "/app/import/api/uploads";
@@ -99,7 +101,12 @@ async fn answer(root: &Path, request: Request<Body>) -> (StatusCode, Value) {
 }
 
 fn is_refusal((status, body): &(StatusCode, Value)) -> bool {
-    *status == StatusCode::CONFLICT && body["reason_code"] == "another_journal"
+    let refused = *status == StatusCode::CONFLICT && body["reason_code"] == "another_journal";
+    if refused {
+        assert_refusal_in_contract("error_response", *status, body);
+        assert_refusal_in_contract("upload_error_response", *status, body);
+    }
+    refused
 }
 
 /// Everything that can add a file, for the journal called `name`, or for none.

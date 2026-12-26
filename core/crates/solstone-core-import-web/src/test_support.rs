@@ -3,13 +3,47 @@
 
 use std::{fs, path::Path};
 
-use serde_json::json;
+use axum::http::StatusCode;
+use serde_json::{Value, json};
 use tempfile::TempDir;
+
+use crate::mobile_import_contract::schema_json;
 
 pub(crate) const OK: &str = "20260801_120000";
 pub(crate) const FAILED: &str = "20260802_130000";
 pub(crate) const PENDING: &str = "20260803_140000";
 pub(crate) const CONTENT: &str = "20260804_150000";
+
+/// Holds a refusal to its definition in the generated contract: every field it
+/// requires, none it doesn't name, and a listed code with that code's status.
+pub(crate) fn assert_refusal_in_contract(definition: &str, status: StatusCode, body: &Value) {
+    let schema = schema_json();
+    let shape = &schema["$defs"][definition];
+    for field in shape["required"].as_array().expect("required fields") {
+        let field = field.as_str().expect("field name");
+        assert!(body.get(field).is_some(), "no {field}: {body}");
+    }
+    for (field, value) in body.as_object().expect("refusal object") {
+        let named = &shape["properties"][field];
+        assert!(
+            named.is_object(),
+            "{definition} doesn't name {field}: {body}"
+        );
+        match named["type"].as_str() {
+            Some("integer") => assert!(value.is_u64(), "{field}: {body}"),
+            _ => assert!(value.is_string(), "{field}: {body}"),
+        }
+    }
+    let lists: &[&str] = match definition {
+        "upload_error_response" => &["reason_status", "upload_reason_status"],
+        _ => &["reason_status"],
+    };
+    let code = body["reason_code"].as_str().expect("reason code");
+    let promised = lists
+        .iter()
+        .find_map(|list| schema["$defs"][list]["properties"][code]["const"].as_u64());
+    assert_eq!(promised, Some(u64::from(status.as_u16())), "{body}");
+}
 
 pub(crate) fn phase_root(phase: &str) -> TempDir {
     let temporary_parent = fs::canonicalize(std::env::temp_dir()).expect("temporary directory");
