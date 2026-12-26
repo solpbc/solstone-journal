@@ -177,6 +177,11 @@
 
   const showing = (record) => (record && !record.ended ? record : null);
 
+  // A view keeps one unfinished place, and this is a second one: the way back to it is
+  // all there is of it. That stays, wherever the browser goes, until the place is opened
+  // or the owner has let it go.
+  const onlyIn = (from) => !!showing(from) && !from.place.own && unfinishedIn(from.place);
+
   function endOrigin() {
     if (origin) {
       origin.ended = true;
@@ -186,11 +191,12 @@
   }
 
   // The browser is on an entry of before. It is counted from now on, also one that
-  // wasn't, or whose number was forgotten: the next link is followed from it.
-  function stand(entry, at) {
+  // wasn't, or whose number was forgotten: the next link is followed from it. How the
+  // owner came to one that wasn't isn't known, so it has no way back.
+  function stand(entry, at, place = null) {
     const record = trail.get(entry);
-    if (record) origin = showing(record.origin);
-    if (entry) trail.set(entry, { at, via: record?.via ?? null, origin: record ? record.origin : origin });
+    if (!onlyIn(origin) || origin.place === place) origin = showing(record?.origin);
+    if (entry) trail.set(entry, { at, via: record?.via ?? null, origin: record?.origin ?? null });
   }
 
   // The page has changed hands. `left` is the place of the view that went, and
@@ -204,10 +210,11 @@
     });
     if (mode === 'pop') {
       if (intent === 'return' && trail.has(entry)) trail.get(entry).via = intent;
-      stand(entry, at);
+      stand(entry, at, place);
     } else {
       if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
-      if (intent === 'menu' || intent === 'return') endOrigin();
+      // The list a detail was opened from is a return too, and not to the origin.
+      if (intent === 'menu' || (intent === 'return' && !(onlyIn(origin) && origin.place !== place))) endOrigin();
       else if (intent === 'link' && left && !sameView && !origin) {
         origin = { view: left.view, label: labelOf(left.view), place: left, ended: false };
       }
@@ -363,9 +370,10 @@
     if (again) return null;
     // The view keeps one place, and this would mount it at another.
     if (unsaved && sameView && !(place && place === on?.place) && !past.includes('same')) return { key: 'same' };
-    // One view holds one unfinished place. This visit would make a second.
-    if (unsaved && on && !on.own && !(intent === 'link' && !origin) && !past.includes('second')) return { key: 'second' };
-    if (intent === 'menu' && !past.includes('origin') && origin && !origin.place.own && unfinishedIn(origin.place)) return { key: 'origin' };
+    // One view holds one unfinished place. This visit would make a second. A yes to the
+    // question above was about the same work.
+    if (unsaved && on && !on.own && !(intent === 'link' && !origin) && !past.includes('second') && !past.includes('same')) return { key: 'second' };
+    if (intent === 'menu' && !past.includes('origin') && onlyIn(origin)) return { key: 'origin' };
     return null;
   }
 

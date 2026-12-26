@@ -314,6 +314,9 @@ What opens at the place, and what doesn't:
 - A link into a view that holds unfinished work leaves that work for the menu. More
   lists those views. So does a step back to an older place of that view: only the
   visit that was opened with the unfinished work can replace it.
+- A view keeps one unfinished place. A second one, left by its link, is only in the
+  way back to it. That way back stays, wherever Back and Forward lead, until the owner
+  takes it or the menu's question lets it go.
 - What a view was opened with stays its place until the view has drawn, however often
   it fails, unless `save()` says that the owner has begun something. From the moment it
   has drawn, `save()` has the last word. A failed view that is mounted again gets what

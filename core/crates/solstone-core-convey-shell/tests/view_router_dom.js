@@ -7640,10 +7640,203 @@ for (const how of ['the same view', 'another view']) for (const by of ['the phon
     assert.deepStrictEqual([page.address(), solRouter.backState(), last(page.returns)?.view], ['/app/agents/?about=3', 'link', 'support'], entriesOf(page).join());
     if (by === 'the phone') assert.strictEqual(solRouter.back(), true); else last(page.returns).onReturn();
     await page.clock.advance(1500);
-    // The same entry, and not one more.
+    // The same entry, and not one more. The next back goes to what was before it.
     assert.deepStrictEqual([page.address(), page.history.index(), page.history.length, solRouter.backState()], ['/app/support/', 1, 3, 'none'], entriesOf(page).join());
+    assert.strictEqual(page.history.entries[1].state.solRoute.id, 'old-0');
+    await page.back();
+    await page.clock.advance(1500);
+    assert.strictEqual(page.history.index(), 0, entriesOf(page).join());
   });
 }
+
+// Nobody knows how the owner came to it, so there is no way back to show there, and one
+// from the next link leads to it.
+for (const same of [false, true]) {
+  historyCase(`places: a jump past where the detour began to an entry from before the update${same ? ' of the view on the page' : ''} shows no way back`, async () => {
+    let page = same ? await keeperPage('agents') : await keeperPage();
+    await page.press('/app/sources/?item=7');
+    page.history.entries.slice(1).forEach((entry, n) => { entry.state = { solRoute: { id: `old-${n}`, owner: 'router', at: n } }; });
+    page = await keeperPage('sources', '?item=7', { from: page.history });
+    await page.press('/app/agents/?about=3');
+    await page.clock.advance(300);
+    assert.strictEqual(last(page.returns)?.view, 'sources', 'control');
+    page.history.go(-2);
+    await page.clock.advance(1500);
+    const view = same ? 'agents' : 'support';
+    assert.deepStrictEqual([page.view(view), page.history.index(), last(page.returns)?.view ?? null], [true, 1, null], entriesOf(page).join());
+    page.link('/app/sources/?item=7').setAttribute('href', '/app/sources/?item=8');
+    await page.press('/app/sources/?item=8');
+    await page.clock.advance(300);
+    assert.deepStrictEqual([page.address(), last(page.returns)?.view], ['/app/sources/?item=8', view], entriesOf(page).join());
+    last(page.returns).onReturn();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view(view), page.history.index(), page.history.entries[1].state.solRoute.id, last(page.returns)?.view ?? null], [true, 1, 'old-0', null], entriesOf(page).join());
+  });
+}
+
+// A view keeps one unfinished place. A second one is only in the way back to it, so that
+// one stays until the owner has gone back or let it go.
+const editor = (view) => {
+  // It has in hand what it was opened with.
+  view.draws = () => { const text = last(view.places); view.save = text ? { state: text, unfinished: true } : {}; };
+  view.write = (text) => { view.save = { state: { text }, unfinished: true }; };
+  view.text = () => view.save.state?.text ?? null;
+};
+
+// Two unfinished texts in support: the first waits for the menu, the second was left by
+// its link to an item. The entry before the second is agents, or support without either.
+async function twoDrafts({ old = false, before = 'agents', second = 'second' } = {}) {
+  let page = await keeperPage(before);
+  const at = before === 'support' ? '/app/support/one' : '/app/support/';
+  if (before === 'support') await page.press(at); else await page.menu('support');
+  if (old) {
+    page.history.entries.slice(1).forEach((entry, n) => { entry.state = { solRoute: { id: `old-${n}`, owner: 'router', at: n } }; });
+    page = await keeperPage('support', at.slice('/app/support/'.length), { from: page.history });
+  }
+  page.second = at;
+  const { support } = page.kept;
+  editor(support);
+  await page.menu('agents');
+  await page.menu('support');
+  support.write('first');
+  await page.menu('agents');
+  page.history.go(-3);
+  await page.clock.advance(1500);
+  page.where = () => `${entriesOf(page)} on ${page.history.index()}, asked ${page.asked.length}`;
+  assert.deepStrictEqual([page.address(), page.history.index(), support.text(), page.asked.length], [at, 2, null, 0], page.where());
+  if (second) support.write(second);
+  await page.press('/app/sources/?item=7');
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.view('sources'), page.asked.length, last(page.returns)?.view], [true, 0, 'support'], page.where());
+  return page;
+}
+
+for (const old of [false, true]) for (const before of ['agents', 'support']) for (const by of ['a jump of two', 'two backs, the first still opening']) for (const next of ['a link', 'a step of the view', 'the menu']) {
+  historyCase(`places: a second unfinished work stays within reach after ${by} past it to ${before}${old ? ' from before the update' : ''}, then ${next}`, async () => {
+    const page = await twoDrafts({ old, before });
+    const { support, agents, sources } = page.kept;
+    if (by === 'a jump of two') page.history.go(-2); else {
+      support.wait = new Promise(() => {});
+      page.history.back();
+      await page.clock.advance(20);
+      support.wait = undefined;
+      page.history.back();
+    }
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view(before), page.history.index(), page.asked.length], [true, 1, 0], page.where());
+    assert.strictEqual(before === 'support' ? support.text() : null, null, 'neither is on the page');
+    if (next === 'the menu') {
+      await page.menu(before === 'support' ? 'agents' : 'support');
+      assert.strictEqual(page.asked.length, 1, `asked: ${page.where()}`);
+      await page.answer(false);
+      await page.clock.advance(300);
+    } else if (next === 'a link') {
+      page.link('/app/sources/?item=7').setAttribute('href', '/app/sources/?item=8');
+      await page.press('/app/sources/?item=8');
+      await page.clock.advance(300);
+      assert.deepStrictEqual([page.address(), page.asked.length], ['/app/sources/?item=8', 0], page.where());
+    } else {
+      page.kept[before].ctx.history.push(`/app/${before}/?about=5`);
+      await page.clock.advance(300);
+    }
+    const asked = page.asked.length;
+    const to = last(page.returns);
+    assert.strictEqual(to?.view, 'support', `the way back is there: ${page.where()}`);
+    to.onReturn();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view('support'), support.text(), page.asked.length], [true, 'second', asked], page.where());
+    // The menu lets it go only with a yes, and still opens the first.
+    await page.menu('agents');
+    assert.strictEqual(page.asked.length, asked + 1, page.where());
+    await page.answer(false);
+    assert.deepStrictEqual([page.view('support'), support.text()], [true, 'second'], page.where());
+    await page.menu('agents');
+    await page.answer(true);
+    await page.clock.advance(300);
+    await page.menu('support');
+    await page.clock.advance(300);
+    assert.deepStrictEqual([support.text(), page.asked.length, last(page.returns) ?? null], ['first', asked + 2, null], page.where());
+  });
+}
+
+for (const old of [false, true]) for (const before of ['agents', 'support']) {
+  historyCase(`places: back to a second unfinished work, and back again past it to ${before}${old ? ' from before the update' : ''}, asks`, async () => {
+    const page = await twoDrafts({ old, before });
+    const { support } = page.kept;
+    await page.back();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.address(), support.text(), page.asked.length, last(page.returns) ?? null], [page.second, 'second', 0, null], page.where());
+    for (const yes of [false, true]) {
+      await page.back();
+      await page.clock.advance(100);
+      assert.strictEqual(page.asked.at(-1)?.done, false, page.where());
+      await page.answer(yes);
+      await page.clock.advance(1500);
+      if (!yes) assert.deepStrictEqual([page.address(), support.text()], [page.second, 'second'], page.where());
+    }
+    assert.deepStrictEqual([page.view(before), page.asked.length, last(page.returns) ?? null], [true, 2, null], page.where());
+    await page.menu(before === 'support' ? 'agents' : 'support');
+    if (before === 'support') await page.menu('support');
+    await page.clock.advance(300);
+    assert.deepStrictEqual([support.text(), page.asked.length], ['first', 2], page.where());
+  });
+}
+
+for (const old of [false, true]) {
+  historyCase(`places: a second unfinished work is there again on the way forward${old ? ', from an entry from before the update' : ''}`, async () => {
+    const page = await twoDrafts({ old });
+    const { support } = page.kept;
+    page.history.go(-2);
+    await page.clock.advance(1500);
+    page.history.forward();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.address(), support.text(), page.asked.length, last(page.returns) ?? null], [page.second, 'second', 0, null], page.where());
+    await page.press('/app/sources/?item=7');
+    await page.clock.advance(300);
+    assert.deepStrictEqual([page.view('sources'), page.asked.length], [true, 0], page.where());
+    await page.back();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.address(), support.text()], [page.second, 'second'], page.where());
+  });
+
+  historyCase(`places: a second visit with nothing unfinished keeps no way back${old ? ' on an entry from before the update' : ''}`, async () => {
+    const page = await twoDrafts({ old, second: null });
+    page.history.go(-2);
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view('agents'), last(page.returns) ?? null, page.asked.length], [true, null, 0], page.where());
+    await page.menu('support');
+    assert.deepStrictEqual([page.kept.support.text(), page.asked.length], ['first', 0], page.where());
+  });
+}
+
+historyCase('places: the way back to a second unfinished work lets no third one go unasked', async () => {
+  const page = await twoDrafts({ before: 'support' });
+  const { support } = page.kept;
+  page.history.go(-2);
+  await page.clock.advance(1500);
+  support.write('third');
+  const third = () => assert.deepStrictEqual([page.address(), support.text(), last(page.returns)?.view], ['/app/support/', 'third', 'support'], page.where());
+  // By a link, by the menu and by the way back itself.
+  const ways = [() => page.press('/app/sources/?item=7'), () => page.menu('agents'), () => last(page.returns).onReturn()];
+  for (const [n, way] of ways.entries()) {
+    await way();
+    await page.clock.advance(100);
+    assert.deepStrictEqual([page.asked.length, page.asked.at(-1)?.done], [n + 1, false], page.where());
+    await page.answer(false);
+    await page.clock.advance(300);
+    third();
+  }
+  last(page.returns).onReturn();
+  await page.clock.advance(100);
+  await page.answer(true);
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([support.text(), page.asked.length, last(page.returns) ?? null], ['second', 4, null], page.where());
+  await page.menu('agents');
+  await page.answer(true);
+  await page.clock.advance(300);
+  await page.menu('support');
+  assert.deepStrictEqual([support.text(), page.asked.length], ['first', 5], page.where());
+});
 
 // The page left that entry and stands on it again, so what was known of it then is over.
 for (const over of ['nothing', 'a glance', 'a glance with a question over it']) {
@@ -8988,6 +9181,65 @@ asyncCase('drafts: an older place of a view never takes the one with the draft a
     }
   }
 });
+
+asyncCase('drafts: a second one stays within reach when the list a detail was opened from is opened again', async () => {
+  const page = await twoDrafts();
+  const { support } = page.kept;
+  await page.press('/app/sources/one');
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.address(), last(page.returns)?.view, page.asked.length], ['/app/sources/one', 'support', 0], `control: ${page.where()} ${page.address()} ${last(page.returns)?.view}`);
+  // How far it is to the list isn't known, so it is opened anew.
+  page.window.solPlaces.lost();
+  page.link('/app/agents/?about=3').setAttribute('href', '/app/sources/?item=7');
+  await page.press('/app/sources/?item=7');
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.address(), last(page.returns)?.view, page.asked.length], ['/app/sources/?item=7', 'support', 0], page.where());
+  last(page.returns).onReturn();
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([page.view('support'), support.text(), last(page.returns) ?? null], [true, 'second', null], page.where());
+});
+
+// The list has work of its own while an item of the same view has some waiting. Home is
+// before the list, and nothing leads back from there by itself.
+for (const yes of [true, false]) {
+  historyCase(`drafts: a second one, passed by on the way to home, is asked about before the menu lets it go, and a ${yes ? 'yes' : 'no'} is that`, async () => {
+    const page = await keeperPage();
+    await page.menu('home');
+    await page.menu('sources');
+    const { sources } = page.kept;
+    const list = page.history.index();
+    await page.press('/app/agents/?about=3');
+    await page.press('/app/sources/?item=7');
+    sources.save = DRAFT;
+    await page.press('/app/support/?ticket=9');
+    last(page.returns).onReturn();
+    await page.clock.advance(1500);
+    const where = () => `${entriesOf(page)} on ${page.history.index()}, asked ${page.asked.length}`;
+    assert.deepStrictEqual([page.address(), page.history.index(), page.asked.length], ['/app/sources/', list, 0], where());
+    sources.save = { state: { text: 'second' }, unfinished: true };
+    await page.press('/app/agents/?about=3');
+    await page.clock.advance(300);
+    sources.save = {};
+    page.history.go(-2);
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view('home'), page.history.index(), page.asked.length], [true, list - 1, 0], where());
+    assert.strictEqual(last(page.returns)?.view, 'sources', `the way back is there: ${where()}`);
+    await page.menu('support');
+    assert.strictEqual(page.asked.length, 1, where());
+    await page.answer(yes);
+    await page.clock.advance(300);
+    if (!yes) {
+      last(page.returns).onReturn();
+      await page.clock.advance(1500);
+      assert.deepStrictEqual([page.address(), last(sources.places)], ['/app/sources/', { text: 'second' }], where());
+      sources.save = {};
+      await page.menu('support');
+    }
+    assert.deepStrictEqual([page.view('support'), last(page.returns) ?? null], [true, null], where());
+    await page.menu('sources');
+    assert.deepStrictEqual([page.address(), last(sources.places), page.asked.length], ['/app/sources/?item=7', DRAFT.state, 1], where());
+  });
+}
 
 asyncCase('drafts: today never takes over the place of unfinished work that is waiting there', async () => {
   const page = await keeperPage();
