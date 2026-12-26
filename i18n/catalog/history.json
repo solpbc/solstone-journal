@@ -123456,6 +123456,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.leave.file.question",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6c656176652e66696c652e7175657374696f6e",
+      "namespace": "journal.window.import.leave.file",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.link.label.back.to.imports",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6c696e6b2e6c6162656c2e6261636b2e746f2e696d706f727473",
       "namespace": "journal.window.import.link.label.back.to",
