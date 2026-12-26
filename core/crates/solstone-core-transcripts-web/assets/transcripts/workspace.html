@@ -4648,6 +4648,9 @@ body:has(> .workspace > .tr-browsing) {
   flex-direction: column;
   height: 100dvh;
 }
+/* A window too short for it scrolls as well, so a swipe goes on from the end of the
+   hours or the entry to what is below. Pulling down at the top still doesn't reload. */
+html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .workspace:has(> .tr-browsing) {
   flex: 1 0 auto;
   display: flex;
@@ -4725,7 +4728,7 @@ body:has(> .workspace > .tr-browsing) {
   overflow-wrap: anywhere;
   padding: 0 14px 14px;
   gap: 0;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
   scroll-padding-top: 55px;
   background: color-mix(in srgb, var(--panel) 56%, var(--paper));
 }
@@ -4984,7 +4987,7 @@ body:has(> .workspace > .tr-browsing) {
 .tr-b-coverage:focus-within .tr-b-marks { outline: 2px solid var(--orange-ink); }
 .tr-b-tip { position: absolute; background: var(--ink); color: var(--paper); top: 6px; padding: 6px 9px; border-radius: 6px; pointer-events: none; }
 .tr-b-strip { display: flex; flex: none; overflow-x: auto; gap: 5px; padding: 3px 8px; position: relative; }
-.tr-b-scroll { scrollbar-gutter: stable; flex: 1 0 120px; overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.tr-b-scroll { scrollbar-gutter: stable; flex: 1 0 120px; overflow: auto; min-height: 0; overscroll-behavior-x: contain; }
 .tr-b-media, .tr-b-hint { display: grid; position: relative; place-items: center; overflow: hidden; border-radius: 5px; }
 .tr-b-glyph { color: var(--tr-lit,var(--tr-tone,currentColor)); display: inline-flex; flex: none; }
 .tr-b-glyph svg { width: 18px; height: 18px; stroke-width: 1.75; }
