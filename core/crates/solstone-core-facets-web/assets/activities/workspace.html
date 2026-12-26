@@ -1128,8 +1128,11 @@
     gap: 0.5rem;
   }
 
+  /* It moves to a row of its own before its words break. With large type they can be
+     longer than that row. */
   .act-scope-btn {
-    white-space: nowrap;
+    text-align: start;
+    overflow-wrap: anywhere;
   }
 
   .act-panel-backdrop {
