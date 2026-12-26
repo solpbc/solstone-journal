@@ -823,33 +823,41 @@
   }
 
   // Null when a change may go at once, or what to wait for. While the page isn't sure
-  // whose journal answers, that journal has to say its name first. It is asked once and
-  // needs no stream: what the owner pressed for goes now or not at all. What a page saves
-  // on its way out can't wait (`keepalive`), and goes unless another is known to answer.
-  // They leave in the order they were made, so older words never land on newer ones.
+  // whose journal answers, that journal has to say its name first. It needs no open
+  // stream for that, and no second try: what the owner pressed for goes now or not at all.
+  // Changes leave in the order they were made, so older words never land on newer ones,
+  // and each asks only when its turn comes: what was said while it stood behind another
+  // can be of a journal that is gone. Until then the page holds something unfinished.
   // Throws, or rejects, for a change that doesn't go.
   let waiting = 0;
   let ahead = Promise.resolve();
-  function changeWaits(url, method, { resumes = false, keepalive = false } = {}, signals) {
+  function changeWaits(url, method, resumes, signals) {
+    const lock = window.solDashboardLock;
     const look = () => {
+      const gone = signals.find((signal) => signal.aborted);
+      if (gone) throw reasonOf(gone);
       const stopped = stoppedChange(url, method, resumes);
       if (stopped) throw stopped;
     };
+    const sure = () => lock.proven !== false || lock.nameless;
     look();
-    const lock = window.solDashboardLock;
-    if (keepalive || !lock?.sameForChange || !stoppable(url)) return null;
-    if (!waiting && (lock.proven !== false || lock.nameless)) return null;
+    if (!lock?.sameForChange || !stoppable(url) || (!waiting && sure())) return null;
     waiting += 1;
-    const asked = lock.sameForChange();
-    const goes = ahead.then(() => asked).then((same) => {
-      const gone = signals.find((signal) => signal.aborted);
-      if (gone) throw reasonOf(gone);
-      look();
-      if (same) return;
-      if (!lock.left) window.solMoves.changeStopped();
+    const letGo = window.solPlaces?.holdPage?.(() => true);
+    const goes = ahead.then(async () => {
+      for (let asked = 0; ; asked += 1) {
+        look();
+        if (sure()) return;
+        const answer = await lock.sameForChange();
+        look();
+        if (answer === 'same') return;
+        if (answer !== 'late' || asked === RETRY_DELAYS_MS.length) break;
+      }
+      // A sender that `resumes` goes on by itself, so nothing was lost yet.
+      if (!lock.left && !resumes) window.solMoves.changeStopped();
       throw notSent(url);
     });
-    ahead = goes.then(() => {}, () => {}).then(() => { waiting -= 1; });
+    ahead = goes.then(() => {}, () => {}).then(() => { waiting -= 1; letGo?.(); });
     return goes;
   }
 
@@ -883,7 +891,7 @@
       let result;
       if (method !== 'GET') {
         if (waitsToBeShown(method)) await shownAgain(signals);
-        const waits = changeWaits(url, method, { resumes: options.resumes, keepalive: fetchOptions?.keepalive }, signals);
+        const waits = changeWaits(url, method, options.resumes, signals);
         if (waits) await waits;
       } else if (waitsToBeShown(method) || !gate.sure({ resent: out, late: parked })) {
         await untilSent(() => waitsToBeShown(method), signals, gate, out, parked);
@@ -1026,9 +1034,8 @@
     const shown = () => (!init?.offScreen && waitsToBeShown(method) ? shownAgain(caller ? [caller] : []) : null);
     if (!boundedFetchApplies(input, init)) {
       const send = () => {
-        const keepalive = init?.keepalive ?? (isRequest(input) && input.keepalive);
         try {
-          const waits = changeWaits(url, method, { resumes: init?.resumes, keepalive }, caller ? [caller] : []);
+          const waits = changeWaits(url, method, init?.resumes, caller ? [caller] : []);
           return waits ? waits.then(out) : out();
         } catch (stopped) {
           return Promise.reject(stopped);

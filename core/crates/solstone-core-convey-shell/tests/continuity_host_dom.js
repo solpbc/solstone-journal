@@ -1136,7 +1136,7 @@ test('changes: after a break one waits for the journal\'s name, and goes once or
 test('changes: words edited while an earlier press waits land last, and a cancelled press never lands', async () => {
   for (const [what, bodies] of [
     ['cancelled, then edited and pressed again', ['new']],
-    ['pressed twice, the later question answered first', ['old', 'new']],
+    ['pressed twice', ['old', 'new']],
     ['pressed twice, and once more as the name is heard', ['old', 'new', 'newest']],
     ['pressed twice, another answers', []],
   ]) {
@@ -1150,8 +1150,7 @@ test('changes: words edited while an earlier press waits land last, and a cancel
       await flush();
       const controller = new AbortController();
       const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
-      const say = (call, name = 'one') => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name }));
-      const old = new Set(names());
+      const say = async (name) => { names().forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name }))); await flush(); };
       const press = (by, body, options = {}) => settledState(page.window[by](`${TYPED}?${body}`, { method: 'POST', body, ...options }));
       const sent = () => page.calls.filter((call) => call.method === 'POST').map((call) => call.url.split('?')[1]);
       press(first, 'old', { signal: controller.signal });
@@ -1159,20 +1158,114 @@ test('changes: words edited while an earlier press waits land last, and a cancel
       if (what.startsWith('cancelled')) { controller.abort(); await flush(); }
       press(second, 'new');
       await flush();
-      const asked = names().filter((call) => !old.has(call));
       assert.deepStrictEqual(sent(), [], why);
-      if (what.endsWith('another answers')) names().forEach((call) => say(call, 'two'));
-      else {
-        for (const call of asked.reverse()) { say(call); await flush(); }
-        if (what.endsWith('heard')) {
-          names().forEach((call) => say(call));
-          press(second, 'newest');
-        }
-        names().forEach((call) => say(call));
-      }
+      const who = what.endsWith('another answers') ? 'two' : 'one';
+      await say(who);
+      if (what.endsWith('heard')) press(second, 'newest');
+      for (let n = 0; n < 4; n += 1) await say(who);
       await flush();
       await page.clock.advance(60_000);
       assert.deepStrictEqual(sent(), bodies, why);
+    }
+  }
+});
+
+test('changes: a part of an upload that can\'t go yet says nothing to the owner, and can go once the journal answers', async () => {
+  const page = await pageOf('one');
+  let told = 0;
+  page.window.solMoves = { changeStopped() { told += 1; } };
+  page.policyAnswers = false;
+  page.sources[0].onerror({});
+  await flush();
+  const part = () => sendTyped(page, { resumes: true });
+  const first = part();
+  await page.clock.advance(12_000);
+  assert.deepStrictEqual([typed(page), told, page.window.writeOutcome(first.error)], [0, 0, 'not_sent']);
+  page.policy.journal_id = 'one';
+  page.policyAnswers = true;
+  page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(503));
+  part();
+  await flush();
+  assert.deepStrictEqual([typed(page), told], [1, 0]);
+});
+
+test('changes: a name said before a new stream sends nothing, for the first press or for one that stood behind it', async () => {
+  for (const by of ['apiJson', 'fetch']) {
+    for (const [what, who, bodies] of [
+      ['the first', 'two', []], ['the first', 'one', ['1', '2']],
+      ['the second', 'two', ['1']], ['the second', 'one', ['1', '2']],
+    ]) {
+      const why = `${what}, ${who}, ${by}`;
+      const page = await pageOf('one');
+      page.window.solMoves = { changeStopped() {} };
+      const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+      const say = (call, name) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name }));
+      const sent = () => page.calls.filter((call) => call.method === 'POST').map((call) => call.url.split('?')[1]);
+      page.policyAnswers = false;
+      // A second stream is open, and no name was said on it yet.
+      page.sources[0].onerror({});
+      await reopen(page);
+      const before = new Set(names());
+      for (const body of ['1', '2']) settledState(page.window[by](`${TYPED}?${body}`, { method: 'POST', body }));
+      await flush();
+      const [asked] = names().filter((call) => !before.has(call));
+      assert.ok(asked, why);
+      if (what === 'the second') {
+        // No stream vouches for more than this one answer.
+        page.sources.at(-1).onerror({});
+        await flush();
+        say(asked, 'one');
+        await flush();
+        names().filter((call) => !before.has(call)).slice(0, 1).forEach((call) => say(call, 'one'));
+        await flush();
+        assert.deepStrictEqual(sent(), ['1'], `${why}: only the one whose turn it was`);
+      }
+      const old = names();
+      if (what === 'the first') page.sources.at(-1).onerror({});
+      await reopen(page);
+      if (what === 'the first') say(asked, 'one');
+      else old.forEach((call) => say(call, 'one'));
+      await flush();
+      assert.deepStrictEqual(sent(), what === 'the first' ? [] : ['1'], `${why}: A said it before the new stream`);
+      for (let n = 0; n < 6; n += 1) { names().forEach((call) => say(call, who)); await flush(); }
+      await page.clock.advance(60_000);
+      assert.deepStrictEqual(sent(), bodies, why);
+      assert.strictEqual(page.left.length, who === 'two' ? 1 : 0, why);
+    }
+  }
+});
+
+test('changes: what a page saves as it is hidden goes in the same turn, but waits after a break, and holds the page meanwhile', async () => {
+  const options = { method: 'PUT', body: '{"a":1}', keepalive: true };
+  for (const by of ['apiJson', 'fetch']) {
+    for (const [what, who, sent] of [['whole', 'one', 1], ['broken', 'one', 1], ['broken', 'two', 0], ['broken', 'none', 0]]) {
+      const why = `${what}, ${who}, ${by}`;
+      const page = await pageOf('one');
+      page.window.solMoves = { changeStopped() {} };
+      const holds = new Set();
+      page.window.solPlaces = { holdPage: (fn) => { holds.add(fn); return () => holds.delete(fn); } };
+      const out = () => page.of('/app/settings/api/config', 'PUT').length;
+      const put = () => settledState(page.window[by]('/app/settings/api/config', options));
+      page.policyAnswers = false;
+      if (what === 'broken') { page.sources[0].onerror({}); await flush(); }
+      hide(page, true);
+      put();
+      if (what === 'whole') {
+        assert.deepStrictEqual([out(), holds.size], [1, 0], `${why}: a page on its way out can't wait`);
+        continue;
+      }
+      await flush();
+      assert.deepStrictEqual([out(), holds.size], [0, 1], `${why}: closing it asks first`);
+      const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+      if (who === 'none') await page.clock.advance(12_000);
+      else for (let n = 0; n < 4; n += 1) { names().forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: who }))); await flush(); }
+      assert.deepStrictEqual([out(), holds.size], [sent, 0], why);
+      hide(page, false);
+      page.policy.journal_id = 'one';
+      page.policyAnswers = true;
+      await reopen(page);
+      await page.clock.advance(60_000);
+      assert.strictEqual(out(), sent, `${why}: and never later`);
     }
   }
 });

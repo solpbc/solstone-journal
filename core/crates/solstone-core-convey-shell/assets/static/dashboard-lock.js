@@ -609,11 +609,13 @@
     return openNow() || (!heard && window.appEvents?.unbroken?.() !== false) ? 'same' : 'nameless';
   }
 
-  // The same for a change (api.js). The name is enough, said just now. Two journals
-  // that never had one can't be told apart.
+  // The same for a change (api.js): 'same', 'late' or 'no'. The name is enough, said
+  // just now. With another stream since then, the answer can be from before it. Two
+  // journals that never had a name can't be told apart.
   async function sameForChange() {
     const answer = await whoAnswers();
-    return !left && !!answer?.name && (answer.name === 'unmarked' ? !journal : !unproved);
+    if (left || !answer?.name || (answer.name === 'unmarked' ? journal : unproved)) return 'no';
+    return answer.late ? 'late' : 'same';
   }
 
   // The same for reads (api.js), which can be many at once. On the stream that is open,
