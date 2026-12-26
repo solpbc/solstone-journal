@@ -532,6 +532,26 @@
   text-decoration-thickness: 2px;
 }
 
+/* The ring goes around the words. Around the whole touch target it would run
+   through the lines above and below. The targets reach over each other a little:
+   positioned with and without the focus, they keep their order, so none takes more
+   of its neighbor's while it has the ring. */
+:is(.map-link, .map-row-actions button, .map-why > summary) {
+  position: relative;
+}
+
+:is(.map-link, .map-row-actions button, .map-why > summary):focus-visible {
+  outline: none;
+}
+
+:is(.map-link, .map-row-actions button, .map-why > summary):focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: calc(max(0px, (var(--touch-min) - 1.4em) / 2) - 2px) -2px;
+  outline: 2px solid var(--orange-ink);
+  pointer-events: none;
+}
+
 .map-pieces {
   margin-top: var(--space-1);
   color: var(--ink-soft);
