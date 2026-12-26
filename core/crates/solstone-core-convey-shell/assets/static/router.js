@@ -191,15 +191,17 @@
     return true;
   }
 
-  // A step to the entry at `to` that is decided already: `agreed` is what the owner said
-  // yes to losing, and `returning` that it is the return button's. That holds for landing
-  // there within a moment, and for nothing the browser does instead.
+  // A step to the entry `to` that is decided already: `agreed` is what the owner said yes
+  // to losing, and `returning` that it is the return button's. That holds for landing on
+  // that very entry within a moment, and for nothing the browser does instead: another
+  // entry can have the number, from another run or in the place of one that is gone.
+  const sameEntry = (one, other) => one?.at === other?.at && (one?.id ?? null) === (other?.id ?? null);
   let decided = null;
   let landed = null;
   function stepTo(to, from, { agreed = null, returning = false } = {}) {
     const mine = { to, agreed, returning };
     decided = mine;
-    if (!Number.isInteger(from) || !stepBy(to - from)) {
+    if (!Number.isInteger(from) || !stepBy(to.at - from)) {
       decided = null;
       return false;
     }
@@ -447,8 +449,9 @@
     if (window.solPlaces.standsAt(place) && Number.isInteger(at) && place.at < position) {
       // Pressed twice, it is on its way there. So it is when the back being read goes
       // there: that is a step of none, and none is taken.
-      if (decided?.to === place.at) return;
-      stepTo(place.at, at, { returning: window.solPlaces.isOrigin(place) });
+      const to = { at: place.at, id: place.entry };
+      if (decided && sameEntry(decided.to, to)) return;
+      stepTo(to, at, { returning: window.solPlaces.isOrigin(place) });
       return;
     }
     go(new URL(place.href, window.location.href), 'push', { intent: 'return', place });
@@ -536,12 +539,13 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     onceBack(() => {
-      if (link.getAttribute('href') === named && inSight(link)
+      if (link.getAttribute('href') === named && rendered(link)
         && !link.closest('[inert], [aria-disabled="true"]')) link.click();
     });
   }
 
-  const inSight = (node) => (typeof node.checkVisibility === 'function'
+  // Drawn on the page, scrolled to or not.
+  const rendered = (node) => (typeof node.checkVisibility === 'function'
     ? node.checkVisibility({ visibilityProperty: true }) : node.getClientRects().length > 0);
 
   function onClick(event) {
@@ -576,8 +580,11 @@
   // What a new page would lose that the owner hasn't agreed to. One question can be
   // about one view only, so what else is held is looked for after each.
   const wholeRisk = (agreed = null) => window.solPlaces?.risk({ whole: true, past: pastOf(agreed) }) || null;
-  // The place in the history a back went to, or null for any other move.
-  const poppedTo = (mode) => (mode === 'pop' ? window.history.state?.solRoute?.at ?? null : null);
+  // The entry a back went to, or null for any other move.
+  const poppedTo = (mode) => {
+    const { at, id } = (mode === 'pop' && window.history.state?.solRoute) || {};
+    return Number.isInteger(at) ? { at, id } : null;
+  };
 
   // Asks, and on yes runs `again(agreed)`. A back has already moved the browser,
   // so it returns to the view that stayed first, and yes is that step again.
@@ -585,13 +592,13 @@
     // An earlier step whose view is still being read is over, or that view would open
     // under the question.
     giveUp();
-    if (Number.isInteger(to) && !restoring) putBack(drawn());
+    if (to && !restoring) putBack(drawn());
     await browserStill();
     const whole = risk.key === 'whole' || risk.key === 'page';
     if (!(await askLeave(risk, whole))) return 'cancelled';
     const agreed = agreement(risk, earlier);
     // By that step again, or as a link does when there is no step to take.
-    if (!Number.isInteger(to) || !stepTo(to, position, { agreed, returning: intent === 'return' })) return again(agreed);
+    if (!to || !stepTo(to, position, { agreed, returning: intent === 'return' })) return again(agreed);
     return 'cancelled';
   }
 
@@ -620,7 +627,7 @@
     landed = null;
     if (popped && covers(agreed)) return true;
     const stays = popped ? previous : null;
-    const to = position;
+    const to = { at: position, id: entryId };
     const step = popped ? stepsAsked += 1 : null;
     if (stays) putBack(stays);
     await browserStill();
@@ -675,7 +682,7 @@
       else previous = drawn();
       return;
     }
-    if (!restoring && decided && decided.to === route?.at) landed = decided;
+    if (!restoring && how === 'traverse' && decided && sameEntry(decided.to, route)) landed = decided;
     decided = null;
     if (made || how === 'lost') {
       // It took the place of every entry from there on, the page's own among them when

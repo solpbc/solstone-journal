@@ -8212,6 +8212,58 @@ for (const next of [-1, -2]) {
   });
 }
 
+// Every run counts from nought, so an entry of an older one can have the number the yes was for.
+historyCase('leaving: a yes to the entry before is none to an older run\'s with the same number', async () => {
+  const older = (await keeperPage('agents')).history.entries;
+  older[1].state.solRoute.run = 'older';
+  const page = await keeperPage('sources', '', { from: { entries: [...older, { url: `${ORIGIN}/app/sources/`, state: null }], index: () => 2 } });
+  const at = (n) => page.history.entries[n].state.solRoute.at;
+  await page.menu('support');
+  const { support } = page.kept;
+  support.blocks = { message: 'stop the upload?', action: 'stop' };
+  assert.deepStrictEqual([at(1), at(2), page.history.index()], [0, 0, 3]);
+  await page.back();
+  await settled(page);
+  assert.strictEqual(page.asked.length, 1);
+  // The yes is that step, and a quick back of the owner's makes it one of two.
+  const { go } = page.history;
+  page.history.go = (delta) => go(delta - 1);
+  await page.answer(true);
+  page.history.go = go;
+  await settled(page);
+  assert.deepStrictEqual([page.asked.length, page.asked.at(-1).done, page.view('support'), page.address(), page.record.assigned.length], [2, false, true, '/app/support/', 0]);
+  await page.answer(true);
+  await settled(page);
+  assert.strictEqual(page.view('support'), false);
+});
+
+// The entry the yes was for is gone when the view adds one of its own in its place.
+historyCase('leaving: a yes to an entry is none to the one that took its place', async () => {
+  const page = await keeperPage('support');
+  const { support } = page.kept;
+  await page.menu('sources');
+  await page.back();
+  await settled(page);
+  support.blocks = { message: 'stop the upload?', action: 'stop' };
+  page.history.forward();
+  await settled(page);
+  assert.strictEqual(page.asked.length, 1);
+  const { go } = page.history;
+  page.history.go = () => {};
+  await page.answer(true);
+  page.history.go = go;
+  const number = page.history.entries[2].state.solRoute.at;
+  support.ctx.history.push('/app/support/?w=1');
+  support.ctx.history.push('/app/support/?w=2');
+  assert.strictEqual(page.history.entries[2].state.solRoute.at, number);
+  page.history.back();
+  await page.clock.advance(20);
+  let answer = null;
+  support.ctx.confirmLoss({ back: true }).then((yes) => { answer = yes; });
+  await settled(page);
+  assert.deepStrictEqual([page.asked.length, page.asked.at(-1).done, answer], [2, false, null]);
+});
+
 // Two entries can have the same way back. A yes to the menu's question ends it for both.
 historyCase('places: a second unfinished work let go at the menu\'s question is gone from every way back', async () => {
   const page = await twoDrafts();
