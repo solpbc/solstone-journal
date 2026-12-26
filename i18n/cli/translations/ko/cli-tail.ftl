@@ -1,4 +1,4 @@
-journal.cli.backfill.committed = 적용됨
+journal.cli.backfill.committed = 확정됨
 
 journal.cli.backfill.day.missing = 저널에 { $day } 날짜가 없습니다
 
@@ -10,9 +10,9 @@ journal.cli.backfill.flags.missing = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.backfill.flags.unknown = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $command }: 오류: 인식할 수 없는 인수: { $argument }
 
-journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }헤더만 있는 상태로 멈춘 네이티브{ $line_break }{ $handlers } 출력에 빈 처리 레코드를 채웁니다{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }{ $date_format } 형식의 날짜. 기본값은 모든 날짜{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }대상 { $jsonl_format } 헤더에 빈 처리 레코드를 넣어 다시 쓰기{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }변경 내용을 쓰지 않고 대상 출력 미리 보기{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }자세한 출력 활성화{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }디버그 로깅 활성화
+journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }헤더만 있는 상태로 멈춘 네이티브{ $line_break }{ $handlers } 출력에 빈 처리 레코드를 채웁니다{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }{ $date_format } 형식의 날짜. 기본값은 모든 날짜{ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }대상 { $jsonl_format } 헤더에 빈 처리 레코드를 넣어 다시 쓰기{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }변경 내용을 쓰지 않고 대상 출력 미리보기{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }자세한 출력 활성화{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }디버그 로깅 활성화
 
-journal.cli.backfill.identity.ambiguous = 이름이 "{ $default_stream }"인 스트림 디렉터리는 레코드 신원으로 표기할 수 없습니다: { $path }
+journal.cli.backfill.identity.ambiguous = 이름이 "{ $default_stream }"인 스트림 디렉터리는 레코드 식별 정보로 표기할 수 없습니다: { $path }
 
 journal.cli.backfill.identity.duplicate = 스트림 { $stream }, 키 { $key }에 해당하는 구간이 여러 개입니다
 
@@ -50,7 +50,7 @@ journal.cli.maintenance.backup.error.detail = 백업: 오류 { $reason_field }{ 
 
 journal.cli.maintenance.backup.ok = 백업: 성공 { $field }{ $snapshot }
 
-journal.cli.maintenance.backup.paused = 백업: 건너뜀. 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 다시 시작하려면 `{ $resume }` 명령을 실행하세요.
+journal.cli.maintenance.backup.paused = 백업: 건너뜀. 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 재개하려면 `{ $resume }` 명령을 실행하세요.
 
 journal.cli.maintenance.backup.prune.error = 백업 정리: 오류 { $reason_field }{ $reason }
 
@@ -58,7 +58,7 @@ journal.cli.maintenance.backup.prune.error.detail = 백업 정리: 오류 { $rea
 
 journal.cli.maintenance.backup.prune.ok = 백업 정리: 성공
 
-journal.cli.maintenance.backup.prune.paused = 백업 정리: 건너뜀. 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 다시 시작하려면 `{ $resume }` 명령을 실행하세요.
+journal.cli.maintenance.backup.prune.paused = 백업 정리: 건너뜀. 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 재개하려면 `{ $resume }` 명령을 실행하세요.
 
 journal.cli.maintenance.backup.prune.skipped = 백업 정리: 건너뜀
 
@@ -80,7 +80,7 @@ journal.cli.maintenance.backup.verify.error.detail = 백업 확인: 오류 { $re
 
 journal.cli.maintenance.backup.verify.ok = 백업 확인: 성공 { $field }{ $subset }
 
-journal.cli.maintenance.backup.verify.paused = 백업 확인: 건너뜀. 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 다시 시작하려면 `{ $resume }` 명령을 실행하세요.
+journal.cli.maintenance.backup.verify.paused = 백업 확인: 건너뜀. 백업이 일시 중지되어 있어 아무것도 실행하지 않았습니다. 재개하려면 `{ $resume }` 명령을 실행하세요.
 
 journal.cli.maintenance.backup.verify.skipped = 백업 확인: 건너뜀
 
@@ -94,7 +94,7 @@ journal.cli.maintenance.description.backup.run = 암호화 백업을 실행합�
 
 journal.cli.maintenance.description.backup.verify = 암호화 백업을 다시 읽어 확인합니다.
 
-journal.cli.maintenance.description.faces.backfill = 지난 회의를 포함하여 회의에서 찾은 프로필 사진 추천을 새로 고칩니다.
+journal.cli.maintenance.description.faces.backfill = 지난 회의를 포함하여 회의에서 찾은 프로필 사진 제안을 새로 고칩니다.
 
 journal.cli.maintenance.description.health.mark.raw = 제거할 준비가 된 원본 미디어의 목록을 만듭니다.
 
@@ -248,7 +248,7 @@ journal.cli.maintenance.schedule.shape = { $path }: 예약 구성은 JSON 객체
 
 journal.cli.maintenance.schedule.state.shape = { $path } 파일의 예약 상태는 JSON 객체여야 합니다
 
-journal.cli.maintenance.speakers.discovery.helper = 화자 찾기 도우미가 { $stage } 단계에서 실패했습니다: { $reason }
+journal.cli.maintenance.speakers.discovery.helper = 화자 찾기 보조 프로그램이 { $stage } 단계에서 실패했습니다: { $reason }
 
 journal.cli.maintenance.speakers.discovery.input = 화자 찾기 실패: { $detail }
 
@@ -316,7 +316,7 @@ journal.cli.reprocess.facet.classification = { $path }: 패싯 분류가 잘못�
 
 journal.cli.reprocess.facet.utf8 = { $encoding } 형식이 아닌 패싯
 
-journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }지난 저널 날짜의 재처리 요청을 제출합니다{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $day_column }{ $date_format } 형식의 지난 날짜{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }{ $date_format } 형식의 범위 마지막 날짜(그 날짜 포함){ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }실패한 일일 처리 단계 하나의 재시도 요청{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }해당 작업의 패싯. 작업에 패싯이 있으면 필수{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }일일 작업 전체를 강제로 다시 실행하고 표시는 유지{ $line_break }                     (날짜를 업데이트됨으로 지정하지 않음){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }날짜에 새 원본 데이터가 있다고 지정해 일일 처리가{ $line_break }                     다시 대기열에 넣게 한 다음, 대기열 처리를 요청{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }날짜나 범위에서 만들어야 할 일일 출력과 이유를 나열.{ $line_break }                     아무것도 제출하지 않음{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } 옵션과 함께 쓰면 날짜마다 상태와 개수를 보고:{ $line_break }                     표시, 처리 범위, 있는 일일 출력의 개수,{ $line_break }                     만들어야 할 일일 출력의 원인별 개수{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }자세한 출력 활성화{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }디버그 로깅 활성화
+journal.cli.reprocess.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $line_break }지난 저널 날짜의 재처리 요청을 제출합니다{ $line_break }{ $line_break }위치 인수:{ $line_break }{ $day_column }{ $date_format } 형식의 지난 날짜{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_9 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $indent_2 }{ $through_option }{ $gap_2 }{ $date_format } 형식의 범위 마지막 날짜(그 날짜 포함){ $line_break }{ $syntax_continuation_13 }{ $line_break }{ $indent_2 }{ $unit_option }{ $gap_8 }실패한 일일 처리 단계 하나의 재시도 요청{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_6 }해당 작업의 패싯. 작업에 패싯이 있으면 필수{ $line_break }{ $indent_2 }{ $from_scratch_option }{ $gap_5 }일일 작업 전체를 강제로 다시 실행하고 표시는 유지{ $line_break }                     (날짜를 업데이트됨으로 지정하지 않음){ $line_break }{ $indent_2 }{ $mark_updated_option }{ $gap_5 }날짜에 새 원본 데이터가 있다고 지정해 일일 처리가{ $line_break }                     다시 대기열에 넣게 한 다음, 대기열 처리를 요청{ $line_break }{ $indent_2 }{ $owed_option }{ $gap_13 }날짜나 범위에서 만들어야 할 일일 출력과 이유를 나열.{ $line_break }                     아무것도 제출하지 않음{ $line_break }{ $indent_2 }{ $json_option }{ $gap_13 }{ $owed_flag } 옵션과 함께 쓰면 날짜마다 상태와 개수를 보고:{ $line_break }                     표시, 처리 범위, 이미 있는 일일 출력 개수,{ $line_break }                     만들어야 할 일일 출력의 원인별 개수{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_6 }자세한 출력 활성화{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_8 }디버그 로깅 활성화
 
 journal.cli.reprocess.input.day = 잘못된 날짜: { $day }
 
@@ -341,7 +341,7 @@ journal.cli.reprocess.owed.only = { $owed_flag } 플래그는 보고만 합니�
 journal.cli.reprocess.owed.summary = { $owed_quantity ->
    *[other] { $days_quantity ->
        *[other] { $unreadable_quantity ->
-           *[other] 만들어야 할 출력 { $owed }개(지난 날짜 { $days }개). 읽을 수 없는 날짜 { $unreadable }개
+           *[other] 만들어야 할 출력 { $owed }개(지난 날 { $days }일). 읽을 수 없는 날 { $unreadable }일
         }
     }
 }
@@ -349,7 +349,7 @@ journal.cli.reprocess.owed.summary = { $owed_quantity ->
 journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
    *[other] { $days_quantity ->
        *[other] { $unreadable_quantity ->
-           *[other] 만들어야 할 출력 { $owed }개(지난 날짜 { $days }개): { $summary }. 읽을 수 없는 날짜 { $unreadable }개
+           *[other] 만들어야 할 출력 { $owed }개(지난 날 { $days }일): { $summary }. 읽을 수 없는 날 { $unreadable }일
         }
     }
 }
@@ -360,21 +360,21 @@ journal.cli.reprocess.path.utf8 = { $encoding } 형식이 아닌 원본 경로
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
    *[other] { $segments_quantity ->
-       *[other] 처음부터 다시 처리 계획:{ $break }데이터가 있는 날짜 { $days }개(구간 { $segments }개)를 대기열에 넣습니다. 진행 상황은 { $top } 또는 { $health } 명령으로 볼 수 있습니다. 슈퍼바이저가 다시 시작되어도 요청은 유지됩니다. 처음부터 처리를 마칠 수 없는 날짜는 일반 재처리로 마칩니다.{ $break }처리하는 데 몇 시간이 걸릴 수 있으며, 작업과 작업 사이에는 오늘 작업을 먼저 처리합니다.{ $break }계속하려면 { $yes } 플래그를 붙여 다시 실행하세요
+       *[other] 처음부터 다시 처리 계획:{ $break }데이터가 있는 날 { $days }일(구간 { $segments }개)을 대기열에 넣습니다. 진행 상황은 { $top } 또는 { $health } 명령으로 볼 수 있습니다. 슈퍼바이저가 다시 시작되어도 요청은 유지됩니다. 처음부터 처리를 마칠 수 없는 날짜는 일반 재처리로 마칩니다.{ $break }처리하는 데 몇 시간이 걸릴 수 있으며, 작업과 작업 사이에는 오늘 작업을 먼저 처리합니다.{ $break }계속하려면 { $yes } 플래그를 붙여 다시 실행하세요
     }
 }
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
    *[other] { $segments_quantity ->
-       *[other] 날짜 { $days }개(구간 { $segments }개)를 처음부터 다시 처리하는 요청을 저장했습니다{ $break }진행 상황은 상태에서 볼 수 있으며, 오늘 작업을 먼저 처리합니다
+       *[other] { $days }일 치(구간 { $segments }개)를 처음부터 다시 처리하는 요청을 저장했습니다{ $break }진행 상황은 상태에서 볼 수 있으며, 오늘 작업을 먼저 처리합니다
     }
 }
 
-journal.cli.reprocess.record.invalid = 일일 작업 레코드의 형식이 잘못됨: 잘못된 일일 작업 신원
+journal.cli.reprocess.record.invalid = 일일 작업 레코드의 형식이 잘못됨: 잘못된 일일 작업 식별 정보
 
 journal.cli.reprocess.record.io = I/O 오류: { $cause }
 
-journal.cli.reprocess.record.mismatch = 일일 작업 레코드의 형식이 잘못됨: { $path } 경로의 레코드 신원 불일치: 예상 { $expected }, 실제 { $found }
+journal.cli.reprocess.record.mismatch = 일일 작업 레코드의 형식이 잘못됨: { $path } 경로의 레코드 식별 정보 불일치: 예상 { $expected }, 실제 { $found }
 
 journal.cli.reprocess.retry.accepted = 이 일일 출력은 이미 수락되었습니다
 
