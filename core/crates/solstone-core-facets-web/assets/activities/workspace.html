@@ -1182,6 +1182,11 @@
     display: none;
   }
 
+  /* While the sheet says it, the page's own behind the shade keeps only its room. */
+  body:has(.act-panel-return .sol-return) #view-return .sol-return {
+    visibility: hidden;
+  }
+
   /* The way back reaches under the grab, so it starts lower. */
   .act-panel-top:has(.sol-return) {
     padding-top: 18px;
