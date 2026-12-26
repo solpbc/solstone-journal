@@ -11231,11 +11231,11 @@ test('opening the next entry in Memories gives up what a link in the last one wa
   await env.releasePendingSegmentGets('analyzed');
   const seen = [];
   const forgot = [];
-  env.window.solMoves = { current: () => null, giveUp: () => seen.push(env.window.location.hash), forgetFailed: (from) => forgot.push(from) };
+  env.window.solMoves = { current: () => null, giveUp: (from) => seen.push(`${from} ${env.window.location.hash}`), forgetFailed: (from) => forgot.push(from) };
   click(env.doc.querySelectorAll('#trBrowseNav .tr-b-arrow').at(-1));
   await settle();
   assert.strictEqual(seen.length, 1);
-  assert.ok(seen[0].includes('091000_300'));
+  assert.ok(seen[0].startsWith('entry ') && seen[0].includes('091000_300'), 'only what was asked for in the entry');
   assert.ok(env.window.location.hash.includes('094000_300'));
   assert.deepStrictEqual(forgot, ['entry']);
 });

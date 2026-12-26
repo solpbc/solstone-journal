@@ -805,6 +805,7 @@ async function main() {
       const p = makePage();
       const about = { app: 'backup', route: '/app/backup/', heading: 'no copy yet' };
       for (const words of ['no copy yet, since monday', '']) {
+        p.win.location.pathname = '/app/backup/';
         const modal = await p.openReport(about);
         type(p, words);
         leave(p, modal);

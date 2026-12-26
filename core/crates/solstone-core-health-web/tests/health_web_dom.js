@@ -447,6 +447,8 @@ function loadStateRead(context) {
 function loadHealthCatalog(context) {
   loadWindowCatalog(context);
   loadShell(context);
+  // How the page was opened, for the parts of it that ask: afresh.
+  Object.assign(context, { kept: null, cameBack: false });
   vm.runInContext(sourceBlock(loadHealthSource(), 'function renderCount(', 'function logHealthError('), context);
 }
 

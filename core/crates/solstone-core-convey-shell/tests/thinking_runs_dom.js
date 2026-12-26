@@ -767,6 +767,8 @@ async function main() {
     disposed: false,
     signal: new AbortController().signal,
     view: 'thinking',
+    place: null,
+    keep() {},
     read: (url, options) => read(url, options),
     fetch: (...args) => context.fetch(...args),
     setTimeout: (fn, ms, ...args) => context.setTimeout(fn, ms, ...args),

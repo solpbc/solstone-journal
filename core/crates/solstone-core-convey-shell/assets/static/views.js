@@ -357,6 +357,8 @@
         bodyClasses.clear();
         // The next view's title is already there when a move put it.
         if (titleSet !== null && document.title === titleSet) document.title = titleBefore;
+        // A write that is still out holds `ctx`. It shouldn't hold the gone page with it.
+        ctx.kept = null;
       }
     };
     return ctx;

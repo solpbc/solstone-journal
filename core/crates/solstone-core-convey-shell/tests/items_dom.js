@@ -1119,7 +1119,7 @@ test('opening another item gives up what a link in the first was opening, before
     await ticks();
     const seen = [];
     const forgot = [];
-    globalThis.solMoves = { current: () => null, giveUp: () => seen.push(globalThis.location.search), forgetFailed: (from) => forgot.push(from) };
+    globalThis.solMoves = { current: () => null, giveUp: (from) => seen.push(`${from} ${globalThis.location.search}`), forgetFailed: (from) => forgot.push(from) };
     tile('summit').click();
     await ticks();
     assert.deepStrictEqual(forgot, [], 'the same item stays');
@@ -1127,7 +1127,7 @@ test('opening another item gives up what a link in the first was opening, before
     tile('meadow').click();
     await ticks();
     assert.strictEqual(seen.length, 1);
-    assert.ok(seen[0].includes('item=summit'));
+    assert.ok(seen[0].startsWith('item ') && seen[0].includes('item=summit'), 'only what was asked for in the item');
     assert.ok(globalThis.location.search.includes('item=meadow'));
     assert.strictEqual(tile('meadow').getAttribute('aria-selected'), 'true');
     assert.strictEqual(root.querySelector('.items-inspector').getAttribute('data-asked-from'), 'item');
