@@ -2417,7 +2417,8 @@ async function main() {
       seen.length = 0;
       p.win.solMoves.run({ to: { view: 'today' } }, () => new Promise(() => {}));
       p.tick(5000);
-      assert.deepStrictEqual(seen, [p.el('move-notice').textContent]);
+      const notice = p.el('move-notice').textContent;
+      assert.deepStrictEqual(seen, [p.part('foot').textContent, notice], 'with the link under it, and the notice last');
     } finally {
       delete Element.prototype.scrollIntoView;
     }
@@ -2435,7 +2436,8 @@ async function main() {
       ['scrolled away, behind the foot', -30, [], 'link'],
       ['touched, which gives it no focus', 0, [], 'sheet'],
       ['the same link on the page', 0, [], 'page'],
-      ['a link in a glance', 0, ['notice'], 'glance'],
+      // The notice pushes the link under it down, so the link's row comes along.
+      ['a link in a glance', 0, ['foot', 'notice'], 'glance'],
       // A dialog of any other kind scrolls to the notice at its end.
       ['with room, in a dialog', 57, ['notice'], 'dialog']
     ]) {
@@ -2470,7 +2472,7 @@ async function main() {
         return { left: 0, right, top, bottom: top + 20 };
       });
       link.scrollIntoView = ({ block }) => { assert.strictEqual(block, 'nearest'); scrolled.push(bottom() - foot()); };
-      Element.prototype.scrollIntoView = function other() { scrolled.push(this === over() ? 'notice' : this.tagName); };
+      Element.prototype.scrollIntoView = function other() { scrolled.push(this === over() ? 'notice' : this.matches('.sol-glance-foot') ? 'foot' : this.tagName); };
       p.doc.elementFromPoint = (x, y) => (y < foot() && link.getClientRects().some((line) => x < line.right && y >= line.top && y < line.bottom) ? link : p.doc.body);
       try {
         p.win.solMoves.run({ to: { view: 'memories' } }, () => new Promise(() => {}));

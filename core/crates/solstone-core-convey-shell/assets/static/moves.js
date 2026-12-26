@@ -194,10 +194,13 @@
     return true;
   }
 
+  // In a glance the link it came from is right under it and can have focus, so that comes
+  // into view with it. The notice goes last: where there isn't room for both, it wins.
   // A sheet keeps it at its own end, in sight. Where that is an edge it sticks to, going to
   // it would scroll the sheet on each time.
   const intoView = (node) => {
-    if (node.parentNode !== document.body && !node.parentNode?.matches?.('[data-notice-end]')) node.scrollIntoView?.({ block: 'nearest' });
+    if (node.parentNode === document.body || node.parentNode?.matches?.('[data-notice-end]')) return;
+    [node.closest?.('.sol-glance-foot'), node].forEach((part) => part?.scrollIntoView?.({ block: 'nearest' }));
   };
 
   // In a sheet the notice takes room from the part that scrolls, and a link at its lower end
