@@ -7509,8 +7509,6 @@ journal.window.agents.lane.byo = your own domain
 
 journal.window.agents.lane.own = your own
 
-journal.window.agents.link.label.agents = ← agents
-
 journal.window.agents.link.label.continue.to.approve = continue to approve →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = download the public CA certificate →
@@ -7944,6 +7942,10 @@ journal.window.agents.visible.text.ready = ready
 journal.window.agents.visible.text.socket = socket
 
 journal.window.agents.visible.text.something.else.is.using.this.address = something else is using this address.
+
+journal.window.agents.agent.gone = that agent isn't connected anymore.
+
+journal.window.agents.activity.filters.waiting = these choices aren't applied yet.
 
 journal.window.agents.visible.text.that.memory.isn.t.in.your = that memory isn't in your journal anymore.
 

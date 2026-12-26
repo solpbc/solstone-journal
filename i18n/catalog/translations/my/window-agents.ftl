@@ -517,8 +517,6 @@ journal.window.agents.lane.local.reaches.directly.default = မူလသတ်�
 
 journal.window.agents.lane.own = ကိုယ်ပိုင်
 
-journal.window.agents.link.label.agents = ← အေးဂျင့်များ
-
 journal.window.agents.link.label.continue.to.approve = အတည်ပြုရန် ဆက်သွား →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = အများသုံး CA လက်မှတ် ဒေါင်းလုဒ်လုပ် →

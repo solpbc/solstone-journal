@@ -532,8 +532,6 @@ journal.window.agents.lane.local.reaches.directly.default = der Standard.
 
 journal.window.agents.lane.own = direkter Zugang
 
-journal.window.agents.link.label.agents = ← Agenten
-
 journal.window.agents.link.label.continue.to.approve = zum Genehmigen fortfahren →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = öffentliches CA-Zertifikat herunterladen →

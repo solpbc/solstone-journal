@@ -1,6 +1,6 @@
 {
   "description": "Shows the owner words they typed on this page before going to another view, which were never saved.",
-  "context": "Journal window. A box at the top of a person's, project's or voice's page, with a \"discard what you typed\" button under it. Shown when the words can't go back in the field they were typed in, because what it was for has changed or gone.",
+  "context": "Journal window. A box at the top of the page the words were typed on, such as a person's, a project's, a voice's or the agents page, with a \"discard what you typed\" button under it. Shown when the words can't go back in the field they were typed in, because what it was for has changed or gone.",
   "bundles": [
     "journal-window"
   ],

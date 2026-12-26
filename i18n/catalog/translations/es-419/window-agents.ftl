@@ -557,8 +557,6 @@ journal.window.agents.lane.byo = tu propio dominio
 
 journal.window.agents.lane.own = el tuyo
 
-journal.window.agents.link.label.agents = ← agentes
-
 journal.window.agents.link.label.continue.to.approve = continuar para aprobar →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = descargar el certificado público de la CA →

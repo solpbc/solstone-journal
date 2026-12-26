@@ -548,8 +548,6 @@ journal.window.agents.lane.local.reaches.directly.default = par défaut.
 
 journal.window.agents.lane.own = le tien
 
-journal.window.agents.link.label.agents = ← agents
-
 journal.window.agents.link.label.continue.to.approve = continuer pour approuver →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = télécharger le certificat public de l’autorité de certification →

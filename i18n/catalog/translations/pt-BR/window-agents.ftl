@@ -680,8 +680,6 @@ journal.window.agents.lane.local.reaches.directly.default = o padrão.
 
 journal.window.agents.lane.own = o seu
 
-journal.window.agents.link.label.agents = ← agentes
-
 journal.window.agents.link.label.continue.to.approve = continuar para aprovar →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = baixar o certificado público da CA →

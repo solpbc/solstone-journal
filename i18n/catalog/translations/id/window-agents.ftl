@@ -686,8 +686,6 @@ journal.window.agents.lane.local.reaches.directly.default = default.
 
 journal.window.agents.lane.own = milik Anda sendiri
 
-journal.window.agents.link.label.agents = ← agen
-
 journal.window.agents.link.label.continue.to.approve = lanjutkan untuk menyetujui →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = unduh sertifikat CA publik →

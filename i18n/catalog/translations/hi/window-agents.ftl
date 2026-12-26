@@ -532,8 +532,6 @@ journal.window.agents.lane.local.reaches.directly.default = डिफ़ॉल�
 
 journal.window.agents.lane.own = आपका अपना
 
-journal.window.agents.link.label.agents = ← एजेंट
-
 journal.window.agents.link.label.continue.to.approve = मंज़ूरी देने के लिए आगे बढ़ें →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = सार्वजनिक CA प्रमाणपत्र डाउनलोड करें →

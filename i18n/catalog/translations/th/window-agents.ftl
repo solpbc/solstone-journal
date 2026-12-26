@@ -516,8 +516,6 @@ journal.window.agents.lane.local.reaches.directly.default = ค่าเริ�
 
 journal.window.agents.lane.own = ของคุณเอง
 
-journal.window.agents.link.label.agents = ← เอเจนต์
-
 journal.window.agents.link.label.continue.to.approve = ไปยังขั้นอนุมัติ →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = ดาวน์โหลดใบรับรอง CA สาธารณะ →

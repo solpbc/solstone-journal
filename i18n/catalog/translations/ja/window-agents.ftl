@@ -686,8 +686,6 @@ journal.window.agents.lane.local.reaches.directly.default = デフォルトで�
 
 journal.window.agents.lane.own = 自分で用意
 
-journal.window.agents.link.label.agents = ← エージェント
-
 journal.window.agents.link.label.continue.to.approve = 承認へ進む →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = 公開CA証明書をダウンロード →

@@ -686,8 +686,6 @@ journal.window.agents.lane.local.reaches.directly.default = 기본값입니다.
 
 journal.window.agents.lane.own = 직접 운영
 
-journal.window.agents.link.label.agents = ← 에이전트
-
 journal.window.agents.link.label.continue.to.approve = 계속해서 승인하기 →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = 공개 CA 인증서 다운로드 →

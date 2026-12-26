@@ -532,8 +532,6 @@ journal.window.agents.lane.local.reaches.directly.default = డిఫాల్�
 
 journal.window.agents.lane.own = మీ స్వంతం
 
-journal.window.agents.link.label.agents = ← ఏజెంట్‌లు
-
 journal.window.agents.link.label.continue.to.approve = ఆమోదించడానికి కొనసాగించండి →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = పబ్లిక్ CA సర్టిఫికేట్ డౌన్‌లోడ్ చేయండి →

@@ -496,8 +496,6 @@ journal.window.agents.lane.local.reaches.directly.default = è l'impostazione pr
 
 journal.window.agents.lane.own = accesso diretto
 
-journal.window.agents.link.label.agents = ← agenti
-
 journal.window.agents.link.label.continue.to.approve = continua per approvare →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = scarica il certificato CA pubblico →

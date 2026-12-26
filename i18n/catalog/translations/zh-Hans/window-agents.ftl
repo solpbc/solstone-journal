@@ -516,8 +516,6 @@ journal.window.agents.lane.local.reaches.directly.default = 默认。
 
 journal.window.agents.lane.own = 你自己的
 
-journal.window.agents.link.label.agents = ← 智能体
-
 journal.window.agents.link.label.continue.to.approve = 继续批准 →
 
 journal.window.agents.link.label.download.the.public.ca.certificate = 下载公共 CA 证书 →
