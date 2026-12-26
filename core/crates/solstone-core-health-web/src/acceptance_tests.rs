@@ -423,6 +423,7 @@ mod tests {
         // No way to think chosen: the nightly run is off, and search makes no claim.
         let body = state_body(root, now);
         assert_eq!(body["backlog"]["not_yet"], "awaiting_engine");
+        assert_eq!(body["backlog"]["degraded"], false);
         assert_eq!(
             body["backlog"]["verdict"],
             "your journal starts catching up once you choose where the thinking happens."
@@ -443,6 +444,7 @@ mod tests {
         fs::create_dir_all(root.join("chronicle").join(&today)).unwrap();
         let body = state_body(root, now);
         assert_eq!(body["backlog"]["not_yet"], "first_night");
+        assert_eq!(body["backlog"]["degraded"], false);
         assert_eq!(
             body["backlog"]["verdict"],
             "you'll see whether your journal is caught up after its first night."
@@ -453,6 +455,7 @@ mod tests {
         // with no summary, so it is unclear again.
         let later = state_body(root, now + SignedDuration::from_hours(24 * 3));
         assert!(later["backlog"]["not_yet"].is_null());
+        assert_eq!(later["backlog"]["degraded"], false);
         assert_eq!(
             later["backlog"]["verdict"],
             "it's unclear whether your journal is caught up right now."
@@ -462,10 +465,142 @@ mod tests {
         fs::write(root.join("stats.json"), "not json").unwrap();
         let body = state_body(root, now);
         assert!(body["backlog"]["not_yet"].is_null());
+        assert_eq!(body["backlog"]["degraded"], false);
         assert_eq!(
             body["backlog"]["verdict"],
             "it's unclear whether your journal is caught up right now."
         );
+    }
+
+    #[test]
+    fn degraded_backlog_reading_carries_degraded_fact_and_preserves_freshness() {
+        use solstone_core_system_health::{
+            BacklogDay, BacklogView, HEALTH_OBSERVATION_FILE, HealthObservation,
+            backlog_unavailable,
+        };
+
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        let now = utc(2026, 12, 26, 12, 0, 0);
+        let now_str = solstone_core_time::utc_rfc3339(now);
+        let stale_str = solstone_core_time::utc_rfc3339(now - SignedDuration::from_hours(40));
+
+        let write_observation = |generated_at: &str, view: &BacklogView| {
+            let obs = HealthObservation::new(generated_at, view);
+            fs::write(
+                root.join(HEALTH_OBSERVATION_FILE),
+                serde_json::to_vec(&obs).unwrap(),
+            )
+            .unwrap();
+        };
+
+        // Fresh degraded stats-health.json (empty days).
+        let degraded_empty = BacklogView {
+            window: 30,
+            days: Vec::new(),
+            pending_days: 0,
+            stuck_days: 0,
+            oldest_pending_day: None,
+            errors: Vec::new(),
+            degraded: true,
+            malformed_line_count: 0,
+            indexer_phase: None,
+        };
+        write_observation(&now_str, &degraded_empty);
+        let body = state_body(root, now);
+        assert_eq!(body["backlog"]["degraded"], true);
+        assert_eq!(body["backlog"]["freshness"]["state"], "fresh");
+        assert_eq!(body["backlog"]["freshness"]["generated_at"], now_str);
+        assert!(body["backlog"]["not_yet"].is_null());
+        assert_eq!(body["backlog"]["stuck_rows"], json!([]));
+        assert_eq!(body["backlog"]["verdict"], backlog_unavailable());
+
+        // Fresh degraded stats-health.json with a stuck day still suppresses stuck_rows
+        // and carries degraded: true with real freshness.
+        let degraded_with_stuck = BacklogView {
+            days: vec![BacklogDay {
+                daily_coverage: None,
+                day: "20261225".to_owned(),
+                state: "stuck".to_owned(),
+                segments: 1,
+                units: 0,
+                not_sensed: 0,
+                why: Vec::new(),
+                reason: None,
+                reason_code: Some("provider_unavailable".to_owned()),
+                provider: None,
+                model: None,
+                error: None,
+                backoff: None,
+                segment_repair: None,
+                capped_daily: None,
+                unfinished_activities: None,
+            }],
+            stuck_days: 1,
+            ..degraded_empty.clone()
+        };
+        write_observation(&now_str, &degraded_with_stuck);
+        let body = state_body(root, now);
+        assert_eq!(body["backlog"]["degraded"], true);
+        assert_eq!(body["backlog"]["freshness"]["state"], "fresh");
+        assert_eq!(body["backlog"]["stuck_rows"], json!([]));
+        assert_eq!(body["backlog"]["verdict"], backlog_unavailable());
+
+        // Stale degraded stats-health.json keeps degraded: true and real stale freshness.
+        write_observation(&stale_str, &degraded_empty);
+        let body = state_body(root, now);
+        assert_eq!(body["backlog"]["degraded"], true);
+        assert_eq!(body["backlog"]["freshness"]["state"], "stale");
+        assert_eq!(body["backlog"]["freshness"]["generated_at"], stale_str);
+        assert_eq!(body["backlog"]["verdict"], backlog_unavailable());
+
+        // Fresh non-degraded stats-health.json returns degraded: false.
+        let healthy = BacklogView {
+            degraded: false,
+            ..degraded_empty.clone()
+        };
+        write_observation(&now_str, &healthy);
+        let body = state_body(root, now);
+        assert_eq!(body["backlog"]["degraded"], false);
+        assert_eq!(body["backlog"]["freshness"]["state"], "fresh");
+        assert_ne!(body["backlog"]["verdict"], backlog_unavailable());
+
+        // Non-degraded stale stats-health.json returns degraded: false with stale freshness.
+        write_observation(&stale_str, &healthy);
+        let body = state_body(root, now);
+        assert_eq!(body["backlog"]["degraded"], false);
+        assert_eq!(body["backlog"]["freshness"]["state"], "stale");
+
+        // Legacy stats.json fallback: strict boolean true -> degraded: true; non-bool -> false.
+        fs::remove_file(root.join(HEALTH_OBSERVATION_FILE)).unwrap();
+        fs::write(
+            root.join("stats.json"),
+            json!({
+                "generated_at": now_str,
+                "backlog": { "days": [], "pending_days": 0, "stuck_days": 0, "degraded": true }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let body = state_body(root, now);
+        assert_eq!(body["backlog"]["degraded"], true);
+        assert_eq!(body["backlog"]["freshness"]["state"], "fresh");
+        assert_eq!(body["backlog"]["verdict"], backlog_unavailable());
+
+        for non_bool in [json!("true"), json!(1), json!(null), json!(false)] {
+            fs::write(
+                root.join("stats.json"),
+                json!({
+                    "generated_at": now_str,
+                    "backlog": { "days": [], "pending_days": 0, "stuck_days": 0, "degraded": non_bool }
+                })
+                .to_string(),
+            )
+            .unwrap();
+            let body = state_body(root, now);
+            assert_eq!(body["backlog"]["degraded"], false, "{non_bool}");
+            assert_eq!(body["backlog"]["freshness"]["state"], "fresh", "{non_bool}");
+        }
     }
 
     #[test]

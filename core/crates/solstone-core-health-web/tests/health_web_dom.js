@@ -7871,7 +7871,13 @@ test('a day that keeps failing leads the headline and is on the list, whatever e
 
 test('an answer that says it does not know never ends in the good line', async () => {
   const verdict = 'no recent answer about the days behind';
-  const summary = (state, not_yet = null) => backlogWith({ verdict, not_yet, freshness: { state, generated_at: null } });
+  const summary = (state, not_yet = null, extra = {}) => backlogWith({ verdict, not_yet, freshness: { state, generated_at: null }, ...extra });
+  const degraded = (extra = {}) => summary('fresh', null, {
+    verdict: 'estado incierto sobre los dias pendientes',
+    freshness: { state: 'fresh', generated_at: '2027-01-15T00:00:00Z' },
+    degraded: true,
+    ...extra,
+  });
   const unlisted = workWith({ inventory: null });
   const said = (page) => [...headline(page), page.el('#healthGlanceSentence').textContent];
   const opened = async (extra) => openWell({ [STATE_READ]: stateWith(extra) });
@@ -7884,14 +7890,62 @@ test('an answer that says it does not know never ends in the good line', async (
     await page.back();
     assert.deepStrictEqual(headline(page), good, state);
   }
+  // A fresh degraded reading keeps its real age and still never ends in the
+  // good line, without inferring anything from translated text.
+  {
+    const freshDegraded = degraded();
+    const page = await opened(freshDegraded);
+    assert.deepStrictEqual(said(page), ['HEALTH_GLANCE_BRAIN_ATTENTION', true, freshDegraded.backlog.verdict], 'fresh degraded');
+    // Priority-slot pin: stays above unlisted work inventory and active-agent catch-up.
+    assert.deepStrictEqual(
+      said(await opened({ ...freshDegraded, ...unlisted })),
+      ['HEALTH_GLANCE_BRAIN_ATTENTION', true, freshDegraded.backlog.verdict],
+      'fresh degraded over null inventory',
+    );
+    const activeControl = await opened({});
+    sayRunning(activeControl);
+    assert.deepStrictEqual(headline(activeControl), ['HEALTH_GLANCE_CATCHING_UP', false], 'active control');
+    const catchingUp = await opened(freshDegraded);
+    sayRunning(catchingUp);
+    assert.deepStrictEqual(
+      said(catchingUp),
+      ['HEALTH_GLANCE_BRAIN_ATTENTION', true, freshDegraded.backlog.verdict],
+      'fresh degraded over catching up',
+    );
+    // Next good pass recovers (both explicit degraded: false and old replies without degraded).
+    for (const recovered of [stateWith(backlogWith({ degraded: false })), PAGE_READS[STATE_READ]]) {
+      page.answers[STATE_READ] = stateWith(freshDegraded);
+      await page.back();
+      assert.deepStrictEqual(said(page), ['HEALTH_GLANCE_BRAIN_ATTENTION', true, freshDegraded.backlog.verdict]);
+      page.answers[STATE_READ] = recovered;
+      await page.back();
+      assert.deepStrictEqual(headline(page), good);
+    }
+    // Non-boolean degraded values on a fresh reply never falsely trigger attention.
+    for (const nonBool of ['true', 1, null, false]) {
+      assert.deepStrictEqual(headline(await opened(backlogWith({ degraded: nonBool }))), good, String(nonBool));
+    }
+  }
   assert.deepStrictEqual(headline(await opened(unlisted)), ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]);
   // Before the first night there is nothing to know yet.
   for (const not_yet of ['first_night', 'awaiting_engine']) {
     assert.deepStrictEqual(headline(await opened({ ...summary('unknown', not_yet), ...unlisted })), good, not_yet);
+    assert.deepStrictEqual(headline(await opened({ ...degraded({ not_yet }), ...unlisted })), good, `${not_yet} degraded`);
   }
-  // What is known to be wrong still leads.
+  // What is known to be wrong still leads (including over fresh degraded with freshness kept fresh).
   const text = 'search needs attention';
   assert.deepStrictEqual(said(await opened({ ...summary('stale'), ...unlisted, search_index: { state: 'failing', text } })), ['HEALTH_GLANCE_BRAIN_ATTENTION', true, text]);
+  assert.deepStrictEqual(said(await opened({ ...degraded(), search_index: { state: 'failing', text } })), ['HEALTH_GLANCE_BRAIN_ATTENTION', true, text], 'failing search over fresh degraded');
+  assert.deepStrictEqual(
+    headline(await opened({ ...degraded(), integrity: { ...PAGE_READS[STATE_READ].integrity, state: 'needs_attention', findings: [emptyOriginal()] } })),
+    ['HEALTH_GLANCE_INTEGRITY_ATTENTION', true],
+    'urgent integrity over fresh degraded',
+  );
+  assert.deepStrictEqual(
+    headline(await opened({ backlog: { ...degraded().backlog, stuck_rows: failingDay().backlog.stuck_rows } })),
+    ['HEALTH_GLANCE_WORK_RETRY', true],
+    'failing day over fresh degraded',
+  );
 });
 
 test('a check of thinking reads as one for thirty seconds, and then as unavailable until it has ended', async () => {

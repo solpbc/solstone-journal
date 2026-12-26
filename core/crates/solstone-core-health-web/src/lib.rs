@@ -396,6 +396,7 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
                 "verdict": eval.verdict,
                 "scope": text(locale, "journal.window.health.backlog.scope"),
                 "not_yet": not_yet.map(solstone_core_system_health::NotYet::as_str),
+                "degraded": not_yet.is_none() && backlog::is_degraded(backlog.as_ref()),
                 "pending_days": eval.pending_days,
                 "oldest_pending_day": eval.oldest_pending_day,
                 "freshness": {

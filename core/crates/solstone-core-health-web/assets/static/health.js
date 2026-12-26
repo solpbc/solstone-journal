@@ -5459,7 +5459,7 @@ window.SolViews.register('health', {
     // An answer can also say that it doesn't know. A new journal's answers do,
     // until its first pass, and that is no problem.
     if (saved && !saved.backlog?.not_yet) {
-      if (['stale', 'unknown'].includes(saved.backlog?.freshness?.state)) {
+      if (saved.backlog?.degraded === true || ['stale', 'unknown'].includes(saved.backlog?.freshness?.state)) {
         return { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: saved.backlog.verdict } };
       }
       if (saved.work?.inventory === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };

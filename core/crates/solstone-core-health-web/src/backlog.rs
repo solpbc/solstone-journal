@@ -42,11 +42,15 @@ fn truthy(value: &Value) -> bool {
     }
 }
 
+pub fn is_degraded(backlog: Option<&Map<String, Value>>) -> bool {
+    backlog.is_some_and(|backlog| backlog.get("degraded") == Some(&Value::Bool(true)))
+}
+
 pub fn stuck_rows(backlog: Option<&Map<String, Value>>, locale: &str) -> Vec<Value> {
     let Some(backlog) = backlog else {
         return Vec::new();
     };
-    if backlog.get("degraded") == Some(&Value::Bool(true)) {
+    if is_degraded(Some(backlog)) {
         return Vec::new();
     }
     let errors = backlog.get("errors").and_then(Value::as_array);

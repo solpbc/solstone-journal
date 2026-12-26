@@ -300,6 +300,8 @@ fn ac3_replays_all_captured_health_cases_through_the_shell() {
                         actual.as_object_mut().unwrap().remove("work");
                         assert_eq!(actual["backlog"]["scope"], "recent days");
                         actual["backlog"].as_object_mut().unwrap().remove("scope");
+                        assert_eq!(actual["backlog"]["degraded"], false);
+                        actual["backlog"].as_object_mut().unwrap().remove("degraded");
                         assert!(actual["backlog"]["copy"]["action_redo_scratch"].is_string());
                         actual["backlog"]["copy"]["action_redo_scratch"] =
                             wanted["backlog"]["copy"]["action_redo_scratch"].clone();
@@ -603,8 +605,10 @@ async fn ac6_absent_and_unparseable_stats_share_the_unknown_backlog() {
     // Day 0: with no way to think chosen the nightly run is off, so an
     // absent summary is not yet due; an unreadable one stays unclear.
     assert_eq!(absent["not_yet"], "awaiting_engine");
+    assert_eq!(absent["degraded"], false);
     let unparseable = backlog("stats_unparseable").await;
     assert!(unparseable["not_yet"].is_null());
+    assert_eq!(unparseable["degraded"], false);
     assert_eq!(
         unparseable["verdict"],
         "it's unclear whether your journal is caught up right now."
