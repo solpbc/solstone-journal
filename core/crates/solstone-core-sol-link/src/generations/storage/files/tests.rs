@@ -218,7 +218,7 @@ fn another_accounts_folder_is_refused_on_any_drive() {
         return;
     }
     for fixed_modes in [false, true] {
-        assert!(check_directory(&other, fixed_modes).is_err());
+        assert!(check_directory(&other, "link", fixed_modes).is_err());
     }
 }
 
@@ -420,6 +420,238 @@ fn oversized_write_is_rejected_before_replacing_existing_file() {
     let outcome = home.with_lock(|s| s.write(&huge)).unwrap();
     assert_eq!(outcome, Publication::Unpublished);
     assert_eq!(fs::read(f.state_path()).unwrap(), before);
+}
+
+struct WarnRecorder {
+    entries: Mutex<Vec<(std::thread::ThreadId, String)>>,
+}
+
+impl log::Log for WarnRecorder {
+    fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+        metadata.level() <= log::Level::Warn
+    }
+
+    fn log(&self, record: &log::Record<'_>) {
+        if self.enabled(record.metadata()) {
+            self.entries
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push((std::thread::current().id(), format!("{}", record.args())));
+        }
+    }
+
+    fn flush(&self) {}
+}
+
+static WARN_RECORDER: OnceLock<WarnRecorder> = OnceLock::new();
+static WARN_TEST_GUARD: Mutex<()> = Mutex::new(());
+
+fn capture_warns<T>(run: impl FnOnce() -> T) -> (T, Vec<String>) {
+    let _guard = WARN_TEST_GUARD.lock().unwrap_or_else(|e| e.into_inner());
+    let recorder = WARN_RECORDER.get_or_init(|| WarnRecorder {
+        entries: Mutex::new(Vec::new()),
+    });
+    let _ = log::set_logger(recorder);
+    log::set_max_level(log::LevelFilter::Warn);
+    let thread = std::thread::current().id();
+    recorder
+        .entries
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .retain(|(id, _)| *id != thread);
+    let out = run();
+    let mut entries = recorder.entries.lock().unwrap_or_else(|e| e.into_inner());
+    let mut logs = Vec::new();
+    entries.retain(|(id, message)| {
+        if *id == thread {
+            logs.push(message.clone());
+            false
+        } else {
+            true
+        }
+    });
+    (out, logs)
+}
+
+#[cfg(unix)]
+#[test]
+fn storage_refusals_log_static_names_and_reasons_without_leaking_paths_or_secrets() {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+    let f = Fixture::new();
+    let home = f.initialized();
+    let journal_text = f.journal.to_string_lossy().into_owned();
+    let secret_marker = "secret-marker-never-logged-8f9e7d";
+
+    // 1. authorized_clients.json with mode 0o644 fails closed without changing mode or bytes,
+    // and emits a warning naming authorized_clients.json + mode=0644 expected=0600.
+    let ledger_path = f.journal.join("link/authorized_clients.json");
+    let ledger_body = format!(r#"{{"note":"{secret_marker}"}}"#);
+    fs::write(&ledger_path, &ledger_body).unwrap();
+    fs::set_permissions(&ledger_path, fs::Permissions::from_mode(0o644)).unwrap();
+
+    let (res, logs) = capture_warns(|| {
+        let target = io::whole_journal_restore::begin_target_use(&f.journal).unwrap();
+        let ledger = home.admission_ledger(target).unwrap();
+        ledger.permits(X)
+    });
+    assert!(res.is_err());
+    assert_eq!(fs::metadata(&ledger_path).unwrap().mode() & 0o7777, 0o644);
+    assert_eq!(fs::read_to_string(&ledger_path).unwrap(), ledger_body);
+    assert!(
+        logs.iter()
+            .any(|line| line.contains("authorized_clients.json")
+                && line.contains("mode=0644")
+                && line.contains("expected=0600")),
+        "expected mode warning for authorized_clients.json, got {logs:?}"
+    );
+    for line in &logs {
+        assert!(!line.contains(&journal_text), "leaked journal path: {line}");
+        assert!(!line.contains(secret_marker), "leaked file bytes: {line}");
+    }
+    fs::remove_file(&ledger_path).unwrap();
+
+    // 2. spl2.json loose mode, hardlink, symlink, and directory all log static filename + reason.
+    fs::set_permissions(f.state_path(), fs::Permissions::from_mode(0o644)).unwrap();
+    let (_, logs_mode) = capture_warns(|| f.home().with_lock(|s| tx::start_view(s, 5)));
+    assert!(
+        logs_mode
+            .iter()
+            .any(|line| line.contains("spl2.json") && line.contains("mode=0644")),
+        "got {logs_mode:?}"
+    );
+    fs::set_permissions(f.state_path(), fs::Permissions::from_mode(0o600)).unwrap();
+
+    let alias = f.journal.join("link/alias.json");
+    fs::hard_link(f.state_path(), &alias).unwrap();
+    let (_, logs_link) = capture_warns(|| f.home().with_lock(|s| tx::start_view(s, 5)));
+    assert!(
+        logs_link
+            .iter()
+            .any(|line| line.contains("spl2.json") && line.contains("nlink=2")),
+        "got {logs_link:?}"
+    );
+    fs::remove_file(&alias).unwrap();
+
+    let saved = f.journal.join("link/saved.json");
+    fs::rename(f.state_path(), &saved).unwrap();
+    symlink(&saved, f.state_path()).unwrap();
+    let (_, logs_sym) = capture_warns(|| f.home().with_lock(|s| tx::start_view(s, 5)));
+    assert!(
+        logs_sym
+            .iter()
+            .any(|line| line.contains("spl2.json") && line.contains("symlink")),
+        "got {logs_sym:?}"
+    );
+    fs::remove_file(f.state_path()).unwrap();
+
+    fs::create_dir(f.state_path()).unwrap();
+    let (_, logs_dir) = capture_warns(|| f.home().with_lock(|s| tx::start_view(s, 5)));
+    assert!(
+        logs_dir
+            .iter()
+            .any(|line| line.contains("spl2.json") && line.contains("not a regular file")),
+        "got {logs_dir:?}"
+    );
+    fs::remove_dir(f.state_path()).unwrap();
+    fs::rename(&saved, f.state_path()).unwrap();
+
+    // 3. Group-writable link directory and journal root emit static directory label warnings.
+    fs::set_permissions(f.journal.join("link"), fs::Permissions::from_mode(0o775)).unwrap();
+    let (_, logs_link_dir) = capture_warns(|| home.with_lock(|s| tx::start_view(s, 5)));
+    assert!(
+        logs_link_dir
+            .iter()
+            .any(|line| line.contains("link directory") && line.contains("mode=0775")),
+        "got {logs_link_dir:?}"
+    );
+    fs::set_permissions(f.journal.join("link"), fs::Permissions::from_mode(0o700)).unwrap();
+
+    fs::set_permissions(&f.journal, fs::Permissions::from_mode(0o775)).unwrap();
+    let (_, logs_root_dir) = capture_warns(|| HomeFiles::open(&f.journal, f.jid));
+    assert!(
+        logs_root_dir
+            .iter()
+            .any(|line| line.contains("journal root directory") && line.contains("mode=0775")),
+        "got {logs_root_dir:?}"
+    );
+    for line in logs_mode
+        .iter()
+        .chain(&logs_link)
+        .chain(&logs_sym)
+        .chain(&logs_dir)
+        .chain(&logs_link_dir)
+        .chain(&logs_root_dir)
+    {
+        assert!(!line.contains(&journal_text), "leaked journal path: {line}");
+    }
+    fs::set_permissions(&f.journal, fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_storage_refusal_logs_static_name_without_leaking_paths() {
+    let f = Fixture::new();
+    let home = f.initialized();
+    let journal_text = f.journal.to_string_lossy().into_owned();
+    let secret_marker = "secret-marker-never-logged-win-4b3a2c";
+
+    // 1. Hardlinked authorized_clients.json names the file and failure kind without leaking path or bytes.
+    let ledger_path = f.journal.join("link/authorized_clients.json");
+    let ledger_body = format!(r#"{{"note":"{secret_marker}"}}"#);
+    fs::write(&ledger_path, &ledger_body).unwrap();
+    let ledger_alias = f.journal.join("link/ledger_alias.json");
+    fs::hard_link(&ledger_path, &ledger_alias).unwrap();
+    let (ledger_res, ledger_logs) = capture_warns(|| {
+        let target = io::whole_journal_restore::begin_target_use(&f.journal).unwrap();
+        let ledger = home.admission_ledger(target).unwrap();
+        ledger.permits(X)
+    });
+    assert!(ledger_res.is_err());
+    assert_eq!(fs::read_to_string(&ledger_path).unwrap(), ledger_body);
+    assert!(
+        ledger_logs.iter().any(|line| {
+            line.contains("authorized_clients.json") && line.contains("file identity changed")
+        }),
+        "expected hardlink failure kind warning for authorized_clients.json, got {ledger_logs:?}"
+    );
+    for line in &ledger_logs {
+        assert!(!line.contains(&journal_text), "leaked journal path: {line}");
+        assert!(!line.contains(secret_marker), "leaked file bytes: {line}");
+    }
+    fs::remove_file(&ledger_alias).unwrap();
+    fs::remove_file(&ledger_path).unwrap();
+
+    // 2. Hardlinked spl2.json names spl2.json and failure kind without leaking path.
+    let alias = f.journal.join("link/alias.json");
+    fs::hard_link(f.state_path(), &alias).unwrap();
+    let (res, logs_link) = capture_warns(|| f.home().with_lock(|s| tx::start_view(s, 5)));
+    assert!(res.unwrap().is_err());
+    assert!(
+        logs_link
+            .iter()
+            .any(|line| line.contains("spl2.json") && line.contains("file identity changed")),
+        "expected failure kind warning for hardlinked spl2.json, got {logs_link:?}"
+    );
+    fs::remove_file(&alias).unwrap();
+
+    // 3. Non-regular directory at spl2.json names spl2.json and non-regular failure kind.
+    let saved = f.journal.join("link/saved.json");
+    fs::rename(f.state_path(), &saved).unwrap();
+    fs::create_dir(f.state_path()).unwrap();
+    let (dir_res, logs_dir) = capture_warns(|| f.home().with_lock(|s| tx::start_view(s, 5)));
+    assert!(dir_res.unwrap().is_err());
+    assert!(
+        logs_dir
+            .iter()
+            .any(|line| line.contains("spl2.json") && line.contains("not a regular file")),
+        "expected non-regular warning for directory spl2.json, got {logs_dir:?}"
+    );
+    for line in logs_link.iter().chain(&logs_dir) {
+        assert!(!line.contains(&journal_text), "leaked journal path: {line}");
+        assert!(!line.contains(secret_marker), "leaked file bytes: {line}");
+    }
+    fs::remove_dir(f.state_path()).unwrap();
+    fs::rename(&saved, f.state_path()).unwrap();
 }
 
 #[path = "../view_tests.rs"]

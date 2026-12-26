@@ -147,6 +147,113 @@ mod dashboard_lock;
 mod device_migration;
 #[cfg(test)]
 mod devices_source_retired;
+#[cfg(test)]
+#[allow(dead_code)]
+pub(crate) mod test_log {
+    use std::sync::{Mutex, MutexGuard, Once, OnceLock};
+    use std::thread::ThreadId;
+
+    struct CrateTestLogger;
+
+    static LOGGER: CrateTestLogger = CrateTestLogger;
+    static LOGGER_INIT: Once = Once::new();
+    // Thread-scoped error records so concurrent tests read only their own errors.
+    static ERRORS: OnceLock<Mutex<Vec<(ThreadId, String)>>> = OnceLock::new();
+    // Serialized process-wide warning sink for multi-threaded async tests.
+    static WARN_CAPTURE_LOCK: Mutex<()> = Mutex::new(());
+    static WARN_SINK: OnceLock<Mutex<Option<Vec<String>>>> = OnceLock::new();
+
+    impl log::Log for CrateTestLogger {
+        fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+            metadata.level() <= log::Level::Warn
+        }
+
+        fn log(&self, record: &log::Record<'_>) {
+            if !self.enabled(record.metadata()) {
+                return;
+            }
+            let message = record.args().to_string();
+            if record.level() == log::Level::Error {
+                ERRORS
+                    .get_or_init(|| Mutex::new(Vec::new()))
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .push((std::thread::current().id(), message.clone()));
+            }
+            if let Some(sink) = WARN_SINK.get()
+                && let Some(entries) = sink.lock().unwrap_or_else(|e| e.into_inner()).as_mut()
+            {
+                entries.push(message);
+            }
+        }
+
+        fn flush(&self) {}
+    }
+
+    fn ensure_installed() {
+        LOGGER_INIT.call_once(|| {
+            log::set_logger(&LOGGER).expect("install convey-shell test logger");
+            log::set_max_level(log::LevelFilter::Warn);
+        });
+    }
+
+    pub(crate) fn install_for_current_thread() {
+        ensure_installed();
+        let thread = std::thread::current().id();
+        if let Some(errors) = ERRORS.get() {
+            errors
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .retain(|(id, _)| *id != thread);
+        }
+    }
+
+    pub(crate) fn current_thread_errors() -> Vec<String> {
+        let thread = std::thread::current().id();
+        ERRORS
+            .get_or_init(|| Mutex::new(Vec::new()))
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .filter(|(id, _)| *id == thread)
+            .map(|(_, message)| message.clone())
+            .collect()
+    }
+
+    pub(crate) struct WarnCapture {
+        _guard: MutexGuard<'static, ()>,
+    }
+
+    impl WarnCapture {
+        pub(crate) fn take(&self) -> Vec<String> {
+            let mut slot = WARN_SINK
+                .get_or_init(|| Mutex::new(Some(Vec::new())))
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            slot.as_mut().map(std::mem::take).unwrap_or_default()
+        }
+    }
+
+    impl Drop for WarnCapture {
+        fn drop(&mut self) {
+            if let Some(sink) = WARN_SINK.get() {
+                *sink.lock().unwrap_or_else(|e| e.into_inner()) = None;
+            }
+        }
+    }
+
+    pub(crate) fn capture_warnings() -> WarnCapture {
+        ensure_installed();
+        let guard = WARN_CAPTURE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let mut slot = WARN_SINK
+            .get_or_init(|| Mutex::new(None))
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        *slot = Some(Vec::new());
+        drop(slot);
+        WarnCapture { _guard: guard }
+    }
+}
 #[cfg(feature = "host")]
 mod door;
 #[cfg(feature = "host")]

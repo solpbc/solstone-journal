@@ -250,7 +250,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::Search,
         wire_name: "search",
         title: "search the journal",
-        description: "search permitted journal material (including spoken lines and experiences) by relevance, or omit query to browse newest first (photos chronologically per day). for activities with someone, start with list_activities if available. use fetch for full entries and get_transcript before quoting anyone. when has_more or truncated is true, page with next_cursor as cursor, narrow dates, or use dedup: \"day\". dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. screen text shows what was visible, not what the owner read or did.",
+        description: "search permitted journal material (including spoken lines and experiences) by relevance, or omit query with a date or filter (day, day_from, day_to, kind, person, place, activity, speaker, or calendar filter) to browse newest first (photos chronologically per day). for activities with someone, start with list_activities if available. use fetch for full entries and get_transcript before quoting anyone. when has_more or truncated is true, page with next_cursor as cursor, narrow dates, or use dedup: \"day\". dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. screen text shows what was visible, not what the owner read or did.",
         input_schema: search_input_schema,
         requires: SEARCH,
         audit_name: solstone_core_mcp_audit::ToolName::Search,
@@ -1223,7 +1223,7 @@ fn list_facets_input_schema(_context: &SchemaContext<'_>) -> Value {
     })
 }
 
-const SEARCH_QUERY_DESCRIPTION: &str = "keywords; join alternatives with uppercase OR (for example a OR b). relaxed: true means partial-match fallback. omit to browse.";
+const SEARCH_QUERY_DESCRIPTION: &str = "keywords; join alternatives with uppercase OR (for example a OR b). relaxed: true means partial-match fallback. omit with a date or filter to browse.";
 
 fn search_input_schema(context: &SchemaContext<'_>) -> Value {
     let schema = json!({

@@ -312,6 +312,186 @@ impl PublicationOperations for NativePublicationOperations {
     }
 }
 
+impl<T: PublicationOperations + ?Sized> PublicationOperations for &T {
+    fn advance_stream(
+        &self,
+        journal: &Path,
+        segment: &CreatedSegment,
+    ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+        (**self).advance_stream(journal, segment)
+    }
+
+    fn enqueue_path(&self, journal: &Path, path: &Path) -> Result<QueueFileOutcome, String> {
+        (**self).enqueue_path(journal, path)
+    }
+
+    fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+        (**self).touch_stream_health_marker(journal, day)
+    }
+
+    fn touch_body_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+        (**self).touch_body_marker(journal, day)
+    }
+
+    fn emit_observed(
+        &self,
+        journal: &Path,
+        revision: Option<&str>,
+        day: &str,
+        segment: &str,
+        stream: &str,
+    ) {
+        (**self).emit_observed(journal, revision, day, segment, stream);
+    }
+
+    fn emit_enrichment_ready(
+        &self,
+        journal: &Path,
+        revision: Option<&str>,
+        import_id: &str,
+        importer: &str,
+        days: &[String],
+        entries_written: u64,
+    ) {
+        (**self).emit_enrichment_ready(
+            journal,
+            revision,
+            import_id,
+            importer,
+            days,
+            entries_written,
+        );
+    }
+
+    fn emit_drain(&self, journal: &Path, revision: Option<&str>, day: &str) {
+        (**self).emit_drain(journal, revision, day);
+    }
+}
+
+struct PendingDrain {
+    journal: PathBuf,
+    revision: Option<String>,
+    day: String,
+}
+
+/// Coalesces repeated `supervisor/drain` notifications across multi-item syncs
+/// into at most one wake per journal on [`Self::flush`] (or on [`Drop`] if a
+/// caller returns early before explicit flush).
+pub struct DeferredDrainOperations<O: PublicationOperations = NativePublicationOperations> {
+    inner: O,
+    pending: std::sync::Mutex<Option<PendingDrain>>,
+}
+
+impl<O: PublicationOperations> DeferredDrainOperations<O> {
+    pub fn new(inner: O) -> Self {
+        Self {
+            inner,
+            pending: std::sync::Mutex::new(None),
+        }
+    }
+
+    /// Emit at most one coalesced `supervisor/drain` for any recorded publications.
+    pub fn flush(&self) {
+        let pending = self
+            .pending
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
+        if let Some(pending) = pending {
+            self.inner
+                .emit_drain(&pending.journal, pending.revision.as_deref(), &pending.day);
+        }
+    }
+}
+
+impl<O: PublicationOperations> Drop for DeferredDrainOperations<O> {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            self.flush();
+        }
+    }
+}
+
+impl<O: PublicationOperations> PublicationOperations for DeferredDrainOperations<O> {
+    fn advance_stream(
+        &self,
+        journal: &Path,
+        segment: &CreatedSegment,
+    ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+        self.inner.advance_stream(journal, segment)
+    }
+
+    fn enqueue_path(&self, journal: &Path, path: &Path) -> Result<QueueFileOutcome, String> {
+        self.inner.enqueue_path(journal, path)
+    }
+
+    fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+        self.inner.touch_stream_health_marker(journal, day)
+    }
+
+    fn touch_body_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+        self.inner.touch_body_marker(journal, day)
+    }
+
+    fn emit_observed(
+        &self,
+        journal: &Path,
+        revision: Option<&str>,
+        day: &str,
+        segment: &str,
+        stream: &str,
+    ) {
+        self.inner
+            .emit_observed(journal, revision, day, segment, stream);
+    }
+
+    fn emit_enrichment_ready(
+        &self,
+        journal: &Path,
+        revision: Option<&str>,
+        import_id: &str,
+        importer: &str,
+        days: &[String],
+        entries_written: u64,
+    ) {
+        self.inner.emit_enrichment_ready(
+            journal,
+            revision,
+            import_id,
+            importer,
+            days,
+            entries_written,
+        );
+    }
+
+    fn emit_drain(&self, journal: &Path, revision: Option<&str>, day: &str) {
+        let displaced = {
+            let mut slot = self.pending.lock().unwrap_or_else(|e| e.into_inner());
+            match slot.as_mut() {
+                Some(existing) if existing.journal == journal => {
+                    if day > existing.day.as_str() {
+                        existing.day = day.to_owned();
+                    }
+                    existing.revision = revision.map(str::to_owned);
+                    None
+                }
+                _ => slot.replace(PendingDrain {
+                    journal: journal.to_owned(),
+                    revision: revision.map(str::to_owned),
+                    day: day.to_owned(),
+                }),
+            }
+        };
+        if let Some(previous) = displaced {
+            self.inner.emit_drain(
+                &previous.journal,
+                previous.revision.as_deref(),
+                &previous.day,
+            );
+        }
+    }
+}
+
 pub fn publish(input: PublicationInput<'_>) -> Result<PublicationRecord, PublishError> {
     publish_with_operations(input, &NativePublicationOperations)
 }
@@ -1618,5 +1798,87 @@ mod tests {
         fn emit_drain(&self, _: &Path, _: Option<&str>, _: &str) {
             panic!("later event started after cancellation");
         }
+    }
+
+    #[test]
+    fn deferred_drain_coalesces_to_max_day_flushes_once_and_flushes_on_drop() {
+        let tmp = tempfile::TempDir::new().unwrap();
+        let fake = FakeOperations::with_advances((1..=5).map(advance).collect());
+        let deferred = DeferredDrainOperations::new(&fake);
+        for (idx, day) in ["20261220", "20261225", "20261222", "20261221", "20261224"]
+            .into_iter()
+            .enumerate()
+        {
+            let seg = [segment(day, &format!("120{idx}00_60"))];
+            publish_with_operations(input(tmp.path(), None, &seg, &[]), &deferred).unwrap();
+        }
+        assert!(fake.drains.borrow().is_empty());
+        deferred.flush();
+        assert_eq!(*fake.drains.borrow(), ["20261225"]);
+        // Second explicit flush and subsequent Drop emit zero additional drains.
+        deferred.flush();
+        drop(deferred);
+        assert_eq!(*fake.drains.borrow(), ["20261225"]);
+
+        // Early drop without explicit flush (simulating `?` error return) still flushes once.
+        let fake_drop = FakeOperations::with_advances(vec![advance(1), advance(2)]);
+        {
+            let deferred = DeferredDrainOperations::new(&fake_drop);
+            let seg1 = [segment("20261218", "090000_60")];
+            let seg2 = [segment("20261219", "090000_60")];
+            publish_with_operations(input(tmp.path(), None, &seg1, &[]), &deferred).unwrap();
+            publish_with_operations(input(tmp.path(), None, &seg2, &[]), &deferred).unwrap();
+            assert!(fake_drop.drains.borrow().is_empty());
+        }
+        assert_eq!(*fake_drop.drains.borrow(), ["20261219"]);
+
+        // Switching journals flushes the previous journal's pending drain immediately.
+        let other = tempfile::TempDir::new().unwrap();
+        let fake_multi = FakeOperations::with_advances(vec![advance(1), advance(2)]);
+        {
+            let deferred = DeferredDrainOperations::new(&fake_multi);
+            let seg1 = [segment("20261210", "080000_60")];
+            let seg2 = [segment("20261211", "080000_60")];
+            publish_with_operations(input(tmp.path(), None, &seg1, &[]), &deferred).unwrap();
+            assert!(fake_multi.drains.borrow().is_empty());
+            publish_with_operations(input(other.path(), None, &seg2, &[]), &deferred).unwrap();
+            assert_eq!(*fake_multi.drains.borrow(), ["20261210"]);
+            deferred.flush();
+            assert_eq!(*fake_multi.drains.borrow(), ["20261210", "20261211"]);
+        }
+
+        // Zero published items emit zero drains on flush and drop.
+        let fake_empty = FakeOperations::default();
+        {
+            let deferred = DeferredDrainOperations::new(&fake_empty);
+            deferred.flush();
+        }
+        assert!(fake_empty.drains.borrow().is_empty());
+    }
+
+    #[test]
+    fn deferred_drain_emits_zero_for_non_thinking_and_owner_deleted_segments() {
+        let tmp = tempfile::TempDir::new().unwrap();
+        let mut ha = segment("20261220", "100000_60");
+        ha.stream = format!("{}sensor", crate::home_assistant::PREFIX);
+        let mut strava = segment("20261221", "100000_60");
+        strava.stream = STRAVA_STREAM.to_owned();
+        let deleted = segment("20261222", "100000_60");
+        let fake = FakeOperations::with_advances(vec![
+            advance(1),
+            advance(2),
+            Err(UnboundStreamAdvanceError::Advance(
+                SegmentError::Tombstoned {
+                    path: tmp.path().join("tombstone.json"),
+                },
+            )),
+        ]);
+        let deferred = DeferredDrainOperations::new(&fake);
+        for seg in [ha, strava, deleted] {
+            publish_with_operations(input(tmp.path(), None, &[seg], &[]), &deferred).unwrap();
+        }
+        deferred.flush();
+        drop(deferred);
+        assert!(fake.drains.borrow().is_empty());
     }
 }

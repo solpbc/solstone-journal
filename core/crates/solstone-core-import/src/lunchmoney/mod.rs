@@ -761,6 +761,7 @@ fn partition_rows_by_year(rows: Rows) -> BTreeMap<i32, Rows> {
     by_year
 }
 
+#[cfg(all(test, feature = "full-tests"))]
 fn sync_budget_with_client(
     root: &Path,
     db: &mut Connection,
@@ -768,6 +769,23 @@ fn sync_budget_with_client(
     client: &api::Client,
     staged: Option<StagedHistory>,
     on_progress: &(dyn Fn(SyncProgress) + Sync),
+) -> Result<()> {
+    let deferred =
+        crate::publish::DeferredDrainOperations::new(crate::publish::NativePublicationOperations);
+    let result =
+        sync_budget_with_client_and_operations(root, db, s, client, staged, on_progress, &deferred);
+    deferred.flush();
+    result
+}
+
+fn sync_budget_with_client_and_operations(
+    root: &Path,
+    db: &mut Connection,
+    s: &mut Source,
+    client: &api::Client,
+    staged: Option<StagedHistory>,
+    on_progress: &(dyn Fn(SyncProgress) + Sync),
+    ops: &dyn crate::publish::PublicationOperations,
 ) -> Result<()> {
     let selection: Selection = s.accounts.keys().cloned().collect();
     // Check whether db has changed after each API call without holding a non-Sync borrow across threads.
@@ -806,7 +824,7 @@ fn sync_budget_with_client(
             .map_err(|_| Error::Storage)?;
         let rows = client.fetch_since(&filters, &selection, &since, names, &|| fence(db, s))?;
         let count = rows.len();
-        landing::apply(root, db, s, rows)?;
+        landing::apply_with_operations(root, db, s, rows, ops)?;
         s.checked = Some(started.max(checked));
         s.error = None;
         commit_checkpoint(db, s)?;
@@ -837,7 +855,7 @@ fn sync_budget_with_client(
                 current_year: Some(year),
                 oldest_year,
             });
-            landing::apply(root, db, s, chunk)?;
+            landing::apply_with_operations(root, db, s, chunk, ops)?;
             if year > 1900 {
                 s.backfill_before = Some(format!("{:04}-12-31", year - 1));
                 commit_checkpoint(db, s)?;
@@ -896,7 +914,7 @@ fn sync_budget_with_client(
                 oldest_year: None,
             });
             let rows = client.fetch_all_offset(&filters, &selection, names, &|| fence(db, s))?;
-            landing::apply(root, db, s, rows)?;
+            landing::apply_with_operations(root, db, s, rows, ops)?;
             s.backfill_windows_done = true;
             s.backfill_before = None;
             commit_checkpoint(db, s)?;
@@ -941,7 +959,7 @@ fn sync_budget_with_client(
                     current_year: Some(year),
                     oldest_year: Some(oldest_year),
                 });
-                landing::apply(root, db, s, year_rows)?;
+                landing::apply_with_operations(root, db, s, year_rows, ops)?;
                 if year > oldest_year {
                     s.backfill_before = Some(format!("{:04}-12-31", year - 1));
                     commit_checkpoint(db, s)?;
@@ -971,7 +989,7 @@ fn sync_budget_with_client(
             .map_err(|_| Error::Storage)?;
         let delta_rows =
             client.fetch_since(&filters, &selection, &since, names, &|| fence(db, s))?;
-        landing::apply(root, db, s, delta_rows)?;
+        landing::apply_with_operations(root, db, s, delta_rows, ops)?;
     }
     s.checked = Some(delta_started.max(s.checked.unwrap_or(0)));
     s.backfill_before = None;
@@ -987,13 +1005,36 @@ fn sync_budget_with_client(
     Ok(())
 }
 
+#[cfg(all(test, feature = "full-tests"))]
 fn sync_one(
     root: &Path,
     snapshot: Source,
     lock_timeout: Duration,
     run_sync: impl FnOnce(&Path, &mut Connection, &mut Source) -> Result<()>,
 ) -> Result<()> {
-    let _run = hold_lock(
+    sync_one_with_operations(
+        root,
+        snapshot,
+        lock_timeout,
+        &crate::publish::NativePublicationOperations,
+        |root, db, s, _ops| run_sync(root, db, s),
+    )
+}
+
+fn sync_one_with_operations(
+    root: &Path,
+    snapshot: Source,
+    lock_timeout: Duration,
+    ops: &dyn crate::publish::PublicationOperations,
+    run_sync: impl FnOnce(
+        &Path,
+        &mut Connection,
+        &mut Source,
+        &dyn crate::publish::PublicationOperations,
+    ) -> Result<()>,
+) -> Result<()> {
+    let deferred = crate::publish::DeferredDrainOperations::new(ops);
+    let run_lock = hold_lock(
         root.join(DIR).join(snapshot.id.to_string()),
         LockOptions {
             timeout: lock_timeout,
@@ -1009,10 +1050,10 @@ fn sync_one(
         .into_iter()
         .find(|s| s.id == snapshot.id && s.generation == snapshot.generation)
         .ok_or(Error::Busy)?;
-    landing::repair_moves(root, &mut db, s.id)?;
+    landing::repair_moves_with_operations(root, &mut db, s.id, &deferred)?;
     fence(&db, &s)?;
-    let result = run_sync(root, &mut db, &mut s);
-    match result {
+    let result = run_sync(root, &mut db, &mut s, &deferred);
+    let outcome = match result {
         Ok(()) => {
             fence(&db, &s)?;
             Ok(())
@@ -1032,7 +1073,11 @@ fn sync_one(
             }
             Err(e)
         }
-    }
+    };
+    drop(db);
+    drop(run_lock);
+    deferred.flush();
+    outcome
 }
 
 pub fn sync_budget(
@@ -1051,10 +1096,16 @@ pub fn sync_budget(
     } else {
         INTERACTIVE_LOCK_TIMEOUT
     };
-    sync_one(root, target, timeout, |root, db, s| {
-        let client = load_live_client(root, s)?;
-        sync_budget_with_client(root, db, s, &client, staged, on_progress)
-    })
+    sync_one_with_operations(
+        root,
+        target,
+        timeout,
+        &crate::publish::NativePublicationOperations,
+        |root, db, s, ops| {
+            let client = load_live_client(root, s)?;
+            sync_budget_with_client_and_operations(root, db, s, &client, staged, on_progress, ops)
+        },
+    )
 }
 
 pub fn sync(root: &Path, id: Option<i64>) -> Result<()> {
@@ -1072,10 +1123,16 @@ pub fn sync(root: &Path, id: Option<i64>) -> Result<()> {
         {
             continue;
         }
-        let outcome = sync_one(root, s, lock_timeout, |root, db, s| {
-            let client = load_live_client(root, s)?;
-            sync_budget_with_client(root, db, s, &client, None, &|_| ())
-        });
+        let outcome = sync_one_with_operations(
+            root,
+            s,
+            lock_timeout,
+            &crate::publish::NativePublicationOperations,
+            |root, db, s, ops| {
+                let client = load_live_client(root, s)?;
+                sync_budget_with_client_and_operations(root, db, s, &client, None, &|_| (), ops)
+            },
+        );
         if let Err(e) = outcome {
             if id.is_none() && e == Error::Busy {
                 log::debug!("lunchmoney: scheduled sync skipped locked budget");
@@ -1097,7 +1154,7 @@ mod unit_tests {
         atomic::{AtomicUsize, Ordering},
     };
 
-    fn base_transport(txns: Vec<Value>, unordered_date_probe: bool) -> Arc<FnTransport> {
+    pub(super) fn base_transport(txns: Vec<Value>, unordered_date_probe: bool) -> Arc<FnTransport> {
         let txns = Arc::new(txns);
         Arc::new(FnTransport::new(move |path, query| match path {
             "me" => Ok(ok_json(
@@ -1910,6 +1967,310 @@ mod tests {
         );
         let done = configured(root).unwrap().remove(0);
         assert!(done.checked.is_some());
+    }
+
+    #[test]
+    fn sync_coalesces_drain_across_years_and_repair_moves_after_releasing_locks() {
+        use crate::publish::{
+            CreatedSegment, NativePublicationOperations, PublicationOperations, QueueFileOutcome,
+        };
+        use solstone_core_segment::{StreamAdvance, UnboundStreamAdvanceError};
+
+        struct RecordingOps {
+            drains: Mutex<Vec<String>>,
+            lock_available_on_drain: Mutex<Vec<bool>>,
+            budget_lock_free_on_drain: Mutex<Vec<bool>>,
+            sqlite_tx_available_on_drain: Mutex<Vec<bool>>,
+        }
+        impl PublicationOperations for RecordingOps {
+            fn advance_stream(
+                &self,
+                journal: &Path,
+                segment: &CreatedSegment,
+            ) -> std::result::Result<StreamAdvance, UnboundStreamAdvanceError> {
+                NativePublicationOperations.advance_stream(journal, segment)
+            }
+            fn enqueue_path(
+                &self,
+                journal: &Path,
+                path: &Path,
+            ) -> std::result::Result<QueueFileOutcome, String> {
+                NativePublicationOperations.enqueue_path(journal, path)
+            }
+            fn touch_stream_health_marker(
+                &self,
+                journal: &Path,
+                day: &str,
+            ) -> std::result::Result<(), String> {
+                NativePublicationOperations.touch_stream_health_marker(journal, day)
+            }
+            fn touch_body_marker(
+                &self,
+                journal: &Path,
+                day: &str,
+            ) -> std::result::Result<(), String> {
+                NativePublicationOperations.touch_body_marker(journal, day)
+            }
+            fn emit_observed(&self, _: &Path, _: Option<&str>, _: &str, _: &str, _: &str) {}
+            fn emit_enrichment_ready(
+                &self,
+                _: &Path,
+                _: Option<&str>,
+                _: &str,
+                _: &str,
+                _: &[String],
+                _: u64,
+            ) {
+            }
+            fn emit_drain(&self, journal: &Path, _: Option<&str>, day: &str) {
+                // Drain flush must run AFTER per-budget lock, hold_source_mutation, and SQLite tx release.
+                let lock_free =
+                    solstone_core_segment::hold_source_mutation(journal, "lunchmoney").is_ok();
+                let budget_lock_free = !is_budget_locked(journal, 42);
+                let sqlite_free = open(journal).ok().is_some_and(|mut conn| {
+                    conn.transaction_with_behavior(TransactionBehavior::Immediate)
+                        .is_ok()
+                });
+                self.lock_available_on_drain.lock().unwrap().push(lock_free);
+                self.budget_lock_free_on_drain
+                    .lock()
+                    .unwrap()
+                    .push(budget_lock_free);
+                self.sqlite_tx_available_on_drain
+                    .lock()
+                    .unwrap()
+                    .push(sqlite_free);
+                self.drains.lock().unwrap().push(day.to_owned());
+            }
+        }
+
+        let new_ops = || RecordingOps {
+            drains: Mutex::new(Vec::new()),
+            lock_available_on_drain: Mutex::new(Vec::new()),
+            budget_lock_free_on_drain: Mutex::new(Vec::new()),
+            sqlite_tx_available_on_drain: Mutex::new(Vec::new()),
+        };
+
+        // Helper: seed an interrupted move of txn 99 from 20240110 (where sibling txn 100 remains,
+        // so retiring 99 rewrites the non-empty old segment and notifies ops) to 20240111.
+        let seed_pending_move = |root: &Path| {
+            let old_dir = root.join("chronicle/20240110/lunchmoney.42/120000_300");
+            let new_dir = root.join("chronicle/20240111/lunchmoney.42/120000_300");
+            std::fs::create_dir_all(&old_dir).unwrap();
+            std::fs::create_dir_all(&new_dir).unwrap();
+            let row_99 = json!({
+                "id": 99,
+                "date": "2024-01-10",
+                "payee": "Moved",
+                "amount": "4.00",
+                "currency": "usd",
+                "account": "Checking",
+                "updated_at": "2024-01-10T12:00:00Z"
+            });
+            let row_100 = json!({
+                "id": 100,
+                "date": "2024-01-10",
+                "payee": "Sibling",
+                "amount": "6.00",
+                "currency": "usd",
+                "account": "Checking",
+                "updated_at": "2024-01-10T12:00:00Z"
+            });
+            std::fs::write(
+                old_dir.join("transaction_rows.jsonl"),
+                format!("{row_99}\n{row_100}\n"),
+            )
+            .unwrap();
+            std::fs::write(
+                new_dir.join("transaction_rows.jsonl"),
+                format!("{row_99}\n"),
+            )
+            .unwrap();
+            let db = open(root).unwrap();
+            db.execute(
+                "INSERT OR REPLACE INTO places VALUES (42, 99, '20240111', '120000_300', '2024-01-11T12:00:00Z')",
+                [],
+            )
+            .unwrap();
+            db.execute(
+                "INSERT OR REPLACE INTO places VALUES (42, 100, '20240110', '120000_300', '2024-01-10T12:00:00Z')",
+                [],
+            )
+            .unwrap();
+            db.execute(
+                "INSERT OR REPLACE INTO moves VALUES (42, 99, '20240110', '120000_300', '2024-01-10T12:00:00Z')",
+                [],
+            )
+            .unwrap();
+            let pending: i64 = db
+                .query_row("SELECT count(*) FROM moves WHERE budget=42", [], |r| {
+                    r.get(0)
+                })
+                .unwrap();
+            assert_eq!(pending, 1);
+        };
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let txns = vec![
+            synth_item(1, "2024-06-15", Some(1), None),
+            synth_item(2, "2025-07-10", Some(1), None),
+            synth_item(3, "2026-08-20", Some(1), None),
+        ];
+        let transport = unit_tests::base_transport(txns, false);
+        let client = api::Client::with_parts(transport, Arc::new(FakeClock::new(1_700_000_000)));
+        let selected: Selection = ["synced.1".to_owned()].into_iter().collect();
+        connect_with_client(root, &client, "tok", 42, &selected).unwrap();
+
+        // 0. Prove repair_moves routes through deferred ops (fails if reverted to uncoalesced repair_moves).
+        seed_pending_move(root);
+        let repair_only_ops = new_ops();
+        let snap0 = configured(root).unwrap().into_iter().next().unwrap();
+        sync_one_with_operations(
+            root,
+            snap0,
+            Duration::ZERO,
+            &repair_only_ops,
+            |_, _, _, _| Ok(()),
+        )
+        .unwrap();
+        let remaining0: i64 = open(root)
+            .unwrap()
+            .query_row("SELECT count(*) FROM moves WHERE budget=42", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(remaining0, 0);
+        assert_eq!(*repair_only_ops.drains.lock().unwrap(), ["20240110"]);
+        assert_eq!(
+            *repair_only_ops.lock_available_on_drain.lock().unwrap(),
+            [true]
+        );
+        assert_eq!(
+            *repair_only_ops.budget_lock_free_on_drain.lock().unwrap(),
+            [true]
+        );
+        assert_eq!(
+            *repair_only_ops.sqlite_tx_available_on_drain.lock().unwrap(),
+            [true]
+        );
+
+        // 1. Pending move repair + multi-year backfill (2024, 2025, 2026) coalesce into 1 drain
+        // after releasing per-budget lock, hold_source_mutation, and SQLite tx.
+        seed_pending_move(root);
+        let snapshot = configured(root).unwrap().into_iter().next().unwrap();
+        let ops = new_ops();
+        sync_one_with_operations(root, snapshot, Duration::ZERO, &ops, |r, db, s, ops| {
+            sync_budget_with_client_and_operations(r, db, s, &client, None, &|_| (), ops)
+        })
+        .unwrap();
+        let remaining1: i64 = open(root)
+            .unwrap()
+            .query_row("SELECT count(*) FROM moves WHERE budget=42", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(remaining1, 0);
+        assert_eq!(*ops.drains.lock().unwrap(), ["20260820"]);
+        assert_eq!(*ops.lock_available_on_drain.lock().unwrap(), [true]);
+        assert_eq!(*ops.budget_lock_free_on_drain.lock().unwrap(), [true]);
+        assert_eq!(*ops.sqlite_tx_available_on_drain.lock().unwrap(), [true]);
+
+        // 2. Incremental sync with 0 changed rows emits 0 drains.
+        let snapshot2 = configured(root).unwrap().into_iter().next().unwrap();
+        let noop_ops = new_ops();
+        sync_one_with_operations(
+            root,
+            snapshot2,
+            Duration::ZERO,
+            &noop_ops,
+            |r, db, s, ops| {
+                sync_budget_with_client_and_operations(r, db, s, &client, None, &|_| (), ops)
+            },
+        )
+        .unwrap();
+        assert!(noop_ops.drains.lock().unwrap().is_empty());
+
+        // 3. Partial error after landing one year still flushes 1 drain via Drop after locks release.
+        let dir2 = tempfile::tempdir().unwrap();
+        let root2 = dir2.path();
+        let fail_2025 = Arc::new(FnTransport::new(move |path, query| match path {
+            "me" => Ok(ok_json(
+                json!({"account_id": 42, "budget_name": "Household"}),
+            )),
+            "plaid_accounts" => Ok(ok_json(json!({
+                "plaid_accounts": [
+                    {"id": 1, "institution_name": "Cedar", "name": "Checking", "display_name": "Checking", "status": "active"}
+                ]
+            }))),
+            "manual_accounts" => Ok(ok_json(json!({"manual_accounts": []}))),
+            "categories" => Ok(ok_json(json!({"categories": []}))),
+            "tags" => Ok(ok_json(json!({"tags": []}))),
+            "transactions" => {
+                let start = query_val(query, "start_date");
+                let end = query_val(query, "end_date");
+                let limit: usize = query_val(query, "limit")
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(500);
+                if limit > 1 && start.is_some_and(|s| s.starts_with("2025-")) && end.is_some() {
+                    return Err(TransportError::Unavailable);
+                }
+                let rows = vec![
+                    synth_item(10, "2025-05-01", Some(1), None),
+                    synth_item(11, "2026-09-01", Some(1), None),
+                ];
+                let mut filtered: Vec<Value> = rows
+                    .into_iter()
+                    .filter(|t| {
+                        let d = t["date"].as_str().unwrap();
+                        start.is_none_or(|s| d >= s) && end.is_none_or(|e| d <= e)
+                    })
+                    .collect();
+                if start.is_some() && end.is_some() {
+                    filtered.sort_by(|a, b| a["date"].as_str().cmp(&b["date"].as_str()));
+                } else {
+                    filtered.sort_by(|a, b| b["date"].as_str().cmp(&a["date"].as_str()));
+                }
+                let out: Vec<Value> = filtered.iter().take(limit).cloned().collect();
+                let more = out.len() < filtered.len();
+                Ok(ok_json(json!({"has_more": more, "transactions": out})))
+            }
+            other => panic!("unexpected path: {other}"),
+        }));
+        let partial_client =
+            api::Client::with_parts(fail_2025, Arc::new(FakeClock::new(1_700_000_000)));
+        connect_with_client(root2, &partial_client, "tok", 42, &selected).unwrap();
+        let snap_partial = configured(root2).unwrap().into_iter().next().unwrap();
+        let partial_ops = new_ops();
+        let err = sync_one_with_operations(
+            root2,
+            snap_partial,
+            Duration::ZERO,
+            &partial_ops,
+            |r, db, s, ops| {
+                sync_budget_with_client_and_operations(
+                    r,
+                    db,
+                    s,
+                    &partial_client,
+                    None,
+                    &|_| (),
+                    ops,
+                )
+            },
+        )
+        .unwrap_err();
+        assert_eq!(err, Error::Unavailable);
+        assert_eq!(*partial_ops.drains.lock().unwrap(), ["20260901"]);
+        assert_eq!(*partial_ops.lock_available_on_drain.lock().unwrap(), [true]);
+        assert_eq!(
+            *partial_ops.budget_lock_free_on_drain.lock().unwrap(),
+            [true]
+        );
+        assert_eq!(
+            *partial_ops.sqlite_tx_available_on_drain.lock().unwrap(),
+            [true]
+        );
     }
 }
 

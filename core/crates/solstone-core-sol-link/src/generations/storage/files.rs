@@ -129,13 +129,32 @@ thread_local! {
 }
 
 #[cfg(unix)]
-fn check_directory(dir: &impl AsFd, fixed_modes: bool) -> Result<()> {
-    let file = File::from(dir.as_fd().try_clone_to_owned().map_err(|_| BAD)?);
-    let meta = file.metadata().map_err(|_| BAD)?;
-    if !meta.is_dir()
-        || meta.uid() != geteuid().as_raw()
-        || (!fixed_modes && meta.mode() & 0o022 != 0)
-    {
+fn check_directory(dir: &impl AsFd, label: &'static str, fixed_modes: bool) -> Result<()> {
+    let file = File::from(dir.as_fd().try_clone_to_owned().map_err(|_| {
+        log::warn!("spl2: refused {label} directory: could not inspect descriptor");
+        BAD
+    })?);
+    let meta = file.metadata().map_err(|_| {
+        log::warn!("spl2: refused {label} directory: could not read metadata");
+        BAD
+    })?;
+    if !meta.is_dir() {
+        log::warn!("spl2: refused {label} directory: not a directory");
+        return Err(BAD);
+    }
+    let euid = geteuid().as_raw();
+    if meta.uid() != euid {
+        log::warn!(
+            "spl2: refused {label} directory: owner mismatch (uid={} expected={euid})",
+            meta.uid()
+        );
+        return Err(BAD);
+    }
+    if !fixed_modes && meta.mode() & 0o022 != 0 {
+        log::warn!(
+            "spl2: refused {label} directory: group or world writable (mode={:04o})",
+            meta.mode() & 0o7777
+        );
         return Err(BAD);
     }
     Ok(())
@@ -155,36 +174,125 @@ fn close_link(link: &Directory) -> Result<()> {
     Ok(())
 }
 
+fn flat_directory_error_reason(err: &io::FlatDirectoryError) -> String {
+    match err {
+        io::FlatDirectoryError::InvalidRelativePath { reason, .. } => {
+            format!("invalid relative path ({reason})")
+        }
+        io::FlatDirectoryError::InvalidName { reason, .. } => {
+            format!("invalid name ({reason})")
+        }
+        io::FlatDirectoryError::NotDirectory { .. } => "not a directory".to_owned(),
+        io::FlatDirectoryError::SymlinkRefused { .. } => "symlink refused".to_owned(),
+        io::FlatDirectoryError::NotRegular { .. } => "not a regular file".to_owned(),
+        io::FlatDirectoryError::SizeLimitExceeded { size, limit, .. } => {
+            format!("size limit exceeded (size={size} limit={limit})")
+        }
+        io::FlatDirectoryError::IdentityChanged { .. } => "file identity changed".to_owned(),
+        io::FlatDirectoryError::EnumerationChanged { .. } => {
+            "directory enumeration changed".to_owned()
+        }
+        io::FlatDirectoryError::Io {
+            operation, source, ..
+        } => format!("io error during {operation} ({:?})", source.kind()),
+    }
+}
+
 #[cfg(unix)]
 fn open_link(root: &JournalRoot, fixed_modes: bool) -> Result<Link> {
-    check_directory(root, fixed_modes)?;
-    let dir = Directory::open(root, Path::new("link")).map_err(|_| BAD)?;
-    check_directory(&dir, fixed_modes)?;
+    check_directory(root, "journal root", fixed_modes)?;
+    let dir = Directory::open(root, Path::new("link")).map_err(|err| {
+        log::warn!(
+            "spl2: refused link directory: {}",
+            flat_directory_error_reason(&err)
+        );
+        BAD
+    })?;
+    check_directory(&dir, "link", fixed_modes)?;
     Ok(Link { dir, fixed_modes })
 }
 
 #[cfg(windows)]
 fn open_link(root: &JournalRoot) -> Result<Link> {
-    io::open_windows_flat_directory_bound(root, OsStr::new("link"), root.canonical_path())
-        .map_err(|_| BAD)?
-        .ok_or(BAD)
+    let maybe =
+        io::open_windows_flat_directory_bound(root, OsStr::new("link"), root.canonical_path())
+            .map_err(|err| {
+                log::warn!(
+                    "spl2: refused link directory: {}",
+                    flat_directory_error_reason(&err)
+                );
+                BAD
+            })?;
+    maybe.ok_or_else(|| {
+        log::warn!("spl2: refused link directory: missing");
+        BAD
+    })
 }
 
 #[cfg(unix)]
 fn check_file(dir: &Link, name: &str) -> Result<Option<File>> {
-    let Some(entry) = dir.observe(OsStr::new(name)).map_err(|_| BAD)? else {
+    let Some(entry) = dir.observe(OsStr::new(name)).map_err(|err| {
+        log::warn!(
+            "spl2: refused {name}: {}",
+            flat_directory_error_reason(&err)
+        );
+        BAD
+    })?
+    else {
         return Ok(None);
     };
-    let file = dir.open_regular_file(&entry).map_err(|_| BAD)?;
-    let metadata = file.metadata().map_err(|_| BAD)?;
-    if !metadata.is_file()
-        || metadata.uid() != geteuid().as_raw()
-        || metadata.nlink() != 1
-        || (!dir.fixed_modes && metadata.mode() & 0o7777 != 0o600)
-    {
+    if entry.kind == io::JournalEntryKind::Symlink {
+        log::warn!("spl2: refused {name}: symlink refused");
         return Err(BAD);
     }
-    dir.verify_regular_file(&file, &entry).map_err(|_| BAD)?;
+    if entry.kind != io::JournalEntryKind::RegularFile {
+        log::warn!("spl2: refused {name}: not a regular file");
+        return Err(BAD);
+    }
+    let file = dir.open_regular_file(&entry).map_err(|err| {
+        log::warn!(
+            "spl2: refused {name}: {}",
+            flat_directory_error_reason(&err)
+        );
+        BAD
+    })?;
+    let metadata = file.metadata().map_err(|err| {
+        log::warn!("spl2: refused {name}: metadata failed ({:?})", err.kind());
+        BAD
+    })?;
+    if !metadata.is_file() {
+        log::warn!("spl2: refused {name}: not a regular file");
+        return Err(BAD);
+    }
+    let euid = geteuid().as_raw();
+    if metadata.uid() != euid {
+        log::warn!(
+            "spl2: refused {name}: owner mismatch (uid={} expected={euid})",
+            metadata.uid()
+        );
+        return Err(BAD);
+    }
+    if metadata.nlink() != 1 {
+        log::warn!(
+            "spl2: refused {name}: hardlinked (nlink={})",
+            metadata.nlink()
+        );
+        return Err(BAD);
+    }
+    if !dir.fixed_modes && metadata.mode() & 0o7777 != 0o600 {
+        log::warn!(
+            "spl2: refused {name}: mode={:04o} expected=0600",
+            metadata.mode() & 0o7777
+        );
+        return Err(BAD);
+    }
+    dir.verify_regular_file(&file, &entry).map_err(|err| {
+        log::warn!(
+            "spl2: refused {name}: {}",
+            flat_directory_error_reason(&err)
+        );
+        BAD
+    })?;
     Ok(Some(file))
 }
 
@@ -206,10 +314,25 @@ impl Held {
             return Ok(None);
         };
         let observed = io::read_observed_file_bounded(dir, OsStr::new(name), MAX_STATE_BYTES)
-            .map_err(|_| BAD)?
-            .ok_or(BAD)?;
+            .map_err(|err| {
+                log::warn!(
+                    "spl2: refused {name}: {}",
+                    flat_directory_error_reason(&err)
+                );
+                BAD
+            })?
+            .ok_or_else(|| {
+                log::warn!("spl2: refused {name}: vanished during read");
+                BAD
+            })?;
         dir.verify_regular_file(&file, &observed.entry)
-            .map_err(|_| BAD)?;
+            .map_err(|err| {
+                log::warn!(
+                    "spl2: refused {name}: {}",
+                    flat_directory_error_reason(&err)
+                );
+                BAD
+            })?;
         Ok(Some(Self { file, observed }))
     }
 
@@ -241,7 +364,13 @@ impl Held {
             OsStr::new(name),
             MAX_STATE_BYTES,
         )
-        .map_err(|_| BAD)?
+        .map_err(|err| {
+            log::warn!(
+                "spl2: refused {name}: {}",
+                flat_directory_error_reason(&err)
+            );
+            BAD
+        })?
         else {
             return Ok(None);
         };
@@ -296,12 +425,18 @@ impl HomeFiles {
                 return Err(BAD);
             }
             root.revalidate_canonical_binding().map_err(|_| BAD)?;
-            let link = Directory::open(&root, Path::new("link")).map_err(|_| BAD)?;
+            let link = Directory::open(&root, Path::new("link")).map_err(|err| {
+                log::warn!(
+                    "spl2: refused link directory: {}",
+                    flat_directory_error_reason(&err)
+                );
+                BAD
+            })?;
             // Both folders must be ours before anything is written in them.
-            check_directory(&root, true)?;
-            check_directory(&link, true)?;
+            check_directory(&root, "journal root", true)?;
+            check_directory(&link, "link", true)?;
             let fixed_modes = ignores_modes(&link);
-            check_directory(&root, fixed_modes)?;
+            check_directory(&root, "journal root", fixed_modes)?;
             if !fixed_modes {
                 close_link(&link)?;
             }

@@ -181,10 +181,21 @@ impl Service {
     }
 }
 
+#[derive(Clone, Copy)]
 enum Step {
     Challenge,
     Issue,
     Commit,
+}
+
+impl Step {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Challenge => "challenge",
+            Self::Issue => "issue",
+            Self::Commit => "commit",
+        }
+    }
 }
 
 fn with_guard<T>(
@@ -200,7 +211,14 @@ fn with_guard<T>(
     if !active() || !config.dual.current(&population) {
         return None;
     }
-    let guard = Locked::acquire(config)?;
+    let carrier = if hosted.is_some() { "hosted" } else { "direct" };
+    let Some(guard) = Locked::acquire(config) else {
+        log::warn!(
+            "spl2 pairing {carrier} {}: could not acquire journal lock",
+            step.as_str()
+        );
+        return None;
+    };
     guard.service.direct.decide(window, step, || {
         let authorized = |fresh: &dyn Fn() -> bool| {
             let current = || active() && guard.current() && fresh();
@@ -239,6 +257,7 @@ pub(super) async fn exchange<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>
     claim: solstone_core_sol_link::generations::publication::admission::pairing::Claim<S>,
     hosted: Option<Arc<hosted::Grant>>,
 ) -> Option<()> {
+    let carrier = if hosted.is_some() { "hosted" } else { "direct" };
     let end = window.deadline();
     let start = config.clone();
     let first = window.clone();
@@ -254,6 +273,9 @@ pub(super) async fn exchange<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>
                 guard
                     .ledger
                     .pair_challenge(&guard.service.view, claim, current)
+                    .inspect_err(|denied| {
+                        log::warn!("spl2 pairing {carrier} challenge refused: {denied:?}");
+                    })
                     .ok()
             },
         )
@@ -279,6 +301,9 @@ pub(super) async fn exchange<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>
                 guard
                     .ledger
                     .issue_pair(&guard.service.view, requested, current)
+                    .inspect_err(|denied| {
+                        log::warn!("spl2 pairing {carrier} issue refused: {denied:?}");
+                    })
                     .ok()
             },
         )
@@ -300,6 +325,9 @@ pub(super) async fn exchange<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>
                 guard
                     .ledger
                     .commit_pair(&guard.service.view, pending, current)
+                    .inspect_err(|denied| {
+                        log::warn!("spl2 pairing {carrier} commit refused: {denied:?}");
+                    })
                     .ok()
             },
         )

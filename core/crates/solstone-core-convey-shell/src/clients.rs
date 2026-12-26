@@ -2471,51 +2471,12 @@ mod tests {
         }
     }
 
-    struct TestLogger;
-    static LOGGER: TestLogger = TestLogger;
-    static LOGGER_INIT: std::sync::Once = std::sync::Once::new();
-    // Each record keeps the thread that logged it, so a test reads only its
-    // own: other tests in the process log errors at the same time.
-    static LOGS: std::sync::OnceLock<std::sync::Mutex<Vec<(std::thread::ThreadId, String)>>> =
-        std::sync::OnceLock::new();
-
-    impl log::Log for TestLogger {
-        fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
-            metadata.level() <= log::Level::Error
-        }
-
-        fn log(&self, record: &log::Record<'_>) {
-            if self.enabled(record.metadata()) {
-                LOGS.get_or_init(|| std::sync::Mutex::new(Vec::new()))
-                    .lock()
-                    .expect("logs lock")
-                    .push((std::thread::current().id(), record.args().to_string()));
-            }
-        }
-
-        fn flush(&self) {}
-    }
-
     fn install_logger() {
-        LOGGER_INIT.call_once(|| {
-            let _ = log::set_logger(&LOGGER);
-            log::set_max_level(log::LevelFilter::Error);
-        });
-        let thread = std::thread::current().id();
-        if let Some(logs) = LOGS.get() {
-            logs.lock().expect("lock").retain(|(id, _)| *id != thread);
-        }
+        crate::test_log::install_for_current_thread();
     }
 
     fn error_logs() -> Vec<String> {
-        let thread = std::thread::current().id();
-        LOGS.get_or_init(|| std::sync::Mutex::new(Vec::new()))
-            .lock()
-            .expect("lock")
-            .iter()
-            .filter(|(id, _)| *id == thread)
-            .map(|(_, message)| message.clone())
-            .collect()
+        crate::test_log::current_thread_errors()
     }
 
     #[tokio::test]

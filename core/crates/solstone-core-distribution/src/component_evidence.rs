@@ -466,10 +466,12 @@ fn speech_pack_source(
     ))
 }
 
-/// Optional native `solstone-speech-worker` helper archives (`speech-worker-v2`)
-/// are built by sol pbc from `core/speech-worker-helper/` with pinned upstream
-/// ONNX Runtime and sherpa-onnx inputs recorded in `core/speech-worker-helper/recipe-v2.toml`
-/// and bound to the five committed `v2` component manifests.
+/// Optional native `solstone-speech-worker` helper archives (`speech-worker-v2`
+/// and `speech-worker-v3`) are built by sol pbc from `core/speech-worker-helper/`
+/// with pinned upstream ONNX Runtime and sherpa-onnx inputs recorded in
+/// `core/speech-worker-helper/recipe-v2.toml` and `recipe-v3.toml`, bound to the
+/// five committed `v2` or `v3` component manifests and each sealed binary's
+/// pinned helper lockfile digest.
 fn speech_worker_source(checkout: &Path, id: &str) -> Result<String, EvidenceError> {
     // Bind the standalone helper's lockfile to the source of the sealed binary.
     // The journal workspace lock changes independently on each release.
@@ -5669,6 +5671,79 @@ mod tests {
         let drift_err = catalog_source(worker_art, "speech-worker", scratch.path())
             .expect_err("drifted recipe-v2.toml must fail closed against v2 manifests");
         assert!(drift_err.to_string().contains("disagrees"), "{drift_err}");
+    }
+
+    #[test]
+    fn speech_worker_source_ignores_live_helper_cargo_lock_for_v2_and_v3() {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .expect("repo root");
+        for (id, version, recipe_name) in [
+            ("speech-worker", "v2", "recipe-v2.toml"),
+            ("speech-worker-ko", "v3", "recipe-v3.toml"),
+        ] {
+            let expected = speech_worker_source(checkout, id)
+                .unwrap_or_else(|e| panic!("speech_worker_source({id}) failed: {e}"));
+            let scratch = tempfile::tempdir().expect("tempdir");
+            let helper_dir = scratch.path().join("core/speech-worker-helper");
+            std::fs::create_dir_all(&helper_dir).expect("mkdir helper");
+            std::fs::copy(
+                checkout.join("core/speech-worker-helper").join(recipe_name),
+                helper_dir.join(recipe_name),
+            )
+            .expect("copy recipe");
+            for target in [
+                "linux-x86_64",
+                "linux-aarch64",
+                "macos-arm64",
+                "windows-x86_64",
+                "windows-aarch64",
+            ] {
+                let mdir = scratch.path().join(format!(
+                    "core/distribution/speech-worker/{version}/{target}"
+                ));
+                std::fs::create_dir_all(&mdir).expect("mkdir manifest");
+                std::fs::copy(
+                    checkout.join(format!(
+                        "core/distribution/speech-worker/{version}/{target}/component-manifest.json"
+                    )),
+                    mdir.join("component-manifest.json"),
+                )
+                .expect("copy manifest");
+            }
+
+            // Absent Cargo.lock must resolve identically to the committed checkout.
+            assert_eq!(
+                speech_worker_source(scratch.path(), id).expect("absent Cargo.lock"),
+                expected,
+                "{id} changed when Cargo.lock was absent"
+            );
+
+            // Mutated Cargo.lock must also resolve identically.
+            std::fs::write(
+                helper_dir.join("Cargo.lock"),
+                "# mutated helper Cargo.lock\nversion = 4\n",
+            )
+            .expect("write mutated Cargo.lock");
+            assert_eq!(
+                speech_worker_source(scratch.path(), id).expect("mutated Cargo.lock"),
+                expected,
+                "{id} changed when Cargo.lock was mutated"
+            );
+
+            // Negative twin: mutating the recipe still fails closed against manifests.
+            let mut drifted =
+                std::fs::read_to_string(helper_dir.join(recipe_name)).expect("read recipe");
+            drifted.push_str("\n# drifted comment\n");
+            std::fs::write(helper_dir.join(recipe_name), drifted).expect("write drifted");
+            let drift_err = speech_worker_source(scratch.path(), id)
+                .expect_err("drifted recipe must fail closed against component manifests");
+            assert!(
+                drift_err.to_string().contains("disagrees"),
+                "{id}: {drift_err}"
+            );
+        }
     }
 
     #[test]

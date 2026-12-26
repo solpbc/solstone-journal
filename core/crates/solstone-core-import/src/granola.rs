@@ -405,11 +405,25 @@ pub fn sync(root: &Path) -> Result<(), Error> {
     let Some(key) = key(root)? else {
         return Ok(());
     };
-    sync_with(
+    sync_with_operations(
         root,
         &mut LiveApi::new(root.to_path_buf(), key),
-        &mut publish,
+        &crate::publish::NativePublicationOperations,
     )
+}
+
+fn sync_with_operations(
+    root: &Path,
+    api: &mut dyn Api,
+    ops: &dyn crate::publish::PublicationOperations,
+) -> Result<(), Error> {
+    let deferred = crate::publish::DeferredDrainOperations::new(ops);
+    let mut publish_note = |r: &Path, id: &str, p: &Placement, out: &Path| {
+        publish_with_operations(r, id, p, out, &deferred)
+    };
+    let result = sync_with(root, api, &mut publish_note);
+    deferred.flush();
+    result
 }
 
 type Publisher<'a> = dyn FnMut(&Path, &str, &Placement, &Path) -> Result<(), Error> + 'a;
@@ -798,7 +812,24 @@ fn rows(note: &Note, placement: &Placement, zone: &TimeZone) -> Result<Vec<Value
     }
     Ok(rows)
 }
+#[cfg(all(test, feature = "full-tests"))]
 fn publish(root: &Path, id: &str, placement: &Placement, output: &Path) -> Result<(), Error> {
+    publish_with_operations(
+        root,
+        id,
+        placement,
+        output,
+        &crate::publish::NativePublicationOperations,
+    )
+}
+
+fn publish_with_operations(
+    root: &Path,
+    id: &str,
+    placement: &Placement,
+    output: &Path,
+    ops: &dyn crate::publish::PublicationOperations,
+) -> Result<(), Error> {
     let segments = [crate::CreatedSegment {
         day: placement.day.clone(),
         segment: placement.segment.clone(),
@@ -809,17 +840,20 @@ fn publish(root: &Path, id: &str, placement: &Placement, output: &Path) -> Resul
             platform: None,
         },
     }];
-    let record = crate::publish::publish(crate::publish::PublicationInput {
-        journal: root,
-        import_dir: None,
-        import_id: id,
-        importer: "granola",
-        revision: None,
-        segments: &segments,
-        files_created: &[output.to_path_buf()],
-        index_only: &[],
-        may_write_record: None,
-    })
+    let record = crate::publish::publish_with_operations(
+        crate::publish::PublicationInput {
+            journal: root,
+            import_dir: None,
+            import_id: id,
+            importer: "granola",
+            revision: None,
+            segments: &segments,
+            files_created: &[output.to_path_buf()],
+            index_only: &[],
+            may_write_record: None,
+        },
+        ops,
+    )
     .map_err(storage)?;
     if record.status != crate::publish::PublicationStatus::Success {
         return Err(Error::Storage);

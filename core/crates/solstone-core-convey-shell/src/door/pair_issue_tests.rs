@@ -1102,3 +1102,93 @@ async fn local_invitation_requires_current_identity_and_keeps_network_closed() {
         StatusCode::SERVICE_UNAVAILABLE
     );
 }
+
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn direct_exchange_logs_lock_and_step_refusals_without_leaking_paths_or_secrets() {
+    let capture = crate::test_log::capture_warnings();
+
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Empty);
+    assert!(d.ensure_started().await);
+    let root_text = f.root.to_string_lossy().into_owned();
+    let key_hex: String = KEY.iter().map(|b| format!("{b:02x}")).collect();
+
+    // 1. Loose mode on authorized_clients.json causes direct::exchange step refusal warning
+    // plus storage mode refusal warning, without modifying the file or leaking paths/keys.
+    let ledger_path = f.root.join("link/authorized_clients.json");
+    std::fs::set_permissions(&ledger_path, std::fs::Permissions::from_mode(0o644)).unwrap();
+    let _ = capture.take();
+    let config = active_config(&d);
+    config
+        .dual
+        .proofs
+        .as_ref()
+        .unwrap()
+        .open_direct(W, Secret::new(KEY))
+        .unwrap();
+    let refused = timeout(LIMIT, pair_client(local(&d), &f, "stale"))
+        .await
+        .unwrap();
+    assert!(refused.is_some());
+    // Wait for Windows::decide (which holds Windows::slot through issue_pair's inspect_err log)
+    // before reading WARN_SINK, avoiding an EOF-vs-warn race on the 2-thread runtime.
+    config.dual.proofs.as_ref().unwrap().direct.close();
+    let step_logs = capture.take();
+    assert!(
+        step_logs
+            .iter()
+            .any(|line| line.contains("spl2 pairing direct issue refused: Unavailable")),
+        "expected direct::exchange step refusal warning, got {step_logs:?}"
+    );
+    assert!(
+        step_logs
+            .iter()
+            .any(|line| line.contains("authorized_clients.json") && line.contains("mode=0644")),
+        "expected storage mode warning, got {step_logs:?}"
+    );
+    for line in &step_logs {
+        assert!(!line.contains(&root_text), "leaked journal path: {line}");
+        assert!(!line.contains(&key_hex), "leaked pairing key: {line}");
+    }
+    std::fs::set_permissions(&ledger_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+
+    // 2. Missing link directory causes AuthorizationGuard::acquire / Locked::acquire failure in with_guard.
+    let _ = capture.take();
+    let service = config.dual.proofs.as_ref().unwrap();
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    let link_dir = f.root.join("link");
+    let hidden_link_dir = f.root.join("link.hidden");
+    std::fs::rename(&link_dir, &hidden_link_dir).unwrap();
+    timeout(LIMIT, async {
+        let mut peer = tls(TcpStream::connect(local(&d)).await.unwrap(), device(&[SPL])).await;
+        let cb = peer
+            .get_ref()
+            .1
+            .export_keying_material([0; 32], b"EXPORTER-Channel-Binding", Some(&[]))
+            .unwrap();
+        let (_pending, hello) =
+            Hello::begin(Version::Direct, W, Arc::new(Secret::new(KEY)), cb).unwrap();
+        peer.write_all(&hello).await.unwrap();
+        peer.flush().await.unwrap();
+        closed(&mut peer).await;
+    })
+    .await
+    .unwrap();
+    std::fs::rename(&hidden_link_dir, &link_dir).unwrap();
+    let lock_logs = capture.take();
+    assert!(
+        lock_logs
+            .iter()
+            .any(|line| line
+                .contains("spl2 pairing direct challenge: could not acquire journal lock")),
+        "expected Locked::acquire refusal warning, got {lock_logs:?}"
+    );
+    for line in &lock_logs {
+        assert!(!line.contains(&root_text), "leaked journal path: {line}");
+        assert!(!line.contains(&key_hex), "leaked pairing key: {line}");
+    }
+
+    d.shutdown_and_wait().await;
+}

@@ -729,3 +729,140 @@ fn a_meeting_trashed_again_while_it_is_asked_for_is_not_written() {
     assert!(!output(root).exists());
     assert!(marked(root));
 }
+
+#[test]
+fn sync_with_operations_coalesces_run_and_catch_up_recovered_and_handles_partial_and_empty() {
+    use crate::publish::{
+        CreatedSegment, NativePublicationOperations, PublicationOperations, QueueFileOutcome,
+    };
+    use solstone_core_segment::{StreamAdvance, UnboundStreamAdvanceError};
+    use std::sync::Mutex;
+
+    struct RecordingOps {
+        drains: Mutex<Vec<String>>,
+    }
+    impl PublicationOperations for RecordingOps {
+        fn advance_stream(
+            &self,
+            journal: &Path,
+            segment: &CreatedSegment,
+        ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+            NativePublicationOperations.advance_stream(journal, segment)
+        }
+        fn enqueue_path(&self, journal: &Path, path: &Path) -> Result<QueueFileOutcome, String> {
+            NativePublicationOperations.enqueue_path(journal, path)
+        }
+        fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+            NativePublicationOperations.touch_stream_health_marker(journal, day)
+        }
+        fn touch_body_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+            NativePublicationOperations.touch_body_marker(journal, day)
+        }
+        fn emit_observed(&self, _: &Path, _: Option<&str>, _: &str, _: &str, _: &str) {}
+        fn emit_enrichment_ready(
+            &self,
+            _: &Path,
+            _: Option<&str>,
+            _: &str,
+            _: &str,
+            _: &[String],
+            _: u64,
+        ) {
+        }
+        fn emit_drain(&self, _: &Path, _: Option<&str>, day: &str) {
+            self.drains.lock().unwrap().push(day.to_owned());
+        }
+    }
+
+    // 1. Seed a trashed-and-recovered meeting, then sync with 2 new meetings in `run`
+    // plus the recovered meeting in `catch_up_recovered`: must emit exactly 1 drain total.
+    let (root_dir, item) = edited_in_the_trash();
+    let root = root_dir.path();
+    recover(root, &item);
+
+    let id2 = "not_8d3tmYTlCICgjy";
+    let id3 = "not_9d3tmYTlCICgjy";
+    let mut note2 = note("2026-11-04T09:10:00Z");
+    note2["id"] = json!(id2);
+    note2["web_url"] = json!("https://notes.granola.ai/d/8d3tm-coalesce-2");
+    note2["created_at"] = json!("2026-11-04T15:00:00Z");
+    note2["transcript"][0]["start_time"] = json!("2026-11-04T15:00:00Z");
+    note2["transcript"][0]["end_time"] = json!("2026-11-04T15:01:00Z");
+    note2["transcript"][1]["start_time"] = json!("2026-11-04T15:02:00Z");
+    note2["transcript"][1]["end_time"] = json!("2026-11-04T15:03:00Z");
+
+    let mut note3 = note("2026-11-03T09:10:00Z");
+    note3["id"] = json!(id3);
+    note3["web_url"] = json!("https://notes.granola.ai/d/9d3tm-coalesce-3");
+    note3["created_at"] = json!("2026-11-03T15:00:00Z");
+    note3["transcript"][0]["start_time"] = json!("2026-11-03T15:00:00Z");
+    note3["transcript"][0]["end_time"] = json!("2026-11-03T15:01:00Z");
+    note3["transcript"][1]["start_time"] = json!("2026-11-03T15:02:00Z");
+    note3["transcript"][1]["end_time"] = json!("2026-11-03T15:03:00Z");
+
+    let listing = json!({
+        "notes": [
+            {"id": id2, "updated_at": "2026-11-04T09:10:00Z", "deleted_at": null},
+            {"id": id3, "updated_at": "2026-11-03T09:10:00Z", "deleted_at": null}
+        ],
+        "hasMore": false,
+        "cursor": null
+    });
+    let ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    let mut api = Fake::new(vec![
+        (200, listing),
+        (200, note2),
+        (200, note3),
+        (200, edited(MISSED, "Recovered words.")),
+    ]);
+    sync_with_operations(root, &mut api, &ops).unwrap();
+    assert_eq!(*ops.drains.lock().unwrap(), ["20261104"]);
+    assert!(!marked(root));
+    assert!(words(root).contains("Recovered words."));
+    let saved = state(root).unwrap();
+    assert_eq!(saved.notes[id2].day, "20261104");
+    assert_eq!(saved.notes[id3].day, "20261103");
+
+    // 2. Empty sync emits 0 drains.
+    let noop_ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    let mut empty_api = Fake::new(vec![nothing_new()]);
+    sync_with_operations(root, &mut empty_api, &noop_ops).unwrap();
+    assert!(noop_ops.drains.lock().unwrap().is_empty());
+
+    // 3. Partial error after 1 note publishes still emits 1 drain via Drop.
+    let id4 = "not_4d3tmYTlCICgjy";
+    let id5 = "not_5d3tmYTlCICgjy";
+    let mut note4 = note("2026-11-05T09:10:00Z");
+    note4["id"] = json!(id4);
+    note4["web_url"] = json!("https://notes.granola.ai/d/4d3tm-coalesce-4");
+    note4["created_at"] = json!("2026-11-05T15:00:00Z");
+    note4["transcript"][0]["start_time"] = json!("2026-11-05T15:00:00Z");
+    note4["transcript"][0]["end_time"] = json!("2026-11-05T15:01:00Z");
+    note4["transcript"][1]["start_time"] = json!("2026-11-05T15:02:00Z");
+    note4["transcript"][1]["end_time"] = json!("2026-11-05T15:03:00Z");
+    let partial_listing = json!({
+        "notes": [
+            {"id": id4, "updated_at": "2026-11-05T09:10:00Z", "deleted_at": null},
+            {"id": id5, "updated_at": "2026-11-06T09:10:00Z", "deleted_at": null}
+        ],
+        "hasMore": false,
+        "cursor": null
+    });
+    let partial_ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    let mut partial_api = Fake::new(vec![
+        (200, partial_listing),
+        (200, note4),
+        (503, json!({"error": "down"})),
+    ]);
+    assert_eq!(
+        sync_with_operations(root, &mut partial_api, &partial_ops),
+        Err(Error::Unavailable)
+    );
+    assert_eq!(*partial_ops.drains.lock().unwrap(), ["20261105"]);
+}

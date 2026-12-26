@@ -103,6 +103,7 @@ struct Pass<'a> {
     repo: &'a Repository<'a>,
     generation: i64,
     selection: &'a Selection,
+    ops: &'a dyn crate::publish::PublicationOperations,
 }
 impl Pass<'_> {
     fn apply(&self, db: &Connection, kind: Kind, epoch: i64, page: Page) -> Result<()> {
@@ -115,7 +116,7 @@ impl Pass<'_> {
             match Record::read(did, kind, row) {
                 Ok(mut record) => {
                     record.handle.clone_from(&self.repo.identity.handle);
-                    landing::land(self.root, db, &record, self.selection, epoch)?;
+                    landing::land(self.root, db, &record, self.selection, epoch, self.ops)?;
                     db.execute(
                         "DELETE FROM unreadable WHERE did=? AND kind=? AND id=?",
                         params![did, kind.collection(), key],
@@ -261,6 +262,25 @@ fn reconcile(
     generation: i64,
     selection: &Selection,
 ) -> Result<()> {
+    reconcile_with_operations(
+        root,
+        db,
+        repo,
+        generation,
+        selection,
+        &crate::publish::NativePublicationOperations,
+    )
+}
+
+fn reconcile_with_operations(
+    root: &Path,
+    db: &mut Connection,
+    repo: &Repository<'_>,
+    generation: i64,
+    selection: &Selection,
+    ops: &dyn crate::publish::PublicationOperations,
+) -> Result<()> {
+    let deferred = crate::publish::DeferredDrainOperations::new(ops);
     let did = &repo.identity.did;
     let known: BTreeSet<_> = Kind::ALL
         .iter()
@@ -276,6 +296,7 @@ fn reconcile(
         repo,
         generation,
         selection,
+        ops: &deferred,
     };
     let mut todo = selection.kinds.clone();
     for slice in 0..256 {
@@ -295,7 +316,7 @@ fn reconcile(
             break;
         }
     }
-    super::media::fetch(root, db, repo, generation)?;
+    super::media::fetch(root, db, repo, generation, &deferred)?;
     store::fence(db, did, generation)?;
     let current = todo.is_empty()
         && repo.head()? == head
@@ -317,6 +338,7 @@ fn reconcile(
         "partial"
     };
     db.execute("UPDATE accounts SET active_kind=NULL,phase=?,last_success=CASE WHEN ? THEN ? ELSE last_success END WHERE did=? AND generation=?",params![phase,current,jiff::Timestamp::now().to_string(),did,generation])?;
+    deferred.flush();
     Ok(())
 }
 

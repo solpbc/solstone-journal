@@ -39,7 +39,7 @@ prepare() {
     if ready 2>/dev/null; then echo "iOS ONNX Runtime ready at $work/lib"; return 0; fi
     archive="$work/$ort_zip"
     if ! test -f "$archive" || test "$(digest "$archive")" != "$ort_zip_sha256"; then
-        curl --fail --silent --show-error --location --retry 3 --output "$archive.part" "$ort_url"
+        curl --fail --silent --show-error --location --retry 3 --retry-all-errors --output "$archive.part" "$ort_url"
         test "$(digest "$archive.part")" = "$ort_zip_sha256" || { echo "ONNX Runtime archive digest mismatch" >&2; exit 1; }
         mv "$archive.part" "$archive"
     fi

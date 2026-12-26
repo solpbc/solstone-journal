@@ -1342,3 +1342,156 @@ fn legacy_transient_host_faults_heal_to_retrying_while_storage_stays_attention()
         store::CatalogState::Attention
     ));
 }
+
+#[test]
+fn reconcile_coalesces_drain_across_posts_and_media_and_handles_partial_and_empty_runs() {
+    use crate::publish::{
+        CreatedSegment, NativePublicationOperations, PublicationOperations, QueueFileOutcome,
+    };
+    use solstone_core_segment::{StreamAdvance, UnboundStreamAdvanceError};
+    use std::sync::atomic::Ordering;
+
+    struct RecordingOps {
+        drains: Mutex<Vec<String>>,
+    }
+    impl PublicationOperations for RecordingOps {
+        fn advance_stream(
+            &self,
+            journal: &Path,
+            segment: &CreatedSegment,
+        ) -> std::result::Result<StreamAdvance, UnboundStreamAdvanceError> {
+            NativePublicationOperations.advance_stream(journal, segment)
+        }
+        fn enqueue_path(
+            &self,
+            journal: &Path,
+            path: &Path,
+        ) -> std::result::Result<QueueFileOutcome, String> {
+            NativePublicationOperations.enqueue_path(journal, path)
+        }
+        fn touch_stream_health_marker(
+            &self,
+            journal: &Path,
+            day: &str,
+        ) -> std::result::Result<(), String> {
+            NativePublicationOperations.touch_stream_health_marker(journal, day)
+        }
+        fn touch_body_marker(&self, journal: &Path, day: &str) -> std::result::Result<(), String> {
+            NativePublicationOperations.touch_body_marker(journal, day)
+        }
+        fn emit_observed(&self, _: &Path, _: Option<&str>, _: &str, _: &str, _: &str) {}
+        fn emit_enrichment_ready(
+            &self,
+            _: &Path,
+            _: Option<&str>,
+            _: &str,
+            _: &str,
+            _: &[String],
+            _: u64,
+        ) {
+        }
+        fn emit_drain(&self, _: &Path, _: Option<&str>, day: &str) {
+            self.drains.lock().unwrap().push(day.to_owned());
+        }
+    }
+
+    let journal = utc_journal();
+    let root = journal.path();
+    let pds = Pds::new("did:plc:coalesce");
+    let selection = Selection {
+        kinds: [Kind::Post].into_iter().collect(),
+        since: None,
+        future_only: false,
+    };
+    store::confirm(root, &pds.identity, selection.clone()).unwrap();
+
+    let mut post_with_media = pds.post("p1", "c1", "First post", "2026-12-08T12:00:00Z");
+    post_with_media["value"]["embed"] = json!({
+        "$type": "app.bsky.embed.images",
+        "images": [
+            {"alt": "One", "image": blob(PHOTO, "image/png")},
+            {"alt": "Two", "image": blob(SECOND_PHOTO, "image/png")}
+        ]
+    });
+    let post2 = pds.post("p2", "c2", "Second post", "2026-12-10T12:00:00Z");
+    let post3 = pds.post("p3", "c3", "Third post", "2026-12-09T12:00:00Z");
+    *pds.pages.lock().unwrap() = vec![post_with_media, post2, post3];
+    pds.blob_available.store(true, Ordering::Relaxed);
+
+    let run_recording = |ops: &RecordingOps| -> Result<()> {
+        let mut db = store::open(root)?;
+        let (generation, selection) = store::current(&db, &pds.identity.did)?;
+        reconcile_with_operations(
+            root,
+            &mut db,
+            &Repository {
+                http: &pds,
+                identity: &pds.identity,
+            },
+            generation,
+            &selection,
+            ops,
+        )
+    };
+
+    // 1. Mid-sync throttle error after page 1 publishes 1 post still flushes 1 drain via Drop,
+    // before media::fetch runs.
+    pds.throttle_older.store(true, Ordering::Relaxed);
+    let partial_ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    assert_eq!(run_recording(&partial_ops), Err(Error::Limited));
+    assert_eq!(*partial_ops.drains.lock().unwrap(), ["20261208"]);
+    let count_received = || -> i64 {
+        store::open(root)
+            .unwrap()
+            .query_row(
+                "SELECT COUNT(*) FROM media WHERE state='received'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+    assert_eq!(count_received(), 0);
+
+    // 2. Remaining 2 posts + 2 images publish in one sync and coalesce to exactly 1 drain (max day).
+    let full_ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    run_recording(&full_ops).unwrap();
+    assert_eq!(*full_ops.drains.lock().unwrap(), ["20261210"]);
+    assert_eq!(count_received(), 2);
+
+    // 3. Media-only fetch pass routes through deferred ops independently of post landing.
+    let mut deferred_media_post = pds.post("p4", "c4", "Fourth post", "2026-12-07T12:00:00Z");
+    deferred_media_post["value"]["embed"] = json!({
+        "$type": "app.bsky.embed.images",
+        "images": [
+            {"alt": "Three", "image": blob(PHOTO, "image/png")}
+        ]
+    });
+    pds.pages.lock().unwrap().insert(0, deferred_media_post);
+    *pds.head.lock().unwrap() = "head-2".into();
+    pds.blob_available.store(false, Ordering::Relaxed);
+    let post_only_ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    run_recording(&post_only_ops).unwrap();
+    assert_eq!(*post_only_ops.drains.lock().unwrap(), ["20261207"]);
+    assert_eq!(count_received(), 2);
+
+    pds.blob_available.store(true, Ordering::Relaxed);
+    let media_only_ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    run_recording(&media_only_ops).unwrap();
+    assert_eq!(*media_only_ops.drains.lock().unwrap(), ["20261207"]);
+    assert_eq!(count_received(), 3);
+
+    // 4. Re-sync with zero new items or pending media emits zero drains.
+    let noop_ops = RecordingOps {
+        drains: Mutex::new(Vec::new()),
+    };
+    run_recording(&noop_ops).unwrap();
+    assert!(noop_ops.drains.lock().unwrap().is_empty());
+}

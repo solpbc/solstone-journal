@@ -670,8 +670,9 @@ fn update_checked_in<T>(
         unit,
         checkpoint,
         |slot| {
+            let before = slot.clone();
             let result = mutate(slot)?;
-            let action = if slot.is_some() {
+            let action = if slot.is_some() && *slot != before {
                 RecordMutation::Write
             } else {
                 RecordMutation::Keep
@@ -750,6 +751,14 @@ fn observe_held_checked_in(
             "journal.cli.reprocess.retry.missing.evidence",
             &[],
         ));
+    }
+    let id = unit.id_typed().map_err(|error| error.render(locale))?;
+    if let Some(record) = read_in(journal, &id, locale)?
+        && record.held
+        && record.reason == reason
+        && record.next_retry_ms.is_none()
+    {
+        return Ok(());
     }
     update_checked_in(
         journal,
@@ -1021,6 +1030,15 @@ pub fn request_with_id_checked(
     checkpoint()?;
     if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("invalid owner retry identity".into());
+    }
+    let uid = unit.id_typed().map_err(|error| error.render(ENGLISH))?;
+    let owner_cause = format!("owner:{id}");
+    if let Some(record) = read_in(journal, &uid, ENGLISH)?
+        && record.held
+        && record.attempt.is_none()
+        && (record.owner.as_deref() == Some(id) || record.consumed.contains(&owner_cause))
+    {
+        return Ok(());
     }
     update_checked(journal, unit, checkpoint, |slot| {
         let record = slot
@@ -3103,5 +3121,253 @@ mod tests {
             execution_claim_typed(root.path(), &invalid),
             Err(ExecutionClaimError::Failed(_))
         ));
+    }
+
+    #[test]
+    fn unchanged_observe_request_and_locked_noop_skip_writes_and_preserve_errors() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = detection_unit("20261210", "100000_60");
+        let id = unit.id().unwrap();
+        let record_path = path(root.path(), &id).unwrap();
+        let lock_file = directory(root.path()).join("records.lock");
+        let remove_lock = || {
+            let _ = std::fs::remove_file(&lock_file);
+            assert!(!lock_file.exists());
+        };
+        #[cfg(unix)]
+        let inode = |p: &Path| {
+            use std::os::unix::fs::MetadataExt;
+            std::fs::metadata(p).unwrap().ino()
+        };
+
+        // 1. Seed a held record, clear records.lock, and verify repeated observe_held_checked
+        // with unchanged reason skips records.lock and leaves the file untouched.
+        observe_held(root.path(), &unit, "talent_stage_failed", "input-a").unwrap();
+        #[cfg(unix)]
+        let ino_initial = inode(&record_path);
+        let bytes_initial = std::fs::read(&record_path).unwrap();
+        remove_lock();
+
+        observe_held_checked(
+            root.path(),
+            &unit,
+            "talent_stage_failed",
+            "input-a",
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert!(
+            !lock_file.exists(),
+            "unchanged observe_held_checked should not acquire records.lock"
+        );
+        #[cfg(unix)]
+        assert_eq!(inode(&record_path), ino_initial);
+        assert_eq!(std::fs::read(&record_path).unwrap(), bytes_initial);
+
+        // Changed reason DOES acquire lock and update disk.
+        observe_held_checked(root.path(), &unit, "analysis_failed", "input-a", &|| Ok(())).unwrap();
+        assert!(lock_file.exists());
+        assert_eq!(
+            read(root.path(), &id).unwrap().unwrap().reason,
+            "analysis_failed"
+        );
+
+        // 2. Owner request_with_id_checked: first call writes; repeated call with same id
+        // skips records.lock and leaves file untouched.
+        let owner_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let owner_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        let req_a_checkpoints = std::sync::atomic::AtomicUsize::new(0);
+        request_with_id_checked(root.path(), &unit, owner_a, &|| {
+            req_a_checkpoints.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(
+            req_a_checkpoints.load(std::sync::atomic::Ordering::SeqCst),
+            3,
+            "writing request_with_id_checked invokes pre-lock, post-lock, and pre-write checkpoints"
+        );
+        let bytes_after_req = std::fs::read(&record_path).unwrap();
+        #[cfg(unix)]
+        let ino_after_req = inode(&record_path);
+        remove_lock();
+
+        request_with_id_checked(root.path(), &unit, owner_a, &|| Ok(())).unwrap();
+        assert!(
+            !lock_file.exists(),
+            "duplicate request_with_id_checked for active owner should skip records.lock"
+        );
+        assert_eq!(std::fs::read(&record_path).unwrap(), bytes_after_req);
+        #[cfg(unix)]
+        assert_eq!(inode(&record_path), ino_after_req);
+
+        // A *different* unconsumed owner id MUST NOT short-circuit lock-free (prevents lost-update race
+        // with a concurrent worker consuming owner_a), even though under lock it preserves owner_a
+        // without rewriting the record file!
+        remove_lock();
+        let req_b_checkpoints = std::sync::atomic::AtomicUsize::new(0);
+        request_with_id_checked(root.path(), &unit, owner_b, &|| {
+            req_b_checkpoints.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Ok(())
+        })
+        .unwrap();
+        assert!(
+            lock_file.exists(),
+            "different unconsumed owner must acquire records.lock"
+        );
+        assert_eq!(
+            req_b_checkpoints.load(std::sync::atomic::Ordering::SeqCst),
+            2,
+            "locked no-op request_with_id_checked skips pre-write checkpoint and disk write"
+        );
+        assert_eq!(std::fs::read(&record_path).unwrap(), bytes_after_req);
+        #[cfg(unix)]
+        assert_eq!(
+            inode(&record_path),
+            ino_after_req,
+            "update_checked_in diff guard should skip disk write when locked mutation is a no-op"
+        );
+        assert_eq!(
+            read(root.path(), &id).unwrap().unwrap().owner.as_deref(),
+            Some(owner_a)
+        );
+
+        // 3. Locked no-op directly through update_checked_in (finish_checked with non-matching Attempt)
+        // acquires lock but skips rewriting the unchanged record file.
+        let wrong_attempt = Attempt {
+            cause: "owner:00000000000000000000000000000000".into(),
+            input: "input-a".into(),
+            reason: "analysis_failed".into(),
+        };
+        let finish_noop_checkpoints = std::sync::atomic::AtomicUsize::new(0);
+        finish_checked(root.path(), &unit, &wrong_attempt, None, &|| {
+            finish_noop_checkpoints.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(
+            finish_noop_checkpoints.load(std::sync::atomic::Ordering::SeqCst),
+            1,
+            "locked no-op finish_checked skips pre-write checkpoint and disk write"
+        );
+        assert_eq!(std::fs::read(&record_path).unwrap(), bytes_after_req);
+        #[cfg(unix)]
+        assert_eq!(inode(&record_path), ino_after_req);
+
+        // 4. Consume owner_a (active attempt): request_with_id_checked with owner_a MUST NOT short-circuit
+        // while attempt.is_some(); after finish_checked holds it again, consumed owner_a skips records.lock.
+        let grant = read(root.path(), &id)
+            .unwrap()
+            .unwrap()
+            .permission("input-a", &[])
+            .unwrap();
+        consume(
+            root.path(),
+            &unit,
+            &grant,
+            "analysis_failed",
+            "input-a",
+            &[],
+        )
+        .unwrap();
+        remove_lock();
+        request_with_id_checked(root.path(), &unit, owner_a, &|| Ok(())).unwrap();
+        assert!(
+            lock_file.exists(),
+            "active attempt must fall through to records.lock"
+        );
+        finish_checked(root.path(), &unit, &grant, Some("analysis_failed"), &|| {
+            Ok(())
+        })
+        .unwrap();
+        #[cfg(unix)]
+        let ino_after_finish = inode(&record_path);
+        remove_lock();
+        request_with_id_checked(root.path(), &unit, owner_a, &|| Ok(())).unwrap();
+        assert!(
+            !lock_file.exists(),
+            "already-consumed owner id with no active attempt should skip records.lock"
+        );
+        #[cfg(unix)]
+        assert_eq!(inode(&record_path), ino_after_finish);
+
+        // 5. Negative / boundary checks:
+        // Failing checkpoint still returns Err even on already-matching record.
+        let cp_err =
+            observe_held_checked(root.path(), &unit, "analysis_failed", "input-a", &|| {
+                Err("cancelled".into())
+            })
+            .unwrap_err();
+        assert_eq!(cp_err, "cancelled");
+        let cp_req_err =
+            request_with_id_checked(root.path(), &unit, owner_a, &|| Err("cancelled".into()))
+                .unwrap_err();
+        assert_eq!(cp_req_err, "cancelled");
+
+        // Invalid unit renders in requested locale on observe_held_checked_in.
+        let invalid = Unit::Segment {
+            day: "bad".into(),
+            stream: "desktop".into(),
+            segment: "100000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let err_de = observe_held_checked_in(
+            root.path(),
+            &invalid,
+            "analysis_failed",
+            "input-a",
+            &|| Ok(()),
+            "de",
+        )
+        .unwrap_err();
+        assert_eq!(err_de, ReadFailure::InvalidDay.render("de"));
+
+        // Absent or unheld unit still returns Err("unit is no longer held") from request_with_id_checked.
+        let absent = detection_unit("20261211", "100000_60");
+        assert_eq!(
+            request_with_id_checked(root.path(), &absent, owner_a, &|| Ok(())).unwrap_err(),
+            "unit is no longer held"
+        );
+        // Unheld record: observe_held_checked flips held: false -> true and writes disk.
+        let transient = detection_unit("20261212", "100000_60");
+        let transient_id = transient.id().unwrap();
+        record_transient_retry_checked(
+            root.path(),
+            &transient,
+            "input-t",
+            "analysis_failed",
+            1_700_000_000_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert_eq!(
+            request_with_id_checked(root.path(), &transient, owner_a, &|| Ok(())).unwrap_err(),
+            "unit is no longer held"
+        );
+        observe_held_checked(
+            root.path(),
+            &transient,
+            "analysis_failed",
+            "input-t2",
+            &|| Ok(()),
+        )
+        .unwrap();
+        let promoted = read(root.path(), &transient_id).unwrap().unwrap();
+        assert!(promoted.held);
+        assert_eq!(promoted.next_retry_ms, None);
+        assert_eq!(promoted.input, "input-t2");
+
+        // Malformed JSON on disk still returns Err from both observe_held_checked and request_with_id_checked.
+        let broken = detection_unit("20261213", "100000_60");
+        let broken_path = path(root.path(), &broken.id().unwrap()).unwrap();
+        std::fs::write(&broken_path, "{not-json").unwrap();
+        assert!(
+            observe_held_checked(root.path(), &broken, "analysis_failed", "input-b", &|| Ok(
+                ()
+            ))
+            .is_err()
+        );
+        assert!(request_with_id_checked(root.path(), &broken, owner_a, &|| Ok(())).is_err());
     }
 }

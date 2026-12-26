@@ -282,6 +282,7 @@ pub(super) fn fetch(
     db: &mut Connection,
     repo: &Repository<'_>,
     generation: i64,
+    ops: &dyn crate::publish::PublicationOperations,
 ) -> Result<()> {
     let did = &repo.identity.did;
     // Whatever has failed for a day is asked for once a day, not every hour.
@@ -424,7 +425,15 @@ pub(super) fn fetch(
             )
             .map_err(|_| Error::Storage)?;
         }
-        super::landing::publish(root, &item, &day, &segment, &stream, &[output])?;
+        super::landing::publish_with_operations(
+            root,
+            &item,
+            &day,
+            &segment,
+            &stream,
+            &[output],
+            ops,
+        )?;
         tx.execute(
             "UPDATE media SET state='received',failing_since=0 WHERE id=?",
             [id],

@@ -85,6 +85,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on a phone or in a narrow window, moving through a view with the tab key now keeps what you're on above the bottom bar. before, the bar could hide it.
 - on a phone or in a narrow window, when something you open from an activity is slow or doesn't open, the activity now says so, and you can cancel or try again there. before, the message was hidden behind it.
 - on the activities and experiences views, once you start an edit, a link you'd just chosen no longer opens its page. before, a slow page could open while you were typing.
+- the `search` tool for connected agents now states that browsing without keywords requires a date or a filter.
 - on the experiences view, when you edit an experience beside the list in a short window or with large text, you can now scroll to what you're typing and to the save button. before, both could be out of reach.
 - notices now show at the bottom of your dashboard, the newest two at most. when you close one, an older one comes back. before, they showed at the top and could cover buttons, and scrolling didn't help.
 - on the suggestions view, an entry listed under a suggestion now opens the recording it came from. before, when you had recordings from two devices at the same time, it could open the other one.

@@ -54,7 +54,7 @@ while read -r digest filename url; do
     esac
     if ! printf '%s  %s\n' "$digest" "$V1022_RELEASE_DIR/$filename" | sha256sum -c - >/dev/null 2>&1; then
         log "downloading pinned public v1.0.22 artifact: $filename"
-        curl -fL --retry 3 -o "$V1022_RELEASE_DIR/$filename.part" "$url"
+        curl -fL --retry 3 --retry-all-errors -o "$V1022_RELEASE_DIR/$filename.part" "$url"
         mv "$V1022_RELEASE_DIR/$filename.part" "$V1022_RELEASE_DIR/$filename"
     fi
     printf '%s  %s\n' "$digest" "$V1022_RELEASE_DIR/$filename" | sha256sum -c -

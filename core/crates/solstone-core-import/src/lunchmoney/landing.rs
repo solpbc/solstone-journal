@@ -6,7 +6,10 @@
 //! During a move keep both coordinates until the new owner copy is durable.
 
 use super::*;
-use crate::publish::{CreatedSegment, PublicationInput, PublicationStatus, publish};
+use crate::publish::{
+    CreatedSegment, DeferredDrainOperations, NativePublicationOperations, PublicationInput,
+    PublicationOperations, PublicationStatus, publish_with_operations,
+};
 use rusqlite::OptionalExtension;
 use solstone_core_journal_io::{AtomicWriteOptions, write_text};
 use solstone_core_segment::{
@@ -104,7 +107,14 @@ fn write_rows(dest: &Path, rows: &BTreeMap<i64, Value>) -> Result<()> {
     Ok(())
 }
 
-fn notify(root: &Path, stream: &str, bucket: &Bucket, dest: &Path, empty: bool) -> Result<()> {
+fn notify(
+    root: &Path,
+    stream: &str,
+    bucket: &Bucket,
+    dest: &Path,
+    empty: bool,
+    ops: &dyn PublicationOperations,
+) -> Result<()> {
     let file = dest.join(FILE);
     solstone_core_indexer_store::todo::enqueue_path(root, &dest.join(SUMMARY))
         .map_err(|_| Error::Storage)?;
@@ -124,17 +134,20 @@ fn notify(root: &Path, stream: &str, bucket: &Bucket, dest: &Path, empty: bool) 
             platform: None,
         },
     };
-    let published = publish(PublicationInput {
-        journal: root,
-        import_dir: None,
-        import_id: stream,
-        importer: "lunchmoney",
-        revision: None,
-        segments: &[segment],
-        files_created: &[file],
-        index_only: &[],
-        may_write_record: None,
-    })
+    let published = publish_with_operations(
+        PublicationInput {
+            journal: root,
+            import_dir: None,
+            import_id: stream,
+            importer: "lunchmoney",
+            revision: None,
+            segments: &[segment],
+            files_created: &[file],
+            index_only: &[],
+            may_write_record: None,
+        },
+        ops,
+    )
     .map_err(|_| Error::Storage)?;
     if published.status != PublicationStatus::Success {
         return Err(Error::Storage);
@@ -187,6 +200,7 @@ struct Mirror<'a> {
     stream: String,
     budget: i64,
     db: &'a mut Connection,
+    ops: &'a dyn PublicationOperations,
 }
 
 impl Mirror<'_> {
@@ -285,7 +299,7 @@ impl Mirror<'_> {
         write_rows(dest, &rows)?;
         drop(guard);
         drop(claims);
-        notify(self.root, &stream, bucket, dest, rows.is_empty())?;
+        notify(self.root, &stream, bucket, dest, rows.is_empty(), self.ops)?;
         tx.execute(
             "DELETE FROM dirty WHERE budget=? AND day=? AND segment=?",
             args,
@@ -444,12 +458,18 @@ impl Mirror<'_> {
     }
 }
 
-fn mirror<'a>(root: &'a Path, db: &'a mut Connection, budget: i64) -> Mirror<'a> {
+fn mirror<'a>(
+    root: &'a Path,
+    db: &'a mut Connection,
+    budget: i64,
+    ops: &'a dyn PublicationOperations,
+) -> Mirror<'a> {
     Mirror {
         root,
         db,
         budget,
         stream: format!("lunchmoney.{budget}"),
+        ops,
     }
 }
 
@@ -464,7 +484,7 @@ pub(super) fn estimate(root: &Path, budget: i64, rows: &Rows) -> Result<(usize, 
         }
         return Ok((segments.len(), days.len()));
     };
-    let mirror = mirror(root, &mut db, budget);
+    let mirror = mirror(root, &mut db, budget, &NativePublicationOperations);
     let edits = mirror.plan_estimate(rows)?;
     let mut count = 0;
     let mut days = BTreeSet::new();
@@ -489,6 +509,18 @@ pub(super) fn estimate(root: &Path, budget: i64, rows: &Rows) -> Result<(usize, 
 }
 
 pub(super) fn repair_moves(root: &Path, db: &mut Connection, budget: i64) -> Result<()> {
+    let deferred = DeferredDrainOperations::new(NativePublicationOperations);
+    let res = repair_moves_with_operations(root, db, budget, &deferred);
+    deferred.flush();
+    res
+}
+
+pub(super) fn repair_moves_with_operations(
+    root: &Path,
+    db: &mut Connection,
+    budget: i64,
+    ops: &dyn PublicationOperations,
+) -> Result<()> {
     if db.query_row(
         "SELECT EXISTS(SELECT 1 FROM moves WHERE budget=?)",
         [budget],
@@ -496,16 +528,30 @@ pub(super) fn repair_moves(root: &Path, db: &mut Connection, budget: i64) -> Res
     )? {
         let _lock = solstone_core_segment::hold_source_mutation(root, "lunchmoney")
             .map_err(|_| Error::Busy)?;
-        mirror(root, db, budget).finish_moves()?;
+        mirror(root, db, budget, ops).finish_moves()?;
     }
     Ok(())
 }
 
+#[cfg(all(test, feature = "full-tests"))]
 pub(super) fn apply(root: &Path, db: &mut Connection, s: &Source, rows: Rows) -> Result<()> {
+    let deferred = DeferredDrainOperations::new(NativePublicationOperations);
+    let res = apply_with_operations(root, db, s, rows, &deferred);
+    deferred.flush();
+    res
+}
+
+pub(super) fn apply_with_operations(
+    root: &Path,
+    db: &mut Connection,
+    s: &Source,
+    rows: Rows,
+    ops: &dyn PublicationOperations,
+) -> Result<()> {
     let _lock =
         solstone_core_segment::hold_source_mutation(root, "lunchmoney").map_err(|_| Error::Busy)?;
     fence(db, s)?;
-    let mut mirror = mirror(root, db, s.id);
+    let mut mirror = mirror(root, db, s.id, ops);
     mirror.finish_moves()?;
     let (save_to, _) = mirror.plan(rows)?;
     let result = save_to
@@ -666,7 +712,7 @@ mod tests {
         assert!(!second.join(FILE).exists());
         std::fs::remove_dir(second.join(SUMMARY)).unwrap();
         // Stop after saving the destination and before retiring the origin.
-        let mut writer = mirror(root, &mut db, 23);
+        let mut writer = mirror(root, &mut db, 23, &NativePublicationOperations);
         let (slot, patch) = writer.plan(moved()).unwrap().0.pop_first().unwrap();
         writer.update(&slot, patch, Some(&s)).unwrap();
         assert!(first.join(FILE).exists() && second.join(FILE).exists());
@@ -788,11 +834,17 @@ mod tests {
                 (3, row(3, "2026-12-16", "Station")),
             ])
         };
-        sync_one(root, s.clone(), Duration::ZERO, |root, db, src| {
-            apply(root, db, src, collision())?;
-            src.checked = Some(jiff::Timestamp::now().as_second());
-            commit_checkpoint(db, src)
-        })
+        sync_one_with_operations(
+            root,
+            s.clone(),
+            Duration::ZERO,
+            &NativePublicationOperations,
+            |root, db, src, ops| {
+                apply_with_operations(root, db, src, collision(), ops)?;
+                src.checked = Some(jiff::Timestamp::now().as_second());
+                commit_checkpoint(db, src)
+            },
+        )
         .unwrap();
         assert!(configured(root).unwrap()[0].checked.is_some());
         assert!(!second.join(FILE).exists());

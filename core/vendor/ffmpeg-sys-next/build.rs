@@ -19,8 +19,8 @@ use solstone_core_ffmpeg_build_support::{
     controlled_component_args_for_audio_remux, msvc_crt_configure_arg, parse_build_profile,
     parse_component_inventory, parse_debug_env, parse_ffmpeg_pin, read_configure_receipt,
     read_current_run_record, scrub_config_h_prefix, select_source_admission,
-    validate_controlled_component_inventory,
-    verify_sha256, windows_arm64_configure_args, write_configure_receipt, write_current_run_record,
+    validate_controlled_component_inventory, verify_sha256, windows_arm64_configure_args,
+    write_configure_receipt, write_current_run_record,
 };
 use tar::Archive;
 
@@ -186,7 +186,15 @@ fn search() -> PathBuf {
 fn fetch(pin: &solstone_core_ffmpeg_build_support::FfmpegPin) -> io::Result<PathBuf> {
     let archive_path = output().join(&pin.filename);
     let status = Command::new("curl")
-        .args(["--fail", "--location", "--silent", "--show-error", "--retry", "3"])
+        .args([
+            "--fail",
+            "--location",
+            "--silent",
+            "--show-error",
+            "--retry",
+            "3",
+            "--retry-all-errors",
+        ])
         .arg("--output")
         .arg(&archive_path)
         .arg(&pin.url)
@@ -249,9 +257,14 @@ fn prepare_source(admitted: &SourcePreparation) -> io::Result<()> {
     } else {
         None
     };
-    let archive_path = fetched_archive.as_ref().or(admitted.archive_path.as_ref()).ok_or_else(|| {
-        io::Error::other(format!("missing required:\n  {SOLSTONE_FFMPEG_SOURCE_ARCHIVE}"))
-    })?;
+    let archive_path = fetched_archive
+        .as_ref()
+        .or(admitted.archive_path.as_ref())
+        .ok_or_else(|| {
+            io::Error::other(format!(
+                "missing required:\n  {SOLSTONE_FFMPEG_SOURCE_ARCHIVE}"
+            ))
+        })?;
     let bytes = fs::read(archive_path)?;
     verify_sha256(&bytes, &admitted.pin.sha256).map_err(io::Error::other)?;
 
@@ -1420,8 +1433,7 @@ fn main() {
                             && receipt.program == planned.program
                             && receipt.args == planned.args
                             && receipt.fingerprint == record.fingerprint
-                            && validate_controlled_component_inventory(&receipt.components)
-                                .is_ok())
+                            && validate_controlled_component_inventory(&receipt.components).is_ok())
                         .then_some(stored)
                     })
                     .flatten()
@@ -1967,7 +1979,11 @@ fn main() {
     );
 
     #[cfg(any(feature = "generate-bindings", windows))]
-    generate_bindings(&include_paths, sysroot.as_deref(), pinned_source_sha256.as_deref());
+    generate_bindings(
+        &include_paths,
+        sysroot.as_deref(),
+        pinned_source_sha256.as_deref(),
+    );
     #[cfg(not(any(feature = "generate-bindings", windows)))]
     install_pregenerated_bindings(pinned_source_sha256.as_deref());
 }

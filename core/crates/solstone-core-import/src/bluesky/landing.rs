@@ -104,6 +104,7 @@ pub(super) fn land(
     record: &Record,
     selection: &Selection,
     epoch: i64,
+    ops: &dyn crate::publish::PublicationOperations,
 ) -> Result<()> {
     let id = identity_key(&record.uri);
     let stream = format!("{PREFIX}{id}");
@@ -297,7 +298,7 @@ pub(super) fn land(
         .map_err(|_| Error::Storage)?;
         super::media::register(root, &dest.path, db, &id, record)?;
     }
-    publish(root, &id, &day, &segment, &stream, &[passage])?;
+    publish_with_operations(root, &id, &day, &segment, &stream, &[passage], ops)?;
     db.execute("INSERT INTO items(id,did,kind,cid,day,segment,epoch,thread) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET cid=excluded.cid,day=excluded.day,segment=excluded.segment,epoch=excluded.epoch,thread=excluded.thread,removed=0",
         params![id,record.did,record.kind.collection(),record.cid,day,segment,epoch,record.value.pointer("/reply/root/uri").and_then(serde_json::Value::as_str)])?;
     Ok(())
@@ -348,13 +349,14 @@ pub fn expire(root: &Path, stream: &str) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn publish(
+pub(super) fn publish_with_operations(
     root: &Path,
     id: &str,
     day: &str,
     segment: &str,
     stream: &str,
     files: &[std::path::PathBuf],
+    ops: &dyn crate::publish::PublicationOperations,
 ) -> Result<()> {
     let segments = [crate::CreatedSegment {
         day: day.to_owned(),
@@ -366,17 +368,20 @@ pub(super) fn publish(
             platform: None,
         },
     }];
-    let publication = crate::publish::publish(crate::publish::PublicationInput {
-        journal: root,
-        import_dir: None,
-        import_id: id,
-        importer: "bluesky",
-        revision: None,
-        segments: &segments,
-        files_created: files,
-        index_only: &[],
-        may_write_record: None,
-    })
+    let publication = crate::publish::publish_with_operations(
+        crate::publish::PublicationInput {
+            journal: root,
+            import_dir: None,
+            import_id: id,
+            importer: "bluesky",
+            revision: None,
+            segments: &segments,
+            files_created: files,
+            index_only: &[],
+            may_write_record: None,
+        },
+        ops,
+    )
     .map_err(|_| Error::Storage)?;
     if publication.status != crate::publish::PublicationStatus::Success {
         return Err(Error::Storage);
