@@ -3,7 +3,7 @@
 
 //! Public managed-process facade over atomic Windows Job enrollment.
 
-use std::io::{self, BufRead, BufReader, Read};
+use std::io::{self, Read};
 use std::path::PathBuf;
 use std::process::{Child, Command, Output};
 use std::sync::{Arc, Mutex};
@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use crate::partition::partition_for;
 
 use super::super::events::{OutputStream, ProcessEvent, ProcessEventSink};
-use super::super::log::DailyLogWriter;
+use super::super::log::{DailyLogWriter, drain_output};
 use super::super::{
     BoxedTerminateFn, CommandLaunchRequest, DRAIN_JOIN_TIMEOUT, DescendantObservationFailure,
     DescendantTerminationOutcome, Disposition, HostedLaunchProvenance, LaunchError,
@@ -158,8 +158,44 @@ impl ManagedProcess {
         writer: Arc<Mutex<DailyLogWriter>>,
         log_path: PathBuf,
         reservation: super::bounded_cleanup::Reservation,
-        mut resources: super::bounded::BoundedHelperResources,
+        resources: super::bounded::BoundedHelperResources,
     ) -> Result<Self, SpawnError> {
+        Self::from_owned_job_with_drain_spawner(
+            cmd,
+            options,
+            owner,
+            name,
+            writer,
+            log_path,
+            reservation,
+            resources,
+            spawn_drain,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn from_owned_job_with_drain_spawner<S>(
+        cmd: Vec<String>,
+        options: SpawnOptions,
+        owner: WindowsJobProcess,
+        name: String,
+        writer: Arc<Mutex<DailyLogWriter>>,
+        log_path: PathBuf,
+        reservation: super::bounded_cleanup::Reservation,
+        mut resources: super::bounded::BoundedHelperResources,
+        mut spawner: S,
+    ) -> Result<Self, SpawnError>
+    where
+        S: FnMut(
+            std::fs::File,
+            OutputStream,
+            Arc<Mutex<DailyLogWriter>>,
+            Option<Arc<dyn ProcessEventSink>>,
+            String,
+            String,
+            u32,
+        ) -> io::Result<JoinHandle<()>>,
+    {
         let instance = owner.identity();
         resources.retain(writer.clone());
         // Install the complete owner before callbacks or fallible worker setup.
@@ -186,7 +222,7 @@ impl ManagedProcess {
             (stdout, OutputStream::Stdout),
             (stderr, OutputStream::Stderr),
         ] {
-            match spawn_drain(
+            match spawner(
                 reader,
                 stream,
                 process.log_writer.clone(),
@@ -476,46 +512,7 @@ where
 {
     thread::Builder::new()
         .name("managed-output".into())
-        .spawn(move || {
-            let mut reader = BufReader::new(reader);
-            let mut line = String::new();
-            loop {
-                line.clear();
-                match reader.read_line(&mut line) {
-                    Ok(0) | Err(_) => break,
-                    Ok(_) => {
-                        let clean = line.trim_end_matches('\n').to_owned();
-                        let formatted = format_log_line(&name, stream, &clean);
-                        if let Ok(mut writer) = writer.lock() {
-                            writer.write(&formatted);
-                        }
-                        emit(
-                            &sink,
-                            ProcessEvent::Line {
-                                reference: reference.clone(),
-                                name: name.clone(),
-                                pid,
-                                stream,
-                                line: clean,
-                            },
-                        );
-                    }
-                }
-            }
-        })
-}
-
-pub(crate) fn format_log_line(name: &str, stream: OutputStream, line: &str) -> String {
-    let stream = match stream {
-        OutputStream::Stdout => "stdout",
-        OutputStream::Stderr => "stderr",
-    };
-    format!(
-        "{} [{name}:{stream}] {line}\n",
-        // why: milliseconds and the UTC offset let a line be matched against a
-        // paired device's own log, which no local second-resolution stamp can.
-        jiff::ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%.3f%:z")
-    )
+        .spawn(move || drain_output(reader, stream, writer, sink, reference, name, pid))
 }
 
 fn emit(sink: &Option<Arc<dyn ProcessEventSink>>, event: ProcessEvent) {
@@ -996,3 +993,333 @@ pub fn signal_exact_instance(
 }
 
 pub fn apply_parent_death_kill(_command: &mut Command) {}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod tests {
+    use std::fs;
+    use std::io;
+    use std::path::PathBuf;
+    use std::sync::{Arc, Mutex};
+    use std::time::Instant;
+
+    use super::*;
+    use crate::operational_log_parse::parse_health_log_row;
+    use crate::process::{
+        InstanceVerdict, ProcessInstanceSource, SystemProcessInstanceSource,
+        observe_windows_launch_cleanup,
+    };
+
+    #[derive(Default)]
+    struct Collector(Mutex<Vec<ProcessEvent>>);
+
+    impl ProcessEventSink for Collector {
+        fn emit(&self, event: ProcessEvent) {
+            self.0.lock().expect("collector lock").push(event);
+        }
+    }
+
+    fn fixture_binary() -> PathBuf {
+        let current = std::env::current_exe().expect("test executable path");
+        current
+            .parent()
+            .and_then(|directory| directory.parent())
+            .map(|directory| directory.join("solstone-system-test-child.exe"))
+            .filter(|candidate| candidate.is_file())
+            .expect("solstone-system-test-child.exe must be prebuilt beside test artifacts")
+    }
+
+    fn has_anchored_millis_and_offset(raw: &str) -> bool {
+        let bytes = raw.as_bytes();
+        let digits = |range: std::ops::Range<usize>| {
+            bytes
+                .get(range)
+                .is_some_and(|slice| slice.iter().all(u8::is_ascii_digit))
+        };
+        bytes.len() >= 30
+            && digits(0..4)
+            && bytes[4] == b'-'
+            && digits(5..7)
+            && bytes[7] == b'-'
+            && digits(8..10)
+            && bytes[10] == b'T'
+            && digits(11..13)
+            && bytes[13] == b':'
+            && digits(14..16)
+            && bytes[16] == b':'
+            && digits(17..19)
+            && bytes[19] == b'.'
+            && digits(20..23)
+            && matches!(bytes[23], b'+' | b'-')
+            && digits(24..26)
+            && bytes[26] == b':'
+            && digits(27..29)
+            && bytes[29] == b' '
+    }
+
+    #[test]
+    fn managed_process_drains_both_streams_to_log_and_sink() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let collector = Arc::new(Collector::default());
+        let mut process = ManagedProcess::spawn(
+            vec![
+                fixture_binary().to_string_lossy().into_owned(),
+                "lines".to_owned(),
+            ],
+            SpawnOptions {
+                journal_root: root.path().to_path_buf(),
+                reference: "win-managed-drain".to_owned(),
+                day: Some("20260807".to_owned()),
+                sink: Some(collector.clone()),
+                environment: Default::default(),
+            },
+        )
+        .expect("spawn Windows lines fixture");
+
+        let name = process.name().to_owned();
+        let log_path = process.log_path();
+        assert_eq!(process.wait().expect("fixture exits"), 0);
+        let cleanup_deadline = Instant::now() + DRAIN_JOIN_TIMEOUT;
+        while !process.cleanup_until(cleanup_deadline) {
+            assert!(
+                Instant::now() < cleanup_deadline,
+                "Windows Job did not become quiescent for cleanup within DRAIN_JOIN_TIMEOUT"
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        drop(process);
+
+        let events = collector.0.lock().expect("collector");
+        assert_eq!(
+            events
+                .iter()
+                .filter(|event| matches!(event, ProcessEvent::Spawned { .. }))
+                .count(),
+            1,
+            "expected exactly one Spawned event: {events:?}"
+        );
+        assert_eq!(
+            events
+                .iter()
+                .filter(|event| matches!(
+                    event,
+                    ProcessEvent::Line {
+                        stream: OutputStream::Stdout,
+                        line,
+                        ..
+                    } if line == "stdout-line"
+                ))
+                .count(),
+            1,
+            "expected stdout line event: {events:?}"
+        );
+        assert_eq!(
+            events
+                .iter()
+                .filter(|event| matches!(
+                    event,
+                    ProcessEvent::Line {
+                        stream: OutputStream::Stderr,
+                        line,
+                        ..
+                    } if line == "stderr-line"
+                ))
+                .count(),
+            1,
+            "expected stderr line event: {events:?}"
+        );
+        assert_eq!(
+            events
+                .iter()
+                .filter(|event| matches!(
+                    event,
+                    ProcessEvent::Exited {
+                        exit_code: Some(0),
+                        ..
+                    }
+                ))
+                .count(),
+            1,
+            "expected exactly one Exited(0) event: {events:?}"
+        );
+        assert!(
+            matches!(events.last(), Some(ProcessEvent::Exited { .. })),
+            "Exited must be emitted after drains finish: {events:?}"
+        );
+
+        let content = fs::read_to_string(&log_path).expect("read operational log");
+        let mut lines = content.lines();
+        let header = lines.next().expect("oplog header line");
+        assert!(
+            header.starts_with("{\"_solstone_oplog_v\":"),
+            "expected oplog header first, got {header:?}"
+        );
+        let parsed: Vec<_> = lines
+            .map(|line| {
+                let row = parse_health_log_row(line).expect("parser reads Windows log row");
+                assert!(
+                    has_anchored_millis_and_offset(&row.raw),
+                    "missing anchored millis+offset stamp: {}",
+                    row.raw
+                );
+                row
+            })
+            .collect();
+        assert_eq!(
+            parsed.len(),
+            2,
+            "expected stdout and stderr rows: {parsed:?}"
+        );
+        assert!(
+            parsed.iter().any(|row| row.service == name
+                && row.stream == "stdout"
+                && row.message == "stdout-line"),
+            "stdout log row missing: {parsed:?}"
+        );
+        assert!(
+            parsed.iter().any(|row| row.service == name
+                && row.stream == "stderr"
+                && row.message == "stderr-line"),
+            "stderr log row missing: {parsed:?}"
+        );
+    }
+
+    #[test]
+    fn drain_spawn_failure_runs_retained_cleanup_without_emitting_spawned() {
+        for (label, fail_on_stream) in [
+            ("stdout-drain-spawn-failure", OutputStream::Stdout),
+            ("stderr-drain-spawn-failure", OutputStream::Stderr),
+        ] {
+            assert!(
+                matches!(
+                    observe_windows_launch_cleanup(),
+                    super::super::bounded_cleanup::HelperAdmissionStatus::Ready
+                ),
+                "{label}: precondition expects no pending Windows launch cleanup"
+            );
+
+            let root = tempfile::tempdir().expect("tempdir");
+            let collector = Arc::new(Collector::default());
+            let cmd = vec![
+                fixture_binary().to_string_lossy().into_owned(),
+                "sleep".to_owned(),
+            ];
+            let options = SpawnOptions {
+                journal_root: root.path().to_path_buf(),
+                reference: label.to_owned(),
+                day: Some("20260807".to_owned()),
+                sink: Some(collector.clone()),
+                environment: Default::default(),
+            };
+            let (name, writer, log_path) =
+                prepare_managed_log(&cmd, &options).expect("prepare managed log");
+            let writer_weak = Arc::downgrade(&writer);
+
+            let sentinel = Arc::new(());
+            let sentinel_weak = Arc::downgrade(&sentinel);
+            let mut resources = super::super::bounded::BoundedHelperResources::new();
+            resources.retain(sentinel);
+
+            let reservation = super::super::bounded_cleanup::Reservation::track_until(
+                Instant::now() + JOB_HARD_STOP_TIMEOUT,
+            )
+            .expect("track reservation");
+            let owner = launch_windows_job_process(&cmd, &options.environment)
+                .expect("launch Windows sleep fixture");
+            let instance = owner.identity();
+            assert!(
+                matches!(
+                    SystemProcessInstanceSource.observe(&instance),
+                    InstanceVerdict::SameLive { .. }
+                ),
+                "{label}: precondition expects live sleep child"
+            );
+
+            let injected_detail = format!("injected {label}");
+            let mut spawned_streams = Vec::new();
+            let result = ManagedProcess::from_owned_job_with_drain_spawner(
+                cmd,
+                options,
+                owner,
+                name,
+                writer,
+                log_path,
+                reservation,
+                resources,
+                |reader, stream, writer, sink, reference, name, pid| {
+                    if stream == fail_on_stream {
+                        Err(io::Error::other(injected_detail.clone()))
+                    } else {
+                        spawned_streams.push(stream);
+                        spawn_drain(reader, stream, writer, sink, reference, name, pid)
+                    }
+                },
+            );
+
+            let error = match result {
+                Ok(mut unexpected) => {
+                    let _ = unexpected.terminate(DRAIN_JOIN_TIMEOUT);
+                    unexpected.cleanup();
+                    panic!("{label}: drain spawn failure must fail launch");
+                }
+                Err(error) => error,
+            };
+
+            match error {
+                SpawnError::Spawn(io_err) => {
+                    let failure = io_err
+                        .get_ref()
+                        .and_then(|inner| {
+                            inner.downcast_ref::<super::super::bounded_cleanup::BoundedHelperFailure>()
+                        })
+                        .expect("wrapped BoundedHelperFailure");
+                    assert!(
+                        failure.cleanup().is_none(),
+                        "{label}: retained cleanup must settle synchronously: {failure:?}"
+                    );
+                    assert!(
+                        matches!(
+                            failure.cause(),
+                            super::super::bounded::BoundedHelperError::LaunchFinalizationFailed {
+                                detail,
+                                process_id,
+                            } if detail == &injected_detail && *process_id == Some(instance.pid)
+                        ),
+                        "{label}: unexpected failure cause: {:?}",
+                        failure.cause()
+                    );
+                }
+                other => panic!("{label}: expected SpawnError::Spawn, got {other:?}"),
+            }
+
+            let expected_spawned = match fail_on_stream {
+                OutputStream::Stdout => Vec::new(),
+                OutputStream::Stderr => vec![OutputStream::Stdout],
+            };
+            assert_eq!(spawned_streams, expected_spawned);
+            assert!(
+                collector.0.lock().expect("collector").is_empty(),
+                "{label}: failed launch must emit neither Spawned nor Exited"
+            );
+            assert_eq!(
+                SystemProcessInstanceSource.observe(&instance),
+                InstanceVerdict::NotSameOrExited,
+                "{label}: child Job must be hard-stopped before failure returns"
+            );
+            assert!(
+                matches!(
+                    observe_windows_launch_cleanup(),
+                    super::super::bounded_cleanup::HelperAdmissionStatus::Ready
+                ),
+                "{label}: nonblocking cleanup admission must be Ready immediately on return"
+            );
+            assert!(
+                sentinel_weak.upgrade().is_none(),
+                "{label}: caller-retained resource must be released once cleanup settles"
+            );
+            assert!(
+                writer_weak.upgrade().is_none(),
+                "{label}: log writer (including any started stdout drain clone) must be released"
+            );
+        }
+    }
+}

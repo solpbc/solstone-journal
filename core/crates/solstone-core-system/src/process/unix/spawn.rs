@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 #[cfg(debug_assertions)]
 use std::ffi::OsStr;
 use std::ffi::OsString;
-use std::io::{self, BufRead, BufReader, Read};
+use std::io::{self, Read};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
@@ -20,7 +20,7 @@ use crate::lifecycle::{
 use crate::partition::partition_for;
 
 use super::super::events::{OutputStream, ProcessEvent, ProcessEventSink};
-use super::super::log::DailyLogWriter;
+use super::super::log::{DailyLogWriter, drain_output};
 use super::super::{
     DRAIN_JOIN_TIMEOUT, InspectResult, LaunchedProcessIdentity, ProcessInstance,
     ProcessInstanceSource, ProcessTreeSnapshot, SERVICE_SHUTDOWN_TIMEOUT, SignalKind, SpawnError,
@@ -678,46 +678,7 @@ fn spawn_drain<R>(
 where
     R: Read + Send + 'static,
 {
-    thread::spawn(move || {
-        let mut reader = BufReader::new(reader);
-        let mut line = String::new();
-        loop {
-            line.clear();
-            match reader.read_line(&mut line) {
-                Ok(0) | Err(_) => break,
-                Ok(_) => {
-                    let clean = line.trim_end_matches('\n').to_owned();
-                    let formatted = format_log_line(&name, stream, &clean);
-                    if let Ok(mut writer) = writer.lock() {
-                        writer.write(&formatted);
-                    }
-                    emit(
-                        &sink,
-                        ProcessEvent::Line {
-                            reference: reference.clone(),
-                            name: name.clone(),
-                            pid,
-                            stream,
-                            line: clean,
-                        },
-                    );
-                }
-            }
-        }
-    })
-}
-
-pub(crate) fn format_log_line(name: &str, stream: OutputStream, line: &str) -> String {
-    let stream = match stream {
-        OutputStream::Stdout => "stdout",
-        OutputStream::Stderr => "stderr",
-    };
-    format!(
-        "{} [{name}:{stream}] {line}\n",
-        // why: milliseconds and the UTC offset let a line be matched against a
-        // paired device's own log, which no local second-resolution stamp can.
-        jiff::ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%.3f%:z")
-    )
+    thread::spawn(move || drain_output(reader, stream, writer, sink, reference, name, pid))
 }
 
 fn emit(sink: &Option<Arc<dyn ProcessEventSink>>, event: ProcessEvent) {
