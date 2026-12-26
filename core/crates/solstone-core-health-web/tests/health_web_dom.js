@@ -2718,7 +2718,7 @@ function addTechnicalDetails(doc) {
 
 test('the technical parts of the page are inside one closed fold', () => {
   const markup = fs.readFileSync(path.join(crateDir, 'assets/workspace.html'), 'utf8');
-  const [before, fold] = markup.split('<details class="technical-details" id="technicalDetails">');
+  const [before, fold] = markup.split('<details class="technical-details" id="technicalDetails" data-place="technical">');
   assert.ok(fold, 'the fold is there, and closed');
   for (const id of ['localPrograms', 'systemVitals', 'serviceLogs', 'healthSystemDetails']) {
     assert.ok(fold.includes(`id="${id}"`) && !before.includes(`id="${id}"`), id);
@@ -6087,6 +6087,8 @@ test('coming back, technical details the owner had closed stay closed, whatever 
     const open = async (options) => {
       const page = await openHealth({}, { hash, arrival: 'push', ...options });
       await page.advance(1000);
+      // The shell says where the version is: in its usual place.
+      page.el('#healthVersionNotice').dataset.placed = 'true';
       page.doc.dispatchEvent({ type: 'health:version-placed' });
       return page;
     };
