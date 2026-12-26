@@ -1782,7 +1782,7 @@ journal.window.speakers.copy.exit.not.person = non una persona
 
 journal.window.speakers.copy.filter.by.prefix = filtrando per:
 
-journal.window.speakers.copy.filter.no.segments.today = nessun segmento attribuito a questo parlante oggi
+journal.window.speakers.copy.filter.no.segments.today = nessun segmento per questo parlante in questo giorno
 
 journal.window.speakers.copy.grid.activity.one = segmento, niente da rivedere
 
@@ -2654,7 +2654,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = non
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ancora nessun segmento di parlante trovato per questo giorno
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = nessun parlante scoperto oggi
+journal.window.speakers.window.explanation.no.speakers.discovered.today = nessun parlante trovato in questo giorno
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = non è ancora stata avviata nessuna ricerca di voci senza nome.
 

@@ -500,7 +500,7 @@ journal.window.speakers.copy.exit.off.list = keluarkan suara ini dari daftar
 
 journal.window.speakers.copy.filter.by.prefix = memfilter berdasarkan:
 
-journal.window.speakers.copy.filter.no.segments.today = tidak ada segmen yang diatribusikan ke pembicara ini hari ini
+journal.window.speakers.copy.filter.no.segments.today = tidak ada segmen untuk pembicara ini pada tanggal ini
 
 journal.window.speakers.copy.grid.activity.one = segmen, tidak ada yang perlu ditinjau
 
@@ -1350,7 +1350,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = tid
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = belum ada segmen pembicara yang ditemukan untuk tanggal ini
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = tidak ada pembicara yang ditemukan hari ini
+journal.window.speakers.window.explanation.no.speakers.discovered.today = tidak ada pembicara yang ditemukan pada tanggal ini
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = belum ada yang mencari suara tanpa nama.
 

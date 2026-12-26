@@ -502,7 +502,7 @@ journal.window.speakers.copy.exit.off.list = この声をリストから外す
 
 journal.window.speakers.copy.filter.by.prefix = 絞り込み:
 
-journal.window.speakers.copy.filter.no.segments.today = この日にこの話者へ割り当てられた区間はありません
+journal.window.speakers.copy.filter.no.segments.today = この日にこの話者の区間はありません
 
 journal.window.speakers.copy.grid.activity.one = 個の区間（確認対象なし）
 
@@ -1352,7 +1352,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = 待
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = この日の話者の区間はまだ見つかっていません
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = 今日は話者が検出されませんでした
+journal.window.speakers.window.explanation.no.speakers.discovered.today = この日は話者が見つかりませんでした
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = 名前のない声はまだ探していません。
 

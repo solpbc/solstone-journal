@@ -501,7 +501,7 @@ journal.window.speakers.copy.exit.off.list = 이 목소리를 목록에서 빼�
 
 journal.window.speakers.copy.filter.by.prefix = 필터 기준:
 
-journal.window.speakers.copy.filter.no.segments.today = 오늘 이 화자로 지정된 구간이 없습니다
+journal.window.speakers.copy.filter.no.segments.today = 이날 이 화자의 구간이 없습니다
 
 journal.window.speakers.copy.grid.activity.one = 개 구간, 검토할 것 없음
 
@@ -1351,7 +1351,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = 대
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = 이날의 화자 구간을 아직 찾지 못했습니다
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = 오늘 찾은 화자가 없습니다
+journal.window.speakers.window.explanation.no.speakers.discovered.today = 이날 찾은 화자가 없습니다
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = 아직 이름 없는 목소리를 찾아본 적이 없습니다.
 

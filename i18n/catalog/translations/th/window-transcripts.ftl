@@ -1962,7 +1962,7 @@ journal.window.speakers.copy.exit.not.person = ไม่ใช่บุคคล
 
 journal.window.speakers.copy.filter.by.prefix = กำลังกรองตาม:
 
-journal.window.speakers.copy.filter.no.segments.today = วันนี้ไม่มีช่วงที่ระบุว่าเป็นของผู้พูดคนนี้
+journal.window.speakers.copy.filter.no.segments.today = ไม่มีช่วงสำหรับผู้พูดคนนี้ในวันนั้น
 
 journal.window.speakers.copy.grid.activity.one = ช่วง ไม่มีรายการที่ต้องตรวจทาน
 
@@ -2712,7 +2712,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = ไ
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ยังไม่พบช่วงที่มีผู้พูดสำหรับวันนี้
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = วันนี้ไม่พบผู้พูด
+journal.window.speakers.window.explanation.no.speakers.discovered.today = ไม่พบผู้พูดในวันนั้น
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = ยังไม่มีการค้นหาเสียงที่ยังไม่มีชื่อ
 

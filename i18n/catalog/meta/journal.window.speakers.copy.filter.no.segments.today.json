@@ -1,12 +1,12 @@
 {
-  "description": "Filter no segments today in the journal's speakers.copy view.",
-  "context": "Journal window, speakers.copy view. Filter no segments today.",
+  "description": "Empty-state heading in the journal's speakers view when a speaker filter has no segments on the open day.",
+  "context": "Journal window, speakers view. Empty-state heading shown in renderSegmentList when a speaker filter is active and that speaker has no segments on the selected day (today or any past day). Keep day-neutral wording that works for both today and a past calendar day.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "873e930f5067211c07a0391b0dc41e048201dc2232a644fb5cb348c9bda0596c",
+  "source_revision": "f9a839ee964b9035497ad6dd8c407e7a7a5fc0402202a0a1922a23d837e52a34",
   "max_length": 74,
   "risk": "routine",
   "auto_merge": true,

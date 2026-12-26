@@ -2363,7 +2363,7 @@ journal.window.speakers.copy.exit.not.person = ce n’est pas une personne
 
 journal.window.speakers.copy.filter.by.prefix = filtre :
 
-journal.window.speakers.copy.filter.no.segments.today = aucun segment attribué à cette personne aujourd’hui
+journal.window.speakers.copy.filter.no.segments.today = aucun segment pour cette personne à cette date
 
 journal.window.speakers.copy.grid.activity.one = segment, rien à vérifier
 
@@ -3283,7 +3283,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = auc
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = pas encore de segment avec des voix pour ce jour
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = aucune nouvelle personne détectée aujourd’hui
+journal.window.speakers.window.explanation.no.speakers.discovered.today = aucun intervenant trouvé à cette date
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = aucune recherche de voix sans nom n’a encore été lancée.
 

@@ -1968,7 +1968,7 @@ journal.window.speakers.copy.exit.not.person = လူတစ်ဦး မဟု�
 
 journal.window.speakers.copy.filter.by.prefix = စစ်ထုတ်နေသည်:
 
-journal.window.speakers.copy.filter.no.segments.today = ယနေ့ ဤပြောသူကို သတ်မှတ်ထားသည့် အပိုင်း မရှိပါ
+journal.window.speakers.copy.filter.no.segments.today = ဤရက်တွင် ဤပြောသူအတွက် အပိုင်း မရှိပါ
 
 journal.window.speakers.copy.grid.activity.one = အပိုင်း၊ ပြန်စစ်ရန် မရှိပါ
 
@@ -2718,7 +2718,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = စ
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ဤရက်အတွက် ပြောသူပါသည့် အပိုင်း မတွေ့သေးပါ
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = ယနေ့ ပြောသူအသစ် မတွေ့ပါ
+journal.window.speakers.window.explanation.no.speakers.discovered.today = ဤရက်တွင် ပြောသူ မတွေ့ပါ
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = အမည်မတပ်ရသေးသည့် အသံများ မရှာရသေးပါ။
 

@@ -1962,7 +1962,7 @@ journal.window.speakers.copy.exit.not.person = 非人声
 
 journal.window.speakers.copy.filter.by.prefix = 过滤条件：
 
-journal.window.speakers.copy.filter.no.segments.today = 今天没有归属到这位说话人的段
+journal.window.speakers.copy.filter.no.segments.today = 这一天没有这位说话人的段
 
 journal.window.speakers.copy.grid.activity.one = 段，无需检查
 
@@ -2712,7 +2712,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = 没
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = 这一天还没有找到说话人段
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = 今天没有发现说话人
+journal.window.speakers.window.explanation.no.speakers.discovered.today = 这一天没有找到说话人
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = 还没有查找过未命名的声音。
 

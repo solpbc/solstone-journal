@@ -2172,7 +2172,7 @@ journal.window.speakers.copy.exit.not.person = వ్యక్తి కాద�
 
 journal.window.speakers.copy.filter.by.prefix = ఫిల్టర్:
 
-journal.window.speakers.copy.filter.no.segments.today = ఈ రోజు ఈ మాట్లాడిన వారికి ఆపాదించిన సెగ్మెంట్‌లు లేవు
+journal.window.speakers.copy.filter.no.segments.today = ఈ తేదీన ఈ మాట్లాడిన వారికి సెగ్మెంట్‌లు లేవు
 
 journal.window.speakers.copy.grid.activity.one = సెగ్మెంట్, సమీక్షించడానికి ఏమీ లేదు
 
@@ -2999,7 +2999,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = ప
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ఈ రోజు మాట్లాడిన వారి సెగ్మెంట్‌లు ఇంకా కనబడలేదు
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = ఈ రోజు మాట్లాడిన వారు ఎవరూ కనుగొనబడలేదు
+journal.window.speakers.window.explanation.no.speakers.discovered.today = ఈ తేదీన మాట్లాడిన వారు ఎవరూ కనబడలేదు
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = పేరు లేని గొంతుల కోసం ఇంకా ఏదీ వెతకలేదు.
 

@@ -1,12 +1,12 @@
 {
-  "description": "Window explanation in the journal's speakers view.",
-  "context": "Journal window, speakers view. Window explanation.",
+  "description": "Empty-state heading in the journal's speakers view when the open day has no segments.",
+  "context": "Journal window, speakers view. Empty-state heading shown in renderSegmentList when the selected day (today or any past day) has no segments and no speaker filter is active. Sits above journal.window.speakers.window.explanation.no.speaker.segments.found.for.this. Keep day-neutral wording that works for both today and a past calendar day.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "3f03a407093b6cf9f1f150ffd7ddd40fc3919a28accb834b7e310e8325f2f218",
+  "source_revision": "66a03ebc2e4f997aa342fce291f07e58a73d90096066e0d473e499a742f3771c",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

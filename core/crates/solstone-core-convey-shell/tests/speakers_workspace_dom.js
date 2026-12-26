@@ -1015,6 +1015,80 @@ async function selectLandingCases(manifestDir) {
   });
 }
 
+// Empty-state headings in renderSegmentList render the day-neutral keys for
+// both today and a past calendar day, with and without a speaker filter.
+function emptySegmentHeadingsHoldForPastAndCurrentDays(workspace, manifestDir) {
+  const copy = readCopyTable(path.join(manifestDir, 'assets/speakers/copy.json'));
+  const today = (() => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  })();
+  const pastDay = '20260401';
+  const expectedNoSpeakers = (() => {
+    const probe = {};
+    journalContext(probe);
+    return probe.window.JournalI18n.render('journal.window.speakers.window.explanation.no.speakers.discovered.today');
+  })();
+  const expectedNoSegmentsDesc = (() => {
+    const probe = {};
+    journalContext(probe);
+    return probe.window.JournalI18n.render('journal.window.speakers.window.explanation.no.speaker.segments.found.for.this');
+  })();
+
+  for (const [label, dayKey] of [['past day', pastDay], ['today', today]]) {
+    for (const [filterLabel, filterValue] of [['unfiltered', null], ['filtered', 'speaker-1']]) {
+      let captured = null;
+      const header = { textContent: '' };
+      const detailPanel = { hidden: false };
+      const segmentList = { innerHTML: '' };
+      const ctx = {
+        segments: [],
+        currentDay: dayKey,
+        speakerFilter: filterValue,
+        SPK_COPY: copy,
+        detailPanel,
+        segmentList,
+        document: { querySelector: (sel) => (sel === '.spk-segments-header' ? header : null) },
+        segmentHeaderLabel: () => `segments (${dayKey})`,
+        window: {
+          ConveyIcons: { svg: (name) => `<svg data-icon="${name}"></svg>` },
+          SurfaceState: {
+            empty(opts) {
+              captured = opts;
+              return `<div class="surface-state--empty">${opts.heading}</div>`;
+            },
+          },
+        },
+      };
+      journalContext(ctx);
+      vm.runInContext(functionSource(workspace, 'renderSegmentList'), ctx);
+      vm.runInContext('renderSegmentList()', ctx);
+      check(detailPanel.hidden === true, `${label} (${filterLabel}): empty list hides detail panel`);
+      check(captured !== null, `${label} (${filterLabel}): renders empty state`);
+      if (filterValue) {
+        check(
+          captured.heading === copy.SPK_FILTER_NO_SEGMENTS_TODAY,
+          `${label} (${filterLabel}): filtered empty heading uses SPK_FILTER_NO_SEGMENTS_TODAY`,
+        );
+        check(captured.desc === '', `${label} (${filterLabel}): filtered empty state omits unfiltered description`);
+      } else {
+        check(
+          captured.heading === expectedNoSpeakers,
+          `${label} (${filterLabel}): unfiltered empty heading uses no.speakers.discovered.today`,
+        );
+        check(
+          captured.desc === expectedNoSegmentsDesc,
+          `${label} (${filterLabel}): unfiltered empty state keeps its day description`,
+        );
+      }
+      check(header.textContent === `segments (${dayKey})`, `${label} (${filterLabel}): updates segment list header`);
+    }
+  }
+}
+
 async function main() {
   const manifestDir = process.argv[2];
   if (!manifestDir) throw new Error('manifest directory required');
@@ -1050,6 +1124,7 @@ async function main() {
   await voiceStreamsReadAsLabels(workspace);
   await ownerVoiceAndPropagationBehaviors(workspace, manifestDir);
   await aListRefreshKeepsTheOpenRecordingsPanel(workspace);
+  emptySegmentHeadingsHoldForPastAndCurrentDays(workspace, manifestDir);
   linesToReviewOpenAtOnce(workspace);
   dayDiscoveryPlaysOneQuoteAtATime(workspace);
   onlyNamedLinesCountAsNamed(workspace);

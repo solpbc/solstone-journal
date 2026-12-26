@@ -2209,7 +2209,7 @@ journal.window.speakers.copy.exit.not.person = व्यक्ति नही�
 
 journal.window.speakers.copy.filter.by.prefix = इसके आधार पर फ़िल्टर:
 
-journal.window.speakers.copy.filter.no.segments.today = आज इस वक्ता से कोई खंड नहीं जुड़ा
+journal.window.speakers.copy.filter.no.segments.today = इस दिन इस वक्ता के लिए कोई खंड नहीं
 
 journal.window.speakers.copy.grid.activity.one = खंड, समीक्षा के लिए कुछ नहीं
 
@@ -3066,7 +3066,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = क
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = इस दिन के लिए वक्ताओं वाले खंड अभी नहीं मिले
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = आज कोई वक्ता नहीं मिला
+journal.window.speakers.window.explanation.no.speakers.discovered.today = इस दिन कोई वक्ता नहीं मिला
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = बिना नाम वाली आवाज़ों की खोज अभी नहीं हुई है।
 

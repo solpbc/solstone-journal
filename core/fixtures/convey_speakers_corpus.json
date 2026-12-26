@@ -38,7 +38,7 @@
           "SPK_EXIT_NOT_NOW": "not now",
           "SPK_EXIT_NOT_PERSON": "not a person",
           "SPK_FILTER_BY_PREFIX": "filtering by:",
-          "SPK_FILTER_NO_SEGMENTS_TODAY": "no segments attributed to this speaker today",
+          "SPK_FILTER_NO_SEGMENTS_TODAY": "no segments for this speaker on this day",
           "SPK_GRID_ACTIVITY_ONE": "segment, all named",
           "SPK_GRID_ACTIVITY_OTHER": "segments, all named",
           "SPK_GRID_BODY": "days with segments still needing names",

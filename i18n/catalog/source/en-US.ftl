@@ -13969,7 +13969,7 @@ journal.window.speakers.copy.exit.not.person = not a person
 
 journal.window.speakers.copy.filter.by.prefix = filtering by:
 
-journal.window.speakers.copy.filter.no.segments.today = no segments attributed to this speaker today
+journal.window.speakers.copy.filter.no.segments.today = no segments for this speaker on this day
 
 journal.window.speakers.copy.grid.activity.one = segment, nothing to review
 
@@ -14805,7 +14805,7 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = no 
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = no speaker segments found for this day yet
 
-journal.window.speakers.window.explanation.no.speakers.discovered.today = no speakers discovered today
+journal.window.speakers.window.explanation.no.speakers.discovered.today = no speakers found on this day
 
 journal.window.speakers.window.explanation.nothing.has.looked.for.new.voices = nothing has looked for unnamed voices yet.
 
