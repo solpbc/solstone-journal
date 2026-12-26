@@ -1869,9 +1869,9 @@ journal.window.entities.trust.merge.cancel = 別々のままにする
 
 journal.window.entities.trust.merge.confirm = { $source_name }を{ $target_name }に統合しますか？ 統合は元に戻せません。
 
-journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }"を"{ $target_name }"に統合しますか？ この操作は元に戻せず、名前は"{ $target_name }"が残ります。メモ、分野の関連付け、声のサンプル、写真は"{ $target_name }"の下にまとまり、"{ $source_name }"は別名として残ります。
+journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }"を"{ $target_name }"に統合しますか？ この操作は元に戻せず、名前は"{ $target_name }"が残ります。メモ、分野の関連付け、声のサンプル、写真は"{ $target_name }"にまとまり、"{ $source_name }"は別名として残ります。
 
-journal.window.entities.trust.merge.preview.also.joins = メモ、分野の関連付け、声のサンプル、写真は"{ $target_name }"の下にまとまり、"{ $source_name }"は別名として残ります。
+journal.window.entities.trust.merge.preview.also.joins = メモ、分野の関連付け、声のサンプル、写真は"{ $target_name }"にまとまり、"{ $source_name }"は別名として残ります。
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
    *[other] { $voice_total_quantity ->
@@ -2408,7 +2408,7 @@ journal.window.network.heading.your.devices.couldn.t.be.loaded = デバイスを
 
 journal.window.network.home.candidates.error = ジャーナルのアドレスを確認できませんでした
 
-journal.window.network.identity.header.label = これはジャーナルです
+journal.window.network.identity.header.label = これが自分のジャーナルです
 
 journal.window.network.identity.id.copy.fail.toast = ジャーナルIDをコピーできませんでした
 
@@ -2814,18 +2814,18 @@ journal.window.stored.body.summary.activities.refreshed = { $quantity ->
    *[other] ワークアウト、睡眠、マインドフルネスセッション{ $count }件は、このインポートで時刻または種類が変わり、新しい内容を表示しています。
 }
 
-journal.window.stored.body.summary.activities.refused = 一部のワークアウト、睡眠、マインドフルネスセッションは{ $facets }の下に表示できませんでした。次のインポートでもう一度試します。
+journal.window.stored.body.summary.activities.refused = 一部のワークアウト、睡眠、マインドフルネスセッションは{ $facets }には表示できませんでした。次のインポートでもう一度試します。
 
 journal.window.stored.body.summary.activities.shown = { $quantity ->
    *[other] ワークアウト、睡眠、マインドフルネスセッション{ $count }件がそれぞれの日に表示されるようになりました。
 }
 
-journal.window.stored.body.summary.counts.base = { $written }を書き込みました。変更なし: { $unchanged }件、読み取れずそのまま: { $unreadable }件。
+journal.window.stored.body.summary.counts.base = { $written }に書き込みました。変更なし: { $unchanged }件、読み取れずそのまま: { $unreadable }件。
 
-journal.window.stored.body.summary.counts.stayed = { $written }を書き込みました。変更なし: { $unchanged }件、削除のまま: { $stayed_deleted }件、読み取れずそのまま: { $unreadable }件。
+journal.window.stored.body.summary.counts.stayed = { $written }に書き込みました。変更なし: { $unchanged }件、削除のまま: { $stayed_deleted }件、読み取れずそのまま: { $unreadable }件。
 
 journal.window.stored.body.summary.deferred = { $quantity ->
-   *[other] { $source }が項目{ $count }件を日付をまたいで移動しましたが、ジャーナルは最初に保存した時刻を残しています。
+   *[other] { $source }が項目{ $count }件を日付をまたぐ時刻に移動しましたが、ジャーナルは最初に保存した時刻を残しています。
 }
 
 journal.window.stored.body.summary.earlier.waiting = { $quantity ->
@@ -2833,12 +2833,12 @@ journal.window.stored.body.summary.earlier.waiting = { $quantity ->
 }
 
 journal.window.stored.body.summary.entries.stayed.deleted = { $quantity ->
-   *[other] 項目{ $count }件は、それが属するジャーナルの部分を削除済みのため追加されませんでした。
+   *[other] 項目{ $count }件は、それが属するジャーナルの部分を所有者が削除したため、追加されませんでした。
 }
 
 journal.window.stored.body.summary.facet.chosen = 新しい項目は分野{ $facet }に分類されます。
 
-journal.window.stored.body.summary.facet.none = このインポートには分野が選ばれていません。分野のない項目は、ジャーナル全体を読めるエージェントだけが読め、選んだ分野に制限されたエージェントは読めません。
+journal.window.stored.body.summary.facet.none = このインポートには分野が選ばれていません。分野のない項目は、ジャーナル全体を読めるエージェントには読めますが、選んだ分野に制限されたエージェントには読めません。
 
 journal.window.stored.body.summary.facets.another = 別の分野
 
@@ -2858,22 +2858,22 @@ journal.window.stored.body.summary.held.back.reading = { $quantity ->
 
 journal.window.stored.body.summary.hole.converging = - { $endpoint }、{ $place }: その後Ouraで変更されましたが、ジャーナルが新しい時刻への移動を終えていません。この日をもう一度指定してインポートすると完了します
 
-journal.window.stored.body.summary.hole.deferred = - { $endpoint }、{ $place }: Ouraが日付をまたいで移動しましたが、ジャーナルは最初に保存した時刻を残しています
+journal.window.stored.body.summary.hole.deferred = - { $endpoint }、{ $place }: Ouraがこれを日付をまたぐ時刻に移動しましたが、ジャーナルは最初に保存した時刻を残しています
 
 journal.window.stored.body.summary.hole.held.back = - { $endpoint }、{ $place }: まだ追加されていません。読み取れなかったジャーナルの部分にすでに入っている可能性があります。この日をもう一度指定してインポートすると再試行します
 
-journal.window.stored.body.summary.hole.moved.far = - { $endpoint }、{ $place }: Ouraが1日以上ずらして移動しましたが、ジャーナルは最初に保存した場所に残しています
+journal.window.stored.body.summary.hole.moved.far = - { $endpoint }、{ $place }: Ouraがこれを1日以上ずらしましたが、ジャーナルは最初に保存した場所に残しています
 
 journal.window.stored.body.summary.hole.record.refused = - { $endpoint }、{ $place }: その日に表示できませんでした。この日をもう一度指定してインポートすると再試行します
 
 journal.window.stored.body.summary.hole.unreadable = - { $endpoint }、{ $place }: 入るはずのジャーナルの部分を読み取れませんでした。この日をもう一度指定してインポートすると再試行します
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
-   *[other] 項目{ $count }件が非表示にしていたワークアウトにまとまったため、同じく非表示になりました。
+   *[other] 項目{ $count }件は、非表示にしたワークアウトに加わったため、同じく非表示になりました。
 }
 
 journal.window.stored.body.summary.kept.facet = { $quantity ->
-   *[other] ジャーナルの{ $count }か所には以前のインポートの分野がすでに付いているため、このインポートで追加した内容もその分野の下で読めます。
+   *[other] ジャーナルの{ $count }か所には以前のインポートの分野がすでに付いているため、このインポートで追加した内容は、その分野でも読めます。
 }
 
 journal.window.stored.body.summary.kept.unfiled = 以前の一部の項目は分野がないままです。ジャーナル全体を読めるエージェントだけが読めます。
@@ -2902,7 +2902,7 @@ journal.window.stored.body.summary.metric.daily.activity = 1日のアクティ�
 
 journal.window.stored.body.summary.metric.daily.cardiovascular.age = 心血管年齢
 
-journal.window.stored.body.summary.metric.daily.readiness = レディネス
+journal.window.stored.body.summary.metric.daily.readiness = コンディション
 
 journal.window.stored.body.summary.metric.daily.resilience = レジリエンス
 
@@ -2933,7 +2933,7 @@ journal.window.stored.body.summary.moved = { $quantity ->
 }
 
 journal.window.stored.body.summary.moved.far = { $quantity ->
-   *[other] { $source }が項目{ $count }件を1日以上ずらして移動しましたが、ジャーナルは最初に保存した場所に残しています。
+   *[other] { $source }が項目{ $count }件を1日以上ずらしましたが、ジャーナルは最初に保存した場所に残しています。
 }
 
 journal.window.stored.body.summary.oura.days.heartrate = { $from }～{ $to }
@@ -2968,12 +2968,12 @@ journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: 途�
 
 journal.window.stored.body.summary.oura.through.day = Ouraの日付{ $day }
 
-journal.window.stored.body.summary.overlapping.nights = このインポートに含まれるOuraの睡眠記録のうち{ $count }件がほかと重なっています。それぞれOuraから返されたまま残しているため、Ouraが変更後の夜を新しいものとして登録した場合は両方が表示されます。
+journal.window.stored.body.summary.overlapping.nights = このインポートに含まれるOuraの睡眠データのうち{ $count }件がほかと重なっています。それぞれOuraから返されたまま残しているため、Ouraが変更後の睡眠を新しいものとして登録した場合は両方が表示されます。
 
 journal.window.stored.body.summary.placed.zone = 日付と時刻は{ $zone }を使って配置しました。
 
 journal.window.stored.body.summary.refiled = { $quantity ->
-   *[other] ジャーナルの{ $count }か所にはすでに項目が入っており、以前とは別のこの分野に分類されました。
+   *[other] ジャーナルの{ $count }か所にはすでに項目が入っており、それらは以前の分野ではなく、この分野に分類されました。
 }
 
 journal.window.stored.body.summary.replaced = このインポートは完了する前に後のインポートに置き換えられました。
@@ -2994,7 +2994,7 @@ journal.window.stored.body.summary.section.held.back = ## 保留
 
 journal.window.stored.body.summary.section.held.back.intro = まだ追加されていません。読み取れなかったジャーナルの部分にすでに入っている可能性があります。次のインポートでもう一度試します。
 
-journal.window.stored.body.summary.section.not.read = ## 未読
+journal.window.stored.body.summary.section.not.read = ## 読み取っていない項目
 
 journal.window.stored.body.summary.section.not.saved.yet = ## まだ保存されていません
 
@@ -3019,7 +3019,7 @@ journal.window.stored.body.summary.stage.time = ジャーナルが読み取れ�
 journal.window.stored.body.summary.stage.type = ジャーナルが読み取れる種類がありません
 
 journal.window.stored.body.summary.strava.added.and.updated = { $quantity ->
-   *[other] { $added }。前回のインポート以降に変更されたワークアウト{ $updated }件を更新しました。
+   *[other] { $added }し、前回のインポート以降に変更されたワークアウト{ $updated }件を更新しました。
 }
 
 journal.window.stored.body.summary.strava.added.count = { $quantity ->
@@ -3109,21 +3109,21 @@ journal.window.stored.body.summary.strava.names.none.created = 今回は人や�
 journal.window.stored.body.summary.strava.names.promotion.unavailable = 分野を読み取れなかったため、今回は人やものを追加できませんでした。もう一度インポートすると再試行します。
 
 journal.window.stored.body.summary.strava.names.read = { $quantity ->
-   *[other] ワークアウト{ $count }件の文章を、書かれている人と機材について読み取りました。
+   *[other] ワークアウト{ $count }件の文章を読み取り、書かれている人と機材を探しました。
 }
 
 journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
    *[other] 一時停止中またはなくなった分野に分類されているため、ワークアウト{ $count }件の文章は読み取られませんでした。その分野が再びオンになるか、別の分野にインポートで分類されると読み取られます。
 }
 
-journal.window.stored.body.summary.strava.names.store.unavailable = ワークアウトから見つけた内容をジャーナルが開けないか保存できなかったため、今回は一部の人や機材が読み取られないか追加されませんでした。もう一度インポートすると再試行します。
+journal.window.stored.body.summary.strava.names.store.unavailable = ワークアウトから見つけた内容をジャーナルが開けなかったか保存できなかったため、今回は一部の人や機材を読み取りまたは追加できませんでした。もう一度インポートすると再試行します。
 
 journal.window.stored.body.summary.strava.names.waiting.lane = { $quantity ->
    *[other] 今回はワークアウト{ $count }件の文章を読み取りませんでした。これらを読み取れる思考がセットアップされていないため、セットアップしてもう一度インポートすると読み取られます。
 }
 
 journal.window.stored.body.summary.strava.names.waiting.no.condition = { $quantity ->
-   *[other] 今回はワークアウト{ $count }件の文章を読み取りませんでした。ジャーナルは処理の時間帯を待ちますが設定されていないため、設定してもう一度インポートすると読み取られます。
+   *[other] 今回はワークアウト{ $count }件の文章を読み取りませんでした。ジャーナルは処理の時間帯を待ちますが、時間帯が設定されていないため、設定してもう一度インポートすると読み取られます。
 }
 
 journal.window.stored.body.summary.strava.names.waiting.settings = { $quantity ->
@@ -3163,11 +3163,11 @@ journal.window.stored.body.summary.strava.updated.only = { $quantity ->
 }
 
 journal.window.stored.body.summary.took.facet = { $quantity ->
-   *[other] ジャーナルの{ $count }か所に、Ouraがそこに移動した項目の分野が引き継がれたため、その中の内容もその分野の下で読めます。
+   *[other] ジャーナルの{ $count }か所に、Ouraがそこに移動した項目の分野が引き継がれたため、その中の内容もその分野で読めます。
 }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
-   *[other] - { $endpoint }: { $count }件は追加されていません。{ $days }から削除したものに含まれていたか、ジャーナルが判別できません
+   *[other] - { $endpoint }: { $count }件は追加されていません。{ $days }で所有者が削除したものに含まれていたかどうかを、ジャーナルが判別できません
 }
 
 journal.window.stored.body.summary.windows.count = { $quantity ->
@@ -3196,21 +3196,21 @@ journal.window.stored.document.marker.image.description = > [画像の説明: �
 
 journal.window.stored.document.marker.image.description.raster = > [画像の説明: モデル生成、元の画像: { $path }]
 
-journal.window.stored.document.marker.image.description.unavailable.no.raster = > [画像の説明を利用できません: { $reason }（ページ画像を作成できませんでした）]
+journal.window.stored.document.marker.image.description.unavailable.no.raster = > [画像の説明は利用できません: { $reason }（ページ画像を作成できませんでした）]
 
-journal.window.stored.document.marker.image.description.unavailable.raster = > [画像の説明を利用できません: { $reason }（ページ画像は{ $path }に保存）]
+journal.window.stored.document.marker.image.description.unavailable.raster = > [画像の説明は利用できません: { $reason }（ページ画像は{ $path }に保存）]
 
-journal.window.stored.document.marker.image.description.unavailable.stripped = > [画像の説明を利用できません: { $reason }]
+journal.window.stored.document.marker.image.description.unavailable.stripped = > [画像の説明は利用できません: { $reason }]
 
 journal.window.stored.document.marker.model.extracted = > [ページ画像からモデルが抽出: 誤りを含む場合があります]
 
 journal.window.stored.document.marker.model.extracted.raster = > [ページ画像からモデルが抽出: 誤りを含む場合があります、元の画像: { $path }]
 
-journal.window.stored.document.marker.page.text.unavailable.no.raster = > [ページテキストを利用できません: { $reason }（ページ画像を作成できませんでした）]
+journal.window.stored.document.marker.page.text.unavailable.no.raster = > [ページテキストは利用できません: { $reason }（ページ画像を作成できませんでした）]
 
-journal.window.stored.document.marker.page.text.unavailable.raster = > [ページテキストを利用できません: { $reason }（ページ画像は{ $path }に保存）]
+journal.window.stored.document.marker.page.text.unavailable.raster = > [ページテキストは利用できません: { $reason }（ページ画像は{ $path }に保存）]
 
-journal.window.stored.document.marker.page.text.unavailable.stripped = > [ページテキストを利用できません: { $reason }]
+journal.window.stored.document.marker.page.text.unavailable.stripped = > [ページテキストは利用できません: { $reason }]
 
 journal.window.stored.document.page.heading = ## { $page }ページ
 
@@ -3233,7 +3233,7 @@ journal.window.stored.event.all.day.single = **{ $date }**（終日）
 journal.window.stored.event.preview.all.day = 終日
 
 journal.window.stored.event.preview.days = { $quantity ->
-   *[other] { $days }日分
+   *[other] { $days }日間
 }
 
 journal.window.stored.event.repeats = 繰り返し: { $rule }
@@ -3242,7 +3242,7 @@ journal.window.stored.event.rrule.count = { $quantity ->
    *[other] { $base }（{ $count }回）
 }
 
-journal.window.stored.event.rrule.daily = 日ごと
+journal.window.stored.event.rrule.daily = 毎日
 
 journal.window.stored.event.rrule.every.days = { $interval }日ごと
 
@@ -3278,7 +3278,7 @@ journal.window.stored.event.rrule.month.oct = 10月
 
 journal.window.stored.event.rrule.month.sep = 9月
 
-journal.window.stored.event.rrule.monthly = 月ごと
+journal.window.stored.event.rrule.monthly = 毎月
 
 journal.window.stored.event.rrule.nth.fri = { $position ->
     [first] 第1金曜日
@@ -3365,9 +3365,9 @@ journal.window.stored.event.rrule.weekday.tue = 火
 
 journal.window.stored.event.rrule.weekday.wed = 水
 
-journal.window.stored.event.rrule.weekly = 週ごと
+journal.window.stored.event.rrule.weekly = 毎週
 
-journal.window.stored.event.rrule.yearly = 年ごと
+journal.window.stored.event.rrule.yearly = 毎年
 
 journal.window.stored.event.timed.duration = **{ $when }**（{ $minutes }分）
 
@@ -3375,7 +3375,7 @@ journal.window.stored.event.where = 場所: { $location }
 
 journal.window.stored.event.with = 出席者: { $names }
 
-journal.window.stored.evernote.attachment.missing = このエクスポートに添付ファイルがありません。
+journal.window.stored.evernote.attachment.missing = 添付ファイル1個がこのエクスポートに含まれていません。
 
 journal.window.stored.evernote.attachment.oversized = 添付ファイルが25 MBを超えているため、除外しました。
 
@@ -3463,12 +3463,12 @@ journal.window.system.health.backlog.verdict.caught.up = ジャーナルは最�
 
 journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
    *[other] { $pending_quantity ->
-       *[other] { $stuck_days }日分に対応が必要です。ほか{ $pending_days }日分がまだ遅れを取り戻しています。
+       *[other] { $stuck_days }日分に対応が必要です。ほか{ $pending_days }日分の遅れは、まだ取り戻している途中です。
     }
 }
 
 journal.window.system.health.backlog.verdict.pending = { $quantity ->
-   *[other] { $count }日分がまだ遅れを取り戻しています。
+   *[other] { $count }日分の遅れを、まだ取り戻している途中です。
 }
 
 journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
@@ -3497,17 +3497,17 @@ journal.window.system.health.index.catching.up = 検索がジャーナルに追�
 
 journal.window.system.health.index.check.overdue = 検索の毎日の確認が2日以上完了していないため、一部の変更が検索に漏れている可能性があります。
 
-journal.window.system.health.index.classification.stalled = 検索が一部のもっと古い項目の分野分けを停止しており、修復が必要です。
+journal.window.system.health.index.classification.stalled = 検索が一部の古い項目を分野に振り分けるのをやめており、修復が必要です。
 
 journal.window.system.health.index.damage.check = 検索が索引に問題を見つけ、確認しています。
 
-journal.window.system.health.index.failed.deletions = 外した一部の項目を検索から取り除けませんでした。
+journal.window.system.health.index.failed.deletions = 削除された一部の項目を、検索から除外できませんでした。
 
 journal.window.system.health.index.failed.files = ジャーナルの一部の更新を検索に追加できませんでした。
 
 journal.window.system.health.index.newer.generation = より新しいバージョンのsolstoneが最後に検索を更新したため、このバージョンでは新しい変更を追加しません。
 
-journal.window.system.health.index.ok = 検索はジャーナルの最新状態です。
+journal.window.system.health.index.ok = 検索はジャーナルの最新の内容に追いついています。
 
 journal.window.system.health.index.queued.unavailable = 検索は今、順番待ちの更新を確認できません。
 
