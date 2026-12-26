@@ -901,7 +901,7 @@ pub fn acquire_existing_parent_lock_bound_checked(
             kind: file_kind(&status),
         });
     }
-    let guard = acquire_lock_in_parent_retained(
+    let guard = acquire_lock_in_parent_checked(
         parent,
         &name,
         &path,
@@ -909,8 +909,7 @@ pub fn acquire_existing_parent_lock_bound_checked(
         poll_interval,
         true,
         checkpoint,
-    )
-    .map_err(|failure| failure.error)?;
+    )?;
     let lock = BoundParentLock {
         _guard: guard,
         require_private_mode: true,
@@ -928,34 +927,6 @@ pub fn open_existing_parent_lock_bound(
     timeout: Duration,
     poll_interval: Duration,
 ) -> Result<Option<BoundParentLock>, ExistingParentLockError> {
-    open_existing_parent_lock_retained(parent, name, timeout, poll_interval).map_err(|failure| {
-        let BoundLockAcquisitionFailure { guard, error } = failure;
-        drop(guard);
-        error
-    })
-}
-
-/// Custody on a refused existing-only acquisition. No guard is synthesized.
-#[cfg(unix)]
-struct BoundLockAcquisitionFailure {
-    guard: Option<BoundParentLock>,
-    error: ExistingParentLockError,
-}
-
-#[cfg(unix)]
-impl From<ExistingParentLockError> for BoundLockAcquisitionFailure {
-    fn from(error: ExistingParentLockError) -> Self {
-        Self { guard: None, error }
-    }
-}
-
-#[cfg(unix)]
-fn open_existing_parent_lock_retained(
-    parent: &impl AsFd,
-    name: &OsStr,
-    timeout: Duration,
-    poll_interval: Duration,
-) -> Result<Option<BoundParentLock>, BoundLockAcquisitionFailure> {
     let name =
         NormalLockName::parse(name).ok_or_else(|| ExistingParentLockError::InvalidLockPath {
             name: name.to_os_string(),
@@ -967,28 +938,12 @@ fn open_existing_parent_lock_retained(
         return Err(ExistingParentLockError::UnsafeParent {
             parent: path,
             kind: file_kind(&status),
-        }
-        .into());
+        });
     }
     if inspect_lock_entry(parent, &name, &path)?.is_none() {
         return Ok(None);
     }
-    let guard = acquire_lock_in_parent_retained(
-        parent,
-        &name,
-        &path,
-        timeout,
-        poll_interval,
-        false,
-        &|| Ok(()),
-    )
-    .map_err(|failure| BoundLockAcquisitionFailure {
-        guard: failure.guard.map(|guard| BoundParentLock {
-            _guard: guard,
-            require_private_mode: false,
-        }),
-        error: failure.error,
-    })?;
+    let guard = acquire_lock_in_parent(parent, &name, &path, timeout, poll_interval, false)?;
     Ok(Some(BoundParentLock {
         _guard: guard,
         require_private_mode: false,
@@ -1004,7 +959,7 @@ fn acquire_lock_in_parent(
     poll_interval: Duration,
     allow_create: bool,
 ) -> Result<Flock<File>, ExistingParentLockError> {
-    acquire_lock_in_parent_retained(
+    acquire_lock_in_parent_checked(
         parent_fd,
         name,
         path,
@@ -1013,24 +968,10 @@ fn acquire_lock_in_parent(
         allow_create,
         &|| Ok(()),
     )
-    .map_err(|failure| failure.error)
 }
 
 #[cfg(unix)]
-struct LockAcquisitionFailure {
-    guard: Option<Flock<File>>,
-    error: ExistingParentLockError,
-}
-
-#[cfg(unix)]
-impl From<ExistingParentLockError> for LockAcquisitionFailure {
-    fn from(error: ExistingParentLockError) -> Self {
-        Self { guard: None, error }
-    }
-}
-
-#[cfg(unix)]
-fn acquire_lock_in_parent_retained(
+fn acquire_lock_in_parent_checked(
     parent_fd: &impl AsFd,
     name: &NormalLockName,
     path: &Path,
@@ -1038,7 +979,7 @@ fn acquire_lock_in_parent_retained(
     poll_interval: Duration,
     allow_create: bool,
     checkpoint: &dyn Fn() -> Result<(), String>,
-) -> Result<Flock<File>, LockAcquisitionFailure> {
+) -> Result<Flock<File>, ExistingParentLockError> {
     let deadline = Instant::now() + timeout;
     loop {
         authorize_bound_lock(path, checkpoint)?;
@@ -1049,18 +990,16 @@ fn acquire_lock_in_parent_retained(
                 Err(Errno::ENOENT) => {
                     return Err(ExistingParentLockError::NamespaceChanged {
                         path: path.to_path_buf(),
-                    }
-                    .into());
+                    });
                 }
                 Err(source) => {
-                    return Err(existing_io("open persistent lock entry", path, source).into());
+                    return Err(existing_io("open persistent lock entry", path, source));
                 }
             },
             None if !allow_create => {
                 return Err(ExistingParentLockError::NamespaceChanged {
                     path: path.to_path_buf(),
-                }
-                .into());
+                });
             }
             None => match openat(
                 parent_fd,
@@ -1075,7 +1014,7 @@ fn acquire_lock_in_parent_retained(
                     continue;
                 }
                 Err(source) => {
-                    return Err(existing_io("create persistent lock entry", path, source).into());
+                    return Err(existing_io("create persistent lock entry", path, source));
                 }
             },
         };
@@ -1083,28 +1022,13 @@ fn acquire_lock_in_parent_retained(
         match Flock::lock(file, FlockArg::LockExclusiveNonblock) {
             Ok(guard) => {
                 run_race_hook(AFTER_LOCK_FLOCK);
-                if let Err(error) =
-                    verify_final_lock_entry(parent_fd, name, &guard, existing, path, allow_create)
-                {
-                    return Err(LockAcquisitionFailure {
-                        guard: Some(guard),
-                        error,
-                    });
-                }
-                if let Err(error) = authorize_bound_lock(path, checkpoint) {
-                    return Err(LockAcquisitionFailure {
-                        guard: Some(guard),
-                        error,
-                    });
-                }
+                verify_final_lock_entry(parent_fd, name, &guard, existing, path, allow_create)?;
+                authorize_bound_lock(path, checkpoint)?;
                 if timeout.is_zero() {
                     return Ok(guard);
                 }
                 if Instant::now() >= deadline {
-                    return Err(LockAcquisitionFailure {
-                        guard: Some(guard),
-                        error: timeout_error(path, timeout),
-                    });
+                    return Err(timeout_error(path, timeout));
                 }
                 return Ok(guard);
             }
@@ -1115,7 +1039,7 @@ fn acquire_lock_in_parent_retained(
             }
             Err((file, source)) => {
                 drop(file);
-                return Err(existing_io("lock persistent entry", path, source).into());
+                return Err(existing_io("lock persistent entry", path, source));
             }
         }
     }
@@ -2786,62 +2710,79 @@ mod tests {
         });
     }
 
-    #[cfg(feature = "full-tests")]
+    #[cfg(all(test, feature = "full-tests"))]
     #[test]
-    fn retained_existing_acquisition_keeps_actual_guard_on_post_flock_refusal() {
-        fn deny_parent_search() {
-            ENTRY_REPLACEMENT.with(|state| {
-                let (_, parent) = state.borrow_mut().take().unwrap();
-                fs::set_permissions(parent, fs::Permissions::from_mode(0o000)).unwrap();
-            });
+    fn existing_lock_releases_on_post_flock_refusal() {
+        const CHILD: &str = "SOLSTONE_TEST_EXISTING_LOCK_PARENT";
+        const HELD: i32 = 41;
+        const ACQUIRED: i32 = 42;
+        let name = OsStr::new("lock");
+        let open = |parent: &File| {
+            open_existing_parent_lock_bound(parent, name, Duration::ZERO, Duration::ZERO)
+        };
+        if let Some(path) = std::env::var_os(CHILD) {
+            let parent = File::open(path).unwrap();
+            match open(&parent) {
+                Err(ExistingParentLockError::Timeout(_)) => std::process::exit(HELD),
+                Ok(Some(lock)) => {
+                    lock.revalidate_bound(&parent, name).unwrap();
+                    std::process::exit(ACQUIRED);
+                }
+                _ => panic!("expected a held or available lock"),
+            }
         }
+
         let temp = tempfile::tempdir().unwrap();
         let parent = File::open(temp.path()).unwrap();
-        drop(
-            acquire_existing_parent_lock_bound(
-                &parent,
-                OsStr::new("lock"),
-                Duration::ZERO,
-                Duration::ZERO,
-            )
-            .unwrap(),
-        );
-        ENTRY_REPLACEMENT.with(|state| {
-            *state.borrow_mut() = Some((temp.path().join("lock"), temp.path().into()))
+        let entry = temp.path().join(name);
+        let moved = temp.path().join("moved");
+        let probe = || {
+            let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "locking::tests::existing_lock_releases_on_post_flock_refusal",
+                ])
+                .env(CHILD, temp.path())
+                .spawn()
+                .unwrap();
+            let deadline = Instant::now() + Duration::from_secs(10);
+            loop {
+                if let Some(status) = child.try_wait().unwrap() {
+                    return status.code();
+                }
+                if Instant::now() >= deadline {
+                    child.kill().unwrap();
+                    child.wait().unwrap();
+                    panic!("zero-timeout lock probe blocked");
+                }
+                thread::sleep(Duration::from_millis(10));
+            }
+        };
+        assert!(open(&parent).unwrap().is_none());
+        assert!(!entry.try_exists().unwrap());
+        fs::write(&entry, b"").unwrap();
+        let held = open(&parent).unwrap().unwrap();
+        assert_eq!(probe(), Some(HELD));
+        drop(held);
+
+        ENTRY_REPLACEMENT.with(|slot| {
+            *slot.borrow_mut() = Some((entry.clone(), moved.clone()));
         });
-        let hook = RaceHook::install(AFTER_LOCK_FLOCK, deny_parent_search);
-        let failure = open_existing_parent_lock_retained(
-            &parent,
-            OsStr::new("lock"),
-            Duration::ZERO,
-            Duration::ZERO,
-        )
-        .err()
-        .unwrap();
+        let hook = RaceHook::install(AFTER_LOCK_FLOCK, || {
+            ENTRY_REPLACEMENT.with(|slot| {
+                let (from, to) = slot.borrow_mut().take().unwrap();
+                fs::rename(from, to).unwrap();
+            });
+        });
+        let error = open(&parent).unwrap_err();
         drop(hook);
-        fs::set_permissions(temp.path(), fs::Permissions::from_mode(0o700)).unwrap();
-        assert!(failure.guard.is_some());
-        assert!(matches!(failure.error, ExistingParentLockError::Io { .. }));
         assert!(matches!(
-            open_existing_parent_lock_bound(
-                &parent,
-                OsStr::new("lock"),
-                Duration::ZERO,
-                Duration::ZERO
-            ),
-            Err(ExistingParentLockError::Timeout(_))
+            error,
+            ExistingParentLockError::NamespaceChanged { .. }
         ));
-        drop(failure);
-        assert!(
-            open_existing_parent_lock_bound(
-                &parent,
-                OsStr::new("lock"),
-                Duration::ZERO,
-                Duration::ZERO
-            )
-            .unwrap()
-            .is_some()
-        );
+        fs::rename(moved, entry).unwrap();
+        assert_eq!(probe(), Some(ACQUIRED));
+        drop(error);
     }
 
     #[test]
