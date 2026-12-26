@@ -4,9 +4,8 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use crate::segment::is_date_key;
-
-pub const CHRONICLE_DIR: &str = "chronicle";
+pub use solstone_core_journal_io::paths::CHRONICLE_DIR;
+use solstone_core_journal_io::paths::{BlankPath, RelativePathProblem, resolve_relative_path};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum JournalPathError {
@@ -35,36 +34,13 @@ impl fmt::Display for JournalPathError {
 impl std::error::Error for JournalPathError {}
 
 pub fn resolve_journal_path(journal: &Path, rel: &str) -> Result<PathBuf, JournalPathError> {
-    let rel = normalize_rel(rel);
-    validate_rel(&rel)?;
-    let first = rel.split('/').next().unwrap_or("");
-    if solstone_core_journal::is_trash_root_name(std::ffi::OsStr::new(first)) {
-        return Err(JournalPathError::Trash);
-    }
-    let mut resolved = if is_date_key(first) {
-        journal.join(CHRONICLE_DIR)
-    } else {
-        journal.to_path_buf()
-    };
-    for part in rel.split('/') {
-        resolved.push(part);
-    }
-    Ok(resolved)
-}
-
-/// Drop trailing slashes, repeated separators, and `.` the way pathlib parts do.
-fn normalize_rel(rel: &str) -> String {
-    if rel.contains('\\') || rel.starts_with('/') || Path::new(rel).has_root() {
-        return rel.to_owned();
-    }
-    let parts: Vec<&str> = rel
-        .split('/')
-        .filter(|part| !part.is_empty() && *part != ".")
-        .collect();
-    if parts.is_empty() {
-        return rel.to_owned();
-    }
-    parts.join("/")
+    resolve_relative_path(journal, rel, BlankPath::Allow).map_err(|problem| match problem {
+        RelativePathProblem::Empty => JournalPathError::Empty,
+        RelativePathProblem::Absolute => JournalPathError::Absolute,
+        RelativePathProblem::Backslash => JournalPathError::Backslash,
+        RelativePathProblem::Component => JournalPathError::InvalidComponent,
+        RelativePathProblem::Unreadable => JournalPathError::Trash,
+    })
 }
 
 pub fn relative_to_journal(journal: &Path, abs_path: &Path) -> Option<String> {
@@ -73,30 +49,6 @@ pub fn relative_to_journal(journal: &Path, abs_path: &Path) -> Option<String> {
         return path_to_posix(rel);
     }
     abs_path.strip_prefix(journal).ok().and_then(path_to_posix)
-}
-
-fn validate_rel(rel: &str) -> Result<(), JournalPathError> {
-    if rel.is_empty() {
-        return Err(JournalPathError::Empty);
-    }
-    if rel.starts_with('/') || Path::new(rel).has_root() {
-        return Err(JournalPathError::Absolute);
-    }
-    if rel.contains('\\') {
-        return Err(JournalPathError::Backslash);
-    }
-    if rel.split('/').any(|part| {
-        part.is_empty()
-            || part == "."
-            || part == ".."
-            || !matches!(
-                Path::new(part).components().collect::<Vec<_>>().as_slice(),
-                [std::path::Component::Normal(_)]
-            )
-    }) {
-        return Err(JournalPathError::InvalidComponent);
-    }
-    Ok(())
 }
 
 fn path_to_posix(path: &Path) -> Option<String> {
@@ -110,6 +62,31 @@ fn path_to_posix(path: &Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_file_reads_reject_a_whitespace_only_name() {
+        use solstone_core_journal_io::{PathError, resolve_journal_path as resolve_file};
+
+        let journal = Path::new("journal");
+        let blank = "./   /";
+        assert_eq!(
+            resolve_journal_path(journal, blank).unwrap(),
+            journal.join("   ")
+        );
+        assert!(matches!(
+            resolve_file(journal, blank),
+            Err(PathError::InvalidRelativePath { rel, .. }) if rel == blank
+        ));
+        assert_eq!(
+            RelativePathProblem::of(blank),
+            Some(RelativePathProblem::Empty)
+        );
+
+        let rel = "facets/ work/x";
+        let expected = journal.join("facets").join(" work").join("x");
+        assert_eq!(resolve_journal_path(journal, rel).unwrap(), expected);
+        assert_eq!(resolve_file(journal, rel).unwrap(), expected);
+    }
 
     #[test]
     fn resolves_date_prefixed_rels_under_chronicle() {
@@ -212,10 +189,13 @@ mod trash_resolution_tests {
     #[test]
     fn a_path_into_the_trash_resolves_to_nothing() {
         let journal = Path::new("/journal");
-        assert_eq!(
-            resolve_journal_path(journal, ".trash/x/files").unwrap_err(),
-            JournalPathError::Trash
-        );
+        for rel in [".trash/x/files", "./.TRASH. //x"] {
+            assert_eq!(
+                resolve_journal_path(journal, rel),
+                Err(JournalPathError::Trash)
+            );
+        }
+        assert!(resolve_journal_path(journal, "chronicle/.trash").is_ok());
         assert!(resolve_journal_path(journal, "20260731/x").is_ok());
     }
 }

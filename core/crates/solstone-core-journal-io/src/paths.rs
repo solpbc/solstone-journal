@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::errors::{PathError, PathEscapeError, SegmentIdentityError};
 
-const CHRONICLE_DIR: &str = "chronicle";
+pub const CHRONICLE_DIR: &str = "chronicle";
 /// Default stream directory below a chronicle day.
 pub const DEFAULT_STREAM: &str = "_default";
 
@@ -319,6 +319,13 @@ pub struct DirEntry {
 /// Re-export the existing core journal-root resolver.
 pub use solstone_core_journal::resolve_journal_path as resolve_configured_journal;
 
+/// How to handle a nonempty path made entirely of whitespace after normalization.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BlankPath {
+    Allow,
+    Reject,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RelativePathProblem {
     Empty,
@@ -330,11 +337,11 @@ pub enum RelativePathProblem {
 
 impl RelativePathProblem {
     pub fn of(rel: &str) -> Option<Self> {
-        Self::of_normalized(&normalize_rel(rel))
+        Self::of_normalized(&normalize_rel(rel), BlankPath::Reject)
     }
 
-    fn of_normalized(normalized: &str) -> Option<Self> {
-        if normalized.trim().is_empty() {
+    fn of_normalized(normalized: &str, blank: BlankPath) -> Option<Self> {
+        if normalized.is_empty() || (blank == BlankPath::Reject && normalized.trim().is_empty()) {
             return Some(RelativePathProblem::Empty);
         }
         if normalized.starts_with('/') || Path::new(normalized).has_root() {
@@ -373,9 +380,19 @@ impl RelativePathProblem {
 
 /// Resolve a Python-compatible journal-relative path against `journal`.
 pub fn resolve_journal_path(journal: &Path, rel: &str) -> Result<PathBuf, PathError> {
+    resolve_relative_path(journal, rel, BlankPath::Reject)
+        .map_err(|problem| invalid(rel, problem.message()))
+}
+
+/// Resolve a journal-relative name without inspecting the filesystem.
+pub fn resolve_relative_path(
+    journal: &Path,
+    rel: &str,
+    blank: BlankPath,
+) -> Result<PathBuf, RelativePathProblem> {
     let normalized = normalize_rel(rel);
-    if let Some(problem) = RelativePathProblem::of_normalized(&normalized) {
-        return Err(invalid(rel, problem.message()));
+    if let Some(problem) = RelativePathProblem::of_normalized(&normalized, blank) {
+        return Err(problem);
     }
     let first = normalized.split('/').next().unwrap_or("");
     let mut resolved = if is_day_key(first) {

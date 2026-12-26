@@ -44,14 +44,6 @@ const NAMES_THE_TRASH: &[(&str, &str)] = &[
         "names where an erased thing sat in each backup, never the journal's own trash",
     ),
     (
-        "core/crates/solstone-core-journal-io/src/paths.rs",
-        "the journal resolver refuses it",
-    ),
-    (
-        "core/crates/solstone-core-format/src/paths.rs",
-        "the index's resolver refuses it",
-    ),
-    (
         "core/crates/solstone-core-repository-contracts/src/contracts/journal_trash_hidden.rs",
         "this guard",
     ),
