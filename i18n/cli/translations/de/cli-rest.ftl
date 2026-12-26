@@ -3044,7 +3044,6 @@ journal.cli.top.footer.empty = q: Beenden
 
 journal.cli.top.footer.multi = ↑/↓: Navigieren  r: Neu starten  q: Beenden
 
-journal.cli.top.footer.single = r: Neu starten  q: Beenden
 
 journal.cli.top.header.last.log = Letztes Protokoll
 

@@ -31,7 +31,7 @@ pub use render::{
     format_log_age, format_runtime, format_uptime, render_frame, render_frame_in, render_ops,
     render_ops_in, transform_trusted_render,
 };
-pub use state::{BrainHealthState, DomainContinuity, DomainRecovery, TopState};
+pub use state::{BrainHealthState, DomainContinuity, DomainRecovery, ThinkRunTracker, TopState};
 
 /// Run the native interactive command with real terminal, journal, and
 /// Callosum adapters using the invoking terminal's locale.

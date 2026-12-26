@@ -112,6 +112,84 @@ impl Default for DomainContinuity {
     }
 }
 
+/// Maximum number of distinct completed `think` scopes retained for duplicate
+/// and stale-finish suppression.
+pub const MAX_TRACKED_COMPLETED_THINK_RUNS: usize = 256;
+
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub(crate) struct ThinkScope {
+    pub(crate) mode: Option<String>,
+    pub(crate) day: Option<String>,
+    pub(crate) segment: Option<String>,
+    pub(crate) stream: Option<String>,
+    pub(crate) activity: Option<String>,
+    pub(crate) facet: Option<String>,
+}
+
+impl ThinkScope {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.mode.is_none()
+            && self.day.is_none()
+            && self.segment.is_none()
+            && self.stream.is_none()
+            && self.activity.is_none()
+            && self.facet.is_none()
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct ActiveThinkRun {
+    pub(crate) scope: Option<ThinkScope>,
+    pub(crate) started_ts: Option<i64>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct CompletedThinkRun {
+    pub(crate) ts: Option<i64>,
+    pub(crate) seq: u64,
+}
+
+/// Native-only tracking for `think/started` and `think/completed` ordering,
+/// overlap protection, and duplicate suppression. Excluded from the retained
+/// fixture projection and cleared on Callosum gaps.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ThinkRunTracker {
+    pub(crate) current_run: Option<ActiveThinkRun>,
+    pub(crate) completed_runs: BTreeMap<ThinkScope, CompletedThinkRun>,
+    pub(crate) next_seq: u64,
+}
+
+impl ThinkRunTracker {
+    pub fn clear(&mut self) {
+        self.current_run = None;
+        self.completed_runs.clear();
+        self.next_seq = 0;
+    }
+
+    #[must_use]
+    pub fn completed_len(&self) -> usize {
+        self.completed_runs.len()
+    }
+
+    pub(crate) fn record_completed(&mut self, scope: ThinkScope, ts: Option<i64>) {
+        self.next_seq = self.next_seq.saturating_add(1);
+        let seq = self.next_seq;
+        self.completed_runs
+            .insert(scope, CompletedThinkRun { ts, seq });
+        while self.completed_runs.len() > MAX_TRACKED_COMPLETED_THINK_RUNS {
+            let Some(oldest) = self
+                .completed_runs
+                .iter()
+                .min_by_key(|(_, record)| record.seq)
+                .map(|(scope, _)| scope.clone())
+            else {
+                break;
+            };
+            self.completed_runs.remove(&oldest);
+        }
+    }
+}
+
 /// Typed manager state with JSON-valued compatibility leaves where Python
 /// deliberately preserves arbitrary payload values.
 #[derive(Clone, Debug, PartialEq)]
@@ -144,6 +222,8 @@ pub struct TopState {
     pub think_status: BTreeMap<String, Value>,
     pub think_last_completed: BTreeMap<String, Value>,
     pub think_running: bool,
+    /// Native-only `think` run tracking, excluded from the retained fixture projection.
+    pub think_tracking: ThinkRunTracker,
     pub brain_health: Option<Value>,
     pub brain_health_ts: f64,
     pub brain_health_state: BrainHealthState,
@@ -180,6 +260,7 @@ impl Default for TopState {
             think_status: BTreeMap::new(),
             think_last_completed: BTreeMap::new(),
             think_running: false,
+            think_tracking: ThinkRunTracker::default(),
             brain_health: None,
             brain_health_ts: 0.0,
             brain_health_state: BrainHealthState::default(),

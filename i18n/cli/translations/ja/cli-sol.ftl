@@ -3602,7 +3602,6 @@ journal.cli.top.footer.empty = q: 終了
 
 journal.cli.top.footer.multi = ↑/↓: 移動  r: 再起動  q: 終了
 
-journal.cli.top.footer.single = r: 再起動  q: 終了
 
 journal.cli.top.header.last.log = 最終ログ
 

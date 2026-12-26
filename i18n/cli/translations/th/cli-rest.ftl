@@ -2954,7 +2954,6 @@ journal.cli.top.footer.empty = q: ออก
 
 journal.cli.top.footer.multi = ↑/↓: เลื่อน  r: เริ่มใหม่  q: ออก
 
-journal.cli.top.footer.single = r: เริ่มใหม่  q: ออก
 
 journal.cli.top.header.last.log = บันทึกล่าสุด
 

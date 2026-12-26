@@ -6,7 +6,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{Map, Value, json};
 use solstone_core_callosum::{CallosumConnectionPhase, CallosumEnvelope, CallosumReceiveEvent};
 
-use crate::{ProcessObserver, ProcessSample, TopState};
+use crate::{
+    ProcessObserver, ProcessSample, TopState,
+    state::{ActiveThinkRun, ThinkScope},
+};
 
 pub const STATUS_TIMEOUT_SECONDS: f64 = 5.0;
 
@@ -159,7 +162,7 @@ pub fn reduce_envelope(
         ),
         ("think", "started") => validated(
             state,
-            validate_think_started(&envelope.extra),
+            validate_think_started(&envelope.extra, envelope.ts),
             commit_think_started,
         ),
         ("think", "status") => match validate_think_status(&envelope.extra) {
@@ -169,7 +172,7 @@ pub fn reduce_envelope(
         },
         ("think", "completed") => validated(
             state,
-            validate_think_completed(&envelope.extra),
+            validate_think_completed(&envelope.extra, envelope.ts),
             commit_think_completed,
         ),
         _ => ReductionDisposition::Ignored,
@@ -281,6 +284,7 @@ pub fn apply_receive_event(
                 state.think_running = false;
                 state.think_status.clear();
                 state.think_last_completed.clear();
+                state.think_tracking.clear();
             }
             ReductionEffects::default()
         }
@@ -425,10 +429,15 @@ struct ValidatedThinkStatus {
 }
 
 struct ValidatedThinkCompleted {
+    scope: Option<ThinkScope>,
+    ts: Option<i64>,
     fields: BTreeMap<String, Value>,
 }
 
-struct ValidatedThinkStarted;
+struct ValidatedThinkStarted {
+    scope: Option<ThinkScope>,
+    ts: Option<i64>,
+}
 
 fn malformed(route: TopRoute, kind: TopMalformedKind) -> TopMalformed {
     TopMalformed { route, kind }
@@ -458,6 +467,42 @@ fn optional_text(
         None => Ok(None),
         Some(Value::String(value)) => Ok(Some(value.clone())),
         Some(_) => Err(malformed(route, TopMalformedKind::WrongType(key))),
+    }
+}
+
+fn optional_nonempty_text(
+    extra: &Map<String, Value>,
+    key: &'static str,
+    route: TopRoute,
+) -> Result<Option<String>, TopMalformed> {
+    Ok(optional_text(extra, key, route)?.filter(|value| !value.is_empty()))
+}
+
+fn optional_u64(
+    extra: &Map<String, Value>,
+    key: &'static str,
+    route: TopRoute,
+) -> Result<Option<u64>, TopMalformed> {
+    match extra.get(key) {
+        None => Ok(None),
+        Some(value) => value
+            .as_u64()
+            .map(Some)
+            .ok_or_else(|| malformed(route, TopMalformedKind::WrongType(key))),
+    }
+}
+
+fn optional_array<'a>(
+    extra: &'a Map<String, Value>,
+    key: &'static str,
+    route: TopRoute,
+) -> Result<Option<&'a Vec<Value>>, TopMalformed> {
+    match extra.get(key) {
+        None => Ok(None),
+        Some(value) => value
+            .as_array()
+            .map(Some)
+            .ok_or_else(|| malformed(route, TopMalformedKind::WrongType(key))),
     }
 }
 
@@ -975,11 +1020,73 @@ fn validate_observe_observed(
     })
 }
 
+const MAX_SAFE_FAILED_NAME_LEN: usize = 64;
+const MAX_SAFE_FAILED_NAMES: usize = 64;
+
+fn validate_think_scope(
+    extra: &Map<String, Value>,
+    route: TopRoute,
+) -> Result<Option<ThinkScope>, TopMalformed> {
+    let scope = ThinkScope {
+        mode: optional_nonempty_text(extra, "mode", route)?,
+        day: optional_nonempty_text(extra, "day", route)?,
+        segment: optional_nonempty_text(extra, "segment", route)?,
+        stream: optional_nonempty_text(extra, "stream", route)?,
+        activity: optional_nonempty_text(extra, "activity", route)?,
+        facet: optional_nonempty_text(extra, "facet", route)?,
+    };
+    Ok((!scope.is_empty()).then_some(scope))
+}
+
+fn is_safe_failed_name_segment(segment: &str) -> bool {
+    let bytes = segment.as_bytes();
+    let Some((&first, rest)) = bytes.split_first() else {
+        return false;
+    };
+    first.is_ascii_alphanumeric()
+        && rest
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(*byte, b'-' | b'_'))
+}
+
+fn is_safe_failed_identifier(candidate: &str) -> bool {
+    if candidate.is_empty() || candidate.len() > MAX_SAFE_FAILED_NAME_LEN {
+        return false;
+    }
+    match candidate.split_once(':') {
+        Some((left, right)) => {
+            !right.contains(':')
+                && is_safe_failed_name_segment(left)
+                && is_safe_failed_name_segment(right)
+        }
+        None => is_safe_failed_name_segment(candidate),
+    }
+}
+
+/// Retain only safe ASCII identifier names from `failed_names`.
+///
+/// Producer entries formatted as `"{label} ({cause})"` always drop the
+/// parenthesized cause body so arbitrary raw error text or terminal controls
+/// never reach `TopState` or the terminal display.
+fn safe_failed_name(raw: &str) -> Option<&str> {
+    if is_safe_failed_identifier(raw) {
+        return Some(raw);
+    }
+    if let Some((prefix, _cause)) = raw.split_once(" (")
+        && raw.ends_with(')')
+        && is_safe_failed_identifier(prefix)
+    {
+        return Some(prefix);
+    }
+    None
+}
+
 fn validate_think_started(
     extra: &Map<String, Value>,
+    ts: Option<i64>,
 ) -> Result<ValidatedThinkStarted, TopMalformed> {
-    let _ = extra;
-    Ok(ValidatedThinkStarted)
+    let scope = validate_think_scope(extra, TopRoute::ThinkStarted)?;
+    Ok(ValidatedThinkStarted { scope, ts })
 }
 
 fn validate_think_status(extra: &Map<String, Value>) -> Result<ValidatedThinkStatus, TopMalformed> {
@@ -1026,21 +1133,34 @@ fn validate_think_status(extra: &Map<String, Value>) -> Result<ValidatedThinkSta
 
 fn validate_think_completed(
     extra: &Map<String, Value>,
+    ts: Option<i64>,
 ) -> Result<ValidatedThinkCompleted, TopMalformed> {
     let route = TopRoute::ThinkCompleted;
     let mut fields = BTreeMap::new();
-    for key in ["success", "failed", "duration_ms"] {
+    for key in ["success", "failed"] {
         fields.insert(key.to_owned(), json!(required_u64(extra, key, route)?));
     }
-    let names = required_array(extra, "failed_names", route)?;
-    if names.iter().any(|value| !value.is_string()) {
-        return Err(malformed(
-            route,
-            TopMalformedKind::WrongType("failed_names[]"),
-        ));
+    if let Some(duration_ms) = optional_u64(extra, "duration_ms", route)? {
+        fields.insert("duration_ms".to_owned(), json!(duration_ms));
     }
-    fields.insert("failed_names".to_owned(), Value::Array(names.clone()));
-    Ok(ValidatedThinkCompleted { fields })
+    if let Some(names) = optional_array(extra, "failed_names", route)? {
+        if names.iter().any(|value| !value.is_string()) {
+            return Err(malformed(
+                route,
+                TopMalformedKind::WrongType("failed_names[]"),
+            ));
+        }
+        let safe_names = names
+            .iter()
+            .filter_map(Value::as_str)
+            .filter_map(safe_failed_name)
+            .take(MAX_SAFE_FAILED_NAMES)
+            .map(|name| Value::String(name.to_owned()))
+            .collect();
+        fields.insert("failed_names".to_owned(), Value::Array(safe_names));
+    }
+    let scope = validate_think_scope(extra, route)?;
+    Ok(ValidatedThinkCompleted { scope, ts, fields })
 }
 
 fn commit_observe_status(
@@ -1069,7 +1189,41 @@ fn commit_observe_observed(state: &mut TopState, observed: ValidatedObserved) ->
     ReductionEffects::default()
 }
 
-fn commit_think_started(state: &mut TopState, _: ValidatedThinkStarted) -> ReductionEffects {
+fn is_stale_or_duplicate_ts(recorded: Option<i64>, incoming: Option<i64>) -> bool {
+    matches!((recorded, incoming), (Some(recorded), Some(incoming)) if incoming <= recorded)
+}
+
+fn is_duplicate_or_stale_completion(recorded: Option<i64>, incoming: Option<i64>) -> bool {
+    match (recorded, incoming) {
+        (Some(recorded), Some(incoming)) => incoming <= recorded,
+        (None, None) => true,
+        _ => false,
+    }
+}
+
+fn commit_think_started(state: &mut TopState, started: ValidatedThinkStarted) -> ReductionEffects {
+    if let Some(scope) = started.scope.as_ref()
+        && state
+            .think_tracking
+            .completed_runs
+            .get(scope)
+            .is_some_and(|done| is_stale_or_duplicate_ts(done.ts, started.ts))
+    {
+        return ReductionEffects::default();
+    }
+    if let Some(active) = state.think_tracking.current_run.as_ref()
+        && active.scope == started.scope
+        && is_stale_or_duplicate_ts(active.started_ts, started.ts)
+    {
+        return ReductionEffects::default();
+    }
+    if let Some(scope) = started.scope.as_ref() {
+        state.think_tracking.completed_runs.remove(scope);
+    }
+    state.think_tracking.current_run = Some(ActiveThinkRun {
+        scope: started.scope,
+        started_ts: started.ts,
+    });
     state.think_running = true;
     state.think_status.clear();
     ReductionEffects::default()
@@ -1087,8 +1241,38 @@ fn commit_think_completed(
     state: &mut TopState,
     completed: ValidatedThinkCompleted,
 ) -> ReductionEffects {
-    state.think_running = false;
-    state.think_status.clear();
+    if let Some(scope) = completed.scope.as_ref()
+        && state
+            .think_tracking
+            .completed_runs
+            .get(scope)
+            .is_some_and(|done| is_duplicate_or_stale_completion(done.ts, completed.ts))
+    {
+        return ReductionEffects::default();
+    }
+
+    match state.think_tracking.current_run.as_ref() {
+        Some(active) if active.scope == completed.scope => {
+            if matches!(
+                (active.started_ts, completed.ts),
+                (Some(started_ts), Some(completed_ts)) if completed_ts < started_ts
+            ) {
+                return ReductionEffects::default();
+            }
+            state.think_tracking.current_run = None;
+            state.think_running = false;
+            state.think_status.clear();
+        }
+        Some(_) => {}
+        None => {
+            state.think_running = false;
+            state.think_status.clear();
+        }
+    }
+
+    if let Some(scope) = completed.scope {
+        state.think_tracking.record_completed(scope, completed.ts);
+    }
     state.think_last_completed = completed.fields;
     ReductionEffects {
         refresh_brain: true,

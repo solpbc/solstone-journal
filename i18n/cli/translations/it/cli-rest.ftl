@@ -3180,7 +3180,6 @@ journal.cli.top.footer.empty = q: Esci
 
 journal.cli.top.footer.multi = ↑/↓: Naviga  r: Riavvia  q: Esci
 
-journal.cli.top.footer.single = r: Riavvia  q: Esci
 
 journal.cli.top.header.last.log = Ultimo log
 

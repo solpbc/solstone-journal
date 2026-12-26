@@ -3073,7 +3073,6 @@ journal.cli.top.footer.empty = q: बाहर निकलें
 
 journal.cli.top.footer.multi = ↑/↓: ऊपर या नीचे जाएँ  r: फिर शुरू करें  q: बाहर निकलें
 
-journal.cli.top.footer.single = r: फिर शुरू करें  q: बाहर निकलें
 
 journal.cli.top.header.last.log = आखिरी लॉग
 

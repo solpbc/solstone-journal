@@ -186,3 +186,143 @@ fn brain_failures_are_nonfatal_and_later_success_recovers_only_brain() {
             .all(|frame| frame.starts_with("<HOME><CLEAR>"))
     );
 }
+
+struct FastClock {
+    wall: f64,
+    monotonic: f64,
+    step: f64,
+}
+impl TopClock for FastClock {
+    fn wall_seconds(&self) -> f64 {
+        self.wall
+    }
+    fn monotonic_seconds(&self) -> f64 {
+        self.monotonic
+    }
+    fn datetime(&self) -> serde_json::Value {
+        json!({"datetime":"fixture"})
+    }
+    fn sleep(&mut self, _: f64) -> Result<(), String> {
+        self.wall += self.step;
+        self.monotonic += self.step;
+        Ok(())
+    }
+}
+
+struct CountingBrain {
+    calls: usize,
+}
+impl TopBrainSource for CountingBrain {
+    fn inspect(&mut self) -> Result<serde_json::Value, String> {
+        self.calls += 1;
+        Ok(json!({"lines":[format!("Thinking Health — check {}", self.calls)]}))
+    }
+}
+
+#[test]
+fn native_think_completion_refreshes_brain_immediately_and_ignores_duplicate_or_malformed() {
+    let env = |event: &str, ts: i64, extra: serde_json::Map<String, serde_json::Value>| {
+        CallosumReceiveEvent::Envelope {
+            generation: 1,
+            epoch: 1,
+            envelope: CallosumEnvelope {
+                tract: "think".to_owned(),
+                event: event.to_owned(),
+                ts: Some(ts),
+                extra,
+            },
+        }
+    };
+    let daily_started = env(
+        "started",
+        1_000,
+        serde_json::Map::from_iter([
+            ("mode".to_owned(), json!("daily")),
+            ("day".to_owned(), json!("2026-12-26")),
+            ("agents_total".to_owned(), json!(2)),
+            ("agents_completed".to_owned(), json!(0)),
+        ]),
+    );
+    let daily_completed = env(
+        "completed",
+        1_000,
+        serde_json::Map::from_iter([
+            ("mode".to_owned(), json!("daily")),
+            ("day".to_owned(), json!("2026-12-26")),
+            ("success".to_owned(), json!(2)),
+            ("failed".to_owned(), json!(0)),
+        ]),
+    );
+    let daily_duplicate = daily_completed.clone();
+    let malformed_completed = env(
+        "completed",
+        2_000,
+        serde_json::Map::from_iter([
+            ("mode".to_owned(), json!("daily")),
+            ("day".to_owned(), json!("2026-12-26")),
+            ("success".to_owned(), json!(2)),
+            ("failed".to_owned(), json!(0)),
+            ("duration_ms".to_owned(), json!("bad")),
+        ]),
+    );
+
+    let mut state = TopState::default();
+    state.continuity.generation = 1;
+    state.continuity.epoch = 1;
+    state.continuity.connection = CallosumConnectionPhase::Connected;
+
+    let mut clock = FastClock {
+        wall: 100.0,
+        monotonic: 100.0,
+        step: 1.0,
+    };
+    let mut terminal = Terminal {
+        inputs: VecDeque::from([
+            TopInput::None,
+            TopInput::None,
+            TopInput::None,
+            TopInput::None,
+            TopInput::Quit,
+        ]),
+        ..Terminal::default()
+    };
+    let mut receive = Receive {
+        events: VecDeque::from([
+            Some(daily_started),
+            Some(daily_completed),
+            Some(daily_duplicate),
+            Some(malformed_completed),
+            None,
+        ]),
+    };
+    let mut brain = CountingBrain { calls: 0 };
+
+    run_top_with(
+        &mut state,
+        &mut clock,
+        &mut terminal,
+        &mut receive,
+        &mut Observer,
+        &mut brain,
+    )
+    .unwrap();
+
+    // Total monotonic elapsed is well below the 30s periodic threshold.
+    assert!(clock.monotonic - 100.0 < 30.0);
+    // Initial inspection + 1 immediate completion refresh; duplicate and malformed trigger 0 refreshes.
+    assert_eq!(brain.calls, 2);
+    assert_eq!(state.malformed_events, 1);
+    assert!(!state.think_running);
+    let last_frame = terminal.frames.last().expect("rendered frame");
+    let think_line = last_frame
+        .lines()
+        .skip_while(|line| !line.contains("<BOLD>Think<NORMAL>"))
+        .nth(1)
+        .expect("think body line");
+    assert!(
+        !think_line.contains("(waiting for status)"),
+        "{think_line:?}"
+    );
+    assert!(!think_line.contains("(0s)"), "{think_line:?}");
+    assert!(last_frame.contains("Thinking Health — check 2"));
+}

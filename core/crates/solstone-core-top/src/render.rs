@@ -474,8 +474,7 @@ fn brain_section(
 fn footer(locale: &str, out: &mut String, state: &TopState, style: &dyn TopStyle) {
     out.push_str(style.dim());
     let id = match state.services.len() {
-        0 => "journal.cli.top.footer.empty",
-        1 => "journal.cli.top.footer.single",
+        0 | 1 => "journal.cli.top.footer.empty",
         _ => "journal.cli.top.footer.multi",
     };
     out.push_str(&cli_text(locale, id));
@@ -1286,11 +1285,10 @@ fn think_section(
             .and_then(Value::as_u64)
             .unwrap_or(0);
         let failed = completed.get("failed").and_then(Value::as_u64).unwrap_or(0);
-        let duration = completed
+        let duration_ms = completed
             .get("duration_ms")
             .and_then(Value::as_u64)
-            .unwrap_or(0)
-            / 1000;
+            .filter(|duration_ms| *duration_ms > 0);
         let success_str = success.to_string();
         let failed_str = failed.to_string();
         out.push_str("  ");
@@ -1315,20 +1313,22 @@ fn think_section(
         } else {
             out.push_str(&failed_label);
         }
-        out.push_str(&format!(" ({duration}s)"));
+        if let Some(duration_ms) = duration_ms {
+            let duration = duration_ms / 1000;
+            out.push_str(&format!(" ({duration}s)"));
+        }
         if failed > 0
             && let Some(names) = completed.get("failed_names").and_then(Value::as_array)
-            && !names.is_empty()
         {
-            out.push_str(" — ");
-            out.push_str(
-                &names
-                    .iter()
-                    .filter_map(Value::as_str)
-                    .map(payload_text)
-                    .collect::<Vec<_>>()
-                    .join(", "),
-            );
+            let rendered_names = names
+                .iter()
+                .filter_map(Value::as_str)
+                .map(payload_text)
+                .collect::<Vec<_>>();
+            if !rendered_names.is_empty() {
+                out.push_str(" — ");
+                out.push_str(&rendered_names.join(", "));
+            }
         }
         out.push('\n');
     } else {

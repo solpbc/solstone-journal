@@ -2954,7 +2954,6 @@ journal.cli.top.footer.empty = q: 退出
 
 journal.cli.top.footer.multi = ↑/↓: 导航  r: 重启  q: 退出
 
-journal.cli.top.footer.single = r: 重启  q: 退出
 
 journal.cli.top.header.last.log = 最近日志
 

@@ -3180,7 +3180,6 @@ journal.cli.top.footer.empty = q: Quitter
 
 journal.cli.top.footer.multi = ↑/↓: Naviguer  r: Redémarrer  q: Quitter
 
-journal.cli.top.footer.single = r: Redémarrer  q: Quitter
 
 journal.cli.top.header.last.log = Dernier log
 

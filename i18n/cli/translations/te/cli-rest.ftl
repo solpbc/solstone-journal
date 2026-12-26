@@ -2990,7 +2990,6 @@ journal.cli.top.thinking.unavailable = (స్థితి అందుబాట
 
 journal.cli.top.footer.empty = q: నిష్క్రమించండి
 
-journal.cli.top.footer.single = r: రీస్టార్ట్ చేయండి  q: నిష్క్రమించండి
 
 journal.cli.top.footer.multi = ↑/↓: నావిగేట్ చేయండి  r: రీస్టార్ట్ చేయండి  q: నిష్క్రమించండి
 

@@ -12325,9 +12325,7 @@ journal.cli.top.thinking.unavailable = (status unavailable)
 
 journal.cli.top.footer.empty = q: Quit
 
-journal.cli.top.footer.single = r: Restart  q: Quit
-
-journal.cli.top.footer.multi = ↑/↓: Navigate  r: Restart  q: Quit
+journal.cli.top.footer.multi = ↑/↓: Navigate  q: Quit
 
 journal.cli.top.task.status.gone = gone
 

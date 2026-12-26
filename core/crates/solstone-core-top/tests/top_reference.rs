@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_top::TopState;
 
 const FIXTURE: &str = include_str!("../../../fixtures/top_reference.json");
-const EXPECTED_SHA256: &str = "5e1616ba6a8a9de32cc3f4d45fa84f0db12a08446688dfbdb09934569bf521bc";
+const EXPECTED_SHA256: &str = "95cbc08ec5e8a148067010607e83604b544b468573ddcec6a4f2280b4f819c0f";
 
 #[test]
 fn retained_top_reference_digest_schema_and_event_order_are_stable() {

@@ -3012,7 +3012,6 @@ journal.cli.top.thinking.unavailable = (estado no disponible)
 
 journal.cli.top.footer.empty = q: Salir
 
-journal.cli.top.footer.single = r: Reiniciar  q: Salir
 
 journal.cli.top.footer.multi = ↑/↓: Navegar  r: Reiniciar  q: Salir
 

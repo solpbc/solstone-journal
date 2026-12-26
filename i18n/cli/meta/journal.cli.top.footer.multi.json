@@ -5,7 +5,7 @@
     "journal-cli"
   ],
   "arguments": [],
-  "source_revision": "9ef86ac535a616285b701fbb1bac3645d80ce32409b996504b62d960e3417d2a",
+  "source_revision": "c442d19e9bc3f7b22acbf9ec53d076cf21031b6dec2458f81547973e8689c513",
   "max_length": 120,
   "risk": "routine",
   "auto_merge": true,

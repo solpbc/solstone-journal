@@ -3600,7 +3600,6 @@ journal.cli.top.footer.empty = q: Keluar
 
 journal.cli.top.footer.multi = ↑/↓: Navigasi  r: Mulai ulang  q: Keluar
 
-journal.cli.top.footer.single = r: Mulai ulang  q: Keluar
 
 journal.cli.top.header.last.log = Log Terakhir
 

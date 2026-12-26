@@ -3,7 +3,7 @@
 
 use sha2::{Digest, Sha256};
 use solstone_core_top::{
-    AnsiTopStyle, BrainHealthState, FrameSample, PlainTopStyle, render_frame,
+    AnsiTopStyle, BrainHealthState, FrameSample, PlainTopStyle, render_frame, render_frame_in,
     transform_trusted_render,
 };
 
@@ -21,15 +21,15 @@ fn all_retained_render_sources_transform_to_approved_digests() {
         ),
         (
             "one",
-            "75dd0039e5aa242942a046c92279f54be399a2752c35673ea8a8be5c2d7d34d6",
+            "af39e19c62ed6baedb26f7cc3798fa55566dc3d32436c50b9dabcebf4a5e913e",
         ),
         (
             "full",
-            "fba410116a03388d6d044d3b25f054f304077b3697ef4c3b1c9f62a32760c852",
+            "084c91241e80a0d6f92dde8c01017ab587ea12ec6bfa079ab42f7e8504135b7b",
         ),
         (
             "wide",
-            "8fb501b68be58aada7793541b99230fab96a69ef439ff0a4171a9dfc3f55b9c8",
+            "6052ee8e8e36b8ad485bfa2b732b0d982d13c7e9643d07425ffe242fc0f1002b",
         ),
         (
             "think-failed",
@@ -53,7 +53,7 @@ fn all_retained_render_sources_transform_to_approved_digests() {
         ),
         (
             "last-selected",
-            "e7ed060efebc438bdbfaa4091d4dced43ce9bd73b7a96e89253ef925779dc1df",
+            "e64150043b4a6a03007aabd9e4117dbbaeaab1117c809bdb859a3d4b7eeafbec",
         ),
     ];
     for case in fixture["renders"].as_array().unwrap() {
@@ -317,4 +317,154 @@ fn operational_log_clipping_never_splits_tokens_or_sanitizer_atoms() {
             }
         }
     }
+}
+
+#[test]
+fn single_service_footer_matches_empty_and_stays_localized() {
+    let sample = FrameSample {
+        wall_seconds: 100.0,
+        monotonic_seconds: 100.0,
+    };
+    let empty_state = support::state_for_render_case("empty");
+    let one_state = support::state_for_render_case("one");
+
+    let de_empty = render_frame_in("de", &empty_state, sample, 80, &PlainTopStyle);
+    let de_one = render_frame_in("de", &one_state, sample, 80, &PlainTopStyle);
+    let en_one = render_frame_in("en-US", &one_state, sample, 80, &PlainTopStyle);
+
+    let de_empty_footer = de_empty.lines().last().expect("de empty footer");
+    let de_one_footer = de_one.lines().last().expect("de one footer");
+    let en_one_footer = en_one.lines().last().expect("en one footer");
+
+    assert_eq!(de_one_footer, de_empty_footer);
+    assert_ne!(de_one_footer, en_one_footer);
+}
+
+#[test]
+fn think_section_renders_duration_only_when_positive_and_omits_dangling_separator() {
+    let sample = FrameSample {
+        wall_seconds: 100.0,
+        monotonic_seconds: 100.0,
+    };
+    let think_line = |fields: [(&str, serde_json::Value); 2],
+                      duration_ms: Option<u64>,
+                      failed_names: Option<serde_json::Value>| {
+        let mut state = support::state_for_render_case("empty");
+        state.think_running = false;
+        state.think_last_completed = fields.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+        if let Some(ms) = duration_ms {
+            state
+                .think_last_completed
+                .insert("duration_ms".to_owned(), serde_json::json!(ms));
+        }
+        if let Some(names) = failed_names {
+            state
+                .think_last_completed
+                .insert("failed_names".to_owned(), names);
+        }
+        let rendered = render_frame(&state, sample, 120, &PlainTopStyle);
+        rendered
+            .lines()
+            .skip_while(|line| !line.contains("<BOLD>Think<NORMAL>"))
+            .nth(1)
+            .expect("think body line")
+            .to_owned()
+    };
+
+    let absent = think_line(
+        [
+            ("success", serde_json::json!(3)),
+            ("failed", serde_json::json!(0)),
+        ],
+        None,
+        None,
+    );
+    assert!(!absent.contains("s)"), "absent duration: {absent:?}");
+    assert!(!absent.contains(" — "), "absent names: {absent:?}");
+
+    let zero = think_line(
+        [
+            ("success", serde_json::json!(1)),
+            ("failed", serde_json::json!(0)),
+        ],
+        Some(0),
+        None,
+    );
+    assert!(!zero.contains("s)"), "placeholder zero duration: {zero:?}");
+
+    let one_ms = think_line(
+        [
+            ("success", serde_json::json!(1)),
+            ("failed", serde_json::json!(0)),
+        ],
+        Some(1),
+        None,
+    );
+    assert!(
+        one_ms.contains(" (0s)"),
+        "positive sub-second 1ms: {one_ms:?}"
+    );
+
+    let half_second = think_line(
+        [
+            ("success", serde_json::json!(1)),
+            ("failed", serde_json::json!(0)),
+        ],
+        Some(500),
+        None,
+    );
+    assert!(
+        half_second.contains(" (0s)"),
+        "positive sub-second 500ms: {half_second:?}"
+    );
+
+    let one_second = think_line(
+        [
+            ("success", serde_json::json!(1)),
+            ("failed", serde_json::json!(0)),
+        ],
+        Some(1000),
+        None,
+    );
+    assert!(one_second.contains(" (1s)"), "1000ms: {one_second:?}");
+
+    let legacy = think_line(
+        [
+            ("success", serde_json::json!(2)),
+            ("failed", serde_json::json!(1)),
+        ],
+        Some(61234),
+        Some(serde_json::json!(["agent-x"])),
+    );
+    assert!(legacy.contains(" (61s) — agent-x"), "legacy: {legacy:?}");
+
+    let failed_without_names = think_line(
+        [
+            ("success", serde_json::json!(1)),
+            ("failed", serde_json::json!(2)),
+        ],
+        None,
+        Some(serde_json::json!([])),
+    );
+    assert!(
+        !failed_without_names.contains(" — "),
+        "no dangling separator: {failed_without_names:?}"
+    );
+    assert!(
+        !failed_without_names.contains("s)"),
+        "no fabricated duration: {failed_without_names:?}"
+    );
+
+    let failed_with_safe_name = think_line(
+        [
+            ("success", serde_json::json!(1)),
+            ("failed", serde_json::json!(2)),
+        ],
+        None,
+        Some(serde_json::json!(["sense"])),
+    );
+    assert!(
+        failed_with_safe_name.ends_with(" — sense"),
+        "partial safe names: {failed_with_safe_name:?}"
+    );
 }

@@ -3867,7 +3867,6 @@ journal.cli.top.footer.empty = q: Sair
 
 journal.cli.top.footer.multi = ↑/↓: Navegar  r: Reiniciar  q: Sair
 
-journal.cli.top.footer.single = r: Reiniciar  q: Sair
 
 journal.cli.top.header.last.log = Último log
 

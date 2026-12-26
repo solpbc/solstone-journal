@@ -2876,7 +2876,6 @@ journal.cli.top.footer.empty = q: ထွက်
 
 journal.cli.top.footer.multi = ↑/↓: ရွှေ့  r: ပြန်စ  q: ထွက်
 
-journal.cli.top.footer.single = r: ပြန်စ  q: ထွက်
 
 journal.cli.top.header.last.log = နောက်ဆုံးမှတ်တမ်း
 
