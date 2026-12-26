@@ -58,6 +58,15 @@
   box-sizing: border-box;
 }
 
+/* Only iOS knows -webkit-touch-callout. It gives its own date fields content-box
+   again, so they stand out of their column. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
 /* Reserve scrollbar space to prevent layout shift on navigation */
 html {
   scrollbar-gutter: stable;
