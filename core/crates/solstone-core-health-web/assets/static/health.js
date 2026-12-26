@@ -920,7 +920,7 @@ window.SolViews.register('health', {
       host.appendChild(note);
     }
     section.hidden = false;
-    if (arriving && !cameBack && window.location?.hash === '#localPrograms') focusTechnicalDetails();
+    if (arriving && !kept && window.location?.hash === '#localPrograms') focusTechnicalDetails();
   });
 
   function formatSpeechPacksBytes(bytes) {
@@ -4931,8 +4931,9 @@ window.SolViews.register('health', {
     const pages = Math.max(1, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE));
     const placed = heldPlace ? holds.findIndex(hold => hold.key === heldPlace.key) : -1;
     if (placed >= 0) heldWorkPage[part] = Math.floor(placed / HELD_WORK_PAGE_SIZE);
-    // The list is drawn before all of it is read, so a page it doesn't have yet is still the owner's.
+    // The list is drawn before all of it is read, so until then a page it doesn't have is still the owner's.
     const page = Math.min(heldWorkPage[part], pages - 1);
+    if (state.work && state.heldWorkCurrent) heldWorkPage[part] = page;
     const list = section.querySelector(`[data-held-list="${part}"]`);
     const pager = list?.querySelector('nav');
     if (pager) {
@@ -8227,7 +8228,7 @@ window.SolViews.register('health', {
     });
 
 	    // Scroll logs card into view
-	    if (!cameBack) {
+	    if (!kept) {
 	      openTechnicalDetails();
 	      logsCard.scrollIntoView({behavior: 'smooth'});
 	    }
@@ -8349,10 +8350,12 @@ window.SolViews.register('health', {
     requestAnimationFrame(() => loadLocalPrograms());
     ctx.on(window, 'hashchange', focusBackupDetails);
     ctx.on(window, 'hashchange', focusTechnicalDetails);
+    // With the owner's place, their folds are as they left them. A back without it, as after
+    // a reload, opens what its address names.
     ctx.on(document, 'health:version-placed', () => {
-      if (!cameBack && window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
+      if (!kept && window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
     });
-    if (!cameBack) focusTechnicalDetails();
+    if (!kept) focusTechnicalDetails();
     if (typeof focusIntegrityCard === 'function') {
       ctx.on(window, 'hashchange', focusIntegrityCard);
     }

@@ -6052,6 +6052,7 @@ test('back from the menu or by the return button, the page is as it was left, an
   const page = await openHealth(reads, { hash: '#processingHolds', arrival: 'push' });
   await page.advance(1000);
   assert.strictEqual(page.el('#processingHolds').scrolledIntoView, true, 'a link leads to it');
+  const first = keys(page);
   page.el('[data-held-list="work"] [data-held-next]').onclick();
   page.el('#technicalDetails').open = true;
   page.el('#logLevelFilter').value = 'error';
@@ -6080,10 +6081,18 @@ test('back from the menu or by the return button, the page is as it was left, an
   answer();
   await slow.advance(1000);
   assert.deepStrictEqual(keys(slow), shown);
+
+  // Once it is all read, a list with no second page any more is on its first, also when it grows again.
+  for (const [length, drawn] of [[75, shown], [20, first.slice(0, 20)], [75, first]]) {
+    slow.state.work.inventory.holds = holds.slice(0, length);
+    slow.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], held: [], queues: {} });
+    assert.strictEqual(slow.state.heldWorkCurrent, true);
+    assert.deepStrictEqual(keys(slow), drawn, `${length} of them`);
+  }
 });
 
 test('coming back, technical details the owner had closed stay closed, whatever the address names', async () => {
-  for (const hash of ['#healthSystemDetails', '#localPrograms']) {
+  for (const hash of ['#healthSystemDetails', '#localPrograms', '#serviceLogs']) {
     const open = async (options) => {
       const page = await openHealth({}, { hash, arrival: 'push', ...options });
       await page.advance(1000);
@@ -6092,6 +6101,7 @@ test('coming back, technical details the owner had closed stay closed, whatever 
       page.doc.dispatchEvent({ type: 'health:version-placed' });
       return page;
     };
+    assert.ok((await open({ arrival: 'pop' })).el('#technicalDetails').open, `a back to ${hash} opens them when no place is left of it`);
     const link = await open();
     assert.ok(link.el('#technicalDetails').open, `a link to ${hash} opens them`);
     link.el('#technicalDetails').open = false;
