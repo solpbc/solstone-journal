@@ -500,7 +500,8 @@ fn registered_sense_dispatch_reads_the_native_beacon_after_unrelated_status() {
         .expect("Callosum server bound");
     let entry = registry::lookup(Battery::Journal, "sense_dispatch")
         .expect("registered Sense dispatch check");
-    let result = spawn_result(move || (entry.runner)(&context).expect("Sense dispatch check"));
+    let result =
+        spawn_result(move || (entry.runner)(&context, entry.check).expect("Sense dispatch check"));
     let row = recv_result(result, CHECK_RESULT_BOUND);
     server.join().expect("Callosum server finished");
     assert_eq!(row.status, Status::Warn);

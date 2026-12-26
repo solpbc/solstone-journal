@@ -801,7 +801,7 @@ fn doctor(journal: &Path) -> (Status, &'static str) {
         windows_service_probe: None,
     };
     let entry = registry::lookup(Battery::Journal, "backup_status").unwrap();
-    let result = (entry.runner)(&context).unwrap();
+    let result = (entry.runner)(&context, entry.check).unwrap();
     let said = |id: &str| copy::text(&format!("journal.cli.doctor.backup.{id}"));
     let setup = |word: &str| {
         copy::display(

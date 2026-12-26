@@ -558,7 +558,7 @@ mod filesystem_tests {
         let parent = context.journal_path.parent().unwrap();
         let before = inventory(parent);
         let entry = registry::lookup(Battery::Journal, "backup_status").unwrap();
-        let row = (entry.runner)(context).unwrap();
+        let row = (entry.runner)(context, entry.check).unwrap();
         assert_eq!(row.status, expected, "{name}: {}", row.detail);
         assert_eq!(
             inventory(parent),

@@ -33,7 +33,7 @@ pub fn run(args: &args::DoctorArgs, context: &CheckContext) -> Vec<CheckResult> 
     let _progress = args.readiness.then(progress::start);
     let mut results = registry::entries(battery)
         .iter()
-        .filter_map(|entry| {
+        .map(|entry| {
             progress::checking(entry.check.name);
             run_entry(entry, context)
         })
@@ -44,7 +44,7 @@ pub fn run(args: &args::DoctorArgs, context: &CheckContext) -> Vec<CheckResult> 
 
 #[cfg(test)]
 mod doctor_check_behavior_tests;
-fn run_entry(entry: &RegistryEntry, context: &CheckContext) -> Option<CheckResult> {
+fn run_entry(entry: &RegistryEntry, context: &CheckContext) -> CheckResult {
     if !entry.check.platforms.contains(&context.platform) {
         let mut r = make_result(
             entry.check,
@@ -56,20 +56,12 @@ fn run_entry(entry: &RegistryEntry, context: &CheckContext) -> Option<CheckResul
             None::<String>,
         );
         r.platform = Some(context.platform.tag().into());
-        return Some(r);
-    }
-    if let Some(set) = entry.deferred {
-        return Some(make_result(
-            entry.check,
-            Status::Skip,
-            copy::display("journal.cli.doctor.check.deferred", [("set", &set)]),
-            None::<String>,
-        ));
+        return r;
     }
     let mut r = run_check(entry.check, entry.runner, context);
     r.name = entry.check.name;
     r.severity = entry.check.severity;
-    Some(r)
+    r
 }
 fn apply_conflict_policy(results: &mut [CheckResult]) {
     let conflict = results
@@ -119,18 +111,6 @@ mod tests {
                 .count(),
             names.len()
         );
-        assert_eq!(
-            registry::union_names()
-                .iter()
-                .filter(|name| {
-                    registry::lookup(Battery::Journal, name)
-                        .or_else(|| registry::lookup(Battery::JournalReadiness, name))
-                        .and_then(|entry| entry.deferred)
-                        .is_some()
-                })
-                .count(),
-            0
-        )
     }
     #[test]
     fn ac2_doctor_usage_parse_error() {
@@ -159,7 +139,7 @@ mod tests {
         };
         let r = run_check(
             check,
-            |_| {
+            |_, _| {
                 Err(ExecutionError {
                     kind: "Oops".into(),
                     message: "bad".into(),
@@ -326,12 +306,10 @@ mod tests {
                     severity: Severity::Blocker,
                     platforms: &[Platform::Darwin],
                 },
-                runner: |_| panic!("runner"),
-                deferred: None,
+                runner: |_, _| panic!("runner"),
             },
             &c,
-        )
-        .unwrap();
+        );
         assert_eq!(r.status, Status::Skip);
     }
 
@@ -346,15 +324,46 @@ mod tests {
                     severity: Severity::Blocker,
                     platforms: &[Platform::Linux],
                 },
-                runner: |_| panic!("runner"),
-                deferred: None,
+                runner: |_, _| panic!("runner"),
             },
             &c,
-        )
-        .expect("result");
+        );
         assert_eq!(r.status, Status::Skip);
         assert_eq!(r.detail, "not supported on windows");
         assert_eq!(r.platform.as_deref(), Some("windows"));
+    }
+
+    #[test]
+    fn run_entry_enforces_registry_check_name_and_severity() {
+        let mut c = context();
+        c.platform = Platform::Linux;
+        let r = run_entry(
+            &RegistryEntry {
+                check: Check {
+                    name: "expected_name",
+                    severity: Severity::Blocker,
+                    platforms: &[Platform::Linux],
+                },
+                runner: |_, passed| {
+                    assert_eq!(passed.name, "expected_name");
+                    assert_eq!(passed.severity, Severity::Blocker);
+                    Ok(make_result(
+                        Check {
+                            name: "mismatched_name",
+                            severity: Severity::Advisory,
+                            platforms: &[Platform::Linux],
+                        },
+                        Status::Ok,
+                        "ok",
+                        None::<String>,
+                    ))
+                },
+            },
+            &c,
+        );
+        assert_eq!(r.name, "expected_name");
+        assert_eq!(r.severity, Severity::Blocker);
+        assert_eq!(r.status, Status::Ok);
     }
 
     // The launchd supervisor-conflict check is Unix-only; Windows skips it.
@@ -519,28 +528,14 @@ mod tests {
         let a = run_entry(
             registry::lookup(Battery::Journal, "journal_dir_writable").unwrap(),
             &c,
-        )
-        .unwrap();
+        );
         let b = run_entry(
             registry::lookup(Battery::JournalReadiness, "journal_dir_writable").unwrap(),
             &c,
-        )
-        .unwrap();
+        );
         assert_eq!(a.status, Status::Skip);
         assert_eq!(a.detail, "no local journal");
         assert_ne!(b.detail, "no local journal");
-    }
-    #[test]
-    fn ac12_union_is_native_only() {
-        // ⛔ The count is deliberately not in this test's name any more. The
-        // conversion AC is *native only* -- no surviving Python check -- and a
-        // name carrying a number turns every honest addition into an argument
-        // about whether the acceptance criterion still holds.
-        assert!(registry::union_names().iter().all(|name| {
-            registry::lookup(Battery::Journal, name)
-                .or_else(|| registry::lookup(Battery::JournalReadiness, name))
-                .is_some_and(|entry| entry.deferred.is_none())
-        }));
     }
     #[test]
     fn ac13_battery_is_read_only_for_missing_paths() {
@@ -595,20 +590,6 @@ mod tests {
             &c,
         );
         assert_eq!(before, (snapshot(&c.home_dir), snapshot(&c.journal_path)));
-    }
-    #[test]
-    fn ac17_every_stub_names_its_wave() {
-        let c = context();
-        for battery in [Battery::Journal, Battery::JournalReadiness] {
-            for entry in registry::entries(battery)
-                .iter()
-                .filter(|e| e.deferred.is_some())
-            {
-                let r = run_entry(entry, &c).unwrap();
-                assert_eq!(r.status, Status::Skip);
-                assert!(r.detail.contains(&entry.deferred.unwrap().to_string()));
-            }
-        }
     }
     #[test]
     fn ac15_real_checks_have_ok_and_non_ok_paths() {

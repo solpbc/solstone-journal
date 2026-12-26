@@ -216,10 +216,10 @@ pub fn truncate(text: &str, limit: usize) -> String {
 pub type RunnerResult = Result<CheckResult, ExecutionError>;
 pub fn run_check(
     check: Check,
-    runner: fn(&crate::context::CheckContext) -> RunnerResult,
+    runner: crate::registry::Runner,
     context: &crate::context::CheckContext,
 ) -> CheckResult {
-    match runner(context) {
+    match runner(context, check) {
         Ok(result) => result,
         Err(error) => {
             let message = truncate(&error.message, 512);

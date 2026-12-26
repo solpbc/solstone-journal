@@ -124,7 +124,7 @@ fn result(name: &str, context: &CheckContext) -> CheckResult {
     if name == "brain" {
         return crate::checks::brain::run_with_clock(context, entry.check, || context.now).unwrap();
     }
-    (entry.runner)(context).unwrap()
+    (entry.runner)(context, entry.check).unwrap()
 }
 fn write_client_fixture(context: &CheckContext, name: &str, value: serde_json::Value) {
     if value.get("enabled").and_then(serde_json::Value::as_bool) == Some(false)
@@ -854,38 +854,6 @@ fn staged_coverage_result(name: &str, ok: bool) -> CheckResult {
     result(name, &context)
 }
 #[test]
-fn registry_replaces_deferred_check_sets_with_runners() {
-    assert!(
-        registry::entries(Battery::Journal)
-            .iter()
-            .filter(|e| matches!(
-                e.check.name,
-                "journal_sync"
-                    | "journal_caught_up"
-                    | "task_pace"
-                    | "sense_dispatch"
-                    | "brain"
-                    | "capture_health"
-                    | "client_binding"
-                    | "client_delivery_stall"
-                    | "client_ingest_health"
-                    | "device_day_listing"
-                    | "facet_routing"
-                    | "client_transport_refusal"
-                    | "orphan_segment_pdf"
-                    | "default_stt_ready"
-                    | "parakeet_cpp_stt_ready"
-                    | "speakers_analyze_installation"
-                    | "vad_runtime_ready"
-                    | "skill_state"
-                    | "unretryable_transcribe_input"
-                    | "journal_durability"
-                    | "search_index"
-            ))
-            .all(|e| e.deferred.is_none())
-    );
-}
-#[test]
 fn check_severity_table_matches_reference() {
     for (name, severity) in [
         ("journal_sync", Severity::Blocker),
@@ -968,11 +936,9 @@ fn fixture_covers_ok_and_non_ok_paths() {
         "every native W3C registry row needs AC1 coverage"
     );
     for name in W3C_CHECK_NAMES {
-        let entry = registry::lookup(Battery::Journal, name)
-            .unwrap_or_else(|| panic!("W3C check {name} is missing from the registry"));
         assert!(
-            entry.deferred.is_none(),
-            "W3C check {name} must resolve to a real runner"
+            registry::lookup(Battery::Journal, name).is_some(),
+            "W3C check {name} is missing from the registry"
         );
     }
     let baseline_names = BASELINE_CHECK_NAMES
@@ -984,23 +950,13 @@ fn fixture_covers_ok_and_non_ok_paths() {
         .copied()
         .collect::<std::collections::BTreeSet<_>>();
     for name in EARLIER_CHECK_NAMES {
-        let entry = registry::lookup(Battery::Journal, name)
-            .or_else(|| registry::lookup(Battery::JournalReadiness, name))
-            .unwrap_or_else(|| {
-                panic!("earlier check set check {name} is missing from the registry")
-            });
         assert!(
-            entry.deferred.is_none(),
-            "earlier check set check {name} must resolve to a real runner"
+            registry::lookup(Battery::Journal, name)
+                .or_else(|| registry::lookup(Battery::JournalReadiness, name))
+                .is_some(),
+            "earlier check set check {name} is missing from the registry"
         );
     }
-    assert!(
-        registry::entries(Battery::Journal)
-            .iter()
-            .chain(registry::entries(Battery::JournalReadiness))
-            .all(|entry| entry.deferred.is_none()),
-        "every deferred wave has landed; no registry row may still be a stub"
-    );
     assert!(baseline_names.is_disjoint(&earlier_names));
     assert!(baseline_names.is_disjoint(&names));
     assert!(earlier_names.is_disjoint(&names));
@@ -1832,7 +1788,7 @@ fn brain_refresh_after_battery_start_is_not_a_future_record() {
     let _permit = stage_brain_checking(&context);
     context.now -= jiff::SignedDuration::from_secs(30);
     let entry = registry::lookup(Battery::Journal, "brain").unwrap();
-    let row = (entry.runner)(&context).unwrap();
+    let row = (entry.runner)(&context, entry.check).unwrap();
     assert_eq!(row.status, Status::Ok, "{}", row.detail);
     assert!(row.detail.contains("state=checking"), "{}", row.detail);
 }
@@ -1861,7 +1817,7 @@ fn brain_fresh_clock_preserves_future_and_expiry_warnings() {
     future.now = jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1);
     let _permit = stage_brain_checking(&future);
     let entry = registry::lookup(Battery::Journal, "brain").unwrap();
-    let row = (entry.runner)(&future).unwrap();
+    let row = (entry.runner)(&future, entry.check).unwrap();
     assert_eq!(row.status, Status::Warn, "{}", row.detail);
     assert!(
         row.detail.contains("the last check can't be read"),
