@@ -167,18 +167,7 @@ pub fn mutate_journal_config_at_root_interlocked<T>(
             *result.borrow_mut() = Some((mutation.value, changed));
             changed.then_some(config)
         };
-        #[cfg(unix)]
-        let outcome = unix::update(
-            root,
-            &directory,
-            None,
-            update,
-            options,
-            checkpoint,
-            interlocked,
-        )?;
-        #[cfg(windows)]
-        let outcome = windows::update(
+        let outcome = retained::update(
             root,
             &directory,
             None,
@@ -336,21 +325,9 @@ fn conditional_update_journal_config_in_directory_interlocked(
     checkpoint: &dyn Fn() -> Result<(), String>,
     interlocked: &dyn Fn() -> Result<(), String>,
 ) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     {
-        unix::update(
-            root,
-            directory,
-            Some(expected_sha256),
-            update,
-            options,
-            checkpoint,
-            interlocked,
-        )
-    }
-    #[cfg(windows)]
-    {
-        windows::update(
+        retained::update(
             root,
             directory,
             Some(expected_sha256),
@@ -383,21 +360,21 @@ fn caller_checkpoint(
     })
 }
 
-#[cfg(unix)]
-mod unix {
+#[cfg(any(unix, windows))]
+mod retained {
     use std::ffi::OsStr;
-    use std::path::Path;
 
     use solstone_core_journal_config::{
         JournalConfigRead, fingerprint_journal_config_bytes, read_journal_config_in_directory,
     };
-    use solstone_core_journal_io::media::{MediaDirectory, MediaIdentity};
-    use solstone_core_journal_io::{
-        BoundAtomicOutcome, FileObservation, FlatDirectory,
-        acquire_existing_parent_lock_bound_checked, atomic_replace_bound_checked,
-    };
+    use solstone_core_journal_io::acquire_existing_parent_lock_bound_checked;
+    use solstone_core_journal_io::media::MediaDirectory;
 
     use super::*;
+    #[cfg(unix)]
+    use unix::{open_parent, publish, validate};
+    #[cfg(windows)]
+    use windows::{open_parent, publish, validate};
 
     pub(super) fn update(
         root: &Arc<JournalRoot>,
@@ -412,13 +389,12 @@ mod unix {
         caller_checkpoint(checkpoint)?;
         root.revalidate_canonical_binding().map_err(admission)?;
         directory.revalidate().map_err(admission)?;
-        run_hook(Checkpoint::BeforeParentOpen);
-        let parent = FlatDirectory::open(root, Path::new("config")).map_err(admission)?;
-        run_hook(Checkpoint::AfterParentOpen);
+        let parent = open_parent(root).map_err(BoundConfigRefusal::Admission)?;
         validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
         let initial = read_journal_config_in_directory(directory, MAX_BOUND_CONFIG_BYTES)
             .map_err(BoundConfigRefusal::Load)?;
         require_expected(&initial, expected)?;
+        #[cfg(unix)]
         run_hook(Checkpoint::AfterInitialRead);
         validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
         let lock_checkpoint = || {
@@ -471,6 +447,7 @@ mod unix {
             &lock_checkpoint,
         )
         .map_err(admission)?;
+        #[cfg(unix)]
         run_hook(Checkpoint::BeforePublication);
         validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
         let publish_checkpoint = || {
@@ -487,45 +464,16 @@ mod unix {
         if credential_interlock.is_some() {
             caller_checkpoint(interlocked)?;
         }
-        let outcome = atomic_replace_bound_checked(
+        publish(
+            root,
+            directory,
             &parent,
-            OsStr::new("journal.json"),
+            #[cfg(windows)]
+            &lock,
             &bytes,
-            0o600,
+            candidate_sha256,
             &publish_checkpoint,
         )
-        .map_err(BoundConfigRefusal::Write)?;
-        let (observation, durability_uncertainty, observation_uncertainty) = match outcome {
-            BoundAtomicOutcome::Published { observation } => (observation, None, None),
-            BoundAtomicOutcome::PublishedDurabilityUncertain {
-                observation,
-                source,
-            } => (observation, Some(source), None),
-            BoundAtomicOutcome::PublishedObservationUncertain {
-                observation,
-                source,
-                durability_source,
-            } => (observation, durability_source, Some(source)),
-        };
-        run_hook(Checkpoint::BeforeConfirmation);
-        let confirmation_refusal = confirm(root, directory, &parent, &observation, &bytes).err();
-        let published_identity = MediaIdentity::Unix {
-            device: observation.entry.device,
-            inode: observation.entry.inode,
-        };
-        Ok(BoundConfigOutcome::Published(BoundConfigPublication {
-            candidate_sha256,
-            published_file: Some(observation.entry),
-            published_identity: Some(published_identity),
-            directory_flush: if durability_uncertainty.is_some() {
-                DirectoryFlush::Failed
-            } else {
-                DirectoryFlush::Synced
-            },
-            durability_uncertainty,
-            observation_uncertainty,
-            confirmation_refusal,
-        }))
     }
 
     fn require_expected(
@@ -545,8 +493,79 @@ mod unix {
     fn admission(error: impl Error + Send + Sync + 'static) -> BoundConfigRefusal {
         BoundConfigRefusal::Admission(Box::new(error))
     }
+}
 
-    fn validate(
+#[cfg(unix)]
+mod unix {
+    use std::ffi::OsStr;
+    use std::path::Path;
+
+    use solstone_core_journal_io::media::{MediaDirectory, MediaIdentity};
+    use solstone_core_journal_io::{
+        BoundAtomicOutcome, FileObservation, FlatDirectory, atomic_replace_bound_checked,
+    };
+
+    use super::*;
+
+    pub(super) fn open_parent(
+        root: &Arc<JournalRoot>,
+    ) -> Result<FlatDirectory, Box<dyn Error + Send + Sync>> {
+        run_hook(Checkpoint::BeforeParentOpen);
+        let parent = FlatDirectory::open(root, Path::new("config"))?;
+        run_hook(Checkpoint::AfterParentOpen);
+        Ok(parent)
+    }
+
+    pub(super) fn publish(
+        root: &Arc<JournalRoot>,
+        directory: &MediaDirectory,
+        parent: &FlatDirectory,
+        bytes: &[u8],
+        candidate_sha256: String,
+        publish_checkpoint: &dyn Fn() -> Result<(), String>,
+    ) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
+        let outcome = atomic_replace_bound_checked(
+            parent,
+            OsStr::new("journal.json"),
+            bytes,
+            0o600,
+            publish_checkpoint,
+        )
+        .map_err(BoundConfigRefusal::Write)?;
+        let (observation, durability_uncertainty, observation_uncertainty) = match outcome {
+            BoundAtomicOutcome::Published { observation } => (observation, None, None),
+            BoundAtomicOutcome::PublishedDurabilityUncertain {
+                observation,
+                source,
+            } => (observation, Some(source), None),
+            BoundAtomicOutcome::PublishedObservationUncertain {
+                observation,
+                source,
+                durability_source,
+            } => (observation, durability_source, Some(source)),
+        };
+        run_hook(Checkpoint::BeforeConfirmation);
+        let confirmation_refusal = confirm(root, directory, parent, &observation, bytes).err();
+        let published_identity = MediaIdentity::Unix {
+            device: observation.entry.device,
+            inode: observation.entry.inode,
+        };
+        Ok(BoundConfigOutcome::Published(BoundConfigPublication {
+            candidate_sha256,
+            published_file: Some(observation.entry),
+            published_identity: Some(published_identity),
+            directory_flush: if durability_uncertainty.is_some() {
+                DirectoryFlush::Failed
+            } else {
+                DirectoryFlush::Synced
+            },
+            durability_uncertainty,
+            observation_uncertainty,
+            confirmation_refusal,
+        }))
+    }
+
+    pub(super) fn validate(
         root: &Arc<JournalRoot>,
         directory: &MediaDirectory,
         parent: &FlatDirectory,
@@ -597,109 +616,33 @@ mod unix {
 mod windows {
     use std::ffi::OsStr;
 
-    use solstone_core_journal_config::{
-        JournalConfigRead, fingerprint_journal_config_bytes, read_journal_config_in_directory,
-    };
     use solstone_core_journal_io::atomic::{
         BoundAtomicPublishError, atomic_replace_detailed_bound_checked,
     };
     use solstone_core_journal_io::media::MediaDirectory;
     use solstone_core_journal_io::{
-        DetailedAtomicOutcome, WindowsFlatDirectory, acquire_existing_parent_lock_bound_checked,
-        open_windows_flat_directory_bound, read_windows_observed_file_bounded,
+        DetailedAtomicOutcome, WindowsFlatDirectory, open_windows_flat_directory_bound,
+        read_windows_observed_file_bounded,
     };
 
     use super::*;
 
-    pub(super) fn update(
+    pub(super) fn publish(
         root: &Arc<JournalRoot>,
         directory: &MediaDirectory,
-        expected: Option<&str>,
-        update: impl FnOnce(&Map<String, Value>) -> Option<Map<String, Value>>,
-        options: LockOptions,
-        checkpoint: &dyn Fn() -> Result<(), String>,
-        interlocked: &dyn Fn() -> Result<(), String>,
+        parent: &WindowsFlatDirectory,
+        lock: &solstone_core_journal_io::BoundParentLock,
+        bytes: &[u8],
+        candidate_sha256: String,
+        publish_checkpoint: &dyn Fn() -> Result<(), String>,
     ) -> Result<BoundConfigOutcome, BoundConfigRefusal> {
-        let budget = crate::credential_interlock::PublicationBudget::new(options);
-        caller_checkpoint(checkpoint)?;
-        root.revalidate_canonical_binding().map_err(admission)?;
-        directory.revalidate().map_err(admission)?;
-        let parent = open_parent(root).map_err(BoundConfigRefusal::Admission)?;
-        validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
-        let initial = read_journal_config_in_directory(directory, MAX_BOUND_CONFIG_BYTES)
-            .map_err(BoundConfigRefusal::Load)?;
-        require_expected(&initial, expected)?;
-        validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
-        let lock_checkpoint = || {
-            validate(root, directory, &parent).map_err(|error| error.to_string())?;
-            checkpoint()
-        };
-        let lock = acquire_existing_parent_lock_bound_checked(
-            &parent,
-            OsStr::new("journal.json.lock"),
-            options.timeout,
-            options.poll_interval,
-            &lock_checkpoint,
-        )
-        .map_err(BoundConfigRefusal::Lock)?;
-        validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
-        let locked = read_journal_config_in_directory(directory, MAX_BOUND_CONFIG_BYTES)
-            .map_err(BoundConfigRefusal::Load)?;
-        require_expected(&locked, expected)?;
-        validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
-        let materialized = locked.config.is_none();
-        let config = locked
-            .config
-            .unwrap_or_else(solstone_core_journal_config::materialized_defaults);
-        caller_checkpoint(checkpoint)?;
-        #[cfg(unix)]
-        run_hook(Checkpoint::BeforeTransformation);
-        // Even an unchanged transformation can have a caller-owned process
-        // effect. Renew the root, parent, caller and original named guard
-        // together immediately before that effect.
-        caller_checkpoint(&lock_checkpoint)?;
-        lock.revalidate_bound(&parent, OsStr::new("journal.json.lock"))
-            .map_err(|error| BoundConfigRefusal::Admission(Box::new(error)))?;
-        let replacement = match update(&config) {
-            Some(replacement) => replacement,
-            None if materialized => config.clone(),
-            None => return Ok(BoundConfigOutcome::Unchanged),
-        };
-        let mut bytes =
-            serde_json::to_vec_pretty(&replacement).map_err(BoundConfigRefusal::Serialize)?;
-        bytes.push(b'\n');
-        if bytes.len() > MAX_BOUND_CONFIG_BYTES {
-            return Err(BoundConfigRefusal::TooLarge);
-        }
-        let candidate_sha256 = fingerprint_journal_config_bytes(&bytes);
-        let credential_interlock = crate::credential_interlock::acquire(
-            root,
-            &config,
-            &replacement,
-            &budget,
-            &lock_checkpoint,
-        )
-        .map_err(admission)?;
-        validate(root, directory, &parent).map_err(BoundConfigRefusal::Admission)?;
-        let publish_checkpoint = || {
-            lock_checkpoint()?;
-            if let Some(interlock) = &credential_interlock {
-                interlock.checkpoint()?;
-            }
-            lock.revalidate_bound(&parent, OsStr::new("journal.json.lock"))
-                .map_err(|error| error.to_string())
-        };
-        caller_checkpoint(&publish_checkpoint)?;
-        if credential_interlock.is_some() {
-            caller_checkpoint(interlocked)?;
-        }
         let outcome = atomic_replace_detailed_bound_checked(
-            &parent,
-            &lock,
+            parent,
+            lock,
             OsStr::new("journal.json"),
-            &bytes,
+            bytes,
             0o600,
-            &publish_checkpoint,
+            publish_checkpoint,
         )
         .map_err(|error| match error {
             BoundAtomicPublishError::Atomic(error) => BoundConfigRefusal::Write(error),
@@ -720,18 +663,18 @@ mod windows {
             } => (sync_error, Some(observation)),
         };
         let observed = (|| {
-            validate(root, directory, &parent).map_err(io::Error::other)?;
+            validate(root, directory, parent).map_err(io::Error::other)?;
             let current = directory
                 .read_file_bounded(OsStr::new("journal.json"), MAX_BOUND_CONFIG_BYTES)?
                 .ok_or_else(|| io::Error::other("published config is missing"))?;
             let flat = read_windows_observed_file_bounded(
-                &parent,
+                parent,
                 OsStr::new("journal.json"),
                 MAX_BOUND_CONFIG_BYTES,
             )
             .map_err(io::Error::other)?
             .ok_or_else(|| io::Error::other("published config is missing"))?;
-            validate(root, directory, &parent).map_err(io::Error::other)?;
+            validate(root, directory, parent).map_err(io::Error::other)?;
             Ok::<_, io::Error>((current, flat))
         })();
         // The rename landed: from here every outcome is a publication.
@@ -766,32 +709,14 @@ mod windows {
         }))
     }
 
-    fn open_parent(
+    pub(super) fn open_parent(
         root: &Arc<JournalRoot>,
     ) -> Result<WindowsFlatDirectory, Box<dyn Error + Send + Sync>> {
         open_windows_flat_directory_bound(&**root, OsStr::new("config"), root.canonical_path())?
             .ok_or_else(|| io::Error::other("retained config parent is missing").into())
     }
 
-    fn require_expected(
-        read: &JournalConfigRead,
-        expected: Option<&str>,
-    ) -> Result<(), BoundConfigRefusal> {
-        let Some(expected) = expected else {
-            return Ok(());
-        };
-        let actual = read.sha256.as_deref().ok_or(BoundConfigRefusal::Missing)?;
-        if actual != expected {
-            return Err(BoundConfigRefusal::Conflict);
-        }
-        Ok(())
-    }
-
-    fn admission(error: impl Error + Send + Sync + 'static) -> BoundConfigRefusal {
-        BoundConfigRefusal::Admission(Box::new(error))
-    }
-
-    fn validate(
+    pub(super) fn validate(
         root: &Arc<JournalRoot>,
         directory: &MediaDirectory,
         parent: &WindowsFlatDirectory,
@@ -1059,6 +984,36 @@ mod tests {
         assert_eq!(second.value, 7);
         assert!(matches!(second.outcome, BoundConfigOutcome::Unchanged));
         assert_eq!(fs::read(path(temporary.path())).unwrap(), before);
+    }
+
+    #[test]
+    fn first_use_merges_settings_created_before_lock_acquisition() {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = Arc::new(JournalRoot::open(temporary.path()).unwrap());
+        let destination = path(temporary.path());
+        with_hook(
+            Checkpoint::AfterInitialRead,
+            move || fs::write(destination, br#"{"other":9}"#).unwrap(),
+            || {
+                mutate_journal_config_at_root_checked(
+                    &root,
+                    LockOptions::default(),
+                    &|| Ok(()),
+                    |config| {
+                        assert_eq!(config["other"], 9);
+                        config.insert("backup".into(), json!({"enabled": false}));
+                        crate::JournalConfigMutation {
+                            changed: true,
+                            value: (),
+                        }
+                    },
+                )
+            },
+        )
+        .unwrap();
+        let saved: Value =
+            serde_json::from_slice(&fs::read(path(temporary.path())).unwrap()).unwrap();
+        assert_eq!(saved, json!({"other":9, "backup":{"enabled":false}}));
     }
 
     #[test]
