@@ -1029,11 +1029,10 @@
   border-radius: 14px;
   transform: translateX(calc(100% + 28px));
   opacity: 0;
-  /* visibility keeps the closed panel's focusable children out of the tab
-     order; its discrete transition flips to hidden only after the slide. */
-  visibility: hidden;
+  /* `inert` keeps the closed panel out of the tab order. Not visibility: it
+     changes through a transition, and nothing hidden can take the focus. */
   pointer-events: none;
-  transition: transform 0.18s ease, opacity 0.18s ease, visibility 0.18s;
+  transition: transform 0.18s ease, opacity 0.18s ease;
   display: grid;
   grid-template-rows: auto 1fr;
   overflow: hidden;
@@ -1042,7 +1041,6 @@
 .tr-body-panel.visible {
   transform: translateX(0);
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
 }
 
@@ -5304,7 +5302,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
   <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
 </div>
 
-<aside id="trBodyPanel" class="tr-body-panel" aria-hidden="true" aria-labelledby="trBodyPanelTitle">
+<aside id="trBodyPanel" class="tr-body-panel" inert aria-labelledby="trBodyPanelTitle">
   <div class="tr-body-panel-header">
     <div>
       <h3 id="trBodyPanelTitle">{{journal.window.transcripts.section.heading.body.context}}</h3>

@@ -7176,6 +7176,53 @@ test('closing body context retires the request, including an already arriving re
   assert.ok(!visible());
 });
 
+test('the body panel takes focus once, as it opens, and gives it back to what was pressed', async () => {
+  const pending = [];
+  let overview = true;
+  const bodyWindow = {
+    then(resolve, reject) {
+      if (!overview) return pending.push({ resolve, reject });
+      overview = false;
+      resolve({ has_data: true, events: ['22:10', '22:40'].map(at => ({
+        kind: 'workout', label: `walk ${at}`, start: `2020-01-15T${at}:00`, end: `2020-01-15T${at}:30`,
+      })) });
+    },
+  };
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?from=1320',
+    'analyzed', false, null, { bodyWindow });
+  const panel = env.doc.getElementById('trBodyPanel');
+  const close = env.doc.getElementById('trBodyPanelClose');
+  const [first, second] = env.doc.querySelectorAll('.tr-b-row');
+  assert.ok(second, 'both walks are listed');
+  const answers = [
+    read => read.resolve({ has_data: true, events: [] }),
+    read => read.resolve({ has_data: false }),
+    read => read.reject(new Error('unavailable')),
+  ];
+  for (const answer of answers) {
+    // A tap that leaves focus on the page.
+    env.doc.activeElement = env.doc.body;
+    first.dispatchEvent({ type: 'click' });
+    assert.ok(!panel.inert && env.doc.activeElement === close, 'focus is on close before the answer');
+    // The owner moves on before the answer is in.
+    await env.flushHashchanges();
+    second.focus();
+    answer(pending.pop());
+    await env.flushHashchanges();
+    assert.ok(env.doc.activeElement === second, 'an answer leaves focus alone');
+    // Another press while it is open opens again, from there.
+    env.doc.activeElement = env.doc.body;
+    second.dispatchEvent({ type: 'click' });
+    assert.ok(env.doc.activeElement === close, 'a second press puts focus on close again');
+    await env.flushHashchanges();
+    close.dispatchEvent({ type: 'click' });
+    assert.ok(panel.inert && env.doc.activeElement === second, 'focus returns to the last press');
+    answer(pending.pop());
+    await env.flushHashchanges();
+    assert.ok(panel.inert && env.doc.activeElement === second, 'closed before the answer, it stays closed');
+  }
+});
+
 test('a missing link gives its result in the day list, including a trash receipt', async () => {
   for (const status of [200, 404]) {
     const env = await createEnvironment('https://journal.example/app/memories/20200115?stream=phone#090000_60');

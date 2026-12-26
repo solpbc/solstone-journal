@@ -2091,8 +2091,10 @@
         + '</div>';
     }
 
-    // Focus management mirrors the screenshot modal: opening the docked panel
-    // moves focus to its close button; closing returns focus to the trigger.
+    // Opening the docked panel moves focus to its close button, once: what it
+    // was asked for can arrive later, and focus stays where the owner has it by
+    // then. Closing returns focus to what was pressed, given by the press,
+    // because a tap doesn't focus a button in every browser.
     let bodyPanelTrigger = null;
     let bodyPanelRead = null;
     function stopBodyPanelRead() {
@@ -2101,12 +2103,11 @@
     }
     ctx.onDispose(stopBodyPanelRead);
 
-    function openBodyPanelSurface() {
-      if (!bodyPanel.classList.contains('visible')) {
-        bodyPanelTrigger = document.activeElement;
-      }
+    function openBodyPanelSurface(pressed) {
+      // What was pressed inside the panel goes with what it replaces.
+      if (!bodyPanel.contains(pressed)) bodyPanelTrigger = pressed;
       bodyPanel.classList.add('visible');
-      bodyPanel.setAttribute('aria-hidden', 'false');
+      bodyPanel.inert = false;
       bodyPanelClose.focus();
     }
 
@@ -2117,7 +2118,6 @@
       if (!payload || !payload.has_data) {
         bodyPanelBody.innerHTML = `<p>${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.no.body.context.in.this.window')}</p>`
           + renderBodyPanelFooter();
-        openBodyPanelSurface();
         return;
       }
 
@@ -2143,13 +2143,12 @@
         + renderBodyPanelSection(window.JournalI18n.render('journal.window.transcripts.body.section.sources'), sources ? `<div class="tr-body-chip-row">${sources}</div>` : '')
         + renderBodyPanelFooter();
       attachBodyWindowButtons(bodyPanelBody);
-      openBodyPanelSurface();
     }
 
     function closeBodyPanel() {
       stopBodyPanelRead();
       bodyPanel.classList.remove('visible');
-      bodyPanel.setAttribute('aria-hidden', 'true');
+      bodyPanel.inert = true;
       if (bodyPanelTrigger && document.contains(bodyPanelTrigger)) {
         bodyPanelTrigger.focus();
       }
@@ -2162,19 +2161,20 @@
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeBodyPanel(); }
     });
 
-    function openBodyWindow(payload, title, rangeLabel) {
+    function openBodyWindow(payload, title, rangeLabel, pressed) {
       stopBodyPanelRead();
+      openBodyPanelSurface(pressed);
       renderBodyPanel(payload, title, rangeLabel);
     }
 
-    async function openBodyWindowFromIso(fromIso, toIso, title, rangeLabel) {
+    async function openBodyWindowFromIso(fromIso, toIso, title, rangeLabel, pressed) {
       stopBodyPanelRead();
       const request = new AbortController();
       bodyPanelRead = request;
+      openBodyPanelSurface(pressed);
       bodyPanelTitle.textContent = title || window.JournalI18n.render('journal.window.transcripts.visible.text.body.context');
       bodyPanelRange.textContent = rangeLabel || '';
       bodyPanelBody.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.body.context'), busy: false });
-      openBodyPanelSurface();
       try {
         const payload = await fetchBodyWindow(fromIso, toIso, request.signal);
         if (request !== bodyPanelRead) return;
@@ -2277,7 +2277,7 @@
             const label = isBodySummarySegment()
               ? window.JournalI18n.render('journal.window.transcripts.body.full.day')
               : readerSpan(selectedSegment?.start, selectedSegment?.end);
-            openBodyWindow(payload, title, label);
+            openBodyWindow(payload, title, label, button);
           }
         });
       });
@@ -2288,7 +2288,8 @@
             button.dataset.from,
             button.dataset.to,
             window.JournalI18n.render('journal.window.transcripts.window.explanation.body.during.this.hour'),
-            button.dataset.range || ''
+            button.dataset.range || '',
+            button
           );
         });
       });
@@ -2723,7 +2724,7 @@
         const title = `${event.label} · ${window.JournalFormat.clockSpan(event.start_label, event.end_label)}`;
         block.setAttribute('aria-label', title);
         block.title = title;
-        const open = () => openBodyWindowFromIso(event.start, event.end, window.JournalI18n.render('journal.window.transcripts.body.context'), title);
+        const open = () => openBodyWindowFromIso(event.start, event.end, window.JournalI18n.render('journal.window.transcripts.body.context'), title, block);
         block.addEventListener('click', open);
         block.addEventListener('keydown', e => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -11206,9 +11207,9 @@
         loadLocationData();
         browser.sync('location');
       },
-      openBody(event) {
+      openBody(event, pressed) {
         openBodyWindowFromIso(event.start, event.end,
-          window.JournalI18n.render('journal.window.transcripts.body.context'), event.label);
+          window.JournalI18n.render('journal.window.transcripts.body.context'), event.label, pressed);
       },
       open(seg, tab, clock) {
         if (seg.locationRow) return selectLocationSegment(seg);

@@ -381,8 +381,8 @@
       draw(true, seeking);
       (root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
     }
-    function open(r, keepMinute = false, thumbnail = false) {
-      if (r.event) return host.openBody(r.event);
+    function open(r, keepMinute = false, thumbnail = false, pressed = null) {
+      if (r.event) return host.openBody(r.event, pressed);
       // The entry a link was pressed in goes, and what the link was opening goes with it.
       window.solMoves?.giveUp('entry');
       // A photo opens on its photos, from the strip and the list alike.
@@ -667,7 +667,7 @@
           const on = !host.pick.has(r.seg);
           if (!on || host.pick.size() < pickLimit) host.pick.set([r.seg], on);
           paintPicks();
-        } else open(r, keep, style === 'thumb');
+        } else open(r, keep, style === 'thumb', b);
       }, style);
       if (choosing) b.setAttribute('role', 'checkbox');
       // A body row holds nothing to choose.
@@ -945,9 +945,9 @@
         const before = data.filter(r => r.start < at).at(-1);
         const after = data.find(r => r.start >= at + span);
         const blank = box('blank', element('p', '', render(!lane ? 'gap' : pool().length ? 'filtered' : 'absent')));
-        const go = r => picking ? seek(r.start) : open(r);
-        if (before) blank.append(button(render('past', { time: segmentClock(before) }), () => go(before)));
-        if (after) blank.append(button(render('future', { time: segmentClock(after) }), () => go(after)));
+        const go = (r, e) => picking ? seek(r.start) : open(r, false, false, e.currentTarget);
+        if (before) blank.append(button(render('past', { time: segmentClock(before) }), e => go(before, e)));
+        if (after) blank.append(button(render('future', { time: segmentClock(after) }), e => go(after, e)));
         if (lane) blank.append(button(render('all'), () => { lane = ''; filterChanged(); }));
         list.append(blank);
       }
