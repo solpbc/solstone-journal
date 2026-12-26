@@ -2456,6 +2456,8 @@ fn test_draft_registry_and_formatting_locales() {
         ("fr", "one-zero-many", "fr", Some("fr")),
         ("pt-BR", "one-zero-many", "pt-rBR", Some("pt_BR")),
         ("id", "other", "in", Some("id")),
+        ("ja", "other", "ja", Some("ja")),
+        ("ko", "other", "ko", Some("ko")),
     ] {
         let entry = reg
             .locales
@@ -2497,33 +2499,6 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
-    for (tag, android_qual) in [("ja", "ja"), ("ko", "ko")] {
-        let entry = reg
-            .locales
-            .iter()
-            .find(|l| l.tag == tag)
-            .unwrap_or_else(|| panic!("{tag} registered"));
-        assert_eq!(entry.tier, crate::vocab::LocaleTier::Draft, "{tag}");
-        assert_eq!(
-            entry.development,
-            crate::vocab::ReleaseState::Released,
-            "{tag}"
-        );
-        assert_eq!(
-            entry.production,
-            crate::vocab::ReleaseState::Withheld,
-            "{tag}"
-        );
-        assert_eq!(entry.cardinal.as_deref(), Some("other"), "{tag}");
-        assert_eq!(
-            entry.android_qualifier.as_deref(),
-            Some(android_qual),
-            "{tag}"
-        );
-        assert_eq!(entry.webextension_folder.as_deref(), Some(tag), "{tag}");
-        assert!(crate::locale::is_standard_formatting_locale(tag), "{tag}");
-    }
-
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2549,15 +2524,10 @@ fn test_draft_registry_and_formatting_locales() {
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
         let expected_prod = vec![
-            "de", "en-US", "es-419", "fr", "hi", "id", "it", "my", "pt-BR", "te", "th", "zh-Hans",
+            "de", "en-US", "es-419", "fr", "hi", "id", "it", "ja", "ko", "my", "pt-BR", "te", "th",
+            "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
-        for tag in ["ja", "ko"] {
-            assert!(
-                !prod.iter().any(|l| l == tag),
-                "prod bundle {bundle_id} admitted {tag}: {prod:?}"
-            );
-        }
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
