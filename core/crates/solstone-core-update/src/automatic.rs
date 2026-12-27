@@ -562,14 +562,28 @@ pub fn turn_on_at_in(
     let unit = service_unit_for_receipt(&prefix.join("current/bin/solstone"), data_dir);
     let dir = unit_dir(home);
     let had_timer = dir.join(TIMER_UNIT).try_exists().unwrap_or(true);
+    activate_service(locale, unit, home, systemctl, had_timer, || {
+        let mut state = read_state(data_dir);
+        state.paused = false;
+        state.consecutive_failures = 0;
+        write_state(data_dir, &state)
+            .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))?;
+        save_enabled_choice(locale, data_dir)
+    })
+}
+
+fn activate_service(
+    locale: &str,
+    unit: Option<String>,
+    home: &Path,
+    systemctl: &dyn Systemctl,
+    had_timer: bool,
+    finish: impl FnOnce() -> Result<(), SwitchRefusal>,
+) -> Result<(), SwitchRefusal> {
+    let dir = unit_dir(home);
     let had_service = dir.join(SERVICE_UNIT).try_exists().unwrap_or(true);
     enable_service(locale, unit.clone(), home, systemctl)?;
-    let mut state = read_state(data_dir);
-    state.paused = false;
-    state.consecutive_failures = 0;
-    let result = write_state(data_dir, &state)
-        .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))
-        .and_then(|()| save_enabled_choice(locale, data_dir));
+    let result = finish();
     if result.is_err()
         && !had_timer
         && fs::read_to_string(dir.join(SERVICE_UNIT)).ok() == unit
@@ -932,22 +946,9 @@ impl DesktopUpdater<'_> {
             ));
         }
         let service = desktop_service_unit(&app.public(), self.data_dir);
-        let dir = unit_dir(home);
-        let had_service = dir.join(SERVICE_UNIT).try_exists().unwrap_or(true);
-        enable_service(locale, service.clone(), home, systemctl)?;
-        let result = self.finish_activation(locale, &app, state, choice, activation);
-        if result.is_err()
-            && !had_timer
-            && fs::read_to_string(dir.join(SERVICE_UNIT)).ok() == service
-            && fs::read_to_string(dir.join(TIMER_UNIT)).as_deref().ok() == Some(TIMER)
-        {
-            if had_service {
-                remove_update_files(home, systemctl, &[TIMER_UNIT]);
-            } else {
-                remove_units(home, systemctl);
-            }
-        }
-        result
+        activate_service(locale, service, home, systemctl, had_timer, || {
+            self.finish_activation(locale, &app, state, choice, activation)
+        })
     }
 
     fn finish_activation(
