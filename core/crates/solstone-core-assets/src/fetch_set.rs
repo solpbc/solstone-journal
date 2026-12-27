@@ -83,6 +83,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "speech-worker"
         | "speech-worker-ko"
         | "ocr-ppocrv5-devanagari"
+        | "ocr-ppocrv5-korean"
         | "ocr-ppocrv5-te"
         | "ocr-ppocrv5-th"
         | "ocr-solstone-burmese" => Some(match unit {
@@ -109,6 +110,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "speech-worker" => "speech-worker",
             "speech-worker-ko" => "speech-worker-ko",
             "ocr-ppocrv5-devanagari" => "ocr-ppocrv5-devanagari",
+            "ocr-ppocrv5-korean" => "ocr-ppocrv5-korean",
             "ocr-ppocrv5-te" => "ocr-ppocrv5-te",
             "ocr-ppocrv5-th" => "ocr-ppocrv5-th",
             "ocr-solstone-burmese" => "ocr-solstone-burmese",
@@ -243,6 +245,7 @@ const SPEECH_PACK_UNITS: &[&str] = &[
 
 const OCR_PACK_UNITS: &[&str] = &[
     "ocr-ppocrv5-devanagari",
+    "ocr-ppocrv5-korean",
     "ocr-ppocrv5-te",
     "ocr-ppocrv5-th",
     "ocr-solstone-burmese",
@@ -724,6 +727,10 @@ mod tests {
         "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
         "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-korean/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-korean/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-korean/r1/recognizer.onnx",
         "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
         "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-te/r1/dictionary.txt",
@@ -783,6 +790,10 @@ mod tests {
         "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
         "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-korean/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-korean/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-korean/r1/recognizer.onnx",
         "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
         "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-te/r1/dictionary.txt",
@@ -840,6 +851,10 @@ mod tests {
         "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
         "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-korean/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-korean/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-korean/r1/recognizer.onnx",
         "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
         "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-te/r1/dictionary.txt",
@@ -921,6 +936,10 @@ mod tests {
         "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
         "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-korean/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-korean/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-korean/r1/recognizer.onnx",
         "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
         "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-te/r1/dictionary.txt",
@@ -979,6 +998,10 @@ mod tests {
         "assets/ocr-ppocrv5-devanagari/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-devanagari/r1/dictionary.txt",
         "assets/ocr-ppocrv5-devanagari/r1/recognizer.onnx",
+        "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt",
+        "assets/ocr-ppocrv5-korean/r1/NOTICE.txt",
+        "assets/ocr-ppocrv5-korean/r1/dictionary.txt",
+        "assets/ocr-ppocrv5-korean/r1/recognizer.onnx",
         "assets/ocr-ppocrv5-te/r1/Apache-2.0.txt",
         "assets/ocr-ppocrv5-te/r1/NOTICE.txt",
         "assets/ocr-ppocrv5-te/r1/dictionary.txt",
@@ -1160,6 +1183,7 @@ mod tests {
         ];
         let ocr_pack_units = [
             "ocr-ppocrv5-devanagari",
+            "ocr-ppocrv5-korean",
             "ocr-ppocrv5-te",
             "ocr-ppocrv5-th",
             "ocr-solstone-burmese",

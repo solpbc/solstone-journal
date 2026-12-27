@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- when your journal's language is set to Korean, your journal's computer now downloads local screen and PDF text files in the background (about 13.5 MB from updates.solstone.app) so new Korean screen text and scanned PDFs are searchable offline. Chinese and English lines on the same screen stay readable through the built-in files. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - in the terminal, `solstone journal doctor` now checks free space on the drive where your journal lives, using the same low-space threshold as the status view, and warns when space runs low or can't be checked.
 - your journal now comes in Japanese and Korean. on a device set to Japanese or Korean, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Japanese or Korean. your journal is in Japanese or Korean too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
 - your journal now comes in Indonesian. on a device set to Indonesian, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Indonesian. your journal is in Indonesian too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.

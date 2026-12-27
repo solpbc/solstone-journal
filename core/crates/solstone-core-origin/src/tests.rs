@@ -427,6 +427,7 @@ fn current_mirror_targets_exclude_direct_publish_origin_rows_and_keep_ordinary_u
         "speech-worker",
         "speech-worker-ko",
         "ocr-ppocrv5-devanagari",
+        "ocr-ppocrv5-korean",
         "ocr-ppocrv5-te",
         "ocr-ppocrv5-th",
         "ocr-solstone-burmese",

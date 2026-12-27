@@ -5812,6 +5812,7 @@ mod tests {
     fn render_runtime_rows_resolves_all_ocr_pack_units_across_all_five_desktop_targets() {
         let expected_ocr_ids = [
             "ocr-ppocrv5-devanagari",
+            "ocr-ppocrv5-korean",
             "ocr-ppocrv5-te",
             "ocr-ppocrv5-th",
             "ocr-solstone-burmese",

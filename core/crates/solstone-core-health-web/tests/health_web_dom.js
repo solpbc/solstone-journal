@@ -5110,6 +5110,30 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
   await vm.runInContext('loadOcrPackHealth()', env.context);
   assert.strictEqual(host.hidden, true);
   assert.strictEqual(env.doc.activeElement, title, 'hiding #ocrPackHealthStatus rescues focus to #brain .card-title');
+
+  // 7. Korean OCR pack resolves its autonym (한국어) in [lang="ko"], status text, and aria-label.
+  env.context.getJson = async () => ({
+    applicable: true,
+    visible: true,
+    pack_id: 'korean',
+    language_tag: 'ko',
+    state: 'downloading',
+    downloaded_bytes: 6700000,
+    total_bytes: 13478429,
+    size_bytes: 13478429,
+    auto_download: true,
+  });
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  assert.strictEqual(host.hidden, false);
+  const koRow = host.querySelector('.ocr-pack-health-item');
+  assert.strictEqual(koRow.getAttribute('data-ocr-pack-tag'), 'ko');
+  const koLangSpan = koRow.querySelector('[lang="ko"]');
+  assert.ok(koLangSpan, 'Korean OCR health row renders [lang="ko"] span');
+  assert.strictEqual(koLangSpan.textContent, '한국어');
+  assert.ok(koRow.getAttribute('aria-label').includes('한국어'), 'Korean aria-label uses autonym');
+  assert.ok(!/\bko\b/.test(koRow.getAttribute('aria-label')), 'Korean aria-label never leaks raw tag');
+  assert.ok(koRow.querySelector('[data-role="ocr-health-state"]').textContent.includes('한국어'));
+  assert.ok(koRow.querySelector('[data-role="ocr-health-explanation"]').textContent.includes('13.5 MB'));
 });
 
 test('security advisory device (including no_capture) drives real glance attention verdict and #registeredClientsCard row with Device Detail link', async () => {

@@ -1377,6 +1377,7 @@ window.SolViews.register('health', {
     te: 'తెలుగు',
     th: 'ไทย',
     my: 'မြန်မာ',
+    ko: '한국어',
   });
 
   function formatOcrPackBytes(bytes) {

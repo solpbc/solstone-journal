@@ -415,6 +415,10 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         ("my", "burmese"),
         ("MY_mm", "burmese"),
         ("my-Mymr-MM", "burmese"),
+        ("ko", "korean"),
+        ("ko-KR", "korean"),
+        ("KO_kr", "korean"),
+        ("ko-Hang-KR", "korean"),
     ] {
         match catalog.resolve_language(tag) {
             OcrPackResolution::ActivePack(pack) => assert_eq!(pack.pack_id, expected_pack, "{tag}"),
@@ -427,7 +431,6 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         ("ar", "arabic"),
         ("fa-IR", "arabic"),
         ("ur", "arabic"),
-        ("ko", "korean"),
         ("ru", "eslav"),
         ("uk-UA", "eslav"),
         ("be", "eslav"),
@@ -457,6 +460,8 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         "hi-Latn",
         "te-Latn",
         "th-Latn",
+        "ko-Latn",
+        "ko-Latn-KR",
         "ja-Latn",
         "ja-Latn-JP",
     ] {
@@ -489,6 +494,23 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
                 .resolve_configured_journal_language(cfg.as_object().unwrap())
                 .is_none(),
             "{tag} must not activate the Burmese recognizer"
+        );
+    }
+    for tag in ["ko", "ko-KR", "KO-kr", "ko-Kore-KR"] {
+        let cfg = json!({ "identity": { "language": tag } });
+        let (lang, res) = catalog
+            .resolve_configured_journal_language(cfg.as_object().unwrap())
+            .unwrap_or_else(|| panic!("unresolved journal language {tag}"));
+        assert_eq!(lang, "ko");
+        assert!(matches!(res, OcrPackResolution::ActivePack(p) if p.pack_id == "korean"));
+    }
+    for tag in ["ko-Latn", "ko-Latn-KR"] {
+        let cfg = json!({ "identity": { "language": tag } });
+        assert!(
+            catalog
+                .resolve_configured_journal_language(cfg.as_object().unwrap())
+                .is_none(),
+            "{tag} must not activate the Korean recognizer"
         );
     }
 
@@ -1362,11 +1384,11 @@ fn line_script_catalog_schema_latin_exclusions_and_cross_crate_vocabulary_parity
     );
     assert!(matches!(
         catalog.resolve_language("ko"),
-        OcrPackResolution::DormantPack(p) | OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
+        OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
     ));
     assert!(matches!(
         catalog.resolve_language("ko-KR"),
-        OcrPackResolution::DormantPack(p) | OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
+        OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
     ));
 
     let ko_cfg: serde_json::Map<String, serde_json::Value> =
@@ -1377,14 +1399,17 @@ fn line_script_catalog_schema_latin_exclusions_and_cross_crate_vocabulary_parity
     assert_eq!(lang, "ko");
     assert!(matches!(
         res,
-        OcrPackResolution::DormantPack(p) | OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
+        OcrPackResolution::ActivePack(p) if p.pack_id == "korean"
     ));
 
     let ko_latn_cfg: serde_json::Map<String, serde_json::Value> =
         serde_json::from_value(json!({"identity": {"language": "ko-Latn"}})).unwrap();
-    if let Some((_, res)) = catalog.resolve_configured_journal_language(&ko_latn_cfg) {
-        assert_eq!(res, OcrPackResolution::BundledDefault);
-    }
+    assert!(
+        catalog
+            .resolve_configured_journal_language(&ko_latn_cfg)
+            .is_none(),
+        "ko-Latn must not activate the Korean recognizer"
+    );
 
     // Negative controls on routing_mode and route_scripts.
     let base = crate::PACKS_TOML;
