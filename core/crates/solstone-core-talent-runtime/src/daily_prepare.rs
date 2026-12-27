@@ -155,7 +155,7 @@ fn attach_daily_location(
     });
     let rendered =
         render_location_part(&context.journal, &day).map_err(|error| failure(prepared, error))?;
-    let label = location_label(hook, &day);
+    let label = location_label(&day);
     let has_text = !crate::ordinary_text_parts(&prepared.config).is_empty();
     let mut briefing = match state {
         FrozenState::MorningBriefing(briefing) => {
@@ -256,12 +256,8 @@ fn render_location_part(journal: &std::path::Path, day: &str) -> Result<String, 
     ))
 }
 
-fn location_label(hook: &str, day: &str) -> String {
-    if hook == "morning_briefing" {
-        format!("Location words for {day}, the analysis day.")
-    } else {
-        format!("Location words for {day}.")
-    }
+fn location_label(day: &str) -> String {
+    format!("Location words for {day}, the analysis day.")
 }
 
 /// Location fills the room left beside the talent's own input.
@@ -819,44 +815,17 @@ mod tests {
             "{observations:?}"
         );
 
-        let recipients = [
-            (
-                "morning_briefing",
-                prepared(
-                    "morning_briefing",
-                    LOCATION_DAY,
-                    json!({
-                        "hook":{"pre":"morning_briefing"},
-                        "skip_reason":"no_input",
-                        "messages":[{"role":"user","content":"briefing ordinary"}]
-                    }),
-                ),
-            ),
-            (
-                "entities:entity_suggest",
-                prepared(
-                    "entities:entity_suggest",
-                    LOCATION_DAY,
-                    json!({
-                        "facet":"work",
-                        "hook":{"pre":"entities:entity_suggest","post":"entities:entity_suggest"}
-                    }),
-                ),
-            ),
-            (
-                "entities:entity_observer",
-                prepared(
-                    "entities:entity_observer",
-                    LOCATION_DAY,
-                    json!({
-                        "facet":"work",
-                        "hook":{"pre":"entities:entity_observer","post":"entities:entity_observer"},
-                        "skip_reason":"no_input"
-                    }),
-                ),
-            ),
-        ];
-        for (hook, talent) in recipients {
+        let hook = "morning_briefing";
+        let talent = prepared(
+            hook,
+            LOCATION_DAY,
+            json!({
+                "hook":{"pre":"morning_briefing"},
+                "skip_reason":"no_input",
+                "messages":[{"role":"user","content":"briefing ordinary"}]
+            }),
+        );
+        {
             let ordinary = crate::ordinary_text_parts(&talent.config);
             assert!(!ordinary.is_empty(), "{hook}");
             let packet = freeze(talent, &context).unwrap();
@@ -890,6 +859,63 @@ mod tests {
             }
         }
 
+        let fact = "Prefers concise updates";
+        solstone_core_facets::attach_or_reactivate_entity(
+            root.path(),
+            "work",
+            "Person",
+            "Ada",
+            "Engineer",
+        )
+        .unwrap();
+        solstone_core_facets::save_detected_entity(
+            root.path(),
+            "work",
+            LOCATION_DAY,
+            "Person",
+            "Ada",
+            fact,
+        )
+        .unwrap();
+        write(
+            root.path(),
+            &format!("facets/work/entities/{LOCATION_DAY}_observer_suggestions.json"),
+            &json!({"day":LOCATION_DAY,"facet":"work","entities":[
+                {"entity_id":"ada","suggestions":[{"content":fact}]}
+            ]})
+            .to_string(),
+        );
+        for (name, prompt) in [
+            ("entities:entity_suggest", "$suggest_context"),
+            ("entities:entity_observer", "$observer_context"),
+        ] {
+            let talent = prepared(
+                name,
+                LOCATION_DAY,
+                json!({
+                    "facet":"work","hook":{"pre":name,"post":name},"prompt":prompt,
+                }),
+            );
+            let packet = freeze(talent, &context).unwrap();
+            let parts = text_parts(&thaw(&packet).unwrap().0);
+            assert!(
+                parts.iter().any(|part| part.contains(fact)),
+                "{name}: {parts:?}"
+            );
+            assert!(
+                !parts.iter().any(|part| observations
+                    .iter()
+                    .any(|line| part.contains(line.trim_end()))),
+                "{name}"
+            );
+            let config = &packet["prepared"]["config"];
+            assert!(config.get("_daily_location_text").is_none(), "{name}");
+            assert!(
+                config.get("_daily_location_fingerprint").is_none(),
+                "{name}"
+            );
+        }
+
         let excluded = [
             prepared(
                 "entities:entities_review",
@@ -901,9 +927,9 @@ mod tests {
                 }),
             ),
             prepared(
-                "entities:entity_observer",
+                "morning_briefing",
                 "20260901",
-                json!({"facet":"work","hook":{"pre":"entities:entity_observer","post":"entities:entity_observer"},"skip_reason":"no_input"}),
+                json!({"hook":{"pre":"morning_briefing"},"skip_reason":"no_input"}),
             ),
         ];
         for talent in excluded {
@@ -919,9 +945,9 @@ mod tests {
         }
 
         let empty = prepared(
-            "entities:entity_observer",
+            "morning_briefing",
             LOCATION_DAY,
-            json!({"facet":"work","hook":{"pre":"entities:entity_observer","post":"entities:entity_observer"},"skip_reason":"no_input","prompt":""}),
+            json!({"hook":{"pre":"morning_briefing"},"skip_reason":"no_input","prompt":""}),
         );
         let packet = freeze(empty, &context).unwrap();
         let config = packet["prepared"]["config"].as_object().unwrap();
@@ -943,9 +969,9 @@ mod tests {
         );
         let malformed = freeze(
             prepared(
-                "entities:entity_observer",
+                "morning_briefing",
                 LOCATION_DAY,
-                json!({"facet":"work","hook":{"pre":"entities:entity_observer","post":"entities:entity_observer"},"skip_reason":"no_input"}),
+                json!({"hook":{"pre":"morning_briefing"},"skip_reason":"no_input"}),
             ),
             &context,
         );
@@ -1110,7 +1136,7 @@ mod tests {
         );
 
         let rendered_doc = render_location_part(root.path(), LOCATION_DAY).unwrap();
-        let label = location_label("morning_briefing", LOCATION_DAY);
+        let label = location_label(LOCATION_DAY);
         let (fitted_16k, _) = clip_location_part(&label, &rendered_doc, 16384);
         let fitted_text_16k = fitted_16k.expect("16384-byte prefix must fit location observations");
         assert!(
@@ -2303,9 +2329,9 @@ mod tests {
         let freeze_with = |prompt: &str| {
             freeze(
                 prepared(
-                    "entities:entity_observer",
+                    "morning_briefing",
                     LOCATION_DAY,
-                    json!({"facet":"work","hook":{"pre":"entities:entity_observer","post":"entities:entity_observer"},"skip_reason":"no_input","prompt":prompt}),
+                    json!({"hook":{"pre":"morning_briefing"},"skip_reason":"no_input","prompt":prompt}),
                 ),
                 &context,
             )
@@ -2388,12 +2414,12 @@ mod tests {
                 );
             }))
         });
-        let mut talent = prepared("entities:entity_suggest", LOCATION_DAY, json!({}));
+        let mut talent = prepared("morning_briefing", LOCATION_DAY, json!({}));
         attach_daily_location(
             &mut talent,
             &mut FrozenState::None,
             &context,
-            "entities:entity_suggest",
+            "morning_briefing",
         )
         .unwrap();
         worker.borrow_mut().take().unwrap().join().unwrap();
@@ -2417,7 +2443,7 @@ mod tests {
                 format!("- a visit your phone reported at Home: arrived 07:{i:02}, left 18:03.\n")
             }))
             .collect();
-        let label = location_label("entities:entity_suggest", LOCATION_DAY);
+        let label = location_label(LOCATION_DAY);
         for room in [200, 600, 1_500] {
             let (part, omitted) = clip_location_to_room(&label, &rendered, room);
             let part = part.expect("some lines fit");
@@ -2433,9 +2459,9 @@ mod tests {
 
     #[test]
     fn a_large_whole_first_observation_that_fits_is_not_discarded() {
-        let talent = prepared("entities:entity_suggest", LOCATION_DAY, json!({}));
+        let talent = prepared("morning_briefing", LOCATION_DAY, json!({}));
         let rendered = format!("# location\n\n- {}\n", "長".repeat(3500));
-        let label = location_label("entities:entity_suggest", LOCATION_DAY);
+        let label = location_label(LOCATION_DAY);
         let (part, omitted) = fit_location_part(&talent, &label, &rendered);
         let part = part.expect("a complete observation fits the 16 KiB and request budgets");
         assert!(part.len() <= LOCATION_PART_BYTE_CAP);
