@@ -139,9 +139,23 @@ pub(crate) fn originals_total(journal_root: &Path) -> serde_json::Value {
         .ok()
         .and_then(|root| {
             let register = load_at_root(&root).ok()?;
-            Some(json!(listed_marks(&root, &register).len()))
+            Some(json!(listed_marks(&root, &register).count()))
         })
         .unwrap_or(serde_json::Value::Null)
+}
+
+/// Whether a mark belongs in the owner's originals list once its journal
+/// identity matches: failed rows always surface; marked rows require approval
+/// and, for offload offers, a backup proof.
+fn is_listed_mark(mark: &retention::Mark) -> bool {
+    match mark.state {
+        MarkState::Marked => {
+            mark.class.axes().1 == Approval::Required
+                && !(mark.class == retention::RemovalClass::OffloadRawRelease
+                    && mark.offload.is_none())
+        }
+        MarkState::Failed(_) => true,
+    }
 }
 
 /// The marks the owner is asked about, in no order.
@@ -151,18 +165,17 @@ pub(crate) fn originals_total(journal_root: &Path) -> serde_json::Value {
 /// and the review context refuses every row it is asked for together with it.
 /// A restart alone can change that identity with nothing moved, so this is no
 /// reason to withdraw the offer: it stays in the register as it is.
-fn listed_marks<'r>(root: &JournalRoot, register: &'r Register) -> Vec<&'r retention::Mark> {
+fn listed_marks<'r>(
+    root: &JournalRoot,
+    register: &'r Register,
+) -> impl Iterator<Item = &'r retention::Mark> {
     let here = root.identity().observation_id();
-    register
-        .marks
-        .values()
-        .filter(|mark| {
-            mark.offload
-                .as_ref()
-                .is_none_or(|offer| offer.proof.journal_id == here)
-        })
-        .filter(|mark| project_mark((*mark).clone()).is_some())
-        .collect()
+    register.marks.values().filter(move |mark| {
+        mark.offload
+            .as_ref()
+            .is_none_or(|offer| offer.proof.journal_id == here)
+            && is_listed_mark(mark)
+    })
 }
 
 /// Put what each original says beside its row. Only the owner's page of rows
@@ -193,7 +206,7 @@ fn rendered_review(
     let offset = query.offset;
     let root = JournalRoot::open(journal_root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
     let register = load_at_root(&root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
-    let mut marks = listed_marks(&root, &register);
+    let mut marks = listed_marks(&root, &register).collect::<Vec<_>>();
     let groups = groups::groups(&marks);
     if let (Some(month), Some(device)) = (&query.month, &query.device) {
         marks.retain(|mark| groups::holds(month, device, mark));
@@ -745,49 +758,43 @@ fn project_context(context: &ReviewContext) -> Vec<Value> {
     let mut removals = context
         .marks()
         .iter()
-        .cloned()
         .filter_map(project_mark)
         .collect::<Vec<_>>();
     // The register is keyed by mark id, which is not an order the owner can
     // read. Newest first, so a page of rows is a run of days.
-    removals.sort_by(|left, right| {
-        let key = |row: &Value| {
-            (
-                row.get("day")
-                    .and_then(Value::as_str)
-                    .unwrap_or("")
-                    .to_owned(),
-                row.get("dir")
-                    .and_then(Value::as_str)
-                    .unwrap_or("")
-                    .to_owned(),
-                row.get("id")
-                    .and_then(Value::as_str)
-                    .unwrap_or("")
-                    .to_owned(),
-            )
-        };
-        key(right).cmp(&key(left))
-    });
+    fn key(row: &Value) -> (&str, &str, &str) {
+        (
+            row.get("day").and_then(Value::as_str).unwrap_or(""),
+            row.get("dir").and_then(Value::as_str).unwrap_or(""),
+            row.get("id").and_then(Value::as_str).unwrap_or(""),
+        )
+    }
+    removals.sort_by(|left, right| key(right).cmp(&key(left)));
     removals
 }
 
-fn project_mark(mark: retention::Mark) -> Option<Value> {
-    let (_, approval, _) = mark.class.axes();
-    let approval_required = serde_json::to_value(approval)
-        .ok()
-        .and_then(|value| value.as_str().map(|value| value == "required"))
-        .unwrap_or(false);
+fn project_mark(mark: &retention::Mark) -> Option<Value> {
+    #[cfg(test)]
+    projection_probe::record(&mark.id);
+    if !is_listed_mark(mark) {
+        return None;
+    }
     let class = serde_json::to_value(mark.class).ok()?;
     let origin = serde_json::to_value(mark.class.axes().0).ok()?;
     let mut row = serde_json::Map::from_iter([
         ("id".to_owned(), Value::String(mark.id.as_str().to_owned())),
         ("class".to_owned(), class),
         ("origin".to_owned(), origin),
-        ("day".to_owned(), Value::String(mark.target.day)),
-        ("stream".to_owned(), Value::String(mark.target.stream)),
-        ("dir".to_owned(), Value::String(mark.target.dir)),
-        ("marked_at".to_owned(), Value::String(mark.marked_at)),
+        ("day".to_owned(), Value::String(mark.target.day.clone())),
+        (
+            "stream".to_owned(),
+            Value::String(mark.target.stream.clone()),
+        ),
+        ("dir".to_owned(), Value::String(mark.target.dir.clone())),
+        (
+            "marked_at".to_owned(),
+            Value::String(mark.marked_at.clone()),
+        ),
         ("count".to_owned(), json!(mark.proposal.names.len())),
         ("bytes".to_owned(), json!(mark.proposal.bytes)),
         (
@@ -795,27 +802,68 @@ fn project_mark(mark: retention::Mark) -> Option<Value> {
             Value::String(retention::human_bytes(mark.proposal.bytes)),
         ),
     ]);
-    let unbound_offload =
-        mark.class == retention::RemovalClass::OffloadRawRelease && mark.offload.is_none();
-    match mark.state {
-        // An earlier version's offload proposal carries no proof of its backup
-        // copy, so it can never be approved; offer planning withdraws it.
-        retention::MarkState::Marked if unbound_offload => return None,
-        retention::MarkState::Marked if approval_required => {
+    match &mark.state {
+        MarkState::Marked => {
             row.insert("state".to_owned(), Value::String("marked".to_owned()));
         }
-        retention::MarkState::Marked => return None,
-        retention::MarkState::Failed(failure) => {
+        MarkState::Failed(failure) => {
             row.insert("state".to_owned(), Value::String("failed".to_owned()));
-            row.insert("at".to_owned(), Value::String(failure.at));
-            row.insert("reason".to_owned(), Value::String(failure.reason));
+            row.insert("at".to_owned(), Value::String(failure.at.clone()));
+            row.insert("reason".to_owned(), Value::String(failure.reason.clone()));
             row.insert(
                 "staged".to_owned(),
-                failure.staged.map_or(Value::Null, Value::String),
+                failure.staged.clone().map_or(Value::Null, Value::String),
             );
         }
     }
     Some(Value::Object(row))
+}
+
+#[cfg(test)]
+mod projection_probe {
+    use std::collections::BTreeMap;
+    use std::sync::{LazyLock, Mutex};
+
+    use solstone_core_retention::marks::MarkId;
+
+    static COUNTS: LazyLock<Mutex<BTreeMap<MarkId, usize>>> =
+        LazyLock::new(|| Mutex::new(BTreeMap::new()));
+
+    pub(super) fn record(id: &MarkId) {
+        let mut counts = COUNTS.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(count) = counts.get_mut(id) {
+            *count += 1;
+        }
+    }
+
+    pub(super) struct Guard {
+        ids: Vec<MarkId>,
+    }
+
+    impl Guard {
+        pub(super) fn watch(ids: impl IntoIterator<Item = MarkId>) -> Self {
+            let ids = ids.into_iter().collect::<Vec<_>>();
+            let mut counts = COUNTS.lock().unwrap_or_else(|e| e.into_inner());
+            for id in &ids {
+                counts.insert(id.clone(), 0);
+            }
+            Self { ids }
+        }
+
+        pub(super) fn total(&self) -> usize {
+            let counts = COUNTS.lock().unwrap_or_else(|e| e.into_inner());
+            self.ids.iter().filter_map(|id| counts.get(id)).sum()
+        }
+    }
+
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            let mut counts = COUNTS.lock().unwrap_or_else(|e| e.into_inner());
+            for id in &self.ids {
+                counts.remove(id);
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1469,10 +1517,23 @@ mod tests {
             "state": "marked",
         }))
         .expect("marked row");
-        let marked = project_mark(marked).expect("approved marked row");
-        assert_eq!(marked["count"], 2);
-        assert_eq!(marked["size"], "12 B");
-        assert!(marked.get("reason").is_none());
+        let marked = project_mark(&marked).expect("approved marked row");
+        assert_eq!(
+            marked,
+            json!({
+                "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "class": serde_json::to_value(RemovalClass::PolicyRawRelease).expect("class"),
+                "origin": "policy",
+                "day": "20260101",
+                "stream": "_default",
+                "dir": "070000_17",
+                "marked_at": "2026-01-01T00:00:00Z",
+                "count": 2,
+                "bytes": 12,
+                "size": "12 B",
+                "state": "marked",
+            })
+        );
 
         let class = serde_json::to_value(RemovalClass::OwnerRawRelease).expect("class");
         let failed: super::retention::Mark = serde_json::from_value(json!({
@@ -1484,10 +1545,71 @@ mod tests {
             "state": {"failed": {"at": "2026-01-01T00:00:01Z", "reason": "r", "staged": null}},
         }))
         .expect("failed row");
-        let failed = project_mark(failed).expect("failed row");
-        assert_eq!(failed["state"], "failed");
-        assert!(failed.get("reason").is_some());
-        assert_eq!(failed["staged"], Value::Null);
+        let failed = project_mark(&failed).expect("failed row");
+        assert_eq!(
+            failed,
+            json!({
+                "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "class": serde_json::to_value(RemovalClass::OwnerRawRelease).expect("class"),
+                "origin": "owner",
+                "day": "20260101",
+                "stream": "_default",
+                "dir": "070000_17",
+                "marked_at": "2026-01-01T00:00:00Z",
+                "count": 0,
+                "bytes": 0,
+                "size": "0 B",
+                "state": "failed",
+                "at": "2026-01-01T00:00:01Z",
+                "reason": "r",
+                "staged": null,
+            })
+        );
+
+        let staged_failed: super::retention::Mark = serde_json::from_value(json!({
+            "id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "class": serde_json::to_value(RemovalClass::PolicyRawRelease).expect("class"),
+            "target": {"day": "20260101", "stream": "_default", "dir": "070000_18"},
+            "marked_at": "2026-01-01T00:00:00Z",
+            "proposal": {"bytes": 1024, "reason": "r", "names": ["a.flac"]},
+            "state": {"failed": {"at": "2026-01-01T00:00:02Z", "reason": "busy", "staged": "chronicle/20260101/.removing_070000_18"}},
+        }))
+        .expect("staged failed row");
+        assert_eq!(
+            project_mark(&staged_failed).expect("staged failed row"),
+            json!({
+                "id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "class": serde_json::to_value(RemovalClass::PolicyRawRelease).expect("class"),
+                "origin": "policy",
+                "day": "20260101",
+                "stream": "_default",
+                "dir": "070000_18",
+                "marked_at": "2026-01-01T00:00:00Z",
+                "count": 1,
+                "bytes": 1024,
+                "size": "1.0 KB",
+                "state": "failed",
+                "at": "2026-01-01T00:00:02Z",
+                "reason": "busy",
+                "staged": "chronicle/20260101/.removing_070000_18",
+            })
+        );
+
+        for automatic in [
+            RemovalClass::OwnerSegmentRemoval,
+            RemovalClass::OwnerRawRelease,
+        ] {
+            let row: super::retention::Mark = serde_json::from_value(json!({
+                "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "class": serde_json::to_value(automatic).expect("class"),
+                "target": {"day": "20260101", "stream": "_default", "dir": "070000_19"},
+                "marked_at": "2026-01-01T00:00:00Z",
+                "proposal": {"bytes": 1, "reason": "r", "names": ["a"]},
+                "state": "marked",
+            }))
+            .expect("automatic row");
+            assert!(project_mark(&row).is_none());
+        }
     }
 
     #[test]
@@ -1503,7 +1625,33 @@ mod tests {
         }))
         .expect("earlier version's offload row");
         assert!(unbound.offload.is_none());
-        assert!(project_mark(unbound).is_none());
+        assert!(project_mark(&unbound).is_none());
+
+        let mut unbound_failed = unbound;
+        unbound_failed.state = super::MarkState::Failed(solstone_core_retention::marks::Failure {
+            at: "2026-01-01T00:00:03Z".into(),
+            reason: "stopped".into(),
+            staged: None,
+        });
+        assert_eq!(
+            project_mark(&unbound_failed).expect("failed unbound offload survives"),
+            json!({
+                "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "class": serde_json::to_value(RemovalClass::OffloadRawRelease).expect("class"),
+                "origin": "offload",
+                "day": "20260101",
+                "stream": "_default",
+                "dir": "070000_17",
+                "marked_at": "2026-01-01T00:00:00Z",
+                "count": 1,
+                "bytes": 12,
+                "size": "12 B",
+                "state": "failed",
+                "at": "2026-01-01T00:00:03Z",
+                "reason": "stopped",
+                "staged": null,
+            })
+        );
     }
 
     fn leftover(day: &str, dir: &str) -> Value {
@@ -1692,6 +1840,445 @@ mod tests {
             super::owner_today(journal.path(), morning),
             jiff::civil::date(2026, 11, 17)
         );
+    }
+
+    fn mk(
+        class: RemovalClass,
+        day: &str,
+        stream: &str,
+        dir: &str,
+        name: &str,
+        bytes: u64,
+    ) -> super::retention::Mark {
+        use solstone_core_retention::{
+            Target,
+            marks::{Mark, MarkId, Proposal},
+        };
+        let target = Target {
+            day: day.into(),
+            stream: stream.into(),
+            dir: dir.into(),
+        };
+        let names = vec![name.to_owned()];
+        Mark {
+            id: MarkId::derive(class, &target, &names),
+            class,
+            target,
+            marked_at: "2026-12-01T00:00:00Z".into(),
+            proposal: Proposal {
+                bytes,
+                reason: "older than setting".into(),
+                names,
+            },
+            state: super::MarkState::Marked,
+            offload: None,
+        }
+    }
+
+    fn failed(mut mark: super::retention::Mark, staged: Option<&str>) -> super::retention::Mark {
+        mark.state = super::MarkState::Failed(solstone_core_retention::marks::Failure {
+            at: "2026-12-02T00:00:00Z".into(),
+            reason: "stopped".into(),
+            staged: staged.map(str::to_owned),
+        });
+        mark
+    }
+
+    fn bound(mut mark: super::retention::Mark, journal_id: &str) -> super::retention::Mark {
+        use solstone_core_journal_io::paths::SegmentLayout;
+        use solstone_core_retention::archive_proof::{
+            AcceptedProcessingObservation, ArchiveFileProof, OffloadOffer, OffloadProof,
+        };
+        let bytes = mark.proposal.bytes;
+        let files = mark
+            .proposal
+            .names
+            .iter()
+            .map(|name| ArchiveFileProof {
+                witness_id: name.clone(),
+                name: name.clone(),
+                bytes,
+                sha256: "c".repeat(64),
+                archive_path: format!("/stage/{name}"),
+                processing: AcceptedProcessingObservation {
+                    record: None,
+                    has_analysis_row: true,
+                },
+            })
+            .collect();
+        mark.offload = Some(
+            OffloadOffer::new(OffloadProof {
+                journal_id: journal_id.into(),
+                manifest_id: "manifest".into(),
+                target: mark.target.clone(),
+                layout: SegmentLayout::Named,
+                repository_id: "a".repeat(64),
+                snapshot_id: "b".repeat(64),
+                files,
+            })
+            .unwrap(),
+        );
+        mark
+    }
+
+    fn write_register(root: &Path, version: u32, marks: &[super::retention::Mark]) {
+        let health = root.join("health");
+        fs::create_dir_all(&health).unwrap();
+        let register = super::Register {
+            version,
+            marks: marks.iter().map(|m| (m.id.clone(), m.clone())).collect(),
+        };
+        fs::write(
+            health.join("retention-marks.json"),
+            serde_json::to_vec(&register).unwrap(),
+        )
+        .unwrap();
+    }
+
+    fn established_journal() -> (tempfile::TempDir, String, String) {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("config")).unwrap();
+        fs::write(
+            dir.path().join("config").join("journal.json"),
+            br#"{"setup":{"completed_at":1700000000000}}"#,
+        )
+        .unwrap();
+        let here = super::JournalRoot::open(dir.path())
+            .unwrap()
+            .identity()
+            .observation_id();
+        let mut other = here.clone();
+        let last = other.pop().unwrap();
+        other.push(if last == '0' { '1' } else { '0' });
+        (dir, here, other)
+    }
+
+    async fn route_json(root: &Path, uri: &str) -> (axum::http::StatusCode, Value) {
+        use axum::{body::Body, http::Request};
+        use tower::ServiceExt;
+        let router = crate::routes(
+            root.to_path_buf(),
+            crate::Clock::fixed("2026-12-26T12:00:00Z".parse().unwrap()),
+            |_| false,
+        );
+        let response = router
+            .oneshot(Request::get(uri).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = axum::body::to_bytes(response.into_body(), 4 * 1024 * 1024)
+            .await
+            .unwrap();
+        (status, serde_json::from_slice(&bytes).unwrap())
+    }
+
+    #[tokio::test]
+    async fn pulse_and_group_skip_projection_and_list_projects_only_displayed_page() {
+        use RemovalClass::{
+            OffloadRawRelease as Off, OwnerRawRelease as Own, OwnerSegmentRemoval as Seg,
+            PolicyRawRelease as Pol,
+        };
+        let (dir, here, other) = established_journal();
+        let p = |dir: &str, f: &str| mk(Pol, "20261203", "probe_proj", dir, f, 500);
+        let mut marks = (0..22)
+            .map(|i| p(&format!("{i:06}_60"), "a.flac"))
+            .collect::<Vec<_>>();
+        let local_off = bound(
+            mk(Off, "20261203", "probe_proj", "200001_60", "b.flac", 1000),
+            &here,
+        );
+        assert_eq!(
+            project_mark(&local_off).expect("bound offload projects"),
+            json!({
+                "id": local_off.id.as_str(),
+                "class": serde_json::to_value(Off).unwrap(),
+                "origin": "offload",
+                "day": "20261203",
+                "stream": "probe_proj",
+                "dir": "200001_60",
+                "marked_at": "2026-12-01T00:00:00Z",
+                "count": 1,
+                "bytes": 1000,
+                "size": "1.0 KB",
+                "state": "marked",
+            })
+        );
+        let staged = Some("chronicle/20261203/.removing_200002_60");
+        marks.extend([
+            local_off,
+            failed(
+                mk(Own, "20261203", "probe_proj", "200002_60", "c.flac", 250),
+                staged,
+            ),
+            mk(Own, "20261203", "probe_proj", "200003_60", "d.flac", 10),
+            mk(Seg, "20261203", "probe_proj", "200004_60", "e.flac", 10),
+            bound(
+                mk(Off, "20261203", "probe_proj", "200005_60", "f.flac", 10),
+                &other,
+            ),
+            failed(
+                bound(
+                    mk(Off, "20261203", "probe_proj", "200006_60", "g.flac", 10),
+                    &other,
+                ),
+                None,
+            ),
+        ]);
+        write_register(dir.path(), 2, &marks);
+
+        let guard = super::projection_probe::Guard::watch(marks.iter().map(|m| m.id.clone()));
+        assert_eq!(super::originals_total(dir.path()), json!(24));
+        assert_eq!(guard.total(), 0);
+
+        let (st, pulse) = route_json(dir.path(), "/app/home/api/pulse").await;
+        assert_eq!(st, axum::http::StatusCode::OK);
+        assert_eq!(pulse["originals_total"], json!(24));
+        assert_eq!(guard.total(), 0);
+
+        let url = "/app/home/api/removals/group?month=202612&device=probe_proj";
+        let (st, group) = route_json(dir.path(), url).await;
+        assert_eq!(st, axum::http::StatusCode::OK);
+        assert_eq!(group["state"], "group.ready");
+        assert!(!group["batches"].as_array().unwrap().is_empty());
+        assert_eq!(
+            (&group["left_out"], &group["failed"]),
+            (&json!([]), &json!(1))
+        );
+        assert_eq!(guard.total(), 0);
+
+        // Positive control: page 1 projects only its 20 rendered rows, page 2 only its 4.
+        let (st, p1) = route_json(dir.path(), "/app/home/api/removals?offset=0").await;
+        assert_eq!(st, axum::http::StatusCode::OK);
+        assert_eq!(
+            (&p1["state"], &p1["total_rows"]),
+            (&json!("list.ready"), &json!(24))
+        );
+        assert_eq!(p1["removals"].as_array().unwrap().len(), 20);
+        assert_eq!(guard.total(), 20);
+
+        let (st, p2) = route_json(dir.path(), "/app/home/api/removals?offset=20").await;
+        assert_eq!(st, axum::http::StatusCode::OK);
+        assert_eq!(p2["removals"].as_array().unwrap().len(), 4);
+        assert_eq!(guard.total(), 24);
+        drop(guard);
+
+        // Group left_out projects only the excluded segment's marks, not the rest of the group.
+        let (left_dir, _, _) = established_journal();
+        let mut left = (0..21)
+            .map(|i| {
+                mk(
+                    Pol,
+                    "20261202",
+                    "probe_leftout",
+                    "100000_60",
+                    &format!("{i:02}.flac"),
+                    10,
+                )
+            })
+            .collect::<Vec<_>>();
+        left.push(mk(
+            Pol,
+            "20261202",
+            "probe_leftout",
+            "110000_60",
+            "fit.flac",
+            10,
+        ));
+        write_register(left_dir.path(), 2, &left);
+        let guard = super::projection_probe::Guard::watch(left.iter().map(|m| m.id.clone()));
+        let url = "/app/home/api/removals/group?month=202612&device=probe_leftout";
+        let (st, group) = route_json(left_dir.path(), url).await;
+        assert_eq!(
+            (st, &group["state"]),
+            (axum::http::StatusCode::OK, &json!("group.ready"))
+        );
+        assert_eq!(group["batches"].as_array().unwrap().len(), 1);
+        assert_eq!(group["left_out"].as_array().unwrap().len(), 21);
+        assert_eq!(guard.total(), 21);
+    }
+
+    #[tokio::test]
+    async fn originals_total_and_list_agree_across_eligibility_versions_and_unreadable() {
+        use RemovalClass::{
+            OffloadRawRelease as Off, OwnerRawRelease as Own, OwnerSegmentRemoval as Seg,
+            PolicyRawRelease as Pol,
+        };
+        let (dir, here, other) = established_journal();
+        let row_ids = |list: &Value| -> Vec<String> {
+            list["removals"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| r["id"].as_str().unwrap().to_owned())
+                .collect()
+        };
+
+        // 1. Absent register -> 0 / list.empty with review_context.
+        let (_, pulse) = route_json(dir.path(), "/app/home/api/pulse").await;
+        let (st, list) = route_json(dir.path(), "/app/home/api/removals?offset=0").await;
+        assert_eq!(st, axum::http::StatusCode::OK);
+        assert_eq!(
+            (
+                super::originals_total(dir.path()),
+                &pulse["originals_total"]
+            ),
+            (json!(0), &json!(0))
+        );
+        assert_eq!(
+            (&list["state"], &list["total_rows"]),
+            (&json!("list.empty"), &json!(0))
+        );
+        assert!(list["review_context"].is_string());
+
+        // 2. v1 register: automatic marked & unbound offload marked excluded; all failed included.
+        let v1 = [
+            mk(Pol, "20261205", "v1", "100000_60", "a.flac", 5),
+            failed(mk(Pol, "20261204", "v1", "100000_60", "b.flac", 5), None),
+            mk(Own, "20261203", "v1", "100000_60", "c.flac", 5),
+            failed(mk(Own, "20261203", "v1", "110000_60", "d.flac", 5), None),
+            mk(Seg, "20261202", "v1", "100000_60", "e.flac", 5),
+            failed(mk(Seg, "20261202", "v1", "110000_60", "f.flac", 5), None),
+            mk(Off, "20261201", "v1", "100000_60", "g.flac", 5),
+            failed(mk(Off, "20261201", "v1", "110000_60", "h.flac", 5), None),
+        ];
+        write_register(dir.path(), 1, &v1);
+        let (_, pulse) = route_json(dir.path(), "/app/home/api/pulse").await;
+        let (_, list) = route_json(dir.path(), "/app/home/api/removals?offset=0").await;
+        assert_eq!(
+            (
+                super::originals_total(dir.path()),
+                &pulse["originals_total"]
+            ),
+            (json!(5), &json!(5))
+        );
+        assert_eq!(
+            (&list["state"], &list["total_rows"]),
+            (&json!("list.ready"), &json!(5))
+        );
+        assert_eq!(
+            row_ids(&list),
+            [0, 1, 3, 5, 7].map(|i| v1[i].id.as_str().to_owned())
+        );
+        assert_eq!(
+            list["groups"],
+            json!([{"month": "202612", "device": "v1", "originals": 1, "bytes": 5, "failed": 4}])
+        );
+
+        // 3. v1 register with only excluded marks -> 0 / list.empty.
+        write_register(
+            dir.path(),
+            1,
+            &[v1[2].clone(), v1[4].clone(), v1[6].clone()],
+        );
+        let (_, pulse) = route_json(dir.path(), "/app/home/api/pulse").await;
+        let (_, list) = route_json(dir.path(), "/app/home/api/removals?offset=0").await;
+        assert_eq!(
+            (
+                super::originals_total(dir.path()),
+                &pulse["originals_total"]
+            ),
+            (json!(0), &json!(0))
+        );
+        assert_eq!(
+            (&list["state"], &list["total_rows"], &list["groups"]),
+            (&json!("list.empty"), &json!(0), &json!([]))
+        );
+        assert!(list["review_context"].is_string());
+
+        // 4. v2 mixed register: foreign offers excluded even when failed (identity check runs first).
+        let v2 = [
+            mk(Pol, "20261205", "v2", "100000_60", "a.flac", 7),
+            failed(mk(Pol, "20261204", "v2", "100000_60", "b.flac", 7), None),
+            mk(Own, "20261203", "v2", "100000_60", "c.flac", 7),
+            failed(mk(Own, "20261203", "v2", "110000_60", "d.flac", 7), None),
+            bound(mk(Off, "20261202", "v2", "100000_60", "e.flac", 9), &here),
+            failed(
+                bound(mk(Off, "20261202", "v2", "110000_60", "f.flac", 9), &here),
+                None,
+            ),
+            bound(mk(Off, "20261201", "v2", "100000_60", "g.flac", 9), &other),
+            failed(
+                bound(mk(Off, "20261201", "v2", "110000_60", "h.flac", 9), &other),
+                None,
+            ),
+        ];
+        write_register(dir.path(), 2, &v2);
+        let (_, pulse) = route_json(dir.path(), "/app/home/api/pulse").await;
+        let (_, list) = route_json(dir.path(), "/app/home/api/removals?offset=0").await;
+        assert_eq!(
+            (
+                super::originals_total(dir.path()),
+                &pulse["originals_total"]
+            ),
+            (json!(5), &json!(5))
+        );
+        assert_eq!(
+            (&list["state"], &list["total_rows"]),
+            (&json!("list.ready"), &json!(5))
+        );
+        assert_eq!(
+            row_ids(&list),
+            [0, 1, 3, 5, 4].map(|i| v2[i].id.as_str().to_owned())
+        );
+        assert_eq!(
+            list["groups"],
+            json!([{"month": "202612", "device": "v2", "originals": 2, "bytes": 16, "failed": 3}])
+        );
+
+        // 5. Oversized single mark: pulse agrees with total_rows, list returns review_too_large.
+        let mut big = mk(Pol, "20261206", "ov", "100000_60", "big.flac", 1);
+        big.proposal.reason = "x".repeat(super::MAX_REVIEW_CONTEXT_BYTES);
+        let small = mk(Pol, "20261205", "ov", "100000_60", "small.flac", 1);
+        write_register(dir.path(), 2, &[big, small]);
+        let (_, pulse) = route_json(dir.path(), "/app/home/api/pulse").await;
+        let (_, list) = route_json(dir.path(), "/app/home/api/removals?offset=0").await;
+        assert_eq!(
+            (
+                super::originals_total(dir.path()),
+                &pulse["originals_total"]
+            ),
+            (json!(2), &json!(2))
+        );
+        assert_eq!(
+            (&list["state"], &list["total_rows"], &list["next_offset"]),
+            (&json!("list.review_too_large"), &json!(2), &json!(1))
+        );
+        assert_eq!(list["removals"].as_array().unwrap().len(), 1);
+        assert!(list["review_context"].is_null());
+
+        // 6. Unreadable / integrity-failing registers and unavailable roots -> null & HTTP 200 list.register_unavailable.
+        let reg_path = dir.path().join("health").join("retention-marks.json");
+        let assert_unavailable = |root: PathBuf| async move {
+            let (_, pulse) = route_json(&root, "/app/home/api/pulse").await;
+            let (st, list) = route_json(&root, "/app/home/api/removals?offset=0").await;
+            assert_eq!(st, axum::http::StatusCode::OK);
+            assert_eq!(
+                (super::originals_total(&root), &pulse["originals_total"]),
+                (Value::Null, &Value::Null)
+            );
+            assert_eq!(
+                (&list["state"], &list["removals"]),
+                (&json!("list.register_unavailable"), &json!([]))
+            );
+            assert!(list["review_context"].is_null());
+        };
+        write_register(dir.path(), 2, &[v1[6].clone()]);
+        assert_unavailable(dir.path().to_path_buf()).await;
+        for bad in [
+            b"{".as_slice(),
+            br#"{"version":3,"marks":{}}"#,
+            br#"{"version":2,"marks":{},"extra":true}"#,
+        ] {
+            fs::write(&reg_path, bad).unwrap();
+            assert_unavailable(dir.path().to_path_buf()).await;
+        }
+        fs::remove_file(&reg_path).unwrap();
+        fs::create_dir(&reg_path).unwrap();
+        assert_unavailable(dir.path().to_path_buf()).await;
+        assert_unavailable(dir.path().join("no-such-journal")).await;
+        let not_a_dir = dir.path().join("regular-file");
+        fs::write(&not_a_dir, b"x").unwrap();
+        assert_unavailable(not_a_dir).await;
     }
 }
 

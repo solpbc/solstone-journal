@@ -209,8 +209,9 @@ fn agreed_set(journal_root: &Path, month: &str, device: &str) -> Result<Value, &
     let root = JournalRoot::open(journal_root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
     let register = load_at_root(&root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
     let observation = root.identity().observation_id();
-    let mut marks = listed_marks(&root, &register);
-    marks.retain(|mark| holds(month, device, mark));
+    let marks = listed_marks(&root, &register)
+        .filter(|mark| holds(month, device, mark))
+        .collect::<Vec<_>>();
     let (failed, segments) = by_segment(&marks);
     // What the context holds besides its marks.
     let room = MAX_REVIEW_CONTEXT_BYTES.saturating_sub(observation.len() + 64);
@@ -231,11 +232,7 @@ fn agreed_set(journal_root: &Path, month: &str, device: &str) -> Result<Value, &
         }
         // One approval proves one repository.
         if marks.len() > REVIEW_PAGE_SIZE || bytes > room || repositories.len() > 1 {
-            left_out.extend(
-                marks
-                    .iter()
-                    .filter_map(|mark| project_mark((*mark).clone())),
-            );
+            left_out.extend(marks.iter().copied().filter_map(project_mark));
             continue;
         }
         let repository = repositories.first().copied();
