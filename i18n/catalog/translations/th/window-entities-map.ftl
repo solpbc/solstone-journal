@@ -4906,7 +4906,7 @@ journal.window.facets.curation.gone.typed = ข้อความที่คุ
 
 journal.window.facets.curation.look.person = เกี่ยวกับ { $person_name }
 
-journal.window.facets.experiences.error.share.changed.review = การแชร์นี้เปลี่ยนไปแล้ว เปิดแผงแชร์อีกครั้งเพื่อตรวจทาน
+journal.window.facets.experiences.error.share.changed.review = การแชร์นี้เปลี่ยนไปแล้ว เปิดเมนูแชร์อีกครั้งเพื่อตรวจทาน
 
 journal.window.facets.experiences.error.share.updated.page = อัปเดต journal ของคุณแล้ว โหลดหน้านี้ใหม่แล้วตรวจสอบสิ่งที่ต้องการแชร์
 

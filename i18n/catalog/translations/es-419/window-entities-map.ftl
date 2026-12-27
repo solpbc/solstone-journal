@@ -5334,7 +5334,7 @@ journal.window.facets.experiences.shared.action.review = revisar
 
 journal.window.facets.experiences.shared.state.review = en espera de tu revisión
 
-journal.window.facets.experiences.shared.state.review.body = parte de esta experiencia está en espera: { $parts }. nada de esa parte se comparte con { $name } hasta que lo revises.
+journal.window.facets.experiences.shared.state.review.body = parte de esta experiencia está en espera: { $parts }. nada de esa parte se comparte con { $name } hasta que la revises.
 
 journal.window.facets.experiences.sheet.review.heading = en espera de tu revisión
 
@@ -5840,7 +5840,7 @@ journal.window.facets.experiences.error.share.changed.review = esta experiencia 
 
 journal.window.facets.experiences.error.share.updated.page = tu diario se actualizó. recarga la página y revisa qué quieres compartir.
 
-journal.window.facets.experiences.shared.state.review.body.more = parte de esta experiencia está en espera: { $parts }. nada más de esta parte se comparte con { $name } hasta que lo revises.
+journal.window.facets.experiences.shared.state.review.body.more = parte de esta experiencia está en espera: { $parts }. nada más de esta parte se comparte con { $name } hasta que la revises.
 
 journal.window.facets.experiences.shared.state.review.deleted = parte de esta experiencia podría provenir de algo que se eliminó: { $parts }. ahora tu diario deja eso fuera de lo que recibe { $name }, hasta que vuelva a escribir la experiencia sin lo eliminado o revises esto.
 

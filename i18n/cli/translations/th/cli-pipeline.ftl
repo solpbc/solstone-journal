@@ -3794,7 +3794,7 @@ journal.cli.importer.telegram.unwritten = แชตที่เว้นไว�
 journal.cli.importer.tiktok.activity = ความคิดเห็นและลิงก์ที่จะเพิ่ม: { $value }
 journal.cli.importer.tiktok.chats = แชต TikTok ที่เว้นไว้: { $value }
 journal.cli.importer.tiktok.comment = ความคิดเห็นของคุณ
-journal.cli.importer.tiktok.favorites = นำเข้าลิงก์ไปยังรายการโปรดของคุณ: { $value }
+journal.cli.importer.tiktok.favorites = นำเข้าลิงก์จากรายการโปรดของคุณ: { $value }
 journal.cli.importer.tiktok.fields = ฟิลด์ที่ journal ของคุณเว้นไว้: { $value }
 journal.cli.importer.tiktok.files = ไฟล์อื่นที่เว้นไว้ รวมถึงรูปภาพและวิดีโอ: { $value }
 journal.cli.importer.tiktok.json = เลือกไฟล์ JSON จาก TikTok หรือ ZIP ที่มีไฟล์นั้น หากคุณมีไฟล์ข้อความ ให้ขอข้อมูลจาก TikTok อีกครั้งแล้วเลือก JSON
@@ -3899,9 +3899,9 @@ journal.cli.setup.clean.confirm.marker.keep = เก็บไว้
 
 journal.cli.setup.clean.confirm.marker.remove = นำออก
 
-journal.cli.setup.clean.confirm.note.none = journal ของคุณเองไม่เปลี่ยนแปลง หากมีขั้นตอนใดไม่สำเร็จ การล้างจะหยุดและข้ามขั้นตอนถัดไป หากทุกขั้นตอนสำเร็จ จะทำเครื่องหมายการติดตั้งนี้ว่าถอนการติดตั้งแล้ว
+journal.cli.setup.clean.confirm.note.none = journal ของคุณเองไม่เปลี่ยนแปลง หากมีขั้นตอนใดไม่สำเร็จ การล้างจะหยุดและข้ามขั้นตอนที่เหลือ หากทุกขั้นตอนสำเร็จ จะทำเครื่องหมายการติดตั้งนี้ว่าถอนการติดตั้งแล้ว
 
-journal.cli.setup.clean.confirm.note.remove = journal ของคุณเองไม่เปลี่ยนแปลง หากมีขั้นตอนใดไม่สำเร็จ การล้างจะหยุดและข้ามขั้นตอนถัดไป
+journal.cli.setup.clean.confirm.note.remove = journal ของคุณเองไม่เปลี่ยนแปลง หากมีขั้นตอนใดไม่สำเร็จ การล้างจะหยุดและข้ามขั้นตอนที่เหลือ
 
 journal.cli.setup.clean.confirm.reason.journal = เป็นส่วนหนึ่งของ journal ของคุณ
 
@@ -3911,11 +3911,11 @@ journal.cli.setup.clean.confirm.reason.launcher.step.skipped = ข้ามพ�
 
 journal.cli.setup.clean.confirm.reason.mismatch = การตรวจสอบการติดตั้งไม่ตรงกัน
 
-journal.cli.setup.clean.confirm.reason.not.file = ต้องเป็นไฟล์ที่นี่
+journal.cli.setup.clean.confirm.reason.not.file = ตรงนี้ต้องเป็นไฟล์
 
 journal.cli.setup.clean.confirm.reason.not.folder = ไม่ใช่โฟลเดอร์ปกติ
 
-journal.cli.setup.clean.confirm.reason.other.install = การติดตั้งอื่นยังใช้งานอยู่
+journal.cli.setup.clean.confirm.reason.other.install = การติดตั้งอื่นยังใช้รายการนี้อยู่
 
 journal.cli.setup.clean.confirm.reason.other.install.unknown = ตรวจสอบการติดตั้งอื่นไม่ได้
 

@@ -5719,7 +5719,7 @@ journal.window.facets.activities.linked.reason.muted = è in { $facet }, una fac
 
 journal.window.facets.activities.look.empty = non c'è altro scritto su questa attività.
 
-journal.window.facets.curation.gone = è già stato risposto, oppure non è più tra i suggerimenti.
+journal.window.facets.curation.gone = questo ha già avuto risposta, oppure non è più tra i suggerimenti.
 
 journal.window.facets.curation.gone.typed = ciò che avevi scritto qui: { $text }
 
@@ -5731,7 +5731,7 @@ journal.window.facets.experiences.error.share.updated.page = il tuo diario è st
 
 journal.window.facets.experiences.shared.state.review.body.more = una parte di questa esperienza è in attesa: { $parts }. non va più nulla di questa parte a { $name } finché non la rivedi.
 
-journal.window.facets.experiences.shared.state.review.deleted = una parte di questa esperienza potrebbe provenire da qualcosa che è stato eliminato: { $parts }. ora il tuo diario lo esclude da ciò che riceve { $name }, finché non riscrive l'esperienza senza ciò che è stato eliminato o finché non rivedi questo.
+journal.window.facets.experiences.shared.state.review.deleted = una parte di questa esperienza potrebbe provenire da qualcosa che è stato eliminato: { $parts }. ora il tuo diario esclude quella parte da ciò che riceve { $name }, finché non riscrive l'esperienza senza ciò che è stato eliminato o finché non rivedi questo.
 
 journal.window.facets.experiences.shared.state.review.deleted.unsent = una parte di questa esperienza potrebbe provenire da qualcosa che è stato eliminato: { $parts }. la copia che ha { $name } potrebbe includere ancora quella parte, finché il tuo diario non potrà inviare di nuovo.
 

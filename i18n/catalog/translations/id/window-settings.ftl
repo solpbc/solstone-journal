@@ -4368,4 +4368,4 @@ journal.window.settings.logs.response.saved = perubahan Anda sudah disimpan. per
 
 journal.window.settings.logs.response.unreadable = tindakan ini tidak dapat dibaca.
 
-journal.window.settings.spoken.readiness.not.offered.yet = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman baru.
+journal.window.settings.spoken.readiness.not.offered.yet = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman baru.

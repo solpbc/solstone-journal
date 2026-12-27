@@ -2391,7 +2391,7 @@ journal.window.stats.response.read.stats.detail = อ่านข้อมูล
 
 journal.window.stats.response.read.token.detail = อ่านข้อมูลโทเค็นไม่สำเร็จ
 
-journal.window.stats.schema.regeneration.admin = สถิตินี้สร้างด้วยรูปแบบเก่า เปิดเทอร์มินัลสำหรับผู้ดูแลจากเมนู journal ในแอป journal บน mac ที่เปิด journal ของคุณ แล้วเรียกใช้ { $command } เพื่อสร้างใหม่
+journal.window.stats.schema.regeneration.admin = สถิตินี้สร้างด้วยรูปแบบเก่า เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบจากเมนู journal ในแอป journal บน mac ที่ journal ของคุณทำงานอยู่ แล้วเรียกใช้ { $command } เพื่อสร้างใหม่
 
 journal.window.stats.schema.regeneration.terminal = สถิตินี้สร้างด้วยรูปแบบเก่า เรียกใช้ { $command } เพื่อสร้างใหม่
 
@@ -4645,9 +4645,9 @@ journal.window.agents.activity.filters.waiting = ยังไม่ได้ใ�
 
 journal.window.agents.agent.gone = เอเจนต์นั้นไม่ได้เชื่อมต่อแล้ว
 
-journal.window.backup.offload.counting.again = นับเมื่อ { $counted_at } กำลังนับใหม่อยู่ตอนนี้
+journal.window.backup.offload.counting.again = นับไว้ { $counted_at } กำลังนับใหม่อยู่ตอนนี้
 
-journal.window.backup.status.last.attempt.completed.running = การสำรองข้อมูลล่าสุดเสร็จเมื่อ { $completed_at } และกำลังสำรองข้อมูลอีกรอบอยู่ตอนนี้
+journal.window.backup.status.last.attempt.completed.running = การสำรองข้อมูลล่าสุดเสร็จแล้ว { $completed_at } และกำลังสำรองข้อมูลอีกรอบอยู่ตอนนี้
 
 journal.window.backup.status.link.failing.guide = เมื่อสำรองข้อมูลไม่ได้ผล
 

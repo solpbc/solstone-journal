@@ -402,7 +402,7 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = Downlo
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = die { "solstone" }-App nimmt entgegen, was du mit ihr teilst, und alles davon geht in dein Journal.
 
-m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten alle deine Aufnahmen dort. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist.
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten alle deine Aufnahmen dort. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = willkommen bei { "solstone" }.
 
@@ -9886,7 +9886,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e64656c657465642e68656164696e67 = könnte von etwas Gelöschtem stammen
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e64656c657465642e7469746c65 = der Titel geht immer an { $name }, wenn du speicherst. um diesen zurückzuhalten, bearbeite zuerst den Titel des Erlebnisses oder schließe ohne zu speichern.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e64656c657465642e7469746c65 = der Titel geht immer an { $name }, wenn du speicherst. um diesen zurückzuhalten, bearbeite zuerst den Titel des Erlebnisses oder schließe, ohne zu speichern.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e64656c657465642e776879 = etwas, woraus dieses Erlebnis entstanden ist, wurde gelöscht.
 
@@ -12570,7 +12570,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f72746
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e74656c6c = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e616c6c2e636f6e6e656374696f6e73 = alle Verbindungen →
 
@@ -20997,7 +20997,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e677561676
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = gespeichert. was dein Journal als Nächstes schreibt, ist in dieser Sprache.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal, sofern für die Transkription keine andere gesprochene Sprache eingestellt ist.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal, sofern für die Transkription keine andere gesprochene Sprache eingestellt ist.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c696e6b2e6c6162656c2e636f6e666964656e7469616c2e7365747570 = vertrauliche Verarbeitung einrichten
 
@@ -22724,101 +22724,101 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d626f7468 = über die Befehlszeile endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d706c61696e = an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d706c61696e = am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d65726173696e67 = an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d65726173696e67 = am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d657863657074 = an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d657863657074 = am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d626f7468 = an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d626f7468 = am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d706c61696e = in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d65726173696e67 = in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d657863657074 = in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d626f7468 = in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = in der Ansicht Körper an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = in der Ansicht Körper am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = in der Ansicht Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = in der Ansicht Körper am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = in der Ansicht Körper an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = in der Ansicht Körper am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = in der Ansicht Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = in der Ansicht Körper am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = in der Ansicht Import an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = in der Ansicht Import am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = in der Ansicht Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = in der Ansicht Import am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = in der Ansicht Import an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = in der Ansicht Import am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = in der Ansicht Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = in der Ansicht Import am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = in der Ansicht Entitäten an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = in der Ansicht Entitäten am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = in der Ansicht Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = in der Ansicht Entitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = in der Ansicht Entitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = in der Ansicht Entitäten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = in der Ansicht Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = in der Ansicht Entitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d706c61696e = in den Einstellungen an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d706c61696e = in den Einstellungen am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d65726173696e67 = in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d65726173696e67 = in den Einstellungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d657863657074 = in den Einstellungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d657863657074 = in den Einstellungen am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d626f7468 = in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d626f7468 = in den Einstellungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d706c61696e = in der Ansicht Heute an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d706c61696e = in der Ansicht Heute am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d65726173696e67 = in der Ansicht Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d65726173696e67 = in der Ansicht Heute am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d657863657074 = in der Ansicht Heute an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d657863657074 = in der Ansicht Heute am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d626f7468 = in der Ansicht Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d626f7468 = in der Ansicht Heute am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = in der Ansicht Sicherung an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = in der Ansicht Sicherung am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = in der Ansicht Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = in der Ansicht Sicherung am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = in der Ansicht Sicherung an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = in der Ansicht Sicherung am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = in der Ansicht Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = in der Ansicht Sicherung am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = in der Ansicht Agenten an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = in der Ansicht Agenten am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = in der Ansicht Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = in der Ansicht Agenten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = in der Ansicht Agenten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = in der Ansicht Agenten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = in der Ansicht Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = in der Ansicht Agenten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = in der Ansicht Sprecher an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = in der Ansicht Sprecher am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = in der Ansicht Sprecher an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = in der Ansicht Sprecher am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = in der Ansicht Sprecher an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = in der Ansicht Sprecher am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = in der Ansicht Sprecher an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = in der Ansicht Sprecher am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d706c61696e = über die Befehlszeile an seinem Datum endgültig gelöscht
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d706c61696e = über die Befehlszeile am Löschdatum endgültig gelöscht
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d65726173696e67 = über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d65726173696e67 = über die Befehlszeile am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d657863657074 = über die Befehlszeile an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d657863657074 = über die Befehlszeile am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d626f7468 = über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d626f7468 = über die Befehlszeile am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d706c61696e = wiederhergestellt
 
@@ -23672,7 +23672,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = der Computer deines Journals nutzt eine getaktete Verbindung, daher sind automatische Downloads pausiert. für wartende oder neue Aufnahmen, die auf { $language } eingestellt sind, lädt er die Sprachdateien für { $language } über ein nicht getaktetes Netzwerk herunter, oder du startest den Download unten unter Sprachpakete.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Aufnahmen.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Aufnahmen.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte ({ $saved } gespeichert). er versucht es automatisch erneut.
 
@@ -28871,9 +28871,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6c6f61642e6572726f72 
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6e6561722e6d617463682e62616e64 = schon in deinem Journal?
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6e6f742e706572736f6e2e6f66662e6c6973742e646f6e65 = verstanden, keine Person. sie ist von der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6e6f742e706572736f6e2e6f66662e6c6973742e646f6e65 = verstanden, keine Person. die Stimme ist nicht mehr auf der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f66662e6c6973742e646f6e65 = sie ist von der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
+m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f66662e6c6973742e646f6e65 = die Stimme ist nicht mehr auf der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e636f70792e6f766572766965772e636172642e6c6173742e68656172642e707265666978 = zuletzt in deinem Journal
 
@@ -34790,7 +34790,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e626f6479 = diese Aufnahme bleibt in deinem Journal. solange sie wartet, wird sie nicht zur Transkription verschickt. sobald die Transkription für { $language } für dein Journal bereit ist, wird sie automatisch transkribiert. wenn darin eine andere Sprache gesprochen wird, wähle sie unten.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e68656164696e67 = wartet auf { $language }-Transkription
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e68656164696e67 = wartet auf Transkription für { $language }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e626f6479 = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte ({ $saved } gespeichert). er versucht es automatisch erneut.
 

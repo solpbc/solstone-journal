@@ -3320,7 +3320,7 @@ journal.cli.sol.speakers.repair.status.clean = ไม่มีข้อมูล
 journal.cli.sol.speakers.repair.status.last.failure = ข้อผิดพลาดล่าสุด: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-   *[other] ปล่อยไว้ตามเดิม: { $count } ช่วงที่คำตอบของคุณว่าใครพูดเป็นของบทถอดเสียงก่อนหน้า
+   *[other] ปล่อยไว้ตามเดิม: { $count } ช่วงที่คำตอบของคุณว่าใครพูดเป็นของข้อความถอดเสียงก่อนหน้า
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->

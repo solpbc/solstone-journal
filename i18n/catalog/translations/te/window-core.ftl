@@ -793,7 +793,7 @@ journal.window.body.hide.copy.unhide.unhide = మళ్ళీ చూపండి
 
 journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = మీరు ఏ రోజులను దాచారో మీ జర్నల్ చదవలేకపోతోంది. అందుకే ఇక్కడ అన్ని రోజులూ కనిపిస్తాయి. ఏ రోజునూ దాచలేరు లేదా మళ్ళీ చూపలేరు. అప్పటివరకు శోధన, కనెక్ట్ అయిన ఏజెంట్‌లు మీ శరీర డేటాను పూర్తిగా మినహాయిస్తాయి.
 
-journal.window.body.hide.data.from.day = { $day } నుండి శరీర డేటాను దాచండి
+journal.window.body.hide.data.from.day = { $day } నాటి శరీర డేటాను దాచండి
 
 journal.window.body.hide.data.receipt = { $day } శరీర డేటా దాచబడింది.
 
@@ -5359,11 +5359,11 @@ journal.setup.welcome.speech.waits = { $language } మాటను వచనం�
 
 journal.window.body.hide.copy.check = తనిఖీ చేయండి
 
-journal.window.body.hide.copy.no.answer.hide.day = { $day } శరీర డేటాను ఇప్పటికే దాచి ఉండవచ్చు.
+journal.window.body.hide.copy.no.answer.hide.day = { $day } నాటి శరీర డేటాను ఇప్పటికే దాచి ఉండవచ్చు.
 
-journal.window.body.hide.copy.no.answer.unhide.day = { $day } శరీర డేటాను ఇప్పటికే మళ్ళీ చూపి ఉండవచ్చు.
+journal.window.body.hide.copy.no.answer.unhide.day = { $day } నాటి శరీర డేటాను ఇప్పటికే మళ్ళీ చూపి ఉండవచ్చు.
 
-journal.window.body.hide.data.not.hidden = { $day } శరీర డేటా దాచి లేదు.
+journal.window.body.hide.data.not.hidden = { $day } నాటి శరీర డేటా దాచి లేదు.
 
 journal.window.health.speech.packs.explanation.not.offered.yet = రికార్డింగ్‌లు ఉంచబడి వేచి ఉంటాయి. { $language } ట్రాన్స్క్రిప్ట్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
 

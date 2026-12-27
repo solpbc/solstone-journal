@@ -1331,7 +1331,7 @@ journal.window.stats.read.failure.retry = no se pudieron cargar las estadística
 
 journal.window.stats.refresh.checked = se revisó justo ahora
 
-journal.window.stats.schema.regeneration.admin = estas estadísticas se generaron con un formato anterior. abre la terminal de administración desde el menú del diario de la app del diario, en la mac donde se ejecuta tu diario, y ejecuta { $command } para regenerar.
+journal.window.stats.schema.regeneration.admin = estas estadísticas se generaron con un formato anterior. abre la terminal de administración desde el menú journal de la app del diario, en la mac donde se ejecuta tu diario, y ejecuta { $command } para regenerarlas.
 
 journal.window.stats.schema.regeneration.terminal = estas estadísticas se generaron con un formato anterior. ejecuta { $command } para regenerar.
 
@@ -4189,4 +4189,4 @@ journal.window.backup.status.link.failing.guide = cuando la copia de seguridad n
 
 journal.window.backup.status.schedule.running = hay una copia de seguridad en curso ahora.
 
-journal.window.items.show.newer = mostrar más recientes (quedan { $remaining })
+journal.window.items.show.newer = mostrar más recientes ({ $remaining } por mostrar)

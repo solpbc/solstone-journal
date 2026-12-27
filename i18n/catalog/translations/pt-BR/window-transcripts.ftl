@@ -3863,7 +3863,7 @@ journal.window.dashboard.lock.other = o diário que respondeu pode não ser o se
 
 journal.window.dashboard.lock.unsure = não dá para saber se este é o seu diário
 
-journal.window.search.status.changed = esta busca foi por "{ $query }". você a alterou desde então, então busque de novo.
+journal.window.search.status.changed = esta busca foi por "{ $query }". você a alterou depois disso, então busque de novo.
 
 journal.window.search.status.changed.no.words = você alterou esta busca desde que ela foi executada, então busque de novo.
 

@@ -5329,7 +5329,7 @@ journal.window.facets.experiences.sheet.changed.meanwhile = dieses Erlebnis hat 
 
 journal.window.facets.experiences.sheet.deleted.heading = könnte von etwas Gelöschtem stammen
 
-journal.window.facets.experiences.sheet.deleted.title = der Titel geht immer an { $name }, wenn du speicherst. um diesen zurückzuhalten, bearbeite zuerst den Titel des Erlebnisses oder schließe ohne zu speichern.
+journal.window.facets.experiences.sheet.deleted.title = der Titel geht immer an { $name }, wenn du speicherst. um diesen zurückzuhalten, bearbeite zuerst den Titel des Erlebnisses oder schließe, ohne zu speichern.
 
 journal.window.facets.experiences.sheet.deleted.why = etwas, woraus dieses Erlebnis entstanden ist, wurde gelöscht.
 

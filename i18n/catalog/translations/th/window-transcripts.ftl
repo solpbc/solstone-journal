@@ -4926,7 +4926,7 @@ journal.window.dashboard.lock.other = journal ที่ตอบกลับอ�
 
 journal.window.dashboard.lock.unsure = ระบุไม่ได้ว่านี่คือ journal ของคุณหรือไม่
 
-journal.window.search.status.changed = ผลการค้นหานี้สำหรับ "{ $query }" คุณเปลี่ยนแล้ว ให้ค้นหาอีกครั้ง
+journal.window.search.status.changed = ผลการค้นหานี้สำหรับ "{ $query }" หลังจากนั้นคุณเปลี่ยนการค้นหาไปแล้ว ให้ค้นหาอีกครั้ง
 
 journal.window.search.status.changed.no.words = คุณเปลี่ยนการค้นหานี้หลังจากค้นไปแล้ว ให้ค้นหาอีกครั้ง
 

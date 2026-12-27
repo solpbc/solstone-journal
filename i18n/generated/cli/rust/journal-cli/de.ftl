@@ -7753,7 +7753,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e6e616d65 = '{
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e746172676574 = '{ $target }' ist keine Facette mit einer stabilen ID; führe zuerst '{ "solstone journal backfill-facet-ids" }' aus
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e74726173686564 = '{ $name }' liegt im Papierkorb; stelle sie in den Einstellungen wieder her oder lösche sie zuerst endgültig, um ihren Namen stillzulegen
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e74726173686564 = Facette '{ $name }' liegt im Papierkorb; stelle sie in den Einstellungen wieder her oder lösche sie zuerst endgültig, um ihren Namen stillzulegen
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e657869737473 = Transaktionspfad ist bereits vorhanden: { $path }
 

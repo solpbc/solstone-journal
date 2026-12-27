@@ -5711,7 +5711,7 @@ journal.window.facets.experiences.shared.state.review.deleted = une partie de ce
 
 journal.window.facets.experiences.shared.state.review.deleted.unsent = une partie de cette expérience pourrait venir d’un élément supprimé : { $parts }. la copie que { $name } possède peut encore inclure cela, tant que ton journal ne peut pas envoyer à nouveau.
 
-journal.window.facets.experiences.sheet.changed.meanwhile = cette expérience a changé pendant que tu liais quelqu’un. tout élément nouveau ou reformulé commence décoché. le titre et le résumé sont toujours envoyés ; relis-les donc.
+journal.window.facets.experiences.sheet.changed.meanwhile = cette expérience a changé pendant que tu liais quelqu’un. tout élément nouveau ou reformulé est décoché au départ. le titre et le résumé sont toujours envoyés ; relis-les donc.
 
 journal.window.facets.experiences.sheet.deleted.heading = pourrait venir d’un élément supprimé
 

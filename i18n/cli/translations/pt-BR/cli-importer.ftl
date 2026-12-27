@@ -4277,7 +4277,7 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         *[other] manteve { $count } arquivos de saída que esta execução não geraria de novo
     }
 
-journal.cli.doctor.durability.action.restored.v2 = procure ajuda para devolver ou remover os arquivos que uma restauração não conseguiu associar a uma gravação: { $support_link }
+journal.cli.doctor.durability.action.restored.v2 = procure ajuda para colocar de volta ou remover os arquivos que uma restauração não conseguiu associar a uma gravação: { $support_link }
 
 journal.cli.doctor.journal.disk.space.available = { $free } livres onde seu diário fica ({ $path }; avisa abaixo de { $floor })
 

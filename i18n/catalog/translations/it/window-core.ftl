@@ -5884,13 +5884,13 @@ journal.window.shared.change.page.over = non è andato a buon fine e questa pagi
 
 journal.window.shared.leave.action = abbandona
 
-journal.window.shared.leave.page.question = aprendola la pagina si ricarica e ciò che non hai finito andrà perso. aprire comunque?
+journal.window.shared.leave.page.question = se apri questa vista, la pagina si ricarica e ciò che non hai finito andrà perso. aprire comunque?
 
 journal.window.shared.leave.question = se esci ora, ciò che non hai finito andrà perso. abbandonare comunque?
 
 journal.window.shared.look.person.empty = il tuo diario non ha dettagli su { $person_name }, oppure quel nome è stato unito o eliminato.
 
-journal.window.shared.return.label = torna a { $view }
+journal.window.shared.return.label = torna alla vista "{ $view }"
 
 journal.window.shared.return.position = { $position } di { $total }
 

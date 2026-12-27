@@ -5703,7 +5703,7 @@ journal.window.shared.leave.question = si tu quittes maintenant, ce que tu n’a
 
 journal.window.shared.look.person.empty = ton journal n’a aucun détail sur { $person_name }, ou ce nom a été fusionné ou supprimé.
 
-journal.window.shared.return.label = retour à { $view }
+journal.window.shared.return.label = retour à la vue { $view }
 
 journal.window.shared.return.position = { $position } sur { $total }
 

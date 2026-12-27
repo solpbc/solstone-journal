@@ -3702,7 +3702,7 @@ journal.window.facets.experiences.sheet.preview.record = నమోదునే �
 
 journal.window.facets.experiences.sheet.review.heading = మీ సమీక్ష కోసం వేచి ఉన్నవి
 
-journal.window.facets.experiences.sheet.review.help = { $name } వద్దకు వెళ్ళాల్సినవి సరిచూడండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
+journal.window.facets.experiences.sheet.review.help = { $name } వద్దకు వెళ్ళాల్సినవి ఎంచుకోండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
 
 journal.window.facets.experiences.sheet.scope = { $name } వద్దకు వెళ్ళేవి: శీర్షిక, సారాంశం, అది జరిగిన సమయం, అలాగే { $parts }.
 
@@ -5306,7 +5306,7 @@ journal.window.facets.activities.left.words = మీరు టైప్ చే�
 
 journal.window.facets.activities.linked.day = ఆ రోజును చూడండి
 
-journal.window.facets.activities.linked.missing = ఈ రోజున ఈ కార్యకలాపం దొరకలేదు. అది మారి ఉండవచ్చు.
+journal.window.facets.activities.linked.missing = ఆ రోజున ఈ కార్యకలాపం దొరకలేదు. అది మారి ఉండవచ్చు.
 
 journal.window.facets.activities.linked.reason.facet = ఇది మీరు చూస్తున్న ఫాసెట్‌లో లేదు, { $facet } ఫాసెట్‌లో ఉంది
 

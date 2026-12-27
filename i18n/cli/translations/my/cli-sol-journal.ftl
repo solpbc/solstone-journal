@@ -3032,14 +3032,14 @@ journal.cli.sol.speakers.repair.status.clean = ရောနှောမှု �
 journal.cli.sol.speakers.repair.status.last.failure = နောက်ဆုံး မအောင်မြင်သည့် အဆင့်: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-   *[other] ရှိသည့်အတိုင်း ထားခဲ့သည်: မည်သူပြောခဲ့ကြောင်း ဖြေထားသည်များက အရင်စာသားမှတ်တမ်းနှင့်သာ ဆိုင်သည့် အပိုင်း { $count } ခု
+   *[other] ရှိသည့်အတိုင်း ထားခဲ့သည်: မည်သူပြောခဲ့ကြောင်း ဖြေထားသည်များက အသံမှ ယခင်က ကူးထားသည့်စာနှင့်သာ ဆိုင်သည့် အပိုင်း { $count } ခု
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
    *[other] ရှိသည့်အတိုင်း ထားခဲ့သည်: ဖိုင် သို့မဟုတ် အမည်တစ်ခုက မည်သူ့ကိုဆိုလိုကြောင်း ယခင်ရွေးထားချက်ကို အသုံးမပြုနိုင်သည့် အပိုင်း { $count } ခု
     }
 
-journal.cli.sol.speakers.repair.status.left.rerun = ထပ်ပြင်သော်လည်း ၎င်းတို့ ပြောင်းမည်မဟုတ်ပါ။ ဂျာနယ်၏ မှတ်တမ်းများတွင် တစ်ခုစီ၏ အမည်နှင့် အကြောင်းရင်း ပါသည်။
+journal.cli.sol.speakers.repair.status.left.rerun = ထပ်ပြင်သော်လည်း ၎င်းတို့ ပြောင်းမည်မဟုတ်ပါ။ ဂျာနယ်၏ လုပ်ဆောင်မှုမှတ်တမ်းများတွင် တစ်ခုစီ၏ အမည်နှင့် အကြောင်းရင်း ပါသည်။
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
    *[other] ရှိသည့်အတိုင်း ထားခဲ့သည်: ပြင်ဆင်မှုက မပြောင်းနိုင်သည့် အသံလက္ခဏာဖိုင် { $count } ခု

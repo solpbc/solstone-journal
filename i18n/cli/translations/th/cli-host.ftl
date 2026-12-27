@@ -3434,7 +3434,7 @@ journal.cli.host.thinking.run.chatgpt.saved.unlogged = บันทึกกา�
 
 journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }เมื่อใช้กับ { $flag } { $kinds } จะทำงานส่วนที่ยังไม่มีข้อความถอดเสียงหรือคำอธิบายให้เสร็จ และเก็บส่วนที่เหลือไว้
 
-journal.cli.doctor.durability.action.restored.v2 = ขอความช่วยเหลือเพื่อนำกลับคืนหรือนำออก ไฟล์ที่การกู้คืนจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้: { $support_link }
+journal.cli.doctor.durability.action.restored.v2 = ขอความช่วยเหลือสำหรับไฟล์ที่การกู้คืนจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ เพื่อนำกลับคืนหรือนำออก: { $support_link }
 
 journal.cli.doctor.journal.disk.space.available = มีพื้นที่ว่าง { $free } ในที่เก็บ journal ของคุณ ({ $path } แจ้งเตือนเมื่อต่ำกว่า { $floor })
 

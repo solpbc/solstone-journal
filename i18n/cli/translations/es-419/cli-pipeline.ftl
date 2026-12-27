@@ -4080,7 +4080,7 @@ journal.cli.setup.clean.confirm.detail.updates.off = desactiva las actualizacion
 
 journal.cli.setup.clean.confirm.detail.windows.task = detiene y elimina la tarea
 
-journal.cli.setup.clean.confirm.header.none = { $command } no encontró elementos para quitar en esta instalación; todo lo de abajo ya falta o está marcado [{ $keep_marker }].
+journal.cli.setup.clean.confirm.header.none = { $command } no encontró elementos para quitar en esta instalación; todo lo de abajo ya está ausente o marcado [{ $keep_marker }].
 
 journal.cli.setup.clean.confirm.header.remove = { $command } planea quitar los elementos marcados [{ $remove_marker }] abajo y conservar los marcados [{ $keep_marker }].
 
@@ -4140,7 +4140,7 @@ journal.cli.setup.clean.confirm.reason.journal = parte de tu diario
 
 journal.cli.setup.clean.confirm.reason.launcher.other = no es el lanzador de esta instalación
 
-journal.cli.setup.clean.confirm.reason.launcher.step.skipped = se omitió junto con el lanzador de comandos
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = se omite junto con el lanzador de comandos
 
 journal.cli.setup.clean.confirm.reason.mismatch = la verificación de la instalación no coincidió
 
@@ -4152,7 +4152,7 @@ journal.cli.setup.clean.confirm.reason.other.install = otra instalación todaví
 
 journal.cli.setup.clean.confirm.reason.other.install.unknown = no se pudieron revisar otras instalaciones
 
-journal.cli.setup.clean.confirm.reason.service.step.skipped = se omitió junto con el servicio en segundo plano
+journal.cli.setup.clean.confirm.reason.service.step.skipped = se omite junto con el servicio en segundo plano
 
 journal.cli.setup.clean.confirm.reason.skill.modified = difiere del skill de esta instalación
 
@@ -4160,7 +4160,7 @@ journal.cli.setup.clean.confirm.reason.skill.other = no es el skill de esta inst
 
 journal.cli.setup.clean.confirm.reason.unverified = no se pudo verificar este elemento; el paso puede fallar
 
-journal.cli.setup.clean.confirm.reason.worktree = se omitió en un worktree de git
+journal.cli.setup.clean.confirm.reason.worktree = se omite en un worktree de git
 
 journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
 

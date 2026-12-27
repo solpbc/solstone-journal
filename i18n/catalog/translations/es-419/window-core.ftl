@@ -5616,7 +5616,7 @@ journal.window.body.metric.menstrual.cycle.day = día del ciclo menstrual
 
 journal.window.body.metric.nutrition = nutrición
 
-journal.setup.welcome.speech.waits = convertir el habla en { $language } a texto todavía no está listo, así que todas tus grabaciones esperan ahí. se transcribirán automáticamente cuando esté listo para tu diario.
+journal.setup.welcome.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que todas tus grabaciones esperan ahí. se transcribirán automáticamente en cuanto esté disponible para tu diario.
 
 journal.window.body.hide.copy.check = revisar
 
@@ -5628,7 +5628,7 @@ journal.window.body.hide.data.not.hidden = los datos del cuerpo de { $day } no e
 
 journal.window.health.speech.packs.explanation.not.offered.yet = las grabaciones se guardan y esperan. se transcriben automáticamente cuando la transcripción en { $language } esté lista para tu diario.
 
-journal.window.home.languages.waits.body = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con la configuración de idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o, en linux, al ejecutar "solstone journal open". convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario. se transcriben automáticamente cuando esté listo para tu diario.
+journal.window.home.languages.waits.body = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con la configuración de idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o, en linux, al ejecutar "solstone journal open". la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario. se transcriben automáticamente en cuanto esté disponible para tu diario.
 
 journal.window.home.originals.row.preview = ver este momento
 

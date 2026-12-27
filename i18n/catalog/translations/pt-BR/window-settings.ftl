@@ -1975,10 +1975,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [settings-erasing] conteúdo removido dos seus backups em configurações, apagando o que estava no caminho
         [settings-except] conteúdo removido dos seus backups em configurações, exceto notas em facetas que não estão mais no seu diário
         [settings-both] conteúdo removido dos seus backups em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] conteúdo removido dos seus backups na página hoje
-        [home-erasing] conteúdo removido dos seus backups na página hoje, apagando o que estava no caminho
-        [home-except] conteúdo removido dos seus backups na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] conteúdo removido dos seus backups na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] conteúdo removido dos seus backups na página "hoje"
+        [home-erasing] conteúdo removido dos seus backups na página "hoje", apagando o que estava no caminho
+        [home-except] conteúdo removido dos seus backups na página "hoje", exceto notas em facetas que não estão mais no seu diário
+        [home-both] conteúdo removido dos seus backups na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] conteúdo removido dos seus backups
         [backup-erasing] conteúdo removido dos seus backups, apagando o que estava no caminho
         [backup-except] conteúdo removido dos seus backups, exceto notas em facetas que não estão mais no seu diário
@@ -2026,10 +2026,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [settings-erasing] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
         [settings-except] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
         [settings-both] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam
-        [home-erasing] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [home-except] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [home-both] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam
+        [home-erasing] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+        [home-except] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+        [home-both] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam
         [backup-erasing] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
         [backup-except] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
@@ -2077,10 +2077,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [settings-erasing] conteúdo removido dos seus backups em configurações, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
         [settings-except] conteúdo removido dos seus backups em configurações, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
         [settings-both] conteúdo removido dos seus backups em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
-        [home-plain] conteúdo removido dos seus backups na página hoje · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
-        [home-erasing] conteúdo removido dos seus backups na página hoje, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
-        [home-except] conteúdo removido dos seus backups na página hoje, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
-        [home-both] conteúdo removido dos seus backups na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+        [home-plain] conteúdo removido dos seus backups na página "hoje" · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+        [home-erasing] conteúdo removido dos seus backups na página "hoje", apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+        [home-except] conteúdo removido dos seus backups na página "hoje", exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
+        [home-both] conteúdo removido dos seus backups na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
         [backup-plain] conteúdo removido dos seus backups · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
         [backup-erasing] conteúdo removido dos seus backups, apagando o que estava no caminho · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
         [backup-except] conteúdo removido dos seus backups, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
@@ -2128,10 +2128,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [settings-erasing] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
         [settings-except] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
         [settings-both] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento
-        [home-erasing] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [home-except] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [home-both] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento
+        [home-erasing] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+        [home-except] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+        [home-both] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento
         [backup-erasing] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
         [backup-except] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
@@ -2179,10 +2179,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [settings-erasing] exclusão em configurações quando você desativou o backup, apagando o que estava no caminho
         [settings-except] exclusão em configurações quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
         [settings-both] exclusão em configurações quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] exclusão na página hoje quando você desativou o backup
-        [home-erasing] exclusão na página hoje quando você desativou o backup, apagando o que estava no caminho
-        [home-except] exclusão na página hoje quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
-        [home-both] exclusão na página hoje quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] exclusão na página "hoje" quando você desativou o backup
+        [home-erasing] exclusão na página "hoje" quando você desativou o backup, apagando o que estava no caminho
+        [home-except] exclusão na página "hoje" quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
+        [home-both] exclusão na página "hoje" quando você desativou o backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] exclusão quando você desativou o backup
         [backup-erasing] exclusão quando você desativou o backup, apagando o que estava no caminho
         [backup-except] exclusão quando você desativou o backup, exceto notas em facetas que não estão mais no seu diário
@@ -2230,10 +2230,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [settings-erasing] mesclagem em outra faceta em configurações, apagando o que estava no caminho
         [settings-except] mesclagem em outra faceta em configurações, exceto notas em facetas que não estão mais no seu diário
         [settings-both] mesclagem em outra faceta em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] mesclagem em outra faceta na página hoje
-        [home-erasing] mesclagem em outra faceta na página hoje, apagando o que estava no caminho
-        [home-except] mesclagem em outra faceta na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] mesclagem em outra faceta na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] mesclagem em outra faceta na página "hoje"
+        [home-erasing] mesclagem em outra faceta na página "hoje", apagando o que estava no caminho
+        [home-except] mesclagem em outra faceta na página "hoje", exceto notas em facetas que não estão mais no seu diário
+        [home-both] mesclagem em outra faceta na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] mesclagem em outra faceta na página de backup
         [backup-erasing] mesclagem em outra faceta na página de backup, apagando o que estava no caminho
         [backup-except] mesclagem em outra faceta na página de backup, exceto notas em facetas que não estão mais no seu diário
@@ -2389,10 +2389,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [settings-erasing] remoção em configurações, apagando o que estava no caminho
         [settings-except] remoção em configurações, exceto notas em facetas que não estão mais no seu diário
         [settings-both] remoção em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] remoção na página hoje
-        [home-erasing] remoção na página hoje, apagando o que estava no caminho
-        [home-except] remoção na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] remoção na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] remoção na página "hoje"
+        [home-erasing] remoção na página "hoje", apagando o que estava no caminho
+        [home-except] remoção na página "hoje", exceto notas em facetas que não estão mais no seu diário
+        [home-both] remoção na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] remoção na página de backup
         [backup-erasing] remoção na página de backup, apagando o que estava no caminho
         [backup-except] remoção na página de backup, exceto notas em facetas que não estão mais no seu diário
@@ -2440,10 +2440,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [settings-erasing] exclusão em configurações, apagando o que estava no caminho
         [settings-except] exclusão em configurações, exceto notas em facetas que não estão mais no seu diário
         [settings-both] exclusão em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] exclusão na página hoje
-        [home-erasing] exclusão na página hoje, apagando o que estava no caminho
-        [home-except] exclusão na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] exclusão na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] exclusão na página "hoje"
+        [home-erasing] exclusão na página "hoje", apagando o que estava no caminho
+        [home-except] exclusão na página "hoje", exceto notas em facetas que não estão mais no seu diário
+        [home-both] exclusão na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] exclusão na página de backup
         [backup-erasing] exclusão na página de backup, apagando o que estava no caminho
         [backup-except] exclusão na página de backup, exceto notas em facetas que não estão mais no seu diário
@@ -2491,10 +2491,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [settings-erasing] limpeza em configurações, apagando o que estava no caminho
         [settings-except] limpeza em configurações, exceto notas em facetas que não estão mais no seu diário
         [settings-both] limpeza em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] limpeza na página hoje
-        [home-erasing] limpeza na página hoje, apagando o que estava no caminho
-        [home-except] limpeza na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] limpeza na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] limpeza na página "hoje"
+        [home-erasing] limpeza na página "hoje", apagando o que estava no caminho
+        [home-except] limpeza na página "hoje", exceto notas em facetas que não estão mais no seu diário
+        [home-both] limpeza na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] limpeza na página de backup
         [backup-erasing] limpeza na página de backup, apagando o que estava no caminho
         [backup-except] limpeza na página de backup, exceto notas em facetas que não estão mais no seu diário
@@ -2542,10 +2542,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [settings-erasing] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
         [settings-except] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
         [settings-both] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado
-        [home-erasing] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [home-except] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [home-both] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado
+        [home-erasing] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+        [home-except] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+        [home-both] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado
         [backup-erasing] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
         [backup-except] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
@@ -2593,10 +2593,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [settings-erasing] apagamento em configurações, apagando o que estava no caminho
         [settings-except] apagamento em configurações, exceto notas em facetas que não estão mais no seu diário
         [settings-both] apagamento em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] apagamento na página hoje
-        [home-erasing] apagamento na página hoje, apagando o que estava no caminho
-        [home-except] apagamento na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] apagamento na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] apagamento na página "hoje"
+        [home-erasing] apagamento na página "hoje", apagando o que estava no caminho
+        [home-except] apagamento na página "hoje", exceto notas em facetas que não estão mais no seu diário
+        [home-both] apagamento na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] apagamento na página de backup
         [backup-erasing] apagamento na página de backup, apagando o que estava no caminho
         [backup-except] apagamento na página de backup, exceto notas em facetas que não estão mais no seu diário
@@ -2695,10 +2695,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [settings-erasing] recuperação em configurações, apagando o que estava no caminho
         [settings-except] recuperação em configurações, exceto notas em facetas que não estão mais no seu diário
         [settings-both] recuperação em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] recuperação na página hoje
-        [home-erasing] recuperação na página hoje, apagando o que estava no caminho
-        [home-except] recuperação na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] recuperação na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] recuperação na página "hoje"
+        [home-erasing] recuperação na página "hoje", apagando o que estava no caminho
+        [home-except] recuperação na página "hoje", exceto notas em facetas que não estão mais no seu diário
+        [home-both] recuperação na página "hoje", apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
         [backup-plain] recuperação na página de backup
         [backup-erasing] recuperação na página de backup, apagando o que estava no caminho
         [backup-except] recuperação na página de backup, exceto notas em facetas que não estão mais no seu diário

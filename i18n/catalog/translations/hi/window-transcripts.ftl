@@ -1875,8 +1875,8 @@ journal.window.notifications.locked = यह जर्नल लॉक है
 journal.window.notifications.mark.read = पढ़ी गई चिह्नित करें
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] यहाँ दिख रही { $count } को पढ़ी गई चिह्नित करें
-   *[other] यहाँ दिख रहीं { $count } को पढ़ी गई चिह्नित करें
+    [one] यहाँ दिख रही { $count } सूचना को पढ़ी गई चिह्नित करें
+   *[other] यहाँ दिख रही { $count } सूचनाओं को पढ़ी गई चिह्नित करें
 }
 
 journal.window.notifications.mark.unread = अपठित चिह्नित करें
@@ -5527,7 +5527,7 @@ journal.window.search.status.changed.no.words = यह खोज चलने �
 
 journal.window.speakers.copy.exit.off.list = इस आवाज़ को सूची से हटाएँ
 
-journal.window.speakers.copy.not.person.off.list.done = ठीक है, यह कोई व्यक्ति नहीं है। इसे सूची से हटा दिया गया है, और अगर यह बहुत ज़्यादा बार फिर सुनाई दे, तो वापस आ जाएगी।
+journal.window.speakers.copy.not.person.off.list.done = ठीक है, यह कोई व्यक्ति नहीं है। इस आवाज़ को सूची से हटा दिया गया है, और अगर यह बहुत ज़्यादा बार फिर सुनाई दे, तो वापस आ जाएगी।
 
 journal.window.speakers.copy.off.list.done = इसे सूची से हटा दिया गया है, और अगर यह बहुत ज़्यादा बार फिर सुनाई दे, तो वापस आ जाएगी।
 

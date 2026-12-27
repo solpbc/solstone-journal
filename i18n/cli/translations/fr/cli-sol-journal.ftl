@@ -4248,4 +4248,4 @@ journal.cli.sol.call.thinking.key.set = clé définie
 
 journal.cli.journal.help.overview.v3 = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }commandes courantes :{ $line_break }{ $common }{ $line_break }{ $line_break }commandes locales et de maintenance :{ $line_break }{ $local }{ $line_break }{ $line_break }commandes de service et de pipeline :{ $line_break }{ $processes }{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }afficher cette aide{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }afficher la version{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }activer le mode détaillé
 
-journal.cli.journal.facet.retire.trashed = "{ $name }" est dans la corbeille ; récupère-la dans les paramètres, ou efface-la d’abord pour retirer son nom
+journal.cli.journal.facet.retire.trashed = la facette "{ $name }" est dans la corbeille ; récupère-la dans les paramètres, ou efface-la d’abord pour retirer son nom

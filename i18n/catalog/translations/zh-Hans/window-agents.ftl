@@ -4653,4 +4653,4 @@ journal.window.backup.status.link.failing.guide = 备份无法正常工作时
 
 journal.window.backup.status.schedule.running = 当前有一项备份正在运行。
 
-journal.window.items.show.newer = 显示更新的内容（还剩 { $remaining }）
+journal.window.items.show.newer = 显示较新的内容（还剩 { $remaining }）

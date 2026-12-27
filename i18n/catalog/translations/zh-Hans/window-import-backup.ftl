@@ -158,7 +158,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = 未能打开�
 
 journal.window.backup.copy.destination.edit.saved.credentials = 已保存。新的凭据可以打开你的备份。
 
-journal.window.backup.copy.destination.edit.saved.existing = 已保存。你的 journal 能打开那里已有的备份存储，因此会使用它。保存时不会检查其中是否有完整副本，所以保留你拥有的其他副本。
+journal.window.backup.copy.destination.edit.saved.existing = 已保存。你的 journal 能打开那里已有的备份存储，因此会使用它。保存时不会检查其中是否有完整副本，所以请保留你拥有的其他副本。
 
 journal.window.backup.copy.destination.edit.saved.new = 已保存。那里还没有备份，所以你的 journal 设置了一份新的。
 
@@ -1139,7 +1139,7 @@ journal.window.export.breakdown.counting = 正在计数…
 
 journal.window.export.breakdown.external.note = 你选择不保留原始文件的来源，包含你的 journal 提取的内容以及引用。
 
-journal.window.export.breakdown.intro = 只有当你的 journal 已有某个录下文件的转写或描述，或已确认其中没有内容时，才能将其排除。
+journal.window.export.breakdown.intro = 只有当你的 journal 已有某个录下的文件的转写或描述，或已确认其中没有内容时，才能将其排除。
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 

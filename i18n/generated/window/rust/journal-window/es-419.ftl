@@ -402,7 +402,7 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = el tam
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = la app de { "solstone" } recibe lo que compartes con ella y todo va a tu diario.
 
-m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = convertir el habla en { $language } a texto todavía no está listo, así que todas tus grabaciones esperan ahí. se transcribirán automáticamente cuando esté listo para tu diario.
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = la conversión a texto del habla en { $language } todavía no está disponible, así que todas tus grabaciones esperan ahí. se transcribirán automáticamente en cuanto esté disponible para tu diario.
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = te damos la bienvenida a { "solstone" }.
 
@@ -8060,7 +8060,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e73756d6d617279 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e6b6e6f776e = desconocido
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e70726f6365737365642e6e6f7465 = { $files } · todavía sin procesar, con fallas o conservado tras las verificaciones de tu diario
+m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e70726f6365737365642e6e6f7465 = { $files } · todavía sin procesar, con fallas o que tu diario conservó tras sus verificaciones
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e70726f6365737365642e7469746c65 = otro audio y video
 
@@ -10340,9 +10340,9 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686172656
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e726576696577 = en espera de tu revisión
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479 = parte de esta experiencia está en espera: { $parts }. nada de esa parte se comparte con { $name } hasta que lo revises.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479 = parte de esta experiencia está en espera: { $parts }. nada de esa parte se comparte con { $name } hasta que la revises.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f64792e6d6f7265 = parte de esta experiencia está en espera: { $parts }. nada más de esta parte se comparte con { $name } hasta que lo revises.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f64792e6d6f7265 = parte de esta experiencia está en espera: { $parts }. nada más de esta parte se comparte con { $name } hasta que la revises.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e64656c65746564 = parte de esta experiencia podría provenir de algo que se eliminó: { $parts }. ahora tu diario deja eso fuera de lo que recibe { $name }, hasta que vuelva a escribir la experiencia sin lo eliminado o revises esto.
 
@@ -13374,7 +13374,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f72746
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e74656c6c = queremos saber qué te funciona y qué no. cuéntanos cuando quieras con "hacer un reporte" en soporte.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con la configuración de idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o, en linux, al ejecutar "solstone journal open". convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario. se transcriben automáticamente cuando esté listo para tu diario.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con la configuración de idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o, en linux, al ejecutar "solstone journal open". la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario. se transcriben automáticamente en cuanto esté disponible para tu diario.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e616c6c2e636f6e6e656374696f6e73 = todas las conexiones →
 
@@ -17602,7 +17602,7 @@ m6a6f75726e616c2e77696e646f772e6974656d732e73637265656e73686f742e756e7469746c656
 
 m6a6f75726e616c2e77696e646f772e6974656d732e73686f772e6d6f7265 = mostrar más ({ $remaining } por mostrar)
 
-m6a6f75726e616c2e77696e646f772e6974656d732e73686f772e6e65776572 = mostrar más recientes (quedan { $remaining })
+m6a6f75726e616c2e77696e646f772e6974656d732e73686f772e6e65776572 = mostrar más recientes ({ $remaining } por mostrar)
 
 m6a6f75726e616c2e77696e646f772e6974656d732e736f757263652e656d61696c = correo
 
@@ -22216,7 +22216,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e677561676
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = guardado. lo próximo que escriba tu diario estará en este idioma.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario, a menos que la transcripción esté configurada en otro idioma hablado.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario, a menos que la transcripción esté configurada en otro idioma hablado.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c696e6b2e6c6162656c2e636f6e666964656e7469616c2e7365747570 = configurar el procesamiento confidencial
 
@@ -24948,7 +24948,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = la computadora de tu diario está en una conexión de uso medido, así que las descargas automáticas están en pausa. descargará los archivos de habla en { $language } en una red sin uso medido para las grabaciones en espera o nuevas configuradas en { $language }, o puedes iniciar la descarga más abajo en paquetes de habla.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente cuando esté listo para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones nuevas.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente en cuanto esté disponible para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones nuevas.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = la descarga de { $language } está en pausa porque la computadora de tu diario no pudo conectar con updates.solstone.app ({ $saved } guardados). volverá a intentarlo automáticamente.
 
@@ -31752,7 +31752,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e726573706f6e73652e726561642e737461747
 
 m6a6f75726e616c2e77696e646f772e73746174732e726573706f6e73652e726561642e746f6b656e2e64657461696c = No se pudieron leer los datos de tokens
 
-m6a6f75726e616c2e77696e646f772e73746174732e736368656d612e726567656e65726174696f6e2e61646d696e = estas estadísticas se generaron con un formato anterior. abre la terminal de administración desde el menú del diario de la app del diario, en la mac donde se ejecuta tu diario, y ejecuta { $command } para regenerar.
+m6a6f75726e616c2e77696e646f772e73746174732e736368656d612e726567656e65726174696f6e2e61646d696e = estas estadísticas se generaron con un formato anterior. abre la terminal de administración desde el menú journal de la app del diario, en la mac donde se ejecuta tu diario, y ejecuta { $command } para regenerarlas.
 
 m6a6f75726e616c2e77696e646f772e73746174732e736368656d612e726567656e65726174696f6e2e7465726d696e616c = estas estadísticas se generaron con un formato anterior. ejecuta { $command } para regenerar.
 

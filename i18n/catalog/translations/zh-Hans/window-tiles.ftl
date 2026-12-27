@@ -259,4 +259,4 @@ journal.window.tiles.suggested.action.add.named = 添加 { $name }
 
 journal.window.tiles.suggested.action.add.pin.named = 添加并固定 { $name }
 
-journal.window.tiles.suggested.action.dismiss.named = 忽略 { $name }
+journal.window.tiles.suggested.action.dismiss.named = 关闭 { $name }

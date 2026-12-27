@@ -1096,7 +1096,7 @@ journal.window.chrome.report.default.subject = 仪表盘错误
 
 journal.window.chrome.report.error.code.label = 错误代码
 
-journal.window.chrome.report.privacy.note = 你将在支持网站上描述这个问题。在你于那里发送表单之前，不会有任何内容离开这个 journal。
+journal.window.chrome.report.privacy.note = 你将在支持网站上描述这个问题。你在那里发送表单之前，不会有任何内容离开这个 journal。
 
 journal.window.chrome.report.recent.label = 最近的错误日志行
 

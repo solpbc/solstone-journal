@@ -3927,7 +3927,7 @@ journal.cli.setup.clean.confirm.reason.skill.modified = ဤထည့်သွင
 
 journal.cli.setup.clean.confirm.reason.skill.other = ဤထည့်သွင်းထားမှု၏ skill မဟုတ်ပါ
 
-journal.cli.setup.clean.confirm.reason.unverified = ဤအရာကို အတည်မပြုနိုင်ပါ၊ အဆင့် မအောင်မြင်နိုင်ပါ
+journal.cli.setup.clean.confirm.reason.unverified = ဤအရာကို အတည်မပြုနိုင်ပါ၊ အဆင့် မအောင်မြင်ဘဲ ဖြစ်နိုင်သည်
 
 journal.cli.setup.clean.confirm.reason.worktree = git worktree အတွင်း ကျော်ထားသည်
 

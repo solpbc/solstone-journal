@@ -3679,7 +3679,7 @@ journal.window.facets.experiences.sheet.preview.record = पूरा रिक�
 
 journal.window.facets.experiences.sheet.review.heading = आपकी समीक्षा के इंतज़ार में
 
-journal.window.facets.experiences.sheet.review.help = जाँचें कि { $name } के पास क्या जाना चाहिए। जिसे नहीं चुनेंगे, वह शामिल नहीं होगा।
+journal.window.facets.experiences.sheet.review.help = चुनें कि { $name } के पास क्या जाना चाहिए। जिसे नहीं चुनेंगे, वह शामिल नहीं होगा।
 
 journal.window.facets.experiences.sheet.scope = { $name } के पास जाएगा: शीर्षक, सार, यह कब हुआ, और { $parts }।
 
@@ -5267,7 +5267,7 @@ journal.window.facets.curation.gone.typed = आपने यहाँ जो ट
 
 journal.window.facets.curation.look.person = { $person_name } के बारे में
 
-journal.window.facets.experiences.error.share.changed.review = यह साझा अनुभव बदल गया है। इसकी समीक्षा के लिए शेयर पैनल फिर से खोलें।
+journal.window.facets.experiences.error.share.changed.review = यह साझा अनुभव बदल गया है। इसकी समीक्षा के लिए साझा करने का पैनल फिर से खोलें।
 
 journal.window.facets.experiences.error.share.updated.page = आपका जर्नल अपडेट हो गया था। पेज फिर लोड करें और जाँचें कि आप क्या साझा करना चाहते हैं।
 

@@ -5039,11 +5039,11 @@ journal.setup.welcome.speech.waits = การถอดเสียงพูด�
 
 journal.window.body.hide.copy.check = ตรวจสอบ
 
-journal.window.body.hide.copy.no.answer.hide.day = ข้อมูลร่างกายของวันที่ { $day } อาจซ่อนอยู่แล้ว
+journal.window.body.hide.copy.no.answer.hide.day = ข้อมูลร่างกายจาก { $day } อาจซ่อนอยู่แล้ว
 
-journal.window.body.hide.copy.no.answer.unhide.day = ข้อมูลร่างกายของวันที่ { $day } อาจเลิกซ่อนแล้ว
+journal.window.body.hide.copy.no.answer.unhide.day = ข้อมูลร่างกายจาก { $day } อาจเลิกซ่อนแล้ว
 
-journal.window.body.hide.data.not.hidden = ข้อมูลร่างกายของวันที่ { $day } ไม่ได้ซ่อนอยู่
+journal.window.body.hide.data.not.hidden = ข้อมูลร่างกายจาก { $day } ไม่ได้ซ่อนอยู่
 
 journal.window.health.speech.packs.explanation.not.offered.yet = journal จะเก็บไฟล์ที่บันทึกไว้ให้รออยู่ และจะถอดเสียงโดยอัตโนมัติเมื่อการถอดเสียงภาษา{ $language }พร้อมสำหรับ journal ของคุณ
 

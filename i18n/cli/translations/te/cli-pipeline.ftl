@@ -3971,9 +3971,9 @@ journal.cli.setup.clean.confirm.label.windows.app.settings.temp = జర్న�
 
 journal.cli.setup.clean.confirm.label.windows.app.window = జర్నల్ యాప్ విండో డేటా
 
-journal.cli.setup.clean.confirm.label.windows.resume.entry = సైన్-ఇన్ రెజ్యూమ్ ఎంట్రీ
+journal.cli.setup.clean.confirm.label.windows.resume.entry = సైన్ ఇన్ చేసినప్పుడు కొనసాగించే ఎంట్రీ
 
-journal.cli.setup.clean.confirm.label.windows.resume.script = సైన్-ఇన్ రెజ్యూమ్ స్క్రిప్ట్
+journal.cli.setup.clean.confirm.label.windows.resume.script = సైన్ ఇన్ చేసినప్పుడు కొనసాగించే స్క్రిప్ట్
 
 journal.cli.setup.clean.confirm.label.windows.task = షెడ్యూల్ చేసిన టాస్క్
 
@@ -3981,13 +3981,13 @@ journal.cli.setup.clean.confirm.label.windows.task.xml = బ్యాక్‌�
 
 journal.cli.setup.clean.confirm.label.windows.update.receipt = అప్‌డేట్ రసీదు
 
-journal.cli.setup.clean.confirm.marker.keep = ఉంచు
+journal.cli.setup.clean.confirm.marker.keep = ఉంచడం
 
-journal.cli.setup.clean.confirm.marker.remove = తీసివేయి
+journal.cli.setup.clean.confirm.marker.remove = తీసివేయడం
 
-journal.cli.setup.clean.confirm.note.none = మీ జర్నల్‌కు ఏమీ కాదు. ఏ దశ విఫలమైనా క్లీనప్ ఆగిపోయి, తర్వాతి దశలను దాటవేస్తుంది; ప్రతి దశ విజయవంతమైతే ఈ ఇన్‌స్టాలేషన్ అన్‌ఇన్‌స్టాల్ అయినట్లు గుర్తిస్తారు.
+journal.cli.setup.clean.confirm.note.none = మీ జర్నల్ మాత్రం అలాగే ఉంటుంది. ఏ దశ విఫలమైనా క్లీనప్ ఆగిపోయి, తర్వాతి దశలను దాటవేస్తుంది; ప్రతి దశ విజయవంతమైతే ఈ ఇన్‌స్టాలేషన్ అన్‌ఇన్‌స్టాల్ అయినట్లు గుర్తించబడుతుంది.
 
-journal.cli.setup.clean.confirm.note.remove = మీ జర్నల్‌కు ఏమీ కాదు. ఏ దశ విఫలమైనా క్లీనప్ ఆగిపోయి, తర్వాతి దశలను దాటవేస్తుంది.
+journal.cli.setup.clean.confirm.note.remove = మీ జర్నల్ మాత్రం అలాగే ఉంటుంది. ఏ దశ విఫలమైనా క్లీనప్ ఆగిపోయి, తర్వాతి దశలను దాటవేస్తుంది.
 
 journal.cli.setup.clean.confirm.reason.journal = మీ జర్నల్‌లో భాగం
 

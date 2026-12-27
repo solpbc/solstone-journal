@@ -1211,7 +1211,7 @@ journal.window.export.breakdown.unknown = inconnu
 
 journal.window.export.breakdown.unprocessed.note = { $files } · pas encore traités, en échec ou conservés par les vérifications de ton journal
 
-journal.window.export.breakdown.unprocessed.title = autre audio et vidéo
+journal.window.export.breakdown.unprocessed.title = autres fichiers audio et vidéo
 
 journal.window.export.browser.hint = prévois environ { $size } d’espace libre là où tu enregistres cette copie.
 

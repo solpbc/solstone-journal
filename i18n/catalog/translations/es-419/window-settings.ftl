@@ -8861,7 +8861,7 @@ journal.window.day.speech.waits = { $count ->
    *[other] { $count } entradas tienen grabaciones en espera de transcripción en { $language }. lo que se dijo en ellas se agregará al día cuando se transcriban.
 }
 
-journal.window.settings.journal.language.speech.waits = convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario, a menos que la transcripción esté configurada en otro idioma hablado.
+journal.window.settings.journal.language.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario, a menos que la transcripción esté configurada en otro idioma hablado.
 
 journal.window.settings.logs.response.beforemute = tus otros cambios se guardaron. puede que falten en el registro de actividad. la configuración de silencio se mantuvo igual.
 
@@ -8873,4 +8873,4 @@ journal.window.settings.logs.response.saved = tu cambio se guardó. puede que fa
 
 journal.window.settings.logs.response.unreadable = no se pudieron leer estas acciones.
 
-journal.window.settings.spoken.readiness.not.offered.yet = convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente cuando esté listo para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones nuevas.
+journal.window.settings.spoken.readiness.not.offered.yet = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente en cuanto esté disponible para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones nuevas.

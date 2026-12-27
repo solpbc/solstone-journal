@@ -2402,7 +2402,7 @@ journal.window.facets.experiences.sheet.review.heading = menunggu tinjauan Anda
 
 journal.window.facets.experiences.sheet.review.headings = judul aktivitas dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit judul aktivitas itu. agar judulnya tidak dikirim, jangan sertakan aktivitas itu.
 
-journal.window.facets.experiences.sheet.review.help = periksa apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
+journal.window.facets.experiences.sheet.review.help = centang apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
 
 journal.window.facets.experiences.sheet.review.words = kata-kata ini dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit pengalaman ini.
 
@@ -3532,7 +3532,7 @@ journal.window.activity.type.mindfulness = kesadaran penuh
 
 journal.window.activity.type.nap = tidur siang
 
-journal.window.facets.experiences.error.share.changed.review = pembagian ini telah berubah. buka lembar berbagi lagi untuk meninjaunya.
+journal.window.facets.experiences.error.share.changed.review = pengaturan berbagi ini telah berubah. buka lembar berbagi lagi untuk meninjaunya.
 
 journal.window.facets.experiences.error.share.updated.page = jurnal Anda telah diperbarui. muat ulang halaman dan periksa apa yang ingin Anda bagikan.
 

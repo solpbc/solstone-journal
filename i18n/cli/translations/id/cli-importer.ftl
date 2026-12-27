@@ -3868,7 +3868,7 @@ journal.cli.doctor.journal.disk.space.unknown.error = tidak dapat memeriksa ruan
 
 journal.cli.doctor.journal.disk.space.unknown.fix = pastikan { $path } dapat diakses, dan periksa ruang kosong di drive tersebut secara langsung
 
-journal.cli.setup.clean.confirm.detail.clear.if.present = membersihkan jika ada
+journal.cli.setup.clean.confirm.detail.clear.if.present = menghapus jika ada
 
 journal.cli.setup.clean.confirm.detail.service.check = memeriksa dan menghentikan layanan yang berjalan
 
@@ -3910,13 +3910,13 @@ journal.cli.setup.clean.confirm.label.update.service = layanan pembaruan otomati
 
 journal.cli.setup.clean.confirm.label.update.timer = timer pembaruan otomatis
 
-journal.cli.setup.clean.confirm.label.windows.app.icon = ikon aplikasi journal
+journal.cli.setup.clean.confirm.label.windows.app.icon = ikon aplikasi jurnal
 
-journal.cli.setup.clean.confirm.label.windows.app.settings = pengaturan aplikasi journal
+journal.cli.setup.clean.confirm.label.windows.app.settings = pengaturan aplikasi jurnal
 
-journal.cli.setup.clean.confirm.label.windows.app.settings.temp = pengaturan sementara aplikasi journal
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = pengaturan sementara aplikasi jurnal
 
-journal.cli.setup.clean.confirm.label.windows.app.window = data jendela aplikasi journal
+journal.cli.setup.clean.confirm.label.windows.app.window = data jendela aplikasi jurnal
 
 journal.cli.setup.clean.confirm.label.windows.resume.entry = entri pelanjutan saat masuk
 

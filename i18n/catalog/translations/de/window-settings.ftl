@@ -3114,54 +3114,54 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-       *[none-plain] an seinem Datum endgültig gelöscht
-        [none-erasing] an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [none-except] an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [none-both] an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht
-        [transcripts-erasing] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in der Ansicht Erinnerungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-plain] in der Ansicht Körper an seinem Datum endgültig gelöscht
-        [body-erasing] in der Ansicht Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [body-except] in der Ansicht Körper an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-both] in der Ansicht Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-plain] in der Ansicht Import an seinem Datum endgültig gelöscht
-        [import-erasing] in der Ansicht Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [import-except] in der Ansicht Import an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-both] in der Ansicht Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [entities-plain] in der Ansicht Entitäten an seinem Datum endgültig gelöscht
-        [entities-erasing] in der Ansicht Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [entities-except] in der Ansicht Entitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [entities-both] in der Ansicht Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [settings-plain] in den Einstellungen an seinem Datum endgültig gelöscht
-        [settings-erasing] in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [settings-except] in den Einstellungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [settings-both] in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in der Ansicht Heute an seinem Datum endgültig gelöscht
-        [home-erasing] in der Ansicht Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] in der Ansicht Heute an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in der Ansicht Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [backup-plain] in der Ansicht Sicherung an seinem Datum endgültig gelöscht
-        [backup-erasing] in der Ansicht Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [backup-except] in der Ansicht Sicherung an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [backup-both] in der Ansicht Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-plain] in der Ansicht Agenten an seinem Datum endgültig gelöscht
-        [agents-erasing] in der Ansicht Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [agents-except] in der Ansicht Agenten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-both] in der Ansicht Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [activities-plain] in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht
-        [activities-erasing] in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [activities-except] in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [activities-both] in der Ansicht Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-plain] in der Ansicht Sprecher an seinem Datum endgültig gelöscht
-        [speakers-erasing] in der Ansicht Sprecher an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [speakers-except] in der Ansicht Sprecher an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-both] in der Ansicht Sprecher an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [cli-plain] über die Befehlszeile an seinem Datum endgültig gelöscht
-        [cli-erasing] über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [cli-except] über die Befehlszeile an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [cli-both] über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+       *[none-plain] am Löschdatum endgültig gelöscht
+        [none-erasing] am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [none-except] am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [none-both] am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht
+        [transcripts-erasing] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-plain] in der Ansicht Körper am Löschdatum endgültig gelöscht
+        [body-erasing] in der Ansicht Körper am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [body-except] in der Ansicht Körper am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-both] in der Ansicht Körper am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-plain] in der Ansicht Import am Löschdatum endgültig gelöscht
+        [import-erasing] in der Ansicht Import am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [import-except] in der Ansicht Import am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-both] in der Ansicht Import am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [entities-plain] in der Ansicht Entitäten am Löschdatum endgültig gelöscht
+        [entities-erasing] in der Ansicht Entitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [entities-except] in der Ansicht Entitäten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [entities-both] in der Ansicht Entitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [settings-plain] in den Einstellungen am Löschdatum endgültig gelöscht
+        [settings-erasing] in den Einstellungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [settings-except] in den Einstellungen am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [settings-both] in den Einstellungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute am Löschdatum endgültig gelöscht
+        [home-erasing] in der Ansicht Heute am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [backup-plain] in der Ansicht Sicherung am Löschdatum endgültig gelöscht
+        [backup-erasing] in der Ansicht Sicherung am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [backup-except] in der Ansicht Sicherung am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [backup-both] in der Ansicht Sicherung am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-plain] in der Ansicht Agenten am Löschdatum endgültig gelöscht
+        [agents-erasing] in der Ansicht Agenten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [agents-except] in der Ansicht Agenten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-both] in der Ansicht Agenten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [activities-plain] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht
+        [activities-erasing] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [activities-except] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [activities-both] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-plain] in der Ansicht Sprecher am Löschdatum endgültig gelöscht
+        [speakers-erasing] in der Ansicht Sprecher am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [speakers-except] in der Ansicht Sprecher am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-both] in der Ansicht Sprecher am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [cli-plain] über die Befehlszeile am Löschdatum endgültig gelöscht
+        [cli-erasing] über die Befehlszeile am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [cli-except] über die Befehlszeile am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [cli-both] über die Befehlszeile am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -8626,7 +8626,7 @@ journal.window.day.speech.waits = { $count ->
    *[other] { $count } Einträge haben Aufnahmen, die auf die Transkription für { $language } warten. was darin gesagt wurde, wird dem Tag hinzugefügt, sobald sie transkribiert sind.
 }
 
-journal.window.settings.journal.language.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal, sofern für die Transkription keine andere gesprochene Sprache eingestellt ist.
+journal.window.settings.journal.language.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal, sofern für die Transkription keine andere gesprochene Sprache eingestellt ist.
 
 journal.window.settings.logs.response.beforemute = deine anderen Änderungen wurden gespeichert. sie fehlen vielleicht im Aktivitätsprotokoll. die Stummschaltung blieb unverändert.
 
@@ -8638,4 +8638,4 @@ journal.window.settings.logs.response.saved = deine Änderung wurde gespeichert.
 
 journal.window.settings.logs.response.unreadable = diese Aktionen konnten nicht gelesen werden.
 
-journal.window.settings.spoken.readiness.not.offered.yet = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Aufnahmen.
+journal.window.settings.spoken.readiness.not.offered.yet = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Aufnahmen.

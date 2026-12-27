@@ -5068,7 +5068,7 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] 1 చదివినట్లు గుర్తించండి
+    [one] 1 నోటిఫికేషన్‌ను చదివినట్లు గుర్తించండి
    *[other] మొత్తం { $count } నోటిఫికేషన్‌లను చదివినట్లు గుర్తించండి
 }
 

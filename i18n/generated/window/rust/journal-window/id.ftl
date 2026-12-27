@@ -402,7 +402,7 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = ukuran
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = aplikasi { "solstone" } menerima apa yang Anda bagikan dengannya, dan semuanya masuk ke jurnal Anda.
 
-m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = mengubah ucapan { $language } menjadi teks belum siap, sehingga semua rekaman Anda menunggu di sana. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda.
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = mengubah ucapan { $language } menjadi teks belum siap, sehingga semua rekaman Anda menunggu di sana. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = selamat datang di { "solstone" }.
 
@@ -3788,7 +3788,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v6168656164 = pencadangan berikutnya dijadwalkan { $due_at }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e72756e6e696e67 = satu pencadangan sedang berjalan sekarang.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e72756e6e696e67 = pencadangan sedang berjalan sekarang.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e63616e6e6f742e66696e697368 = pemeriksaan belum dapat diselesaikan. itu tidak berarti cadangan Anda rusak, tetapi minta bantuan untuk masalah ini.
 
@@ -7300,7 +7300,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e73756d6d617279 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e6b6e6f776e = tidak diketahui
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e70726f6365737365642e6e6f7465 = { $files } · belum diproses, gagal, atau disimpan oleh pemeriksaan jurnal Anda
+m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e70726f6365737365642e6e6f7465 = { $files } · belum diproses, gagal, atau dipertahankan oleh pemeriksaan jurnal Anda
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e627265616b646f776e2e756e70726f6365737365642e7469746c65 = audio dan video lain
 
@@ -8988,7 +8988,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e736176652e72656365697665642e70686f746f = jurnal Anda tidak dapat menyimpan foto yang diterima.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e73686172652e6368616e6765642e726576696577 = pembagian ini telah berubah. buka lembar berbagi lagi untuk meninjaunya.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e73686172652e6368616e6765642e726576696577 = pengaturan berbagi ini telah berubah. buka lembar berbagi lagi untuk meninjaunya.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e73686172652e757064617465642e70616765 = jurnal Anda telah diperbarui. muat ulang halaman dan periksa apa yang ingin Anda bagikan.
 
@@ -9500,7 +9500,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e6773 = judul aktivitas dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit judul aktivitas itu. agar judulnya tidak dikirim, jangan sertakan aktivitas itu.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70 = periksa apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70 = centang apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e776f726473 = kata-kata ini dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit pengalaman ini.
 
@@ -11894,7 +11894,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f72746
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e74656c6c = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e616c6c2e636f6e6e656374696f6e73 = semua keterkaitan →
 
@@ -22560,7 +22560,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = komputer jurnal Anda berada di koneksi terukur, sehingga unduhan otomatis dijeda. komputer akan mengunduh file ucapan { $language } di jaringan tidak terukur untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }, atau Anda dapat memulai unduhan di paket ucapan di bawah.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman baru.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman baru.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat menjangkau updates.solstone.app ({ $saved } tersimpan). komputer akan mencoba lagi secara otomatis.
 

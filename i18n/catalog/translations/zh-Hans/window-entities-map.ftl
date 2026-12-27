@@ -4911,7 +4911,7 @@ journal.window.facets.experiences.error.share.updated.page = 你的 journal 已�
 
 journal.window.facets.experiences.shared.state.review.body.more = 这次经历有部分内容在等待检查：{ $parts }。在你检查之前，这部分内容不会再继续发给 { $name }。
 
-journal.window.facets.experiences.shared.state.review.deleted = 这次经历中的部分内容可能来自已被删除的内容：{ $parts }。你的 journal 目前不会把这些内容发给 { $name }，直到它不含已删除内容重新写好这次经历，或你检查这里的内容。
+journal.window.facets.experiences.shared.state.review.deleted = 这次经历中的部分内容可能来自已被删除的内容：{ $parts }。你的 journal 目前不会把这些内容发给 { $name }，直到它去掉已删除的内容、重新写好这次经历，或者你检查了这些内容。
 
 journal.window.facets.experiences.shared.state.review.deleted.unsent = 这次经历中的部分内容可能来自已被删除的内容：{ $parts }。在你的 journal 能再次发送之前，{ $name } 那边的副本可能仍包含这些内容。
 

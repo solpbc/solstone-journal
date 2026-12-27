@@ -3164,7 +3164,7 @@ journal.cli.maintenance.backup.taken.over = बैकअप: आपके जर
 
 journal.cli.offload.stopped.binding.invalid = मीडिया दूसरी जगह ले जाना रुका: एन्क्रिप्टेड बैकअप से आपके जर्नल का लिंक अस्वीकार कर दिया गया।
 
-journal.cli.offload.stopped.binding.superseded = मीडिया दूसरी जगह ले जाना रुका: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप ले लिया।
+journal.cli.offload.stopped.binding.superseded = मीडिया दूसरी जगह ले जाना रुका: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप संभाल लिया।
 
 journal.cli.offload.stopped.broker.error = मीडिया दूसरी जगह ले जाना रुका: { $company } की बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
 

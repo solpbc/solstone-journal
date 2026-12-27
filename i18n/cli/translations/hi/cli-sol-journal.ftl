@@ -3570,8 +3570,8 @@ journal.cli.sol.speakers.repair.status.clean = साफ़:{ $spacing_5 }{ $cle
 journal.cli.sol.speakers.repair.status.last.failure = पिछली विफलता: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] जैसा था वैसा छोड़ा गया: { $count } खंड, जिसमें किसने बोला इस बारे में आपके जवाब पहले की ट्रांसक्रिप्ट के हैं
-   *[other] जैसे थे वैसे छोड़े गए: { $count } खंड, जिनमें किसने बोला इस बारे में आपके जवाब पहले की ट्रांसक्रिप्ट के हैं
+    [one] जैसा था वैसा छोड़ा गया: { $count } खंड, जिसमें किसने बोला इस बारे में आपके जवाब बातचीत के पुराने टेक्स्ट के हैं
+   *[other] जैसे थे वैसे छोड़े गए: { $count } खंड, जिनमें किसने बोला इस बारे में आपके जवाब बातचीत के पुराने टेक्स्ट के हैं
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->

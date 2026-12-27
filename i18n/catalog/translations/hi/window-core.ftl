@@ -5326,11 +5326,11 @@ journal.setup.welcome.speech.waits = { $language } की बोली को �
 
 journal.window.body.hide.copy.check = जाँचें
 
-journal.window.body.hide.copy.no.answer.hide.day = { $day } से शरीर का डेटा पहले से छिपा हो सकता है।
+journal.window.body.hide.copy.no.answer.hide.day = { $day } का शरीर का डेटा पहले से छिपा हो सकता है।
 
-journal.window.body.hide.copy.no.answer.unhide.day = { $day } से शरीर का डेटा पहले से फिर दिखाया गया हो सकता है।
+journal.window.body.hide.copy.no.answer.unhide.day = { $day } का शरीर का डेटा पहले ही फिर दिखाया गया हो सकता है।
 
-journal.window.body.hide.data.not.hidden = { $day } से शरीर का डेटा छिपा नहीं है।
+journal.window.body.hide.data.not.hidden = { $day } का शरीर का डेटा छिपा नहीं है।
 
 journal.window.health.speech.packs.explanation.not.offered.yet = रिकॉर्डिंग सहेजी जाती हैं और प्रतीक्षा करती हैं। आपके जर्नल के लिए { $language } बोली को टेक्स्ट में बदलना तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
 
@@ -5354,7 +5354,7 @@ journal.window.shared.leave.question = अभी छोड़कर जाने
 
 journal.window.shared.look.person.empty = आपके जर्नल में { $person_name } के बारे में कोई विवरण नहीं है, या वह नाम मिला दिया गया है या मिटा दिया गया है।
 
-journal.window.shared.return.label = { $view } पर वापस जाएँ
+journal.window.shared.return.label = "{ $view }" पर वापस जाएँ
 
 journal.window.shared.return.position = { $total } में से { $position }
 

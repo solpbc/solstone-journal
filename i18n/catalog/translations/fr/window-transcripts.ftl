@@ -2029,7 +2029,7 @@ journal.window.notifications.locked = ce journal est verrouillé
 journal.window.notifications.mark.read = marquer comme lue
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marquer { $count } affichée ici comme lue
+    [one] marquer { $count } notification affichée ici comme lue
     [many] marquer les { $count } affichées ici comme lues
    *[other] marquer les { $count } affichées ici comme lues
 }
@@ -5485,8 +5485,8 @@ journal.window.health.work.unchecked.more = { $quantity ->
 
 journal.window.notifications.mark.all = { $count ->
     [one] marquer comme lue ({ $count })
-    [many] tout marquer comme lues ({ $count })
-   *[other] tout marquer comme lues ({ $count })
+    [many] tout marquer comme lu ({ $count })
+   *[other] tout marquer comme lu ({ $count })
 }
 
 journal.window.notifications.notice.unread = non lue
@@ -5891,7 +5891,7 @@ journal.window.search.status.changed.no.words = tu as modifié cette recherche d
 
 journal.window.speakers.copy.exit.off.list = retirer cette voix de la liste
 
-journal.window.speakers.copy.not.person.off.list.done = compris, pas une personne. elle est retirée de la liste, et reviendra si elle réapparaît beaucoup plus souvent.
+journal.window.speakers.copy.not.person.off.list.done = compris, pas une personne. cette voix est retirée de la liste, et reviendra si elle réapparaît beaucoup plus souvent.
 
 journal.window.speakers.copy.off.list.done = elle est retirée de la liste, et reviendra si elle réapparaît beaucoup plus souvent.
 

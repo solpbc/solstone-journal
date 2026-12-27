@@ -5414,9 +5414,9 @@ journal.window.search.status.changed.no.words = du hast diese Suche geändert, s
 
 journal.window.speakers.copy.exit.off.list = diese Stimme von der Liste nehmen
 
-journal.window.speakers.copy.not.person.off.list.done = verstanden, keine Person. sie ist von der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
+journal.window.speakers.copy.not.person.off.list.done = verstanden, keine Person. die Stimme ist nicht mehr auf der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
 
-journal.window.speakers.copy.off.list.done = sie ist von der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
+journal.window.speakers.copy.off.list.done = die Stimme ist nicht mehr auf der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
 
 journal.window.speakers.day.up = zurück zu Sprecher
 
@@ -5443,4 +5443,4 @@ journal.window.transcripts.browse.partial.resolved = alle Einträge für diesen 
 
 journal.window.transcripts.speech.wait.not.offered.yet.body = diese Aufnahme bleibt in deinem Journal. solange sie wartet, wird sie nicht zur Transkription verschickt. sobald die Transkription für { $language } für dein Journal bereit ist, wird sie automatisch transkribiert. wenn darin eine andere Sprache gesprochen wird, wähle sie unten.
 
-journal.window.transcripts.speech.wait.not.offered.yet.heading = wartet auf { $language }-Transkription
+journal.window.transcripts.speech.wait.not.offered.yet.heading = wartet auf Transkription für { $language }

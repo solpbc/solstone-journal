@@ -2392,7 +2392,7 @@ journal.window.stats.response.read.stats.detail = စာရင်းအင်း
 
 journal.window.stats.response.read.token.detail = တိုကင် ဒေတာကို ဖတ်မရခဲ့ပါ
 
-journal.window.stats.schema.regeneration.admin = ဤစာရင်းအင်းကို ပုံစံဟောင်းဖြင့် ထုတ်ထားသည်။ ဂျာနယ် ဖွင့်ထားသည့် mac ပေါ်တွင် journal အက်ပ်၏ journal မီနူးမှ စီမံခန့်ခွဲရေး တာမီနယ်ကို ဖွင့်ပါ။ ပြန်ထုတ်ရန် { $command } ကို လုပ်ဆောင်ပါ။
+journal.window.stats.schema.regeneration.admin = ဤစာရင်းအင်းကို ပုံစံဟောင်းဖြင့် ထုတ်ထားသည်။ ဂျာနယ် လည်ပတ်နေသည့် mac ပေါ်တွင် journal အက်ပ်၏ journal မီနူးမှ စီမံခန့်ခွဲရေး တာမီနယ်ကို ဖွင့်ပါ။ ပြန်ထုတ်ရန် { $command } ကို လုပ်ဆောင်ပါ။
 
 journal.window.stats.schema.regeneration.terminal = ဤစာရင်းအင်းကို ပုံစံဟောင်းဖြင့် ထုတ်ထားသည်။ ပြန်ထုတ်ရန် { $command } ကို လုပ်ဆောင်ပါ။
 

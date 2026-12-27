@@ -3609,4 +3609,4 @@ journal.window.backup.status.last.attempt.completed.running = pencadangan terakh
 
 journal.window.backup.status.link.failing.guide = saat pencadangan tidak berfungsi
 
-journal.window.backup.status.schedule.running = satu pencadangan sedang berjalan sekarang.
+journal.window.backup.status.schedule.running = pencadangan sedang berjalan sekarang.

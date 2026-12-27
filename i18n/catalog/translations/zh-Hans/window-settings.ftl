@@ -1815,10 +1815,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [speakers-erasing] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已从你的备份中移除
-    [cli-erasing] 从命令行已从你的备份中移除，并抹掉碍事的内容
-    [cli-except] 从命令行已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行从你的备份中移除
+    [cli-erasing] 已通过命令行从你的备份中移除，并抹掉碍事的内容
+    [cli-except] 已通过命令行从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -1867,10 +1867,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [speakers-erasing] 在说话人视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它
-    [cli-erasing] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [cli-except] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行从你的备份中移除，但仍有一些较旧的备份留着它
+    [cli-erasing] 已通过命令行从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [cli-except] 已通过命令行从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -1919,10 +1919,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [speakers-erasing] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [speakers-except] 在说话人视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [speakers-both] 在说话人视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [cli-plain] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [cli-erasing] 从命令行已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [cli-except] 从命令行已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [cli-both] 从命令行已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [cli-plain] 已通过命令行从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [cli-erasing] 已通过命令行从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [cli-except] 已通过命令行从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [cli-both] 已通过命令行从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
 
 }
 
@@ -1971,10 +1971,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [speakers-erasing] 在说话人视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已从你的备份中移除，但副本可能仍留在存储中
-    [cli-erasing] 从命令行已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [cli-except] 从命令行已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行从你的备份中移除，但副本可能仍留在存储中
+    [cli-erasing] 已通过命令行从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [cli-except] 已通过命令行从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2023,10 +2023,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [speakers-erasing] 在说话人视图中你关闭备份时删除了，并抹掉碍事的内容
     [speakers-except] 在说话人视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行你关闭备份时删除了
-    [cli-erasing] 从命令行你关闭备份时删除了，并抹掉碍事的内容
-    [cli-except] 从命令行你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 你通过命令行关闭备份时删除了
+    [cli-erasing] 你通过命令行关闭备份时删除了，并抹掉碍事的内容
+    [cli-except] 你通过命令行关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 你通过命令行关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2075,10 +2075,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [speakers-erasing] 在说话人视图中已并入另一个分面，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已并入另一个分面
-    [cli-erasing] 从命令行已并入另一个分面，并抹掉碍事的内容
-    [cli-except] 从命令行已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行并入另一个分面
+    [cli-erasing] 已通过命令行并入另一个分面，并抹掉碍事的内容
+    [cli-except] 已通过命令行并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2127,10 +2127,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [speakers-erasing] 在说话人视图中已完成删除，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已完成删除
-    [cli-erasing] 从命令行已完成删除，并抹掉碍事的内容
-    [cli-except] 从命令行已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行完成删除
+    [cli-erasing] 已通过命令行完成删除，并抹掉碍事的内容
+    [cli-except] 已通过命令行完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2236,10 +2236,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [speakers-erasing] 在说话人视图中已移除，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已移除
-    [cli-erasing] 从命令行已移除，并抹掉碍事的内容
-    [cli-except] 从命令行已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行移除
+    [cli-erasing] 已通过命令行移除，并抹掉碍事的内容
+    [cli-except] 已通过命令行移除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2288,10 +2288,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [speakers-erasing] 在说话人视图中已删除，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已删除
-    [cli-erasing] 从命令行已删除，并抹掉碍事的内容
-    [cli-except] 从命令行已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行删除
+    [cli-erasing] 已通过命令行删除，并抹掉碍事的内容
+    [cli-except] 已通过命令行删除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2340,10 +2340,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [speakers-erasing] 在说话人视图中已清除，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已清除
-    [cli-erasing] 从命令行已清除，并抹掉碍事的内容
-    [cli-except] 从命令行已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行清除
+    [cli-erasing] 已通过命令行清除，并抹掉碍事的内容
+    [cli-except] 已通过命令行清除，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2392,10 +2392,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [speakers-erasing] 在说话人视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [speakers-except] 在说话人视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行因为当时开着“排除其他声音”而移除了
-    [cli-erasing] 从命令行因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [cli-except] 从命令行因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 因为当时开着“排除其他声音”，通过命令行移除了
+    [cli-erasing] 因为当时开着“排除其他声音”，通过命令行移除了，并抹掉碍事的内容
+    [cli-except] 因为当时开着“排除其他声音”，通过命令行移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 因为当时开着“排除其他声音”，通过命令行移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2444,10 +2444,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [speakers-erasing] 在说话人视图中已抹掉，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已抹掉
-    [cli-erasing] 从命令行已抹掉，并抹掉碍事的内容
-    [cli-except] 从命令行已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行抹掉
+    [cli-erasing] 已通过命令行抹掉，并抹掉碍事的内容
+    [cli-except] 已通过命令行抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -2507,51 +2507,51 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
    *[none-plain] 已恢复
     [none-erasing] 已恢复，并抹掉碍事的内容
     [none-except] 已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [none-both] 已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [transcripts-plain] 在记忆视图中已恢复
     [transcripts-erasing] 在记忆视图中已恢复，并抹掉碍事的内容
     [transcripts-except] 在记忆视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在记忆视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [body-plain] 在身体视图中已恢复
     [body-erasing] 在身体视图中已恢复，并抹掉碍事的内容
     [body-except] 在身体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [import-plain] 在导入视图中已恢复
     [import-erasing] 在导入视图中已恢复，并抹掉碍事的内容
     [import-except] 在导入视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [entities-plain] 在实体视图中已恢复
     [entities-erasing] 在实体视图中已恢复，并抹掉碍事的内容
     [entities-except] 在实体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [settings-plain] 在设置中已恢复
     [settings-erasing] 在设置中已恢复，并抹掉碍事的内容
     [settings-except] 在设置中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [settings-both] 在设置中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [home-plain] 在今天视图中已恢复
     [home-erasing] 在今天视图中已恢复，并抹掉碍事的内容
     [home-except] 在今天视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [backup-plain] 在备份视图中已恢复
     [backup-erasing] 在备份视图中已恢复，并抹掉碍事的内容
     [backup-except] 在备份视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [agents-plain] 在智能体视图中已恢复
     [agents-erasing] 在智能体视图中已恢复，并抹掉碍事的内容
     [agents-except] 在智能体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [activities-plain] 在活动视图中已恢复
     [activities-erasing] 在活动视图中已恢复，并抹掉碍事的内容
     [activities-except] 在活动视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
     [speakers-plain] 在说话人视图中已恢复
     [speakers-erasing] 在说话人视图中已恢复，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已恢复
-    [cli-erasing] 从命令行已恢复，并抹掉碍事的内容
-    [cli-except] 从命令行已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
+    [cli-plain] 已通过命令行恢复
+    [cli-erasing] 已通过命令行恢复，并抹掉碍事的内容
+    [cli-except] 已通过命令行恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行恢复，但不包括已不在你的 journal 里的分面中的笔记；碍事的内容已抹掉
 
 }
 
@@ -2600,10 +2600,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [speakers-erasing] 在说话人视图中已移到回收站，并抹掉碍事的内容
     [speakers-except] 在说话人视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
     [speakers-both] 在说话人视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已移到回收站
-    [cli-erasing] 从命令行已移到回收站，并抹掉碍事的内容
-    [cli-except] 从命令行已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已通过命令行移到回收站
+    [cli-erasing] 已通过命令行移到回收站，并抹掉碍事的内容
+    [cli-except] 已通过命令行移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已通过命令行移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 
 }
 
@@ -7740,7 +7740,7 @@ journal.window.day.speech.waits = { $count ->
    *[other] 有 { $count } 条条目包含等待{ $language }转写的录音文件。等它们完成转写后，其中的内容会添加到这一天。
 }
 
-journal.window.settings.journal.language.speech.waits = 将{ $language }语音转成文字还没准备好，所以新的录音文件会留在你的 journal 里，除非在转写设置中指定了其他口语。
+journal.window.settings.journal.language.speech.waits = 将{ $language }语音转成文字还没准备好，所以新的录音文件会留在你的 journal 里，除非转写的说话语言设成了另一种语言。
 
 journal.window.settings.logs.response.beforemute = 你的其他更改已保存。活动日志中可能缺少这些更改。静音设置保持不变。
 

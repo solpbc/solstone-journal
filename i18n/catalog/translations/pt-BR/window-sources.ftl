@@ -130,7 +130,7 @@ journal.window.shell.guard.authorization.revoked.detail = dispositivo pareado re
 
 journal.window.shell.guard.authorization.unavailable.detail = autorização do dispositivo pareado indisponível
 
-journal.window.shell.guard.authorization.unavailable.mac = seu diário não conseguiu verificar quais dispositivos estão pareados com ele. se continuar acontecendo, abra o terminal de administrador pelo menu do diário no app do diário, no mac onde seu diário está, e execute `{ $slot1 }`.
+journal.window.shell.guard.authorization.unavailable.mac = seu diário não conseguiu verificar quais dispositivos estão pareados com ele. se continuar acontecendo, abra o terminal de administrador pelo menu journal no app do diário, no mac onde seu diário está, e execute `{ $slot1 }`.
 
 journal.window.shell.guard.authorization.unavailable.other = seu diário não conseguiu verificar quais dispositivos estão pareados com ele. se continuar acontecendo, execute `{ $slot1 }` no computador onde seu diário está.
 

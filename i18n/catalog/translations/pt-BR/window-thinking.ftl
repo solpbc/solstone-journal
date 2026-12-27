@@ -1739,7 +1739,7 @@ journal.window.stats.response.read.stats.detail = Falha ao ler os dados de estat
 
 journal.window.stats.response.read.token.detail = Falha ao ler os dados de tokens
 
-journal.window.stats.schema.regeneration.admin = estas estatísticas foram geradas com um formato mais antigo. abra o terminal de administrador pelo menu do diário no app do diário, no mac em que o seu diário é executado, e execute { $command } para gerá-las novamente.
+journal.window.stats.schema.regeneration.admin = estas estatísticas foram geradas com um formato mais antigo. abra o terminal de administrador pelo menu journal do app do diário, no mac em que o seu diário é executado, e execute { $command } para gerá-las novamente.
 
 journal.window.stats.schema.regeneration.terminal = estas estatísticas foram geradas com um formato mais antigo. execute { $command } para gerá-las novamente.
 
@@ -3853,7 +3853,7 @@ journal.window.more.unfinished.position = { $at } de { $of }
 
 journal.window.speakers.copy.exit.off.list = tirar esta voz da lista
 
-journal.window.speakers.copy.not.person.off.list.done = entendi, não é uma pessoa. ela saiu da lista e volta se aparecer bem mais vezes.
+journal.window.speakers.copy.not.person.off.list.done = entendi, não é uma pessoa. essa voz saiu da lista e volta se aparecer bem mais vezes.
 
 journal.window.speakers.copy.off.list.done = ela saiu da lista e volta se aparecer bem mais vezes.
 

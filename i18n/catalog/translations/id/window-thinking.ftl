@@ -3438,4 +3438,4 @@ journal.window.thinking.window.state.text.under = di bawah 1%
 
 journal.window.thinking.window.state.text.your.endpoint = endpoint Anda
 
-journal.setup.welcome.speech.waits = mengubah ucapan { $language } menjadi teks belum siap, sehingga semua rekaman Anda menunggu di sana. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda.
+journal.setup.welcome.speech.waits = mengubah ucapan { $language } menjadi teks belum siap, sehingga semua rekaman Anda menunggu di sana. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.

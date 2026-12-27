@@ -2426,7 +2426,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656675736564 = o diário não vai iniciar até isso se resolver; cada linha acima diz se o problema se resolve depois que o computador reiniciar ou se precisa de ajuda
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = procure ajuda para devolver ou remover os arquivos que uma restauração não conseguiu associar a uma gravação: { "https://support.solstone.app/" }
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = procure ajuda para colocar de volta ou remover os arquivos que uma restauração não conseguiu associar a uma gravação: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e756e7265616461626c65 = verifique os caminhos em 'não foi possível examinar'; os registros recuperados ficam ao lado dos originais e estão listados aqui
 
@@ -3900,7 +3900,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e68656c70 = 
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6c6f63616c2e7461726765742e7368612e6c6f63616c2e66696e6765727072696e742e64697370617463682e6f6d69747465642e746172676574 = o envio da impressão digital local veio sem target_fingerprint_sha256
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e646966666572656e742e746172676574 = a instalação de { $provider } foi substituída por outra para um destino diferente. o resultado da instalação original é desconhecido, e a saída de estado é da substituição.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e646966666572656e742e746172676574 = a instalação de { $provider } foi substituída por outra para um destino diferente. o resultado da instalação original é desconhecido, e a saída de estado é da instalação que a substituiu.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e70726f76696465722e696e7374616c6c2e616c72656164792e72756e6e696e672e666f72 = a instalação do { $provider } já está em andamento para outro alvo
 

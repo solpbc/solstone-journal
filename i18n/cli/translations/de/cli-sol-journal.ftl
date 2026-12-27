@@ -3979,4 +3979,4 @@ journal.cli.sol.call.thinking.key.set = Schlüssel gesetzt
 
 journal.cli.journal.help.overview.v3 = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }häufig verwendete Befehle:{ $line_break }{ $common }{ $line_break }{ $line_break }lokale Befehle und Wartungsbefehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Dienst- und Pipeline-Befehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }diese Hilfe anzeigen{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }Version anzeigen{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }ausführliche Ausgabe aktivieren
 
-journal.cli.journal.facet.retire.trashed = '{ $name }' liegt im Papierkorb; stelle sie in den Einstellungen wieder her oder lösche sie zuerst endgültig, um ihren Namen stillzulegen
+journal.cli.journal.facet.retire.trashed = Facette '{ $name }' liegt im Papierkorb; stelle sie in den Einstellungen wieder her oder lösche sie zuerst endgültig, um ihren Namen stillzulegen

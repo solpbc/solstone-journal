@@ -4059,7 +4059,7 @@ journal.window.agents.agent.gone = ఆ ఏజెంట్ ఇక కనెక్
 
 journal.window.backup.offload.counting.again = లెక్కించిన సమయం: { $counted_at }. ఇప్పుడు మళ్ళీ లెక్కిస్తోంది.
 
-journal.window.backup.status.last.attempt.completed.running = మీ చివరి బ్యాకప్ { $completed_at } నాడు పూర్తయింది. ఇప్పుడు ఒక బ్యాకప్ నడుస్తోంది.
+journal.window.backup.status.last.attempt.completed.running = మీ చివరి బ్యాకప్ { $completed_at } వద్ద పూర్తయింది. ఇప్పుడు ఒక బ్యాకప్ నడుస్తోంది.
 
 journal.window.backup.status.link.failing.guide = బ్యాకప్ పని చేయనప్పుడు
 

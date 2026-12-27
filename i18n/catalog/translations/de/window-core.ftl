@@ -5351,7 +5351,7 @@ journal.window.body.metric.menstrual.cycle.day = Menstruationszyklus-Tag
 
 journal.window.body.metric.nutrition = Ernährung
 
-journal.setup.welcome.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten alle deine Aufnahmen dort. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist.
+journal.setup.welcome.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten alle deine Aufnahmen dort. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
 
 journal.window.body.hide.copy.check = prüfen
 
@@ -5363,7 +5363,7 @@ journal.window.body.hide.data.not.hidden = Körperdaten von { $day } sind nicht 
 
 journal.window.health.speech.packs.explanation.not.offered.yet = Aufnahmen werden behalten und warten. sie werden automatisch transkribiert, sobald die Transkription für { $language } für dein Journal bereit ist.
 
-journal.window.home.languages.waits.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist.
+journal.window.home.languages.waits.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
 
 journal.window.home.originals.row.preview = diesen Moment ansehen
 

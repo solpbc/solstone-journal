@@ -4019,17 +4019,17 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
 
 journal.cli.backup.step.guide = quand la sauvegarde ne fonctionne pas : { $guide_link }
 
-journal.cli.setup.clean.confirm.detail.clear.if.present = efface si présent
+journal.cli.setup.clean.confirm.detail.clear.if.present = suppression si présente
 
-journal.cli.setup.clean.confirm.detail.service.check = vérifie la présence d’un service en cours et l’arrête
+journal.cli.setup.clean.confirm.detail.service.check = recherche puis arrêt d’un service en cours
 
-journal.cli.setup.clean.confirm.detail.service.linux = arrête et désactive le service
+journal.cli.setup.clean.confirm.detail.service.linux = arrêt et désactivation du service
 
-journal.cli.setup.clean.confirm.detail.service.macos = décharge le service
+journal.cli.setup.clean.confirm.detail.service.macos = déchargement du service
 
-journal.cli.setup.clean.confirm.detail.updates.off = désactive les mises à jour automatiques
+journal.cli.setup.clean.confirm.detail.updates.off = désactivation des mises à jour automatiques
 
-journal.cli.setup.clean.confirm.detail.windows.task = arrête et supprime la tâche
+journal.cli.setup.clean.confirm.detail.windows.task = arrêt et suppression de la tâche
 
 journal.cli.setup.clean.confirm.header.none = { $command } n’a trouvé aucun élément à supprimer pour cette installation ; tout ce qui suit est déjà absent ou marqué [{ $keep_marker }].
 
@@ -4103,7 +4103,7 @@ journal.cli.setup.clean.confirm.reason.other.install = une autre installation l�
 
 journal.cli.setup.clean.confirm.reason.other.install.unknown = impossible de vérifier les autres installations
 
-journal.cli.setup.clean.confirm.reason.service.step.skipped = ignoré avec le service en arrière-plan
+journal.cli.setup.clean.confirm.reason.service.step.skipped = étape ignorée avec le service en arrière-plan
 
 journal.cli.setup.clean.confirm.reason.skill.modified = diffère du skill de cette installation
 

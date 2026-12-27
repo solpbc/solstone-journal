@@ -3321,11 +3321,11 @@ journal.cli.sol.speakers.repair.status.clean = 无污染：{ $spacing_5 }{ $clea
 journal.cli.sol.speakers.repair.status.last.failure = 上次失败：{ $stage }（{ $code }）
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-   *[other] 保持原样：{ $count } 个段，其中你对说话人的回答属于较早的转写
+   *[other] 保持原样：{ $count } 段，其中你对说话人的回答属于较早的转写
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-   *[other] 保持原样：{ $count } 个段，其中有文件或先前对某个姓名指谁的选择无法使用
+   *[other] 保持原样：{ $count } 段，其中有文件或先前认定某个姓名指的是谁的选择无法使用
     }
 
 journal.cli.sol.speakers.repair.status.left.rerun = 再次修复也不会改变这些。你的 journal 的日志列出了每一项及原因。
