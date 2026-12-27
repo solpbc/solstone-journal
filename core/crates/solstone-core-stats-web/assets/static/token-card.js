@@ -72,7 +72,32 @@
     return validDay(query) ? query : today();
   }
 
+  // Keep the hours chart below the returning table in place. Otherwise
+  // WebKit can anchor to it and scroll again after focus has returned.
+  const savedSize = ctx.place?.tokenSize;
+  function size() {
+    if (card.style.minHeight) return savedSize;
+    if (card.dataset.tokenCardState !== 'ready') return;
+    const height = card.getBoundingClientRect().height;
+    if (height > 0) return { day: selected, width: window.innerWidth, height };
+  }
+
   function state(value, message) {
+    const returning = value === 'loading' && usageSequence === 1
+      && savedSize?.day === selected && savedSize.width === window.innerWidth;
+    // In a short window the returning row can be a screenful below
+    // the day picker. Keep the loading message with the missing table.
+    if (returning) {
+      card.style.minHeight = savedSize.height + 'px';
+      rollupAxis.after(status);
+      status.style.position = 'sticky';
+      status.style.top = '1rem';
+    } else if (card.style.minHeight) {
+      card.style.minHeight = '';
+      dateNavHost.after(status);
+      status.style.position = '';
+      status.style.top = '';
+    }
     card.dataset.tokenCardState = value;
     detail.hidden = value === 'loading' || value === 'usage-error';
     status.hidden = !message;
@@ -542,7 +567,7 @@
     select(validDay(day) ? day : today(), { focus: true });
   });
 
-  return { rollup: rollupFromStats, sorted: () => chosen };
+  return { rollup: rollupFromStats, sorted: () => chosen, size };
   }
 
   global.StatsTokenCard = { mount };

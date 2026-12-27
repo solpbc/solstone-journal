@@ -1294,7 +1294,11 @@
     let folds = ctx.place?.open || [];
     const openFolds = () => Array.from(root.querySelectorAll('.backlog-list[open], [data-backlog-row] details[open]'))
       .map(node => node.classList.contains('backlog-list') ? '.backlog-list' : `[data-backlog-row="${node.closest('[data-backlog-row]').dataset.backlogRow}"] details`);
-    ctx.keep({ save: () => ({ state: { sorts: card.sorted(), open: drawn === null ? folds : openFolds() } }) });
+    ctx.keep({ save: () => ({ state: {
+      sorts: card.sorted(),
+      tokenSize: card.size?.(),
+      open: drawn === null ? folds : openFolds()
+    } }) });
 
     function ready(state) {
       if (reported) return;

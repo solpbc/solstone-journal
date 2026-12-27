@@ -1678,6 +1678,37 @@ module.exports = async function statsContractCases(crateDir) {
     assert.deepStrictEqual(placeOf(p).open, []);
   });
 
+  await test('only a returning day keeps its space until the new usage arrives', async () => {
+    const address = '/app/stats/?tokens=' + YESTERDAY + '#tokens';
+    const p = await boot(env, address);
+    p.window.innerWidth = 375;
+    const usage = call => call.url.includes('/api/usage?');
+    const card = () => p.byId('tokens');
+    assert.ok(!placeOf(p).tokenSize);
+    card().getBoundingClientRect = () => ({ height: 543 });
+    const saved = placeOf(p);
+    assert.strictEqual(saved.tokenSize.height, 543);
+    p.holds.push(usage);
+    await reopen(p, saved, address);
+    assert.ok(card().style.minHeight);
+    answerHeld(p, usage, usageAnswer(YESTERDAY));
+    await settle();
+    assert.ok(!card().style.minHeight);
+    await reopen(p, saved, address);
+    assert.ok(card().style.minHeight);
+    answerHeld(p, usage, {}, 503);
+    await settle();
+    assert.ok(!card().style.minHeight);
+    await reopen(p, saved, address);
+    p.press(p.q(`[data-tokens-day="${TODAY}"]`));
+    assert.ok(!card().style.minHeight);
+    await reopen(p, saved, '/app/stats/?tokens=' + TODAY);
+    assert.ok(!card().style.minHeight);
+    p.window.innerWidth = 768;
+    await reopen(p, saved, address);
+    assert.ok(!card().style.minHeight);
+  });
+
   await test('left again before its statistics came, it still knows what was open', async () => {
     const p = await boot(env);
     p.q('.backlog-list').open = true;

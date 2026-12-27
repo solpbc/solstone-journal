@@ -65,6 +65,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on a small screen, when you return to the stats view after sorting by model, the column heading you used stays in view.
 - if you leave the backup view while you're turning on backup with your own storage and come back before it finishes, you can now see that setup is still in progress without being asked to turn it on again.
 - when you open sources from a device on the network view and return to that device, keyboard focus now goes back to the "open sources" link.
 - security fix: if you left something out of a shared experience in one window, saving a change in another could send it again. your journal can't tell whether this happened to you. now, if the share has changed, you'll be asked to review it before saving. if you had the page open during the update, reload it before sharing. a copy someone already has can stay with them.
