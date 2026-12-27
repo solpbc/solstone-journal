@@ -600,6 +600,60 @@ fn folder_recovery_displaces_only_the_matching_live_baseline_and_blocks_its_vers
 }
 
 #[test]
+fn a_moved_folder_note_follows_its_original_recording_even_after_path_reuse() {
+    use crate::folder_erasure::{note_positions_path, note_relative_path, note_source};
+    for removed in [false, true] {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        let path = "chronicle/20260801/desk/090000_300";
+        let a = note_relative_path("desk", "a.md");
+        let c = note_relative_path("desk", "c.md");
+        write(root, &format!("{path}/note_transcript.md"), b"seed");
+        write(root,&format!("{path}/talents/folder_activity.json"), json!({"v":1,"folder_id":"desk","folder_name":"desk",
+            "events":[{"key":"seed","event":"changed","path":"a.md","at":"2026-08-01T09:00:00Z","at_ms":1,
+              "offset_ms":0,"kind":"notes","content_hash":"same"}]}).to_string().as_bytes());
+        let dest = Path::new(&c).file_stem().unwrap().to_str().unwrap();
+        let position = |at: i64, source: Option<String>| {
+            write(
+                root,
+                &note_positions_path("desk"),
+                json!({(dest):{"at_ms":at, "source":source}})
+                    .to_string()
+                    .as_bytes(),
+            )
+        };
+        position(2, Some(note_source("a.md", 1)));
+        for (place, time) in [(&c, 2), (&a, 3)] {
+            write(
+                root,
+                place,
+                json!({"text":"seed","content_hash":"same","changed_at_ms":time})
+                    .to_string()
+                    .as_bytes(),
+            );
+        }
+        let (item, _) = delete(root, path);
+        assert!(!root.join(&c).exists());
+        assert!(root.join(&a).is_file());
+        if removed {
+            position(4, None);
+        }
+        recover(root, &item.id).unwrap();
+        assert_eq!(root.join(&c).exists(), !removed);
+        let (item, _) = delete(root, path);
+        erase(root, &item.id);
+        assert!(!root.join(&c).exists());
+        assert!(root.join(&a).is_file());
+        assert!(
+            crate::folder_erasure::ErasedVersions::open(root)
+                .unwrap()
+                .contains("same")
+                .unwrap()
+        );
+    }
+}
+
+#[test]
 fn folder_permanent_erase_retains_held_activity_until_it_can_record_versions() {
     let tmp = TempDir::new().unwrap();
     let root = tmp.path();

@@ -111,7 +111,7 @@ where
     }
 
     /// A note as this upload has left it so far, or as the journal holds it.
-    fn held(&mut self, key: &NoteKey) -> Result<Option<NoteState>, E> {
+    pub(crate) fn held(&mut self, key: &NoteKey) -> Result<Option<NoteState>, E> {
         if let Some(held) = self.notes.get(key).or_else(|| self.unchanged.get(key)) {
             return Ok(held.clone());
         }
@@ -233,6 +233,13 @@ where
         self.notes.insert(old, None);
         self.notes.insert(new, Some(note));
         Ok(Renamed::Applied(true))
+    }
+
+    /// A path-only move has its own activity. A later write to either
+    /// name must compare with what is there now, not an earlier open slot.
+    pub(crate) fn detach(&mut self, place: &str, path: &str) {
+        self.slot_at.remove(&key(place, path));
+        self.forget(place, path);
     }
 
     /// Delete a note's saved text and say nothing, because the journal keeps it

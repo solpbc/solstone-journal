@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a note in a folder you chose could be missing from your journal the second time around if you used its old name again after a rename, or shortened a long document the same way twice. your journal now keeps the note in both cases.
 - security fix. someone you shared an experience with could see a new or changed name before you reviewed it. your journal can't tell whether that happened on an older share. names in the list now wait for your review, including on older shares. leaving a name out of the list doesn't change the story or photo descriptions. a copy someone already has can stay with them.
 - your journal could make a second entity for a name it treated as a person on one day and as a project or a tool on another. it no longer does. any it already kept apart stay as they are.
 - when someone shares an experience with you, you now see where it happened, if they included it. before, their journal sent the place's name but yours didn't show it.

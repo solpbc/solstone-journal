@@ -5,7 +5,7 @@
 //! recovery releases only that trash item's identities. Permanent erasure
 //! leaves them here without retaining the file, its name or its contents.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -34,14 +34,79 @@ fn has_erased_table(db: &Connection) -> Result<bool, String> {
 
 /// Comparison state includes the previous text and belongs in the trash
 /// alongside the segment while that version is the current baseline.
-pub fn note_relative_path(folder: &str, path: &str) -> String {
+/// Only path changes that cannot be inferred from the current text need
+/// extra state. No names or note contents survive in this index.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub struct NotePosition {
+    pub at_ms: i64,
+    /// The path and time of the event that supplied the text. None after removal.
+    pub source: Option<String>,
+}
+
+pub type NotePositions = BTreeMap<String, NotePosition>;
+
+pub fn note_source(path: &str, at_ms: i64) -> String {
+    format!("{:x}", Sha256::digest(format!("{path}\0{at_ms}")))
+}
+
+pub fn note_positions_path(folder: &str) -> String {
     let folder_hash = format!("{:x}", Sha256::digest(folder.as_bytes()));
-    let note_hash = format!("{:x}", Sha256::digest(path.as_bytes()));
+    format!("config/folders/{}/note-positions.json", &folder_hash[..32])
+}
+
+pub fn note_relative_path(folder: &str, path: &str) -> String {
+    note_by_hash(folder, &format!("{:x}", Sha256::digest(path.as_bytes())))
+}
+
+fn note_by_hash(folder: &str, note_hash: &str) -> String {
+    let folder_hash = format!("{:x}", Sha256::digest(folder.as_bytes()));
     format!(
         "config/folders/{}/notes/{}/{note_hash}.json",
         &folder_hash[..32],
         &note_hash[..2]
     )
+}
+
+fn positions(path: &Path) -> Result<NotePositions, String> {
+    match fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| e.to_string()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(NotePositions::default()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+pub(crate) fn note_returns(journal: &Path, item: &Item, path: &str) -> bool {
+    if journal.join(path).exists() {
+        return false;
+    }
+    let Some((folder, name)) = path.split_once("/notes/") else {
+        return true;
+    };
+    let Some(hash) = name
+        .rsplit('/')
+        .next()
+        .and_then(|name| name.strip_suffix(".json"))
+    else {
+        return true;
+    };
+    let Ok(index) = positions(&journal.join(folder).join("note-positions.json")) else {
+        return false;
+    };
+    let Some(position) = index.get(hash) else {
+        return true;
+    };
+    let Ok(held) = solstone_core_trash::held_file(journal, &item.id, path) else {
+        return false;
+    };
+    let Ok(bytes) = fs::read(held) else {
+        return false;
+    };
+    let Ok(note) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+        return false;
+    };
+    note["changed_at_ms"]
+        .as_i64()
+        .is_some_and(|at| at >= position.at_ms && position.source.is_some())
 }
 
 pub(crate) fn note_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
@@ -69,11 +134,24 @@ fn read_activity(dir: &Path) -> Result<Option<StoredFolderActivity>, String> {
 
 fn current_notes(journal: &Path, activity: StoredFolderActivity) -> Result<Vec<String>, String> {
     let mut found = BTreeSet::new();
+    let index = positions(&journal.join(note_positions_path(&activity.folder_id)))?;
+    let mut moved = BTreeMap::new();
+    for (hash, position) in &index {
+        if let Some(source) = &position.source {
+            if hash.len() != 64 || !hash.bytes().all(|c| c.is_ascii_hexdigit()) {
+                return Err("invalid folder note identity".into());
+            }
+            moved.insert(source, hash);
+        }
+    }
     for event in activity.events {
         if event.kind.as_deref() != Some("notes") {
             continue;
         }
-        let note = note_relative_path(&activity.folder_id, &event.path);
+        let source = note_source(&event.path, event.at_ms);
+        let original = format!("{:x}", Sha256::digest(event.path.as_bytes()));
+        let hash = moved.get(&source).copied().unwrap_or(&original);
+        let note = note_by_hash(&activity.folder_id, hash);
         let bytes = match fs::read(journal.join(&note)) {
             Ok(bytes) => bytes,
             Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
@@ -82,9 +160,17 @@ fn current_notes(journal: &Path, activity: StoredFolderActivity) -> Result<Vec<S
         #[derive(serde::Deserialize)]
         struct Baseline {
             content_hash: String,
+            changed_at_ms: Option<i64>,
         }
         let held: Baseline = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-        if Some(held.content_hash.as_str()) == event.content_hash.as_deref() {
+        let matches = match index.get(hash) {
+            Some(position) => {
+                position.source.as_ref() == Some(&source)
+                    && held.changed_at_ms == Some(position.at_ms)
+            }
+            None => held.changed_at_ms.is_none_or(|time| time == event.at_ms),
+        };
+        if matches && Some(held.content_hash.as_str()) == event.content_hash.as_deref() {
             found.insert(note);
         }
     }

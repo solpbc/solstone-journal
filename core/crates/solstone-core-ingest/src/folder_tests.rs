@@ -2207,6 +2207,165 @@ impl NoteFolder {
     }
 }
 
+fn moved_without_text(clock: &str, from: &str, to: &str) -> NoteLine {
+    let mut line = note_event("24", clock, "renamed", to, None);
+    line.row["previous_path"] = json!(from);
+    line
+}
+
+#[tokio::test]
+async fn returning_note_after_a_move_without_text_respects_both_paths_times() {
+    for later in [None, Some("removed"), Some("changed")] {
+        let folder = NoteFolder::new();
+        let day = "20261124";
+        let a = "a.md";
+        let c = "c.md";
+        folder
+            .send(
+                (day, "090000_300"),
+                vec![wrote("24", "09:00:00", a, "seed\n")],
+            )
+            .await;
+        if let Some(event) = later {
+            let line = if event == "removed" {
+                gone("24", "11:00:00", c)
+            } else {
+                wrote("24", "11:00:00", c, "later\n")
+            };
+            folder.send((day, "110000_300"), vec![line]).await;
+        }
+        let movement = (day, "100000_300");
+        let send_move = || folder.send(movement, vec![moved_without_text("10:00:00", a, c)]);
+        let (_, reply) = send_move().await;
+        assert_eq!(reply["status"], "ok", "{reply}");
+        assert!(!folder.saved(a).exists());
+        assert_eq!(folder.memory(movement), None);
+        assert_eq!(send_move().await.1["status"], "duplicate");
+        if later == Some("removed") {
+            assert!(!folder.saved(c).exists());
+        } else {
+            let expected = if later.is_none() { "seed\n" } else { "later\n" };
+            let held: Value = serde_json::from_slice(&fs::read(folder.saved(c)).unwrap()).unwrap();
+            assert_eq!(held["text"], expected);
+        }
+        let back = ("20261125", "090000_300");
+        let line = || wrote("25", "09:00:00", a, "seed\n");
+        assert_eq!(folder.send(back, vec![line()]).await.1["status"], "ok");
+        assert_eq!(
+            folder.send(back, vec![line()]).await.1["status"],
+            "duplicate"
+        );
+        assert_eq!(folder.memory(back).unwrap().matches("seed").count(), 1);
+    }
+}
+
+#[tokio::test]
+async fn returning_note_move_retries_when_the_destination_could_not_be_written() {
+    let dir = journal();
+    let notifier = Arc::new(RecordingNotifier::default());
+    let app = test_app(
+        dir.path(),
+        Arc::clone(&notifier),
+        FakePdfReader::ok("unused"),
+    );
+    let folder = NoteFolder { dir, app };
+    folder
+        .send(
+            ("20261124", "090000_300"),
+            vec![wrote("24", "09:00:00", "a.md", "first\n")],
+        )
+        .await;
+    let destination = folder.saved("c.md");
+    *notifier.block_next_baseline.lock().unwrap() = Some(destination.clone());
+    let window = ("20261124", "100000_300");
+    let send = || {
+        folder.send(
+            window,
+            vec![
+                moved_without_text("10:00:00", "a.md", "c.md"),
+                wrote("24", "10:00:01", "other.md", "second\n"),
+            ],
+        )
+    };
+    assert_eq!(send().await.0, StatusCode::INTERNAL_SERVER_ERROR);
+    assert!(folder.saved("a.md").is_file());
+    fs::remove_dir(&destination).unwrap();
+    assert_eq!(send().await.1["status"], "ok");
+    assert!(!folder.saved("a.md").exists());
+    assert!(fs::read_to_string(destination).unwrap().contains("first"));
+    let activity: Value =
+        serde_json::from_str(&folder.read(window, "talents/folder_activity.json").unwrap())
+            .unwrap();
+    assert_eq!(
+        activity["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["event"] == "renamed")
+            .count(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn returning_note_after_a_repeated_document_starts_over() {
+    for same_window in [false, true] {
+        let folder = NoteFolder::new();
+        let day = "20261124";
+        let note = |clock| wrote("24", clock, "a.md", "short\n");
+        let doc = |clock| as_document(wrote("24", clock, "a.md", "long\n"));
+        if same_window {
+            folder
+                .send(
+                    (day, "090000_300"),
+                    vec![doc("09:00:00"), note("09:00:01"), doc("09:00:02")],
+                )
+                .await;
+        } else {
+            folder
+                .send((day, "090000_300"), vec![doc("09:00:00")])
+                .await;
+            folder
+                .send((day, "100000_300"), vec![note("10:00:00")])
+                .await;
+            folder
+                .send((day, "110000_300"), vec![doc("11:00:00")])
+                .await;
+            assert!(
+                folder
+                    .read((day, "110000_300"), "document_transcript.md")
+                    .is_none()
+            );
+        }
+        assert_eq!(
+            folder
+                .read((day, "090000_300"), "document_transcript.md")
+                .unwrap()
+                .matches("long")
+                .count(),
+            1
+        );
+        assert!(!folder.saved("a.md").exists());
+        let back = (day, "120000_300");
+        assert_eq!(
+            folder.send(back, vec![note("12:00:00")]).await.1["status"],
+            "ok"
+        );
+        assert!(folder.memory(back).unwrap().contains("short"));
+        let again = folder
+            .send((day, "140000_300"), vec![note("14:00:00")])
+            .await;
+        assert_eq!(again.1["status"], "duplicate");
+        folder
+            .send(
+                (day, "130000_300"),
+                vec![gone("24", "13:00:00", "a.md"), doc("13:00:01")],
+            )
+            .await;
+        assert!(folder.saved("a.md").exists());
+    }
+}
+
 #[tokio::test]
 async fn a_folder_rename_explains_the_link_edits_of_the_next_day_only() {
     let folder = NoteFolder::new();

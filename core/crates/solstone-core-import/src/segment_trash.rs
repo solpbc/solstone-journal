@@ -462,7 +462,7 @@ impl Kind for ImportSegments<'_> {
 
     fn returns(&self, journal: &Path, item: &Item, path: &str) -> bool {
         if path.starts_with("config/folders/") {
-            return !journal.join(path).exists();
+            return crate::folder_erasure::note_returns(journal, item, path);
         }
         self.recordings.returns(journal, item, path)
     }

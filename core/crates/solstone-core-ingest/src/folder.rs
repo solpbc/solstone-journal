@@ -83,6 +83,10 @@ use solstone_core_segment::{
 };
 use solstone_core_time::{Precision, zoned_rfc3339};
 
+use solstone_core_import::folder_erasure::{
+    NotePosition, NotePositions, note_positions_path, note_source,
+};
+
 use crate::model::{IncomingFile, ReasonCode};
 use crate::note_changes::{NoteChanges, NoteState, Renamed, StoredRename, remember_renames};
 use crate::router::{
@@ -259,6 +263,183 @@ fn note_file(journal: &Path, folder_id: &str, path: &str) -> PathBuf {
     journal.join(solstone_core_import::folder_erasure::note_relative_path(
         folder_id, path,
     ))
+}
+
+/// Apply folder events against both the last text and the last known
+/// change of name or kind. A vault always supplies its own text.
+struct FolderNotes<R> {
+    changes: NoteChanges<R>,
+    positions: NotePositions,
+}
+
+impl<R> FolderNotes<R>
+where
+    R: Fn(&str, &str) -> io::Result<Option<NoteState>>,
+{
+    fn current(&mut self, folder: &str, path: &str, at: i64) -> io::Result<bool> {
+        if self
+            .positions
+            .get(&sha256_hex(path.as_bytes()))
+            .is_some_and(|p| p.at_ms > at)
+        {
+            return Ok(false);
+        }
+        Ok(self
+            .changes
+            .held(&(folder.into(), path.into()))?
+            .is_none_or(|n| n.changed_at_ms <= at))
+    }
+
+    fn retire(&mut self, path: &str, at_ms: i64) {
+        self.positions.insert(
+            sha256_hex(path.as_bytes()),
+            NotePosition {
+                at_ms,
+                source: None,
+            },
+        );
+    }
+
+    fn source(&self, path: &str, changed: i64) -> String {
+        self.positions
+            .get(&sha256_hex(path.as_bytes()))
+            .and_then(|p| p.source.clone())
+            .unwrap_or_else(|| note_source(path, changed))
+    }
+
+    fn activity(&mut self, folder: &str, line: &FolderActivityLine) -> io::Result<()> {
+        let path = &line.path;
+        let at = line.at_ms();
+        if line.event == FolderEventKind::Removed {
+            if self.current(folder, path, at)? {
+                self.changes.removed(folder, path, at)?;
+                self.retire(path, at);
+            }
+        } else if let Some(old) = &line.previous_path {
+            if old == path || !self.current(folder, old, at)? {
+                return Ok(());
+            }
+            let held = self.changes.held(&(folder.into(), old.clone()))?;
+            if self.current(folder, path, at)? {
+                if let Some(mut note) = held {
+                    let source = self.source(old, note.changed_at_ms);
+                    note.path.clone_from(path);
+                    note.changed_at_ms = at;
+                    self.changes.detach(folder, path);
+                    self.changes
+                        .notes
+                        .insert((folder.into(), path.clone()), Some(note));
+                    self.positions.insert(
+                        sha256_hex(path.as_bytes()),
+                        NotePosition {
+                            at_ms: at,
+                            source: Some(source),
+                        },
+                    );
+                } else if !self
+                    .positions
+                    .get(&sha256_hex(path.as_bytes()))
+                    .is_some_and(|p| p.at_ms == at)
+                {
+                    self.changes.detach(folder, path);
+                    self.retire(path, at);
+                }
+            }
+            self.changes.detach(folder, old);
+            self.retire(old, at);
+        }
+        Ok(())
+    }
+
+    fn write(&mut self, folder: &str, from: Option<&str>, note: NoteState) -> io::Result<bool> {
+        let at = note.changed_at_ms;
+        let path = note.path.clone();
+        let current = self.current(folder, &path, at)?;
+        if let Some(old) = from
+            && self.current(folder, old, at)?
+        {
+            self.retire(old, at);
+            if !current {
+                self.changes.detach(folder, old);
+                return Ok(false);
+            }
+            match self.changes.renamed(folder, old, note)? {
+                Renamed::Applied(changed) => {
+                    self.positions.remove(&sha256_hex(path.as_bytes()));
+                    return Ok(changed);
+                }
+                Renamed::NotHeld(note) => return self.write(folder, None, note),
+            }
+        }
+        if !current {
+            return Ok(false);
+        }
+        let key = (folder.to_owned(), path.clone());
+        let held = self.changes.held(&key)?;
+        let changed = self.changes.written(folder, note.clone())?;
+        let hash = sha256_hex(path.as_bytes());
+        if changed {
+            self.positions.remove(&hash);
+        } else if let Some(before) = held
+            && before.changed_at_ms < at
+        {
+            // A later identical observation still outranks an intervening deletion.
+            let source = self.source(&path, before.changed_at_ms);
+            self.positions.insert(
+                hash,
+                NotePosition {
+                    at_ms: at,
+                    source: Some(source),
+                },
+            );
+            self.changes.notes.insert(key, Some(note));
+        }
+        Ok(changed)
+    }
+
+    fn document(&mut self, folder: &str, line: &FolderActivityLine) -> io::Result<bool> {
+        let at = line.at_ms();
+        let mut changed = false;
+        if let Some(old) = &line.previous_path
+            && self.current(folder, old, at)?
+        {
+            self.changes.detach(folder, old);
+            self.retire(old, at);
+            changed = true;
+        }
+        if self.current(folder, &line.path, at)? {
+            changed |= self
+                .changes
+                .held(&(folder.to_owned(), line.path.clone()))?
+                .is_some();
+            self.changes.forget(folder, &line.path);
+            self.retire(&line.path, at);
+        }
+        Ok(changed)
+    }
+
+    fn save(&self, journal: &Path, folder: &str) -> io::Result<()> {
+        if self.changes.notes.is_empty() && self.positions.is_empty() {
+            return Ok(());
+        }
+        // A failed move can be retried with the original bytes until the
+        // destination and the way to find it from Trash are both durable.
+        for ((_, path), state) in &self.changes.notes {
+            if let Some(note) = state {
+                write_json_private(&note_file(journal, folder, path), note)?;
+            }
+        }
+        write_json_private(&journal.join(note_positions_path(folder)), &self.positions)?;
+        for ((_, path), state) in &self.changes.notes {
+            if state.is_none()
+                && let Err(error) = std::fs::remove_file(note_file(journal, folder, path))
+                && error.kind() != io::ErrorKind::NotFound
+            {
+                return Err(error);
+            }
+        }
+        Ok(())
+    }
 }
 
 fn read_json_optional<T: for<'de> Deserialize<'de>>(path: &Path) -> io::Result<Option<T>> {
@@ -636,9 +817,23 @@ pub(crate) fn write_folder(
     }
     let upload_key = format!("{:x}", upload_digest.finalize());
 
-    let mut note_changes = NoteChanges::new(|folder, path| {
-        read_json_optional::<NoteState>(&note_file(&state.journal_root, folder, path))
-    });
+    let positions =
+        match read_json_optional(&state.journal_root.join(note_positions_path(folder_id))) {
+            Ok(found) => found.unwrap_or_default(),
+            Err(error) => {
+                log::warn!("folder note positions unreadable: {error}");
+                return retryable(
+                    ReasonCode::JournalReadFailed,
+                    "cannot read folder note state; try again",
+                );
+            }
+        };
+    let mut notes = FolderNotes {
+        positions,
+        changes: NoteChanges::new(|folder: &str, path: &str| {
+            read_json_optional::<NoteState>(&note_file(&state.journal_root, folder, path))
+        }),
+    };
 
     let mut pending_docs: Vec<PendingDocument> = Vec::new();
     let mut pending_transcripts: Vec<PendingTranscript> = Vec::new();
@@ -706,9 +901,7 @@ pub(crate) fn write_folder(
         let Some(part_name) = line.part.as_deref() else {
             // Activity-only event (unsupported file, deleted before send,
             // rename, remove, or kind turned off).
-            if line.event == FolderEventKind::Removed
-                && let Err(error) = note_changes.removed(folder_id, &line.path, line.at_ms())
-            {
+            if let Err(error) = notes.activity(folder_id, line) {
                 log::warn!("folder note state unreadable: {error}");
                 return retryable(
                     ReasonCode::JournalReadFailed,
@@ -768,16 +961,7 @@ pub(crate) fn write_folder(
                     content_hash: actual_hash.clone(),
                     changed_at_ms: line.at_ms(),
                 };
-                // Only a rename has a previous path. From one the journal never
-                // had, the note is simply written.
-                let applied = match &line.previous_path {
-                    Some(previous) => match note_changes.renamed(folder_id, previous, note) {
-                        Ok(Renamed::Applied(changed)) => Ok(changed),
-                        Ok(Renamed::NotHeld(note)) => note_changes.written(folder_id, note),
-                        Err(error) => Err(error),
-                    },
-                    None => note_changes.written(folder_id, note),
-                };
+                let applied = notes.write(folder_id, line.previous_path.as_deref(), note);
                 match applied {
                     Ok(true) => {
                         pending_received.insert(ev_key.clone());
@@ -805,19 +989,34 @@ pub(crate) fn write_folder(
             }
             TriageKind::Documents => {
                 let rev_key = revision_content_key("documents", &line.path, &actual_hash);
-                if pending_received.contains(&rev_key) {
-                    continue;
-                }
-                match lookup_received(&state.journal_root, folder_id, &rev_key) {
-                    Ok(Some(_)) => continue,
-                    Ok(None) => {}
-                    Err(error) => {
-                        log::warn!("folder received record unreadable: {error}");
-                        return retryable(
-                            ReasonCode::JournalReadFailed,
-                            "cannot read what this folder has received; try again",
-                        );
+                if pending_received.contains(&rev_key)
+                    || match lookup_received(&state.journal_root, folder_id, &rev_key) {
+                        Ok(receipt) => receipt.is_some(),
+                        Err(error) => {
+                            log::warn!("folder received record unreadable: {error}");
+                            return retryable(
+                                ReasonCode::JournalReadFailed,
+                                "cannot read what this folder has received; try again",
+                            );
+                        }
                     }
+                {
+                    match notes.document(folder_id, line) {
+                        Ok(true) => {
+                            pending_received.insert(ev_key.clone());
+                            new_activity_events
+                                .push(stored_event(line, &day, &segment, ev_key, None, None));
+                        }
+                        Ok(false) => {}
+                        Err(error) => {
+                            log::warn!("folder note state unreadable: {error}");
+                            return retryable(
+                                ReasonCode::JournalReadFailed,
+                                "cannot read folder note state; try again",
+                            );
+                        }
+                    }
+                    continue;
                 }
                 let ext = rel_path
                     .extension()
@@ -944,7 +1143,13 @@ pub(crate) fn write_folder(
                 };
                 // If this path was previously tracked as a note and crossed the
                 // document threshold, retire its note diff baseline.
-                note_changes.forget(folder_id, &line.path);
+                if let Err(error) = notes.document(folder_id, line) {
+                    log::warn!("folder note state unreadable: {error}");
+                    return retryable(
+                        ReasonCode::JournalReadFailed,
+                        "cannot read folder note state; try again",
+                    );
+                }
                 pending_docs.push(PendingDocument { markdown: rendered });
                 pending_received.insert(ev_key.clone());
                 pending_received.insert(rev_key);
@@ -1203,8 +1408,9 @@ pub(crate) fn write_folder(
     }
 
     // Build note transcript document (if any net note changes exist).
-    let note_document =
-        note_changes.transcript(|_| &folder_state.renames, &Message::NoteRemovedFromFolder);
+    let note_document = notes
+        .changes
+        .transcript(|_| &folder_state.renames, &Message::NoteRemovedFromFolder);
 
     let has_content = note_document.is_some()
         || !pending_docs.is_empty()
@@ -1223,6 +1429,13 @@ pub(crate) fn write_folder(
             return IngestCompletion::rejected(
                 ReasonCode::FolderFileInvalid,
                 (StatusCode::BAD_REQUEST, Json(body)).into_response(),
+            );
+        }
+        if let Err(error) = notes.save(&state.journal_root, folder_id) {
+            log::warn!("folder note state not saved: {error}");
+            return failed(
+                ReasonCode::JournalWriteFailed,
+                "cannot save folder note state",
             );
         }
         // Every item was already received before (including items since erased).
@@ -1560,6 +1773,7 @@ pub(crate) fn write_folder(
             stored_activity.events.push(ev.clone());
         }
     }
+    stored_activity.events.sort_by_key(|event| event.at_ms);
     if write_json_private(&activity_json_path, &stored_activity).is_err() {
         return failed(
             ReasonCode::JournalWriteFailed,
@@ -1856,23 +2070,12 @@ pub(crate) fn write_folder(
         segment: segment.clone(),
         received_at: now_rfc3339.clone(),
     };
-    for ((_, path), note_state) in &note_changes.notes {
-        let target = note_file(&state.journal_root, folder_id, path);
-        let res = match note_state {
-            Some(ns) => write_json_private(&target, ns),
-            None => match std::fs::remove_file(&target) {
-                Ok(()) => Ok(()),
-                Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-                Err(error) => Err(error),
-            },
-        };
-        if let Err(error) = res {
-            log::warn!("folder note state not saved: {error}");
-            return failed(
-                ReasonCode::JournalWriteFailed,
-                "cannot save folder note state",
-            );
-        }
+    if let Err(error) = notes.save(&state.journal_root, folder_id) {
+        log::warn!("folder note state not saved: {error}");
+        return failed(
+            ReasonCode::JournalWriteFailed,
+            "cannot save folder note state",
+        );
     }
     for key in &pending_received {
         if let Err(error) = record_received(&state.journal_root, folder_id, key, &received_record) {
@@ -1902,7 +2105,7 @@ pub(crate) fn write_folder(
     folder_state.event_count = folder_state
         .event_count
         .saturating_add(new_activity_events.len() as u64);
-    let renames = note_changes.renames.remove(folder_id).unwrap_or_default();
+    let renames = notes.changes.renames.remove(folder_id).unwrap_or_default();
     remember_renames(&mut folder_state.renames, renames);
     if let Err(error) = write_json_private(&folder_state_path, &folder_state) {
         log::warn!("folder state not saved: {error}");
