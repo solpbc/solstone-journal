@@ -1856,7 +1856,7 @@ origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
                     .push((pack_id.to_owned(), lang.to_owned()));
             };
 
-            // 1. Checked-in dormant catalog returns None and emits zero demand for `ko`.
+            // 1. Checked-in shipped catalog emits demand for active `ko`, stays quiet when opted out or dormant (`ja`).
             let shipped = op::HostOcrPackManager::production(
                 paths,
                 Arc::new(op::StaticMeteredProvider(
@@ -1864,11 +1864,28 @@ origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
                 )),
             )
             .unwrap();
+            for cfg in [
+                r#"{"identity":{"language":"ko"},"ocr":{"packs":{"disabled_packs":["korean"]}}}"#,
+                r#"{"identity":{"language":"ja"}}"#,
+            ] {
+                write_journal_cfg(&journal, cfg);
+                assert!(
+                    resolve_regional_ocr_pack_with_manager(&journal, &shipped, record_demand)
+                        .is_none()
+                );
+            }
+            assert!(demands.lock().unwrap().is_empty());
+            assert!(!shipped.paths().cache_root.exists());
+
             write_journal_cfg(&journal, r#"{"identity":{"language":"ko"}}"#);
             assert!(
                 resolve_regional_ocr_pack_with_manager(&journal, &shipped, record_demand).is_none()
             );
-            assert!(demands.lock().unwrap().is_empty());
+            assert_eq!(
+                demands.lock().unwrap().drain(..).collect::<Vec<_>>(),
+                vec![("korean".to_owned(), "ko".to_owned())]
+            );
+            assert!(!shipped.paths().cache_root.exists());
 
             // 2. Opted out, auto_download=false, and ko-Latn emit zero demand.
             for cfg in [

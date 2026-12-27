@@ -33,6 +33,7 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "speech-worker",
     "speech-worker-ko",
     "ocr-ppocrv5-devanagari",
+    "ocr-ppocrv5-korean",
     "ocr-ppocrv5-te",
     "ocr-ppocrv5-th",
     "ocr-solstone-burmese",

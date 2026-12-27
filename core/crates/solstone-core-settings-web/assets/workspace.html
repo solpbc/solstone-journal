@@ -13395,7 +13395,7 @@ async function loadOcrPackStatus(options = {}) {
     if (latestOcrPack && window.readOutcome(err) === 'transient') return null;
     const selectedLang = String(document.getElementById('field-journal-language')?.__lastKnownValue || configData?.identity?.language || '').trim();
     const baseLang = selectedLang.split('-')[0].toLowerCase();
-    const likelyRegional = ['hi', 'te', 'th', 'my'].includes(baseLang);
+    const likelyRegional = ['hi', 'te', 'th', 'my', 'ko'].includes(baseLang);
     if (ocrPackApplicableLatched || likelyRegional) {
       renderOcrPackStatus({
         applicable: true,
