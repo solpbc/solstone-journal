@@ -1876,7 +1876,7 @@ journal.window.notifications.mark.read = पढ़ी गई चिह्नि�
 
 journal.window.notifications.mark.shown = { $count ->
     [one] यहाँ दिख रही { $count } को पढ़ी गई चिह्नित करें
-   *[other] यहाँ दिख रही { $count } को पढ़ी गई चिह्नित करें
+   *[other] यहाँ दिख रहीं { $count } को पढ़ी गई चिह्नित करें
 }
 
 journal.window.notifications.mark.unread = अपठित चिह्नित करें

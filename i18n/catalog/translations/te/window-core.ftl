@@ -5365,7 +5365,7 @@ journal.window.body.hide.copy.no.answer.unhide.day = { $day } శరీర డ�
 
 journal.window.body.hide.data.not.hidden = { $day } శరీర డేటా దాచి లేదు.
 
-journal.window.health.speech.packs.explanation.not.offered.yet = రికార్డింగ్‌లు భద్రంగా ఉండి వేచి ఉంటాయి. { $language } ట్రాన్స్క్రిప్ట్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
+journal.window.health.speech.packs.explanation.not.offered.yet = రికార్డింగ్‌లు ఉంచబడి వేచి ఉంటాయి. { $language } ట్రాన్స్క్రిప్ట్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
 
 journal.window.home.languages.waits.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. ఇక్కడి బటన్‌లు, మెనూలు మీ జర్నల్ భాష సెట్టింగ్‌తో మారవు; మీరు జర్నల్ యాప్ నుండి లేదా linux లో "solstone journal open" రన్ చేసి ఈ వ్యూను తెరిచినప్పుడు అవి మీ కంప్యూటర్ భాషను అనుసరిస్తాయి. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి కొత్త రికార్డింగ్‌లు మీ జర్నల్‌లో వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
 
@@ -5377,7 +5377,7 @@ journal.window.more.unfinished.heading = ఆగిన చోట నుండే 
 
 journal.window.more.unfinished.position = { $of } లో { $at }
 
-journal.window.shared.change.page.over = అది జరగలేదు, ఈ పేజీ ఇక సేవ్ చేయలేదు. ఉంచుకోవాలనుకున్నది ఏదైనా కాపీ చేసి, పేజీని మళ్ళీ తెరవండి.
+journal.window.shared.change.page.over = అది జరగలేదు, ఈ పేజీకి ఇక సేవ్ కుదరదు. ఉంచుకోవాలనుకున్నది ఏదైనా కాపీ చేసి, పేజీని మళ్ళీ తెరవండి.
 
 journal.window.shared.leave.action = వదిలి వెళ్ళండి
 

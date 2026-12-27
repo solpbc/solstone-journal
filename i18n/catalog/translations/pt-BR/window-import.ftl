@@ -4035,7 +4035,7 @@ journal.window.notifications.mark.all = { $count ->
 journal.window.notifications.mark.read = marcar como lida
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marcar a exibida aqui como lida
+    [one] marcar { $count } exibida aqui como lida
     [many] marcar as { $count } exibidas aqui como lidas
    *[other] marcar as { $count } exibidas aqui como lidas
 }

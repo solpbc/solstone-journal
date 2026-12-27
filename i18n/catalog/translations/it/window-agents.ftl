@@ -4211,4 +4211,4 @@ journal.window.backup.status.link.failing.guide = quando il backup non funziona
 
 journal.window.backup.status.schedule.running = un backup è in corso ora.
 
-journal.window.items.show.newer = mostra più recenti (ancora { $remaining })
+journal.window.items.show.newer = mostra i più recenti (ancora { $remaining })

@@ -4368,7 +4368,7 @@ journal.window.export.mode.full.restore = restaurar esta copia recupera tu diari
 
 journal.window.export.mode.light.label = sin contenido multimedia procesado
 
-journal.window.export.mode.light.summary = deja fuera el audio y el video que tu diario ya procesó. todo lo demás se conserva, incluidos tu configuración y tus credenciales.
+journal.window.export.mode.light.summary = deja fuera el audio y el video que tu diario ya procesó. todo lo demás se conserva, incluidas tu configuración y tus credenciales.
 
 journal.window.export.mode.light.restore = no podrás reproducir ni volver a procesar lo que queda fuera, a menos que también esté en tu copia de seguridad.
 

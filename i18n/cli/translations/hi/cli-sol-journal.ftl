@@ -4064,4 +4064,4 @@ journal.cli.sol.call.thinking.key.set = कुंजी सेट है
 
 journal.cli.journal.help.overview.v3 = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सामान्य कमांड:{ $line_break }{ $common }{ $line_break }{ $line_break }स्थानीय और रखरखाव के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }सेवा और पाइपलाइन के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }वर्ज़न दिखाएँ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }विस्तृत मोड चालू करें
 
-journal.cli.journal.facet.retire.trashed = '{ $name }' ट्रैश में है; इसे सेटिंग्स से वापस लाएँ, या इसका नाम इस्तेमाल से हटाने के लिए पहले इसे पूरी तरह मिटाएँ
+journal.cli.journal.facet.retire.trashed = '{ $name }' ट्रैश में है; इसे सेटिंग्स में वापस लाएँ, या इसका नाम इस्तेमाल से हटाने के लिए पहले इसे पूरी तरह मिटाएँ

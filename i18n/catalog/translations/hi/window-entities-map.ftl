@@ -345,7 +345,7 @@ journal.window.entities.copy.grid.unit.other = नोट
 
 journal.window.entities.copy.hide.pane.help = यह इकाई छिपी सूची में जाएगी, जहाँ से इसे फिर दिखा सकते हैं। पहलुओं में नाम के मिलने के रिकॉर्ड और सहेजे गए नोट खोज से हट जाएँगे। जुड़े एजेंट उन तक नहीं पहुँच सकेंगे।
 
-journal.window.entities.copy.obs.disclosure = { $slot2 } नोट में से सबसे हाल के { $slot1 } दिख रहे हैं
+journal.window.entities.copy.obs.disclosure = { $slot2 } नोटों में से सबसे हाल के { $slot1 } दिख रहे हैं
 
 journal.window.entities.copy.obs.empty = अभी { $slot1 } के साथ कुछ दर्ज नहीं है।
 

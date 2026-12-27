@@ -4928,7 +4928,7 @@ journal.window.dashboard.lock.unsure = ระบุไม่ได้ว่า�
 
 journal.window.search.status.changed = ผลการค้นหานี้สำหรับ "{ $query }" คุณเปลี่ยนแล้ว ให้ค้นหาอีกครั้ง
 
-journal.window.search.status.changed.no.words = คุณเปลี่ยนการค้นหานี้หลังจากรันไปแล้ว ให้ค้นหาอีกครั้ง
+journal.window.search.status.changed.no.words = คุณเปลี่ยนการค้นหานี้หลังจากค้นไปแล้ว ให้ค้นหาอีกครั้ง
 
 journal.window.speakers.copy.exit.off.list = นำเสียงนี้ออกจากรายการ
 
@@ -4949,14 +4949,14 @@ journal.window.transcripts.browse.entry.ambiguous = ลิงก์นี้อ�
 journal.window.transcripts.browse.entry.unreadable = อ่านรายการที่ลิงก์นี้ชี้ไปไม่ได้
 
 journal.window.transcripts.browse.partial = { $quantity ->
-   *[other] อ่านรายการของวันนี้ไม่ได้ { $count } รายการ วันนี้จึงยังไม่สมบูรณ์ ตรวจสอบสิทธิ์ของโฟลเดอร์หรือสิทธิ์เข้าถึงดิสก์บนคอมพิวเตอร์ของ journal แล้วลองอีกครั้ง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+   *[other] อ่านรายการของวันนั้นไม่ได้ { $count } รายการ วันนั้นจึงยังไม่สมบูรณ์ ตรวจสอบสิทธิ์ของโฟลเดอร์หรือสิทธิ์เข้าถึงดิสก์บนคอมพิวเตอร์ของ journal แล้วลองอีกครั้ง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
 }
 
-journal.window.transcripts.browse.partial.heading = อ่านข้อมูลบางส่วนของวันนี้ไม่ได้
+journal.window.transcripts.browse.partial.heading = อ่านข้อมูลบางส่วนของวันนั้นไม่ได้
 
 journal.window.transcripts.browse.partial.region = คำเตือนข้อมูลของวันยังไม่ครบ
 
-journal.window.transcripts.browse.partial.resolved = โหลดรายการทั้งหมดของวันนี้แล้ว
+journal.window.transcripts.browse.partial.resolved = โหลดรายการทั้งหมดของวันนั้นแล้ว
 
 journal.window.transcripts.speech.wait.not.offered.yet.body = ไฟล์ที่บันทึกไว้นี้จะอยู่ใน journal ของคุณ ระหว่างที่รอ จะไม่ส่งไฟล์นี้ออกไปถอดเสียง และเมื่อการถอดเสียงภาษา{ $language }พร้อมสำหรับ journal ของคุณ จะถอดเสียงโดยอัตโนมัติ หากพูดภาษาอื่นในไฟล์นี้ ให้เลือกภาษานั้นด้านล่าง
 

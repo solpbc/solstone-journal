@@ -5675,11 +5675,11 @@ journal.setup.welcome.speech.waits = la transcription de la parole en { $languag
 
 journal.window.body.hide.copy.check = vérifier
 
-journal.window.body.hide.copy.no.answer.hide.day = les données du corps de { $day } sont peut-être déjà masquées.
+journal.window.body.hide.copy.no.answer.hide.day = les données du corps pour { $day } sont peut-être déjà masquées.
 
-journal.window.body.hide.copy.no.answer.unhide.day = les données du corps de { $day } sont peut-être déjà réaffichées.
+journal.window.body.hide.copy.no.answer.unhide.day = les données du corps pour { $day } sont peut-être déjà réaffichées.
 
-journal.window.body.hide.data.not.hidden = les données du corps de { $day } ne sont pas masquées.
+journal.window.body.hide.data.not.hidden = les données du corps pour { $day } ne sont pas masquées.
 
 journal.window.health.speech.packs.explanation.not.offered.yet = les enregistrements sont conservés et attendent. ils sont transcrits automatiquement dès que la transcription en { $language } est prête pour ton journal.
 

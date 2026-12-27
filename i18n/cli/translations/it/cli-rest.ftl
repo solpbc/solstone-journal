@@ -3271,7 +3271,7 @@ journal.cli.maintenance.backup.taken.over = backup: un'altra copia del diario ha
 
 journal.cli.offload.stopped.binding.invalid = trasferimento fermato: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
-journal.cli.offload.stopped.binding.superseded = trasferimento fermato: un'altra copia del tuo diario ha assunto il backup cifrato.
+journal.cli.offload.stopped.binding.superseded = trasferimento fermato: un'altra copia del tuo diario ha preso in carico il backup cifrato.
 
 journal.cli.offload.stopped.broker.error = trasferimento fermato: il servizio di backup di { $company } non ha potuto completare la richiesta.
 

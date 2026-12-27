@@ -3800,4 +3800,4 @@ journal.cli.sol.call.thinking.key.set = ကီး သတ်မှတ်ထား
 
 journal.cli.journal.help.overview.v3 = { $invocation } - ဤကွန်ပျူတာပေါ်ရှိ ဂျာနယ်{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }အသုံးများသည့် ကွန်မန်းများ:{ $line_break }{ $common }{ $line_break }{ $line_break }စက်တွင်းသုံး ကွန်မန်းများနှင့် ထိန်းသိမ်းမှုဆိုင်ရာ ကွန်မန်းများ:{ $line_break }{ $local }{ $line_break }{ $line_break }ဝန်ဆောင်မှုနှင့် လုပ်ငန်းစဉ်အဆင့်ဆင့်အတွက် ကွန်မန်းများ:{ $line_break }{ $processes }{ $line_break }{ $line_break }ရွေးစရာများ:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ဤအကူအညီကို ပြပါ{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }ဗားရှင်းကို ပြပါ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }အသေးစိတ် မုဒ်ကို ဖွင့်ပါ
 
-journal.cli.journal.facet.retire.trashed = '{ $name }' သည် အမှိုက်ပုံးထဲတွင် ရှိသည်၊ အမည်ကို သုံးစွဲမှုရပ်ရန် ဦးစွာ အပြီးဖျက်ပါ သို့မဟုတ် ဆက်တင်များတွင် ပြန်လည်ရယူပါ
+journal.cli.journal.facet.retire.trashed = '{ $name }' သည် အမှိုက်ပုံးထဲတွင် ရှိသည်၊ ဆက်တင်များတွင် ပြန်လည်ရယူပါ သို့မဟုတ် အမည်ကို သုံးစွဲမှုရပ်ရန် ဦးစွာ အပြီးဖျက်ပါ

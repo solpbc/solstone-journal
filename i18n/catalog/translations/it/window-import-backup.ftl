@@ -4184,7 +4184,7 @@ journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
 journal.window.export.breakdown.unprocessed.title = altri audio e video
 
-journal.window.export.breakdown.unprocessed.note = { $files } · non ancora elaborati, con errori o conservati in base ai controlli del diario
+journal.window.export.breakdown.unprocessed.note = { $files } · non ancora elaborati, falliti o conservati in base ai controlli del diario
 
 journal.window.export.breakdown.rest.title = tutto il resto
 

@@ -4902,7 +4902,7 @@ journal.window.facets.activities.linked.missing = ဤနေ့တွင် ဤ�
 
 journal.window.facets.activities.linked.reason.facet = ၎င်းသည် ယခု ကြည့်နေသည့် ကဏ္ဍ မဟုတ်ဘဲ { $facet } ထဲတွင် ရှိသည်
 
-journal.window.facets.activities.linked.reason.muted = ၎င်းသည် ရပ်နားထားသည့် { $facet } ကဏ္ဍ ထဲတွင် ရှိသည်
+journal.window.facets.activities.linked.reason.muted = ၎င်းသည် ရပ်နားထားသည့် { $facet } ကဏ္ဍထဲတွင် ရှိသည်
 
 journal.window.facets.activities.look.empty = ဤလုပ်ဆောင်ချက်အကြောင်း နောက်ထပ် ရေးထားခြင်း မရှိပါ။
 

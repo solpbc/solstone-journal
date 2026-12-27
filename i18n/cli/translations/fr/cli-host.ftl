@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA détecté, mais mémoire illis
 
 journal.cli.check.gpu.readiness.unknown = impossible de déterminer si le GPU est prêt : { $error }
 
-journal.cli.check.gpu.render.permission = un nœud de rendu GPU existe sous { $path }, mais ce compte ne peut pas l’ouvrir. ajoute ton compte au groupe render avec `{ $repair }`, redémarre l’ordinateur et relance `{ $command }`
+journal.cli.check.gpu.render.permission = un nœud de rendu GPU existe sous { $path }, mais ton compte ne peut pas l’ouvrir. ajoute ton compte au groupe render avec `{ $repair }`, redémarre l’ordinateur et relance `{ $command }`
 
 journal.cli.check.gpu.unified = GPU NVIDIA avec { $gb } Go (mémoire unifiée)
 

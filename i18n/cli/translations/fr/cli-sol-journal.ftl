@@ -3762,9 +3762,9 @@ journal.cli.sol.speakers.repair.status.clean = Sans contamination :{ $spacing_5
 journal.cli.sol.speakers.repair.status.last.failure = Dernier échec : { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] laissé tel quel : { $count } segment où tes réponses sur qui a parlé portent sur une transcription antérieure
-    [many] laissés tels quels : { $count } de segments où tes réponses sur qui a parlé portent sur une transcription antérieure
-   *[other] laissés tels quels : { $count } segments où tes réponses sur qui a parlé portent sur une transcription antérieure
+    [one] laissé tel quel : { $count } segment où tes réponses sur qui a parlé appartiennent à une transcription antérieure
+    [many] laissés tels quels : { $count } de segments où tes réponses sur qui a parlé appartiennent à une transcription antérieure
+   *[other] laissés tels quels : { $count } segments où tes réponses sur qui a parlé appartiennent à une transcription antérieure
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
@@ -3776,7 +3776,7 @@ journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
 journal.cli.sol.speakers.repair.status.left.rerun = relancer la réparation n’y changera rien. les logs de ton journal citent chacun d’eux et disent pourquoi.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-    [one] laissé tel quel : { $count } fichier d’empreintes vocales que la réparation ne peut pas modifier
+    [one] laissé tel quel : { $count } fichier d’empreinte vocale que la réparation ne peut pas modifier
     [many] laissés tels quels : { $count } de fichiers d’empreintes vocales que la réparation ne peut pas modifier
    *[other] laissés tels quels : { $count } fichiers d’empreintes vocales que la réparation ne peut pas modifier
     }

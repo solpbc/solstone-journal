@@ -5699,7 +5699,7 @@ journal.window.facets.curation.gone = une réponse a déjà été donnée, ou ce
 
 journal.window.facets.curation.gone.typed = ce que tu avais saisi ici : { $text }
 
-journal.window.facets.curation.look.person = à propos de { $person_name }
+journal.window.facets.curation.look.person = sur { $person_name }
 
 journal.window.facets.experiences.error.share.changed.review = ce partage a changé. ouvre à nouveau le panneau de partage pour le vérifier.
 

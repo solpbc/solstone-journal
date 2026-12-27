@@ -3324,7 +3324,7 @@ journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-   *[other] ปล่อยไว้ตามเดิม: { $count } ช่วงที่มีไฟล์หรือการเลือกก่อนหน้าว่าชื่อหมายถึงใครที่ใช้ไม่ได้
+   *[other] ปล่อยไว้ตามเดิม: { $count } ช่วงที่ไฟล์หรือการเลือกก่อนหน้าว่าชื่อหมายถึงใคร ใช้ไม่ได้
     }
 
 journal.cli.sol.speakers.repair.status.left.rerun = ซ่อมอีกครั้งก็จะไม่เปลี่ยนรายการเหล่านี้ บันทึกระบบของ journal ระบุแต่ละรายการพร้อมเหตุผล

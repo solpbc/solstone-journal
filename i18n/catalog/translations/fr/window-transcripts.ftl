@@ -2029,7 +2029,7 @@ journal.window.notifications.locked = ce journal est verrouillé
 journal.window.notifications.mark.read = marquer comme lue
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marquer celle affichée ici comme lue ({ $count })
+    [one] marquer { $count } affichée ici comme lue
     [many] marquer les { $count } affichées ici comme lues
    *[other] marquer les { $count } affichées ici comme lues
 }
@@ -5485,8 +5485,8 @@ journal.window.health.work.unchecked.more = { $quantity ->
 
 journal.window.notifications.mark.all = { $count ->
     [one] marquer comme lue ({ $count })
-    [many] tout marquer comme lu ({ $count })
-   *[other] tout marquer comme lu ({ $count })
+    [many] tout marquer comme lues ({ $count })
+   *[other] tout marquer comme lues ({ $count })
 }
 
 journal.window.notifications.notice.unread = non lue

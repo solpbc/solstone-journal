@@ -5065,7 +5065,7 @@ journal.window.shared.leave.page.question = การเปิดหน้าน
 
 journal.window.shared.leave.question = หากออกตอนนี้ สิ่งที่คุณยังทำไม่เสร็จจะหายไป ต้องการออกเลยไหม?
 
-journal.window.shared.look.person.empty = journal ของคุณไม่มีรายละเอียดเกี่ยวกับ { $person_name } หรือชื่อนั้นอาจรวมเข้ากับชื่ออื่นหรือลบไปแล้ว
+journal.window.shared.look.person.empty = journal ของคุณไม่มีรายละเอียดเกี่ยวกับ { $person_name } หรือชื่อนั้นรวมเข้ากับชื่ออื่นหรือลบไปแล้ว
 
 journal.window.shared.return.label = กลับไปยัง { $view }
 

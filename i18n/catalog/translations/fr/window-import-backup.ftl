@@ -1333,7 +1333,7 @@ journal.window.export.mode.light.label = sans médias traités
 
 journal.window.export.mode.light.restore = tu ne peux pas lire ni retraiter ce qui est laissé de côté, sauf si c’est aussi dans ta sauvegarde.
 
-journal.window.export.mode.light.summary = laisse de côté l’audio et la vidéo que ton journal a déjà traités. tout le reste demeure, y compris tes paramètres et identifiants.
+journal.window.export.mode.light.summary = cela laisse de côté l’audio et la vidéo que ton journal a déjà traités. tout le reste demeure, y compris tes paramètres et identifiants.
 
 journal.window.export.mode.needs.space = espace insuffisant
 

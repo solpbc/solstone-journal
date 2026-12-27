@@ -4025,7 +4025,7 @@ journal.cli.setup.clean.confirm.detail.service.check = controlla e ferma un even
 
 journal.cli.setup.clean.confirm.detail.service.linux = ferma e disabilita il servizio
 
-journal.cli.setup.clean.confirm.detail.service.macos = scarica il servizio
+journal.cli.setup.clean.confirm.detail.service.macos = rimuove il servizio
 
 journal.cli.setup.clean.confirm.detail.updates.off = disattiva gli aggiornamenti automatici
 

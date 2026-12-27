@@ -1162,7 +1162,7 @@ journal.window.export.breakdown.counting = गिनती जारी है�
 
 journal.window.export.breakdown.external.note = जिन डेटा स्रोतों की मूल प्रतियाँ आपने नहीं रखीं, उनमें जर्नल से निकली जानकारी और संदर्भ हैं।
 
-journal.window.export.breakdown.intro = किसी रिकॉर्डिंग को तभी छोड़ा जा सकता है जब आपके जर्नल के पास उसका बातचीत का टेक्स्ट या विवरण हो, या वह पुष्टि कर चुका हो कि यह खाली है।
+journal.window.export.breakdown.intro = किसी रिकॉर्डिंग को तभी छोड़ा जा सकता है जब आपके जर्नल के पास उसकी बातचीत का टेक्स्ट या उसका विवरण हो, या वह पुष्टि कर चुका हो कि यह खाली है।
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 

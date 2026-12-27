@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = NVIDIA GPU တွေ့သော်လည
 
 journal.cli.check.gpu.readiness.unknown = GPU အသင့်ဖြစ်မဖြစ် မသတ်မှတ်နိုင်ပါ။ { $error }
 
-journal.cli.check.gpu.render.permission = { $path } အောက်တွင် GPU render node ရှိသော်လည်း ဤအကောင့်က ဖွင့်၍မရပါ။ `{ $repair }` ဖြင့် render အုပ်စုသို့ မိမိအကောင့်ကို ထည့်ပါ။ ထို့နောက် ကွန်ပျူတာကို ပြန်စတင်ပြီး `{ $command }` ကို ပြန်လုပ်ဆောင်ပါ။
+journal.cli.check.gpu.render.permission = { $path } အောက်တွင် GPU render node ရှိသော်လည်း သင့်အကောင့်က ဖွင့်၍မရပါ။ `{ $repair }` ဖြင့် render အုပ်စုသို့ မိမိအကောင့်ကို ထည့်ပါ။ ထို့နောက် ကွန်ပျူတာကို ပြန်စတင်ပြီး `{ $command }` ကို ပြန်လုပ်ဆောင်ပါ။
 
 journal.cli.check.gpu.unified = { $gb } GB ပါသော NVIDIA GPU (ပေါင်းစည်း မမ်မိုရီ)
 

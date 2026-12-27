@@ -674,7 +674,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = se
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = controlla che il bucket e la cartella siano ancora lì. se sono stati spostati, scegli "cambia la destinazione" nel diario. se non ci sono più, chiedi aiuto prima di configurarne uno nuovo.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = when backup isn't working: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = quando il backup non funziona: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = se resta così, chiedi aiuto.
 
@@ -1020,7 +1020,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = GPU 
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = non è stato possibile stabilire se la GPU è utilizzabile: { $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = esiste un nodo di render della GPU sotto { "/dev/dri" }, ma il tuo account non può aprirlo. aggiungiti al gruppo render con `{ "sudo usermod -aG render $USER" }`, riavvia il computer ed esegui di nuovo `{ "solstone journal check" }`
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = GPU NVIDIA con { $gb } GB (memoria unificata)
 
@@ -1100,7 +1100,7 @@ m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e6e657874 = La
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e726573756d65 = Verrà rimosso dai tuoi backup quando riprenderai il backup.
 
-m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = error: your journal can't remove things from your backups. pass { "--not-from-backups" } to erase from your journal only.
+m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = errore: il tuo diario non può rimuovere elementi dai tuoi backup. passa { "--not-from-backups" } per cancellare solo dal tuo diario.
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564 = Errore: non è stato possibile controllare i tuoi backup proprio ora. Riprova, oppure passa { "--not-from-backups" } per cancellare senza rimuoverlo dai tuoi backup.
 
@@ -2426,7 +2426,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656675736564 = il diario non si avvia finché questo non si risolve; ogni riga sopra dice se si risolve dopo il riavvio del computer o se serve aiuto
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = get help to put back or remove the files a restore couldn't match to a recording: { "https://support.solstone.app/" }
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = chiedi aiuto per rimettere a posto o rimuovere i file che un ripristino non ha potuto far corrispondere a una registrazione: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e756e7265616461626c65 = controlla i percorsi sotto 'non è stato possibile ispezionare'; i registri ripristinati restano accanto agli originali e sono elencati qui
 
@@ -2646,17 +2646,17 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e7772697461626c65 = directory del diario scrivibile: { $path }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e617661696c61626c65 = { $free } free where your journal lives ({ $path }; warns below { $floor })
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e617661696c61626c65 = { $free } liberi dove tieni il diario ({ $path }; avviso sotto { $floor })
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e6c6f77 = only { $free } free where your journal lives ({ $path }; { $used }% full; warns below { $floor })
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e6c6f77 = solo { $free } liberi dove tieni il diario ({ $path }; spazio usato: { $used }%; avviso sotto { $floor })
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e6c6f772e666978 = free up space on the drive where your journal lives
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e6c6f772e666978 = libera spazio sull'unità dove tieni il diario
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e = couldn't check free space where your journal lives ({ $path })
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e = non è stato possibile controllare lo spazio libero dove tieni il diario ({ $path })
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e2e6572726f72 = couldn't check free space where your journal lives ({ $path }): { $error }
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e2e6572726f72 = non è stato possibile controllare lo spazio libero dove tieni il diario ({ $path }): { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e2e666978 = make sure { $path } is accessible, and check free space on that drive directly
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e2e666978 = assicurati che { $path } sia accessibile e controlla direttamente lo spazio libero su quell'unità
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e736f75726365732e7265616461626c652e6865616c746879 = l'ultima scansione non ha trovato giorni illeggibili
 
@@ -3900,11 +3900,11 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e68656c70 = 
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6c6f63616c2e7461726765742e7368612e6c6f63616c2e66696e6765727072696e742e64697370617463682e6f6d69747465642e746172676574 = lo smistamento dell'impronta locale ha omesso target_fingerprint_sha256
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e646966666572656e742e746172676574 = the { $provider } install was replaced by another for a different target. the original install's result is unknown, and the status output is for the replacement.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e646966666572656e742e746172676574 = l'installazione di { $provider } è stata sostituita da un'altra per una destinazione diversa. l'esito dell'installazione originale è sconosciuto e lo stato mostrato riguarda quella sostitutiva.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e70726f76696465722e696e7374616c6c2e616c72656164792e72756e6e696e672e666f72 = installazione { $provider } già in esecuzione per una destinazione diversa
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e7461726765742e616273656e74 = the { $provider } install can no longer be followed because the current status has no target. that install's result is unknown.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e7461726765742e616273656e74 = non è più possibile seguire l'installazione di { $provider } perché lo stato attuale non ha una destinazione. l'esito di quell'installazione è sconosciuto.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e74696d65642e6f75742e6f6273657276696e672e70726f76696465722e696e7374616c6c = tempo scaduto nell'osservazione dell'installazione { $provider }
 
@@ -4530,7 +4530,7 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = uso: { "solsto
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = uso: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }elabora i file in arrivo o quelli di un giorno specifico{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Elabora i file di un giorno specifico (formato { "YYYYMMDD" }) invece di attendere nuovi file{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Numero massimo di compiti screen-describe simultanei quando si usa { "--day" } (predefinito: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Elimina gli output esistenti di schermo o audio i cui originali sono ancora qui e rielabora (richiede { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filtra per un segmento specifico (formato { "HHMMSS_LEN" }, richiede { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filtra per un flusso specifico (richiede { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Mostra ciò che verrebbe elaborato (o eliminato con { "--reprocess" }) senza apportare modifiche{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Attiva l'output dettagliato{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Attiva la registrazione di debug{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }with { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }con { "--reprocess" } { "{screen,audio}" }, completa ciò che non ha ancora parole o descrizioni e conserva il resto
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = lotto sense non riuscito: { $error }
 
@@ -6514,27 +6514,27 @@ m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = importazione
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = l'importazione di testo è stata salvata nel tuo diario, ma non è stato possibile confermare che gli elementi siano disponibili nella ricerca; esegui di nuovo il comando
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comments and links to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = commenti e link da aggiungere: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = TikTok chats left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = chat di TikTok lasciate fuori: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = il tuo commento
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = bring in links to your favorites: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = importa i link ai tuoi preferiti: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = fields your journal left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = campi che il tuo diario ha lasciato fuori: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = other files left out, including any pictures and videos: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = altri file lasciati fuori, tra cui eventuali immagini e video: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = scegli il file JSON di TikTok o lo ZIP che lo contiene. se hai file di testo, richiedi di nuovo i tuoi dati a TikTok e scegli JSON.
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = video a cui hai messo mi piace
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = bring in links to videos you liked: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = importa i link ai video a cui hai messo mi piace: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = TikTok chats with messages to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = chat di TikTok con messaggi da aggiungere: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entries after today, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = voci successive a oggi, lasciate fuori: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = video che hai pubblicato
 
@@ -6542,13 +6542,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = da quando 
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = preferito
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sections your journal left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sezioni che il tuo diario ha lasciato fuori: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = questo ZIP contiene più di un'esportazione di TikTok. scegli un file JSON alla volta.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entries your journal couldn't read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = voci che il tuo diario non ha potuto leggere: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = bring in your watch history: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = importa la tua cronologia delle visualizzazioni: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = video che hai guardato
 
@@ -7960,7 +7960,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e6e616d65 = '{
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e746172676574 = '{ $target }' non è una faccetta con un id stabile; esegui '{ "solstone journal backfill-facet-ids" }' prima
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e74726173686564 = '{ $name }' is in the trash; recover it in settings, or erase it first to retire its name
+m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7265746972652e74726173686564 = '{ $name }' è nel cestino; recupera la faccetta nelle impostazioni o cancellala prima per ritirarne il nome
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e66616365742e7472616e73616374696f6e2e657869737473 = il percorso della transazione esiste già: { $path }
 
@@ -9122,9 +9122,9 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e746f6f6
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e756e7265736f6c7665642e6163746976697479 = trasferimento interrotto: nel tuo diario c'è un backup o ripristino ancora da completare.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = offload stopped: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = trasferimento fermato: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = offload stopped: another copy of your journal took over encrypted backup.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = trasferimento fermato: un'altra copia del tuo diario ha preso in carico il backup cifrato.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72 = trasferimento fermato: il servizio di backup di { "sol pbc" } non ha potuto completare la richiesta.
 
@@ -9132,7 +9132,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e72656
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e6372656174696f6e = trasferimento fermato: la creazione delle proposte non è finita.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e6163746976652e7632 = offload stopped: encrypted backup isn't turned on in the services portal.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e6163746976652e7632 = trasferimento fermato: il backup cifrato non è attivo nel portale dei servizi.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e696e707574732e696f = trasferimento fermato: non è stato possibile aprire o leggere un file nel tuo diario.
 
@@ -9842,113 +9842,113 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669672e6e6f742e6162736f6
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669672e6e6f742e737472696e67 = il valore journal della configurazione non è una stringa
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e636c6561722e69662e70726573656e74 = clears if present
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e636c6561722e69662e70726573656e74 = cancella se presente
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e636865636b = checks for and stops a running service
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e636865636b = controlla e ferma un eventuale servizio in esecuzione
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6c696e7578 = stops and disables service
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6c696e7578 = ferma e disabilita il servizio
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6d61636f73 = unloads service
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6d61636f73 = rimuove il servizio
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e757064617465732e6f6666 = turns off automatic updates
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e757064617465732e6f6666 = disattiva gli aggiornamenti automatici
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e77696e646f77732e7461736b = stops and deletes task
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e77696e646f77732e7461736b = ferma ed elimina l'attività pianificata
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6865616465722e6e6f6e65 = { "solstone journal setup --clean-uninstall" } found no items to remove for this installation; everything below is already absent or marked [{ $keep_marker }].
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6865616465722e6e6f6e65 = { "solstone journal setup --clean-uninstall" } non ha trovato elementi da rimuovere per questa installazione; tutto ciò che segue è già assente o contrassegnato [{ $keep_marker }].
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6865616465722e72656d6f7665 = { "solstone journal setup --clean-uninstall" } plans to remove the items marked [{ $remove_marker }] below, and keep those marked [{ $keep_marker }].
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6865616465722e72656d6f7665 = { "solstone journal setup --clean-uninstall" } rimuoverà gli elementi contrassegnati [{ $remove_marker }] qui sotto e manterrà quelli contrassegnati [{ $keep_marker }].
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e686561646572 = non rimuoverà:
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6a6f75726e616c = { $indent }- your journal: { $path }
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6a6f75726e616c = { $indent }- il tuo diario: { $path }
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e617070 = { $indent }- /Applications/solstone.app
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- macos microphone or screen recording permissions
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e7065726d697373696f6e73 = { $indent }- permessi del microfono o della registrazione dello schermo di macos
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e6d61636f732e737570706f7274 = { $indent }- ~/Library/Application Support/solstone/
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6b6565702e707974686f6e = { $indent }- un'installazione residua di journal con pip, uv o pipx
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e6167656e742e736b696c6c = agent skill
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e6167656e742e736b696c6c = skill dell'agente
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e636f6e666967 = config
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e636f6e666967 = configurazione
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e6c61756e63686572 = command launcher
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e6c61756e63686572 = programma di avvio dei comandi
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e6c61756e636865722e6f6c646572 = older command launcher
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e6c61756e636865722e6f6c646572 = programma di avvio dei comandi meno recente
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7061636b6167652e72656365697074 = package install receipt
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7061636b6167652e72656365697074 = ricevuta di installazione del pacchetto
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e72636c6f6e652e6361636865 = { "rclone" } cache
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e72636c6f6e652e6361636865 = cache di { "rclone" }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657276696365 = background service
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657276696365 = servizio in secondo piano
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657475702e6261636b757073 = setup launcher backups
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657475702e6261636b757073 = backup dei programmi di avvio della configurazione iniziale
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657475702e7374617465 = journal setup state
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e73657475702e7374617465 = stato della configurazione iniziale del diario
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e736b696c6c732e6c6f636b = skills lock
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e736b696c6c732e6c6f636b = blocco delle skill
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e736b696c6c732e7374617465 = skills state
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e736b696c6c732e7374617465 = stato delle skill
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7570646174652e73657276696365 = automatic updates service
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7570646174652e73657276696365 = servizio degli aggiornamenti automatici
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7570646174652e74696d6572 = automatic updates timer
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e7570646174652e74696d6572 = timer degli aggiornamenti automatici
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e69636f6e = journal app icon
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e69636f6e = icona dell'app del diario
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e73657474696e6773 = journal app settings
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e73657474696e6773 = impostazioni dell'app del diario
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e73657474696e67732e74656d70 = journal app temporary settings
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e73657474696e67732e74656d70 = impostazioni temporanee dell'app del diario
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e77696e646f77 = journal app window data
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e6170702e77696e646f77 = dati della finestra dell'app del diario
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e726573756d652e656e747279 = sign-in resume entry
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e726573756d652e656e747279 = voce di ripresa all'accesso
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e726573756d652e736372697074 = sign-in resume script
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e726573756d652e736372697074 = script di ripresa all'accesso
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e7461736b = scheduled task
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e7461736b = attività pianificata
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e7461736b2e786d6c = background task definition
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e7461736b2e786d6c = definizione dell'attività pianificata in secondo piano
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e7570646174652e72656365697074 = update receipt
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6c6162656c2e77696e646f77732e7570646174652e72656365697074 = ricevuta di aggiornamento
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6d61726b65722e616273656e74 = assente
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6d61726b65722e6b656570 = keep
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6d61726b65722e6b656570 = mantieni
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6d61726b65722e72656d6f7665 = remove
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6d61726b65722e72656d6f7665 = rimuovi
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6e6f74652e6e6f6e65 = your journal itself is untouched. if any step fails, cleanup stops and later steps are skipped; if every step succeeds, this installation is marked uninstalled.
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6e6f74652e6e6f6e65 = il tuo diario non viene toccato. se un passaggio non riesce, la pulizia si ferma e i passaggi successivi vengono saltati; se ogni passaggio riesce, questa installazione viene contrassegnata come disinstallata.
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6e6f74652e72656d6f7665 = your journal itself is untouched. if any step fails, cleanup stops and later steps are skipped.
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e6e6f74652e72656d6f7665 = il tuo diario non viene toccato. se un passaggio non riesce, la pulizia si ferma e i passaggi successivi vengono saltati.
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6a6f75726e616c = part of your journal
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6a6f75726e616c = parte del tuo diario
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6c61756e636865722e6f74686572 = not this installation's launcher
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6c61756e636865722e6f74686572 = non è il programma di avvio di questa installazione
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6c61756e636865722e737465702e736b6970706564 = skipped with the command launcher
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6c61756e636865722e737465702e736b6970706564 = saltato insieme al programma di avvio dei comandi
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6d69736d61746368 = installation check didn't match
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6d69736d61746368 = il controllo dell'installazione non corrisponde
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6e6f742e66696c65 = expected a file here
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6e6f742e66696c65 = qui era previsto un file
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6e6f742e666f6c646572 = not a regular folder
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6e6f742e666f6c646572 = non è una cartella normale
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6f746865722e696e7374616c6c = another installation still uses it
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6f746865722e696e7374616c6c = un'altra installazione lo usa ancora
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6f746865722e696e7374616c6c2e756e6b6e6f776e = couldn't check other installations
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e6f746865722e696e7374616c6c2e756e6b6e6f776e = non è stato possibile controllare le altre installazioni
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e736572766963652e737465702e736b6970706564 = skipped with the background service
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e736572766963652e737465702e736b6970706564 = saltato insieme al servizio in secondo piano
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e736b696c6c2e6d6f646966696564 = differs from this installation's skill
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e736b696c6c2e6d6f646966696564 = diversa dalla skill di questa installazione
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e736b696c6c2e6f74686572 = not this installation's skill
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e736b696c6c2e6f74686572 = non è la skill di questa installazione
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e756e7665726966696564 = couldn't verify this item; step may fail
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e756e7665726966696564 = non è stato possibile verificare questo elemento; il passaggio potrebbe fallire
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e776f726b74726565 = skipped in a git worktree
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726561736f6e2e776f726b74726565 = saltato in un git worktree
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726f77 = { $indent }{ $marker } { $label }: { $target }
 
@@ -9956,7 +9956,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e726f772e6465746
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e736572766963652e756e617661696c61626c65 = { $indent }posizione del servizio non disponibile: { $error }
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e7461726765742e77696e646f77732e7461736b = windows background task
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e7461726765742e77696e646f77732e7461736b = attività pianificata di Windows
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e6a6f75726e616c2e6c696e65 = diario: { $path }
 
@@ -12634,7 +12634,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e6472792e72756e2
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e696e2e70726f67726573732e7374617475732e616476696365 = { "\u000a" }La riparazione potrebbe essere ancora in esecuzione nel diario. Non avviarne un'altra.{ "\u000a" }Per controllare lo stato:{ "\u000a" }{ "  " }{ "solstone call speakers repair-status" } { $operation_id }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = once that's fixed, run the repair again.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = quando è risolto, esegui di nuovo la riparazione.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617274696e672e737065616b65722e636f6e74616d696e6174696f6e2e726570616972 = Correzione delle attribuzioni vocali errate in avvio...
 
@@ -12643,20 +12643,23 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6173742e6661696c757265 = Ultimo fallimento: { $stage } ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e6f6c6465722e7472616e736372697074 = { $i18nCategory ->
-    [one] left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
-   *[other] left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
+    [one] lasciato com'era: { $count } segmento in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+    [many] lasciati com'erano: { $count } di segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+   *[other] lasciati com'erano: { $count } segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e7265636f7264696e672e756e757361626c65 = { $i18nCategory ->
-    [one] left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
-   *[other] left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
+    [one] lasciato com'era: { $count } segmento con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
+    [many] lasciati com'erano: { $count } di segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
+   *[other] lasciati com'erano: { $count } segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
 }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = running the repair again won't change these. your journal's logs name each one and say why.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = eseguire di nuovo la riparazione non li cambierà. i registri del tuo diario indicano ciascuno e il motivo.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e73616d706c65732e756e757361626c65 = { $i18nCategory ->
-    [one] left as it was: { $count } voiceprint file the repair can't edit
-   *[other] left as they were: { $count } voiceprint files the repair can't edit
+    [one] lasciato com'era: { $count } file di impronte vocali che la riparazione non può modificare
+    [many] lasciati com'erano: { $count } di file di impronte vocali che la riparazione non può modificare
+   *[other] lasciati com'erano: { $count } file di impronte vocali che la riparazione non può modificare
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e7365676d656e74732e7265706169726564 = Segmenti riparati: { $count }
@@ -12675,7 +12678,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e686967682e73696d696c61726974792e7061697273 = Coppie ad alta somiglianza: { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }skipped because you chose to keep them separate ({ $count }):
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }saltati perché hai scelto di tenerli separati ({ $count }):
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = L'unione delle varianti dei nomi non si può annullare. Rivedi il rapporto senza { "--commit" }, poi, dopo l'approvazione di chi possiede il diario, esegui di nuovo il comando con { "--commit" } { "--yes" }.
 
@@ -14349,11 +14352,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v6e6577 = { 
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — obbligatorio
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (exists), if audio embeddings
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (esiste), se ci sono embedding audio
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (new), if audio embeddings
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (nuovo), se ci sono embedding audio
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }), if audio embeddings
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }), se ci sono embedding audio
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e7461626c652e6661636574_v67656e657261746f725f6578697374696e67 = gen  { $name }/{ $facet } (esiste)
 
@@ -14731,7 +14734,7 @@ m6a6f75726e616c2e636c692e746f702e6572726f722e77696474682e756e617661696c61626c65 
 
 m6a6f75726e616c2e636c692e746f702e666f6f7465722e656d707479 = q: Esci
 
-m6a6f75726e616c2e636c692e746f702e666f6f7465722e6d756c7469 = ↑/↓: Navigate  q: Quit
+m6a6f75726e616c2e636c692e746f702e666f6f7465722e6d756c7469 = ↑/↓: Naviga  q: Esci
 
 m6a6f75726e616c2e636c692e746f702e6865616465722e6c6173742e6c6f67 = Ultimo log
 

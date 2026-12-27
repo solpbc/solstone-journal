@@ -5956,13 +5956,13 @@ journal.window.transcripts.state.failed.final.audio.part = non è stato possibil
 
 journal.window.transcripts.state.failed.final.screen.part = non è stato possibile descrivere una parte di ciò che appariva sullo schermo in questa registrazione. il tuo diario non riproverà.
 
-journal.window.dashboard.lock.other = il diario che ha risposto potrebbe non essere il tuo. ciò che avevi aperto è nascosto, non perso. riprova. se vedi ancora questo messaggio, scegli vai a oggi per ricominciare dal diario che ha risposto.
+journal.window.dashboard.lock.other = il diario che ha risposto potrebbe non essere il tuo. ciò che avevi aperto è nascosto, non perso. riprova. se vedi ancora questo, vai a oggi per ricominciare nel diario che ha risposto.
 
 journal.window.dashboard.lock.unsure = non è chiaro se questo sia il tuo diario
 
 journal.window.search.status.changed = questa ricerca era per "{ $query }". l'hai modificata nel frattempo, quindi cerca di nuovo.
 
-journal.window.search.status.changed.no.words = hai modificato questa ricerca dopo l'avvio, quindi cerca di nuovo.
+journal.window.search.status.changed.no.words = hai modificato questa ricerca dopo che è stata eseguita, quindi cerca di nuovo.
 
 journal.window.speakers.copy.exit.off.list = togli questa voce dall'elenco
 
@@ -5970,7 +5970,7 @@ journal.window.speakers.copy.not.person.off.list.done = capito, non una persona.
 
 journal.window.speakers.copy.off.list.done = non è più nell'elenco e ci tornerà se ricompare molte altre volte.
 
-journal.window.speakers.day.up = torna a parlanti
+journal.window.speakers.day.up = torna ai parlanti
 
 journal.window.speakers.known.fix.lines = correggi chi ha detto cosa
 

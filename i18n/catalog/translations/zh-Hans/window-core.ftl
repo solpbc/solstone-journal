@@ -5230,7 +5230,7 @@ journal.window.home.originals.row.preview = 查看这一刻
 
 journal.window.more.dock.pins = 底栏显示最先固定的两个视图。
 
-journal.window.more.unfinished.heading = 接着刚才的继续
+journal.window.more.unfinished.heading = 从上次停下的地方继续
 
 journal.window.more.unfinished.position = { $at }/{ $of }
 

@@ -5307,7 +5307,7 @@ journal.window.facets.activities.linked.reason.facet = sie liegt in { $facet }, 
 
 journal.window.facets.activities.linked.reason.muted = sie liegt in { $facet }, einer Facette, die du stummgeschaltet hast
 
-journal.window.facets.activities.look.empty = zu dieser Aktivität steht nicht mehr geschrieben.
+journal.window.facets.activities.look.empty = zu dieser Aktivität steht nichts weiter geschrieben.
 
 journal.window.facets.curation.gone = das wurde beantwortet oder wird nicht mehr vorgeschlagen.
 

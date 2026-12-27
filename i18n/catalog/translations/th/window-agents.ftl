@@ -2459,7 +2459,7 @@ journal.window.stats.totals.days = จำนวนวันทั้งหมด
 
 journal.window.stats.totals.days.unit = วัน
 
-journal.window.stats.totals.disk = ขนาดของแต่ละวันของคุณ
+journal.window.stats.totals.disk = ขนาดของวันของคุณ
 
 journal.window.stats.totals.disk.unit = บนดิสก์
 

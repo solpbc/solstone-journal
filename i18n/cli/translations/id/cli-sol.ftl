@@ -3142,7 +3142,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entitas denga
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Pasangan kemiripan tinggi: { $count }
 
-journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }dilewati karena Anda memilih untuk memisahkannya ({ $count }):
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }dilewati karena Anda memilih untuk membiarkan mereka terpisah ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Menggabungkan varian nama tidak dapat diurungkan. Tinjau laporan tanpa { $option_commit }, lalu, setelah pemilik menyetujui, jalankan lagi dengan { $option_commit } { $option_yes }.
 

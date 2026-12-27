@@ -2404,7 +2404,7 @@ journal.window.import.guide.mem.also = jede Notiz kommt auf den Tag, an dem du s
 
 journal.window.import.guide.mem.left = Aufnahmen, PDFs und andere Dateien werden noch nicht übernommen. um deine Aufnahmen zu behalten, mach einen zweiten Export mit ausgewählten Audioaufnahmen und bewahre dieses { $slot1 } auf.
 
-journal.window.import.guide.mem.discard = dein Journal löscht seine Kopie des { $slot1 } nach dem Import. behalte das heruntergeladene. { $slot2 } schließt am 15. Januar 2027, danach kannst du nicht mehr exportieren.
+journal.window.import.guide.mem.discard = dein Journal löscht seine Kopie des { $slot1 } nach dem Import. behalte die, die du heruntergeladen hast. { $slot2 } schließt am 15. Januar 2027, danach kannst du nicht mehr exportieren.
 
 journal.window.import.guide.step.number = Schritt { $step_number }
 

@@ -3630,6 +3630,6 @@ journal.window.transcripts.browse.partial.region = peringatan tanggal tidak leng
 
 journal.window.transcripts.browse.partial.resolved = semua entri untuk tanggal ini sudah dimuat.
 
-journal.window.transcripts.speech.wait.not.offered.yet.body = rekaman ini tetap berada di jurnal Anda. selama menunggu, rekaman ini tidak dikirim keluar untuk ditranskripsi. setelah transkripsi { $language } siap untuk jurnal Anda, rekaman ini akan ditranskripsi secara otomatis. jika bahasa lain yang digunakan dalam rekaman ini, pilih bahasa tersebut di bawah.
+journal.window.transcripts.speech.wait.not.offered.yet.body = rekaman ini tetap berada di jurnal Anda. selama menunggu, rekaman ini tidak dikirim keluar untuk ditranskripsi. setelah transkripsi { $language } siap untuk jurnal Anda, rekaman ini akan ditranskripsi secara otomatis. jika bahasa lain diucapkan dalam rekaman ini, pilih bahasa tersebut di bawah.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = menunggu transkripsi { $language }

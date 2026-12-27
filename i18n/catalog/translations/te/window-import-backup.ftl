@@ -180,7 +180,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = గమ్య�
 
 journal.window.backup.copy.destination.edit.saved.credentials = సేవ్ అయింది. కొత్త క్రెడెన్షియల్స్ మీ బ్యాకప్‌ను తెరుస్తాయి.
 
-journal.window.backup.copy.destination.edit.saved.existing = సేవ్ అయింది. అక్కడ ఇప్పటికే ఉన్న బ్యాకప్ నిల్వను మీ జర్నల్ తెరవగలదు, కాబట్టి దాన్నే వాడుతుంది. సేవ్ చేసినంత మాత్రాన అందులో పూర్తి కాపీ ఉందో లేదో తనిఖీ కాదు, కాబట్టి మీ వద్ద ఉన్న మరో కాపీని అలాగే ఉంచుకోండి.
+journal.window.backup.copy.destination.edit.saved.existing = సేవ్ అయింది. అక్కడ ఇప్పటికే ఉన్న బ్యాకప్ నిల్వను మీ జర్నల్ తెరవగలదు, కాబట్టి దాన్నే వాడుతుంది. సేవ్ చేయడం అందులో పూర్తి కాపీ ఉందో లేదో తనిఖీ చేయదు, కాబట్టి మీ వద్ద ఉన్న మరో కాపీని అలాగే ఉంచుకోండి.
 
 journal.window.backup.copy.destination.edit.saved.new = సేవ్ అయింది. అక్కడ ఇంకా బ్యాకప్ లేదు, కాబట్టి మీ జర్నల్ కొత్తది సెటప్ చేసింది.
 
@@ -851,7 +851,7 @@ journal.window.backup.response.tool.package.mismatch = మీ జర్నల్
 
 journal.window.backup.response.tool.restart.update = అప్‌డేట్ పూర్తి చేయడానికి మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = ఈ కంప్యూటర్‌లో స్క్రీన్ టెక్స్ట్ చదవడం అందుబాటులో లేదు.
+journal.window.backup.response.tool.screen.ocr.unavailable = ఈ కంప్యూటర్‌లో స్క్రీన్ వచనం చదవడం అందుబాటులో లేదు.
 
 journal.window.backup.response.tool.unsafe.path = మీ జర్నల్ ఇన్‌స్టాల్‌లో ఒక భాగం ఉండాల్సినట్టు లేదు; మీ జర్నల్ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
@@ -1193,7 +1193,7 @@ journal.window.export.breakdown.counting = లెక్కిస్తోంద�
 
 journal.window.export.breakdown.external.note = మీరు అసలు ప్రతులను ఉంచకూడదని ఎంచుకున్న మూలాల్లో మీ జర్నల్ వెలికితీసినవి, వాటి సూచనలు ఉంటాయి.
 
-journal.window.export.breakdown.intro = ఒక రికార్డింగ్ ట్రాన్స్క్రిప్ట్ లేదా వివరణ మీ జర్నల్‌లో ఉన్నప్పుడే, లేదా అది ఖాళీ అని నిర్ధారించినప్పుడే ఆ రికార్డింగ్‌ను మినహాయించవచ్చు.
+journal.window.export.breakdown.intro = ఒక రికార్డింగ్ ట్రాన్స్క్రిప్ట్ లేదా వివరణ మీ జర్నల్‌లో ఉన్నప్పుడే, లేదా అది ఖాళీ అని జర్నల్ నిర్ధారించినప్పుడే ఆ రికార్డింగ్‌ను మినహాయించవచ్చు.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 

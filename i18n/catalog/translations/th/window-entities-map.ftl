@@ -4892,7 +4892,7 @@ journal.window.facets.activities.left.words = ข้อความที่ค�
 
 journal.window.facets.activities.linked.day = ดูวันนั้น
 
-journal.window.facets.activities.linked.missing = ไม่พบกิจกรรมนี้ในวันนี้ กิจกรรมนี้อาจเปลี่ยนไปแล้ว
+journal.window.facets.activities.linked.missing = ไม่พบกิจกรรมนี้ในวันนั้น กิจกรรมนี้อาจเปลี่ยนไปแล้ว
 
 journal.window.facets.activities.linked.reason.facet = อยู่ใน { $facet } ไม่ใช่ facet ที่คุณกำลังดูอยู่
 

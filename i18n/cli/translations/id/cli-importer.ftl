@@ -3918,9 +3918,9 @@ journal.cli.setup.clean.confirm.label.windows.app.settings.temp = pengaturan sem
 
 journal.cli.setup.clean.confirm.label.windows.app.window = data jendela aplikasi journal
 
-journal.cli.setup.clean.confirm.label.windows.resume.entry = entri lanjutkan saat masuk
+journal.cli.setup.clean.confirm.label.windows.resume.entry = entri pelanjutan saat masuk
 
-journal.cli.setup.clean.confirm.label.windows.resume.script = skrip lanjutkan saat masuk
+journal.cli.setup.clean.confirm.label.windows.resume.script = skrip pelanjutan saat masuk
 
 journal.cli.setup.clean.confirm.label.windows.task = tugas terjadwal
 
