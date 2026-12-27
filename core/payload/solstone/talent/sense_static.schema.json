@@ -8,6 +8,7 @@
     "facets",
     "speculative_facet",
     "entities",
+    "places",
     "topics"
   ],
   "properties": {
@@ -140,6 +141,22 @@
               null
             ]
           }
+        }
+      }
+    },
+    "places": {
+      "type": "array",
+      "maxItems": 15,
+      "x-truncate": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "context", "level", "facet"],
+        "properties": {
+          "name": { "type": "string" },
+          "context": { "type": "string" },
+          "level": { "type": "string", "enum": ["high", "medium", "low"] },
+          "facet": { "type": ["string", "null"], "enum": ["__RUNTIME_FACETS__", null] }
         }
       }
     },

@@ -1691,6 +1691,8 @@ fn sense_entity_rows(
         .and_then(|sense| sense.get("entities").and_then(Value::as_array).cloned())
         .into_iter()
         .flatten()
+        // A city Sense heard is not a friend of the same name it heard.
+        .filter(|row| row.get("type").and_then(Value::as_str) != Some("Place"))
         .filter_map(|row| {
             let name = row.get("name").and_then(Value::as_str)?.trim().to_owned();
             let role = row.get("role").and_then(Value::as_str).unwrap_or_default();
@@ -4806,6 +4808,8 @@ mod tests {
                 false,
                 json!([
                     {"name":"Suda","role":"visible","source":"screen"},
+                    // A town of the same name was said. That says nothing of him.
+                    {"name":"Suda","type":"Place","role":"mentioned","source":"transcript"},
                     {"name":"Ada Lovelace","role":"mentioned","source":"voice"},
                     {"name":"Mara Quinn","role":"mentioned","source":"transcript"}
                 ]),

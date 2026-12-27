@@ -6,6 +6,7 @@
     "content_type",
     "activity_summary",
     "entities",
+    "places",
     "facets",
     "speculative_facet",
     "meeting_detected",
@@ -105,6 +106,21 @@
               "low"
             ]
           }
+        }
+      }
+    },
+    "places": {
+      "type": "array",
+      "maxItems": 15,
+      "x-truncate": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "context", "level"],
+        "properties": {
+          "name": { "type": "string" },
+          "context": { "type": "string" },
+          "level": { "type": "string", "enum": ["high", "medium", "low"] }
         }
       }
     },

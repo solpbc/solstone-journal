@@ -4,7 +4,7 @@ $segment_preamble
 
 # Segment Sense (Written, Document, Note & Static Image)
 
-Read this historical or static segment and return ONE JSON object covering `density`, `content_type`, `activity_summary`, `facets`, `speculative_facet`, `entities`, and `topics`.
+Read this historical or static segment and return ONE JSON object covering `density`, `content_type`, `activity_summary`, `facets`, `speculative_facet`, `entities`, `places`, and `topics`.
 
 ## Field Instructions
 
@@ -37,14 +37,18 @@ Classify into the owner's configured facets (`minItems: 1`). **List each facet s
 
 ### entities
 Extract named `Person`, `Company`, `Project`, and `Tool` entities grounded in the segment (`$preferred` is the journal owner; **NEVER list `$preferred` or `$name` as an entity**, including when a chat, email, or interface marks the owner's own messages with a self-label).
-- Only include named humans as people. Omit pets and other animals from entities even when they have human names. An age or physical description alone never names a person. Keep named children and people caring for animals.
-- Prefer full natural names; when a given name or surname matches a known entity in `$facets` above, use that entity; otherwise skip ambiguous bare first names. For `Person`, skip pronouns (in any language — first, second, or third person), family or relationship words without a proper name (such as a spouse, parent, child, sibling, friend, or doctor), and job titles, offices, or role words standing in for someone unless the segment gives their actual proper name. Skip URLs, file paths, branch names, and raw ticket IDs. AI assistants (ChatGPT, Claude, Gemini) are `Tool`, never `Person`.
+- A `Person` is any being with a name of its own. Four kinds count: a human being; a pet or other animal; a character in a story, show, film or game; an AI agent someone has given its own name and talks with as someone. An age or physical description alone never names anyone.
+- A `Company` is any organized group people form and name: a business, agency, school, charity, club, team, band or community.
+- Prefer full natural names; when a given name or surname matches a known entity in `$facets` above, use that entity; otherwise skip a human's bare first name when nothing shows who they are. A pet, a character or a named agent often has only one name: list it by that name. For `Person`, skip pronouns (in any language — first, second, or third person), family or relationship words without a proper name (such as a spouse, parent, child, sibling, friend, or doctor), and job titles, offices, or role words standing in for someone unless the segment gives their actual proper name. Skip URLs, file paths, branch names, and raw ticket IDs. An AI product called by its product name (ChatGPT, Claude, Gemini) is a `Tool`.
 - `role`: `"mentioned"` (default for written/static items; `"attendee"` is only for live calls).
 - `context`: 1 concrete phrase of what it did or how it was involved **in this segment** (not a generic bio).
 - `level`: `"high"` (central), `"medium"` (meaningfully involved), or `"low"` (peripheral/passing).
 - `facet` (**genuine involvement gate**):
   - Set `facet` to **the single active facet slug** (from `facets[]` above) **ONLY if this entity genuinely took part in what happened here or got directly worked on**, such as an active sender/recipient in a direct exchange with the owner, a collaborator or subject directly reviewed/worked on, a person/project/company directly depicted or diagrammed in an owner photo, or the core project/company/tool being worked on in the foreground.
   - Set `facet` to **`null`** for **all scenery and passive mentions**: passive `Cc:` bystanders on group emails, bulk/newsletter senders (`Substack`, `noreply`), authors/celebrities/companies merely referenced in a newsletter or article, unfocused browser tabs, bookmarks bars, Slack sidebar unread names, music players/OS menu-bar apps in screenshot chrome, or vendor sales desks in bare quotes/receipts.
+
+### places
+Go back over the content and extract ALL named places in it. Be thorough: extract every place you can identify, not just the most prominent ones, and include one you already listed in `entities` when the content is also about being there, going there, or where it is. A place is a restaurant, shop, venue, park, landmark, neighborhood, city, region or country with a name of its own, real or in a story. A website, an app, an online community, an event, a day, a time zone and an unnamed spot ("the office", "the mall") are not places. Each place needs `name`, `context`, `level` and `facet`, as for `entities`. Use an empty array when no place is named.
 
 ### topics
 Up to 10 specific search phrases someone would type later to find this moment again (projects, places, technical terms, events, amounts, problems, such as `"Shadow Canyon loop"`, `"IORING_REGISTER_BUFFERS"`, `"Whitehall warrant"`). Use the content's own words; do not list bare person names alone.

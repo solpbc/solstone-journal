@@ -352,7 +352,7 @@ mod tests {
         let reply = json!({"topics": topics}).to_string();
         let result = validate_schema_with_annotations(&reply, &schema);
         assert_eq!(result.validation["truncated"], json!(["/topics"]));
-        for key in ["entities", "topics"] {
+        for key in ["entities", "places", "topics"] {
             assert_eq!(
                 schema["properties"][key]["x-truncate"],
                 json!(true),

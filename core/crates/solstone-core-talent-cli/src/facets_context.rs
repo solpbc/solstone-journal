@@ -712,6 +712,7 @@ mod tests {
             "content_type": "idle",
             "activity_summary": "Held a quiet synthetic cleanroom interval.",
             "entities": [],
+            "places": [],
             "facets": [{"facet": "personal", "activity": "Quiet interval", "level": "low"}],
             "speculative_facet": null,
             "meeting_detected": false,

@@ -34,6 +34,11 @@
 //!    becomes `visible`, unless the input holds no screen at all, or a
 //!    transcript in it says the name by the same lenient check: a name both
 //!    said and shown stays `mentioned`. Attendees are left alone.
+//! 5. The model lists places apart and isn't asked where it found them, so
+//!    with a transcript a place's source comes from which input holds its name.
+//!    It was heard when every significant word of it was, a misspelled one
+//!    included. One lowercase word isn't a capitalized name: "tell us" doesn't
+//!    make the US on a screen something heard.
 //!
 //! After rule 0, nothing is dropped for being unheard; only its source and role change.
 
@@ -50,6 +55,60 @@ const MIN_WORD: usize = 3;
 const MIN_PART: usize = 4;
 const MIN_MISHEARD: usize = 5;
 const FILLER: [&str; 6] = ["the", "and", "for", "inc", "llc", "app"];
+/// US states, the regions a town is written with. DC is left out: Washington
+/// without it is the state.
+const STATES: [(&str, &str); 50] = [
+    ("AL", "Alabama"),
+    ("AK", "Alaska"),
+    ("AZ", "Arizona"),
+    ("AR", "Arkansas"),
+    ("CA", "California"),
+    ("CO", "Colorado"),
+    ("CT", "Connecticut"),
+    ("DE", "Delaware"),
+    ("FL", "Florida"),
+    ("GA", "Georgia"),
+    ("HI", "Hawaii"),
+    ("ID", "Idaho"),
+    ("IL", "Illinois"),
+    ("IN", "Indiana"),
+    ("IA", "Iowa"),
+    ("KS", "Kansas"),
+    ("KY", "Kentucky"),
+    ("LA", "Louisiana"),
+    ("ME", "Maine"),
+    ("MD", "Maryland"),
+    ("MA", "Massachusetts"),
+    ("MI", "Michigan"),
+    ("MN", "Minnesota"),
+    ("MS", "Mississippi"),
+    ("MO", "Missouri"),
+    ("MT", "Montana"),
+    ("NE", "Nebraska"),
+    ("NV", "Nevada"),
+    ("NH", "New Hampshire"),
+    ("NJ", "New Jersey"),
+    ("NM", "New Mexico"),
+    ("NY", "New York"),
+    ("NC", "North Carolina"),
+    ("ND", "North Dakota"),
+    ("OH", "Ohio"),
+    ("OK", "Oklahoma"),
+    ("OR", "Oregon"),
+    ("PA", "Pennsylvania"),
+    ("RI", "Rhode Island"),
+    ("SC", "South Carolina"),
+    ("SD", "South Dakota"),
+    ("TN", "Tennessee"),
+    ("TX", "Texas"),
+    ("UT", "Utah"),
+    ("VT", "Vermont"),
+    ("VA", "Virginia"),
+    ("WA", "Washington"),
+    ("WV", "West Virginia"),
+    ("WI", "Wisconsin"),
+    ("WY", "Wyoming"),
+];
 
 /// Publishing and reacting are observed actions. A facet description supplies
 /// neither the author of the article nor evidence that the owner read the post.
@@ -290,12 +349,14 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
         return None;
     }
     let mut output = serde_json::from_str::<Value>(response).ok()?;
-    let mut changed = ground_social_action(prepared, journal, &mut output);
     let is_static_sense = prepared
         .config
         .get("_sense_static")
         .and_then(Value::as_bool)
         == Some(true);
+    // First, so that a reaction, which names nothing, clears places too.
+    let mut changed = join_places(&mut output, is_static_sense);
+    changed |= ground_social_action(prepared, journal, &mut output);
     let visual_static = prepared.topic_input_kinds.as_ref().is_some_and(|kinds| {
         kinds.contains(&solstone_core_format::content::AdmittedCategory::Photos)
             || kinds.contains(&solstone_core_format::content::AdmittedCategory::Screenshots)
@@ -469,6 +530,21 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
+        if transcripts > 0
+            && !is_static_sense
+            && row.get("type").and_then(Value::as_str) == Some("Place")
+        {
+            let source = evidence
+                .get_or_insert_with(|| Evidence::read(prepared))
+                .as_ref()
+                .map_or("transcript", |evidence| evidence.place_source(&name));
+            row.insert("source".to_owned(), Value::String(source.to_owned()));
+            if source == "screen" {
+                row.insert("role".to_owned(), Value::String("visible".to_owned()));
+            }
+            changed = true;
+            continue;
+        }
         if transcripts == 0
             && percepts > 0
             && row.get("source").and_then(Value::as_str) == Some("speaker_label")
@@ -544,6 +620,155 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
     changed.then(|| output.to_string())
 }
 
+/// Move the places the model listed on their own into `entities`, so everything
+/// after this reads one list. The model lists them apart because asking for
+/// places among the entities made it leave other names out.
+///
+/// A name in both lists is the Place, unless it is also a Person: a person and
+/// a city can share a name in one segment, and both stay. A row that gives way
+/// leaves the facet and the level it would have been logged under.
+///
+/// A town is listed by its plain name, or "Salem" one day and "Salem, OR" the
+/// next would be two places. The state moves to the context. A town keeps its
+/// state beside one of the same name in another state, or beside a project or
+/// tool with the plain name.
+fn join_places(output: &mut Value, is_static_sense: bool) -> bool {
+    let Some(places) = output
+        .as_object_mut()
+        .and_then(|output| output.remove("places"))
+    else {
+        return false;
+    };
+    let Some(entities) = output.get_mut("entities").and_then(Value::as_array_mut) else {
+        return true;
+    };
+    let folded =
+        |row: &Value| crate::fold_name(row.get("name").and_then(Value::as_str).unwrap_or_default());
+    let is_type = |row: &Value, wanted: &str| {
+        row.get("type")
+            .and_then(Value::as_str)
+            .is_some_and(|kind| kind.eq_ignore_ascii_case(wanted))
+    };
+    let mut places = places.as_array().cloned().unwrap_or_default();
+    let towns = places
+        .iter()
+        .filter_map(|place| town_of(place.get("name")?.as_str()?))
+        .map(|(town, state)| (crate::fold_name(town), state))
+        .collect::<Vec<_>>();
+    let taken = entities
+        .iter()
+        .filter(|entity| is_type(entity, "project") || is_type(entity, "tool"))
+        .map(folded)
+        .collect::<BTreeSet<_>>();
+    for place in &mut places {
+        let whole = folded(place);
+        let Some(row) = place.as_object_mut() else {
+            continue;
+        };
+        let written = row
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let plain = town_of(&written).filter(|(town, state)| {
+            let town = crate::fold_name(town);
+            !taken.contains(&town)
+                && !towns
+                    .iter()
+                    .any(|(other, elsewhere)| *other == town && elsewhere != state)
+        });
+        if let Some((town, _)) = plain {
+            let context = row
+                .get("context")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            if !context.contains(&written) {
+                let context = format!("{written}: {context}");
+                row.insert("context".to_owned(), Value::String(context));
+            }
+            row.insert("name".to_owned(), Value::String(town.to_owned()));
+        }
+        let name = crate::fold_name(row.get("name").and_then(Value::as_str).unwrap_or_default());
+        if name.is_empty() {
+            continue;
+        }
+        let mut listed = None;
+        entities.retain(|entity| {
+            if is_type(entity, "person") || ![&name, &whole].contains(&&folded(entity)) {
+                return true;
+            }
+            if is_type(entity, "place") {
+                listed = Some(entity.clone());
+            } else {
+                take_facet_and_level(row, entity);
+            }
+            false
+        });
+        row.insert("type".to_owned(), Value::String("Place".to_owned()));
+        row.insert("role".to_owned(), Value::String("mentioned".to_owned()));
+        if !is_static_sense {
+            // As the model marks a name it heard. `Evidence::place_source`
+            // then says where the name really was.
+            row.insert("source".to_owned(), Value::String("transcript".to_owned()));
+        }
+        // The first row for a place stays, and keeps what this one adds.
+        if let Some(mut first) = listed {
+            let text = |row: &Value| row["context"].as_str().unwrap_or_default().to_owned();
+            let (known, more) = (text(&first), text(place));
+            if more.contains(&known) {
+                first["context"] = Value::String(more);
+            } else if !known.contains(&more) {
+                first["context"] = Value::String(format!("{known}; {more}"));
+            }
+            if let Some(first) = first.as_object_mut() {
+                take_facet_and_level(first, place);
+            }
+            entities.push(first);
+            continue;
+        }
+        entities.push(place.clone());
+    }
+    true
+}
+
+/// Fill a missing facet from `from`, and keep the higher level of the two.
+fn take_facet_and_level(row: &mut serde_json::Map<String, Value>, from: &Value) {
+    let has_facet = |facet: Option<&Value>| {
+        facet
+            .and_then(Value::as_str)
+            .is_some_and(|facet| !facet.trim().is_empty())
+    };
+    if !has_facet(row.get("facet")) && has_facet(from.get("facet")) {
+        row.insert("facet".to_owned(), from["facet"].clone());
+    }
+    if level_rank(from.get("level")) > level_rank(row.get("level")) {
+        row.insert("level".to_owned(), from["level"].clone());
+    }
+}
+
+/// The town and its state in a name like "Salem, OR". `None` for any other
+/// comma: "Union Station, Denver" is a station, not a town called Union Station.
+/// New York and Washington spelled out, and LA, may be the city, so none is cut.
+fn town_of(name: &str) -> Option<(&str, &'static str)> {
+    let (town, region) = name.split_once(',')?;
+    let (town, region) = (town.trim(), region.trim());
+    let (code, _) = STATES.iter().find(|(code, state)| {
+        region == *code && region != "LA"
+            || !matches!(*code, "NY" | "WA") && region.eq_ignore_ascii_case(state)
+    })?;
+    town.starts_with(char::is_uppercase)
+        .then_some((town, *code))
+}
+
+fn level_rank(level: Option<&Value>) -> u8 {
+    match level.and_then(Value::as_str) {
+        Some("high") => 3,
+        Some("medium") => 2,
+        Some("low") => 1,
+        _ => 0,
+    }
+}
+
 /// Deduplicate `facets[]` by facet slug preserving first-seen order and keeping
 /// the highest level (`high` > `medium` > `low`) when the model repeats a slug.
 fn dedup_facets_keep_highest(output: &mut Value) -> bool {
@@ -553,14 +778,6 @@ fn dedup_facets_keep_highest(output: &mut Value) -> bool {
     if facets.len() <= 1 {
         return false;
     }
-    let level_rank = |entry: &Value| -> u8 {
-        match entry.get("level").and_then(Value::as_str) {
-            Some("high") => 3,
-            Some("medium") => 2,
-            Some("low") => 1,
-            _ => 0,
-        }
-    };
     let mut kept: Vec<Value> = Vec::with_capacity(facets.len());
     let mut positions: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
     let mut changed = false;
@@ -573,7 +790,7 @@ fn dedup_facets_keep_highest(output: &mut Value) -> bool {
         {
             if let Some(&idx) = positions.get(slug) {
                 changed = true;
-                if level_rank(&entry) > level_rank(&kept[idx]) {
+                if level_rank(entry.get("level")) > level_rank(kept[idx].get("level")) {
                     kept[idx] = entry;
                 }
             } else {
@@ -620,6 +837,8 @@ fn seen_only(row: &serde_json::Map<String, Value>) -> bool {
 struct Evidence {
     heard: Heard,
     shown: String,
+    heard_written: Written,
+    shown_written: Written,
 }
 
 /// Text that was heard, and the lenient test of whether a name was said in it.
@@ -682,14 +901,7 @@ impl Heard {
     }
 
     fn close(&self, word: &str) -> bool {
-        let length = word.chars().count();
-        self.words.contains(word)
-            || self.words.iter().any(|heard| {
-                // Two lengths this far apart cannot score close enough.
-                let other = heard.chars().count();
-                2.0 * length.min(other) as f64 * 100.0 >= CLOSE_ENOUGH * (length + other) as f64
-                    && solstone_core_entity_matching::token_sort_ratio(word, heard) >= CLOSE_ENOUGH
-            })
+        self.words.contains(word) || self.words.iter().any(|heard| spelled_close(word, heard))
     }
 }
 
@@ -697,22 +909,30 @@ impl Heard {
 /// unmarked: beside a letter of a script written without spaces, or before the
 /// ending Korean puts on a name. "been" is not Ben.
 fn written_in(seen: &str, word: &str) -> bool {
+    seen == word || word.nfc().count() >= MIN_WORD && stands_in(seen, word)
+}
+
+/// [`written_in`] for a word of any length.
+fn stands_in(seen: &str, word: &str) -> bool {
     // Both are in their parts here: a Korean syllable counts as one letter, and
     // begins with one of these.
     let begins_syllable = |c: char| matches!(c, '\u{1100}'..='\u{115e}');
-    seen == word
-        || word.nfc().count() >= MIN_WORD
-            && seen.match_indices(word).any(|(at, found)| {
-                let before = seen[..at].chars().next_back();
-                let after = seen[at + found.len()..].chars().next();
-                before
-                    .is_none_or(|c| is_unspaced_letter(c) || found.starts_with(is_unspaced_letter))
-                    && after.is_none_or(|c| {
-                        is_unspaced_letter(c)
-                            || begins_syllable(c)
-                            || found.ends_with(is_unspaced_letter)
-                    })
+    seen.match_indices(word).any(|(at, found)| {
+        let before = seen[..at].chars().next_back();
+        let after = seen[at + found.len()..].chars().next();
+        before.is_none_or(|c| is_unspaced_letter(c) || found.starts_with(is_unspaced_letter))
+            && after.is_none_or(|c| {
+                is_unspaced_letter(c) || begins_syllable(c) || found.ends_with(is_unspaced_letter)
             })
+    })
+}
+
+/// Whether a heard word is spelled close enough to `word`.
+fn spelled_close(word: &str, heard: &str) -> bool {
+    // Two lengths this far apart cannot score close enough.
+    let (length, other) = (word.chars().count(), heard.chars().count());
+    2.0 * length.min(other) as f64 * 100.0 >= CLOSE_ENOUGH * (length + other) as f64
+        && solstone_core_entity_matching::token_sort_ratio(word, heard) >= CLOSE_ENOUGH
 }
 
 /// Rule 0's test of whether the input holds a name as written.
@@ -725,6 +945,8 @@ struct Written {
     joined: String,
     /// Words written in capitals, lowercased: where initials stand for a name.
     capitals: BTreeSet<String>,
+    /// Every word as [`cased_words`] gives it.
+    cased: BTreeSet<String>,
 }
 
 impl Written {
@@ -740,7 +962,53 @@ impl Written {
             pairs: all.windows(2).map(|pair| pair.concat()).collect(),
             joined: format!(" {} ", all.join(" ")),
             capitals,
+            cased: cased_words(text).into_iter().collect(),
         }
+    }
+
+    /// Whether every significant word of a place's name is here.
+    ///
+    /// Text that was `heard` gets leeway for a 5+ letter word speech
+    /// recognition misspelled. It also has to have the name's capitals, or hold
+    /// a name of several words in order: "ran" and "nice" are words, "union
+    /// station" is the station.
+    fn holds(&self, name: &str, heard: bool) -> bool {
+        let is_filler = |word: &str| FILLER.contains(&word.to_lowercase().as_str());
+        let all = cased_words(name);
+        let significant = all
+            .iter()
+            .filter(|word| word.chars().count() >= MIN_WORD && !is_filler(word))
+            .collect::<Vec<_>>();
+        if significant.len() > 1 {
+            let in_order = all
+                .iter()
+                .skip_while(|word| is_filler(word))
+                .map(|word| word.to_lowercase())
+                .collect::<Vec<_>>()
+                .join(" ");
+            if self.joined.contains(&format!(" {in_order} ")) {
+                return true;
+            }
+        }
+        let wanted = if significant.is_empty() {
+            all.iter().collect()
+        } else {
+            significant
+        };
+        !wanted.is_empty()
+            && wanted.into_iter().all(|word| {
+                let lower = word.to_lowercase();
+                self.cased.iter().any(|seen| {
+                    let lowered = word.starts_with(char::is_uppercase)
+                        && seen.starts_with(char::is_lowercase);
+                    let seen = seen.to_lowercase();
+                    !(heard && lowered)
+                        && (stands_in(&seen, &lower)
+                            || heard
+                                && lower.nfc().count() >= MIN_MISHEARD
+                                && spelled_close(&lower, &seen))
+                })
+            })
     }
 
     fn names(&self, name: &str) -> bool {
@@ -790,6 +1058,7 @@ impl Evidence {
         };
         let mut cuts = Vec::new();
         let mut shown = Vec::new();
+        let mut shown_text = String::new();
         for source in prepared.entry_sources.iter().flatten() {
             let glow_frame = source.file.ends_with(".gtext")
                 && source.records.first().is_some_and(|header| {
@@ -804,7 +1073,11 @@ impl Evidence {
             let range = source.rendered_range.start.saturating_add(shift)
                 ..source.rendered_range.end.saturating_add(shift);
             if input.get(range.clone()).is_some() {
-                shown.extend(source.chunks.iter().flat_map(|(chunk, _)| words(chunk)));
+                for (chunk, _) in &source.chunks {
+                    shown.extend(words(chunk));
+                    shown_text.push_str(chunk);
+                    shown_text.push('\n');
+                }
                 cuts.push(range);
             }
         }
@@ -822,6 +1095,8 @@ impl Evidence {
         Some(Self {
             heard: Heard::new(&rest),
             shown: shown.concat(),
+            heard_written: Written::new(&rest),
+            shown_written: Written::new(&shown_text),
         })
     }
 
@@ -833,12 +1108,46 @@ impl Evidence {
         let name = words(name).concat();
         !name.is_empty() && self.shown.contains(&name)
     }
+
+    /// Whether a place was heard or only shown. An input that holds every
+    /// significant word of the name decides, then one that holds a part of it,
+    /// heard first: "new" said aloud doesn't make the New York on a screen
+    /// something heard.
+    fn place_source(&self, name: &str) -> &'static str {
+        let (heard, shown) = (&self.heard_written, &self.shown_written);
+        if heard.holds(name, true) {
+            "transcript"
+        } else if shown.holds(name, false) || (!heard.names(name) && shown.names(name)) {
+            "screen"
+        } else {
+            "transcript"
+        }
+    }
 }
 
 /// Text with accents folded, case kept.
 fn folded(text: &str) -> String {
     text.nfkd()
         .filter(|c| !unicode_normalization::char::is_combining_mark(*c))
+        .collect()
+}
+
+/// Words with accents folded and case kept. "U.S." is the one word "US".
+fn cased_words(text: &str) -> Vec<String> {
+    folded(text)
+        .split(|c: char| !c.is_alphanumeric() && c != '.')
+        .flat_map(|run| {
+            let parts = run.split('.').filter(|part| !part.is_empty());
+            let initials = parts
+                .clone()
+                .all(|part| part.starts_with(char::is_uppercase) && part.chars().nth(1).is_none());
+            if initials {
+                vec![parts.collect::<String>()]
+            } else {
+                parts.map(str::to_owned).collect()
+            }
+        })
+        .filter(|word| !word.is_empty())
         .collect()
 }
 
@@ -948,6 +1257,383 @@ mod tests {
         rows.iter()
             .map(|(a, b)| ((*a).into(), (*b).into()))
             .collect()
+    }
+
+    #[test]
+    fn places_listed_apart_join_the_entities() {
+        let journal = journal();
+        let mut prepared = sense(
+            1,
+            0,
+            vec![source(
+                "audio.jsonl",
+                &["Austin moved to Austin. We ate at Copper Lantern and Copper Lantern hired Mae."],
+            )],
+        );
+        let place = |name: &str| json!({"name":name,"context":"came up","level":"low"});
+        let rows = |output: &Value| -> Vec<(String, String)> {
+            output["entities"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|row| {
+                    let text = |key: &str| row[key].as_str().unwrap().to_owned();
+                    assert_ne!(row["role"], "attendee");
+                    (text("name"), text("type"))
+                })
+                .collect()
+        };
+        let response = json!({"density":"active","meeting_detected":true,
+            "entities":[entity("Austin","Person","voice"),entity("Copper Lantern","Company","voice")],
+            "places":[place("Austin"),place("copper  lantern"),place("Copper Lantern"),place("Lisbon"),place(" ")]});
+        let output: Value = serde_json::from_str(
+            &ground(&prepared, journal.path(), &response.to_string()).unwrap(),
+        )
+        .unwrap();
+        // A person and a city share a name and both stay. A company that is
+        // also a place is the place, once. Lisbon is nowhere in the segment.
+        assert_eq!(
+            rows(&output),
+            pairs(&[
+                ("Austin", "Person"),
+                ("Austin", "Place"),
+                ("copper  lantern", "Place"),
+            ])
+        );
+        assert_eq!(
+            output.get("places"),
+            None,
+            "nothing after this reads a second list"
+        );
+
+        // A static segment's rows carry no source from the model; a place gets
+        // the same one as the rest.
+        prepared
+            .config
+            .insert("_sense_static".to_owned(), Value::Bool(true));
+        let response = json!({"entities":[],"places":[place("Austin")]}).to_string();
+        let output: Value =
+            serde_json::from_str(&ground(&prepared, journal.path(), &response).unwrap()).unwrap();
+        assert_eq!(rows(&output), pairs(&[("Austin", "Place")]));
+        assert_eq!(output["entities"][0]["source"], "transcript");
+    }
+
+    /// Each place's name, type and context after `entities` and `places` join.
+    fn joined(entities: Value, places: &[(&str, &str)]) -> Vec<(String, String, String)> {
+        let places = places
+            .iter()
+            .map(|(name, context)| json!({"name":name,"context":context,"level":"low"}))
+            .collect::<Vec<_>>();
+        let mut output = json!({"entities":entities,"places":places});
+        assert!(join_places(&mut output, false));
+        let text = |row: &Value, key: &str| row[key].as_str().unwrap().to_owned();
+        output["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| (text(row, "name"), text(row, "type"), text(row, "context")))
+            .collect()
+    }
+
+    fn place_rows(rows: &[(&str, &str)]) -> Vec<(String, String, String)> {
+        rows.iter()
+            .map(|(name, context)| {
+                (
+                    (*name).to_owned(),
+                    "Place".to_owned(),
+                    (*context).to_owned(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_town_is_listed_by_its_plain_name() {
+        let salem = entity("Salem, OR", "Company", "voice");
+        assert_eq!(
+            joined(
+                json!([salem]),
+                &[
+                    ("Salem, OR", "drove there"),
+                    ("Salem", "drove there"),
+                    ("Bend, OR", "a weekend"),
+                    ("Bend, Oregon", "a trip to Bend, Oregon"),
+                    ("Dayton, OH", "one"),
+                    ("Dayton, WA", "the other"),
+                    ("New York, NY", "a talk"),
+                    ("Albany, new york", "a drive"),
+                ]
+            ),
+            place_rows(&[
+                ("Salem", "Salem, OR: drove there"),
+                ("Bend", "Bend, OR: a weekend; a trip to Bend, Oregon"),
+                ("Dayton, OH", "one"),
+                ("Dayton, WA", "the other"),
+                ("New York", "New York, NY: a talk"),
+                ("Albany, new york", "a drive"),
+            ])
+        );
+        // What each row knew is kept either way.
+        for (places, context) in [
+            (
+                [("Paris", "flights for May"), ("Paris, Texas", "a film")],
+                "flights for May; Paris, Texas: a film",
+            ),
+            (
+                [("Paris, Texas", "a film"), ("Paris", "flights for May")],
+                "Paris, Texas: a film; flights for May",
+            ),
+        ] {
+            assert_eq!(
+                joined(json!([]), &places),
+                place_rows(&[("Paris", context)])
+            );
+        }
+    }
+
+    #[test]
+    fn a_comma_before_anything_but_a_state_is_the_names_own() {
+        for name in [
+            "University of California, Berkeley",
+            "Union Station, Denver",
+            "Main Street, Dayton",
+            "Hilton, Paris",
+            "Hilton, New York",
+            "Venice, LA",
+            "Union Station, Washington",
+            "Washington, DC",
+            "Washington, D.C.",
+            "4 Elm St, Dayton, OH",
+            "Bolt, Nut & Sons",
+            "東京, OR",
+        ] {
+            let company = entity(name, "Company", "voice");
+            assert_eq!(
+                joined(json!([company]), &[(name, "came up")]),
+                place_rows(&[(name, "came up")])
+            );
+        }
+    }
+
+    #[test]
+    fn a_town_keeps_its_state_beside_a_tool_with_the_plain_name() {
+        let (town, plain) = (("Aurora, CO", "drove there"), ("Aurora", "came up"));
+        for kind in ["Tool", "Project"] {
+            let mut row = entity("Aurora", kind, "voice");
+            row["context"] = json!("a database");
+            assert_eq!(
+                joined(json!([row]), &[town]),
+                [
+                    ("Aurora".into(), kind.into(), "a database".into()),
+                    ("Aurora, CO".into(), "Place".into(), "drove there".into()),
+                ]
+            );
+            // A place with the plain name takes the row, in either order.
+            assert_eq!(
+                joined(json!([row]), &[town, plain]),
+                place_rows(&[town, plain])
+            );
+            assert_eq!(
+                joined(json!([row]), &[plain, town]),
+                place_rows(&[plain, town])
+            );
+        }
+    }
+
+    #[test]
+    fn a_place_listed_twice_keeps_the_facet_and_the_higher_level() {
+        for (first, second) in [("Denver", "Denver, CO"), ("Denver, CO", "Denver")] {
+            let mut output = json!({"entities":[],"places":[
+                {"name":first,"context":"one","level":"low","facet":null},
+                {"name":second,"context":"two","level":"high","facet":"work"},
+            ]});
+            assert!(join_places(&mut output, true));
+            let rows = output["entities"].as_array().unwrap();
+            assert_eq!(rows.len(), 1, "{first}");
+            assert_eq!(
+                (&rows[0]["name"], &rows[0]["facet"], &rows[0]["level"]),
+                (&json!("Denver"), &json!("work"), &json!("high")),
+                "{first}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_place_keeps_the_facet_and_level_of_the_row_it_replaces() {
+        let journal = journal();
+        let prepared = sense(
+            1,
+            0,
+            vec![source(
+                "audio.jsonl",
+                &["We ate at Copper Lantern in Lisbon."],
+            )],
+        );
+        let row = |name: &str, facet: Value, level: &str| {
+            json!({"type":"Company","name":name,"role":"mentioned","source":"voice",
+                "context":"came up","facet":facet,"level":level})
+        };
+        let response = json!({
+            "entities":[row("Copper Lantern", json!("work"), "high"), row("Lisbon", json!("work"), "low")],
+            "places":[
+                {"name":"Copper Lantern","context":"ate there","facet":null,"level":"low"},
+                {"name":"Lisbon","context":"on a trip","facet":"personal","level":"medium"},
+            ],
+        });
+        let output: Value = serde_json::from_str(
+            &ground(&prepared, journal.path(), &response.to_string()).unwrap(),
+        )
+        .unwrap();
+        let kept = output["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| json!([row["name"], row["type"], row["facet"], row["level"]]))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            kept,
+            [
+                json!(["Copper Lantern", "Place", "work", "high"]),
+                json!(["Lisbon", "Place", "personal", "medium"]),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_place_only_on_screen_is_visible() {
+        let journal = journal();
+        let place = json!({"name":"Copper Lantern","context":"on a map","level":"low"});
+        for transcripts in [0, 1] {
+            let mut sources = vec![source(
+                "display_1_screen.jsonl",
+                &["Copper Lantern, open now"],
+            )];
+            if transcripts == 1 {
+                sources.push(source("audio.jsonl", &["What a day it has been."]));
+            }
+            let prepared = sense(transcripts, 1, sources);
+            let response = json!({"entities":[],"places":[place]}).to_string();
+            let output: Value =
+                serde_json::from_str(&ground(&prepared, journal.path(), &response).unwrap())
+                    .unwrap();
+            let row = &output["entities"][0];
+            assert_eq!(
+                (&row["role"], &row["source"]),
+                (&json!("visible"), &json!("screen")),
+                "{transcripts}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_place_is_heard_only_when_what_was_heard_holds_its_name() {
+        let journal = journal();
+        for (shown, said, name, from, role) in [
+            (
+                "Weather in Denver, CO",
+                "What a day.",
+                "Denver, Colorado",
+                "screen",
+                "visible",
+            ),
+            (
+                "New York, 4 days",
+                "Buy a new chair.",
+                "New York",
+                "screen",
+                "visible",
+            ),
+            (
+                "New York, 4 days",
+                "I miss New York.",
+                "New York",
+                "transcript",
+                "mentioned",
+            ),
+            (
+                "A blank page",
+                "Off to Reykjavick soon.",
+                "Reykjavik",
+                "transcript",
+                "mentioned",
+            ),
+            (
+                "Reykjavik hotels",
+                "Off to Reykjavick soon.",
+                "Reykjavik",
+                "transcript",
+                "mentioned",
+            ),
+            (
+                "東京 地図",
+                "明日東京に行きます",
+                "東京",
+                "transcript",
+                "mentioned",
+            ),
+            ("東京の天気", "今日は寒い", "東京", "screen", "visible"),
+            (
+                "서울 날씨",
+                "내일 서울에 가요",
+                "서울",
+                "transcript",
+                "mentioned",
+            ),
+            ("US markets", "Tell us about it.", "US", "screen", "visible"),
+            ("Iran", "I ran the tests.", "Iran", "screen", "visible"),
+            ("Paris", "Order the parts.", "Paris", "screen", "visible"),
+            ("부산 날씨", "우산 챙겨", "부산", "screen", "visible"),
+            (
+                "Copper Lantern, open now",
+                "let's eat at the copper lantern",
+                "The Copper Lantern",
+                "transcript",
+                "mentioned",
+            ),
+            (
+                "U.S. markets rally",
+                "What a day.",
+                "US",
+                "screen",
+                "visible",
+            ),
+            ("UK weather", "What a day.", "U.K.", "screen", "visible"),
+            (
+                "US markets rally",
+                "The U.S. is big.",
+                "US",
+                "transcript",
+                "mentioned",
+            ),
+            (
+                "new york hotels",
+                "Buy a new chair.",
+                "New York",
+                "screen",
+                "visible",
+            ),
+        ] {
+            let prepared = sense(
+                1,
+                1,
+                vec![
+                    source("display_1_screen.jsonl", &[shown]),
+                    source("audio.jsonl", &[said]),
+                ],
+            );
+            let response = json!({"entities":[],
+                "places":[{"name":name,"context":"came up","level":"low"}]});
+            let output: Value = serde_json::from_str(
+                &ground(&prepared, journal.path(), &response.to_string()).unwrap(),
+            )
+            .unwrap();
+            let row = &output["entities"][0];
+            assert_eq!(
+                (&row["source"], &row["role"]),
+                (&json!(from), &json!(role)),
+                "{name} shown as {shown:?}, said as {said:?}"
+            );
+        }
     }
 
     #[test]
@@ -1898,6 +2584,7 @@ mod tests {
             "activity_summary":"Read a report from an unrelated firm.",
             "facets":[{"facet":"work","activity":"Attended an unrelated meeting.","level":"high"}],
             "meeting_detected":true, "speakers":["Sam"], "entities":[], "topics":["dashboard"],
+            "places":[{"name":"publisher.example","context":"named in the post","level":"low"}],
         });
         let cases = [
             (
@@ -1925,6 +2612,10 @@ mod tests {
             assert_eq!(out["meeting_detected"], false);
             assert_eq!(out["speakers"], json!([]));
             assert_eq!(out["topics"], json!([]));
+            assert_eq!(out.get("places"), None);
+            if kind == "like" {
+                assert_eq!(out["entities"], json!([]), "a reaction names nothing");
+            }
         }
     }
 

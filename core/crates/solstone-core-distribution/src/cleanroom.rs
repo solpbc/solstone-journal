@@ -295,7 +295,7 @@ fn generation_completion(prompt: &str) -> Result<(&'static str, &'static str), &
     {
         return Ok((
             "sense",
-            r#"{"density":"active","content_type":"planning","activity_summary":"Held a synthetic cleanroom interval.","entities":[],"facets":[{"facet":"personal","activity":"Cleanroom interval","level":"low"}],"speculative_facet":null,"meeting_detected":false,"speakers":[],"recommend":{"screen_record":false,"speaker_attribution":false},"topics":[],"quotes":[]}"#,
+            r#"{"density":"active","content_type":"planning","activity_summary":"Held a synthetic cleanroom interval.","entities":[],"places":[],"facets":[{"facet":"personal","activity":"Cleanroom interval","level":"low"}],"speculative_facet":null,"meeting_detected":false,"speakers":[],"recommend":{"screen_record":false,"speaker_attribution":false},"topics":[],"quotes":[]}"#,
         ));
     }
     if prompt.contains("You are generating the morning briefing")

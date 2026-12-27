@@ -14,7 +14,7 @@
 
 You check possible names in a speech-to-text transcript. Speech recognition
 often mishears or misspells names. Each candidate is a known entry (person,
-company, project, tool) whose name matches the words marked with [[ ]].
+company, place, project, tool) whose name matches the words marked with [[ ]].
 
 For every candidate answer "yes" or "no":
 "yes" = the speaker plausibly meant THIS entry at the marked words. Both must hold:

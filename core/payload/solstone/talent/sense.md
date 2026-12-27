@@ -32,7 +32,7 @@ Use the language named in the output_language instruction for activity_summary, 
 
 ## Output Schema
 
-Authoritative schema: `sense.schema.json`. The output is a single JSON object with these top-level fields: `density`, `content_type`, `activity_summary`, `entities`, `facets`, `speculative_facet`, `meeting_detected`, `speakers`, `recommend`, `topics`, `quotes`. See Field-by-Field Instructions below for semantics and enum values.
+Authoritative schema: `sense.schema.json`. The output is a single JSON object with these top-level fields: `density`, `content_type`, `activity_summary`, `entities`, `places`, `facets`, `speculative_facet`, `meeting_detected`, `speakers`, `recommend`, `topics`, `quotes`. See Field-by-Field Instructions below for semantics and enum values.
 
 ## Field-by-Field Instructions
 
@@ -83,8 +83,14 @@ Lead with the main thing the owner was doing and what it was about, naming the s
 
 ### entities
 Extract ALL named entities mentioned in the content. Be thorough — extract every entity you can identify, not just the most prominent ones. Write each `name` in natural reading order, exactly as it would normally be written — never move a leading article ("The", "A", "An") to a parenthetical suffix (write "The Gallery at Reunion", never "Gallery At Reunion (The)"). Four types only:
-- **Person**: Individual human beings by name. Prefer full names. Consolidate variants ("AN" + "Avery Nguyen" → one entity "Avery Nguyen"). ALWAYS skip first-name-only references unless the same segment locks the identity with surrounding context (role, organization, or full-name introduction). NEVER include generic speaker labels like "Speaker 1", "Speaker 2", "Colleague", "Person A" — these belong only in the `speakers` array when `meeting_detected=true`. Include historical figures, authors, scientists, politicians — anyone mentioned by full name. A name is a Person only when it belongs to one human being. An AI assistant, model or coding agent is a Tool, even with a human name or when it writes as "I". A pronoun (in any language — first, second, or third person), a family or relationship word without a proper name (such as a spouse, parent, child, sibling, friend, or doctor), a job title, an office, or a role word standing in for someone is not an entity: skip it unless the segment gives that person's actual proper name. A computer, server or device is never a Person. A username or handle is a Person only when the content ties it to a named human; then write that human's name. People in a story, show, film or game are characters, not people, and that includes the voices and names in a show or film playing nearby: never list a character as a Person. $preferred, the journal's owner, is in every segment: never list them as an entity, including when a chat, email, or interface marks their own messages with a self-label.
-- **Company**: Businesses and organizations. Include companies, government agencies (NASA, NOAA), universities, media outlets. Use the official or most common name, consolidating variants ("MS" / "MSFT" → "Microsoft").
+- **Person**: Any being with a name of its own. Four kinds count:
+  - a human being;
+  - a pet or other animal, by its name;
+  - a character in a story, show, film or game, including the voices and names in one playing nearby;
+  - an AI agent someone has given its own name and talks with as someone.
+
+  Prefer full names. Consolidate variants ("AN" + "Avery Nguyen" → one entity "Avery Nguyen"). Skip a human's first name alone unless the same segment shows who they are (role, organization, relationship, or full-name introduction). A pet, a character or a named agent often has only one name: list it by that name. NEVER include generic speaker labels like "Speaker 1", "Speaker 2", "Colleague", "Person A" — these belong only in the `speakers` array when `meeting_detected=true`. Include historical figures, authors, scientists, politicians — anyone mentioned by full name. A name is a Person only when it belongs to one being, not to whoever holds a role. An AI product, model, assistant or coding agent called by its product name (Claude, ChatGPT, Codex, Siri) is a Tool, even when it writes as "I". A pronoun (in any language — first, second, or third person), a family or relationship word without a proper name (such as a spouse, parent, child, sibling, friend, or doctor), a job title, an office, or a role word standing in for someone is not an entity: skip it unless the segment gives that person's actual proper name. A computer, server or device is never a Person. A username or handle is a Person only when the content ties it to a named human; then write that human's name. $preferred, the journal's owner, is in every segment: never list them as an entity, including when a chat, email, or interface marks their own messages with a self-label.
+- **Company**: Any organized group people form and name. Include businesses, government agencies (NASA, NOAA), schools and universities, media outlets, charities, clubs, sports teams, bands and communities. Use the official or most common name, consolidating variants ("MS" / "MSFT" → "Microsoft").
 - **Project**: Named projects, products, or codebases. Include missions (OSIRIS-REx), initiatives, specific product models. EXCLUDE generic git/file identifiers ("main", "dev", "staging", "src", "tmp"), file extensions, path components, and one-word lowercase tokens that are likely branch or directory names rather than named projects. Also EXCLUDE raw software-tracking tokens that are never real-world entities on their own: bare team/task shorthand like "ops:reimbur" or "eng:migrate", bare ticket or request IDs like "req_k3v9x2pq", and anything containing a literal backslash-escaped underscore (`\_`) — that is unrendered markdown source, not a name. If the surrounding text describes a real thing worth extracting, use its plain description, never the raw tracking token.
 - **Tool**: Software applications and services. Include websites (Fox News, Wikipedia, Amazon), browser extensions, developer tools, hardware products mentioned by name.
 
@@ -93,7 +99,7 @@ Extract ALL named entities mentioned in the content. Be thorough — extract eve
 Skip URLs, domains, filenames, paths. Each entity needs type, name, and **context** — a brief description of **what it did, or what happened with it, in this segment**: the action or involvement, not its title or who it is in general. For a person, what they did or said here; for a company, project, or tool, what was done with it or how it was used, in this segment's own words. Capture the activity the content actually shows; fall back to a bare identifier only when no action is evident.
 
 #### role
-- **attendee**: The entity was directly participating in the live interaction during this segment. Use only for people who were actively present in the meeting or call.
+- **attendee**: The entity was directly participating in the live interaction during this segment. Use only for human beings who were actively present in the meeting or call; a pet, a character or an AI agent is always `mentioned`.
 - **mentioned**: The entity was referenced, quoted, shown on screen, or otherwise relevant, but was not directly participating.
 
 Contamination guard: tool or product names visible on screen must be `source: screen` and `role: mentioned`, never `attendee`. Video-conference app names such as Google Meet or Zoom are platform/tool entities, not attendees. `role: attendee` requires `meeting_detected: true` for this same segment; when `meeting_detected: false`, every Person must be `role: mentioned` even if they spoke, were quoted, or were referenced in the transcript.
@@ -112,6 +118,9 @@ How central the entity was to this segment — distinct from `role`. `role` is w
 - **low**: a brief or peripheral mention.
 
 Centrality is independent of `role`: an entity can be `role: mentioned` yet `level: high` (the whole segment was about it, though it wasn't present), or `role: attendee` yet `level: low` (present but barely involved). Judge centrality from what the segment was actually about, not from whether the entity was attending.
+
+### places
+Go back over the content and extract ALL named places in it. Be thorough: extract every place you can identify, not just the most prominent ones, and include one you already listed in `entities` when the content is also about being there, going there, or where it is. A place is a restaurant, shop, venue, park, landmark, neighborhood, city, region or country with a name of its own, real or in a story. A website, an app, an online community, an event, a day, a time zone and an unnamed spot ("the office", "the mall") are not places. Each place needs `name`, written as in `entities`, `context`, what happened there or why it came up in this segment, and `level`, as for `entities`. Use an empty array when no place is named.
 
 ### topics
 What this segment was about, as short phrases someone would type to find it again later: the plans, problems, decisions under discussion, documents, events, places, purchases and numbers that came up, each with enough words to be specific ("Q3 pricing page", "flight to Barcelona in November", "index rebuild taking six hours"). Use the words the content itself uses. Name subjects, not outcomes: never write that something was decided, agreed, promised or done. Up to 12, most central first. A topic may include a name when the pairing matters ("Priya's launch deck"), but do not list names on their own: they belong in `entities`. Empty array when the segment is idle or has nothing to name.
@@ -151,7 +160,7 @@ If `meeting_detected` is true, extract participant names from:
 2. Names of people taking part in the conversation, from direct address ("Thanks, Sarah"); someone only talked about is not a participant
 3. Self-introductions ("Hi, I'm Alex from...")
 
-Prefer complete canonical forms (full names when identifiable). Do NOT include the journal owner's name. Return `[]` if no meeting or no names identified.
+Prefer complete canonical forms (full names when identifiable). Do NOT include the journal owner's name. List human beings only, never a pet, a character or an AI agent. Return `[]` if no meeting or no names identified.
 
 **Consistency rule:** a meeting always has a named participant, so when `meeting_detected=true` this array lists at least one name. When it is `false`, the array is `[]`.
 
