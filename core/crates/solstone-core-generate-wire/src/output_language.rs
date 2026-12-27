@@ -8,14 +8,12 @@ use std::borrow::Cow;
 use serde_json::{Map, Value};
 use solstone_core_generate::{ContentPart, GenerateRequest, HEALTH_BRAIN_GENERATE_CONTEXT};
 
-/// Verbatim-only screen-describe categories whose prompts extract visible text
-/// without owner-facing prose synthesis. `observe.describe.meeting` is excluded
-/// from this list because its `screen_share.description` is generated prose.
+/// Categories that only transcribe visible text. Gaming scenes and meeting
+/// screen-share descriptions also need the journal's prose language.
 const VERBATIM_DESCRIBE_CATEGORIES: &[&str] = &[
     "browsing",
     "calendar",
     "code",
-    "gaming",
     "media",
     "messaging",
     "productivity",
@@ -438,7 +436,6 @@ mod tests {
             "observe.describe.browsing",
             "observe.describe.calendar",
             "observe.describe.code",
-            "observe.describe.gaming",
             "observe.describe.media",
             "observe.describe.messaging",
             "observe.describe.productivity",
@@ -454,6 +451,7 @@ mod tests {
         }
 
         for included in [
+            "observe.describe.gaming",
             "observe.describe.meeting",
             "observe.describe.frame",
             "observe.depict",
@@ -641,11 +639,8 @@ mod tests {
         names.sort_unstable();
         for name in &names {
             let ctx = format!("observe.describe.{name}");
-            if *name == "meeting" {
-                assert!(
-                    is_prose_context(&ctx),
-                    "meeting carries screen_share.description prose"
-                );
+            if matches!(*name, "gaming" | "meeting") {
+                assert!(is_prose_context(&ctx), "{ctx} includes generated prose");
             } else {
                 assert!(
                     VERBATIM_DESCRIBE_CATEGORIES.contains(name),

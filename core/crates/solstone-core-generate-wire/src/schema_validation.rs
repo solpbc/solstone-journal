@@ -85,7 +85,8 @@ fn validation_error_entry(error: ValidationError<'_>) -> Value {
         .filter(|segment| !segment.is_empty())
         .map(unescape_json_pointer_segment)
         .unwrap_or_else(|| "schema_validation".to_owned());
-    error_entry(&path, &constraint, error.to_string())
+    // Validation messages reach both diagnostics and stored errors.
+    error_entry(&path, &constraint, error.masked().to_string())
 }
 
 fn error_entry(path: &str, constraint: &str, message: String) -> Value {

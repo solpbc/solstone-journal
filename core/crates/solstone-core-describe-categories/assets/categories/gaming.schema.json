@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "game_type",
+    "view",
+    "multiplayer",
+    "score",
+    "lives",
+    "health",
+    "progress",
+    "scene",
+    "chat_transcript"
+  ],
+  "properties": {
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "game_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "puzzle",
+        "board",
+        "cards",
+        "racing",
+        "sports",
+        "platformer",
+        "shooter",
+        "strategy",
+        "rpg",
+        "simulation",
+        null
+      ]
+    },
+    "view": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "menu",
+        "lobby",
+        "play",
+        "paused",
+        "results",
+        null
+      ]
+    },
+    "multiplayer": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "score": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "lives": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 16
+    },
+    "health": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "progress": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "scene": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "chat_transcript": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 4000
+    }
+  }
+}
