@@ -2118,6 +2118,8 @@ const SETUP_RECOVERY_COPY: &[(&str, &str)] = &[
     ("check", "journal.setup.recovery.check"),
     ("back", "journal.setup.restore.back"),
     ("details", "journal.setup.recovery.details"),
+    ("no_answer", "journal.setup.request.unanswered"),
+    ("request_failed", "journal.setup.request.failed"),
     ("result_unread", "journal.setup.recovery.result.unread"),
     ("stop_unread", "journal.setup.recovery.stop.unread"),
 ];

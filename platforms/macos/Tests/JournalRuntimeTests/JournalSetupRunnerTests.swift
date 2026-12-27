@@ -293,11 +293,11 @@ struct JournalSetupRunnerTests {
     @Test func stepFailureFailsWithStepError() async throws {
         try await expectSetupError(
             response: .success(stdout: Data("""
-            {"event":"step.failed","step":"doctor","error":{"code":"port_in_use_non_interactive","message":"port failed","details":"","exit_code":2}}
+            {"event":"step.failed","step":"doctor","error":{"code":"port_in_use_non_interactive","message":"port failed","details":"port busy","exit_code":2}}
             {"event":"setup.completed","status":"ok"}
 
             """.utf8)),
-            expected: .setupFailed(errorCode: "port_in_use_non_interactive", message: "port failed")
+            expected: .setupFailed(errorCode: "port_in_use_non_interactive", message: "port failed", details: "port busy")
         )
     }
 

@@ -330,6 +330,10 @@ m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e63686f6
 
 m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e73657474696e67732e6368616e6765642e6f70656e2e7468696e6b696e672e746f2e63686f6f73652e776861742e746f2e757365 = Einstellungen fürs Denken geändert. öffne Denken und wähle, was du nutzen willst
 
+m6a6f75726e616c2e73657475702e726571756573742e6661696c6564 = couldn't finish that step. try again.
+
+m6a6f75726e616c2e73657475702e726571756573742e756e616e737765726564 = no answer
+
 m6a6f75726e616c2e73657475702e726573746f72652e6170706c69636174696f6e2e6b65792e6964 = Anwendungsschlüssel-ID
 
 m6a6f75726e616c2e73657475702e726573746f72652e6261636b = stattdessen neues Journal starten
@@ -402,7 +406,7 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = Downlo
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = die { "solstone" }-App nimmt entgegen, was du mit ihr teilst, und alles davon geht in dein Journal.
 
-m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten alle deine Aufnahmen dort. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so your recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = willkommen bei { "solstone" }.
 
@@ -3033,7 +3037,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7072657061726174696f6e2e756e617661696c61626c65 = die Vorbereitung lässt sich gerade nicht bestätigen. prüfe erneut, bevor du eine weitere startest.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = bereite verschlüsselte Kopien zur Prüfung vor. wähle auf der Seite Originale, welche Originale du entfernst.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = prepare encrypted copies for review. choose which originals to remove in the originals view.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = der Grund ist hier nicht verfügbar.
 
@@ -20268,7 +20272,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c73676f6f6e652e6974732e6f726967696e616c2e6d656469612e696e2e7468652e7472617368 = seine Originalmedien im Papierkorb werden mit ihm endgültig gelöscht.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = Wiederherstellen setzt es wieder in sein Segment. bleibt es laut Aufbewahrungseinstellungen markiert, steht es nach dem Listen-Neuaufbau wieder auf der Seite Originale.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = recovering puts it back in its segment. if your retention settings still mark it, it's back in the originals view the next time its list rebuilds.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c737365676d656e74676f6e652e6974732e7365676d656e742e69732e6e6f2e6c6f6e6765722e696e = sein Segment ist nicht mehr in deinem Journal, also kann das nicht wiederhergestellt werden.
 
@@ -23760,13 +23764,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e72657
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e73756d6d6172792e6164646564 = { $i18nCategory ->
-    [one] { $added } Element hinzugefügt. { $i18nCategory-total_quantity ->
-        [one] { $total } Original ist auf der Seite Originale bereit zum Prüfen.
-       *[other] { $total } Originale sind auf der Seite Originale bereit zum Prüfen.
+    [one] added { $added } item. { $i18nCategory-total_quantity ->
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
     }
-   *[other] { $added } Elemente hinzugefügt. { $i18nCategory-total_quantity ->
-        [one] { $total } Original ist auf der Seite Originale bereit zum Prüfen.
-       *[other] { $total } Originale sind auf der Seite Originale bereit zum Prüfen.
+   *[other] added { $added } items. { $i18nCategory-total_quantity ->
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
     }
 }
 
@@ -24389,7 +24393,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62726965662e6465736372697074696f6e2e6f662e796f757273656c662e757365642e696e = kurze Beschreibung von dir, verwendet in Zusammenfassungen und Notizen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = listet Originalmedien auf, die nach deinen Aufbewahrungseinstellungen zum Entfernen bereit sind. entfernt wird erst etwas, wenn du es auf der Seite für Originale freigibst.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it in the originals view.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c64696e672e7468652e6c697374 = Originale zur Prüfung werden aufgelistet…
 

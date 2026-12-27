@@ -1,0 +1,16 @@
+{
+  "description": "Closed disclosure of the setup error.",
+  "context": "First-run setup error, shown above a try again button.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "c3189d69bac6ca72656625cc4d48917defe4b86752e031b227e8455a8a230659",
+  "risk": "routine",
+  "auto_merge": true
+}

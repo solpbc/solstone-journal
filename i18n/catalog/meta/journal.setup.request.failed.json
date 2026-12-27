@@ -1,0 +1,16 @@
+{
+  "description": "Fallback when a setup request fails without specific guidance.",
+  "context": "Journal first run, setup or recovery.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b00c3468a2970ec8ee570a3eb27ce6e222a1927c2d67b054bb777b3a1c4d6378",
+  "max_length": 88,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

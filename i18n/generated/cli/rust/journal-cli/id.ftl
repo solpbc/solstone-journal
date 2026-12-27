@@ -308,7 +308,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Pemangkasan gagal: kunci pencadangan tidak dapat membuka tujuan.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Pemangkasan gagal: tautan komputer ini ke cadangan terenkripsi ditolak.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = prune failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Pemangkasan gagal: salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
@@ -542,7 +542,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6175746
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = pengaturan cadangan Anda berubah sebelum penggantian ke kunci pemulihan baru selesai, jadi mengganti kunci lagi tidak dapat menyelesaikannya. jalankan `{ "solstone journal backup recovery-key show" }` lalu simpan kunci baru itu, dan pertahankan juga kunci lama. lalu minta bantuan.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Rotasi kunci gagal: tautan komputer ini ke cadangan terenkripsi ditolak.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = rotation failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Rotasi kunci gagal: salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
@@ -600,7 +600,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = Pe
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Pencadangan gagal: kunci pencadangan tidak dapat membuka tujuan.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Pencadangan gagal: tautan komputer ini ke cadangan terenkripsi ditolak.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = backup failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Pencadangan gagal: salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 

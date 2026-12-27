@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- for some setup errors in the journal app, you can open technical details and get help right there.
+
 ## [2.0.123 (build 177)] - 2026-12-27
 
 ### Added

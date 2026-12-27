@@ -330,6 +330,10 @@ m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e63686f6
 
 m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e73657474696e67732e6368616e6765642e6f70656e2e7468696e6b696e672e746f2e63686f6f73652e776861742e746f2e757365 = pengaturan pemikiran Anda berubah; buka halaman pemikiran untuk memilih apa yang akan digunakan
 
+m6a6f75726e616c2e73657475702e726571756573742e6661696c6564 = couldn't finish that step. try again.
+
+m6a6f75726e616c2e73657475702e726571756573742e756e616e737765726564 = no answer
+
 m6a6f75726e616c2e73657475702e726573746f72652e6170706c69636174696f6e2e6b65792e6964 = ID application key
 
 m6a6f75726e616c2e73657475702e726573746f72652e6261636b = mulai jurnal baru sebagai gantinya
@@ -402,7 +406,7 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = ukuran
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = aplikasi { "solstone" } menerima apa yang Anda bagikan dengannya, dan semuanya masuk ke jurnal Anda.
 
-m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = mengubah ucapan { $language } menjadi teks belum siap, sehingga semua rekaman Anda menunggu di sana. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so your recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = selamat datang di { "solstone" }.
 
@@ -2982,7 +2986,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7072657061726174696f6e2e756e617661696c61626c65 = tidak dapat mengonfirmasi penyiapan saat ini. periksa lagi sebelum memulai yang lain.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = siapkan salinan terenkripsi untuk ditinjau. pilih file asli yang akan dihapus di halaman file asli.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = prepare encrypted copies for review. choose which originals to remove in the originals view.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = alasannya tidak tersedia di sini.
 
@@ -19220,7 +19224,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c73676f6f6e652e6974732e6f726967696e616c2e6d656469612e696e2e7468652e7472617368 = media aslinya di tong sampah ikut dihapus permanen.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = memulihkannya akan mengembalikannya ke segmennya. jika pengaturan retensi Anda masih menandainya, item ini akan kembali di halaman file asli saat daftarnya dibuat ulang berikutnya.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = recovering puts it back in its segment. if your retention settings still mark it, it's back in the originals view the next time its list rebuilds.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c737365676d656e74676f6e652e6974732e7365676d656e742e69732e6e6f2e6c6f6e6765722e696e = segmennya sudah tidak ada lagi di jurnal Anda, sehingga ini tidak dapat dipulihkan.
 
@@ -22643,8 +22647,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e72657
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e73756d6d6172792e6164646564 = { $i18nCategory ->
-   *[other] { $added } item ditambahkan. { $i18nCategory-total_quantity ->
-       *[other] { $total } file asli siap ditinjau di halaman file asli.
+    [one] added { $added } item. { $i18nCategory-total_quantity ->
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
+    }
+   *[other] added { $added } items. { $i18nCategory-total_quantity ->
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
     }
 }
 
@@ -23176,7 +23185,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62726965662e6465736372697074696f6e2e6f662e796f757273656c662e757365642e696e = uraian singkat tentang diri Anda yang digunakan dalam ringkasan dan catatan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = tindakan ini membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda. tidak ada yang dikeluarkan hingga Anda menyetujuinya di halaman file asli.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it in the originals view.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c64696e672e7468652e6c697374 = membuat daftar file asli untuk ditinjau…
 

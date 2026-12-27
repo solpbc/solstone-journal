@@ -310,7 +310,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Sfoltimento non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Sfoltimento non riuscito: il collegamento di questo computer al backup cifrato è stato rifiutato.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = prune failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Sfoltimento non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -544,7 +544,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6175746
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituire di nuovo la chiave non può completare l'operazione. esegui `{ "solstone journal backup recovery-key show" }`, salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Rotazione non riuscita: il collegamento di questo computer al backup cifrato è stato rifiutato.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = rotation failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Rotazione non riuscita: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -602,7 +602,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = Ba
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Backup non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Backup non riuscito: il collegamento di questo computer al backup cifrato è stato rifiutato.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = backup failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Backup non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 

@@ -6392,12 +6392,12 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
 
 journal.window.settings.storage.mark.summary.added = { $added_quantity ->
         [one] added { $added } item. { $total_quantity ->
-        [one] { $total } original is ready to review on the originals page.
-       *[other] { $total } originals are ready to review on the originals page.
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
     }
        *[other] added { $added } items. { $total_quantity ->
-        [one] { $total } original is ready to review on the originals page.
-       *[other] { $total } originals are ready to review on the originals page.
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
     }
     }
 
@@ -8540,7 +8540,7 @@ journal.window.backup.copy.offload.preparation.pending = a final result isn't av
 
 journal.window.backup.copy.offload.preparation.unavailable = can't confirm preparation right now. check again before starting another.
 
-journal.window.backup.copy.offload.prepare.hint = prepare encrypted copies for review. choose which originals to remove on the originals page.
+journal.window.backup.copy.offload.prepare.hint = prepare encrypted copies for review. choose which originals to remove in the originals view.
 
 journal.window.backup.copy.offload.reason.unavailable = the reason isn't available here.
 
@@ -18134,7 +18134,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = its original media in the trash is erased with it.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = recovering puts it back in its segment. if your retention settings still mark it, it's back on the originals page the next time its list rebuilds.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = recovering puts it back in its segment. if your retention settings still mark it, it's back in the originals view the next time its list rebuilds.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = its segment is no longer in your journal, so this can't be recovered.
 
@@ -19129,7 +19129,7 @@ journal.window.settings.visible.text.backup = backup
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = brief description of yourself used in summaries and notes
 
-journal.window.settings.visible.text.build.the.list.of.original.media = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it on the originals page.
+journal.window.settings.visible.text.build.the.list.of.original.media = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it in the originals view.
 
 journal.window.settings.visible.text.building.the.list = listing originals to review…
 
@@ -21701,7 +21701,7 @@ journal.setup.thinking.size.unknown = download size unavailable
 
 journal.setup.welcome.body = the { $platform_name } app takes in what you share with it, and all of it goes into your journal.
 
-journal.setup.welcome.speech.waits = turning { $language } speech into text isn't ready yet, so all your recordings wait there. they're transcribed automatically once it's ready for your journal.
+journal.setup.welcome.speech.waits = turning { $language } speech into text isn't ready yet, so your recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
 
 journal.setup.welcome.title = welcome to { $platform_name }.
 
@@ -34239,3 +34239,7 @@ journal.window.body.metric.nutrition = nutrition
 journal.window.facets.experiences.error.share.updated.page = your journal was updated. reload the page and check what you want to share.
 
 journal.window.facets.experiences.error.share.changed.review = this share has changed. open the share sheet again to review it.
+
+journal.setup.request.unanswered = no answer
+
+journal.setup.request.failed = couldn't finish that step. try again.

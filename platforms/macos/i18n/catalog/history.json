@@ -2811,6 +2811,30 @@
       "selector": null
     },
     {
+      "id": "journal.mac.setup.details",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e64657461696c73",
+      "namespace": "journal.mac.setup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.setup.directory.failed",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6469726563746f72792e6661696c6564",
+      "namespace": "journal.mac.setup.directory",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.mac.setup.download.bytes",
       "resource": "m6a6f75726e616c2e6d61632e73657475702e646f776e6c6f61642e6279746573",
       "namespace": "journal.mac.setup.download",
@@ -3062,6 +3086,30 @@
       "selector": null
     },
     {
+      "id": "journal.mac.setup.help",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e68656c70",
+      "namespace": "journal.mac.setup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.setup.identity.refused",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6964656e746974792e72656675736564",
+      "namespace": "journal.mac.setup.identity",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.mac.setup.journal.folder",
       "resource": "m6a6f75726e616c2e6d61632e73657475702e6a6f75726e616c2e666f6c646572",
       "namespace": "journal.mac.setup.journal",
@@ -3076,6 +3124,18 @@
     {
       "id": "journal.mac.setup.location.field",
       "resource": "m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e6669656c64",
+      "namespace": "journal.mac.setup.location",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.mac.setup.location.invalid",
+      "resource": "m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e696e76616c6964",
       "namespace": "journal.mac.setup.location",
       "owner": "journal",
       "tombstone": false,

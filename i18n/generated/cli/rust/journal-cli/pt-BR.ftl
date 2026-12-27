@@ -310,7 +310,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Falha ao excluir instantâneos antigos: a chave de backup não conseguiu abrir o destino.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Falha ao excluir instantâneos antigos: o vínculo deste computador com o backup criptografado foi recusado.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = prune failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Falha ao excluir instantâneos antigos: outra cópia do seu diário assumiu o backup criptografado.
 
@@ -544,7 +544,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6175746
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = a configuração do seu backup mudou antes de a substituição por uma nova chave de recuperação terminar, então substituir a chave novamente não consegue concluir isso. execute `{ "solstone journal backup recovery-key show" }` e salve a nova chave, e guarde a antiga também. depois procure ajuda.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Falha na rotação da chave: o vínculo deste computador com o backup criptografado foi recusado.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = rotation failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Falha na rotação da chave: outra cópia do seu diário assumiu o backup criptografado.
 
@@ -602,7 +602,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = Fa
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Falha no backup: a chave de backup não conseguiu abrir o destino.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Falha no backup: o vínculo deste computador com o backup criptografado foi recusado.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = backup failed: your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Falha no backup: outra cópia do seu diário assumiu o backup criptografado.
 

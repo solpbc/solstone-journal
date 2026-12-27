@@ -300,6 +300,7 @@
         <p id="mark-help"></p>
         <div id="journal-mark-display" class="mark-display" aria-live="polite"></div>
         <div id="mark-error" class="error-message" role="alert" tabindex="-1" hidden></div>
+        <div id="mark-way-out" class="restore-way-out" hidden></div>
         <button type="button" id="setup-retry" class="settings-preset-btn" hidden></button>
         <div class="mark-actions">
           <button type="button" id="mark-try-another" class="settings-preset-btn"></button>
@@ -311,6 +312,7 @@
             <input id="setup-name" name="name" type="text" required aria-required="true" autocomplete="name" aria-describedby="name-help">
             <p id="name-help"></p>
             <div id="name-error" class="error-message" role="alert" hidden></div>
+            <div id="name-way-out" class="restore-way-out" hidden></div>
             <div class="setup-identity-actions">
               <button type="submit" id="mark-continue" class="cta-button" disabled></button>
             </div>
@@ -336,6 +338,7 @@
           <p><a id="requirements-link" href="https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#choosing-a-provider" target="_blank" rel="noopener noreferrer"></a></p>
           <button type="submit" id="thinking-continue" class="cta-button"></button>
           <div id="thinking-error" class="error-message" role="alert" tabindex="-1" hidden></div>
+          <div id="thinking-way-out" class="restore-way-out" hidden></div>
         </form>
       </section>
 
@@ -403,12 +406,35 @@
     const cancelledAttemptIds = new Set();
     const pendingCancelIds = new Set();
 
-    function errorText(err) {
-      if (!err) return '';
-      if (typeof err.rawDetail === 'string' && err.rawDetail.trim()) return err.rawDetail;
-      if (typeof err.serverMessage === 'string' && err.serverMessage.trim()) return err.serverMessage;
-      if (typeof err.message === 'string' && err.message.trim()) return err.message;
-      return String(err);
+    // These refusals carry catalog guidance in detail. Other details can
+    // contain a filesystem path or a worker error, even on a 400 response.
+    const refusalDetails = new Set([
+      'proposal_conflict', 'proposal_required', 'identity_not_locked',
+      'owner_name_required', 'owner_name_path', 'owner_name_invalid', 'owner_name_placeholder',
+      'invalid_operation_for_state', 'invalid_request', 'invalid_request_value', 'invalid_config_value',
+      'thinking_choice_required', 'thinking_choice_changed', 'local_unavailable', 'attempt_required',
+      'speech_package_unavailable', 'speech_admission_pending', 'retry_unavailable',
+      'authorization_ledger_unreadable', 'authorization_ledger_malformed', 'authorization_ledger_duplicate_cid',
+    ]);
+
+    function setupFailure(err) {
+      const code = err?.reasonCode;
+      const detail = typeof err?.rawDetail === 'string' ? err.rawDetail.trim() : '';
+      if (detail && refusalDetails.has(code)) return detail;
+      const fallback = recoveryCopy('request_failed') || window.JournalI18n?.render('journal.window.shared.api.request.failed');
+      const server = typeof err?.serverMessage === 'string' ? err.serverMessage.trim() : '';
+      let text = server || fallback;
+      if (!err?.status || err.cause === 'parse' || ['cancel_failed', 'status_unreadable', 'lease_unavailable', 'spawn_blocking_failed'].includes(code)) {
+        text = fallback;
+      } else if (code === 'corrupt_config') {
+        text = window.JournalI18n?.render('journal.window.shell.settings.read.failed') || fallback;
+      } else if (code === 'owner_identity_failed') {
+        text = window.JournalI18n?.render('journal.setup.refusal.owner.identity.failed') || fallback;
+      } else if (code === 'start_failed') {
+        text = window.JournalI18n?.render('journal.setup.refusal.thinking.download.could.not.start') || fallback;
+      }
+      const cause = detail || err?.message || server || recoveryCopy('no_answer');
+      return { text, code, said: cause === text ? '' : cause };
     }
 
     function formatByteSize(bytes) {
@@ -518,7 +544,8 @@
       line(details, 'summary', restoreCopy('technical_details'));
       if (failure.code) line(details, 'p', failure.code);
       if (failure.said) {
-        const said = line(details, 'pre', failure.said);
+        const safe = failure.said.replace(/(bearer\s+|(?:password|token|secret|api[_-]?key)\s*[:=]\s*).*/gi, '$1…');
+        const said = line(details, 'pre', safe);
         said.setAttribute('dir', 'ltr');
         said.setAttribute('lang', 'en');
       } else {
@@ -718,8 +745,7 @@
     function showMarkError(msg) {
       const el = document.getElementById('mark-error');
       if (el) {
-        el.textContent = msg || '';
-        el.hidden = !msg;
+        showFailure('mark', msg);
         if (msg) {
           const retry = document.getElementById('setup-retry');
           if (retry) retry.hidden = false;
@@ -735,8 +761,7 @@
     function showThinkingError(msg) {
       const el = document.getElementById('thinking-error');
       if (el) {
-        el.textContent = msg || '';
-        el.hidden = !msg;
+        showFailure('thinking', msg);
         if (msg && typeof el.focus === 'function') {
           el.focus();
         }
@@ -779,8 +804,7 @@
       const errorEl = document.getElementById('name-error');
       const inputEl = document.getElementById('setup-name');
       if (errorEl) {
-        errorEl.textContent = msg || '';
-        errorEl.hidden = !msg;
+        showFailure('name', msg);
       }
       if (inputEl) {
         if (msg) {
@@ -1674,7 +1698,7 @@
 
     // An answer this page couldn't use: where it asked and the status, never the
     // answer.
-    const unreadAnswer = (route, status) => `${route}: ${status ? `HTTP ${status}` : 'no answer'}`;
+    const unreadAnswer = (route, status) => `${route}: ${status ? `HTTP ${status}` : recoveryCopy('no_answer')}`;
 
     // From a refusal or an operation: both hold the reason, what was said, and
     // sometimes the step that was given with it.
@@ -2071,7 +2095,9 @@
     }
 
     function showStateUnread(err) {
-      recoveryUnread = { text: errorText(err), code: err.reasonCode, said: unreadAnswer('/init/api/state', err.status) };
+      const failure = setupFailure(err);
+      recoveryUnread = typeof failure === 'string' ? { text: failure, code: err.reasonCode } : failure;
+      recoveryUnread.said ||= unreadAnswer('/init/api/state', err.status);
       drawRecoveryError();
     }
 
@@ -2105,7 +2131,7 @@
         if (reconciling) downloadsNeedReconciliation = true;
         if (restoreUnconfirmed) return;
         if (recoveryShown) showStateUnread(err);
-        else showCurrentError(errorText(err));
+        else showCurrentError(setupFailure(err));
       } finally {
         stateReadInFlight = false;
         managePollInterval();
@@ -2181,7 +2207,7 @@
             if (res.downloads) applyActionDownloads(res.downloads, actionSeq);
             adoptMark(res.mark);
           } catch (err) {
-            showMarkError(errorText(err));
+            showMarkError(setupFailure(err));
           }
         } else {
           adoptMark(mark);
@@ -2190,7 +2216,7 @@
         if (deadlineTimeout) clearTimeout(deadlineTimeout);
         if (restoreUnconfirmed) return;
         if (recoveryShown) { showStateUnread(err); return; }
-        showMarkError(errorText(err));
+        showMarkError(setupFailure(err));
         const setupRetry = document.getElementById('setup-retry');
         if (setupRetry) {
           setupRetry.hidden = false;
@@ -2250,7 +2276,7 @@
           if (setupState && setupState.thinking) setupState.thinking.saved = false;
           reconcileDownloadsSoon();
           releaseThinkingContinue();
-          showThinkingError(errorText(err));
+          showThinkingError(setupFailure(err));
           return;
         }
       }
@@ -2270,7 +2296,7 @@
         thinkingContinueInFlight = false;
         finalizeInFlight = false;
         if (thinkingContinueBtn) thinkingContinueBtn.disabled = false;
-        showThinkingError(errorText(err));
+        showThinkingError(setupFailure(err));
       }
     }
 
@@ -2305,7 +2331,7 @@
             if (res.downloads) applyActionDownloads(res.downloads, actionSeq);
             adoptMark(res.mark);
           } catch (err) {
-            showMarkError(errorText(err));
+            showMarkError(setupFailure(err));
           } finally {
             proposalMutationInFlight = false;
             updateMarkButtons();
@@ -2358,7 +2384,7 @@
           } catch (err) {
             proposalMutationInFlight = false;
             updateMarkButtons();
-            showNameError(errorText(err));
+            showNameError(setupFailure(err));
             return;
           }
         }
@@ -2386,7 +2412,7 @@
           }
         } catch (err) {
           if (err && err.reasonCode === 'proposal_conflict') {
-            showMarkError(err.rawDetail || errorText(err));
+            showMarkError(setupFailure(err));
             const startMarkSeq = ++markRefreshSeq;
             const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
             let deadlineTimeout = null;
@@ -2412,11 +2438,11 @@
               syncIdentityFromState(freshState);
               if (freshState && freshState.downloads) applyDownloadsSnapshot(freshState.downloads, readSeq);
               if (freshState && freshState.mark) {
-                if (adoptMark(freshState.mark)) showMarkError(err.rawDetail || errorText(err));
+                if (adoptMark(freshState.mark)) showMarkError(setupFailure(err));
               }
             } catch (readErr) {
               if (deadlineTimeout) clearTimeout(deadlineTimeout);
-              showMarkError(errorText(readErr));
+              showMarkError(setupFailure(readErr));
             } finally {
               proposalMutationInFlight = false;
               updateMarkButtons();
@@ -2424,7 +2450,7 @@
           } else {
             proposalMutationInFlight = false;
             updateMarkButtons();
-            showMarkError(errorText(err));
+            showMarkError(setupFailure(err));
           }
         }
       }
@@ -2465,7 +2491,7 @@
             }
           } catch (err) {
             reconcileDownloadsSoon();
-            showCurrentError(errorText(err));
+            showCurrentError(setupFailure(err));
           } finally {
             pendingCancelIds.delete(attemptToCancel);
             updateDownloadsUI();
@@ -2485,7 +2511,7 @@
             }
           } catch (err) {
             reconcileDownloadsSoon();
-            showCurrentError(errorText(err));
+            showCurrentError(setupFailure(err));
           } finally {
             retryThinkingBtn.disabled = false;
           }
@@ -2504,7 +2530,7 @@
             }
           } catch (err) {
             reconcileDownloadsSoon();
-            showCurrentError(errorText(err));
+            showCurrentError(setupFailure(err));
           } finally {
             retrySpeechBtn.disabled = false;
           }

@@ -2034,7 +2034,7 @@ journal.cli.backup.prune.failure.access = Prune failed: the destination refused 
 
 journal.cli.backup.prune.failure.auth.failed = Prune failed: the backup key couldn't open the destination.
 
-journal.cli.backup.prune.failure.binding.invalid = Prune failed: this computer's link to encrypted backup was refused.
+journal.cli.backup.prune.failure.binding.invalid = prune failed: your journal's link to encrypted backup was refused.
 
 journal.cli.backup.prune.failure.binding.superseded = Prune failed: another copy of your journal took over encrypted backup.
 
@@ -2212,7 +2212,7 @@ journal.cli.backup.rotation.failure.auth.failed = Rotation failed: the backup ke
 
 journal.cli.backup.rotation.failure.credentials.refused = Rotation failed: the destination rejected the credentials.
 
-journal.cli.backup.rotation.failure.binding.invalid = Rotation failed: this computer's link to encrypted backup was refused.
+journal.cli.backup.rotation.failure.binding.invalid = rotation failed: your journal's link to encrypted backup was refused.
 
 journal.cli.backup.rotation.failure.binding.superseded = Rotation failed: another copy of your journal took over encrypted backup.
 
@@ -2270,7 +2270,7 @@ journal.cli.backup.run.failure.access = Backup failed: the destination refused p
 
 journal.cli.backup.run.failure.auth.failed = Backup failed: the backup key couldn't open the destination.
 
-journal.cli.backup.run.failure.binding.invalid = Backup failed: this computer's link to encrypted backup was refused.
+journal.cli.backup.run.failure.binding.invalid = backup failed: your journal's link to encrypted backup was refused.
 
 journal.cli.backup.run.failure.binding.superseded = Backup failed: another copy of your journal took over encrypted backup.
 

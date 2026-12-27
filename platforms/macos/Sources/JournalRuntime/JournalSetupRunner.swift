@@ -31,7 +31,7 @@ public enum JournalSetupRunnerError: Error, Equatable {
     case subprocessLaunchFailed(message: String)
     case timedOut(timeout: Duration)
     case duplicateCompletion
-    case setupFailed(errorCode: String?, message: String)
+    case setupFailed(errorCode: String?, message: String, details: String? = nil)
     case missingCompletion
 }
 
@@ -160,7 +160,9 @@ public struct JournalSetupRunner: Sendable {
                 ?? lastUsefulLine(summary.stderr)
                 ?? summary.lastRenderedLine
                 ?? JournalCopy.setupRunnerFailed()
-            throw JournalSetupRunnerError.setupFailed(errorCode: failure?.errorCode, message: message)
+            throw JournalSetupRunnerError.setupFailed(
+                errorCode: failure?.errorCode, message: message, details: failure?.details
+            )
         }
 
         guard summary.setupCompletedStatus == "ok" else {
@@ -289,8 +291,10 @@ private final class JournalSetupOutputCollector: @unchecked Sendable {
         switch event {
         case .stepStarted(let step, let index, let total):
             return [.stepStarted(step: step, index: index, total: total)]
-        case .stepFailed(let step, let errorCode, let message, _, _):
-            lastStepFailure = JournalSetupStepFailure(step: step, errorCode: errorCode, message: message)
+        case .stepFailed(let step, let errorCode, let message, let details, _):
+            lastStepFailure = JournalSetupStepFailure(
+                step: step, errorCode: errorCode, message: message, details: details
+            )
             return [.stepFailed(step: step, errorCode: errorCode, message: message)]
         case .stepWarning(let step, let text, let fixHint):
             return [.warning(step: step, text: text, fixHint: fixHint)]
@@ -324,6 +328,7 @@ private struct JournalSetupStepFailure {
     let step: String?
     let errorCode: String?
     let message: String
+    let details: String?
 }
 
 private func truncate(_ value: String, limit: Int) -> String {

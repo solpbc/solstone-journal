@@ -113,7 +113,10 @@ final class JournalFirstRunModel {
     var setupRenderedLog = ""
     var currentStep: String?
     var adoptMessage: String?
-    var errorMessage: String?
+    private(set) var setupDiagnostic: String?
+    var errorMessage: String? {
+        didSet { if errorMessage == nil { setupDiagnostic = nil } }
+    }
     private(set) var handoffRefusal: JournalSetupRefusalResolution?
     var handoffError: String?
     var loginFailure: String?
@@ -968,9 +971,10 @@ final class JournalFirstRunModel {
         switch event {
         case .stepStarted(let step, _, _):
             currentStep = step
-        case .stepFailed(let step, _, let message):
+        case .stepFailed(let step, _, _):
+            // The runner reports the failure after draining output. A step's
+            // message can itself be a system error, even when it has a code.
             currentStep = step
-            errorMessage = message
         case .warning, .completed:
             break
         }
@@ -981,24 +985,46 @@ final class JournalFirstRunModel {
             ?? JournalFirstRunCopy.adoptFailed
     }
 
+    private static func setupDetail(_ raw: String) -> String {
+        // Remove credential values before shortening diagnostic lines.
+        let redacted = raw.replacingOccurrences(
+            of: #"(?i)(bearer\s+|(?:password|secret|token|api[_-]?key|authorization)["']?\s*[:=]\s*|://[^/\s:]+:).*"#,
+            with: "…", options: .regularExpression
+        )
+        return redacted.split(whereSeparator: \.isNewline)
+            .map { $0.replacingOccurrences(of: NSHomeDirectory(), with: "~") }
+            .joined(separator: "\n").prefix(2048).description
+    }
+
     private func readableMessage(for error: Error) -> String {
         if let runnerError = error as? JournalSetupRunnerError {
             switch runnerError {
             case .gateBlocked(let blockage):
                 return blockage.ownerMessage
-            case .materializeFailed(let message),
-                 .runtimeDirectoryFailed(let message):
-                Logger.journalApp.error("journal setup materialize/runtime dir failed: \(message, privacy: .public)")
+            case .materializeFailed(let message):
+                setupDiagnostic = Self.setupDetail(message)
                 return UICopy.JOURNAL_MATERIALIZE_FAILED
+            case .runtimeDirectoryFailed(let message):
+                setupDiagnostic = Self.setupDetail(message)
+                return JournalCopy.setupDirectoryFailed()
             case .subprocessLaunchFailed(let message):
-                Logger.journalApp.error("journal setup subprocess launch failed: \(message, privacy: .public)")
+                setupDiagnostic = Self.setupDetail(message)
                 return JournalCopy.setupRunnerFailed()
-            case .setupFailed(let errorCode, let message):
-                if errorCode != nil, !message.isEmpty {
-                    return message
+            case .setupFailed(let code, let message, let details):
+                let cause = [details, message].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+                setupDiagnostic = Self.setupDetail(cause)
+                switch code {
+                case "doctor_failed", "doctor_timeout", "doctor_jsonl_incomplete":
+                    return message.isEmpty ? JournalCopy.setupRunnerFailed() : message
+                case "journal_dir_invalid":
+                    return JournalCopy.setupLocationInvalid()
+                case "installation_identity_refused":
+                    return JournalCopy.setupIdentityRefused()
+                case "journal_existing_blocked":
+                    return JournalCopy.setupFolderHoldsAnotherJournal()
+                default:
+                    return JournalCopy.setupRunnerFailed()
                 }
-                Logger.journalApp.error("journal setup failed without structured code: \(message, privacy: .public)")
-                return JournalCopy.setupRunnerFailed()
             case .timedOut:
                 return JournalCopy.firstRunModelSetupTimedOut()
             case .duplicateCompletion:

@@ -70,8 +70,16 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         return Ok(unknown_result(check, &context.journal_path, None));
     }
 
-    let free = format_decimal_bytes(status.free_bytes);
-    let floor = format_decimal_bytes(status.floor_bytes);
+    let size = |bytes| {
+        let amount = format_decimal_bytes(bytes);
+        if context.report_form == crate::vocabulary::ReportForm::Human {
+            copy::figure(copy::cli_locale(), &amount)
+        } else {
+            amount
+        }
+    };
+    let free = size(status.free_bytes);
+    let floor = size(status.floor_bytes);
     if status.low || status.free_bytes == 0 {
         return Ok(make_result(
             check,

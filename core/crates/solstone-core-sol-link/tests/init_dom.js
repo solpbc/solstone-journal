@@ -539,7 +539,8 @@ async function runTests(manifestDir, setupCopy) {
     req1.reject(new Error('initial-state-failure'));
     await settle();
 
-    assert.ok(env.doc.getElementById('mark-error').textContent.includes('initial-state-failure'));
+    assert.strictEqual(env.doc.getElementById('mark-error').textContent, stubCopy.recovery.request_failed);
+    assert.ok(env.doc.getElementById('mark-way-out').textContent.includes('initial-state-failure'));
     assert.strictEqual(env.allRequests.some(r => r.opts && r.opts.body && JSON.parse(r.opts.body).action === 'regenerate_mark'), false);
 
     retryBtn.click();
@@ -559,7 +560,7 @@ async function runTests(manifestDir, setupCopy) {
 
   // CASE 0B: Initial state read deadline abort (8000ms), activeElement, role alert, retry without regenerate
   {
-    const env = createPageEnvironment(markup, scriptCode);
+    const env = createPageEnvironment(markup, scriptCode, { bootstrap: stubCopy });
     env.boot();
     await settle();
 
@@ -720,10 +721,14 @@ async function runTests(manifestDir, setupCopy) {
       await settle();
       twinThrow.doc.getElementById('mark-continue').click();
       await settle();
-      twinThrow.nextPending().reject({ rawDetail: 'err-commit-raw', serverMessage: 'err-server', message: 'err' });
+      twinThrow.nextPending().reject({ status: 500, reasonCode: 'link_identity_error', rawDetail: '/private/test: denied token=hidden', serverMessage: 'err-server', message: 'err' });
       await settle();
       assert.strictEqual(twinThrow.doc.getElementById('setup-mark').hidden, false);
-      assert.ok(twinThrow.doc.getElementById('mark-error').textContent.includes('err-commit-raw'));
+      assert.strictEqual(twinThrow.doc.getElementById('mark-error').textContent, 'err-server');
+      const fold = twinThrow.doc.getElementById('mark-way-out');
+      assert.ok(fold.textContent.includes('denied'));
+      assert.ok(!fold.textContent.includes('hidden'));
+      assert.ok(!fold.querySelector('details').open);
     }
 
     // Twin page for already locked boot
@@ -2824,6 +2829,14 @@ async function runTests(manifestDir, setupCopy) {
                 detail: 'the paired-device door did not start'
               });
             }
+            if (finalizeCalls === 3) return makeResponse(200, '{');
+            if (finalizeCalls === 4 || finalizeCalls === 5) {
+              return makeResponse(500, {
+                reason_code: 'corrupt_config',
+                error: finalizeCalls === 4 ? 'Internal Server Error' : 'settings unavailable',
+                detail: finalizeCalls === 4 ? 'settings unavailable' : 'read failed'
+              });
+            }
             return makeResponse(500, '');
           }
         }
@@ -2903,7 +2916,8 @@ async function runTests(manifestDir, setupCopy) {
 
     const thinkingError = doc.getElementById('thinking-error');
     assert.strictEqual(thinkingError.hidden, false);
-    assert.strictEqual(thinkingError.textContent, 'the paired-device door did not start');
+    assert.strictEqual(thinkingError.textContent, 'Setup was saved, but secure network access did not start.');
+    assert.ok(doc.getElementById('thinking-way-out').textContent.includes('the paired-device door did not start'));
 
     // Empty-body HTTP 500 exercises JournalI18n fallback formatting inside api.js.
     doc.getElementById('thinking-continue').click();
@@ -2913,6 +2927,23 @@ async function runTests(manifestDir, setupCopy) {
     assert.strictEqual(thinkingError.textContent, sandbox.JournalI18n.render('journal.window.shared.api.request.failed'));
     assert.ok(thinkingError.textContent.trim());
     assert.strictEqual(thinkingError.textContent.includes('render'), false);
+
+    // A malformed success response is a technical detail too.
+    doc.getElementById('thinking-continue').click();
+    await flush();
+    assert.strictEqual(finalizeCalls, 3);
+    const malformed = sandbox.JournalI18n.render('journal.window.shared.api.malformed.response');
+    assert.ok(!thinkingError.textContent.includes(malformed));
+    assert.ok(thinkingError.textContent.trim());
+    assert.ok(doc.getElementById('thinking-way-out').textContent.includes(malformed));
+
+    // The settings refusal can arrive in either field.
+    for (const attempt of [4, 5]) {
+      doc.getElementById('thinking-continue').click();
+      await flush();
+      assert.strictEqual(finalizeCalls, attempt);
+      assert.strictEqual(thinkingError.textContent, sandbox.JournalI18n.render('journal.window.shell.settings.read.failed'));
+    }
 
     // error-handler.js on /init also uses the window catalog when capturing JS errors.
     sandbox.logError(new Error('setup boom'), { kind: 'test' });
@@ -3630,7 +3661,7 @@ async function runTests(manifestDir, setupCopy) {
       const env = await findWith((resp, url) => resp(502, 'synthetic <html>', url));
       assert.deepStrictEqual(opened(env, 'restore-way-out'), ['/init/api/restore/find: HTTP 502']);
       const lost = await findWith(() => { throw new Error('synthetic loss'); });
-      assert.deepStrictEqual(opened(lost, 'restore-way-out'), ['/init/api/restore/find: no answer']);
+      assert.deepStrictEqual(opened(lost, 'restore-way-out'), ['/init/api/restore/find: ' + stubCopy.recovery.no_answer]);
     }
 
     const pendingOwnRecoveryState = () => ({
@@ -3784,7 +3815,7 @@ async function runTests(manifestDir, setupCopy) {
       assert.strictEqual(running.doc.getElementById('recovery-error').hidden, true);
       const idle = await startWith(lost, readyState());
       assert.strictEqual(idle.doc.getElementById('restore-error').textContent, stubCopy.restore.generic);
-      assert.deepStrictEqual(opened(idle, 'restore-way-out'), ['/init/api/restore/start: no answer']);
+      assert.deepStrictEqual(opened(idle, 'restore-way-out'), ['/init/api/restore/start: ' + stubCopy.recovery.no_answer]);
     }
     // The journal is back and only its last setting couldn't be confirmed: the page stays to say
     // so, and the only way on is into the journal.

@@ -1,0 +1,16 @@
+{
+  "description": "Opens the support website without sending diagnostics.",
+  "context": "First-run setup error, shown above a try again button.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "96e6c458d10fa27638644e6545700e02fd03c077c7e11aea884c0ac401988923",
+  "risk": "routine",
+  "auto_merge": true
+}

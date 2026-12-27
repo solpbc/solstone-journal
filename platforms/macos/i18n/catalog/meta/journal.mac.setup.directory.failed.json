@@ -1,0 +1,16 @@
+{
+  "description": "Failed to create runtime directories. The cause may be permissions or free space.",
+  "context": "First-run setup error, shown above a try again button.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "8ccf1eb5fff30347e3bdb69cf9ac575e0d3b6f5a80e913c85be384ace4718d53",
+  "risk": "routine",
+  "auto_merge": true
+}

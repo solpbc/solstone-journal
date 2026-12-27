@@ -440,6 +440,43 @@ struct JournalFirstRunModelTests {
         #expect(await trace.snapshot() == ["setup", "supervisor"])
     }
 
+    @Test func codedSystemFailureStaysOutOfPrimaryCopy() async {
+        let fixture = makeModel(
+            startResults: [true], probeResults: [.complete],
+            setupError: JournalSetupRunnerError.setupFailed(
+                errorCode: "setup_unhandled_exception",
+                message: "disk full token=" + String(repeating: "sensitive", count: 400)
+            )
+        )
+        fixture.setupRunner.afterFailureEvent = { [weak model = fixture.model] in
+            #expect(model?.currentStep == "prepare")
+            #expect(model?.errorMessage == nil)
+        }
+        await fixture.model.runSetupThenStartSupervisor()
+        #expect(fixture.model.errorMessage == JournalCopy.setupRunnerFailed())
+        #expect(fixture.model.setupDiagnostic?.contains("disk full") == true)
+        #expect(fixture.model.setupDiagnostic?.contains("sensitive") == false)
+        await fixture.model.runSetupThenStartSupervisor()
+        #expect(fixture.setupRunner.calls == 2)
+        #expect(fixture.model.errorMessage == nil)
+        #expect(fixture.model.setupDiagnostic == nil)
+    }
+
+    @Test func permanentSetupRefusalsHaveSpecificGuidance() async {
+        for (code, guidance) in [
+            ("journal_dir_invalid", JournalCopy.setupLocationInvalid()),
+            ("installation_identity_refused", JournalCopy.setupIdentityRefused())
+        ] {
+            let fixture = makeModel(
+                startResults: [], probeResults: [],
+                setupError: JournalSetupRunnerError.setupFailed(errorCode: code, message: "/private/example")
+            )
+            await fixture.model.runSetupThenStartSupervisor()
+            #expect(fixture.model.errorMessage == guidance)
+            #expect(fixture.model.setupDiagnostic == "/private/example")
+        }
+    }
+
     @Test func migrationSetupFailureKeepsHandoffAndDoesNotStartSupervisor() async throws {
         let trace = FirstRunTrace()
         let root = try makeTemporaryDirectory()
@@ -449,8 +486,8 @@ struct JournalFirstRunModelTests {
             startResults: [true],
             probeResults: [],
             setupError: JournalSetupRunnerError.setupFailed(
-                errorCode: "fixture",
-                message: "fixture setup failed"
+                errorCode: "doctor_failed",
+                message: "fixture setup failed", details: "failed check"
             ),
             handoffStore: handoffStore
         )
@@ -461,6 +498,7 @@ struct JournalFirstRunModelTests {
         #expect(fixture.config.journalRoot == root.standardizedFileURL)
         #expect(handoffStore.consumeCount == 0)
         #expect(fixture.model.errorMessage == "fixture setup failed")
+        #expect(fixture.model.setupDiagnostic?.contains("failed check") == true)
         #expect(fixture.setupRunner.rootsSnapshot == [root.standardizedFileURL])
         #expect(await trace.snapshot() == ["setup"])
     }
@@ -622,8 +660,8 @@ struct JournalFirstRunModelTests {
             startResults: [true],
             probeResults: [],
             setupError: JournalSetupRunnerError.setupFailed(
-                errorCode: "fixture",
-                message: "fixture setup failed"
+                errorCode: "doctor_failed",
+                message: "fixture setup failed", details: "failed check"
             ),
             handoffStore: handoffStore
         )
@@ -951,6 +989,7 @@ final class FakeSetupRunner: JournalSetupRunning, @unchecked Sendable {
     private let lock = NSLock()
     private var roots: [URL] = []
     private var skipFlags: [Bool] = []
+    @MainActor var afterFailureEvent: (@MainActor @Sendable () -> Void)?
 
     var calls: Int { lock.withLock { roots.count } }
     var rootsSnapshot: [URL] { lock.withLock { roots } }
@@ -973,7 +1012,11 @@ final class FakeSetupRunner: JournalSetupRunning, @unchecked Sendable {
             skipFlags.append(skipModelInstall)
         }
         await trace.append("setup")
-        if let error {
+        if let error, calls == 1 {
+            if case .setupFailed(let code, let message, _) = error as? JournalSetupRunnerError {
+                await progress(.stepFailed(step: "prepare", errorCode: code, message: message))
+                await afterFailureEvent?()
+            }
             throw error
         }
         await progress(.stepStarted(step: "prepare", index: 1, total: 1))

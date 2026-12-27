@@ -682,6 +682,24 @@ struct JournalFirstRunView: View {
         }
     }
 
+    @ViewBuilder
+    private var setupHelp: some View {
+        if let detail = model.setupDiagnostic {
+            if !detail.isEmpty {
+                DisclosureGroup(JournalCopy.setupDetails()) {
+                    ScrollView {
+                        Text(verbatim: detail)
+                            .font(.system(.caption, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 120)
+                }
+            }
+            Link(JournalCopy.setupHelp(), destination: URL(string: "https://support.solstone.app")!)
+        }
+    }
+
     private var setupProgressView: some View {
         SetupStep(
             headline: JournalFirstRunCopy.setupTitle,
@@ -714,6 +732,7 @@ struct JournalFirstRunView: View {
                         SetupErrorText(error)
                             .fixedSize(horizontal: false, vertical: true)
                         AXStateCompanion(id: AXID.Journal.Ritual.setupErrorState, value: error)
+                        setupHelp
                         Button(JournalFirstRunCopy.tryAgain) {
                             Task { await model.retrySetup() }
                         }
@@ -845,6 +864,7 @@ struct JournalFirstRunView: View {
                         SetupErrorText(error)
                             .fixedSize(horizontal: false, vertical: true)
                         AXStateCompanion(id: AXID.Journal.Adopt.errorState, value: error)
+                        setupHelp
                         Button(JournalFirstRunCopy.tryAgain) {
                             Task { await model.retryAdopt() }
                         }

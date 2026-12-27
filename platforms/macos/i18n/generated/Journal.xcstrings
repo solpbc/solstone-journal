@@ -16929,6 +16929,182 @@
         }
       }
     },
+    "m6a6f75726e616c2e6d61632e73657475702e64657461696c73": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "technical details"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e6469726563746f72792e6661696c6564": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e73657475702e646f776e6c6f61642e6279746573": {
       "localizations": {
         "de": {
@@ -18249,6 +18425,182 @@
         }
       }
     },
+    "m6a6f75726e616c2e6d61632e73657475702e68656c70": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "get help"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e6964656e746974792e72656675736564": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+          }
+        }
+      }
+    },
     "m6a6f75726e616c2e6d61632e73657475702e6a6f75726e616c2e666f6c646572": {
       "localizations": {
         "de": {
@@ -18421,6 +18773,94 @@
           "stringUnit": {
             "state": "translated",
             "value": "存储位置"
+          }
+        }
+      }
+    },
+    "m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e696e76616c6964": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
           }
         }
       }

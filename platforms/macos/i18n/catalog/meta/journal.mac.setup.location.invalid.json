@@ -1,0 +1,16 @@
+{
+  "description": "The journal location is a regular file or on an incompatible drive. Do not suggest removing anything.",
+  "context": "First-run error above technical details and a help link.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "91914cb10423dc9715e51085de1951d71e390f426de191637389a22abec75c0d",
+  "risk": "routine",
+  "auto_merge": true
+}

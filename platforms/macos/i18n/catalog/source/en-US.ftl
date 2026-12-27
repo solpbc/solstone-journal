@@ -515,3 +515,13 @@ journal.mac.window.model.stopped = stopped
 journal.mac.window.model.unknown = unknown
 
 journal.mac.window.model.updates = updates
+
+journal.mac.setup.details = technical details
+
+journal.mac.setup.help = get help
+
+journal.mac.setup.directory.failed = couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again.
+
+journal.mac.setup.location.invalid = your journal can't run here. choose a different folder on a mac-formatted drive.
+
+journal.mac.setup.identity.refused = the journal app couldn't confirm that it can use this journal. get help before trying again.

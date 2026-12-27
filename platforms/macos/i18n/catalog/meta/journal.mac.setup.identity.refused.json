@@ -1,0 +1,16 @@
+{
+  "description": "Installation identity check failed. Repeating setup cannot fix a refusal.",
+  "context": "First-run error above technical details and a help link.",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "1c1f5b6330464faf924137489dda307a245c306e47b269ecf9bac67bef3f8d8a",
+  "risk": "routine",
+  "auto_merge": true
+}

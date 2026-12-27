@@ -758,6 +758,14 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e73657475702e636f6e74696e75652e696e2e7468652e736f6c73746f6e652e617070", [])
     }
 
+    public static func setupDetails() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e64657461696c73", [])
+    }
+
+    public static func setupDirectoryFailed() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6469726563746f72792e6661696c6564", [])
+    }
+
     public static func setupDownloadBytes(_ done: String, _ total: String) -> String {
         render("m6a6f75726e616c2e6d61632e73657475702e646f776e6c6f61642e6279746573", [done, total])
     }
@@ -818,12 +826,24 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67", [])
     }
 
+    public static func setupHelp() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e68656c70", [])
+    }
+
+    public static func setupIdentityRefused() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6964656e746974792e72656675736564", [])
+    }
+
     public static func setupJournalFolder() -> String {
         render("m6a6f75726e616c2e6d61632e73657475702e6a6f75726e616c2e666f6c646572", [])
     }
 
     public static func setupLocationField() -> String {
         render("m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e6669656c64", [])
+    }
+
+    public static func setupLocationInvalid() -> String {
+        render("m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e696e76616c6964", [])
     }
 
     public static func setupLoginItemChangeFailed() -> String {

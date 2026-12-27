@@ -330,6 +330,10 @@ m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e63686f6
 
 m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e73657474696e67732e6368616e6765642e6f70656e2e7468696e6b696e672e746f2e63686f6f73652e776861742e746f2e757365 = suas configurações de pensamento mudaram; abra a página de pensamento para escolher o que usar
 
+m6a6f75726e616c2e73657475702e726571756573742e6661696c6564 = couldn't finish that step. try again.
+
+m6a6f75726e616c2e73657475702e726571756573742e756e616e737765726564 = no answer
+
 m6a6f75726e616c2e73657475702e726573746f72652e6170706c69636174696f6e2e6b65792e6964 = id da chave do aplicativo
 
 m6a6f75726e616c2e73657475702e726573746f72652e6261636b = começar um novo diário em vez disso
@@ -402,7 +406,7 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = tamanh
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = o app { "solstone" } recebe o que você compartilha com ele, e tudo vai para o seu diário.
 
-m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = transformar fala em { $language } em texto ainda não está pronto, então todas as suas gravações ficam aguardando lá. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so your recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = boas-vindas ao { "solstone" }.
 
@@ -3084,7 +3088,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7072657061726174696f6e2e756e617661696c61626c65 = não é possível confirmar a preparação no momento. verifique de novo antes de iniciar outra.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = prepare cópias criptografadas para revisão. escolha quais originais remover na página de originais.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = prepare encrypted copies for review. choose which originals to remove in the originals view.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = o motivo não está disponível aqui.
 
@@ -21474,7 +21478,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c73676f6f6e652e6974732e6f726967696e616c2e6d656469612e696e2e7468652e7472617368 = a mídia original dele que está na lixeira é apagada junto.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = ao recuperar, ele volta para o segmento. se suas configurações de retenção ainda marcarem esse item, ele volta à página de originais na próxima vez que a lista for reconstruída.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = recovering puts it back in its segment. if your retention settings still mark it, it's back in the originals view the next time its list rebuilds.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c737365676d656e74676f6e652e6974732e7365676d656e742e69732e6e6f2e6c6f6e6765722e696e = o segmento correspondente não está mais no seu diário, então não é possível recuperar isto.
 
@@ -25041,20 +25045,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e72657
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e73756d6d6172792e6164646564 = { $i18nCategory ->
-    [one] { $added } item adicionado. { $i18nCategory-total_quantity ->
-        [one] { $total } original está pronto para revisão na página de originais.
-        [many] { $total } de originais estão prontos para revisão na página de originais.
-       *[other] { $total } originais estão prontos para revisão na página de originais.
+    [one] added { $added } item. { $i18nCategory-total_quantity ->
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
     }
-    [many] { $added } de itens adicionados. { $i18nCategory-total_quantity ->
-        [one] { $total } original está pronto para revisão na página de originais.
-        [many] { $total } de originais estão prontos para revisão na página de originais.
-       *[other] { $total } originais estão prontos para revisão na página de originais.
-    }
-   *[other] { $added } itens adicionados. { $i18nCategory-total_quantity ->
-        [one] { $total } original está pronto para revisão na página de originais.
-        [many] { $total } de originais estão prontos para revisão na página de originais.
-       *[other] { $total } originais estão prontos para revisão na página de originais.
+   *[other] added { $added } items. { $i18nCategory-total_quantity ->
+        [one] { $total } original is ready to review in the originals view.
+       *[other] { $total } originals are ready to review in the originals view.
     }
 }
 
@@ -25780,7 +25777,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62726965662e6465736372697074696f6e2e6f662e796f757273656c662e757365642e696e = breve descrição sobre você, usada em resumos e notas
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = lista a mídia original pronta para remoção, com base nas suas configurações de retenção. nada é removido até você aprovar na página de originais.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it in the originals view.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c64696e672e7468652e6c697374 = listando originais para revisar…
 

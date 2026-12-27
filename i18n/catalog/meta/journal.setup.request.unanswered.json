@@ -1,0 +1,16 @@
+{
+  "description": "Technical details beside a setup request that received no response.",
+  "context": "Journal first run, setup or recovery.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bec27058a9c0a4ebc13d2baf6141c64cb44f386faac49846f3de0cd777738402",
+  "max_length": 88,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}
