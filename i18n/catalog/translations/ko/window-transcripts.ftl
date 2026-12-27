@@ -182,8 +182,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = 근처에 이름 있는 도시나 마을이 없는 곳
 
-journal.window.map.area.size = 약{ $slot1 }{ $size }{ $slot2 }km
-
 journal.window.map.attribution.base = 도시와 마을: { $geonames_start }GeoNames{ $geonames_end }({ $licence_start }CC BY 4.0{ $licence_end }) · 경계: Natural Earth
 
 journal.window.map.attribution.outlines = 도시와 마을: { $geonames_start }GeoNames{ $geonames_end }({ $licence_start }CC BY 4.0{ $licence_end }) · 경계: Natural Earth · 장소와 윤곽: { $overture_start }Overture Maps{ $overture_end }
@@ -487,13 +485,13 @@ journal.window.map.disclosure.label.licences = 라이선스
 
 journal.window.map.disclosure.label.why.these.words = 이렇게 표시한 이유
 
-journal.window.map.entry.area.town.reason = 이 구역을 가장 잘 나타내는 도시나 마을은 { $distance_km } km 떨어진 { $town }입니다.
+journal.window.map.entry.area.town.away.reason = 이 구역을 가장 잘 나타내는 도시나 마을은 { $distance } 떨어진 { $town }입니다.
 
-journal.window.map.entry.checkin.margin.inside.place = 체크인 위치의 오차 범위는 { $margin_meters } m이며, 그 범위 전체가 { $place } 안에 있습니다.
+journal.window.map.entry.checkin.within.inside.place = 체크인 위치의 오차 범위는 { $margin }이며, 그 범위 전체가 { $place } 안에 있습니다.
 
-journal.window.map.entry.checkin.margin.near.place = { $place }까지의 거리는 { $distance_meters } m이며, 체크인 위치의 오차 범위는 { $margin_meters } m입니다.
+journal.window.map.entry.checkin.within.near.place = { $place }까지의 거리는 { $distance }이며, 체크인 위치의 오차 범위는 { $margin }입니다.
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place }({ $category })까지의 거리는 { $distance_meters } m이며, 체크인 위치의 오차 범위는 { $margin_meters } m입니다.
+journal.window.map.entry.checkin.within.near.place.category = { $place }({ $category })까지의 거리는 { $distance }이며, 체크인 위치의 오차 범위는 { $margin }입니다.
 
 journal.window.map.entry.checkin.margin.too.wide = 이 체크인의 장소는 도시나 구역 전체일 수 있어, 너무 넓어서 건물이나 가까운 장소의 이름을 붙일 수 없습니다.
 
@@ -510,13 +508,13 @@ journal.window.map.entry.open.arrival = { $departure }까지, 도착 시각 알 
 
 journal.window.map.entry.open.departure = { $arrival }부터, 보고된 출발 없음
 
-journal.window.map.entry.photo.margin.inside.place = 사진 위치의 오차 범위는 { $margin_meters } m이며, 그 범위 전체가 { $place } 안에 있습니다.
+journal.window.map.entry.photo.within.inside.place = 사진 위치의 오차 범위는 { $margin }이며, 그 범위 전체가 { $place } 안에 있습니다.
 
-journal.window.map.entry.photo.margin.near.place = { $place }까지의 거리는 { $distance_meters } m이며, 사진 위치의 오차 범위는 { $margin_meters } m입니다.
+journal.window.map.entry.photo.within.near.place = { $place }까지의 거리는 { $distance }이며, 사진 위치의 오차 범위는 { $margin }입니다.
 
-journal.window.map.entry.photo.margin.near.place.category = { $place }({ $category })까지의 거리는 { $distance_meters } m이며, 사진 위치의 오차 범위는 { $margin_meters } m입니다.
+journal.window.map.entry.photo.within.near.place.category = { $place }({ $category })까지의 거리는 { $distance }이며, 사진 위치의 오차 범위는 { $margin }입니다.
 
-journal.window.map.entry.photo.margin.too.wide = 사진 위치의 오차 범위가 { $margin_meters } m로 너무 넓어, 건물이나 가까운 장소의 이름을 붙일 수 없습니다.
+journal.window.map.entry.photo.within.too.wide = 사진 위치의 오차 범위가 { $margin }로 너무 넓어, 건물이나 가까운 장소의 이름을 붙일 수 없습니다.
 
 journal.window.map.entry.photo.within = 오차 범위를 포함한 사진 위치가 { $area } 안에 있습니다.
 
@@ -526,15 +524,15 @@ journal.window.map.entry.readings.within = 여기의 모든 위치 지점은 오
 
 journal.window.map.entry.reported.visit = { $device }에서{ $slot1 }보고한{ $slot2 }방문
 
-journal.window.map.entry.stay.margin.inside.place = 이 위치 지점들은 오차 범위를 포함해 모두 중심에서 { $margin_meters } m 안에 있으며, 그 범위 전체가 { $place } 안에 있습니다.
+journal.window.map.entry.stay.within.inside.place = 이 위치 지점들은 오차 범위를 포함해 모두 중심에서 { $margin } 안에 있으며, 그 범위 전체가 { $place } 안에 있습니다.
 
-journal.window.map.entry.stay.margin.near.place = { $place }까지의 거리는 { $distance_meters } m이며, 이 위치 지점들은 오차 범위를 포함해 모두 중심에서 { $margin_meters } m 안에 있습니다.
+journal.window.map.entry.stay.within.near.place = { $place }까지의 거리는 { $distance }이며, 이 위치 지점들은 오차 범위를 포함해 모두 중심에서 { $margin } 안에 있습니다.
 
-journal.window.map.entry.stay.margin.near.place.category = { $place }({ $category })까지의 거리는 { $distance_meters } m이며, 이 위치 지점들은 오차 범위를 포함해 모두 중심에서 { $margin_meters } m 안에 있습니다.
+journal.window.map.entry.stay.within.near.place.category = { $place }({ $category })까지의 거리는 { $distance }이며, 이 위치 지점들은 오차 범위를 포함해 모두 중심에서 { $margin } 안에 있습니다.
 
-journal.window.map.entry.stay.precise.reason =
+journal.window.map.entry.stay.precise.within.reason =
     { $quantity ->
-       *[other] 이 머문 곳의 정확한 위치 지점은 { $count }개입니다. 내 저널은 첫 지점에서 100 m 안에 5분 이상 이어진 정확한 위치 지점으로 머문 곳을 추정하며, 시각은 그중 첫 지점과 마지막 지점의 시각입니다.
+       *[other] 이 머문 곳의 정확한 위치 지점은 { $count }개입니다. 내 저널은 첫 지점에서 { $distance } 안에 5분 이상 이어진 정확한 위치 지점으로 머문 곳을 추정하며, 시각은 그중 첫 지점과 마지막 지점의 시각입니다.
     }
 
 journal.window.map.entry.stay.recorded.device = 내 저널이 { $device }의 위치 지점으로 추정한 머문 곳
@@ -554,13 +552,13 @@ journal.window.map.entry.transcripts.segments =
        *[other] 기억에서 열기: 구간 { $count }개
     }
 
-journal.window.map.entry.visit.margin.inside.place = 기기가 파악한 위치의 오차 범위는 { $margin_meters } m이며, 그 범위 전체가 { $place } 안에 있습니다.
+journal.window.map.entry.visit.within.inside.place = 기기가 파악한 위치의 오차 범위는 { $margin }이며, 그 범위 전체가 { $place } 안에 있습니다.
 
-journal.window.map.entry.visit.margin.near.place = { $place }까지의 거리는 { $distance_meters } m이며, 기기가 파악한 위치의 오차 범위는 { $margin_meters } m입니다.
+journal.window.map.entry.visit.within.near.place = { $place }까지의 거리는 { $distance }이며, 기기가 파악한 위치의 오차 범위는 { $margin }입니다.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place }({ $category })까지의 거리는 { $distance_meters } m이며, 기기가 파악한 위치의 오차 범위는 { $margin_meters } m입니다.
+journal.window.map.entry.visit.within.near.place.category = { $place }({ $category })까지의 거리는 { $distance }이며, 기기가 파악한 위치의 오차 범위는 { $margin }입니다.
 
-journal.window.map.entry.visit.margin.too.wide = 기기가 파악한 위치의 오차 범위가 { $margin_meters } m로 너무 넓어, 건물이나 가까운 장소의 이름을 붙일 수 없습니다.
+journal.window.map.entry.visit.within.too.wide = 기기가 파악한 위치의 오차 범위가 { $margin }로 너무 넓어, 건물이나 가까운 장소의 이름을 붙일 수 없습니다.
 
 journal.window.map.entry.visit.within = 오차 범위를 포함한 기기의 위치가 { $area } 안에 있습니다.
 
@@ -576,7 +574,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = 내 저널에 아�
 
 journal.window.map.heading.no.location.kept.for.this.day = 이날 보관된 위치가 없습니다
 
-journal.window.map.label.about.km = 약 1 km
+journal.window.map.label.about.distance = 약 { $distance }
 
 journal.window.map.leaflet.zoom.in = 확대
 
@@ -622,38 +620,38 @@ journal.window.map.month.area.days.show.all =
 
 journal.window.map.month.area.distance.first =
     { $direction ->
-       *[east] 목록의 첫 번째 구역에서 동쪽으로 { $distance } km
-        [north-east] 목록의 첫 번째 구역에서 북동쪽으로 { $distance } km
-        [north] 목록의 첫 번째 구역에서 북쪽으로 { $distance } km
-        [north-west] 목록의 첫 번째 구역에서 북서쪽으로 { $distance } km
-        [west] 목록의 첫 번째 구역에서 서쪽으로 { $distance } km
-        [south-west] 목록의 첫 번째 구역에서 남서쪽으로 { $distance } km
-        [south] 목록의 첫 번째 구역에서 남쪽으로 { $distance } km
-        [south-east] 목록의 첫 번째 구역에서 남동쪽으로 { $distance } km
+       *[east] 목록의 첫 번째 구역에서 동쪽으로 { $distance }
+        [north-east] 목록의 첫 번째 구역에서 북동쪽으로 { $distance }
+        [north] 목록의 첫 번째 구역에서 북쪽으로 { $distance }
+        [north-west] 목록의 첫 번째 구역에서 북서쪽으로 { $distance }
+        [west] 목록의 첫 번째 구역에서 서쪽으로 { $distance }
+        [south-west] 목록의 첫 번째 구역에서 남서쪽으로 { $distance }
+        [south] 목록의 첫 번째 구역에서 남쪽으로 { $distance }
+        [south-east] 목록의 첫 번째 구역에서 남동쪽으로 { $distance }
     }
 
 journal.window.map.month.area.distance.month =
     { $direction ->
-       *[east] 가장 활발한 곳에서 동쪽으로 { $distance } km
-        [north-east] 가장 활발한 곳에서 북동쪽으로 { $distance } km
-        [north] 가장 활발한 곳에서 북쪽으로 { $distance } km
-        [north-west] 가장 활발한 곳에서 북서쪽으로 { $distance } km
-        [west] 가장 활발한 곳에서 서쪽으로 { $distance } km
-        [south-west] 가장 활발한 곳에서 남서쪽으로 { $distance } km
-        [south] 가장 활발한 곳에서 남쪽으로 { $distance } km
-        [south-east] 가장 활발한 곳에서 남동쪽으로 { $distance } km
+       *[east] 가장 활발한 곳에서 동쪽으로 { $distance }
+        [north-east] 가장 활발한 곳에서 북동쪽으로 { $distance }
+        [north] 가장 활발한 곳에서 북쪽으로 { $distance }
+        [north-west] 가장 활발한 곳에서 북서쪽으로 { $distance }
+        [west] 가장 활발한 곳에서 서쪽으로 { $distance }
+        [south-west] 가장 활발한 곳에서 남서쪽으로 { $distance }
+        [south] 가장 활발한 곳에서 남쪽으로 { $distance }
+        [south-east] 가장 활발한 곳에서 남동쪽으로 { $distance }
     }
 
 journal.window.map.month.area.distance.trip =
     { $direction ->
-       *[east] 이 여행의 가장 활발한 곳에서 동쪽으로 { $distance } km
-        [north-east] 이 여행의 가장 활발한 곳에서 북동쪽으로 { $distance } km
-        [north] 이 여행의 가장 활발한 곳에서 북쪽으로 { $distance } km
-        [north-west] 이 여행의 가장 활발한 곳에서 북서쪽으로 { $distance } km
-        [west] 이 여행의 가장 활발한 곳에서 서쪽으로 { $distance } km
-        [south-west] 이 여행의 가장 활발한 곳에서 남서쪽으로 { $distance } km
-        [south] 이 여행의 가장 활발한 곳에서 남쪽으로 { $distance } km
-        [south-east] 이 여행의 가장 활발한 곳에서 남동쪽으로 { $distance } km
+       *[east] 이 여행의 가장 활발한 곳에서 동쪽으로 { $distance }
+        [north-east] 이 여행의 가장 활발한 곳에서 북동쪽으로 { $distance }
+        [north] 이 여행의 가장 활발한 곳에서 북쪽으로 { $distance }
+        [north-west] 이 여행의 가장 활발한 곳에서 북서쪽으로 { $distance }
+        [west] 이 여행의 가장 활발한 곳에서 서쪽으로 { $distance }
+        [south-west] 이 여행의 가장 활발한 곳에서 남서쪽으로 { $distance }
+        [south] 이 여행의 가장 활발한 곳에서 남쪽으로 { $distance }
+        [south-east] 이 여행의 가장 활발한 곳에서 남동쪽으로 { $distance }
     }
 
 journal.window.map.month.area.live.days =
@@ -798,10 +796,10 @@ journal.window.map.month.stops.glance.home.days =
        *[other] { $days_in_month }일 중 { $days_with_stops }일에 들른 곳이 있습니다: { $home_area } 주변 { $home_days }일.
     }
 
-journal.window.map.month.stops.glance.trips.days =
+journal.window.map.month.stops.glance.trips.far.days =
     { $trip_quantity ->
        *[other] { $stops_quantity ->
-           *[other] { $days_in_month }일 중 { $days_with_stops }일에 들른 곳이 있습니다: { $home_area } 주변 { $home_days }일, 그리고 50 km 넘게 떨어진 여행 { $trips }회.
+           *[other] { $days_in_month }일 중 { $days_with_stops }일에 들른 곳이 있습니다: { $home_area } 주변 { $home_days }일, 그리고 { $distance } 넘게 떨어진 여행 { $trips }회.
         }
     }
 
@@ -810,9 +808,9 @@ journal.window.map.month.stops.undrawn.hidden =
        *[other] 숨긴 장소 { $count }곳
     }
 
-journal.window.map.month.stops.undrawn.wide =
+journal.window.map.month.stops.undrawn.over.margin =
     { $quantity ->
-       *[other] 오차 범위가 500 m를 넘거나 보고되지 않은 들른 곳 { $count }곳
+       *[other] 오차 범위가 { $margin } 초과이거나 보고되지 않은 들른 곳 { $count }곳
     }
 
 journal.window.map.month.strip.faded.bar = 흐려지는 막대에는 도착이나 출발 시각이 없습니다.
@@ -953,13 +951,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = 장소는 휴대전화�
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = 장소는 그 바탕이 된 구간이 남아 있는 동안 유지됩니다. 기억 화면에서 그 구간을 삭제하면 장소와 그 이름도 사라집니다.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = 장소는 서로 50 m 안에 있고 다른 장소와는 100 m 넘게 떨어진 방문이나 머문 곳이 둘 이상의 날짜에 있을 때 만들어집니다. 이후 그 장소의 50 m 안에 있는 방문이나 머문 곳은 그 장소에 합쳐집니다. 오차 범위가 50 m를 넘는 머문 곳이나 방문은 장소를 만들지도, 장소에 합쳐지지도 않습니다.
+journal.window.map.visible.text.a.place.starts.from.visits.within = 장소는 서로 { $near } 안에 있고 다른 장소와는 { $apart } 넘게 떨어진 방문이나 머문 곳이 둘 이상의 날짜에 있을 때 만들어집니다. 이후 그 장소의 { $near } 안에 있는 방문이나 머문 곳은 그 장소에 합쳐집니다. 오차 범위가 { $near } 초과인 머문 곳이나 방문은 장소를 만들지도, 장소에 합쳐지지도 않습니다.
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = 숨긴 장소는 표시되지 않습니다. 그곳의 방문은 날짜별 목록에 계속 표시됩니다.
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = 머문 곳은 간격이 5분을 넘지 않고, 5분 이상 첫 지점에서 100 m 안에 있던 정확한 위치 지점으로 추정합니다. 대략적인 위치 지점으로는 머문 곳이 만들어지지 않습니다. 머문 곳의 시각은 첫 위치 지점과 마지막 위치 지점의 시각입니다.
+journal.window.map.visible.text.a.stay.is.worked.out.within = 머문 곳은 간격이 5분을 넘지 않고, 5분 이상 첫 지점에서 { $distance } 안에 있던 정확한 위치 지점으로 추정합니다. 대략적인 위치 지점으로는 머문 곳이 만들어지지 않습니다. 머문 곳의 시각은 첫 위치 지점과 마지막 위치 지점의 시각입니다.
 
-journal.window.map.visible.text.a.stop.at.one.of.your = 내 장소 중 한 곳에 들르면 그 장소의 위치에 표시되므로, 한 장소가 두 구역으로 나뉘는 일은 없습니다. 오차 범위가 보고되지 않았거나 500 m를 넘는 들른 곳은 표시되지 않으며, 들른 곳 사이의 시간도 표시되지 않습니다.
+journal.window.map.visible.text.a.stop.at.one.of.your.places = 내 장소 중 한 곳에 들르면 그 장소의 위치에 표시되므로, 한 장소가 두 구역으로 나뉘는 일은 없습니다. 오차 범위가 보고되지 않았거나 { $margin } 초과인 들른 곳은 표시되지 않으며, 들른 곳 사이의 시간도 표시되지 않습니다.
 
 journal.window.map.visible.text.also.in.this.area = 이 구역에 함께 있는 곳
 
@@ -969,7 +967,7 @@ journal.window.map.visible.text.days.here = 여기에 있던 날
 
 journal.window.map.visible.text.days.with.a.stop = 들른 곳이 있는 날
 
-journal.window.map.visible.text.each.area.is.about.km.across = 각 구역은 너비가 약 1 km이며, 그 안의 들른 곳이 들어 있습니다: 휴대전화가 보고한 방문과 내 저널이 추정한 머문 곳.
+journal.window.map.visible.text.each.area.is.about.across = 각 구역은 너비가 약 { $distance }이며, 그 안의 들른 곳이 들어 있습니다: 휴대전화가 보고한 방문과 내 저널이 추정한 머문 곳.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = 위의 모든 항목은 기억 화면에서 열립니다. 거기에서 다른 구간과 같은 방법으로 해당 구간을 삭제할 수 있습니다. 삭제한 구간은 지도 화면과 검색에서 사라집니다.
 
@@ -1037,7 +1035,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = 장소에 붙인 이�
 
 journal.window.map.visible.text.where = 지역
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "지역"은 일수가 가장 많은 구역 주변에서 시작하며, 그 구역에서 50 km 안에 있는 모든 들른 곳이 포함됩니다. 더 먼 곳에 들른 날이 이어지면 여행이 되고, 여행은 날짜로 표시합니다.
+journal.window.map.visible.text.where.starts.around.the.area.within = "지역"은 일수가 가장 많은 구역 주변에서 시작하며, 그 구역에서 { $distance } 안에 있는 모든 들른 곳이 포함됩니다. 더 먼 곳에 들른 날이 이어지면 여행이 되고, 여행은 날짜로 표시합니다.
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = 위치 정확도를 사용하면 방문에 휴대전화의 오차 범위 안에 있는 장소를 "근처"로 표시할 수 있습니다. 모든 항목에는 그렇게 표시된 이유가 나옵니다.
 
@@ -1047,7 +1045,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = 사용하지 않�
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = 위치 정확도를 사용하지 않으면 각 위치 지점에는 그 구역을 가장 잘 나타내는 도시나 마을의 이름이 붙으며, 실제로 있던 도시나 마을이 아닐 때도 있습니다. 그래서 "근처"라고 표시합니다.
 
-journal.window.map.visible.text.you.can.name.a.place.call = 장소에 이름을 붙이거나, 집이나 직장으로 지정하거나, 숨길 수 있습니다. 숨기면 그 장소의 50 m 안에 있는 모든 항목이 지도에 표시되지 않으며, 내 저널이 날마다 내가 있던 곳에 대해 쓰는 글에서도 제외됩니다. 여기 있는 그날의 목록에는 계속 표시됩니다.
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = 장소에 이름을 붙이거나, 집이나 직장으로 지정하거나, 숨길 수 있습니다. 숨기면 그 장소의 { $distance } 안에 있는 모든 항목이 지도에 표시되지 않으며, 내 저널이 날마다 내가 있던 곳에 대해 쓰는 글에서도 제외됩니다. 여기 있는 그날의 목록에는 계속 표시됩니다.
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = 내 저널이 이날 보관된 위치를 읽지 못했습니다.
 
@@ -1100,7 +1098,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = 위치를 읽�
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = 이 구역들에 맞춘 지도
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = 오차 범위가 500 m를 넘거나 보고되지 않음
+journal.window.map.window.explanation.margin.of.error.over.or = 오차 범위가 { $margin } 초과이거나 보고되지 않음
 
 journal.window.map.window.explanation.no.named.town.nearby = 근처에 이름 있는 도시나 마을 없음
 

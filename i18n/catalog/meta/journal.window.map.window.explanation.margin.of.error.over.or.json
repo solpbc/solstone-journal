@@ -1,0 +1,21 @@
+{
+  "description": "Window explanation in the journal's map view.",
+  "context": "Journal window, map view. Window explanation. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "margin",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6c5235ca0fdc78209dba537b72d9732b98f9a19dbb2c82d4693ce3fcd213d67d",
+  "max_length": 72,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

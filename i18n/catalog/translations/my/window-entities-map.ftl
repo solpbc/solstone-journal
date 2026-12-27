@@ -344,8 +344,6 @@ journal.window.entities.copy.scope.facet.missing = ထိုကဏ္ဍက ဂ�
 
 journal.window.entities.copy.scope.showing = ပြနေသည်
 
-journal.window.entities.copy.scope.whole.journal = သင့်ဂျာနယ် တစ်ခုလုံး
-
 journal.window.entities.copy.trust.action.failed = မှတ်သားထားသည့် အရာကို ပြောင်းခြင်း မပြီးပါ။
 
 journal.window.entities.copy.trust.heading = ပေါင်းစည်းမှုနှင့် အခြားခေါ်အမည်များ
@@ -1449,9 +1447,7 @@ journal.window.entities.response.refused = မှတ်သားထားသည�
 
 journal.window.entities.response.summary.limit.bounded = ကန့်သတ်ချက်သည် 0 နှင့် { $maximum } ကြား ဖြစ်ရမည်
 
-journal.window.entities.scope.showing.facet = { $facet_name } ကို ပြနေသည် ⌄
-
-journal.window.entities.scope.showing.journal = သင့်ဂျာနယ် တစ်ခုလုံးကို ပြနေသည် ⌄
+journal.window.entities.scope.showing.facet = { $facet_name } ကို ပြနေသည်
 
 journal.window.entities.search.finding.names = "{ $query }" နှင့် ကိုက်ညီသော မှတ်သားထားသည့် အရာများ ရှာနေသည်…
 
@@ -1825,8 +1821,6 @@ journal.window.facets.activities.copy.empty.today.heading = ယနေ့ ဘာ�
 
 journal.window.facets.activities.copy.evidence.open = အမှတ်တရများတွင် ဖွင့် ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = ဖွင့် ›
-
 journal.window.facets.activities.copy.heading.accounts = ဤအချက်ကို သိမ်းဆည်းထားသည့် ရင်းမြစ်
 
 journal.window.facets.activities.copy.heading.description = ဖော်ပြချက်
@@ -1873,15 +1867,11 @@ journal.window.facets.activities.copy.reason.owner = ကိုယ်တိုင
 
 journal.window.facets.activities.copy.save = သိမ်း
 
-journal.window.facets.activities.copy.scope.all = ကဏ္ဍအားလုံးကို ပြနေသည်
-
 journal.window.facets.activities.copy.scope.all.option = ကဏ္ဍအားလုံး
 
 journal.window.facets.activities.copy.sheet.close = ပိတ်
 
 journal.window.facets.activities.copy.show.hidden = ဖျောက်ထားသည်များ ပြ
-
-journal.window.facets.activities.copy.source.unknown = ရင်းမြစ် မသိရသေးပါ
 
 journal.window.facets.activities.copy.speaker.me = ကိုယ်တိုင်
 
@@ -3646,8 +3636,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = အနီးတွင် အမည်သိ မြို့မရှိသည့် နေရာ
 
-journal.window.map.area.size = { $size }{ $slot1 }ကီလိုမီတာ{ $slot2 }ခန့်
-
 journal.window.map.attribution.base = မြို့များကို { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) မှ ရယူထားသည် · နယ်နိမိတ်များကို Natural Earth မှ ရယူထားသည်
 
 journal.window.map.attribution.outlines = မြို့များကို { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) မှ ရယူထားသည် · နယ်နိမိတ်များကို Natural Earth မှ ရယူထားသည် · နေရာများနှင့် အနားသတ်မျဉ်းများကို { $overture_start }Overture Maps{ $overture_end } မှ ရယူထားသည်
@@ -3921,13 +3909,13 @@ journal.window.map.disclosure.label.licences = လိုင်စင်မျာ
 
 journal.window.map.disclosure.label.why.these.words = ဤစကားလုံးများကို မည်သည့်အကြောင်းကြောင့် သုံးသနည်း
 
-journal.window.map.entry.area.town.reason = ဤဒေသကို အကောင်းဆုံး ကိုယ်စားပြုသည့်မြို့တွင် { $distance_km } ကီလိုမီတာ ကွာဝေးသော { $town } ဖြစ်သည်။
+journal.window.map.entry.area.town.away.reason = ဤဒေသကို အကောင်းဆုံး ကိုယ်စားပြုသည့်မြို့သည် { $distance } ကွာဝေးသော { $town } ဖြစ်သည်။
 
-journal.window.map.entry.checkin.margin.inside.place = check-in ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိပြီး ယင်းအပိုင်းအခြားတစ်ခုလုံးသည် { $place } အတွင်း၌ ရှိသည်။
+journal.window.map.entry.checkin.within.inside.place = check-in ၏ တည်နေရာသည် { $margin } အတွင်း ရှိပြီး ယင်းအပိုင်းအခြားတစ်ခုလုံးသည် { $place } အတွင်း၌ ရှိသည်။
 
-journal.window.map.entry.checkin.margin.near.place = { $place } သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး check-in ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+journal.window.map.entry.checkin.within.near.place = { $place } သည် { $distance } အကွာတွင် ရှိပြီး check-in ၏ တည်နေရာသည် { $margin } အတွင်း ရှိသည်။
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး check-in ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) သည် { $distance } အကွာတွင် ရှိပြီး check-in ၏ တည်နေရာသည် { $margin } အတွင်း ရှိသည်။
 
 journal.window.map.entry.checkin.margin.too.wide = ဤ check-in ၏ နေရာသည် မြို့တစ်မြို့လုံး သို့မဟုတ် ဒေသတစ်ခုလုံး ဖြစ်နိုင်ပြီး အဆောက်အအုံတစ်ခု သို့မဟုတ် အနီးအနားရှိ နေရာများကို အမည်ဖော်ပြရန် ကျယ်လွန်းသည်။
 
@@ -3943,13 +3931,13 @@ journal.window.map.entry.open.arrival = { $departure } အထိ၊ ရောက
 
 journal.window.map.entry.open.departure = { $arrival } မှစ၍၊ ထွက်ခွာချိန် အချက်အလက် မရပါ
 
-journal.window.map.entry.photo.margin.inside.place = ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိပြီး ယင်းအပိုင်းအခြားတစ်ခုလုံးသည် { $place } အတွင်း၌ ရှိသည်။
+journal.window.map.entry.photo.within.inside.place = ဓာတ်ပုံ၏ တည်နေရာသည် { $margin } အတွင်း ရှိပြီး ယင်းအပိုင်းအခြားတစ်ခုလုံးသည် { $place } အတွင်း၌ ရှိသည်။
 
-journal.window.map.entry.photo.margin.near.place = { $place } သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+journal.window.map.entry.photo.within.near.place = { $place } သည် { $distance } အကွာတွင် ရှိပြီး ဓာတ်ပုံ၏ တည်နေရာသည် { $margin } အတွင်း ရှိသည်။
 
-journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) သည် { $distance } အကွာတွင် ရှိပြီး ဓာတ်ပုံ၏ တည်နေရာသည် { $margin } အတွင်း ရှိသည်။
 
-journal.window.map.entry.photo.margin.too.wide = ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိပြီး အဆောက်အအုံတစ်ခု သို့မဟုတ် အနီးအနားရှိ နေရာများကို အမည်ဖော်ပြရန် အပိုင်းအခြား ကျယ်လွန်းသည်။
+journal.window.map.entry.photo.within.too.wide = ဓာတ်ပုံ၏ တည်နေရာသည် { $margin } အတွင်း ရှိပြီး အဆောက်အအုံတစ်ခု သို့မဟုတ် အနီးအနားရှိ နေရာများကို အမည်ဖော်ပြရန် အပိုင်းအခြား ကျယ်လွန်းသည်။
 
 journal.window.map.entry.photo.within = ဓာတ်ပုံ၏ တည်နေရာသည် လွဲချော်နိုင်သည့် အပိုင်းအခြား အပါအဝင် { $area } အတွင်း၌ ရှိသည်။
 
@@ -3959,14 +3947,14 @@ journal.window.map.entry.readings.within = ဤနေရာတွင်ရှိ�
 
 journal.window.map.entry.reported.visit = { $device }{ $slot1 }က ပေးပို့သည့်{ $slot2 }သွားရောက်မှု
 
-journal.window.map.entry.stay.margin.inside.place = ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းတွင် ရှိသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
+journal.window.map.entry.stay.within.inside.place = ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin } အတွင်းတွင် ရှိသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
 
-journal.window.map.entry.stay.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းတွင် ရှိသည်။
+journal.window.map.entry.stay.within.near.place = { $place } သည် { $distance } ကွာဝေးသည်။ ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin } အတွင်းတွင် ရှိသည်။
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin_meters } မီတာအတွင်းတွင် ရှိသည်။
+journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) သည် { $distance } ကွာဝေးသည်။ ဤတိုင်းတာချက်အားလုံးသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးများအပါအဝင် ဗဟိုချက်မှ { $margin } အတွင်းတွင် ရှိသည်။
 
-journal.window.map.entry.stay.precise.reason = { $quantity ->
-    *[other] ဤနေရာတွင် ခဏနေခဲ့မှုအတွက် တိကျသော တိုင်းတာချက် { $count } ခု ရှိသည်။ တိုင်းတာချက်တစ်ခုထက်ပိုလျှင် အနည်းဆုံး 5 မိနစ်ကြာ ပထမတိုင်းတာချက်မှ မီတာ 100 အတွင်း ရှိခဲ့သော တိုင်းတာချက်များဖြင့် ဂျာနယ်က တွက်ချက်ထားပြီး ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်များကို ရောက်ချိန်နှင့် ထွက်ချိန်အဖြစ် သုံးသည်။
+journal.window.map.entry.stay.precise.within.reason = { $quantity ->
+    *[other] ဤနေရာတွင် ခဏနေခဲ့မှုအတွက် တိကျသော တိုင်းတာချက် { $count } ခု ရှိသည်။ တိုင်းတာချက်တစ်ခုထက်ပိုလျှင် အနည်းဆုံး 5 မိနစ်ကြာ ပထမတိုင်းတာချက်မှ { $distance } အတွင်း ရှိခဲ့သော တိုင်းတာချက်များဖြင့် ဂျာနယ်က တွက်ချက်ထားပြီး ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်တို့၏ အချိန်များကို ရောက်ချိန်နှင့် ထွက်ချိန်အဖြစ် သုံးသည်။
     }
 
 journal.window.map.entry.stay.recorded.device = { $device } မှ တိုင်းတာချက်များဖြင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာ
@@ -3985,13 +3973,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] အမှတ်တရများတွင် ဖွင့် — အပိုင်း { $count } ပိုင်း
 }
 
-journal.window.map.entry.visit.margin.inside.place = စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
+journal.window.map.entry.visit.within.inside.place = စက်က { $margin } အတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
 
-journal.window.map.entry.visit.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
+journal.window.map.entry.visit.within.near.place = { $place } သည် { $distance } ကွာဝေးသည်။ စက်က { $margin } အတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) သည် { $distance } ကွာဝေးသည်။ စက်က { $margin } အတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
 
-journal.window.map.entry.visit.margin.too.wide = စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ အကွာအဝေး ကျယ်လွန်းသဖြင့် အဆောက်အအုံ သို့မဟုတ် အနီးအနားနေရာများကို အမည်မဖော်ပြနိုင်ပါ။
+journal.window.map.entry.visit.within.too.wide = စက်က { $margin } အတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ အကွာအဝေး ကျယ်လွန်းသဖြင့် အဆောက်အအုံ သို့မဟုတ် အနီးအနားနေရာများကို အမည်မဖော်ပြနိုင်ပါ။
 
 journal.window.map.entry.visit.within = စက်၏ တည်နေရာသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
 
@@ -4007,7 +3995,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = ဂျာနယ်�
 
 journal.window.map.heading.no.location.kept.for.this.day = ဤရက်အတွက် တည်နေရာ သိမ်းထားခြင်း မရှိပါ
 
-journal.window.map.label.about.km = ကီလိုမီတာ 1 ခန့်
+journal.window.map.label.about.distance = { $distance } ခန့်
 
 journal.window.map.leaflet.zoom.in = ချဲ့ကြည့်
 
@@ -4050,36 +4038,36 @@ journal.window.map.month.area.days.show.all = { $quantity ->
     }
 
 journal.window.map.month.area.distance.first = { $direction ->
-    *[east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့ဘက် { $distance } ကီလိုမီတာ
-     [north-east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north] စာရင်းထဲမှ ပထမဒေသ၏ မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north-west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်ဘက် { $distance } ကီလိုမီတာ
-     [south-west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south] စာရင်းထဲမှ ပထမဒေသ၏ တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south-east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့တောင်ဘက် { $distance } ကီလိုမီတာ
+    *[east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့ဘက် { $distance }
+     [north-east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့မြောက်ဘက် { $distance }
+     [north] စာရင်းထဲမှ ပထမဒေသ၏ မြောက်ဘက် { $distance }
+     [north-west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်မြောက်ဘက် { $distance }
+     [west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်ဘက် { $distance }
+     [south-west] စာရင်းထဲမှ ပထမဒေသ၏ အနောက်တောင်ဘက် { $distance }
+     [south] စာရင်းထဲမှ ပထမဒေသ၏ တောင်ဘက် { $distance }
+     [south-east] စာရင်းထဲမှ ပထမဒေသ၏ အရှေ့တောင်ဘက် { $distance }
     }
 
 journal.window.map.month.area.distance.month = { $direction ->
-    *[east] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့ဘက် { $distance } ကီလိုမီတာ
-     [north-east] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north-west] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [west] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်ဘက် { $distance } ကီလိုမီတာ
-     [south-west] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south-east] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့တောင်ဘက် { $distance } ကီလိုမီတာ
+    *[east] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့ဘက် { $distance }
+     [north-east] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့မြောက်ဘက် { $distance }
+     [north] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ မြောက်ဘက် { $distance }
+     [north-west] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်မြောက်ဘက် { $distance }
+     [west] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်ဘက် { $distance }
+     [south-west] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်တောင်ဘက် { $distance }
+     [south] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ တောင်ဘက် { $distance }
+     [south-east] သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့တောင်ဘက် { $distance }
     }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-    *[east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့ဘက် { $distance } ကီလိုမီတာ
-     [north-east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [north-west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်မြောက်ဘက် { $distance } ကီလိုမီတာ
-     [west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်ဘက် { $distance } ကီလိုမီတာ
-     [south-west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ တောင်ဘက် { $distance } ကီလိုမီတာ
-     [south-east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့တောင်ဘက် { $distance } ကီလိုမီတာ
+    *[east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့ဘက် { $distance }
+     [north-east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့မြောက်ဘက် { $distance }
+     [north] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ မြောက်ဘက် { $distance }
+     [north-west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်မြောက်ဘက် { $distance }
+     [west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်ဘက် { $distance }
+     [south-west] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အနောက်တောင်ဘက် { $distance }
+     [south] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ တောင်ဘက် { $distance }
+     [south-east] ဤခရီးတွင် သွားခဲ့သည့်ရက် အများဆုံးဒေသ၏ အရှေ့တောင်ဘက် { $distance }
     }
 
 journal.window.map.month.area.live.days = { $quantity ->
@@ -4196,18 +4184,18 @@ journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
     *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်တွင် နားခဲ့သည့်နေရာ ရှိသည်။ { $home_area } ပတ်ဝန်းကျင်တွင် { $home_days } ရက် ရှိသည်။
     }
 
-journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
+journal.window.map.month.stops.glance.trips.far.days = { $trip_quantity ->
     *[other] { $days_in_month } ရက်အနက် { $days_with_stops } ရက်တွင် { $stops_quantity ->
         *[other] နားခဲ့သည့်နေရာ ရှိသည်
-        }။ { $home_area } ပတ်ဝန်းကျင်တွင် { $home_days } ရက်နှင့် ကီလိုမီတာ 50 ကျော် ဝေးသည့် ခရီး { $trips } ကြိမ် ရှိသည်။
+        }။ { $home_area } ပတ်ဝန်းကျင်တွင် { $home_days } ရက်နှင့် { $distance } ကျော် ဝေးသည့် ခရီး { $trips } ကြိမ် ရှိသည်။
     }
 
 journal.window.map.month.stops.undrawn.hidden = { $quantity ->
     *[other] ဖျောက်ထားသည့် နေရာ { $count } ခု
     }
 
-journal.window.map.month.stops.undrawn.wide = { $quantity ->
-    *[other] ဖြစ်နိုင်သည့် အမှားအကွာအဝေး မီတာ 500 ကျော်သည့် သို့မဟုတ် အကွာအဝေး အချက်အလက်မရသည့် နားခဲ့ရာ { $count } ခု
+journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
+    *[other] ဖြစ်နိုင်သည့် အမှားအကွာအဝေး { $margin } ကျော်သည့် သို့မဟုတ် အကွာအဝေး အချက်အလက်မရသည့် နားခဲ့ရာ { $count } ခု
     }
 
 journal.window.map.month.strip.faded.bar = ဖျော့သွားသည့် ဘားတွင် ရောက်ချိန် သို့မဟုတ် ထွက်ချိန် မရှိပါ။
@@ -4338,13 +4326,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = ကွဲပြား�
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = နေရာတစ်ခုသည် ၎င်းဖြစ်ပေါ်လာသည့် အပိုင်း ရှိနေသရွေ့ ဆက်ရှိမည်။ အမှတ်တရများ မြင်ကွင်းတွင် ထိုအပိုင်းများကို ဖျက်ပါက ထိုနေရာနှင့် ၎င်း၏ အမည်ပါ ပျောက်သွားမည်။
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = ရက် 2 ရက်နှင့်အထက်မှ သွားရောက်မှု သို့မဟုတ် ခဏနေခဲ့ရာများ မီတာ 50 အတွင်းရှိပြီး အခြားနေရာနှင့် မီတာ 100 ကျော်ကွာလျှင် နေရာတစ်ခု စသည်။ မီတာ 50 အတွင်း နောက်အရာများ ပေါင်းဝင်သည်။ ဖြစ်နိုင်သည့် အမှားမီတာ 50 ကျော်လျှင် နေရာသစ် မဖြစ်သလို မပေါင်းပါ။
+journal.window.map.visible.text.a.place.starts.from.visits.within = မတူညီသော ရက် 2 ရက်နှင့်အထက်တွင် သွားရောက်မှုများ သို့မဟုတ် ခဏနေခဲ့မှုများသည် တစ်ခုနှင့်တစ်ခု { $near } အတွင်းရှိပြီး အခြားနေရာတိုင်းမှ { $apart } ထက် ပိုဝေးလျှင် နေရာတစ်ခု ဖြစ်လာသည်။ ထိုနေရာမှ { $near } အတွင်းရှိ နောက်ပိုင်း သွားရောက်မှုများ သို့မဟုတ် ခဏနေခဲ့မှုများသည် ထိုနေရာတွင် ပေါင်းဝင်သည်။ ဖြစ်နိုင်သည့် အမှားအကွာအဝေး { $near } ကျော်သော ခဏနေခဲ့မှု သို့မဟုတ် သွားရောက်မှုသည် နေရာတစ်ခုကို မည်သည့်အခါမျှ မဖန်တီးသလို ပေါင်းလည်းမဝင်ပါ။
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = ဖျောက်ထားသည့် နေရာကို မရေးဆွဲပါ။ ထိုနေရာသို့ သွားရောက်ခဲ့သည်များကို ရက်အလိုက် စာရင်းတွင် ဆက်ပြသည်။
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = တိကျသော တိုင်းတာချက်များ 5 မိနစ်ထက် မခြားဘဲ ပထမအမှတ်မှ မီတာ 100 အတွင်း အနည်းဆုံး 5 မိနစ်ကြာ ရှိလျှင် ခဏနေခဲ့ရာကို တွက်ထုတ်သည်။ ခန့်မှန်း တိုင်းတာချက်များဖြင့် မတွက်ပါ။ ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်က ရောက်ချိန်နှင့် ထွက်ချိန် ဖြစ်သည်။
+journal.window.map.visible.text.a.stay.is.worked.out.within = တိကျသော တိုင်းတာချက်များ 5 မိနစ်ထက် မခြားဘဲ ပထမအမှတ်မှ { $distance } အတွင်း အနည်းဆုံး 5 မိနစ်ကြာ ရှိလျှင် ခဏနေခဲ့ရာကို တွက်ထုတ်သည်။ ခန့်မှန်း တိုင်းတာချက်များဖြင့် မတွက်ပါ။ ပထမနှင့် နောက်ဆုံး တိုင်းတာချက်က ရောက်ချိန်နှင့် ထွက်ချိန် ဖြစ်သည်။
 
-journal.window.map.visible.text.a.stop.at.one.of.your = သင့်နေရာတစ်ခု၌ နားခဲ့ရာကို ထိုနေရာပေါ်တွင်သာ ရေးဆွဲသဖြင့် နေရာတစ်ခုကို ဒေသနှစ်ခုကြား မခွဲပါ။ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးကို မသိရလျှင် သို့မဟုတ် မီတာ 500 ကျော်လျှင် နားခဲ့ရာကို မရေးဆွဲပါ။ တစ်နေရာနှင့်တစ်နေရာကြား အချိန်ကိုလည်း မရေးဆွဲပါ။
+journal.window.map.visible.text.a.stop.at.one.of.your.places = သင့်နေရာတစ်ခု၌ နားခဲ့ရာကို ထိုနေရာပေါ်တွင်သာ ရေးဆွဲသဖြင့် နေရာတစ်ခုကို ဒေသနှစ်ခုကြား မခွဲပါ။ ဖြစ်နိုင်သည့် အမှားအကွာအဝေးကို မသိရလျှင် သို့မဟုတ် { $margin } ကျော်လျှင် နားခဲ့ရာကို မရေးဆွဲပါ။ တစ်နေရာနှင့်တစ်နေရာကြား အချိန်ကိုလည်း မရေးဆွဲပါ။
 
 journal.window.map.visible.text.also.in.this.area = ဤဒေသထဲတွင်လည်း ရှိသည်
 
@@ -4354,7 +4342,7 @@ journal.window.map.visible.text.days.here = ဤနေရာတွင် ရှ�
 
 journal.window.map.visible.text.days.with.a.stop = နားခဲ့သည့် ရက်များ
 
-journal.window.map.visible.text.each.area.is.about.km.across = ဒေသတစ်ခုစီ အကျယ် ကီလိုမီတာ 1 ခန့် ရှိသည်။ ထိုအတွင်း ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုများနှင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ပါသည်။
+journal.window.map.visible.text.each.area.is.about.across = ဒေသတစ်ခုစီ အကျယ် { $distance } ခန့် ရှိသည်။ ထိုအတွင်း ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုများနှင့် ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာများ ပါသည်။
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = အထက်ပါ မှတ်တမ်းတိုင်းကို အမှတ်တရများ မြင်ကွင်းတွင် ဖွင့်နိုင်ပြီး အခြားအရာများကဲ့သို့ ၎င်း၏ အပိုင်းများကို ဖျက်နိုင်သည်။ ဖျက်လိုက်သည့် အပိုင်းသည် မြေပုံ မြင်ကွင်းနှင့် ရှာဖွေမှုမှ ဖယ်ရှားခံရသည်။
 
@@ -4420,7 +4408,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = နေရာကို 
 
 journal.window.map.visible.text.where = မည်သည့်နေရာတွင်
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "မည်သည့်နေရာတွင်" သည် နားခဲ့ရက် အများဆုံး ဒေသကို ဗဟိုထားပြီး 50 km အတွင်း နားခဲ့ရာတိုင်း ပါဝင်သည်။ ထို့ထက် ဝေးရာတွင် နားခဲ့သည့် ဆက်တိုက်ရက်များကို ရက်စွဲအမည်ဖြင့် ခရီးဟု သတ်မှတ်သည်။
+journal.window.map.visible.text.where.starts.around.the.area.within = "မည်သည့်နေရာတွင်" သည် နားခဲ့ရက် အများဆုံး ဒေသကို ဗဟိုထားပြီး { $distance } အတွင်း နားခဲ့ရာတိုင်း ပါဝင်သည်။ ထို့ထက် ဝေးရာတွင် နားခဲ့သည့် ဆက်တိုက်ရက်များကို ရက်စွဲအမည်ဖြင့် ခရီးဟု သတ်မှတ်သည်။
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = တည်နေရာတိကျမှုဖြင့် အမှားအကွာအဝေးအတွင်း နေရာများ၏ "အနီး" ဟု သွားရောက်မှုကို ပြနိုင်သည်။ သိမ်းထားသည့် အချက်တိုင်းတွင် ဤသို့ဖော်ပြသည့် အကြောင်း ပါရှိသည်။
 
@@ -4430,7 +4418,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = ဤလုပ်ဆ
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = တည်နေရာတိကျမှု မရှိလျှင် တိုင်းတာချက်တိုင်းကို ဒေသ ကိုယ်စားပြု မြို့အမည်ဖြင့် ပြသည်။ ကိုယ်တိုင် ရှိခဲ့သည့် မြို့ အမြဲ မဟုတ်နိုင်သဖြင့် "အနီး" ဟု ဖော်ပြသည်။
 
-journal.window.map.visible.text.you.can.name.a.place.call = နေရာကို အမည်ပေး၊ အိမ်/အလုပ် သတ်မှတ် သို့မဟုတ် ဖျောက်နိုင်သည်။ ဖျောက်လျှင် မီတာ 50 အတွင်းကို မြေပုံတွင် မပြဘဲ နေ့စဉ် တည်နေရာ ဖော်ပြချက်များမှ ချန်ထားသည်။ ဤနေရာရှိ ထိုရက် စာရင်းတွင်မူ ဆက်ပြသည်။
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = နေရာကို အမည်ပေး၊ အိမ်/အလုပ် သတ်မှတ် သို့မဟုတ် ဖျောက်နိုင်သည်။ ဖျောက်လျှင် { $distance } အတွင်းကို မြေပုံတွင် မပြဘဲ နေ့စဉ် တည်နေရာ ဖော်ပြချက်များမှ ချန်ထားသည်။ ဤနေရာရှိ ထိုရက် စာရင်းတွင်မူ ဆက်ပြသည်။
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = ဤရက်အတွက် သိမ်းထားသည့် တည်နေရာကို ဂျာနယ်က ဖတ်မရပါ။
 
@@ -4481,7 +4469,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = တည်န�
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = မြေပုံကို ဤဒေသများနှင့် အံဝင်အောင် ပြထားသည်
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = ဖြစ်နိုင်သည့် အမှားအကွာအဝေး မီတာ 500 ကျော် သို့မဟုတ် မသိရပါ
+journal.window.map.window.explanation.margin.of.error.over.or = ဖြစ်နိုင်သည့် အမှားအကွာအဝေး { $margin } ကျော် သို့မဟုတ် မသိရပါ
 
 journal.window.map.window.explanation.no.named.town.nearby = အနီးတွင် အမည်သိ မြို့ မရှိပါ
 

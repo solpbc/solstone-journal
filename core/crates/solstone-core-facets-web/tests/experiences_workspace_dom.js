@@ -1249,6 +1249,19 @@ test('reading an open experience again keeps it without an answer, and says so w
   assert.ok(env.q('.exp-error'));
 });
 
+test('an experience the journal does not have says so, and one that could not be read offers a reload', async () => {
+  const said = [];
+  for (const status of [404, 500]) {
+    const env = await createPage();
+    env.answers[DETAIL] = () => answered(status, 'no');
+    await env.click('[data-exp-card-id="standup"]');
+    said.push(plain(env.q('.exp-error').textContent));
+    assert.ok(env.q('[data-exp-card-id="standup"]'), 'the list is still there');
+  }
+  assert.ok(said[0].includes("couldn't find this experience") && !said[0].includes('reload'), said[0]);
+  assert.ok(said[1].includes('reload'), said[1]);
+});
+
 test('another facet keeps the address of the experience opened while it was read', async () => {
   const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
   await env.click('[data-exp-card-id="standup"]');

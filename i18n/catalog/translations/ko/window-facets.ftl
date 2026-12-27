@@ -584,8 +584,6 @@ journal.window.facets.activities.copy.empty.today.heading = 오늘은 아직 아
 
 journal.window.facets.activities.copy.evidence.open = 기억에서 열기 ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = 열기 ›
-
 journal.window.facets.activities.copy.heading.accounts = 출처
 
 journal.window.facets.activities.copy.heading.description = 설명
@@ -632,15 +630,11 @@ journal.window.facets.activities.copy.reason.owner = 내가 숨김
 
 journal.window.facets.activities.copy.save = 저장
 
-journal.window.facets.activities.copy.scope.all = 모든 패싯 표시 중
-
 journal.window.facets.activities.copy.scope.all.option = 모든 패싯
 
 journal.window.facets.activities.copy.sheet.close = 닫기
 
 journal.window.facets.activities.copy.show.hidden = 숨긴 항목 보기
-
-journal.window.facets.activities.copy.source.unknown = 알 수 없는 소스
 
 journal.window.facets.activities.copy.speaker.me = 나
 
@@ -3463,8 +3457,6 @@ journal.window.shared.write.not.sent = 내가 변경한 내용이 저장되지 �
 journal.window.shared.write.unconfirmed = 내가 변경한 내용이 적용되었는지 확인하지 못했습니다. 이미 적용되었을 수 있으니, 다시 시도하기 전에 확인하세요.
 
 journal.window.year.copy.days.days = 날짜
-
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = 각 칸은 하루이며, 아래에서 고른 항목의 수에 따라 색이 달라집니다.
 
 journal.window.year.copy.days.lede.experiences = 각 칸은 하루이며, 그날의 경험 수에 따라 색이 달라집니다.
 

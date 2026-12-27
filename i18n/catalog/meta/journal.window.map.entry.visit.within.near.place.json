@@ -1,0 +1,29 @@
+{
+  "description": "Explains a nearby named place and the margin around this visit or stay.",
+  "context": "Journal window. Explains a nearby named place and the margin around this visit or stay. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    },
+    {
+      "name": "distance",
+      "type": "string"
+    },
+    {
+      "name": "margin",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "954015f1218ec934655f6a6a633b1a1fa46cdb69105453f1a69db7ebdf9f5819",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

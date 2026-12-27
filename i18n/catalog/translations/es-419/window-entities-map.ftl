@@ -884,9 +884,7 @@ journal.window.entities.response.query.integer.required = { $parameter_name } de
 
 journal.window.entities.response.summary.limit.bounded = el límite debe estar entre 0 y { $maximum }
 
-journal.window.entities.scope.showing.facet = mostrando { $facet_name } ⌄
-
-journal.window.entities.scope.showing.journal = mostrando todo tu diario ⌄
+journal.window.entities.scope.showing.facet = mostrando { $facet_name }
 
 journal.window.entities.search.finding.names = buscando entidades que coincidan con "{ $query }"…
 
@@ -1805,13 +1803,13 @@ journal.window.map.device.visit.watch = una visita que reportó tu reloj
 
 journal.window.map.device.visit.watch.named = una visita que reportó tu reloj ({ $device_name })
 
-journal.window.map.entry.area.town.reason = { $town } es la localidad que mejor representa esta área, a { $distance_km } km de distancia.
+journal.window.map.entry.area.town.away.reason = { $town } es la localidad que mejor representa esta área, a { $distance } de distancia.
 
-journal.window.map.entry.checkin.margin.inside.place = la ubicación del check-in tiene un margen de { $margin_meters } m, y todo ese margen está dentro de { $place }.
+journal.window.map.entry.checkin.within.inside.place = la ubicación del check-in tiene un margen de { $margin }, y todo ese margen está dentro de { $place }.
 
-journal.window.map.entry.checkin.margin.near.place = { $place } está a { $distance_meters } m de distancia; la ubicación del check-in tiene un margen de { $margin_meters } m.
+journal.window.map.entry.checkin.within.near.place = { $place } está a { $distance } de distancia; la ubicación del check-in tiene un margen de { $margin }.
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m de distancia; la ubicación del check-in tiene un margen de { $margin_meters } m.
+journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) está a { $distance } de distancia; la ubicación del check-in tiene un margen de { $margin }.
 
 journal.window.map.entry.checkin.margin.too.wide = el lugar de este check-in puede ser toda una ciudad o zona, demasiado amplio para nombrar un edificio o los lugares cercanos.
 
@@ -1830,29 +1828,29 @@ journal.window.map.entry.open.arrival = hasta { $departure }, no se conoce la ll
 
 journal.window.map.entry.open.departure = desde { $arrival }, sin salida reportada
 
-journal.window.map.entry.photo.margin.inside.place = la ubicación de la foto tiene un margen de { $margin_meters } m, y todo ese margen está dentro de { $place }.
+journal.window.map.entry.photo.within.inside.place = la ubicación de la foto tiene un margen de { $margin }, y todo ese margen está dentro de { $place }.
 
-journal.window.map.entry.photo.margin.near.place = { $place } está a { $distance_meters } m de distancia; la ubicación de la foto tiene un margen de { $margin_meters } m.
+journal.window.map.entry.photo.within.near.place = { $place } está a { $distance } de distancia; la ubicación de la foto tiene un margen de { $margin }.
 
-journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m de distancia; la ubicación de la foto tiene un margen de { $margin_meters } m.
+journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) está a { $distance } de distancia; la ubicación de la foto tiene un margen de { $margin }.
 
-journal.window.map.entry.photo.margin.too.wide = la ubicación de la foto tiene un margen de { $margin_meters } m, demasiado amplio para nombrar un edificio o los lugares cercanos.
+journal.window.map.entry.photo.within.too.wide = la ubicación de la foto tiene un margen de { $margin }, demasiado amplio para nombrar un edificio o los lugares cercanos.
 
 journal.window.map.entry.photo.within = la ubicación de la foto, con su margen de error, está dentro de { $area }.
 
 journal.window.map.entry.readings.within = cada lectura aquí, con su margen de error, está dentro de { $area }.
 
-journal.window.map.entry.stay.margin.inside.place = estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro, y todo eso está dentro de { $place }.
+journal.window.map.entry.stay.within.inside.place = estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin } de su centro, y todo eso está dentro de { $place }.
 
-journal.window.map.entry.stay.margin.near.place = { $place } está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
+journal.window.map.entry.stay.within.near.place = { $place } está a { $distance }; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin } de su centro.
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro.
+journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) está a { $distance }; estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin } de su centro.
 
-journal.window.map.entry.stay.precise.reason =
+journal.window.map.entry.stay.precise.within.reason =
     { $quantity ->
         [one] { $count } lectura precisa está listada para esta estancia.
-        [many] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
-       *[other] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de 100 m de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
+        [many] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de { $distance } de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
+       *[other] tu diario calculó esta estancia a partir de { $count } lecturas precisas que se mantuvieron a no más de { $distance } de la primera durante al menos cinco minutos. las horas de inicio y fin son las de la primera y la última lectura.
     }
 
 journal.window.map.entry.stay.recorded.device = una estancia que tu diario calculó a partir de lecturas de { $device }
@@ -1865,13 +1863,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] abrir en recuerdos: { $count } segmentos
 }
 
-journal.window.map.entry.visit.margin.inside.place = tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m, y todo eso está dentro de { $place }.
+journal.window.map.entry.visit.within.inside.place = tu dispositivo estimó tu ubicación con un margen de { $margin }, y todo eso está dentro de { $place }.
 
-journal.window.map.entry.visit.margin.near.place = { $place } está a { $distance_meters } m; tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m.
+journal.window.map.entry.visit.within.near.place = { $place } está a { $distance }; tu dispositivo estimó tu ubicación con un margen de { $margin }.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m.
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) está a { $distance }; tu dispositivo estimó tu ubicación con un margen de { $margin }.
 
-journal.window.map.entry.visit.margin.too.wide = tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m. el margen es demasiado amplio para identificar un edificio o los lugares cercanos.
+journal.window.map.entry.visit.within.too.wide = tu dispositivo estimó tu ubicación con un margen de { $margin }. el margen es demasiado amplio para identificar un edificio o los lugares cercanos.
 
 journal.window.map.entry.visit.within = la posición de tu dispositivo, con su margen de error, está dentro de { $area }.
 
@@ -1895,38 +1893,38 @@ journal.window.map.month.area.days.show.all =
 
 journal.window.map.month.area.distance.first =
     { $direction ->
-       *[east] { $distance } km al este de la primera área de la lista
-        [north-east] { $distance } km al noreste de la primera área de la lista
-        [north] { $distance } km al norte de la primera área de la lista
-        [north-west] { $distance } km al noroeste de la primera área de la lista
-        [west] { $distance } km al oeste de la primera área de la lista
-        [south-west] { $distance } km al suroeste de la primera área de la lista
-        [south] { $distance } km al sur de la primera área de la lista
-        [south-east] { $distance } km al sureste de la primera área de la lista
+       *[east] { $distance } al este de la primera área de la lista
+        [north-east] { $distance } al noreste de la primera área de la lista
+        [north] { $distance } al norte de la primera área de la lista
+        [north-west] { $distance } al noroeste de la primera área de la lista
+        [west] { $distance } al oeste de la primera área de la lista
+        [south-west] { $distance } al suroeste de la primera área de la lista
+        [south] { $distance } al sur de la primera área de la lista
+        [south-east] { $distance } al sureste de la primera área de la lista
     }
 
 journal.window.map.month.area.distance.month =
     { $direction ->
-       *[east] { $distance } km al este del área con más días
-        [north-east] { $distance } km al noreste del área con más días
-        [north] { $distance } km al norte del área con más días
-        [north-west] { $distance } km al noroeste del área con más días
-        [west] { $distance } km al oeste del área con más días
-        [south-west] { $distance } km al suroeste del área con más días
-        [south] { $distance } km al sur del área con más días
-        [south-east] { $distance } km al sureste del área con más días
+       *[east] { $distance } al este del área con más días
+        [north-east] { $distance } al noreste del área con más días
+        [north] { $distance } al norte del área con más días
+        [north-west] { $distance } al noroeste del área con más días
+        [west] { $distance } al oeste del área con más días
+        [south-west] { $distance } al suroeste del área con más días
+        [south] { $distance } al sur del área con más días
+        [south-east] { $distance } al sureste del área con más días
     }
 
 journal.window.map.month.area.distance.trip =
     { $direction ->
-       *[east] { $distance } km al este del área con más días de este viaje
-        [north-east] { $distance } km al noreste del área con más días de este viaje
-        [north] { $distance } km al norte del área con más días de este viaje
-        [north-west] { $distance } km al noroeste del área con más días de este viaje
-        [west] { $distance } km al oeste del área con más días de este viaje
-        [south-west] { $distance } km al suroeste del área con más días de este viaje
-        [south] { $distance } km al sur del área con más días de este viaje
-        [south-east] { $distance } km al sureste del área con más días de este viaje
+       *[east] { $distance } al este del área con más días de este viaje
+        [north-east] { $distance } al noreste del área con más días de este viaje
+        [north] { $distance } al norte del área con más días de este viaje
+        [north-west] { $distance } al noroeste del área con más días de este viaje
+        [west] { $distance } al oeste del área con más días de este viaje
+        [south-west] { $distance } al suroeste del área con más días de este viaje
+        [south] { $distance } al sur del área con más días de este viaje
+        [south-east] { $distance } al sureste del área con más días de este viaje
     }
 
 journal.window.map.month.area.live.days =
@@ -2111,23 +2109,23 @@ journal.window.map.month.stops.glance.home.days =
        *[other] { $days_with_stops } de { $days_in_month } días tienen paradas: { $home_days } alrededor de { $home_area }.
     }
 
-journal.window.map.month.stops.glance.trips.days =
+journal.window.map.month.stops.glance.trips.far.days =
     { $trip_quantity ->
         [one] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
             [one] tiene
             [many] tienen
            *[other] tienen
-        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viaje a más de 50 km.
+        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viaje a más de { $distance }.
         [many] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
             [one] tiene
             [many] tienen
            *[other] tienen
-        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de 50 km.
+        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de { $distance }.
        *[other] { $days_with_stops } de { $days_in_month } días { $stops_quantity ->
             [one] tiene
             [many] tienen
            *[other] tienen
-        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de 50 km.
+        } paradas: { $home_days } alrededor de { $home_area }, y { $trips } viajes a más de { $distance }.
     }
 
 journal.window.map.month.stops.undrawn.hidden =
@@ -2137,11 +2135,11 @@ journal.window.map.month.stops.undrawn.hidden =
        *[other] { $count } lugares que ocultaste
     }
 
-journal.window.map.month.stops.undrawn.wide =
+journal.window.map.month.stops.undrawn.over.margin =
     { $quantity ->
-        [one] { $count } parada con un margen de error de más de 500 m o sin reportar
-        [many] { $count } paradas con un margen de error de más de 500 m o sin reportar
-       *[other] { $count } paradas con un margen de error de más de 500 m o sin reportar
+        [one] { $count } parada con un margen de error de más de { $margin } o sin reportar
+        [many] { $count } paradas con un margen de error de más de { $margin } o sin reportar
+       *[other] { $count } paradas con un margen de error de más de { $margin } o sin reportar
     }
 
 journal.window.map.month.strip.faded.bar = a una barra que se desvanece le falta la llegada o la salida.
@@ -2476,8 +2474,6 @@ journal.window.entities.copy.scope.empty.title = todavía nada en { $slot1 }.
 journal.window.entities.copy.scope.facet.missing = esa faceta ya no está en tu diario. ahora ves el diario completo.
 
 journal.window.entities.copy.scope.showing = mostrando
-
-journal.window.entities.copy.scope.whole.journal = tu diario completo
 
 journal.window.entities.copy.trust.action.failed = ese cambio de entidad no terminó.
 
@@ -3247,8 +3243,6 @@ journal.window.facets.activities.copy.empty.today.heading = todavía no hay nada
 
 journal.window.facets.activities.copy.evidence.open = abrir en recuerdos ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = abrir ›
-
 journal.window.facets.activities.copy.heading.accounts = qué la registró
 
 journal.window.facets.activities.copy.heading.description = descripción
@@ -3295,15 +3289,11 @@ journal.window.facets.activities.copy.reason.owner = ocultaste esto
 
 journal.window.facets.activities.copy.save = guardar
 
-journal.window.facets.activities.copy.scope.all = mostrando todas las facetas
-
 journal.window.facets.activities.copy.scope.all.option = todas las facetas
 
 journal.window.facets.activities.copy.sheet.close = cerrar
 
 journal.window.facets.activities.copy.show.hidden = mostrar ocultas
-
-journal.window.facets.activities.copy.source.unknown = fuente desconocida
 
 journal.window.facets.activities.copy.speaker.me = yo
 
@@ -3891,8 +3881,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = un lugar sin una localidad nombrada cerca
 
-journal.window.map.area.size = alrededor de{ $slot1 }{ $size }{ $slot2 }km
-
 journal.window.map.button.label.clear = limpiar
 
 journal.window.map.button.label.download.again = descargar de nuevo
@@ -3979,7 +3967,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = todavía no hay ubi
 
 journal.window.map.heading.no.location.kept.for.this.day = sin ubicación guardada para este día
 
-journal.window.map.label.about.km = alrededor de 1 km
+journal.window.map.label.about.distance = alrededor de { $distance }
 
 journal.window.map.leaflet.zoom.in = Acercar
 
@@ -4139,13 +4127,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = un lugar reúne visitas
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = un lugar dura mientras exista un segmento del que proviene. si eliminas esos segmentos en la vista recuerdos, también se eliminan el lugar y su nombre.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = un lugar empieza a partir de visitas o estancias en dos o más fechas, todas dentro de 50 m entre sí y a más de 100 m de cualquier otro lugar. las posteriores dentro de 50 m de él se le unen. una estancia o visita con un margen de error de más de 50 m nunca forma uno ni se une a uno.
+journal.window.map.visible.text.a.place.starts.from.visits.within = un lugar empieza a partir de visitas o estancias en dos o más fechas, todas dentro de { $near } entre sí y a más de { $apart } de cualquier otro lugar. las posteriores dentro de { $near } de él se le unen. una estancia o visita con un margen de error de más de { $near } nunca forma uno ni se une a uno.
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = un lugar que ocultaste no aparece en el mapa. sus visitas siguen en la lista de cada día.
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = una estancia se deduce de lecturas precisas, separadas por no más de cinco minutos, dentro de 100 m de la primera por al menos cinco minutos. las lecturas aproximadas nunca forman una estancia. el inicio y el fin son la primera y la última hora de lectura.
+journal.window.map.visible.text.a.stay.is.worked.out.within = una estancia se deduce de lecturas precisas, separadas por no más de cinco minutos, dentro de { $distance } de la primera por al menos cinco minutos. las lecturas aproximadas nunca forman una estancia. el inicio y el fin son la primera y la última hora de lectura.
 
-journal.window.map.visible.text.a.stop.at.one.of.your = una parada en uno de tus lugares se dibuja donde está el lugar, así que un lugar nunca se divide entre dos áreas. una parada cuyo margen de error no se reportó, o es de más de 500 m, no se dibuja, y tampoco el tiempo entre paradas.
+journal.window.map.visible.text.a.stop.at.one.of.your.places = una parada en uno de tus lugares se dibuja donde está el lugar, así que un lugar nunca se divide entre dos áreas. una parada cuyo margen de error no se reportó, o es de más de { $margin }, no se dibuja, y tampoco el tiempo entre paradas.
 
 journal.window.map.visible.text.also.in.this.area = también en esta área
 
@@ -4155,7 +4143,7 @@ journal.window.map.visible.text.days.here = días aquí
 
 journal.window.map.visible.text.days.with.a.stop = días con una parada
 
-journal.window.map.visible.text.each.area.is.about.km.across = cada área mide alrededor de 1 km de ancho e incluye sus paradas: las visitas que reportó tu teléfono y las estancias que dedujo tu diario.
+journal.window.map.visible.text.each.area.is.about.across = cada área mide alrededor de { $distance } de ancho e incluye sus paradas: las visitas que reportó tu teléfono y las estancias que dedujo tu diario.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = cada registro de arriba se abre en la vista recuerdos, donde eliminas sus segmentos como cualquier otro. un segmento eliminado sale de la vista mapa y de la búsqueda.
 
@@ -4221,7 +4209,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = el nombre que le das a
 
 journal.window.map.visible.text.where = dónde
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "dónde" parte del área con más días e incluye todas las paradas a 50 km o menos. una serie de días con una parada más lejos forma un viaje, que lleva sus fechas como nombre.
+journal.window.map.visible.text.where.starts.around.the.area.within = "dónde" parte del área con más días e incluye todas las paradas a { $distance } o menos. una serie de días con una parada más lejos forma un viaje, que lleva sus fechas como nombre.
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = con precisión de ubicación, una visita puede decir "cerca de" los lugares dentro del margen de error de tu teléfono. cada registro explica por qué lleva esa descripción.
 
@@ -4231,7 +4219,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = sin esa precisión
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = sin precisión de ubicación, cada lectura lleva el nombre de la localidad que mejor representa su área. quizá no sea donde estuviste. por eso aparece "cerca de".
 
-journal.window.map.visible.text.you.can.name.a.place.call = puedes darle nombre a un lugar, llamarlo casa o trabajo, u ocultarlo. al ocultarlo, no aparecen en el mapa el lugar ni lo que está a 50 m o menos. tu diario lo omite al describir dónde estuviste cada día. la lista del día lo sigue mostrando.
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = puedes darle nombre a un lugar, llamarlo casa o trabajo, u ocultarlo. al ocultarlo, no aparecen en el mapa el lugar ni lo que está a { $distance } o menos. tu diario lo omite al describir dónde estuviste cada día. la lista del día lo sigue mostrando.
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = tu diario no pudo leer la ubicación guardada de este día.
 
@@ -4278,7 +4266,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = no se pudo lee
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = mapa ajustado a estas áreas
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = margen de error de más de 500 m o sin reportar
+journal.window.map.window.explanation.margin.of.error.over.or = margen de error de más de { $margin } o sin reportar
 
 journal.window.map.window.explanation.no.named.town.nearby = no hay una localidad con nombre cerca
 

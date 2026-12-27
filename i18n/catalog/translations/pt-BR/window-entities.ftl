@@ -611,8 +611,6 @@ journal.window.entities.copy.scope.facet.missing = essa faceta não está mais n
 
 journal.window.entities.copy.scope.showing = mostrando
 
-journal.window.entities.copy.scope.whole.journal = todo o seu diário
-
 journal.window.entities.copy.trust.action.failed = essa alteração de entidade não foi concluída.
 
 journal.window.entities.copy.trust.heading = mesclagem e outros nomes
@@ -2117,9 +2115,7 @@ journal.window.entities.response.refused = Solicitação de entidade recusada
 
 journal.window.entities.response.summary.limit.bounded = limit deve estar entre 0 e { $maximum }
 
-journal.window.entities.scope.showing.facet = mostrando { $facet_name } ⌄
-
-journal.window.entities.scope.showing.journal = mostrando seu diário inteiro ⌄
+journal.window.entities.scope.showing.facet = mostrando { $facet_name }
 
 journal.window.entities.search.finding.names = buscando entidades que correspondem a "{ $query }"…
 

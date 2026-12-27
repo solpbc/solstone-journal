@@ -178,8 +178,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = tempat tanpa kota bernama di dekatnya
 
-journal.window.map.area.size = sekitar{ $slot1 }{ $size }{ $slot2 }km
-
 journal.window.map.attribution.base = kota dari { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · batas wilayah dari Natural Earth
 
 journal.window.map.attribution.outlines = kota dari { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · batas wilayah dari Natural Earth · tempat dan garis batas dari { $overture_start }Overture Maps{ $overture_end }
@@ -481,13 +479,13 @@ journal.window.map.disclosure.label.licences = lisensi
 
 journal.window.map.disclosure.label.why.these.words = mengapa kata-kata ini dipakai
 
-journal.window.map.entry.area.town.reason = { $town } adalah kota yang paling mewakili area ini, berjarak { $distance_km } km.
+journal.window.map.entry.area.town.away.reason = { $town } adalah kota yang paling mewakili area ini, berjarak { $distance }.
 
-journal.window.map.entry.checkin.margin.inside.place = lokasi check-in dalam rentang { $margin_meters } m, dan seluruhnya berada di dalam { $place }.
+journal.window.map.entry.checkin.within.inside.place = lokasi check-in dalam rentang { $margin }, dan seluruhnya berada di dalam { $place }.
 
-journal.window.map.entry.checkin.margin.near.place = { $place } berjarak { $distance_meters } m; lokasi check-in dalam rentang { $margin_meters } m.
+journal.window.map.entry.checkin.within.near.place = { $place } berjarak { $distance }; lokasi check-in dalam rentang { $margin }.
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) berjarak { $distance_meters } m; lokasi check-in dalam rentang { $margin_meters } m.
+journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) berjarak { $distance }; lokasi check-in dalam rentang { $margin }.
 
 journal.window.map.entry.checkin.margin.too.wide = tempat check-in ini dapat berupa satu kota atau area luas, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
@@ -504,13 +502,13 @@ journal.window.map.entry.open.arrival = hingga { $departure }, waktu tiba tidak 
 
 journal.window.map.entry.open.departure = dari { $arrival }, keberangkatan tidak dilaporkan
 
-journal.window.map.entry.photo.margin.inside.place = lokasi foto dalam rentang { $margin_meters } m, dan seluruhnya berada di dalam { $place }.
+journal.window.map.entry.photo.within.inside.place = lokasi foto dalam rentang { $margin }, dan seluruhnya berada di dalam { $place }.
 
-journal.window.map.entry.photo.margin.near.place = { $place } berjarak { $distance_meters } m; lokasi foto dalam rentang { $margin_meters } m.
+journal.window.map.entry.photo.within.near.place = { $place } berjarak { $distance }; lokasi foto dalam rentang { $margin }.
 
-journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) berjarak { $distance_meters } m; lokasi foto dalam rentang { $margin_meters } m.
+journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) berjarak { $distance }; lokasi foto dalam rentang { $margin }.
 
-journal.window.map.entry.photo.margin.too.wide = lokasi foto dalam rentang { $margin_meters } m, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
+journal.window.map.entry.photo.within.too.wide = lokasi foto dalam rentang { $margin }, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
 journal.window.map.entry.photo.within = lokasi foto, beserta batas kesalahannya, berada di dalam { $area }.
 
@@ -520,15 +518,14 @@ journal.window.map.entry.readings.within = setiap pembacaan lokasi di sini, bese
 
 journal.window.map.entry.reported.visit = kunjungan yang dilaporkan{ $slot1 }{ $device }{ $slot2 }
 
-journal.window.map.entry.stay.margin.inside.place = pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin_meters } m dari titik tengahnya, dan seluruhnya berada di dalam { $place }.
+journal.window.map.entry.stay.within.inside.place = pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin } dari titik tengahnya, dan seluruhnya berada di dalam { $place }.
 
-journal.window.map.entry.stay.margin.near.place = { $place } berjarak { $distance_meters } m; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin_meters } m dari titik tengahnya.
+journal.window.map.entry.stay.within.near.place = { $place } berjarak { $distance }; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin } dari titik tengahnya.
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) berjarak { $distance_meters } m; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin_meters } m dari titik tengahnya.
+journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) berjarak { $distance }; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin } dari titik tengahnya.
 
-journal.window.map.entry.stay.precise.reason =
-    { $quantity ->
-       *[other] jurnal Anda menentukan persinggahan ini dari { $count } pembacaan lokasi persis yang tetap dalam jarak 100 m dari pembacaan pertama selama minimal lima menit. waktunya adalah pembacaan pertama dan terakhir.
+journal.window.map.entry.stay.precise.within.reason = { $quantity ->
+    *[other] ada { $count } pembacaan lokasi yang akurat untuk persinggahan ini. jika ada lebih dari satu, jurnal Anda menentukan persinggahan ini dari pembacaan yang tetap dalam jarak { $distance } dari pembacaan pertama selama setidaknya lima menit. waktu mulai dan berakhirnya adalah waktu pembacaan pertama dan terakhir.
     }
 
 journal.window.map.entry.stay.recorded.device = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi dari { $device }
@@ -547,13 +544,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] buka di kenangan: { $count } segmen
 }
 
-journal.window.map.entry.visit.margin.inside.place = perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m, dan seluruhnya berada di dalam { $place }.
+journal.window.map.entry.visit.within.inside.place = perangkat Anda menempatkan Anda dalam rentang { $margin }, dan seluruhnya berada di dalam { $place }.
 
-journal.window.map.entry.visit.margin.near.place = { $place } berjarak { $distance_meters } m; perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m.
+journal.window.map.entry.visit.within.near.place = { $place } berjarak { $distance }; perangkat Anda menempatkan Anda dalam rentang { $margin }.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) berjarak { $distance_meters } m; perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m.
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) berjarak { $distance }; perangkat Anda menempatkan Anda dalam rentang { $margin }.
 
-journal.window.map.entry.visit.margin.too.wide = perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
+journal.window.map.entry.visit.within.too.wide = perangkat Anda menempatkan Anda dalam rentang { $margin }, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
 journal.window.map.entry.visit.within = posisi perangkat Anda, beserta batas kesalahannya, berada di dalam { $area }.
 
@@ -569,7 +566,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = belum ada lokasi di
 
 journal.window.map.heading.no.location.kept.for.this.day = tidak ada lokasi yang disimpan untuk tanggal ini
 
-journal.window.map.label.about.km = sekitar 1 km
+journal.window.map.label.about.distance = sekitar { $distance }
 
 journal.window.map.leaflet.zoom.in = Perbesar
 
@@ -615,38 +612,38 @@ journal.window.map.month.area.days.show.all =
 
 journal.window.map.month.area.distance.first =
     { $direction ->
-       *[east] { $distance } km di timur area pertama dalam daftar
-        [north-east] { $distance } km di timur laut area pertama dalam daftar
-        [north] { $distance } km di utara area pertama dalam daftar
-        [north-west] { $distance } km di barat laut area pertama dalam daftar
-        [west] { $distance } km di barat area pertama dalam daftar
-        [south-west] { $distance } km di barat daya area pertama dalam daftar
-        [south] { $distance } km di selatan area pertama dalam daftar
-        [south-east] { $distance } km di tenggara area pertama dalam daftar
+       *[east] { $distance } di timur area pertama dalam daftar
+        [north-east] { $distance } di timur laut area pertama dalam daftar
+        [north] { $distance } di utara area pertama dalam daftar
+        [north-west] { $distance } di barat laut area pertama dalam daftar
+        [west] { $distance } di barat area pertama dalam daftar
+        [south-west] { $distance } di barat daya area pertama dalam daftar
+        [south] { $distance } di selatan area pertama dalam daftar
+        [south-east] { $distance } di tenggara area pertama dalam daftar
     }
 
 journal.window.map.month.area.distance.month =
     { $direction ->
-       *[east] { $distance } km di timur area teramai
-        [north-east] { $distance } km di timur laut area teramai
-        [north] { $distance } km di utara area teramai
-        [north-west] { $distance } km di barat laut area teramai
-        [west] { $distance } km di barat area teramai
-        [south-west] { $distance } km di barat daya area teramai
-        [south] { $distance } km di selatan area teramai
-        [south-east] { $distance } km di tenggara area teramai
+       *[east] { $distance } di timur area teramai
+        [north-east] { $distance } di timur laut area teramai
+        [north] { $distance } di utara area teramai
+        [north-west] { $distance } di barat laut area teramai
+        [west] { $distance } di barat area teramai
+        [south-west] { $distance } di barat daya area teramai
+        [south] { $distance } di selatan area teramai
+        [south-east] { $distance } di tenggara area teramai
     }
 
 journal.window.map.month.area.distance.trip =
     { $direction ->
-       *[east] { $distance } km di timur area teramai pada perjalanan ini
-        [north-east] { $distance } km di timur laut area teramai pada perjalanan ini
-        [north] { $distance } km di utara area teramai pada perjalanan ini
-        [north-west] { $distance } km di barat laut area teramai pada perjalanan ini
-        [west] { $distance } km di barat area teramai pada perjalanan ini
-        [south-west] { $distance } km di barat daya area teramai pada perjalanan ini
-        [south] { $distance } km di selatan area teramai pada perjalanan ini
-        [south-east] { $distance } km di tenggara area teramai pada perjalanan ini
+       *[east] { $distance } di timur area teramai pada perjalanan ini
+        [north-east] { $distance } di timur laut area teramai pada perjalanan ini
+        [north] { $distance } di utara area teramai pada perjalanan ini
+        [north-west] { $distance } di barat laut area teramai pada perjalanan ini
+        [west] { $distance } di barat area teramai pada perjalanan ini
+        [south-west] { $distance } di barat daya area teramai pada perjalanan ini
+        [south] { $distance } di selatan area teramai pada perjalanan ini
+        [south-east] { $distance } di tenggara area teramai pada perjalanan ini
     }
 
 journal.window.map.month.area.live.days =
@@ -791,11 +788,11 @@ journal.window.map.month.stops.glance.home.days =
        *[other] { $days_with_stops } dari { $days_in_month } hari memiliki pemberhentian: { $home_days } di sekitar { $home_area }.
     }
 
-journal.window.map.month.stops.glance.trips.days =
+journal.window.map.month.stops.glance.trips.far.days =
     { $trip_quantity ->
        *[other] { $days_with_stops } dari { $days_in_month } hari { $stops_quantity ->
            *[other] memiliki
-        } pemberhentian: { $home_days } di sekitar { $home_area }, dan { $trips } perjalanan lebih dari 50 km jauhnya.
+        } pemberhentian: { $home_days } di sekitar { $home_area }, dan { $trips } perjalanan lebih dari { $distance } jauhnya.
     }
 
 journal.window.map.month.stops.undrawn.hidden =
@@ -803,9 +800,9 @@ journal.window.map.month.stops.undrawn.hidden =
        *[other] { $count } tempat yang Anda sembunyikan
     }
 
-journal.window.map.month.stops.undrawn.wide =
+journal.window.map.month.stops.undrawn.over.margin =
     { $quantity ->
-       *[other] { $count } pemberhentian dengan batas kesalahan lebih dari 500 m atau tidak dilaporkan
+       *[other] { $count } pemberhentian dengan batas kesalahan lebih dari { $margin } atau tidak dilaporkan
     }
 
 journal.window.map.month.strip.faded.bar = bilah yang memudar tidak memiliki waktu tiba atau keberangkatan.
@@ -946,13 +943,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = tempat adalah titik tem
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = tempat bertahan selama segmen asalnya masih ada. hapus segmen itu di tampilan kenangan, maka tempat itu beserta namanya ikut terhapus.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = tempat bermula dari kunjungan atau persinggahan pada dua tanggal atau lebih, seluruhnya dalam jarak 50 m satu sama lain dan lebih dari 100 m dari tempat lain. kunjungan atau persinggahan berikutnya dalam jarak 50 m bergabung dengannya. persinggahan atau kunjungan dengan batas kesalahan di atas 50 m tidak pernah membentuk tempat atau bergabung dengannya.
+journal.window.map.visible.text.a.place.starts.from.visits.within = tempat bermula dari kunjungan atau persinggahan pada dua tanggal atau lebih, seluruhnya dalam jarak { $near } satu sama lain dan lebih dari { $apart } dari tempat lain. kunjungan atau persinggahan berikutnya dalam jarak { $near } bergabung dengannya. persinggahan atau kunjungan dengan batas kesalahan di atas { $near } tidak pernah membentuk tempat atau bergabung dengannya.
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = tempat yang Anda sembunyikan tidak digambar. kunjungannya tetap tampil pada daftar setiap tanggal.
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = persinggahan dihitung dari pembacaan lokasi persis, tanpa jeda lebih dari lima menit di antaranya, yang tetap dalam jarak 100 m dari pembacaan pertama selama minimal lima menit. pembacaan lokasi perkiraan tidak pernah membuat persinggahan. waktunya adalah pembacaan pertama dan terakhir.
+journal.window.map.visible.text.a.stay.is.worked.out.within = persinggahan dihitung dari pembacaan lokasi persis, tanpa jeda lebih dari lima menit di antaranya, yang tetap dalam jarak { $distance } dari pembacaan pertama selama minimal lima menit. pembacaan lokasi perkiraan tidak pernah membuat persinggahan. waktunya adalah pembacaan pertama dan terakhir.
 
-journal.window.map.visible.text.a.stop.at.one.of.your = pemberhentian di salah satu tempat Anda digambar tepat di lokasi tempat itu, sehingga tempat tidak pernah terbelah di antara dua area. pemberhentian yang batas kesalahannya tidak dilaporkan, atau lebih dari 500 m, tidak digambar, begitu juga waktu di antara pemberhentian.
+journal.window.map.visible.text.a.stop.at.one.of.your.places = pemberhentian di salah satu tempat Anda digambar tepat di lokasi tempat itu, sehingga tempat tidak pernah terbelah di antara dua area. pemberhentian yang batas kesalahannya tidak dilaporkan, atau lebih dari { $margin }, tidak digambar, begitu juga waktu di antara pemberhentian.
 
 journal.window.map.visible.text.also.in.this.area = juga di area ini
 
@@ -962,7 +959,7 @@ journal.window.map.visible.text.days.here = hari di sini
 
 journal.window.map.visible.text.days.with.a.stop = hari dengan pemberhentian
 
-journal.window.map.visible.text.each.area.is.about.km.across = setiap area selebar sekitar 1 km dan memuat pemberhentian di dalamnya: kunjungan yang dilaporkan ponsel Anda, dan persinggahan yang dihitung jurnal Anda.
+journal.window.map.visible.text.each.area.is.about.across = setiap area selebar sekitar { $distance } dan memuat pemberhentian di dalamnya: kunjungan yang dilaporkan ponsel Anda, dan persinggahan yang dihitung jurnal Anda.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = setiap item di atas terbuka di tampilan kenangan, tempat Anda menghapus segmennya dengan cara yang sama seperti segmen lain. segmen yang dihapus keluar dari tampilan peta dan pencarian.
 
@@ -1030,7 +1027,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = sebutan yang Anda beri
 
 journal.window.map.visible.text.where = lokasi
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "lokasi" dimulai di sekitar area dengan hari terbanyak: setiap pemberhentian dalam jarak 50 km darinya. rangkaian hari dengan pemberhentian lebih jauh dianggap perjalanan, dinamai berdasarkan tanggalnya.
+journal.window.map.visible.text.where.starts.around.the.area.within = "lokasi" dimulai di sekitar area dengan hari terbanyak: setiap pemberhentian dalam jarak { $distance } darinya. rangkaian hari dengan pemberhentian lebih jauh dianggap perjalanan, dinamai berdasarkan tanggalnya.
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = dengan akurasi lokasi, kunjungan dapat menampilkan "di dekat" tempat dalam batas kesalahan ponsel Anda. setiap item menjelaskan alasan penulisan tersebut.
 
@@ -1040,7 +1037,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = tanpa itu, kunjung
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = tanpa akurasi lokasi, setiap pembacaan lokasi dinamai berdasarkan kota yang paling mewakili areanya, yang tidak selalu merupakan kota tempat Anda berada. itulah sebabnya tertulis "di dekat".
 
-journal.window.map.visible.text.you.can.name.a.place.call = Anda dapat memberi nama pada tempat, menandainya sebagai rumah atau kantor, atau menyembunyikannya. menyembunyikannya membuat semua yang berada dalam jarak 50 m darinya tidak tampil di peta, dan tulisan jurnal Anda tentang keberadaan Anda setiap hari tidak menyertakannya. daftar tanggal di sini tetap menampilkannya.
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = Anda dapat memberi nama pada tempat, menandainya sebagai rumah atau kantor, atau menyembunyikannya. menyembunyikannya membuat semua yang berada dalam jarak { $distance } darinya tidak tampil di peta, dan tulisan jurnal Anda tentang keberadaan Anda setiap hari tidak menyertakannya. daftar untuk hari itu di sini tetap menampilkannya.
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = jurnal Anda tidak dapat membaca lokasi yang disimpan untuk tanggal ini.
 
@@ -1093,7 +1090,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = lokasi tidak d
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = peta disesuaikan ke area ini
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = batas kesalahan lebih dari 500 m atau tidak dilaporkan
+journal.window.map.window.explanation.margin.of.error.over.or = batas kesalahan lebih dari { $margin } atau tidak dilaporkan
 
 journal.window.map.window.explanation.no.named.town.nearby = tidak ada kota bernama di dekatnya
 

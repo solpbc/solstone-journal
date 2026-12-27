@@ -8,6 +8,10 @@
   const spans = [15, 30, 60, 240, 1440];
   const validSpan = value => Number.isInteger(value) && value >= 15 && value <= 1440 && value % 15 === 0;
   const modes = ['list', 'previews', 'hours'];
+  // Minutes into a later hour an entry has to run to show there, as the read has it.
+  const RUNS_ON = 5;
+  // The second an entry ends, where its segment says: its row ends on the minute.
+  const endsAt = r => r.seg?.end_sec > r.start * 60 ? Math.min(r.seg.end_sec, r.end * 60) : r.end * 60;
   const inWindow = (r, start, end) => r.start !== null && r.start < end && r.end > start;
   const clamp = (m, max) => Math.min(max, Math.max(0, m));
   const render = (id, args = {}) => window.JournalI18n.render(
@@ -978,11 +982,12 @@
       const grid = box('hours');
       for (let hour = 0; hour < 24; hour++) {
         const m = hour * 60;
-        const set = data.filter(r => inWindow(r, m, m + 60));
+        // One that only just runs in from the hour before stays with that hour.
+        const set = data.filter(r => inWindow(r, m, m + 60) && (r.start >= m || endsAt(r) >= (m + RUNS_ON) * 60));
         const cell = button('', () => move(m, 60), 'hour');
         cell.dataset.hour = hour;
-        // An entry counts once, in the hour it starts, though every hour it
-        // runs into shows it.
+        // An entry counts once, in the hour it starts, though every hour a
+        // long one runs on into shows it.
         const starts = data.filter(r => Math.floor(r.start / 60) === hour).length;
         const title = box('bar', element('time', '', clock(m)), element('span', 'count', starts));
         cell.append(title);

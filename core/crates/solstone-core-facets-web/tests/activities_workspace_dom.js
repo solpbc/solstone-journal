@@ -115,7 +115,7 @@ async function settle() {
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0));
 }
 
-async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, detour = null, views = {}, language = '', undatedLanguage = '', whole = null, readsAnswered = Infinity, place = null }) {
+async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, detour = null, views = {}, language = '', undatedLanguage = '', whole = null, readsAnswered = Infinity, place = null, sources = {} }) {
   const doc = new Document();
   if (language) doc.documentElement.lang = language;
   parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
@@ -170,7 +170,9 @@ async function createPage({ items, url = `https://journal.example/app/activities
         hour: String(d.getUTCHours()).padStart(2, '0'), minute: String(d.getUTCMinutes()).padStart(2, '0'), second: String(d.getUTCSeconds()).padStart(2, '0'),
       }),
     },
-    JournalFormat: { hasStreamLabel: () => false, stream: (s) => s },
+    JournalFormat: {
+      hasStreamLabel: (stream) => stream in sources, stream: (s) => s, knownStream: (stream) => sources[stream],
+    },
     ConveyIcons: { svg: (name) => `<svg data-icon="${name}"></svg>` },
     SurfaceState: {
       loading: () => '<div></div>',
@@ -2536,7 +2538,7 @@ test('a correction comes back at its lines, with those that are still there tick
 test('the hidden ones and the sources that were open come back', async () => {
   const segments = Array.from({ length: 6 }, (_, i) => ({ key: `10${i}000_300`, start: `10:${i}0`, start_min: 600 + i * 10, seconds: 300, stream: 'room' }));
   const env = await createPage({ items: [activity({ segments })] });
-  const sources = (page) => page.panel().querySelectorAll('.act-panel-evidence-link').length;
+  const sources = (page) => page.panel().querySelectorAll('.act-panel-evidence-item').length;
   assert.strictEqual(sources(env), 4);
   await env.click(env.panel().querySelector('[data-action-edit]'));
   await typeIn(env, 'title', 'the vendor call');
@@ -2550,6 +2552,20 @@ test('the hidden ones and the sources that were open come back', async () => {
   assert.ok(read.some((url) => url.includes('include_hidden=1')), read.join());
 });
 
+test('a source the journal has no name for is said once, in the words for that', async () => {
+  const seen = async (name) => {
+    const env = await createPage({ items: [activity()], sources: { [activity().stream]: name } });
+    return [env.panel().querySelector('.act-panel-source')?.textContent, env.panel().querySelector('[data-copy-key="evidence-count"]').textContent];
+  };
+  const [top, count] = await seen('your phone');
+  assert.strictEqual(top, 'your phone');
+  assert.ok(count.includes('your phone'), count);
+  // The journal's table of names can hold a source it knows nothing about.
+  const [none, unknown] = await seen('');
+  assert.strictEqual(none, undefined);
+  assert.ok(unknown.includes('an unknown source'), unknown);
+});
+
 test('the time of a source opens a look at it, and the way back from the look is that time', async () => {
   const env = await createPage({ items: [activity({ segments: [...activity().segments, { key: '101000_300', start: '10:10', start_min: 610, seconds: 300, stream: null }] })] });
   const looked = [];
@@ -2557,7 +2573,8 @@ test('the time of a source opens a look at it, and the way back from the look is
   await env.click(env.panel().querySelector('[data-action-edit]'));
   await typeIn(env, 'title', 'the vendor call');
   const times = env.panel().querySelectorAll('[data-look="moment"]');
-  assert.strictEqual(times.length, 1, 'one without a stream only has its link');
+  assert.strictEqual(times.length, 1, 'one without a stream goes there instead');
+  assert.deepStrictEqual(env.panel().querySelectorAll('.act-panel-evidence-item').map((item) => item.querySelectorAll('a').length), [1, 1], 'each source is one link');
   await env.click(times[0]);
   assert.strictEqual(looked[0].href, `/app/memories/${DAY}?stream=room#100000_300`);
   await env.poll();

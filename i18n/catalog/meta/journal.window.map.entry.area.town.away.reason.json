@@ -1,0 +1,25 @@
+{
+  "description": "Why a nearby town describes the location when there is no contained named area.",
+  "context": "Journal window. Why a nearby town describes the location when there is no contained named area. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "town",
+      "type": "string"
+    },
+    {
+      "name": "distance",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "178608f4f38bca5403a17c1114f3dd39c216af8d7e91cd9846585cd0fe5bcc5c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

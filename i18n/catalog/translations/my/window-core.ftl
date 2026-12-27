@@ -4285,8 +4285,6 @@ journal.window.view.year.source = ဂျာနယ်တွင် သိမ်း
 
 journal.window.year.copy.days.days = ရက်
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = လေးထောင့်ကွက် တစ်ကွက်က တစ်ရက်ကို ပြသည်။ အောက်တွင် ရွေးထားသည့် အရေအတွက်အလိုက် အရောင်ပြသည်။
-
 journal.window.year.copy.days.lede.experiences = လေးထောင့်ကွက် တစ်ကွက်စီသည် တစ်ရက်ကို ပြပြီး ထိုရက်တွင် ရှိသည့် အတွေ့အကြုံ အရေအတွက်အလိုက် အရောင်ခြယ်ထားသည်။
 
 journal.window.year.copy.empty.action.see.your.sources = ရင်းမြစ်များကို ကြည့်

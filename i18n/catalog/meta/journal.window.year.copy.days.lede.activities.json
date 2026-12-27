@@ -1,0 +1,16 @@
+{
+  "description": "Year days-grid hint when the activities layer is selected.",
+  "context": "Journal window. Year days-grid hint when the activities layer is selected.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ace50b6b50d107668d7c2f1cc694f929cf95184a8b65c3e5451392cb0f1bba3c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

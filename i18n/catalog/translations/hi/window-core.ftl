@@ -4489,8 +4489,6 @@ journal.window.view.year.source = आपके जर्नल में रख�
 
 journal.window.year.copy.days.days = दिन
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = हर चौकोर एक दिन है। उसका रंग नीचे चुनी गई गिनती पर निर्भर है।
-
 journal.window.year.copy.days.lede.experiences = हर चौकोर एक दिन है, जिसका रंग उस दिन के अनुभवों की संख्या के अनुसार होता है।
 
 journal.window.year.copy.empty.action.see.your.sources = अपने डेटा स्रोत देखें

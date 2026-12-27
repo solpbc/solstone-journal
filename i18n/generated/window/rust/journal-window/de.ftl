@@ -5854,8 +5854,6 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e73636f70652e666163657
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e73636f70652e73686f77696e67 = zeigt
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e73636f70652e77686f6c652e6a6f75726e616c = dein ganzes Journal
-
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e616374696f6e2e6661696c6564 = diese Änderung der Entität wurde nicht abgeschlossen.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e68656164696e67 = Zusammenführung und Aliasse
@@ -7225,9 +7223,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e7265667573656
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e73756d6d6172792e6c696d69742e626f756e646564 = Limit muss zwischen 0 und { $maximum } liegen
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e73636f70652e73686f77696e672e6661636574 = zeigt { $facet_name } ⌄
-
-m6a6f75726e616c2e77696e646f772e656e7469746965732e73636f70652e73686f77696e672e6a6f75726e616c = zeigt dein ganzes Journal ⌄
+m6a6f75726e616c2e77696e646f772e656e7469746965732e73636f70652e73686f77696e672e6661636574 = zeigt { $facet_name }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e7365617263682e66696e64696e672e6e616d6573 = Entitäten zu "{ $query }" werden gesucht…
 
@@ -8024,8 +8020,6 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e656
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e65766964656e63652e6f70656e = in Erinnerungen öffnen ›
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e65766964656e63652e6f70656e2e6e6172726f77 = öffnen ›
-
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e68656164696e672e6163636f756e7473 = Quelle des Eintrags
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e68656164696e672e6465736372697074696f6e = Beschreibung
@@ -8072,15 +8066,11 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e726
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73617665 = speichern
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73636f70652e616c6c = alle Facetten werden angezeigt
-
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73636f70652e616c6c2e6f7074696f6e = alle Facetten
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73686565742e636c6f7365 = schließen
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73686f772e68696464656e = Ausgeblendete anzeigen
-
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e736f757263652e756e6b6e6f776e = Quelle unbekannt
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e737065616b65722e6d65 = ich
 
@@ -9260,6 +9250,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6375652e686
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6375652e7368617265642e6279 = geteilt von { $name }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6461792e73686f772e616c6c = alle Tage anzeigen
+
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e64657461696c2e6e6f742e666f756e64 = couldn't find this experience in your journal. you can pick another from the list.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e64657461696c2e706c616365686f6c646572 = wähle ein Erlebnis, um seine Momente und die zugrunde liegenden Aktivitäten zu lesen.
 
@@ -16765,8 +16757,6 @@ m6a6f75726e616c2e77696e646f772e6d61702e617265612e6c6162656c2e7175616c6966696564 
 
 m6a6f75726e616c2e77696e646f772e6d61702e617265612e6e6f2e746f776e = ein Ort ohne benannte Ortschaft in der Nähe
 
-m6a6f75726e616c2e77696e646f772e6d61702e617265612e73697a65 = etwa{ " " }{ $size }{ " " }km
-
 m6a6f75726e616c2e77696e646f772e6d61702e6174747269627574696f6e2e62617365 = Städte von { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · Grenzen von Natural Earth
 
 m6a6f75726e616c2e77696e646f772e6d61702e6174747269627574696f6e2e6f75746c696e6573 = Städte von { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · Grenzen von Natural Earth · Orte und Umrisse von { $overture_start }Overture Maps{ $overture_end }
@@ -16855,6 +16845,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e70686f746f2e6f766572 = { $i18
 m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e72656164696e67 = { $i18nCategory ->
     [one] { $count } Messwert
    *[other] { $count } Messwerte
+}
+
+m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e73706f74 = { $i18nCategory ->
+    [one] { $count } spot
+   *[other] { $count } spots
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e7669736974 = { $i18nCategory ->
@@ -17076,17 +17071,17 @@ m6a6f75726e616c2e77696e646f772e6d61702e646973636c6f737572652e6c6162656c2e6c69636
 
 m6a6f75726e616c2e77696e646f772e6d61702e646973636c6f737572652e6c6162656c2e7768792e74686573652e776f726473 = warum diese Wörter
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e617265612e746f776e2e726561736f6e = { $town } ist die Stadt, die am besten für diesen Bereich steht, { $distance_km } km entfernt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e696e736964652e706c616365 = der Standort des Check-ins ist auf einen Umkreis von { $margin_meters } m eingegrenzt, und dieser liegt vollständig innerhalb von { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e6e6561722e706c616365 = { $place } ist { $distance_meters } m entfernt; der Standort des Check-ins ist auf einen Umkreis von { $margin_meters } m eingegrenzt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance_meters } m entfernt; der Standort des Check-ins ist auf einen Umkreis von { $margin_meters } m eingegrenzt.
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e617265612e746f776e2e617761792e726561736f6e = { $town } ist die Stadt, die am besten für diesen Bereich steht, { $distance } entfernt.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e746f6f2e77696465 = der Ort dieses Check-ins kann eine ganze Stadt oder Gegend sein, zu groß, um ein Gebäude oder die Orte in der Nähe zu benennen.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e = der Standort des Check-ins liegt einschließlich seiner Fehlerspanne innerhalb von { $area }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e2e696e736964652e706c616365 = der Standort des Check-ins ist auf einen Umkreis von { $margin } eingegrenzt, und dieser liegt vollständig innerhalb von { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e2e6e6561722e706c616365 = { $place } ist { $distance } entfernt; der Standort des Check-ins ist auf einen Umkreis von { $margin } eingegrenzt.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance } entfernt; der Standort des Check-ins ist auf einen Umkreis von { $margin } eingegrenzt.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e6c696e65732e756e7265616461626c65 = { $i18nCategory ->
     [one] { $count } Zeile konnte von deinem Journal nicht gelesen werden
@@ -17099,36 +17094,41 @@ m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e6f70656e2e6172726976616c = bi
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e6f70656e2e646570617274757265 = ab { $arrival }, keine Abreise gemeldet
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e696e736964652e706c616365 = der Standort des Fotos ist auf einen Umkreis von { $margin_meters } m eingegrenzt, und dieser liegt vollständig innerhalb von { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e6e6561722e706c616365 = { $place } ist { $distance_meters } m entfernt; der Standort des Fotos ist auf einen Umkreis von { $margin_meters } m eingegrenzt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance_meters } m entfernt; der Standort des Fotos ist auf einen Umkreis von { $margin_meters } m eingegrenzt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e746f6f2e77696465 = der Standort des Fotos ist auf einen Umkreis von { $margin_meters } m eingegrenzt, zu groß, um ein Gebäude oder die Orte in der Nähe zu benennen.
-
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e = der Standort des Fotos liegt einschließlich seiner Fehlerspanne innerhalb von { $area }.
 
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e696e736964652e706c616365 = der Standort des Fotos ist auf einen Umkreis von { $margin } eingegrenzt, und dieser liegt vollständig innerhalb von { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e6e6561722e706c616365 = { $place } ist { $distance } entfernt; der Standort des Fotos ist auf einen Umkreis von { $margin } eingegrenzt.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance } entfernt; der Standort des Fotos ist auf einen Umkreis von { $margin } eingegrenzt.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e746f6f2e77696465 = der Standort des Fotos ist auf einen Umkreis von { $margin } eingegrenzt, zu groß, um ein Gebäude oder die Orte in der Nähe zu benennen.
+
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e707265636973696f6e2e617070726f78696d617465 = ungefähr
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e72656164696e67732e726f756768 = { $i18nCategory ->
+    [one] { $count } is rough, with a margin of error of { $distance } or more
+   *[other] { $count } are rough, each with a margin of error of { $distance } or more
+}
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e72656164696e67732e77697468696e = jeder Messwert hier liegt, mit seiner Fehlerspanne, in { $area }.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e7265706f727465642e7669736974 = ein Besuch, den{ " " }{ $device }{ " " }gemeldet hat
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e6d617267696e2e696e736964652e706c616365 = diese Messwerte liegen, mit ihren Fehlerspannen, alle im Umkreis von { $margin_meters } m um ihren Mittelpunkt, und all das liegt in { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e6d617267696e2e6e6561722e706c616365 = { $place } ist { $distance_meters } m entfernt; diese Messwerte liegen, mit ihren Fehlerspannen, alle im Umkreis von { $margin_meters } m um ihren Mittelpunkt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance_meters } m entfernt; diese Messwerte liegen, mit ihren Fehlerspannen, alle im Umkreis von { $margin_meters } m um ihren Mittelpunkt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e707265636973652e726561736f6e = { $i18nCategory ->
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e707265636973652e77697468696e2e726561736f6e = { $i18nCategory ->
     [one] { $count } genauer Messwert ist für diesen Aufenthalt aufgeführt.
-   *[other] dein Journal hat diesen Aufenthalt aus { $count } genauen Messwerten ermittelt, die mindestens fünf Minuten lang höchstens 100 m vom ersten Messwert entfernt lagen. Beginn und Ende sind die Zeiten des ersten und des letzten Messwerts.
+   *[other] dein Journal hat diesen Aufenthalt aus { $count } genauen Messwerten ermittelt, die mindestens fünf Minuten lang höchstens { $distance } vom ersten Messwert entfernt lagen. Beginn und Ende sind die Zeiten des ersten und des letzten Messwerts.
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e7265636f726465642e646576696365 = ein Aufenthalt, den dein Journal aus Messwerten von { $device } ermittelt hat
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e = diese Messwerte liegen, mit ihren Fehlerspannen, alle in { $area }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e2e696e736964652e706c616365 = diese Messwerte liegen, mit ihren Fehlerspannen, alle im Umkreis von { $margin } um ihren Mittelpunkt, und all das liegt in { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e2e6e6561722e706c616365 = { $place } ist { $distance } entfernt; diese Messwerte liegen, mit ihren Fehlerspannen, alle im Umkreis von { $margin } um ihren Mittelpunkt.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance } entfernt; diese Messwerte liegen, mit ihren Fehlerspannen, alle im Umkreis von { $margin } um ihren Mittelpunkt.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e74696d652e6172726976616c = angekommen{ " " }{ $time }
 
@@ -17143,15 +17143,15 @@ m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e7472616e736372697074732e73656
    *[other] in Erinnerungen öffnen: { $count } Segmente
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e696e736964652e706c616365 = dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin_meters } m ermittelt, und all das liegt in { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e6e6561722e706c616365 = { $place } ist { $distance_meters } m entfernt; dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin_meters } m ermittelt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance_meters } m entfernt; dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin_meters } m ermittelt.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e746f6f2e77696465 = dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin_meters } m ermittelt. die Fehlerspanne ist zu groß, um ein Gebäude oder Orte in der Nähe zu benennen.
-
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e = die Position deines Geräts liegt, mit ihrer Fehlerspanne, in { $area }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e696e736964652e706c616365 = dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin } ermittelt, und all das liegt in { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e6e6561722e706c616365 = { $place } ist { $distance } entfernt; dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin } ermittelt.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) ist { $distance } entfernt; dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin } ermittelt.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e746f6f2e77696465 = dein Gerät hat deinen Standort mit einer Fehlerspanne von { $margin } ermittelt. die Fehlerspanne ist zu groß, um ein Gebäude oder Orte in der Nähe zu benennen.
 
 m6a6f75726e616c2e77696e646f772e6d61702e6669656c642e6c6162656c2e63616c6c2e6974 = Name für diesen Ort
 
@@ -17165,7 +17165,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e68656164696e672e6e6f2e6c6f636174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6d61702e68656164696e672e6e6f2e6c6f636174696f6e2e6b6570742e666f722e746869732e646179 = für diesen Tag wurden keine Ortsdaten gespeichert
 
-m6a6f75726e616c2e77696e646f772e6d61702e6c6162656c2e61626f75742e6b6d = etwa 1 km
+m6a6f75726e616c2e77696e646f772e6d61702e6c6162656c2e61626f75742e64697374616e6365 = etwa { $distance }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6c6561666c65742e7a6f6f6d2e696e = Hineinzoomen
 
@@ -17209,53 +17209,53 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e646179732e73686f772
    *[other] alle { $count } Tage anzeigen
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v65617374 = { $distance } km östlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v65617374 = { $distance } östlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d65617374 = { $distance } km nordöstlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d65617374 = { $distance } nordöstlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f727468 = { $distance } km nördlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f727468 = { $distance } nördlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d77657374 = { $distance } km nordwestlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d77657374 = { $distance } nordwestlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v77657374 = { $distance } km westlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v77657374 = { $distance } westlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d77657374 = { $distance } km südwestlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d77657374 = { $distance } südwestlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f757468 = { $distance } km südlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f757468 = { $distance } südlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d65617374 = { $distance } km südöstlich des ersten aufgeführten Bereichs
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d65617374 = { $distance } südöstlich des ersten aufgeführten Bereichs
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v65617374 = { $distance } km östlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v65617374 = { $distance } östlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d65617374 = { $distance } km nordöstlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d65617374 = { $distance } nordöstlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f727468 = { $distance } km nördlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f727468 = { $distance } nördlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d77657374 = { $distance } km nordwestlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d77657374 = { $distance } nordwestlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v77657374 = { $distance } km westlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v77657374 = { $distance } westlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d77657374 = { $distance } km südwestlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d77657374 = { $distance } südwestlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f757468 = { $distance } km südlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f757468 = { $distance } südlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d65617374 = { $distance } km südöstlich des Bereichs mit den meisten Tagen
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d65617374 = { $distance } südöstlich des Bereichs mit den meisten Tagen
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v65617374 = { $distance } km östlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v65617374 = { $distance } östlich des Bereichs mit den meisten Tagen dieser Reise
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d65617374 = { $distance } km nordöstlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d65617374 = { $distance } nordöstlich des Bereichs mit den meisten Tagen dieser Reise
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f727468 = { $distance } km nördlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f727468 = { $distance } nördlich des Bereichs mit den meisten Tagen dieser Reise
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d77657374 = { $distance } km nordwestlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d77657374 = { $distance } nordwestlich des Bereichs mit den meisten Tagen dieser Reise
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v77657374 = { $distance } km westlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v77657374 = { $distance } westlich des Bereichs mit den meisten Tagen dieser Reise
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d77657374 = { $distance } km südwestlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d77657374 = { $distance } südwestlich des Bereichs mit den meisten Tagen dieser Reise
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f757468 = { $distance } km südlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f757468 = { $distance } südlich des Bereichs mit den meisten Tagen dieser Reise
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d65617374 = { $distance } km südöstlich des Bereichs mit den meisten Tagen dieser Reise
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d65617374 = { $distance } südöstlich des Bereichs mit den meisten Tagen dieser Reise
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e6c6976652e64617973 = { $i18nCategory ->
     [one] { $name }, { $count } Tag in diesem Monat
@@ -17407,15 +17407,15 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e686
    *[other] { $days_with_stops } von { $days_in_month } Tagen haben Halte: { $home_days } um { $home_area }.
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e74726970732e64617973 = { $i18nCategory ->
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e74726970732e6661722e64617973 = { $i18nCategory ->
     [one] { $days_with_stops } von { $days_in_month } Tagen { $i18nCategory-stops_quantity ->
         [one] hat
        *[other] haben
-    } Halte: { $home_days } um { $home_area }, und { $trips } Reise mehr als 50 km entfernt.
+    } Halte: { $home_days } um { $home_area }, und { $trips } Reise mehr als { $distance } entfernt.
    *[other] { $days_with_stops } von { $days_in_month } Tagen { $i18nCategory-stops_quantity ->
         [one] hat
        *[other] haben
-    } Halte: { $home_days } um { $home_area }, und { $trips } Reisen mehr als 50 km entfernt.
+    } Halte: { $home_days } um { $home_area }, und { $trips } Reisen mehr als { $distance } entfernt.
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e68696464656e = { $i18nCategory ->
@@ -17423,9 +17423,9 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e6
    *[other] { $count } Orte, die du ausgeblendet hast
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e77696465 = { $i18nCategory ->
-    [one] { $count } Halt mit einer Fehlerspanne über 500 m oder ohne Angabe
-   *[other] { $count } Halte mit einer Fehlerspanne über 500 m oder ohne Angabe
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e6f7665722e6d617267696e = { $i18nCategory ->
+    [one] { $count } Halt mit einer Fehlerspanne über { $margin } oder ohne Angabe
+   *[other] { $count } Halte mit einer Fehlerspanne über { $margin } oder ohne Angabe
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73747269702e66616465642e626172 = einem verblassenden Balken fehlt die Ankunft oder die Abreise.
@@ -17566,13 +17566,13 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e6c617374732e61732e6c6f6e672e6173 = ein Ort bleibt so lange wie ein Segment, aus dem er kam. lösche diese Segmente in der Ansicht Erinnerungen, dann verschwinden der Ort und sein Name.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e7374617274732e66726f6d2e7669736974732e6f72 = ein Ort entsteht aus Besuchen oder Aufenthalten an zwei oder mehr Tagen, alle innerhalb von 50 m voneinander und mehr als 100 m von jedem anderen Ort entfernt. spätere innerhalb von 50 m von ihm kommen dazu. ein Aufenthalt oder Besuch mit einer Fehlerspanne über 50 m bildet nie einen Ort und kommt nie zu einem dazu.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e7374617274732e66726f6d2e7669736974732e77697468696e = ein Ort entsteht aus Besuchen oder Aufenthalten an zwei oder mehr Tagen, alle innerhalb von { $near } voneinander und mehr als { $apart } von jedem anderen Ort entfernt. spätere innerhalb von { $near } von ihm kommen dazu. ein Aufenthalt oder Besuch mit einer Fehlerspanne über { $near } bildet nie einen Ort und kommt nie zu einem dazu.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e796f752e6869642e69736e2e74 = ein Ort, den du ausgeblendet hast, erscheint nicht auf der Karte. seine Besuche stehen weiter in der Liste des jeweiligen Tages.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e737461792e69732e776f726b65642e6f75742e66726f6d = ein Aufenthalt beruht auf genauen Messwerten mit höchstens fünf Minuten Abstand, die mindestens fünf Minuten lang im Umkreis von 100 m um den ersten lagen. ungefähre Messwerte ergeben keinen Aufenthalt. Beginn und Ende sind die Zeiten des ersten und letzten Messwerts.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e737461792e69732e776f726b65642e6f75742e77697468696e = ein Aufenthalt beruht auf genauen Messwerten mit höchstens fünf Minuten Abstand, die mindestens fünf Minuten lang im Umkreis von { $distance } um den ersten lagen. ungefähre Messwerte ergeben keinen Aufenthalt. Beginn und Ende sind die Zeiten des ersten und letzten Messwerts.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e73746f702e61742e6f6e652e6f662e796f7572 = ein Halt an einem deiner Orte wird am Ort gezeichnet, sodass ein Ort nie auf zwei Bereiche aufgeteilt wird. ein Halt, dessen Fehlerspanne nicht gemeldet wurde oder über 500 m liegt, wird nicht gezeichnet, auch nicht die Zeit zwischen den Halten.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e73746f702e61742e6f6e652e6f662e796f75722e706c61636573 = ein Halt an einem deiner Orte wird am Ort gezeichnet, sodass ein Ort nie auf zwei Bereiche aufgeteilt wird. ein Halt, dessen Fehlerspanne nicht gemeldet wurde oder über { $margin } liegt, wird nicht gezeichnet, auch nicht die Zeit zwischen den Halten.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e616c736f2e696e2e746869732e61726561 = auch in diesem Bereich
 
@@ -17582,7 +17582,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e68657
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e776974682e612e73746f70 = Tage mit einem Halt
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6b6d2e6163726f7373 = jeder Bereich ist etwa 1 km breit und enthält die Halte darin: die Besuche, die dein Telefon gemeldet hat, und Aufenthalte, die dein Journal ermittelt hat.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6163726f7373 = jeder Bereich ist etwa { $distance } breit und enthält die Halte darin: die Besuche, die dein Telefon gemeldet hat, und Aufenthalte, die dein Journal ermittelt hat.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = jeder Datensatz oben lässt sich in der Ansicht Erinnerungen öffnen, wo du seine Segmente genauso löschst wie alle anderen. ein gelöschtes Segment verschwindet aus der Ansicht Karte und der Suche.
 
@@ -17650,7 +17650,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776861742e796f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7768657265 = wo
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e77686572652e7374617274732e61726f756e642e7468652e617265612e77697468 = "wo" beginnt rund um den Bereich mit den meisten Tagen: jeder Halt innerhalb von 50 km davon. jede Folge von Tagen mit einem Halt weiter weg ist eine Reise, benannt nach ihren Tagen.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e77686572652e7374617274732e61726f756e642e7468652e617265612e77697468696e = "wo" beginnt rund um den Bereich mit den meisten Tagen: jeder Halt innerhalb von { $distance } davon. jede Folge von Tagen mit einem Halt weiter weg ist eine Reise, benannt nach ihren Tagen.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974682e6c6f636174696f6e2e61636375726163792e612e76697369742e63616e = mit Ortsgenauigkeit kann ein Besuch als "nahe" bei Orten in der Fehlerspanne deines Telefons erscheinen. jeder Datensatz erklärt, wie seine Ortsangabe zustande kommt.
 
@@ -17660,7 +17660,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974686f75742
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974686f75742e6c6f636174696f6e2e61636375726163792e656163682e72656164696e672e6973 = ohne Ortsgenauigkeit steht beim Messwert der Name der Ortschaft, die am besten zur Gegend passt. das ist nicht immer die Ortschaft, in der du warst. deshalb steht dort "nahe".
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e796f752e63616e2e6e616d652e612e706c6163652e63616c6c = du kannst einen Ort benennen, ihn Zuhause oder Arbeit nennen oder ihn ausblenden. beim Ausblenden verschwindet alles im Umkreis von 50 m von der Karte. dein Journal lässt den Ort in seinen täglichen Ortsangaben aus. in der Tagesliste bleibt er sichtbar.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e796f752e63616e2e6e616d652e612e706c6163652e686964696e672e77697468696e = du kannst einen Ort benennen, ihn Zuhause oder Arbeit nennen oder ihn ausblenden. beim Ausblenden verschwindet alles im Umkreis von { $distance } von der Karte. dein Journal lässt den Ort in seinen täglichen Ortsangaben aus. in der Tagesliste bleibt er sichtbar.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e796f75722e6a6f75726e616c2e636f756c646e2e742e726561642e746865 = dein Journal konnte die gespeicherten Ortsdaten für diesen Tag nicht lesen.
 
@@ -17686,6 +17686,8 @@ m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e612
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e612e76697369742e796f75722e70686f6e652e7265706f72746564 = ein Besuch, den dein Telefon gemeldet hat
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e617070726f78696d6174652e6c6f636174696f6e2e656163682e72656164696e672e69732e6f6e6c79 = ungefährer Standort: Messwerte sind nur auf ein paar Kilometer genau. das reicht für den Namen der Ortschaft, aber nicht für das Gebäude.
+
+m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e617070726f78696d6174652e6c6f636174696f6e2e6d696c6573 = approximate location: each reading is only good to within a couple of miles, which is enough to name the town, not the building.
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e63686f6f73652e612e6461792e696e2e7468652e63616c656e646172 = wähle einen Tag im Kalender.
 
@@ -17713,7 +17715,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6c6
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6d61702e6669747465642e746f2e74686573652e6172656173 = Karte auf diese Bereiche eingepasst
 
-m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6d617267696e2e6f662e6572726f722e6f7665722e6d2e6f72 = Fehlerspanne über 500 m oder nicht gemeldet
+m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6d617267696e2e6f662e6572726f722e6f7665722e6f72 = Fehlerspanne über { $margin } oder nicht gemeldet
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6e6f2e6e616d65642e746f776e2e6e6561726279 = keine Ortschaft mit Namen in der Nähe
 
@@ -35265,7 +35267,7 @@ m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f6e65 
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f74686572 = Aktivitäten
 
-m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = was du an jedem Tag getan hast, nach Facette sortiert
+m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = what you did each day, in order
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6b6579776f726473 = Aktivitäten, Tag, Kalender, Facetten, gemacht, getan, Treffen, Besprechungen, Termine
 
@@ -35532,9 +35534,11 @@ m6a6f75726e616c2e77696e646f772e766965772e796561722e736f75726365 = aus den Inhalt
 
 m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e64617973 = Tage
 
-m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e656163682e7371756172652e69732e612e6461792e636f6c6f726564 = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl, die du unten wählst.
+m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e61637469766974696573 = each square is a day, colored by how many activities it has.
 
 m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e657870657269656e636573 = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl der Erlebnisse.
+
+m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e6c6f636174696f6e = each square is a day, colored by how many location records it has.
 
 m6a6f75726e616c2e77696e646f772e796561722e636f70792e656d7074792e616374696f6e2e7365652e796f75722e736f7572636573 = deine Quellen ansehen
 

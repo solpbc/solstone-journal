@@ -4454,8 +4454,6 @@ journal.window.view.year.source = 根据你的 journal 留着的内容计数
 
 journal.window.year.copy.days.days = 天
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = 每一格是一天，颜色由你在下方选择的数量决定。
-
 journal.window.year.copy.days.lede.experiences = 每一格是一天，颜色对应该天的经历数量。
 
 journal.window.year.copy.empty.action.see.your.sources = 查看你的来源

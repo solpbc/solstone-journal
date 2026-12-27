@@ -742,6 +742,19 @@ const KEPT = {
   ],
 };
 
+test('a kind of only a few names goes with the other names, last', () => {
+  const many = Array.from({ length: 5 }, (_, i) => ({ type: 'Recipe', name: `Recipe ${i}`, days: ['20250302', '20250303'] }));
+  const view = draw(ok({ places: [], names: [
+    { type: 'Zeppelin', name: 'Graf', days: ['20250302', '20250303'] },
+    { type: 'Song', name: 'Blue', days: ['20250302', '20250303', '20250304'] },
+    { type: 'Tool', name: 'Hammer', days: ['20250302', '20250303'] },
+    ...many,
+  ] }), '?view=threads');
+  assert.deepStrictEqual(view.root.querySelectorAll('.year-th-row').map((row) => row.getAttribute('data-thread')), [
+    ...many.map(({ name }) => `name:recipe:${name}`), 'name:tool:Hammer', 'name:song:Blue', 'name:zeppelin:Graf',
+  ]);
+});
+
 test('coming back to threads finds the search, the folds, the pages and the chosen week', async () => {
   const names = Array.from({ length: 120 }, (_, i) => ({ type: 'Person', name: `Person ${String(i).padStart(3, '0')}`, days: ['20250302', '20250303'] }))
     .concat([{ type: 'Person', name: 'Only Once', days: ['20250105'] }]);

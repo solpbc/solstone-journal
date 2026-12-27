@@ -10340,6 +10340,21 @@ test('an entry counts once, in the hour it starts, and shows in every hour it ru
   assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2, 'the one still running shows here too');
 });
 
+test('an hour an entry only just runs into has nothing on its tile', async () => {
+  const hours = async (...segments) => (await createEnvironment(MEMORIES + '?view=hours&from=600', 'analyzed', false, segments))
+    .doc.querySelectorAll('#trBrowse .tr-b-hour');
+  const short = await hours(spanAt('desk', '0957', 5));
+  assert.ok(short[9].querySelector('.tr-b-hint'), 'its own hour shows it');
+  assert.strictEqual(short[10].querySelector('.tr-b-hint'), null);
+  assert.strictEqual(short[10].querySelector('.tr-b-mix'), null);
+  // To the second, as the read has it: this one ends at 10:04:30.
+  const half = await hours(spanAt('desk', '0959', 5, { key: '095930_300', start_sec: 35970, end_sec: 36270 }));
+  assert.strictEqual(half[10].querySelector('.tr-b-hint'), null);
+  const long = await hours(spanAt('desk', '0950', 40));
+  assert.ok(long[10].querySelector('.tr-b-hint'), 'a long one shows there too');
+  assert.strictEqual(long[10].querySelector('.tr-b-count').textContent, '0');
+});
+
 test('a location entry has its place before its hour is opened, and only its kind when it has no name', async () => {
   const at = (hhmm, place) => ({ ...spanAt('phone', hhmm, 0), timing: 'moment', types: [], location_only: true, location_readings: 2, ...(place ? { place } : {}) });
   const env = await createEnvironment(MEMORIES + '?view=hours&from=540', 'analyzed', false, [at('0905', 'North Pier'), at('1005')]);

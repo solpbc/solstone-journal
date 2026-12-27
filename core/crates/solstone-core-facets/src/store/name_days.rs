@@ -61,7 +61,8 @@ pub fn detected_name_years(
 }
 
 /// Every detected name with a day in `from_day..=to_day`, across the facets
-/// that aren't muted, in type then name order.
+/// that aren't muted, in type then name order. The names of one entity the
+/// owner keeps are one row, under the entity's name and type.
 ///
 /// Left out: a name any facet hides (by the owner, or through a hidden
 /// entity), anything that names a blocked entity or the journal's principal
@@ -178,14 +179,33 @@ pub fn detected_name_days_with_basis(
     for ((_, key), (_, _, days)) in &found {
         shown.add(key, days.iter().copied());
     }
-    let names = found
-        .into_values()
-        .map(|(entity_type, name, days)| DetectedNameDays {
+    let mut kept: BTreeMap<usize, BTreeSet<&str>> = BTreeMap::new();
+    let mut names = Vec::new();
+    for ((_, key), (entity_type, name, days)) in found {
+        match rules.kept.entity_of(&key, is_person_type(&entity_type)) {
+            Some(entity) => kept.entry(entity).or_default().extend(days),
+            None => names.push(DetectedNameDays {
+                entity_type,
+                name,
+                days: days.into_iter().map(str::to_owned).collect(),
+            }),
+        }
+    }
+    names.extend(kept.into_iter().map(|(entity, days)| {
+        let (entity_type, name) = rules.kept.entities[entity].clone();
+        DetectedNameDays {
             entity_type,
             name,
             days: days.into_iter().map(str::to_owned).collect(),
-        })
-        .collect();
+        }
+    }));
+    names.sort_by_cached_key(|row| {
+        (
+            row.entity_type.to_lowercase(),
+            row.name.to_lowercase(),
+            row.name.clone(),
+        )
+    });
     let basis = NameDaysBasis {
         from_day: from_day.to_owned(),
         to_day: to_day.to_owned(),
@@ -205,6 +225,99 @@ struct NameRules {
     left_out: ExclusionKeys,
     /// The names of the entities the owner keeps.
     promoted: ExclusionKeys,
+    kept: KeptNames,
+}
+
+/// Which entity the owner keeps each name belongs to.
+#[derive(Debug, Default)]
+struct KeptNames {
+    /// The type and name of each entity.
+    entities: Vec<(String, String)>,
+    /// By name and whether the entity is a person: the entity whose own name it
+    /// is, else the only one that also goes by it.
+    owners: HashMap<(String, bool), NameOwner>,
+    /// The same for people, by what a name is without its polite form.
+    polite: HashMap<String, NameOwner>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum NameOwner {
+    Named(usize),
+    Alias(usize),
+    /// More than one entity has as good a claim.
+    Shared {
+        named: bool,
+    },
+}
+
+impl KeptNames {
+    fn add(
+        &mut self,
+        entity_type: &str,
+        candidate: &EntityNameCandidate,
+        is_person: bool,
+        allows_polite: impl Fn(&str) -> bool,
+    ) {
+        let entity = self.entities.len();
+        self.entities
+            .push((entity_type.to_owned(), candidate.name.trim().to_owned()));
+        let own = std::iter::once((&candidate.name, NameOwner::Named(entity)));
+        let others = candidate
+            .aka
+            .iter()
+            .map(|other| (other, NameOwner::Alias(entity)));
+        for (name, claim) in own.chain(others) {
+            let probe = NameProbe::new(name);
+            if probe.normalized().is_empty() {
+                continue;
+            }
+            let key = (probe.normalized().to_owned(), is_person);
+            Self::claim(self.owners.entry(key).or_insert(claim), claim);
+            let base = probe.polite_base();
+            if is_person && !base.is_empty() && allows_polite(base) {
+                Self::claim(self.polite.entry(base.to_owned()).or_insert(claim), claim);
+            }
+        }
+    }
+
+    fn claim(owner: &mut NameOwner, claim: NameOwner) {
+        *owner = match (*owner, claim) {
+            (now, claim) if now == claim => now,
+            (NameOwner::Named(a), NameOwner::Alias(_)) => NameOwner::Named(a),
+            (NameOwner::Alias(_) | NameOwner::Shared { named: false }, NameOwner::Named(b)) => {
+                NameOwner::Named(b)
+            }
+            (NameOwner::Named(_) | NameOwner::Shared { named: true }, _) => {
+                NameOwner::Shared { named: true }
+            }
+            _ => NameOwner::Shared { named: false },
+        };
+    }
+
+    /// An entity whose own name is left out names no row. Its other names, when
+    /// they may be listed, stay as they were found.
+    fn leave_out(&mut self, left_out: &ExclusionKeys) {
+        let entities = &self.entities;
+        let stays = |owner: &NameOwner| match owner {
+            NameOwner::Named(entity) | NameOwner::Alias(entity) => {
+                !left_out.contains(&entities[*entity].1)
+            }
+            NameOwner::Shared { .. } => true,
+        };
+        self.owners.retain(|_, owner| stays(owner));
+        self.polite.retain(|_, owner| stays(owner));
+    }
+
+    fn entity_of(&self, key: &str, is_person: bool) -> Option<usize> {
+        let owner = self.owners.get(&(key.to_owned(), is_person)).or_else(|| {
+            let polite = is_person.then(|| self.polite.get(NameProbe::new(key).polite_base()));
+            polite.flatten()
+        });
+        match owner? {
+            NameOwner::Named(entity) | NameOwner::Alias(entity) => Some(*entity),
+            NameOwner::Shared { .. } => None,
+        }
+    }
 }
 
 impl NameRules {
@@ -236,6 +349,16 @@ impl NameRules {
                 .entity_type()
                 .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
             let is_principal = entity.is_principal();
+            if !entity.is_blocked()
+                && !is_principal
+                && let Some(entity_type) = entity.entity_type().filter(|t| !t.trim().is_empty())
+            {
+                rules
+                    .kept
+                    .add(entity_type.trim(), &candidate, allow_polite, |base| {
+                        polite_guards.allows_polite_base(true, is_principal, base)
+                    });
+            }
             let target = if entity.is_blocked() || is_principal {
                 &mut rules.left_out
             } else {
@@ -266,6 +389,7 @@ impl NameRules {
             };
             rules.left_out.add_candidate_without_polite(&candidate);
         }
+        rules.kept.leave_out(&rules.left_out);
         for facet in list_declared_facet_names(journal_root)? {
             let muted = observe_facet_declaration(journal_root, &facet)?
                 .is_some_and(|declaration| declaration.muted == Some(true));
@@ -703,6 +827,106 @@ mod tests {
     }
 
     #[test]
+    fn an_entity_the_owner_keeps_is_one_row_under_its_own_name_and_type() {
+        let root = tempfile::tempdir().unwrap();
+        facet(root.path(), "work");
+        entity(
+            root.path(),
+            "harbor",
+            serde_json::json!({"id":"harbor","name":"Harbor","type":"Project","aka":["Harbour","harbor.app","Hal","Dock"]}),
+        );
+        // An entity of its own, though Harbor goes by its name too.
+        entity(
+            root.path(),
+            "harbor_app",
+            serde_json::json!({"id":"harbor_app","name":"harbor.app","type":"Tool"}),
+        );
+        // Two entities go by this one.
+        entity(
+            root.path(),
+            "pier",
+            serde_json::json!({"id":"pier","name":"Pier","type":"Company","aka":["Dock"]}),
+        );
+        detect(
+            root.path(),
+            "work",
+            "20250310",
+            &[
+                ("Tool", "Harbour"),
+                ("Tool", "harbor.app"),
+                ("Person", "Hal"),
+            ],
+        );
+        detect(
+            root.path(),
+            "work",
+            "20250311",
+            &[
+                ("Project", "Harbor"),
+                ("Project", "Harbour"),
+                ("Company", "Dock"),
+            ],
+        );
+        let rows: Vec<_> = detected_name_days(root.path(), "20250101", "20251231", &[])
+            .unwrap()
+            .into_iter()
+            .map(|row| (row.entity_type, row.name, row.days.len()))
+            .collect();
+        let row =
+            |entity_type: &str, name: &str, days| (entity_type.to_owned(), name.to_owned(), days);
+        assert_eq!(
+            rows,
+            [
+                row("Company", "Dock", 1),
+                // A person is never one of a project's names.
+                row("Person", "Hal", 1),
+                row("Project", "Harbor", 2),
+                row("Tool", "harbor.app", 1),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_persons_polite_form_is_one_row_with_their_name() {
+        let root = tempfile::tempdir().unwrap();
+        facet(root.path(), "work");
+        entity(
+            root.path(),
+            "gim_seo_yeon",
+            serde_json::json!({"id":"gim_seo_yeon","name":"김서연","type":"Person"}),
+        );
+        detect(root.path(), "work", "20250310", &[("Person", "김서연")]);
+        detect(root.path(), "work", "20250311", &[("Person", "김서연님")]);
+        let days = ["20250310", "20250311"].map(str::to_owned).to_vec();
+        assert_eq!(names(root.path()), [("김서연".to_owned(), days)]);
+    }
+
+    #[test]
+    fn a_hidden_name_does_not_come_back_as_the_name_of_its_entity() {
+        let root = tempfile::tempdir().unwrap();
+        facet(root.path(), "work");
+        entity(
+            root.path(),
+            "harbor",
+            serde_json::json!({"id":"harbor","name":"Harbor","type":"Project","aka":["Harbour"]}),
+        );
+        detect(root.path(), "work", "20250310", &[("Project", "Harbour")]);
+        let listed = || {
+            names(root.path())
+                .into_iter()
+                .map(|(name, _)| name)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(listed(), ["Harbor"]);
+        let left_out = ["Harbor".to_owned()];
+        let (_, basis) =
+            detected_name_days_with_basis(root.path(), "20250101", "20251231", &[]).unwrap();
+        assert_eq!(basis.standing(root.path(), &left_out), Standing::Withdrawn);
+        let rows = detected_name_days(root.path(), "20250101", "20251231", &left_out).unwrap();
+        assert!(rows.iter().all(|row| row.name != "Harbor"), "{rows:?}");
+    }
+
+    #[test]
     fn one_name_under_two_spellings_of_its_type_is_one_row() {
         let root = tempfile::tempdir().unwrap();
         facet(root.path(), "work");
@@ -807,11 +1031,18 @@ mod tests {
             "kept_co",
             serde_json::json!({"entity_id":"kept_co"}),
         );
+        // Found only by its other name.
+        entity(
+            root,
+            "harbor",
+            serde_json::json!({"id":"harbor","name":"Harbor","type":"Project","aka":["Harbour"]}),
+        );
+        detect(root, "club", "20250311", &[("Project", "Harbour")]);
         hide_detected_name(root, "home", "Eve Hart").unwrap();
         let hidden = ["Blue Door".to_owned(), String::new()];
         let (names, basis) =
             detected_name_days_with_basis(root, "20250101", "20251231", &hidden).unwrap();
-        assert_eq!(names.len(), 3);
+        assert_eq!(names.len(), 4);
         assert_eq!(basis.standing(root, &hidden), Standing::Same);
         change(root);
         basis.standing(root, &hidden)
@@ -904,7 +1135,15 @@ mod tests {
     #[test]
     fn a_list_still_stands_when_nothing_it_shows_was_taken_away() {
         type Change = fn(&Path);
-        let changes: [(&str, Change); 5] = [
+        let changes: [(&str, Change); 6] = [
+            ("another is found beside an entity's other name", |root| {
+                detect(
+                    root,
+                    "club",
+                    "20250311",
+                    &[("Project", "Harbour"), ("Person", "Cy Young")],
+                );
+            }),
             ("another name is found", |root| {
                 detect(
                     root,
@@ -1129,9 +1368,10 @@ mod tests {
                 .into_iter()
                 .map(|found| (found.entity_type, found.name))
                 .collect();
+        // The person's row has the name they are saved by.
         assert_eq!(
             backfill_visible,
-            vec![("Person".to_owned(), "高橋".to_owned())]
+            vec![("Person".to_owned(), "高橋さん".to_owned())]
         );
 
         // Conflicting role titles (blocked Person("山田", aka: ["山田部長"]) with

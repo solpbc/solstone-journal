@@ -17,8 +17,11 @@
     threads: global.JournalI18n.render('journal.window.year.copy.threads.threads'),
     switchLabel: global.JournalI18n.render('journal.window.year.copy.switch.label.how.to.see.this.year'),
     stepLabel: global.JournalI18n.render('journal.window.year.copy.step.label.other.years'),
-    daysLede: global.JournalI18n.render('journal.window.year.copy.days.lede.each.square.is.a.day.colored'),
-    daysLedeExperiences: global.JournalI18n.render('journal.window.year.copy.days.lede.experiences'),
+    daysLede: {
+      experiences: global.JournalI18n.render('journal.window.year.copy.days.lede.experiences'),
+      activities: global.JournalI18n.render('journal.window.year.copy.days.lede.activities'),
+      location: global.JournalI18n.render('journal.window.year.copy.days.lede.location'),
+    },
     layerLabel: global.JournalI18n.render('journal.window.year.copy.layer.label.what.to.count'),
     threadsLede: global.JournalI18n.render('journal.window.year.copy.threads.lede.each.row.is.a.place.or'),
     find: global.JournalI18n.render('journal.window.year.copy.find.find.a.place.or.a.name'),
@@ -41,6 +44,8 @@
   const READ = '/app/year/api/view';
   const SOURCES = '/app/sources/';
   const THREAD_PAGE_SIZE = 50;
+  // Names a kind needs for a heading of its own.
+  const OWN_HEADING = 5;
 
   function formatCount(value) {
     try {
@@ -178,8 +183,8 @@
     return { kind, id, label, days, weeks, held, year };
   }
 
-  // Places, then one section per kind of name in alphabetical order. The
-  // rows keep the order the read gave them.
+  // Places, then one section per kind of name in alphabetical order, then the
+  // names of every other kind. The rows keep the order the read gave them.
   function sections(payload) {
     const year = payload.year;
     const out = [];
@@ -190,13 +195,24 @@
       const key = String(name.type || '').toLowerCase();
       (byType[key] = byType[key] || []).push(thread('name', `name:${key}:${name.name}`, name.name, name.days, year));
     });
+    // A kind this view has no word for needs a few names to be worth a heading.
+    const other = [];
+    Object.keys(byType).forEach((key) => {
+      if (TYPE_LABELS[key] || (key && byType[key].length >= OWN_HEADING)) return;
+      other.push(...byType[key]);
+      delete byType[key];
+    });
     const named = Object.keys(byType).map((key) => ({
       key: `names:${key}`,
-      title: TYPE_LABELS[key] || (key ? key : COPY.otherNames),
+      title: TYPE_LABELS[key] || key,
       rows: byType[key],
     }));
     // Kinds of name go by their heading, alphabetically.
     named.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+    if (other.length) {
+      other.sort((a, b) => b.days.length - a.days.length);
+      named.push({ key: 'names:', title: COPY.otherNames, rows: other });
+    }
     return out.concat(named);
   }
 
@@ -297,7 +313,7 @@
   function drawDays(doc, root, payload, state, opts) {
     const section = el(doc, 'section', 'year-days');
     const layer = LAYERS.find((item) => item.key === state.layer) || LAYERS.find((item) => item.key === DEFAULT_LAYER) || LAYERS[0];
-    section.appendChild(el(doc, 'p', 'year-lede', layer.key === 'experiences' ? COPY.daysLedeExperiences : COPY.daysLede));
+    section.appendChild(el(doc, 'p', 'year-lede', COPY.daysLede[layer.key]));
 
     const chips = el(doc, 'div', 'year-chips');
     chips.setAttribute('role', 'group');

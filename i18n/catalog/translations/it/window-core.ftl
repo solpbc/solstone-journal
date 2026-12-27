@@ -4097,8 +4097,6 @@ journal.window.view.year.source = contato da ciò che il tuo diario tiene
 
 journal.window.year.copy.days.days = giorni
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = ogni casella è un giorno, colorata in base al conteggio che scegli sotto.
-
 journal.window.year.copy.empty.action.see.your.sources = vedi le tue fonti
 
 journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = un anno appare qui appena il diario ha attività, luoghi o nomi per almeno un giorno.

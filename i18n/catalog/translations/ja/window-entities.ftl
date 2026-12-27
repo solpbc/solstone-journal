@@ -539,8 +539,6 @@ journal.window.entities.copy.scope.facet.missing = その分野はもうジャ�
 
 journal.window.entities.copy.scope.showing = 表示中
 
-journal.window.entities.copy.scope.whole.journal = ジャーナル全体
-
 journal.window.entities.copy.trust.action.failed = そのエンティティの変更は完了しませんでした。
 
 journal.window.entities.copy.trust.heading = 統合と別名
@@ -1765,9 +1763,7 @@ journal.window.entities.response.refused = エンティティのリクエスト�
 
 journal.window.entities.response.summary.limit.bounded = limitは0～{ $maximum }の範囲である必要があります
 
-journal.window.entities.scope.showing.facet = { $facet_name }を表示中 ⌄
-
-journal.window.entities.scope.showing.journal = ジャーナル全体を表示中 ⌄
+journal.window.entities.scope.showing.facet = { $facet_name }を表示中
 
 journal.window.entities.search.finding.names = 「{ $query }」に一致するエンティティを検索しています…
 

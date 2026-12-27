@@ -74,9 +74,9 @@ pub(crate) async fn list_location_segments(
                 );
                 let readings = location_reading_count(&physical_dir);
                 let (start_sec, end_sec, _) = key_timing(&row.key);
-                let place = beside
-                    .as_ref()
-                    .and_then(|beside| location_words(beside, &row.stream, (start_sec, end_sec)));
+                let place = beside.as_ref().and_then(|beside| {
+                    location_words(beside, (&row.stream, &row.key), (start_sec, end_sec))
+                });
                 let mut obj = serde_json::Map::new();
                 obj.insert("key".to_owned(), Value::String(row.key));
                 obj.insert("stream".to_owned(), Value::String(row.stream));

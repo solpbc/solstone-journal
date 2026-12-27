@@ -1,0 +1,16 @@
+{
+  "description": "Year days-grid hint when the location layer is selected.",
+  "context": "Journal window. Year days-grid hint when the location layer is selected. Location records are readings and visits.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "188ad692ebe330604ec3d90ecbea764544c351c390b81636888409f51805429f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

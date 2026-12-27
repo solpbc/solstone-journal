@@ -2512,6 +2512,8 @@ async fn an_entry_counts_in_the_hour_it_starts_and_the_hours_add_up() {
         "talk/101000_300",
         "desk/110500_300",
         "desk/235000_1200",
+        // Ends at 15:04:30, too little of the hour to show there.
+        "porch/145930_300",
     ] {
         write_file(
             &base.join(path).join("audio.jsonl"),
@@ -2546,7 +2548,10 @@ async fn an_entry_counts_in_the_hour_it_starts_and_the_hours_add_up() {
         [1, 0, 1, 1, 1, 0, 1],
         "{hours:?}"
     );
-    // An hour an entry runs into still lists its stream.
+    assert_eq!([14, 15].map(count), [1, 0], "{hours:?}");
+    assert_eq!(hours[14]["streams"], json!(["porch"]));
+    assert_eq!(hours[15]["streams"], json!([]));
+    // An hour an entry runs well into still lists its stream.
     assert_eq!(hours[1]["streams"], json!(["laptop"]));
     assert_eq!(hours[12]["streams"], json!(["talk"]));
 }

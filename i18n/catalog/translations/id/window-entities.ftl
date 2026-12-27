@@ -539,8 +539,6 @@ journal.window.entities.copy.scope.facet.missing = faset itu sudah tidak ada di 
 
 journal.window.entities.copy.scope.showing = menampilkan
 
-journal.window.entities.copy.scope.whole.journal = seluruh jurnal Anda
-
 journal.window.entities.copy.trust.action.failed = perubahan entitas itu tidak selesai.
 
 journal.window.entities.copy.trust.heading = penggabungan dan alias
@@ -1761,9 +1759,7 @@ journal.window.entities.response.refused = Permintaan entitas ditolak
 
 journal.window.entities.response.summary.limit.bounded = batas harus antara 0 dan { $maximum }
 
-journal.window.entities.scope.showing.facet = menampilkan { $facet_name } ⌄
-
-journal.window.entities.scope.showing.journal = menampilkan seluruh jurnal Anda ⌄
+journal.window.entities.scope.showing.facet = menampilkan { $facet_name }
 
 journal.window.entities.search.finding.names = mencari entitas yang cocok dengan "{ $query }"…
 

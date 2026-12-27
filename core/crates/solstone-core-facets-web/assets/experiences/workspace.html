@@ -2975,7 +2975,8 @@ button[data-exp-open-photo] {
       const outcome = window.readOutcome(err);
       if (silent && outcome === 'transient') return;
       if (!silent || outcome === 'denied') state.detail = null;
-      state.detailError = t('load.error');
+      // One the journal doesn't have isn't there on a reload either.
+      state.detailError = t(err?.status === 404 ? 'detail.not.found' : 'load.error');
       redrawDetail();
     }
   }

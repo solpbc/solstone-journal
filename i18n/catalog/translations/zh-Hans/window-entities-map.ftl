@@ -344,8 +344,6 @@ journal.window.entities.copy.scope.facet.missing = 那个分面已经不在你�
 
 journal.window.entities.copy.scope.showing = 显示
 
-journal.window.entities.copy.scope.whole.journal = 你的整个 journal
-
 journal.window.entities.copy.trust.action.failed = 那次实体更改没有完成。
 
 journal.window.entities.copy.trust.heading = 合并与别名
@@ -1446,9 +1444,7 @@ journal.window.entities.response.refused = 实体请求被拒绝
 
 journal.window.entities.response.summary.limit.bounded = 上限必须在 0 和 { $maximum } 之间
 
-journal.window.entities.scope.showing.facet = 显示 { $facet_name } ⌄
-
-journal.window.entities.scope.showing.journal = 显示你的整个 journal ⌄
+journal.window.entities.scope.showing.facet = 显示 { $facet_name }
 
 journal.window.entities.search.finding.names = 正在查找与“{ $query }”匹配的实体…
 
@@ -1822,8 +1818,6 @@ journal.window.facets.activities.copy.empty.today.heading = 今天还没有
 
 journal.window.facets.activities.copy.evidence.open = 在记忆中打开 ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = 打开 ›
-
 journal.window.facets.activities.copy.heading.accounts = 记录来源
 
 journal.window.facets.activities.copy.heading.description = 描述
@@ -1870,15 +1864,11 @@ journal.window.facets.activities.copy.reason.owner = 你隐藏了这项
 
 journal.window.facets.activities.copy.save = 保存
 
-journal.window.facets.activities.copy.scope.all = 显示所有分面
-
 journal.window.facets.activities.copy.scope.all.option = 所有分面
 
 journal.window.facets.activities.copy.sheet.close = 关闭
 
 journal.window.facets.activities.copy.show.hidden = 显示已隐藏
-
-journal.window.facets.activities.copy.source.unknown = 来源未知
 
 journal.window.facets.activities.copy.speaker.me = 我
 
@@ -3642,8 +3632,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = 附近没有已命名城镇的地点
 
-journal.window.map.area.size = 约{ $slot1 }{ $size }{ $slot2 }km
-
 journal.window.map.attribution.base = 城镇来自 { $geonames_start }GeoNames{ $geonames_end }（{ $licence_start }CC BY 4.0{ $licence_end }） · 边界来自 Natural Earth
 
 journal.window.map.attribution.outlines = 城镇来自 { $geonames_start }GeoNames{ $geonames_end }（{ $licence_start }CC BY 4.0{ $licence_end }） · 边界来自 Natural Earth · 地点和轮廓来自 { $overture_start }Overture Maps{ $overture_end }
@@ -3917,13 +3905,13 @@ journal.window.map.disclosure.label.licences = 许可
 
 journal.window.map.disclosure.label.why.these.words = 为什么用这些词
 
-journal.window.map.entry.area.town.reason = { $town } 是最能代表这个区域的城镇，距离 { $distance_km } km。
+journal.window.map.entry.area.town.away.reason = { $town } 是最能代表这个区域的城镇，距离 { $distance }。
 
-journal.window.map.entry.checkin.margin.inside.place = 签到位置的误差范围在 { $margin_meters } m 以内，而且整个范围都在 { $place } 内。
+journal.window.map.entry.checkin.within.inside.place = 签到位置的误差范围在 { $margin }以内，而且整个范围都在 { $place } 内。
 
-journal.window.map.entry.checkin.margin.near.place = { $place } 相距 { $distance_meters } m；签到位置的误差范围在 { $margin_meters } m 以内。
+journal.window.map.entry.checkin.within.near.place = { $place } 相距 { $distance }；签到位置的误差范围在 { $margin }以内。
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place }（{ $category }）相距 { $distance_meters } m；签到位置的误差范围在 { $margin_meters } m 以内。
+journal.window.map.entry.checkin.within.near.place.category = { $place }（{ $category }）相距 { $distance }；签到位置的误差范围在 { $margin }以内。
 
 journal.window.map.entry.checkin.margin.too.wide = 这次签到的地点可能是整个城镇或地区，范围太大，无法指明具体建筑或附近的地点。
 
@@ -3939,13 +3927,13 @@ journal.window.map.entry.open.arrival = 直到 { $departure }，到达时间未�
 
 journal.window.map.entry.open.departure = 从 { $arrival } 起，没有报告离开
 
-journal.window.map.entry.photo.margin.inside.place = 照片位置的误差范围在 { $margin_meters } m 以内，而且整个范围都在 { $place } 内。
+journal.window.map.entry.photo.within.inside.place = 照片位置的误差范围在 { $margin }以内，而且整个范围都在 { $place } 内。
 
-journal.window.map.entry.photo.margin.near.place = { $place } 相距 { $distance_meters } m；照片位置的误差范围在 { $margin_meters } m 以内。
+journal.window.map.entry.photo.within.near.place = { $place } 相距 { $distance }；照片位置的误差范围在 { $margin }以内。
 
-journal.window.map.entry.photo.margin.near.place.category = { $place }（{ $category }）相距 { $distance_meters } m；照片位置的误差范围在 { $margin_meters } m 以内。
+journal.window.map.entry.photo.within.near.place.category = { $place }（{ $category }）相距 { $distance }；照片位置的误差范围在 { $margin }以内。
 
-journal.window.map.entry.photo.margin.too.wide = 照片位置的误差范围在 { $margin_meters } m 以内，范围太大，无法指明具体建筑或附近的地点。
+journal.window.map.entry.photo.within.too.wide = 照片位置的误差范围在 { $margin }以内，范围太大，无法指明具体建筑或附近的地点。
 
 journal.window.map.entry.photo.within = 照片的位置及其误差范围都在 { $area } 内。
 
@@ -3955,14 +3943,14 @@ journal.window.map.entry.readings.within = 这里的每个读数连同其误差�
 
 journal.window.map.entry.reported.visit = 一次由{ $slot1 }{ $device }{ $slot2 }报告的经过
 
-journal.window.map.entry.stay.margin.inside.place = 这些读数连同误差范围，全部落在它们中心点 { $margin_meters } m 范围内，而且这一整片都在 { $place } 内。
+journal.window.map.entry.stay.within.inside.place = 这些读数连同误差范围，全部落在它们中心点 { $margin }范围内，而且这一整片都在 { $place } 内。
 
-journal.window.map.entry.stay.margin.near.place = { $place } 距离 { $distance_meters } m；这些读数连同误差范围，全部落在它们中心点 { $margin_meters } m 范围内。
+journal.window.map.entry.stay.within.near.place = { $place } 距离 { $distance }；这些读数连同误差范围，全部落在它们中心点 { $margin }范围内。
 
-journal.window.map.entry.stay.margin.near.place.category = { $place }（{ $category }）距离 { $distance_meters } m；这些读数连同误差范围，全部落在它们中心点 { $margin_meters } m 范围内。
+journal.window.map.entry.stay.within.near.place.category = { $place }（{ $category }）距离 { $distance }；这些读数连同误差范围，全部落在它们中心点 { $margin }范围内。
 
-journal.window.map.entry.stay.precise.reason = { $quantity ->
-    *[other] 你的 journal 根据 { $count } 个精确读数推算出这次停留。这些读数在至少五分钟内都位于距首个读数 100 m 的范围内。停留的起止时间取自首个和末个读数。
+journal.window.map.entry.stay.precise.within.reason = { $quantity ->
+    *[other] 你的 journal 根据 { $count } 个精确读数推算出这次停留。这些读数在至少五分钟内都位于距首个读数 { $distance }的范围内。停留的起止时间取自首个和末个读数。
 }
 
 journal.window.map.entry.stay.recorded.device = 你的 journal 根据来自 { $device } 的读数得出的一次停留
@@ -3981,13 +3969,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
     *[other] 在记忆中打开：{ $count } 段
 }
 
-journal.window.map.entry.visit.margin.inside.place = 你的设备给出的位置误差范围为 { $margin_meters } m，整个范围都在 { $place } 内。
+journal.window.map.entry.visit.within.inside.place = 你的设备给出的位置误差范围为 { $margin }，整个范围都在 { $place } 内。
 
-journal.window.map.entry.visit.margin.near.place = { $place } 距离 { $distance_meters } m；你的设备给出的位置误差范围为 { $margin_meters } m。
+journal.window.map.entry.visit.within.near.place = { $place } 距离 { $distance }；你的设备给出的位置误差范围为 { $margin }。
 
-journal.window.map.entry.visit.margin.near.place.category = { $place }（{ $category }）距离 { $distance_meters } m；你的设备给出的位置误差范围为 { $margin_meters } m。
+journal.window.map.entry.visit.within.near.place.category = { $place }（{ $category }）距离 { $distance }；你的设备给出的位置误差范围为 { $margin }。
 
-journal.window.map.entry.visit.margin.too.wide = 你的设备给出的位置误差范围为 { $margin_meters } m，范围太大，无法标出建筑或附近的地点。
+journal.window.map.entry.visit.within.too.wide = 你的设备给出的位置误差范围为 { $margin }，范围太大，无法标出建筑或附近的地点。
 
 journal.window.map.entry.visit.within = 你的设备的位置连同其误差范围，在 { $area } 内。
 
@@ -4003,7 +3991,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = 你的 journal 里�
 
 journal.window.map.heading.no.location.kept.for.this.day = 这一天没有保留位置
 
-journal.window.map.label.about.km = 约 1 km
+journal.window.map.label.about.distance = 约 { $distance }
 
 journal.window.map.leaflet.zoom.in = 放大
 
@@ -4046,36 +4034,36 @@ journal.window.map.month.area.days.show.all = { $quantity ->
 }
 
 journal.window.map.month.area.distance.first = { $direction ->
-    *[east] { $distance } km，在列出的第一个区域以东
-    [north-east] { $distance } km，在列出的第一个区域的东北
-    [north] { $distance } km，在列出的第一个区域以北
-    [north-west] { $distance } km，在列出的第一个区域的西北
-    [west] { $distance } km，在列出的第一个区域以西
-    [south-west] { $distance } km，在列出的第一个区域的西南
-    [south] { $distance } km，在列出的第一个区域以南
-    [south-east] { $distance } km，在列出的第一个区域的东南
+    *[east] { $distance }，在列出的第一个区域以东
+    [north-east] { $distance }，在列出的第一个区域的东北
+    [north] { $distance }，在列出的第一个区域以北
+    [north-west] { $distance }，在列出的第一个区域的西北
+    [west] { $distance }，在列出的第一个区域以西
+    [south-west] { $distance }，在列出的第一个区域的西南
+    [south] { $distance }，在列出的第一个区域以南
+    [south-east] { $distance }，在列出的第一个区域的东南
 }
 
 journal.window.map.month.area.distance.month = { $direction ->
-    *[east] { $distance } km，在停留天数最多的区域以东
-    [north-east] { $distance } km，在停留天数最多的区域的东北
-    [north] { $distance } km，在停留天数最多的区域以北
-    [north-west] { $distance } km，在停留天数最多的区域的西北
-    [west] { $distance } km，在停留天数最多的区域以西
-    [south-west] { $distance } km，在停留天数最多的区域的西南
-    [south] { $distance } km，在停留天数最多的区域以南
-    [south-east] { $distance } km，在停留天数最多的区域的东南
+    *[east] { $distance }，在停留天数最多的区域以东
+    [north-east] { $distance }，在停留天数最多的区域的东北
+    [north] { $distance }，在停留天数最多的区域以北
+    [north-west] { $distance }，在停留天数最多的区域的西北
+    [west] { $distance }，在停留天数最多的区域以西
+    [south-west] { $distance }，在停留天数最多的区域的西南
+    [south] { $distance }，在停留天数最多的区域以南
+    [south-east] { $distance }，在停留天数最多的区域的东南
 }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-    *[east] { $distance } km，在这次行程中停留天数最多的区域以东
-    [north-east] { $distance } km，在这次行程中停留天数最多的区域的东北
-    [north] { $distance } km，在这次行程中停留天数最多的区域以北
-    [north-west] { $distance } km，在这次行程中停留天数最多的区域的西北
-    [west] { $distance } km，在这次行程中停留天数最多的区域以西
-    [south-west] { $distance } km，在这次行程中停留天数最多的区域的西南
-    [south] { $distance } km，在这次行程中停留天数最多的区域以南
-    [south-east] { $distance } km，在这次行程中停留天数最多的区域的东南
+    *[east] { $distance }，在这次行程中停留天数最多的区域以东
+    [north-east] { $distance }，在这次行程中停留天数最多的区域的东北
+    [north] { $distance }，在这次行程中停留天数最多的区域以北
+    [north-west] { $distance }，在这次行程中停留天数最多的区域的西北
+    [west] { $distance }，在这次行程中停留天数最多的区域以西
+    [south-west] { $distance }，在这次行程中停留天数最多的区域的西南
+    [south] { $distance }，在这次行程中停留天数最多的区域以南
+    [south-east] { $distance }，在这次行程中停留天数最多的区域的东南
 }
 
 journal.window.map.month.area.live.days = { $quantity ->
@@ -4192,18 +4180,18 @@ journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
     *[other] { $days_with_stops } 天有停留点，共 { $days_in_month } 天：有 { $home_days } 天在 { $home_area } 周边。
 }
 
-journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
+journal.window.map.month.stops.glance.trips.far.days = { $trip_quantity ->
     *[other] { $days_with_stops } / { $days_in_month } 天{ $stops_quantity ->
         *[other] 有
-    }停留点：有 { $home_days } 天在 { $home_area } 周边，另有 { $trips } 次行程在 50 km 以外。
+    }停留点：有 { $home_days } 天在 { $home_area } 周边，另有 { $trips } 次行程在 { $distance }以外。
 }
 
 journal.window.map.month.stops.undrawn.hidden = { $quantity ->
     *[other] 你隐藏的 { $count } 个地点
 }
 
-journal.window.map.month.stops.undrawn.wide = { $quantity ->
-    *[other] { $count } 个停留点的误差范围超过 500 m，或没有报告误差范围
+journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
+    *[other] { $count } 个停留点的误差范围超过 { $margin }，或没有报告误差范围
 }
 
 journal.window.map.month.strip.faded.bar = 颜色渐浅的条形表示缺少到达或离开时间。
@@ -4334,13 +4322,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = 根据手机报告的�
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = 只要还有一段来源内容保留着，这个地点就会保留。在记忆视图中删除所有相关的段后，地点和名称也会一并删除。
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = 地点由两个或更多个日期上的经过或停留形成，它们彼此都在 50 m 以内，并且离任何其他地点都超过 100 m。后来距该地点 50 m 以内的经过或停留会并入该地点。误差范围超过 50 m 的停留或经过，永远不会形成地点，也永远不会并入。
+journal.window.map.visible.text.a.place.starts.from.visits.within = 地点由两个或更多个日期上的经过或停留形成，它们彼此都在 { $near }以内，并且离任何其他地点都超过 { $apart }。后来距该地点 { $near }以内的经过或停留会并入该地点。误差范围超过 { $near }的停留或经过，永远不会形成地点，也永远不会并入。
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = 你隐藏的地点不绘制。它的经过仍显示在每一天的列表里。
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = 停留是根据精确读数推算的：相邻读数间隔不超过五分钟，在至少五分钟内，所有这些读数都在距首个读数 100 m 的范围内。大致读数不会形成停留。停留的起止时间取自首个和末个读数。
+journal.window.map.visible.text.a.stay.is.worked.out.within = 停留是根据精确读数推算的：相邻读数间隔不超过五分钟，在至少五分钟内，所有这些读数都在距首个读数 { $distance }的范围内。大致读数不会形成停留。停留的起止时间取自首个和末个读数。
 
-journal.window.map.visible.text.a.stop.at.one.of.your = 位于你的某个地点的停留点会画在该地点的位置，因此一个地点永远不会拆到两个区域。误差范围未报告，或超过 500 m 的停留点不会绘制，停留点之间的时间也不会绘制。
+journal.window.map.visible.text.a.stop.at.one.of.your.places = 位于你的某个地点的停留点会画在该地点的位置，因此一个地点永远不会拆到两个区域。误差范围未报告，或超过 { $margin }的停留点不会绘制，停留点之间的时间也不会绘制。
 
 journal.window.map.visible.text.also.in.this.area = 也在这个区域
 
@@ -4350,7 +4338,7 @@ journal.window.map.visible.text.days.here = 这里的天数
 
 journal.window.map.visible.text.days.with.a.stop = 有停留点的天数
 
-journal.window.map.visible.text.each.area.is.about.km.across = 每个区域大约 1 km 宽，并容纳其中的停留点：你的手机报告的经过，以及你的 journal 推算出的任何停留。
+journal.window.map.visible.text.each.area.is.about.across = 每个区域大约 { $distance }宽，并容纳其中的停留点：你的手机报告的经过，以及你的 journal 推算出的任何停留。
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = 上面的每条记录都可以在记忆视图中打开，在那里可以像删除其他段一样删除它的段。删除后的段会从地图视图和搜索中移除。
 
@@ -4416,7 +4404,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = 你对地点的称呼�
 
 journal.window.map.visible.text.where = 哪里
 
-journal.window.map.visible.text.where.starts.around.the.area.with = “哪里”先显示天数最多的区域周边，也就是距它 50 km 以内的所有停留点。如果连续几天在更远处有停留点，就记为一次行程，并按这几天的日期命名。
+journal.window.map.visible.text.where.starts.around.the.area.within = “哪里”先显示天数最多的区域周边，也就是距它 { $distance }以内的所有停留点。如果连续几天在更远处有停留点，就记为一次行程，并按这几天的日期命名。
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = 开启位置精度后，手机误差范围内的地点可在经过记录中标为“靠近”。每条记录都会说明为什么这样标注。
 
@@ -4426,7 +4414,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = 没有它时，一
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = 未开启位置精度时，每个读数会用最能代表该区域的城镇来命名，该城镇未必是你当时所在的城镇，因此会标为“靠近”。
 
-journal.window.map.visible.text.you.can.name.a.place.call = 你可以给地点命名、标为家或工作地点，也可以隐藏它。隐藏后，距该地点 50 m 以内的内容都不会显示在地图上。你的 journal 每天写下你去过哪里时也会略去该地点，但当天的列表仍会显示它。
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = 你可以给地点命名、标为家或工作地点，也可以隐藏它。隐藏后，距该地点 { $distance }以内的内容都不会显示在地图上。你的 journal 每天写下你去过哪里时也会略去该地点，但当天的列表仍会显示它。
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = 你的 journal 无法读取这一天留下的位置。
 
@@ -4477,7 +4465,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = 位置无法�
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = 地图已调整至显示这些区域
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = 误差范围超过 500 m 或未报告
+journal.window.map.window.explanation.margin.of.error.over.or = 误差范围超过 { $margin }或未报告
 
 journal.window.map.window.explanation.no.named.town.nearby = 附近没有已命名的城镇
 

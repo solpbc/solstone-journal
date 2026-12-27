@@ -1565,8 +1565,7 @@
         : '';
       return '<div class="pulse-device-strip" data-home-device-strip="paired">'
         + (chips.length > 0 ? '<div class="pulse-device-list">' + chips.join('') + '</div>' : '')
-        + deviceUtilityLinksHtml(pulse)
-        + awaitingHtml
+        + '<div class="pulse-device-foot">' + awaitingHtml + deviceUtilityLinksHtml(pulse) + '</div>'
         + '</div>';
     }
 
@@ -3091,23 +3090,10 @@
           + mentionRows.map(neighbor => connectionRowHtml(neighbor, connections)).join('') + '</div></details>';
       }
       const rendered = relationshipItems.length + attendanceItems.length + calendarItems.length + mentionRows.length;
-      // The coverage note and the way out of the section are one block, not two.
-      // G1-107.
       const moreLink = Number(connections.total || 0) > rendered
         ? `<a class="pulse-connections-more" href="/app/entities">${window.JournalI18n.renderHtml('journal.window.home.link.label.all.connections')}</a>`
         : '';
-      if (Number.isSafeInteger(connections.horizon_earlier_days)
-          && typeof connections.horizon_day === 'string' && connections.horizon_day) {
-        const days = connections.horizon_earlier_days;
-        const day = midSentenceDay(formatConnectionDay(connections.horizon_day));
-        html += '<div class="pulse-connections-horizon">'
-          + window.JournalI18n.renderHtml('journal.window.home.connections.horizon.day', [['day', day]]) + ' '
-          + window.JournalI18n.renderHtml('journal.window.home.connections.horizon.earlier.days', [
-            ['quantity', window.JournalI18n.cardinalQuantity(days)], ['earlier_days', String(days)]
-          ]) + ' '
-          + moreLink
-          + '</div>';
-      } else if (moreLink) {
+      if (moreLink) {
         html += '<div class="pulse-connections-footer">' + moreLink + '</div>';
       }
       return html + '</div>';

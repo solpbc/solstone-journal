@@ -5684,8 +5684,6 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e73636f70652e666163657
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e73636f70652e73686f77696e67 = menampilkan
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e73636f70652e77686f6c652e6a6f75726e616c = seluruh jurnal Anda
-
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e616374696f6e2e6661696c6564 = perubahan entitas itu tidak selesai.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e74727573742e68656164696e67 = penggabungan dan alias
@@ -6910,9 +6908,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e7265667573656
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e73756d6d6172792e6c696d69742e626f756e646564 = batas harus antara 0 dan { $maximum }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e73636f70652e73686f77696e672e6661636574 = menampilkan { $facet_name } ⌄
-
-m6a6f75726e616c2e77696e646f772e656e7469746965732e73636f70652e73686f77696e672e6a6f75726e616c = menampilkan seluruh jurnal Anda ⌄
+m6a6f75726e616c2e77696e646f772e656e7469746965732e73636f70652e73686f77696e672e6661636574 = menampilkan { $facet_name }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e7365617263682e66696e64696e672e6e616d6573 = mencari entitas yang cocok dengan "{ $query }"…
 
@@ -7672,8 +7668,6 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e656
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e65766964656e63652e6f70656e = buka di kenangan ›
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e65766964656e63652e6f70656e2e6e6172726f77 = buka ›
-
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e68656164696e672e6163636f756e7473 = yang mencatatnya
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e68656164696e672e6465736372697074696f6e = deskripsi
@@ -7720,15 +7714,11 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e726
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73617665 = simpan
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73636f70652e616c6c = menampilkan semua faset
-
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73636f70652e616c6c2e6f7074696f6e = semua faset
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73686565742e636c6f7365 = tutup
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e73686f772e68696464656e = tampilkan yang tersembunyi
-
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e736f757263652e756e6b6e6f776e = sumber tidak diketahui
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e737065616b65722e6d65 = saya
 
@@ -8853,6 +8843,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6375652e686
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6375652e7368617265642e6279 = dibagikan oleh { $name }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6461792e73686f772e616c6c = tampilkan semua hari
+
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e64657461696c2e6e6f742e666f756e64 = couldn't find this experience in your journal. you can pick another from the list.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e64657461696c2e706c616365686f6c646572 = pilih pengalaman untuk membaca momen dan aktivitas di dalamnya.
 
@@ -15826,8 +15818,6 @@ m6a6f75726e616c2e77696e646f772e6d61702e617265612e6c6162656c2e7175616c6966696564 
 
 m6a6f75726e616c2e77696e646f772e6d61702e617265612e6e6f2e746f776e = tempat tanpa kota bernama di dekatnya
 
-m6a6f75726e616c2e77696e646f772e6d61702e617265612e73697a65 = sekitar{ " " }{ $size }{ " " }km
-
 m6a6f75726e616c2e77696e646f772e6d61702e6174747269627574696f6e2e62617365 = kota dari { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · batas wilayah dari Natural Earth
 
 m6a6f75726e616c2e77696e646f772e6d61702e6174747269627574696f6e2e6f75746c696e6573 = kota dari { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · batas wilayah dari Natural Earth · tempat dan garis batas dari { $overture_start }Overture Maps{ $overture_end }
@@ -15910,6 +15900,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e70686f746f2e6f766572 = { $i18
 
 m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e72656164696e67 = { $i18nCategory ->
    *[other] { $count } pembacaan lokasi
+}
+
+m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e73706f74 = { $i18nCategory ->
+    [one] { $count } spot
+   *[other] { $count } spots
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e636f756e742e7669736974 = { $i18nCategory ->
@@ -16120,17 +16115,17 @@ m6a6f75726e616c2e77696e646f772e6d61702e646973636c6f737572652e6c6162656c2e6c69636
 
 m6a6f75726e616c2e77696e646f772e6d61702e646973636c6f737572652e6c6162656c2e7768792e74686573652e776f726473 = mengapa kata-kata ini dipakai
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e617265612e746f776e2e726561736f6e = { $town } adalah kota yang paling mewakili area ini, berjarak { $distance_km } km.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e696e736964652e706c616365 = lokasi check-in dalam rentang { $margin_meters } m, dan seluruhnya berada di dalam { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e6e6561722e706c616365 = { $place } berjarak { $distance_meters } m; lokasi check-in dalam rentang { $margin_meters } m.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance_meters } m; lokasi check-in dalam rentang { $margin_meters } m.
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e617265612e746f776e2e617761792e726561736f6e = { $town } adalah kota yang paling mewakili area ini, berjarak { $distance }.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e6d617267696e2e746f6f2e77696465 = tempat check-in ini dapat berupa satu kota atau area luas, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e = lokasi check-in, beserta batas kesalahannya, berada di dalam { $area }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e2e696e736964652e706c616365 = lokasi check-in dalam rentang { $margin }, dan seluruhnya berada di dalam { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e2e6e6561722e706c616365 = { $place } berjarak { $distance }; lokasi check-in dalam rentang { $margin }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e636865636b696e2e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance }; lokasi check-in dalam rentang { $margin }.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e6c696e65732e756e7265616461626c65 = { $i18nCategory ->
    *[other] { $count } baris tidak dapat dibaca jurnal Anda
@@ -16142,35 +16137,40 @@ m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e6f70656e2e6172726976616c = hi
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e6f70656e2e646570617274757265 = dari { $arrival }, keberangkatan tidak dilaporkan
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e696e736964652e706c616365 = lokasi foto dalam rentang { $margin_meters } m, dan seluruhnya berada di dalam { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e6e6561722e706c616365 = { $place } berjarak { $distance_meters } m; lokasi foto dalam rentang { $margin_meters } m.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance_meters } m; lokasi foto dalam rentang { $margin_meters } m.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e6d617267696e2e746f6f2e77696465 = lokasi foto dalam rentang { $margin_meters } m, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
-
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e = lokasi foto, beserta batas kesalahannya, berada di dalam { $area }.
 
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e696e736964652e706c616365 = lokasi foto dalam rentang { $margin }, dan seluruhnya berada di dalam { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e6e6561722e706c616365 = { $place } berjarak { $distance }; lokasi foto dalam rentang { $margin }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance }; lokasi foto dalam rentang { $margin }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e70686f746f2e77697468696e2e746f6f2e77696465 = lokasi foto dalam rentang { $margin }, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
+
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e707265636973696f6e2e617070726f78696d617465 = perkiraan
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e72656164696e67732e726f756768 = { $i18nCategory ->
+    [one] { $count } is rough, with a margin of error of { $distance } or more
+   *[other] { $count } are rough, each with a margin of error of { $distance } or more
+}
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e72656164696e67732e77697468696e = setiap pembacaan lokasi di sini, beserta batas kesalahannya, berada di dalam { $area }.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e7265706f727465642e7669736974 = kunjungan yang dilaporkan{ " " }{ $device }{ " " }
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e6d617267696e2e696e736964652e706c616365 = pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin_meters } m dari titik tengahnya, dan seluruhnya berada di dalam { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e6d617267696e2e6e6561722e706c616365 = { $place } berjarak { $distance_meters } m; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin_meters } m dari titik tengahnya.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance_meters } m; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin_meters } m dari titik tengahnya.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e707265636973652e726561736f6e = { $i18nCategory ->
-   *[other] jurnal Anda menentukan persinggahan ini dari { $count } pembacaan lokasi persis yang tetap dalam jarak 100 m dari pembacaan pertama selama minimal lima menit. waktunya adalah pembacaan pertama dan terakhir.
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e707265636973652e77697468696e2e726561736f6e = { $i18nCategory ->
+   *[other] ada { $count } pembacaan lokasi yang akurat untuk persinggahan ini. jika ada lebih dari satu, jurnal Anda menentukan persinggahan ini dari pembacaan yang tetap dalam jarak { $distance } dari pembacaan pertama selama setidaknya lima menit. waktu mulai dan berakhirnya adalah waktu pembacaan pertama dan terakhir.
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e7265636f726465642e646576696365 = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi dari { $device }
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e = pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada di dalam { $area }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e2e696e736964652e706c616365 = pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin } dari titik tengahnya, dan seluruhnya berada di dalam { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e2e6e6561722e706c616365 = { $place } berjarak { $distance }; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin } dari titik tengahnya.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e737461792e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance }; pembacaan lokasi ini, beserta batas kesalahannya, seluruhnya berada dalam { $margin } dari titik tengahnya.
 
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e74696d652e6172726976616c = tiba{ " " }{ $time }
 
@@ -16184,15 +16184,15 @@ m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e7472616e736372697074732e73656
    *[other] buka di kenangan: { $count } segmen
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e696e736964652e706c616365 = perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m, dan seluruhnya berada di dalam { $place }.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e6e6561722e706c616365 = { $place } berjarak { $distance_meters } m; perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance_meters } m; perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m.
-
-m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e6d617267696e2e746f6f2e77696465 = perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
-
 m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e = posisi perangkat Anda, beserta batas kesalahannya, berada di dalam { $area }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e696e736964652e706c616365 = perangkat Anda menempatkan Anda dalam rentang { $margin }, dan seluruhnya berada di dalam { $place }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e6e6561722e706c616365 = { $place } berjarak { $distance }; perangkat Anda menempatkan Anda dalam rentang { $margin }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e6e6561722e706c6163652e63617465676f7279 = { $place } ({ $category }) berjarak { $distance }; perangkat Anda menempatkan Anda dalam rentang { $margin }.
+
+m6a6f75726e616c2e77696e646f772e6d61702e656e7472792e76697369742e77697468696e2e746f6f2e77696465 = perangkat Anda menempatkan Anda dalam rentang { $margin }, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
 m6a6f75726e616c2e77696e646f772e6d61702e6669656c642e6c6162656c2e63616c6c2e6974 = tandai sebagai
 
@@ -16206,7 +16206,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e68656164696e672e6e6f2e6c6f636174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6d61702e68656164696e672e6e6f2e6c6f636174696f6e2e6b6570742e666f722e746869732e646179 = tidak ada lokasi yang disimpan untuk tanggal ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6c6162656c2e61626f75742e6b6d = sekitar 1 km
+m6a6f75726e616c2e77696e646f772e6d61702e6c6162656c2e61626f75742e64697374616e6365 = sekitar { $distance }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6c6561666c65742e7a6f6f6d2e696e = Perbesar
 
@@ -16248,53 +16248,53 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e646179732e73686f772
    *[other] tampilkan semua { $count } hari
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v65617374 = { $distance } km di timur area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v65617374 = { $distance } di timur area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d65617374 = { $distance } km di timur laut area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d65617374 = { $distance } di timur laut area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f727468 = { $distance } km di utara area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f727468 = { $distance } di utara area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d77657374 = { $distance } km di barat laut area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v6e6f7274682d77657374 = { $distance } di barat laut area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v77657374 = { $distance } km di barat area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v77657374 = { $distance } di barat area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d77657374 = { $distance } km di barat daya area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d77657374 = { $distance } di barat daya area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f757468 = { $distance } km di selatan area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f757468 = { $distance } di selatan area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d65617374 = { $distance } km di tenggara area pertama dalam daftar
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6669727374_v736f7574682d65617374 = { $distance } di tenggara area pertama dalam daftar
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v65617374 = { $distance } km di timur area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v65617374 = { $distance } di timur area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d65617374 = { $distance } km di timur laut area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d65617374 = { $distance } di timur laut area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f727468 = { $distance } km di utara area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f727468 = { $distance } di utara area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d77657374 = { $distance } km di barat laut area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v6e6f7274682d77657374 = { $distance } di barat laut area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v77657374 = { $distance } km di barat area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v77657374 = { $distance } di barat area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d77657374 = { $distance } km di barat daya area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d77657374 = { $distance } di barat daya area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f757468 = { $distance } km di selatan area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f757468 = { $distance } di selatan area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d65617374 = { $distance } km di tenggara area teramai
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e6d6f6e7468_v736f7574682d65617374 = { $distance } di tenggara area teramai
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v65617374 = { $distance } km di timur area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v65617374 = { $distance } di timur area teramai pada perjalanan ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d65617374 = { $distance } km di timur laut area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d65617374 = { $distance } di timur laut area teramai pada perjalanan ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f727468 = { $distance } km di utara area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f727468 = { $distance } di utara area teramai pada perjalanan ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d77657374 = { $distance } km di barat laut area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v6e6f7274682d77657374 = { $distance } di barat laut area teramai pada perjalanan ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v77657374 = { $distance } km di barat area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v77657374 = { $distance } di barat area teramai pada perjalanan ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d77657374 = { $distance } km di barat daya area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d77657374 = { $distance } di barat daya area teramai pada perjalanan ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f757468 = { $distance } km di selatan area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f757468 = { $distance } di selatan area teramai pada perjalanan ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d65617374 = { $distance } km di tenggara area teramai pada perjalanan ini
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e64697374616e63652e74726970_v736f7574682d65617374 = { $distance } di tenggara area teramai pada perjalanan ini
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e617265612e6c6976652e64617973 = { $i18nCategory ->
    *[other] { $name }, { $count } hari pada bulan tersebut
@@ -16416,18 +16416,18 @@ m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e686
    *[other] { $days_with_stops } dari { $days_in_month } hari memiliki pemberhentian: { $home_days } di sekitar { $home_area }.
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e74726970732e64617973 = { $i18nCategory ->
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e676c616e63652e74726970732e6661722e64617973 = { $i18nCategory ->
    *[other] { $days_with_stops } dari { $days_in_month } hari { $i18nCategory-stops_quantity ->
        *[other] memiliki
-    } pemberhentian: { $home_days } di sekitar { $home_area }, dan { $trips } perjalanan lebih dari 50 km jauhnya.
+    } pemberhentian: { $home_days } di sekitar { $home_area }, dan { $trips } perjalanan lebih dari { $distance } jauhnya.
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e68696464656e = { $i18nCategory ->
    *[other] { $count } tempat yang Anda sembunyikan
 }
 
-m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e77696465 = { $i18nCategory ->
-   *[other] { $count } pemberhentian dengan batas kesalahan lebih dari 500 m atau tidak dilaporkan
+m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73746f70732e756e647261776e2e6f7665722e6d617267696e = { $i18nCategory ->
+   *[other] { $count } pemberhentian dengan batas kesalahan lebih dari { $margin } atau tidak dilaporkan
 }
 
 m6a6f75726e616c2e77696e646f772e6d61702e6d6f6e74682e73747269702e66616465642e626172 = bilah yang memudar tidak memiliki waktu tiba atau keberangkatan.
@@ -16568,13 +16568,13 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e6c617374732e61732e6c6f6e672e6173 = tempat bertahan selama segmen asalnya masih ada. hapus segmen itu di tampilan kenangan, maka tempat itu beserta namanya ikut terhapus.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e7374617274732e66726f6d2e7669736974732e6f72 = tempat bermula dari kunjungan atau persinggahan pada dua tanggal atau lebih, seluruhnya dalam jarak 50 m satu sama lain dan lebih dari 100 m dari tempat lain. kunjungan atau persinggahan berikutnya dalam jarak 50 m bergabung dengannya. persinggahan atau kunjungan dengan batas kesalahan di atas 50 m tidak pernah membentuk tempat atau bergabung dengannya.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e7374617274732e66726f6d2e7669736974732e77697468696e = tempat bermula dari kunjungan atau persinggahan pada dua tanggal atau lebih, seluruhnya dalam jarak { $near } satu sama lain dan lebih dari { $apart } dari tempat lain. kunjungan atau persinggahan berikutnya dalam jarak { $near } bergabung dengannya. persinggahan atau kunjungan dengan batas kesalahan di atas { $near } tidak pernah membentuk tempat atau bergabung dengannya.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e706c6163652e796f752e6869642e69736e2e74 = tempat yang Anda sembunyikan tidak digambar. kunjungannya tetap tampil pada daftar setiap tanggal.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e737461792e69732e776f726b65642e6f75742e66726f6d = persinggahan dihitung dari pembacaan lokasi persis, tanpa jeda lebih dari lima menit di antaranya, yang tetap dalam jarak 100 m dari pembacaan pertama selama minimal lima menit. pembacaan lokasi perkiraan tidak pernah membuat persinggahan. waktunya adalah pembacaan pertama dan terakhir.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e737461792e69732e776f726b65642e6f75742e77697468696e = persinggahan dihitung dari pembacaan lokasi persis, tanpa jeda lebih dari lima menit di antaranya, yang tetap dalam jarak { $distance } dari pembacaan pertama selama minimal lima menit. pembacaan lokasi perkiraan tidak pernah membuat persinggahan. waktunya adalah pembacaan pertama dan terakhir.
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e73746f702e61742e6f6e652e6f662e796f7572 = pemberhentian di salah satu tempat Anda digambar tepat di lokasi tempat itu, sehingga tempat tidak pernah terbelah di antara dua area. pemberhentian yang batas kesalahannya tidak dilaporkan, atau lebih dari 500 m, tidak digambar, begitu juga waktu di antara pemberhentian.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e73746f702e61742e6f6e652e6f662e796f75722e706c61636573 = pemberhentian di salah satu tempat Anda digambar tepat di lokasi tempat itu, sehingga tempat tidak pernah terbelah di antara dua area. pemberhentian yang batas kesalahannya tidak dilaporkan, atau lebih dari { $margin }, tidak digambar, begitu juga waktu di antara pemberhentian.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e616c736f2e696e2e746869732e61726561 = juga di area ini
 
@@ -16584,7 +16584,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e68657
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e646179732e776974682e612e73746f70 = hari dengan pemberhentian
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6b6d2e6163726f7373 = setiap area selebar sekitar 1 km dan memuat pemberhentian di dalamnya: kunjungan yang dilaporkan ponsel Anda, dan persinggahan yang dihitung jurnal Anda.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e656163682e617265612e69732e61626f75742e6163726f7373 = setiap area selebar sekitar { $distance } dan memuat pemberhentian di dalamnya: kunjungan yang dilaporkan ponsel Anda, dan persinggahan yang dihitung jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e65766572792e7265636f72642e61626f76652e6f70656e732e696e2e7472616e73637269707473 = setiap item di atas terbuka di tampilan kenangan, tempat Anda menghapus segmennya dengan cara yang sama seperti segmen lain. segmen yang dihapus keluar dari tampilan peta dan pencarian.
 
@@ -16652,7 +16652,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776861742e796f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e7768657265 = lokasi
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e77686572652e7374617274732e61726f756e642e7468652e617265612e77697468 = "lokasi" dimulai di sekitar area dengan hari terbanyak: setiap pemberhentian dalam jarak 50 km darinya. rangkaian hari dengan pemberhentian lebih jauh dianggap perjalanan, dinamai berdasarkan tanggalnya.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e77686572652e7374617274732e61726f756e642e7468652e617265612e77697468696e = "lokasi" dimulai di sekitar area dengan hari terbanyak: setiap pemberhentian dalam jarak { $distance } darinya. rangkaian hari dengan pemberhentian lebih jauh dianggap perjalanan, dinamai berdasarkan tanggalnya.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974682e6c6f636174696f6e2e61636375726163792e612e76697369742e63616e = dengan akurasi lokasi, kunjungan dapat menampilkan "di dekat" tempat dalam batas kesalahan ponsel Anda. setiap item menjelaskan alasan penulisan tersebut.
 
@@ -16662,7 +16662,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974686f75742
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e776974686f75742e6c6f636174696f6e2e61636375726163792e656163682e72656164696e672e6973 = tanpa akurasi lokasi, setiap pembacaan lokasi dinamai berdasarkan kota yang paling mewakili areanya, yang tidak selalu merupakan kota tempat Anda berada. itulah sebabnya tertulis "di dekat".
 
-m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e796f752e63616e2e6e616d652e612e706c6163652e63616c6c = Anda dapat memberi nama pada tempat, menandainya sebagai rumah atau kantor, atau menyembunyikannya. menyembunyikannya membuat semua yang berada dalam jarak 50 m darinya tidak tampil di peta, dan tulisan jurnal Anda tentang keberadaan Anda setiap hari tidak menyertakannya. daftar tanggal di sini tetap menampilkannya.
+m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e796f752e63616e2e6e616d652e612e706c6163652e686964696e672e77697468696e = Anda dapat memberi nama pada tempat, menandainya sebagai rumah atau kantor, atau menyembunyikannya. menyembunyikannya membuat semua yang berada dalam jarak { $distance } darinya tidak tampil di peta, dan tulisan jurnal Anda tentang keberadaan Anda setiap hari tidak menyertakannya. daftar untuk hari itu di sini tetap menampilkannya.
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e796f75722e6a6f75726e616c2e636f756c646e2e742e726561642e746865 = jurnal Anda tidak dapat membaca lokasi yang disimpan untuk tanggal ini.
 
@@ -16687,6 +16687,8 @@ m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e612
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e612e76697369742e796f75722e70686f6e652e7265706f72746564 = kunjungan yang dilaporkan ponsel Anda
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e617070726f78696d6174652e6c6f636174696f6e2e656163682e72656164696e672e69732e6f6e6c79 = lokasi perkiraan: setiap pembacaan lokasi hanya akurat hingga beberapa kilometer, cukup untuk menyebut kota, bukan gedung.
+
+m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e617070726f78696d6174652e6c6f636174696f6e2e6d696c6573 = approximate location: each reading is only good to within a couple of miles, which is enough to name the town, not the building.
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e63686f6f73652e612e6461792e696e2e7468652e63616c656e646172 = pilih tanggal di kalender.
 
@@ -16714,7 +16716,7 @@ m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6c6
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6d61702e6669747465642e746f2e74686573652e6172656173 = peta disesuaikan ke area ini
 
-m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6d617267696e2e6f662e6572726f722e6f7665722e6d2e6f72 = batas kesalahan lebih dari 500 m atau tidak dilaporkan
+m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6d617267696e2e6f662e6572726f722e6f7665722e6f72 = batas kesalahan lebih dari { $margin } atau tidak dilaporkan
 
 m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e6e6f2e6e616d65642e746f776e2e6e6561726279 = tidak ada kota bernama di dekatnya
 
@@ -33543,7 +33545,7 @@ m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f6e65 
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f74686572 = aktivitas
 
-m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = apa yang Anda lakukan setiap hari, diurutkan menurut faset
+m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = what you did each day, in order
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6b6579776f726473 = hari, kalender, faset, dilakukan, rapat
 
@@ -33805,9 +33807,11 @@ m6a6f75726e616c2e77696e646f772e766965772e796561722e736f75726365 = dihitung dari 
 
 m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e64617973 = hari
 
-m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e656163682e7371756172652e69732e612e6461792e636f6c6f726564 = setiap kotak adalah satu hari, diwarnai sesuai jumlah yang Anda pilih di bawah.
+m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e61637469766974696573 = each square is a day, colored by how many activities it has.
 
 m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e657870657269656e636573 = setiap kotak adalah satu hari, diwarnai sesuai jumlah pengalamannya.
+
+m6a6f75726e616c2e77696e646f772e796561722e636f70792e646179732e6c6564652e6c6f636174696f6e = each square is a day, colored by how many location records it has.
 
 m6a6f75726e616c2e77696e646f772e796561722e636f70792e656d7074792e616374696f6e2e7365652e796f75722e736f7572636573 = lihat sumber Anda
 

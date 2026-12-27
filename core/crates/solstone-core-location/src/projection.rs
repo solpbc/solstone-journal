@@ -58,7 +58,7 @@ pub const BUILD_RECORD: &str = "location.json";
 const RECORD_VERSION: u32 = 1;
 /// Bumped whenever a day's document changes what it says of the same records, so
 /// each is rewritten once by the next pass.
-const DOCUMENT_VERSION: u32 = 5;
+const DOCUMENT_VERSION: u32 = 6;
 /// Ends a record's `source` when some of the day couldn't be read. No marker
 /// token ends this way, so the record is never current: the day is built again,
 /// and until then it holds its places.
@@ -578,15 +578,18 @@ pub enum Reach {
 }
 
 /// Whether an entry was recorded within reach of a hidden place: a visit or
-/// stay by its point, a run of readings by each of its readings.
+/// stay by its point, a run of readings by each of its readings. Where all the
+/// good readings of a run are, the run is: a rough one among them doesn't say
+/// its device went anywhere.
 pub fn hidden_reach(store: &PlaceStore, entry: &Entry) -> Reach {
     let hides = |point: &Point| store.hides(point.latitude, point.longitude);
     match entry {
         Entry::Readings { points, .. } => {
-            let within = points.iter().filter(|point| hides(point)).count();
-            if within == 0 {
+            let mut good = points.iter().filter(|point| !point.is_rough()).peekable();
+            let all_good = good.peek().is_some() && good.all(hides);
+            if !points.iter().any(hides) {
                 Reach::Clear
-            } else if within == points.len() {
+            } else if all_good || points.iter().all(hides) {
                 Reach::Whole
             } else {
                 Reach::Part

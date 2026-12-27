@@ -1,0 +1,34 @@
+{
+  "description": "How precise readings produce a stay and its start and end times.",
+  "context": "Journal window. How precise readings produce a stay and its start and end times. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "distance",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "637ab896a4fe71ea7c318df73e260c2db079a488acb338672af442c70162f20f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

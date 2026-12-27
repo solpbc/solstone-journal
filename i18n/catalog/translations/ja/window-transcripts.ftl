@@ -182,8 +182,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = 近くに名前の付いた町がない場所
 
-journal.window.map.area.size = { $slot1 }約{ $size }{ $slot2 }km
-
 journal.window.map.attribution.base = 町のデータ: { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · 境界線: Natural Earth
 
 journal.window.map.attribution.outlines = 町のデータ: { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · 境界線: Natural Earth · 場所と輪郭: { $overture_start }Overture Maps{ $overture_end }
@@ -468,13 +466,13 @@ journal.window.map.disclosure.label.licences = ライセンス
 
 journal.window.map.disclosure.label.why.these.words = この表記の理由
 
-journal.window.map.entry.area.town.reason = { $town }（{ $distance_km } km先）がこのエリアを最もよく表す町です。
+journal.window.map.entry.area.town.away.reason = { $town }（{ $distance }先）がこのエリアを最もよく表す町です。
 
-journal.window.map.entry.checkin.margin.inside.place = チェックインの位置の誤差は{ $margin_meters } m以内で、その範囲はすべて{ $place }の中にあります。
+journal.window.map.entry.checkin.within.inside.place = チェックインの位置の誤差は{ $margin }以内で、その範囲はすべて{ $place }の中にあります。
 
-journal.window.map.entry.checkin.margin.near.place = { $place }は{ $distance_meters } m先にあり、チェックインの位置の誤差は{ $margin_meters } m以内です。
+journal.window.map.entry.checkin.within.near.place = { $place }は{ $distance }先にあり、チェックインの位置の誤差は{ $margin }以内です。
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place }（{ $category }）は{ $distance_meters } m先にあり、チェックインの位置の誤差は{ $margin_meters } m以内です。
+journal.window.map.entry.checkin.within.near.place.category = { $place }（{ $category }）は{ $distance }先にあり、チェックインの位置の誤差は{ $margin }以内です。
 
 journal.window.map.entry.checkin.margin.too.wide = このチェックインの場所は町やエリア全体を指している可能性があり、建物や近くの場所を特定するには広すぎます。
 
@@ -490,13 +488,13 @@ journal.window.map.entry.open.arrival = { $departure }まで、到着時刻は�
 
 journal.window.map.entry.open.departure = { $arrival }から、出発時刻の報告なし
 
-journal.window.map.entry.photo.margin.inside.place = 写真の位置の誤差は{ $margin_meters } m以内で、その範囲はすべて{ $place }の中にあります。
+journal.window.map.entry.photo.within.inside.place = 写真の位置の誤差は{ $margin }以内で、その範囲はすべて{ $place }の中にあります。
 
-journal.window.map.entry.photo.margin.near.place = { $place }は{ $distance_meters } m先にあり、写真の位置の誤差は{ $margin_meters } m以内です。
+journal.window.map.entry.photo.within.near.place = { $place }は{ $distance }先にあり、写真の位置の誤差は{ $margin }以内です。
 
-journal.window.map.entry.photo.margin.near.place.category = { $place }（{ $category }）は{ $distance_meters } m先にあり、写真の位置の誤差は{ $margin_meters } m以内です。
+journal.window.map.entry.photo.within.near.place.category = { $place }（{ $category }）は{ $distance }先にあり、写真の位置の誤差は{ $margin }以内です。
 
-journal.window.map.entry.photo.margin.too.wide = 写真の位置の誤差は{ $margin_meters } m以内で、建物や近くの場所を特定するには広すぎます。
+journal.window.map.entry.photo.within.too.wide = 写真の位置の誤差は{ $margin }以内で、建物や近くの場所を特定するには広すぎます。
 
 journal.window.map.entry.photo.within = 写真の位置は、誤差の範囲を含めて{ $area }の中にあります。
 
@@ -506,14 +504,14 @@ journal.window.map.entry.readings.within = ここにある位置の読み取り�
 
 journal.window.map.entry.reported.visit = { $slot1 }{ $slot2 }{ $device }が報告した訪問
 
-journal.window.map.entry.stay.margin.inside.place = これらの位置の読み取りは、誤差を含めてすべて中心から{ $margin_meters } m以内にあり、その範囲はすべて{ $place }の中にあります。
+journal.window.map.entry.stay.within.inside.place = これらの位置の読み取りは、誤差を含めてすべて中心から{ $margin }以内にあり、その範囲はすべて{ $place }の中にあります。
 
-journal.window.map.entry.stay.margin.near.place = { $place }は{ $distance_meters } m先にあり、これらの位置の読み取りは誤差を含めてすべて中心から{ $margin_meters } m以内にあります。
+journal.window.map.entry.stay.within.near.place = { $place }は{ $distance }先にあり、これらの位置の読み取りは誤差を含めてすべて中心から{ $margin }以内にあります。
 
-journal.window.map.entry.stay.margin.near.place.category = { $place }（{ $category }）は{ $distance_meters } m先にあり、これらの位置の読み取りは誤差を含めてすべて中心から{ $margin_meters } m以内にあります。
+journal.window.map.entry.stay.within.near.place.category = { $place }（{ $category }）は{ $distance }先にあり、これらの位置の読み取りは誤差を含めてすべて中心から{ $margin }以内にあります。
 
-journal.window.map.entry.stay.precise.reason = { $quantity ->
-   *[other] この滞在に含まれる正確な位置の読み取りは{ $count }件です。ジャーナルは、最初の位置から100 m以内に5分以上とどまった読み取りから滞在を算出し、その最初と最後の時刻を滞在の開始と終了にします。
+journal.window.map.entry.stay.precise.within.reason = { $quantity ->
+   *[other] この滞在に含まれる正確な位置の読み取りは{ $count }件です。ジャーナルは、最初の位置から{ $distance }以内に5分以上とどまった読み取りから滞在を算出し、その最初と最後の時刻を滞在の開始と終了にします。
 }
 
 journal.window.map.entry.stay.recorded.device = { $device }からの位置の読み取りをもとに、ジャーナルが算出した滞在
@@ -532,13 +530,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] 記憶画面で開く: 区間{ $count }個
 }
 
-journal.window.map.entry.visit.margin.inside.place = お使いのデバイスが示した位置の誤差は{ $margin_meters } m以内で、その範囲はすべて{ $place }の中にあります。
+journal.window.map.entry.visit.within.inside.place = お使いのデバイスが示した位置の誤差は{ $margin }以内で、その範囲はすべて{ $place }の中にあります。
 
-journal.window.map.entry.visit.margin.near.place = { $place }は{ $distance_meters } m先にあり、お使いのデバイスが示した位置の誤差は{ $margin_meters } m以内です。
+journal.window.map.entry.visit.within.near.place = { $place }は{ $distance }先にあり、お使いのデバイスが示した位置の誤差は{ $margin }以内です。
 
-journal.window.map.entry.visit.margin.near.place.category = { $place }（{ $category }）は{ $distance_meters } m先にあり、お使いのデバイスが示した位置の誤差は{ $margin_meters } m以内です。
+journal.window.map.entry.visit.within.near.place.category = { $place }（{ $category }）は{ $distance }先にあり、お使いのデバイスが示した位置の誤差は{ $margin }以内です。
 
-journal.window.map.entry.visit.margin.too.wide = お使いのデバイスが示した位置の誤差は{ $margin_meters } m以内で、建物や近くの場所を特定するには広すぎます。
+journal.window.map.entry.visit.within.too.wide = お使いのデバイスが示した位置の誤差は{ $margin }以内で、建物や近くの場所を特定するには広すぎます。
 
 journal.window.map.entry.visit.within = お使いのデバイスの位置は、誤差の範囲を含めて{ $area }の中にあります。
 
@@ -554,7 +552,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = ジャーナルに�
 
 journal.window.map.heading.no.location.kept.for.this.day = この日の位置情報は保管されていません
 
-journal.window.map.label.about.km = 約1 km
+journal.window.map.label.about.distance = 約{ $distance }
 
 journal.window.map.leaflet.zoom.in = 拡大
 
@@ -597,36 +595,36 @@ journal.window.map.month.area.days.show.all = { $quantity ->
 }
 
 journal.window.map.month.area.distance.first = { $direction ->
-   *[east] 一覧の最初のエリアから東に{ $distance } km
-    [north-east] 一覧の最初のエリアから北東に{ $distance } km
-    [north] 一覧の最初のエリアから北に{ $distance } km
-    [north-west] 一覧の最初のエリアから北西に{ $distance } km
-    [west] 一覧の最初のエリアから西に{ $distance } km
-    [south-west] 一覧の最初のエリアから南西に{ $distance } km
-    [south] 一覧の最初のエリアから南に{ $distance } km
-    [south-east] 一覧の最初のエリアから南東に{ $distance } km
+   *[east] 一覧の最初のエリアから東に{ $distance }
+    [north-east] 一覧の最初のエリアから北東に{ $distance }
+    [north] 一覧の最初のエリアから北に{ $distance }
+    [north-west] 一覧の最初のエリアから北西に{ $distance }
+    [west] 一覧の最初のエリアから西に{ $distance }
+    [south-west] 一覧の最初のエリアから南西に{ $distance }
+    [south] 一覧の最初のエリアから南に{ $distance }
+    [south-east] 一覧の最初のエリアから南東に{ $distance }
 }
 
 journal.window.map.month.area.distance.month = { $direction ->
-   *[east] いちばん日数が多いエリアから東に{ $distance } km
-    [north-east] いちばん日数が多いエリアから北東に{ $distance } km
-    [north] いちばん日数が多いエリアから北に{ $distance } km
-    [north-west] いちばん日数が多いエリアから北西に{ $distance } km
-    [west] いちばん日数が多いエリアから西に{ $distance } km
-    [south-west] いちばん日数が多いエリアから南西に{ $distance } km
-    [south] いちばん日数が多いエリアから南に{ $distance } km
-    [south-east] いちばん日数が多いエリアから南東に{ $distance } km
+   *[east] いちばん日数が多いエリアから東に{ $distance }
+    [north-east] いちばん日数が多いエリアから北東に{ $distance }
+    [north] いちばん日数が多いエリアから北に{ $distance }
+    [north-west] いちばん日数が多いエリアから北西に{ $distance }
+    [west] いちばん日数が多いエリアから西に{ $distance }
+    [south-west] いちばん日数が多いエリアから南西に{ $distance }
+    [south] いちばん日数が多いエリアから南に{ $distance }
+    [south-east] いちばん日数が多いエリアから南東に{ $distance }
 }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-   *[east] この旅行でいちばん日数が多いエリアから東に{ $distance } km
-    [north-east] この旅行でいちばん日数が多いエリアから北東に{ $distance } km
-    [north] この旅行でいちばん日数が多いエリアから北に{ $distance } km
-    [north-west] この旅行でいちばん日数が多いエリアから北西に{ $distance } km
-    [west] この旅行でいちばん日数が多いエリアから西に{ $distance } km
-    [south-west] この旅行でいちばん日数が多いエリアから南西に{ $distance } km
-    [south] この旅行でいちばん日数が多いエリアから南に{ $distance } km
-    [south-east] この旅行でいちばん日数が多いエリアから南東に{ $distance } km
+   *[east] この旅行でいちばん日数が多いエリアから東に{ $distance }
+    [north-east] この旅行でいちばん日数が多いエリアから北東に{ $distance }
+    [north] この旅行でいちばん日数が多いエリアから北に{ $distance }
+    [north-west] この旅行でいちばん日数が多いエリアから北西に{ $distance }
+    [west] この旅行でいちばん日数が多いエリアから西に{ $distance }
+    [south-west] この旅行でいちばん日数が多いエリアから南西に{ $distance }
+    [south] この旅行でいちばん日数が多いエリアから南に{ $distance }
+    [south-east] この旅行でいちばん日数が多いエリアから南東に{ $distance }
 }
 
 journal.window.map.month.area.live.days = { $quantity ->
@@ -749,9 +747,9 @@ journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
    *[other] { $days_in_month }日中{ $days_with_stops }日に立ち寄り先があります: { $home_area }周辺で{ $home_days }日。
 }
 
-journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
+journal.window.map.month.stops.glance.trips.far.days = { $trip_quantity ->
    *[other] { $stops_quantity ->
-       *[other] { $days_in_month }日中{ $days_with_stops }日に立ち寄り先があります: { $home_area }周辺で{ $home_days }日、50 kmより遠い場所への旅行が{ $trips }回。
+       *[other] { $days_in_month }日中{ $days_with_stops }日に立ち寄り先があります: { $home_area }周辺で{ $home_days }日、{ $distance }より遠い場所への旅行が{ $trips }回。
     }
 }
 
@@ -759,8 +757,8 @@ journal.window.map.month.stops.undrawn.hidden = { $quantity ->
    *[other] 非表示にした場所{ $count }か所
 }
 
-journal.window.map.month.stops.undrawn.wide = { $quantity ->
-   *[other] 誤差の範囲が500 mを超えるか報告のない立ち寄り先{ $count }か所
+journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
+   *[other] 誤差の範囲が{ $margin }を超えるか報告のない立ち寄り先{ $count }か所
 }
 
 journal.window.map.month.strip.faded.bar = 端に向かって薄くなるバーは、到着時刻または出発時刻が欠けています。
@@ -901,13 +899,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = 場所とは、2つの�
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = 場所は、元になった区間がある間だけ残ります。記憶画面でそれらの区間を削除すると、場所とその名前も削除されます。
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = 場所は、2つ以上の日付にあり、互いに50 m以内で、ほかのどの場所からも100 mを超える距離にある訪問または滞在から始まります。その後、その場所から50 m以内のものはそこに加わります。誤差の範囲が50 mを超える滞在または訪問から場所が作られたり、場所に加わったりすることはありません。
+journal.window.map.visible.text.a.place.starts.from.visits.within = 場所は、2つ以上の日付にあり、互いに{ $near }以内で、ほかのどの場所からも{ $apart }を超える距離にある訪問または滞在から始まります。その後、その場所から{ $near }以内のものはそこに加わります。誤差の範囲が{ $near }を超える滞在または訪問から場所が作られたり、場所に加わったりすることはありません。
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = 非表示にした場所は描画されません。その場所への訪問は、引き続き各日のリストに表示されます。
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = 滞在は、前後の間隔が5分以下で、最初の位置から100 m以内に5分間以上とどまった正確な位置の読み取りから算出されます。おおよその位置の読み取りから滞在は作られません。開始時刻と終了時刻は、最初と最後の読み取りの時刻です。
+journal.window.map.visible.text.a.stay.is.worked.out.within = 滞在は、前後の間隔が5分以下で、最初の位置から{ $distance }以内に5分間以上とどまった正確な位置の読み取りから算出されます。おおよその位置の読み取りから滞在は作られません。開始時刻と終了時刻は、最初と最後の読み取りの時刻です。
 
-journal.window.map.visible.text.a.stop.at.one.of.your = 自分の場所での立ち寄り先は、その場所の位置に描画されるため、1つの場所が2つのエリアに分かれることはありません。誤差の範囲が報告されていない、または500 mを超える立ち寄り先は描画されません。立ち寄り先どうしの間の時間も描画されません。
+journal.window.map.visible.text.a.stop.at.one.of.your.places = 自分の場所での立ち寄り先は、その場所の位置に描画されるため、1つの場所が2つのエリアに分かれることはありません。誤差の範囲が報告されていない、または{ $margin }を超える立ち寄り先は描画されません。立ち寄り先どうしの間の時間も描画されません。
 
 journal.window.map.visible.text.also.in.this.area = このエリア内のほかの場所
 
@@ -917,7 +915,7 @@ journal.window.map.visible.text.days.here = ここでの日数
 
 journal.window.map.visible.text.days.with.a.stop = 立ち寄り先のある日数
 
-journal.window.map.visible.text.each.area.is.about.km.across = 各エリアは幅約1 kmで、その中にある立ち寄り先（スマートフォンが報告した訪問と、ジャーナルが算出した滞在）を含みます。
+journal.window.map.visible.text.each.area.is.about.across = 各エリアは幅約{ $distance }で、その中にある立ち寄り先（スマートフォンが報告した訪問と、ジャーナルが算出した滞在）を含みます。
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = 上の各項目は記憶画面で開けます。ほかの項目と同じように区間を削除できます。削除した区間は地図画面と検索から消えます。
 
@@ -985,7 +983,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = 場所に付けた呼�
 
 journal.window.map.visible.text.where = 場所
 
-journal.window.map.visible.text.where.starts.around.the.area.with = 「場所」は、立ち寄った日がいちばん多いエリアの周辺（そこから50 km以内のすべての立ち寄り先）から始まります。それより遠い立ち寄り先がある連続した日は、日付で名付けられた旅行になります。
+journal.window.map.visible.text.where.starts.around.the.area.within = 「場所」は、立ち寄った日がいちばん多いエリアの周辺（そこから{ $distance }以内のすべての立ち寄り先）から始まります。それより遠い立ち寄り先がある連続した日は、日付で名付けられた旅行になります。
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = 位置の精度を使うと、スマートフォンの誤差の範囲内にある場所を「付近」として訪問に表示できます。すべての項目に、その表記になった理由が添えられます。
 
@@ -995,7 +993,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = 位置の精度が
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = 位置の精度がない場合、各位置の読み取りにはそのエリアを最もよく表す町の名前が付きます。必ずしも実際にいた町ではないため、「付近」と表示されます。
 
-journal.window.map.visible.text.you.can.name.a.place.call = 場所に名前を付けたり、自宅や職場として指定したり、非表示にしたりできます。非表示にすると、その場所から50 m以内のすべてが地図に出なくなり、各日にどこにいたかについてジャーナルが作成する内容からも除外されます。ここの日別リストには引き続き表示されます。
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = 場所に名前を付けたり、自宅や職場として指定したり、非表示にしたりできます。非表示にすると、その場所から{ $distance }以内のすべてが地図に出なくなり、各日にどこにいたかについてジャーナルが作成する内容からも除外されます。ここの日別リストには引き続き表示されます。
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = ジャーナルは、保管されているこの日の位置情報を読み取れませんでした。
 
@@ -1047,7 +1045,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = 位置情報�
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = これらのエリアに地図を合わせました
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = 誤差の範囲が500 m超または未報告
+journal.window.map.window.explanation.margin.of.error.over.or = 誤差の範囲が{ $margin }超または未報告
 
 journal.window.map.window.explanation.no.named.town.nearby = 近くに名前の付いた町がありません
 

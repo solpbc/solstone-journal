@@ -1,0 +1,25 @@
+{
+  "description": "Visible text in the journal's map view.",
+  "context": "Journal window, map view. Visible text. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "near",
+      "type": "string"
+    },
+    {
+      "name": "apart",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "72304f08f1f6559d34f213e0aa28b52b7e474ed257735146e6192ce35b84c8f1",
+  "max_length": 272,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

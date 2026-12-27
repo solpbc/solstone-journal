@@ -645,14 +645,6 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.act-panel-evidence-link {
-  color: var(--orange-text-aa);
-  min-height: var(--touch-min, 44px);
-  min-width: var(--touch-min, 44px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-}
 
 .act-panel-history-list {
   display: flex;
@@ -1809,7 +1801,7 @@
     <div class="act-top-bar">
       <div class="act-scope-wrap">
         <button type="button" class="act-scope-btn" aria-haspopup="listbox" aria-expanded="false" data-scope-btn>
-          <span class="act-scope-label" data-scope-label data-copy-key="scope-all">{{journal.window.facets.activities.copy.scope.all}}</span>
+          <span class="act-scope-label" data-scope-label data-copy-key="scope-all">{{journal.window.facets.activities.copy.scope.all.option}}</span>
           <span class="act-scope-chev">▾</span>
         </button>
         <ul class="act-scope-listbox" role="listbox" tabindex="-1" hidden data-scope-listbox></ul>
@@ -1930,7 +1922,7 @@
     'untimed-heading': window.JournalI18n.render('journal.window.facets.activities.copy.untimed.heading'),
     'show-hidden': window.JournalI18n.render('journal.window.facets.activities.copy.show.hidden'),
     'stop-showing-hidden': window.JournalI18n.render('journal.window.facets.activities.copy.stop.showing.hidden'),
-    'scope-all': window.JournalI18n.render('journal.window.facets.activities.copy.scope.all'),
+    'scope-all': window.JournalI18n.render('journal.window.facets.activities.copy.scope.all.option'),
     'hidden-outline': window.JournalI18n.render('journal.window.facets.activities.copy.hidden.outline'),
     'unhide': window.JournalI18n.render('journal.window.facets.activities.copy.unhide'),
     'hidden-status': window.JournalI18n.render('journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your'),
@@ -1970,10 +1962,8 @@
     'reason-other': window.JournalI18n.render('journal.window.facets.activities.copy.reason.other'),
     'cue-edited': window.JournalI18n.render('journal.window.facets.activities.copy.cue.edited'),
     'source-mixed': window.JournalI18n.render('journal.window.facets.activities.window.explanation.more.than.one.source'),
-    'source-unknown': window.JournalI18n.render('journal.window.facets.activities.copy.source.unknown'),
     'evidence-heading': window.JournalI18n.render('journal.window.facets.activities.window.explanation.what.it.s.based.on'),
     'evidence-open': window.JournalI18n.render('journal.window.facets.activities.copy.evidence.open'),
-    'evidence-open-narrow': window.JournalI18n.render('journal.window.facets.activities.copy.evidence.open.narrow'),
     'heading-summary': window.JournalI18n.render('journal.window.facets.activities.copy.heading.summary'),
     'heading-description': window.JournalI18n.render('journal.window.facets.activities.copy.heading.description'),
     'heading-details': window.JournalI18n.render('journal.window.facets.activities.window.explanation.your.account.of.it'),
@@ -2218,6 +2208,12 @@
   function formatClock(value) {
     const p = parseClockParts(value);
     return p ? clockText(p) : String(value || '');
+  }
+
+  // What a source is called, or nothing where the journal can't say.
+  function sourceName(stream) {
+    const format = window.JournalFormat;
+    return format?.hasStreamLabel?.(stream) ? format.knownStream(stream) : '';
   }
 
   function formatClockRange(start, end, hasEnd) {
@@ -2928,7 +2924,7 @@
       const timeRange = formatClockRange(item.start, item.end, item.end_min != null);
       const facetObj = (state.view.facets || []).find(f => f.name === item.facet);
       const facetTitle = facetObj ? (facetObj.title || facetObj.name) : item.facet;
-      const streamWords = item.concurrent && window.JournalFormat?.hasStreamLabel?.(item.stream) ? window.JournalFormat.stream(item.stream) : '';
+      const streamWords = item.concurrent ? sourceName(item.stream) : '';
       const labelKind = isHidden ? 'hidden' : 'visible';
       const labelArgs = [['time_range', String(timeRange)], ['facet_name', String(facetTitle)], ['activity_title', String(item.title)]];
       if (streamWords) labelArgs.push(['stream_name', streamWords]);
@@ -3295,10 +3291,8 @@
     let metaSource = '';
     if (item.mixed) {
       metaSource = STRINGS['source-mixed'];
-    } else if (item.stream && item.stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(item.stream)) {
-      metaSource = window.JournalFormat.stream(item.stream);
-    } else if (item.kind === 'detected') {
-      metaSource = STRINGS['source-unknown'];
+    } else {
+      metaSource = sourceName(item.stream);
     }
     const metaSourceHtml = metaSource ? `<span class="act-panel-source">${esc(metaSource)}</span> · ` : '';
     phtml += `<div class="act-panel-meta"><span class="act-panel-time">${esc(timeRange)}</span> · ${metaSourceHtml}<span class="act-panel-kind">${esc(item.activity_label || item.kind)}</span> · <span class="act-panel-facet">${dot}${esc(facetTitle)}</span>${editedCue}</div></div>`;
@@ -3392,9 +3386,9 @@
       let streamWords = '';
       if (item.mixed) {
         foundKey = 'history-found-mixed';
-      } else if (item.stream && item.stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(item.stream)) {
+      } else if (sourceName(item.stream)) {
         foundKey = 'history-found';
-        streamWords = window.JournalFormat.stream(item.stream);
+        streamWords = sourceName(item.stream);
       } else {
         foundKey = 'history-found-unknown';
       }
@@ -3647,7 +3641,6 @@
     if (!item.segments?.length) return '';
     const count = item.segments.length;
     const shown = state.expandedEvidence ? item.segments : item.segments.slice(0, 4);
-    const openKey = onPhone() ? 'evidence-open-narrow' : 'evidence-open';
     let eitems = '';
     shown.forEach(seg => {
       const key = seg.key || '';
@@ -3661,22 +3654,22 @@
       }
       let segText = parts.join(' · ');
       if (item.mixed && seg.stream) {
-        const segStreamWords = window.JournalFormat?.hasStreamLabel?.(seg.stream) ? window.JournalFormat.stream(seg.stream) : seg.stream;
+        const segStreamWords = window.JournalFormat?.hasStreamLabel?.(seg.stream) ? sourceName(seg.stream) : seg.stream;
         if (segStreamWords) segText += ` · ${segStreamWords}`;
       }
-      // The time opens a look at it here. The link beside it goes there.
-      const when = stream && segText
-        ? `<a class="act-panel-evidence-look" href="${esc(href)}" data-look="moment" data-copy-key="evidence-segment" data-place-part="look:${esc(`${stream}/${key}`)}">${esc(segText)}</a>`
-        : `<span data-copy-key="evidence-segment">${esc(segText)}</span>`;
-      eitems += `<li class="act-panel-evidence-item">${when}<a class="act-panel-evidence-link" href="${esc(href)}" data-copy-key="${openKey}" data-place-part="source:${esc(`${stream || ''}/${key}`)}">${STRINGS[openKey]}</a></li>`;
+      // The time opens a look at it here, and the look leads there. Without a
+      // stream there is nothing to look up, so the time goes there itself.
+      const look = stream && segText ? ' data-look="moment"' : '';
+      const copyKey = segText ? 'evidence-segment' : 'evidence-open';
+      eitems += `<li class="act-panel-evidence-item"><a class="act-panel-evidence-look" href="${esc(href)}"${look} data-copy-key="${copyKey}" data-place-part="source:${esc(`${stream || ''}/${key}`)}">${esc(segText || STRINGS['evidence-open'])}</a></li>`;
     });
     const showAllBtn = (!state.expandedEvidence && count > 4) ? `<button type="button" class="act-btn" data-copy-key="evidence-show-all" data-expand-evidence>${esc(activityText('evidence.show.all.count', activityCount(count)))}</button>` : '';
 
     const sourceKind = item.mixed ? 'mixed'
-      : item.stream && item.stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(item.stream) ? 'named' : 'unknown';
+      : sourceName(item.stream) ? 'named' : 'unknown';
     const timePart = formatClockRange(item.start, item.end, Boolean(item.end));
     const evidence = [...activityCount(count), ['time_range', timePart]];
-    if (sourceKind === 'named') evidence.push(['stream_name', window.JournalFormat.stream(item.stream)]);
+    if (sourceKind === 'named') evidence.push(['stream_name', sourceName(item.stream)]);
     const countLine = activityText(`evidence.segments.${sourceKind}`, evidence);
 
     return `<div class="act-panel-section" data-evidence><h3 class="act-panel-heading" data-copy-key="evidence-heading">${esc(STRINGS['evidence-heading'])}</h3><div class="act-panel-text" data-copy-key="evidence-count">${esc(countLine)}</div><ul class="act-panel-evidence-list">${eitems}</ul>${showAllBtn}</div>`;
@@ -3687,11 +3680,11 @@
     if (!section) return;
     section.querySelector('[data-expand-evidence]')?.addEventListener('click', () => {
       state.expandedEvidence = true;
-      const { length } = section.querySelectorAll('.act-panel-evidence-link');
+      const { length } = section.querySelectorAll('.act-panel-evidence-item');
       section.insertAdjacentHTML('afterend', evidenceHtml(item));
       section.remove();
       bindEvidence(panelArea, item);
-      panelArea.querySelectorAll('.act-panel-evidence-link')[length]?.focus();
+      panelArea.querySelectorAll('.act-panel-evidence-item')[length]?.querySelector('a').focus();
     });
   }
 

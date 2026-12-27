@@ -1,0 +1,21 @@
+{
+  "description": "Label in the journal's map view.",
+  "context": "Journal window, map view. Label. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "distance",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "142cae69e7c7b493b5a1d4ec9b820d314999225f2a2a4577f92bffd13528642f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

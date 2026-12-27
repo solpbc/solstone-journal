@@ -124,7 +124,7 @@ fn with_places(
     let mut named = DayOverview::clone(&overview);
     for seg in named.segments.iter_mut().filter(|seg| seg.location_only) {
         let span = (seg.start_sec.unwrap_or(0), seg.end_sec.unwrap_or(0));
-        seg.place = location_words(&beside, &seg.stream, span);
+        seg.place = location_words(&beside, (&seg.stream, &seg.key), span);
     }
     Arc::new(named)
 }
@@ -1128,6 +1128,17 @@ fn build_sources(segments: &[BrowserSegment]) -> Vec<SourceSummary> {
         .collect()
 }
 
+/// How far into a later hour an entry has to run to show there.
+const RUNS_ON_SECS: u32 = 5 * 60;
+
+/// Whether an entry shows in the hour from `from_sec`. One that only just runs
+/// into it belongs to the hour before: shown here too, it would fill an hour
+/// that counts nothing.
+pub(super) fn shows_in_hour(start_sec: u32, end_sec: u32, from_sec: u32) -> bool {
+    overlaps_interval(start_sec, end_sec, from_sec, from_sec + 3_600)
+        && (from_sec <= start_sec || from_sec + RUNS_ON_SECS <= end_sec)
+}
+
 fn build_hours(day: &str, segments: &[BrowserSegment]) -> Vec<HourBucket> {
     let mut buckets = (0u8..24)
         .map(|hour| HourBucket {
@@ -1145,13 +1156,13 @@ fn build_hours(day: &str, segments: &[BrowserSegment]) -> Vec<HourBucket> {
         };
         for hour in 0u8..24 {
             let from_sec = u32::from(hour) * 3_600;
-            let to_sec = from_sec + 3_600;
-            if !overlaps_interval(start_sec, end_sec, from_sec, to_sec) {
+            if !shows_in_hour(start_sec, end_sec, from_sec) {
                 continue;
             }
             let idx = usize::from(hour);
             // An entry counts once, in the hour it starts, so the hours add up
-            // to the day. Later hours it runs into still list its stream.
+            // to the day. Later hours a long one runs on into still list its
+            // stream.
             if from_sec <= start_sec {
                 buckets[idx].count += 1;
             }

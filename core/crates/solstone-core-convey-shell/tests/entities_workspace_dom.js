@@ -1518,7 +1518,6 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
   const entities = window.__entities;
   const copy = {
     ENT_SCOPE_SHOWING: 'showing',
-    ENT_SCOPE_WHOLE_JOURNAL: 'your whole journal',
     ENT_SCOPE_EMPTY_TITLE: 'nothing in {facet} yet.',
     ENT_SCOPE_EMPTY_BODY: 'entities show up here as your journal holds people, places and projects in this facet.',
     ENT_SCOPE_EMPTY_ACTION: 'show your whole journal',

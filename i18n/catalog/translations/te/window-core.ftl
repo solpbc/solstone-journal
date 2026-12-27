@@ -4521,8 +4521,6 @@ journal.window.view.year.source = మీ జర్నల్ ఉంచుకు�
 
 journal.window.year.copy.days.days = రోజులు
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = ప్రతి చదరం ఒక రోజు. దాని రంగు కింద మీరు ఎంచుకున్న లెక్కను బట్టి ఉంటుంది.
-
 journal.window.year.copy.days.lede.experiences = ప్రతి చతురస్రం ఒక రోజు; దానిలోని అనుభవాల సంఖ్యను బట్టి రంగు ఉంటుంది.
 
 journal.window.year.copy.empty.action.see.your.sources = మీ మూలాలు చూడండి

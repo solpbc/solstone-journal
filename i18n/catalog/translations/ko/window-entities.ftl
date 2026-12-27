@@ -559,8 +559,6 @@ journal.window.entities.copy.scope.facet.missing = 그 패싯은 더 이상 내 
 
 journal.window.entities.copy.scope.showing = 표시 범위
 
-journal.window.entities.copy.scope.whole.journal = 내 저널 전체
-
 journal.window.entities.copy.trust.action.failed = 개체 변경을 완료하지 못했습니다.
 
 journal.window.entities.copy.trust.heading = 합치기 및 별칭
@@ -1872,9 +1870,7 @@ journal.window.entities.response.refused = 개체 요청이 거부되었습니�
 
 journal.window.entities.response.summary.limit.bounded = limit 값은 0에서 { $maximum } 사이여야 합니다
 
-journal.window.entities.scope.showing.facet = { $facet_name } 표시 중 ⌄
-
-journal.window.entities.scope.showing.journal = 내 저널 전체 표시 중 ⌄
+journal.window.entities.scope.showing.facet = { $facet_name } 표시 중
 
 journal.window.entities.search.finding.names = "{ $query }" 검색어와 일치하는 개체를 찾는 중…
 

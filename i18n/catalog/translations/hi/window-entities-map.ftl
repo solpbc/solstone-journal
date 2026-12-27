@@ -365,8 +365,6 @@ journal.window.entities.copy.scope.facet.missing = वह पहलू अब �
 
 journal.window.entities.copy.scope.showing = दिख रहा है
 
-journal.window.entities.copy.scope.whole.journal = आपका पूरा जर्नल
-
 journal.window.entities.copy.trust.action.failed = पहचानी गई इकाई में बदलाव पूरा नहीं हुआ।
 
 journal.window.entities.copy.trust.heading = मर्ज और दूसरे नाम
@@ -1611,9 +1609,7 @@ journal.window.entities.response.refused = पहचानी गई इका�
 
 journal.window.entities.response.summary.limit.bounded = limit 0 से { $maximum } तक होना चाहिए
 
-journal.window.entities.scope.showing.facet = { $facet_name } दिख रहा है ⌄
-
-journal.window.entities.scope.showing.journal = आपका पूरा जर्नल दिख रहा है ⌄
+journal.window.entities.scope.showing.facet = { $facet_name } दिख रहा है
 
 journal.window.entities.search.finding.names = "{ $query }" से मेल खाती पहचानी गई इकाइयाँ खोजी जा रही हैं…
 
@@ -2020,8 +2016,6 @@ journal.window.facets.activities.copy.empty.today.heading = आज के लि
 
 journal.window.facets.activities.copy.evidence.open = "यादें" में खोलें ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = खोलें ›
-
 journal.window.facets.activities.copy.heading.accounts = इसे किसने दर्ज किया
 
 journal.window.facets.activities.copy.heading.description = विवरण
@@ -2068,15 +2062,11 @@ journal.window.facets.activities.copy.reason.owner = आपने इसे छ�
 
 journal.window.facets.activities.copy.save = सहेजें
 
-journal.window.facets.activities.copy.scope.all = सभी पहलू दिख रहे हैं
-
 journal.window.facets.activities.copy.scope.all.option = सभी पहलू
 
 journal.window.facets.activities.copy.sheet.close = बंद करें
 
 journal.window.facets.activities.copy.show.hidden = छिपी गतिविधियाँ दिखाएँ
-
-journal.window.facets.activities.copy.source.unknown = डेटा स्रोत मालूम नहीं
 
 journal.window.facets.activities.copy.speaker.me = मैं
 
@@ -3912,8 +3902,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = ऐसी जगह जिसके पास कोई नाम वाला कस्बा नहीं है
 
-journal.window.map.area.size = लगभग{ $slot1 }{ $size }{ $slot2 }km
-
 journal.window.map.attribution.base = कस्बे { $geonames_start }GeoNames{ $geonames_end } से ({ $licence_start }CC BY 4.0{ $licence_end }) · सीमाएँ Natural Earth से
 
 journal.window.map.attribution.outlines = कस्बे { $geonames_start }GeoNames{ $geonames_end } से ({ $licence_start }CC BY 4.0{ $licence_end }) · सीमाएँ Natural Earth से · जगहें और उनकी रूपरेखाएँ { $overture_start }Overture Maps{ $overture_end } से
@@ -4202,13 +4190,13 @@ journal.window.map.disclosure.label.licences = लाइसेंस
 
 journal.window.map.disclosure.label.why.these.words = ये शब्द क्यों
 
-journal.window.map.entry.area.town.reason = इस इलाके के लिए सबसे सही प्रतिनिधि कस्बा { $town } है, जो { $distance_km } km दूर है।
+journal.window.map.entry.area.town.away.reason = इस इलाके के लिए सबसे सही प्रतिनिधि कस्बा { $town } है, जो { $distance } दूर है।
 
-journal.window.map.entry.checkin.margin.inside.place = चेक-इन का स्थान { $margin_meters } m के दायरे में है, और यह पूरा दायरा { $place } के अंदर है।
+journal.window.map.entry.checkin.within.inside.place = चेक-इन का स्थान { $margin } के दायरे में है, और यह पूरा दायरा { $place } के अंदर है।
 
-journal.window.map.entry.checkin.margin.near.place = { $place } { $distance_meters } m दूर है; चेक-इन का स्थान { $margin_meters } m के दायरे में है।
+journal.window.map.entry.checkin.within.near.place = { $place } { $distance } दूर है; चेक-इन का स्थान { $margin } के दायरे में है।
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है; चेक-इन का स्थान { $margin_meters } m के दायरे में है।
+journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) { $distance } दूर है; चेक-इन का स्थान { $margin } के दायरे में है।
 
 journal.window.map.entry.checkin.margin.too.wide = इस चेक-इन की जगह कोई पूरा शहर या इलाका हो सकती है, जो इतना बड़ा है कि किसी इमारत या आस-पास की जगहों का नाम नहीं बताया जा सकता।
 
@@ -4225,13 +4213,13 @@ journal.window.map.entry.open.arrival = { $departure } तक, आने का 
 
 journal.window.map.entry.open.departure = { $arrival } से, जाने का समय दर्ज नहीं हुआ
 
-journal.window.map.entry.photo.margin.inside.place = फ़ोटो का स्थान { $margin_meters } m के दायरे में है, और यह पूरा दायरा { $place } के अंदर है।
+journal.window.map.entry.photo.within.inside.place = फ़ोटो का स्थान { $margin } के दायरे में है, और यह पूरा दायरा { $place } के अंदर है।
 
-journal.window.map.entry.photo.margin.near.place = { $place } { $distance_meters } m दूर है; फ़ोटो का स्थान { $margin_meters } m के दायरे में है।
+journal.window.map.entry.photo.within.near.place = { $place } { $distance } दूर है; फ़ोटो का स्थान { $margin } के दायरे में है।
 
-journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है; फ़ोटो का स्थान { $margin_meters } m के दायरे में है।
+journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) { $distance } दूर है; फ़ोटो का स्थान { $margin } के दायरे में है।
 
-journal.window.map.entry.photo.margin.too.wide = फ़ोटो का स्थान { $margin_meters } m के दायरे में है, जो इतना बड़ा है कि किसी इमारत या आस-पास की जगहों का नाम नहीं बताया जा सकता।
+journal.window.map.entry.photo.within.too.wide = फ़ोटो का स्थान { $margin } के दायरे में है, जो इतना बड़ा है कि किसी इमारत या आस-पास की जगहों का नाम नहीं बताया जा सकता।
 
 journal.window.map.entry.photo.within = फ़ोटो का स्थान, अपनी त्रुटि की सीमा सहित, { $area } के अंदर है।
 
@@ -4241,15 +4229,15 @@ journal.window.map.entry.readings.within = यहाँ की हर रीड�
 
 journal.window.map.entry.reported.visit = { $device }{ $slot1 }से{ $slot2 }किसी जगह जाने की रिपोर्ट
 
-journal.window.map.entry.stay.margin.inside.place = ये सभी रीडिंग, अपनी त्रुटि की सीमाओं समेत, अपने केंद्र से { $margin_meters } m के भीतर हैं। यह पूरा इलाका { $place } के अंदर है।
+journal.window.map.entry.stay.within.inside.place = ये सभी रीडिंग, अपनी त्रुटि की सीमाओं समेत, अपने केंद्र से { $margin } के भीतर हैं। यह पूरा इलाका { $place } के अंदर है।
 
-journal.window.map.entry.stay.margin.near.place = { $place } { $distance_meters } m दूर है। ये सभी रीडिंग, अपनी त्रुटि की सीमाओं समेत, अपने केंद्र से { $margin_meters } m के भीतर हैं।
+journal.window.map.entry.stay.within.near.place = { $place } { $distance } दूर है। ये सभी रीडिंग, अपनी त्रुटि की सीमाओं समेत, अपने केंद्र से { $margin } के भीतर हैं।
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है। ये सभी रीडिंग, अपनी त्रुटि की सीमाओं समेत, अपने केंद्र से { $margin_meters } m के भीतर हैं।
+journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) { $distance } दूर है। ये सभी रीडिंग, अपनी त्रुटि की सीमाओं समेत, अपने केंद्र से { $margin } के भीतर हैं।
 
-journal.window.map.entry.stay.precise.reason = { $quantity ->
+journal.window.map.entry.stay.precise.within.reason = { $quantity ->
     [one] इस ठहराव के लिए { $count } सटीक रीडिंग सूची में है।
-    *[other] आपके जर्नल ने यह ठहराव { $count } सटीक रीडिंग से तय किया। ये कम से कम पाँच मिनट तक पहली रीडिंग से 100 m के भीतर रहीं। ठहराव का समय पहली से आखिरी रीडिंग तक है।
+    *[other] आपके जर्नल ने यह ठहराव { $count } सटीक रीडिंग से तय किया। ये कम से कम पाँच मिनट तक पहली रीडिंग से { $distance } के भीतर रहीं। ठहराव का समय पहली से आखिरी रीडिंग तक है।
     }
 
 journal.window.map.entry.stay.recorded.device = ठहराव जिसे आपके जर्नल ने { $device } की रीडिंग से तय किया
@@ -4269,13 +4257,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] "यादें" में खोलें: { $count } खंड
 }
 
-journal.window.map.entry.visit.margin.inside.place = आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था। यह पूरी सीमा { $place } के अंदर है।
+journal.window.map.entry.visit.within.inside.place = आपके डिवाइस के अनुसार आपका स्थान { $margin } की सीमा में था। यह पूरी सीमा { $place } के अंदर है।
 
-journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m दूर है। आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था।
+journal.window.map.entry.visit.within.near.place = { $place } { $distance } दूर है। आपके डिवाइस के अनुसार आपका स्थान { $margin } की सीमा में था।
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है। आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था।
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) { $distance } दूर है। आपके डिवाइस के अनुसार आपका स्थान { $margin } की सीमा में था।
 
-journal.window.map.entry.visit.margin.too.wide = आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था। यह सीमा किसी इमारत या आस-पास की जगहों का नाम बताने के लिए बहुत बड़ी है।
+journal.window.map.entry.visit.within.too.wide = आपके डिवाइस के अनुसार आपका स्थान { $margin } की सीमा में था। यह सीमा किसी इमारत या आस-पास की जगहों का नाम बताने के लिए बहुत बड़ी है।
 
 journal.window.map.entry.visit.within = आपके डिवाइस का स्थान अपनी त्रुटि की सीमा समेत { $area } के अंदर है।
 
@@ -4291,7 +4279,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = आपके जर
 
 journal.window.map.heading.no.location.kept.for.this.day = इस दिन के लिए स्थान का डेटा नहीं रखा गया
 
-journal.window.map.label.about.km = लगभग 1 km
+journal.window.map.label.about.distance = लगभग { $distance }
 
 journal.window.map.leaflet.zoom.in = ज़ूम इन करें
 
@@ -4336,36 +4324,36 @@ journal.window.map.month.area.days.show.all = { $quantity ->
     }
 
 journal.window.map.month.area.distance.first = { $direction ->
-    *[east] सूची के पहले इलाके से { $distance } km पूर्व में
-    [north-east] सूची के पहले इलाके से { $distance } km उत्तर-पूर्व में
-    [north] सूची के पहले इलाके से { $distance } km उत्तर में
-    [north-west] सूची के पहले इलाके से { $distance } km उत्तर-पश्चिम में
-    [west] सूची के पहले इलाके से { $distance } km पश्चिम में
-    [south-west] सूची के पहले इलाके से { $distance } km दक्षिण-पश्चिम में
-    [south] सूची के पहले इलाके से { $distance } km दक्षिण में
-    [south-east] सूची के पहले इलाके से { $distance } km दक्षिण-पूर्व में
+    *[east] सूची के पहले इलाके से { $distance } पूर्व में
+    [north-east] सूची के पहले इलाके से { $distance } उत्तर-पूर्व में
+    [north] सूची के पहले इलाके से { $distance } उत्तर में
+    [north-west] सूची के पहले इलाके से { $distance } उत्तर-पश्चिम में
+    [west] सूची के पहले इलाके से { $distance } पश्चिम में
+    [south-west] सूची के पहले इलाके से { $distance } दक्षिण-पश्चिम में
+    [south] सूची के पहले इलाके से { $distance } दक्षिण में
+    [south-east] सूची के पहले इलाके से { $distance } दक्षिण-पूर्व में
     }
 
 journal.window.map.month.area.distance.month = { $direction ->
-    *[east] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km पूर्व में
-    [north-east] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km उत्तर-पूर्व में
-    [north] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km उत्तर में
-    [north-west] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km उत्तर-पश्चिम में
-    [west] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km पश्चिम में
-    [south-west] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km दक्षिण-पश्चिम में
-    [south] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km दक्षिण में
-    [south-east] सबसे ज़्यादा दिनों वाले इलाके से { $distance } km दक्षिण-पूर्व में
+    *[east] सबसे ज़्यादा दिनों वाले इलाके से { $distance } पूर्व में
+    [north-east] सबसे ज़्यादा दिनों वाले इलाके से { $distance } उत्तर-पूर्व में
+    [north] सबसे ज़्यादा दिनों वाले इलाके से { $distance } उत्तर में
+    [north-west] सबसे ज़्यादा दिनों वाले इलाके से { $distance } उत्तर-पश्चिम में
+    [west] सबसे ज़्यादा दिनों वाले इलाके से { $distance } पश्चिम में
+    [south-west] सबसे ज़्यादा दिनों वाले इलाके से { $distance } दक्षिण-पश्चिम में
+    [south] सबसे ज़्यादा दिनों वाले इलाके से { $distance } दक्षिण में
+    [south-east] सबसे ज़्यादा दिनों वाले इलाके से { $distance } दक्षिण-पूर्व में
     }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-    *[east] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km पूर्व में
-    [north-east] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km उत्तर-पूर्व में
-    [north] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km उत्तर में
-    [north-west] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km उत्तर-पश्चिम में
-    [west] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km पश्चिम में
-    [south-west] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km दक्षिण-पश्चिम में
-    [south] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km दक्षिण में
-    [south-east] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } km दक्षिण-पूर्व में
+    *[east] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } पूर्व में
+    [north-east] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } उत्तर-पूर्व में
+    [north] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } उत्तर में
+    [north-west] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } उत्तर-पश्चिम में
+    [west] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } पश्चिम में
+    [south-west] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } दक्षिण-पश्चिम में
+    [south] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } दक्षिण में
+    [south-east] इस यात्रा में सबसे ज़्यादा दिनों वाले इलाके से { $distance } दक्षिण-पूर्व में
     }
 
 journal.window.map.month.area.live.days = { $quantity ->
@@ -4512,15 +4500,15 @@ journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
     *[other] { $days_in_month } दिनों में से { $days_with_stops } दिन पड़ाव रहे: { $home_area } के आस-पास { $home_days } दिन।
     }
 
-journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
+journal.window.map.month.stops.glance.trips.far.days = { $trip_quantity ->
     [one] { $days_in_month } दिनों में से { $days_with_stops } दिन { $stops_quantity ->
         [one] पड़ाव रहे
         *[other] पड़ाव रहे
-        }: { $home_area } के आस-पास { $home_days } दिन, और 50 km से ज़्यादा दूर { $trips } यात्रा।
+        }: { $home_area } के आस-पास { $home_days } दिन, और { $distance } से ज़्यादा दूर { $trips } यात्रा।
     *[other] { $days_in_month } दिनों में से { $days_with_stops } दिन { $stops_quantity ->
         [one] पड़ाव रहे
         *[other] पड़ाव रहे
-        }: { $home_area } के आस-पास { $home_days } दिन, और 50 km से ज़्यादा दूर { $trips } यात्राएँ।
+        }: { $home_area } के आस-पास { $home_days } दिन, और { $distance } से ज़्यादा दूर { $trips } यात्राएँ।
     }
 
 journal.window.map.month.stops.undrawn.hidden = { $quantity ->
@@ -4528,9 +4516,9 @@ journal.window.map.month.stops.undrawn.hidden = { $quantity ->
     *[other] आपकी छिपाई हुई { $count } जगहें
     }
 
-journal.window.map.month.stops.undrawn.wide = { $quantity ->
-    [one] { $count } पड़ाव जिसकी त्रुटि की सीमा 500 m से ज़्यादा थी या दर्ज नहीं हुई
-    *[other] { $count } पड़ाव जिनकी त्रुटि की सीमा 500 m से ज़्यादा थी या दर्ज नहीं हुई
+journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
+    [one] { $count } पड़ाव जिसकी त्रुटि की सीमा { $margin } से ज़्यादा थी या दर्ज नहीं हुई
+    *[other] { $count } पड़ाव जिनकी त्रुटि की सीमा { $margin } से ज़्यादा थी या दर्ज नहीं हुई
     }
 
 journal.window.map.month.strip.faded.bar = फीकी होती पट्टी का आने या जाने का समय नहीं है।
@@ -4661,13 +4649,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = जगह वह बि
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = जगह तब तक रहती है जब तक उससे जुड़ा कोई मूल खंड है। यादें व्यू में वे खंड मिटाने पर जगह और उसका नाम भी हट जाते हैं।
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = 2 या ज़्यादा तारीखों पर आने या ठहरने के बिंदु एक-दूसरे से 50 m के भीतर और दूसरी जगहों से 100 m से ज़्यादा दूर हों, तो जगह बनती है। बाद के बिंदु 50 m के भीतर हों तो जुड़ते हैं। 50 m से ज़्यादा त्रुटि-सीमा वाला पड़ाव जगह बना या उससे जुड़ नहीं सकता।
+journal.window.map.visible.text.a.place.starts.from.visits.within = 2 या ज़्यादा तारीखों पर आने या ठहरने के बिंदु एक-दूसरे से { $near } के भीतर और दूसरी जगहों से { $apart } से ज़्यादा दूर हों, तो जगह बनती है। बाद के बिंदु { $near } के भीतर हों तो जुड़ते हैं। { $near } से ज़्यादा त्रुटि-सीमा वाला पड़ाव जगह बना या उससे जुड़ नहीं सकता।
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = आपने जो जगह छिपाई, वह नक्शे पर नहीं दिखती। वहाँ जाने के रिकॉर्ड हर दिन की सूची में अब भी दिखते हैं।
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = ठहराव सटीक रीडिंग से तय होता है। किसी दो लगातार रीडिंग में पाँच मिनट से ज़्यादा अंतर नहीं होता और सभी कम से कम पाँच मिनट तक पहली रीडिंग से 100 m के भीतर रहती हैं। अनुमानित रीडिंग से ठहराव नहीं बनता। समय पहली से आखिरी रीडिंग तक है।
+journal.window.map.visible.text.a.stay.is.worked.out.within = ठहराव सटीक रीडिंग से तय होता है। किसी दो लगातार रीडिंग में पाँच मिनट से ज़्यादा अंतर नहीं होता और सभी कम से कम पाँच मिनट तक पहली रीडिंग से { $distance } के भीतर रहती हैं। अनुमानित रीडिंग से ठहराव नहीं बनता। समय पहली से आखिरी रीडिंग तक है।
 
-journal.window.map.visible.text.a.stop.at.one.of.your = आपकी किसी जगह का पड़ाव उसी जगह पर दिखता है, इसलिए जगह दो इलाकों में नहीं बँटती। जिस पड़ाव की त्रुटि-सीमा नहीं मिली या 500 m से ज़्यादा है, वह नक्शे पर नहीं दिखता। पड़ावों के बीच का समय भी नहीं दिखता।
+journal.window.map.visible.text.a.stop.at.one.of.your.places = आपकी किसी जगह का पड़ाव उसी जगह पर दिखता है, इसलिए जगह दो इलाकों में नहीं बँटती। जिस पड़ाव की त्रुटि-सीमा नहीं मिली या { $margin } से ज़्यादा है, वह नक्शे पर नहीं दिखता। पड़ावों के बीच का समय भी नहीं दिखता।
 
 journal.window.map.visible.text.also.in.this.area = इस इलाके में भी
 
@@ -4677,7 +4665,7 @@ journal.window.map.visible.text.days.here = यहाँ के दिन
 
 journal.window.map.visible.text.days.with.a.stop = पड़ाव वाले दिन
 
-journal.window.map.visible.text.each.area.is.about.km.across = हर इलाका लगभग 1 km चौड़ा है। उसमें वहाँ के पड़ाव आते हैं: आपके फ़ोन ने जहाँ जाने की रिपोर्ट दी और आपके जर्नल ने जहाँ ठहराव तय किया।
+journal.window.map.visible.text.each.area.is.about.across = हर इलाका लगभग { $distance } चौड़ा है। उसमें वहाँ के पड़ाव आते हैं: आपके फ़ोन ने जहाँ जाने की रिपोर्ट दी और आपके जर्नल ने जहाँ ठहराव तय किया।
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = ऊपर का हर रिकॉर्ड यादें व्यू में खुलता है, जहाँ इसके खंड बाकी खंडों की तरह मिटाए जा सकते हैं। मिटाया गया खंड मैप व्यू और खोज से हट जाता है।
 
@@ -4743,7 +4731,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = आप किसी �
 
 journal.window.map.visible.text.where = कहाँ
 
-journal.window.map.visible.text.where.starts.around.the.area.with = सबसे ज़्यादा दिनों वाले इलाके से 50 km तक के सभी पड़ाव "कहाँ" की शुरुआत हैं। इससे दूर पड़ाव वाले लगातार दिन एक यात्रा हैं। उसका नाम तारीखों से बनता है।
+journal.window.map.visible.text.where.starts.around.the.area.within = सबसे ज़्यादा दिनों वाले इलाके से { $distance } तक के सभी पड़ाव "कहाँ" की शुरुआत हैं। इससे दूर पड़ाव वाले लगातार दिन एक यात्रा हैं। उसका नाम तारीखों से बनता है।
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = स्थान की सटीकता के साथ, किसी जगह जाने की प्रविष्टि में फ़ोन की त्रुटि-सीमा के भीतर की जगहों के साथ "के पास" दिख सकता है। हर रिकॉर्ड बताता है कि उसे ऐसे क्यों लिखा गया है।
 
@@ -4753,7 +4741,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = इसके ब�
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = स्थान की सटीकता के बिना हर रीडिंग का नाम उस इलाके का सबसे अच्छा प्रतिनिधित्व करने वाले कस्बे पर रखा जाता है। ज़रूरी नहीं कि आपका स्थान उसी कस्बे में हो। इसलिए "के पास" दिखता है।
 
-journal.window.map.visible.text.you.can.name.a.place.call = जगह को नाम दें, घर या काम की जगह कहें, या छिपाएँ। छिपाने पर 50 m के भीतर की हर चीज़ नक्शे से बाहर रहती है। आप हर दिन कहाँ थे, इस बारे में आपका जर्नल उसे छोड़ देता है। दिन की सूची में वह अब भी दिखती है।
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = जगह को नाम दें, घर या काम की जगह कहें, या छिपाएँ। छिपाने पर { $distance } के भीतर की हर चीज़ नक्शे से बाहर रहती है। आप हर दिन कहाँ थे, इस बारे में आपका जर्नल उसे छोड़ देता है। दिन की सूची में वह अब भी दिखती है।
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = आपका जर्नल इस दिन के लिए रखा गया स्थान डेटा नहीं पढ़ सका।
 
@@ -4805,7 +4793,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = स्था�
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = नक्शा इन इलाकों के हिसाब से समायोजित किया गया
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = त्रुटि की सीमा 500 m से ज़्यादा है या दर्ज नहीं हुई
+journal.window.map.window.explanation.margin.of.error.over.or = त्रुटि की सीमा { $margin } से ज़्यादा है या दर्ज नहीं हुई
 
 journal.window.map.window.explanation.no.named.town.nearby = पास कोई नाम वाला कस्बा नहीं
 
