@@ -17,8 +17,8 @@ use crate::coalesce::ResponseLocale;
 pub use solstone_core_window_catalog::{
     ENGLISH, KNOWN_ACTIVITY_SLUGS, Value, activity_type_label, body_display_label,
     body_experience_kind_label, body_stage_label, clock, date_in_sentence, escape_html, figure,
-    html, language_tag, list, packaged_locale, render, resolve_table, screen_category_label,
-    stored_clocks, strings, text,
+    html, language_tag, list, list_and, packaged_locale, render, resolve_table,
+    screen_category_label, stored_clocks, strings, text,
 };
 
 pub fn response_locale(locale: Option<Extension<ResponseLocale>>) -> &'static str {

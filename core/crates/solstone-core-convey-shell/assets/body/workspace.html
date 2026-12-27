@@ -73,51 +73,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.body-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-3);
-}
-
-.body-archive-hero {
-  display: grid;
-  grid-template-columns: auto minmax(220px, 1fr);
-  gap: var(--space-5);
-  align-items: center;
-  margin-bottom: var(--space-4);
-  background:
-    linear-gradient(135deg, var(--paper) 0%, var(--cream-bright) 100%);
-}
-
-.body-hero-icon {
-  display: grid;
-  place-items: center;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: var(--orange-wash);
-  color: var(--orange-ink);
-  font-size: 2rem;
-}
-
-.body-hero-kicker {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-.body-lists {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-3);
-}
-
-.body-main-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
 .body-card {
   background: var(--paper);
   border: 1px solid var(--hairline);
@@ -129,19 +84,8 @@
   background: linear-gradient(180deg, var(--paper), var(--cream-bright));
 }
 
-.body-card--accent {
-  border-color: color-mix(in srgb, var(--orange) 36%, var(--hairline));
-}
-
 .body-card + .body-card {
   margin-top: var(--space-3);
-}
-
-/* Specificity 2 and late: also zeros .body-section's 22px on matching children; none carry both today. */
-.body-main-grid > .body-card,
-.body-highlights > .body-card,
-.body-lists > .body-card {
-  margin-top: 0;
 }
 
 .body-card-label {
@@ -159,22 +103,8 @@
   color: var(--ink-faint-paper);
 }
 
-.body-metric {
-  font-size: 1.6rem;
-  font-weight: var(--weight-display);
-  line-height: 1.1;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
 .body-muted {
   color: var(--ink-faint-paper);
-}
-
-.body-code {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  overflow-wrap: anywhere;
 }
 
 .body-section {
@@ -188,54 +118,11 @@
   color: var(--ink);
 }
 
-.body-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.body-section-head .body-section-title {
-  margin-bottom: 0;
-}
-
-.body-section-action {
-  font-size: 14px;
-}
-
 .body-question-title {
   margin: 0 0 var(--space-3);
   font-size: 1.1rem;
   font-weight: var(--weight-medium);
   color: var(--ink);
-}
-
-.body-primary-line {
-  margin: 0 0 var(--space-2);
-  font-size: 1.25rem;
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-}
-
-.body-hero-coverage {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-body);
-  color: var(--ink-soft);
-}
-
-.body-hero-stats {
-  margin: var(--space-1) 0 0;
-  font-size: 14px;
-  color: var(--ink-faint);
-}
-
-.body-quick-row {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
 }
 
 .body-btn {
@@ -254,17 +141,6 @@
 .body-btn:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-}
-
-.body-btn--solid {
-  background: var(--orange);
-  border: 1px solid var(--orange);
-  color: var(--ink-on-brand);
-}
-
-.body-btn--solid:hover {
-  background: color-mix(in srgb, var(--orange) 80%, var(--surface-dark));
-  border-color: color-mix(in srgb, var(--orange) 80%, var(--surface-dark));
 }
 
 .body-btn--outline {
@@ -321,41 +197,20 @@
   white-space: nowrap;
 }
 
-.body-days-legend {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  margin-top: var(--space-2);
-  font-size: 12px;
-  color: var(--ink-faint-paper);
-}
-
-.body-days-legend span:first-child {
-  margin-right: var(--space-1);
-}
-
-.body-days-legend span:last-child {
-  margin-left: var(--space-1);
-}
-
 /* One day-cell ladder for the whole app: 13px on desktop, 24px from 768 down,
    with the 3px gap at every width. These are the values in
    /static/day-grid.css; this page draws its own grid, so it carries the same
-   ladder rather than a fourth size of its own (F-12). The legend swatches take
-   the same size because they sit in the same row of cells, and the month-label
-   row takes it because its columns are the grid's columns. */
+   ladder rather than a fourth size of its own (F-12). The month-label row
+   takes it because its columns are the grid's columns. */
 .body-days-grid,
-.body-days-months,
-.body-days-legend {
+.body-days-months {
   --daygrid-cell: 13px;
   --daygrid-gap: 3px;
   --daygrid-radius: 3px;
 }
 
 /* The grid and its month labels take the phone rung together, because the
-   labels are the grid's own columns and a legend swatch is not. The swatches
-   are read, never tapped, so they keep the base size the same way
-   /static/day-grid.css keeps its own (X-09, fresh-eyes 2 #7). */
+   labels are the grid's own columns (X-09). */
 @media (max-width: 768px) {
   .body-days-grid,
   .body-days-months {
@@ -400,112 +255,6 @@ a.body-day-cell:focus-visible {
   outline-offset: 1px;
 }
 
-.body-recent-carousel {
-  display: flex;
-  gap: var(--space-3);
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  padding-bottom: var(--space-2);
-  scrollbar-width: thin;
-  scrollbar-color: var(--hairline-2) transparent;
-}
-
-.body-recent-carousel .body-card {
-  flex: 0 0 300px;
-  scroll-snap-align: start;
-}
-
-.body-recent-carousel .body-card + .body-card {
-  margin-top: 0;
-}
-
-.body-recent-controls {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.body-recent-controls[hidden] {
-  display: none;
-}
-
-.body-recent-nav {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--hairline-2);
-  border-radius: var(--radius-sm);
-  background: var(--cream-bright);
-  color: var(--ink);
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.body-recent-nav:hover:not(:disabled) {
-  background: var(--orange-wash);
-}
-
-.body-recent-nav:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.body-recent-nav:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-.body-recent-loading {
-  display: grid;
-  place-items: center;
-  min-height: 140px;
-  color: var(--ink-faint-paper);
-  font-size: 14px;
-}
-
-.body-day-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.body-date-badge {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  min-height: 68px;
-  border: 1px solid var(--hairline-2);
-  border-radius: var(--radius-sm);
-  background: var(--cream-bright);
-  text-align: center;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.body-date-badge-month {
-  font-size: 11px;
-  font-weight: var(--weight-medium);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--orange-text-aa);
-}
-
-.body-date-badge-day {
-  font-size: 1.45rem;
-  font-weight: var(--weight-display);
-  line-height: 1;
-}
-
-.body-day-card-date {
-  margin: 0 0 var(--space-2);
-  font-size: 1rem;
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-}
-
 .body-facts {
   list-style: none;
   margin: 0;
@@ -525,16 +274,6 @@ a.body-day-cell:focus-visible {
   color: var(--ink-soft-paper);
 }
 
-.body-fact-kind {
-  color: var(--ink-faint-paper);
-  font-size: 13px;
-}
-
-/* Device juxtaposition lines: two devices' figures side by side, verbatim. */
-.body-device-compare {
-  margin: var(--space-2) 0 0;
-}
-
 /* Source-freshness strip: a slim informational band in the archive's own
    muted inks — factual copy only, never alarm colors. */
 .body-freshness {
@@ -545,169 +284,6 @@ a.body-day-cell:focus-visible {
 .body-freshness p {
   margin: 0;
   font-size: 14px;
-}
-
-.body-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.body-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  background: var(--cream-bright);
-  border: 1px solid var(--hairline-2);
-  border-radius: 999px;
-  font-size: 14px;
-  color: var(--ink);
-}
-
-.body-chip-range {
-  font-size: 12px;
-  color: var(--ink-faint-paper);
-}
-
-.body-day-brief {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: center;
-  margin-bottom: var(--space-4);
-  background:
-    linear-gradient(135deg, var(--paper) 0%, var(--cream-bright) 100%);
-}
-
-.body-day-brief-title {
-  margin: 0 0 var(--space-2);
-  font-size: 1.15rem;
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-}
-
-.body-day-brief-copy {
-  margin: 0;
-  max-width: 760px;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
-.body-highlights {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.body-highlight {
-  min-height: 142px;
-}
-
-.body-highlight-title {
-  margin: 0 0 var(--space-2);
-  font-size: 1rem;
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-}
-
-.body-highlight-value {
-  margin: 0;
-  font-size: 1.45rem;
-  font-weight: var(--weight-display);
-  line-height: 1.1;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.body-highlight-detail {
-  margin: var(--space-2) 0 0;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-}
-
-.body-sleep-bar {
-  display: block;
-  width: 100%;
-  height: 34px;
-  margin-top: var(--space-2);
-}
-
-.body-sleep-axis {
-  fill: var(--hairline-2);
-}
-
-.body-sleep-mark {
-  fill: var(--hairline-2);
-}
-
-.body-sleep-seg--main {
-  fill: var(--orange);
-}
-
-.body-sleep-seg--nap {
-  fill: var(--orange-wash);
-  stroke: var(--hairline-2);
-}
-
-.body-sleep-hours {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--ink-faint-paper);
-}
-
-.body-curve-wrap {
-  display: flex;
-  gap: var(--space-2);
-  align-items: stretch;
-  margin-top: var(--space-2);
-}
-
-.body-curve-y {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--ink-faint-paper);
-  text-align: right;
-}
-
-.body-curve {
-  flex: 1 1 auto;
-  width: 100%;
-  height: 130px;
-  background: var(--cream-bright);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-sm);
-}
-
-.body-curve path {
-  fill: none;
-  stroke: var(--orange-ink);
-  stroke-width: 2px;
-}
-
-.body-curve circle {
-  fill: var(--orange-ink);
-}
-
-/* Bucket lowest–highest band under the day curve: same hue, low opacity. */
-.body-curve path.body-curve-band {
-  fill: var(--orange);
-  fill-opacity: 0.18;
-  stroke: none;
-}
-
-.body-curve-hours {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-1);
-  font-size: 12px;
-  color: var(--ink-faint-paper);
 }
 
 .body-workouts {
@@ -939,41 +515,6 @@ a.body-day-cell:focus-visible {
   }
 }
 
-.body-table-wrap {
-  background: var(--paper);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  overflow-x: auto;
-}
-
-.body-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.body-table th,
-.body-table td {
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--hairline);
-  text-align: left;
-  vertical-align: top;
-  font-size: 14px;
-  color: var(--ink);
-}
-
-.body-table th {
-  font-size: 12px;
-  font-weight: var(--weight-medium);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-faint-paper);
-  background: var(--cream-bright);
-}
-
-.body-table tr:last-child td {
-  border-bottom: 0;
-}
-
 .body-list {
   list-style: none;
   margin: 0;
@@ -1039,17 +580,6 @@ a.body-day-cell:focus-visible {
 
 .body-source-section h2 {
   margin-top: 0;
-}
-
-@media (max-width: 768px) {
-  .body-grid,
-  .body-lists,
-  .body-main-grid,
-  .body-highlights,
-  .body-archive-hero,
-  .body-day-brief {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* A day's hide sits on the back link's row, at its right: quiet, never red,

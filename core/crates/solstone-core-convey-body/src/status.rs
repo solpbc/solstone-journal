@@ -6,7 +6,7 @@
 //! These read directory listings, import summaries and bundle manifests, never
 //! a window's contents, so they stay fast on a journal of any size.
 
-use solstone_core_convey_http::window_catalog::{response_locale, strings, text};
+use solstone_core_convey_http::window_catalog::{list_and, response_locale, strings, text};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -96,11 +96,7 @@ fn grid_cell(
                 .filter(|(_, key)| sources.contains(key))
                 .map(|(_, key)| source_words(key))
                 .collect();
-            let joined = match names.as_slice() {
-                [] => String::new(),
-                [only] => (*only).to_owned(),
-                [leading @ .., last] => format!("{} and {last}", leading.join(", ")),
-            };
+            let joined = list_and(locale, &names);
             strings(
                 locale,
                 "journal.window.body.grid.source.list",
@@ -349,4 +345,376 @@ pub(crate) fn stats_payload(root: &Path, days: &DaySources, month: &str) -> Valu
         .map(|day| (day.clone(), window_count(root, day)))
         .collect::<BTreeMap<_, _>>();
     json!(days)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use axum::body::{Body, to_bytes};
+    use axum::http::Request;
+    use solstone_core_convey_http::window_catalog::{ENGLISH, list};
+    use tower::ServiceExt;
+
+    use crate::api_router;
+    use crate::app_tests::{dated, reading, window};
+
+    fn source_set(keys: &[&'static str]) -> BTreeSet<&'static str> {
+        keys.iter().copied().collect()
+    }
+
+    fn isolation_counts(text: &str) -> (usize, usize) {
+        (
+            text.chars().filter(|&c| c == '\u{2068}').count(),
+            text.chars().filter(|&c| c == '\u{2069}').count(),
+        )
+    }
+
+    fn assert_in_order(haystack: &str, needles: &[&str], context: &str) {
+        let mut cursor = 0;
+        for needle in needles {
+            let found = haystack[cursor..].find(needle).unwrap_or_else(|| {
+                panic!("{context}: expected {needle:?} in order inside {haystack:?}")
+            });
+            cursor += found + needle.len();
+        }
+    }
+
+    #[test]
+    fn garmin_grid_cell_uses_localized_conjunction_and_preserves_order_and_brands() {
+        let day = "20260110";
+        let cases: &[(&[&'static str], &[&str], &str)] = &[
+            (&["garmin"], &["Garmin"], "Jan 10, 2026 · Garmin"),
+            (
+                &["garmin", "apple_health"],
+                &["Apple Health", "Garmin"],
+                "Jan 10, 2026 · Apple Health and Garmin",
+            ),
+            (
+                &["strava", "garmin"],
+                &["Garmin", "Strava"],
+                "Jan 10, 2026 · Garmin and Strava",
+            ),
+            (
+                &["garmin", "oura", "apple_health"],
+                &["Apple Health", "Oura", "Garmin"],
+                "Jan 10, 2026 · Apple Health, Oura and Garmin",
+            ),
+            (
+                &["strava", "garmin", "oura", "apple_health"],
+                &["Apple Health", "Oura", "Garmin", "Strava"],
+                "Jan 10, 2026 · Apple Health, Oura, Garmin and Strava",
+            ),
+        ];
+
+        for &(keys, expected_names, expected_english) in cases {
+            let sources = source_set(keys);
+
+            // Independent English oracle (and unknown-locale fallback parity).
+            for locale in [ENGLISH, "zz-ZZ"] {
+                let cell = grid_cell(day, Some(&sources), None, false, locale);
+                let title = cell["title"].as_str().unwrap();
+                assert_eq!(title, expected_english, "locale={locale} keys={keys:?}");
+                assert_eq!(
+                    isolation_counts(title),
+                    (0, 0),
+                    "locale={locale} keys={keys:?}"
+                );
+                assert_eq!(cell["count"], keys.len());
+            }
+
+            // Isolating non-English locales with distinct conjunctions.
+            for locale in ["de", "fr", "zh-Hans"] {
+                let date = short_day_year(day, locale).unwrap();
+                let cell = grid_cell(day, Some(&sources), None, false, locale);
+                let title = cell["title"].as_str().unwrap();
+                let expected = strings(
+                    locale,
+                    "journal.window.body.grid.source.list",
+                    [
+                        ("date", &date),
+                        ("sources", &list_and(locale, expected_names)),
+                    ],
+                );
+                assert_eq!(title, expected, "locale={locale} keys={keys:?}");
+                assert_in_order(title, expected_names, &format!("{locale} {keys:?}"));
+                let (open, close) = isolation_counts(title);
+                assert_eq!(open, close, "unbalanced isolation in {locale}: {title:?}");
+                assert!(open > 0, "expected isolation marks in {locale}: {title:?}");
+                if keys.len() > 1 {
+                    assert!(
+                        !title.contains(" and "),
+                        "English conjunction leaked into {locale}: {title:?}"
+                    );
+                    let comma_only = strings(
+                        locale,
+                        "journal.window.body.grid.source.list",
+                        [("date", &date), ("sources", &list(locale, expected_names))],
+                    );
+                    assert_ne!(
+                        title, comma_only,
+                        "expected conjunction join rather than bare list in {locale}: {title:?}"
+                    );
+                }
+            }
+
+            // Korean drops isolation marks via join_korean while still localizing the list.
+            let ko_date = short_day_year(day, "ko").unwrap();
+            let ko_cell = grid_cell(day, Some(&sources), None, false, "ko");
+            let ko_title = ko_cell["title"].as_str().unwrap();
+            assert_eq!(
+                ko_title,
+                strings(
+                    "ko",
+                    "journal.window.body.grid.source.list",
+                    [
+                        ("date", &ko_date),
+                        ("sources", &list_and("ko", expected_names))
+                    ],
+                )
+            );
+            assert_in_order(ko_title, expected_names, &format!("ko {keys:?}"));
+            assert_eq!(isolation_counts(ko_title), (0, 0), "{ko_title:?}");
+            if keys.len() > 1 {
+                assert!(!ko_title.contains(" and "), "{ko_title:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn non_garmin_hidden_earlier_empty_and_unknown_cells_stay_unchanged() {
+        let day = "20260110";
+        let non_garmin: &[(&[&'static str], &str)] = &[
+            (&["apple_health"], "journal.window.body.grid.source.apple"),
+            (&["oura"], "journal.window.body.grid.source.oura"),
+            (&["strava"], "journal.window.body.grid.source.strava"),
+            (
+                &["apple_health", "oura"],
+                "journal.window.body.grid.source.apple.oura",
+            ),
+            (
+                &["apple_health", "strava"],
+                "journal.window.body.grid.source.apple.strava",
+            ),
+            (
+                &["oura", "strava"],
+                "journal.window.body.grid.source.oura.strava",
+            ),
+            (
+                &["apple_health", "oura", "strava"],
+                "journal.window.body.grid.source.all",
+            ),
+            (&["unknown"], "journal.window.body.grid.empty"),
+        ];
+
+        for locale in [ENGLISH, "de"] {
+            let date = short_day_year(day, locale).unwrap();
+            for &(keys, msg_id) in non_garmin {
+                let sources = source_set(keys);
+                let cell = grid_cell(day, Some(&sources), None, false, locale);
+                assert_eq!(
+                    cell["title"],
+                    strings(locale, msg_id, [("date", &date)]),
+                    "locale={locale} keys={keys:?}"
+                );
+                assert_eq!(cell["hidden"], false);
+                assert_eq!(cell["earlier"], false);
+            }
+
+            let garmin_and_apple = source_set(&["apple_health", "garmin"]);
+            let hidden = grid_cell(day, Some(&garmin_and_apple), None, true, locale);
+            assert_eq!(hidden["hidden"], true);
+            assert_eq!(hidden["count"], 0);
+            assert_eq!(hidden["earlier"], false);
+            assert_eq!(
+                hidden["title"],
+                strings(locale, "journal.window.body.grid.hidden", [("date", &date)])
+            );
+
+            let earlier_day = grid_cell(day, None, Some(true), false, locale);
+            assert_eq!(earlier_day["earlier"], true);
+            assert_eq!(
+                earlier_day["title"],
+                strings(locale, "journal.window.body.grid.held", [("date", &date)])
+            );
+
+            let earlier_month = grid_cell(day, None, Some(false), false, locale);
+            assert_eq!(earlier_month["earlier"], true);
+            assert_eq!(
+                earlier_month["title"],
+                strings(
+                    locale,
+                    "journal.window.body.grid.held.month",
+                    [("date", &date)]
+                )
+            );
+
+            let empty = grid_cell(day, None, None, false, locale);
+            assert_eq!(empty["earlier"], false);
+            assert_eq!(empty["count"], 0);
+            assert_eq!(
+                empty["title"],
+                strings(locale, "journal.window.body.grid.empty", [("date", &date)])
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn status_route_localizes_garmin_calendar_cell_for_request_locale() {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+
+        // Day 1: all four sources (Apple Health, Oura, Garmin, Strava).
+        window(
+            root,
+            "20260110",
+            "import.apple_health",
+            "090000_3600",
+            &[reading("r1", "2026-01-10 09:05:00 -0700")],
+        );
+        window(
+            root,
+            "20260110",
+            "import.oura",
+            "000000_86400",
+            &[dated("d1", "20260110")],
+        );
+        let mut garmin_row = reading("g1", "2026-01-10 10:05:00 -0700");
+        garmin_row.source = "garmin".to_owned();
+        window(
+            root,
+            "20260110",
+            "import.garmin",
+            "100000_3600",
+            &[garmin_row],
+        );
+        let strava_dir = root.join("chronicle/20260110/import.strava/070000_300");
+        std::fs::create_dir_all(&strava_dir).unwrap();
+        std::fs::write(
+            strava_dir.join("workout.json"),
+            json!({
+                "schema": "solstone.import.strava.tile.v1",
+                "activity_id": 9001,
+                "tile": {"index": 0, "count": 1},
+                "workout": {"name": "Morning Run", "type": "Run", "start": "2026-01-10T07:00:00-07:00", "elapsed_seconds": 1800}
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        // Day 2: Garmin alone.
+        let mut garmin_only = reading("g2", "2026-01-11 10:05:00 -0700");
+        garmin_only.source = "garmin".to_owned();
+        window(
+            root,
+            "20260111",
+            "import.garmin",
+            "100000_3600",
+            &[garmin_only],
+        );
+
+        // Day 3: non-Garmin pair (Apple Health + Oura).
+        window(
+            root,
+            "20260112",
+            "import.apple_health",
+            "090000_3600",
+            &[reading("r2", "2026-01-12 09:05:00 -0700")],
+        );
+        window(
+            root,
+            "20260112",
+            "import.oura",
+            "000000_86400",
+            &[dated("d2", "20260112")],
+        );
+
+        let fetch_cells = |locale: &'static str| async move {
+            let response = api_router(root)
+                .oneshot(
+                    Request::get("/app/body/api/status")
+                        .extension(ResponseLocale(locale))
+                        .body(Body::empty())
+                        .expect("request builds"),
+                )
+                .await
+                .expect("router responds");
+            assert_eq!(response.status(), StatusCode::OK);
+            let body = to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("response body reads");
+            let payload: Value = serde_json::from_slice(&body).expect("JSON parses");
+            let find_day = |day: &str| {
+                payload["day_grid"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|year| year["weeks"].as_array().unwrap())
+                    .flat_map(|week| week.as_array().unwrap())
+                    .find(|cell| cell["day"] == day)
+                    .unwrap()
+                    .clone()
+            };
+            (
+                find_day("20260110"),
+                find_day("20260111"),
+                find_day("20260112"),
+            )
+        };
+
+        let (en_all, en_garmin, en_pair) = fetch_cells(ENGLISH).await;
+        assert_eq!(
+            en_all["title"],
+            "Jan 10, 2026 · Apple Health, Oura, Garmin and Strava"
+        );
+        assert_eq!(en_garmin["title"], "Jan 11, 2026 · Garmin");
+        assert_eq!(en_pair["title"], "Jan 12, 2026 · Apple Health and Oura");
+
+        let (de_all, de_garmin, de_pair) = fetch_cells("de").await;
+        let de_all_title = de_all["title"].as_str().unwrap();
+        let de_date_10 = short_day_year("20260110", "de").unwrap();
+        assert_eq!(
+            de_all_title,
+            strings(
+                "de",
+                "journal.window.body.grid.source.list",
+                [
+                    ("date", &de_date_10),
+                    (
+                        "sources",
+                        &list_and("de", &["Apple Health", "Oura", "Garmin", "Strava"])
+                    )
+                ]
+            )
+        );
+        assert!(!de_all_title.contains(" and "), "{de_all_title:?}");
+        assert_in_order(
+            de_all_title,
+            &["Apple Health", "Oura", "Garmin", "Strava"],
+            "de status route",
+        );
+        let (open, close) = isolation_counts(de_all_title);
+        assert_eq!(open, close);
+        assert!(open > 0);
+
+        let de_date_11 = short_day_year("20260111", "de").unwrap();
+        assert_eq!(
+            de_garmin["title"],
+            strings(
+                "de",
+                "journal.window.body.grid.source.list",
+                [("date", &de_date_11), ("sources", "Garmin")]
+            )
+        );
+
+        let de_date_12 = short_day_year("20260112", "de").unwrap();
+        assert_eq!(
+            de_pair["title"],
+            strings(
+                "de",
+                "journal.window.body.grid.source.apple.oura",
+                [("date", &de_date_12)]
+            )
+        );
+    }
 }

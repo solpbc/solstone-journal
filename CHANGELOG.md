@@ -63,6 +63,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the body view, calendar day labels listing Garmin alongside other sources now join them in your language. before, they used English "and" in every language.
 - before you confirm `solstone journal setup --clean-uninstall`, the preview now lists every setup item the command plans to remove or keep and why kept items stay in place. that covers automatic update timers and the cached rclone tool on linux; scheduled tasks, startup entries, and journal app settings and window data on windows; and agent skills, install records, and backups of older command launchers on every platform. it also says when nothing will be removed, notes that cleanup stops if a step fails, and stops showing mac items on linux and windows. before, the preview left out several items the command removes.
 - before removing the `solstone` launcher during `solstone journal setup --clean-uninstall`, the command now rechecks it on disk, so a launcher replaced with another file or symbolic link while the prompt was open stays untouched. before, a replaced `solstone` launcher could still be deleted.
 - a picture from a glow could be left without a description when a laptop, phone or other screen was in view. now your journal describes those pictures, and tries once more with any it had given up on.
