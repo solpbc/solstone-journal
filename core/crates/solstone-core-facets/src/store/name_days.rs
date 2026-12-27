@@ -1267,9 +1267,11 @@ mod tests {
 
         // Changing `identity.name` away removes the collision so the colleague's
         // hide covers `"김민수 씨"` again, withdrawing `after_basis`.
+        // Vary the file length too. Both writes can have the same
+        // modification time on Windows.
         fs::write(
             cfg_dir.path().join("config/journal.json"),
-            r#"{"identity":{"name":"박영희"}}"#,
+            r#"{"identity":{"name": "박영희"}}"#,
         )
         .unwrap();
         assert_eq!(
