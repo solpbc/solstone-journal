@@ -1030,7 +1030,23 @@
     scroller.addEventListener('scroll', rememberViewedDate, { signal, passive: true });
     window.addEventListener('resize', restoreViewedDate, { signal });
     updateOverflowCues();
-    requestAnimationFrame(restoreViewedDate);
+    requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      // On a return to Year, WebKit can re-enable the grid's stylesheet a
+      // frame late. Until then the columns are unstyled and scrollLeft is ignored.
+      if (!options.viewed || window.getComputedStyle(scroller).overflowX !== 'visible') {
+        restoreViewedDate();
+        return;
+      }
+      const waiting = new AbortController();
+      for (const type of ['wheel', 'pointerdown', 'keydown']) {
+        scroller.addEventListener(type, () => waiting.abort(), { passive: true, signal: waiting.signal });
+      }
+      requestAnimationFrame(() => {
+        if (!waiting.signal.aborted && !scroller.scrollLeft) restoreViewedDate();
+        waiting.abort();
+      });
+    });
 
     stateByHost.set(host, { abort, viewed: () => viewedDay });
     return root;

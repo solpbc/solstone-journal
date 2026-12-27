@@ -923,6 +923,40 @@ async function run() {
     'daygrid today cell is 20261001'
   );
 
+  // On a return to Year, WebKit can give the grid its scrolling style a frame late.
+  const schedule = context.requestAnimationFrame;
+  for (const interrupt of ['none', 'wheel', 'scroll', 'remount', 'styled']) {
+    const frames = [];
+    context.requestAnimationFrame = (fn) => frames.push(fn);
+    let overflowX = interrupt === 'styled' ? 'auto' : 'visible';
+    windowObj.getComputedStyle = () => ({ overflowX });
+    context.window.DayGrid.mount(gridHost, {
+      data: { coverage: { start: '20260901', end: '20261031' }, days: { 20260915: 3, 20261001: 5 } },
+      appPath: '/app/map',
+      viewed: '20260915',
+    });
+    const strip = gridHost.querySelector('.daygrid-scroller');
+    const saved = gridHost.querySelector('[data-daygrid-date="20260915"]');
+    Object.assign(strip, { clientWidth: 300, scrollWidth: 900 });
+    Object.assign(saved, { offsetLeft: 440, clientWidth: 20 });
+    let left = 0;
+    Object.defineProperty(strip, 'scrollLeft', {
+      get: () => left,
+      set: (value) => { if (overflowX === 'auto') left = value; },
+    });
+    frames.shift()();
+    assert.strictEqual(left, interrupt === 'styled' ? 300 : 0);
+    overflowX = 'auto';
+    if (interrupt === 'wheel') strip.dispatchEvent({ type: 'wheel' });
+    if (interrupt === 'scroll') strip.scrollLeft = 90;
+    if (interrupt === 'remount') context.window.DayGrid.mount(gridHost, { mode: 'select' });
+    frames.splice(0).forEach((fn) => fn());
+    const expected = { none: 300, styled: 300, wheel: 0, scroll: 90, remount: 0 };
+    assert.strictEqual(left, expected[interrupt], `saved column after layout: ${interrupt}`);
+  }
+  context.requestAnimationFrame = schedule;
+  delete windowObj.getComputedStyle;
+
   // One very busy day: a rank scale still tells ordinary days apart, gives
   // equal counts one shade, and uses the legend's own steps.
   const heatOf = (scale) => {
