@@ -1397,7 +1397,15 @@ def _run_supervisor_cycle(
                         f"live GET /static/journal-catalog/{withheld_probe_tag}.js returned {withheld_code}, expected 404"
                     )
         finally:
-            _kill_process_group(proc)
+            try:
+                if extract is not None and sys.platform == "linux":
+                    seen = _extract_processes(extract)
+                    if proc.poll() is None and not any(p.startswith(f"{proc.pid} ") for p in seen):
+                        errors.append("process scan missed the live extracted supervisor")
+            except OSError as exc:
+                errors.append(f"cannot check supervisor process: {exc}")
+            finally:
+                _kill_process_group(proc)
             # The parent-loss coordinator has its own process group and may
             # still be writing to the journal after the supervisor is gone.
             if extract is not None and sys.platform == "linux":
