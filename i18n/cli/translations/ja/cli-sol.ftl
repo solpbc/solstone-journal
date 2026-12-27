@@ -984,15 +984,16 @@ journal.cli.offload.stopped.archive.tool.unavailable = バックアップへの�
 
 journal.cli.offload.stopped.archive.unresolved.activity = バックアップへの移動が停止しました: ジャーナルに未完了のバックアップまたは復元処理が残っています。
 
-journal.cli.offload.stopped.binding.invalid = バックアップへの移動が停止しました: ジャーナルのバックアップ設定が無効になっています。
+journal.cli.offload.stopped.binding.invalid = バックアップへの移動が停止しました: ジャーナルと暗号化バックアップの紐付けが拒否されました。
 
-journal.cli.offload.stopped.binding.superseded = バックアップへの移動が停止しました: より新しいバックアップ設定に置き換えられました。
+journal.cli.offload.stopped.binding.superseded = バックアップへの移動が停止しました: ジャーナルの別のコピーが暗号化バックアップを引き継ぎました。
 
 journal.cli.offload.stopped.broker.error = バックアップへの移動が停止しました: { $company }が運営するバックアップサービスがリクエストを完了できませんでした。
 
 journal.cli.offload.stopped.broker.unreachable = バックアップへの移動が停止しました: { $company }が運営するバックアップサービスに接続できませんでした。
 
 journal.cli.offload.stopped.creation = バックアップへの移動が停止しました: 提案の作成が完了しませんでした。
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = バックアップへの移動が停止しました: サービスポータルで暗号化バックアップがオンになっていません。
 
 
 journal.cli.offload.stopped.inputs.io = バックアップへの移動が停止しました: ジャーナル内のファイルを開いたり読み取ったりできませんでした。

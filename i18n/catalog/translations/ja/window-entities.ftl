@@ -363,9 +363,9 @@ journal.window.entities.copy.conn.with.you.failed = 今、このエンティテ�
 
 journal.window.entities.copy.conn.with.you.toggle = 項目を見る ›
 
-journal.window.entities.copy.detach.confirm = { $slot2 }から{ $slot1 }の関連付けを外しますか？ ジャーナルには残り、いつでももう一度関連付けられます。
+journal.window.entities.copy.detach.confirm = { $slot1 }を{ $slot2 }から除外しますか？ ジャーナルには残り、いつでもまた追加できます。
 
-journal.window.entities.copy.detach.done = { $slot1 }からの関連付けを外しました。{ $slot2 }はジャーナルに残っています。
+journal.window.entities.copy.detach.done = { $slot1 }から除外しました。{ $slot2 }はジャーナルに残っています。
 
 journal.window.entities.copy.detach.find.action = ジャーナルで探す →
 
@@ -519,7 +519,7 @@ journal.window.entities.copy.grid.unit.other = メモ
 
 journal.window.entities.copy.hide.pane.help = このエンティティを非表示の一覧に移動します。そこから再表示できます。保存済みのメモと、分野内でのこの名前の検出は検索から除外され、接続されたエージェントからも参照できません。
 
-journal.window.entities.copy.obs.disclosure = { $slot2 }件の場面のうち最新の{ $slot1 }件を表示中
+journal.window.entities.copy.obs.disclosure = { $slot2 }件のメモのうち最新の{ $slot1 }件を表示中
 
 journal.window.entities.copy.obs.empty = { $slot1 }に関する項目はまだありません。
 
@@ -2390,7 +2390,7 @@ journal.window.network.free.pending.detail = ジャーナルはまだ{ $slot1 }�
 
 journal.window.network.free.pending.headline = プライベートネットワークをオンにするのを待っています…
 
-journal.window.network.free.relay.sees = { $company }には、接続があったことが見えます。
+journal.window.network.free.relay.sees = { $company }には、暗号化された接続があったことが見えます。
 
 journal.window.network.free.selector.hint = いつでも切り替えられます。どちらを選んでも、デバイスとジャーナルの間の接続はエンドツーエンドで暗号化され、途中にあるものはどれも中身を読めません。
 

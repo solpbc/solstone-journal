@@ -18,7 +18,7 @@ journal.setup.cleanup.retired.support = 提供終了したサポートポータ�
 
 journal.setup.recovery.check = 復元の状態を確認
 
-journal.setup.recovery.checking = 復元の状態を確認しています...
+journal.setup.recovery.checking = 復元の状態を確認しています…
 
 journal.setup.recovery.continue = 復元を続ける
 
@@ -1905,6 +1905,8 @@ journal.window.facets.experiences.error.renew.sign.account.host = アカウン�
 journal.window.facets.experiences.error.save.received.memory = 受け取った記憶を保存できませんでした。
 
 journal.window.facets.experiences.error.save.received.photo = 受け取った写真を保存できませんでした。
+journal.window.facets.experiences.error.share.changed.review = この共有は変更されています。確認するには、共有シートを開き直してください。
+journal.window.facets.experiences.error.share.updated.page = ジャーナルがアップデートされました。ページを再読み込みして、共有したい内容を確認してください。
 
 journal.window.facets.experiences.error.sign.account.you.used.link = このリンクに使ったアカウントにサインインしてください。
 

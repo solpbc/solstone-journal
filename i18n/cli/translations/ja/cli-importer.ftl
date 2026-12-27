@@ -364,6 +364,7 @@ journal.cli.doctor.disk.space.space.unreadable = { $path }で空き容量を読�
 journal.cli.doctor.durability.action.recovered = 操作は不要です: 復旧したレコードは元のファイルと同じ場所に残っており、ここに一覧表示されます
 
 journal.cli.doctor.durability.action.refused = この問題が解消されるまでジャーナルは起動しません; 上の各行に、コンピューターの再起動で解消するか、サポートが必要かが示されています
+journal.cli.doctor.durability.action.restored.v2 = 復元時に録音や画面収録と照合できなかったファイルを元に戻すか削除するには、ヘルプを見てください: { $support_link }
 
 
 journal.cli.doctor.durability.action.unreadable = '調べられませんでした'という見出しの下にあるパスを確認してください; 復旧したレコードは元のファイルと同じ場所に残っており、ここに一覧表示されます
@@ -2240,27 +2241,27 @@ journal.cli.importer.text.failed = テキストのインポートに失敗しま
 
 journal.cli.importer.text.unconfirmed = テキストのインポートはジャーナルに保存されましたが、項目が検索できる状態になったか確認できませんでした; もう一度実行してください
 
-journal.cli.importer.tiktok.activity = 追加するコメントとリンク ({ $value })
+journal.cli.importer.tiktok.activity = 追加するコメントとリンク: { $value }
 
-journal.cli.importer.tiktok.chats = 除外したTikTokチャット ({ $value })
+journal.cli.importer.tiktok.chats = 除外したTikTokチャット: { $value }
 
 journal.cli.importer.tiktok.comment = 自分のコメント
 
-journal.cli.importer.tiktok.favorites = お気に入りへのリンクを取り込む ({ $value })
+journal.cli.importer.tiktok.favorites = お気に入りへのリンクを取り込む: { $value }
 
-journal.cli.importer.tiktok.fields = ジャーナルが除外した項目 ({ $value })
+journal.cli.importer.tiktok.fields = ジャーナルが除外した項目: { $value }
 
-journal.cli.importer.tiktok.files = 画像と動画を含む、除外したそのほかのファイル ({ $value })
+journal.cli.importer.tiktok.files = 画像と動画を含む、除外したそのほかのファイル: { $value }
 
 journal.cli.importer.tiktok.json = TikTokのJSONファイル、またはそのJSONファイルが入ったZIPを選んでください。テキストファイルしかない場合は、TikTokにデータのエクスポートをもう一度依頼し、JSONを選んでください。
 
 journal.cli.importer.tiktok.liked = いいねした動画
 
-journal.cli.importer.tiktok.likes = いいねした動画へのリンクを取り込む ({ $value })
+journal.cli.importer.tiktok.likes = いいねした動画へのリンクを取り込む: { $value }
 
-journal.cli.importer.tiktok.newchats = 追加するメッセージがあるTikTokチャット ({ $value })
+journal.cli.importer.tiktok.newchats = 追加するメッセージがあるTikTokチャット: { $value }
 
-journal.cli.importer.tiktok.outside = 今日より後のため除外した項目 ({ $value })
+journal.cli.importer.tiktok.outside = 今日より後のため除外した項目: { $value }
 
 journal.cli.importer.tiktok.post = 投稿した動画
 
@@ -2268,13 +2269,13 @@ journal.cli.importer.tiktok.reach = TikTokチャットをどこまでさかの�
 
 journal.cli.importer.tiktok.saved = お気に入り
 
-journal.cli.importer.tiktok.sections = ジャーナルが除外したセクション ({ $value })
+journal.cli.importer.tiktok.sections = ジャーナルが除外したセクション: { $value }
 
 journal.cli.importer.tiktok.several = このZIPには複数のTikTokエクスポートが含まれています。JSONファイルを一度に1つずつ選んでください。
 
-journal.cli.importer.tiktok.unreadable = ジャーナルが読み取れなかった項目 ({ $value })
+journal.cli.importer.tiktok.unreadable = ジャーナルが読み取れなかった項目: { $value }
 
-journal.cli.importer.tiktok.watch = 視聴履歴を取り込む ({ $value })
+journal.cli.importer.tiktok.watch = 視聴履歴を取り込む: { $value }
 
 journal.cli.importer.tiktok.watched = 視聴した動画
 

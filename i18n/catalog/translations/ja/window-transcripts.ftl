@@ -1708,6 +1708,7 @@ journal.window.transcripts.browse.compareerror = これらの日を比較でき�
 journal.window.transcripts.browse.day = 1日全体
 
 journal.window.transcripts.browse.dayerror = この日を読み込めませんでした。
+journal.window.transcripts.browse.dayerror.remedy = もう一度お試しください。続く場合はヘルプを見てください。
 
 journal.window.transcripts.browse.earlier = 前の時間帯
 
@@ -1718,10 +1719,12 @@ journal.window.transcripts.browse.entries.count = { $quantity ->
 }
 
 journal.window.transcripts.browse.entry.absent = このリンクが指す項目はジャーナルにありません。
+journal.window.transcripts.browse.entry.ambiguous = このリンクは、読み取れなかった項目を指している可能性があるため、開きませんでした。
 
 journal.window.transcripts.browse.entry.error = この項目を読み込めませんでした。
 
 journal.window.transcripts.browse.entry.loading = 項目を読み込んでいます…
+journal.window.transcripts.browse.entry.unreadable = このリンクが指す項目を読み取れませんでした。
 
 journal.window.transcripts.browse.filtered = ここにはこのソースの項目がありません
 
@@ -1765,6 +1768,12 @@ journal.window.transcripts.browse.none = 項目なし
 
 journal.window.transcripts.browse.overview = 1日の概要
 
+journal.window.transcripts.browse.partial = { $quantity ->
+       *[other] この日の項目{ $count }件を読み取れなかったため、この日の内容は完全ではありません。ジャーナルが動いているコンピューターで、フォルダの権限またはディスクへのアクセスを確認してから、もう一度お試しください。続く場合はヘルプを見てください。
+    }
+journal.window.transcripts.browse.partial.heading = この日の一部を読み取れませんでした。
+journal.window.transcripts.browse.partial.region = この日の内容が完全ではないという警告
+journal.window.transcripts.browse.partial.resolved = この日の項目をすべて読み込みました。
 journal.window.transcripts.browse.past = 前は{ $time }
 
 journal.window.transcripts.browse.photos = 写真

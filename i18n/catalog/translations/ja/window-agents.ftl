@@ -2612,7 +2612,7 @@ journal.window.backup.response.tool.package.mismatch = ジャーナルのイン�
 
 journal.window.backup.response.tool.restart.update = アップデートを完了するには、ジャーナルを再起動してください。
 
-journal.window.backup.response.tool.screen.ocr.unavailable = このターゲットでは画面の文字認識は利用できません。
+journal.window.backup.response.tool.screen.ocr.unavailable = このコンピューターでは、画面の文字認識は利用できません。
 
 journal.window.backup.response.tool.unsafe.path = ジャーナルのインストールの一部が想定された状態ではありません。再インストールしてください。
 
@@ -2957,7 +2957,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = バックアップツールは理由を示さずに停止しました。
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = エラーで停止しました。
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = バックアップツールがエラーで停止しました。
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = ジャーナルの控えでは、最後の抜き取りチェックにバックアップが通りませんでした。
 
