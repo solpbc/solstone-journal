@@ -41,6 +41,9 @@ pub struct Share {
     pub rkey: String,
     pub tier: String,
     pub mask: Mask,
+    // Advances on each owner save, independently of sync and delivery.
+    #[serde(default)]
+    generation: u64,
     approved: ApprovedWords,
     created_at: String,
     updated_at: String,
@@ -83,6 +86,9 @@ pub struct Share {
 /// What the owner chose in the share sheet.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Selection {
+    /// The share the sheet showed, or "new" for a deliberate first share.
+    #[serde(default)]
+    pub share_version: Option<String>,
     pub tier: String,
     pub mask: Mask,
     /// The description the sheet showed with each photo that goes, by media ref.
@@ -99,6 +105,10 @@ pub struct Selection {
 static NONE: BTreeSet<ActivityRef> = BTreeSet::new();
 
 impl Share {
+    fn version(&self) -> String {
+        format!("{}:{}:{}", self.rkey, self.generation, self.remove)
+    }
+
     fn reviewed(&self) -> Reviewed<'_> {
         Reviewed {
             tier: &self.tier,
@@ -136,6 +146,7 @@ impl Share {
         let revision = hydrated.map_or(self.reviewed_revision, |h| h.experience.revision);
         json!({
             "link_id": self.link_id,
+            "share_version": self.version(),
             "tier": self.tier,
             "mask": self.mask,
             "state": self.state,
@@ -340,6 +351,24 @@ fn stage(
     choice: Selection,
     composing: bool,
 ) -> Result<(usize, bool), Error> {
+    let existing_pos = all
+        .iter()
+        .position(|s| s.link_id == id && s.address == address);
+    // A preview without a recipient has no share to compare. For a save,
+    // the links lock covers this check, the write and delivery together.
+    if !id.is_empty() {
+        let seen = choice.share_version.as_deref().ok_or(Error(
+            428,
+            "journal.window.facets.experiences.error.share.updated.page",
+        ))?;
+        let current = existing_pos.map(|i| all[i].version());
+        if seen != current.as_deref().unwrap_or("new") {
+            return Err(Error(
+                412,
+                "journal.window.facets.experiences.error.share.changed.review",
+            ));
+        }
+    }
     let policy = ShareDetailPolicy::parse_tier(&choice.tier).ok_or(Error(
         400,
         "journal.window.facets.experiences.error.choose.much.experience.share",
@@ -368,9 +397,6 @@ fn stage(
             "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
         ));
     }
-    let existing_pos = all
-        .iter()
-        .position(|s| s.link_id == id && s.address == address);
     let existing_mask = existing_pos.map(|i| &all[i].mask);
     if !mask.validate_with_existing(h, existing_mask) {
         return Err(Error(
@@ -388,6 +414,7 @@ fn stage(
                 rkey: store::new_rkey(now),
                 tier: String::new(),
                 mask: Mask::default(),
+                generation: 0,
                 approved: ApprovedWords::default(),
                 created_at: now.to_string(),
                 updated_at: now.to_string(),
@@ -408,6 +435,7 @@ fn stage(
         }
     };
     let s = &mut all[idx];
+    s.generation += 1;
     s.work_out_unlisted(root, h);
     let current = h.experience.revision;
     let mut looked = true;
@@ -999,8 +1027,18 @@ mod tests {
             .collect()
     }
 
+    fn current(root: &Path, address: &Address, id: &str, mut choice: Selection) -> Selection {
+        let share = list(root)
+            .unwrap()
+            .into_iter()
+            .find(|s| &s.address == address && s.link_id == id);
+        choice.share_version = Some(share.map_or_else(|| "new".into(), |s| s.version()));
+        choice
+    }
+
     fn full(mask: Mask, reviewed_revision: Option<u64>) -> Selection {
         Selection {
+            share_version: Some("new".into()),
             tier: "full".into(),
             mask,
             reviewed_revision,
@@ -1225,7 +1263,7 @@ mod tests {
             root,
             addr.clone(),
             Some(&link_a.id),
-            full(Mask::default(), None),
+            current(root, &addr, &link_a.id, full(Mask::default(), None)),
         )
         .unwrap();
         let (_, sent) = owner_edit_writes
@@ -1308,7 +1346,12 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            full(stale_mask.clone(), Some(rev_after_a2)),
+            current(
+                root,
+                &addr,
+                &link_a.id,
+                full(stale_mask.clone(), Some(rev_after_a2)),
+            ),
             deliver_for(&session),
         )
         .unwrap();
@@ -1388,7 +1431,12 @@ mod tests {
             &link_a.id,
             Selection {
                 headings: headings_now(root, &addr),
-                ..full(final_mask, Some(rev_after_a3))
+                ..current(
+                    root,
+                    &addr,
+                    &link_a.id,
+                    full(final_mask, Some(rev_after_a3)),
+                )
             },
             deliver_for(&session),
         )
@@ -1511,7 +1559,7 @@ mod tests {
         };
         let shown = |text: &str| Selection {
             photo_text: BTreeMap::from([(photo.into(), text.into())]),
-            ..full(Mask::default(), None)
+            ..current(root, &address, &link.id, full(Mask::default(), None))
         };
         let share = |choice: Selection| {
             put_with(
@@ -1578,7 +1626,12 @@ mod tests {
         assert!(server.take_writes().is_empty());
 
         // A page that says nothing of what it showed sends the photo alone.
-        share(full(Mask::default(), None));
+        share(current(
+            root,
+            &address,
+            &link.id,
+            full(Mask::default(), None),
+        ));
         assert_eq!(written().1, Value::Null);
 
         // A share from before descriptions were shown.

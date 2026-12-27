@@ -1,0 +1,16 @@
+{
+  "description": "The version of a shared experience changed. Open the sharing controls again before saving.",
+  "context": "Journal window. The version of a shared experience changed. Open the sharing controls again before saving.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e841057690a88876bfc0b4065279eea4b3ae2721edd97661db3a576fb5cc0659",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

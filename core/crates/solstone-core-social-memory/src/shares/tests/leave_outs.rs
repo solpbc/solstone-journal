@@ -175,6 +175,7 @@ impl Shared {
             ..full(mask, revision)
         };
         let (root, addr) = (self.root(), self.addr.clone());
+        let choice = current(root, &addr, &self.link.id, choice);
         put_with(root, addr, &self.link.id, choice, deliver_for(&session))
     }
 
@@ -2238,6 +2239,7 @@ fn a_moment_that_does_not_go_does_not_tell_when_the_activity_that_waits_was() {
         };
         let (root, session) = (shared.root(), shared.session());
         let deliver = deliver_for(&session);
+        let choice = current(root, &shared.addr, &shared.link.id, choice);
         put_with(root, shared.addr.clone(), &shared.link.id, choice, deliver).unwrap();
         assert_eq!(shared.sent().unwrap()["startedAt"], PHARMACY_AT, "{tier}");
 
@@ -3399,4 +3401,77 @@ fn a_title_stays_in_the_copy_when_no_delete_came_after_they_looked() {
     shared.change_activities(&[&shared.coffee], &[], "2026-11-20T14:04:00Z");
     shared.delete(&shared.coffee, "090000_1800", "2026-11-20T14:05:00Z");
     assert_eq!(shared.sync_again().unwrap().get("title"), None);
+}
+
+#[test]
+fn a_previous_review_cannot_send_a_moment_the_owner_left_out() {
+    let s = Shared::written();
+    let root = s.root();
+    let rev = Some(s.row().revision);
+    let read = || current(root, &s.addr, &s.link.id, full(Mask::default(), rev));
+    let put = |choice| {
+        put_with(
+            root,
+            s.addr.clone(),
+            &s.link.id,
+            choice,
+            deliver_for(&s.session()),
+        )
+    };
+    let preview = |choice| record(root, s.addr.clone(), Some(&s.link.id), choice);
+    let create = read();
+    put(create.clone()).unwrap();
+    assert!(s.sent().unwrap().to_string().contains(PRIVATE));
+    assert_eq!(put(create).unwrap_err().0, 412);
+
+    let old = read();
+    assert!(s.sync().is_none());
+    let mut newer = old.clone();
+    newer.mask.moments.insert(s.id_of(PRIVATE));
+    put(newer).unwrap();
+    let sent = s.sent().unwrap();
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    let file = root.join("social/sent/experience-shares.json");
+    let kept = std::fs::read(&file).unwrap();
+    let mut stale = old;
+    stale.mask.places.insert("Pharmacy".into());
+    assert_eq!(preview(stale.clone()).unwrap_err().0, 412);
+    assert_eq!(put(stale).unwrap_err().0, 412);
+    assert_eq!(std::fs::read(&file).unwrap(), kept);
+    assert!(s.sent().is_none());
+    assert!(s.sync().is_none());
+    let fresh = read();
+    assert!(
+        preview(fresh.clone())
+            .unwrap()
+            .to_string()
+            .contains(PRIVATE)
+    );
+    put(fresh.clone()).unwrap();
+    assert!(s.sent().unwrap().to_string().contains(PRIVATE));
+    let same = read();
+    put(same.clone()).unwrap();
+    assert_eq!(put(same).unwrap_err().0, 412);
+}
+
+#[test]
+fn a_review_ends_with_the_share_even_if_shared_again() {
+    let s = Shared::without_the_clinic();
+    let root = s.root();
+    let id = &s.link.id;
+    let choice = full(Mask::default(), Some(s.row().revision));
+    let stale = current(root, &s.addr, id, choice.clone());
+    let put = |choice| put_with(root, s.addr.clone(), id, choice, deliver_for(&s.session()));
+    let mut rows = list(root).unwrap();
+    rows[0].remove = true;
+    save(root, &rows).unwrap();
+    assert_eq!(put(stale.clone()).unwrap_err().0, 412);
+    assert!(list(root).unwrap()[0].remove);
+    save(root, &[]).unwrap();
+    assert_eq!(put(stale.clone()).unwrap_err().0, 412);
+    assert!(s.sent().is_none());
+    put(choice).unwrap();
+    assert!(s.sent().is_some());
+    assert_eq!(put(stale).unwrap_err().0, 412);
+    assert!(s.sent().is_none());
 }

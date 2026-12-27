@@ -1571,6 +1571,78 @@ const setKept = async (env, group, value, kept) => {
 };
 const copyOf = (env, id, args) => plain(env.win.JournalI18n.render(`journal.window.facets.experiences.${id}`, args));
 
+test('sharing: a changed share stops a linked preview or save until a new review', async () => {
+  const put = `PUT ${shareUrl('l1')}`;
+  const older = { ...SHARED, share_version: 'first' };
+  const newer = { ...SHARED, share_version: 'second', mask: { ...SHARED.mask, media: ['p2'] } };
+  for (const preview of [true, false]) {
+    const env = await pictured({ [SHARES]: { shares: [older] } });
+    await env.click('[data-share-close]');
+    await env.click('[data-share-change]');
+    // The same choice elsewhere must not turn a refusal into success by readback.
+    env.answers[SHARES] = { shares: [newer] };
+    env.answers[preview ? RECORD_FOR : put] = () => answered(412, 'changed');
+    await setKept(env, 'media', 'p2', false);
+    if (preview) {
+      env.q('[data-share-record]').open = true;
+      await env.fire('[data-share-record]', 'toggle');
+    } else {
+      await env.click('[data-share-send]');
+    }
+    assert.strictEqual(env.posts.at(-1).body.share_version, 'first');
+    assert.ok(env.q('[data-share-dialog] [role="alert"]'));
+    assert.ok(!env.q('[data-share-send]') && !env.q('.exp-share-preview'));
+    await env.click('[data-share-cancel]');
+    await env.click('[data-share-change]');
+    assert.ok(!maskBox(env, 'media', 'p2').checked);
+    assert.strictEqual(env.posts.length, 1);
+    env.answers[put] = { share: newer };
+    await env.click('[data-share-send]');
+    assert.strictEqual(sentShare(env).share_version, 'second');
+    assert.strictEqual(env.posts.length, 2);
+  }
+});
+
+test('sharing: an edit cannot create a share after removal or a failed read', async () => {
+  for (const answer of [{ shares: [] }, () => answered(503, 'offline')]) {
+    const env = await pictured({ [SHARES]: { shares: [SHARED] } });
+    await env.click('[data-share-close]');
+    env.answers[SHARES] = answer;
+    await env.click('[data-share-change]');
+    await env.clock.advance(20000);
+    assert.ok(env.q('[data-share-dialog] [role="alert"]'));
+    assert.ok(!env.q('[data-share-send]'));
+    await env.click('[data-share-cancel]');
+    assert.strictEqual(env.posts.length, 0);
+  }
+});
+
+test('sharing: the version read on return cannot take the place of the one reviewed', async () => {
+  const env = await pictured({ [SHARES]: { shares: [{ ...SHARED, share_version: 'before' }] } });
+  await env.click('[data-share-close]');
+  await env.click('[data-share-change]');
+  env.answers[SHARES] = { shares: [{ ...SHARED, share_version: 'after' }] };
+  await env.returned();
+  assert.ok(env.q('[data-share-dialog] [role="alert"]'));
+  assert.ok(!env.q('[data-share-send]') && !env.q('.exp-share-preview'));
+  assert.strictEqual(env.posts.length, 0);
+});
+
+test('sharing: more choices during a save follow the version the journal just returned', async () => {
+  const env = await pictured();
+  const put = `PUT ${shareUrl('l1')}`;
+  const saved = { share: { ...SHARED, share_version: 'just-made' } };
+  const reply = env.hold(put);
+  await env.click('[data-share-send]');
+  assert.strictEqual(sentShare(env).share_version, 'new');
+  await setKept(env, 'media', 'p2', false);
+  await reply(saved);
+  env.answers[put] = saved;
+  await env.click('[data-share-send]');
+  assert.strictEqual(sentShare(env).share_version, 'just-made');
+  assert.deepStrictEqual(sentShare(env).mask.media, ['p2']);
+});
+
 test('sharing, photos: each description is shown where the photo is chosen and where it is previewed', async () => {
   const env = await pictured();
   for (const { media_ref: ref, caption } of PHOTOS.slice(0, 2)) {

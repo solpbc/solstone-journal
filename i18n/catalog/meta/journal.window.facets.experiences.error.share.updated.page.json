@@ -1,0 +1,16 @@
+{
+  "description": "An older open dashboard cannot preview or save a share until the owner reloads.",
+  "context": "Journal window. An older open dashboard cannot preview or save a share until the owner reloads.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "945a49ca75e6683e593a0387e2409d57a8b9e8bc48141f6366256725862c68bd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

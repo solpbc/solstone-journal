@@ -334,7 +334,7 @@
     const r = settle(await ask(sharesPath(exp)), 'shares');
     if (r.data) takeShares(exp, r.data);
     else S.shares.set(key, newer(known, r));
-    return S.shares.get(key);
+    return r.data ? S.shares.get(key) : r;
   }
 
   async function loadReceived() {
@@ -359,6 +359,13 @@
       S.tab === 'received' && S.received && loadReceived(),
     ]);
     if (known() === before) return;
+    const sheet = S.sheet;
+    if (sheet?.link && !sheet.loading && !sheet.sending && !sheet.stopped && S.shares.get(key)?.data && sameExperience(exp)) {
+      const current = sharesFor(exp).find((s) => s.link_id === sheet.link);
+      if ((current ? current.share_version : 'new') !== sheet.version) {
+        stopReview(sheet, t('error.share.changed.review'));
+      }
+    }
     if (S.sheet || S.confirm || S.join) renderOverlay();
     if (S.tab === 'yours') {
       if (app.detail()) app.renderDetail();
@@ -493,6 +500,7 @@
   // item starts left out, so it goes only if the owner checks it.
   function applyShare(sheet, share) {
     sheet.tier = TIERS.includes(share.tier) ? share.tier : sheet.tier;
+    sheet.version = share.share_version;
     sheet.mask = maskFromShare(share, sheet.exp);
     sheet.leftOut = (share.mask && share.mask.activities) || [];
     sheet.pending = share.pending || null;
@@ -563,7 +571,7 @@
   // Choices the owner made that nobody has been sent, or null. What is on its
   // way isn't lost by leaving: what becomes of it is told.
   function sheetUnsaved(sheet = S.sheet) {
-    if (!sheet) return null;
+    if (!sheet || sheet.stopped) return null;
     if (sheet.loading) return sheet.carried?.changed ? sheet.carried.opened : null;
     const now = chosenIn(sheet);
     return now === sheet.opened || (sheet.sending && now === sheet.sent) ? null : now;
@@ -645,6 +653,7 @@
       exp,
       link: linkId || null,
       editing: Boolean(existing),
+      version: 'new',
       tier: 'moments',
       mask: emptyMask(),
       leftOut: [], // the activities its share leaves out, as the share has them
@@ -671,11 +680,15 @@
     // One that is shared is read again, and so is the experience, as it is when the
     // owner comes back from adding someone: what is known here can be from before
     // the journal's last rewrite.
-    const [now] = await Promise.all([(linkId || carried) && app.readDetail(exp), loadStatus(), loadLinks(), loadShares(exp, Boolean(linkId))]);
+    const [now, , , listed] = await Promise.all([(linkId || carried) && app.readDetail(exp), loadStatus(), loadLinks(), loadShares(exp, Boolean(linkId))]);
     // It can have been closed since, and another opened: that one reads its own.
     if (S.sheet !== sheet) return;
     if (now) sheet.exp = now;
-    const share = linkId ? sharesFor(exp).find((s) => s.link_id === linkId) : null;
+    // Never turn an edit into a new share, even when the list still on
+    // screen is from before a failed read.
+    const share = linkId && listed.data?.find((s) => s.link_id === linkId);
+    if (linkId && !listed.data) return stopReview(sheet, t('load.error'));
+    if (linkId && !share && (!returning || existing)) return stopReview(sheet, t('error.share.changed.review'));
     sheet.editing = Boolean(share);
     if (share) applyShare(sheet, share);
     sheet.opened = chosenIn({ ...sheet, link: share ? linkId : null });
@@ -830,17 +843,33 @@
       mask: maskForWire(sheet),
       photo_text: Object.fromEntries(photosThatGo(sheet).map((p) => [p.ref, p.alt])),
       headings: headingsThatGo(sheet),
+      share_version: sheet.version,
       reviewed_revision: Math.min(shown, sheet.revision ?? shown),
     };
   }
 
-  // The record is the journal's to write, so it is asked for what it would
-  // write now. What it said before stays up until it has answered.
+  // Neither a new record nor a save can be based on this review. Only
+  // reopening the sheet reads the new choices into a new review.
+  function stopReview(sheet, reason) {
+    sheet.stopped = reason;
+    sheet.record = null;
+    renderOverlay(true);
+    if (sheet.loading) {
+      app.renderDetail();
+      return;
+    }
+    loadShares(sheet.exp, true).then(() => {
+      if (app && sameExperience(sheet.exp)) app.renderDetail();
+    });
+  }
+
+  // Ask the journal for just the record that goes with this choice.
   async function loadRecord(sheet, asked, choice) {
-    sheet.record = { asked, value: sheet.record && sheet.record.value };
+    sheet.record = { asked };
     const link = sheet.link ? `&link=${encodeURIComponent(sheet.link)}` : '';
     const r = await call('POST', `${sharingPath(sheet.exp, 'record')}${link}`, choice);
     if (S.sheet !== sheet || sheet.record?.asked !== asked) return;
+    if (r.status === 412 || r.status === 428) return stopReview(sheet, failText(r, t('error.share.changed.review')));
     sheet.record = r.ok && r.data && r.data.record ? { asked, value: r.data.record } : { asked, failed: failText(r, t('load.error')) };
     renderOverlay();
   }
@@ -1124,6 +1153,8 @@
     const frame = (body, foot, compact = false) => `<div class="exp-share-scrim" data-share-close></div>`
       + `<div class="exp-share-sheet${compact ? ' exp-share-sheet--compact' : ''}" role="dialog" aria-modal="true" aria-labelledby="exp-share-sheet-h" tabindex="-1" data-share-dialog>`
       + `${head}<div class="exp-share-sheet-body" data-share-scroll>${body}</div>${foot || ''}</div>`;
+    if (sheet.stopped) return frame(`<p class="exp-error" role="alert">${app.esc(sheet.stopped)}</p>`,
+      `<footer class="exp-share-sheet-foot"><button type="button" class="exp-btn" data-share-close data-share-cancel>${te('action.cancel')}</button></footer>`, true);
     if (sheet.loading) return frame(`<p class="exp-share-muted">${te('loading')}</p>`, '', true);
     const status = S.status && S.status.data;
     if (status && status.signed_in === false) {
@@ -1164,7 +1195,7 @@
 
   async function sendShare() {
     const sheet = S.sheet;
-    if (!sheet) return;
+    if (!sheet || sheet.stopped || sheet.loading) return;
     if (!sheet.link) {
       sheet.validation = true;
       renderOverlay();
@@ -1196,11 +1227,12 @@
     const tell = (r) => {
       const here = S.sheet === sheet;
       // Someone else may have been picked in it since.
-      const open = here && sheet.link === link;
+      const open = here && !sheet.stopped && sheet.link === link;
       if (sheet.sending === link) sheet.sending = null;
       if (!r.ok) {
         const said = r.notBuilt ? t('sheet.error.send') : failText(r, t('sheet.error.send'));
         takeShares(exp, r.seen);
+        if (open && (r.status === 412 || r.status === 428)) return stopReview(sheet, said);
         if (open) {
           sheet.error = said;
           sheet.editing = sharesFor(exp).some((s) => s.link_id === link);
@@ -1235,6 +1267,8 @@
         sheet.error = null;
         sheet.editing = true;
         sheet.opened = sent;
+        // Only the direct reply proves which version our save made.
+        if (!r.seen && share?.share_version) sheet.version = share.share_version;
         // What was chosen since is still to be sent.
         if (chosen() === sent) S.sheet = null;
       }
@@ -1247,7 +1281,7 @@
       // A new share is taken back when the journal refuses it. One that was
       // there can keep its new settings, whatever the reason given, unless the
       // journal can't find what it is about.
-      refused: listed && listed.data && !before ? [400, 404, 409] : [404],
+      refused: listed && listed.data && !before ? [400, 404, 409, 412, 428] : [404, 412, 428],
       from: sharesPath(exp),
       pick: ({ shares }) => {
         const share = Array.isArray(shares) && shares.find((one) => one.link_id === link);
@@ -2670,6 +2704,7 @@
         sheet.opened = chosenIn(sheet);
       } else {
         sheet.pending = null;
+        sheet.version = 'new';
         sheet.revision = null;
       }
       renderOverlay();

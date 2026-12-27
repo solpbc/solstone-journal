@@ -34239,3 +34239,7 @@ journal.window.body.metric.menstrual.cycle.summary = menstrual cycle summary
 journal.window.body.metric.menstrual.cycle.day = menstrual cycle day
 
 journal.window.body.metric.nutrition = nutrition
+
+journal.window.facets.experiences.error.share.updated.page = your journal was updated. reload the page and check what you want to share.
+
+journal.window.facets.experiences.error.share.changed.review = this share has changed. open the share sheet again to review it.

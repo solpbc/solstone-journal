@@ -962,6 +962,43 @@ mod tests {
         assert_eq!(share["pending"]["moments"][0]["id"], "m2_1");
         assert_eq!(share["pending"]["moments"][0]["summary"], "Ran an errand.");
 
+        let version = share["share_version"].as_str().unwrap();
+        let stored = root.join("social/sent/experience-shares.json");
+        let before = std::fs::read(&stored).unwrap();
+        for (method, path) in [
+            ("PUT", "shares/link-1?facet=personal"),
+            ("POST", "record?facet=personal&link=link-1"),
+        ] {
+            for (seen, code) in [
+                (None, StatusCode::PRECONDITION_REQUIRED),
+                (Some("new"), StatusCode::PRECONDITION_FAILED),
+            ] {
+                let mut choice = json!({"tier":"full","mask":{}});
+                if let Some(token) = seen {
+                    choice["share_version"] = token.into();
+                }
+                let response = router
+                    .clone()
+                    .oneshot(
+                        Request::builder()
+                            .method(method)
+                            .uri(format!("{API}/experience/20261120/{}/{path}", exp.id))
+                            .header("x-solstone-actor", "owner")
+                            .header(header::CONTENT_TYPE, "application/json")
+                            .body(Body::from(choice.to_string()))
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap();
+                assert_eq!(response.status(), code);
+                let body = axum::body::to_bytes(response.into_body(), 8192)
+                    .await
+                    .unwrap();
+                let error: Value = serde_json::from_slice(&body).unwrap();
+                assert!(!error["error"].as_str().unwrap().is_empty());
+                assert_eq!(std::fs::read(&stored).unwrap(), before);
+            }
+        }
         // A future reviewed_revision beyond the current experience revision is rejected with 409.
         let future_put = router
             .clone()
@@ -975,7 +1012,7 @@ mod tests {
                     .header("x-solstone-actor", "owner")
                     .header(header::CONTENT_TYPE, "application/json")
                     .body(Body::from(
-                        r#"{"tier":"full","mask":{},"reviewed_revision":999}"#,
+                        json!({"tier":"full","mask":{},"reviewed_revision":999,"share_version":version}).to_string(),
                     ))
                     .expect("request"),
             )
