@@ -568,10 +568,7 @@ pub fn turn_on_at_in(
         state.consecutive_failures = 0;
         write_state(data_dir, &state)
             .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))?;
-        if read_choice(data_dir) != Choice::On {
-            save_enabled_choice(locale, data_dir)?;
-        }
-        Ok(())
+        save_enabled_choice(locale, data_dir)
     })
 }
 
@@ -641,6 +638,11 @@ fn enable_service(
 }
 
 fn save_enabled_choice(locale: &str, data_dir: &Path) -> Result<(), SwitchRefusal> {
+    // A resume has already committed the cleared pause. Don't report a
+    // failed activation because a second, redundant write failed.
+    if read_choice(data_dir) == Choice::On {
+        return Ok(());
+    }
     write_choice(data_dir, Choice::On).map_err(|_| {
         SwitchRefusal::new(
             "write-failed",
@@ -2396,6 +2398,14 @@ mod run_tests {
         enable(Restore).unwrap();
         assert!(updater.status().unwrap().paused);
         assert_eq!(read_state(&f.data), state);
+        let choice_blocker = f
+            .data
+            .join(format!(".{CHOICE_FILENAME}.{}", std::process::id()));
+        fs::create_dir(&choice_blocker).unwrap();
+        enable(Manual).unwrap();
+        assert!(!updater.status().unwrap().paused);
+        fs::remove_dir(choice_blocker).unwrap();
+        write_state(&f.data, &state).unwrap();
         turn_off(&f.data, &f.home, &ctl).unwrap();
         assert!(enable(Fresh).is_err());
         assert!(enable(Restore).is_err());
