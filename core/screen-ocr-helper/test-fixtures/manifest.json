@@ -1,0 +1,96 @@
+{
+  "mixed_ko_zh_ja_en.png": [
+    {
+      "tag": "ko_pure",
+      "lang": "ko",
+      "text": "주간 회의록 확인 및 백업 상태 점검"
+    },
+    {
+      "tag": "ko_pure",
+      "lang": "ko",
+      "text": "로컬 저장소 동기화가 정상 완료되었습니다"
+    },
+    {
+      "tag": "ko_mixed_ascii",
+      "lang": "ko",
+      "text": "2026-12-26 회의록 Build_42.zip"
+    },
+    {
+      "tag": "ko_mixed_ascii",
+      "lang": "ko",
+      "text": "API 설정 업데이트 v2.4 완료"
+    },
+    {
+      "tag": "ko_short_ui",
+      "lang": "ko",
+      "text": "저장 완료"
+    },
+    {
+      "tag": "zh_line",
+      "lang": "zh",
+      "text": "今天下午三点在会议室讨论版本计划"
+    },
+    {
+      "tag": "zh_line",
+      "lang": "zh",
+      "text": "本地文件夹校验已完成且数据无误"
+    },
+    {
+      "tag": "ja_line",
+      "lang": "ja",
+      "text": "東京駅で新幹線に乗りました"
+    },
+    {
+      "tag": "ja_line",
+      "lang": "ja",
+      "text": "新しい機能の設計書を確認してください"
+    },
+    {
+      "tag": "en_code",
+      "lang": "en",
+      "text": "https://example.test/sync/v2?region=ap-northeast-2"
+    },
+    {
+      "tag": "en_code",
+      "lang": "en",
+      "text": "cargo test -p solstone-screen-ocr-helper --locked"
+    }
+  ],
+  "ctrl_zh_ja_en_only.png": [
+    {
+      "tag": "zh_line",
+      "lang": "zh",
+      "text": "今天下午三点在会议室讨论版本计划"
+    },
+    {
+      "tag": "zh_line",
+      "lang": "zh",
+      "text": "本地文件夹校验已完成且数据无误"
+    },
+    {
+      "tag": "zh_line",
+      "lang": "zh",
+      "text": "请检查系统更新与备份记录状态"
+    },
+    {
+      "tag": "ja_line",
+      "lang": "ja",
+      "text": "東京駅で新幹線に乗りました"
+    },
+    {
+      "tag": "ja_line",
+      "lang": "ja",
+      "text": "新しい機能の設計書を確認してください"
+    },
+    {
+      "tag": "en_code",
+      "lang": "en",
+      "text": "https://example.test/sync/v2?region=ap-northeast-2"
+    },
+    {
+      "tag": "en_code",
+      "lang": "en",
+      "text": "All checksums verified against release manifest"
+    }
+  ]
+}

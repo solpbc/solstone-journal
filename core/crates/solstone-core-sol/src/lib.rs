@@ -699,7 +699,9 @@ fn run_automatic_mode(
         }
         CommandMode::AutomaticStatus => {
             let status = automatic::status(positive, data_dir);
-            let human = automatic_status_line(locale, &status);
+            let human = positive
+                .and_then(|pos| automatic::mixed_tree_message_in(locale, pos))
+                .unwrap_or_else(|| automatic_status_line(locale, &status));
             render(json!(status), human, 0)
         }
         _ => {
@@ -2732,19 +2734,18 @@ mod tests {
     }
 
     #[cfg(unix)]
-    #[test]
-    fn update_public_dispatch_reports_available_check_without_side_effects() {
-        let temp = tempfile::tempdir().unwrap();
-        let prefix = temp.path().join("local");
+    fn update_tree(root: &Path, role: &str) -> (PathBuf, PathBuf, PathBuf) {
+        let prefix = root.join("local");
         let digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         let entry = format!("2.0.48-{}", &digest[..12]);
         let dir = prefix.join("versions").join(&entry);
         fs::create_dir_all(dir.join("bin")).unwrap();
         fs::write(dir.join("bin/solstone"), b"#!/bin/sh\n").unwrap();
         fs::write(dir.join(".archive-sha256"), digest).unwrap();
+        let policy = if role == "cli" { "none" } else { "start" };
         fs::write(
             prefix.join("install-receipt"),
-            "role=journal\nservice_policy=start\nsignature_verification=verified\njournal_state=present\n",
+            format!("role={role}\nservice_policy={policy}\nsignature_verification=verified\n"),
         )
         .unwrap();
         fs::write(
@@ -2755,17 +2756,89 @@ mod tests {
         let current = prefix.join("current");
         std::os::unix::fs::symlink(format!("versions/{entry}"), &current).unwrap();
 
-        let data = temp.path().join("data");
+        let data = root.join("data");
         fs::create_dir_all(&data).unwrap();
         let ini = format!(
-            "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
+            "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:{role}]\nrole={role}\nroute=tree\nstatus=installed\nno_start=0\n",
             prefix.display()
         );
-        let receipt_path = data.join("install.conf");
-        fs::write(&receipt_path, &ini).unwrap();
-        let etc = temp.path().join("etc");
+        fs::write(data.join("install.conf"), ini).unwrap();
+        let etc = root.join("etc");
 
         let exe = prefix.join("current/bin/solstone");
+        (exe, data, etc)
+    }
+
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[test]
+    fn automatic_commands_distinguish_a_saved_choice_from_a_mixed_install() {
+        use solstone_core_update::automatic::{CHOICE_FILENAME, STATE_FILENAME};
+        for role in ["journal", "cli"] {
+            let temp = tempfile::tempdir().unwrap();
+            let (exe, data, etc) = update_tree(temp.path(), role);
+            fs::create_dir_all(etc.join("solstone")).unwrap();
+            fs::write(etc.join("solstone/install.conf"),
+                "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nlane=release\nplatform_version=2.0.48-r1\n\n[component:desktop]\nrole=desktop\nroute=deb\nphase=complete\nstatus=installed\npackage_name=solstone-linux\npackage_version=2.0.48-1\nservice_policy=skip-service\n").unwrap();
+            let run = |args: &[&str]| {
+                run_with_update_seams(
+                    &args.iter().map(OsString::from).collect::<Vec<_>>(),
+                    true,
+                    &exe,
+                    Some(&data),
+                    &etc,
+                    &MockUpdateCatalogue,
+                    &MockUpdateFetch {
+                        script_path: temp.path().join("install.sh"),
+                        fetch_called: std::sync::Mutex::new(false),
+                    },
+                    &MockUpdateRunner {
+                        responses: std::sync::Mutex::new(vec![]),
+                        recorded_args: std::sync::Mutex::new(vec![]),
+                    },
+                    &MockUpdatePackageProbe(false),
+                )
+            };
+            let choice = data.join(CHOICE_FILENAME);
+            let refused = run(&["--automatic", "on", "--json"]);
+            assert_eq!(refused.exit, 1);
+            let body: serde_json::Value = serde_json::from_str(&refused.stdout).unwrap();
+            assert_eq!(body["code"], "not-eligible");
+            assert_eq!(
+                body["message"],
+                solstone_core_cli_copy::render_for(
+                    "en-US",
+                    "journal.cli.sol.update.automatic.mixed",
+                    &[]
+                )
+            );
+            assert!(!choice.exists());
+            fs::write(&choice, "on\n").unwrap();
+            let guidance = run(&["--automatic", "on"]);
+            assert_eq!(guidance.exit, 1);
+            assert_eq!(run(&["--automatic", "status"]).stdout, guidance.stdout);
+            fs::write(
+                data.join(STATE_FILENAME),
+                r#"{"last_check_unix":123,"last_result":"not-eligible"}"#,
+            )
+            .unwrap();
+            let after = run(&["--automatic", "status"]);
+            assert_eq!(after.exit, 0);
+            assert_eq!(after.stdout, guidance.stdout);
+            let status = run(&["--automatic", "status", "--json"]);
+            let body: serde_json::Value = serde_json::from_str(&status.stdout).unwrap();
+            assert_eq!(body["choice"], "on");
+            assert_eq!(body["eligible"], false);
+            assert_eq!(body["last_result"], "not-eligible");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn update_public_dispatch_reports_available_check_without_side_effects() {
+        let temp = tempfile::tempdir().unwrap();
+        let (exe, data, etc) = update_tree(temp.path(), "journal");
+        let receipt_path = data.join("install.conf");
+        let ini = fs::read_to_string(&receipt_path).unwrap();
         let probe = MockUpdatePackageProbe(false);
 
         let catalogue = MockUpdateCatalogue;
@@ -2807,37 +2880,7 @@ mod tests {
     #[test]
     fn update_public_dispatch_handles_package_consent_rejection() {
         let temp = tempfile::tempdir().unwrap();
-        let prefix = temp.path().join("local");
-        let digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-        let entry = format!("2.0.48-{}", &digest[..12]);
-        let dir = prefix.join("versions").join(&entry);
-        fs::create_dir_all(dir.join("bin")).unwrap();
-        fs::write(dir.join("bin/solstone"), b"#!/bin/sh\n").unwrap();
-        fs::write(dir.join(".archive-sha256"), digest).unwrap();
-        fs::write(
-            prefix.join("install-receipt"),
-            "role=journal\nservice_policy=start\nsignature_verification=verified\njournal_state=present\n",
-        )
-        .unwrap();
-        fs::write(
-            dir.join(".release"),
-            "product=solstone-journal\nversion=2.0.48\nupgrade_epoch=epoch-1\nretention_window=3\nstate_reader_min=1.0.0\nstate_reader_max=2.0.48\n",
-        )
-        .unwrap();
-        let current = prefix.join("current");
-        std::os::unix::fs::symlink(format!("versions/{entry}"), &current).unwrap();
-
-        let data = temp.path().join("data");
-        fs::create_dir_all(&data).unwrap();
-        let ini = format!(
-            "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
-            prefix.display()
-        );
-        let receipt_path = data.join("install.conf");
-        fs::write(&receipt_path, &ini).unwrap();
-        let etc = temp.path().join("etc");
-
-        let exe = prefix.join("current/bin/solstone");
+        let (exe, data, etc) = update_tree(temp.path(), "journal");
         let probe = MockUpdatePackageProbe(false);
 
         let catalogue = MockUpdateCatalogue;

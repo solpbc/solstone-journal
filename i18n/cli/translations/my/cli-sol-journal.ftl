@@ -3119,6 +3119,8 @@ journal.cli.sol.update.automatic.ineligible.generic = ဤထည့်သွင�
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } သည် linux ပေါ်တွင် အလုပ်လုပ်သည်။
 
+journal.cli.sol.update.automatic.mixed = { $brand } ရဲ့ တစ်စိတ်တစ်ပိုင်းကိုသာ စနစ်ပက်ကေ့ချ်အဖြစ် ထည့်သွင်းထားရင် အလိုအလျောက် အပ်ဒိတ်လုပ်လို့ မရပါ။ အပ်ဒိတ်လုပ်ဖို့ { $update_command } ကို သုံးပါ။
+
 journal.cli.sol.update.automatic.off = အလိုအလျောက် အပ်ဒိတ်များ ပိတ်ထားသည်။ အပ်ဒိတ်လုပ်ရန် { $update_command } ကို သုံးပါ။
 
 journal.cli.sol.update.automatic.on = အလိုအလျောက် အပ်ဒိတ်များ ဖွင့်ထားသည်။ ဂျာနယ်က သူ့အလိုလို ပြန်မစပါ။ နောက်တစ်ကြိမ် စတင်သည့်အခါ ဗားရှင်းအသစ်ကို သုံးမည်။

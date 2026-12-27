@@ -3539,6 +3539,8 @@ asyncCase('a version the owner can act on shows outside the closed technical det
     return element;
   };
   const section = add('version-section', pane);
+  const box = add('automatic-update-text', section);
+  Object.defineProperty(box, 'childNodes', { get: () => box.children });
   const door = document.createElement('div');
   pane.appendChild(door);
   add('notice-history-link', door);
@@ -3574,13 +3576,33 @@ asyncCase('a version the owner can act on shows outside the closed technical det
     ['an update', { current: '2.0.0', availability: 'available', latest: '2.1.0' }],
     ['a security flag', settled, { flags: [{ subject: 'journal' }] }],
     ['the question about automatic updates', { ...settled, automatic: { eligible: true, choice: 'unasked' } }],
-    ['paused automatic updates', { ...settled, automatic: { choice: 'on', paused: true } }],
   ]) {
     await reads(version, security);
     outside(label);
     await reads(settled);
     inside(`after ${label}`);
   }
+  const mixed = { ...settled, automatic: { eligible: false, choice: 'on', paused: true } };
+  await reads({ ...settled, automatic: { ...mixed.automatic, eligible: true } });
+  outside('paused automatic updates');
+  assert.strictEqual(box.querySelectorAll('button').length, 1);
+  await reads(mixed);
+  inside('the install can no longer update itself');
+  assert.strictEqual(box.querySelectorAll('button').length, 0);
+  await reads({ ...mixed, availability: 'available', latest: '2.1.0' });
+  outside('manual update available');
+  assert.strictEqual(box.querySelectorAll('button').length, 0);
+  await reads(mixed, { state: 'unconfirmed' });
+  outside('security still needs attention');
+  assert.strictEqual(box.querySelectorAll('button').length, 0);
+  const text = add('version-text', section);
+  await reads(settled);
+  const current = text.textContent;
+  assert.ok(current);
+  await reads({ ...settled, automatic: { eligible: true, choice: 'on' } });
+  assert.notStrictEqual(text.textContent, current);
+  await reads({ ...settled, automatic: { eligible: false, choice: 'on' } });
+  assert.strictEqual(text.textContent, current);
   await reads({ current: '2.0.0', availability: 'unknown' });
   inside('nothing to act on');
   await reads({ current: '2.0.0', availability: 'unknown' }, { state: 'unconfirmed' });

@@ -293,6 +293,31 @@ pub struct JournalOcrResolver {
     journal_root: PathBuf,
 }
 
+pub(crate) fn apply_resolved_pack(
+    helper: ResolvedHelper,
+    pack: solstone_core_system::ocr_packs::ResolvedRegionalOcrPack,
+) -> ResolvedHelper {
+    match pack.routing_mode {
+        solstone_core_system::ocr_packs::RegionalOcrRoutingMode::WholeScreen => helper
+            .with_regional_pack(
+                pack.pack_id,
+                pack.generation_dir,
+                pack.recognizer_sha256,
+                pack.dictionary_sha256,
+                pack.lease,
+            ),
+        solstone_core_system::ocr_packs::RegionalOcrRoutingMode::LineScript => helper
+            .with_routed_pack(
+                pack.pack_id,
+                pack.generation_dir,
+                pack.recognizer_sha256,
+                pack.dictionary_sha256,
+                pack.route_scripts,
+                pack.lease,
+            ),
+    }
+}
+
 impl JournalOcrResolver {
     pub fn for_journal(journal_root: impl Into<PathBuf>) -> Self {
         Self {
@@ -306,13 +331,7 @@ impl JournalOcrResolver {
         ) else {
             return helper;
         };
-        helper.with_regional_pack(
-            pack.pack_id,
-            pack.generation_dir,
-            pack.recognizer_sha256,
-            pack.dictionary_sha256,
-            pack.lease,
-        )
+        apply_resolved_pack(helper, pack)
     }
 }
 
@@ -1464,6 +1483,70 @@ mod tests {
             serde_json::to_value(&parsed_routed).unwrap(),
             serde_json::from_str::<Value>(routed_json).unwrap()
         );
+    }
+
+    #[test]
+    fn apply_resolved_pack_dispatches_whole_screen_and_line_script_distinctly() {
+        use solstone_core_system::ocr_packs::{RegionalOcrRoutingMode, ResolvedRegionalOcrPack};
+
+        let bundled = sample_helper();
+        let whole = apply_resolved_pack(
+            bundled.clone(),
+            ResolvedRegionalOcrPack {
+                pack_id: "te".into(),
+                generation_dir: abs("cache/g-te"),
+                recognizer_sha256: "a".repeat(64),
+                dictionary_sha256: "b".repeat(64),
+                routing_mode: RegionalOcrRoutingMode::WholeScreen,
+                route_scripts: Vec::new(),
+                lease: Arc::new(()),
+            },
+        );
+        assert!(whole.regional_pack.is_some());
+        assert!(whole.routed_packs.is_empty());
+        assert_eq!(whole.expected_ready.recognizer_sha256, "a".repeat(64));
+        let whole_args = helper_command_args(&whole).unwrap();
+        assert!(whole_args.iter().any(|arg| arg == "--pack-id"));
+        assert!(!whole_args.iter().any(|arg| arg == "--routed-pack-id"));
+
+        let routed = apply_resolved_pack(
+            bundled.clone(),
+            ResolvedRegionalOcrPack {
+                pack_id: "korean".into(),
+                generation_dir: abs("cache/g-ko"),
+                recognizer_sha256: "c".repeat(64),
+                dictionary_sha256: "d".repeat(64),
+                routing_mode: RegionalOcrRoutingMode::LineScript,
+                route_scripts: vec!["ko_hangul".into()],
+                lease: Arc::new(()),
+            },
+        );
+        assert!(routed.regional_pack.is_none());
+        assert_eq!(routed.routed_packs.len(), 1);
+        assert_eq!(routed.routed_packs[0].pack_id, "korean");
+        assert_eq!(
+            routed.expected_ready.recognizer_sha256,
+            bundled.expected_ready.recognizer_sha256
+        );
+        assert_eq!(
+            routed.expected_ready.dictionary_sha256,
+            bundled.expected_ready.dictionary_sha256
+        );
+        assert_ne!(
+            routed.expected_ready.cache_id(),
+            bundled.expected_ready.cache_id()
+        );
+        assert_ne!(
+            routed.expected_ready.cache_id(),
+            whole.expected_ready.cache_id()
+        );
+        let routed_args = helper_command_args(&routed).unwrap();
+        assert!(routed_args.iter().any(|arg| arg == "--routed-pack-id"));
+        assert!(!routed_args.iter().any(|arg| arg == "--pack-id"));
+
+        let restored = routed.without_pack_overrides();
+        assert_eq!(restored.expected_ready, bundled.expected_ready);
+        assert!(restored.routed_packs.is_empty());
     }
 }
 

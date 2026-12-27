@@ -212,6 +212,14 @@ pub struct PacksManifest {
     pub packs: Vec<PackEntry>,
 }
 
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PackRoutingMode {
+    #[default]
+    WholeScreen,
+    LineScript,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackEntry {
@@ -219,6 +227,10 @@ pub struct PackEntry {
     pub unit: String,
     pub revision: String,
     pub enabled: bool,
+    #[serde(default)]
+    pub routing_mode: PackRoutingMode,
+    #[serde(default)]
+    pub route_scripts: Vec<String>,
     pub language_tags: Vec<String>,
     #[serde(default)]
     pub excluded_language_tags: Vec<String>,
@@ -1782,6 +1794,23 @@ mod tests {
         })
         .expect_err("tampered Apache-2.0.txt must fail");
         assert!(license_err.contains("Apache-2.0.txt"), "{license_err}");
+
+        let raw_packs = fs::read_to_string(repo.join(PACKS_MANIFEST)).unwrap();
+        let parsed_packs = PacksManifest::load(raw_packs.as_bytes()).unwrap();
+        let ko = parsed_packs
+            .packs
+            .iter()
+            .find(|p| p.pack_id == "korean")
+            .expect("korean pack declared");
+        assert_eq!(ko.routing_mode, PackRoutingMode::LineScript);
+        assert_eq!(ko.route_scripts, vec!["ko_hangul".to_owned()]);
+        let bad_mode =
+            raw_packs.replace("routing_mode = \"line_script\"", "routing_mode = \"line\"");
+        assert_ne!(bad_mode, raw_packs);
+        assert!(
+            PacksManifest::load(bad_mode.as_bytes()).is_err(),
+            "unknown routing_mode token must fail deserialization"
+        );
     }
 
     #[test]

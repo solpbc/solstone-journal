@@ -277,6 +277,8 @@ journal.cli.sol.update.automatic.ineligible.generic = ఇలా ఇన్‌స�
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } linux లో పని చేస్తుంది.
 
+journal.cli.sol.update.automatic.mixed = { $brand }లో కొంత భాగాన్ని మాత్రమే సిస్టమ్ ప్యాకేజీగా ఇన్‌స్టాల్ చేస్తే ఆటోమేటిక్ అప్‌డేట్‌లు అందుబాటులో ఉండవు. అప్‌డేట్ చేయడానికి { $update_command } ను రన్ చేయండి.
+
 journal.cli.sol.update.automatic.off = స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి. అప్‌డేట్ చేయడానికి { $update_command } ను రన్ చేయండి.
 
 journal.cli.sol.update.automatic.on = స్వయంచాలక అప్‌డేట్‌లు ఆన్‌లో ఉన్నాయి. మీ జర్నల్ ఎప్పుడూ తనంతట తాను రీస్టార్ట్ అవ్వదు; కొత్త వెర్షన్ తర్వాతి రీస్టార్ట్‌లో స్టార్ట్ అవుతుంది.

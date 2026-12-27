@@ -3235,6 +3235,8 @@ journal.cli.sol.update.automatic.ineligible.generic = このインストール�
 
 journal.cli.sol.update.automatic.linux = { $automatic_command }はlinuxで動作します。
 
+journal.cli.sol.update.automatic.mixed = { $brand }の一部だけをシステムパッケージとしてインストールした場合、自動更新は利用できません。更新するには { $update_command } を実行してください。
+
 journal.cli.sol.update.automatic.off = 自動アップデートはオフです。アップデートするには{ $update_command }を実行してください。
 
 journal.cli.sol.update.automatic.on = 自動アップデートはオンです。ジャーナルが自動で再起動することはありません。新しいバージョンは、次に再起動したときに起動します。

@@ -12772,6 +12772,8 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c69676
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6c696e7578 = { "solstone update --automatic" } funziona su linux.
 
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6d69786564 = se hai installato solo una parte di { "solstone" } come pacchetto di sistema, gli aggiornamenti automatici non sono disponibili. per aggiornare, esegui { "solstone update" }.
+
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = gli aggiornamenti automatici sono disattivati. per aggiornare, esegui { "solstone update" }.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6e = gli aggiornamenti automatici sono attivi. il tuo diario non si riavvia mai da solo; la nuova versione si avvia al prossimo riavvio.

@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 use std::io;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_artifact_download::generation::{Generation, Member};
 use solstone_core_journal_config::configured_language_from_config;
@@ -15,6 +15,34 @@ use thiserror::Error;
 
 /// Canonical declarative OCR pack manifest shared with `solstone-screen-ocr-helper`.
 pub const PACKS_TOML: &str = include_str!("../../../screen-ocr-helper/packs.toml");
+const HELPER_RECIPE_TOML: &str = include_str!("../../../screen-ocr-helper/recipe.toml");
+
+#[derive(Deserialize)]
+struct RecipeScriptClassifier {
+    models: RecipeModels,
+}
+
+#[derive(Deserialize)]
+struct RecipeModels {
+    script_classifier: RecipeScriptClassifierModel,
+}
+
+#[derive(Deserialize)]
+struct RecipeScriptClassifierModel {
+    classes: Vec<String>,
+}
+
+/// Canonical ordered script-class vocabulary declared in `core/screen-ocr-helper/recipe.toml`.
+pub fn known_script_classes() -> Result<Vec<String>, CatalogError> {
+    let parsed: RecipeScriptClassifier = toml_edit::de::from_str(HELPER_RECIPE_TOML)
+        .map_err(|err| CatalogError::Invalid(format!("parse helper recipe.toml classes: {err}")))?;
+    if parsed.models.script_classifier.classes.is_empty() {
+        return Err(CatalogError::Invalid(
+            "helper recipe.toml declares empty script_classifier.classes".into(),
+        ));
+    }
+    Ok(parsed.models.script_classifier.classes)
+}
 
 const APACHE_2_0_BYTES: &[u8] = include_bytes!("../../../distribution/ocr-packs/Apache-2.0.txt");
 const DEVANAGARI_R1_NOTICE: &[u8] =
@@ -86,12 +114,22 @@ pub struct OcrPackMember {
     pub origin_key: String,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OcrPackRoutingMode {
+    #[default]
+    WholeScreen,
+    LineScript,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OcrPackDescriptor {
     pub pack_id: String,
     pub unit: String,
     pub revision: String,
     pub enabled: bool,
+    pub routing_mode: OcrPackRoutingMode,
+    pub route_scripts: Vec<String>,
     pub language_tags: Vec<String>,
     pub excluded_language_tags: Vec<String>,
     pub upstream_repo: String,
@@ -201,6 +239,10 @@ struct RawPack {
     unit: String,
     revision: String,
     enabled: bool,
+    #[serde(default)]
+    routing_mode: OcrPackRoutingMode,
+    #[serde(default)]
+    route_scripts: Vec<String>,
     language_tags: Vec<String>,
     #[serde(default)]
     excluded_language_tags: Vec<String>,
@@ -256,6 +298,9 @@ impl OcrPackCatalog {
                 "packs.toml must declare at least one pack".into(),
             ));
         }
+
+        let valid_scripts = known_script_classes()?;
+        let valid_script_set: BTreeSet<&str> = valid_scripts.iter().map(String::as_str).collect();
 
         let mut packs = Vec::with_capacity(parsed.packs.len());
         let mut pack_ids = BTreeSet::new();
@@ -327,6 +372,42 @@ impl OcrPackCatalog {
                     "pack {:?} must declare at least one language tag",
                     raw_pack.pack_id
                 )));
+            }
+            match raw_pack.routing_mode {
+                OcrPackRoutingMode::WholeScreen => {
+                    if !raw_pack.route_scripts.is_empty() {
+                        return Err(CatalogError::Invalid(format!(
+                            "whole_screen pack {:?} must not declare route_scripts",
+                            raw_pack.pack_id
+                        )));
+                    }
+                }
+                OcrPackRoutingMode::LineScript => {
+                    if raw_pack.route_scripts.is_empty() {
+                        return Err(CatalogError::Invalid(format!(
+                            "line_script pack {:?} must declare at least one route_script",
+                            raw_pack.pack_id
+                        )));
+                    }
+                    if !raw_pack
+                        .route_scripts
+                        .windows(2)
+                        .all(|pair| pair[0] < pair[1])
+                    {
+                        return Err(CatalogError::Invalid(format!(
+                            "line_script pack {:?} route_scripts must be strictly sorted and unique",
+                            raw_pack.pack_id
+                        )));
+                    }
+                    for script in &raw_pack.route_scripts {
+                        if !valid_script_set.contains(script.as_str()) {
+                            return Err(CatalogError::Invalid(format!(
+                                "line_script pack {:?} declares unknown route_script {:?}",
+                                raw_pack.pack_id, script
+                            )));
+                        }
+                    }
+                }
             }
             for tag in raw_pack
                 .language_tags
@@ -437,6 +518,8 @@ impl OcrPackCatalog {
                 unit: raw_pack.unit,
                 revision: raw_pack.revision,
                 enabled: raw_pack.enabled,
+                routing_mode: raw_pack.routing_mode,
+                route_scripts: raw_pack.route_scripts,
                 language_tags: raw_pack.language_tags,
                 excluded_language_tags: raw_pack.excluded_language_tags,
                 upstream_repo: raw_pack.upstream_repo,

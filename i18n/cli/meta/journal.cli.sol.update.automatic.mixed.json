@@ -1,0 +1,28 @@
+{
+  "description": "Manual updates for mixed Linux installations.",
+  "context": "Shown when checking or enabling automatic updates with a tree journal or CLI and a packaged component. The command updates both.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b32e208903d1be55bb12812e845d355f904212e3d020a63a032853af55e1331",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "brand",
+      "kind": "mark-word",
+      "value": "solstone"
+    },
+    {
+      "name": "update_command",
+      "kind": "command",
+      "value": "solstone update"
+    }
+  ]
+}

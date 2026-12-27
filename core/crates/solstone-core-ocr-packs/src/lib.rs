@@ -21,7 +21,8 @@ mod tests;
 
 pub use catalog::{
     CatalogError, OcrPackCatalog, OcrPackDescriptor, OcrPackMember, OcrPackMemberKind,
-    OcrPackResolution, PACKS_TOML, embedded_apache_license_bytes, embedded_notice_bytes,
+    OcrPackResolution, OcrPackRoutingMode, PACKS_TOML, embedded_apache_license_bytes,
+    embedded_notice_bytes, known_script_classes,
 };
 pub use manager::{
     DEFAULT_OCR_HEADROOM_BYTES, DiskSpaceProvider, FetchAuthority, FetchTransport,

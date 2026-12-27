@@ -12207,6 +12207,8 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c69676
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6c696e7578 = { "solstone update --automatic" } works on linux.
 
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6d69786564 = automatic updates aren't available when only part of { "solstone" } was installed as a system package. to update, run { "solstone update" }.
+
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = automatic updates are off. to update, run { "solstone update" }.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6e = automatic updates are on. your journal never restarts on its own; a new version starts the next time it does.

@@ -3696,6 +3696,8 @@ journal.cli.sol.update.automatic.ineligible.generic = यह इंस्टॉ�
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } Linux पर काम करता है।
 
+journal.cli.sol.update.automatic.mixed = अगर { $brand } का सिर्फ़ एक हिस्सा सिस्टम पैकेज के रूप में इंस्टॉल हुआ है, तो अपने-आप अपडेट नहीं हो सकते। अपडेट करने के लिए { $update_command } चलाएँ।
+
 journal.cli.sol.update.automatic.off = अपने-आप अपडेट बंद हैं। अपडेट करने के लिए { $update_command } चलाएँ।
 
 journal.cli.sol.update.automatic.on = अपने-आप अपडेट चालू हैं। आपका जर्नल कभी अपने-आप फिर शुरू नहीं होता। अगली बार शुरू होने पर नया वर्शन चलेगा।

@@ -3500,6 +3500,8 @@ journal.cli.sol.update.automatic.ineligible.generic = esta instalação não pod
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } funciona no linux.
 
+journal.cli.sol.update.automatic.mixed = se você instalou apenas parte do { $brand } como pacote do sistema, as atualizações automáticas não estão disponíveis. para atualizar, execute { $update_command }.
+
 journal.cli.sol.update.automatic.off = as atualizações automáticas estão desativadas. para atualizar, execute { $update_command }.
 
 journal.cli.sol.update.automatic.on = as atualizações automáticas estão ativadas. o seu diário nunca reinicia por conta própria; uma nova versão começa a rodar na próxima vez que ele reiniciar.
