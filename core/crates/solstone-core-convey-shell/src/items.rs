@@ -5562,30 +5562,34 @@ fn read_item_detail(
             if row.kind == "screenshots" {
                 description = screenshot_description(&seg_dir, image);
             }
-            let candidate_caption = if row.kind == "screenshots" {
-                let p = seg_dir.join("screenshot_transcript.md");
-                if is_regular_file(&p) {
-                    Some((p, "ai_description"))
-                } else {
-                    let s = seg_dir.join("talents/screen_text.md");
-                    is_regular_file(&s).then_some((s, "screen_text"))
-                }
+            let read_caption =
+                |name: &str| read_bounded_string(&seg_dir.join(name), MAX_DETAIL_BYTES).ok();
+            let caption = if row.kind == "screenshots" {
+                let primary = "screenshot_transcript.md";
+                read_caption(primary)
+                    .map(|text| (text, "ai_description"))
+                    .or_else(|| {
+                        // Only dedicated device lists also fall back on a read error.
+                        if row.sub == "devices" && ctx.is_screenshots_stream(&item_id.stream)
+                            || !is_regular_file(&seg_dir.join(primary))
+                        {
+                            read_caption("talents/screen_text.md").map(|text| (text, "screen_text"))
+                        } else {
+                            None
+                        }
+                    })
             } else {
-                let p = seg_dir.join("image_transcript.md");
-                is_regular_file(&p).then_some((p, "ai_description"))
+                read_caption("image_transcript.md").map(|text| (text, "ai_description"))
             };
-            if let Some((p, source_tag)) = candidate_caption
-                && let Ok((raw, trunc)) = read_bounded_string(&p, MAX_DETAIL_BYTES)
+            if let Some(((raw, trunc), source_tag)) = caption
                 && !raw.trim().is_empty()
             {
                 let cleaned = if source_tag == "ai_description" {
                     let (written, words) = split_photo_caption(&raw);
                     photo_text = words;
                     written
-                } else if source_tag == "screen_text" {
-                    clean_screen_text_for_detail(&raw, locale)
                 } else {
-                    raw
+                    clean_screen_text_for_detail(&raw, locale)
                 };
                 caption_markdown = (!cleaned.is_empty()).then_some(cleaned);
                 caption_source = Some(source_tag);
@@ -9388,7 +9392,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn caption_only_dedicated_screenshot_detail_falls_back_to_screen_text() {
+    async fn dedicated_screenshot_detail_falls_back_to_screen_text() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let today = "20261215";
@@ -9538,6 +9542,32 @@ mod tests {
             assert_eq!(detail["caption_source"], "screen_text");
             assert_eq!(detail["caption_markdown"], "- Fallback OCR words");
             assert_eq!(detail["truncated"], false);
+
+            fs::write(unreadable_seg.join("screenshot.png"), b"\x89PNG\r\n\x1a\n").unwrap();
+            let image_id = "20261215|screenshots|101000_300|img:screenshot.png";
+            let listed = build_list_response_scanning(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some("screenshots"),
+                None,
+                None,
+                50,
+                0,
+                "en",
+                RowDetail::Full,
+            );
+            assert!(listed["items"].as_array().unwrap().iter().any(|row| {
+                row["id"] == image_id
+                    && row["snippet"]
+                        .as_str()
+                        .unwrap()
+                        .contains("Fallback OCR words")
+            }));
+            let (st, detail) = open_item(image_id).await;
+            assert_eq!(st, StatusCode::OK);
+            assert_eq!(detail["caption_source"], "screen_text");
+            assert_eq!(detail["caption_markdown"], "- Fallback OCR words");
         }
 
         // 3. Readable primary `screenshot_transcript.md` wins over `talents/screen_text.md`.
@@ -9554,6 +9584,12 @@ mod tests {
         )
         .unwrap();
         let (st, detail) = open_item("20261215|screenshots|102000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["caption_source"], "ai_description");
+        assert_eq!(detail["caption_markdown"], "Primary caption wins.");
+
+        fs::write(both.join("screenshot.png"), b"\x89PNG\r\n\x1a\n").unwrap();
+        let (st, detail) = open_item("20261215|screenshots|102000_300|img:screenshot.png").await;
         assert_eq!(st, StatusCode::OK);
         assert_eq!(detail["caption_source"], "ai_description");
         assert_eq!(detail["caption_markdown"], "Primary caption wins.");

@@ -2245,6 +2245,7 @@ pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_js
             "change": text(locale, "journal.setup.thinking.change"),
             "later": text(locale, "journal.setup.thinking.later"),
             "continue": text(locale, "journal.setup.folder.continue"),
+            "checking": text(locale, "journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer"),
             "check_unknown": text(locale, "journal.setup.thinking.check.unknown"),
             "requirements": text(locale, "journal.setup.thinking.requirements"),
             "spare_computer_summary": text(locale, "journal.window.thinking.setup.spare.summary"),
