@@ -18,7 +18,12 @@ use solstone_core_format::content::experiences::{
 use super::{EDIT_BEFORE, EDIT_SET, owned_key};
 
 /// The moments of `row` once `composed` is written over it at `revision`: the
-/// ones the owner holds and `kept` still backs, and what was composed beside them.
+/// ones the owner holds and `kept` still backs, those in `untold`, and what was
+/// composed beside them.
+///
+/// The composer didn't read all that a moment in `untold` rests on. That one stays,
+/// and nothing composed is taken for it. What was composed from the rest of it is left
+/// out while the moment tells it already.
 ///
 /// A composed moment has the id of the earlier one it plainly is. One that covers
 /// two, or half of one, is a new moment: with either id, a moment the owner left
@@ -26,6 +31,7 @@ use super::{EDIT_BEFORE, EDIT_SET, owned_key};
 pub(super) fn settled(
     row: &ExperienceRecord,
     kept: Vec<ExperienceMoment>,
+    untold: &BTreeSet<String>,
     composed: Vec<ExperienceMoment>,
     revision: u64,
 ) -> Vec<ExperienceMoment> {
@@ -33,6 +39,7 @@ pub(super) fn settled(
     let before = &row.moments;
     let holds = &row.owner_holds.moment_ids;
     let is_kept = |at: usize| kept.iter().any(|moment| moment.id == before[at].id);
+    let is_untold = |at: usize| untold.contains(&before[at].id);
     let touched: Vec<Vec<usize>> = composed
         .iter()
         .map(|new| {
@@ -46,11 +53,13 @@ pub(super) fn settled(
     let mut is: Vec<Option<usize>> = composed
         .iter()
         .map(|new| {
-            (0..before.len()).find(|&at| says_the_same(new, &before[at]) && taken.insert(at))
+            (0..before.len())
+                .find(|&at| !is_untold(at) && says_the_same(new, &before[at]) && taken.insert(at))
         })
         .collect();
     for (new, only) in touched.iter().enumerate() {
         if let (None, [at]) = (is[new], only.as_slice())
+            && !is_untold(*at)
             && touched.iter().filter(|others| others.contains(at)).count() == 1
             && taken.insert(*at)
         {
@@ -77,9 +86,12 @@ pub(super) fn settled(
         }
     };
     let mut out = kept.clone();
+    out.extend(before.iter().filter(|m| untold.contains(&m.id)).cloned());
     for (new, mut moment) in composed.into_iter().enumerate() {
         if is[new].is_some_and(is_kept)
-            || tells_only(facet, &moment, &touched[new], before, is_kept)
+            || tells_only(facet, &moment, &touched[new], before, |at| {
+                is_kept(at) || is_untold(at)
+            })
         {
             continue;
         }
@@ -94,8 +106,8 @@ pub(super) fn settled(
     out
 }
 
-/// Whether a composed moment covers only what moments the owner holds already
-/// tell, in their words.
+/// Whether a composed moment covers only what moments that stay already tell, in
+/// their words.
 fn tells_only(
     facet: &str,
     moment: &ExperienceMoment,
@@ -296,7 +308,7 @@ mod tests {
     ) -> Vec<(String, String)> {
         let row = row(before, held);
         let kept = before.iter().filter(|m| held.contains(&m.id.as_str()));
-        settled(&row, kept.cloned().collect(), composed, 7)
+        settled(&row, kept.cloned().collect(), &BTreeSet::new(), composed, 7)
             .into_iter()
             .map(|moment| (moment.id, moment.summary))
             .collect()
@@ -370,6 +382,84 @@ mod tests {
                 ("m2", "in my words"),
                 ("m7_2", "pharmacy, then home")
             ])
+        );
+    }
+
+    /// As `after`, with the moments in `untold` resting on something it isn't told of.
+    fn after_untold(
+        before: &[ExperienceMoment],
+        untold: &[&str],
+        composed: Vec<ExperienceMoment>,
+    ) -> Vec<(String, String)> {
+        let untold = untold.iter().map(|id| (*id).to_owned()).collect();
+        settled(&row(before, &[]), Vec::new(), &untold, composed, 7)
+            .into_iter()
+            .map(|moment| (moment.id, moment.summary))
+            .collect()
+    }
+
+    #[test]
+    fn one_the_composer_was_not_told_of_stays_beside_what_it_wrote() {
+        let clinic = moment("m1", "11:00", "11:30", "clinic", &["a"]);
+        // At the same time, but about something else.
+        let call = || moment("m1", "11:10", "11:40", "a call", &["b"]);
+        assert_eq!(
+            after_untold(std::slice::from_ref(&clinic), &["m1"], vec![call()]),
+            named(&[("m1", "clinic"), ("m7_1", "a call")])
+        );
+        // Two that read alike are two: the one it did write keeps its own number.
+        let alike = [
+            moment("m1", "11:00", "11:30", "waiting", &["a"]),
+            moment("m2", "11:00", "11:30", "waiting", &["b"]),
+        ];
+        assert_eq!(
+            after_untold(&alike, &["m1"], vec![alike[1].clone()]),
+            named(&[("m1", "waiting"), ("m2", "waiting")])
+        );
+        // It comes back under its number once all can be read again.
+        let again = vec![moment(
+            "m1",
+            "11:00",
+            "11:25",
+            "the clinic, reworded",
+            &["a"],
+        )];
+        assert_eq!(
+            after(&[clinic], &[], again),
+            named(&[("m1", "the clinic, reworded")])
+        );
+    }
+
+    #[test]
+    fn one_it_was_told_half_of_stays_whole_and_lends_nothing_its_number() {
+        let both = moment("m1", "11:00", "12:00", "clinic, then a call", &["a", "b"]);
+        let part = moment("m1", "11:30", "12:00", "a call", &["b"]);
+        assert_eq!(
+            after_untold(std::slice::from_ref(&both), &["m1"], vec![part.clone()]),
+            named(&[("m1", "clinic, then a call")])
+        );
+        // What the rest did at another time, or with something else, isn't in it.
+        let later = moment("m2", "13:00", "13:30", "a second call", &["b"]);
+        let wider = moment(
+            "m3",
+            "11:45",
+            "12:30",
+            "a call on the way home",
+            &["b", "c"],
+        );
+        assert_eq!(
+            after_untold(std::slice::from_ref(&both), &["m1"], vec![later, wider]),
+            named(&[
+                ("m1", "clinic, then a call"),
+                ("m7_2", "a call on the way home"),
+                ("m7_1", "a second call"),
+            ])
+        );
+        // Nor is what an earlier one of its own already told beside it.
+        let own = moment("m2", "11:30", "12:00", "the call", &["b"]);
+        assert_eq!(
+            after_untold(&[both, own], &["m1"], vec![part]),
+            named(&[("m1", "clinic, then a call"), ("m7_1", "a call")])
         );
     }
 }

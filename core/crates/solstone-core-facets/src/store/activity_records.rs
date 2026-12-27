@@ -1458,6 +1458,23 @@ fn current_activity_rows(
         .collect()
 }
 
+/// What a day file has of the activities a compose asks it for.
+#[derive(Default)]
+pub(super) struct ComposerDay {
+    pub removed: Vec<solstone_core_format::content::experiences::ActivityRef>,
+    pub rows: Vec<ActivityRecord>,
+    /// Those the composer gets, and with `false` those it isn't told of though they
+    /// are there or may be: one with no usable segment, and one the file has no row
+    /// for while a line of it can't be read. One that isn't here is gone, has no
+    /// recording left, or another record stands for it.
+    pub told: Vec<(
+        solstone_core_format::content::experiences::ActivityRef,
+        bool,
+    )>,
+    /// Why a line of it couldn't be read.
+    pub damaged: Option<ActivityRecordStoreError>,
+}
+
 /// The composer resolves a member by stream and id, falling back to id for
 /// legacy references. It can use a row only if a segment supplies its time.
 pub(super) fn composer_inputs_for_day(
@@ -1465,17 +1482,13 @@ pub(super) fn composer_inputs_for_day(
     facet: &str,
     day: &str,
     refs: &[&solstone_core_format::content::experiences::ActivityRef],
-) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
+) -> Result<ComposerDay, ActivityRecordStoreError> {
     use solstone_core_format::segment::{segment_key, segment_start_and_end_seconds};
     let path = day_path(root, facet, day)?;
     let lines = read_day_lines(&path)?;
-    let rows = current_activity_rows(
-        root,
-        facet,
-        day,
-        lines.rows.into_iter().map(normalize).collect(),
-        true,
-    );
+    let rows: Vec<ActivityRecord> = lines.rows.into_iter().map(normalize).collect();
+    let read: BTreeSet<String> = rows.iter().map(|row| id(row).to_owned()).collect();
+    let rows = current_activity_rows(root, facet, day, rows, true);
     let mut by_key = BTreeMap::new();
     for row in &rows {
         if id(row).is_empty() {
@@ -1488,39 +1501,44 @@ pub(super) fn composer_inputs_for_day(
         by_key.insert(("", id(row)), row);
     }
     let mut removed = solstone_core_segment::GoneSegments::new(root, day);
-    let mut inputs = Vec::new();
+    let mut inputs = ComposerDay::default();
     for member in refs {
         let row = by_key
             .get(&(member.stream.as_str(), member.id.as_str()))
             .or_else(|| by_key.get(&("", member.id.as_str())));
         let Some(&row) = row else {
+            if !lines.kept.is_empty() && !read.contains(&member.id) {
+                inputs.told.push(((*member).clone(), false));
+            }
             continue;
         };
-        // A delete passed it over, so it still says what the recording did.
         if removed.record_names_removed_segment(row) {
+            inputs.removed.push((*member).clone());
             continue;
         }
-        if row
-            .get("segments")
+        let segments = row.get("segments").filter(|list| !list.is_null());
+        // No recording is left behind it, which is gone to a delete too.
+        if segments.is_none_or(|list| list.as_array().is_some_and(Vec::is_empty)) {
+            continue;
+        }
+        let usable = segments
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
             .filter_map(Value::as_str)
             .filter_map(segment_key)
-            .any(|key| segment_start_and_end_seconds(&key).is_some())
-        {
-            inputs.push(row.clone());
+            .any(|key| segment_start_and_end_seconds(&key).is_some());
+        inputs.told.push(((*member).clone(), usable));
+        if usable {
+            inputs.rows.push(row.clone());
         }
     }
-    if inputs.is_empty() && !lines.kept.is_empty() {
-        return Err(ReadError::Io {
-            path,
-            source: std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "unreadable activity record",
-            ),
-        }
-        .into());
+    if !lines.kept.is_empty() {
+        let source = std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "unreadable activity record",
+        );
+        inputs.damaged = Some(ReadError::Io { path, source }.into());
     }
     Ok(inputs)
 }

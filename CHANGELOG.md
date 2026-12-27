@@ -28,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you turned on the private network, your journal could tell you it hadn't worked even though it was on.
 - in the items view, a screenshot could show text in the list but show none when you opened it.
 - if you choose local thinking during setup and have to wait after pressing continue, setup now tells you what it's checking.
+- when your journal rewrote an experience and couldn't read one of its activities, moments from that activity could disappear. your journal now keeps those moments when it can rule out a deletion. this doesn't bring back moments already lost or change when your journal replaces an untouched experience.
 - in Japanese, lists joined with "and", such as the places near a spot on the map, no longer have extra spaces or English commas in them. in Japanese and Simplified Chinese, the dates on charts in the stats view don't have an extra space either.
 - on a small screen, when you return to the stats view after sorting by model, the column heading you used stays in view.
 - if you leave the backup view while you're turning on backup with your own storage and come back before it finishes, you can now see that setup is still in progress without being asked to turn it on again.

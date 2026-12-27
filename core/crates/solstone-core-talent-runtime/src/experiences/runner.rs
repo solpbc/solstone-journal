@@ -11,7 +11,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use solstone_core_facets::{ExperienceRecord, apply_composed_experience, get_experience};
+use solstone_core_facets::{ExperienceRecord, apply_partly_composed_experience, get_experience};
 use solstone_core_generate::{ContentPart, GenerateExecutor, GenerateRequest, GenerateResponse};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use solstone_core_talent_config::TalentConfig;
@@ -491,9 +491,10 @@ pub fn run_compose_experience(
 
     let now_iso =
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Secs);
-    let updated = apply_composed_experience(journal, &experience, composed, &now_iso)
-        .map_err(|e| e.to_string())?
-        .ok_or_else(|| format!("experience changed while it was being composed: {exp_id}"))?;
+    let updated =
+        apply_partly_composed_experience(journal, &experience, &packet.rewrite, composed, &now_iso)
+            .map_err(|e| e.to_string())?
+            .ok_or_else(|| format!("experience changed while it was being composed: {exp_id}"))?;
 
     // Emit JSON summary metadata cleanly when callers serialize.
     let _ = json!({
@@ -1091,9 +1092,14 @@ mod tests {
         let current = solstone_core_facets::get_experience(dir.path(), "work", DAY, &exp_id)
             .unwrap()
             .unwrap();
-        apply_composed_experience(dir.path(), &current, update, "2026-07-05T08:00:00Z")
-            .unwrap()
-            .unwrap();
+        solstone_core_facets::apply_composed_experience(
+            dir.path(),
+            &current,
+            update,
+            "2026-07-05T08:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
         (dir, exp_id)
     }
 
@@ -1272,5 +1278,93 @@ mod tests {
         assert!(
             solstone_core_facets::experience_needs_composition(root, "work", DAY, id, 1).unwrap()
         );
+    }
+
+    /// The daily run's way of writing `exp_id`, from its input to the stored row.
+    fn compose_as_the_daily_run_does(root: &Path, exp_id: &str, model: &dyn GenerateExecutor) {
+        let config = json!({"prompt": "$experience_packet", "max_output_tokens": 1024,
+            "day": DAY, "facet": "work", "experience_id": exp_id});
+        let mut prepared = crate::PreparedTalent::new(
+            "experience_compose".to_owned(),
+            config.as_object().unwrap().clone(),
+        );
+        let context = crate::ExecutionContext {
+            journal: root.to_path_buf(),
+        };
+        let state = crate::experiences::compose::build_compose(&mut prepared, &context).unwrap();
+        let hook = crate::contract::resolve_hook("experience_compose").unwrap();
+        let outcome = crate::generate_and_write(
+            &mut prepared,
+            &context,
+            model,
+            &mut Vec::new(),
+            Some((hook, state)),
+            &solstone_core_generate::Cancellation::never(),
+        );
+        assert!(matches!(outcome, crate::RuntimeOutcome::Finished { .. }));
+    }
+
+    #[test]
+    fn a_moment_of_an_activity_that_could_not_be_read_outlives_the_rewrite() {
+        const CALLS: &str = r#"{"title":"Quarterly planning","summary":"Alex went over the quarterly plan in several calls.","locations":[],"people_refs":[],"moments":[{"started_at":"2026-07-04T12:00:00Z","ended_at":"2026-07-04T12:01:00Z","summary":"Alex opened the plan.","activity_handles":["ACT1"],"segment_refs":[],"media_refs":[]},{"started_at":"2026-07-04T12:02:00Z","ended_at":"2026-07-04T12:03:00Z","summary":"Alex asked about the budget.","activity_handles":["ACT3"],"segment_refs":[],"media_refs":[]}]}"#;
+        const WITHOUT_THE_THIRD: &str = r#"{"title":"Planning calls","summary":"Alex went over the plan.","locations":[],"people_refs":[],"moments":[{"started_at":"2026-07-04T12:00:00Z","ended_at":"2026-07-04T12:01:00Z","summary":"Alex read the plan aloud.","activity_handles":["ACT1"],"segment_refs":[],"media_refs":[]}]}"#;
+        for (daily, deleted) in [false, true].into_iter().flat_map(|daily| {
+            [None, Some("mobile"), Some("laptop")].map(|deleted| (daily, deleted))
+        }) {
+            let (dir, exp_id) = journal_with_whole_day();
+            let root = dir.path();
+            let write = |model: &dyn GenerateExecutor| {
+                if daily {
+                    compose_as_the_daily_run_does(root, &exp_id, model);
+                } else {
+                    let (talent, apps) = (payload("talent"), payload("apps"));
+                    run_compose_experience(root, "work", DAY, &exp_id, model, &talent, &apps)
+                        .unwrap();
+                }
+            };
+            let read = || {
+                solstone_core_facets::get_experience(root, "work", DAY, &exp_id)
+                    .unwrap()
+                    .unwrap()
+            };
+            write(&Answer(CALLS));
+            let first = read();
+            assert_eq!(first.moments.len(), 2);
+            assert_eq!(first.moments[1].activity_refs[0].id, "call-2");
+
+            // Its line is damaged as the words are asked for, and whole again before
+            // they are there. A tombstone alone simulates an older delete which
+            // skipped the damaged day. Only the mobile stream was involved.
+            let day = root.join(format!("facets/work/activities/{DAY}.jsonl"));
+            let whole = fs::read_to_string(&day).unwrap();
+            let mut lines: Vec<&str> = whole.lines().collect();
+            lines[2] = &lines[2][..20];
+            fs::write(&day, lines.join("\n")).unwrap();
+            let script = Script(Default::default(), &[WITHOUT_THE_THIRD]);
+            let model = Meanwhile {
+                script: &script,
+                given: Default::default(),
+                happens: || {
+                    if let Some(stream) = deleted {
+                        let place = root.join(format!("chronicle/{DAY}/{stream}/120200_60"));
+                        fs::create_dir_all(&place).unwrap();
+                        fs::write(place.join("tombstone.json"), "{}").unwrap();
+                    }
+                    fs::write(&day, &whole).unwrap();
+                },
+            };
+            write(&model);
+
+            let after = read();
+            assert_eq!(after.title, "Planning calls");
+            assert_eq!(after.moments[0].summary, "Alex read the plan aloud.");
+            let stays = if deleted == Some("mobile") {
+                &[]
+            } else {
+                &first.moments[1..]
+            };
+            assert_eq!(after.moments[1..], *stays, "{daily}, {deleted:?}");
+            assert_eq!(after.activities, first.activities);
+        }
     }
 }

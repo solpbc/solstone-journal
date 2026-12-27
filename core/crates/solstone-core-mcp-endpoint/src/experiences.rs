@@ -866,6 +866,39 @@ mod tests {
     }
 
     #[test]
+    fn a_moment_kept_while_an_activity_cant_be_read_has_no_reference_to_it() {
+        let (dir, id) = dinner_and_clinic("personal");
+        let root = dir.path();
+        let day = root.join("facets/personal/activities/20260304.jsonl");
+        let whole = std::fs::read_to_string(&day).unwrap();
+        let dinner = whole.lines().find(|line| line.contains(DINNER)).unwrap();
+        std::fs::write(&day, format!("{dinner}\n{{\"id\":\"{CLINIC}\n")).unwrap();
+        let row = solstone_core_facets::get_experience(root, "personal", "20260304", &id)
+            .unwrap()
+            .unwrap();
+        let untold = solstone_core_facets::experience_composition_inputs(root, &row)
+            .unwrap()
+            .rewrite;
+        let words = ComposedExperienceUpdate {
+            title: row.title.clone(),
+            summary: row.summary.clone(),
+            locations: Vec::new(),
+            entity_refs: Vec::new(),
+            moments: Vec::new(),
+            started_at: None,
+            ended_at: None,
+        };
+        let at = "2026-03-04T22:00:00Z";
+        solstone_core_facets::apply_partly_composed_experience(root, &row, &untold, words, at)
+            .unwrap()
+            .unwrap();
+        for experience in [in_a_range(root), by_reference(root, &id)] {
+            let segments = ["180000_600", "181000_300"];
+            assert_tells(&experience, &["Dinner"], &[DINNER], &segments);
+        }
+    }
+
+    #[test]
     fn a_shared_stream_doesnt_let_through_the_segments_of_a_facet_not_given() {
         let (dir, id) = dinner_and_clinic("health");
         for experience in [in_a_range(dir.path()), by_reference(dir.path(), &id)] {

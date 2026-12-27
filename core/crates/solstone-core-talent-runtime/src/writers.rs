@@ -97,6 +97,8 @@ pub enum WriteIntent {
     ExperienceCompose {
         /// The row the words were composed from.
         loaded: Box<solstone_core_facets::ExperienceRecord>,
+        /// What the composer could not read, including known deletions.
+        rewrite: solstone_core_facets::ExperienceRewrite,
         composed: Box<solstone_core_facets::ComposedExperienceUpdate>,
     },
 }
@@ -634,14 +636,19 @@ fn apply_with_sources(
                 CommitDisposition::Written
             })
         }
-        CommitPlan::Write(WriteIntent::ExperienceCompose { loaded, composed }) => {
+        CommitPlan::Write(WriteIntent::ExperienceCompose {
+            loaded,
+            rewrite,
+            composed,
+        }) => {
             let now_iso = solstone_core_time::utc_z(
                 jiff::Timestamp::now(),
                 solstone_core_time::Precision::Secs,
             );
-            let written = solstone_core_facets::apply_composed_experience(
+            let written = solstone_core_facets::apply_partly_composed_experience(
                 &context.journal,
                 &loaded,
+                &rewrite,
                 *composed,
                 &now_iso,
             )
@@ -813,6 +820,7 @@ mod tests {
             apply(
                 CommitPlan::Write(WriteIntent::ExperienceCompose {
                     loaded: Box::new(loaded.clone()),
+                    rewrite: Default::default(),
                     composed: Box::new(solstone_core_facets::ComposedExperienceUpdate {
                         title: "Morning walk".into(),
                         summary: "Alex walked around the park.".into(),

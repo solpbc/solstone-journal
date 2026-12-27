@@ -3500,3 +3500,319 @@ fn a_review_ends_with_the_share_even_if_shared_again() {
     assert_eq!(put(stale).unwrap_err().0, 412);
     assert!(s.sent().is_none());
 }
+
+/// Write over the row while the clinic's line can't be read, from the rest.
+fn compose_without_the_clinic(shared: &Shared, moments: Vec<ExperienceMoment>, now: &str) {
+    let day = "facets/personal/activities/20261120.jsonl";
+    let day = shared.root().join(day);
+    let whole = std::fs::read_to_string(&day).unwrap();
+    let lines = whole.lines().map(|line| match line.contains("act_clinic") {
+        true => &line[..12],
+        false => line,
+    });
+    std::fs::write(&day, lines.collect::<Vec<_>>().join("\n")).unwrap();
+    let row = shared.row();
+    let inputs = solstone_core_facets::experience_composition_inputs(shared.root(), &row).unwrap();
+    std::fs::write(&day, whole).unwrap();
+    assert_eq!(inputs.rewrite.untold_moments.len(), 1);
+    let mut words = overview("Errands", "A day of errands.", &["Pharmacy"]);
+    words.moments = moments;
+    solstone_core_facets::apply_partly_composed_experience(
+        shared.root(),
+        &row,
+        &inputs.rewrite,
+        words,
+        now,
+    )
+    .unwrap()
+    .unwrap();
+}
+
+#[test]
+fn a_shared_moment_stays_shared_when_its_activity_could_not_be_read() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    let sent = shared.sent().unwrap();
+    assert_eq!(summaries(&sent), [PRIVATE, "Pharmacy stop"]);
+    let again = moment("13:00", "13:30", "Pharmacy, then home", &shared.pharmacy);
+    compose_without_the_clinic(&shared, vec![again], "2026-11-20T15:01:00Z");
+    let sent = shared.sync().unwrap();
+    assert_eq!(summaries(&sent), [PRIVATE, "Pharmacy, then home"]);
+}
+
+#[test]
+fn a_share_that_waits_stops_sending_a_moment_after_a_possible_delete_in_its_stream() {
+    // The owner looked at what the first rewrite kept, or that waits as well.
+    for (reviewed, deleted) in [(true, false), (true, true), (false, false), (false, true)] {
+        let shared = Shared::unwritten();
+        let visit = |start, end| moment(start, end, PRIVATE, &shared.clinic);
+        let stop = || moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+        shared.compose(
+            overview(PRIVATE, PRIVATE, &["Pharmacy"]),
+            vec![visit("11:00", "11:15"), stop()],
+            "2026-11-20T14:01:00Z",
+        );
+        let first = shared.id_of(PRIVATE);
+        let mut mask = Mask::default();
+        mask.places.insert("Pharmacy".into());
+        shared.save(mask.clone(), Some(shared.row().revision));
+        // What the host has, which a sync that sends nothing leaves as it is.
+        let mut host = shared.sent().unwrap();
+        assert_eq!(summaries(&host), [PRIVATE, "Pharmacy stop"]);
+        let again = |words: &str, now: &str| {
+            let stop = moment("13:00", "13:30", words, &shared.pharmacy);
+            compose_without_the_clinic(&shared, vec![stop], now);
+        };
+        // The earlier waiting copy can tell the same fact under another ID.
+        shared.compose(
+            overview(PRIVATE, PRIVATE, &["Pharmacy"]),
+            vec![visit("11:16", "11:30"), stop()],
+            "2026-11-20T15:01:00Z",
+        );
+        assert_ne!(shared.id_of(PRIVATE), first);
+        if reviewed {
+            shared.save(mask, Some(shared.row().revision));
+            host = shared.sent().unwrap_or(host);
+        }
+        host = shared.sync().unwrap_or(host);
+        assert_eq!(summaries(&host)[0], PRIVATE);
+        assert_eq!(host["title"], PRIVATE);
+        assert_eq!(host["summary"], PRIVATE);
+        // An older delete could leave only a tombstone behind.
+        if deleted {
+            let gone = shared.root().join("chronicle/20261120/watch/110000_900");
+            std::fs::create_dir_all(&gone).unwrap();
+            std::fs::write(gone.join("tombstone.json"), "{}").unwrap();
+        }
+        again("Pharmacy, then a walk home", "2026-11-20T16:01:00Z");
+        let row = shared.row();
+        assert_eq!(row.moments.len(), if deleted { 1 } else { 2 });
+        host = shared.sync().unwrap_or(host);
+        assert!(summaries(&host).contains(&"Pharmacy stop"));
+        let sent = shared.sync_again().expect("resend carries the safe moment");
+        assert!(summaries(&sent).contains(&"Pharmacy stop"));
+        assert_eq!(sent.to_string().contains(PRIVATE), !deleted);
+        let told = host.to_string().contains(PRIVATE);
+        assert_eq!(told, !deleted, "reviewed: {reviewed}");
+    }
+}
+
+#[test]
+fn a_waiting_copy_loses_a_known_deletion_even_without_a_moment_to_keep() {
+    let shared = Shared::unwritten();
+    // The unread clinic is on the watch. Only the input read ties this
+    // mixed moment to the phone recording, which it never cites directly.
+    let call = ActivityRef {
+        stream: "phone".into(),
+        id: "act_call".into(),
+        ..shared.coffee.clone()
+    };
+    let segment = shared.root().join("chronicle/20261120/phone/090000_1800");
+    std::fs::create_dir_all(&segment).unwrap();
+    let row = json!({"id": call.id, "stream": call.stream, "activity": "social",
+        "title": "Morning call", "segments": ["090000_1800"]});
+    let _ = append_activity_record(
+        shared.root(),
+        "personal",
+        "20261120",
+        row.as_object().unwrap().clone(),
+    )
+    .unwrap();
+    shared.change_activities(&[&call], &[], "2026-11-20T14:00:30Z");
+    let mut visit = moment("09:00", "11:30", PRIVATE, &shared.clinic);
+    visit.activity_refs.push(call);
+    let stop = moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+    shared.compose(
+        overview(PRIVATE, PRIVATE, &["Pharmacy"]),
+        vec![visit, stop.clone()],
+        "2026-11-20T14:01:00Z",
+    );
+    shared.save(without_a_place(), Some(shared.row().revision));
+    assert_eq!(
+        summaries(&shared.sent().unwrap()),
+        [PRIVATE, "Pharmacy stop"]
+    );
+    let row = shared.row();
+    let line = shared.damages_the_line("act_clinic", b"{");
+    std::fs::write(segment.join("tombstone.json"), "{}").unwrap();
+    let inputs = solstone_core_facets::experience_composition_inputs(shared.root(), &row).unwrap();
+    assert_eq!(inputs.rows.values().flatten().count(), 1);
+    assert!(inputs.rewrite.untold_moments.is_empty());
+    shared.puts_a_line(b"{", &line);
+    let mut words = overview("", "", &[]);
+    words.moments = vec![stop];
+    solstone_core_facets::apply_partly_composed_experience(
+        shared.root(),
+        &row,
+        &inputs.rewrite,
+        words,
+        "2026-11-20T15:01:00Z",
+    )
+    .unwrap()
+    .unwrap();
+    assert!(!shared.row().title.contains(PRIVATE));
+    assert!(!shared.row().summary.contains(PRIVATE));
+    for sent in [shared.sync().unwrap(), shared.sync_again().unwrap()] {
+        assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+        assert!(!sent.to_string().contains(PRIVATE));
+    }
+}
+
+#[test]
+fn a_waiting_copy_can_cite_a_deleted_recording_under_another_activity() {
+    for source in ["photos", "audio"] {
+        let shared = Shared::unwritten();
+        let stop = || moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+        let mut old = moment("10:00", "10:30", PRIVATE, &shared.pharmacy);
+        let mut new = moment("11:00", "11:30", "A visit", &shared.clinic);
+        // One version cites the recording, the other the picture. Two
+        // identical media links would deliberately keep the same ID.
+        new.segment_refs.push("20261120/photos/111500_0".into());
+        if source == "photos" {
+            old.media_refs.clone_from(&new.segment_refs);
+        } else {
+            old.segment_refs.push("20261120/audio/111500_0".into());
+        }
+        let overview = || overview("Errands", "A day of errands.", &["Pharmacy"]);
+        shared.compose(overview(), vec![old, stop()], "2026-11-20T14:01:00Z");
+        let first = shared.id_of(PRIVATE);
+        shared.save(without_a_place(), Some(shared.row().revision));
+        assert_eq!(
+            summaries(&shared.sent().unwrap()),
+            [PRIVATE, "Pharmacy stop"]
+        );
+        shared.compose(overview(), vec![new, stop()], "2026-11-20T15:01:00Z");
+        assert_ne!(shared.id_of("A visit"), first);
+        assert_eq!(
+            summaries(&shared.sync_again().unwrap()),
+            [PRIVATE, "Pharmacy stop"]
+        );
+        let gone = shared
+            .root()
+            .join("chronicle/20261120/photos/111500_0/tombstone.json");
+        std::fs::write(gone, "{}").unwrap();
+        compose_without_the_clinic(&shared, vec![stop()], "2026-11-20T16:01:00Z");
+        for sent in [shared.sync().unwrap(), shared.sync_again().unwrap()] {
+            assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+            assert!(!sent.to_string().contains(PRIVATE));
+        }
+    }
+}
+
+#[test]
+fn a_left_out_moment_stays_out_when_only_half_of_it_could_be_read() {
+    let shared = Shared::unwritten();
+    let mut both = moment("11:00", "13:30", PRIVATE, &shared.clinic);
+    both.activity_refs.push(shared.pharmacy.clone());
+    shared.compose(
+        overview("Errands", "A day of errands.", &["Pharmacy"]),
+        vec![both],
+        "2026-11-20T14:01:00Z",
+    );
+    let left_out = shared.id_of(PRIVATE);
+    let mut mask = Mask::default();
+    mask.moments.insert(left_out.clone());
+    shared.save(mask, Some(shared.row().revision));
+    assert!(summaries(&shared.sent().unwrap()).is_empty());
+
+    // The half it could read isn't told again under a number that would go.
+    let half = moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+    compose_without_the_clinic(&shared, vec![half], "2026-11-20T15:01:00Z");
+    assert_eq!(shared.row().moments.len(), 1);
+    assert_eq!(shared.id_of(PRIVATE), left_out);
+    let sent = shared.sync();
+    assert!(sent.is_none_or(|sent| summaries(&sent).is_empty()));
+}
+
+/// The list of people and the names in the words are two things. A rewrite that isn't
+/// told of someone takes them off the list, while a moment that stays still names them.
+#[test]
+fn a_left_out_person_stays_out_while_the_journal_is_not_told_of_them() {
+    let shared = Shared::unwritten();
+    let sam = shared.root().join("entities/sam");
+    std::fs::create_dir_all(&sam).unwrap();
+    let entity = json!({"id": "sam", "name": "Sam", "type": "Person"});
+    std::fs::write(sam.join("entity.json"), entity.to_string()).unwrap();
+    let with_sam = |summary: &str, now: &str| {
+        let mut words = overview("Errands", "A day of errands.", &[]);
+        words.entity_refs = vec!["sam".into()];
+        let moments = vec![
+            moment("11:00", "11:30", summary, &shared.clinic),
+            moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy),
+        ];
+        shared.compose(words, moments, now);
+    };
+    let review = || {
+        let mask = list(shared.root()).unwrap()[0].mask.clone();
+        shared.save(mask, Some(shared.row().revision));
+        shared.sent().unwrap()
+    };
+    let listed = || {
+        let h = hydrate(shared.root(), &shared.addr).unwrap().unwrap();
+        h.hydrated.people.len()
+    };
+    with_sam("Waited with Sam", "2026-11-20T14:01:00Z");
+    let mut mask = Mask::default();
+    mask.people.insert("sam".into());
+    shared.save(mask, Some(shared.row().revision));
+    let sent = shared.sent().unwrap();
+    assert!(sent.get("people").is_none());
+    assert_eq!(summaries(&sent), ["Waited with Sam", "Pharmacy stop"]);
+
+    // Not on the list to review, but still left out of it, and in the words as before.
+    let again = moment("13:00", "13:30", "Pharmacy, then home", &shared.pharmacy);
+    compose_without_the_clinic(&shared, vec![again], "2026-11-20T15:01:00Z");
+    assert_eq!(listed(), 0);
+    let waits = shared.sync();
+    assert!(waits.is_none_or(|sent| sent.get("people").is_none()));
+    assert!(waiting(&shared.pending(), "people", "name").is_empty());
+    let sent = review();
+    assert!(sent.get("people").is_none());
+    assert_eq!(summaries(&sent), ["Waited with Sam", "Pharmacy, then home"]);
+
+    // Back on the list, and still left out. What says so in new words waits.
+    with_sam("Sam came along", "2026-11-20T16:01:00Z");
+    assert_eq!(listed(), 1);
+    let sent = shared.sync();
+    assert!(sent.is_none_or(|sent| !sent.to_string().contains("Sam came along")));
+    let pending = shared.pending();
+    assert!(waiting(&pending, "people", "name").is_empty());
+    assert!(waiting(&pending, "moments", "summary").contains(&"Sam came along"));
+    let sent = review();
+    assert!(sent.get("people").is_none());
+    assert_eq!(summaries(&sent), ["Sam came along", "Pharmacy stop"]);
+}
+
+#[test]
+fn recovery_restores_the_unread_moment_but_a_late_partial_write_cannot() {
+    let shared = Shared::written();
+    shared.has_recordings(&[(CLINIC, "Doctor visit"), (PHARMACY, "Pharmacy stop")]);
+    shared.save(without_a_place(), Some(shared.row().revision));
+    assert!(shared.sent().unwrap().to_string().contains(PRIVATE));
+    let old = shared.damages_the_line("act_clinic", b"{");
+    let loaded = shared.row();
+    let input =
+        solstone_core_facets::experience_composition_inputs(shared.root(), &loaded).unwrap();
+    assert_eq!(input.rewrite.untold_moments.len(), 1);
+    let gone = shared.trashes(CLINIC);
+    let words = overview("Errands", "A day of errands.", &[]);
+    let late = solstone_core_facets::apply_partly_composed_experience(
+        shared.root(),
+        &loaded,
+        &input.rewrite,
+        words,
+        "2026-11-20T15:01:00Z",
+    )
+    .unwrap();
+    assert!(late.is_none());
+    let sent = shared.sync_again().unwrap();
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    assert!(!sent.to_string().contains(PRIVATE));
+    shared.brings_back(&gone);
+    shared.puts_a_line(b"{", &old);
+    let stop = moment("13:00", "13:30", "Pharmacy stop", &shared.pharmacy);
+    compose_without_the_clinic(&shared, vec![stop], "2026-11-20T16:01:00Z");
+    assert_eq!(shared.id_of(PRIVATE), loaded.moments[0].id);
+    let sent = shared.sync_again().unwrap();
+    assert!(sent.to_string().contains(PRIVATE));
+}

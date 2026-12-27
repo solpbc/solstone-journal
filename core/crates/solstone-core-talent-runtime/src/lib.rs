@@ -7669,6 +7669,7 @@ mod entity_detection_trust_retry_tests {
                 grounding_corpus: String::new(),
                 prompt_text: String::new(),
                 output_language: None,
+                rewrite: Default::default(),
             };
             let state =
                 PrePostState::ExperienceCompose(Box::new(crate::experiences::ComposePreState {
