@@ -6,6 +6,7 @@
     .support-page .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.5rem; }
     .support-page button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1.2rem; background: var(--orange); color: var(--ink-on-brand); border: 1px solid var(--orange); border-radius: var(--radius-sm, 8px); font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
     .support-page button:hover { background: var(--orange-ink); border-color: var(--orange-ink); }
+    .support-page button[aria-busy="true"] { opacity: .7; cursor: progress; }
     .support-page button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .support-page a { display: inline-flex; align-items: center; min-height: 44px; color: var(--orange-text-aa); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
     .support-page a:hover { text-decoration-thickness: 2px; }
@@ -18,5 +19,6 @@
       <button type="button" id="make-report" data-place-part="report">{{journal.window.support.report.open}}</button>
       <a href="https://services.solstone.app/support" target="_blank" rel="noopener noreferrer">{{journal.window.support.requests.link}}</a>
     </div>
+    <div role="status"><p id="report-load-error" hidden>{{journal.window.support.report.open.failed}}</p></div>
   <script src="/app/support/static/support.js"></script>
 </div>

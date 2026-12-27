@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. Shown above the PIN field when another journal than the one that was in this browser tab before now answers at the same address.",
+  "context": "Dashboard PIN screen in the journal window. It stands under the heading journal.window.dashboard.lock.heading and above the label journal.window.dashboard.lock.prompt.switched. A screen reader reads it at the PIN field too, before the two words of the journal's mark. \"here\" is this browser tab. \"this one\" is the journal whose lock is on the screen. It can be the owner's other journal or somebody else's: don't write \"your PIN\" or \"your journal\", don't say that the journal isn't the owner's, and don't say that it is safe. The danger is that the owner types the PIN of the journal that was there before. That one may have been open, or only its PIN screen: don't say that it was open or unlocked. Two short sentences: a keypad has to fit below it on a small phone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04933350945ec53f08c64683d5d39aa5b9af2fa2164c1dce212f9847ad019bea",
+  "max_length": 170,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

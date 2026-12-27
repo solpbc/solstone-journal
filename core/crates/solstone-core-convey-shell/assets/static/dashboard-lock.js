@@ -12,6 +12,11 @@
   const pin = node('pin');
   const form = node('form');
   const error = node('error');
+  // A reader can be on these, and they are gone over at every key and every answer: what
+  // stays the same is left alone.
+  const put = (at, what, value) => { if (at[what] !== value) at[what] = value; };
+  const prompt = node('prompt').textContent;
+  const another = node('switched').textContent;
   const tab = Math.random().toString(36).slice(2);
   // This tab's stay in this journal, a random word. Each entry of the page in the
   // browser's history carries it, across page loads, so an entry from a journal
@@ -21,6 +26,13 @@
   // Which journal that stay is of, once it has said its name: a hash of the two, so the
   // name itself is nowhere in the tab.
   const HEARD = 'solstone:heard';
+  // What a page that goes leaves for the next one's lock, with nothing of the journal it was
+  // of. One of these, until the owner has seen the dashboard of a journal with a name:
+  //   a random word, and a hash of it with the name of the journal that has taken over
+  //   `changed`: after that any other one has answered, and the first can be back
+  //   `left`: somebody was here and it isn't known who, so no later one is known to be
+  //   another one
+  const SWITCHED = 'solstone:switched';
   const stay = (() => {
     try {
       if (!sessionStorage.getItem(STAY)) sessionStorage.setItem(STAY, tab);
@@ -59,6 +71,8 @@
   let otherLock = false;
   // The questions about the lock so far, and the last one whose answer was this journal's.
   let questions = 0;
+  // Those that are out now.
+  const out = new Set();
   let placed = 0;
   let bootFailed = false;
   let localGrant = null;
@@ -175,7 +189,11 @@
   function answerHost() {
     const answers = hostState.sequence;
     const current = () => hostState.sequence === answers;
-    const say = state => { if (current()) tellHost(hostWords.settled, { answers, state }); };
+    // A different journal can answer during proof or while the view settles.
+    // Only the replacement page can tell the app it is ready to show.
+    const say = state => {
+      if (current()) tellHost(hostWords.settled, { answers, state: left ? 'unverified' : state });
+    };
     whenProved = null;
     clearInterval(proofTimer);
     if (preparing()) {
@@ -204,7 +222,7 @@
     };
     const ask = () => { Promise.resolve(refresh()).then(unproved); };
     proofTimer = setInterval(() => {
-      if (!waiting()) { clearInterval(proofTimer); return; }
+      if (left || !waiting()) { clearInterval(proofTimer); return; }
       unproved();
       ask();
     }, policyWait);
@@ -235,6 +253,8 @@
   const refusedByProxy = response => response.status === 403 && response.headers.has('X-SPL-Loopback-Refused');
   // Before the PIN this file is alone, so it reloads by itself, once a while.
   function reloadForAccess() {
+    // Its own address would take the place of the one it is on its way to.
+    if (left) return;
     if (window.recoverFromLoopbackRefusal) { window.recoverFromLoopbackRefusal(); return; }
     const key = 'solstone.loopbackRefusedReloadAt';
     try {
@@ -370,6 +390,7 @@
     }
     document.title = coverTitle();
     if (left) return;
+    sayWhetherSwitched();
     if (!screen.open && typeof screen.showModal === 'function') screen.showModal();
     const hiddenFocus = form.hidden && form.contains(document.activeElement);
     const seen = !document.hidden && onScreen();
@@ -393,6 +414,7 @@
     // Set the class synchronously. The deferred bundle is loaded exactly once;
     // subsequent covers keep the in-progress view and its native picker alive.
     root.removeAttribute('data-dashboard-covered');
+    openedHere();
     pinNeeded = false;
     if (screen.open) screen.close();
     window.ConveyModalLayer?.reconcile({ restore: false });
@@ -469,13 +491,13 @@
     const icons = [mark?.icon1, mark?.icon2];
     const words = Array.isArray(mark?.words) ? mark.words : [];
     if (words.length !== 2 || !icons.every((icon) => icon?.svg && /^#[a-f0-9]{6}$/i.test(icon.color?.hex))) {
-      node('words').textContent = location.host;
+      put(node('words'), 'textContent', location.host);
       node('mark').replaceChildren();
       return;
     }
     const dot = document.createElement('span');
     dot.textContent = ' · ';
-    node('words').replaceChildren(words[0], dot, words[1]);
+    if (node('words').textContent !== words.join(' · ')) node('words').replaceChildren(words[0], dot, words[1]);
     node('mark').replaceChildren(...icons.map((icon) => {
       // Inline, as the workspace's identity mark draws it: the dashboard's CSP refuses data: images.
       const tile = document.createElement('span');
@@ -502,7 +524,12 @@
       timer = setTimeout(assess, deadline - time);
       return;
     }
-    if (!policy.enabled) { if (!offline) reveal(); return; }
+    if (!policy.enabled) {
+      if (!offline) reveal();
+      // Without a PIN it is open as soon as it is seen.
+      if (!covered() && !document.hidden && !suspended) openedHere();
+      return;
+    }
     if (offline || backwards || (checked && (time < checked || time - checked >= freshness))) {
       if (backwards) saveGrant(null);
       cover();
@@ -526,16 +553,21 @@
   // longer open. No PIN brings it back: nothing on it, or still added to it, is seen,
   // read out or sent on from here, and a new page takes its place. That goes for a
   // browser that brings this one back too, and for what the tab had stored.
-  function leave() {
+  function leave(next) {
     if (left) return;
     left = true;
     // A field can keep the keyboard while it isn't shown.
     document.activeElement?.blur?.();
     window.dispatchEvent(new Event('sol-dashboard-journal-left'));
     supersede(); clearTimeout(coldTimer);
+    // api.js asks once more for a question that was refused or cut while the page was hidden.
+    for (const question of out) question.abort();
     root.style.setProperty('display', 'none', 'important');
     cover();
     window.dispatchEvent(new Event('sol-dashboard-lock-engaged'));
+    const known = next && `${tab} ${hashOf(next, tab)}`;
+    const earlierNote = switchNote();
+    const note = !earlierNote ? known || 'left' : !next && earlierNote === 'left' ? 'left' : 'changed';
     // Only what is this journal's: the next page has named its own stay, and this
     // one can still be brought back after it.
     const forget = () => {
@@ -545,6 +577,7 @@
         const earlier = (sessionStorage.getItem(LEFT) || '').split(' ').filter(word => word && word !== stay);
         sessionStorage.clear();
         if (stay) sessionStorage.setItem(LEFT, [...earlier, stay].slice(-20).join(' '));
+        sessionStorage.setItem(SWITCHED, note);
       } catch (_) {}
     };
     forget();
@@ -571,10 +604,10 @@
     return unproved && journalName === 'unmarked' && !!stream && stream === heardOn;
   };
   // Not `crypto.subtle`: that one answers later, and is missing on a plain address.
-  function hashOf(name) {
+  function hashOf(name, word = stay) {
     let a = 0xdeadbeef;
     let b = 0x41c6ce57;
-    for (const letter of `${stay} ${name}`) {
+    for (const letter of `${word} ${name}`) {
       a = Math.imul(a ^ letter.codePointAt(0), 2654435761);
       b = Math.imul(b ^ letter.codePointAt(0), 1597334677);
     }
@@ -584,6 +617,45 @@
   }
   function lastHeard() {
     try { return sessionStorage.getItem(HEARD); } catch (_) { return null; }
+  }
+  function switchNote() {
+    try {
+      const note = sessionStorage.getItem(SWITCHED);
+      return /^(left|changed|[0-9a-z]+ [0-9a-z]+)$/.test(note) ? note : null;
+    } catch (_) { return null; }
+  }
+  // Whether the note is of this very journal.
+  function notedAs(name) {
+    const [word, hash] = switchNote()?.split(' ') ?? [];
+    return hash === hashOf(name, word);
+  }
+  // The journal the note is of can have gone again before its own lock was drawn. One
+  // without a name can be any, so it only leaves that somebody was here.
+  function noteAnswer(name) {
+    const note = switchNote();
+    if (name === 'unmarked' ? note : !note?.includes(' ') || notedAs(name)) return;
+    try { sessionStorage.setItem(SWITCHED, name === 'unmarked' ? 'left' : 'changed'); } catch (_) {}
+  }
+  // Above the PIN field and at it: this is another journal than before, or it can be one.
+  function sayWhetherSwitched() {
+    const name = policy?.journal_id;
+    const note = switchNote();
+    const says = !!note && note !== 'left' && !!name && name !== 'unmarked';
+    const line = node('switched');
+    put(line, 'hidden', !says);
+    // Compared here too: a browser can refuse to change the note and still give it back.
+    put(line, 'textContent', says && !notedAs(name) ? line.dataset.check : another);
+    put(node('prompt'), 'textContent', says ? node('prompt').dataset.switched : prompt);
+    // Named by id, so a line that is hidden would still be read out at the field.
+    const tied = `${says ? 'dashboard-lock-switched ' : ''}dashboard-lock-words`;
+    if (pin.getAttribute('aria-describedby') !== tied) pin.setAttribute('aria-describedby', tied);
+  }
+  // The owner has seen this journal open. From here on its lock is like any other. A page
+  // that can't tell whose it still is shows what may be another's than the one that answers.
+  function openedHere() {
+    try { sessionStorage.removeItem(SWITCHED); } catch (_) {}
+    if (policy) noteAnswer(unproved ? 'unmarked' : policy.journal_id);
+    sayWhetherSwitched();
   }
   // The first journal to say its name on this page: whether it is the one the tab was in.
   function asBefore(name) {
@@ -621,6 +693,7 @@
     return true;
   }
   function answeredBy(name, on, own) {
+    if (left) return;
     const stream = openNow();
     const current = on === stream;
     if (current && stream && (name !== 'unmarked' || !journal)) heardOn = stream;
@@ -644,7 +717,7 @@
     const another = journal ? journal !== name : !asBefore(name);
     const path = journal ? '/' : elsewhere();
     journal = name;
-    if (another) startOver(path);
+    if (another) startOver(path, name);
     // What is on the page can be another's than the one that has said its name, so a
     // new page takes over once the owner has nothing unfinished in this one.
     else if (unproved) window.solRouter?.startOver ? window.solRouter.startOver() : startOver(location.pathname.match(/^\/app\/[^/]+\//)?.[0] || '/');
@@ -663,11 +736,12 @@
     hearTimer = setTimeout(() => { hearTimer = null; if (!refresh(true)) hearAgain(); }, hearWait);
   }
   // Leaves everything of this page's journal behind and opens `path` in a new page, or
-  // without one the address this page has.
-  function startOver(path) {
+  // without one the address this page has. `next`: the other journal that is known to
+  // answer now.
+  function startOver(path, next) {
     if (left) return;
     window.SolWrites?.otherJournal();
-    leave();
+    leave(next);
     // The view goes with its reads, its timers and any question it asks a page
     // that is leaving.
     try { window.SolViews?.dispose?.(); } finally {
@@ -765,7 +839,7 @@
     try {
       const { status, data, proxy, on, opened, own } = await request('', undefined, { offScreen: true });
       if (proxy) return null;
-      if (status === 401 || status === 403) window.accessEnded?.('/');
+      if (!left && (status === 401 || status === 403)) window.accessEnded?.('/');
       if (status >= 400 && status < 500) return { refused: true };
       if (status !== 200 || !whole(data)) return null;
       if (strange(data, on)) {
@@ -805,6 +879,7 @@
     }
     answeredBy(next.journal_id, on, own);
     if (left) return false;
+    noteAnswer(next.journal_id);
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;
@@ -832,12 +907,15 @@
   async function request(path, options, { again = false, offScreen = false, before = null } = {}) {
     const holds = before && await before();
     if (holds && !holds()) throw new Error('the PIN stays here');
+    // The next page asks for itself, however long it takes to come.
+    if (left) throw new Error('this page has left');
     const sent = ++requests;
     const on = openNow();
     const opened = openings();
     const own = window.appEvents?.unbroken?.() !== false;
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
+    if (!options) out.add(controller);
     // An answer, or none, counts only for the word it was asked under: a slow one
     // to an earlier question says nothing against a newer one's.
     const under = hostState?.sequence;
@@ -868,7 +946,7 @@
     } catch (error) {
       heard(false);
       throw error;
-    } finally { clearTimeout(deadline); }
+    } finally { clearTimeout(deadline); out.delete(controller); }
   }
   // `other`: a lock answered, but not one this page can take (strange). It stays that way
   // until the page takes one (accept), through answers that say nothing as well.
@@ -884,7 +962,7 @@
   const closes = () => policy?.enabled || covered() || otherLock;
   // `ask`: the owner does, or the stream has just opened.
   function refresh(ask = false) {
-    if (bootFailed) return;
+    if (left || bootFailed) return;
     if (policyWrite && !covered() && !suspended) {
       policyWrite.recheck = true;
       return;
@@ -927,6 +1005,7 @@
           return refresh();
         }
         if (accept(answer.data, answer.on, answer.own)) placed = Math.max(placed, mine);
+        if (left) return;
         assess();
         if (whenProved && showing === hostState.sequence) {
           const proved = whenProved;
@@ -949,7 +1028,7 @@
   // nothing says that it is this journal's reset: that page is held (strange).
   function scheduleColdCheck() {
     clearTimeout(coldTimer);
-    if (!window.solDeferredDashboardEntry || document.hidden || suspended) return;
+    if (left || !window.solDeferredDashboardEntry || document.hidden || suspended) return;
     coldTimer = setTimeout(async () => {
       if (!document.hidden && !suspended && window.solDeferredDashboardEntry) await refresh();
       scheduleColdCheck();
@@ -1136,7 +1215,7 @@
   node('leave-no').addEventListener('click', () => { node('leave').hidden = true; node('today').focus(); });
   node('leave-yes').addEventListener('click', () => { startOver('/'); });
   node('retry').addEventListener('click', () => {
-    if (bootFailed) window.solPageAnswers().then(answers => { if (answers) location.reload(); });
+    if (bootFailed) window.solPageAnswers().then(answers => { if (answers && !left) location.reload(); });
     else refresh(true);
   });
   screen.addEventListener('cancel', event => event.preventDefault());
@@ -1181,7 +1260,8 @@
       const value = grant();
       if (value?.leaving && valid(value, now())) saveGrant({ ...value, leaving: null });
     }
-    if (returning || covered()) refresh();
+    // A page that came unseen hasn't been open for anybody until now.
+    if (returning || covered() || switchNote()) refresh();
     scheduleColdCheck();
   }
   function activity(event) {

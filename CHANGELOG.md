@@ -22,6 +22,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you choose an entity type, the command line and journal now accept only Person, Company, Project or Tool. you can still edit older entries with other types.
 - experiences now show what they were about separately from who was there. you can leave out individual names when you share.
 
+- if another journal took over the same address, you could see the same PIN prompt. now, when the dashboard can tell the journal has changed, it says so before you enter a PIN. a screen reader can also read the mark's two words or the address at the PIN field.
+- on the support view, "make a report" could do nothing if you pressed it right after opening the dashboard. now the report opens when it's ready. if it takes too long, you can try again. other views can also open sooner on a slow connection.
 - on the speakers and entities views, names and details now grow when you choose larger text in your browser. on a phone, long names in the full list of entities wrap onto another line.
 - on the sources view, the search hint now sits above the field so it can wrap. on a phone, it used to get cut off in some languages.
 - in Burmese at large text sizes, the bottom bar could cut off part of the word for "today", and the line above "more" could cover part of the word. both labels now show in full.

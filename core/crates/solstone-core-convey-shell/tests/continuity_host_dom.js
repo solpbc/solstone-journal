@@ -30,11 +30,14 @@ function makeClock() {
   let now = 0;
   let serial = 0;
   const timers = new Map();
+  const waits = [];
   const add = (fn, ms, every, args) => {
+    waits.push(ms);
     timers.set(serial += 1, { at: now + Math.max(0, Number(ms) || 0), fn: () => fn(...args), every });
     return serial;
   };
   return {
+    waits,
     now: () => now,
     setTimeout: (fn, ms, ...args) => add(fn, ms, 0, args),
     setInterval: (fn, ms, ...args) => add(fn, ms, Math.max(1, Number(ms) || 0), args),
@@ -108,6 +111,8 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
     : { enabled: false, journal_id: 'one', revision: 'off', timeout_seconds: timeout };
   if (journal) policy.journal_id = journal;
   const fetch = (input, init = {}) => new Promise((resolve, reject) => {
+    // Given up before it is sent, it never is.
+    if (init.signal?.aborted) { reject(init.signal.reason); return; }
     const url = new URL(String(input), ORIGIN);
     const call = {
       url: url.pathname + url.search, method: String(init.method || 'GET').toUpperCase(), aborted: false, settled: false,
@@ -141,7 +146,10 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
   document.documentElement = element(document, 'root');
   document.getElementById = (id) => {
     if (!id.startsWith('dashboard-lock-')) return null;
-    if (!nodes.has(id)) nodes.set(id, element(document, id));
+    if (!nodes.has(id)) nodes.set(id, Object.assign(element(document, id), ({
+      'dashboard-lock-prompt': { textContent: 'your PIN', dataset: { switched: 'its PIN' } },
+      'dashboard-lock-switched': { textContent: 'another one', dataset: { check: 'check which one' } }
+    })[id]));
     return nodes.get(id);
   };
   document.querySelectorAll = () => [];
@@ -435,6 +443,9 @@ async function nextPage(options = {}, { fromBefore = true, heard = true, answere
   return Object.assign(page, { tab, before, again, may: settledState(page.window.solDashboardLock.mayOpen()) });
 }
 
+// Without the word for the next page that another journal has taken over.
+const kept = (page) => [...page.tab].filter(([key]) => key !== 'solstone:switched');
+
 test('journal: a page whose address is from before it opens nothing until the same journal has said so', async () => {
   const page = await nextPage({ policyAnswers: false });
   await page.clock.advance(3000);
@@ -453,7 +464,7 @@ test('journal: when another one answers for that address, nothing opens and the 
     const page = await nextPage({ journal: 'two-id', pin });
     await page.clock.advance(0);
     assert.deepStrictEqual([page.may.value, page.assigned, dark(page), page.booted()], [false, ['/'], true, 0], String(pin));
-    assert.deepStrictEqual([...page.tab], [['solstone:left', page.before]], 'only that it was left');
+    assert.deepStrictEqual(kept(page), [['solstone:left', page.before]], 'only that it was left');
   }
   // Also when the first question got no answer and the stream has broken since, so the
   // one that says its name now can be another than the one that gave the page.
@@ -481,7 +492,7 @@ test('journal: an address opened here just now is for whoever answers, and anoth
     // A notice of the old one's that the page still writes goes with it.
     page.tab.set('a notice', 'jane');
     page.window.dispatchEvent({ type: 'pagehide', persisted: false });
-    assert.deepStrictEqual([...page.tab], [['solstone:left', page.before]], name);
+    assert.deepStrictEqual([kept(page), page.tab.get('solstone:switched') === 'left'], [[['solstone:left', page.before]], name === 'unmarked'], name);
     // The new page's entry was emptied and loaded again. It opens at once, and is of the one that is there.
     const next = makePage({ journal: name, tab: page.tab, entry: { fromBefore: true } });
     const may = settledState(next.window.solDashboardLock.mayOpen());
@@ -507,6 +518,447 @@ test('journal: it can have said its name before the first view asks', async () =
     await page.clock.advance(0);
     assert.deepStrictEqual([page.may.value, page.assigned, page.again.length, page.of('/api/dashboard-lock').length],
       [opens, to, again, 1], `${name} ${fromBefore}`);
+  }
+});
+
+// What the owner and a screen reader get at the PIN field.
+const atField = (page) => {
+  const node = (id) => page.document.getElementById(`dashboard-lock-${id}`);
+  return { field: !node('form').hidden, line: !node('switched').hidden && node('switched').textContent, asks: node('prompt').textContent, tied: node('pin').getAttribute('aria-describedby') };
+};
+const ORDINARY = { field: true, line: false, asks: 'your PIN', tied: 'dashboard-lock-words' };
+const SWITCHED = { field: true, line: 'another one', asks: 'its PIN', tied: 'dashboard-lock-switched dashboard-lock-words' };
+const CHECK = { ...SWITCHED, line: 'check which one' };
+const lockOf = async (journal, tab, options = {}) => {
+  const page = makePage({ journal, tab, pin: true, ...options });
+  await page.clock.advance(0);
+  return page;
+};
+const unlock = async (page) => {
+  page.document.getElementById('dashboard-lock-pin').value = '1234';
+  page.document.getElementById('dashboard-lock-form').dispatchEvent({ type: 'submit', preventDefault() {} });
+  await flush();
+  page.of('/api/dashboard-lock/verify', 'POST').at(-1).respond(200, JSON.stringify(page.policy));
+  await flush();
+};
+const takeOver = async (page, journal) => {
+  page.policy.journal_id = journal;
+  page.policy.revision = `${journal}'s own`;
+  await page.window.solDashboardLock.refresh();
+};
+// The ways a tab gets from one journal with a name to another one with a name.
+const SWITCHES = {
+  'an open page': async () => {
+    const tab = new Map();
+    const page = await pageOf('one-id', { tab });
+    page.policy.journal_id = 'two-id';
+    await page.window.solDashboardLock.refresh();
+    return { tab, page, to: ['/', 0] };
+  },
+  'a locked page': async () => {
+    const tab = new Map();
+    const page = await lockOf('one-id', tab);
+    page.policy.journal_id = 'two-id';
+    page.policy.revision = 'another';
+    await page.window.solDashboardLock.refresh();
+    return { tab, page, to: ['/', 0] };
+  },
+  'a reload': async () => {
+    const page = await nextPage({ journal: 'two-id', pin: true }, { answered: true });
+    return { tab: page.tab, page, to: ['/', 0] };
+  },
+  'an address that was typed': async () => {
+    const page = await nextPage({ journal: 'two-id', pin: true }, { fromBefore: false, answered: true });
+    return { tab: page.tab, page, to: [undefined, 1] };
+  },
+};
+
+test('switched: the new lock says it before a PIN can be entered, and at the field', async () => {
+  for (const [how, go] of Object.entries(SWITCHES)) {
+    const { tab, page, to } = await go();
+    assert.deepStrictEqual([page.assigned[0], page.again?.length ?? 0], to, `${how}: where the page goes stays as it was`);
+    page.window.dispatchEvent({ type: 'pagehide', persisted: false });
+    const next = makePage({ journal: 'two-id', tab, pin: true, policyAnswers: false });
+    // As the page comes (shell.html), and what stands there as soon as the field can be seen.
+    const form = next.document.getElementById('dashboard-lock-form');
+    const atOnce = [];
+    let away = true;
+    Object.defineProperty(form, 'hidden', { get: () => away, set: (value) => { if (away && !value) queueMicrotask(() => atOnce.push(atField(next).line)); away = value; } });
+    await next.clock.advance(100);
+    assert.deepStrictEqual([atField(next).field, atField(next).line], [false, false], `${how}: nothing before the journal has answered`);
+    next.of('/api/dashboard-lock').forEach((call) => call.respond(200, JSON.stringify(next.policy)));
+    await next.clock.advance(0);
+    assert.deepStrictEqual([atField(next), atOnce], [SWITCHED, [SWITCHED.line]], how);
+    assert.deepStrictEqual(atField(await lockOf('two-id', tab)), SWITCHED, `${how}: reloaded while it is locked`);
+  }
+});
+
+test('switched: nothing of either journal is in the tab', async () => {
+  for (const [how, go] of Object.entries(SWITCHES)) {
+    const { tab, page } = await go();
+    page.tab = tab;
+    assert.ok(tab.has('solstone:switched'), how);
+    assert.deepStrictEqual(kept(page).map(([key]) => key), ['solstone:left'], how);
+    assert.ok(!/one-id|two-id|jane/.test(JSON.stringify([...tab])), how);
+  }
+  const [a, b] = [await SWITCHES['an open page'](), await SWITCHES['an open page']()];
+  assert.notStrictEqual(a.tab.get('solstone:switched'), b.tab.get('solstone:switched'), 'two tabs have nothing in common');
+});
+
+test('switched: of any other journal that answers instead it only asks to check which one it is', async () => {
+  for (const [who, journal] of [['the first one again', 'one-id'], ['a third one', 'three-id'], ['one without a name', 'unmarked']]) {
+    const { tab } = await SWITCHES['an open page']();
+    let page = await lockOf(journal, tab);
+    assert.deepStrictEqual(atField(page), journal === 'unmarked' ? ORDINARY : CHECK, who);
+    if (journal === 'unmarked') {
+      // It can be the second one, whose name can't be read just then.
+      assert.deepStrictEqual(atField(await lockOf('two-id', tab)), SWITCHED, 'it can say its name again');
+      continue;
+    }
+    // The second one's lock was never drawn. It is one that was left all the same, from this answer on.
+    assert.strictEqual(tab.get('solstone:switched'), 'changed', `${who}: nothing of the second`);
+    page = await lockOf(journal, tab);
+    assert.deepStrictEqual([atField(page), tab.get('solstone:switched')], [CHECK, 'changed'], `${who}, reloaded`);
+    // The second one takes over again: known again, and said again.
+    await takeOver(page, 'two-id');
+    assert.deepStrictEqual([page.assigned, atField(await lockOf('two-id', tab))], [['/'], CHECK], `${who}, then the second`);
+  }
+});
+
+// Nothing was opened since the first one was, so what is on the screen says nothing of what the owner had open.
+test('switched: the first journal back at its own address is never called another one', async () => {
+  const tab = (await SWITCHES['an open page']()).tab;
+  let page = await lockOf('two-id', tab);
+  assert.deepStrictEqual(atField(page), SWITCHED);
+  // One after the other takes over, each with its lock on the screen, and none is opened.
+  for (const journal of ['one-id', 'two-id', 'three-id', 'one-id', 'three-id', 'two-id', 'one-id']) {
+    await takeOver(page, journal);
+    assert.deepStrictEqual(page.assigned, ['/'], journal);
+    assert.strictEqual(tab.get('solstone:switched'), 'changed', `${journal}: nothing of the one that was left`);
+    page = await lockOf(journal, tab);
+    assert.deepStrictEqual(atField(page), CHECK, journal);
+  }
+  // Opened, it is the one the owner has open, and the next one isn't.
+  await unlock(page);
+  await takeOver(page, 'three-id');
+  assert.deepStrictEqual(atField(await lockOf('three-id', tab)), SWITCHED, 'a third one, after the first was opened');
+});
+
+// The page that left the first one didn't know who had come: nothing is said of the second one, and nothing false of the first.
+test('switched: a page that leaves without knowing who comes keeps the first journal from being called another one', async () => {
+  const gone = {
+    'start fresh, held by one without a name': async (tab) => {
+      const page = await lockOf('one-id', tab);
+      await unlock(page);
+      await takeOver(page, 'unmarked');
+      assert.ok(page.window.solDashboardLock.held);
+      page.document.getElementById('dashboard-lock-leave-yes').dispatchEvent({ type: 'click' });
+      return page;
+    },
+    'its access ended': async (tab) => {
+      const page = await lockOf('one-id', tab);
+      await unlock(page);
+      page.window.solDashboardLock.leave();
+      return page;
+    },
+    'its own name was never read, and the stream broke': async (tab) => {
+      const page = await pageOf('unmarked', { tab });
+      await linkAgain(page);
+      await page.clock.advance(0);
+      page.policy.journal_id = 'two-id';
+      await page.window.solDashboardLock.refresh();
+      await page.clock.advance(0);
+      return page;
+    },
+  };
+  for (const [how, go] of Object.entries(gone)) {
+    const tab = new Map();
+    const page = await go(tab);
+    assert.ok(page.window.solDashboardLock.left, how);
+    page.window.dispatchEvent({ type: 'pagehide', persisted: false });
+    assert.strictEqual(tab.get('solstone:switched'), 'left', how);
+    const second = await lockOf('two-id', tab);
+    assert.deepStrictEqual(atField(second), ORDINARY, `${how}: the second`);
+    await takeOver(second, 'one-id');
+    const first = await lockOf('one-id', tab);
+    assert.deepStrictEqual(atField(first), CHECK, `${how}: the first is back`);
+    await unlock(first);
+    assert.deepStrictEqual([first.covered(), tab.has('solstone:switched')], [false, false], how);
+  }
+  // The access ends twice, and nobody else was ever there.
+  const tab = new Map();
+  for (const turn of [1, 2]) {
+    const page = await lockOf('one-id', tab);
+    assert.deepStrictEqual(atField(page), ORDINARY, `turn ${turn}`);
+    page.window.solDashboardLock.leave();
+  }
+  assert.deepStrictEqual(atField(await lockOf('one-id', tab)), ORDINARY);
+});
+
+// The first one couldn't say its name while it was open, and no page noticed the change.
+test('switched: a first journal whose name was never read is not called another one later', async () => {
+  const firsts = {
+    'open without a PIN': async (tab) => { await pageOf('unmarked', { tab }); },
+    'opened with its PIN': async (tab) => { await unlock(await lockOf('unmarked', tab)); },
+    'locked, never opened': async (tab) => { await lockOf('unmarked', tab); },
+    'named, then back without its name and opened': async (tab) => {
+      const page = await lockOf('one-id', tab);
+      await unlock(page);
+      await takeOver(page, 'two-id');
+      await unlock(await lockOf('unmarked', tab));
+    },
+  };
+  for (const [how, go] of Object.entries(firsts)) {
+    const tab = new Map();
+    await go(tab);
+    assert.strictEqual(tab.get('solstone:switched'), 'left', how);
+    const second = await lockOf('two-id', tab);
+    assert.deepStrictEqual([second.assigned, atField(second)], [[], ORDINARY], `${how}: the second`);
+    await takeOver(second, 'one-id');
+    const first = await lockOf('one-id', tab);
+    assert.deepStrictEqual(atField(first), CHECK, `${how}: the first, with its name`);
+    await unlock(first);
+    assert.deepStrictEqual([first.covered(), tab.has('solstone:switched')], [false, false], `${how}: opened with its name`);
+  }
+});
+
+// What is typed keeps a page that can't tell whose it still is. What the owner sees on it is
+// the first journal's, whoever answers now.
+test('switched: a page that is kept through a switch doesn\'t count the next journal as seen', async () => {
+  const tab = new Map();
+  const page = await pageOf('unmarked', { tab });
+  let stays = 0;
+  page.window.solRouter = { startOver() { stays += 1; } };
+  assert.strictEqual(tab.get('solstone:switched'), 'left');
+  page.policy.journal_id = 'two-id';
+  await linkAgain(page);
+  await page.clock.advance(0);
+  assert.deepStrictEqual([stays > 0, page.assigned, page.covered(), tab.get('solstone:switched')], [true, [], false, 'left'], 'kept, open, and of nobody known');
+  // The first one is back, and can say its name and has a PIN by now.
+  Object.assign(page.policy, { journal_id: 'one-id', enabled: true, revision: 'r1' });
+  await page.window.solDashboardLock.refresh();
+  assert.notStrictEqual(atField(await lockOf('one-id', tab)).line, SWITCHED.line, 'it is not called another one');
+});
+
+// A journal without a PIN is open at once, but only for somebody who sees it.
+const hidden = (page, on) => { page.document.hidden = on; page.document.dispatchEvent({ type: 'visibilitychange' }); };
+const unseen = async (tab, options = {}) => {
+  const page = makePage({ journal: 'two-id', tab, ...options });
+  page.document.hidden = true;
+  await page.clock.advance(0);
+  assert.strictEqual(page.covered(), false);
+  return page;
+};
+test('switched: a journal without a PIN that nobody has seen open changes nothing', async () => {
+  // The first one is back before the owner is.
+  let { tab } = await SWITCHES['an open page']();
+  let page = await unseen(tab);
+  await takeOver(page, 'one-id');
+  assert.deepStrictEqual(atField(await lockOf('one-id', tab)), CHECK, 'the first is back');
+  // The second one gets its PIN before the owner is back, or just as they are.
+  for (const seen of [false, true]) {
+    ({ tab } = await SWITCHES['an open page']());
+    page = await unseen(tab);
+    page.sources[0].open();
+    await page.clock.advance(0);
+    Object.assign(page.policy, { enabled: true, revision: 'r5' });
+    if (seen) hidden(page, false);
+    await beatOn(page, 'r5');
+    if (!seen) hidden(page, false);
+    await page.clock.advance(0);
+    assert.deepStrictEqual([page.covered(), atField(page)], [true, SWITCHED], `a PIN, ${seen ? 'heard once it is seen' : 'heard unseen'}`);
+  }
+  // The page is on its way out, or the phone shows something else.
+  ({ tab } = await SWITCHES['an open page']());
+  page = await unseen(tab);
+  page.window.dispatchEvent({ type: 'pagehide', persisted: true });
+  page.document.hidden = false;
+  await page.window.solDashboardLock.refresh();
+  assert.deepStrictEqual([page.covered(), tab.has('solstone:switched')], [false, true], 'put away');
+  // Its PIN is turned off and on again behind another tab.
+  ({ tab } = await SWITCHES['an open page']());
+  page = await lockOf('two-id', tab);
+  hidden(page, true);
+  Object.assign(page.policy, { enabled: false, revision: 'off' });
+  await page.window.solDashboardLock.refresh();
+  Object.assign(page.policy, { enabled: true, revision: 'r9' });
+  await page.window.solDashboardLock.refresh();
+  hidden(page, false);
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.covered(), atField(page)], [true, SWITCHED], 'a PIN off and on');
+  // The phone's own lock is in front of it.
+  ({ tab } = await SWITCHES['an open page']());
+  page = makePage({ journal: 'two-id', tab, types: ['dashboardLock.policy', 'dashboardLock.openSettings', 'dashboardLock.lock'] });
+  page.window.solDashboardLock.deviceState({ version: 1, supported: true, enabled: true, unlocked: false });
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.covered(), tab.has('solstone:switched')], [true, true], 'the phone\'s lock');
+  // The question asked as it is seen fails. The next heartbeat says all the same that it is open.
+  ({ tab } = await SWITCHES['an open page']());
+  page = await unseen(tab);
+  page.sources[0].open();
+  await page.clock.advance(0);
+  page.policyAnswers = false;
+  hidden(page, false);
+  await flush();
+  asksOut(page).forEach((call) => call.fail());
+  await flush();
+  assert.deepStrictEqual([page.covered(), tab.has('solstone:switched')], [false, true], 'the question failed');
+  await beatOn(page, 'off');
+  assert.deepStrictEqual([page.covered(), tab.has('solstone:switched')], [false, false], 'a heartbeat');
+  // Seen, it is open, and a PIN it gets later is an ordinary one.
+  ({ tab } = await SWITCHES['an open page']());
+  page = await unseen(tab);
+  page.sources[0].open();
+  await page.clock.advance(0);
+  hidden(page, false);
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.covered(), tab.has('solstone:switched')], [false, false], 'seen');
+  Object.assign(page.policy, { enabled: true, revision: 'r5' });
+  await beatOn(page, 'r5');
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.covered(), atField(page)], [true, ORDINARY], 'a PIN after that');
+});
+
+test('switched: a page that has left takes nothing of the next one\'s', async () => {
+  const tab = new Map();
+  const old = await pageOf('one-id', { tab });
+  old.window.solLeftBehind = ({ solRoute }) => solRoute.stay !== tab.get('solstone:stay');
+  old.window.dispatchEvent({ type: 'pagehide', persisted: true });
+  await makePage({ journal: 'two-id', tab, pin: true, entry: { fromBefore: false, loadAgain() {} } }).clock.advance(0);
+  const next = await lockOf('two-id', tab);
+  assert.deepStrictEqual(atField(next), SWITCHED);
+  // The browser brings the old page back whole. Its own question fails while it goes.
+  old.policyAnswers = false;
+  old.window.dispatchEvent({ type: 'pageshow', persisted: true });
+  assert.deepStrictEqual(old.assigned, ['/']);
+  await flush();
+  asksOut(old).forEach((call) => call.fail());
+  await flush();
+  old.window.dispatchEvent({ type: 'pagehide', persisted: false });
+  assert.deepStrictEqual(atField(await lockOf('two-id', tab)), SWITCHED);
+});
+
+test('switched: after the dashboard has opened no lock still says it, asked anew or not', async () => {
+  // Locked at once, with no answer to anything yet.
+  let { tab } = await SWITCHES['an open page']();
+  let page = await lockOf('two-id', tab, { timeout: 0 });
+  assert.deepStrictEqual(atField(page), SWITCHED);
+  await unlock(page);
+  assert.deepStrictEqual([page.covered(), atField(page)], [false, ORDINARY], 'already as it opens');
+  page.policyAnswers = false;
+  hidden(page, true);
+  await page.clock.advance(3000);
+  hidden(page, false);
+  await page.clock.advance(100);
+  assert.deepStrictEqual([page.covered(), atField(page)], [true, ORDINARY], 'locked at once');
+  // A locked page with the line is brought back whole, after another page of the tab was opened.
+  ({ tab } = await SWITCHES['an open page']());
+  page = await lockOf('two-id', tab);
+  hidden(page, true);
+  page.window.dispatchEvent({ type: 'pagehide', persisted: true });
+  await unlock(await lockOf('two-id', tab));
+  page.window.solLeftBehind = () => false;
+  page.policyAnswers = false;
+  hidden(page, false);
+  page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+  await flush();
+  assert.deepStrictEqual([page.covered(), atField(page)], [true, ORDINARY], 'brought back');
+});
+
+// A screen reader can be on the line, the label or the mark's words while the owner types.
+test('switched: typing and the regular checks write nothing that stays the same', async () => {
+  const icon = { svg: '<path/>', color: { hex: '#112233' } };
+  for (const mark of [null, { words: ['amber', 'river'], icon1: icon, icon2: icon }]) {
+    const { tab } = await SWITCHES['an open page']();
+    const page = await lockOf('two-id', tab);
+    const written = [];
+    for (const id of ['switched', 'prompt', 'words', 'pin']) {
+      const node = page.document.getElementById(`dashboard-lock-${id}`);
+      for (const what of ['textContent', 'hidden']) {
+        let now = node[what];
+        Object.defineProperty(node, what, { get: () => now, set: (value) => { written.push(`${id} ${what}`); now = value; } });
+      }
+      const set = node.setAttribute;
+      node.setAttribute = (name, value) => { written.push(`${id} ${name}`); set(name, value); };
+      node.replaceChildren = (...all) => { node.textContent = all.map((one) => one.textContent ?? one).join(''); };
+    }
+    page.policy.mark = mark;
+    await page.window.solDashboardLock.refresh();
+    assert.deepStrictEqual([written.splice(0), page.document.getElementById('dashboard-lock-words').textContent === 'amber · river'], [mark ? ['words textContent'] : [], !!mark], 'a mark that comes is drawn');
+    const target = page.document.getElementById('dashboard-lock-screen');
+    const press = (type) => page.window.dispatchEvent({ type, target, stopImmediatePropagation() {}, preventDefault() {} });
+    for (let n = 0; n < 4; n += 1) for (const type of ['keydown', 'pointerdown', 'click']) press(type);
+    const before = page.of('/api/dashboard-lock').length;
+    await page.clock.advance(11000);
+    assert.ok(page.of('/api/dashboard-lock').length > before + 1, 'the lock was looked at meanwhile');
+    assert.deepStrictEqual([written, atField(page)], [[], SWITCHED]);
+    // What does change is still written, and only that.
+    tab.set('solstone:switched', 'changed');
+    press('keydown');
+    assert.deepStrictEqual([written, atField(page)], [['switched textContent'], CHECK]);
+  }
+});
+
+test('switched: once the dashboard has opened a lock is like any other', async () => {
+  const { tab } = await SWITCHES['an open page']();
+  const page = await lockOf('two-id', tab);
+  assert.deepStrictEqual(atField(page), SWITCHED);
+  await unlock(page);
+  assert.deepStrictEqual([page.covered(), tab.has('solstone:switched')], [false, false], 'opened with its PIN');
+  page.window.solDashboardLock.lock();
+  await flush();
+  assert.deepStrictEqual([page.covered(), atField(page)], [true, ORDINARY], 'locked again');
+  assert.deepStrictEqual(atField(await lockOf('two-id', tab)), ORDINARY, 'and reloaded');
+  // The second one had no PIN, and gets one later.
+  const open = await SWITCHES['an open page']();
+  const without = await lockOf('two-id', open.tab, { pin: false });
+  assert.deepStrictEqual([without.covered(), open.tab.has('solstone:switched')], [false, false], 'opened without one');
+  assert.deepStrictEqual(atField(await lockOf('two-id', open.tab)), ORDINARY);
+});
+
+test('switched: a page that knows of no switch says nothing', async () => {
+  assert.deepStrictEqual(atField(await lockOf('two-id', new Map())), ORDINARY, 'a new tab');
+  // It can't tell: no name before, or none now. And the owner's access ending.
+  const unnamed = new Map();
+  await makePage({ journal: 'unmarked', tab: unnamed }).clock.advance(0);
+  assert.deepStrictEqual(atField(await lockOf('two-id', unnamed)), ORDINARY, 'the tab was in one without a name');
+  const doubtful = await nextPage({ journal: 'unmarked' }, { answered: true });
+  await doubtful.clock.advance(0);
+  assert.deepStrictEqual([doubtful.assigned, doubtful.tab.get('solstone:switched')], [['/'], 'left'], 'one without a name answers');
+  assert.deepStrictEqual(atField(await lockOf('two-id', doubtful.tab)), ORDINARY, 'and a lock after it');
+  const tab = new Map();
+  const same = await lockOf('one-id', tab);
+  same.policy.revision = 'another';
+  await same.window.solDashboardLock.refresh();
+  assert.deepStrictEqual([same.assigned, tab.has('solstone:switched'), atField(same)], [[], false, ORDINARY], 'the same one with a new PIN');
+  const fresh = await pageOf('one-id', { tab: new Map() });
+  fresh.window.solDashboardLock.startOver('/');
+  assert.deepStrictEqual([fresh.assigned, fresh.window.sessionStorage.getItem('solstone:switched')], [['/'], 'left'], 'start fresh');
+});
+
+test('switched: a tab that keeps nothing, or something else there, gives an ordinary lock', async () => {
+  for (const value of ['', 'word', 'word ', ' ', 'a b c', 'a  b', 'A b', 'a b\n', '{"a":1} b', 'null']) {
+    const tab = new Map([['solstone:switched', value]]);
+    const page = await lockOf('two-id', tab);
+    assert.deepStrictEqual(atField(page), ORDINARY, JSON.stringify(value));
+    // Nor does it stand in the way of a real one.
+    await takeOver(page, 'three-id');
+    assert.deepStrictEqual(atField(await lockOf('three-id', tab)), SWITCHED, `${JSON.stringify(value)}, then a switch`);
+  }
+  // A browser that refuses the tab's storage still gets the lock, and opens it. If it gives the
+  // note back and won't have it changed, the first journal still isn't called another one.
+  const refuses = () => { throw new Error('refused'); };
+  const kept = async () => Object.assign((await SWITCHES['an open page']()).tab, { set: refuses });
+  for (const [journal, tab, shows] of [
+    ['two-id', Object.assign(new Map(), { get: refuses, set: refuses, delete: refuses, clear: refuses }), ORDINARY],
+    ['two-id', await kept(), SWITCHED],
+    ['one-id', await kept(), CHECK],
+    ['three-id', await kept(), CHECK],
+  ]) {
+    const page = await lockOf(journal, tab);
+    assert.deepStrictEqual(atField(page), shows, `refused, ${journal}`);
+    await unlock(page);
+    assert.strictEqual(page.covered(), false);
   }
 });
 
@@ -576,7 +1028,7 @@ test('journal: nobody says whose it is, so the page offers to try again, and doe
 test('journal: one that answers and can\'t say its name could be another, so the page begins at the start, once', async () => {
   const page = await nextPage({ journal: 'unmarked' });
   await page.clock.advance(0);
-  assert.deepStrictEqual([page.may.value, page.assigned, [...page.tab]], [false, ['/'], [['solstone:left', page.before]]]);
+  assert.deepStrictEqual([page.may.value, page.assigned, kept(page)], [false, ['/'], [['solstone:left', page.before]]]);
   assert.strictEqual(page.of('/api/dashboard-lock').length, 1);
   // From there on a reload opens as ever, and so it does once the name can be read.
   for (const name of ['unmarked', 'one-id']) {
@@ -2890,7 +3342,8 @@ test('changes: a question that hangs holds none back once the journal has said i
     await reopen(page);
     names().filter((call) => !hangs.includes(call)).forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: who })));
     await flush();
-    assert.ok(!hangs[0].settled, `${who}: its own question is still out`);
+    // A page that is on its way out gives it up.
+    assert.deepStrictEqual([hangs[0].settled, hangs[0].aborted], who === 'two' ? [true, true] : [false, false], `${who}: its own question`);
     assert.deepStrictEqual(out(), sent.slice(0, 2), who);
     press('3');
     assert.deepStrictEqual(out(), sent, `${who}: and the next goes in the same turn`);
@@ -3742,6 +4195,27 @@ test('proof: while a PIN is being checked, its answer is no proof and the read f
   assert.deepStrictEqual(said(), [[9, 'unverified'], [10, 'locked']]);
 });
 
+test('proof: a departing page cannot uncover the app while its replacement loads', async () => {
+  for (const duringView of [false, true]) {
+    const page = makePage({ start: state(1, 'visible'), journal: 'one' });
+    await page.clock.advance(0);
+    page.says(state(2, 'hidden'));
+    let finish;
+    page.view = new Promise(resolve => { finish = resolve; });
+    if (!duringView) page.policy.journal_id = 'two';
+    page.says(state(3, 'visible'));
+    await flush();
+    if (duringView) {
+      page.policy.journal_id = 'two';
+      await page.window.solDashboardLock.refresh();
+    }
+    finish('content');
+    await page.clock.advance(20000);
+    assert.ok(page.window.solDashboardLock.left);
+    assert.deepStrictEqual(page.settled().filter(m => m.answers === 3).map(m => m.state), ['unverified']);
+  }
+});
+
 test('proof: a lock that engages while the view is still loading is what the app hears', async () => {
   const page = makePage({ start: state(1, 'preparing') });
   let tell;
@@ -4550,6 +5024,193 @@ test('the app\'s word is a hint: it never uncovers a locked page', async () => {
   await page.clock.advance(20000);
   assert.strictEqual(page.covered(), true);
   assert.strictEqual(page.booted(), 0);
+});
+
+// What a page that has left still asks about the lock: while the browser holds on to it because
+// the next one hasn't come, and as it goes. What was out as it left counts apart. The answers
+// stop after a while, since each can lead to the next question at once.
+const ENOUGH = 200;
+const asked = (page) => page.of('/api/dashboard-lock').length;
+const counted = (page) => {
+  let answers = true;
+  page.window.addEventListener('sol-dashboard-journal-left', () => { page.gone = { asked: asked(page), out: asksOut(page).length, waits: page.clock.waits.length, from: asked(page) }; });
+  Object.defineProperty(page, 'policyAnswers', { get: () => answers && !(page.gone && asked(page) - page.gone.from > ENOUGH), set: (on) => { answers = on; } });
+  return page;
+};
+async function askedAfterLeaving() {
+  const other = (page) => Object.assign(page.policy, { journal_id: 'two', revision: 'r2' });
+  const opened = async (options = {}) => counted(await pageOf('one', { pin: true, grant: true, ...options }));
+  const found = async (page) => { other(page); page.window.solDashboardLock.refresh(); await flush(); };
+  const access = () => {
+    const held = { restored: [] };
+    held.options = { start: state(1, 'visible'), reply: (message) => (message.type === contract.wake ? new Promise((resolve) => held.restored.push(() => resolve({ accepted: true, restored: true }))) : null) };
+    return held;
+  };
+  // Each returns the page as it has just left, and what happens to it then.
+  const ways = {
+    'found after 20 s asleep': async () => { const page = await opened(); page.turned += 20000; await found(page); return [page]; },
+    'found by a locked page itself': async () => { const page = counted(makePage({ journal: 'one', pin: true })); await page.clock.advance(0); other(page); await page.clock.advance(5000); return [page]; },
+    'its access ended': async () => { const page = await opened(); page.window.solDashboardLock.leave(); return [page]; },
+    'back online': async () => { const page = await opened(); await found(page); return [page, () => page.window.dispatchEvent({ type: 'online' })]; },
+    'hidden and shown': async () => { const page = await opened(); await found(page); return [page, () => { for (const on of [true, false]) { page.document.hidden = on; page.document.dispatchEvent({ type: 'visibilitychange' }); } }]; },
+    'the stream goes on': async () => { const page = await opened(); await found(page); return [page, () => { const [source] = page.sources; source.dispatchEvent({ type: 'heartbeat', data: '{"dashboard_lock_revision":"r3"}' }); source.onerror?.({}); source.open?.(); }]; },
+    'asked outright who answers': async () => { const page = await opened(); await found(page); return [page, () => { page.window.solDashboardLock.whoAnswers(); page.window.solDashboardLock.sameForReads(); }]; },
+    'told to ask': async () => { const page = await opened(); await found(page); return [page, () => { page.window.solDashboardLock.refresh(true); }]; },
+    'a late answer of its own journal': async () => { const page = await opened(); page.policyAnswers = false; page.window.solDashboardLock.refresh(); page.turned += 20000; page.window.solDashboardLock.startOver('/'); return [page, () => { page.policyAnswers = true; says(page); }]; },
+    'a late answer of the other': async () => { const page = await opened(); page.policyAnswers = false; page.window.solDashboardLock.refresh(); page.turned += 20000; page.window.solDashboardLock.startOver('/'); return [page, () => { page.policyAnswers = true; other(page); says(page); }]; },
+    'a late failure': async () => { const page = await opened(); page.policyAnswers = false; page.window.solDashboardLock.refresh(); page.window.solDashboardLock.startOver('/'); return [page, () => { page.policyAnswers = true; asksOut(page).forEach((call) => call.fail()); }]; },
+  };
+  for (const [name, ask] of [['the page asks', (lock) => { lock.refresh(); }], ['a read asks', (lock) => { lock.whoAnswers(); }]]) {
+    ways[`refused, and the access is back, ${name}`] = async () => {
+      const held = access();
+      const page = await opened(held.options);
+      page.policyAnswers = false;
+      ask(page.window.solDashboardLock);
+      asksOut(page).forEach((call) => call.respond(403, '', REFUSED));
+      await flush();
+      assert.strictEqual(held.restored.length, 1, 'access is asked for');
+      page.window.solDashboardLock.startOver('/');
+      return [page, () => { page.policyAnswers = true; held.restored.forEach((back) => back()); }];
+    };
+  }
+  // Cut as the app took the page off screen, and asked again once it is shown.
+  ways['cut off screen, and shown again'] = async () => {
+    const page = await opened({ start: state(1, 'visible') });
+    page.policyAnswers = false;
+    page.window.solDashboardLock.refresh();
+    await flush();
+    page.says(state(2, 'hidden'));
+    await flush();
+    page.window.solDashboardLock.startOver('/');
+    return [page, () => { page.policyAnswers = true; page.says(state(3 + page.sent.length, 'visible')); }];
+  };
+  // Before the PIN this file is alone: it has a check of its own every five seconds, and asks a
+  // refused question once more itself.
+  const alone = (options = {}) => {
+    const page = counted(makePage({ journal: 'one', pin: true, scripts: BEFORE_PIN, ...options }));
+    page.window.solEntry = { loadAgain() { page.assigned.push('again'); } };
+    return page;
+  };
+  ways['alone, found by a locked page itself'] = async () => { const page = alone(); await page.clock.advance(0); other(page); await page.clock.advance(5000); return [page]; };
+  ways['alone, refused, and the access is back'] = async () => {
+    const held = access();
+    const page = alone(held.options);
+    await page.clock.advance(0);
+    page.policyAnswers = false;
+    page.window.solDashboardLock.refresh();
+    asksOut(page).forEach((call) => call.respond(403, '', REFUSED));
+    await flush();
+    assert.strictEqual(held.restored.length, 1, 'access is asked for');
+    page.window.solDashboardLock.startOver('/');
+    return [page, () => { page.policyAnswers = true; held.restored.forEach((back) => back()); }];
+  };
+  const table = {};
+  for (const [way, go] of Object.entries(ways)) {
+    const [page, then = () => {}] = await go();
+    assert.ok(page.gone, way);
+    const since = () => asked(page) - page.gone.asked;
+    then();
+    await flush();
+    await page.clock.advance(60000);
+    then();
+    await page.clock.advance(1000);
+    const held = since();
+    page.gone.from = asked(page);
+    page.window.dispatchEvent({ type: 'pagehide', persisted: false });
+    await page.clock.advance(20000);
+    table[way] = { out: page.gone.out, held, going: since() - held };
+  }
+  return table;
+}
+
+test('left: a page that has left asks nothing more about the lock, however long the next one takes', async () => {
+  const table = await askedAfterLeaving();
+  assert.deepStrictEqual(Object.entries(table).filter(([, { held, going }]) => held || going), []);
+  assert.deepStrictEqual(Object.entries(table).filter(([, { out }]) => out).map(([way]) => way.split(' ', 2).join(' ')), ['a late', 'a late', 'a late']);
+});
+
+// Before the PIN this file is alone, and in a plain browser a refused question loads the page again.
+// The refusal is there, and the page leaves at each step between that and the load.
+async function loadedAfterLeaving() {
+  const table = [];
+  for (let step = 0; step < 24; step += 1) {
+    const page = counted(makePage({ journal: 'one', pin: true, scripts: BEFORE_PIN }));
+    page.window.solEntry = { loadAgain() { page.assigned.push('again'); } };
+    await page.clock.advance(0);
+    page.policyAnswers = false;
+    page.window.solDashboardLock.refresh();
+    asksOut(page)[0].respond(403, '', REFUSED);
+    for (let n = 0; n < step; n += 1) await Promise.resolve();
+    const before = page.reloads.length;
+    page.window.solDashboardLock.startOver('/');
+    page.policyAnswers = true;
+    await flush();
+    await page.clock.advance(20000);
+    table.push({ step, before, after: page.reloads.length - before, assigned: page.assigned.length, asked: asked(page) - page.gone.asked });
+  }
+  return table;
+}
+test('left: a late access refusal cannot replace the chosen destination', async () => {
+  for (const status of [401, 403]) {
+    for (const leave of [false, true]) {
+      const page = await pageOf('one');
+      page.policyAnswers = false;
+      const lock = page.window.solDashboardLock;
+      const answer = lock.whoAnswers();
+      await flush();
+      const body = asksOut(page)[0].stream(status);
+      await flush();
+      if (leave) lock.startOver('/app/support/');
+      else body.end();
+      await answer;
+      assert.deepStrictEqual(page.assigned, [leave ? '/app/support/' : '/']);
+      assert.strictEqual(page.reloads.length, 0);
+      assert.ok(lock.left);
+    }
+  }
+});
+
+test('left: a refusal that arrives as the page leaves doesn\'t load the old address again', async () => {
+  const table = await loadedAfterLeaving();
+  assert.deepStrictEqual(table.filter(({ after, asked: more, assigned }) => after || more || assigned !== 1), []);
+  assert.ok(table[0].before === 0 && table.at(-1).before === 1, 'a page that stays is loaded again, once');
+});
+
+test('left: its questions are given up, and a PIN that is on its way is not', async () => {
+  const page = makePage({ journal: 'one', pin: true });
+  await page.clock.advance(0);
+  await enterPin(page);
+  page.policyAnswers = false;
+  page.window.solDashboardLock.whoAnswers();
+  await flush();
+  const [pin] = page.of('/api/dashboard-lock/verify', 'POST');
+  const [question] = asksOut(page);
+  page.window.solDashboardLock.leave();
+  assert.deepStrictEqual([pin.settled, pin.aborted, question.aborted], [false, false, true]);
+});
+
+test('left: the next lock asks as ever, and a page that is brought back goes again', async () => {
+  const tab = new Map();
+  const page = counted(makePage({ journal: 'one', tab, pin: true }));
+  await page.clock.advance(0);
+  await page.clock.advance(5000);
+  Object.assign(page.policy, { journal_id: 'two', revision: 'r2' });
+  await page.clock.advance(5000);
+  assert.deepStrictEqual(page.assigned, ['/']);
+  await page.clock.advance(20000);
+  assert.deepStrictEqual(page.clock.waits.slice(page.gone.waits).filter((ms) => ms === 5000), [], 'its own check is over');
+  const next = makePage({ journal: 'two', tab, pin: true });
+  await next.clock.advance(0);
+  const first = next.of('/api/dashboard-lock').length;
+  await next.clock.advance(60000);
+  assert.deepStrictEqual([next.covered(), next.of('/api/dashboard-lock').length - first], [true, 12], 'every five seconds');
+  // The next page never came, and the browser shows the old one as it was put away.
+  const asked = page.of('/api/dashboard-lock').length;
+  page.window.dispatchEvent({ type: 'pagehide', persisted: true });
+  page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+  await page.clock.advance(20000);
+  assert.deepStrictEqual([page.assigned, page.covered()], [['/', '/'], true]);
+  assert.strictEqual(page.of('/api/dashboard-lock').length, asked);
 });
 
 (async () => {

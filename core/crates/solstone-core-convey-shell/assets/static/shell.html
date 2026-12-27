@@ -613,8 +613,9 @@
     <h1 id="dashboard-lock-heading" tabindex="-1">{{journal.window.dashboard.lock.heading}}</h1>
     <p id="dashboard-lock-import" hidden>{{journal.window.dashboard.lock.import.hint}}</p>
     <form id="dashboard-lock-form" hidden autocomplete="off">
-      <label for="dashboard-lock-pin">{{journal.window.dashboard.lock.prompt}}</label>
-      <input id="dashboard-lock-pin" type="password" inputmode="none" pattern="[0-9]+" required autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p id="dashboard-lock-switched" hidden data-check="{{journal.window.dashboard.lock.switched.check}}">{{journal.window.dashboard.lock.switched}}</p>
+      <label id="dashboard-lock-prompt" for="dashboard-lock-pin" data-switched="{{journal.window.dashboard.lock.prompt.switched}}">{{journal.window.dashboard.lock.prompt}}</label>
+      <input id="dashboard-lock-pin" aria-describedby="dashboard-lock-words" type="password" inputmode="none" pattern="[0-9]+" required autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="dashboard-lock-keys">
         <button type="button" data-lock-digit="1">1</button>
         <button type="button" data-lock-digit="2">2</button>

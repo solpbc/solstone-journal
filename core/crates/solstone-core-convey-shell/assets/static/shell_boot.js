@@ -780,21 +780,30 @@
   // The rest of the shell is a second file. A fast view loads it when that
   // view is ready, so the wait for the view does not include it. A view
   // still reading loads it three seconds after this script starts, so a
-  // slow first read does not hold the rest of the page. The flag latches
-  // only once the address is known.
+  // slow first read does not hold the rest of the page. It runs as soon as it
+  // is here (`async`): in order, it would hold the scripts of a view opened
+  // while it loads. The answer says whether it ran, for a press that needs it.
+  // A load that failed can be asked for again.
   const SHELL_REST_AFTER_MS = 3000;
   const CATALOG_PROBE_DEADLINE_MS = 3000;
-  let shellRestRequested = false;
+  let shellRest = null;
   function loadShellRest() {
-    if (shellRestRequested) return;
+    if (shellRest) return shellRest;
     const holder = document.querySelector('script[data-shell-part="rest"]');
     const src = holder && holder.getAttribute('data-src');
-    if (!src) return;
-    shellRestRequested = true;
-    const el = document.createElement('script');
-    el.src = src;
-    el.async = false;
-    document.head.appendChild(el);
+    if (!src) return Promise.resolve(false);
+    shellRest = new Promise((resolve) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.async = true;
+      el.onload = () => resolve(true);
+      el.onerror = () => {
+        shellRest = null;
+        resolve(false);
+      };
+      document.head.appendChild(el);
+    });
+    return shellRest;
   }
   window.loadShellRest = loadShellRest;
   const shellRestTimer = setTimeout(loadShellRest, SHELL_REST_AFTER_MS);
