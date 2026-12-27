@@ -75,38 +75,28 @@ fn positions(path: &Path) -> Result<NotePositions, String> {
     }
 }
 
-pub(crate) fn note_returns(journal: &Path, item: &Item, path: &str) -> bool {
-    if journal.join(path).exists() {
-        return false;
+pub(crate) fn note_returns(journal: &Path, item: &Item, path: &str) -> Result<bool, String> {
+    if journal.join(path).try_exists().map_err(|e| e.to_string())? {
+        return Ok(false);
     }
     let Some((folder, name)) = path.split_once("/notes/") else {
-        return true;
+        return Ok(true);
     };
-    let Some(hash) = name
+    let hash = name
         .rsplit('/')
         .next()
-        .and_then(|name| name.strip_suffix(".json"))
-    else {
-        return true;
-    };
-    let Ok(index) = positions(&journal.join(folder).join("note-positions.json")) else {
-        return false;
-    };
+        .and_then(|s| s.strip_suffix(".json"))
+        .ok_or("invalid note path")?;
+    let index = positions(&journal.join(folder).join("note-positions.json"))?;
+    let held =
+        solstone_core_trash::held_file(journal, &item.id, path).map_err(|e| e.to_string())?;
+    let bytes = fs::read(held).map_err(|e| e.to_string())?;
+    let note: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
     let Some(position) = index.get(hash) else {
-        return true;
+        return Ok(true);
     };
-    let Ok(held) = solstone_core_trash::held_file(journal, &item.id, path) else {
-        return false;
-    };
-    let Ok(bytes) = fs::read(held) else {
-        return false;
-    };
-    let Ok(note) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
-        return false;
-    };
-    note["changed_at_ms"]
-        .as_i64()
-        .is_some_and(|at| at >= position.at_ms && position.source.is_some())
+    let at = note["changed_at_ms"].as_i64().ok_or("missing note time")?;
+    Ok(at >= position.at_ms && position.source.is_some())
 }
 
 pub(crate) fn note_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {

@@ -295,6 +295,7 @@ pub fn trash_segment(
 pub struct ImportSegments<'a> {
     recordings: Recordings<'a>,
     /// Which imports list which segments, read once per use.
+    returning_note: std::cell::Cell<bool>,
     listing: RefCell<Option<BTreeMap<String, BTreeSet<String>>>>,
 }
 
@@ -302,6 +303,7 @@ impl<'a> ImportSegments<'a> {
     pub fn new(index: &'a dyn IndexNotify, made: &'a dyn MadeFrom) -> Self {
         Self {
             recordings: Recordings::new(index, made),
+            returning_note: std::cell::Cell::new(false),
             listing: RefCell::new(None),
         }
     }
@@ -309,6 +311,7 @@ impl<'a> ImportSegments<'a> {
 
 /// A recording's hold, and, coming back, the import it needs in the journal.
 struct NeedsHold<'h> {
+    returning_note: &'h std::cell::Cell<bool>,
     inner: Box<dyn Hold + 'h>,
     _folder: Option<solstone_core_journal_io::FileLock>,
     _lunchmoney: Option<solstone_core_journal_io::FileLock>,
@@ -345,6 +348,15 @@ impl Hold for NeedsHold<'_> {
         // The engine asks `check` again under its lock before a recover
         // starts; once started, it finishes.
         self.inner.moving(path)?;
+        // returns() cannot report a read error. Decide here under the same
+        // hold, before Trash can discard the only held comparison text.
+        if self.restoring && path.starts_with("config/folders/") {
+            self.returning_note.set(crate::folder_erasure::note_returns(
+                &self.journal,
+                &self.item,
+                path,
+            )?);
+        }
         if self.restoring
             && self._folder.is_some()
             && solstone_core_retention::layout::parse_segment_rel(path).is_some()
@@ -414,6 +426,7 @@ impl Kind for ImportSegments<'_> {
         let returning =
             (item.state == solstone_core_trash::State::Trashed).then(|| item.needs.clone());
         Ok(Box::new(NeedsHold {
+            returning_note: &self.returning_note,
             inner,
             _folder: folder,
             _lunchmoney: lunchmoney,
@@ -462,7 +475,7 @@ impl Kind for ImportSegments<'_> {
 
     fn returns(&self, journal: &Path, item: &Item, path: &str) -> bool {
         if path.starts_with("config/folders/") {
-            return crate::folder_erasure::note_returns(journal, item, path);
+            return self.returning_note.get();
         }
         self.recordings.returns(journal, item, path)
     }

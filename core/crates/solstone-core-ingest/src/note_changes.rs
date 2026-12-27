@@ -235,6 +235,15 @@ where
         Ok(Renamed::Applied(true))
     }
 
+    /// Keep a change in this upload open at its new name. The activity
+    /// already records the move, so this does not start a transcript.
+    pub(crate) fn move_open(&mut self, place: &str, from: &str, to: &str) {
+        if let Some(index) = self.slot_at.remove(&key(place, from)) {
+            self.slots[index].path = to.to_owned();
+            self.slot_at.insert(key(place, to), index);
+        }
+    }
+
     /// A path-only move has its own activity. A later write to either
     /// name must compare with what is there now, not an earlier open slot.
     pub(crate) fn detach(&mut self, place: &str, path: &str) {

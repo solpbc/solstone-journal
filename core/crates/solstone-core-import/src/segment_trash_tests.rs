@@ -637,6 +637,10 @@ fn a_moved_folder_note_follows_its_original_recording_even_after_path_reuse() {
         assert!(root.join(&a).is_file());
         if removed {
             position(4, None);
+        } else {
+            write(root, &note_positions_path("desk"), b"{");
+            assert!(recover(root, &item.id).is_err());
+            position(2, Some(note_source("a.md", 1)));
         }
         recover(root, &item.id).unwrap();
         assert_eq!(root.join(&c).exists(), !removed);

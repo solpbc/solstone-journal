@@ -316,16 +316,22 @@ where
                 self.retire(path, at);
             }
         } else if let Some(old) = &line.previous_path {
-            if old == path || !self.current(folder, old, at)? {
+            if old == path {
                 return Ok(());
             }
-            let held = self.changes.held(&(folder.into(), old.clone()))?;
+            let source_current = self.current(folder, old, at)?;
+            let held = if source_current {
+                self.changes.held(&(folder.into(), old.clone()))?
+            } else {
+                None
+            };
             if self.current(folder, path, at)? {
                 if let Some(mut note) = held {
                     let source = self.source(old, note.changed_at_ms);
                     note.path.clone_from(path);
                     note.changed_at_ms = at;
                     self.changes.detach(folder, path);
+                    self.changes.move_open(folder, old, path);
                     self.changes
                         .notes
                         .insert((folder.into(), path.clone()), Some(note));
@@ -345,8 +351,10 @@ where
                     self.retire(path, at);
                 }
             }
-            self.changes.detach(folder, old);
-            self.retire(old, at);
+            if source_current {
+                self.changes.detach(folder, old);
+                self.retire(old, at);
+            }
         }
         Ok(())
     }
@@ -424,15 +432,25 @@ where
         }
         // A failed move can be retried with the original bytes until the
         // destination and the way to find it from Trash are both durable.
+        let moved = |path: &str| {
+            self.positions
+                .get(&sha256_hex(path.as_bytes()))
+                .is_some_and(|p| p.source.is_some())
+        };
         for ((_, path), state) in &self.changes.notes {
-            if let Some(note) = state {
+            if let Some(note) = state
+                && moved(path)
+            {
                 write_json_private(&note_file(journal, folder, path), note)?;
             }
         }
         write_json_private(&journal.join(note_positions_path(folder)), &self.positions)?;
         for ((_, path), state) in &self.changes.notes {
-            if state.is_none()
-                && let Err(error) = std::fs::remove_file(note_file(journal, folder, path))
+            if let Some(note) = state {
+                if !moved(path) {
+                    write_json_private(&note_file(journal, folder, path), note)?;
+                }
+            } else if let Err(error) = std::fs::remove_file(note_file(journal, folder, path))
                 && error.kind() != io::ErrorKind::NotFound
             {
                 return Err(error);

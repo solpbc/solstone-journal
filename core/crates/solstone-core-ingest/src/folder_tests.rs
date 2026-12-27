@@ -2260,6 +2260,48 @@ async fn returning_note_after_a_move_without_text_respects_both_paths_times() {
 }
 
 #[tokio::test]
+async fn returning_note_after_a_late_move_out_of_a_reused_name() {
+    let folder = NoteFolder::new();
+    let day = "20261124";
+    folder
+        .send(
+            (day, "090000_300"),
+            vec![wrote("24", "09:00:00", "c.md", "old\n")],
+        )
+        .await;
+    folder
+        .send(
+            (day, "110000_300"),
+            vec![wrote("24", "11:00:00", "a.md", "new\n")],
+        )
+        .await;
+    folder
+        .send(
+            (day, "100000_300"),
+            vec![moved_without_text("10:00:00", "a.md", "c.md")],
+        )
+        .await;
+    assert!(folder.saved("a.md").exists());
+    let window = (day, "120000_300");
+    folder
+        .send(window, vec![wrote("24", "12:00:00", "c.md", "old\n")])
+        .await;
+    assert!(folder.memory(window).unwrap().contains("old"));
+    let window = (day, "130000_300");
+    folder
+        .send(
+            window,
+            vec![
+                wrote("24", "13:00:00", "x.md", "temp\n"),
+                moved_without_text("13:00:01", "x.md", "y.md"),
+                gone("24", "13:00:02", "y.md"),
+            ],
+        )
+        .await;
+    assert_eq!(folder.memory(window), None);
+}
+
+#[tokio::test]
 async fn returning_note_move_retries_when_the_destination_could_not_be_written() {
     let dir = journal();
     let notifier = Arc::new(RecordingNotifier::default());
@@ -2283,7 +2325,7 @@ async fn returning_note_move_retries_when_the_destination_could_not_be_written()
             window,
             vec![
                 moved_without_text("10:00:00", "a.md", "c.md"),
-                wrote("24", "10:00:01", "other.md", "second\n"),
+                wrote("24", "10:00:01", "a.md", "second\n"),
             ],
         )
     };
@@ -2291,7 +2333,11 @@ async fn returning_note_move_retries_when_the_destination_could_not_be_written()
     assert!(folder.saved("a.md").is_file());
     fs::remove_dir(&destination).unwrap();
     assert_eq!(send().await.1["status"], "ok");
-    assert!(!folder.saved("a.md").exists());
+    assert!(
+        fs::read_to_string(folder.saved("a.md"))
+            .unwrap()
+            .contains("second")
+    );
     assert!(fs::read_to_string(destination).unwrap().contains("first"));
     let activity: Value =
         serde_json::from_str(&folder.read(window, "talents/folder_activity.json").unwrap())
