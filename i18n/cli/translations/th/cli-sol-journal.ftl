@@ -3409,7 +3409,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } ต้องเป็
 
 journal.cli.sol.update.argument.lane.value = ช่องทางเผยแพร่ "{ $lane }" ไม่ถูกต้อง เลือกได้จาก { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = เลือกใช้อย่างใดอย่างหนึ่งจาก { $check_flag }, { $hold_flag }, { $unhold_flag } หรือ { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = เลือกใช้อย่างใดอย่างหนึ่งจาก { $check_flag }, { $hold_flag } หรือ { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = ไม่รู้จักแฟล็ก: { $flag }
 
@@ -3636,7 +3636,7 @@ journal.cli.sol.update.catalogue.signature = แคตตาล็อกรุ�
 
 journal.cli.sol.update.catalogue.version = รุ่นสำหรับแพลตฟอร์มที่ขอไม่ถูกต้อง
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }อัปเดต { $brand } journal และแอปที่ติดตั้งไว้{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ตรวจสอบว่ามีอัปเดตหรือไม่โดยไม่เปลี่ยนแปลงสิ่งใด{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }แสดงผลเป็น json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }ช่องทางเผยแพร่ที่จะตรวจสอบ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }รุ่นเป้าหมายเฉพาะที่ต้องการติดตั้ง{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }พักอัปเดตไว้เพื่อไม่ให้อัปเดตถัดไปติดตั้ง{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }ยกเลิกการพักอัปเดต{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ย้อนกลับไปยังการติดตั้งก่อนหน้าที่เก็บไว้{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ยืนยันพร้อมต์อัปเดตแบบอัตโนมัติ{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ตั้งให้ journal อัปเดตตัวเองวันละครั้งหรือไม่{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }แสดงข้อความวิธีใช้นี้
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }อัปเดต { $brand } journal และแอปที่ติดตั้งไว้{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ตรวจสอบว่ามีอัปเดตหรือไม่โดยไม่เปลี่ยนแปลงสิ่งใด{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }แสดงผลเป็น json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }ช่องทางเผยแพร่ที่จะตรวจสอบ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }รุ่นเป้าหมายเฉพาะที่ต้องการติดตั้ง{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }พักอัปเดตไว้เพื่อไม่ให้อัปเดตถัดไปติดตั้ง{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }ยกเลิกการพักอัปเดต{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ยืนยันพร้อมต์อัปเดตแบบอัตโนมัติ{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ตั้งให้ journal อัปเดตตัวเองวันละครั้งหรือไม่{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }แสดงข้อความวิธีใช้นี้
 
 journal.cli.sol.update.receipt.claimed.twice = หลักฐานจากทั้งผังการติดตั้งและแพ็กเกจต่างระบุว่าเป็นผู้ติดตั้งคอมโพเนนต์ { $component }
 
@@ -3728,31 +3728,7 @@ journal.cli.sol.update.report.mode = โหมดนี้ไม่ใช่โ�
 
 journal.cli.sol.update.report.owner.unknown = ระบุไม่ได้ว่าติดตั้ง { $brand } ชุดนี้ด้วยวิธีใด ให้ใช้ตัวติดตั้งเดิมเพื่ออัปเดต
 
-journal.cli.sol.update.report.platform.older = จับคู่บิลด์เก่านี้กับรุ่นที่เผยแพร่สำหรับแพลตฟอร์มไม่ได้ เลือกรุ่นด้วย { $version_flag }
-
-journal.cli.sol.update.report.rollback.package = วิธีติดตั้งจากแพ็กเกจนี้ติดตั้ง journal รุ่นเก่ากว่าไม่ได้ ไม่มีการเปลี่ยนแปลง
-
 journal.cli.sol.update.report.unknown = ไม่ทราบสถานะอัปเดต
-
-journal.cli.sol.update.rollback.epoch = ติดตั้งรุ่นปัจจุบันหรือรุ่นอื่นในกลุ่มการอัปเกรดเดียวกัน
-
-journal.cli.sol.update.rollback.link = ลิงก์ไปยังรุ่นปัจจุบันหายไปหรืออ่านไม่ได้
-
-journal.cli.sol.update.rollback.metadata = อ่านเมทาดาทาของรุ่นที่ติดตั้งไม่ได้
-
-journal.cli.sol.update.rollback.no.older = ไม่ได้เก็บบิลด์เก่าที่เข้าเกณฑ์ไว้ เลือกรุ่นสำหรับแพลตฟอร์มด้วย { $version_flag } หรือติดตั้งรุ่นปัจจุบันใหม่
-
-journal.cli.sol.update.rollback.policy = รุ่นปัจจุบันไม่มีนโยบายการเก็บรักษาที่รองรับ
-
-journal.cli.sol.update.rollback.range.absent = รุ่นที่ติดตั้งไม่ได้ระบุช่วงรุ่นที่อ่านข้อมูลได้ ไม่มีการเปลี่ยนแปลง
-
-journal.cli.sol.update.rollback.range.outside = รุ่นที่เลือกอยู่นอกช่วงรุ่นที่ระบุว่าอ่านข้อมูลได้ ไม่มีการเปลี่ยนแปลง
-
-journal.cli.sol.update.rollback.retained = ไม่ได้เก็บบิลด์นั้นไว้ ให้ติดตั้งรุ่นปัจจุบันใหม่
-
-journal.cli.sol.update.rollback.state = ตัวติดตั้งระบุสถานะของ journal ของคุณไม่ได้ ไม่มีการเปลี่ยนแปลง
-
-journal.cli.sol.update.rollback.version = รุ่นเป้าหมาย { $target_version } ไม่เก่ากว่ารุ่นที่ติดตั้ง { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

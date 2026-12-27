@@ -3406,31 +3406,7 @@ journal.cli.sol.update.report.mode = ဤလုပ်ဆောင်ပုံက 
 
 journal.cli.sol.update.report.owner.unknown = ဤ { $brand } မိတ္တူကို မည်သို့ ထည့်သွင်းထားကြောင်း မသိနိုင်ပါ။ အပ်ဒိတ်လုပ်ရန် မူလ ထည့်သွင်းရေးပရိုဂရမ်ကို သုံးပါ။
 
-journal.cli.sol.update.report.platform.older = ဤဗားရှင်းအဟောင်းကို ပလက်ဖောင်း ထုတ်ဝေမှုတစ်ခုနှင့် တွဲ၍မရပါ။ { $version_flag } ဖြင့် ပလက်ဖောင်းဗားရှင်းတစ်ခုကို ရွေးပါ။
-
-journal.cli.sol.update.report.rollback.package = ဤပက်ကေ့ချ် လမ်းကြောင်းမှ ဂျာနယ်ဗားရှင်းဟောင်းကို ထည့်သွင်း၍မရပါ။ ဘာမှ မပြောင်းခဲ့ပါ။
-
 journal.cli.sol.update.report.unknown = အပ်ဒိတ် အခြေအနေကို မသိနိုင်ပါ။
-
-journal.cli.sol.update.rollback.epoch = လက်ရှိဗားရှင်း သို့မဟုတ် ဤအဆင့်မြှင့်တင်မှုကာလထဲမှ အခြားထုတ်ဝေမှုကို ထည့်သွင်းပါ
-
-journal.cli.sol.update.rollback.link = လက်ရှိဗားရှင်းသို့ လင့်ခ် မရှိပါ သို့မဟုတ် ဖတ်၍မရပါ
-
-journal.cli.sol.update.rollback.metadata = ထည့်သွင်းထားသည့် ထုတ်ဝေမှု၏ မက်တာဒေတာကို ဖတ်၍မရပါ
-
-journal.cli.sol.update.rollback.no.older = သုံး၍ရသည့် ဗားရှင်းအဟောင်းကို ဆက်မသိမ်းထားပါ။ { $version_flag } ဖြင့် ပလက်ဖောင်းဗားရှင်းတစ်ခုကို ရွေးပါ သို့မဟုတ် လက်ရှိ ထုတ်ဝေမှုကို ပြန်ထည့်သွင်းပါ။
-
-journal.cli.sol.update.rollback.policy = လက်ရှိထုတ်ဝေမှုတွင် ပံ့ပိုးထားသည့် သိမ်းထားမှုမူဝါဒ မရှိပါ
-
-journal.cli.sol.update.rollback.range.absent = ထည့်သွင်းထားသည့် ထုတ်ဝေမှုအတွက် ဖတ်နိုင်မည့် ဗားရှင်းအပိုင်းအခြားကို မဖော်ပြထားပါ။ ဘာမှ မပြောင်းခဲ့ပါ။
-
-journal.cli.sol.update.rollback.range.outside = ရွေးထားသည့် ဗားရှင်းသည် ဖော်ပြထားသည့် ဖတ်နိုင်မည့် ဗားရှင်းအပိုင်းအခြား ပြင်ပတွင် ရှိသည်။ ဘာမှ မပြောင်းခဲ့ပါ။
-
-journal.cli.sol.update.rollback.retained = ထိုဗားရှင်းကို ဆက်မသိမ်းထားပါ။ လက်ရှိဗားရှင်းကို ပြန်ထည့်သွင်းပါ။
-
-journal.cli.sol.update.rollback.state = ထည့်သွင်းရေးပရိုဂရမ်က ဂျာနယ်၏ အခြေအနေကို မသတ်မှတ်နိုင်ပါ။ ဘာမှ မပြောင်းခဲ့ပါ။
-
-journal.cli.sol.update.rollback.version = ရွေးထားသည့် ဗားရှင်း { $target_version } သည် ထည့်သွင်းထားသည့် { $installed_version } ထက် မဟောင်းပါ
 
 journal.cli.sol.update.summary.hold.held = ဆိုင်းငံ့မှု: ဆိုင်းငံ့ထားသည်
 
@@ -3752,7 +3728,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } သည် မှန�
 
 journal.cli.sol.update.argument.lane.value = မမှန်သော ထုတ်ဝေမှု လမ်းကြောင်း '{ $lane }'။ { $lane_values } ထဲမှ ရွေးပါ
 
-journal.cli.sol.update.argument.mode.conflict = { $check_flag }၊ { $hold_flag }၊ { $unhold_flag } သို့မဟုတ် { $rollback_flag } အနက် တစ်ခုကိုသာ ရွေးပါ
+journal.cli.sol.update.argument.mode.conflict.v2 = { $check_flag }၊ { $hold_flag } သို့မဟုတ် { $unhold_flag } အနက် တစ်ခုကိုသာ ရွေးပါ
 
 journal.cli.sol.update.argument.unknown = မသိသော ဖလက်ဂ်: { $flag }
 
@@ -3772,7 +3748,7 @@ journal.cli.sol.update.argument.version.utf8 = { $version_flag } သည် မ�
 
 journal.cli.sol.update.argument.yes.conflict = { $yes_flag } ကို { $check_flag }၊ { $hold_flag } သို့မဟုတ် { $unhold_flag } နှင့် တွဲမသုံးနိုင်ပါ
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }ထည့်သွင်းထားသည့် { $brand } ဂျာနယ်နှင့် အက်ပ်များကို အပ်ဒိတ်လုပ်ပါ။{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }မည်သည့်အရာမှ မပြောင်းလဲဘဲ အပ်ဒိတ် ရနိုင်မရှိ စစ်ဆေးသည်{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }ရလဒ်ကို json အဖြစ် ထုတ်ပြသည်{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }လိုက်မည့် ထုတ်ဝေမှု လမ်းကြောင်း ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ထည့်သွင်းမည့် သတ်မှတ် ဗားရှင်း{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }နောက်ပိုင်း အပ်ဒိတ်များ အလိုအလျောက် မထည့်ရန် ဆိုင်းငံ့သည်{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }အပ်ဒိတ် ဆိုင်းငံ့မှုကို ဖြေသည်{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }သိမ်းထားသည့် ယခင် ထည့်သွင်းမှုသို့ ပြန်ဆုတ်သည်{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }အတည်ပြုချက် မမေးဘဲ အပ်ဒိတ် လုပ်သည်{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: နေ့စဉ် ကိုယ်တိုင် အပ်ဒိတ်လုပ်မလုပ်{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ဤအကူအညီစာကို ပြသည်
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }ထည့်သွင်းထားသည့် { $brand } ဂျာနယ်နှင့် အက်ပ်များကို အပ်ဒိတ်လုပ်ပါ။{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }မည်သည့်အရာမှ မပြောင်းလဲဘဲ အပ်ဒိတ် ရနိုင်မရှိ စစ်ဆေးသည်{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }ရလဒ်ကို json အဖြစ် ထုတ်ပြသည်{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }လိုက်မည့် ထုတ်ဝေမှု လမ်းကြောင်း ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ထည့်သွင်းမည့် သတ်မှတ် ဗားရှင်း{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }နောက်ပိုင်း အပ်ဒိတ်များ အလိုအလျောက် မထည့်ရန် ဆိုင်းငံ့သည်{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }အပ်ဒိတ် ဆိုင်းငံ့မှုကို ဖြေသည်{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }အတည်ပြုချက် မမေးဘဲ အပ်ဒိတ် လုပ်သည်{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: နေ့စဉ် ကိုယ်တိုင် အပ်ဒိတ်လုပ်မလုပ်{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ဤအကူအညီစာကို ပြသည်
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

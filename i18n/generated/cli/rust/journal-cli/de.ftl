@@ -12177,7 +12177,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e75746
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e76616c7565 = ungültige Release-Lane '{ $lane }'; wähle { "release, staging, or dev" }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c696374 = wähle nur eine Option aus { "--check" }, { "--hold" }, { "--unhold" } oder { "--rollback" }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c6963742e7632 = wähle nur eine Option aus { "--check" }, { "--hold" } oder { "--unhold" }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e756e6b6e6f776e = unbekanntes Flag: { $flag }
 
@@ -12487,7 +12487,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e7369676e61747
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e76657273696f6e = die angeforderte Plattformversion ist ungültig.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c70 = Verwendung: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--rollback] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }installiertes { "solstone" }-Journal und Apps aktualisieren.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "--check" }{ "      " }nach Aktualisierungen suchen, ohne etwas zu ändern{ "\u000a" }{ "  " }{ "--json" }{ "       " }als JSON ausgeben{ "\u000a" }{ "  " }{ "--lane" }{ "       " }verfolgte Release-Lane ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }bestimmte zu installierende Zielversion{ "\u000a" }{ "  " }{ "--hold" }{ "       " }Aktualisierungen zurückhalten, damit eine spätere Aktualisierung sie nicht installiert{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }Aktualisierungssperre aufheben{ "\u000a" }{ "  " }{ "--rollback" }{ "   " }auf eine frühere behaltene Installation zurücksetzen{ "\u000a" }{ "  " }{ "--yes" }{ "        " }unbeaufsichtigte Abfragen zur Aktualisierung bestätigen{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: ob sich dein Journal täglich aktualisiert{ "\u000a" }{ "  " }{ "--help" }{ "       " }diese Hilfe anzeigen
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c702e7632 = Verwendung: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }installiertes { "solstone" }-Journal und Apps aktualisieren.{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "--check" }{ "      " }nach Aktualisierungen suchen, ohne etwas zu ändern{ "\u000a" }{ "  " }{ "--json" }{ "       " }als JSON ausgeben{ "\u000a" }{ "  " }{ "--lane" }{ "       " }verfolgte Release-Lane ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }bestimmte zu installierende Zielversion{ "\u000a" }{ "  " }{ "--hold" }{ "       " }Aktualisierungen zurückhalten, damit eine spätere Aktualisierung sie nicht installiert{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }Aktualisierungssperre aufheben{ "\u000a" }{ "  " }{ "--yes" }{ "        " }unbeaufsichtigte Abfragen zur Aktualisierung bestätigen{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: ob sich dein Journal täglich aktualisiert{ "\u000a" }{ "  " }{ "--help" }{ "       " }diese Hilfe anzeigen
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e636c61696d65642e7477696365 = Komponente { $component } von den Belegen tree und package beansprucht
 
@@ -12579,31 +12579,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6d6f6465 = dieser M
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6f776e65722e756e6b6e6f776e = wie diese Kopie von { "solstone" } installiert wurde, war nicht feststellbar. aktualisiere mit dem Installationsprogramm, das sie installiert hat.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e706c6174666f726d2e6f6c646572 = dieser ältere Build konnte keinem Plattform-Release zugeordnet werden. wähl eine Plattformversion mit { "--version" }.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e726f6c6c6261636b2e7061636b616765 = diese Paketinstallation erlaubt keine ältere Journal-Version. nichts wurde geändert.
-
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e756e6b6e6f776e = Aktualisierungsstatus ist unbekannt.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e65706f6368 = installiere die aktuelle Version oder ein anderes Release derselben Upgrade-Generation
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6c696e6b = Link auf die aktuelle Version fehlt oder ist unlesbar
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6d65746164617461 = installierte Release-Metadaten sind unlesbar
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = es ist kein geeigneter älterer Build vorhanden. wähl eine Plattformversion mit { "--version" }, oder installiere das aktuelle Release neu.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e706f6c696379 = das aktuelle Release hat keine unterstützte Aufbewahrungsrichtlinie
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e616273656e74 = das installierte Release nennt keine zum Lesen des Journals geeigneten Versionen. nichts wurde geändert.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e6f757473696465 = die ausgewählte Version liegt außerhalb des angegebenen Lesebereichs fürs Journal. nichts wurde geändert.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72657461696e6564 = dieser Build ist nicht mehr vorhanden; installiere die aktuelle Version neu
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e7374617465 = das Installationsprogramm kann den Zustand deines Journals nicht feststellen. nichts wurde geändert.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e76657273696f6e = Zielversion { $target_version } ist nicht älter als { $installed_version }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e73756d6d6172792e6661696c757265 = { $code }: { $message }
 

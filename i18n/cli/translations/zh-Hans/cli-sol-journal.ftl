@@ -3410,7 +3410,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } 必须是有效的 { 
 
 journal.cli.sol.update.argument.lane.value = 无效的发布途径“{ $lane }”；选择 { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = 只选 { $check_flag }、{ $hold_flag }、{ $unhold_flag } 或 { $rollback_flag } 之一
+journal.cli.sol.update.argument.mode.conflict.v2 = 只选 { $check_flag }、{ $hold_flag } 或 { $unhold_flag } 之一
 
 journal.cli.sol.update.argument.unknown = 无法识别的旗标：{ $flag }
 
@@ -3637,7 +3637,7 @@ journal.cli.sol.update.catalogue.signature = 发布清单未通过签名检查�
 
 journal.cli.sol.update.catalogue.version = 请求的平台版本无效。
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }更新你已安装的 { $brand } journal 和应用。{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }检查是否有可用更新，而不改动任何内容{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }以 JSON 格式输出结果{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }使用的发布途径（{ $lane_values }）{ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }要安装的指定目标版本{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }暂停更新，使后续更新不会安装它们{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }解除更新暂停{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }回退到较早保留的安装{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }自动同意无人值守更新提示{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }：你的 journal 是否每天自动更新{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }显示此帮助信息
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }更新你已安装的 { $brand } journal 和应用。{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }检查是否有可用更新，而不改动任何内容{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }以 JSON 格式输出结果{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }使用的发布途径（{ $lane_values }）{ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }要安装的指定目标版本{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }暂停更新，使后续更新不会安装它们{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }解除更新暂停{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }自动同意无人值守更新提示{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }：你的 journal 是否每天自动更新{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }显示此帮助信息
 
 journal.cli.sol.update.receipt.claimed.twice = 组件 { $component } 被目录树回执和软件包回执同时认领
 
@@ -3729,31 +3729,7 @@ journal.cli.sol.update.report.mode = 此模式不是更新。
 
 journal.cli.sol.update.report.owner.unknown = 无法识别这份 { $brand } 是如何安装的。用安装它的安装程序来更新。
 
-journal.cli.sol.update.report.platform.older = 无法把这个较旧构建对应到平台发布。用 { $version_flag } 选择一个平台版本。
-
-journal.cli.sol.update.report.rollback.package = 此软件包途径无法安装较旧的 journal。没有改动。
-
 journal.cli.sol.update.report.unknown = 更新状态未知。
-
-journal.cli.sol.update.rollback.epoch = 安装当前版本，或同一升级兼容期内的其他发行版本
-
-journal.cli.sol.update.rollback.link = 指向当前版本的符号链接缺失或无法读取
-
-journal.cli.sol.update.rollback.metadata = 已安装发布的元数据无法读取
-
-journal.cli.sol.update.rollback.no.older = 没有保留符合条件的较旧构建。用 { $version_flag } 选择一个平台版本，或重新安装当前发布。
-
-journal.cli.sol.update.rollback.policy = 当前发布没有受支持的保留策略
-
-journal.cli.sol.update.rollback.range.absent = 已安装的发布没有声明可读取 journal 的版本范围。没有改动。
-
-journal.cli.sol.update.rollback.range.outside = 所选版本超出已声明的可读取 journal 的版本范围。没有改动。
-
-journal.cli.sol.update.rollback.retained = 未保留该构建；重新安装当前版本
-
-journal.cli.sol.update.rollback.state = 安装程序无法确定你的 journal 的状态。没有改动。
-
-journal.cli.sol.update.rollback.version = 目标版本 { $target_version } 并不早于已安装版本 { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

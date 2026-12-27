@@ -3666,7 +3666,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } मान्य { $en
 
 journal.cli.sol.update.argument.lane.value = रिलीज़ लेन '{ $lane }' मान्य नहीं है; { $lane_values } में से चुनें
 
-journal.cli.sol.update.argument.mode.conflict = { $check_flag }, { $hold_flag }, { $unhold_flag } या { $rollback_flag } में से सिर्फ़ एक चुनें
+journal.cli.sol.update.argument.mode.conflict.v2 = { $check_flag }, { $hold_flag } या { $unhold_flag } में से सिर्फ़ एक चुनें
 
 journal.cli.sol.update.argument.unknown = पहचाना नहीं गया फ़्लैग: { $flag }
 
@@ -3904,7 +3904,7 @@ journal.cli.sol.update.catalogue.signature = रिलीज़ कैटलॉ�
 
 journal.cli.sol.update.catalogue.version = माँगा गया प्लेटफ़ॉर्म वर्शन अमान्य है।
 
-journal.cli.sol.update.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }इंस्टॉल किया हुआ { $brand } जर्नल और ऐप अपडेट करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }कुछ बदले बिना जाँचें कि अपडेट उपलब्ध है या नहीं{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }आउटपुट json में दें{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }किस रिलीज़ लेन पर चलना है ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }इंस्टॉल करने के लिए कोई खास वर्ज़न{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }अपडेट रोक कर रखें, ताकि बाद का अपडेट उन्हें इंस्टॉल न करे{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }अपडेट की रोक हटाएँ{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }पहले रखे गए इंस्टॉलेशन पर वापस जाएँ{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }बिना उपस्थिति वाले अपडेट अनुरोध स्वीकार करें{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: आपका जर्नल दिन में एक बार खुद अपडेट हो या नहीं{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }यह मदद दिखाएँ
+journal.cli.sol.update.help.v2 = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }इंस्टॉल किया हुआ { $brand } जर्नल और ऐप अपडेट करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }कुछ बदले बिना जाँचें कि अपडेट उपलब्ध है या नहीं{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }आउटपुट json में दें{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }किस रिलीज़ लेन पर चलना है ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }इंस्टॉल करने के लिए कोई खास वर्ज़न{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }अपडेट रोक कर रखें, ताकि बाद का अपडेट उन्हें इंस्टॉल न करे{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }अपडेट की रोक हटाएँ{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }बिना उपस्थिति वाले अपडेट अनुरोध स्वीकार करें{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: आपका जर्नल दिन में एक बार खुद अपडेट हो या नहीं{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }यह मदद दिखाएँ
 
 journal.cli.sol.update.receipt.claimed.twice = ट्री और पैकेज, दोनों की रसीदों में कंपोनेंट { $component } दर्ज है
 
@@ -3996,31 +3996,7 @@ journal.cli.sol.update.report.mode = यह मोड अपडेट करन�
 
 journal.cli.sol.update.report.owner.unknown = पता नहीं चला कि { $brand } की यह प्रति कैसे इंस्टॉल हुई थी। अपडेट के लिए वही इंस्टॉलर इस्तेमाल करें जिससे यह इंस्टॉल हुई थी।
 
-journal.cli.sol.update.report.platform.older = इस पुराने बिल्ड से मेल खाती प्लेटफ़ॉर्म रिलीज़ नहीं मिली। { $version_flag } से कोई प्लेटफ़ॉर्म वर्शन चुनें।
-
-journal.cli.sol.update.report.rollback.package = इस पैकेज के रास्ते जर्नल का पुराना वर्शन इंस्टॉल नहीं हो सकता। कोई बदलाव नहीं हुआ।
-
 journal.cli.sol.update.report.unknown = अपडेट की स्थिति पता नहीं है।
-
-journal.cli.sol.update.rollback.epoch = मौजूदा वर्शन या अपग्रेड के इसी दौर की कोई दूसरी रिलीज़ इंस्टॉल करें
-
-journal.cli.sol.update.rollback.link = मौजूदा वर्शन का लिंक नहीं मिला या पढ़ा नहीं जा सका
-
-journal.cli.sol.update.rollback.metadata = इंस्टॉल की गई रिलीज़ का मेटाडेटा पढ़ा नहीं जा सका
-
-journal.cli.sol.update.rollback.no.older = कोई योग्य पुराना बिल्ड नहीं रखा गया है। { $version_flag } से प्लेटफ़ॉर्म वर्शन चुनें या मौजूदा रिलीज़ फिर इंस्टॉल करें।
-
-journal.cli.sol.update.rollback.policy = मौजूदा रिलीज़ में पुरानी रिलीज़ें रखने की कोई समर्थित नीति नहीं है
-
-journal.cli.sol.update.rollback.range.absent = इंस्टॉल की गई रिलीज़ के लिए पढ़ सकने वाले वर्शन की सीमा दर्ज नहीं है। कोई बदलाव नहीं हुआ।
-
-journal.cli.sol.update.rollback.range.outside = चुना गया वर्शन पढ़ सकने वाले वर्शन की दर्ज सीमा से बाहर है। कोई बदलाव नहीं हुआ।
-
-journal.cli.sol.update.rollback.retained = यह बिल्ड रखा नहीं गया है। मौजूदा वर्शन फिर इंस्टॉल करें।
-
-journal.cli.sol.update.rollback.state = इंस्टॉलर आपके जर्नल की स्थिति तय नहीं कर सका। कोई बदलाव नहीं हुआ।
-
-journal.cli.sol.update.rollback.version = लक्ष्य वर्शन { $target_version }, इंस्टॉल किए गए { $installed_version } से पुराना नहीं है
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

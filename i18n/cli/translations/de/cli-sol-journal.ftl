@@ -3592,7 +3592,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } muss gültiges { $enc
 
 journal.cli.sol.update.argument.lane.value = ungültige Release-Lane '{ $lane }'; wähle { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = wähle nur eine Option aus { $check_flag }, { $hold_flag }, { $unhold_flag } oder { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = wähle nur eine Option aus { $check_flag }, { $hold_flag } oder { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = unbekanntes Flag: { $flag }
 
@@ -3819,7 +3819,7 @@ journal.cli.sol.update.catalogue.signature = die Signaturprüfung des Release-Ka
 
 journal.cli.sol.update.catalogue.version = die angeforderte Plattformversion ist ungültig.
 
-journal.cli.sol.update.help = Verwendung: { $syntax }{ $line_break }{ $line_break }installiertes { $brand }-Journal und Apps aktualisieren.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }nach Aktualisierungen suchen, ohne etwas zu ändern{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }als JSON ausgeben{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }verfolgte Release-Lane ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }bestimmte zu installierende Zielversion{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }Aktualisierungen zurückhalten, damit eine spätere Aktualisierung sie nicht installiert{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }Aktualisierungssperre aufheben{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }auf eine frühere behaltene Installation zurücksetzen{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }unbeaufsichtigte Abfragen zur Aktualisierung bestätigen{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ob sich dein Journal täglich aktualisiert{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }diese Hilfe anzeigen
+journal.cli.sol.update.help.v2 = Verwendung: { $syntax }{ $line_break }{ $line_break }installiertes { $brand }-Journal und Apps aktualisieren.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }nach Aktualisierungen suchen, ohne etwas zu ändern{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }als JSON ausgeben{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }verfolgte Release-Lane ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }bestimmte zu installierende Zielversion{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }Aktualisierungen zurückhalten, damit eine spätere Aktualisierung sie nicht installiert{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }Aktualisierungssperre aufheben{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }unbeaufsichtigte Abfragen zur Aktualisierung bestätigen{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ob sich dein Journal täglich aktualisiert{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }diese Hilfe anzeigen
 
 journal.cli.sol.update.receipt.claimed.twice = Komponente { $component } von den Belegen tree und package beansprucht
 
@@ -3911,31 +3911,7 @@ journal.cli.sol.update.report.mode = dieser Modus ist keine Aktualisierung.
 
 journal.cli.sol.update.report.owner.unknown = wie diese Kopie von { $brand } installiert wurde, war nicht feststellbar. aktualisiere mit dem Installationsprogramm, das sie installiert hat.
 
-journal.cli.sol.update.report.platform.older = dieser ältere Build konnte keinem Plattform-Release zugeordnet werden. wähl eine Plattformversion mit { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = diese Paketinstallation erlaubt keine ältere Journal-Version. nichts wurde geändert.
-
 journal.cli.sol.update.report.unknown = Aktualisierungsstatus ist unbekannt.
-
-journal.cli.sol.update.rollback.epoch = installiere die aktuelle Version oder ein anderes Release derselben Upgrade-Generation
-
-journal.cli.sol.update.rollback.link = Link auf die aktuelle Version fehlt oder ist unlesbar
-
-journal.cli.sol.update.rollback.metadata = installierte Release-Metadaten sind unlesbar
-
-journal.cli.sol.update.rollback.no.older = es ist kein geeigneter älterer Build vorhanden. wähl eine Plattformversion mit { $version_flag }, oder installiere das aktuelle Release neu.
-
-journal.cli.sol.update.rollback.policy = das aktuelle Release hat keine unterstützte Aufbewahrungsrichtlinie
-
-journal.cli.sol.update.rollback.range.absent = das installierte Release nennt keine zum Lesen des Journals geeigneten Versionen. nichts wurde geändert.
-
-journal.cli.sol.update.rollback.range.outside = die ausgewählte Version liegt außerhalb des angegebenen Lesebereichs fürs Journal. nichts wurde geändert.
-
-journal.cli.sol.update.rollback.retained = dieser Build ist nicht mehr vorhanden; installiere die aktuelle Version neu
-
-journal.cli.sol.update.rollback.state = das Installationsprogramm kann den Zustand deines Journals nicht feststellen. nichts wurde geändert.
-
-journal.cli.sol.update.rollback.version = Zielversion { $target_version } ist nicht älter als { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

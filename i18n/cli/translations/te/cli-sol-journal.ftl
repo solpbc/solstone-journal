@@ -247,7 +247,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } చెల్లుబ
 
 journal.cli.sol.update.argument.lane.value = చెల్లని రిలీజ్ లేన్ '{ $lane }'; { $lane_values } ఎంచుకోండి
 
-journal.cli.sol.update.argument.mode.conflict = { $check_flag }, { $hold_flag }, { $unhold_flag }, లేదా { $rollback_flag } లలో ఒకదాన్ని మాత్రమే ఎంచుకోండి
+journal.cli.sol.update.argument.mode.conflict.v2 = { $check_flag }, { $hold_flag }, లేదా { $unhold_flag } లలో ఒకదాన్ని మాత్రమే ఎంచుకోండి
 
 journal.cli.sol.update.argument.unknown = గుర్తించని ఫ్లాగ్: { $flag }
 
@@ -474,7 +474,7 @@ journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలా�
 
 journal.cli.sol.update.catalogue.version = అడిగిన ప్లాట్‌ఫామ్ వెర్షన్ చెల్లదు.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }మీ { $brand } జర్నల్, యాప్‌లను అప్‌డేట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ఏమీ మార్చకుండా అప్‌డేట్ ఉందో తనిఖీ చేయండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }అవుట్‌పుట్‌ను json గా చూపండి{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }అనుసరించాల్సిన రిలీజ్ లేన్ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ఇన్‌స్టాల్ చేయాల్సిన నిర్దిష్ట వెర్షన్{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }తర్వాతి అప్‌డేట్ ఇన్‌స్టాల్ కాకుండా హోల్డ్ చేయండి{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }అప్‌డేట్ హోల్డ్ తీసివేయండి{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ముందటి ఇన్‌స్టాలేషన్‌కు రోల్‌బ్యాక్ చేయండి{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ప్రమేయం లేని అప్‌డేట్ అభ్యర్థనలు ఆమోదించండి{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: రోజుకోసారి దానంతట అదే అప్‌డేట్ అవుతుందా{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ఈ సహాయ సందేశం చూపండి
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }మీ { $brand } జర్నల్, యాప్‌లను అప్‌డేట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ఏమీ మార్చకుండా అప్‌డేట్ ఉందో తనిఖీ చేయండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }అవుట్‌పుట్‌ను json గా చూపండి{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }అనుసరించాల్సిన రిలీజ్ లేన్ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ఇన్‌స్టాల్ చేయాల్సిన నిర్దిష్ట వెర్షన్{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }తర్వాతి అప్‌డేట్ ఇన్‌స్టాల్ కాకుండా హోల్డ్ చేయండి{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }అప్‌డేట్ హోల్డ్ తీసివేయండి{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ప్రమేయం లేని అప్‌డేట్ అభ్యర్థనలు ఆమోదించండి{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: రోజుకోసారి దానంతట అదే అప్‌డేట్ అవుతుందా{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ఈ సహాయ సందేశం చూపండి
 
 journal.cli.sol.update.receipt.claimed.twice = tree, package రసీదులు రెండింటిలోనూ { $component } కాంపోనెంట్ నమోదైంది
 
@@ -566,31 +566,7 @@ journal.cli.sol.update.report.mode = ఈ మోడ్ అప్‌డేట్ �
 
 journal.cli.sol.update.report.owner.unknown = { $brand } యొక్క ఈ కాపీ ఎలా ఇన్‌స్టాల్ అయిందో గుర్తించలేకపోయింది. దాన్ని ఇన్‌స్టాల్ చేసిన ఇన్‌స్టాలర్‌తో దాన్ని అప్‌డేట్ చేయండి.
 
-journal.cli.sol.update.report.platform.older = ఈ పాత బిల్డ్‌ను ప్లాట్‌ఫామ్ రిలీజ్‌తో సరిపోల్చలేకపోయింది. { $version_flag } తో ప్లాట్‌ఫామ్ వెర్షన్‌ను ఎంచుకోండి.
-
-journal.cli.sol.update.report.rollback.package = ఈ ప్యాకేజీ మార్గంలో పాత జర్నల్ వెర్షన్‌ను ఇన్‌స్టాల్ చేయలేం. ఏమీ మార్చబడలేదు.
-
 journal.cli.sol.update.report.unknown = అప్‌డేట్ స్థితి తెలియదు.
-
-journal.cli.sol.update.rollback.epoch = ఈ అప్‌గ్రేడ్ ఎపోక్‌లో ప్రస్తుత వెర్షన్‌ను లేదా మరో రిలీజ్‌ను ఇన్‌స్టాల్ చేయండి
-
-journal.cli.sol.update.rollback.link = ప్రస్తుత వెర్షన్ లింక్ లేదు లేదా చదవలేనిది
-
-journal.cli.sol.update.rollback.metadata = ఇన్‌స్టాల్ అయిన రిలీజ్ మెటాడేటా చదవలేనిది
-
-journal.cli.sol.update.rollback.no.older = అర్హమైన పాత బిల్డ్ ఏదీ ఉంచబడలేదు. { $version_flag } తో ప్లాట్‌ఫామ్ వెర్షన్‌ను ఎంచుకోండి, లేదా ప్రస్తుత రిలీజ్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.
-
-journal.cli.sol.update.rollback.policy = ప్రస్తుత రిలీజ్‌కు మద్దతు ఉన్న నిలుపుదల విధానం లేదు
-
-journal.cli.sol.update.rollback.range.absent = ఇన్‌స్టాల్ అయిన రిలీజ్‌కు జర్నల్‌ను ఏ వెర్షన్‌లు చదవగలవో పేర్కొనలేదు. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.rollback.range.outside = ఎంచుకున్న వెర్షన్ జర్నల్‌ను చదవగలవని పేర్కొన్న వెర్షన్‌లలో లేదు. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.rollback.retained = ఆ బిల్డ్ ఉంచబడలేదు; ప్రస్తుత వెర్షన్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
-
-journal.cli.sol.update.rollback.state = ఇన్‌స్టాలర్ మీ జర్నల్ స్థితిని గుర్తించలేదు. ఏమీ మార్చబడలేదు.
-
-journal.cli.sol.update.rollback.version = టార్గెట్ వెర్షన్ { $target_version } { $installed_version } కంటే పాతది కాదు
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

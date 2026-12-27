@@ -11772,7 +11772,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e75746
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e76616c7565 = opsi rilis '{ $lane }' tidak valid; pilih { "release, staging, or dev" }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c696374 = pilih salah satu dari { "--check" }, { "--hold" }, { "--unhold" }, atau { "--rollback" }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c6963742e7632 = pilih salah satu dari { "--check" }, { "--hold" }, atau { "--unhold" }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e756e6b6e6f776e = flag tidak dikenal: { $flag }
 
@@ -12082,7 +12082,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e7369676e61747
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e76657273696f6e = versi platform yang diminta tidak valid.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c70 = usage: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--rollback] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }perbarui jurnal dan aplikasi { "solstone" } yang terinstal.{ "\u000a" }{ "\u000a" }opsi:{ "\u000a" }{ "  " }{ "--check" }{ "      " }periksa apakah pembaruan tersedia tanpa mengubah apa pun{ "\u000a" }{ "  " }{ "--json" }{ "       " }keluarkan output sebagai JSON{ "\u000a" }{ "  " }{ "--lane" }{ "       " }opsi rilis yang diikuti ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }versi target tertentu untuk diinstal{ "\u000a" }{ "  " }{ "--hold" }{ "       " }tahan pembaruan agar pembaruan berikutnya tidak menginstalnya{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }lepaskan penahanan pembaruan{ "\u000a" }{ "  " }{ "--rollback" }{ "   " }kembalikan ke instalasi sebelumnya yang dipertahankan{ "\u000a" }{ "  " }{ "--yes" }{ "        " }terima pertanyaan pembaruan tanpa interaksi{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: apakah jurnal Anda memperbarui dirinya sendiri sekali sehari{ "\u000a" }{ "  " }{ "--help" }{ "       " }tampilkan pesan bantuan ini
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c702e7632 = usage: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }perbarui jurnal dan aplikasi { "solstone" } yang terinstal.{ "\u000a" }{ "\u000a" }opsi:{ "\u000a" }{ "  " }{ "--check" }{ "      " }periksa apakah pembaruan tersedia tanpa mengubah apa pun{ "\u000a" }{ "  " }{ "--json" }{ "       " }keluarkan output sebagai JSON{ "\u000a" }{ "  " }{ "--lane" }{ "       " }opsi rilis yang diikuti ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }versi target tertentu untuk diinstal{ "\u000a" }{ "  " }{ "--hold" }{ "       " }tahan pembaruan agar pembaruan berikutnya tidak menginstalnya{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }lepaskan penahanan pembaruan{ "\u000a" }{ "  " }{ "--yes" }{ "        " }terima pertanyaan pembaruan tanpa interaksi{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: apakah jurnal Anda memperbarui dirinya sendiri sekali sehari{ "\u000a" }{ "  " }{ "--help" }{ "       " }tampilkan pesan bantuan ini
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e636c61696d65642e7477696365 = komponen { $component } diklaim oleh bukti berbasis direktori dan bukti paket
 
@@ -12174,31 +12174,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6d6f6465 = mode ini
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6f776e65722e756e6b6e6f776e = tidak dapat mengidentifikasi cara salinan { "solstone" } ini diinstal. gunakan penginstal yang menginstalnya untuk memperbaruinya.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e706c6174666f726d2e6f6c646572 = tidak dapat mencocokkan build lama ini dengan rilis platform. pilih versi platform dengan { "--version" }.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e726f6c6c6261636b2e7061636b616765 = rute paket ini tidak dapat menginstal jurnal versi lebih lama. tidak ada yang diubah.
-
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e756e6b6e6f776e = status pembaruan tidak diketahui.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e65706f6368 = instal versi saat ini atau rilis lain dalam generasi upgrade ini
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6c696e6b = tautan versi saat ini tidak ada atau tidak dapat dibaca
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6d65746164617461 = metadata rilis terinstal tidak dapat dibaca
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = tidak ada build lama yang memenuhi syarat yang dipertahankan. pilih versi platform dengan { "--version" }, atau instal ulang rilis saat ini.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e706f6c696379 = rilis saat ini tidak memiliki kebijakan retensi yang didukung
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e616273656e74 = rilis terinstal tidak memiliki rentang pembaca yang dideklarasikan. tidak ada yang diubah.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e6f757473696465 = versi yang dipilih berada di luar rentang pembaca yang dideklarasikan. tidak ada yang diubah.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72657461696e6564 = build itu tidak dipertahankan; instal ulang versi saat ini
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e7374617465 = penginstal tidak dapat memastikan status jurnal Anda. tidak ada yang diubah.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e76657273696f6e = versi target { $target_version } tidak lebih lawas dari { $installed_version }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e73756d6d6172792e6661696c757265 = { $code }: { $message }
 

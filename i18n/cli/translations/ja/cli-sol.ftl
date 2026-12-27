@@ -3205,7 +3205,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag }は有効な{ $encodin
 
 journal.cli.sol.update.argument.lane.value = リリースチャンネル'{ $lane }'は無効です。{ $lane_values }を選んでください
 
-journal.cli.sol.update.argument.mode.conflict = { $check_flag }、{ $hold_flag }、{ $unhold_flag }、{ $rollback_flag }のうち1つだけを選んでください
+journal.cli.sol.update.argument.mode.conflict.v2 = { $check_flag }、{ $hold_flag }、{ $unhold_flag }のうち1つだけを選んでください
 
 journal.cli.sol.update.argument.unknown = 認識できないフラグです: { $flag }
 
@@ -3432,7 +3432,7 @@ journal.cli.sol.update.catalogue.signature = リリースカタログの署名�
 
 journal.cli.sol.update.catalogue.version = 指定されたプラットフォームバージョンが無効です。
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }インストール済みの{ $brand }ジャーナルとアプリをアップデートします。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }何も変更せずにアップデートがあるか確認する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }出力をJSON形式にする{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }追従するリリースチャンネル ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }インストールする特定のバージョン{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }以降のアップデートをインストールしないよう保留する{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }アップデートの保留を解除する{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }残されている以前のインストールへ戻す{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }無人アップデートの確認を承諾する{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ジャーナルを1日1回自動アップデートするかどうか{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }このヘルプメッセージを表示する
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }インストール済みの{ $brand }ジャーナルとアプリをアップデートします。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }何も変更せずにアップデートがあるか確認する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }出力をJSON形式にする{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }追従するリリースチャンネル ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }インストールする特定のバージョン{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }以降のアップデートをインストールしないよう保留する{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }アップデートの保留を解除する{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }無人アップデートの確認を承諾する{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ジャーナルを1日1回自動アップデートするかどうか{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }このヘルプメッセージを表示する
 
 journal.cli.sol.update.receipt.claimed.twice = コンポーネント{ $component }がディレクトリ形式とパッケージの両方の控えに記載されています
 
@@ -3524,31 +3524,7 @@ journal.cli.sol.update.report.mode = このモードはアップデートでは�
 
 journal.cli.sol.update.report.owner.unknown = この{ $brand }のコピーがどのようにインストールされたか特定できませんでした。アップデートにはインストールに使ったインストーラーを使ってください。
 
-journal.cli.sol.update.report.platform.older = この古いビルドをプラットフォームリリースと一致させられませんでした。{ $version_flag }でプラットフォームバージョンを選んでください。
-
-journal.cli.sol.update.report.rollback.package = このパッケージの経路では古いジャーナルをインストールできません。何も変更されませんでした。
-
 journal.cli.sol.update.report.unknown = アップデートのステータスは不明です。
-
-journal.cli.sol.update.rollback.epoch = 現在のバージョンか、このアップグレードの世代の別のリリースをインストールしてください
-
-journal.cli.sol.update.rollback.link = 現在のバージョンのリンクがないか読み取れません
-
-journal.cli.sol.update.rollback.metadata = インストール済みリリースのメタデータを読み取れません
-
-journal.cli.sol.update.rollback.no.older = 条件を満たす古いビルドは残っていません。{ $version_flag }でプラットフォームバージョンを選ぶか、現在のリリースを再インストールしてください。
-
-journal.cli.sol.update.rollback.policy = 現在のリリースには対応している保持ポリシーがありません
-
-journal.cli.sol.update.rollback.range.absent = インストール済みリリースに宣言されたリーダー範囲がありません。何も変更されませんでした。
-
-journal.cli.sol.update.rollback.range.outside = 選択されたバージョンは宣言されたリーダー範囲外です。何も変更されませんでした。
-
-journal.cli.sol.update.rollback.retained = そのビルドは残っていません。現在のバージョンを再インストールしてください
-
-journal.cli.sol.update.rollback.state = インストーラーがジャーナルの状態を特定できません。何も変更されませんでした。
-
-journal.cli.sol.update.rollback.version = 対象バージョン{ $target_version }は{ $installed_version }より古くありません
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

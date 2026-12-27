@@ -16,7 +16,6 @@
 //! computer: the choice, and the last run's result.
 
 use std::cmp::Ordering;
-use std::ffi::OsString;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -24,11 +23,11 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::catalogue::{CatalogueListing, InstallerCopy, PlatformCatalogue};
-use crate::delegate::{InstallerRunner, StdinMode, validate_safe_arg};
+use crate::delegate::InstallerRunner;
 use crate::fetch::{CopyFetchError, download_installer_copy, update_origin};
 use crate::hold::{HoldState, read_hold_state};
 use crate::ownership::{
-    OwnershipResult, PackageProbe, PositiveOwnership, RouteKind, ServicePolicy, classify_ownership,
+    OwnershipResult, PackageProbe, PositiveOwnership, RouteKind, classify_ownership,
 };
 use crate::{compare_platform_versions, compare_semver_3part};
 
@@ -1006,32 +1005,35 @@ impl UnattendedRun<'_> {
         script: &Path,
         pq: &crate::auth::DelegatedPqContext,
     ) -> (Step, bool) {
-        let Ok(invocations) =
-            unattended_invocations_with_pq(script, pos, &listing.platform_version, Some(pq))
-        else {
+        let Ok(invocation) = crate::delegate::build_platform_mutation_invocation(
+            script,
+            &pos.components,
+            pos.platform_prefix.as_deref(),
+            &listing.platform_version,
+            &pos.lane,
+            crate::delegate::PlatformInvocationMode::Unattended,
+            pq,
+        ) else {
             return (Step::failed("argv-failed"), true);
         };
-        let mut had_completed = false;
-        for args in invocations {
-            let out = match self
-                .runner
-                .run(Path::new("/bin/sh"), &args, StdinMode::Closed)
-            {
-                Ok(out) => out,
-                Err(_) => return (Step::failed("runner-failed"), !had_completed),
-            };
-            if !out.success {
-                let value = serde_json::from_slice::<serde_json::Value>(&out.stdout)
-                    .unwrap_or(serde_json::Value::Null);
-                let code = value["root_code"].as_str().unwrap_or("installer-failed");
-                let clear = !had_completed && crate::is_preactivation_refusal(&value);
-                // An update the owner started holds the installer's lock.
-                if code == "route-busy" {
-                    return (Step::skipped("busy"), clear);
-                }
-                return (Step::failed(code), clear);
+        let out = match self.runner.run(
+            Path::new("/bin/sh"),
+            &invocation.args,
+            invocation.stdin_mode,
+        ) {
+            Ok(out) => out,
+            Err(_) => return (Step::failed("runner-failed"), true),
+        };
+        if !out.success {
+            let value = serde_json::from_slice::<serde_json::Value>(&out.stdout)
+                .unwrap_or(serde_json::Value::Null);
+            let code = value["root_code"].as_str().unwrap_or("installer-failed");
+            let clear = crate::is_preactivation_refusal(&value);
+            // An update the owner started holds the installer's lock.
+            if code == "route-busy" {
+                return (Step::skipped("busy"), clear);
             }
-            had_completed = true;
+            return (Step::failed(code), clear);
         }
         (
             Step::succeeded("installed", Some(listing.platform_version.clone())),
@@ -1116,110 +1118,6 @@ pub fn platform_update_available(pos: &PositiveOwnership, listing: &CatalogueLis
     platform_newer || journal_newer || desktop_newer
 }
 
-/// The installer arguments for an unattended run: every recorded component,
-/// pinned to the verified catalogue, with nothing to answer and nothing it may
-/// take as consent. Never `--yes`.
-pub fn unattended_invocations(
-    script: &Path,
-    pos: &PositiveOwnership,
-    platform_version: &str,
-) -> Result<Vec<Vec<OsString>>, String> {
-    unattended_invocations_with_pq(script, pos, platform_version, None)
-}
-
-pub fn unattended_invocations_with_pq(
-    script: &Path,
-    pos: &PositiveOwnership,
-    platform_version: &str,
-    pq: Option<&crate::auth::DelegatedPqContext>,
-) -> Result<Vec<Vec<OsString>>, String> {
-    validate_safe_arg(&pos.lane)?;
-    validate_safe_arg(platform_version)?;
-    let script = script.to_str().ok_or("script path is not valid utf-8")?;
-    validate_safe_arg(script)?;
-    let prefix = match pos.platform_prefix.as_deref() {
-        Some(prefix) => {
-            let prefix = prefix.to_str().ok_or("prefix path is not valid utf-8")?;
-            validate_safe_arg(prefix)?;
-            Some(prefix)
-        }
-        None => None,
-    };
-    let start_names: Vec<&str> = pos
-        .components
-        .iter()
-        .filter(|c| c.policy == ServicePolicy::Start)
-        .map(|c| c.name.as_str())
-        .collect();
-    let nostart_names: Vec<&str> = pos
-        .components
-        .iter()
-        .filter(|c| c.policy == ServicePolicy::NoStart)
-        .map(|c| c.name.as_str())
-        .collect();
-    let consolidated_pq = pq.is_some() && !start_names.is_empty() && !nostart_names.is_empty();
-    let groups: Vec<(Vec<&str>, bool, Vec<&str>)> = if consolidated_pq {
-        let mut all = Vec::with_capacity(start_names.len() + nostart_names.len());
-        all.extend(start_names.iter().copied());
-        all.extend(nostart_names.iter().copied());
-        vec![(all, false, nostart_names)]
-    } else {
-        vec![
-            (start_names, false, Vec::new()),
-            (nostart_names, true, Vec::new()),
-        ]
-    };
-    let mut invocations = Vec::new();
-    for (names, all_nostart, nostart_subset) in groups {
-        if names.is_empty() {
-            continue;
-        }
-        for name in &names {
-            validate_safe_arg(name)?;
-        }
-        let mut argv: Vec<OsString> = [
-            script,
-            "--upgrade",
-            "--json",
-            "--no-path",
-            "--non-interactive",
-            "--lane",
-            &pos.lane,
-            "--version",
-            platform_version,
-            "--components",
-            &names.join(","),
-        ]
-        .iter()
-        .map(OsString::from)
-        .collect();
-        if let Some(prefix) = prefix {
-            argv.push("--prefix".into());
-            argv.push(prefix.into());
-        }
-        if all_nostart {
-            argv.push("--no-start".into());
-        } else if !nostart_subset.is_empty() {
-            argv.push("--no-start-components".into());
-            argv.push(nostart_subset.join(",").into());
-        }
-        if let Some(pq_ctx) = pq {
-            crate::delegate::append_pq_flags(&mut argv, pq_ctx)?;
-        }
-        #[cfg(feature = "update-test-origin")]
-        {
-            let (origin, host) = update_origin();
-            if host == "127.0.0.1" {
-                validate_safe_arg(&origin)?;
-                argv.push("--origin".into());
-                argv.push(origin.into());
-            }
-        }
-        invocations.push(argv);
-    }
-    Ok(invocations)
-}
-
 fn raise_highest(state: &mut State, version: &str) {
     let higher = state
         .highest_platform_version
@@ -1278,6 +1176,8 @@ impl Step {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::delegate::StdinMode;
+    use crate::ownership::ServicePolicy;
 
     #[test]
     fn a_metered_connection_is_only_what_networkmanager_says_is_metered() {
@@ -1342,54 +1242,58 @@ mod tests {
             ("journal", ServicePolicy::Start),
             ("desktop", ServicePolicy::NoStart),
         ]);
-        let runs = unattended_invocations(Path::new("/var/tmp/i.sh"), &pos, "2.0.81-r1").unwrap();
-        let text: Vec<Vec<String>> = runs
+        let pq = crate::auth::DelegatedPqContext {
+            verifier: PathBuf::from("/home/o/.local/current/bin/solstone"),
+            trust: PathBuf::from("/tmp/trust.cbor"),
+            offer: PathBuf::from("/tmp/offer.cose"),
+            state_dir: Some(PathBuf::from("/tmp/data")),
+        };
+        let inv = crate::delegate::build_platform_mutation_invocation(
+            Path::new("/var/tmp/i.sh"),
+            &pos.components,
+            pos.platform_prefix.as_deref(),
+            "2.0.81-r1",
+            &pos.lane,
+            crate::delegate::PlatformInvocationMode::Unattended,
+            &pq,
+        )
+        .unwrap();
+        let text: Vec<String> = inv
+            .args
             .iter()
-            .map(|argv| {
-                argv.iter()
-                    .map(|a| a.to_string_lossy().into_owned())
-                    .collect()
-            })
+            .map(|a| a.to_string_lossy().into_owned())
             .collect();
+        assert_eq!(inv.stdin_mode, StdinMode::Closed);
         assert_eq!(
             text,
-            [
-                vec![
-                    "/var/tmp/i.sh",
-                    "--upgrade",
-                    "--json",
-                    "--no-path",
-                    "--non-interactive",
-                    "--lane",
-                    "release",
-                    "--version",
-                    "2.0.81-r1",
-                    "--components",
-                    "journal",
-                    "--prefix",
-                    "/home/o/.local"
-                ],
-                vec![
-                    "/var/tmp/i.sh",
-                    "--upgrade",
-                    "--json",
-                    "--no-path",
-                    "--non-interactive",
-                    "--lane",
-                    "release",
-                    "--version",
-                    "2.0.81-r1",
-                    "--components",
-                    "desktop",
-                    "--prefix",
-                    "/home/o/.local",
-                    "--no-start"
-                ],
+            vec![
+                "/var/tmp/i.sh",
+                "--upgrade",
+                "--json",
+                "--no-path",
+                "--non-interactive",
+                "--lane",
+                "release",
+                "--version",
+                "2.0.81-r1",
+                "--components",
+                "journal,desktop",
+                "--prefix",
+                "/home/o/.local",
+                "--no-start-components",
+                "desktop",
+                "--pq-verifier",
+                "/home/o/.local/current/bin/solstone",
+                "--pq-trust",
+                "/tmp/trust.cbor",
+                "--pq-offer",
+                "/tmp/offer.cose",
+                "--pq-state-dir",
+                "/tmp/data",
             ]
         );
         assert!(
             text.iter()
-                .flatten()
                 .all(|a| a != "--yes" && a != "-y" && a != "--confirm-package-command")
         );
     }
@@ -1463,11 +1367,14 @@ mod tests {
 #[cfg(all(test, feature = "full-tests", target_os = "linux"))]
 mod run_tests {
     use std::cell::RefCell;
+    use std::ffi::OsString;
     use std::sync::Mutex;
 
     use super::*;
     use crate::catalogue::CatalogueRefusal;
     use crate::delegate::InstallerOutput;
+    use crate::delegate::StdinMode;
+    use crate::ownership::ServicePolicy;
 
     struct Probe;
     impl PackageProbe for Probe {
@@ -2432,27 +2339,74 @@ mod run_tests {
             offer: PathBuf::from("/tmp/offer.cose"),
             state_dir: Some(PathBuf::from("/tmp/data")),
         };
-        let invs = unattended_invocations_with_pq(
+        let inv = crate::delegate::build_platform_mutation_invocation(
             Path::new("/tmp/install.sh"),
-            &pos,
+            &pos.components,
+            pos.platform_prefix.as_deref(),
             "2.0.101-r1",
-            Some(&pq),
+            &pos.lane,
+            crate::delegate::PlatformInvocationMode::Unattended,
+            &pq,
         )
         .unwrap();
-        assert_eq!(invs.len(), 1);
-        assert!(invs[0].windows(2).any(|w| {
+        assert_eq!(inv.stdin_mode, StdinMode::Closed);
+        assert_eq!(inv.components, vec!["journal", "desktop"]);
+        assert!(inv.args.windows(2).any(|w| {
             w == [
                 OsString::from("--components"),
                 OsString::from("journal,desktop"),
             ]
         }));
-        assert!(invs[0].windows(2).any(|w| {
+        assert!(inv.args.windows(2).any(|w| {
             w == [
                 OsString::from("--no-start-components"),
                 OsString::from("desktop"),
             ]
         }));
-        assert!(!invs[0].contains(&OsString::from("--no-start")));
+        assert!(!inv.args.contains(&OsString::from("--no-start")));
+    }
+
+    #[test]
+    fn unattended_partial_failure_keeps_new_pending_install() {
+        let f = fixture();
+        on(&f);
+        let pin = crate::auth::active_root_pin().unwrap();
+        let prior = crate::auth::PendingInstall {
+            coordinate: "2.0.81-r1".to_owned(),
+            journal_version: "2.0.81".to_owned(),
+            offer_sha256: "c".repeat(64),
+            offer_sequence: 1,
+            started_unix: 100,
+            components: vec!["journal".to_owned()],
+        };
+        let _ =
+            crate::auth::record_pending_install(&f.data, &pin, "release", prior.clone()).unwrap();
+        let mut s = seams_for(&f, vec![Ok(listing("2.0.82-r1", "2.0.82", true))]);
+        s.runner = Runner(
+            Mutex::new(vec![crate::delegate::InstallerOutput {
+                success: false,
+                exit_code: Some(1),
+                stdout: serde_json::to_vec(&serde_json::json!({
+                    "status": "failure",
+                    "root_code": "component-failed",
+                    "mutation_state": "partial",
+                }))
+                .unwrap(),
+                stderr: Vec::new(),
+            }]),
+            Mutex::new(Vec::new()),
+        );
+        let step = run(&f, &s);
+        assert_eq!(step.result, "component-failed");
+        let saved = crate::auth::read_state(&f.data, &pin)
+            .unwrap()
+            .unwrap()
+            .lanes["solstone-linux-tree/release"]
+            .pending_install
+            .clone()
+            .expect("partial failure preserves pending_install for retry");
+        assert_eq!(saved.coordinate, "2.0.82-r1");
+        assert_ne!(saved, prior);
     }
 
     #[test]

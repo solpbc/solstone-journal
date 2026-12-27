@@ -142,6 +142,12 @@ pub fn validate_safe_arg(arg: &str) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlatformInvocationMode {
+    Manual { yes: bool },
+    Unattended,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlatformInvocation {
     pub args: Vec<OsString>,
@@ -177,38 +183,23 @@ pub fn append_pq_flags(
     Ok(())
 }
 
-pub fn build_platform_mutation_invocations(
+pub fn build_platform_mutation_invocation(
     script: &Path,
     components: &[RecordedComponent],
     prefix: Option<&Path>,
-    verified_platform_version: Option<&str>,
+    verified_platform_version: &str,
     lane: &str,
-    yes: bool,
-) -> Result<Vec<PlatformInvocation>, String> {
-    build_platform_mutation_invocations_with_pq(
-        script,
-        components,
-        prefix,
-        verified_platform_version,
-        lane,
-        yes,
-        None,
-    )
-}
-
-pub fn build_platform_mutation_invocations_with_pq(
-    script: &Path,
-    components: &[RecordedComponent],
-    prefix: Option<&Path>,
-    verified_platform_version: Option<&str>,
-    lane: &str,
-    yes: bool,
-    pq: Option<&crate::auth::DelegatedPqContext>,
-) -> Result<Vec<PlatformInvocation>, String> {
-    validate_safe_arg(lane)?;
-    if let Some(ver) = verified_platform_version {
-        validate_safe_arg(ver)?;
+    mode: PlatformInvocationMode,
+    pq: &crate::auth::DelegatedPqContext,
+) -> Result<PlatformInvocation, String> {
+    if components.is_empty() {
+        return Err("no components selected for platform update".to_owned());
     }
+    if verified_platform_version.is_empty() {
+        return Err("platform update version must not be empty".to_owned());
+    }
+    validate_safe_arg(lane)?;
+    validate_safe_arg(verified_platform_version)?;
 
     let script_str = script
         .to_str()
@@ -222,106 +213,101 @@ pub fn build_platform_mutation_invocations_with_pq(
         validate_safe_arg(p_str)?;
     }
 
-    // Split components into Start and NoStart groups
     let mut start_comps = Vec::new();
     let mut nostart_comps = Vec::new();
 
     for comp in components {
         validate_safe_arg(&comp.name)?;
+        if matches!(mode, PlatformInvocationMode::Unattended) && comp.route != "tree" {
+            return Err(format!(
+                "unattended update requires tree route, found {:?} for {:?}",
+                comp.route, comp.name
+            ));
+        }
         match comp.policy {
             ServicePolicy::Start => start_comps.push(comp),
             ServicePolicy::NoStart => nostart_comps.push(comp),
         }
     }
 
-    let mut invocations = Vec::new();
+    let mut ordered = Vec::with_capacity(start_comps.len() + nostart_comps.len());
+    ordered.extend(start_comps.iter().copied());
+    ordered.extend(nostart_comps.iter().copied());
 
-    // Under PQ authorization (rev >= 24 installer), run mixed Start + NoStart
-    // components inside ONE single installer transaction using
-    // `--no-start-components` so every selected component is pre-verified and
-    // retained once before any component activates and the receipt is never
-    // marked complete across split groups.
-    let consolidated_pq = pq.is_some() && !start_comps.is_empty() && !nostart_comps.is_empty();
-    let groups: Vec<(Vec<&RecordedComponent>, bool, Vec<String>)> = if consolidated_pq {
-        let mut combined = Vec::with_capacity(start_comps.len() + nostart_comps.len());
-        combined.extend(start_comps.iter().copied());
-        combined.extend(nostart_comps.iter().copied());
-        let ns_names = nostart_comps.iter().map(|c| c.name.clone()).collect();
-        vec![(combined, false, ns_names)]
-    } else {
-        vec![
-            (start_comps, false, Vec::new()),
-            (nostart_comps, true, Vec::new()),
-        ]
-    };
+    let comp_names: Vec<String> = ordered.iter().map(|c| c.name.clone()).collect();
+    let comps_arg = comp_names.join(",");
+    let has_tree = ordered.iter().any(|c| c.route == "tree");
 
-    for (group_comps, is_nostart, nostart_subset) in groups {
-        if group_comps.is_empty() {
-            continue;
-        }
+    let mut argv = vec![
+        OsString::from(script),
+        OsString::from("--upgrade"),
+        OsString::from("--json"),
+        OsString::from("--no-path"),
+    ];
 
-        let comp_names: Vec<String> = group_comps.iter().map(|c| c.name.clone()).collect();
-        let comps_arg = comp_names.join(",");
-
-        let mut argv = vec![
-            OsString::from(script),
-            OsString::from("--upgrade"),
-            OsString::from("--json"),
-            OsString::from("--no-path"),
-            OsString::from("--confirm-package-command"),
-            OsString::from("--lane"),
-            OsString::from(lane),
-            OsString::from("--components"),
-            OsString::from(comps_arg),
-        ];
-
-        let has_tree = group_comps.iter().any(|c| c.route == "tree");
-        if has_tree && let Some(p) = prefix {
-            argv.push(OsString::from("--prefix"));
-            argv.push(OsString::from(p));
-        }
-
-        if let Some(ver) = verified_platform_version {
+    match mode {
+        PlatformInvocationMode::Manual { .. } => {
+            argv.push(OsString::from("--confirm-package-command"));
+            argv.push(OsString::from("--lane"));
+            argv.push(OsString::from(lane));
+            argv.push(OsString::from("--components"));
+            argv.push(OsString::from(comps_arg));
+            if has_tree && let Some(p) = prefix {
+                argv.push(OsString::from("--prefix"));
+                argv.push(OsString::from(p));
+            }
             argv.push(OsString::from("--version"));
-            argv.push(OsString::from(ver));
+            argv.push(OsString::from(verified_platform_version));
         }
-
-        if is_nostart {
-            argv.push(OsString::from("--no-start"));
-        } else if !nostart_subset.is_empty() {
-            argv.push(OsString::from("--no-start-components"));
-            argv.push(OsString::from(nostart_subset.join(",")));
-        }
-
-        if let Some(pq_ctx) = pq {
-            append_pq_flags(&mut argv, pq_ctx)?;
-        }
-
-        #[cfg(feature = "update-test-origin")]
-        {
-            let (origin, host) = crate::fetch::update_origin();
-            if host == "127.0.0.1" {
-                validate_safe_arg(&origin)?;
-                argv.push(OsString::from("--origin"));
-                argv.push(OsString::from(origin));
+        PlatformInvocationMode::Unattended => {
+            argv.push(OsString::from("--non-interactive"));
+            argv.push(OsString::from("--lane"));
+            argv.push(OsString::from(lane));
+            argv.push(OsString::from("--version"));
+            argv.push(OsString::from(verified_platform_version));
+            argv.push(OsString::from("--components"));
+            argv.push(OsString::from(comps_arg));
+            if has_tree && let Some(p) = prefix {
+                argv.push(OsString::from("--prefix"));
+                argv.push(OsString::from(p));
             }
         }
-
-        let stdin_mode = if yes {
-            argv.push(OsString::from("--yes"));
-            StdinMode::Closed
-        } else {
-            StdinMode::Inherit
-        };
-
-        invocations.push(PlatformInvocation {
-            args: argv,
-            stdin_mode,
-            components: comp_names,
-        });
     }
 
-    Ok(invocations)
+    if start_comps.is_empty() {
+        argv.push(OsString::from("--no-start"));
+    } else if !nostart_comps.is_empty() {
+        let nostart_names: Vec<&str> = nostart_comps.iter().map(|c| c.name.as_str()).collect();
+        argv.push(OsString::from("--no-start-components"));
+        argv.push(OsString::from(nostart_names.join(",")));
+    }
+
+    append_pq_flags(&mut argv, pq)?;
+
+    #[cfg(feature = "update-test-origin")]
+    {
+        let (origin, host) = crate::fetch::update_origin();
+        if host == "127.0.0.1" {
+            validate_safe_arg(&origin)?;
+            argv.push(OsString::from("--origin"));
+            argv.push(OsString::from(origin));
+        }
+    }
+
+    let stdin_mode = match mode {
+        PlatformInvocationMode::Manual { yes: true } => {
+            argv.push(OsString::from("--yes"));
+            StdinMode::Closed
+        }
+        PlatformInvocationMode::Manual { yes: false } => StdinMode::Inherit,
+        PlatformInvocationMode::Unattended => StdinMode::Closed,
+    };
+
+    Ok(PlatformInvocation {
+        args: argv,
+        stdin_mode,
+        components: comp_names,
+    })
 }
 
 pub fn build_native_mutation_argv(
@@ -331,18 +317,7 @@ pub fn build_native_mutation_argv(
     lane: &str,
     role: &str,
     policy: ServicePolicy,
-) -> Result<Vec<OsString>, String> {
-    build_native_mutation_argv_with_pq(script, prefix, version, lane, role, policy, None)
-}
-
-pub fn build_native_mutation_argv_with_pq(
-    script: &Path,
-    prefix: &Path,
-    version: &str,
-    lane: &str,
-    role: &str,
-    policy: ServicePolicy,
-    pq: Option<&crate::auth::DelegatedPqContext>,
+    pq: &crate::auth::DelegatedPqContext,
 ) -> Result<Vec<OsString>, String> {
     validate_safe_arg(lane)?;
     validate_safe_arg(role)?;
@@ -383,9 +358,7 @@ pub fn build_native_mutation_argv_with_pq(
         argv.push(OsString::from("--no-start"));
     }
 
-    if let Some(pq_ctx) = pq {
-        append_pq_flags(&mut argv, pq_ctx)?;
-    }
+    append_pq_flags(&mut argv, pq)?;
 
     #[cfg(feature = "update-test-origin")]
     {
@@ -404,142 +377,483 @@ pub fn build_native_mutation_argv_with_pq(
 mod tests {
     use super::*;
 
-    #[test]
-    fn argv_builder_rejects_shell_metacharacters_and_newlines() {
-        let script = Path::new("/var/tmp/install.sh");
-        let prefix = Path::new("/var/tmp/prefix\nwith\nnewline");
-        let comps = vec![RecordedComponent {
-            name: "journal".to_owned(),
-            route: "tree".to_owned(),
-            policy: ServicePolicy::Start,
-            version: Some("2.0.48".to_owned()),
-        }];
+    fn sample_pq() -> crate::auth::DelegatedPqContext {
+        crate::auth::DelegatedPqContext {
+            verifier: std::path::PathBuf::from("/opt/solstone"),
+            trust: std::path::PathBuf::from("/tmp/trust.cbor"),
+            offer: std::path::PathBuf::from("/tmp/offer.cose"),
+            state_dir: Some(std::path::PathBuf::from("/tmp/state")),
+        }
+    }
 
-        let res = build_platform_mutation_invocations(
+    fn comp(name: &str, route: &str, policy: ServicePolicy) -> RecordedComponent {
+        RecordedComponent {
+            name: name.to_owned(),
+            route: route.to_owned(),
+            policy,
+            version: Some("2.0.100".to_owned()),
+        }
+    }
+
+    fn strings(argv: &[OsString]) -> Vec<String> {
+        argv.iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect()
+    }
+
+    #[test]
+    fn argv_builder_rejects_shell_metacharacters_newlines_and_empty_inputs() {
+        let script = Path::new("/var/tmp/install.sh");
+        let prefix = Path::new("/var/tmp/prefix");
+        let pq = sample_pq();
+        let comps = vec![comp("journal", "tree", ServicePolicy::Start)];
+
+        let res = build_platform_mutation_invocation(
             script,
             &comps,
-            Some(prefix),
-            Some("2.0.48-r1"),
+            Some(Path::new("/var/tmp/prefix\nwith\nnewline")),
+            "2.0.101-r1",
             "release",
-            true,
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
         );
         assert!(res.is_err(), "expected newline in prefix to be rejected");
 
-        let bad_prefix = Path::new("/var/tmp/prefix;rm -rf /");
-        let res2 = build_platform_mutation_invocations(
+        let res2 = build_platform_mutation_invocation(
             script,
             &comps,
-            Some(bad_prefix),
-            Some("2.0.48-r1"),
+            Some(Path::new("/var/tmp/prefix;rm -rf /")),
+            "2.0.101-r1",
             "release",
-            true,
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
         );
         assert!(res2.is_err(), "expected semicolon in prefix to be rejected");
-    }
 
-    #[test]
-    fn argv_builder_splits_differing_service_policies_into_separate_invocations() {
-        let script = Path::new("/var/tmp/install.sh");
-        let prefix = Path::new("/var/tmp/prefix");
-        let comps = vec![
-            RecordedComponent {
-                name: "journal".to_owned(),
-                route: "tree".to_owned(),
-                policy: ServicePolicy::Start,
-                version: Some("2.0.48".to_owned()),
-            },
-            RecordedComponent {
-                name: "desktop".to_owned(),
-                route: "tree".to_owned(),
-                policy: ServicePolicy::NoStart,
-                version: Some("2.0.48".to_owned()),
-            },
-        ];
+        // Package-only omits --prefix from argv but still validates a supplied prefix.
+        let bad_pkg_prefix = build_platform_mutation_invocation(
+            script,
+            &[comp("journal", "deb", ServicePolicy::Start)],
+            Some(Path::new("/var/tmp/prefix;evil")),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
+        );
+        assert!(
+            bad_pkg_prefix.is_err(),
+            "expected bad prefix to be rejected even for package-only"
+        );
 
-        let invocations = build_platform_mutation_invocations(
+        let bad_script = build_platform_mutation_invocation(
+            Path::new("/var/tmp/install$(id).sh"),
+            &comps,
+            Some(prefix),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
+        );
+        assert!(
+            bad_script.is_err(),
+            "expected metachar in script to be rejected"
+        );
+
+        let bad_lane = build_platform_mutation_invocation(
             script,
             &comps,
             Some(prefix),
-            Some("2.0.48-r2"),
+            "2.0.101-r1",
+            "release|evil",
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
+        );
+        assert!(
+            bad_lane.is_err(),
+            "expected metachar in lane to be rejected"
+        );
+
+        let bad_ver = build_platform_mutation_invocation(
+            script,
+            &comps,
+            Some(prefix),
+            "2.0.101-r1`id`",
             "release",
-            true,
-        )
-        .unwrap();
-
-        assert_eq!(invocations.len(), 2);
-
-        // Group 1: start
-        let inv1 = &invocations[0];
-        assert_eq!(inv1.components, vec!["journal"]);
-        assert!(
-            inv1.args
-                .contains(&OsString::from("--confirm-package-command"))
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
         );
-        assert!(!inv1.args.contains(&OsString::from("--no-start")));
-        assert!(inv1.args.contains(&OsString::from("--yes")));
-
-        // Group 2: nostart
-        let inv2 = &invocations[1];
-        assert_eq!(inv2.components, vec!["desktop"]);
         assert!(
-            inv2.args
-                .contains(&OsString::from("--confirm-package-command"))
+            bad_ver.is_err(),
+            "expected metachar in version to be rejected"
         );
-        assert!(inv2.args.contains(&OsString::from("--no-start")));
-        assert!(inv2.args.contains(&OsString::from("--yes")));
+
+        let bad_comp = build_platform_mutation_invocation(
+            script,
+            &[comp("journal&evil", "tree", ServicePolicy::Start)],
+            Some(prefix),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
+        );
+        assert!(
+            bad_comp.is_err(),
+            "expected metachar in component name to be rejected"
+        );
+
+        for (label, bad_pq) in [
+            (
+                "verifier",
+                crate::auth::DelegatedPqContext {
+                    verifier: std::path::PathBuf::from("/opt/sol;evil"),
+                    ..sample_pq()
+                },
+            ),
+            (
+                "trust",
+                crate::auth::DelegatedPqContext {
+                    trust: std::path::PathBuf::from("/tmp/trust\n.cbor"),
+                    ..sample_pq()
+                },
+            ),
+            (
+                "offer",
+                crate::auth::DelegatedPqContext {
+                    offer: std::path::PathBuf::from("/tmp/offer$x.cose"),
+                    ..sample_pq()
+                },
+            ),
+            (
+                "state_dir",
+                crate::auth::DelegatedPqContext {
+                    state_dir: Some(std::path::PathBuf::from("/tmp/state|bad")),
+                    ..sample_pq()
+                },
+            ),
+        ] {
+            let err = build_platform_mutation_invocation(
+                script,
+                &comps,
+                Some(prefix),
+                "2.0.101-r1",
+                "release",
+                PlatformInvocationMode::Manual { yes: true },
+                &bad_pq,
+            );
+            assert!(
+                err.is_err(),
+                "expected metachar/newline in pq {label} to be rejected"
+            );
+        }
+
+        let empty_comps = build_platform_mutation_invocation(
+            script,
+            &[],
+            Some(prefix),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
+        );
+        assert!(
+            empty_comps.is_err(),
+            "expected empty components to be rejected"
+        );
+
+        let empty_ver = build_platform_mutation_invocation(
+            script,
+            &comps,
+            Some(prefix),
+            "",
+            "release",
+            PlatformInvocationMode::Unattended,
+            &pq,
+        );
+        assert!(empty_ver.is_err(), "expected empty version to be rejected");
+
+        let non_tree_unattended = build_platform_mutation_invocation(
+            script,
+            &[comp("journal", "deb", ServicePolicy::Start)],
+            None,
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Unattended,
+            &pq,
+        );
+        assert!(
+            non_tree_unattended.is_err(),
+            "expected non-tree component to be rejected in unattended mode"
+        );
     }
 
     #[test]
-    fn argv_builder_appends_confirm_package_command_to_all_platform_mutations() {
-        let script = Path::new("/var/tmp/install.sh");
-        let comps = vec![RecordedComponent {
-            name: "journal".to_owned(),
-            route: "deb".to_owned(),
-            policy: ServicePolicy::Start,
-            version: Some("2.0.48".to_owned()),
-        }];
+    fn platform_builder_preserves_exact_manual_and_unattended_argv_across_policies() {
+        let script = Path::new("/tmp/install.sh");
+        let prefix = Path::new("/home/u/.local");
+        let pq = sample_pq();
 
-        let invocations = build_platform_mutation_invocations(
+        // Mixed Start + NoStart, intentionally passed with NoStart first to verify ordering.
+        let mixed = vec![
+            comp("desktop", "tree", ServicePolicy::NoStart),
+            comp("journal", "tree", ServicePolicy::Start),
+        ];
+        let manual_mixed = build_platform_mutation_invocation(
             script,
-            &comps,
-            None,
-            Some("2.0.48-r1"),
+            &mixed,
+            Some(prefix),
+            "2.0.101-r1",
             "release",
-            false,
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
         )
         .unwrap();
-
-        assert_eq!(invocations.len(), 1);
+        assert_eq!(manual_mixed.components, vec!["journal", "desktop"]);
+        assert_eq!(manual_mixed.stdin_mode, StdinMode::Closed);
+        assert_eq!(
+            strings(&manual_mixed.args),
+            vec![
+                "/tmp/install.sh",
+                "--upgrade",
+                "--json",
+                "--no-path",
+                "--confirm-package-command",
+                "--lane",
+                "release",
+                "--components",
+                "journal,desktop",
+                "--prefix",
+                "/home/u/.local",
+                "--version",
+                "2.0.101-r1",
+                "--no-start-components",
+                "desktop",
+                "--pq-verifier",
+                "/opt/solstone",
+                "--pq-trust",
+                "/tmp/trust.cbor",
+                "--pq-offer",
+                "/tmp/offer.cose",
+                "--pq-state-dir",
+                "/tmp/state",
+                "--yes",
+            ]
+        );
+        assert!(!manual_mixed.args.contains(&OsString::from("--no-start")));
         assert!(
-            invocations[0]
+            !manual_mixed
+                .args
+                .contains(&OsString::from("--non-interactive"))
+        );
+
+        let unattended_mixed = build_platform_mutation_invocation(
+            script,
+            &mixed,
+            Some(prefix),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Unattended,
+            &pq,
+        )
+        .unwrap();
+        assert_eq!(unattended_mixed.components, vec!["journal", "desktop"]);
+        assert_eq!(unattended_mixed.stdin_mode, StdinMode::Closed);
+        assert_eq!(
+            strings(&unattended_mixed.args),
+            vec![
+                "/tmp/install.sh",
+                "--upgrade",
+                "--json",
+                "--no-path",
+                "--non-interactive",
+                "--lane",
+                "release",
+                "--version",
+                "2.0.101-r1",
+                "--components",
+                "journal,desktop",
+                "--prefix",
+                "/home/u/.local",
+                "--no-start-components",
+                "desktop",
+                "--pq-verifier",
+                "/opt/solstone",
+                "--pq-trust",
+                "/tmp/trust.cbor",
+                "--pq-offer",
+                "/tmp/offer.cose",
+                "--pq-state-dir",
+                "/tmp/state",
+            ]
+        );
+        assert!(
+            !unattended_mixed
+                .args
+                .contains(&OsString::from("--no-start"))
+        );
+        assert!(!unattended_mixed.args.contains(&OsString::from("--yes")));
+        assert!(
+            !unattended_mixed
                 .args
                 .contains(&OsString::from("--confirm-package-command"))
         );
-        // package only -> no --prefix
-        assert!(!invocations[0].args.contains(&OsString::from("--prefix")));
+
+        // All Start -> neither --no-start nor --no-start-components.
+        let all_start = vec![
+            comp("journal", "tree", ServicePolicy::Start),
+            comp("desktop", "tree", ServicePolicy::Start),
+        ];
+        for mode in [
+            PlatformInvocationMode::Manual { yes: false },
+            PlatformInvocationMode::Unattended,
+        ] {
+            let inv = build_platform_mutation_invocation(
+                script,
+                &all_start,
+                Some(prefix),
+                "2.0.101-r1",
+                "release",
+                mode,
+                &pq,
+            )
+            .unwrap();
+            assert!(!inv.args.contains(&OsString::from("--no-start")));
+            assert!(!inv.args.contains(&OsString::from("--no-start-components")));
+        }
+
+        // All NoStart -> --no-start, never --no-start-components.
+        let all_nostart = vec![
+            comp("journal", "tree", ServicePolicy::NoStart),
+            comp("desktop", "tree", ServicePolicy::NoStart),
+        ];
+        for mode in [
+            PlatformInvocationMode::Manual { yes: false },
+            PlatformInvocationMode::Unattended,
+        ] {
+            let inv = build_platform_mutation_invocation(
+                script,
+                &all_nostart,
+                Some(prefix),
+                "2.0.101-r1",
+                "release",
+                mode,
+                &pq,
+            )
+            .unwrap();
+            assert!(inv.args.contains(&OsString::from("--no-start")));
+            assert!(!inv.args.contains(&OsString::from("--no-start-components")));
+        }
+    }
+
+    #[test]
+    fn platform_builder_emits_custom_prefix_for_both_mixed_routes_and_omits_for_package_only() {
+        let script = Path::new("/tmp/install.sh");
+        let custom_prefix = Path::new("/opt/custom-solstone");
+        let pq = sample_pq();
+
+        // Mixed route 1: tree journal + deb desktop with custom prefix.
+        let tree_journal_pkg_desktop = vec![
+            comp("journal", "tree", ServicePolicy::Start),
+            comp("desktop", "deb", ServicePolicy::NoStart),
+        ];
+        let inv1 = build_platform_mutation_invocation(
+            script,
+            &tree_journal_pkg_desktop,
+            Some(custom_prefix),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: false },
+            &pq,
+        )
+        .unwrap();
+        assert_eq!(inv1.stdin_mode, StdinMode::Inherit);
+        assert!(inv1.args.windows(2).any(|w| {
+            w == [
+                OsString::from("--prefix"),
+                OsString::from("/opt/custom-solstone"),
+            ]
+        }));
+        assert!(inv1.args.windows(2).any(|w| {
+            w == [
+                OsString::from("--no-start-components"),
+                OsString::from("desktop"),
+            ]
+        }));
+
+        // Mixed route 2: rpm journal + tree desktop with custom prefix.
+        let pkg_journal_tree_desktop = vec![
+            comp("journal", "rpm", ServicePolicy::Start),
+            comp("desktop", "tree", ServicePolicy::NoStart),
+        ];
+        let inv2 = build_platform_mutation_invocation(
+            script,
+            &pkg_journal_tree_desktop,
+            Some(custom_prefix),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: false },
+            &pq,
+        )
+        .unwrap();
+        assert!(inv2.args.windows(2).any(|w| {
+            w == [
+                OsString::from("--prefix"),
+                OsString::from("/opt/custom-solstone"),
+            ]
+        }));
+
+        // Package-only omits --prefix even when a prefix is passed.
+        let pkg_only = vec![
+            comp("journal", "deb", ServicePolicy::Start),
+            comp("desktop", "deb", ServicePolicy::Start),
+        ];
+        let inv3 = build_platform_mutation_invocation(
+            script,
+            &pkg_only,
+            Some(custom_prefix),
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: false },
+            &pq,
+        )
+        .unwrap();
+        assert!(!inv3.args.contains(&OsString::from("--prefix")));
+        assert!(
+            inv3.args
+                .contains(&OsString::from("--confirm-package-command"))
+        );
+
+        // Takeover (prefix = None) omits --prefix even for tree components.
+        let takeover = build_platform_mutation_invocation(
+            script,
+            &[comp("journal", "tree", ServicePolicy::Start)],
+            None,
+            "2.0.101-r1",
+            "release",
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
+        )
+        .unwrap();
+        assert!(!takeover.args.contains(&OsString::from("--prefix")));
     }
 
     #[test]
     fn argv_builder_omits_skip_signature_and_origin_flags() {
         let script = Path::new("/var/tmp/install.sh");
-        let comps = vec![RecordedComponent {
-            name: "journal".to_owned(),
-            route: "tree".to_owned(),
-            policy: ServicePolicy::Start,
-            version: Some("2.0.48".to_owned()),
-        }];
+        let pq = sample_pq();
+        let comps = vec![comp("journal", "tree", ServicePolicy::Start)];
 
-        let invocations = build_platform_mutation_invocations(
+        let inv = build_platform_mutation_invocation(
             script,
             &comps,
             Some(Path::new("/var/tmp/prefix")),
-            Some("2.0.48-r1"),
+            "2.0.101-r1",
             "release",
-            true,
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
         )
         .unwrap();
 
-        for arg in &invocations[0].args {
+        for arg in &inv.args {
             let s = arg.to_string_lossy();
             assert_ne!(s, "--skip-signature");
             assert_ne!(s, "--origin");
@@ -551,44 +865,41 @@ mod tests {
     #[test]
     fn argv_builder_sets_yes_only_when_explicitly_requested() {
         let script = Path::new("/var/tmp/install.sh");
-        let comps = vec![RecordedComponent {
-            name: "journal".to_owned(),
-            route: "deb".to_owned(),
-            policy: ServicePolicy::Start,
-            version: Some("2.0.48".to_owned()),
-        }];
+        let pq = sample_pq();
+        let comps = vec![comp("journal", "deb", ServicePolicy::Start)];
 
-        // yes = false
-        let inv_no_yes = build_platform_mutation_invocations(
+        let inv_no_yes = build_platform_mutation_invocation(
             script,
             &comps,
             None,
-            Some("2.0.48-r1"),
+            "2.0.101-r1",
             "release",
-            false,
+            PlatformInvocationMode::Manual { yes: false },
+            &pq,
         )
         .unwrap();
-        assert!(!inv_no_yes[0].args.contains(&OsString::from("--yes")));
-        assert_eq!(inv_no_yes[0].stdin_mode, StdinMode::Inherit);
+        assert!(!inv_no_yes.args.contains(&OsString::from("--yes")));
+        assert_eq!(inv_no_yes.stdin_mode, StdinMode::Inherit);
 
-        // yes = true
-        let inv_yes = build_platform_mutation_invocations(
+        let inv_yes = build_platform_mutation_invocation(
             script,
             &comps,
             None,
-            Some("2.0.48-r1"),
+            "2.0.101-r1",
             "release",
-            true,
+            PlatformInvocationMode::Manual { yes: true },
+            &pq,
         )
         .unwrap();
-        assert!(inv_yes[0].args.contains(&OsString::from("--yes")));
-        assert_eq!(inv_yes[0].stdin_mode, StdinMode::Closed);
+        assert!(inv_yes.args.contains(&OsString::from("--yes")));
+        assert_eq!(inv_yes.stdin_mode, StdinMode::Closed);
     }
 
     #[test]
     fn native_version_is_the_journal_component_version_never_platform_revision() {
         let script = Path::new("/var/tmp/install.sh");
         let prefix = Path::new("/var/tmp/prefix");
+        let pq = sample_pq();
 
         let err = build_native_mutation_argv(
             script,
@@ -597,6 +908,7 @@ mod tests {
             "release",
             "journal",
             ServicePolicy::Start,
+            &pq,
         )
         .unwrap_err();
         assert!(err.contains("never a platform revision"));
@@ -608,17 +920,39 @@ mod tests {
             "release",
             "journal",
             ServicePolicy::Start,
+            &pq,
         )
         .unwrap();
-        assert!(ok.contains(&OsString::from("2.0.48")));
-        let ver_idx = ok.iter().position(|a| a == "--version").unwrap();
-        assert_eq!(ok[ver_idx + 1], "2.0.48");
-        assert!(!ok[ver_idx + 1].to_string_lossy().contains("-r"));
+        assert_eq!(
+            strings(&ok),
+            vec![
+                "/var/tmp/install.sh",
+                "--upgrade",
+                "--prefix",
+                "/var/tmp/prefix",
+                "--version",
+                "2.0.48",
+                "--lane",
+                "release",
+                "--no-path",
+                "--role",
+                "journal",
+                "--pq-verifier",
+                "/opt/solstone",
+                "--pq-trust",
+                "/tmp/trust.cbor",
+                "--pq-offer",
+                "/tmp/offer.cose",
+                "--pq-state-dir",
+                "/tmp/state",
+            ]
+        );
     }
 
     #[test]
     fn newline_in_a_prefix_is_not_spawned() {
         let bad_prefix = Path::new("/tmp/test\nnewline");
+        let pq = sample_pq();
         let err = build_native_mutation_argv(
             Path::new("/tmp/install.sh"),
             bad_prefix,
@@ -626,71 +960,10 @@ mod tests {
             "release",
             "journal",
             ServicePolicy::Start,
+            &pq,
         )
         .unwrap_err();
         assert!(err.contains("newline"));
-    }
-
-    #[test]
-    fn pq_mixed_service_policies_consolidate_into_single_transaction() {
-        let comps = vec![
-            RecordedComponent {
-                name: "journal".to_owned(),
-                route: "tree".to_owned(),
-                policy: ServicePolicy::Start,
-                version: Some("2.0.100".to_owned()),
-            },
-            RecordedComponent {
-                name: "desktop".to_owned(),
-                route: "tree".to_owned(),
-                policy: ServicePolicy::NoStart,
-                version: Some("2.0.70".to_owned()),
-            },
-        ];
-        let pq = crate::auth::DelegatedPqContext {
-            verifier: std::path::PathBuf::from("/opt/solstone"),
-            trust: std::path::PathBuf::from("/tmp/trust.cbor"),
-            offer: std::path::PathBuf::from("/tmp/offer.cose"),
-            state_dir: Some(std::path::PathBuf::from("/tmp/state")),
-        };
-        let invs = build_platform_mutation_invocations_with_pq(
-            Path::new("/tmp/install.sh"),
-            &comps,
-            Some(Path::new("/home/u/.local")),
-            Some("2.0.101-r1"),
-            "release",
-            true,
-            Some(&pq),
-        )
-        .unwrap();
-        assert_eq!(invs.len(), 1);
-        assert_eq!(invs[0].components, vec!["journal", "desktop"]);
-        let args = &invs[0].args;
-        assert!(args.windows(2).any(|w| {
-            w == [
-                OsString::from("--components"),
-                OsString::from("journal,desktop"),
-            ]
-        }));
-        assert!(args.windows(2).any(|w| {
-            w == [
-                OsString::from("--no-start-components"),
-                OsString::from("desktop"),
-            ]
-        }));
-        assert!(!args.contains(&OsString::from("--no-start")));
-
-        // Legacy non-PQ path retains two invocations for older installers.
-        let legacy = build_platform_mutation_invocations(
-            Path::new("/tmp/install.sh"),
-            &comps,
-            Some(Path::new("/home/u/.local")),
-            Some("2.0.101-r1"),
-            "release",
-            true,
-        )
-        .unwrap();
-        assert_eq!(legacy.len(), 2);
     }
 }
 
@@ -716,5 +989,36 @@ mod process_tests {
             serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()["root_code"],
             "upgraded"
         );
+    }
+
+    #[test]
+    fn unattended_runner_sets_unattended_env_and_closed_stdin_while_real_runner_omits_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let script = dir.path().join("probe.sh");
+        std::fs::write(
+            &script,
+            r#"stdin_eof=0
+if ! read -r _line; then stdin_eof=1; fi
+printf '{"unattended":"%s","stdin_eof":%s}\n' "${SOLSTONE_UPDATE_UNATTENDED:-}" "$stdin_eof"
+"#,
+        )
+        .unwrap();
+        let args = vec![script.into_os_string()];
+
+        let unattended = UnattendedInstallerRunner
+            .run(Path::new("/bin/sh"), &args, StdinMode::Inherit)
+            .unwrap();
+        assert!(unattended.success, "{unattended:?}");
+        let u_json: serde_json::Value = serde_json::from_slice(&unattended.stdout).unwrap();
+        assert_eq!(u_json["unattended"], "1");
+        assert_eq!(u_json["stdin_eof"], 1);
+
+        let manual = RealInstallerRunner
+            .run(Path::new("/bin/sh"), &args, StdinMode::Closed)
+            .unwrap();
+        assert!(manual.success, "{manual:?}");
+        let m_json: serde_json::Value = serde_json::from_slice(&manual.stdout).unwrap();
+        assert_eq!(m_json["unattended"], "");
+        assert_eq!(m_json["stdin_eof"], 1);
     }
 }

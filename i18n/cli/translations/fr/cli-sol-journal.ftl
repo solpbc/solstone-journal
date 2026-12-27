@@ -3861,7 +3861,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } doit être en { $enco
 
 journal.cli.sol.update.argument.lane.value = voie de publication non valide '{ $lane }' ; choisis { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = choisis une seule option parmi { $check_flag }, { $hold_flag }, { $unhold_flag } et { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = choisis une seule option parmi { $check_flag }, { $hold_flag } et { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = option non reconnue : { $flag }
 
@@ -4088,7 +4088,7 @@ journal.cli.sol.update.catalogue.signature = la vérification de la signature du
 
 journal.cli.sol.update.catalogue.version = la version de plateforme demandée est non valide.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }mettre à jour le journal { $brand } installé et les apps.{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }vérifier si une mise à jour est disponible sans rien changer{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }afficher le résultat en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }suivre la voie de publication ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }installer une version précise{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }suspendre les mises à jour à venir{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }lever la suspension des mises à jour{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }revenir à une installation antérieure conservée{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accepter les invites de mise à jour sans intervention{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values } : si ton journal se met à jour une fois par jour{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }afficher cette aide
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }mettre à jour le journal { $brand } installé et les apps.{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }vérifier si une mise à jour est disponible sans rien changer{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }afficher le résultat en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }suivre la voie de publication ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }installer une version précise{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }suspendre les mises à jour à venir{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }lever la suspension des mises à jour{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accepter les invites de mise à jour sans intervention{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values } : si ton journal se met à jour une fois par jour{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }afficher cette aide
 
 journal.cli.sol.update.receipt.claimed.twice = le composant { $component } est revendiqué par le reçu d’arborescence et par celui du paquet
 
@@ -4180,31 +4180,7 @@ journal.cli.sol.update.report.mode = ce mode n’effectue pas de mise à jour.
 
 journal.cli.sol.update.report.owner.unknown = impossible de déterminer comment cette copie de { $brand } a été installée. pour la mettre à jour, utilise le programme qui l’a installée.
 
-journal.cli.sol.update.report.platform.older = impossible d’associer cette ancienne version à une version de plateforme. choisis une version de plateforme avec { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = ce mode d’installation par paquet ne permet pas d’installer un journal plus ancien. aucun changement.
-
 journal.cli.sol.update.report.unknown = l’état de la mise à jour est inconnu.
-
-journal.cli.sol.update.rollback.epoch = installe la version actuelle ou une autre version de cette génération de mise à niveau
-
-journal.cli.sol.update.rollback.link = le lien vers la version actuelle est manquant ou illisible
-
-journal.cli.sol.update.rollback.metadata = les métadonnées de la version installée sont illisibles
-
-journal.cli.sol.update.rollback.no.older = aucune version antérieure admissible n’a été conservée. choisis une version de plateforme avec { $version_flag } ou réinstalle la version actuelle.
-
-journal.cli.sol.update.rollback.policy = la version actuelle n’a pas de règle de conservation prise en charge
-
-journal.cli.sol.update.rollback.range.absent = la version installée ne déclare aucune plage de versions capables de lire le journal. aucun changement.
-
-journal.cli.sol.update.rollback.range.outside = la version choisie est hors de la plage déclarée de versions capables de lire le journal. aucun changement.
-
-journal.cli.sol.update.rollback.retained = cette version n’est pas conservée. réinstalle la version actuelle
-
-journal.cli.sol.update.rollback.state = le programme d’installation ne peut pas déterminer l’état de ton journal. aucun changement.
-
-journal.cli.sol.update.rollback.version = la version cible { $target_version } n’est pas antérieure à { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code } : { $message }
 

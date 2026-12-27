@@ -3861,7 +3861,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } deve essere { $encodi
 
 journal.cli.sol.update.argument.lane.value = canale di rilascio '{ $lane }' non valido; scegli { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = scegli solo uno tra { $check_flag }, { $hold_flag }, { $unhold_flag } o { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = scegli solo uno tra { $check_flag }, { $hold_flag } o { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = flag non riconosciuto: { $flag }
 
@@ -4088,7 +4088,7 @@ journal.cli.sol.update.catalogue.signature = il catalogo delle versioni non ha s
 
 journal.cli.sol.update.catalogue.version = la versione della piattaforma richiesta non è valida.
 
-journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }aggiorna il tuo diario { $brand } installato e le app.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }controlla se è disponibile un aggiornamento senza cambiare niente{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }stampa l'output come json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canale di rilascio da seguire ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versione di destinazione specifica da installare{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }trattieni gli aggiornamenti così un aggiornamento successivo non li installa{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }togli il blocco agli aggiornamenti{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }torna a un'installazione conservata precedente{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accetta le conferme di aggiornamento non presidiato{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: se il tuo diario si aggiorna da solo una volta al giorno{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }mostra questo messaggio di aiuto
+journal.cli.sol.update.help.v2 = uso: { $syntax }{ $line_break }{ $line_break }aggiorna il tuo diario { $brand } installato e le app.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }controlla se è disponibile un aggiornamento senza cambiare niente{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }stampa l'output come json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canale di rilascio da seguire ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versione di destinazione specifica da installare{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }trattieni gli aggiornamenti così un aggiornamento successivo non li installa{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }togli il blocco agli aggiornamenti{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accetta le conferme di aggiornamento non presidiato{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: se il tuo diario si aggiorna da solo una volta al giorno{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }mostra questo messaggio di aiuto
 
 journal.cli.sol.update.receipt.claimed.twice = componente { $component } rivendicato sia dalla ricevuta tree sia dalla ricevuta package
 
@@ -4180,31 +4180,7 @@ journal.cli.sol.update.report.mode = questa modalità non è un aggiornamento.
 
 journal.cli.sol.update.report.owner.unknown = metodo di installazione di { $brand } sconosciuto. per aggiornare questa copia usa il programma di installazione originale.
 
-journal.cli.sol.update.report.platform.older = questa build meno recente non corrisponde a una versione della piattaforma. scegli una versione della piattaforma con { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = questo pacchetto non può installare un diario di versione precedente. nessuna modifica.
-
 journal.cli.sol.update.report.unknown = lo stato dell'aggiornamento è sconosciuto.
-
-journal.cli.sol.update.rollback.epoch = installa la versione attuale o un'altra versione della stessa generazione di aggiornamenti
-
-journal.cli.sol.update.rollback.link = il link della versione attuale è assente o non è leggibile
-
-journal.cli.sol.update.rollback.metadata = i metadati della versione installata non sono leggibili
-
-journal.cli.sol.update.rollback.no.older = nessuna build più vecchia idonea è conservata. scegli una versione della piattaforma con { $version_flag }, o reinstalla la versione attuale.
-
-journal.cli.sol.update.rollback.policy = la versione attuale non ha un criterio di conservazione supportato
-
-journal.cli.sol.update.rollback.range.absent = la versione installata non dichiara quali versioni possono leggere il diario. nessuna modifica.
-
-journal.cli.sol.update.rollback.range.outside = versione scelta fuori dall'intervallo dichiarato per leggere il diario. nessuna modifica.
-
-journal.cli.sol.update.rollback.retained = quella build non è conservata; reinstalla la versione attuale
-
-journal.cli.sol.update.rollback.state = il programma di installazione non può stabilire lo stato del tuo diario. non è stato cambiato niente.
-
-journal.cli.sol.update.rollback.version = la versione di destinazione { $target_version } non è più vecchia di { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

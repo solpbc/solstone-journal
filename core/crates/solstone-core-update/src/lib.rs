@@ -29,15 +29,11 @@ pub use command::{
     render_help_in,
 };
 pub use delegate::{
-    InstallerOutput, InstallerRunner, PlatformInvocation, RealInstallerRunner, StdinMode,
-    UnattendedInstallerRunner, append_pq_flags, build_native_mutation_argv,
-    build_native_mutation_argv_with_pq, build_platform_mutation_invocations,
-    build_platform_mutation_invocations_with_pq,
+    InstallerOutput, InstallerRunner, PlatformInvocation, PlatformInvocationMode,
+    RealInstallerRunner, StdinMode, UnattendedInstallerRunner, append_pq_flags,
+    build_native_mutation_argv, build_platform_mutation_invocation,
 };
-pub use downgrade::{
-    ReleaseMetadata, RollbackRefusal, check_target_admissibility, compare_semver_3part,
-    parse_release_metadata, select_newest_admissible_rollback, version_is_older,
-};
+pub use downgrade::compare_semver_3part;
 pub use fetch::{InstallerFetch, InstallerSource, RealInstallerFetch, download_installer};
 pub use hold::{
     HOLD_CONTENTS, HOLD_FILENAME, HoldError, HoldState, read_hold_state, remove_hold, set_hold,
@@ -965,7 +961,6 @@ pub fn perform_with_compiled_version(
     }
     let verified_listing = maybe_listing.expect("validated catalogue listing");
     let target_journal = verified_listing.journal_version.clone();
-    let target_platform = Some(verified_listing.platform_version.clone());
 
     let Some(ref pq) = verified_listing.pq else {
         return Err(refusal(
@@ -1078,39 +1073,17 @@ pub fn perform_with_compiled_version(
         offer: offer_path,
         state_dir: Some(data_dir.to_path_buf()),
     };
-    let invocations = if moves_to_platform {
-        // The platform installer finds the journal in its default prefix, so
-        // it gets no prefix of its own: its tree components keep the default.
-        build_platform_mutation_invocations_with_pq(
-            &staged_script.path,
-            &pos.components,
-            None,
-            report.latest_platform_version.as_deref(),
-            lane,
-            args.yes,
-            Some(&pq_ctx),
-        )
-        .map_err(|_| {
-            refusal(
-                "argv-failed",
-                &solstone_core_cli_copy::render_for(
-                    locale,
-                    "journal.cli.sol.update.report.installer.arguments",
-                    &[],
-                ),
-            )
-        })?
-    } else if pos.route_kind == RouteKind::NativeTree {
+    let invocation = if pos.route_kind == RouteKind::NativeTree && !moves_to_platform {
         let component = pos.components.first().expect("positive native component");
-        vec![PlatformInvocation {
-            args: build_native_mutation_argv_with_pq(
+        PlatformInvocation {
+            args: build_native_mutation_argv(
                 &staged_script.path,
                 pos.prefix.as_deref().expect("positive native prefix"),
                 &target_journal,
                 lane,
                 &component.name,
                 component.policy,
-                Some(&pq_ctx),
+                &pq_ctx,
             )
             .map_err(|_| {
                 refusal(
@@ -1124,16 +1097,23 @@ pub fn perform_with_compiled_version(
             })?,
             stdin_mode: StdinMode::Closed,
             components: vec![component.name.clone()],
-        }]
+        }
     } else {
-        build_platform_mutation_invocations_with_pq(
+        // On standalone takeover, the platform installer finds the journal in
+        // its default prefix, so it gets no prefix of its own.
+        let platform_prefix = if moves_to_platform {
+            None
+        } else {
+            pos.platform_prefix.as_deref()
+        };
+        build_platform_mutation_invocation(
             &staged_script.path,
             &pos.components,
-            pos.platform_prefix.as_deref(),
-            target_platform.as_deref(),
+            platform_prefix,
+            &verified_listing.platform_version,
             lane,
-            args.yes,
-            Some(&pq_ctx),
+            PlatformInvocationMode::Manual { yes: args.yes },
+            &pq_ctx,
         )
         .map_err(|_| {
             refusal(
@@ -1166,93 +1146,90 @@ pub fn perform_with_compiled_version(
     )
     .map_err(|e| refusal(e.code, &e.detail))?;
     let mut components = Vec::new();
-    let mut had_completed_invocation = false;
-    for invocation in invocations {
-        let out = match runner.run(
-            Path::new("/bin/sh"),
-            &invocation.args,
-            invocation.stdin_mode,
-        ) {
-            Ok(out) => out,
-            Err(_) => {
-                if !had_completed_invocation {
-                    let _ = auth::restore_pending_install(
-                        data_dir,
-                        &pin,
-                        lane,
-                        &pq.offer_sha256,
-                        prior_pending,
-                    );
-                }
-                report.availability = Availability::Unknown;
-                report.current = None;
-                report.platform_version = None;
-                report.code = Some("runner-failed".to_owned());
-                report.message = Some(solstone_core_cli_copy::render_for(
-                    locale,
-                    "journal.cli.sol.update.report.installer.run",
-                    &[],
-                ));
-                report.components = Some(components);
-                return Err((report, 1));
-            }
-        };
-        let value = serde_json::from_slice::<serde_json::Value>(&out.stdout)
-            .unwrap_or(serde_json::Value::Null);
-        let details = component_reports(&value);
-        if details.is_empty() {
-            for name in &invocation.components {
-                let comp = pos
-                    .components
-                    .iter()
-                    .find(|c| &c.name == name)
-                    .expect("recorded component");
-                components.push(ComponentReport {
-                    role: name.clone(),
-                    status: if out.success { "succeeded" } else { "unknown" }.to_owned(),
-                    route: comp.route.clone(),
-                    phase: if out.success { "complete" } else { "unknown" }.to_owned(),
-                    target_version: None,
-                });
-            }
-        } else {
-            components.extend(details);
-        }
-        if !out.success {
-            if !had_completed_invocation && is_preactivation_refusal(&value) {
-                let _ = auth::restore_pending_install(
-                    data_dir,
-                    &pin,
-                    lane,
-                    &pq.offer_sha256,
-                    prior_pending,
-                );
-            }
+    let out = match runner.run(
+        Path::new("/bin/sh"),
+        &invocation.args,
+        invocation.stdin_mode,
+    ) {
+        Ok(out) => out,
+        Err(_) => {
+            let _ = auth::restore_pending_install(
+                data_dir,
+                &pin,
+                lane,
+                &pq.offer_sha256,
+                prior_pending,
+            );
             report.availability = Availability::Unknown;
             report.current = None;
             report.platform_version = None;
-            report.code = Some(
-                value["root_code"]
-                    .as_str()
-                    .unwrap_or("installer-failed")
-                    .to_owned(),
+            report.code = Some("runner-failed".to_owned());
+            report.message = Some(solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.sol.update.report.installer.run",
+                &[],
+            ));
+            report.components = Some(components);
+            return Err((report, 1));
+        }
+    };
+    let value =
+        serde_json::from_slice::<serde_json::Value>(&out.stdout).unwrap_or(serde_json::Value::Null);
+    let details = component_reports(&value);
+    if details.is_empty() {
+        for name in &invocation.components {
+            let comp = pos
+                .components
+                .iter()
+                .find(|c| &c.name == name)
+                .expect("recorded component");
+            components.push(ComponentReport {
+                role: name.clone(),
+                status: if out.success { "succeeded" } else { "unknown" }.to_owned(),
+                route: comp.route.clone(),
+                phase: if out.success { "complete" } else { "unknown" }.to_owned(),
+                target_version: None,
+            });
+        }
+    } else {
+        components.extend(details);
+    }
+    if !out.success {
+        if is_preactivation_refusal(&value) {
+            let _ = auth::restore_pending_install(
+                data_dir,
+                &pin,
+                lane,
+                &pq.offer_sha256,
+                prior_pending,
             );
-            report.message = Some(value["message"].as_str().map(str::to_owned).unwrap_or_else(
-                || {
+        }
+        report.availability = Availability::Unknown;
+        report.current = None;
+        report.platform_version = None;
+        report.code = Some(
+            value["root_code"]
+                .as_str()
+                .unwrap_or("installer-failed")
+                .to_owned(),
+        );
+        report.message = Some(
+            value["message"]
+                .as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| {
                     solstone_core_cli_copy::render_for(
                         locale,
                         "journal.cli.sol.update.report.installer.failed",
                         &[],
                     )
-                },
-            ));
-            report.components = Some(components);
-            return Err((
-                report,
-                out.exit_code.filter(|c| *c > 0 && *c < 126).unwrap_or(1),
-            ));
-        }
-        had_completed_invocation = true;
+                }),
+        );
+        report.components = Some(components);
+        return Err((
+            report,
+            out.exit_code.filter(|c| *c > 0 && *c < 126).unwrap_or(1),
+        ));
     }
     if let Some((ver, rev)) = auth::parse_coordinate_tuple(&verified_listing.platform_version)
         && let Some(jver) = auth::parse_semver_tuple(&verified_listing.journal_version)
@@ -1280,7 +1257,7 @@ pub fn perform_with_compiled_version(
     report.platform_version = if pos.route_kind == RouteKind::NativeTree && !moves_to_platform {
         None
     } else {
-        target_platform
+        Some(verified_listing.platform_version)
     };
     report.availability = Availability::NotAvailable;
     report.target = None;
@@ -2875,6 +2852,94 @@ esac
                 .as_ref(),
             Some(&prior_interrupted)
         );
+
+        // Partial failure (non-preactivation) MUST keep the new pending_install for retry.
+        let runner_partial = ScriptedRunner {
+            responses: Mutex::new(vec![response(
+                false,
+                serde_json::json!({
+                    "status": "failure",
+                    "root_code": "component-failed",
+                    "mutation_state": "partial",
+                    "components": {"journal": {"role": "journal", "status": "failed", "route": "tree", "phase": "failed"}}
+                }),
+            )]),
+            recorded_args: Mutex::new(vec![]),
+        };
+        let (part_rep, _) = perform(
+            &listing("2.0.51-r1", "2.0.51"),
+            &runner_partial,
+            &fetch,
+            &MockPackageProbe(false),
+            &exe,
+            &data,
+            &etc,
+            true,
+            &parse_args(&[OsString::from("--yes")]).unwrap(),
+        )
+        .unwrap_err();
+        assert_eq!(part_rep.code.as_deref(), Some("component-failed"));
+        let kept =
+            auth::read_state(&data, &pin).unwrap().unwrap().lanes["solstone-linux-tree/release"]
+                .pending_install
+                .clone()
+                .expect("partial failure keeps pending_install");
+        assert_eq!(kept.coordinate, "2.0.51-r1");
+        assert_ne!(kept, prior_interrupted);
+    }
+
+    #[test]
+    fn rollback_alone_or_with_live_mode_flag_refuses_without_network_or_mutation() {
+        let temp = tempfile::tempdir().unwrap();
+        let data = temp.path().join("data");
+        let etc = temp.path().join("etc");
+        let prefix = temp.path().join("prefix");
+        make_tree(&prefix, "2.0.48");
+        fs::create_dir_all(&data).unwrap();
+        fs::write(
+            data.join("install.conf"),
+            format!(
+                "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
+                prefix.display()
+            ),
+        )
+        .unwrap();
+        let exe = prefix.join("current/bin/solstone");
+        let conf_before = fs::read(data.join("install.conf")).unwrap();
+        let receipt_before = fs::read(prefix.join("install-receipt")).unwrap();
+
+        for argv in [&["--rollback"][..], &["--rollback", "--unhold"][..]] {
+            let runner = ScriptedRunner {
+                responses: Mutex::new(vec![]),
+                recorded_args: Mutex::new(vec![]),
+            };
+            let fetch = ScriptedFetch {
+                script_path: temp.path().join("install.sh"),
+                fetch_called: Mutex::new(false),
+            };
+            let args = parse_args(&argv.iter().map(OsString::from).collect::<Vec<_>>()).unwrap();
+            let (rep, rc) = perform(
+                &listing("2.0.49-r1", "2.0.49"),
+                &runner,
+                &fetch,
+                &MockPackageProbe(false),
+                &exe,
+                &data,
+                &etc,
+                true,
+                &args,
+            )
+            .unwrap_err();
+            assert_eq!(rc, 1);
+            assert_eq!(rep.code.as_deref(), Some("downgrade-refused"));
+            assert!(!*fetch.fetch_called.lock().unwrap());
+            assert!(runner.recorded_args.lock().unwrap().is_empty());
+            assert_eq!(fs::read(data.join("install.conf")).unwrap(), conf_before);
+            assert_eq!(
+                fs::read(prefix.join("install-receipt")).unwrap(),
+                receipt_before
+            );
+        }
     }
 }
 

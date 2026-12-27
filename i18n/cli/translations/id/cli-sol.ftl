@@ -3203,7 +3203,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } harus berupa { $encod
 
 journal.cli.sol.update.argument.lane.value = opsi rilis '{ $lane }' tidak valid; pilih { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = pilih salah satu dari { $check_flag }, { $hold_flag }, { $unhold_flag }, atau { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = pilih salah satu dari { $check_flag }, { $hold_flag }, atau { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = flag tidak dikenal: { $flag }
 
@@ -3430,7 +3430,7 @@ journal.cli.sol.update.catalogue.signature = katalog rilis tidak lolos pemeriksa
 
 journal.cli.sol.update.catalogue.version = versi platform yang diminta tidak valid.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }perbarui jurnal dan aplikasi { $brand } yang terinstal.{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }periksa apakah pembaruan tersedia tanpa mengubah apa pun{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }keluarkan output sebagai JSON{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }opsi rilis yang diikuti ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versi target tertentu untuk diinstal{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }tahan pembaruan agar pembaruan berikutnya tidak menginstalnya{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }lepaskan penahanan pembaruan{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }kembalikan ke instalasi sebelumnya yang dipertahankan{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }terima pertanyaan pembaruan tanpa interaksi{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: apakah jurnal Anda memperbarui dirinya sendiri sekali sehari{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }tampilkan pesan bantuan ini
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }perbarui jurnal dan aplikasi { $brand } yang terinstal.{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }periksa apakah pembaruan tersedia tanpa mengubah apa pun{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }keluarkan output sebagai JSON{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }opsi rilis yang diikuti ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versi target tertentu untuk diinstal{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }tahan pembaruan agar pembaruan berikutnya tidak menginstalnya{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }lepaskan penahanan pembaruan{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }terima pertanyaan pembaruan tanpa interaksi{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: apakah jurnal Anda memperbarui dirinya sendiri sekali sehari{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }tampilkan pesan bantuan ini
 
 journal.cli.sol.update.receipt.claimed.twice = komponen { $component } diklaim oleh bukti berbasis direktori dan bukti paket
 
@@ -3522,31 +3522,7 @@ journal.cli.sol.update.report.mode = mode ini bukan pembaruan.
 
 journal.cli.sol.update.report.owner.unknown = tidak dapat mengidentifikasi cara salinan { $brand } ini diinstal. gunakan penginstal yang menginstalnya untuk memperbaruinya.
 
-journal.cli.sol.update.report.platform.older = tidak dapat mencocokkan build lama ini dengan rilis platform. pilih versi platform dengan { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = rute paket ini tidak dapat menginstal jurnal versi lebih lama. tidak ada yang diubah.
-
 journal.cli.sol.update.report.unknown = status pembaruan tidak diketahui.
-
-journal.cli.sol.update.rollback.epoch = instal versi saat ini atau rilis lain dalam generasi upgrade ini
-
-journal.cli.sol.update.rollback.link = tautan versi saat ini tidak ada atau tidak dapat dibaca
-
-journal.cli.sol.update.rollback.metadata = metadata rilis terinstal tidak dapat dibaca
-
-journal.cli.sol.update.rollback.no.older = tidak ada build lama yang memenuhi syarat yang dipertahankan. pilih versi platform dengan { $version_flag }, atau instal ulang rilis saat ini.
-
-journal.cli.sol.update.rollback.policy = rilis saat ini tidak memiliki kebijakan retensi yang didukung
-
-journal.cli.sol.update.rollback.range.absent = rilis terinstal tidak memiliki rentang pembaca yang dideklarasikan. tidak ada yang diubah.
-
-journal.cli.sol.update.rollback.range.outside = versi yang dipilih berada di luar rentang pembaca yang dideklarasikan. tidak ada yang diubah.
-
-journal.cli.sol.update.rollback.retained = build itu tidak dipertahankan; instal ulang versi saat ini
-
-journal.cli.sol.update.rollback.state = penginstal tidak dapat memastikan status jurnal Anda. tidak ada yang diubah.
-
-journal.cli.sol.update.rollback.version = versi target { $target_version } tidak lebih lawas dari { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

@@ -2940,8 +2940,28 @@ mod tests {
         );
 
         assert_eq!(out.exit, 0);
-        assert!(out.stdout.contains("--check"));
-        assert!(out.stdout.contains("--hold"));
+        assert!(
+            out.stdout.contains("solstone update "),
+            "expected usage line in help output: {}",
+            out.stdout
+        );
+        for flag in [
+            "--check",
+            "--json",
+            "--lane",
+            "--version",
+            "--hold",
+            "--unhold",
+            "--yes",
+            "--automatic",
+            "--help",
+        ] {
+            assert!(
+                out.stdout.contains(flag),
+                "missing {flag} in help output: {}",
+                out.stdout
+            );
+        }
         assert!(!out.stdout.contains("--rollback"));
         assert!(!out.stdout.contains("--verify-target"));
         assert!(!out.stdout.contains("--verify-minisig"));

@@ -5478,7 +5478,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } must be valid { $enco
 
 journal.cli.sol.update.argument.lane.value = invalid release lane '{ $lane }'; choose { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = choose only one of { $check_flag }, { $hold_flag }, { $unhold_flag }, or { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = choose only one of { $check_flag }, { $hold_flag }, or { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
 
@@ -5705,7 +5705,7 @@ journal.cli.sol.update.catalogue.signature = the release catalogue failed its si
 
 journal.cli.sol.update.catalogue.version = the requested platform version is invalid.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }update your installed { $brand } journal and apps.{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }check whether an update is available without changing anything{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emit output as json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }release lane to track ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }specific target version to install{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }hold updates so a later update does not install them{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }release update hold{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }roll back to an earlier retained installation{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accept unattended update prompts{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: whether your journal updates itself once a day{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }show this help message
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }update your installed { $brand } journal and apps.{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }check whether an update is available without changing anything{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emit output as JSON{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }release lane to track ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }specific target version to install{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }hold updates so a later update does not install them{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }release update hold{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accept unattended update prompts{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: whether your journal updates itself once a day{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }show this help message
 
 journal.cli.sol.update.receipt.claimed.twice = component { $component } claimed by both tree and package receipts
 
@@ -5797,31 +5797,7 @@ journal.cli.sol.update.report.mode = this mode is not an update.
 
 journal.cli.sol.update.report.owner.unknown = could not identify how this copy of { $brand } was installed. use the installer that installed it to update it.
 
-journal.cli.sol.update.report.platform.older = could not match this older build to a platform release. choose a platform version with { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = this package route cannot install an older journal. nothing was changed.
-
 journal.cli.sol.update.report.unknown = update status is unknown.
-
-journal.cli.sol.update.rollback.epoch = install the current version or another release in this upgrade epoch
-
-journal.cli.sol.update.rollback.link = current version link is missing or unreadable
-
-journal.cli.sol.update.rollback.metadata = installed release metadata is unreadable
-
-journal.cli.sol.update.rollback.no.older = no eligible older build is retained. choose a platform version with { $version_flag }, or reinstall the current release.
-
-journal.cli.sol.update.rollback.policy = the current release has no supported retention policy
-
-journal.cli.sol.update.rollback.range.absent = the installed release has no declared reader range. nothing was changed.
-
-journal.cli.sol.update.rollback.range.outside = the selected version is outside the declared reader range. nothing was changed.
-
-journal.cli.sol.update.rollback.retained = that build is not retained; reinstall the current version
-
-journal.cli.sol.update.rollback.state = the installer cannot establish the state of your journal. nothing was changed.
-
-journal.cli.sol.update.rollback.version = target version { $target_version } is not older than { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

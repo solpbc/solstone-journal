@@ -532,31 +532,7 @@ journal.cli.sol.update.report.mode = este modo no es una actualización.
 
 journal.cli.sol.update.report.owner.unknown = no se pudo identificar cómo se instaló esta copia de { $brand }. usa el instalador que la instaló para actualizarla.
 
-journal.cli.sol.update.report.platform.older = no se pudo asociar esta compilación anterior con un lanzamiento de la plataforma. elige una versión de la plataforma con { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = con este paquete no se puede instalar una versión anterior del diario. no se cambió nada.
-
 journal.cli.sol.update.report.unknown = el estado de la actualización es desconocido.
-
-journal.cli.sol.update.rollback.epoch = instala la versión actual u otra versión de la misma generación de actualizaciones
-
-journal.cli.sol.update.rollback.link = falta el enlace de la versión actual o no se puede leer
-
-journal.cli.sol.update.rollback.metadata = los metadatos del lanzamiento instalado no se pueden leer
-
-journal.cli.sol.update.rollback.no.older = no se conserva ninguna compilación anterior que se pueda instalar. elige una versión de la plataforma con { $version_flag } o reinstala la versión actual.
-
-journal.cli.sol.update.rollback.policy = el lanzamiento actual no tiene una política de retención compatible
-
-journal.cli.sol.update.rollback.range.absent = el lanzamiento instalado no declara qué versiones pueden leer el diario. no se cambió nada.
-
-journal.cli.sol.update.rollback.range.outside = la versión seleccionada no está entre las que se indican para leer el diario. no se cambió nada.
-
-journal.cli.sol.update.rollback.retained = esa compilación no se conserva; vuelve a instalar la versión actual
-
-journal.cli.sol.update.rollback.state = el instalador no puede establecer el estado de tu diario. no se cambió nada.
-
-journal.cli.sol.update.rollback.version = la versión de destino { $target_version } no es anterior a { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 
@@ -4204,7 +4180,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } debe estar en { $enco
 
 journal.cli.sol.update.argument.lane.value = canal de lanzamiento no válido '{ $lane }'; elige { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = elige solo una opción entre { $check_flag }, { $hold_flag }, { $unhold_flag } o { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = elige solo una opción entre { $check_flag }, { $hold_flag } o { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = opción no reconocida: { $flag }
 
@@ -4224,7 +4200,7 @@ journal.cli.sol.update.argument.version.utf8 = { $version_flag } debe estar en {
 
 journal.cli.sol.update.argument.yes.conflict = { $yes_flag } no se puede combinar con { $check_flag }, { $hold_flag } ni { $unhold_flag }
 
-journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }actualiza tu diario de { $brand } instalado y las apps.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }busca si hay una actualización sin cambiar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emite la salida en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canal de lanzamiento ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versión específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }retiene actualizaciones para que una posterior no las instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }quita la retención de actualizaciones{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }vuelve a una instalación anterior conservada{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }acepta indicaciones de actualización sin intervención{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: actualización automática una vez al día{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }muestra este mensaje de ayuda
+journal.cli.sol.update.help.v2 = uso: { $syntax }{ $line_break }{ $line_break }actualiza tu diario de { $brand } instalado y las apps.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }busca si hay una actualización sin cambiar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emite la salida en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canal de lanzamiento ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versión específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }retiene actualizaciones para que una posterior no las instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }quita la retención de actualizaciones{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }acepta indicaciones de actualización sin intervención{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: actualización automática una vez al día{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }muestra este mensaje de ayuda
 
 journal.cli.sol.link.join.code.insecure = este enlace usa una dirección de servidor de retransmisión sin HTTPS. obtén un nuevo enlace de vinculación en tu diario.
 

@@ -1875,4 +1875,343 @@ mod tests {
         );
         assert!(parse_latest(solstone_core_cli_copy::ENGLISH, b"2.0.59-r1\n\n").is_err());
     }
+
+    #[cfg(all(feature = "full-tests", target_os = "linux"))]
+    #[test]
+    fn valid_dual_signed_older_offer_refuses_at_downgrade_check_with_zero_mutation() {
+        use std::os::unix::fs::symlink;
+        use std::path::PathBuf;
+        use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
+
+        use crate::automatic::{
+            CHOICE_FILENAME, InstallerCopyFetch, Meter, SecurityFloor, UnattendedRun,
+        };
+        use crate::delegate::{InstallerOutput, InstallerRunner, StdinMode};
+        use crate::fetch::{CopyFetchError, InstallerFetch, InstallerSource};
+        use crate::ownership::PackageProbe;
+        use crate::{Availability, check_selected_with_listing, parse_args, perform};
+
+        struct DualCatalogue<'a> {
+            fx: &'a DualFixture,
+            site: &'a Served,
+            auth_dir: Option<&'a Path>,
+        }
+
+        impl PlatformCatalogue for DualCatalogue<'_> {
+            fn listing(
+                &self,
+                lane: &str,
+                version: Option<&str>,
+            ) -> Result<CatalogueListing, CatalogueRefusal> {
+                self.listing_for(solstone_core_cli_copy::ENGLISH, lane, version)
+            }
+
+            fn listing_for(
+                &self,
+                locale: &str,
+                lane: &str,
+                version: Option<&str>,
+            ) -> Result<CatalogueListing, CatalogueRefusal> {
+                verified_dual_listing_in(
+                    locale,
+                    self.site,
+                    &self.fx.ed.pk,
+                    &self.fx.pin,
+                    self.auth_dir,
+                    NOW,
+                    lane,
+                    version,
+                )
+            }
+        }
+
+        struct CountingProbe;
+        impl PackageProbe for CountingProbe {
+            fn journal_version(&self, _: &Path) -> Option<String> {
+                Some("2.0.102".to_owned())
+            }
+            fn payload_matches(&self, _: &Path, _: &str) -> bool {
+                true
+            }
+            fn owns_journal(&self, _: &Path) -> bool {
+                false
+            }
+            fn has_repo_source(&self, _: &Path) -> bool {
+                false
+            }
+        }
+
+        struct CountingFetch(AtomicUsize);
+        impl InstallerFetch for CountingFetch {
+            fn fetch(&self, _: InstallerSource) -> std::io::Result<PathBuf> {
+                self.0.fetch_add(1, AtomicOrdering::SeqCst);
+                Err(std::io::Error::other(
+                    "installer fetch must not run on downgrade refusal",
+                ))
+            }
+            fn fetch_verified_bytes(
+                &self,
+                _: InstallerSource,
+                _: &str,
+                _: u64,
+                _: &str,
+            ) -> Result<Vec<u8>, CopyFetchError> {
+                self.0.fetch_add(1, AtomicOrdering::SeqCst);
+                Err(CopyFetchError::Unavailable)
+            }
+        }
+        impl InstallerCopyFetch for CountingFetch {
+            fn fetch_copy(
+                &self,
+                _: &str,
+                _: &str,
+                _: &InstallerCopy,
+            ) -> Result<PathBuf, CopyFetchError> {
+                self.0.fetch_add(1, AtomicOrdering::SeqCst);
+                Err(CopyFetchError::Unavailable)
+            }
+            fn cleanup(&self, _: &Path) {}
+        }
+
+        struct CountingRunner(AtomicUsize);
+        impl InstallerRunner for CountingRunner {
+            fn run(
+                &self,
+                _: &Path,
+                _: &[std::ffi::OsString],
+                _: StdinMode,
+            ) -> std::io::Result<InstallerOutput> {
+                self.0.fetch_add(1, AtomicOrdering::SeqCst);
+                panic!("installer runner must not execute on downgrade refusal");
+            }
+        }
+
+        struct Unmetered;
+        impl Meter for Unmetered {
+            fn metered(&self) -> Option<bool> {
+                Some(false)
+            }
+        }
+
+        struct NoFloor;
+        impl SecurityFloor for NoFloor {
+            fn linux_floor(&self) -> Option<String> {
+                None
+            }
+        }
+
+        fn setup_installed_2_0_102(root: &Path) -> (PathBuf, PathBuf, PathBuf, PathBuf) {
+            let prefix = root.join("prefix");
+            let data = root.join("data");
+            let etc = root.join("etc");
+            let digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+            let entry = format!("2.0.102-{}", &digest[..12]);
+            let vdir = prefix.join("versions").join(&entry);
+            let bin = vdir.join("bin");
+            std::fs::create_dir_all(&bin).unwrap();
+            std::fs::create_dir_all(&data).unwrap();
+            std::fs::create_dir_all(&etc).unwrap();
+            std::fs::write(bin.join("solstone"), b"#!/bin/sh\n").unwrap();
+            std::fs::write(vdir.join(".archive-sha256"), digest).unwrap();
+            std::fs::write(
+                vdir.join(".release"),
+                "product=solstone-journal\nversion=2.0.102\nupgrade_epoch=journal-v2\nretention_window=3\nstate_reader_min=1.0.0\nstate_reader_max=2.0.102\n",
+            )
+            .unwrap();
+            symlink(format!("versions/{entry}"), prefix.join("current")).unwrap();
+            std::fs::write(
+                prefix.join("install-receipt"),
+                "schema_version=1\norigin=https://updates.solstone.app\nroute=tree\njournal_version=2.0.102\nlane=release\nrole=journal\nservice_policy=start\njournal_state=present\nsignature_verification=verified\n",
+            )
+            .unwrap();
+            std::fs::write(
+                data.join("install.conf"),
+                format!(
+                    "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.102-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
+                    prefix.display()
+                ),
+            )
+            .unwrap();
+            std::fs::write(data.join(CHOICE_FILENAME), "on\n").unwrap();
+            (prefix.join("current/bin/solstone"), prefix, data, etc)
+        }
+
+        let fx = DualFixture::new();
+        // Older coordinate 2.0.101-r1 signed with STRICTLY HIGHER offer.sequence (2 > 1)
+        // and advisory.sequence (2 >= 1) so signature and anti-replay checks pass and the
+        // refusal is proven to come from the downgrade check ("downgrade-refused").
+        let site_current = fx.build_served("release", [2, 0, 102], 1, 1, true, 1, NOW + 7 * DAY);
+        let site_older = fx.build_served("release", [2, 0, 101], 1, 2, true, 2, NOW + 7 * DAY);
+
+        // Case A: Seeded persisted floor in update-auth/state.json (commit_verified_offer guard).
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let (exe, prefix, data, etc) = setup_installed_2_0_102(tmp.path());
+            let seeded = check(&fx, &site_current, Some(&data), "release", None).unwrap();
+            assert_eq!(seeded.platform_version, "2.0.102-r1");
+
+            let state_path = data.join("update-auth/state.json");
+            let state_before = std::fs::read(&state_path).unwrap();
+            let conf_before = std::fs::read(data.join("install.conf")).unwrap();
+            let receipt_before = std::fs::read(prefix.join("install-receipt")).unwrap();
+            let current_before = std::fs::read_link(prefix.join("current")).unwrap();
+
+            let cat = DualCatalogue {
+                fx: &fx,
+                site: &site_older,
+                auth_dir: Some(&data),
+            };
+            let fetch = CountingFetch(AtomicUsize::new(0));
+            let runner = CountingRunner(AtomicUsize::new(0));
+
+            let (chk_rep, _) = check_selected_with_listing(
+                solstone_core_cli_copy::ENGLISH,
+                &cat,
+                &CountingProbe,
+                &exe,
+                &data,
+                &etc,
+                true,
+                None,
+                None,
+                Some("2.0.102"),
+            );
+            assert_eq!(chk_rep.availability, Availability::Unknown);
+            assert_eq!(chk_rep.code.as_deref(), Some("downgrade-refused"));
+
+            let (man_rep, man_rc) = perform(
+                &cat,
+                &runner,
+                &fetch,
+                &CountingProbe,
+                &exe,
+                &data,
+                &etc,
+                true,
+                &parse_args(&[std::ffi::OsString::from("--yes")]).unwrap(),
+            )
+            .unwrap_err();
+            assert_eq!(man_rc, 1);
+            assert_eq!(man_rep.code.as_deref(), Some("downgrade-refused"));
+
+            let auto = UnattendedRun {
+                catalogue: &cat,
+                copy_fetch: &fetch,
+                runner: &runner,
+                probe: &CountingProbe,
+                meter: &Unmetered,
+                floor: &NoFloor,
+                executable: &exe,
+                data_dir: &data,
+                etc_dir: &etc,
+                now_unix: NOW,
+            }
+            .run_with_compiled_version(Some("2.0.102"));
+            assert_eq!(auto.result, "downgrade-refused");
+            assert!(auto.failure);
+            assert_eq!(auto.installed, None);
+
+            assert_eq!(fetch.0.load(AtomicOrdering::SeqCst), 0);
+            assert_eq!(runner.0.load(AtomicOrdering::SeqCst), 0);
+            assert_eq!(std::fs::read(&state_path).unwrap(), state_before);
+            assert_eq!(
+                std::fs::read(data.join("install.conf")).unwrap(),
+                conf_before
+            );
+            assert_eq!(
+                std::fs::read(prefix.join("install-receipt")).unwrap(),
+                receipt_before
+            );
+            assert_eq!(
+                std::fs::read_link(prefix.join("current")).unwrap(),
+                current_before
+            );
+        }
+
+        // Case B: Fresh state (no prior persisted floor in update-auth/state.json);
+        // dual-signed older offer verifies cleanly, then pq_floor_is_downgrade refuses it.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let (exe, prefix, data, etc) = setup_installed_2_0_102(tmp.path());
+            let conf_before = std::fs::read(data.join("install.conf")).unwrap();
+            let receipt_before = std::fs::read(prefix.join("install-receipt")).unwrap();
+            let current_before = std::fs::read_link(prefix.join("current")).unwrap();
+
+            let cat = DualCatalogue {
+                fx: &fx,
+                site: &site_older,
+                auth_dir: None,
+            };
+            // Sanity: dual verification itself succeeds for the valid older offer.
+            let verified_older = cat
+                .listing_for(solstone_core_cli_copy::ENGLISH, "release", None)
+                .expect("older dual-signed offer must pass cryptographic verification");
+            assert_eq!(verified_older.platform_version, "2.0.101-r1");
+
+            let fetch = CountingFetch(AtomicUsize::new(0));
+            let runner = CountingRunner(AtomicUsize::new(0));
+
+            let (chk_rep, _) = check_selected_with_listing(
+                solstone_core_cli_copy::ENGLISH,
+                &cat,
+                &CountingProbe,
+                &exe,
+                &data,
+                &etc,
+                true,
+                None,
+                None,
+                Some("2.0.102"),
+            );
+            assert_eq!(chk_rep.availability, Availability::Unknown);
+            assert_eq!(chk_rep.code.as_deref(), Some("downgrade-refused"));
+
+            let (man_rep, man_rc) = perform(
+                &cat,
+                &runner,
+                &fetch,
+                &CountingProbe,
+                &exe,
+                &data,
+                &etc,
+                true,
+                &parse_args(&[std::ffi::OsString::from("--yes")]).unwrap(),
+            )
+            .unwrap_err();
+            assert_eq!(man_rc, 1);
+            assert_eq!(man_rep.code.as_deref(), Some("downgrade-refused"));
+
+            let auto = UnattendedRun {
+                catalogue: &cat,
+                copy_fetch: &fetch,
+                runner: &runner,
+                probe: &CountingProbe,
+                meter: &Unmetered,
+                floor: &NoFloor,
+                executable: &exe,
+                data_dir: &data,
+                etc_dir: &etc,
+                now_unix: NOW,
+            }
+            .run_with_compiled_version(Some("2.0.102"));
+            assert_eq!(auto.result, "downgrade-refused");
+            assert!(auto.failure);
+            assert_eq!(auto.installed, None);
+
+            assert_eq!(fetch.0.load(AtomicOrdering::SeqCst), 0);
+            assert_eq!(runner.0.load(AtomicOrdering::SeqCst), 0);
+            assert_eq!(
+                std::fs::read(data.join("install.conf")).unwrap(),
+                conf_before
+            );
+            assert_eq!(
+                std::fs::read(prefix.join("install-receipt")).unwrap(),
+                receipt_before
+            );
+            assert_eq!(
+                std::fs::read_link(prefix.join("current")).unwrap(),
+                current_before
+            );
+        }
+    }
 }

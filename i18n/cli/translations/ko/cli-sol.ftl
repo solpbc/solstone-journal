@@ -3205,7 +3205,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } 값은 올바른 { $e
 
 journal.cli.sol.update.argument.lane.value = 잘못된 릴리스 채널 '{ $lane }'. 다음 중에서 선택하세요: { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = { $check_flag }, { $hold_flag }, { $unhold_flag }, { $rollback_flag } 옵션 중 하나만 선택하세요
+journal.cli.sol.update.argument.mode.conflict.v2 = { $check_flag }, { $hold_flag }, { $unhold_flag } 옵션 중 하나만 선택하세요
 
 journal.cli.sol.update.argument.unknown = 인식할 수 없는 플래그: { $flag }
 
@@ -3432,7 +3432,7 @@ journal.cli.sol.update.catalogue.signature = 릴리스 목록이 서명 검증�
 
 journal.cli.sol.update.catalogue.version = 요청한 플랫폼 버전이 잘못되었습니다.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }설치된 { $brand } 저널과 앱 업데이트.{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }아무것도 변경하지 않고 사용 가능한 업데이트가 있는지 확인{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }JSON 형식으로 출력{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }따를 릴리스 채널({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }설치할 특정 대상 버전{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }이후 업데이트가 설치되지 않도록 업데이트 보류{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }업데이트 보류 해제{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }보존된 이전 설치로 되돌리기{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }무인 업데이트 질문을 모두 수락{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: 내 저널이 하루에 한 번 스스로 업데이트할지 여부{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }이 도움말 메시지 표시
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }설치된 { $brand } 저널과 앱 업데이트.{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }아무것도 변경하지 않고 사용 가능한 업데이트가 있는지 확인{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }JSON 형식으로 출력{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }따를 릴리스 채널({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }설치할 특정 대상 버전{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }이후 업데이트가 설치되지 않도록 업데이트 보류{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }업데이트 보류 해제{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }무인 업데이트 질문을 모두 수락{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: 내 저널이 하루에 한 번 스스로 업데이트할지 여부{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }이 도움말 메시지 표시
 
 journal.cli.sol.update.receipt.claimed.twice = 구성 요소 { $component } 항목이 디렉터리 설치와 패키지의 확인 기록 양쪽에 있습니다
 
@@ -3524,31 +3524,7 @@ journal.cli.sol.update.report.mode = 이 모드는 업데이트가 아닙니다.
 
 journal.cli.sol.update.report.owner.unknown = 이 { $brand } 사본이 어떻게 설치되었는지 확인하지 못했습니다. 설치할 때 사용한 설치 프로그램으로 업데이트하세요.
 
-journal.cli.sol.update.report.platform.older = 이 이전 빌드에 해당하는 플랫폼 릴리스를 찾지 못했습니다. { $version_flag } 옵션으로 플랫폼 버전을 선택하세요.
-
-journal.cli.sol.update.report.rollback.package = 이 패키지 설치 방식으로는 이전 저널을 설치할 수 없습니다. 아무것도 변경하지 않았습니다.
-
 journal.cli.sol.update.report.unknown = 업데이트 상태를 알 수 없습니다.
-
-journal.cli.sol.update.rollback.epoch = 현재 버전 또는 이 업그레이드 세대의 다른 릴리스를 설치하세요
-
-journal.cli.sol.update.rollback.link = 현재 버전 링크가 없거나 읽을 수 없습니다
-
-journal.cli.sol.update.rollback.metadata = 설치된 릴리스의 메타데이터를 읽을 수 없습니다
-
-journal.cli.sol.update.rollback.no.older = 되돌릴 수 있는 이전 빌드가 보존되어 있지 않습니다. { $version_flag } 옵션으로 플랫폼 버전을 선택하거나 현재 릴리스를 다시 설치하세요.
-
-journal.cli.sol.update.rollback.policy = 현재 릴리스에는 지원되는 보존 정책이 없습니다
-
-journal.cli.sol.update.rollback.range.absent = 설치된 릴리스에 선언된 읽기 가능 범위가 없습니다. 아무것도 변경하지 않았습니다.
-
-journal.cli.sol.update.rollback.range.outside = 선택한 버전이 선언된 읽기 가능 범위를 벗어납니다. 아무것도 변경하지 않았습니다.
-
-journal.cli.sol.update.rollback.retained = 그 빌드는 보존되어 있지 않습니다. 현재 버전을 다시 설치하세요
-
-journal.cli.sol.update.rollback.state = 설치 프로그램이 내 저널의 상태를 확인할 수 없습니다. 아무것도 변경하지 않았습니다.
-
-journal.cli.sol.update.rollback.version = 대상 { $target_version } 버전은 설치된 { $installed_version } 버전 미만이 아닙니다
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

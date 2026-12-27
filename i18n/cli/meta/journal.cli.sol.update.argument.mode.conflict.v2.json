@@ -6,8 +6,8 @@
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "a3e89dae2b04ef4dad13e83235f714cd647e89db6d65640cd0804b785e8f7581",
-  "max_length": 123,
+  "source_revision": "cdd169fb3c7351587248c8b00ca1c809d69800550fb6deb483a209dd80818c25",
+  "max_length": 103,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [
@@ -28,11 +28,6 @@
       "name": "unhold_flag",
       "kind": "flag",
       "value": "--unhold"
-    },
-    {
-      "name": "rollback_flag",
-      "kind": "flag",
-      "value": "--rollback"
     }
   ]
 }

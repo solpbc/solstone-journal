@@ -12177,7 +12177,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e75746
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e76616c7565 = invalid release lane '{ $lane }'; choose { "release, staging, or dev" }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c696374 = choose only one of { "--check" }, { "--hold" }, { "--unhold" }, or { "--rollback" }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c6963742e7632 = choose only one of { "--check" }, { "--hold" }, or { "--unhold" }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e756e6b6e6f776e = unrecognized flag: { $flag }
 
@@ -12487,7 +12487,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e7369676e61747
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e76657273696f6e = the requested platform version is invalid.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c70 = usage: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--rollback] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }update your installed { "solstone" } journal and apps.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "--check" }{ "      " }check whether an update is available without changing anything{ "\u000a" }{ "  " }{ "--json" }{ "       " }emit output as json{ "\u000a" }{ "  " }{ "--lane" }{ "       " }release lane to track ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }specific target version to install{ "\u000a" }{ "  " }{ "--hold" }{ "       " }hold updates so a later update does not install them{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }release update hold{ "\u000a" }{ "  " }{ "--rollback" }{ "   " }roll back to an earlier retained installation{ "\u000a" }{ "  " }{ "--yes" }{ "        " }accept unattended update prompts{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: whether your journal updates itself once a day{ "\u000a" }{ "  " }{ "--help" }{ "       " }show this help message
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c702e7632 = usage: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }update your installed { "solstone" } journal and apps.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "--check" }{ "      " }check whether an update is available without changing anything{ "\u000a" }{ "  " }{ "--json" }{ "       " }emit output as JSON{ "\u000a" }{ "  " }{ "--lane" }{ "       " }release lane to track ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }specific target version to install{ "\u000a" }{ "  " }{ "--hold" }{ "       " }hold updates so a later update does not install them{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }release update hold{ "\u000a" }{ "  " }{ "--yes" }{ "        " }accept unattended update prompts{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: whether your journal updates itself once a day{ "\u000a" }{ "  " }{ "--help" }{ "       " }show this help message
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e636c61696d65642e7477696365 = component { $component } claimed by both tree and package receipts
 
@@ -12579,31 +12579,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6d6f6465 = this mod
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6f776e65722e756e6b6e6f776e = could not identify how this copy of { "solstone" } was installed. use the installer that installed it to update it.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e706c6174666f726d2e6f6c646572 = could not match this older build to a platform release. choose a platform version with { "--version" }.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e726f6c6c6261636b2e7061636b616765 = this package route cannot install an older journal. nothing was changed.
-
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e756e6b6e6f776e = update status is unknown.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e65706f6368 = install the current version or another release in this upgrade epoch
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6c696e6b = current version link is missing or unreadable
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6d65746164617461 = installed release metadata is unreadable
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = no eligible older build is retained. choose a platform version with { "--version" }, or reinstall the current release.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e706f6c696379 = the current release has no supported retention policy
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e616273656e74 = the installed release has no declared reader range. nothing was changed.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e6f757473696465 = the selected version is outside the declared reader range. nothing was changed.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72657461696e6564 = that build is not retained; reinstall the current version
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e7374617465 = the installer cannot establish the state of your journal. nothing was changed.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e76657273696f6e = target version { $target_version } is not older than { $installed_version }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e73756d6d6172792e6661696c757265 = { $code }: { $message }
 

@@ -6,8 +6,8 @@
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "1f1daf985588a9e4f280d581dd81c5116e092795d75aa9e6a72a6c8c50f9b180",
-  "max_length": 1116,
+  "source_revision": "62a9bcc72699528ff5212cced48f8ef2db6622b5e30d3546672fee0521bd167f",
+  "max_length": 1013,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [
@@ -17,7 +17,7 @@
     {
       "name": "syntax",
       "kind": "command",
-      "value": "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--rollback] [--yes] [--automatic on|off|status] [--help]"
+      "value": "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--yes] [--automatic on|off|status] [--help]"
     },
     {
       "name": "brand",
@@ -83,16 +83,6 @@
       "name": "gap_5",
       "kind": "whitespace",
       "value": "     "
-    },
-    {
-      "name": "rollback_option",
-      "kind": "accepted-input",
-      "value": "--rollback"
-    },
-    {
-      "name": "gap_3",
-      "kind": "whitespace",
-      "value": "   "
     },
     {
       "name": "yes_option",

@@ -12742,7 +12742,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e75746
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6c616e652e76616c7565 = canal de lanzamiento no válido '{ $lane }'; elige { "release, staging, or dev" }
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c696374 = elige solo una opción entre { "--check" }, { "--hold" }, { "--unhold" } o { "--rollback" }
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e6d6f64652e636f6e666c6963742e7632 = elige solo una opción entre { "--check" }, { "--hold" } o { "--unhold" }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e617267756d656e742e756e6b6e6f776e = opción no reconocida: { $flag }
 
@@ -13052,7 +13052,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e7369676e61747
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e636174616c6f6775652e76657273696f6e = la versión de la plataforma solicitada no es válida.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c70 = uso: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--rollback] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }actualiza tu diario de { "solstone" } instalado y las apps.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "--check" }{ "      " }busca si hay una actualización sin cambiar nada{ "\u000a" }{ "  " }{ "--json" }{ "       " }emite la salida en json{ "\u000a" }{ "  " }{ "--lane" }{ "       " }canal de lanzamiento ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }versión específica a instalar{ "\u000a" }{ "  " }{ "--hold" }{ "       " }retiene actualizaciones para que una posterior no las instale{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }quita la retención de actualizaciones{ "\u000a" }{ "  " }{ "--rollback" }{ "   " }vuelve a una instalación anterior conservada{ "\u000a" }{ "  " }{ "--yes" }{ "        " }acepta indicaciones de actualización sin intervención{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: actualización automática una vez al día{ "\u000a" }{ "  " }{ "--help" }{ "       " }muestra este mensaje de ayuda
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e68656c702e7632 = uso: { "solstone update [--check] [--json] [--lane release|staging|dev] [--version VER] [--hold] [--unhold] [--yes] [--automatic on|off|status] [--help]" }{ "\u000a" }{ "\u000a" }actualiza tu diario de { "solstone" } instalado y las apps.{ "\u000a" }{ "\u000a" }opciones:{ "\u000a" }{ "  " }{ "--check" }{ "      " }busca si hay una actualización sin cambiar nada{ "\u000a" }{ "  " }{ "--json" }{ "       " }emite la salida en json{ "\u000a" }{ "  " }{ "--lane" }{ "       " }canal de lanzamiento ({ "release, staging, or dev" }){ "\u000a" }{ "  " }{ "--version" }{ "    " }versión específica a instalar{ "\u000a" }{ "  " }{ "--hold" }{ "       " }retiene actualizaciones para que una posterior no las instale{ "\u000a" }{ "  " }{ "--unhold" }{ "     " }quita la retención de actualizaciones{ "\u000a" }{ "  " }{ "--yes" }{ "        " }acepta indicaciones de actualización sin intervención{ "\u000a" }{ "  " }{ "--automatic" }{ "  " }{ "on, off or status" }: actualización automática una vez al día{ "\u000a" }{ "  " }{ "--help" }{ "       " }muestra este mensaje de ayuda
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e726563656970742e636c61696d65642e7477696365 = los recibos tree y package registran el mismo componente: { $component }
 
@@ -13144,31 +13144,7 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6d6f6465 = este mod
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e6f776e65722e756e6b6e6f776e = no se pudo identificar cómo se instaló esta copia de { "solstone" }. usa el instalador que la instaló para actualizarla.
 
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e706c6174666f726d2e6f6c646572 = no se pudo asociar esta compilación anterior con un lanzamiento de la plataforma. elige una versión de la plataforma con { "--version" }.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e726f6c6c6261636b2e7061636b616765 = con este paquete no se puede instalar una versión anterior del diario. no se cambió nada.
-
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e7265706f72742e756e6b6e6f776e = el estado de la actualización es desconocido.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e65706f6368 = instala la versión actual u otra versión de la misma generación de actualizaciones
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6c696e6b = falta el enlace de la versión actual o no se puede leer
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6d65746164617461 = los metadatos del lanzamiento instalado no se pueden leer
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e6e6f2e6f6c646572 = no se conserva ninguna compilación anterior que se pueda instalar. elige una versión de la plataforma con { "--version" } o reinstala la versión actual.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e706f6c696379 = el lanzamiento actual no tiene una política de retención compatible
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e616273656e74 = el lanzamiento instalado no declara qué versiones pueden leer el diario. no se cambió nada.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72616e67652e6f757473696465 = la versión seleccionada no está entre las que se indican para leer el diario. no se cambió nada.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e72657461696e6564 = esa compilación no se conserva; vuelve a instalar la versión actual
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e7374617465 = el instalador no puede establecer el estado de tu diario. no se cambió nada.
-
-m6a6f75726e616c2e636c692e736f6c2e7570646174652e726f6c6c6261636b2e76657273696f6e = la versión de destino { $target_version } no es anterior a { $installed_version }
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e73756d6d6172792e6661696c757265 = { $code }: { $message }
 

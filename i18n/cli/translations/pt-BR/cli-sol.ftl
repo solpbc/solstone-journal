@@ -3470,7 +3470,7 @@ journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } deve ser { $encoding 
 
 journal.cli.sol.update.argument.lane.value = faixa de lançamento inválida '{ $lane }'; escolha { $lane_values }
 
-journal.cli.sol.update.argument.mode.conflict = escolha apenas uma entre { $check_flag }, { $hold_flag }, { $unhold_flag } ou { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict.v2 = escolha apenas uma entre { $check_flag }, { $hold_flag } ou { $unhold_flag }
 
 journal.cli.sol.update.argument.unknown = opção não reconhecida: { $flag }
 
@@ -3697,7 +3697,7 @@ journal.cli.sol.update.catalogue.signature = a verificação de assinatura do ca
 
 journal.cli.sol.update.catalogue.version = a versão de plataforma solicitada é inválida.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }atualizar o diário e os apps do { $brand } que estão instalados.{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }verificar se há uma atualização disponível, sem mudar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emitir a saída em json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }faixa de lançamento a acompanhar ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versão específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }reter as atualizações, para que uma atualização posterior não as instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }liberar a retenção de atualizações{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }voltar para uma instalação anterior que foi mantida{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }aceitar as confirmações de atualização sem supervisão{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: se o seu diário se atualiza sozinho uma vez por dia{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }exibir esta mensagem de ajuda
+journal.cli.sol.update.help.v2 = usage: { $syntax }{ $line_break }{ $line_break }atualizar o diário e os apps do { $brand } que estão instalados.{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }verificar se há uma atualização disponível, sem mudar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emitir a saída em json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }faixa de lançamento a acompanhar ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versão específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }reter as atualizações, para que uma atualização posterior não as instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }liberar a retenção de atualizações{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }aceitar as confirmações de atualização sem supervisão{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: se o seu diário se atualiza sozinho uma vez por dia{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }exibir esta mensagem de ajuda
 
 journal.cli.sol.update.receipt.claimed.twice = o componente { $component } aparece tanto no comprovante de árvore quanto no de pacote
 
@@ -3789,31 +3789,7 @@ journal.cli.sol.update.report.mode = este modo não é uma atualização.
 
 journal.cli.sol.update.report.owner.unknown = não foi possível identificar como esta cópia do { $brand } foi instalada. para atualizá-la, use o instalador que a instalou.
 
-journal.cli.sol.update.report.platform.older = não foi possível associar este build mais antigo a uma versão de plataforma. escolha uma versão de plataforma com { $version_flag }.
-
-journal.cli.sol.update.report.rollback.package = esta rota de pacote não permite instalar um diário mais antigo. nada foi alterado.
-
 journal.cli.sol.update.report.unknown = o estado da atualização é desconhecido.
-
-journal.cli.sol.update.rollback.epoch = instale a versão atual ou outra versão desta geração de atualização
-
-journal.cli.sol.update.rollback.link = o link da versão atual está ausente ou não pode ser lido
-
-journal.cli.sol.update.rollback.metadata = não é possível ler os metadados da versão instalada
-
-journal.cli.sol.update.rollback.no.older = nenhum build mais antigo que possa ser usado foi mantido. escolha uma versão de plataforma com { $version_flag } ou reinstale a versão atual.
-
-journal.cli.sol.update.rollback.policy = a versão atual não tem uma política de retenção aceita
-
-journal.cli.sol.update.rollback.range.absent = a versão instalada não declara um intervalo de leitura. nada foi alterado.
-
-journal.cli.sol.update.rollback.range.outside = a versão selecionada está fora do intervalo de leitura declarado. nada foi alterado.
-
-journal.cli.sol.update.rollback.retained = esse build não foi mantido; reinstale a versão atual
-
-journal.cli.sol.update.rollback.state = o instalador não consegue determinar o estado do seu diário. nada foi alterado.
-
-journal.cli.sol.update.rollback.version = a versão de destino { $target_version } não é mais antiga que a { $installed_version }
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 

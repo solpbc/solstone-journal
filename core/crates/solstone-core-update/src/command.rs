@@ -44,13 +44,10 @@ pub fn render_help() -> String {
 }
 
 pub fn render_help_in(locale: &str) -> String {
-    let raw = solstone_core_cli_copy::render_for(locale, "journal.cli.sol.update.help", &[]);
-    // Updates are forward-only; omit the retired --rollback flag from help.
-    let filtered: Vec<&str> = raw
-        .lines()
-        .filter(|line| !line.contains("--rollback"))
-        .collect();
-    format!("{}\n", filtered.join("\n"))
+    format!(
+        "{}\n",
+        solstone_core_cli_copy::render_for(locale, "journal.cli.sol.update.help.v2", &[])
+    )
 }
 
 pub fn parse_args(args: &[OsString]) -> Result<UpdateArgs, CommandParseError> {
@@ -202,13 +199,12 @@ pub fn parse_args_in(locale: &str, args: &[OsString]) -> Result<UpdateArgs, Comm
         });
     }
 
-    let mode_flags_count =
-        (check as usize) + (hold as usize) + (unhold as usize) + (rollback as usize);
+    let mode_flags_count = (check as usize) + (hold as usize) + (unhold as usize);
     if mode_flags_count > 1 {
         return Err(CommandParseError {
             message: solstone_core_cli_copy::render_for(
                 locale,
-                "journal.cli.sol.update.argument.mode.conflict",
+                "journal.cli.sol.update.argument.mode.conflict.v2",
                 &[],
             ),
         });
@@ -216,6 +212,7 @@ pub fn parse_args_in(locale: &str, args: &[OsString]) -> Result<UpdateArgs, Comm
 
     if let Some(mode) = automatic.or(unattended.then_some(CommandMode::Unattended)) {
         if mode_flags_count > 0
+            || rollback
             || yes
             || lane.is_some()
             || version.is_some()
@@ -231,6 +228,16 @@ pub fn parse_args_in(locale: &str, args: &[OsString]) -> Result<UpdateArgs, Comm
         }
         return Ok(UpdateArgs {
             mode,
+            json,
+            lane,
+            version,
+            yes,
+        });
+    }
+
+    if rollback {
+        return Ok(UpdateArgs {
+            mode: CommandMode::Rollback,
             json,
             lane,
             version,
@@ -264,8 +271,6 @@ pub fn parse_args_in(locale: &str, args: &[OsString]) -> Result<UpdateArgs, Comm
         CommandMode::Hold
     } else if unhold {
         CommandMode::Unhold
-    } else if rollback {
-        CommandMode::Rollback
     } else {
         CommandMode::Update
     };
@@ -336,13 +341,29 @@ mod tests {
 
     #[test]
     fn parse_rejects_conflicting_mode_flags() {
-        let args = vec![OsString::from("--check"), OsString::from("--hold")];
-        let err = parse_args(&args).unwrap_err();
-        assert!(err.message.contains("choose only one"));
+        for pair in [
+            ["--check", "--hold"],
+            ["--hold", "--unhold"],
+            ["--check", "--unhold"],
+        ] {
+            let args: Vec<OsString> = pair.into_iter().map(OsString::from).collect();
+            let err = parse_args(&args).unwrap_err();
+            assert!(!err.message.contains("--rollback"), "{}", err.message);
+            for flag in ["--check", "--hold", "--unhold"] {
+                assert!(
+                    err.message.contains(flag),
+                    "missing {flag}: {}",
+                    err.message
+                );
+            }
+        }
 
+        // Retired --rollback combined with a single live mode flag still routes to
+        // CommandMode::Rollback so the caller explains downgrades are unsupported
+        // instead of claiming two live mode flags conflicted.
         let args = vec![OsString::from("--rollback"), OsString::from("--unhold")];
-        let err = parse_args(&args).unwrap_err();
-        assert!(err.message.contains("choose only one"));
+        let parsed = parse_args(&args).expect("rollback routes to explicit refusal");
+        assert_eq!(parsed.mode, CommandMode::Rollback);
     }
 
     #[test]
@@ -418,10 +439,55 @@ mod tests {
     }
 
     #[test]
-    fn help_hides_rollback_and_verify_target() {
-        let help = render_help();
-        assert!(!help.contains("--rollback"));
-        assert!(!help.contains("--verify-target"));
+    fn help_and_mode_conflict_omit_rollback_and_keep_usage_in_every_supported_locale() {
+        let locales = [
+            "en-US", "de", "es-419", "fr", "hi", "id", "it", "ja", "ko", "my", "pt-BR", "te", "th",
+            "zh-Hans",
+        ];
+        let live_flags = [
+            "--check",
+            "--json",
+            "--lane",
+            "--version",
+            "--hold",
+            "--unhold",
+            "--yes",
+            "--automatic",
+            "--help",
+        ];
+        let conflict_args = [OsString::from("--check"), OsString::from("--hold")];
+        for locale in locales {
+            let help = render_help_in(locale);
+            assert!(
+                help.contains("solstone update "),
+                "missing usage line in {locale}: {help}"
+            );
+            for flag in live_flags {
+                assert!(help.contains(flag), "missing {flag} in {locale}: {help}");
+            }
+            assert!(
+                !help.contains("--rollback"),
+                "rollback leaked in {locale}: {help}"
+            );
+            assert!(
+                !help.contains("--verify-target"),
+                "verify-target leaked in {locale}: {help}"
+            );
+
+            let err = parse_args_in(locale, &conflict_args).unwrap_err();
+            assert!(
+                !err.message.contains("--rollback"),
+                "rollback leaked in conflict for {locale}: {}",
+                err.message
+            );
+            for flag in ["--check", "--hold", "--unhold"] {
+                assert!(
+                    err.message.contains(flag),
+                    "missing {flag} in conflict for {locale}: {}",
+                    err.message
+                );
+            }
+        }
     }
 
     #[test]
@@ -447,8 +513,10 @@ mod tests {
         for bad in [
             &["--automatic"][..],
             &["--automatic", "yes"],
+            &["--automatic", "on", "--rollback"],
             &["--unattended", "--yes"],
             &["--unattended", "--version", "2.0.80"],
+            &["--unattended", "--rollback"],
             &["--automatic", "on", "--check"],
             &["--automatic", "on", "--unattended"],
         ] {
