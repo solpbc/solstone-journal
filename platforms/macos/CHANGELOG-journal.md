@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.123 (build 177)] - 2026-12-27
+
 ### Added
 
-- the journal app on your mac now comes in Japanese and Korean.
-- the journal app on your mac now comes in Indonesian.
+- the journal app on your mac now comes in Japanese, Korean and Indonesian.
+
+### Changed
+
+- updated the bundled journal to [2.0.123](https://solstone.app/releases#v2.0.123) →
 
 ## [2.0.122 (build 176)] - 2026-12-26
 
