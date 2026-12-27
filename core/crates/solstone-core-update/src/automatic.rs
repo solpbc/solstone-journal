@@ -561,7 +561,7 @@ pub fn turn_on_at_in(
 ) -> Result<(), SwitchRefusal> {
     enable_service(
         locale,
-        service_unit(&prefix.join("current/bin/solstone")),
+        service_unit_for_receipt(&prefix.join("current/bin/solstone"), data_dir),
         home,
         systemctl,
     )?;
@@ -569,8 +569,8 @@ pub fn turn_on_at_in(
     let mut state = read_state(data_dir);
     state.paused = false;
     state.consecutive_failures = 0;
-    let _ = write_state(data_dir, &state);
-    Ok(())
+    write_state(data_dir, &state)
+        .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))
 }
 
 fn enable_service(
@@ -784,11 +784,15 @@ pub enum DesktopActivation {
 /// Bind this service to the same receipt even if the user manager inherited
 /// a different XDG_DATA_HOME. Environment= expands specifiers but not dollars.
 pub fn desktop_service_unit(public: &Path, data_dir: &Path) -> Option<String> {
+    crate::delegate::validate_safe_arg(public.to_str()?).ok()?;
+    crate::delegate::validate_safe_arg(data_dir.to_str()?).ok()?;
+    service_unit_for_receipt(public, data_dir)
+}
+
+fn service_unit_for_receipt(public: &Path, data_dir: &Path) -> Option<String> {
     if !data_dir.is_absolute() || !data_dir.ends_with("solstone") {
         return None;
     }
-    crate::delegate::validate_safe_arg(public.to_str()?).ok()?;
-    crate::delegate::validate_safe_arg(data_dir.to_str()?).ok()?;
     let root = data_dir.parent()?.to_str()?;
     if root.contains(['"', '\\', '\n', '\r']) {
         return None;
@@ -2771,6 +2775,49 @@ mod run_tests {
         assert_eq!(run(&f, &s).result, "held");
         assert_eq!(*s.copy.1.lock().unwrap(), 0);
         assert_eq!(read_state(&f.data).consecutive_failures, 0);
+    }
+
+    #[test]
+    fn journal_resume_keeps_the_receipt_root_even_if_the_manager_uses_another() {
+        let f = fixture();
+        let root = f.home.join("My %h data");
+        let data = root.join("solstone");
+        fs::create_dir_all(&data).unwrap();
+        let paused = State {
+            paused: true,
+            consecutive_failures: 2,
+            ..Default::default()
+        };
+        write_state(&data, &paused).unwrap();
+        let prefix = f.home.join(".local");
+        let units = unit_dir(&f.home);
+        let systemctl = Recording::default();
+        turn_on_at(&prefix, &data, &f.home, &systemctl).unwrap();
+        let unit = fs::read_to_string(units.join(SERVICE_UNIT)).unwrap();
+        assert_eq!(
+            unit,
+            format!(
+                "{}Environment=\"XDG_DATA_HOME={}/My %%h data\"\n",
+                service_unit(&prefix.join("current/bin/solstone")).unwrap(),
+                f.home.display()
+            )
+        );
+        assert_eq!(fs::read_to_string(units.join(TIMER_UNIT)).unwrap(), TIMER);
+        assert_eq!(read_choice(&data), Choice::On);
+        assert!(!read_state(&data).paused);
+        assert_eq!(read_state(&data).consecutive_failures, 0);
+
+        let bad = f.home.join("bad\"root/solstone");
+        fs::create_dir_all(&bad).unwrap();
+        write_state(&bad, &paused).unwrap();
+        write_choice(&bad, Choice::Off).unwrap();
+        let refused = Recording::default();
+        assert!(turn_on_at(&prefix, &bad, &f.home, &refused).is_err());
+        assert!(refused.0.borrow().is_empty());
+        assert_eq!(read_choice(&bad), Choice::Off);
+        assert!(read_state(&bad).paused);
+        assert_eq!(fs::read_to_string(units.join(SERVICE_UNIT)).unwrap(), unit);
+        assert_eq!(fs::read_to_string(units.join(TIMER_UNIT)).unwrap(), TIMER);
     }
 
     #[test]
