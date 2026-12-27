@@ -1,6 +1,6 @@
 {
   "description": "Settings view. storage originals zero byte note.",
-  "context": "Journal window. Settings view. storage originals zero byte note.",
+  "context": "Settings, storage. Count segments with at least one empty original file across the journal, not individual files. The most recent integrity scan can cover fewer days. Support is a view.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "47079f3fb0c06081224f2a22e7e3845b0e40fc8e2c49f7e10c6148eaceed2ab3",
+  "source_revision": "bfb3827bba3b455a93c9011c18c75ce0963cafd313248533b9a62b5dfc62b8f6",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

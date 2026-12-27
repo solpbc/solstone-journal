@@ -23821,11 +23821,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = స్థితిని తెరవండి
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = open journal integrity in status
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-    [one] డిస్క్‌లో 1 సెగ్మెంట్‌కు 0 బైట్‌ల అసలు ప్రతి ఉంది.
-   *[other] డిస్క్‌లో { $count } సెగ్మెంట్‌లకు 0 బైట్‌ల అసలు ప్రతులు ఉన్నాయి.
+    [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
+   *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = అన్నీ ఉంచండి
@@ -24719,7 +24719,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = ఇది మీ సమావేశ రికార్డింగ్‌లలో మీ జర్నల్ కనుగొన్న ప్రతి ముఖాన్ని, వ్యక్తులకు మీరు ఎంచుకున్న ప్రొఫైల్ చిత్రాలను, ముఖాల గురించి మీ సమాధానాలను, ముఖాల నుండి వచ్చిన జత సూచనలను తుడిచివేస్తుంది, ట్రాష్‌లోని కాపీలతో సహా. దీన్ని వెనక్కి తీసుకోలేరు.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = ఆడియో మీ జర్నల్‌లోకి వచ్చిన తర్వాత ఇది నడుస్తుంది. ఒక రికార్డింగ్ ప్రాసెస్ అయిన తర్వాత, మీ గొంతు ఉన్న భాగాలతో సహా, మీ జర్నల్ దాని అసలు ఆడియోను తొలగిస్తుంది. మీరు దీన్ని ఆన్ చేయడానికి ముందు ప్రాసెస్ అయిన ఆడియో, ఉన్న బ్యాకప్‌లు మారవు. ప్రాసెసింగ్‌కు ముందు చేసిన బ్యాకప్ అసలు ఆడియోను ఇంకా ఉంచుకోవచ్చు.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = ఈ సెట్టింగ్‌ను చదవలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 

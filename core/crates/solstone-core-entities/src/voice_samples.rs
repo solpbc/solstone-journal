@@ -138,15 +138,19 @@ fn lines(root: &Path, metadata: &[String]) -> Result<Vec<Line>, String> {
     Ok(lines)
 }
 
+/// Count the lines shown in the voice tab from an already selected archive.
+/// If the metadata cannot be read, keep the archive count.
+pub fn voice_sample_count(root: &Path, metadata: &[String]) -> usize {
+    lines(root, metadata).map_or(metadata.len(), |lines| lines.len())
+}
+
 /// How many lines of a person's voice the journal has, as `list_with_options`
 /// counts them. An archive that can't be read counts none.
 pub(crate) fn count(root: &Path, entity_id: &str) -> usize {
     try_load_entity_voiceprints_file(root, entity_id)
         .ok()
         .flatten()
-        .map_or(0, |archive| {
-            lines(root, &archive.metadata).map_or(archive.metadata.len(), |lines| lines.len())
-        })
+        .map_or(0, |archive| voice_sample_count(root, &archive.metadata))
 }
 
 #[cfg(all(test, feature = "full-tests"))]

@@ -22693,10 +22693,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = เปิดหน้าสถานะ
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = open journal integrity in status
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-   *[other] มี { $count } ช่วงที่ไฟล์ต้นฉบับบนดิสก์มีขนาด 0 ไบต์
+    [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
+   *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = เก็บทั้งหมด
@@ -23511,7 +23512,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = ระบบจะลบข้อมูลทุกใบหน้าที่ journal ของคุณพบในไฟล์บันทึกการประชุม รูปโปรไฟล์ที่คุณเลือกให้บุคคล คำตอบเกี่ยวกับใบหน้า และคำแนะนำให้รวมรายการที่มาจากใบหน้า รวมถึงสำเนาในถังขยะด้วยอย่างถาวร การลบนี้ย้อนกลับไม่ได้
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = โหมดนี้ทำงานหลังเสียงมาถึง journal ของคุณ เมื่อประมวลผลไฟล์เสร็จ journal จะลบเสียงต้นฉบับรวมถึงส่วนที่มีเสียงคุณ เสียงที่ประมวลผลก่อนเปิดโหมดและข้อมูลสำรองที่มีอยู่จะคงเดิม ข้อมูลสำรองที่สร้างก่อนประมวลผลอาจยังมีเสียงต้นฉบับ
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = อ่านการตั้งค่านี้ไม่ได้ ลองอีกครั้งในอีกสักครู่
 

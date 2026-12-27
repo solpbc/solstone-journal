@@ -629,7 +629,7 @@
 
     if (given) return draw(given.model);
     ctx.onReturn(readAgain);
-    ctx.keep?.({ save: () => ({ state: { open: left || daysOpen() } }) });
+    ctx.keep?.({ save: () => ({ returnLabel: model?.title, state: { open: left || daysOpen() } }) });
     load();
   }
 

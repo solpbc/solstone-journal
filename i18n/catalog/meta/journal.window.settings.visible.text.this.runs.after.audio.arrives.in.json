@@ -1,12 +1,12 @@
 {
   "description": "Visible text in the journal's settings view.",
-  "context": "Journal window, settings view. Visible text.",
+  "context": "Settings, transcription. Always visible under leave out other voices. Keep the effect conditional on the switch, including when the switch is off. Earlier audio and existing backups are unaffected.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "0999148484af1b8c3e69b76997af6b75ba8583685be5be49d3e8d7bdd314e75c",
+  "source_revision": "aadd8ec5c4d94d77241e0da5f04bfec3d6e9a4366e82bdb26b16c82d33a34dcf",
   "max_length": 332,
   "risk": "routine",
   "auto_merge": true,

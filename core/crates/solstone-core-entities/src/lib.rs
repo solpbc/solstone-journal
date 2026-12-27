@@ -22,6 +22,7 @@ pub use router::api_router;
 #[cfg(test)]
 pub(crate) use router::router;
 pub use tidy::count_possible_duplicates;
+pub use voice_samples::voice_sample_count;
 
 #[cfg(test)]
 mod chosen_tests;

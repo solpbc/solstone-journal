@@ -25117,12 +25117,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = ouvrir la page d’état
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = open journal integrity in status
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-    [one] { $count } segment a un fichier d’origine de 0 octet sur le disque.
-    [many] { $count } de segments ont des fichiers d’origine de 0 octet sur le disque.
-   *[other] { $count } segments ont des fichiers d’origine de 0 octet sur le disque.
+    [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
+   *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = tout garder
@@ -26103,7 +26102,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = cela efface tous les visages trouvés par ton journal dans tes enregistrements de réunions, les photos de profil que tu as choisies pour des personnes, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. c’est irréversible.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = cela se fait après l’arrivée de l’audio dans ton journal. après traitement, ton journal supprime l’audio d’origine, y compris les passages avec ta voix. l’audio traité avant l’activation et les sauvegardes existantes restent tels quels. une sauvegarde créée avant le traitement peut encore contenir l’audio d’origine.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = impossible de lire ce paramètre. réessaie dans un instant.
 

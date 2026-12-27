@@ -191,6 +191,11 @@ fn assert_known_json(actual: &Value, expected: &Value, path: &str) {
             .expect("expected speaker is object")
             .clone();
         expected.insert("usable".to_owned(), Value::Bool(false));
+        // Every row in these recordings is a distinct sample.
+        expected.insert(
+            "sample_count".to_owned(),
+            expected["embedding_count"].clone(),
+        );
         let actual_p25 = actual.remove("intra_cosine_p25");
         let expected_p25 = expected.remove("intra_cosine_p25");
         assert_eq!(actual, expected, "{path}");

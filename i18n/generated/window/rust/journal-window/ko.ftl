@@ -22693,10 +22693,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = 상태 열기
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = open journal integrity in status
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-   *[other] 구간 { $count }개에 디스크상 0바이트 원본이 있습니다.
+    [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
+   *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = 모두 보관
@@ -23511,7 +23512,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = 회의 녹음에서 내 저널이 찾은 모든 얼굴, 사람에게 선택한 프로필 사진, 얼굴에 대한 답변, 얼굴에서 나온 합치기 제안이 휴지통의 사본까지 포함해 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = 오디오가 내 저널에 들어온 뒤 실행됩니다. 녹음 파일 처리가 끝나면 내 목소리가 담긴 부분을 포함해 원본 오디오가 삭제됩니다. 이 기능을 켜기 전에 처리된 오디오와 기존 백업은 바뀌지 않습니다. 처리 전에 만든 백업에는 원본 오디오가 남아 있을 수 있습니다.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = 이 설정을 읽지 못했습니다. 잠시 후 다시 시도하세요.
 

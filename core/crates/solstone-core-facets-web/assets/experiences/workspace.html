@@ -2801,12 +2801,14 @@ button[data-exp-open-photo] {
     // Optional title & summary
     html += `<div class="exp-field">`
       + `<label class="exp-label" for="exp-create-title">${esc(t('create.title.optional'))}</label>`
-      + `<input id="exp-create-title" data-place-part="title" class="exp-input" type="text" data-create-title value="${esc(d.title)}" placeholder="${esc(t('create.optional.placeholder'))}">`
+      + `<span class="exp-helper" id="exp-create-title-hint">${esc(t('create.optional.placeholder'))}</span>`
+      + `<input id="exp-create-title" data-place-part="title" class="exp-input" type="text" data-create-title value="${esc(d.title)}" aria-describedby="exp-create-title-hint">`
       + `</div>`;
 
     html += `<div class="exp-field">`
       + `<label class="exp-label" for="exp-create-summary">${esc(t('create.summary.optional'))}</label>`
-      + `<textarea id="exp-create-summary" data-place-part="summary" class="exp-textarea" data-create-summary placeholder="${esc(t('create.optional.placeholder'))}">${esc(d.summary)}</textarea>`
+      + `<span class="exp-helper" id="exp-create-summary-hint">${esc(t('create.optional.placeholder'))}</span>`
+      + `<textarea id="exp-create-summary" data-place-part="summary" class="exp-textarea" data-create-summary aria-describedby="exp-create-summary-hint">${esc(d.summary)}</textarea>`
       + `</div>`;
 
     if (d.error) {

@@ -91,6 +91,7 @@ struct Speaker {
     entity_id: String,
     name: String,
     embedding_count: usize,
+    sample_count: usize,
     usable: bool,
     segment_count: usize,
     streams: Vec<String>,
@@ -202,6 +203,7 @@ fn known_speakers(
                 entity_id,
                 name,
                 embedding_count: samples.rows,
+                sample_count: solstone_core_entities::voice_sample_count(root, &samples.metadata),
                 segment_count: segments.len(),
                 streams: streams.into_iter().collect(),
                 last_seen_ts: last_seen,
@@ -222,8 +224,8 @@ fn entity_name(entity: &Value, entity_id: &str) -> String {
 fn sort_speakers(speakers: &mut [Speaker], sort: &str) {
     speakers.sort_by(|left, right| match sort {
         SORT_MOST_SAMPLES => right
-            .embedding_count
-            .cmp(&left.embedding_count)
+            .sample_count
+            .cmp(&left.sample_count)
             .then_with(|| name_key(left).cmp(&name_key(right)))
             .then_with(|| left.entity_id.cmp(&right.entity_id)),
         SORT_ALPHABETICAL => name_key(left)
@@ -262,6 +264,57 @@ mod tests {
     use serde_json::json;
 
     use super::known_speakers;
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn most_samples_counts_spoken_lines_not_copies() {
+        use solstone_core_entity::{
+            EncoderIdentity, VoiceprintItem, save_entity_identity, save_voiceprints_batch,
+        };
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let encoder = EncoderIdentity {
+            id: "test".into(),
+            sha256: "a".repeat(64),
+            width: 256,
+        };
+        for (id, stream) in [("ada", "mic"), ("bea", "other")] {
+            save_entity_identity(root, id, &json!({"id":id,"name":id,"type":"Person"}), None)
+                .unwrap();
+            let items = [None, Some(stream)].map(|device| {
+                let mut metadata = json!({"day":"20250310","segment_key":"090000_300",
+                    "source":"audio","sentence_id":1,"added_at":"2026-11-16T12:00:00Z"});
+                if let Some(device) = device {
+                    metadata["stream"] = json!(device);
+                    metadata["stream_layout"] = json!("named");
+                }
+                VoiceprintItem {
+                    embedding: vec![1.; 256],
+                    metadata,
+                }
+            });
+            save_voiceprints_batch(root, id, &items, &encoder).unwrap();
+        }
+        // Only the microphone has the same words as the older copy.
+        for place in ["090000_300", "mic/090000_300"] {
+            let dir = root.join("chronicle/20250310").join(place);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("audio.flac"), b"audio").unwrap();
+            let line = json!({"sentence_id":1,"text":"hello","timing":{"start":1.0,"end":2.0}});
+            fs::write(
+                dir.join("audio.jsonl"),
+                format!("{{\"created_at\":1}}\n{line}\n"),
+            )
+            .unwrap();
+        }
+        let mut speakers = known_speakers(root).unwrap();
+        super::sort_speakers(&mut speakers, super::SORT_MOST_SAMPLES);
+        assert_eq!(speakers.len(), 2);
+        assert_eq!(speakers[0].entity_id, "bea");
+        assert_eq!(speakers[0].sample_count, 2);
+        assert_eq!(speakers[1].sample_count, 1);
+        assert_eq!(speakers[1].embedding_count, 2);
+    }
 
     #[test]
     fn known_speakers_reports_unproved_names_instead_of_omitting_the_person() {
