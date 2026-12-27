@@ -12045,6 +12045,13 @@ async fn a_label_becomes_a_filter_once_three_entities_share_it() {
             blocked,
         );
     }
+    // The owner's own entity shows no label, whatever a merge left on it.
+    write(
+        j.path(),
+        "entities/me/entity.json",
+        json!({"id": "me", "name": "Vera", "type": "Person", "is_principal": true,
+            "label": {"text": "cat", "set_by": "owner", "at": 1}}),
+    );
     let summary = |query: &'static str| {
         let root = j.path().to_owned();
         async move {
@@ -12065,12 +12072,17 @@ async fn a_label_becomes_a_filter_once_three_entities_share_it() {
     let all = summary("").await;
     assert_eq!(
         all["label_counts"],
-        json!([{"label": "cat", "count": 3}]),
+        json!([{"key": "cat", "label": "cat", "count": 3}]),
         "a hidden entity doesn't count toward three"
     );
-    let rosa = &all["items"].as_array().unwrap()[4];
-    assert_eq!(rosa["name"], "Rosa");
-    assert_eq!(rosa.get("label"), None);
+    for unlabeled in ["Rosa", "Vera"] {
+        let row = all["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["name"] == unlabeled);
+        assert_eq!(row.unwrap().get("label"), None, "{unlabeled}");
+    }
 
     let cats = summary("&label=CAT&sort=name").await;
     assert_eq!(names(&cats), ["Miso", "Pepper", "Tofu"]);
@@ -12079,12 +12091,17 @@ async fn a_label_becomes_a_filter_once_three_entities_share_it() {
     assert_eq!(names(&friends), ["Hugo", "Ines"]);
     assert_eq!(
         friends["label_counts"],
-        json!([{"label": "cat", "count": 3}, {"label": "friend", "count": 2}]),
+        json!([{"key": "cat", "label": "cat", "count": 3}, {"key": "friend", "label": "friend", "count": 2}]),
         "the filter being looked at stays offered"
     );
     let gone = summary("&label=dog").await;
     assert_eq!(gone["total"], 0);
-    assert_eq!(gone["label_counts"][1], json!({"label": "dog", "count": 0}));
+    assert_eq!(
+        gone["label_counts"][1],
+        json!({"key": "dog", "label": "dog", "count": 0})
+    );
+    let accented = summary("&label=M%C3%A9dico").await;
+    assert_eq!(accented["label_counts"][1]["key"], "medico");
 }
 
 #[tokio::test]

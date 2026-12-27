@@ -9723,7 +9723,8 @@ function entityTrustIdentitySummary(identity) {
   if (!identity) return ENT_COPY.ENT_TRUST_IDENTITY_NONE || '';
   return entityWindowText('journal.window.entities.trust.identity.details', {
     entity_name: identity.name || identity.id || '',
-    entity_type: identity.type || '',
+    // The label changes on its own, so a change shows it beside the type.
+    entity_type: [identity.type, identity.label?.text].filter(Boolean).join(' · '),
     aliases: (identity.aka || []).join(', ')
   });
 }
@@ -12934,7 +12935,7 @@ function journalLabelOf(folder) {
 
 function journalLabels() {
   return (journalSummary?.label_counts || [])
-    .map(({label, count}) => ({key: `label:${label.toLowerCase()}`, label, count}));
+    .map(({key, label, count}) => ({key: `label:${key}`, label, count}));
 }
 
 function journalFolderCount(folder) {

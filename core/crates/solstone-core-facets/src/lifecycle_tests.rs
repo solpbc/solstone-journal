@@ -400,6 +400,46 @@ fn guarded_delete_missing_is_an_already_gone_success() {
 }
 
 #[test]
+fn a_label_the_journal_wrote_does_not_stop_an_undo_and_the_owners_does() {
+    for by_owner in [false, true] {
+        let temporary = TempDir::new();
+        let root = temporary.path();
+        let (created, history) = create_identify_entity(root, "target", "op-1");
+        open_index(root).unwrap();
+        let read = || {
+            solstone_core_entity::read_entity_identity(root, "target")
+                .unwrap()
+                .unwrap()
+                .value()
+                .clone()
+        };
+        if by_owner {
+            let mut identity = read();
+            solstone_core_entity::set_owner_label(identity.as_object_mut().unwrap(), "neighbor", 1)
+                .unwrap();
+            let update = EntityOperationContext {
+                kind: EntityOperationKind::Update,
+                caller: Value::Null,
+                actor: Value::Null,
+                metadata: json!({"operation_kind": "update"}),
+            };
+            save_entity_identity(root, "target", &identity, Some(&update)).unwrap();
+        } else {
+            assert!(
+                solstone_core_entity::write_journal_label(root, "target", &read(), "neighbor", 1)
+                    .unwrap()
+            );
+        }
+        let outcome =
+            delete_created_entity_if_unreferenced(root, "target", "op-1", &created, &[history])
+                .unwrap();
+        assert_eq!(outcome.history_changed, by_owner);
+        assert_eq!(outcome.identity_changed, by_owner);
+        assert_eq!(outcome.deleted, !by_owner);
+    }
+}
+
+#[test]
 fn guarded_delete_refuses_history_mismatch_and_unrecognized_contents() {
     let history_mismatch = TempDir::new();
     let (identity, history) = create_identify_entity(history_mismatch.path(), "target", "op-1");

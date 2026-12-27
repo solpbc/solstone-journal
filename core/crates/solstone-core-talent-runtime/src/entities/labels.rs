@@ -10,9 +10,12 @@
 //! the owner wrote is never asked about or replaced.
 //!
 //! One small call runs at a time, behind every other kind of work, and no lock
-//! is held during it. Nothing from a day the owner hid is sent, and when the
-//! hidden days can't be read nothing is sent at all.
+//! is held during it. No other thinking starts while a day's run goes on, so a
+//! run ends after [`RUN_LIMIT_MS`] and the next day's carries on from there.
+//! Nothing from a day the owner hid is sent, and when the hidden days can't be
+//! read nothing is sent at all.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
@@ -63,6 +66,8 @@ const OTHER_NAMES: usize = 4;
 const SAVE_EVERY: usize = 25;
 /// Failed calls in a row that end a run, for the next day's to pick up.
 const FAILURES_IN_A_ROW: usize = 5;
+/// How long one run may go on.
+const RUN_LIMIT_MS: i64 = 10 * 60 * 1000;
 
 /// What was tried, by entity. Losing it costs at most one more call for each
 /// entity that has no label.
@@ -82,6 +87,7 @@ type TriedEntities = BTreeMap<String, Tried>;
 
 struct Entry {
     id: String,
+    /// As it was when the run began, and again just before it is asked about.
     identity: Value,
     descriptions: Vec<String>,
     /// `(day, note)`, latest first, at most one a day.
@@ -91,6 +97,19 @@ struct Entry {
 #[derive(Deserialize)]
 struct Answer {
     label: String,
+}
+
+/// What a run reads once, before the first call.
+#[derive(Default)]
+struct Due {
+    /// In the order they are asked about.
+    entries: Vec<Entry>,
+    /// The ids of the entities that came up that day.
+    came_up: BTreeSet<String>,
+    /// The facets whose words the entries hold.
+    facets: Vec<String>,
+    /// Each entity's folder, by id.
+    folders: BTreeMap<String, String>,
 }
 
 /// What one run did.
@@ -188,8 +207,9 @@ fn may_run(root: &Path, band: WorkBand) -> bool {
 
 fn tend(root: &Path, day: &str, run: &Run<'_>) -> Outcome {
     let mut outcome = Outcome::default();
+    let started = (run.now_ms)();
     let mut tried = read_tried(root);
-    let (due, came_up) = match due_entries(root, day, &mut tried) {
+    let due = match due_entries(root, day, &mut tried) {
         Ok(found) => found,
         Err(error) => {
             log::warn!("entity labels: nothing asked: {error}");
@@ -199,18 +219,33 @@ fn tend(root: &Path, day: &str, run: &Run<'_>) -> Outcome {
     let in_english = solstone_core_journal_config::read_output_language(root).is_none();
     let mut unsaved = 0;
     let mut failures = 0;
-    for mut entry in due {
+    for mut entry in due.entries {
         // An entity that didn't come up that day is older history, which an
         // owner paying for each call has to agree to first.
-        let band = if came_up.contains(&entry.id) {
+        let band = if due.came_up.contains(&entry.id) {
             WorkBand::Recent
         } else {
             WorkBand::Remake
         };
-        if (run.stop)() || !(run.admits)(band) {
+        if (run.stop)() || !(run.admits)(band) || (run.now_ms)() - started >= RUN_LIMIT_MS {
             break;
         }
-        // A day hidden since the run began isn't sent either.
+        // What the owner changed since the run began holds from here on. A facet
+        // muted or added changes what every later entry may say, so the next
+        // day's run reads them all again.
+        if enabled_facets(root).is_none_or(|facets| facets != due.facets) {
+            break;
+        }
+        let Some(identity) = due
+            .folders
+            .get(&entry.id)
+            .and_then(|folder| solstone_core_entity::read_entity_identity(root, folder).ok())
+            .flatten()
+            .filter(|read| read.entity_id() == entry.id && may_label(read.value()))
+        else {
+            continue;
+        };
+        entry.identity = identity.value().clone();
         let hidden = read_hidden_days(root);
         if hidden.days().is_none() {
             log::warn!("entity labels: hidden days can't be read, nothing more asked");
@@ -250,7 +285,10 @@ fn tend(root: &Path, day: &str, run: &Run<'_>) -> Outcome {
                 &text,
                 (run.now_ms)(),
             ) {
-                Ok(written) => outcome.written += usize::from(written),
+                Ok(true) => outcome.written += 1,
+                // The entity changed while the model was answering, so this
+                // answer is about something else. It is asked about again.
+                Ok(false) => continue,
                 Err(error) => {
                     log::warn!("entity labels: a label wasn't saved: {error}");
                     outcome.failed += 1;
@@ -296,14 +334,25 @@ fn settle(
     (next, false)
 }
 
-/// The entities to ask about, those that came up on `day` first, with their
-/// saved descriptions and latest notes, and the ids that came up. Drops from
+/// Whether the journal may put its own label on this entity.
+fn may_label(identity: &Value) -> bool {
+    !entity_is_hidden(identity)
+        && !identity_is_principal(identity)
+        && !entity_label(identity).is_some_and(|label| label.set_by_owner)
+}
+
+/// The facets the owner hasn't muted. A muted one is set aside, and so is what
+/// it says.
+fn enabled_facets(root: &Path) -> Option<Vec<String>> {
+    solstone_core_facets::observe_declared_facet_inventory(root)
+        .ok()
+        .map(|inventory| inventory.enabled)
+}
+
+/// The entities to ask about, with their saved descriptions and latest notes:
+/// those that came up on `day`, then the ones noted most recently. Drops from
 /// `tried` the entities the journal no longer has.
-fn due_entries(
-    root: &Path,
-    day: &str,
-    tried: &mut TriedEntities,
-) -> Result<(Vec<Entry>, BTreeSet<String>), String> {
+fn due_entries(root: &Path, day: &str, tried: &mut TriedEntities) -> Result<Due, String> {
     let mut entries: Vec<Entry> = solstone_core_entity::load_all_journal_entities(root)
         .map_err(|error| error.to_string())?
         .into_iter()
@@ -318,10 +367,7 @@ fn due_entries(
     tried.retain(|id, _| live.contains(id.as_str()));
     let names = Names::of(&entries);
 
-    // A facet the owner muted is set aside, and so is what it says.
-    let facets = solstone_core_facets::observe_declared_facet_inventory(root)
-        .map_err(|error| error.to_string())?
-        .enabled;
+    let facets = enabled_facets(root).ok_or("the facets can't be read")?;
     let mut came_up = BTreeSet::new();
     for facet in &facets {
         for row in detections(root, facet, day)? {
@@ -333,15 +379,11 @@ fn due_entries(
     let due: BTreeSet<usize> = (0..entries.len())
         .filter(|at| {
             let entry = &entries[*at];
-            let label = entity_label(&entry.identity);
-            if entity_is_hidden(&entry.identity)
-                || identity_is_principal(&entry.identity)
-                || label.as_ref().is_some_and(|label| label.set_by_owner)
-            {
+            if !may_label(&entry.identity) {
                 return false;
             }
             match tried.get(&entry.id) {
-                None if label.is_none() => true,
+                None if entity_label(&entry.identity).is_none() => true,
                 before => {
                     came_up.contains(at) && before.is_none_or(|tried| tried.day.as_str() < day)
                 }
@@ -349,7 +391,7 @@ fn due_entries(
         })
         .collect();
     if due.is_empty() {
-        return Ok((Vec::new(), BTreeSet::new()));
+        return Ok(Due::default());
     }
 
     let by_id: BTreeMap<String, usize> = due
@@ -412,8 +454,21 @@ fn due_entries(
         .filter(|(at, _)| due.contains(at))
         .map(|(_, entry)| entry)
         .collect();
-    picked.sort_by_key(|entry| !ids.contains(&entry.id));
-    Ok((picked, ids))
+    picked.sort_by_cached_key(|entry| {
+        let latest = entry.notes.first().map(|(day, _)| day.clone());
+        (!ids.contains(&entry.id), Reverse(latest))
+    });
+    let folders = solstone_core_entity::read_identity_map(root)
+        .map_err(|error| error.to_string())?
+        .resolved
+        .into_iter()
+        .collect();
+    Ok(Due {
+        entries: picked,
+        came_up: ids,
+        facets,
+        folders,
+    })
 }
 
 /// Which entity a name belongs to.

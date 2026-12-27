@@ -598,6 +598,43 @@ async fn merge_names_ready_path_returns_native_counts() {
 }
 
 #[tokio::test]
+async fn link_import_keeps_a_label_written_while_it_waited() {
+    let journal = Journal::new();
+    journal.named_entity("target", "Target Person", false);
+    let root = journal.0.clone();
+    let (held, wait) = std::sync::mpsc::channel();
+    // Another writer has the entities when the link is asked for, and labels
+    // this one before letting go.
+    let writer = std::thread::spawn(move || {
+        let trust = solstone_core_entity::hold_entity_trust_lock(&root).expect("lock");
+        held.send(()).expect("held");
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        fs::write(
+            root.join("entities/target/entity.json"),
+            json!({"id":"target","name":"Target Person","type":"Person",
+                "label":{"text":"neighbor","set_by":"owner","at":1}})
+            .to_string(),
+        )
+        .expect("label");
+        drop(trust);
+    });
+    wait.recv().expect("held");
+    let (status, value) = call(
+        router(journal.0.clone()),
+        "/app/speakers/api/link-import",
+        json!({"entity_id":"target","name":"Tee Person"}),
+    )
+    .await;
+    writer.join().expect("writer");
+    assert_eq!(status, StatusCode::OK, "{value}");
+    let saved: Value =
+        serde_json::from_slice(&fs::read(journal.0.join("entities/target/entity.json")).unwrap())
+            .unwrap();
+    assert_eq!(saved["aka"], json!(["Tee Person"]));
+    assert_eq!(saved["label"]["text"], "neighbor");
+}
+
+#[tokio::test]
 async fn link_import_rejects_ambiguous_alias_conflict() {
     // Polarity guard — green before and after the wave; reddens if this caller is
     // moved to the public find_matching_entity wrapper instead of the detailed entry point.

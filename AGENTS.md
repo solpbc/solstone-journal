@@ -265,6 +265,7 @@ Verified directly against source, not against this table's own history — a sta
 | Speaker identify operation ledger (`speakers/identify-operations.jsonl`) | `core/crates/solstone-core-speaker-resolve/src/identify_operations.rs` |
 | Speaker backfill operation ledger (`speakers/backfill-operations.jsonl`) | `core/crates/solstone-core-speaker-resolve/src/backfill_operations.rs` |
 | Entity merge interruption records (`health/entity-merge-recovery/*`) | `core/crates/solstone-core-entity/src/store/merge_rollback.rs`; a committed retry removes the discovery cache and finishes; it does not restore sources or touch the edge index. Conflicts retain current files and before-images. Records left by an undo from an earlier version still recover. |
+| Labels the journal has tried (`health/entity-labels.json`) | `core/crates/solstone-core-talent-runtime/src/entities/labels.rs` (`save_tried`). The label itself is on the entity, written by the owner through the entity edit routes and by the journal through `write_journal_label` in `solstone-core-entity`. |
 | Entity review sweep completion (`health/entity-review-sweep.json`) | `core/crates/solstone-core-entity/src/store/review_policy.rs` (`sweep_entity_review_policy`) |
 | Entity resolution ambiguities (`entities/ambiguities.jsonl`) | `core/crates/solstone-core-entity/src/store/write.rs` (`record_ambiguity_observation`, `record_ambiguity_choice`, `mutate_ambiguities`) |
 | Entity merge candidates (`entities/review-candidates.jsonl`) | `core/crates/solstone-core-entity/src/store/review_candidates.rs` |

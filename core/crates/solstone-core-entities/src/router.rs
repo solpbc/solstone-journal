@@ -3471,7 +3471,7 @@ fn summarize_journal_entities(
     if let Some(label) = &params.label {
         label_counts.entry(label.clone()).or_default();
     }
-    let mut labels: Vec<(String, usize)> = label_counts
+    let mut labels: Vec<(String, String, usize)> = label_counts
         .into_iter()
         .filter_map(|(key, spellings)| {
             let count = spellings.values().sum();
@@ -3481,11 +3481,11 @@ fn summarize_journal_entities(
                 .into_iter()
                 .rev()
                 .max_by_key(|(_, count)| *count)
-                .map_or(key, |(label, _)| label);
-            (current || count >= JOURNAL_LABEL_FILTER_MINIMUM).then_some((label, count))
+                .map_or_else(|| key.clone(), |(label, _)| label);
+            (current || count >= JOURNAL_LABEL_FILTER_MINIMUM).then_some((key, label, count))
         })
         .collect();
-    labels.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
+    labels.sort_by(|left, right| right.2.cmp(&left.2).then_with(|| left.1.cmp(&right.1)));
     // Each page reads a fresh identity map. Break ties with the unique
     // folder so equal names and dates cannot move across page boundaries.
     rows.sort_by(|left, right| {
@@ -3537,7 +3537,7 @@ fn summarize_journal_entities(
         "folder_counts": folder_counts,
         "label_counts": labels
             .into_iter()
-            .map(|(label, count)| json!({"label": label, "count": count}))
+            .map(|(key, label, count)| json!({"key": key, "label": label, "count": count}))
             .collect::<Vec<_>>(),
     }))
 }
@@ -4856,7 +4856,10 @@ async fn restore_journal_entity_version_route(
                     entity_id: entity_id.clone(),
                 }
             })?;
-        Ok::<_, solstone_core_entity::EntityLifecycleError>((event, entity.value().clone()))
+        Ok::<_, solstone_core_entity::EntityLifecycleError>((
+            event,
+            with_label_text(entity.value().clone()),
+        ))
     })
     .await
     {

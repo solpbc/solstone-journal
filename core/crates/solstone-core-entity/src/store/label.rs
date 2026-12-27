@@ -37,8 +37,12 @@ pub struct EntityLabel {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct LabelTooLong;
 
-/// The label an identity carries, or `None` when it has none.
+/// The label an identity carries, or `None` when it has none. The owner's own
+/// entity never has one: a page already says who it is.
 pub fn entity_label(identity: &Value) -> Option<EntityLabel> {
+    if super::lifecycle::identity_is_principal(identity) {
+        return None;
+    }
     let label = identity.get(FIELD)?.as_object()?;
     let text = one_line(label.get("text")?.as_str()?);
     (!text.is_empty()).then(|| EntityLabel {
@@ -155,8 +159,11 @@ pub fn write_journal_label(
 
 /// The label two merged entities keep. The owner's word beats the journal's
 /// from either side. Otherwise the survivor's stands, and the other fills in
-/// when the survivor has none.
+/// when the survivor has none, unless the survivor is the owner themself.
 pub(crate) fn merged_label(survivor: &Value, source: &Value) -> Option<Value> {
+    if super::lifecycle::identity_is_principal(survivor) {
+        return None;
+    }
     let kept = entity_label(survivor);
     let other = entity_label(source);
     let from_source = match (&kept, &other) {

@@ -4524,9 +4524,24 @@ mod tests {
     }
 
     #[test]
-    fn facet_description_uses_host_executor_only_for_ordinary_completed_days() {
+    fn facet_descriptions_and_labels_use_host_executor_only_for_ordinary_completed_days() {
         use solstone_core_generate::{GenerateRequest, GenerateResponse, GeneratedResponse};
         use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        let generated = |text: &str| {
+            GenerateResponse::Generated(Box::new(GeneratedResponse {
+                id: None,
+                text: text.into(),
+                model: "test".into(),
+                finish_reason: "stop".into(),
+                usage: serde_json::json!({}),
+                thinking: None,
+                schema_validation: None,
+                input_budget: None,
+                request_budget: None,
+                inference: None,
+                hints_applied: vec![],
+            }))
+        };
         for (cancel, midnight) in [(false, false), (true, false), (false, true)] {
             let dir = tempdir().unwrap();
             let root = dir.path();
@@ -4552,6 +4567,18 @@ mod tests {
                     .unwrap();
                 }
             }
+            fs::create_dir_all(root.join("entities/mara")).unwrap();
+            fs::write(
+                root.join("entities/mara/entity.json"),
+                r#"{"id":"mara","name":"Mara Quill","type":"Person"}"#,
+            )
+            .unwrap();
+            fs::create_dir_all(root.join("facets/a/entities")).unwrap();
+            fs::write(
+                root.join(format!("facets/a/entities/{}.jsonl", previous(1))),
+                r#"{"type":"Person","name":"Mara Quill","description":"Threw a pot"}"#,
+            )
+            .unwrap();
             let stopped = Arc::new(AtomicBool::new(false));
             let calls = Arc::new(AtomicUsize::new(0));
             let check = stopped.clone();
@@ -4572,8 +4599,13 @@ mod tests {
                 Arc::new(move || check.load(Ordering::SeqCst)),
             )
             .with_generate_executor(Arc::new(move |req: &GenerateRequest, stop| {
-                assert_eq!(req.context, "facet_description");
                 count.fetch_add(1, Ordering::SeqCst);
+                if req.context == "entity_label" {
+                    return Ok(generated(
+                        r#"{"shown":"","relation_to":"none","label":"potter"}"#,
+                    ));
+                }
+                assert_eq!(req.context, "facet_description");
                 assert!(!stop());
                 if midnight {
                     // A waiter must see the day roll before starting inference.
@@ -4582,19 +4614,7 @@ mod tests {
                     return Ok(GenerateResponse::Cancelled);
                 }
                 stopped.store(cancel, Ordering::SeqCst);
-                Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
-                    id: None,
-                    text: r#"{"description":["pottery"]}"#.into(),
-                    model: "test".into(),
-                    finish_reason: "stop".into(),
-                    usage: serde_json::json!({}),
-                    thinking: None,
-                    schema_validation: None,
-                    input_budget: None,
-                    request_budget: None,
-                    inference: None,
-                    hints_applied: vec![],
-                })))
+                Ok(generated(r#"{"description":["pottery"]}"#))
             }));
             let ordinary = ThinkArgs::default();
             maybe_tend_words(&context, &ordinary, false);
@@ -4619,7 +4639,14 @@ mod tests {
             maybe_tend_words(&context, &ordinary, true);
             assert_eq!(
                 calls.load(Ordering::SeqCst),
-                if cancel || midnight { 1 } else { 2 }
+                if cancel || midnight { 1 } else { 3 }
+            );
+            let potter = solstone_core_entity::read_entity_identity(root, "mara")
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                solstone_core_entity::entity_label(potter.value()).map(|label| label.text),
+                (!cancel && !midnight).then(|| "potter".to_owned())
             );
             let read = solstone_core_facets::observe_facet_declaration(root, "a")
                 .unwrap()

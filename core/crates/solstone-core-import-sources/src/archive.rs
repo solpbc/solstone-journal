@@ -4762,6 +4762,19 @@ mod tests {
     use zip::write::SimpleFileOptions;
     use zip::{CompressionMethod, ZipWriter};
 
+    #[test]
+    fn an_owners_label_in_the_archive_beats_the_journals() {
+        let of = |text: &str, set_by: &str| json!({"name":"Pepper","type":"Person","label":{"text":text,"set_by":set_by,"at":1}});
+        let mut here = of("cat", "journal");
+        assert_eq!(
+            merge_entity_fields(&mut here, &of("old cat", "owner")),
+            ["label"]
+        );
+        assert_eq!(here, of("old cat", "owner"));
+        assert!(merge_entity_fields(&mut here, &of("tabby", "owner")).is_empty());
+        assert_eq!(here, of("old cat", "owner"));
+    }
+
     struct FaultReset;
     impl Drop for FaultReset {
         fn drop(&mut self) {

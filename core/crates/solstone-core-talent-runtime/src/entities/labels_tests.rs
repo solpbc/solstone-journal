@@ -320,6 +320,109 @@ fn a_run_stops_when_told_and_carries_on_the_next_day() {
 }
 
 #[test]
+fn a_run_ends_at_its_time_limit_and_the_next_one_goes_on() {
+    let journal = Journal::new();
+    for (id, name) in [("a", "Ada"), ("b", "Bo"), ("c", "Cy"), ("d", "Di")] {
+        journal.entity(id, json!({"name": name, "type": "Person"}));
+    }
+    journal.day("home", "20260101", &[("Person", "Di", "Came by")]);
+    journal.day("home", "20260102", &[("Person", "Bo", "Came by")]);
+    let clock = Cell::new(0);
+    let asked = RefCell::new(Vec::new());
+    let run_on = |day: &str| {
+        tend(
+            journal.root(),
+            day,
+            &Run {
+                now_ms: &|| clock.get(),
+                stop: &|| false,
+                admits: &|_| true,
+                ask: &|request| {
+                    let ContentPart::Text { text } = &request.contents[0] else {
+                        panic!("a label is asked for in text");
+                    };
+                    let entry = text.split_once("### ").unwrap().1;
+                    asked
+                        .borrow_mut()
+                        .push(entry.lines().next().unwrap().to_owned());
+                    clock.set(clock.get() + RUN_LIMIT_MS / 2);
+                    answer("friend")
+                },
+            },
+        )
+        .calls
+    };
+    assert_eq!(run_on("20260102"), 2);
+    assert_eq!(run_on("20260103"), 2);
+    assert_eq!(run_on("20260104"), 0);
+    // What came up that day, then what was noted most recently, then the rest.
+    assert_eq!(asked.into_inner(), ["Bo", "Di", "Ada", "Cy"]);
+}
+
+#[test]
+fn what_the_owner_changes_during_a_run_holds_at_once() {
+    let new_journal = || {
+        let journal = Journal::new();
+        for (id, name) in [("a", "Ada"), ("b", "Bo"), ("c", "Cy")] {
+            journal.entity(id, json!({"name": name, "type": "Person"}));
+        }
+        journal
+    };
+    let change = |journal: &Journal, id: &str, field: &str, value: Value| {
+        let mut identity = read_entity_identity(journal.root(), id)
+            .unwrap()
+            .unwrap()
+            .value()
+            .clone();
+        identity[field] = value;
+        save_entity_identity(journal.root(), id, &identity, None).unwrap();
+    };
+
+    // Hidden, or labeled by the owner, while an earlier entry was asked about.
+    let journal = new_journal();
+    let (outcome, _) = run(&journal, "20260101", |entry| {
+        assert!(entry.starts_with("### Ada"), "{entry}");
+        change(&journal, "b", "blocked", json!(true));
+        change(
+            &journal,
+            "c",
+            "label",
+            json!({"text": "aunt", "set_by": "owner", "at": 1}),
+        );
+        answer("friend")
+    });
+    assert_eq!((outcome.calls, outcome.written), (1, 1));
+
+    // Renamed while the model was answering: that answer isn't kept, and the
+    // entity still gets its first label the next time.
+    let journal = new_journal();
+    let (outcome, _) = run(&journal, "20260101", |entry| {
+        if entry.starts_with("### Ada") {
+            change(&journal, "a", "name", json!("Ada Lark"));
+        }
+        answer("friend")
+    });
+    assert_eq!((outcome.calls, outcome.written), (3, 2));
+    let (outcome, sent) = run(&journal, "20260102", |_| answer("singer"));
+    assert_eq!((outcome.calls, outcome.written), (1, 1));
+    assert!(sent[0].starts_with("### Ada Lark"));
+
+    // A facet muted during the run ends it.
+    let journal = new_journal();
+    let (outcome, _) = run(&journal, "20260101", |_| {
+        let mut home = solstone_core_facets::observe_facet_declaration(journal.root(), "home")
+            .unwrap()
+            .unwrap()
+            .value()
+            .clone();
+        home["muted"] = json!(true);
+        journal.write("facets/home/facet.json", &home.to_string());
+        answer("friend")
+    });
+    assert_eq!(outcome.calls, 1);
+}
+
+#[test]
 fn a_journal_in_another_language_asks_for_labels_in_it() {
     let entry = Entry {
         id: "pepper".to_owned(),

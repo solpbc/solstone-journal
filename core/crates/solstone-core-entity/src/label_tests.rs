@@ -169,6 +169,12 @@ fn the_owners_label_survives_a_merge_from_either_side() {
         (none.clone(), of("pet", "journal"), Some("pet")),
         (of("cat", "journal"), none.clone(), Some("cat")),
         (none.clone(), none.clone(), None),
+        // The owner's own entity takes no label.
+        (
+            json!({"type":"Person","is_principal":true}),
+            of("cat", "owner"),
+            None,
+        ),
     ] {
         let mut after = survivor.as_object().unwrap().clone();
         apply_merged_label(&mut after, &survivor, &source);
@@ -178,6 +184,10 @@ fn the_owners_label_survives_a_merge_from_either_side() {
             "{survivor} <- {source}"
         );
     }
+    let owner = json!({"type":"Person","is_principal":true});
+    let mut after = owner.as_object().unwrap().clone();
+    assert!(!apply_merged_label(&mut after, &owner, &of("cat", "owner")));
+    assert_eq!(after.get("label"), None, "nothing is left behind unseen");
 
     let root = tempfile::tempdir().unwrap();
     let root = root.path();
