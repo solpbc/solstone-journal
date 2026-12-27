@@ -1276,6 +1276,13 @@ fn a_person_cannot_lose_their_evidence_while_the_sheet_is_open_or_an_addition_wa
     );
     assert_eq!(save(stale).unwrap_err().0, 409);
     assert!(shared.sync_again().unwrap().get("people").is_none());
+    shared.edit(
+        ExperienceDirectPatch {
+            release_holds: vec!["activities".into()],
+            ..Default::default()
+        },
+        "2026-11-20T14:02:30Z",
+    );
     support(&shared.coffee);
     shared.detects_the_coffee("2026-11-20T14:03:00Z");
     assert!(shared.pending().is_object());
