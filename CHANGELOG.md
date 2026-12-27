@@ -64,6 +64,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you scroll in "share this experience" or "connect an agent", the page behind it now stays in place.
 - on linux, if you installed the journal in your home folder and the solstone app as a system package, checking automatic updates in the terminal now tells you to run `solstone update` to update both.
 - on the body view, calendar day labels listing Garmin alongside other sources now join them in your language. before, they used English "and" in every language.
 - in the terminal, `solstone update --help` now shows its usage line again, and the error for conflicting flags like `--check` and `--hold` no longer suggests `--rollback`.

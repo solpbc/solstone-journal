@@ -1650,10 +1650,14 @@ async function main() {
 
   await test('Escape with a question stacked above report-error closes only the question, not the report dialog', async () => {
     const p = makePage({ notices: true });
+    const held = () => p.doc.body.classList.contains('has-managed-dialog');
+    assert.ok(!held());
     const reportModal = await p.openReport();
     p.frame();
+    assert.ok(held());
     const pending = p.win.SolQuestion.ask({ message: 'confirm?', action: 'yes' });
     p.frame();
+    assert.ok(held());
     const question = p.doc.querySelector('.convey-question');
     assert.ok(question && question.hasAttribute('data-convey-active-dialog'), 'question is active top dialog');
 
@@ -1664,6 +1668,10 @@ async function main() {
     assert.strictEqual(await pending, null, 'question cancelled by Escape');
     assert.ok(p.doc.querySelector('.report-error-modal'), 'underlying report dialog stayed open');
     assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog regains active marker');
+    assert.ok(held(), 'the page is still held under the report');
+    p.key('Escape');
+    p.frame();
+    assert.ok(!held(), 'the last dialog released the page');
   });
 
   // ---- a glance (glance.js) and the way back to a task (return.js)

@@ -314,6 +314,12 @@ html[data-window-top] #window-top {
   z-index: auto;
 }
 
+/* A drag at the end of a dialog must not scroll the page behind it.
+   A glance already holds the root and leaves the body free for notice space. */
+html:not(.sol-glance-holds-page) > body.has-managed-dialog {
+  overflow-y: hidden;
+}
+
 body.has-managed-dialog .workspace {
   view-transition-name: none;
 }
