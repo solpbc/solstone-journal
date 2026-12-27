@@ -1517,11 +1517,11 @@ journal.cli.setup.clean.config.not.string = ဆက်တင်များ၏ jo
 
 journal.cli.setup.clean.confirm.keep.header = မဖယ်ရှားမည့် အရာများ:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- ဂျာနယ် ဖိုင်လမ်းညွှန်: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- သင့်ဂျာနယ်: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS မိုက်ခရိုဖုန်း သို့မဟုတ် မျက်နှာပြင်မှတ်တမ်း ခွင့်ပြုချက်များ
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos မိုက်ခရိုဖုန်း သို့မဟုတ် မျက်နှာပြင်မှတ်တမ်း ခွင့်ပြုချက်များ
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
@@ -2164,9 +2164,9 @@ journal.cli.think.plan.step.sense = { $presence ->
 }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ရှိပြီး) — အသံ embedding များ ရှိလျှင်
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (အသစ်) — အသံ embedding များ ရှိလျှင်
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — အသံ embedding များ ရှိလျှင်
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ရှိပြီး)၊ အသံ embedding များ ရှိလျှင်
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (အသစ်)၊ အသံ embedding များ ရှိလျှင်
+   *[plain] { $step }. { $name } ({ $kind }/{ $format })၊ အသံ embedding များ ရှိလျှင်
 }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -3793,24 +3793,24 @@ journal.cli.importer.telegram.reach = Telegram ချတ်များကို
 journal.cli.importer.telegram.reactions = တုံ့ပြန်မှုများ စာသားထဲတွင် ပါဝင်မည်မဟုတ်သည့် မက်ဆေ့ချ်များ: { $value }
 journal.cli.importer.telegram.unread = သင့်ဂျာနယ် ဖတ်၍မရသည့် ချတ် သို့မဟုတ် မက်ဆေ့ချ်များ: { $value }
 journal.cli.importer.telegram.unwritten = ဤဖိုင် သို့မဟုတ် ယခင်ထည့်သွင်းမှုတွင် သင့်ထံမှ မက်ဆေ့ချ် မပါဝင်သဖြင့် ချန်လှပ်ထားသည့် ချတ်များ: { $value }
-journal.cli.importer.tiktok.activity = ထည့်ရန် မှတ်ချက်များနှင့် လင့်ခ်များ ({ $value })
-journal.cli.importer.tiktok.chats = ချန်လှပ်ထားသည့် TikTok ချတ်များ ({ $value })
+journal.cli.importer.tiktok.activity = ထည့်ရန် မှတ်ချက်များနှင့် လင့်ခ်များ: { $value }
+journal.cli.importer.tiktok.chats = ချန်လှပ်ထားသည့် TikTok ချတ်များ: { $value }
 journal.cli.importer.tiktok.comment = သင့်မှတ်ချက်
-journal.cli.importer.tiktok.favorites = သင့်အကြိုက်ဆုံးများ၏ လင့်ခ်များ ထည့်သွင်းပါ ({ $value })
-journal.cli.importer.tiktok.fields = သင့်ဂျာနယ်က ချန်လှပ်ထားသည့် အကွက်များ ({ $value })
-journal.cli.importer.tiktok.files = ပုံများနှင့် ဗီဒီယိုများ အပါအဝင် ချန်လှပ်ထားသည့် အခြားဖိုင်များ ({ $value })
+journal.cli.importer.tiktok.favorites = သင့်အကြိုက်ဆုံးများ၏ လင့်ခ်များ ထည့်သွင်းပါ: { $value }
+journal.cli.importer.tiktok.fields = သင့်ဂျာနယ်က ချန်လှပ်ထားသည့် အကွက်များ: { $value }
+journal.cli.importer.tiktok.files = ပုံများနှင့် ဗီဒီယိုများ အပါအဝင် ချန်လှပ်ထားသည့် အခြားဖိုင်များ: { $value }
 journal.cli.importer.tiktok.json = TikTok မှ JSON ဖိုင် သို့မဟုတ် ၎င်းပါသည့် ZIP ကို ရွေးပါ။ စာသားဖိုင် ရှိပါက TikTok ထံ ဒေတာ ပြန်တောင်းပြီး JSON ရွေးပါ။
 journal.cli.importer.tiktok.liked = နှစ်သက်ခဲ့သည့် ဗီဒီယို
-journal.cli.importer.tiktok.likes = နှစ်သက်ခဲ့သည့် ဗီဒီယိုများ၏ လင့်ခ်များ ထည့်သွင်းပါ ({ $value })
-journal.cli.importer.tiktok.newchats = ထည့်ရန် မက်ဆေ့ချ်များ ရှိသည့် TikTok ချတ်များ ({ $value })
-journal.cli.importer.tiktok.outside = ယနေ့နောက်ပိုင်း ထည့်သွင်းချက်များ၊ ချန်လှပ်ထားသည် ({ $value })
+journal.cli.importer.tiktok.likes = နှစ်သက်ခဲ့သည့် ဗီဒီယိုများ၏ လင့်ခ်များ ထည့်သွင်းပါ: { $value }
+journal.cli.importer.tiktok.newchats = ထည့်ရန် မက်ဆေ့ချ်များ ရှိသည့် TikTok ချတ်များ: { $value }
+journal.cli.importer.tiktok.outside = ယနေ့နောက်ပိုင်း ထည့်သွင်းချက်များ၊ ချန်လှပ်ထားသည်: { $value }
 journal.cli.importer.tiktok.post = တင်ခဲ့သည့် ဗီဒီယို
 journal.cli.importer.tiktok.reach = TikTok ချတ်များကို မည်သည့်အချိန်အထိ နောက်ပြန် ထည့်သွင်းမည်
 journal.cli.importer.tiktok.saved = အကြိုက်ဆုံး
-journal.cli.importer.tiktok.sections = သင့်ဂျာနယ်က ချန်လှပ်ထားသည့် အပိုင်းများ ({ $value })
+journal.cli.importer.tiktok.sections = သင့်ဂျာနယ်က ချန်လှပ်ထားသည့် အပိုင်းများ: { $value }
 journal.cli.importer.tiktok.several = ဤ ZIP ထဲတွင် TikTok ထုတ်ယူဖိုင် တစ်ခုထက်ပို၍ ပါသည်။ တစ်ကြိမ်လျှင် JSON ဖိုင်တစ်ခုသာ ရွေးပါ။
-journal.cli.importer.tiktok.unreadable = သင့်ဂျာနယ် ဖတ်၍မရသည့် ထည့်သွင်းချက်များ ({ $value })
-journal.cli.importer.tiktok.watch = ကြည့်ရှုမှုမှတ်တမ်း ထည့်သွင်းပါ ({ $value })
+journal.cli.importer.tiktok.unreadable = သင့်ဂျာနယ် ဖတ်၍မရသည့် ထည့်သွင်းချက်များ: { $value }
+journal.cli.importer.tiktok.watch = ကြည့်ရှုမှုမှတ်တမ်း ထည့်သွင်းပါ: { $value }
 journal.cli.importer.tiktok.watched = ကြည့်ရှုခဲ့သည့် ဗီဒီယို
 journal.cli.importer.tiktok.zone = အချိန်အချို့တွင် စံတော်ချိန်ဇုန် မပါပါ။ သင့်ဂျာနယ်က ထိုအချိန်များကို UTC အဖြစ် သတ်မှတ်သဖြင့် ထည့်သွင်းချက်အချို့ အခြားနေ့သို့ ကျရောက်နိုင်သည်။
 journal.cli.importer.whatsapp.dates = ဤချတ်တွင် ရက်စွဲများကို မည်သို့ ရေးထားသနည်း။
@@ -3834,3 +3834,105 @@ journal.cli.setup.after.logout.stops = ဤကွန်ပျူတာမှ ထ�
 journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         *[other] ဤလုပ်ဆောင်မှုဖြင့် ပြန်မထုတ်နိုင်မည့် ရလဒ်ဖိုင် { $count } ခုကို သိမ်းထားသည်
     }
+
+journal.cli.backup.step.guide = အရန်သိမ်းခြင်း အလုပ်မလုပ်သည့်အခါ: { $guide_link }
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = ရှိပါက ရှင်းလင်းမည်
+
+journal.cli.setup.clean.confirm.detail.service.check = လည်ပတ်နေသည့် ဝန်ဆောင်မှု ရှိမရှိ စစ်ဆေးပြီး ရပ်မည်
+
+journal.cli.setup.clean.confirm.detail.service.linux = ဝန်ဆောင်မှုကို ရပ်ပြီး ပိတ်ထားမည်
+
+journal.cli.setup.clean.confirm.detail.service.macos = ဝန်ဆောင်မှုကို ဖြုတ်မည်
+
+journal.cli.setup.clean.confirm.detail.updates.off = အလိုအလျောက် အပ်ဒိတ်များကို ပိတ်မည်
+
+journal.cli.setup.clean.confirm.detail.windows.task = အလုပ်ကို ရပ်ပြီး ဖျက်မည်
+
+journal.cli.setup.clean.confirm.header.none = { $command } သည် ဤထည့်သွင်းထားမှုအတွက် ဖယ်ရှားရန် အရာ မတွေ့ပါ။ အောက်ပါ အရာအားလုံး မရှိတော့ပါ သို့မဟုတ် [{ $keep_marker }] ဟု မှတ်သားထားသည်။
+
+journal.cli.setup.clean.confirm.header.remove = { $command } သည် အောက်တွင် [{ $remove_marker }] ဟု မှတ်သားထားသည့် အရာများကို ဖယ်ရှားပြီး [{ $keep_marker }] ဟု မှတ်သားထားသည့် အရာများကို သိမ်းထားမည်။
+
+journal.cli.setup.clean.confirm.label.agent.skill = အေးဂျင့် skill
+
+journal.cli.setup.clean.confirm.label.config = ဖွဲ့စည်းပုံဆက်တင်
+
+journal.cli.setup.clean.confirm.label.launcher = ကွန်မန်း ဖွင့်ရာ
+
+journal.cli.setup.clean.confirm.label.launcher.older = ကွန်မန်း ဖွင့်ရာ အဟောင်း
+
+journal.cli.setup.clean.confirm.label.package.receipt = ပက်ကေ့ချ် ထည့်သွင်းမှု အထောက်အထား
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool } ကက်ရှ်
+
+journal.cli.setup.clean.confirm.label.service = နောက်ကွယ်ဝန်ဆောင်မှု
+
+journal.cli.setup.clean.confirm.label.setup.backups = စီစဉ်သတ်မှတ်မှု ဖွင့်ရာ အရန်မိတ္တူများ
+
+journal.cli.setup.clean.confirm.label.setup.state = ဂျာနယ် စီစဉ်သတ်မှတ်မှု အခြေအနေ
+
+journal.cli.setup.clean.confirm.label.skills.lock = skills သော့ဖိုင်
+
+journal.cli.setup.clean.confirm.label.skills.state = skills အခြေအနေ
+
+journal.cli.setup.clean.confirm.label.update.service = အလိုအလျောက် အပ်ဒိတ် ဝန်ဆောင်မှု
+
+journal.cli.setup.clean.confirm.label.update.timer = အလိုအလျောက် အပ်ဒိတ် အချိန်မှတ်စက်
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = ဂျာနယ်အက်ပ် အိုင်ကွန်
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = ဂျာနယ်အက်ပ် ဆက်တင်များ
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = ဂျာနယ်အက်ပ် ယာယီဆက်တင်များ
+
+journal.cli.setup.clean.confirm.label.windows.app.window = ဂျာနယ်အက်ပ် ဝင်းဒိုးဒေတာ
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = စနစ်ထဲဝင်ချိန် ပြန်စတင်သည့် စာရင်းသွင်းချက်
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = စနစ်ထဲဝင်ချိန် ပြန်စတင်သည့် စခရစ်
+
+journal.cli.setup.clean.confirm.label.windows.task = အချိန်သတ်မှတ်အလုပ်
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = နောက်ကွယ်အလုပ် သတ်မှတ်ချက်ဖိုင်
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = အပ်ဒိတ် အထောက်အထား
+
+journal.cli.setup.clean.confirm.marker.keep = သိမ်းထား
+
+journal.cli.setup.clean.confirm.marker.remove = ဖယ်ရှား
+
+journal.cli.setup.clean.confirm.note.none = သင့်ဂျာနယ်ကိုယ်တိုင်ကို မထိပါ။ အဆင့်တစ်ခုခု မအောင်မြင်ပါက ရှင်းလင်းမှုကို ရပ်ပြီး နောက်အဆင့်များကို ကျော်သွားမည်။ အဆင့်အားလုံး အောင်မြင်ပါက ဤထည့်သွင်းထားမှုကို ဖြုတ်ပြီးဟု မှတ်သားမည်။
+
+journal.cli.setup.clean.confirm.note.remove = သင့်ဂျာနယ်ကိုယ်တိုင်ကို မထိပါ။ အဆင့်တစ်ခုခု မအောင်မြင်ပါက ရှင်းလင်းမှုကို ရပ်ပြီး နောက်အဆင့်များကို ကျော်သွားမည်။
+
+journal.cli.setup.clean.confirm.reason.journal = သင့်ဂျာနယ်၏ အစိတ်အပိုင်း
+
+journal.cli.setup.clean.confirm.reason.launcher.other = ဤထည့်သွင်းထားမှု၏ ဖွင့်ရာ မဟုတ်ပါ
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = ကွန်မန်း ဖွင့်ရာနှင့်အတူ ကျော်ထားသည်
+
+journal.cli.setup.clean.confirm.reason.mismatch = ထည့်သွင်းထားမှု စစ်ဆေးချက် မကိုက်ညီပါ
+
+journal.cli.setup.clean.confirm.reason.not.file = ဤနေရာတွင် ဖိုင်ဖြစ်ရန် မျှော်လင့်ထားသည်
+
+journal.cli.setup.clean.confirm.reason.not.folder = သာမန် ဖိုင်တွဲ မဟုတ်ပါ
+
+journal.cli.setup.clean.confirm.reason.other.install = အခြား ထည့်သွင်းထားမှုတစ်ခုက သုံးနေဆဲ ဖြစ်သည်
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = အခြား ထည့်သွင်းထားမှုများကို စစ်ဆေးမရပါ
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = နောက်ကွယ်ဝန်ဆောင်မှုနှင့်အတူ ကျော်ထားသည်
+
+journal.cli.setup.clean.confirm.reason.skill.modified = ဤထည့်သွင်းထားမှု၏ skill နှင့် ကွာခြားသည်
+
+journal.cli.setup.clean.confirm.reason.skill.other = ဤထည့်သွင်းထားမှု၏ skill မဟုတ်ပါ
+
+journal.cli.setup.clean.confirm.reason.unverified = ဤအရာကို အတည်မပြုနိုင်ပါ၊ အဆင့် မအောင်မြင်နိုင်ပါ
+
+journal.cli.setup.clean.confirm.reason.worktree = git worktree အတွင်း ကျော်ထားသည်
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.target.windows.task = windows နောက်ကွယ်အလုပ်

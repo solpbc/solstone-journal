@@ -90,7 +90,7 @@ journal.window.tiles.add.error.heading = no se pudo agregar este mosaico.
 
 journal.window.tiles.add.file.button = elegir archivo .tile
 
-journal.window.tiles.add.file.drop = o suelta aquí un archivo .tile (hasta 4 MB de contenido y 6 MB de subida).
+journal.window.tiles.add.file.drop = o suelta aquí un archivo .tile.
 
 
 journal.window.tiles.add.file.missing = elige primero un archivo .tile.
@@ -264,3 +264,11 @@ journal.window.tiles.offers.unavailable = no se pudieron cargar los mosaicos par
 journal.window.tiles.lede.browser = los mosaicos se abren en la app de solstone. aquí puedes agregarlos, anclarlos y quitarlos.
 
 journal.window.view.tiles.keywords = mosaicos, mosaicos web, vistas, apps, dasl
+
+journal.window.tiles.add.file.limits = hasta 4 MB de contenido y 6 MB de subida.
+
+journal.window.tiles.suggested.action.add.named = agregar { $name }
+
+journal.window.tiles.suggested.action.add.pin.named = agregar y anclar { $name }
+
+journal.window.tiles.suggested.action.dismiss.named = descartar { $name }

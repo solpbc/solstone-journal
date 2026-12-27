@@ -3178,7 +3178,7 @@ journal.cli.top.error.width.unavailable = largeur du terminal indisponible
 
 journal.cli.top.footer.empty = q: Quitter
 
-journal.cli.top.footer.multi = ↑/↓: Naviguer  r: Redémarrer  q: Quitter
+journal.cli.top.footer.multi = ↑/↓: Naviguer  q: Quitter
 
 
 journal.cli.top.header.last.log = Dernier log
@@ -3269,9 +3269,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = élagage de la sauvegarde�
 
 journal.cli.maintenance.backup.taken.over = sauvegarde : une autre copie de ton journal a pris en charge la sauvegarde chiffrée, elle est donc désactivée ici. demande de l’aide avant de reconfigurer la sauvegarde : { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = libération d’espace interrompue : les paramètres de sauvegarde de ton journal ne sont plus valides.
+journal.cli.offload.stopped.binding.invalid = libération d’espace interrompue : le lien de ton journal vers la sauvegarde chiffrée a été refusé.
 
-journal.cli.offload.stopped.binding.superseded = libération d’espace interrompue : des paramètres de sauvegarde plus récents ont remplacé ceux-ci.
+journal.cli.offload.stopped.binding.superseded = libération d’espace interrompue : une autre copie de ton journal a repris la sauvegarde chiffrée.
 
 journal.cli.offload.stopped.broker.error = libération d’espace interrompue : le service de sauvegarde exploité par { $company } n’a pas pu traiter la demande.
 
@@ -3295,3 +3295,5 @@ journal.cli.segment.move.held.unknown = une partie du registre de ce que contien
 journal.cli.segment.relocation.glow = ceci est une lueur, et une lueur ne peut pas être déplacée vers un nouvel emplacement, seulement là où elle était au départ. rien n’a été modifié.
 
 journal.cli.segment.relocation.successor = l’enregistrement suivant ne suit plus celui-ci ; il a donc été laissé tel quel
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = libération d’espace interrompue : la sauvegarde chiffrée n’est pas activée dans le portail des services.

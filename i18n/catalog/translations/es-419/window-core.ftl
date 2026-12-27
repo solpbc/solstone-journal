@@ -218,11 +218,11 @@ journal.window.chrome.report.default.subject = error del panel
 
 journal.window.chrome.report.error.code.label = código de error
 
-journal.window.chrome.report.privacy.note = nada sale de este diario hasta que envíes el formulario en el sitio de soporte.
+journal.window.chrome.report.privacy.note = describirás el problema en el sitio de soporte. nada sale de este diario hasta que envíes el formulario allí.
 
 journal.window.chrome.report.recent.label = líneas de error recientes
 
-journal.window.chrome.report.route.label = ruta
+journal.window.chrome.report.route.label = página
 
 journal.window.chrome.report.title = revisar este reporte
 
@@ -5125,7 +5125,7 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = la ap
 journal.window.year.days.scroll.earlier = desplazar a la izquierda para ver meses anteriores
 
 journal.setup.recovery.check = revisar estado de la restauración
-journal.setup.recovery.checking = revisando estado de la restauración...
+journal.setup.recovery.checking = revisando estado de la restauración…
 journal.setup.recovery.continue = continuar restauración
 journal.setup.recovery.credentials.incomplete = ingresa ambas credenciales de almacenamiento.
 journal.setup.recovery.credentials.update = actualizar credenciales de almacenamiento
@@ -5615,3 +5615,43 @@ journal.window.body.metric.menstrual.cycle.summary = resumen del ciclo menstrual
 journal.window.body.metric.menstrual.cycle.day = día del ciclo menstrual
 
 journal.window.body.metric.nutrition = nutrición
+
+journal.setup.welcome.speech.waits = convertir el habla en { $language } a texto todavía no está listo, así que todas tus grabaciones esperan ahí. se transcribirán automáticamente cuando esté listo para tu diario.
+
+journal.window.body.hide.copy.check = revisar
+
+journal.window.body.hide.copy.no.answer.hide.day = puede que los datos del cuerpo de { $day } ya estén ocultos.
+
+journal.window.body.hide.copy.no.answer.unhide.day = puede que los datos del cuerpo de { $day } ya estén visibles.
+
+journal.window.body.hide.data.not.hidden = los datos del cuerpo de { $day } no están ocultos.
+
+journal.window.health.speech.packs.explanation.not.offered.yet = las grabaciones se guardan y esperan. se transcriben automáticamente cuando la transcripción en { $language } esté lista para tu diario.
+
+journal.window.home.languages.waits.body = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con la configuración de idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o, en linux, al ejecutar "solstone journal open". convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario. se transcriben automáticamente cuando esté listo para tu diario.
+
+journal.window.home.originals.row.preview = ver este momento
+
+journal.window.more.dock.pins = la barra inferior muestra las dos vistas que anclaste primero.
+
+journal.window.more.unfinished.heading = sigue donde lo dejaste
+
+journal.window.more.unfinished.position = { $at } de { $of }
+
+journal.window.shared.change.page.over = eso no se envió y esta página ya no puede guardar cambios. copia todo lo que quieras conservar y vuelve a abrir la página.
+
+journal.window.shared.leave.action = salir
+
+journal.window.shared.leave.page.question = abrir esto recarga la página y se perderá lo que no terminaste. ¿abrirlo de todos modos?
+
+journal.window.shared.leave.question = si sales ahora, se perderá lo que no terminaste. ¿salir de todos modos?
+
+journal.window.shared.look.person.empty = tu diario no tiene detalles sobre { $person_name }, o ese nombre se fusionó o eliminó.
+
+journal.window.shared.return.label = volver a { $view }
+
+journal.window.shared.return.position = { $position } de { $total }
+
+journal.window.shared.typed.discard = descartar lo que escribiste
+
+journal.window.shared.typed.unsaved = escribiste esto aquí y no se guardó: { $text }

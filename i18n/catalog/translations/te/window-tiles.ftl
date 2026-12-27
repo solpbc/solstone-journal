@@ -86,7 +86,7 @@ journal.window.tiles.add.error.heading = ఈ టైల్‌ను చేర్�
 
 journal.window.tiles.add.file.button = .tile ఫైల్ ఎంచుకోండి
 
-journal.window.tiles.add.file.drop = లేదా ఇక్కడ .tile ఫైల్‌ను డ్రాప్ చేయండి (కంటెంట్ 4 MB వరకు, అప్‌లోడ్ 6 MB).
+journal.window.tiles.add.file.drop = లేదా ఇక్కడ .tile ఫైల్‌ను డ్రాప్ చేయండి.
 
 
 journal.window.tiles.add.file.missing = ముందు .tile ఫైల్ ఎంచుకోండి.
@@ -258,3 +258,11 @@ journal.window.tiles.offers.unavailable = ప్రయత్నించదగ�
 journal.window.tiles.lede.browser = టైల్‌లు solstone యాప్‌లో తెరుచుకుంటాయి. మీరు వాటిని ఇక్కడ చేర్చవచ్చు, పిన్ చేయవచ్చు, తీసివేయవచ్చు.
 
 journal.window.view.tiles.keywords = టైల్‌లు, వెబ్ టైల్‌లు, వ్యూలు, యాప్‌లు, dasl
+
+journal.window.tiles.add.file.limits = కంటెంట్ 4 MB వరకు, అప్‌లోడ్ 6 MB.
+
+journal.window.tiles.suggested.action.add.named = { $name } చేర్చండి
+
+journal.window.tiles.suggested.action.add.pin.named = { $name } చేర్చి పిన్ చేయండి
+
+journal.window.tiles.suggested.action.dismiss.named = { $name } వదిలివేయండి

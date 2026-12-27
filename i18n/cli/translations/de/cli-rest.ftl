@@ -3042,7 +3042,7 @@ journal.cli.top.error.width.unavailable = Terminalbreite nicht verfügbar
 
 journal.cli.top.footer.empty = q: Beenden
 
-journal.cli.top.footer.multi = ↑/↓: Navigieren  r: Neu starten  q: Beenden
+journal.cli.top.footer.multi = ↑/↓: Navigieren  q: Beenden
 
 
 journal.cli.top.header.last.log = Letztes Protokoll
@@ -3131,9 +3131,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = Ausdünnen der Sicherung: 
 
 journal.cli.maintenance.backup.taken.over = Sicherung: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen, daher ist sie hier aus. hol dir Hilfe, bevor du die Sicherung erneut einrichtest: { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = Auslagerung gestoppt: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+journal.cli.offload.stopped.binding.invalid = Auslagerung gestoppt: die Verbindung deines Journals zur verschlüsselten Sicherung wurde abgelehnt.
 
-journal.cli.offload.stopped.binding.superseded = Auslagerung gestoppt: neuere Sicherungseinstellungen haben diese ersetzt.
+journal.cli.offload.stopped.binding.superseded = Auslagerung gestoppt: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
 journal.cli.offload.stopped.broker.error = Auslagerung gestoppt: der von { $company } betriebene Sicherungsdienst konnte die Anfrage nicht abschließen.
 
@@ -3157,3 +3157,5 @@ journal.cli.segment.move.held.unknown = ein Teil des Datensatzes darüber, was f
 journal.cli.segment.relocation.glow = das ist ein Glow, und ein Glow lässt sich nicht an eine neue Stelle verschieben, nur dahin zurück, wo er zuerst war. nichts wurde geändert.
 
 journal.cli.segment.relocation.successor = die nächste Aufnahme folgt nicht mehr auf diese, deshalb blieb die nächste unverändert
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = Auslagerung gestoppt: die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet.

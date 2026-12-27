@@ -869,9 +869,9 @@ journal.cli.think.plan.step.sense =
     }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-        [existing] { $step }. { $name } ({ $kind }/{ $format }) (ya existe) — si hay vectores de audio
-        [new] { $step }. { $name } ({ $kind }/{ $format }) (nuevo) — si hay vectores de audio
-       *[plain] { $step }. { $name } ({ $kind }/{ $format }) — si hay vectores de audio
+        [existing] { $step }. { $name } ({ $kind }/{ $format }) (ya existe), si hay vectores de audio
+        [new] { $step }. { $name } ({ $kind }/{ $format }) (nuevo), si hay vectores de audio
+       *[plain] { $step }. { $name } ({ $kind }/{ $format }), si hay vectores de audio
     }
 
 journal.cli.think.plan.table.facet =
@@ -2711,13 +2711,13 @@ journal.cli.setup.clean.confirm.marker.absent = ausente
 
 journal.cli.setup.clean.confirm.keep.header = no se quitará:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- directorio del diario: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- tu diario: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- permisos de micrófono o de grabación de pantalla de macOS
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- permisos de micrófono o de grabación de pantalla de macos
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- una instalación residual de journal con pip, uv o pipx
 
@@ -3982,7 +3982,7 @@ journal.cli.backup.rotation.keys.unchanged = no se reemplazó tu clave de recupe
 
 journal.cli.backup.teardown.already.off = la copia de seguridad ya está desactivada, así que no hay nada que desactivar.
 
-journal.cli.client.erase.backups.unavailable.here = Error: tu diario no puede quitar cosas de tus copias de seguridad. Pasa { $skip_backups } para borrar solo de tu diario.
+journal.cli.client.erase.backups.unavailable.here = error: tu diario no puede quitar cosas de tus copias de seguridad. pasa { $skip_backups } para borrar solo de tu diario.
 
 journal.cli.importer.instagram.archived = publicación archivada de Instagram
 journal.cli.importer.instagram.chats = chats de Instagram que quedaron fuera: { $value }
@@ -4022,24 +4022,24 @@ journal.cli.importer.telegram.reach = desde cuándo traer los chats de Telegram
 journal.cli.importer.telegram.reactions = mensajes cuyas reacciones no aparecerán en el texto: { $value }
 journal.cli.importer.telegram.unread = chats o mensajes que tu diario no pudo leer: { $value }
 journal.cli.importer.telegram.unwritten = chats que quedaron fuera porque no hay ningún mensaje tuyo en este archivo ni en una importación anterior: { $value }
-journal.cli.importer.tiktok.activity = comentarios y enlaces para agregar ({ $value })
-journal.cli.importer.tiktok.chats = chats de TikTok que quedaron fuera ({ $value })
+journal.cli.importer.tiktok.activity = comentarios y enlaces para agregar: { $value }
+journal.cli.importer.tiktok.chats = chats de TikTok que quedaron fuera: { $value }
 journal.cli.importer.tiktok.comment = tu comentario
-journal.cli.importer.tiktok.favorites = traer enlaces a tus favoritos ({ $value })
-journal.cli.importer.tiktok.fields = campos que tu diario dejó fuera ({ $value })
-journal.cli.importer.tiktok.files = otros archivos (y cualquier foto o video) que quedaron fuera ({ $value })
+journal.cli.importer.tiktok.favorites = traer enlaces a tus favoritos: { $value }
+journal.cli.importer.tiktok.fields = campos que tu diario dejó fuera: { $value }
+journal.cli.importer.tiktok.files = otros archivos (y cualquier foto o video) que quedaron fuera: { $value }
 journal.cli.importer.tiktok.json = elige el archivo JSON de TikTok o el ZIP que lo contiene. si tienes archivos de texto, vuelve a pedir tus datos a TikTok y elige JSON.
 journal.cli.importer.tiktok.liked = video que te gustó
-journal.cli.importer.tiktok.likes = traer enlaces a videos que te gustaron ({ $value })
-journal.cli.importer.tiktok.newchats = chats de TikTok con mensajes para agregar ({ $value })
-journal.cli.importer.tiktok.outside = entradas posteriores a hoy que quedaron fuera ({ $value })
+journal.cli.importer.tiktok.likes = traer enlaces a videos que te gustaron: { $value }
+journal.cli.importer.tiktok.newchats = chats de TikTok con mensajes para agregar: { $value }
+journal.cli.importer.tiktok.outside = entradas posteriores a hoy que quedaron fuera: { $value }
 journal.cli.importer.tiktok.post = video que publicaste
 journal.cli.importer.tiktok.reach = desde cuándo traer los chats de TikTok
 journal.cli.importer.tiktok.saved = favorito
-journal.cli.importer.tiktok.sections = secciones que tu diario dejó fuera ({ $value })
+journal.cli.importer.tiktok.sections = secciones que tu diario dejó fuera: { $value }
 journal.cli.importer.tiktok.several = este ZIP contiene más de una exportación de TikTok. elige un archivo JSON a la vez.
-journal.cli.importer.tiktok.unreadable = entradas que tu diario no pudo leer ({ $value })
-journal.cli.importer.tiktok.watch = traer tu historial de visualización ({ $value })
+journal.cli.importer.tiktok.unreadable = entradas que tu diario no pudo leer: { $value }
+journal.cli.importer.tiktok.watch = traer tu historial de visualización: { $value }
 journal.cli.importer.tiktok.watched = video que viste
 journal.cli.importer.tiktok.zone = algunas horas no tienen zona horaria. tu diario las trata como UTC, así que algunas entradas pueden caer en otro día.
 journal.cli.importer.whatsapp.dates = ¿cómo se escriben las fechas en este chat?
@@ -4065,3 +4065,105 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         [many] se conservaron { $count } de archivos de salida que esta ejecución no volvería a generar
         *[other] se conservaron { $count } archivos de salida que esta ejecución no volvería a generar
     }
+
+journal.cli.backup.step.guide = cuando la copia de seguridad no funciona: { $guide_link }
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = se borra si existe
+
+journal.cli.setup.clean.confirm.detail.service.check = revisa si hay un servicio en ejecución y lo detiene
+
+journal.cli.setup.clean.confirm.detail.service.linux = detiene y desactiva el servicio
+
+journal.cli.setup.clean.confirm.detail.service.macos = descarga el servicio
+
+journal.cli.setup.clean.confirm.detail.updates.off = desactiva las actualizaciones automáticas
+
+journal.cli.setup.clean.confirm.detail.windows.task = detiene y elimina la tarea
+
+journal.cli.setup.clean.confirm.header.none = { $command } no encontró elementos para quitar en esta instalación; todo lo de abajo ya falta o está marcado [{ $keep_marker }].
+
+journal.cli.setup.clean.confirm.header.remove = { $command } planea quitar los elementos marcados [{ $remove_marker }] abajo y conservar los marcados [{ $keep_marker }].
+
+journal.cli.setup.clean.confirm.label.agent.skill = skill de agente
+
+journal.cli.setup.clean.confirm.label.config = configuración
+
+journal.cli.setup.clean.confirm.label.launcher = lanzador de comandos
+
+journal.cli.setup.clean.confirm.label.launcher.older = lanzador de comandos anterior
+
+journal.cli.setup.clean.confirm.label.package.receipt = recibo de instalación del paquete
+
+journal.cli.setup.clean.confirm.label.rclone.cache = caché de { $tool }
+
+journal.cli.setup.clean.confirm.label.service = servicio en segundo plano
+
+journal.cli.setup.clean.confirm.label.setup.backups = copias de seguridad de lanzadores de configuración inicial
+
+journal.cli.setup.clean.confirm.label.setup.state = estado de configuración inicial del diario
+
+journal.cli.setup.clean.confirm.label.skills.lock = bloqueo de skills
+
+journal.cli.setup.clean.confirm.label.skills.state = estado de skills
+
+journal.cli.setup.clean.confirm.label.update.service = servicio de actualizaciones automáticas
+
+journal.cli.setup.clean.confirm.label.update.timer = temporizador de actualizaciones automáticas
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = ícono de la app del diario
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = configuración de la app del diario
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = configuración temporal de la app del diario
+
+journal.cli.setup.clean.confirm.label.windows.app.window = datos de la ventana de la app del diario
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = entrada de reanudación al iniciar sesión
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = script de reanudación al iniciar sesión
+
+journal.cli.setup.clean.confirm.label.windows.task = tarea programada
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = definición de tarea en segundo plano
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = recibo de actualización
+
+journal.cli.setup.clean.confirm.marker.keep = conservar
+
+journal.cli.setup.clean.confirm.marker.remove = quitar
+
+journal.cli.setup.clean.confirm.note.none = tu diario en sí queda intacto. si algún paso falla, la limpieza se detiene y se omiten los pasos siguientes; si todos los pasos salen bien, esta instalación se marca como desinstalada.
+
+journal.cli.setup.clean.confirm.note.remove = tu diario en sí queda intacto. si algún paso falla, la limpieza se detiene y se omiten los pasos siguientes.
+
+journal.cli.setup.clean.confirm.reason.journal = parte de tu diario
+
+journal.cli.setup.clean.confirm.reason.launcher.other = no es el lanzador de esta instalación
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = se omitió junto con el lanzador de comandos
+
+journal.cli.setup.clean.confirm.reason.mismatch = la verificación de la instalación no coincidió
+
+journal.cli.setup.clean.confirm.reason.not.file = se esperaba un archivo aquí
+
+journal.cli.setup.clean.confirm.reason.not.folder = no es una carpeta normal
+
+journal.cli.setup.clean.confirm.reason.other.install = otra instalación todavía lo usa
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = no se pudieron revisar otras instalaciones
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = se omitió junto con el servicio en segundo plano
+
+journal.cli.setup.clean.confirm.reason.skill.modified = difiere del skill de esta instalación
+
+journal.cli.setup.clean.confirm.reason.skill.other = no es el skill de esta instalación
+
+journal.cli.setup.clean.confirm.reason.unverified = no se pudo verificar este elemento; el paso puede fallar
+
+journal.cli.setup.clean.confirm.reason.worktree = se omitió en un worktree de git
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.target.windows.task = tarea en segundo plano de windows

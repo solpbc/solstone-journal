@@ -2952,7 +2952,7 @@ journal.cli.top.error.width.unavailable = 终端宽度不可用
 
 journal.cli.top.footer.empty = q: 退出
 
-journal.cli.top.footer.multi = ↑/↓: 导航  r: 重启  q: 退出
+journal.cli.top.footer.multi = ↑/↓: 导航  q: 退出
 
 
 journal.cli.top.header.last.log = 最近日志
@@ -3039,9 +3039,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = 备份清理：已跳过 {
 
 journal.cli.maintenance.backup.taken.over = 备份：你的 journal 的另一个副本接管了加密备份，因此这里已关闭。重新设置备份前先获取帮助：{ $support_link }
 
-journal.cli.offload.stopped.binding.invalid = 移出本机已停止：你的 journal 的备份设置已不再有效。
+journal.cli.offload.stopped.binding.invalid = 移出本机已停止：你的 journal 与加密备份的连接被拒绝。
 
-journal.cli.offload.stopped.binding.superseded = 移出本机已停止：较新的备份设置已替换这些设置。
+journal.cli.offload.stopped.binding.superseded = 移出本机已停止：你的 journal 的另一份副本已接管加密备份。
 
 journal.cli.offload.stopped.broker.error = 移出本机已停止：{ $company } 运营的备份服务无法完成请求。
 
@@ -3065,3 +3065,5 @@ journal.cli.segment.move.held.unknown = { $day } 的备份内容记录有一部�
 journal.cli.segment.relocation.glow = 这是一个 glow，glow 不能移动到新位置，只能移回原来的位置。未做更改。
 
 journal.cli.segment.relocation.successor = 下一份录下的文件不再紧随这一份之后，因此未改动下一份文件
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = 移出本机已停止：服务门户中尚未开启加密备份。

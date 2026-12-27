@@ -1840,7 +1840,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = tujuan tidak 
 
 journal.window.backup.copy.destination.edit.saved.credentials = tersimpan. kredensial baru membuka cadangan Anda.
 
-journal.window.backup.copy.destination.edit.saved.existing = tersimpan. sudah ada cadangan di sana yang dapat dibuka jurnal Anda, jadi jurnal menggunakannya.
+journal.window.backup.copy.destination.edit.saved.existing = tersimpan. jurnal Anda dapat membuka penyimpanan cadangan yang sudah ada di sana, jadi jurnal akan menggunakannya. menyimpan tidak memeriksa apakah ada salinan lengkap di dalamnya, jadi pertahankan salinan lain yang Anda miliki.
 
 journal.window.backup.copy.destination.edit.saved.new = tersimpan. belum ada cadangan di sana, jadi jurnal Anda menyiapkan yang baru.
 
@@ -2608,7 +2608,7 @@ journal.window.backup.response.tool.package.mismatch = instalasi jurnal Anda tid
 
 journal.window.backup.response.tool.restart.update = mulai ulang jurnal Anda untuk menyelesaikan pembaruan.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = pengenalan teks layar tidak tersedia pada target ini.
+journal.window.backup.response.tool.screen.ocr.unavailable = pembacaan teks layar tidak tersedia di komputer ini.
 
 journal.window.backup.response.tool.unsafe.path = sebagian instalasi jurnal Anda tidak sebagaimana mestinya; instal ulang jurnal Anda.
 
@@ -2945,7 +2945,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = alat pencadangan berhenti karena alasan yang tidak disebutkan.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = berhenti karena kesalahan.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = alat pencadangan berhenti karena kesalahan.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = pemeriksaan acak cadangan terakhir yang tercatat gagal.
 
@@ -3598,3 +3598,15 @@ journal.window.talent.story.speech.numbered = Orang { $speaker }, yang belum dii
 journal.window.talent.story.speech.owner = Anda berkata: "{ $quote }"
 
 journal.window.talent.story.speech.unknown = Pembicara tidak dikenal berkata: "{ $quote }"
+
+journal.window.agents.activity.filters.waiting = pilihan ini belum diterapkan.
+
+journal.window.agents.agent.gone = agen itu sudah tidak terhubung lagi.
+
+journal.window.backup.offload.counting.again = dihitung { $counted_at }. sedang menghitung ulang sekarang.
+
+journal.window.backup.status.last.attempt.completed.running = pencadangan terakhir Anda selesai { $completed_at }. satu pencadangan sedang berjalan sekarang.
+
+journal.window.backup.status.link.failing.guide = saat pencadangan tidak berfungsi
+
+journal.window.backup.status.schedule.running = satu pencadangan sedang berjalan sekarang.

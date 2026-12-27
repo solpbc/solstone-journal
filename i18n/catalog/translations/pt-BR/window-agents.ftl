@@ -1870,7 +1870,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = não foi poss
 
 journal.window.backup.copy.destination.edit.saved.credentials = salvo. as novas credenciais abrem seu backup.
 
-journal.window.backup.copy.destination.edit.saved.existing = salvo. já existe lá um backup que seu diário consegue abrir, então ele usa esse.
+journal.window.backup.copy.destination.edit.saved.existing = salvo. seu diário consegue abrir o armazenamento de backup que já está lá, então ele vai usar esse. salvar não verifica se há uma cópia completa lá, então mantenha qualquer outra cópia que você tenha.
 
 journal.window.backup.copy.destination.edit.saved.new = salvo. ainda não havia backup lá, então seu diário configurou um novo.
 
@@ -2544,7 +2544,7 @@ journal.window.backup.response.tool.package.mismatch = a instalação do seu di�
 
 journal.window.backup.response.tool.restart.update = reinicie seu diário para concluir a atualização.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = o OCR de tela está indisponível neste alvo.
+journal.window.backup.response.tool.screen.ocr.unavailable = a leitura do texto da tela não está disponível neste computador.
 
 journal.window.backup.response.tool.unsafe.path = parte da instalação do seu diário não está como deveria; reinstale seu diário.
 
@@ -2805,7 +2805,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = a ferramenta de backup parou por um motivo que não informou.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = parou com um erro.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = a ferramenta de backup parou com um erro.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = a última verificação por amostra do backup registrada falhou.
 
@@ -3726,3 +3726,17 @@ journal.window.backup.restored.untold.unknown = quando seu diário foi restaurad
 journal.window.items.reader.photo.text = texto na foto
 
 journal.window.items.reader.small.copy = cópia reduzida
+
+journal.window.agents.activity.filters.waiting = estas escolhas ainda não foram aplicadas.
+
+journal.window.agents.agent.gone = esse agente não está mais conectado.
+
+journal.window.backup.offload.counting.again = última contagem: { $counted_at }. contando de novo agora.
+
+journal.window.backup.status.last.attempt.completed.running = seu último backup terminou: { $completed_at }. um está em andamento agora.
+
+journal.window.backup.status.link.failing.guide = quando o backup não está funcionando
+
+journal.window.backup.status.schedule.running = um backup está em execução agora.
+
+journal.window.items.show.newer = mostrar mais recentes ({ $remaining } restantes)

@@ -1036,11 +1036,11 @@ journal.window.chrome.report.default.subject = ဒက်ရှ်ဘုတ်အ
 
 journal.window.chrome.report.error.code.label = အမှားကုဒ်
 
-journal.window.chrome.report.privacy.note = ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ရှိ ဖောင်ကို မပို့မချင်း ဤဂျာနယ်ထဲမှ မည်သည့်အရာမျှ အပြင်သို့ မပို့ပါ။
+journal.window.chrome.report.privacy.note = ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်တွင် ပြဿနာကို ဖော်ပြရမည်။ ထိုနေရာရှိ ဖောင်ကို မပို့မချင်း ဤဂျာနယ်မှ မည်သည့်အရာမျှ အပြင်သို့ မထွက်ပါ။
 
 journal.window.chrome.report.recent.label = လတ်တလော အမှားမှတ်တမ်းများ
 
-journal.window.chrome.report.route.label = လမ်းကြောင်း
+journal.window.chrome.report.route.label = စာမျက်နှာ
 
 journal.window.chrome.report.title = ဤအစီရင်ခံစာကို ပြန်စစ်ပါ
 
@@ -5037,3 +5037,43 @@ journal.window.body.metric.menstrual.cycle.summary = ရာသီစက်ဝန
 journal.window.body.metric.menstrual.cycle.day = ရာသီစက်ဝန်းနေ့
 
 journal.window.body.metric.nutrition = အာဟာရ
+
+journal.setup.welcome.speech.waits = { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် အသံနှင့် မျက်နှာပြင် ဖိုင်အားလုံး ထိုနေရာတွင် စောင့်နေသည်။ သင့်ဂျာနယ်အတွက် အဆင်သင့် ဖြစ်သည်နှင့် အလိုအလျောက် စာသားပြောင်းပေးမည်။
+
+journal.window.body.hide.copy.check = စစ်ဆေး
+
+journal.window.body.hide.copy.no.answer.hide.day = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ဖျောက်ထားပြီးသား ဖြစ်နိုင်သည်။
+
+journal.window.body.hide.copy.no.answer.unhide.day = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို ပြန်ပြထားပြီးသား ဖြစ်နိုင်သည်။
+
+journal.window.body.hide.data.not.hidden = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို မဖျောက်ထားပါ။
+
+journal.window.health.speech.packs.explanation.not.offered.yet = အသံနှင့် မျက်နှာပြင် ဖိုင်များကို သိမ်းထားပြီး စောင့်ဆိုင်းပေးထားသည်။ သင့်ဂျာနယ်အတွက် { $language } စာသားပြောင်းခြင်း အဆင်သင့် ဖြစ်သည်နှင့် ၎င်းတို့ကို အလိုအလျောက် စာသားပြောင်းပေးမည်။
+
+journal.window.home.languages.waits.body = { $language } ဘာသာစကားကို အလေးထားပြီး အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ဤနေရာရှိ ခလုတ်များနှင့် မီနူးများသည် ဂျာနယ်၏ ဘာသာစကား ဆက်တင်အတိုင်း မပြောင်းပါ။ ဤမြင်ကွင်းကို ဂျာနယ်အက်ပ်မှ သို့မဟုတ် linux တွင် "solstone journal open" ဖြင့် ဖွင့်သည့်အခါ ကွန်ပျူတာ၏ ဘာသာစကားအတိုင်း လိုက်ပြောင်းသည်။ { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် အသံနှင့် မျက်နှာပြင် ဖိုင်အသစ်များ သင့်ဂျာနယ်ထဲတွင် စောင့်နေသည်။ သင့်ဂျာနယ်အတွက် အဆင်သင့် ဖြစ်သည်နှင့် ၎င်းတို့ကို အလိုအလျောက် စာသားပြောင်းပေးမည်။
+
+journal.window.home.originals.row.preview = ဤအခိုက်အတန့်ကို ကြည့်
+
+journal.window.more.dock.pins = အောက်ဘားတွင် ပထမဆုံး တွယ်ထားသည့် နှစ်ခုကို ပြသည်။
+
+journal.window.more.unfinished.heading = ရပ်ခဲ့သည့်နေရာမှ ပြန်ဆက်
+
+journal.window.more.unfinished.position = { $of } အနက် { $at }
+
+journal.window.shared.change.page.over = ထိုလုပ်ဆောင်ချက် မအောင်မြင်ခဲ့ဘဲ ဤစာမျက်နှာသည် သိမ်းနိုင်ခြင်း မရှိတော့ပါ။ သိမ်းထားလိုသည်များကို ကူးယူပြီးမှ စာမျက်နှာကို ပြန်ဖွင့်ပါ။
+
+journal.window.shared.leave.action = ထွက်
+
+journal.window.shared.leave.page.question = ဤအရာကို ဖွင့်လျှင် စာမျက်နှာ ပြန်တင်မည်ဖြစ်ပြီး မပြီးသေးသည့်အရာများ ပျောက်ဆုံးသွားမည်။ မည်သို့ပင်ဖြစ်စေ ဖွင့်မည်လား။
+
+journal.window.shared.leave.question = ယခု ထွက်သွားပါက မပြီးသေးသည့်အရာများ ပျောက်ဆုံးသွားမည်။ မည်သို့ပင်ဖြစ်စေ ထွက်မည်လား။
+
+journal.window.shared.look.person.empty = သင့်ဂျာနယ်တွင် { $person_name } အကြောင်း အသေးစိတ် မရှိပါ၊ သို့မဟုတ် ထိုအမည်ကို ပေါင်းစည်းပြီး သို့မဟုတ် ဖျက်ပြီး ဖြစ်သည်။
+
+journal.window.shared.return.label = { $view } သို့ ပြန်သွား
+
+journal.window.shared.return.position = { $total } အနက် { $position }
+
+journal.window.shared.typed.discard = ရိုက်ထည့်ထားသည်များကို မသိမ်းဘဲ ပယ်
+
+journal.window.shared.typed.unsaved = ဤနေရာတွင် ရိုက်ထည့်ခဲ့သည်များကို မသိမ်းရသေးပါ: { $text }

@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = 检测到 NVIDIA GPU，但无法读取其
 
 journal.cli.check.gpu.readiness.unknown = 无法确定 GPU 就绪情况：{ $error }
 
-journal.cli.check.gpu.render.permission = { $path } 下有 GPU 渲染节点，但当前用户无法打开。运行 "{ $repair }" 将当前用户加入 render 组，然后退出登录并重新登录，再运行一次 "{ $command }"
+journal.cli.check.gpu.render.permission = { $path } 下有 GPU 渲染节点，但你的账户无法打开。运行 `{ $repair }` 将自己加入 render 组，重启电脑，再运行一次 `{ $command }`
 
 journal.cli.check.gpu.unified = NVIDIA GPU，统一内存 { $gb } GB
 
@@ -3462,3 +3462,21 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = 你的 journal 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = 更改已保存，但你的 journal 无法确认是否已写入日志条目。
 
 journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }与 { $flag } { $kinds } 配合使用，补全尚无文字或描述的内容并保留其余部分
+
+journal.cli.doctor.durability.action.restored.v2 = 如需放回或移除恢复时无法匹配到录制文件的文件，获取帮助：{ $support_link }
+
+journal.cli.doctor.journal.disk.space.available = 你的 journal 所在位置有 { $free } 可用空间（{ $path }；低于 { $floor } 时警告）
+
+journal.cli.doctor.journal.disk.space.low = 你的 journal 所在位置仅剩 { $free } 可用空间（{ $path }；已用 { $used }%；低于 { $floor } 时警告）
+
+journal.cli.doctor.journal.disk.space.low.fix = 在存放你的 journal 的磁盘上腾出空间
+
+journal.cli.doctor.journal.disk.space.unknown = 无法检查你的 journal 所在位置的可用空间（{ $path }）
+
+journal.cli.doctor.journal.disk.space.unknown.error = 无法检查你的 journal 所在位置的可用空间（{ $path }）：{ $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = 确保 { $path } 可访问，并直接检查该磁盘上的可用空间
+
+journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } 的安装已被另一个不同目标的安装取代。原安装的结果未知，当前状态输出对应的是取代后的那次安装。
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = 由于当前状态没有目标，已无法继续跟进 { $provider } 的这次安装。该安装的结果未知。

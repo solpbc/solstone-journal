@@ -3706,18 +3706,18 @@ journal.window.settings.transcribe.language.name.th = Tailandês
 
 journal.window.settings.transcribe.language.name.zh.hans = Mandarim (chinês simplificado)
 
-journal.window.settings.transcribe.languages.body = a transcrição funciona em inglês e em outros 24 idiomas europeus. estamos trabalhando no suporte completo a mais idiomas, incluindo chinês, híndi, tailandês, télugo e birmanês. até lá, as transcrições de fala em outros idiomas não vão ser legíveis.
+journal.window.settings.transcribe.languages.body = a transcrição funciona em inglês e em outros 24 idiomas europeus. estamos trabalhando no suporte completo a mais idiomas, incluindo chinês, híndi, tailandês, télugo e birmanês. até lá, a fala em outros idiomas não vai ter uma transcrição legível.
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-        [one] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } está disponível como piloto local em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, as transcrições de fala em idiomas sem suporte não vão ser legíveis.
-        [many] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, as transcrições de fala em idiomas sem suporte não vão ser legíveis.
-       *[other] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, as transcrições de fala em idiomas sem suporte não vão ser legíveis.
+        [one] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } está disponível como piloto local em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
+        [many] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
+       *[other] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
     }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-        [one] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } está disponível como piloto local em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, as transcrições de fala em idiomas sem suporte não vão ser legíveis.
-        [many] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, as transcrições de fala em idiomas sem suporte não vão ser legíveis.
-       *[other] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, as transcrições de fala em idiomas sem suporte não vão ser legíveis.
+        [one] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } está disponível como piloto local em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
+        [many] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
+       *[other] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
     }
 
 journal.window.settings.transcribe.languages.detail.list = alemão, búlgaro, croata, dinamarquês, eslovaco, esloveno, espanhol, estoniano, finlandês, francês, grego, holandês, húngaro, inglês, italiano, letão, lituano, maltês, polonês, português, romeno, russo, sueco, tcheco e ucraniano.
@@ -4741,3 +4741,17 @@ journal.window.settings.trash.unread.count = { $quantity ->
         [many] { $count } de itens na lixeira não podem ser lidos, então seu diário não consegue recuperá-los nem vai apagá-los. procure ajuda com eles.
        *[other] { $count } itens na lixeira não podem ser lidos, então seu diário não consegue recuperá-los nem vai apagá-los. procure ajuda com eles.
     }
+
+journal.window.settings.journal.language.speech.waits = transformar fala em { $language } em texto ainda não está pronto, então as novas gravações ficam aguardando no seu diário, a menos que a transcrição esteja configurada para outro idioma falado.
+
+journal.window.settings.logs.response.beforemute = suas outras alterações foram salvas. elas podem estar faltando no registro de atividades. a configuração de pausa ficou igual.
+
+journal.window.settings.logs.response.earlier = uma alteração anterior aqui foi salva. ela talvez falte no registro de atividades.
+
+journal.window.settings.logs.response.mute = suas outras alterações foram salvas. não foi possível confirmar a configuração de pausa.
+
+journal.window.settings.logs.response.saved = sua alteração foi salva. ela pode estar faltando no registro de atividades.
+
+journal.window.settings.logs.response.unreadable = não foi possível ler estas ações.
+
+journal.window.settings.spoken.readiness.not.offered.yet = transformar fala em { $language } em texto ainda não está pronto, então as novas gravações ficam aguardando no seu diário, qualquer que seja o idioma falado nelas. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário. se você fala principalmente outro idioma, escolha-o acima para as novas gravações.

@@ -3607,3 +3607,29 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = foto dan penekanan tombol
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = segmen ini hanya menyimpan lokasi.
+
+journal.window.dashboard.lock.other = jurnal yang merespons mungkin bukan milik Anda. apa pun yang sedang terbuka disembunyikan, tidak hilang. coba lagi. jika ini masih muncul, buka hari ini untuk memulai dari awal di jurnal yang merespons.
+
+journal.window.dashboard.lock.unsure = tidak dapat memastikan apakah ini jurnal Anda
+
+journal.window.transcripts.analysis.state.waiting.language = menunggu transkripsi
+
+journal.window.transcripts.browse.dayerror.remedy = coba lagi. jika ini masih terjadi, minta bantuan.
+
+journal.window.transcripts.browse.entry.ambiguous = tautan ini mungkin mengarah ke entri yang tidak dapat dibaca, sehingga tidak dibuka.
+
+journal.window.transcripts.browse.entry.unreadable = entri yang dituju tautan ini tidak dapat dibaca.
+
+journal.window.transcripts.browse.partial = { $quantity ->
+   *[other] { $count } entri dari tanggal ini tidak dapat dibaca, sehingga tanggal ini tidak lengkap. periksa izin folder atau akses disk di komputer jurnal Anda, lalu coba lagi. jika ini masih terjadi, minta bantuan.
+}
+
+journal.window.transcripts.browse.partial.heading = tidak dapat membaca sebagian dari tanggal ini.
+
+journal.window.transcripts.browse.partial.region = peringatan tanggal tidak lengkap
+
+journal.window.transcripts.browse.partial.resolved = semua entri untuk tanggal ini sudah dimuat.
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = rekaman ini tetap berada di jurnal Anda. selama menunggu, rekaman ini tidak dikirim keluar untuk ditranskripsi. setelah transkripsi { $language } siap untuk jurnal Anda, rekaman ini akan ditranskripsi secara otomatis. jika bahasa lain yang digunakan dalam rekaman ini, pilih bahasa tersebut di bawah.
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = menunggu transkripsi { $language }

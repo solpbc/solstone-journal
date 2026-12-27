@@ -3489,7 +3489,7 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Zu r
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }Die Reparatur läuft möglicherweise noch im Journal. Starte keine weitere.{ $line_break }Zum Prüfen des Status:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.refused.run.again = Sobald das behoben ist, starte die Reparatur erneut.
+journal.cli.sol.speakers.repair.refused.run.again = sobald das behoben ist, starte die Reparatur erneut.
 
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Korrektur fehlerhafter Stimmzuordnungen wird gestartet...
 
@@ -3498,20 +3498,20 @@ journal.cli.sol.speakers.repair.status.clean = Keine Probleme festgestellt:{ $sp
 journal.cli.sol.speakers.repair.status.last.failure = Letzter Fehler: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] Unverändert gelassen: { $count } Segment, in dem deine Antworten dazu, wer gesprochen hat, zu einem früheren Transkript gehören
-   *[other] Unverändert gelassen: { $count } Segmente, in denen deine Antworten dazu, wer gesprochen hat, zu einem früheren Transkript gehören
+    [one] unverändert gelassen: { $count } Segment, in dem deine Antworten dazu, wer gesprochen hat, zu einem früheren Transkript gehören
+   *[other] unverändert gelassen: { $count } Segmente, in denen deine Antworten dazu, wer gesprochen hat, zu einem früheren Transkript gehören
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-    [one] Unverändert gelassen: { $count } Segment mit einer Datei oder einer früheren Festlegung, wen ein Name meint, die sich nicht verwenden lässt
-   *[other] Unverändert gelassen: { $count } Segmente mit einer Datei oder einer früheren Festlegung, wen ein Name meint, die sich nicht verwenden lässt
+    [one] unverändert gelassen: { $count } Segment mit einer Datei oder einer früheren Festlegung, wen ein Name meint, die sich nicht verwenden lässt
+   *[other] unverändert gelassen: { $count } Segmente mit einer Datei oder einer früheren Festlegung, wen ein Name meint, die sich nicht verwenden lässt
     }
 
-journal.cli.sol.speakers.repair.status.left.rerun = Eine erneute Reparatur ändert daran nichts. Die Protokolle deines Journals nennen jeden Fall und den Grund.
+journal.cli.sol.speakers.repair.status.left.rerun = eine erneute Reparatur ändert daran nichts. die Protokolle deines Journals nennen jeden Fall und den Grund.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-    [one] Unverändert gelassen: { $count } Datei mit Stimmabdrücken, die die Reparatur nicht bearbeiten kann
-   *[other] Unverändert gelassen: { $count } Dateien mit Stimmabdrücken, die die Reparatur nicht bearbeiten kann
+    [one] unverändert gelassen: { $count } Datei mit Stimmabdrücken, die die Reparatur nicht bearbeiten kann
+   *[other] unverändert gelassen: { $count } Dateien mit Stimmabdrücken, die die Reparatur nicht bearbeiten kann
     }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Reparierte Segmente: { $count }
@@ -3530,7 +3530,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entitäten mi
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Paare mit hoher Ähnlichkeit: { $count }
 
-journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Übersprungen, weil du sie getrennt lassen wolltest ({ $count }):
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }übersprungen, weil du sie getrennt lassen wolltest ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Das Zusammenführen von Namensvarianten lässt sich nicht rückgängig machen. Prüfe den Bericht ohne { $option_commit }, und führe den Befehl erneut mit { $option_commit } { $option_yes } aus, sobald die Person, der das Journal gehört, zugestimmt hat.
 
@@ -3978,3 +3978,5 @@ journal.cli.journal.archive.stopped.try.again = versuch es noch einmal, und fall
 journal.cli.sol.call.thinking.key.set = Schlüssel gesetzt
 
 journal.cli.journal.help.overview.v3 = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }häufig verwendete Befehle:{ $line_break }{ $common }{ $line_break }{ $line_break }lokale Befehle und Wartungsbefehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Dienst- und Pipeline-Befehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }diese Hilfe anzeigen{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }Version anzeigen{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }ausführliche Ausgabe aktivieren
+
+journal.cli.journal.facet.retire.trashed = '{ $name }' liegt im Papierkorb; stelle sie in den Einstellungen wieder her oder lösche sie zuerst endgültig, um ihren Namen stillzulegen

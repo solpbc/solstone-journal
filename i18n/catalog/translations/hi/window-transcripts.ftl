@@ -1875,7 +1875,7 @@ journal.window.notifications.locked = यह जर्नल लॉक है
 journal.window.notifications.mark.read = पढ़ी गई चिह्नित करें
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] यहाँ दिख रही अपठित सूचना को पढ़ी गई चिह्नित करें
+    [one] यहाँ दिख रही { $count } को पढ़ी गई चिह्नित करें
    *[other] यहाँ दिख रही { $count } को पढ़ी गई चिह्नित करें
 }
 
@@ -1903,7 +1903,7 @@ journal.window.notifications.open.storage = स्टोरेज सेटि�
 
 journal.window.notifications.open.thinking = विश्लेषण खोलें
 
-journal.window.notifications.page.lede = आपके जर्नल में सहेजी गई हैं। यहाँ किसी सूचना को पढ़ने पर उन ब्राउज़रों में उसका अलर्ट बंद हो जाता है जहाँ आपने अलर्ट चालू किए हैं।
+journal.window.notifications.page.lede = आपके जर्नल में सहेजी गई हैं। यहाँ किसी सूचना को पढ़ने पर आपके ब्राउज़रों में उसका अलर्ट बंद हो जाता है।
 
 journal.window.notifications.page.title = सूचनाएँ
 
@@ -5183,7 +5183,7 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] अपठित सूचना को पढ़ी गई चिह्नित करें
+    [one] { $count } को पढ़ी गई चिह्नित करें
    *[other] सभी { $count } को पढ़ी गई चिह्नित करें
 }
 
@@ -5516,3 +5516,44 @@ journal.window.speakers.named.line.count = { $count_quantity ->
 journal.window.transcripts.state.failed.final.audio.part = इस रिकॉर्डिंग के ऑडियो का एक हिस्सा टेक्स्ट में बदला नहीं जा सका। आपका जर्नल फिर कोशिश नहीं करेगा।
 
 journal.window.transcripts.state.failed.final.screen.part = इस रिकॉर्डिंग में स्क्रीन पर जो दिख रहा था, उसके कुछ हिस्से का विवरण नहीं बन सका। आपका जर्नल फिर कोशिश नहीं करेगा।
+
+journal.window.dashboard.lock.other = जवाब देने वाला जर्नल शायद आपका न हो। आपने जो भी खोला था वह छिपा है, खोया नहीं है। फिर कोशिश करें। अगर यह फिर भी दिखे, तो जवाब देने वाले जर्नल में नए सिरे से शुरू करने के लिए आज पर जाएँ।
+
+journal.window.dashboard.lock.unsure = यह पता नहीं चल पा रहा कि यह आपका जर्नल है या नहीं
+
+journal.window.search.status.changed = यह खोज "{ $query }" के लिए थी। आपने इसे तब से बदल दिया है, इसलिए फिर से खोजें।
+
+journal.window.search.status.changed.no.words = यह खोज चलने के बाद आपने इसे बदल दिया है, इसलिए फिर से खोजें।
+
+journal.window.speakers.copy.exit.off.list = इस आवाज़ को सूची से हटाएँ
+
+journal.window.speakers.copy.not.person.off.list.done = ठीक है, यह कोई व्यक्ति नहीं है। इसे सूची से हटा दिया गया है, और अगर यह बहुत ज़्यादा बार फिर सुनाई दे, तो वापस आ जाएगी।
+
+journal.window.speakers.copy.off.list.done = इसे सूची से हटा दिया गया है, और अगर यह बहुत ज़्यादा बार फिर सुनाई दे, तो वापस आ जाएगी।
+
+journal.window.speakers.day.up = वक्ताओं पर वापस जाएँ
+
+journal.window.speakers.known.fix.lines = किसने क्या कहा, यह सुधारें
+
+journal.window.transcripts.analysis.state.waiting.language = बोली को टेक्स्ट में बदलने की प्रतीक्षा
+
+journal.window.transcripts.browse.dayerror.remedy = फिर कोशिश करें। अगर यह समस्या बनी रहे, तो मदद लें।
+
+journal.window.transcripts.browse.entry.ambiguous = यह लिंक किसी ऐसी प्रविष्टि की ओर इशारा कर सकता है जो पढ़ी नहीं जा सकी, इसलिए इसे खोला नहीं गया।
+
+journal.window.transcripts.browse.entry.unreadable = यह लिंक जिस प्रविष्टि की ओर इशारा करता है, वह पढ़ी नहीं जा सकी।
+
+journal.window.transcripts.browse.partial = { $quantity ->
+    [one] इस दिन की { $count } प्रविष्टि पढ़ी नहीं जा सकी, इसलिए यह दिन पूरा नहीं है। अपने जर्नल के कंप्यूटर पर फ़ोल्डर की अनुमतियाँ या डिस्क पहुँच जाँचें, फिर कोशिश करें। अगर यह समस्या बनी रहे, तो मदद लें।
+   *[other] इस दिन की { $count } प्रविष्टियाँ पढ़ी नहीं जा सकीं, इसलिए यह दिन पूरा नहीं है। अपने जर्नल के कंप्यूटर पर फ़ोल्डर की अनुमतियाँ या डिस्क पहुँच जाँचें, फिर कोशिश करें। अगर यह समस्या बनी रहे, तो मदद लें।
+}
+
+journal.window.transcripts.browse.partial.heading = इस दिन का एक हिस्सा पढ़ा नहीं जा सका।
+
+journal.window.transcripts.browse.partial.region = अधूरे दिन की चेतावनी
+
+journal.window.transcripts.browse.partial.resolved = इस दिन की सभी प्रविष्टियाँ लोड हो गईं।
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = यह रिकॉर्डिंग आपके जर्नल में रहती है। इंतज़ार करते समय इसे टेक्स्ट में बदलने के लिए बाहर नहीं भेजा जाता। आपके जर्नल के लिए { $language } बोली को टेक्स्ट में बदलना तैयार होते ही यह अपने आप टेक्स्ट में बदल दी जाएगी। अगर इसमें कोई और भाषा बोली गई है, तो नीचे उसे चुनें।
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } बोली को टेक्स्ट में बदलने की प्रतीक्षा

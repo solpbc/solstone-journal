@@ -2034,10 +2034,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] contenu retiré de tes sauvegardes sur la page d’aujourd’hui
-        [home-erasing] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui
+        [home-erasing] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] contenu retiré de tes sauvegardes
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2085,10 +2085,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [settings-both] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-plain] contenu retiré de tes sauvegardes sur la page d’aujourd’hui · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-erasing] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-except] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-both] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-plain] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-erasing] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-except] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-both] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-plain] contenu retiré de tes sauvegardes · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
@@ -2136,10 +2136,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [settings-both] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [home-plain] contenu retiré de tes sauvegardes sur la page d’aujourd’hui · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [home-erasing] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [home-except] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
-        [home-both] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [home-plain] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [home-erasing] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [home-except] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
+        [home-both] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [backup-plain] contenu retiré de tes sauvegardes · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé
@@ -2187,10 +2187,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [settings-erasing] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [settings-except] contenu retiré de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [settings-both] contenu retiré de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [home-plain] contenu retiré de tes sauvegardes sur la page d’aujourd’hui · des copies peuvent rester dans ton stockage.
-        [home-erasing] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [home-except] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [home-both] contenu retiré de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [home-plain] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui · des copies peuvent rester dans ton stockage.
+        [home-erasing] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [home-except] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [home-both] contenu retiré de tes sauvegardes dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [backup-plain] contenu retiré de tes sauvegardes · des copies peuvent rester dans ton stockage.
         [backup-erasing] contenu retiré de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [backup-except] contenu retiré de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
@@ -2238,10 +2238,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [settings-erasing] suppression quand tu as désactivé la sauvegarde dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] suppression quand tu as désactivé la sauvegarde dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] suppression quand tu as désactivé la sauvegarde dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui
-        [home-erasing] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] suppression quand tu as désactivé la sauvegarde dans la vue d’aujourd’hui
+        [home-erasing] suppression quand tu as désactivé la sauvegarde dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] suppression quand tu as désactivé la sauvegarde dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] suppression quand tu as désactivé la sauvegarde dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] suppression quand tu as désactivé la sauvegarde
         [backup-erasing] suppression quand tu as désactivé la sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] suppression quand tu as désactivé la sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2289,10 +2289,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [settings-erasing] fusion avec une autre facette dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] fusion avec une autre facette dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] fusion avec une autre facette dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] fusion avec une autre facette sur la page d’aujourd’hui
-        [home-erasing] fusion avec une autre facette sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] fusion avec une autre facette sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] fusion avec une autre facette sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] fusion avec une autre facette dans la vue d’aujourd’hui
+        [home-erasing] fusion avec une autre facette dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] fusion avec une autre facette dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] fusion avec une autre facette dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] fusion avec une autre facette dans la vue sauvegarde
         [backup-erasing] fusion avec une autre facette dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] fusion avec une autre facette dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2340,10 +2340,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [settings-erasing] fin de la suppression dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] fin de la suppression dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] fin de la suppression dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] fin de la suppression sur la page des fichiers d’origine
-        [home-erasing] fin de la suppression sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
-        [home-except] fin de la suppression sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] fin de la suppression sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] fin de la suppression dans la vue des fichiers d’origine
+        [home-erasing] fin de la suppression dans la vue des fichiers d’origine, avec effacement de ce qui bloquait l’opération
+        [home-except] fin de la suppression dans la vue des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] fin de la suppression dans la vue des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] fin de la suppression dans la vue sauvegarde
         [backup-erasing] fin de la suppression dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] fin de la suppression dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2397,10 +2397,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [settings-erasing] retrait après ta confirmation dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait après ta confirmation dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] retrait après ta confirmation dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] retrait après ta confirmation sur la page des fichiers d’origine
-        [home-erasing] retrait après ta confirmation sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
-        [home-except] retrait après ta confirmation sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] retrait après ta confirmation sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] retrait après ta confirmation dans la vue des fichiers d’origine
+        [home-erasing] retrait après ta confirmation dans la vue des fichiers d’origine, avec effacement de ce qui bloquait l’opération
+        [home-except] retrait après ta confirmation dans la vue des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] retrait après ta confirmation dans la vue des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] retrait après ta confirmation dans la vue sauvegarde
         [backup-erasing] retrait après ta confirmation dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] retrait après ta confirmation dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2448,10 +2448,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [settings-erasing] retrait dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] retrait dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] retrait sur la page d’aujourd’hui
-        [home-erasing] retrait sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] retrait sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] retrait sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] retrait dans la vue d’aujourd’hui
+        [home-erasing] retrait dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] retrait dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] retrait dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] retrait dans la vue sauvegarde
         [backup-erasing] retrait dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] retrait dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2499,10 +2499,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [settings-erasing] suppression dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] suppression dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] suppression dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] suppression sur la page d’aujourd’hui
-        [home-erasing] suppression sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] suppression sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] suppression sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] suppression dans la vue d’aujourd’hui
+        [home-erasing] suppression dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] suppression dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] suppression dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] suppression dans la vue sauvegarde
         [backup-erasing] suppression dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] suppression dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2550,10 +2550,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [settings-erasing] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] effacement sur la page d’aujourd’hui
-        [home-erasing] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] effacement sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] effacement dans la vue d’aujourd’hui
+        [home-erasing] effacement dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] effacement dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] effacement dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] effacement dans la vue sauvegarde
         [backup-erasing] effacement dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] effacement dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2601,10 +2601,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [settings-erasing] retrait car "exclure les autres voix" était activé dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait car "exclure les autres voix" était activé dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] retrait car "exclure les autres voix" était activé dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé
-        [home-erasing] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
-        [home-except] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé
+        [home-erasing] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [home-except] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] retrait car "exclure les autres voix" était activé dans la vue sauvegarde
         [backup-erasing] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2652,10 +2652,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [settings-erasing] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] effacement sur la page d’aujourd’hui
-        [home-erasing] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] effacement sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] effacement dans la vue d’aujourd’hui
+        [home-erasing] effacement dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] effacement dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] effacement dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] effacement dans la vue sauvegarde
         [backup-erasing] effacement dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] effacement dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2703,10 +2703,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [settings-erasing] effacement à la date prévue dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement à la date prévue dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] effacement à la date prévue dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] effacement à la date prévue sur la page d’aujourd’hui
-        [home-erasing] effacement à la date prévue sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] effacement à la date prévue sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] effacement à la date prévue sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] effacement à la date prévue dans la vue d’aujourd’hui
+        [home-erasing] effacement à la date prévue dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] effacement à la date prévue dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] effacement à la date prévue dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] effacement à la date prévue dans la vue sauvegarde
         [backup-erasing] effacement à la date prévue dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] effacement à la date prévue dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2754,10 +2754,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [settings-erasing] récupération dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] récupération dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] récupération dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] récupération sur la page d’aujourd’hui
-        [home-erasing] récupération sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] récupération sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] récupération sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] récupération dans la vue d’aujourd’hui
+        [home-erasing] récupération dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] récupération dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] récupération dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] récupération dans la vue sauvegarde
         [backup-erasing] récupération dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] récupération dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2805,10 +2805,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [settings-erasing] mise à la corbeille dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] mise à la corbeille dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] mise à la corbeille dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] mise à la corbeille sur la page des fichiers d’origine
-        [home-erasing] mise à la corbeille sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
-        [home-except] mise à la corbeille sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] mise à la corbeille sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] mise à la corbeille dans la vue des fichiers d’origine
+        [home-erasing] mise à la corbeille dans la vue des fichiers d’origine, avec effacement de ce qui bloquait l’opération
+        [home-except] mise à la corbeille dans la vue des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] mise à la corbeille dans la vue des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] mise à la corbeille dans la vue sauvegarde
         [backup-erasing] mise à la corbeille dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] mise à la corbeille dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -3473,7 +3473,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - traitement local
 
-journal.window.settings.transcribe.languages.body = la transcription fonctionne en anglais et dans 24 autres langues européennes. nous travaillons à la prise en charge complète d’autres langues, dont le chinois, l’hindi, le thaï, le télougou et le birman. d’ici là, les transcriptions de la parole dans d’autres langues ne seront pas lisibles.
+journal.window.settings.transcribe.languages.body = la transcription fonctionne en anglais et dans 24 autres langues européennes. nous travaillons à la prise en charge complète d’autres langues, dont le chinois, l’hindi, le thaï, le télougou et le birman. d’ici là, la parole dans d’autres langues n’aura pas de transcription lisible.
 
 journal.window.settings.transcribe.languages.detail.list = allemand, anglais, bulgare, croate, danois, espagnol, estonien, finnois, français, grec, hongrois, italien, letton, lituanien, maltais, néerlandais, polonais, portugais, roumain, russe, slovaque, slovène, suédois, tchèque et ukrainien.
 
@@ -6530,15 +6530,15 @@ journal.window.system.health.unfinished.template.one = le traitement d’une act
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
-    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
-   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
+    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
+   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
-    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
-   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
+    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
+   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = pilote local sur les ordinateurs pris en charge : { $pilot_languages }.
@@ -8338,3 +8338,23 @@ journal.window.sources.photos.trash.modal.more.body = { $quantity ->
         [many] cela déplace chaque photo, son analyse et sa localisation éventuelle. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les synthèses de leurs jours et semaines quittent la recherche. ton journal les réécrit ensuite à partir de ce qui reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit à leur sujet peut encore les mentionner. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
         *[other] cela déplace chaque photo, son analyse et sa localisation éventuelle. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les synthèses de leurs jours et semaines quittent la recherche. ton journal les réécrit ensuite à partir de ce qui reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit à leur sujet peut encore les mentionner. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
     }
+
+journal.window.day.speech.waits = { $count ->
+    [one] { $count } entrée contient un enregistrement en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
+    [many] { $count } d’entrées contiennent des enregistrements en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
+   *[other] { $count } entrées contiennent des enregistrements en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
+}
+
+journal.window.settings.journal.language.speech.waits = la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements attendent dans ton journal, sauf si la transcription est réglée sur une autre langue parlée.
+
+journal.window.settings.logs.response.beforemute = tes autres modifications ont été enregistrées. elles manquent peut-être dans le log d’activité. le paramètre de mise en pause n’a pas changé.
+
+journal.window.settings.logs.response.earlier = une modification précédente ici a été enregistrée. elle manque peut-être dans le log d’activité.
+
+journal.window.settings.logs.response.mute = tes autres modifications ont été enregistrées. le paramètre de mise en pause n’a pas pu être confirmé.
+
+journal.window.settings.logs.response.saved = ta modification a été enregistrée. elle manque peut-être dans le log d’activité.
+
+journal.window.settings.logs.response.unreadable = impossible de lire ces actions.
+
+journal.window.settings.spoken.readiness.not.offered.yet = la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements attendent dans ton journal, quelle que soit la langue parlée. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal. si tu parles surtout une autre langue, choisis-la ci-dessus pour les nouveaux enregistrements.

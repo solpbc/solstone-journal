@@ -174,7 +174,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = das Ziel lie�
 
 journal.window.backup.copy.destination.edit.saved.credentials = gespeichert. die neuen Zugangsdaten öffnen deine Sicherung.
 
-journal.window.backup.copy.destination.edit.saved.existing = gespeichert. dort liegt schon eine Sicherung, die dein Journal öffnen kann, also verwendet es diese.
+journal.window.backup.copy.destination.edit.saved.existing = gespeichert. dein Journal kann den vorhandenen Sicherungsspeicher öffnen und nutzt ihn. beim Speichern wird nicht geprüft, ob eine vollständige Kopie darin liegt; behalte also jede andere Kopie.
 
 journal.window.backup.copy.destination.edit.saved.new = gespeichert. dort war noch keine Sicherung, also hat dein Journal eine neue eingerichtet.
 
@@ -842,7 +842,7 @@ journal.window.backup.response.tool.package.mismatch = die Installation deines J
 
 journal.window.backup.response.tool.restart.update = starte dein Journal neu, um die Aktualisierung abzuschließen.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = Bildschirm-OCR ist auf dieser Plattform nicht verfügbar.
+journal.window.backup.response.tool.screen.ocr.unavailable = Bildschirm-Texterkennung ist auf diesem Computer nicht verfügbar.
 
 journal.window.backup.response.tool.unsafe.path = ein Teil der Installation deines Journals ist nicht so, wie er sein sollte; installiere dein Journal neu.
 
@@ -1105,7 +1105,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = das Sicherungswerkzeug ist aus einem Grund gestoppt, den es nicht genannt hat.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = es hat mit einem Fehler gestoppt.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = das Sicherungswerkzeug hat mit einem Fehler gestoppt.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = die letzte verzeichnete Stichprobe der Sicherung ist nicht gelungen.
 
@@ -1162,7 +1162,7 @@ journal.window.export.breakdown.counting = wird gezählt…
 
 journal.window.export.breakdown.external.note = bei Quellen, deren Originale du nicht behalten wolltest, sind die vom Journal extrahierten Inhalte und Verweise enthalten.
 
-journal.window.export.breakdown.intro = diese Aufschlüsselung verwendet dieselben Prüfungen wie die Medienauslagerung. Medien werden nicht ausgelassen, wenn sie noch verarbeitet werden, die Verarbeitung fehlgeschlagen ist oder kein bestätigtes Ergebnis vorliegt (ein Transkript, eine Beschreibung oder eine bestätigte leere Aufnahme).
+journal.window.export.breakdown.intro = eine Aufnahme kann erst ausgelassen werden, wenn dein Journal ein Transkript oder eine Beschreibung davon hat oder bestätigt hat, dass sie leer ist.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1170,13 +1170,13 @@ journal.window.export.breakdown.offloaded.note = nicht in diesem Journal gespeic
 
 journal.window.export.breakdown.offloaded.title = bereits nur in der Sicherung
 
-journal.window.export.breakdown.processed.note = { $files } · Transkripte und Beschreibungen bleiben immer erhalten
+journal.window.export.breakdown.processed.note = { $files }, importiertes Audio eingeschlossen · Transkripte und Beschreibungen bleiben erhalten
 
-journal.window.export.breakdown.processed.title = verarbeitete Audio- und Videodaten (auch importierte Audiodaten)
+journal.window.export.breakdown.processed.title = verarbeitete Audio- und Videodaten
 
-journal.window.export.breakdown.rest.note = { $files } · wird nie ausgelassen
+journal.window.export.breakdown.rest.note = { $files } · Transkripte, Zusammenfassungen, Fotos, behaltene Importoriginale, Einstellungen, Zugangsdaten
 
-journal.window.export.breakdown.rest.title = alles andere: Transkripte, Zusammenfassungen, Fotos, behaltene Importoriginale, Einstellungen und Zugangsdaten
+journal.window.export.breakdown.rest.title = alles andere
 
 journal.window.export.breakdown.status.backup = nur in der Sicherung
 
@@ -1192,9 +1192,9 @@ journal.window.export.breakdown.summary = was enthalten ist und was ausgelassen 
 
 journal.window.export.breakdown.unknown = unbekannt
 
-journal.window.export.breakdown.unprocessed.note = { $files } · noch in Verarbeitung, fehlgeschlagen oder nach den Prüfungen deines Journals behalten
+journal.window.export.breakdown.unprocessed.note = { $files } · noch nicht verarbeitet, fehlgeschlagen oder nach den Prüfungen deines Journals behalten
 
-journal.window.export.breakdown.unprocessed.title = unverarbeitete, fehlgeschlagene oder zurückgehaltene Medien
+journal.window.export.breakdown.unprocessed.title = andere Audio- und Videodaten
 
 journal.window.export.browser.hint = am Speicherort dieser Kopie brauchst du etwa { $size } freien Platz.
 
@@ -1312,9 +1312,9 @@ journal.window.export.mode.group.label = Kopiermodus
 
 journal.window.export.mode.light.label = ohne verarbeitete Medien
 
-journal.window.export.mode.light.restore = du kannst das ausgelassene Audio und Video nur abspielen oder neu verarbeiten, wenn du es auch in deiner Sicherung hast.
+journal.window.export.mode.light.restore = du kannst Ausgelassenes nur abspielen oder neu verarbeiten, wenn es auch in deiner Sicherung ist.
 
-journal.window.export.mode.light.summary = behält alle Transkripte, Zusammenfassungen, Entitäten, Facetten und Fotos, alle behaltenen Importoriginale, Importe ohne Medien, unverarbeiteten und fehlgeschlagenen Aufnahmen sowie deine Einstellungen und Zugangsdaten.
+journal.window.export.mode.light.summary = lässt Audio- und Videodaten aus, die dein Journal bereits verarbeitet hat. alles andere bleibt, einschließlich Einstellungen und Zugangsdaten.
 
 journal.window.export.mode.needs.space = braucht mehr Speicherplatz
 
@@ -5160,3 +5160,5 @@ journal.window.import.import.delete.copy.originals.stay.many = die beschädigten
 journal.window.import.import.delete.copy.originals.stay.one = die beschädigten Originale seiner Segmente bleiben bis zu ihrem Löschdatum im Papierkorb. sobald der Import endgültig gelöscht ist, kannst du sie nicht mehr wiederherstellen.
 
 journal.window.import.import.delete.copy.shared.note = das blieb erhalten, weil der Datensatz deines Journals zu seinem Eintrag von { $day } um { $time } beschädigt ist. dieser mit einem anderen Import geteilte Eintrag ist vielleicht die einzige verbliebene Kopie. lösche den Eintrag in der Ansicht Erinnerungen und versuch es noch einmal.
+
+journal.window.import.leave.file.question = die gewählte Datei wurde noch nicht importiert. wenn du jetzt gehst, musst du sie erneut auswählen. trotzdem verlassen?

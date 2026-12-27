@@ -180,7 +180,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = గమ్య�
 
 journal.window.backup.copy.destination.edit.saved.credentials = సేవ్ అయింది. కొత్త క్రెడెన్షియల్స్ మీ బ్యాకప్‌ను తెరుస్తాయి.
 
-journal.window.backup.copy.destination.edit.saved.existing = సేవ్ అయింది. మీ జర్నల్ తెరవగల బ్యాకప్ అక్కడ ఇప్పటికే ఉంది, కాబట్టి అదే వాడుతుంది.
+journal.window.backup.copy.destination.edit.saved.existing = సేవ్ అయింది. అక్కడ ఇప్పటికే ఉన్న బ్యాకప్ నిల్వను మీ జర్నల్ తెరవగలదు, కాబట్టి దాన్నే వాడుతుంది. సేవ్ చేసినంత మాత్రాన అందులో పూర్తి కాపీ ఉందో లేదో తనిఖీ కాదు, కాబట్టి మీ వద్ద ఉన్న మరో కాపీని అలాగే ఉంచుకోండి.
 
 journal.window.backup.copy.destination.edit.saved.new = సేవ్ అయింది. అక్కడ ఇంకా బ్యాకప్ లేదు, కాబట్టి మీ జర్నల్ కొత్తది సెటప్ చేసింది.
 
@@ -851,7 +851,7 @@ journal.window.backup.response.tool.package.mismatch = మీ జర్నల్
 
 journal.window.backup.response.tool.restart.update = అప్‌డేట్ పూర్తి చేయడానికి మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = ఈ ప్లాట్‌ఫామ్‌లో స్క్రీన్ OCR అందుబాటులో లేదు.
+journal.window.backup.response.tool.screen.ocr.unavailable = ఈ కంప్యూటర్‌లో స్క్రీన్ టెక్స్ట్ చదవడం అందుబాటులో లేదు.
 
 journal.window.backup.response.tool.unsafe.path = మీ జర్నల్ ఇన్‌స్టాల్‌లో ఒక భాగం ఉండాల్సినట్టు లేదు; మీ జర్నల్ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
@@ -1135,7 +1135,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = బ్యాకప్ టూల్, చెప్పని కారణంతో ఆగింది.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = అది ఒక లోపంతో ఆగింది.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = బ్యాకప్ టూల్ లోపంతో ఆగింది.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = చివరి నమోదు అయిన బ్యాకప్ నమూనా తనిఖీ విఫలమైంది.
 
@@ -1193,7 +1193,7 @@ journal.window.export.breakdown.counting = లెక్కిస్తోంద�
 
 journal.window.export.breakdown.external.note = మీరు అసలు ప్రతులను ఉంచకూడదని ఎంచుకున్న మూలాల్లో మీ జర్నల్ వెలికితీసినవి, వాటి సూచనలు ఉంటాయి.
 
-journal.window.export.breakdown.intro = ఈ వివరాలు మీడియాను బయటికి తరలించేటప్పుడు చేసే ప్రాసెసింగ్ తనిఖీలనే వాడతాయి. ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, నిర్ధారించిన ప్రాసెసింగ్ ఫలితం (ట్రాన్స్క్రిప్ట్, వివరణ లేదా ఖాళీ అని నిర్ధారించిన రికార్డింగ్) లేనివి మినహాయించబడవు.
+journal.window.export.breakdown.intro = ఒక రికార్డింగ్ ట్రాన్స్క్రిప్ట్ లేదా వివరణ మీ జర్నల్‌లో ఉన్నప్పుడే, లేదా అది ఖాళీ అని నిర్ధారించినప్పుడే ఆ రికార్డింగ్‌ను మినహాయించవచ్చు.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1201,13 +1201,13 @@ journal.window.export.breakdown.offloaded.note = ఈ జర్నల్‌లో
 
 journal.window.export.breakdown.offloaded.title = ఇప్పటికే బ్యాకప్‌లో మాత్రమే ఉంది
 
-journal.window.export.breakdown.processed.note = { $files } · ట్రాన్స్క్రిప్ట్‌లు, వివరణలు ఎప్పుడూ ఉంటాయి
+journal.window.export.breakdown.processed.note = { $files }, దిగుమతి చేసిన ఆడియోతో సహా · ట్రాన్స్క్రిప్ట్‌లు, వివరణలు ఉంటాయి
 
-journal.window.export.breakdown.processed.title = ప్రాసెస్ అయిన ఆడియో, వీడియో (దిగుమతి చేసిన ఆడియోతో సహా)
+journal.window.export.breakdown.processed.title = ప్రాసెస్ అయిన ఆడియో, వీడియో
 
-journal.window.export.breakdown.rest.note = { $files } · ఎప్పుడూ మినహాయించబడవు
+journal.window.export.breakdown.rest.note = { $files } · ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, ఉంచిన దిగుమతి అసలు ప్రతులు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్
 
-journal.window.export.breakdown.rest.title = మిగిలినవన్నీ: ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, ఉంచిన దిగుమతి అసలు ప్రతులు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్
+journal.window.export.breakdown.rest.title = మిగిలినవన్నీ
 
 journal.window.export.breakdown.status.backup = బ్యాకప్‌లో మాత్రమే
 
@@ -1223,9 +1223,9 @@ journal.window.export.breakdown.summary = ఏవి చేరతాయి, ఏ�
 
 journal.window.export.breakdown.unknown = తెలియదు
 
-journal.window.export.breakdown.unprocessed.note = { $files } · ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, లేదా మీ జర్నల్ తనిఖీల ఆధారంగా ఉంచినవి
+journal.window.export.breakdown.unprocessed.note = { $files } · ఇంకా ప్రాసెస్ కానివి, విఫలమైనవి, లేదా మీ జర్నల్ తనిఖీల ఆధారంగా ఉంచినవి
 
-journal.window.export.breakdown.unprocessed.title = ప్రాసెస్ కాని, విఫలమైన లేదా నిలిచి ఉన్న మీడియా
+journal.window.export.breakdown.unprocessed.title = ఇతర ఆడియో, వీడియో
 
 journal.window.export.browser.hint = ఈ కాపీని ఎక్కడ సేవ్ చేసినా సుమారు { $size } ఖాళీ కావాలి.
 
@@ -1343,9 +1343,9 @@ journal.window.export.mode.group.label = కాపీ మోడ్
 
 journal.window.export.mode.light.label = ప్రాసెస్ అయిన మీడియా లేకుండా
 
-journal.window.export.mode.light.restore = మినహాయించిన ఆడియో, వీడియో మీ బ్యాకప్‌లో కూడా ఉంటే తప్ప వాటిని ప్లే చేయలేరు లేదా మళ్ళీ ప్రాసెస్ చేయలేరు.
+journal.window.export.mode.light.restore = మినహాయించినది మీ బ్యాకప్‌లో కూడా ఉంటే తప్ప, దాన్ని ప్లే చేయలేరు లేదా మళ్ళీ ప్రాసెస్ చేయలేరు.
 
-journal.window.export.mode.light.summary = ప్రతి ట్రాన్స్క్రిప్ట్, సారాంశం, ఎంటిటీ, ఫాసెట్, ఫోటో, ఉంచిన దిగుమతి అసలు ప్రతి, మీడియా కాని దిగుమతి, ప్రాసెస్ కాని లేదా విఫలమైన రికార్డింగ్, మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉంచుతుంది.
+journal.window.export.mode.light.summary = మీ జర్నల్ ఇప్పటికే ప్రాసెస్ చేసిన ఆడియో, వీడియోను మినహాయిస్తుంది. మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా మిగిలినదంతా ఉంటుంది.
 
 journal.window.export.mode.needs.space = ఇంకా చోటు కావాలి
 
@@ -5328,3 +5328,5 @@ journal.window.import.import.delete.copy.originals.stay.many = వాటి స�
 journal.window.import.import.delete.copy.originals.stay.one = దీని సెగ్మెంట్‌లలోని పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. ఆ దిగుమతి తుడిచివేయబడిన తర్వాత, మీరు వాటిని రీస్టోర్ చేయలేరు.
 
 journal.window.import.import.delete.copy.shared.note = { $day }, { $time } సమయంలోని దీని ఎంట్రీకి సంబంధించిన మీ జర్నల్ నమోదు పాడవడంతో ఇది ఇక్కడే ఉండిపోయింది. మరో దిగుమతితో పంచుకున్న ఆ ఎంట్రీయే మిగిలిన చివరి కాపీ కావచ్చు. దాన్ని జ్ఞాపకాల వ్యూలో తొలగించి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.import.leave.file.question = మీరు ఎంచుకున్న ఫైల్ ఇంకా దిగుమతి కాలేదు. ఇప్పుడు వదిలి వెళ్తే, దాన్ని మళ్ళీ ఎంచుకోవాల్సి ఉంటుంది. అయినా వదిలి వెళ్ళాలా?

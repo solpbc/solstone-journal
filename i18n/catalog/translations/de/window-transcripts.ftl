@@ -1843,7 +1843,7 @@ journal.window.notifications.locked = dieses Journal ist gesperrt
 journal.window.notifications.mark.read = als gelesen markieren
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] die hier angezeigte ungelesene Benachrichtigung als gelesen markieren
+    [one] die hier angezeigte als gelesen markieren
    *[other] die { $count } hier angezeigten als gelesen markieren
 }
 
@@ -1871,7 +1871,7 @@ journal.window.notifications.open.storage = Speichereinstellungen öffnen
 
 journal.window.notifications.open.thinking = Denken öffnen
 
-journal.window.notifications.page.lede = in deinem Journal gespeichert. wenn du hier eine liest, schließt das die zugehörige Meldung in Browsern, in denen du Meldungen eingeschaltet hast.
+journal.window.notifications.page.lede = in deinem Journal gespeichert. wenn du hier eine liest, schließt das die zugehörige Meldung in deinen Browsern.
 
 journal.window.notifications.page.title = Benachrichtigungen
 
@@ -5070,7 +5070,7 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] die ungelesene Benachrichtigung als gelesen markieren
+    [one] 1 als gelesen markieren
    *[other] alle { $count } als gelesen markieren
 }
 
@@ -5403,3 +5403,44 @@ journal.window.speakers.named.line.count = { $count_quantity ->
 journal.window.transcripts.state.failed.final.audio.part = ein Teil des Audios dieser Aufnahme konnte nicht in Text umgewandelt werden. dein Journal versucht es nicht noch einmal.
 
 journal.window.transcripts.state.failed.final.screen.part = ein Teil dessen, was in dieser Aufnahme auf dem Bildschirm war, konnte nicht beschrieben werden. dein Journal versucht es nicht noch einmal.
+
+journal.window.dashboard.lock.other = das Journal, das geantwortet hat, gehört vielleicht nicht dir. alles, was du geöffnet hattest, ist ausgeblendet, nicht verloren. versuch es noch einmal. wenn du das weiterhin siehst, geh zu Heute, um im Journal, das geantwortet hat, neu zu starten.
+
+journal.window.dashboard.lock.unsure = unklar, ob das dein Journal ist
+
+journal.window.search.status.changed = diese Suche war für "{ $query }". du hast sie seitdem geändert, suche also erneut.
+
+journal.window.search.status.changed.no.words = du hast diese Suche geändert, seit sie lief, suche also erneut.
+
+journal.window.speakers.copy.exit.off.list = diese Stimme von der Liste nehmen
+
+journal.window.speakers.copy.not.person.off.list.done = verstanden, keine Person. sie ist von der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
+
+journal.window.speakers.copy.off.list.done = sie ist von der Liste und kommt wieder, wenn sie deutlich öfter auftaucht.
+
+journal.window.speakers.day.up = zurück zu Sprecher
+
+journal.window.speakers.known.fix.lines = korrigieren, wer was gesagt hat
+
+journal.window.transcripts.analysis.state.waiting.language = wartet auf Transkription
+
+journal.window.transcripts.browse.dayerror.remedy = versuch es noch einmal. wenn das so bleibt, hol dir Hilfe.
+
+journal.window.transcripts.browse.entry.ambiguous = dieser Link könnte auf einen Eintrag verweisen, der nicht gelesen werden konnte, daher wurde er nicht geöffnet.
+
+journal.window.transcripts.browse.entry.unreadable = der Eintrag, auf den dieser Link verweist, konnte nicht gelesen werden.
+
+journal.window.transcripts.browse.partial = { $quantity ->
+    [one] { $count } Eintrag von diesem Tag konnte nicht gelesen werden, deshalb ist dieser Tag nicht vollständig. prüfe Ordnerberechtigungen oder Festplattenzugriff auf dem Computer deines Journals und versuch es dann noch einmal. wenn das so bleibt, hol dir Hilfe.
+   *[other] { $count } Einträge von diesem Tag konnten nicht gelesen werden, deshalb ist dieser Tag nicht vollständig. prüfe Ordnerberechtigungen oder Festplattenzugriff auf dem Computer deines Journals und versuch es dann noch einmal. wenn das so bleibt, hol dir Hilfe.
+}
+
+journal.window.transcripts.browse.partial.heading = ein Teil dieses Tages konnte nicht gelesen werden.
+
+journal.window.transcripts.browse.partial.region = Warnung: unvollständiger Tag
+
+journal.window.transcripts.browse.partial.resolved = alle Einträge für diesen Tag wurden geladen.
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = diese Aufnahme bleibt in deinem Journal. solange sie wartet, wird sie nicht zur Transkription verschickt. sobald die Transkription für { $language } für dein Journal bereit ist, wird sie automatisch transkribiert. wenn darin eine andere Sprache gesprochen wird, wähle sie unten.
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = wartet auf { $language }-Transkription

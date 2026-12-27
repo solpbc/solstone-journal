@@ -1664,7 +1664,7 @@ journal.window.notifications.open.storage = 打开存储空间设置
 
 journal.window.notifications.open.thinking = 打开“思考”
 
-journal.window.notifications.page.lede = 保存在你的 journal 里。在这里阅读其中一条，就会在你已打开提醒的浏览器中关闭对应的提醒。
+journal.window.notifications.page.lede = 保存在你的 journal 里。在这里阅读其中一条，就会在你的浏览器中关闭对应的提醒。
 
 journal.window.notifications.page.title = 通知
 
@@ -4921,3 +4921,43 @@ journal.window.speakers.named.line.count = { $count_quantity ->
 journal.window.transcripts.state.failed.final.audio.part = 这份录下的文件中的部分音频无法转成文字。你的 journal 不会再尝试。
 
 journal.window.transcripts.state.failed.final.screen.part = 这份录下的文件中的部分屏幕内容无法描述。你的 journal 不会再尝试。
+
+journal.window.dashboard.lock.other = 响应的可能不是你的 journal。之前打开的内容已隐藏，没有丢失。重试。如果仍然看到此提示，选择“回到今天”，在响应的 journal 中重新开始。
+
+journal.window.dashboard.lock.unsure = 无法确认这是不是你的 journal
+
+journal.window.search.status.changed = 这次搜索针对“{ $query }”。之后你改过搜索条件，重新搜索。
+
+journal.window.search.status.changed.no.words = 运行后你改过这次搜索，重新搜索。
+
+journal.window.speakers.copy.exit.off.list = 将这个声音移出列表
+
+journal.window.speakers.copy.not.person.off.list.done = 知道了，非人声。已移出列表；如果它之后出现很多次，会再回到列表。
+
+journal.window.speakers.copy.off.list.done = 已移出列表；如果它之后出现很多次，会再回到列表。
+
+journal.window.speakers.day.up = 返回说话人
+
+journal.window.speakers.known.fix.lines = 更正每句话是谁说的
+
+journal.window.transcripts.analysis.state.waiting.language = 等待转写
+
+journal.window.transcripts.browse.dayerror.remedy = 重试。如果问题仍在，获取帮助。
+
+journal.window.transcripts.browse.entry.ambiguous = 这个链接可能指向一条无法读取的条目，因此没有打开。
+
+journal.window.transcripts.browse.entry.unreadable = 这个链接指向的条目无法读取。
+
+journal.window.transcripts.browse.partial = { $quantity ->
+   *[other] 这一天有 { $count } 条条目无法读取，所以这一天不完整。检查你的 journal 所在电脑上的文件夹权限或磁盘访问权限，然后重试。如果问题仍在，获取帮助。
+}
+
+journal.window.transcripts.browse.partial.heading = 无法读取这一天的部分内容。
+
+journal.window.transcripts.browse.partial.region = 这一天内容不完整的警告
+
+journal.window.transcripts.browse.partial.resolved = 这一天的所有条目已加载完成。
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = 这份录音文件会留在你的 journal 里。等待期间，它不会被送出转写。等{ $language }转写在你的 journal 中就绪后，它会自动转写。如果里面说的是其他语言，在下方选择。
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = 等待{ $language }转写

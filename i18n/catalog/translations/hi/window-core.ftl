@@ -1107,11 +1107,11 @@ journal.window.chrome.report.default.subject = डैशबोर्ड त्�
 
 journal.window.chrome.report.error.code.label = त्रुटि कोड
 
-journal.window.chrome.report.privacy.note = सहायता वेबसाइट पर फ़ॉर्म भेजने तक इस जर्नल से कुछ भी बाहर नहीं जाता।
+journal.window.chrome.report.privacy.note = समस्या का विवरण आप सहायता वेबसाइट पर देंगे। वहाँ फ़ॉर्म भेजने तक इस जर्नल से कुछ भी बाहर नहीं जाता।
 
 journal.window.chrome.report.recent.label = त्रुटियों की हाल की पंक्तियाँ
 
-journal.window.chrome.report.route.label = रूट
+journal.window.chrome.report.route.label = पेज
 
 journal.window.chrome.report.title = इस रिपोर्ट की समीक्षा करें
 
@@ -5321,3 +5321,43 @@ journal.window.body.metric.menstrual.cycle.summary = मासिक धर्�
 journal.window.body.metric.menstrual.cycle.day = मासिक धर्म चक्र का दिन
 
 journal.window.body.metric.nutrition = पोषण
+
+journal.setup.welcome.speech.waits = { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए आपकी सभी रिकॉर्डिंग वहीं इंतज़ार करती हैं। आपके जर्नल के लिए यह सुविधा तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
+
+journal.window.body.hide.copy.check = जाँचें
+
+journal.window.body.hide.copy.no.answer.hide.day = { $day } से शरीर का डेटा पहले से छिपा हो सकता है।
+
+journal.window.body.hide.copy.no.answer.unhide.day = { $day } से शरीर का डेटा पहले से फिर दिखाया गया हो सकता है।
+
+journal.window.body.hide.data.not.hidden = { $day } से शरीर का डेटा छिपा नहीं है।
+
+journal.window.health.speech.packs.explanation.not.offered.yet = रिकॉर्डिंग सहेजी जाती हैं और प्रतीक्षा करती हैं। आपके जर्नल के लिए { $language } बोली को टेक्स्ट में बदलना तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
+
+journal.window.home.languages.waits.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जब आप यह व्यू जर्नल ऐप से या, Linux पर, "solstone journal open" चलाकर खोलते हैं, तो ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए नई रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करती हैं। आपके जर्नल के लिए यह सुविधा तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
+
+journal.window.home.originals.row.preview = यह पल देखें
+
+journal.window.more.dock.pins = नीचे की पट्टी में सबसे पहले पिन किए गए दो व्यू दिखते हैं।
+
+journal.window.more.unfinished.heading = जहाँ छोड़ा था वहीं से शुरू करें
+
+journal.window.more.unfinished.position = { $of } में से { $at }
+
+journal.window.shared.change.page.over = वह पूरा नहीं हो सका, और अब यह पेज सहेज नहीं सकता। जो कुछ रखना है उसे कॉपी करें, फिर पेज दोबारा खोलें।
+
+journal.window.shared.leave.action = छोड़कर जाएँ
+
+journal.window.shared.leave.page.question = इसे खोलने पर पेज फिर लोड होता है, और जो काम पूरा नहीं हुआ है वह खो जाएगा। क्या फिर भी इसे खोलना है?
+
+journal.window.shared.leave.question = अभी छोड़कर जाने पर, जो काम पूरा नहीं हुआ है वह खो जाएगा। क्या फिर भी छोड़कर जाएँ?
+
+journal.window.shared.look.person.empty = आपके जर्नल में { $person_name } के बारे में कोई विवरण नहीं है, या वह नाम मिला दिया गया है या मिटा दिया गया है।
+
+journal.window.shared.return.label = { $view } पर वापस जाएँ
+
+journal.window.shared.return.position = { $total } में से { $position }
+
+journal.window.shared.typed.discard = जो टाइप किया उसे छोड़ें
+
+journal.window.shared.typed.unsaved = आपने यहाँ यह टाइप किया था, और यह सहेजा नहीं गया है: { $text }

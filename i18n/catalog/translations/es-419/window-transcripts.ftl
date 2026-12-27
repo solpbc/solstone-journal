@@ -1505,7 +1505,7 @@ journal.window.notifications.locked = este diario está bloqueado
 journal.window.notifications.mark.read = marcar como leída
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marcar como leída la notificación sin leer que se muestra aquí
+    [one] marcar como leída la que se muestra aquí
     [many] marcar como leídas las { $count } que se muestran aquí
    *[other] marcar como leídas las { $count } que se muestran aquí
 }
@@ -1534,7 +1534,7 @@ journal.window.notifications.open.storage = abrir configuración de almacenamien
 
 journal.window.notifications.open.thinking = abrir razonamiento
 
-journal.window.notifications.page.lede = guardadas en tu diario. leer una aquí cierra su alerta en los navegadores donde activaste las alertas.
+journal.window.notifications.page.lede = guardadas en tu diario. leer una aquí cierra su alerta en tus navegadores.
 
 journal.window.notifications.page.title = notificaciones
 
@@ -5607,7 +5607,7 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] marcar la notificación sin leer como leída
+    [one] marcar 1 como leída
     [many] marcar las { $count } como leídas
    *[other] marcar las { $count } como leídas
 }
@@ -6003,3 +6003,45 @@ journal.window.speakers.named.line.count = { $count_quantity ->
 journal.window.transcripts.state.failed.final.audio.part = parte del audio de esta grabación no se pudo convertir en texto. tu diario no volverá a intentarlo.
 
 journal.window.transcripts.state.failed.final.screen.part = parte de lo que hubo en pantalla en esta grabación no se pudo describir. tu diario no volverá a intentarlo.
+
+journal.window.dashboard.lock.other = puede que el diario que respondió no sea tuyo. todo lo que tenías abierto está oculto, no perdido. elige "reintentar". si sigues viendo esto, elige "ir a hoy" para empezar de nuevo en el diario que respondió.
+
+journal.window.dashboard.lock.unsure = no se puede confirmar si este es tu diario
+
+journal.window.search.status.changed = esta búsqueda fue para "{ $query }". la cambiaste desde entonces, así que busca de nuevo.
+
+journal.window.search.status.changed.no.words = cambiaste esta búsqueda desde que se ejecutó, así que busca de nuevo.
+
+journal.window.speakers.copy.exit.off.list = sacar esta voz de la lista
+
+journal.window.speakers.copy.not.person.off.list.done = entendido, no es una persona. ya no está en la lista y volverá si aparece muchas más veces.
+
+journal.window.speakers.copy.off.list.done = ya no está en la lista y volverá si aparece muchas más veces.
+
+journal.window.speakers.day.up = volver a hablantes
+
+journal.window.speakers.known.fix.lines = corregir quién dijo qué
+
+journal.window.transcripts.analysis.state.waiting.language = en espera de transcripción
+
+journal.window.transcripts.browse.dayerror.remedy = vuelve a intentarlo. si esto sigue pasando, pide ayuda.
+
+journal.window.transcripts.browse.entry.ambiguous = este enlace podría apuntar a una entrada que no se pudo leer, así que no se abrió.
+
+journal.window.transcripts.browse.entry.unreadable = no se pudo leer la entrada a la que apunta este enlace.
+
+journal.window.transcripts.browse.partial = { $quantity ->
+        [one] no se pudo leer { $count } entrada de este día, así que este día no está completo. revisa los permisos de carpeta o el acceso al disco en la computadora de tu diario y vuelve a intentarlo. si esto sigue pasando, pide ayuda.
+        [many] no se pudieron leer { $count } de entradas de este día, así que este día no está completo. revisa los permisos de carpeta o el acceso al disco en la computadora de tu diario y vuelve a intentarlo. si esto sigue pasando, pide ayuda.
+       *[other] no se pudieron leer { $count } entradas de este día, así que este día no está completo. revisa los permisos de carpeta o el acceso al disco en la computadora de tu diario y vuelve a intentarlo. si esto sigue pasando, pide ayuda.
+    }
+
+journal.window.transcripts.browse.partial.heading = no se pudo leer parte de este día.
+
+journal.window.transcripts.browse.partial.region = aviso de día incompleto
+
+journal.window.transcripts.browse.partial.resolved = se cargaron todas las entradas de este día.
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = esta grabación se queda en tu diario. mientras espera, no se envía a transcribir. cuando la transcripción en { $language } esté lista para tu diario, se transcribe automáticamente. si en ella se habla otro idioma, elígelo abajo.
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = en espera de transcripción en { $language }

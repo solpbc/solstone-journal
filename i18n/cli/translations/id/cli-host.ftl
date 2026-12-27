@@ -28,7 +28,7 @@ journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA terdeteksi tetapi memorinya ti
 
 journal.cli.check.gpu.readiness.unknown = kesiapan GPU tidak dapat ditentukan: { $error }
 
-journal.cli.check.gpu.render.permission = node render GPU ada di bawah { $path } tetapi akun ini tidak dapat membukanya — tambahkan diri Anda ke grup render dengan `{ $repair }`, keluar dari sesi lalu masuk lagi, kemudian jalankan `{ $command }` lagi
+journal.cli.check.gpu.render.permission = node render GPU ada di bawah { $path }, tetapi akun Anda tidak dapat membukanya. tambahkan diri Anda ke grup render dengan `{ $repair }`, mulai ulang komputer, lalu jalankan `{ $command }` lagi
 
 journal.cli.check.gpu.unified = GPU NVIDIA dengan { $gb } GB (memori terpadu)
 
@@ -1824,7 +1824,7 @@ journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }proses file yang masuk atau file dari hari tertentu{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Proses file dari tanggal tertentu (format { $argument }) alih-alih menunggu file baru{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Maksimal tugas deskripsi layar bersamaan saat menggunakan { $flag } (default: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Hapus output layar atau audio yang file aslinya masih ada di sini, lalu proses ulang (memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filter ke segmen tertentu (format { $argument_19 }, memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filter ke aliran tertentu (memerlukan { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Tampilkan apa yang akan diproses (atau dihapus dengan { $flag_14 }) tanpa membuat perubahan{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Aktifkan output mendetail{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Aktifkan log debug{ $line_break }
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }Dengan { $flag } { $kinds }, selesaikan yang belum memiliki teks atau deskripsi dan pertahankan sisanya
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }dengan { $flag } { $kinds }, selesaikan yang belum memiliki teks atau deskripsi dan pertahankan sisanya
 
 journal.cli.host.sense.sense.batch.failed = batch sense gagal: { $error }
 
@@ -3339,3 +3339,7 @@ journal.cli.talent.work.key = segmen sumber Work tidak valid: { $segment }
 journal.cli.talent.work.read = tidak dapat membaca hasil segmen Work: { $error }
 
 journal.cli.talent.work.unavailable = segmen sumber Work tidak tersedia: { $day }/{ $segment }
+
+journal.cli.host.install.provider.observe.existing.with.different.target = instalasi { $provider } digantikan oleh instalasi lain untuk target yang berbeda. hasil instalasi awal tidak diketahui, dan output status menunjukkan instalasi pengganti.
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = instalasi { $provider } tidak dapat diikuti lagi karena status saat ini tidak memiliki target. hasil instalasi tersebut tidak diketahui.

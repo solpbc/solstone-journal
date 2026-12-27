@@ -3013,7 +3013,7 @@ journal.cli.top.thinking.unavailable = (estado no disponible)
 journal.cli.top.footer.empty = q: Salir
 
 
-journal.cli.top.footer.multi = ↑/↓: Navegar  r: Reiniciar  q: Salir
+journal.cli.top.footer.multi = ↑/↓: Navegar  q: Salir
 
 journal.cli.top.task.status.gone = ausente
 
@@ -3269,9 +3269,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = limpieza de la copia de se
 
 journal.cli.maintenance.backup.taken.over = copia de seguridad: otra copia de tu diario se hizo cargo de la copia de seguridad cifrada, así que aquí está desactivada. busca ayuda antes de configurarla de nuevo: { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = el traslado se detuvo: la configuración de copia de seguridad de tu diario ya no es válida.
+journal.cli.offload.stopped.binding.invalid = el traslado se detuvo: se rechazó el enlace de tu diario con la copia de seguridad cifrada.
 
-journal.cli.offload.stopped.binding.superseded = el traslado se detuvo: una configuración de copia de seguridad más reciente reemplazó esta.
+journal.cli.offload.stopped.binding.superseded = el traslado se detuvo: otra copia de tu diario tomó el control de la copia de seguridad cifrada.
 
 journal.cli.offload.stopped.broker.error = el traslado se detuvo: el servicio de copia de seguridad que opera { $company } no pudo completar la solicitud.
 
@@ -3295,3 +3295,5 @@ journal.cli.segment.move.held.unknown = parte del registro de lo que hay en tu c
 journal.cli.segment.relocation.glow = esto es un glow, y un glow no se puede mover a una ubicación nueva, solo de vuelta adonde estuvo primero. no se cambió nada.
 
 journal.cli.segment.relocation.successor = la grabación siguiente ya no sigue a esta, así que la siguiente se dejó como estaba
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = el traslado se detuvo: la copia de seguridad cifrada no está activada en el portal de servicios.

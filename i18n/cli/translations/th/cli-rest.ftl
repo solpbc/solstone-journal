@@ -2952,7 +2952,7 @@ journal.cli.top.error.width.unavailable = อ่านความกว้า�
 
 journal.cli.top.footer.empty = q: ออก
 
-journal.cli.top.footer.multi = ↑/↓: เลื่อน  r: เริ่มใหม่  q: ออก
+journal.cli.top.footer.multi = ↑/↓: เลื่อน  q: ออก
 
 
 journal.cli.top.header.last.log = บันทึกล่าสุด
@@ -3039,9 +3039,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = ล้างข้อม�
 
 journal.cli.maintenance.backup.taken.over = สำรองข้อมูล: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว ที่นี่จึงปิดอยู่ ขอความช่วยเหลือก่อนตั้งค่าข้อมูลสำรองอีกครั้ง: { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = หยุดการย้ายออกจากเครื่อง: การตั้งค่าข้อมูลสำรองของ journal ใช้ไม่ได้แล้ว
+journal.cli.offload.stopped.binding.invalid = หยุดการย้ายออกจากเครื่อง: การเชื่อมโยง journal กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
-journal.cli.offload.stopped.binding.superseded = หยุดการย้ายออกจากเครื่อง: การตั้งค่าข้อมูลสำรองชุดใหม่มาแทนที่แล้ว
+journal.cli.offload.stopped.binding.superseded = หยุดการย้ายออกจากเครื่อง: journal อีกสำเนาหนึ่งรับช่วงข้อมูลสำรองที่เข้ารหัสไปแล้ว
 
 journal.cli.offload.stopped.broker.error = หยุดการย้ายออกจากเครื่อง: บริการสำรองข้อมูลที่ดำเนินการโดย { $company } ทำตามคำขอไม่สำเร็จ
 
@@ -3065,3 +3065,5 @@ journal.cli.segment.move.held.unknown = รายการข้อมูลท�
 journal.cli.segment.relocation.glow = รายการนี้คือ glow และ glow ย้ายไปตำแหน่งใหม่ไม่ได้ ย้ายกลับได้เฉพาะตำแหน่งเดิมเท่านั้น ไม่มีการเปลี่ยนแปลง
 
 journal.cli.segment.relocation.successor = ไฟล์ที่บันทึกไว้ถัดไปไม่ได้ต่อจากไฟล์นี้แล้ว จึงคงไฟล์ถัดไปไว้ตามเดิม
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = หยุดการย้ายออกจากเครื่อง: ยังไม่ได้เปิดใช้งานข้อมูลสำรองที่เข้ารหัสในหน้าบริการ

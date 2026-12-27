@@ -1841,7 +1841,7 @@ journal.window.notifications.locked = ఈ జర్నల్ లాక్ అయ
 journal.window.notifications.mark.read = చదివినట్లు గుర్తించండి
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] ఇక్కడ కనిపిస్తున్న చదవని నోటిఫికేషన్‌ను చదివినట్లు గుర్తించండి
+    [one] ఇక్కడ కనిపిస్తున్న దాన్ని చదివినట్లు గుర్తించండి
    *[other] ఇక్కడ కనిపిస్తున్న { $count } నోటిఫికేషన్‌లను చదివినట్లు గుర్తించండి
 }
 
@@ -1869,7 +1869,7 @@ journal.window.notifications.open.storage = నిల్వ సెట్టి�
 
 journal.window.notifications.open.thinking = ఆలోచన తెరవండి
 
-journal.window.notifications.page.lede = మీ జర్నల్‌లో సేవ్ అయి ఉంటాయి. ఇక్కడ ఒకదాన్ని చదివితే, మీరు అలర్ట్‌లు ఆన్ చేసిన బ్రౌజర్‌లలో దాని అలర్ట్ మూసుకుపోతుంది.
+journal.window.notifications.page.lede = మీ జర్నల్‌లో సేవ్ అయి ఉంటాయి. ఇక్కడ ఒకదాన్ని చదివితే, మీ బ్రౌజర్‌లలో దాని అలర్ట్ మూసుకుపోతుంది.
 
 journal.window.notifications.page.title = నోటిఫికేషన్‌లు
 
@@ -5068,7 +5068,7 @@ journal.window.health.work.unchecked.more = { $quantity ->
     }
 
 journal.window.notifications.mark.all = { $count ->
-    [one] చదవని నోటిఫికేషన్‌ను చదివినట్లు గుర్తించండి
+    [one] 1 చదివినట్లు గుర్తించండి
    *[other] మొత్తం { $count } నోటిఫికేషన్‌లను చదివినట్లు గుర్తించండి
 }
 
@@ -5401,3 +5401,44 @@ journal.window.speakers.named.line.count = { $count_quantity ->
 journal.window.transcripts.state.failed.final.audio.part = ఈ రికార్డింగ్‌లోని కొంత ఆడియోను మాటలుగా మార్చడం సాధ్యం కాలేదు. మీ జర్నల్ మళ్ళీ ప్రయత్నించదు.
 
 journal.window.transcripts.state.failed.final.screen.part = ఈ రికార్డింగ్‌లో స్క్రీన్‌పై ఉన్న వాటిలో కొన్నింటిని వివరించడం సాధ్యం కాలేదు. మీ జర్నల్ మళ్ళీ ప్రయత్నించదు.
+
+journal.window.dashboard.lock.other = సమాధానం ఇచ్చిన జర్నల్ మీది కాకపోవచ్చు. మీరు తెరిచినవన్నీ దాగి ఉన్నాయి, పోలేదు. మళ్ళీ ప్రయత్నించండి. ఇదే మళ్ళీ కనిపిస్తే, సమాధానం ఇచ్చిన జర్నల్‌లో కొత్తగా మొదలుపెట్టడానికి ఈ రోజుకి వెళ్ళండి.
+
+journal.window.dashboard.lock.unsure = ఇది మీ జర్నల్ అవునో కాదో తెలియడం లేదు
+
+journal.window.search.status.changed = ఈ వెతుకులాట "{ $query }" కోసం జరిగింది. ఆ తర్వాత మార్చారు కాబట్టి మళ్ళీ వెతకండి.
+
+journal.window.search.status.changed.no.words = ఈ వెతుకులాట నడిచిన తర్వాత మార్చారు కాబట్టి మళ్ళీ వెతకండి.
+
+journal.window.speakers.copy.exit.off.list = ఈ గొంతును జాబితా నుండి తీసివేయండి
+
+journal.window.speakers.copy.not.person.off.list.done = సరే, వ్యక్తి కాదు. ఇది ఇప్పుడు జాబితాలో లేదు, ఇంకా ఎక్కువసార్లు వినిపిస్తే మళ్ళీ వస్తుంది.
+
+journal.window.speakers.copy.off.list.done = ఇది ఇప్పుడు జాబితాలో లేదు, ఇంకా ఎక్కువసార్లు వినిపిస్తే మళ్ళీ వస్తుంది.
+
+journal.window.speakers.day.up = మాట్లాడిన వారి వద్దకు తిరిగి వెళ్ళండి
+
+journal.window.speakers.known.fix.lines = ఎవరు ఏమి చెప్పారో సరిచేయండి
+
+journal.window.transcripts.analysis.state.waiting.language = ట్రాన్స్క్రిప్ట్ కోసం వేచి ఉంది
+
+journal.window.transcripts.browse.dayerror.remedy = మళ్ళీ ప్రయత్నించండి. ఇదే కొనసాగితే, సహాయం పొందండి.
+
+journal.window.transcripts.browse.entry.ambiguous = ఈ లింక్ చదవలేని ఎంట్రీని సూచిస్తూ ఉండవచ్చు, కాబట్టి దీన్ని తెరవలేదు.
+
+journal.window.transcripts.browse.entry.unreadable = ఈ లింక్ సూచిస్తున్న ఎంట్రీని చదవడం సాధ్యం కాలేదు.
+
+journal.window.transcripts.browse.partial = { $quantity ->
+        [one] ఈ రోజులోని { $count } ఎంట్రీని చదవడం సాధ్యం కాలేదు, కాబట్టి ఈ రోజు పూర్తి కాదు. మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఫోల్డర్ అనుమతులు లేదా డిస్క్ యాక్సెస్‌ను సరిచూసి, మళ్ళీ ప్రయత్నించండి. ఇదే కొనసాగితే, సహాయం పొందండి.
+       *[other] ఈ రోజులోని { $count } ఎంట్రీలను చదవడం సాధ్యం కాలేదు, కాబట్టి ఈ రోజు పూర్తి కాదు. మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఫోల్డర్ అనుమతులు లేదా డిస్క్ యాక్సెస్‌ను సరిచూసి, మళ్ళీ ప్రయత్నించండి. ఇదే కొనసాగితే, సహాయం పొందండి.
+    }
+
+journal.window.transcripts.browse.partial.heading = ఈ రోజులోని కొంత భాగాన్ని చదవడం సాధ్యం కాలేదు.
+
+journal.window.transcripts.browse.partial.region = అసంపూర్ణ రోజు హెచ్చరిక
+
+journal.window.transcripts.browse.partial.resolved = ఈ రోజు ఎంట్రీలన్నీ లోడ్ అయ్యాయి.
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. వేచి ఉన్నంత వరకు, దీన్ని ట్రాన్స్క్రిప్ట్ కోసం బయటకు పంపరు. { $language } ట్రాన్స్క్రిప్ట్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే ఇది స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతుంది. ఇందులో వేరే భాష మాట్లాడి ఉంటే, కింద దాన్ని ఎంచుకోండి.
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } ట్రాన్స్క్రిప్ట్ కోసం వేచి ఉంది

@@ -1901,10 +1901,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [settings-erasing] dikeluarkan dari cadangan Anda di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dikeluarkan dari cadangan Anda di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dikeluarkan dari cadangan Anda di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dikeluarkan dari cadangan Anda di halaman hari ini
-    [home-erasing] dikeluarkan dari cadangan Anda di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dikeluarkan dari cadangan Anda di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dikeluarkan dari cadangan Anda di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dikeluarkan dari cadangan Anda di tampilan hari ini
+    [home-erasing] dikeluarkan dari cadangan Anda di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dikeluarkan dari cadangan Anda di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dikeluarkan dari cadangan Anda
     [backup-erasing] dikeluarkan dari cadangan Anda, sambil menghapus permanen yang menghalangi
     [backup-except] dikeluarkan dari cadangan Anda, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -1952,10 +1952,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [settings-erasing] dikeluarkan dari cadangan Anda di pengaturan, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
     [settings-except] dikeluarkan dari cadangan Anda di pengaturan, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dikeluarkan dari cadangan Anda di pengaturan, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dikeluarkan dari cadangan Anda di halaman hari ini, kecuali beberapa cadangan lama yang masih menyimpannya
-    [home-erasing] dikeluarkan dari cadangan Anda di halaman hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
-    [home-except] dikeluarkan dari cadangan Anda di halaman hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dikeluarkan dari cadangan Anda di halaman hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya
+    [home-erasing] dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
+    [home-except] dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya
     [backup-erasing] dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
     [backup-except] dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2003,10 +2003,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [settings-erasing] dikeluarkan dari cadangan Anda di pengaturan, sambil menghapus permanen yang menghalangi · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
     [settings-except] dikeluarkan dari cadangan Anda di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
     [settings-both] dikeluarkan dari cadangan Anda di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
-    [home-plain] dikeluarkan dari cadangan Anda di halaman hari ini · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
-    [home-erasing] dikeluarkan dari cadangan Anda di halaman hari ini, sambil menghapus permanen yang menghalangi · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
-    [home-except] dikeluarkan dari cadangan Anda di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
-    [home-both] dikeluarkan dari cadangan Anda di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
+    [home-plain] dikeluarkan dari cadangan Anda di tampilan hari ini · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
+    [home-erasing] dikeluarkan dari cadangan Anda di tampilan hari ini, sambil menghapus permanen yang menghalangi · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
+    [home-except] dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
+    [home-both] dikeluarkan dari cadangan Anda di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
     [backup-plain] dikeluarkan dari cadangan Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
     [backup-erasing] dikeluarkan dari cadangan Anda, sambil menghapus permanen yang menghalangi · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
     [backup-except] dikeluarkan dari cadangan Anda, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
@@ -2054,10 +2054,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [settings-erasing] dikeluarkan dari cadangan Anda di pengaturan, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
     [settings-except] dikeluarkan dari cadangan Anda di pengaturan, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dikeluarkan dari cadangan Anda di pengaturan, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dikeluarkan dari cadangan Anda di halaman hari ini, tetapi salinannya mungkin tetap ada di penyimpanan
-    [home-erasing] dikeluarkan dari cadangan Anda di halaman hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
-    [home-except] dikeluarkan dari cadangan Anda di halaman hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dikeluarkan dari cadangan Anda di halaman hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan
+    [home-erasing] dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
+    [home-except] dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan
     [backup-erasing] dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
     [backup-except] dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2105,10 +2105,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [settings-erasing] dihapus saat Anda menonaktifkan pencadangan di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dihapus saat Anda menonaktifkan pencadangan di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dihapus saat Anda menonaktifkan pencadangan di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dihapus saat Anda menonaktifkan pencadangan di halaman hari ini
-    [home-erasing] dihapus saat Anda menonaktifkan pencadangan di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dihapus saat Anda menonaktifkan pencadangan di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dihapus saat Anda menonaktifkan pencadangan di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dihapus saat Anda menonaktifkan pencadangan di tampilan hari ini
+    [home-erasing] dihapus saat Anda menonaktifkan pencadangan di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dihapus saat Anda menonaktifkan pencadangan di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dihapus saat Anda menonaktifkan pencadangan di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dihapus saat Anda menonaktifkan pencadangan
     [backup-erasing] dihapus saat Anda menonaktifkan pencadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dihapus saat Anda menonaktifkan pencadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2156,10 +2156,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [settings-erasing] digabungkan ke faset lain di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] digabungkan ke faset lain di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] digabungkan ke faset lain di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] digabungkan ke faset lain di halaman hari ini
-    [home-erasing] digabungkan ke faset lain di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] digabungkan ke faset lain di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] digabungkan ke faset lain di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] digabungkan ke faset lain di tampilan hari ini
+    [home-erasing] digabungkan ke faset lain di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] digabungkan ke faset lain di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] digabungkan ke faset lain di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] digabungkan ke faset lain di tampilan cadangan
     [backup-erasing] digabungkan ke faset lain di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] digabungkan ke faset lain di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2207,10 +2207,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [settings-erasing] selesai dihapus di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] selesai dihapus di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] selesai dihapus di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] selesai dihapus di halaman file asli
-    [home-erasing] selesai dihapus di halaman file asli, sambil menghapus permanen yang menghalangi
-    [home-except] selesai dihapus di halaman file asli, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] selesai dihapus di halaman file asli, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] selesai dihapus di tampilan file asli
+    [home-erasing] selesai dihapus di tampilan file asli, sambil menghapus permanen yang menghalangi
+    [home-except] selesai dihapus di tampilan file asli, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] selesai dihapus di tampilan file asli, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] selesai dihapus di tampilan cadangan
     [backup-erasing] selesai dihapus di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] selesai dihapus di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2262,10 +2262,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [settings-erasing] dikeluarkan setelah Anda menyetujuinya di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dikeluarkan setelah Anda menyetujuinya di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dikeluarkan setelah Anda menyetujuinya di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dikeluarkan setelah Anda menyetujuinya di halaman file asli
-    [home-erasing] dikeluarkan setelah Anda menyetujuinya di halaman file asli, sambil menghapus permanen yang menghalangi
-    [home-except] dikeluarkan setelah Anda menyetujuinya di halaman file asli, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dikeluarkan setelah Anda menyetujuinya di halaman file asli, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dikeluarkan setelah Anda menyetujuinya di tampilan file asli
+    [home-erasing] dikeluarkan setelah Anda menyetujuinya di tampilan file asli, sambil menghapus permanen yang menghalangi
+    [home-except] dikeluarkan setelah Anda menyetujuinya di tampilan file asli, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dikeluarkan setelah Anda menyetujuinya di tampilan file asli, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dikeluarkan setelah Anda menyetujuinya di tampilan cadangan
     [backup-erasing] dikeluarkan setelah Anda menyetujuinya di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dikeluarkan setelah Anda menyetujuinya di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2313,10 +2313,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [settings-erasing] dikeluarkan di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dikeluarkan di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dikeluarkan di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dikeluarkan di halaman hari ini
-    [home-erasing] dikeluarkan di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dikeluarkan di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dikeluarkan di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dikeluarkan di tampilan hari ini
+    [home-erasing] dikeluarkan di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dikeluarkan di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dikeluarkan di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dikeluarkan di tampilan cadangan
     [backup-erasing] dikeluarkan di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dikeluarkan di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2364,10 +2364,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [settings-erasing] dihapus di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dihapus di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dihapus di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dihapus di halaman hari ini
-    [home-erasing] dihapus di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dihapus di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dihapus di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dihapus di tampilan hari ini
+    [home-erasing] dihapus di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dihapus di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dihapus di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dihapus di tampilan cadangan
     [backup-erasing] dihapus di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dihapus di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2415,10 +2415,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [settings-erasing] dibersihkan di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dibersihkan di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dibersihkan di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dibersihkan di halaman hari ini
-    [home-erasing] dibersihkan di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dibersihkan di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dibersihkan di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dibersihkan di tampilan hari ini
+    [home-erasing] dibersihkan di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dibersihkan di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dibersihkan di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dibersihkan di tampilan cadangan
     [backup-erasing] dibersihkan di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dibersihkan di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2466,10 +2466,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [settings-erasing] dikeluarkan di pengaturan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
     [settings-except] dikeluarkan di pengaturan karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dikeluarkan di pengaturan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dikeluarkan di halaman hari ini karena "jangan sertakan suara lain" aktif
-    [home-erasing] dikeluarkan di halaman hari ini karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
-    [home-except] dikeluarkan di halaman hari ini karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dikeluarkan di halaman hari ini karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif
+    [home-erasing] dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
+    [home-except] dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dikeluarkan di tampilan cadangan karena "jangan sertakan suara lain" aktif
     [backup-erasing] dikeluarkan di tampilan cadangan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
     [backup-except] dikeluarkan di tampilan cadangan karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2517,10 +2517,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [settings-erasing] dihapus permanen di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dihapus permanen di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dihapus permanen di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dihapus permanen di halaman hari ini
-    [home-erasing] dihapus permanen di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dihapus permanen di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dihapus permanen di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dihapus permanen di tampilan hari ini
+    [home-erasing] dihapus permanen di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dihapus permanen di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dihapus permanen di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dihapus permanen di tampilan cadangan
     [backup-erasing] dihapus permanen di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dihapus permanen di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2568,10 +2568,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [settings-erasing] dihapus permanen pada tanggalnya di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dihapus permanen pada tanggalnya di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dihapus permanen pada tanggalnya di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dihapus permanen pada tanggalnya di halaman hari ini
-    [home-erasing] dihapus permanen pada tanggalnya di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dihapus permanen pada tanggalnya di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dihapus permanen pada tanggalnya di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dihapus permanen pada tanggalnya di tampilan hari ini
+    [home-erasing] dihapus permanen pada tanggalnya di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dihapus permanen pada tanggalnya di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dihapus permanen pada tanggalnya di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dihapus permanen pada tanggalnya di tampilan cadangan
     [backup-erasing] dihapus permanen pada tanggalnya di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dihapus permanen pada tanggalnya di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2619,10 +2619,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [settings-erasing] dipulihkan di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dipulihkan di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dipulihkan di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dipulihkan di halaman hari ini
-    [home-erasing] dipulihkan di halaman hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dipulihkan di halaman hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dipulihkan di halaman hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dipulihkan di tampilan hari ini
+    [home-erasing] dipulihkan di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dipulihkan di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dipulihkan di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dipulihkan di tampilan cadangan
     [backup-erasing] dipulihkan di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dipulihkan di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2670,10 +2670,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [settings-erasing] dipindahkan ke tong sampah di pengaturan, sambil menghapus permanen yang menghalangi
     [settings-except] dipindahkan ke tong sampah di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [settings-both] dipindahkan ke tong sampah di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dipindahkan ke tong sampah di halaman file asli
-    [home-erasing] dipindahkan ke tong sampah di halaman file asli, sambil menghapus permanen yang menghalangi
-    [home-except] dipindahkan ke tong sampah di halaman file asli, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dipindahkan ke tong sampah di halaman file asli, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dipindahkan ke tong sampah di tampilan file asli
+    [home-erasing] dipindahkan ke tong sampah di tampilan file asli, sambil menghapus permanen yang menghalangi
+    [home-except] dipindahkan ke tong sampah di tampilan file asli, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dipindahkan ke tong sampah di tampilan file asli, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [backup-plain] dipindahkan ke tong sampah di tampilan cadangan
     [backup-erasing] dipindahkan ke tong sampah di tampilan cadangan, sambil menghapus permanen yang menghalangi
     [backup-except] dipindahkan ke tong sampah di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -3524,14 +3524,14 @@ journal.window.settings.transcribe.language.name.th = Thai
 
 journal.window.settings.transcribe.language.name.zh.hans = Mandarin (Tionghoa Sederhana)
 
-journal.window.settings.transcribe.languages.body = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk Tionghoa, Hindi, Thai, Telugu, dan Burma. hingga saat itu, transkrip ucapan dalam bahasa lain tidak akan terbaca.
+journal.window.settings.transcribe.languages.body = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk Tionghoa, Hindi, Thai, Telugu, dan Burma. hingga saat itu, ucapan dalam bahasa lain tidak akan memiliki transkrip yang dapat dibaca.
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk { $working_on_languages }. hingga saat itu, transkrip ucapan dalam bahasa yang tidak didukung tidak akan terbaca.
+   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk { $working_on_languages }. hingga saat itu, ucapan dalam bahasa yang tidak didukung tidak akan memiliki transkrip yang dapat dibaca.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain. hingga saat itu, transkrip ucapan dalam bahasa yang tidak didukung tidak akan terbaca.
+   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain. hingga saat itu, ucapan dalam bahasa yang tidak didukung tidak akan memiliki transkrip yang dapat dibaca.
 }
 
 journal.window.settings.transcribe.languages.detail.list = Belanda, Bulgaria, Ceko, Denmark, Estonia, Finlandia, Hungaria, Inggris, Italia, Jerman, Kroasia, Latvia, Lituania, Malta, Polandia, Portugis, Prancis, Rumania, Rusia, Slovakia, Slovenia, Spanyol, Swedia, Ukraina, dan Yunani.
@@ -4355,3 +4355,17 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = maksima
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact harus berupa daftar string
 
 journal.window.settings.vision.detail.unknown.category = Kategori tidak dikenal:{ $slot1 }{ $name }
+
+journal.window.settings.journal.language.speech.waits = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, kecuali transkripsi diatur ke bahasa lisan lain.
+
+journal.window.settings.logs.response.beforemute = perubahan Anda lainnya sudah disimpan. perubahan itu mungkin tidak tercatat di log aktivitas. pengaturan jeda tetap sama.
+
+journal.window.settings.logs.response.earlier = perubahan sebelumnya di sini sudah disimpan. perubahan itu mungkin tidak tercatat di log aktivitas.
+
+journal.window.settings.logs.response.mute = perubahan Anda lainnya sudah disimpan. pengaturan jeda tidak dapat dikonfirmasi.
+
+journal.window.settings.logs.response.saved = perubahan Anda sudah disimpan. perubahan itu mungkin tidak tercatat di log aktivitas.
+
+journal.window.settings.logs.response.unreadable = tindakan ini tidak dapat dibaca.
+
+journal.window.settings.spoken.readiness.not.offered.yet = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman baru.

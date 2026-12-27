@@ -3181,7 +3181,7 @@ journal.window.tiles.add.error.heading = não foi possível adicionar este tile.
 
 journal.window.tiles.add.file.button = escolher arquivo .tile
 
-journal.window.tiles.add.file.drop = ou solte um arquivo .tile aqui (até 4 MB de conteúdo, 6 MB de envio).
+journal.window.tiles.add.file.drop = ou solte um arquivo .tile aqui.
 
 journal.window.tiles.add.file.missing = escolha um arquivo .tile primeiro.
 
@@ -3507,3 +3507,11 @@ journal.window.sources.photos.trash.modal.more.body =
             [many] isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades de que você cuida continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. fotos excluídas não voltam numa sincronização futura.
             *[other] isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades de que você cuida continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. fotos excluídas não voltam numa sincronização futura.
         }
+
+journal.window.tiles.add.file.limits = até 4 MB de conteúdo, 6 MB de envio.
+
+journal.window.tiles.suggested.action.add.named = adicionar { $name }
+
+journal.window.tiles.suggested.action.add.pin.named = adicionar e fixar { $name }
+
+journal.window.tiles.suggested.action.dismiss.named = dispensar { $name }

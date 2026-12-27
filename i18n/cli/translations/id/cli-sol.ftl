@@ -982,9 +982,9 @@ journal.cli.offload.stopped.archive.tool.unavailable = pemindahan ke cadangan be
 
 journal.cli.offload.stopped.archive.unresolved.activity = pemindahan ke cadangan berhenti: jurnal Anda masih memiliki pekerjaan pencadangan atau pemulihan yang belum terselesaikan.
 
-journal.cli.offload.stopped.binding.invalid = pemindahan ke cadangan berhenti: pengaturan cadangan jurnal Anda sudah tidak valid.
+journal.cli.offload.stopped.binding.invalid = pemindahan ke cadangan berhenti: tautan jurnal Anda ke cadangan terenkripsi ditolak.
 
-journal.cli.offload.stopped.binding.superseded = pemindahan ke cadangan berhenti: pengaturan cadangan yang lebih baru menggantikan ini.
+journal.cli.offload.stopped.binding.superseded = pemindahan ke cadangan berhenti: salinan lain dari jurnal Anda mengambil alih cadangan terenkripsi.
 
 journal.cli.offload.stopped.broker.error = pemindahan ke cadangan berhenti: layanan cadangan yang dijalankan { $company } tidak dapat menyelesaikan permintaan.
 
@@ -3104,7 +3104,7 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }Perbaikan mungkin masih berjalan di jurnal. Jangan mulai perbaikan lain.{ $line_break }Untuk memeriksa status:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.refused.run.again = Setelah itu diperbaiki, jalankan perbaikan lagi.
+journal.cli.sol.speakers.repair.refused.run.again = setelah itu diperbaiki, jalankan perbaikan lagi.
 
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Memulai perbaikan kontaminasi suara pembicara...
 
@@ -3113,17 +3113,17 @@ journal.cli.sol.speakers.repair.status.clean = Bersih:{ $spacing_5 }{ $clean }
 journal.cli.sol.speakers.repair.status.last.failure = Kegagalan terakhir: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-   *[other] Dibiarkan apa adanya: { $count } segmen yang di dalamnya jawaban Anda tentang siapa yang berbicara berasal dari transkrip sebelumnya
+   *[other] dibiarkan apa adanya: { $count } segmen yang di dalamnya jawaban Anda tentang siapa yang berbicara berasal dari transkrip sebelumnya
 }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-   *[other] Dibiarkan apa adanya: { $count } segmen dengan file, atau pilihan sebelumnya tentang siapa yang dimaksud oleh suatu nama, yang tidak dapat digunakan
+   *[other] dibiarkan apa adanya: { $count } segmen dengan file, atau pilihan sebelumnya tentang siapa yang dimaksud oleh suatu nama, yang tidak dapat digunakan
 }
 
-journal.cli.sol.speakers.repair.status.left.rerun = Menjalankan perbaikan lagi tidak akan mengubah ini. Log jurnal Anda menyebutkan masing-masing beserta alasannya.
+journal.cli.sol.speakers.repair.status.left.rerun = menjalankan perbaikan lagi tidak akan mengubah ini. log jurnal Anda menyebutkan masing-masing beserta alasannya.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-   *[other] Dibiarkan apa adanya: { $count } file sidik suara yang tidak dapat diubah oleh perbaikan
+   *[other] dibiarkan apa adanya: { $count } file sidik suara yang tidak dapat diubah oleh perbaikan
 }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segmen diperbaiki: { $count }
@@ -3142,7 +3142,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entitas denga
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Pasangan kemiripan tinggi: { $count }
 
-journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Dilewati karena Anda memilih untuk memisahkannya ({ $count }):
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }dilewati karena Anda memilih untuk memisahkannya ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Menggabungkan varian nama tidak dapat diurungkan. Tinjau laporan tanpa { $option_commit }, lalu, setelah pemilik menyetujui, jalankan lagi dengan { $option_commit } { $option_yes }.
 
@@ -3575,7 +3575,7 @@ journal.cli.top.error.width.unavailable = lebar terminal tidak tersedia
 
 journal.cli.top.footer.empty = q: Keluar
 
-journal.cli.top.footer.multi = ↑/↓: Navigasi  r: Mulai ulang  q: Keluar
+journal.cli.top.footer.multi = ↑/↓: Navigasi  q: Keluar
 
 
 journal.cli.top.header.last.log = Log Terakhir
@@ -3657,3 +3657,7 @@ journal.cli.top.waiting.services = (menunggu layanan)
 journal.cli.top.waiting.status = (menunggu status)
 
 journal.cli.top.waiting.think = (menunggu Pemikiran)
+
+journal.cli.backup.step.guide = saat pencadangan tidak berfungsi: { $guide_link }
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = pemindahan ke cadangan berhenti: cadangan terenkripsi tidak diaktifkan di portal layanan.

@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA détecté, mais mémoire illis
 
 journal.cli.check.gpu.readiness.unknown = impossible de déterminer si le GPU est prêt : { $error }
 
-journal.cli.check.gpu.render.permission = un nœud de rendu GPU existe sous { $path }, mais ce compte ne peut pas l’ouvrir. ajoute ton compte au groupe render avec `{ $repair }`, ferme puis rouvre ta session et relance `{ $command }`
+journal.cli.check.gpu.render.permission = un nœud de rendu GPU existe sous { $path }, mais ce compte ne peut pas l’ouvrir. ajoute ton compte au groupe render avec `{ $repair }`, redémarre l’ordinateur et relance `{ $command }`
 
 journal.cli.check.gpu.unified = GPU NVIDIA avec { $gb } Go (mémoire unifiée)
 
@@ -3680,4 +3680,22 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = ton journal ne 
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = ta modification a été enregistrée, mais ton journal n’a pas pu confirmer son entrée dans le log.
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }Avec { $flag } { $kinds }, terminer ce qui n’a pas encore de texte ni de description et garder le reste
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }avec { $flag } { $kinds }, terminer ce qui n’a pas encore de texte ni de description et garder le reste
+
+journal.cli.doctor.durability.action.restored.v2 = demande de l’aide pour remettre en place ou supprimer les fichiers qu’une restauration n’a pas pu rattacher à un enregistrement : { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = { $free } disponibles sur le disque de ton journal ({ $path } ; avertissement sous { $floor })
+
+journal.cli.doctor.journal.disk.space.low = seulement { $free } disponibles sur le disque de ton journal ({ $path } ; { $used } % utilisé ; avertissement sous { $floor })
+
+journal.cli.doctor.journal.disk.space.low.fix = libère de l’espace sur le disque de ton journal
+
+journal.cli.doctor.journal.disk.space.unknown = impossible de vérifier l’espace disponible sur le disque de ton journal ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = impossible de vérifier l’espace disponible sur le disque de ton journal ({ $path }) : { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = assure-toi que { $path } est accessible et vérifie directement l’espace disponible sur ce disque
+
+journal.cli.host.install.provider.observe.existing.with.different.target = l’installation de { $provider } a été remplacée par une autre visant une cible différente. le résultat de l’installation d’origine est inconnu, et la sortie d’état correspond au remplacement.
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = l’installation de { $provider } ne peut plus être suivie, car l’état actuel n’indique aucune cible. le résultat de cette installation est inconnu.

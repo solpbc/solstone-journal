@@ -168,9 +168,9 @@ journal.window.entities.copy.conn.with.you.failed = เมื่อสักค�
 
 journal.window.entities.copy.conn.with.you.toggle = ดูรายการที่เกี่ยวข้อง ›
 
-journal.window.entities.copy.detach.confirm = ยกเลิกการเชื่อมโยง { $slot1 } กับ { $slot2 }? รายการยังอยู่ใน journal ของคุณและเชื่อมโยงใหม่ได้ทุกเมื่อ
+journal.window.entities.copy.detach.confirm = กัน { $slot1 } ออกจาก { $slot2 } ไหม? รายการยังอยู่ใน journal ของคุณ และเพิ่มกลับได้ทุกเมื่อ
 
-journal.window.entities.copy.detach.done = ยกเลิกการเชื่อมโยงกับ { $slot1 } แล้ว { $slot2 } ยังอยู่ใน journal ของคุณ
+journal.window.entities.copy.detach.done = กันออกจาก { $slot1 } แล้ว { $slot2 } ยังอยู่ใน journal ของคุณ
 
 journal.window.entities.copy.detach.find.action = ค้นหาใน journal ของคุณ →
 
@@ -324,7 +324,7 @@ journal.window.entities.copy.grid.unit.other = โน้ต
 
 journal.window.entities.copy.hide.pane.help = ย้ายเอนทิตีนี้ไปยังรายการที่ซ่อน ซึ่งคุณเลิกซ่อนได้ การค้นหาจะไม่แสดงโน้ตที่บันทึกไว้และข้อมูลที่พบของชื่อนี้ใน facet เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้
 
-journal.window.entities.copy.obs.disclosure = แสดง { $slot1 } ช่วงล่าสุดจากทั้งหมด { $slot2 } ช่วง
+journal.window.entities.copy.obs.disclosure = แสดงโน้ตล่าสุด { $slot1 } รายการจากทั้งหมด { $slot2 } รายการ
 
 journal.window.entities.copy.obs.empty = ยังไม่มีรายการร่วมกับ { $slot1 }
 
@@ -3325,7 +3325,7 @@ journal.window.facets.experiences.shared.state.ok = เป็นปัจจุ�
 
 journal.window.facets.experiences.shared.state.review = รอให้คุณตรวจทาน
 
-journal.window.facets.experiences.shared.state.review.body = journal ของคุณเพิ่ม { $parts } ในประสบการณ์นี้ รายการเหล่านี้จะไม่ส่งให้ { $name } จนกว่าคุณจะตรวจทาน
+journal.window.facets.experiences.shared.state.review.body = บางส่วนของประสบการณ์นี้กำลังรออยู่: { $parts } จะไม่ส่งส่วนนั้นให้ { $name } จนกว่าคุณจะตรวจทาน
 
 journal.window.facets.experiences.shared.state.signin = ลงชื่อเข้าใช้อีกครั้ง
 
@@ -3413,9 +3413,9 @@ journal.window.facets.experiences.sheet.preview.none = สิ่งที่ผ�
 
 journal.window.facets.experiences.sheet.preview.record = ดูรายการข้อมูลโดยตรง
 
-journal.window.facets.experiences.sheet.review.heading = รายการใหม่หลังจากที่คุณแชร์
+journal.window.facets.experiences.sheet.review.heading = รอคุณตรวจทาน
 
-journal.window.facets.experiences.sheet.review.help = journal ของคุณเพิ่มรายการเหล่านี้ เลือกสิ่งที่จะส่งให้ { $name } รายการที่ไม่เลือกจะไม่ถูกส่ง
+journal.window.facets.experiences.sheet.review.help = เลือกสิ่งที่จะส่งให้ { $name } รายการที่ไม่เลือกจะเว้นไว้
 
 journal.window.facets.experiences.sheet.scope = ข้อมูลที่จะส่งให้ { $name }: ชื่อเรื่อง สรุป เวลาที่เกิดขึ้น และ { $parts }
 
@@ -4866,9 +4866,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] หัวข้อกิจกรรม { $count } รายการ
     }
 
-journal.window.facets.experiences.review.summary = สรุปใหม่
+journal.window.facets.experiences.review.summary = สรุป
 
-journal.window.facets.experiences.review.title = ชื่อเรื่องใหม่
+journal.window.facets.experiences.review.title = ชื่อเรื่อง
 
 journal.window.facets.experiences.shared.state.review.sent = journal ของคุณเวอร์ชันก่อนหน้านี้อาจส่งบางส่วนของรายการนี้ให้ { $name } ไปแล้ว
 
@@ -4881,3 +4881,47 @@ journal.window.facets.experiences.sheet.review.headings = หัวข้อข�
 journal.window.facets.experiences.sheet.review.words = ข้อความเหล่านี้จะส่งให้ { $name } เมื่อคุณบันทึก หากต้องการเปลี่ยนก่อน ให้แก้ไขประสบการณ์
 
 journal.window.facets.experiences.where.photo = คำอธิบายรูปภาพ
+
+journal.window.entities.folder.filter = ตัวกรอง: { $folder }
+
+journal.window.entities.folder.filter.count = ตัวกรอง: { $folder } ({ $count })
+
+journal.window.facets.activities.journal.now = ตอนนี้ใน journal ระบุว่า: { $text }
+
+journal.window.facets.activities.left.words = ข้อความที่คุณพิมพ์ไว้
+
+journal.window.facets.activities.linked.day = ดูวันนั้น
+
+journal.window.facets.activities.linked.missing = ไม่พบกิจกรรมนี้ในวันนี้ กิจกรรมนี้อาจเปลี่ยนไปแล้ว
+
+journal.window.facets.activities.linked.reason.facet = อยู่ใน { $facet } ไม่ใช่ facet ที่คุณกำลังดูอยู่
+
+journal.window.facets.activities.linked.reason.muted = อยู่ใน { $facet } ซึ่งเป็น facet ที่คุณปิดเสียงไว้
+
+journal.window.facets.activities.look.empty = ยังไม่มีรายละเอียดเพิ่มเติมเกี่ยวกับกิจกรรมนี้
+
+journal.window.facets.curation.gone = ตอบรายการนี้แล้ว หรือไม่ได้แนะนำอีกต่อไป
+
+journal.window.facets.curation.gone.typed = ข้อความที่คุณพิมพ์ไว้ที่นี่: { $text }
+
+journal.window.facets.curation.look.person = เกี่ยวกับ { $person_name }
+
+journal.window.facets.experiences.error.share.changed.review = การแชร์นี้เปลี่ยนไปแล้ว เปิดแผงแชร์อีกครั้งเพื่อตรวจทาน
+
+journal.window.facets.experiences.error.share.updated.page = อัปเดต journal ของคุณแล้ว โหลดหน้านี้ใหม่แล้วตรวจสอบสิ่งที่ต้องการแชร์
+
+journal.window.facets.experiences.shared.state.review.body.more = บางส่วนของประสบการณ์นี้กำลังรออยู่: { $parts } จะไม่ส่งข้อมูลเพิ่มเติมจากส่วนนี้ให้ { $name } จนกว่าคุณจะตรวจทาน
+
+journal.window.facets.experiences.shared.state.review.deleted = บางส่วนของประสบการณ์นี้อาจมาจากสิ่งที่ถูกลบไป: { $parts } ตอนนี้ journal ของคุณจะเว้นส่วนนั้นออกจากสิ่งที่ { $name } ได้รับ จนกว่าจะเขียนประสบการณ์นี้ใหม่โดยไม่มีสิ่งที่ถูกลบ หรือจนกว่าคุณจะตรวจทาน
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = บางส่วนของประสบการณ์นี้อาจมาจากสิ่งที่ถูกลบไป: { $parts } สำเนาที่ { $name } มีอยู่อาจยังรวมส่วนนั้นอยู่ จนกว่า journal ของคุณจะส่งได้อีกครั้ง
+
+journal.window.facets.experiences.sheet.changed.meanwhile = ประสบการณ์นี้เปลี่ยนไประหว่างที่คุณเชื่อมโยงบุคคลอยู่ สิ่งที่เพิ่มใหม่หรือเรียบเรียงใหม่จะเริ่มแบบไม่เลือกไว้ ส่วนชื่อเรื่องและสรุปจะส่งไปเสมอ ให้อ่านอีกครั้ง
+
+journal.window.facets.experiences.sheet.deleted.heading = อาจมาจากสิ่งที่ถูกลบ
+
+journal.window.facets.experiences.sheet.deleted.title = ชื่อเรื่องจะส่งถึง { $name } เสมอเมื่อคุณบันทึก หากต้องการเก็บชื่อเรื่องนี้ไว้ไม่ส่ง ให้แก้ไขชื่อเรื่องของประสบการณ์ก่อน หรือปิดโดยไม่บันทึก
+
+journal.window.facets.experiences.sheet.deleted.why = บางสิ่งที่เป็นที่มาของประสบการณ์นี้ถูกลบไป
+
+journal.window.facets.experiences.sheet.scope.deleted = ชื่อเรื่องอาจมาจากสิ่งที่ถูกลบไป

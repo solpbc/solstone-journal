@@ -168,9 +168,9 @@ journal.window.entities.copy.conn.with.you.failed = 现在无法检查你自己�
 
 journal.window.entities.copy.conn.with.you.toggle = 查看条目 ›
 
-journal.window.entities.copy.detach.confirm = 取消 { $slot1 } 与 { $slot2 } 的关联？它仍在你的 journal 里，你可以随时重新关联。
+journal.window.entities.copy.detach.confirm = 将 { $slot1 } 排除在 { $slot2 } 之外？它仍在你的 journal 里，你可以随时重新添加。
 
-journal.window.entities.copy.detach.done = 已从 { $slot1 } 取消关联。{ $slot2 } 仍在你的 journal 里。
+journal.window.entities.copy.detach.done = 已排除在 { $slot1 } 之外。{ $slot2 } 仍在你的 journal 里。
 
 journal.window.entities.copy.detach.find.action = 在你的 journal 里查找 →
 
@@ -324,7 +324,7 @@ journal.window.entities.copy.grid.unit.other = 笔记
 
 journal.window.entities.copy.hide.pane.help = 把这个实体移到已隐藏列表后，你可以在那里取消隐藏。已保存的笔记和在各分面中检测到该名称的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。
 
-journal.window.entities.copy.obs.disclosure = 显示最近的 { $slot1 } 个，共 { $slot2 } 个时刻
+journal.window.entities.copy.obs.disclosure = 显示最近的 { $slot1 } 条，共 { $slot2 } 条笔记
 
 journal.window.entities.copy.obs.empty = 还没有与 { $slot1 } 相关的内容。
 
@@ -3324,7 +3324,7 @@ journal.window.facets.experiences.shared.state.ok = 已是最新
 
 journal.window.facets.experiences.shared.state.review = 等待你检查
 
-journal.window.facets.experiences.shared.state.review.body = 你的 journal 向这次经历添加了 { $parts }。在你检查之前，这些内容都不会发给 { $name }。
+journal.window.facets.experiences.shared.state.review.body = 这次经历有部分内容在等待检查：{ $parts }。在你检查之前，这部分内容不会发给 { $name }。
 
 journal.window.facets.experiences.shared.state.signin = 再次登录
 
@@ -3412,9 +3412,9 @@ journal.window.facets.experiences.sheet.preview.none = 对方将看到的内容
 
 journal.window.facets.experiences.sheet.preview.record = 查看记录本身
 
-journal.window.facets.experiences.sheet.review.heading = 自你分享后新增的
+journal.window.facets.experiences.sheet.review.heading = 等待你的检查
 
-journal.window.facets.experiences.sheet.review.help = 这些内容是你的 journal 新增的。勾选要发给 { $name } 的内容。未勾选的内容不会分享。
+journal.window.facets.experiences.sheet.review.help = 勾选要发给 { $name } 的内容。未勾选的内容不会分享。
 
 journal.window.facets.experiences.sheet.scope = 发给 { $name }：标题、摘要和发生时间，以及 { $parts }。
 
@@ -4865,9 +4865,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] { $count } 个活动标题
     }
 
-journal.window.facets.experiences.review.summary = 新摘要
+journal.window.facets.experiences.review.summary = 摘要
 
-journal.window.facets.experiences.review.title = 新标题
+journal.window.facets.experiences.review.title = 标题
 
 journal.window.facets.experiences.shared.state.review.sent = 你的 journal 之前的版本可能已经把其中部分内容发给了 { $name }。
 
@@ -4880,3 +4880,47 @@ journal.window.facets.experiences.sheet.review.headings = 保存时，活动标�
 journal.window.facets.experiences.sheet.review.words = 保存时，这些文字会发给 { $name }。如果想先修改，就编辑这次经历。
 
 journal.window.facets.experiences.where.photo = 照片的描述
+
+journal.window.entities.folder.filter = 过滤器：{ $folder }
+
+journal.window.entities.folder.filter.count = 过滤器：{ $folder }（{ $count }）
+
+journal.window.facets.activities.journal.now = journal 现在的内容：{ $text }
+
+journal.window.facets.activities.left.words = 你输入的内容
+
+journal.window.facets.activities.linked.day = 查看这一天
+
+journal.window.facets.activities.linked.missing = 这一天里找不到这项活动。它可能已经变化。
+
+journal.window.facets.activities.linked.reason.facet = 它在“{ $facet }”里，不在你当前查看的分面里
+
+journal.window.facets.activities.linked.reason.muted = 它在“{ $facet }”里，这是你已静音的分面
+
+journal.window.facets.activities.look.empty = 这项活动没有更多文字内容。
+
+journal.window.facets.curation.gone = 这条建议已处理，或已不再建议。
+
+journal.window.facets.curation.gone.typed = 你之前在这里输入的内容：{ $text }
+
+journal.window.facets.curation.look.person = 关于 { $person_name }
+
+journal.window.facets.experiences.error.share.changed.review = 这次分享已变化。重新打开分享面板再检查。
+
+journal.window.facets.experiences.error.share.updated.page = 你的 journal 已更新。重新加载页面，再检查你要分享的内容。
+
+journal.window.facets.experiences.shared.state.review.body.more = 这次经历有部分内容在等待检查：{ $parts }。在你检查之前，这部分内容不会再继续发给 { $name }。
+
+journal.window.facets.experiences.shared.state.review.deleted = 这次经历中的部分内容可能来自已被删除的内容：{ $parts }。你的 journal 目前不会把这些内容发给 { $name }，直到它不含已删除内容重新写好这次经历，或你检查这里的内容。
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = 这次经历中的部分内容可能来自已被删除的内容：{ $parts }。在你的 journal 能再次发送之前，{ $name } 那边的副本可能仍包含这些内容。
+
+journal.window.facets.experiences.sheet.changed.meanwhile = 你关联对方期间，这次经历发生了变化。新增或改写的内容默认不勾选。标题和摘要总是会发送，重新读一遍。
+
+journal.window.facets.experiences.sheet.deleted.heading = 可能来自已删除的内容
+
+journal.window.facets.experiences.sheet.deleted.title = 保存时标题总是会发给 { $name }。要保留这个标题不发出，先编辑这次经历的标题，或不保存直接关闭。
+
+journal.window.facets.experiences.sheet.deleted.why = 生成这次经历所依据的某些内容已被删除。
+
+journal.window.facets.experiences.sheet.scope.deleted = 标题可能来自已删除的内容。

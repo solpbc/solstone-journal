@@ -18,7 +18,7 @@ journal.setup.cleanup.retired.support = pembersihan status portal dukungan yang 
 
 journal.setup.recovery.check = periksa status pemulihan
 
-journal.setup.recovery.checking = memeriksa status pemulihan...
+journal.setup.recovery.checking = memeriksa status pemulihan…
 
 journal.setup.recovery.continue = lanjutkan pemulihan
 
@@ -2256,9 +2256,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
        *[other] { $count } judul aktivitas
     }
 
-journal.window.facets.experiences.review.summary = ringkasan baru
+journal.window.facets.experiences.review.summary = ringkasan
 
-journal.window.facets.experiences.review.title = judul baru
+journal.window.facets.experiences.review.title = judul
 
 journal.window.facets.experiences.scope.activities = { $quantity ->
     *[other] { $count } judul aktivitas beserta waktunya
@@ -2302,7 +2302,7 @@ journal.window.facets.experiences.shared.state.ok = terkini
 
 journal.window.facets.experiences.shared.state.review = menunggu tinjauan Anda
 
-journal.window.facets.experiences.shared.state.review.body = jurnal Anda menambahkan { $parts } ke pengalaman ini. tidak ada yang dikirim ke { $name } sampai Anda meninjaunya.
+journal.window.facets.experiences.shared.state.review.body = sebagian pengalaman ini sedang menunggu: { $parts }. tidak ada bagian tersebut yang dikirim ke { $name } sampai Anda meninjaunya.
 
 journal.window.facets.experiences.shared.state.review.sent = versi jurnal Anda yang lebih lama mungkin sudah mengirim sebagian dari ini ke { $name }.
 
@@ -2398,11 +2398,11 @@ journal.window.facets.experiences.sheet.preview.none = yang akan mereka lihat
 
 journal.window.facets.experiences.sheet.preview.record = lihat itemnya sendiri
 
-journal.window.facets.experiences.sheet.review.heading = baru sejak Anda berbagi
+journal.window.facets.experiences.sheet.review.heading = menunggu tinjauan Anda
 
 journal.window.facets.experiences.sheet.review.headings = judul aktivitas dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit judul aktivitas itu. agar judulnya tidak dikirim, jangan sertakan aktivitas itu.
 
-journal.window.facets.experiences.sheet.review.help = jurnal Anda menambahkan ini. centang apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
+journal.window.facets.experiences.sheet.review.help = periksa apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
 
 journal.window.facets.experiences.sheet.review.words = kata-kata ini dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit pengalaman ini.
 
@@ -3531,3 +3531,21 @@ journal.window.activity.type.sleep = tidur
 journal.window.activity.type.mindfulness = kesadaran penuh
 
 journal.window.activity.type.nap = tidur siang
+
+journal.window.facets.experiences.error.share.changed.review = pembagian ini telah berubah. buka lembar berbagi lagi untuk meninjaunya.
+
+journal.window.facets.experiences.error.share.updated.page = jurnal Anda telah diperbarui. muat ulang halaman dan periksa apa yang ingin Anda bagikan.
+
+journal.window.facets.experiences.shared.state.review.body.more = sebagian pengalaman ini sedang menunggu: { $parts }. tidak ada lagi dari bagian ini yang dikirim ke { $name } sampai Anda meninjaunya.
+
+journal.window.facets.experiences.shared.state.review.deleted = sebagian dari pengalaman ini mungkin berasal dari sesuatu yang telah dihapus: { $parts }. jurnal Anda sekarang mengecualikannya dari apa yang diterima { $name }, sampai jurnal menulis ulang pengalaman ini tanpa apa yang dihapus, atau Anda meninjaunya.
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = sebagian dari pengalaman ini mungkin berasal dari sesuatu yang telah dihapus: { $parts }. salinan yang dimiliki { $name } mungkin masih menyertakannya, sampai jurnal Anda dapat mengirim lagi.
+
+journal.window.facets.experiences.sheet.deleted.heading = mungkin berasal dari yang dihapus
+
+journal.window.facets.experiences.sheet.deleted.title = judul selalu dikirim ke { $name } saat Anda menyimpan. untuk menahan judul ini, edit judul pengalaman terlebih dahulu, atau tutup tanpa menyimpan.
+
+journal.window.facets.experiences.sheet.deleted.why = sesuatu yang menjadi asal pengalaman ini telah dihapus.
+
+journal.window.facets.experiences.sheet.scope.deleted = judul ini mungkin berasal dari sesuatu yang telah dihapus.

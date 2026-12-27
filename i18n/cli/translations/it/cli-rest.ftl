@@ -3178,7 +3178,7 @@ journal.cli.top.error.width.unavailable = larghezza del terminale non disponibil
 
 journal.cli.top.footer.empty = q: Esci
 
-journal.cli.top.footer.multi = ↑/↓: Naviga  r: Riavvia  q: Esci
+journal.cli.top.footer.multi = ↑/↓: Naviga  q: Esci
 
 
 journal.cli.top.header.last.log = Ultimo log
@@ -3269,9 +3269,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = pulizia backup: saltata { 
 
 journal.cli.maintenance.backup.taken.over = backup: un'altra copia del diario ha preso in carico il backup cifrato, quindi qui è disattivato. chiedi aiuto prima di configurare di nuovo il backup: { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = trasferimento fermato: le impostazioni di backup del diario non sono più valide.
+journal.cli.offload.stopped.binding.invalid = trasferimento fermato: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
-journal.cli.offload.stopped.binding.superseded = trasferimento fermato: impostazioni di backup più recenti hanno sostituito queste.
+journal.cli.offload.stopped.binding.superseded = trasferimento fermato: un'altra copia del tuo diario ha assunto il backup cifrato.
 
 journal.cli.offload.stopped.broker.error = trasferimento fermato: il servizio di backup di { $company } non ha potuto completare la richiesta.
 
@@ -3295,3 +3295,5 @@ journal.cli.segment.move.held.unknown = parte del registro di ciò che c'è nel 
 journal.cli.segment.relocation.glow = questo è un glow, e un glow non si può spostare altrove, ma solo riportare dove era all'inizio. non è stato modificato nulla.
 
 journal.cli.segment.relocation.successor = la registrazione successiva non segue più questa, quindi è stata lasciata com'era
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = trasferimento fermato: il backup cifrato non è attivo nel portale dei servizi.

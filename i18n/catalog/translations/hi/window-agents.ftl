@@ -2025,7 +2025,7 @@ journal.window.network.success.verify.note.this.computer = अगर solstone �
 
 journal.window.network.text.loading.network = नेटवर्क लोड हो रहा है…
 
-journal.window.network.this.computer.app.finds = अगर इस कंप्यूटर के solstone ऐप की जोड़ी अभी नहीं बनी है, तो वह आपका जर्नल खुद ढूँढ सकता है। ऐप खोलें और "अपने जर्नल से कनेक्ट करें" चुनें। लिंक से जोड़ी बनाने के लिए:
+journal.window.network.this.computer.app.finds = अगर इस कंप्यूटर पर solstone ऐप की जोड़ी अभी नहीं बनी है, तो उसे खोलें और दिखने पर "मेरे पास पहले से जर्नल है" या "कनेक्ट करें" चुनें। अगर यह इस कंप्यूटर पर आपका जर्नल ढूँढ ले, तो "अपने जर्नल से कनेक्ट करें" चुनें। इसके बजाय लिंक इस्तेमाल करने के लिए:
 
 journal.window.network.this.computer.step.one = नीचे का जोड़ी लिंक कॉपी करें और इस कंप्यूटर पर अपने ब्राउज़र में खोलें
 
@@ -2501,7 +2501,7 @@ journal.window.stats.totals.days = कुल दिन
 
 journal.window.stats.totals.days.unit = दिन
 
-journal.window.stats.totals.disk = डिस्क का इस्तेमाल
+journal.window.stats.totals.disk = आपके दिनों का आकार
 
 journal.window.stats.totals.disk.unit = डिस्क पर
 
@@ -4588,7 +4588,7 @@ journal.window.agents.activity.technical.note = आपके जर्नल म
 
 journal.window.agents.permission.changes.apply = बदलाव इसके अगले अनुरोध से लागू होंगे।
 
-journal.window.network.free.relay.sees = { $company } देखता है कि एक कनेक्शन हुआ था।
+journal.window.network.free.relay.sees = { $company } देखता है कि एक एन्क्रिप्टेड कनेक्शन हुआ था।
 
 journal.window.network.mode.byo.summary = डिफ़ॉल्ट: आपके अपने Wi-Fi या VPN पर, { $company } से होकर कभी नहीं।
 
@@ -4752,3 +4752,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 journal.window.thinking.lane.switch.local.from.endpoint = प्रोसेसिंग सीधे आपके जर्नल के कंप्यूटर पर होगी। आपका एंडपॉइंट सहेजा रहेगा। कभी भी वापस जा सकते हैं।
 
 journal.window.thinking.chatgpt.store.unavailable = आपका जर्नल अभी अपना ChatGPT साइन-इन नहीं खोल सकता। फिर कोशिश करने के लिए इस पेज को दोबारा लोड करें। अगर ऐसा होता रहे, तो जाँचें कि आपके जर्नल के कंप्यूटर पर कुंजी स्टोर, जैसे linux पर कीरिंग, चल रहा है और अनलॉक है।
+
+journal.window.agents.activity.filters.waiting = ये विकल्प अभी लागू नहीं हुए हैं।
+
+journal.window.agents.agent.gone = वह एजेंट अब कनेक्ट नहीं है।
+
+journal.window.backup.offload.counting.again = गिनती हुई: { $counted_at }। अब फिर से गिनती हो रही है।
+
+journal.window.backup.status.last.attempt.completed.running = आपका पिछला बैकअप पूरा हुआ: { $completed_at }। अभी एक बैकअप चल रहा है।
+
+journal.window.backup.status.link.failing.guide = जब बैकअप काम न कर रहा हो
+
+journal.window.backup.status.schedule.running = अभी एक बैकअप चल रहा है।
+
+journal.window.items.show.newer = नए आइटम दिखाएँ ({ $remaining } बाकी)

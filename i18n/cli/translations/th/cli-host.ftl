@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = พบ NVIDIA GPU แต่อ่าน�
 
 journal.cli.check.gpu.readiness.unknown = ระบุความพร้อมของ GPU ไม่ได้: { $error }
 
-journal.cli.check.gpu.render.permission = มีโหนดเรนเดอร์ของ GPU ใน { $path } แต่บัญชีนี้เปิดไม่ได้ เพิ่มบัญชีของคุณเข้ากลุ่ม render ด้วย `{ $repair }` จากนั้นลงชื่อออกและลงชื่อเข้าใช้อีกครั้ง แล้วรัน `{ $command }` ใหม่
+journal.cli.check.gpu.render.permission = มีโหนดเรนเดอร์ของ GPU ใน { $path } แต่บัญชีนี้เปิดไม่ได้ เพิ่มบัญชีของคุณเข้ากลุ่ม render ด้วย `{ $repair }` รีสตาร์ตคอมพิวเตอร์ แล้วรัน `{ $command }` อีกครั้ง
 
 journal.cli.check.gpu.unified = NVIDIA GPU ที่มี { $gb } GB (หน่วยความจำรวม)
 
@@ -3433,3 +3433,21 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = ตอนนี
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = บันทึกการเปลี่ยนแปลงแล้ว แต่ journal ยืนยันรายการในบันทึกการทำงานไม่ได้
 
 journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }เมื่อใช้กับ { $flag } { $kinds } จะทำงานส่วนที่ยังไม่มีข้อความถอดเสียงหรือคำอธิบายให้เสร็จ และเก็บส่วนที่เหลือไว้
+
+journal.cli.doctor.durability.action.restored.v2 = ขอความช่วยเหลือเพื่อนำไฟล์ที่กู้คืนจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้กลับคืนหรือนำออก: { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = มีพื้นที่ว่าง { $free } ในที่เก็บ journal ของคุณ ({ $path } แจ้งเตือนเมื่อต่ำกว่า { $floor })
+
+journal.cli.doctor.journal.disk.space.low = เหลือพื้นที่ว่างเพียง { $free } ในที่เก็บ journal ของคุณ ({ $path } ใช้ไปแล้ว { $used }% แจ้งเตือนเมื่อต่ำกว่า { $floor })
+
+journal.cli.doctor.journal.disk.space.low.fix = เพิ่มพื้นที่ว่างในไดรฟ์ที่เก็บ journal ของคุณ
+
+journal.cli.doctor.journal.disk.space.unknown = ตรวจสอบพื้นที่ว่างในที่เก็บ journal ของคุณไม่ได้ ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = ตรวจสอบพื้นที่ว่างในที่เก็บ journal ของคุณไม่ได้ ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = ตรวจให้แน่ใจว่าเข้าถึง { $path } ได้ และตรวจสอบพื้นที่ว่างบนไดรฟ์นั้นโดยตรง
+
+journal.cli.host.install.provider.observe.existing.with.different.target = มีการติดตั้ง { $provider } อื่นสำหรับเป้าหมายที่ต่างออกไปมาแทนที่การติดตั้งนี้แล้ว ไม่ทราบผลการติดตั้งเดิม และผลลัพธ์สถานะที่แสดงเป็นของการติดตั้งที่เข้ามาแทนที่
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = ดูสถานะของการติดตั้ง { $provider } ต่อไม่ได้เพราะสถานะปัจจุบันไม่มีเป้าหมาย ไม่ทราบผลการติดตั้งนั้น

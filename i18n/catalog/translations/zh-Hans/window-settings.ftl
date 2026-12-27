@@ -1795,10 +1795,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [settings-erasing] 在设置中已从你的备份中移除，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已从你的备份中移除
-    [home-erasing] 在今天页面已从你的备份中移除，并抹掉碍事的内容
-    [home-except] 在今天页面已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已从你的备份中移除
+    [home-erasing] 在今天视图中已从你的备份中移除，并抹掉碍事的内容
+    [home-except] 在今天视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 已从你的备份中移除
     [backup-erasing] 已从你的备份中移除，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -1847,10 +1847,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [settings-erasing] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它
-    [home-erasing] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [home-except] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已从你的备份中移除，但仍有一些较旧的备份留着它
+    [home-erasing] 在今天视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [home-except] 在今天视图中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 已从你的备份中移除，但仍有一些较旧的备份留着它
     [backup-erasing] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
@@ -1899,10 +1899,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [settings-erasing] 在设置中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [settings-except] 在设置中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [settings-both] 在设置中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [home-plain] 在今天页面已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [home-erasing] 在今天页面已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [home-except] 在今天页面已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
-    [home-both] 在今天页面已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [home-plain] 在今天视图中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [home-erasing] 在今天视图中已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [home-except] 在今天视图中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
+    [home-both] 在今天视图中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [backup-plain] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [backup-erasing] 已从你的备份中移除，并抹掉碍事的内容 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
     [backup-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分
@@ -1951,10 +1951,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [settings-erasing] 在设置中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已从你的备份中移除，但副本可能仍留在存储中
-    [home-erasing] 在今天页面已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [home-except] 在今天页面已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已从你的备份中移除，但副本可能仍留在存储中
+    [home-erasing] 在今天视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [home-except] 在今天视图中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 已从你的备份中移除，但副本可能仍留在存储中
     [backup-erasing] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
@@ -2003,10 +2003,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [settings-erasing] 在设置中你关闭备份时删除了，并抹掉碍事的内容
     [settings-except] 在设置中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面你关闭备份时删除了
-    [home-erasing] 在今天页面你关闭备份时删除了，并抹掉碍事的内容
-    [home-except] 在今天页面你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中你关闭备份时删除了
+    [home-erasing] 在今天视图中你关闭备份时删除了，并抹掉碍事的内容
+    [home-except] 在今天视图中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 你关闭备份时删除了
     [backup-erasing] 你关闭备份时删除了，并抹掉碍事的内容
     [backup-except] 你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2055,10 +2055,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [settings-erasing] 在设置中已并入另一个分面，并抹掉碍事的内容
     [settings-except] 在设置中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已并入另一个分面
-    [home-erasing] 在今天页面已并入另一个分面，并抹掉碍事的内容
-    [home-except] 在今天页面已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已并入另一个分面
+    [home-erasing] 在今天视图中已并入另一个分面，并抹掉碍事的内容
+    [home-except] 在今天视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已并入另一个分面
     [backup-erasing] 在备份视图中已并入另一个分面，并抹掉碍事的内容
     [backup-except] 在备份视图中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
@@ -2107,10 +2107,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [settings-erasing] 在设置中已完成删除，并抹掉碍事的内容
     [settings-except] 在设置中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在原始文件页面已完成删除
-    [home-erasing] 在原始文件页面已完成删除，并抹掉碍事的内容
-    [home-except] 在原始文件页面已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在原始文件页面已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在原始文件视图中已完成删除
+    [home-erasing] 在原始文件视图中已完成删除，并抹掉碍事的内容
+    [home-except] 在原始文件视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在原始文件视图中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已完成删除
     [backup-erasing] 在备份视图中已完成删除，并抹掉碍事的内容
     [backup-except] 在备份视图中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2164,10 +2164,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [settings-erasing] 在你于设置中批准后移除了，并抹掉碍事的内容
     [settings-except] 在你于设置中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在你于设置中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在你于原始文件页面批准后移除了
-    [home-erasing] 在你于原始文件页面批准后移除了，并抹掉碍事的内容
-    [home-except] 在你于原始文件页面批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在你于原始文件页面批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在你于原始文件视图中批准后移除了
+    [home-erasing] 在你于原始文件视图中批准后移除了，并抹掉碍事的内容
+    [home-except] 在你于原始文件视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在你于原始文件视图中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在你于备份视图中批准后移除了
     [backup-erasing] 在你于备份视图中批准后移除了，并抹掉碍事的内容
     [backup-except] 在你于备份视图中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2216,10 +2216,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [settings-erasing] 在设置中已移除，并抹掉碍事的内容
     [settings-except] 在设置中已移除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已移除
-    [home-erasing] 在今天页面已移除，并抹掉碍事的内容
-    [home-except] 在今天页面已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已移除
+    [home-erasing] 在今天视图中已移除，并抹掉碍事的内容
+    [home-except] 在今天视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已移除
     [backup-erasing] 在备份视图中已移除，并抹掉碍事的内容
     [backup-except] 在备份视图中已移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2268,10 +2268,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [settings-erasing] 在设置中已删除，并抹掉碍事的内容
     [settings-except] 在设置中已删除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已删除
-    [home-erasing] 在今天页面已删除，并抹掉碍事的内容
-    [home-except] 在今天页面已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已删除
+    [home-erasing] 在今天视图中已删除，并抹掉碍事的内容
+    [home-except] 在今天视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已删除
     [backup-erasing] 在备份视图中已删除，并抹掉碍事的内容
     [backup-except] 在备份视图中已删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2320,10 +2320,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [settings-erasing] 在设置中已清除，并抹掉碍事的内容
     [settings-except] 在设置中已清除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已清除
-    [home-erasing] 在今天页面已清除，并抹掉碍事的内容
-    [home-except] 在今天页面已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已清除
+    [home-erasing] 在今天视图中已清除，并抹掉碍事的内容
+    [home-except] 在今天视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已清除
     [backup-erasing] 在备份视图中已清除，并抹掉碍事的内容
     [backup-except] 在备份视图中已清除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2372,10 +2372,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [settings-erasing] 在设置中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [settings-except] 在设置中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面因为当时开着“排除其他声音”而移除了
-    [home-erasing] 在今天页面因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [home-except] 在今天页面因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中因为当时开着“排除其他声音”而移除了
+    [home-erasing] 在今天视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [home-except] 在今天视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中因为当时开着“排除其他声音”而移除了
     [backup-erasing] 在备份视图中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [backup-except] 在备份视图中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2424,10 +2424,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [settings-erasing] 在设置中已抹掉，并抹掉碍事的内容
     [settings-except] 在设置中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已抹掉
-    [home-erasing] 在今天页面已抹掉，并抹掉碍事的内容
-    [home-except] 在今天页面已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已抹掉
+    [home-erasing] 在今天视图中已抹掉，并抹掉碍事的内容
+    [home-except] 在今天视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已抹掉
     [backup-erasing] 在备份视图中已抹掉，并抹掉碍事的内容
     [backup-except] 在备份视图中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2476,10 +2476,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [settings-erasing] 在设置中已按其日期抹掉，并抹掉碍事的内容
     [settings-except] 在设置中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已按其日期抹掉
-    [home-erasing] 在今天页面已按其日期抹掉，并抹掉碍事的内容
-    [home-except] 在今天页面已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已按其日期抹掉
+    [home-erasing] 在今天视图中已按其日期抹掉，并抹掉碍事的内容
+    [home-except] 在今天视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已按其日期抹掉
     [backup-erasing] 在备份视图中已按其日期抹掉，并抹掉碍事的内容
     [backup-except] 在备份视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2528,10 +2528,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [settings-erasing] 在设置中已恢复，并抹掉碍事的内容
     [settings-except] 在设置中已恢复，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天页面已恢复
-    [home-erasing] 在今天页面已恢复，并抹掉碍事的内容
-    [home-except] 在今天页面已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天页面已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已恢复
+    [home-erasing] 在今天视图中已恢复，并抹掉碍事的内容
+    [home-except] 在今天视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已恢复
     [backup-erasing] 在备份视图中已恢复，并抹掉碍事的内容
     [backup-except] 在备份视图中已恢复，但不包括已不在你的 journal 里的分面中的笔记
@@ -2580,10 +2580,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [settings-erasing] 在设置中已移到回收站，并抹掉碍事的内容
     [settings-except] 在设置中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在原始文件页面已移到回收站
-    [home-erasing] 在原始文件页面已移到回收站，并抹掉碍事的内容
-    [home-except] 在原始文件页面已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在原始文件页面已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在原始文件视图中已移到回收站
+    [home-erasing] 在原始文件视图中已移到回收站，并抹掉碍事的内容
+    [home-except] 在原始文件视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在原始文件视图中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份视图中已移到回收站
     [backup-erasing] 在备份视图中已移到回收站，并抹掉碍事的内容
     [backup-except] 在备份视图中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
@@ -3175,7 +3175,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - 本地处理
 
-journal.window.settings.transcribe.languages.body = 转写适用于英语和其他 24 种欧洲语言。我们正在努力为更多语言提供完整支持，包括中文、印地语、泰语、泰卢固语和缅甸语。在此之前，其他语言的语音转写内容还无法阅读。
+journal.window.settings.transcribe.languages.body = 转写适用于英语和其他 24 种欧洲语言。我们正在努力为更多语言提供完整支持，包括中文、印地语、泰语、泰卢固语和缅甸语。在此之前，其他语言的语音还不会有可读的转写。
 
 journal.window.settings.transcribe.languages.detail.list = 爱沙尼亚语、保加利亚语、波兰语、丹麦语、德语、俄语、法语、芬兰语、荷兰语、捷克语、克罗地亚语、拉脱维亚语、立陶宛语、罗马尼亚语、马耳他语、葡萄牙语、瑞典语、斯洛伐克语、斯洛文尼亚语、乌克兰语、西班牙语、希腊语、匈牙利语、意大利语和英语。
 
@@ -6053,11 +6053,11 @@ journal.window.system.health.unfinished.template.one = { $slot1 } 有一项活�
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持，包括{ $working_on_languages }。在此之前，不受支持语言的语音转写内容还无法阅读。
+   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持，包括{ $working_on_languages }。在此之前，不受支持语言的语音还不会有可读的转写。
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持。在此之前，不受支持语言的语音转写内容还无法阅读。
+   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持。在此之前，不受支持语言的语音还不会有可读的转写。
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = 受支持电脑上的本机试点：{ $pilot_languages }。
@@ -7735,3 +7735,21 @@ journal.window.sources.photos.trash.modal.more = 还会发生哪些变化
 journal.window.sources.photos.trash.modal.more.body = { $quantity ->
         *[other] 移动的内容包括每张照片、对应的分析结果，以及有数据时的位置。由所选照片生成的活动会立即去掉对应照片，相关日期和周次的文稿也会从搜索结果中移除。随后，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。你照管的实体会保留，你的 journal 为这些实体写下的内容仍可能提到所选照片。已删除的照片不会在后续同步中再次导入。
     }
+
+journal.window.day.speech.waits = { $count ->
+   *[other] 有 { $count } 条条目包含等待{ $language }转写的录音文件。等它们完成转写后，其中的内容会添加到这一天。
+}
+
+journal.window.settings.journal.language.speech.waits = 将{ $language }语音转成文字还没准备好，所以新的录音文件会留在你的 journal 里，除非在转写设置中指定了其他口语。
+
+journal.window.settings.logs.response.beforemute = 你的其他更改已保存。活动日志中可能缺少这些更改。静音设置保持不变。
+
+journal.window.settings.logs.response.earlier = 这里先前的一项更改已保存。活动日志中可能缺少那项更改。
+
+journal.window.settings.logs.response.mute = 你的其他更改已保存。静音设置无法确认。
+
+journal.window.settings.logs.response.saved = 你的更改已保存。活动日志中可能缺少这项更改。
+
+journal.window.settings.logs.response.unreadable = 无法读取这些操作。
+
+journal.window.settings.spoken.readiness.not.offered.yet = 将{ $language }语音转成文字还没准备好，所以无论录音中说的是什么语言，新的录音文件都会留在你的 journal 里。等这项功能在你的 journal 中就绪后，它们会自动转写。如果你主要说其他语言，在上方为新录音选择该语言。

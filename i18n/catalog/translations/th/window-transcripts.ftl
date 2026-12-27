@@ -1664,7 +1664,7 @@ journal.window.notifications.open.storage = เปิดการตั้งค
 
 journal.window.notifications.open.thinking = เปิดหน้าการคิด
 
-journal.window.notifications.page.lede = บันทึกไว้ใน journal ของคุณ เมื่ออ่านรายการที่นี่ การแจ้งเตือนของรายการนั้นจะปิดลงในเบราว์เซอร์ที่คุณเปิดการแจ้งเตือนไว้
+journal.window.notifications.page.lede = บันทึกไว้ใน journal ของคุณ เมื่ออ่านรายการที่นี่ การแจ้งเตือนของรายการนั้นจะปิดลงในเบราว์เซอร์ของคุณ
 
 journal.window.notifications.page.title = การแจ้งเตือน
 
@@ -4921,3 +4921,43 @@ journal.window.speakers.named.line.count = { $count_quantity ->
 journal.window.transcripts.state.failed.final.audio.part = แปลงเสียงบางส่วนของไฟล์ที่บันทึกไว้นี้เป็นข้อความไม่ได้ journal ของคุณจะไม่ลองอีกครั้ง
 
 journal.window.transcripts.state.failed.final.screen.part = สร้างคำอธิบายสิ่งที่อยู่บนหน้าจอบางส่วนของไฟล์ที่บันทึกไว้นี้ไม่ได้ journal ของคุณจะไม่ลองอีกครั้ง
+
+journal.window.dashboard.lock.other = journal ที่ตอบกลับอาจไม่ใช่ของคุณ สิ่งที่คุณเปิดไว้ซ่อนอยู่ ไม่ได้หายไป ลองอีกครั้ง หากยังเห็นข้อความนี้ ให้เลือก "ไปที่วันนี้" เพื่อเริ่มใหม่ใน journal ที่ตอบกลับ
+
+journal.window.dashboard.lock.unsure = ระบุไม่ได้ว่านี่คือ journal ของคุณหรือไม่
+
+journal.window.search.status.changed = ผลการค้นหานี้สำหรับ "{ $query }" คุณเปลี่ยนแล้ว ให้ค้นหาอีกครั้ง
+
+journal.window.search.status.changed.no.words = คุณเปลี่ยนการค้นหานี้หลังจากรันไปแล้ว ให้ค้นหาอีกครั้ง
+
+journal.window.speakers.copy.exit.off.list = นำเสียงนี้ออกจากรายการ
+
+journal.window.speakers.copy.not.person.off.list.done = รับทราบ ไม่ใช่บุคคล นำออกจากรายการแล้ว และจะกลับมาหากพบเสียงนี้มากขึ้นอีกมาก
+
+journal.window.speakers.copy.off.list.done = นำออกจากรายการแล้ว และจะกลับมาหากพบเสียงนี้มากขึ้นอีกมาก
+
+journal.window.speakers.day.up = กลับไปหน้าผู้พูด
+
+journal.window.speakers.known.fix.lines = แก้ว่าใครพูดบรรทัดไหน
+
+journal.window.transcripts.analysis.state.waiting.language = รอการถอดเสียง
+
+journal.window.transcripts.browse.dayerror.remedy = ลองอีกครั้ง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+
+journal.window.transcripts.browse.entry.ambiguous = ลิงก์นี้อาจชี้ไปยังรายการที่อ่านไม่ได้ จึงไม่ได้เปิดรายการนั้น
+
+journal.window.transcripts.browse.entry.unreadable = อ่านรายการที่ลิงก์นี้ชี้ไปไม่ได้
+
+journal.window.transcripts.browse.partial = { $quantity ->
+   *[other] อ่านรายการของวันนี้ไม่ได้ { $count } รายการ วันนี้จึงยังไม่สมบูรณ์ ตรวจสอบสิทธิ์ของโฟลเดอร์หรือสิทธิ์เข้าถึงดิสก์บนคอมพิวเตอร์ของ journal แล้วลองอีกครั้ง หากยังเป็นอยู่ ให้ขอความช่วยเหลือ
+}
+
+journal.window.transcripts.browse.partial.heading = อ่านข้อมูลบางส่วนของวันนี้ไม่ได้
+
+journal.window.transcripts.browse.partial.region = คำเตือนข้อมูลของวันยังไม่ครบ
+
+journal.window.transcripts.browse.partial.resolved = โหลดรายการทั้งหมดของวันนี้แล้ว
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = ไฟล์ที่บันทึกไว้นี้จะอยู่ใน journal ของคุณ ระหว่างที่รอ จะไม่ส่งไฟล์นี้ออกไปถอดเสียง และเมื่อการถอดเสียงภาษา{ $language }พร้อมสำหรับ journal ของคุณ จะถอดเสียงโดยอัตโนมัติ หากพูดภาษาอื่นในไฟล์นี้ ให้เลือกภาษานั้นด้านล่าง
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = รอการถอดเสียงภาษา{ $language }

@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = NVIDIA GPU मिला, पर उसक
 
 journal.cli.check.gpu.readiness.unknown = GPU तैयार है या नहीं, पता नहीं चल सका: { $error }
 
-journal.cli.check.gpu.render.permission = { $path } के तहत GPU रेंडर नोड मौजूद है, पर मौजूदा खाते से उसे खोलने की अनुमति नहीं है। `{ $repair }` से अपना खाता रेंडर ग्रुप में जोड़ें। फिर लॉग आउट करके वापस लॉग इन करें और `{ $command }` फिर चलाएँ।
+journal.cli.check.gpu.render.permission = { $path } के तहत GPU रेंडर नोड मौजूद है, पर आपका खाता इसे खोल नहीं सकता। `{ $repair }` से खुद को render ग्रुप में जोड़ें, कंप्यूटर रीस्टार्ट करें और `{ $command }` फिर चलाएँ
 
 journal.cli.check.gpu.unified = { $gb } GB वाला NVIDIA GPU (यूनिफ़ाइड मेमोरी)
 
@@ -3544,3 +3544,21 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = आपका �
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = आपका बदलाव सहेजा गया, लेकिन आपका जर्नल इसकी लॉग प्रविष्टि की पुष्टि नहीं कर सका।
 
 journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }{ $flag } { $kinds } के साथ, जिनका टेक्स्ट या विवरण अभी नहीं बना है उन्हें पूरा करें और बाकी रखें
+
+journal.cli.doctor.durability.action.restored.v2 = रीस्टोर के दौरान जो फ़ाइलें किसी रिकॉर्डिंग से मेल नहीं खा सकीं, उन्हें वापस रखने या हटाने में मदद लें: { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = जहाँ आपका जर्नल है वहाँ { $free } खाली ({ $path }; { $floor } से कम होने पर चेतावनी)
+
+journal.cli.doctor.journal.disk.space.low = जहाँ आपका जर्नल है वहाँ सिर्फ़ { $free } खाली ({ $path }; { $used }% भरा; { $floor } से कम होने पर चेतावनी)
+
+journal.cli.doctor.journal.disk.space.low.fix = जिस ड्राइव पर आपका जर्नल है उस पर जगह खाली करें
+
+journal.cli.doctor.journal.disk.space.unknown = जहाँ आपका जर्नल है वहाँ खाली जगह नहीं जाँची जा सकी ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = जहाँ आपका जर्नल है वहाँ खाली जगह नहीं जाँची जा सकी ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = पक्का करें कि { $path } तक पहुँच है, और उस ड्राइव पर खाली जगह सीधे जाँचें
+
+journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } के इंस्टॉल की जगह दूसरे लक्ष्य वाले एक अन्य इंस्टॉल ने ले ली। मूल इंस्टॉल का नतीजा मालूम नहीं है, और स्थिति आउटपुट इस नए इंस्टॉल के लिए है।
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = { $provider } के इंस्टॉल की स्थिति अब आगे नहीं देखी जा सकती, क्योंकि मौजूदा स्थिति में कोई लक्ष्य नहीं है। उस इंस्टॉल का नतीजा मालूम नहीं है।

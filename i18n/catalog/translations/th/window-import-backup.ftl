@@ -158,7 +158,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = เปิด�
 
 journal.window.backup.copy.destination.edit.saved.credentials = บันทึกแล้ว ข้อมูลยืนยันตัวตนใหม่เปิดข้อมูลสำรองของคุณได้
 
-journal.window.backup.copy.destination.edit.saved.existing = บันทึกแล้ว มีข้อมูลสำรองที่ journal ของคุณเปิดได้อยู่ที่นั่นแล้ว จึงใช้ชุดนั้น
+journal.window.backup.copy.destination.edit.saved.existing = บันทึกแล้ว journal เปิดพื้นที่จัดเก็บข้อมูลสำรองที่มีอยู่ตรงนั้นได้ จึงจะใช้พื้นที่นั้น การบันทึกไม่ได้ตรวจว่ามีสำเนาครบถ้วนหรือไม่ จึงควรเก็บสำเนาอื่นที่มีไว้
 
 journal.window.backup.copy.destination.edit.saved.new = บันทึกแล้ว ที่นั่นยังไม่มีข้อมูลสำรอง journal ของคุณจึงตั้งค่าชุดใหม่
 
@@ -822,7 +822,7 @@ journal.window.backup.response.tool.package.mismatch = การติดตั�
 
 journal.window.backup.response.tool.restart.update = เริ่ม journal ใหม่เพื่อให้อัปเดตเสร็จสมบูรณ์
 
-journal.window.backup.response.tool.screen.ocr.unavailable = การอ่านอักขระบนหน้าจอด้วย OCR ใช้ไม่ได้บนแพลตฟอร์มนี้
+journal.window.backup.response.tool.screen.ocr.unavailable = การอ่านข้อความบนหน้าจอใช้ไม่ได้บนคอมพิวเตอร์เครื่องนี้
 
 journal.window.backup.response.tool.unsafe.path = การติดตั้ง journal บางส่วนผิดปกติ ติดตั้ง journal ใหม่
 
@@ -1083,7 +1083,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = เครื่องมือสำรองข้อมูลหยุดโดยไม่ระบุสาเหตุ
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = หยุดทำงานเพราะข้อผิดพลาด
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = เครื่องมือสำรองข้อมูลหยุดทำงานเพราะข้อผิดพลาด
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = การสุ่มตรวจข้อมูลสำรองครั้งล่าสุดที่บันทึกไว้ไม่สำเร็จ
 
@@ -1139,7 +1139,7 @@ journal.window.export.breakdown.counting = กำลังนับ…
 
 journal.window.export.breakdown.external.note = แหล่งข้อมูลที่คุณเลือกไม่เก็บไฟล์ต้นฉบับจะมีสิ่งที่ journal ดึงออกมาพร้อมรายการอ้างอิง
 
-journal.window.export.breakdown.intro = การแจกแจงนี้ใช้การตรวจสอบผลการประมวลผลแบบเดียวกับการย้ายสื่อออกจากเครื่อง สำเนาจะรวมทุกอย่างที่ยังประมวลผลอยู่ ประมวลผลไม่สำเร็จ หรือยังไม่มีผลที่ยืนยันแล้ว (ข้อความถอดเสียง คำอธิบาย หรือการยืนยันว่าไฟล์ที่บันทึกไว้ว่างเปล่า)
+journal.window.export.breakdown.intro = เว้นไฟล์ที่บันทึกไว้ได้ก็ต่อเมื่อ journal ของคุณมีข้อความถอดเสียงหรือคำอธิบายของไฟล์นั้น หรือยืนยันแล้วว่าไฟล์ว่างเปล่า
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1147,13 +1147,13 @@ journal.window.export.breakdown.offloaded.note = ไม่ได้เก็บ�
 
 journal.window.export.breakdown.offloaded.title = อยู่ในข้อมูลสำรองเท่านั้นแล้ว
 
-journal.window.export.breakdown.processed.note = { $files } · เก็บข้อความถอดเสียงและคำอธิบายไว้เสมอ
+journal.window.export.breakdown.processed.note = { $files } รวมเสียงที่นำเข้า · เก็บข้อความถอดเสียงและคำอธิบายไว้
 
-journal.window.export.breakdown.processed.title = เสียงและวิดีโอที่ประมวลผลแล้ว (รวมเสียงที่นำเข้า)
+journal.window.export.breakdown.processed.title = เสียงและวิดีโอที่ประมวลผลแล้ว
 
-journal.window.export.breakdown.rest.note = { $files } · รวมไว้เสมอ
+journal.window.export.breakdown.rest.note = { $files } · ข้อความถอดเสียง สรุป รูปภาพ ไฟล์ต้นฉบับนำเข้าที่เก็บไว้ การตั้งค่า ข้อมูลยืนยันตัวตน
 
-journal.window.export.breakdown.rest.title = รายการอื่นทั้งหมด: ข้อความถอดเสียง สรุป รูปภาพ ไฟล์ต้นฉบับที่เก็บจากการนำเข้า การตั้งค่า และข้อมูลยืนยันตัวตน
+journal.window.export.breakdown.rest.title = รายการอื่นทั้งหมด
 
 journal.window.export.breakdown.status.backup = อยู่ในข้อมูลสำรองเท่านั้น
 
@@ -1169,9 +1169,9 @@ journal.window.export.breakdown.summary = สิ่งที่รวมแล�
 
 journal.window.export.breakdown.unknown = ไม่ทราบ
 
-journal.window.export.breakdown.unprocessed.note = { $files } · ยังประมวลผลอยู่ ประมวลผลไม่สำเร็จ หรือ journal ตรวจสอบแล้วให้เก็บไว้
+journal.window.export.breakdown.unprocessed.note = { $files } · ยังไม่ได้ประมวลผล ประมวลผลไม่สำเร็จ หรือ journal ตรวจสอบแล้วให้เก็บไว้
 
-journal.window.export.breakdown.unprocessed.title = สื่อที่ยังไม่ประมวลผล ประมวลผลไม่สำเร็จ หรือพักไว้
+journal.window.export.breakdown.unprocessed.title = เสียงและวิดีโออื่น
 
 journal.window.export.browser.hint = ที่เก็บสำเนานี้ต้องมีพื้นที่ว่างประมาณ { $size }
 
@@ -1283,9 +1283,9 @@ journal.window.export.mode.group.label = รูปแบบสำเนา
 
 journal.window.export.mode.light.label = ไม่รวมสื่อที่ประมวลผลแล้ว
 
-journal.window.export.mode.light.restore = คุณจะเล่นหรือประมวลผลเสียงและวิดีโอที่เว้นไว้อีกครั้งไม่ได้ เว้นแต่จะมีไฟล์เหล่านั้นในข้อมูลสำรองด้วย
+journal.window.export.mode.light.restore = คุณเล่นหรือประมวลผลสิ่งที่เว้นไว้อีกครั้งไม่ได้ เว้นแต่จะมีอยู่ในข้อมูลสำรองด้วย
 
-journal.window.export.mode.light.summary = เก็บข้อความถอดเสียง สรุป เอนทิตี facet รูปภาพ ไฟล์ต้นฉบับที่เก็บจากการนำเข้า รายการนำเข้าที่ไม่ใช่สื่อ ไฟล์ที่ยังไม่ประมวลผลหรือประมวลผลไม่สำเร็จ รวมถึงการตั้งค่าและข้อมูลยืนยันตัวตนของคุณทั้งหมด
+journal.window.export.mode.light.summary = เว้นเสียงและวิดีโอที่ journal ของคุณประมวลผลแล้ว รายการอื่นทั้งหมดยังอยู่ครบ รวมถึงการตั้งค่าและข้อมูลยืนยันตัวตนของคุณ
 
 journal.window.export.mode.needs.space = ต้องการพื้นที่เพิ่ม
 
@@ -4885,3 +4885,5 @@ journal.window.import.import.delete.copy.originals.stay.many = ไฟล์ต�
 journal.window.import.import.delete.copy.originals.stay.one = ไฟล์ต้นฉบับที่เสียหายจากช่วงของการนำเข้านี้จะอยู่ในถังขยะจนถึงวันที่ลบถาวร เมื่อลบการนำเข้านี้ถาวรแล้ว คุณจะกู้คืนไฟล์เหล่านั้นไม่ได้
 
 journal.window.import.import.delete.copy.shared.note = รายการนี้ยังอยู่เพราะข้อมูลรายการเวลา { $time } ของ { $day } ของการนำเข้านี้ใน journal เสียหาย รายการดังกล่าวที่แชร์กับอีกการนำเข้าอาจเป็นสำเนาเดียวที่เหลือ ลบรายการนั้นในหน้าความทรงจำแล้วลองอีกครั้ง
+
+journal.window.import.leave.file.question = ไฟล์ที่เลือกยังไม่ได้นำเข้า หากออกตอนนี้จะต้องเลือกใหม่ ต้องการออกเลยไหม?

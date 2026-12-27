@@ -3071,7 +3071,7 @@ journal.cli.top.error.width.unavailable = टर्मिनल की चौड
 
 journal.cli.top.footer.empty = q: बाहर निकलें
 
-journal.cli.top.footer.multi = ↑/↓: ऊपर या नीचे जाएँ  r: फिर शुरू करें  q: बाहर निकलें
+journal.cli.top.footer.multi = ↑/↓: ऊपर या नीचे जाएँ  q: बाहर निकलें
 
 
 journal.cli.top.header.last.log = आखिरी लॉग
@@ -3162,9 +3162,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = बैकअप की छ
 
 journal.cli.maintenance.backup.taken.over = बैकअप: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप संभाल लिया, इसलिए यह यहाँ बंद है। फिर से बैकअप सेट अप करने से पहले मदद लें: { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = मीडिया दूसरी जगह ले जाना रुका: आपके जर्नल की बैकअप सेटिंग्स अब मान्य नहीं हैं।
+journal.cli.offload.stopped.binding.invalid = मीडिया दूसरी जगह ले जाना रुका: एन्क्रिप्टेड बैकअप से आपके जर्नल का लिंक अस्वीकार कर दिया गया।
 
-journal.cli.offload.stopped.binding.superseded = मीडिया दूसरी जगह ले जाना रुका: इनकी जगह नई बैकअप सेटिंग्स लागू हैं।
+journal.cli.offload.stopped.binding.superseded = मीडिया दूसरी जगह ले जाना रुका: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप ले लिया।
 
 journal.cli.offload.stopped.broker.error = मीडिया दूसरी जगह ले जाना रुका: { $company } की बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
 
@@ -3188,3 +3188,5 @@ journal.cli.segment.move.held.unknown = { $day } के लिए आपके �
 journal.cli.segment.relocation.glow = यह एक ग्लो है। ग्लो नई जगह नहीं ले जाया जा सकता, सिर्फ़ अपनी पहली जगह वापस लाया जा सकता है। कोई बदलाव नहीं हुआ।
 
 journal.cli.segment.relocation.successor = अगली रिकॉर्डिंग अब इसके बाद नहीं आती, इसलिए अगली रिकॉर्डिंग जैसी थी वैसी ही रहने दी गई
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = मीडिया दूसरी जगह ले जाना रुका: सेवा पोर्टल में एन्क्रिप्टेड बैकअप चालू नहीं है।

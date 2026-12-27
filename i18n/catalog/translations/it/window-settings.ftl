@@ -560,7 +560,7 @@ journal.window.network.success.verify.note.this.computer = se l'app di solstone 
 
 journal.window.network.text.loading.network = caricamento della rete in corso…
 
-journal.window.network.this.computer.app.finds = se l'app di solstone su questo computer non è ancora abbinata, può trovare il tuo diario da sola: aprila e scegli "connetti al tuo diario". per usare invece un link:
+journal.window.network.this.computer.app.finds = se l'app di solstone su questo computer non è ancora abbinata, aprila e scegli "ho già un diario" o "connetti" se li vedi. se trova il tuo diario su questo computer, scegli "connetti al tuo diario". per usare invece un link:
 
 journal.window.network.this.computer.step.one = copia il link di abbinamento qui sotto e aprilo nel tuo browser su questo computer
 
@@ -1862,10 +1862,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella pagina "oggi" dai tuoi backup
-     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella pagina "oggi" dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella pagina "oggi" dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella vista oggi dai tuoi backup
+     [home-erasing] rimosso nella vista oggi dai tuoi backup, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella vista oggi dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella vista oggi dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup
      [backup-erasing] rimosso dai tuoi backup, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
@@ -1913,10 +1913,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella vista oggi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [home-erasing] rimosso nella vista oggi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella vista oggi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella vista oggi dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
      [backup-erasing] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
@@ -1964,10 +1964,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [settings-except] rimosso nelle impostazioni dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [settings-both] rimosso nelle impostazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [home-plain] rimosso nella pagina "oggi" dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [home-except] rimosso nella pagina "oggi" dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
-     [home-both] rimosso nella pagina "oggi" dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [home-plain] rimosso nella vista oggi dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [home-erasing] rimosso nella vista oggi dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [home-except] rimosso nella vista oggi dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
+     [home-both] rimosso nella vista oggi dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [backup-plain] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [backup-erasing] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
      [backup-except] rimosso dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato
@@ -2015,10 +2015,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione
-     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella vista oggi dai tuoi backup, ma delle copie possono restare in archiviazione
+     [home-erasing] rimosso nella vista oggi dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella vista oggi dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella vista oggi dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione
      [backup-erasing] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2066,10 +2066,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [settings-erasing] eliminato nelle impostazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] eliminato nelle impostazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] eliminato nella pagina "oggi" quando hai disattivato il backup
-     [home-erasing] eliminato nella pagina "oggi" quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [home-except] eliminato nella pagina "oggi" quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] eliminato nella pagina "oggi" quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] eliminato nella vista oggi quando hai disattivato il backup
+     [home-erasing] eliminato nella vista oggi quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [home-except] eliminato nella vista oggi quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] eliminato nella vista oggi quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] eliminato quando hai disattivato il backup
      [backup-erasing] eliminato quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [backup-except] eliminato quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2117,10 +2117,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [settings-erasing] unita nelle impostazioni a un'altra faccetta, cancellando ciò che era d'intralcio
      [settings-except] unita nelle impostazioni a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] unita nelle impostazioni a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] unita nella pagina "oggi" a un'altra faccetta
-     [home-erasing] unita nella pagina "oggi" a un'altra faccetta, cancellando ciò che era d'intralcio
-     [home-except] unita nella pagina "oggi" a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] unita nella pagina "oggi" a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] unita nella vista oggi a un'altra faccetta
+     [home-erasing] unita nella vista oggi a un'altra faccetta, cancellando ciò che era d'intralcio
+     [home-except] unita nella vista oggi a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] unita nella vista oggi a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] unita nella vista del backup a un'altra faccetta
      [backup-erasing] unita nella vista del backup a un'altra faccetta, cancellando ciò che era d'intralcio
      [backup-except] unita nella vista del backup a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
@@ -2168,10 +2168,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [settings-erasing] eliminazione terminata nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminazione terminata nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] eliminazione terminata nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] eliminazione terminata nella pagina degli originali
-     [home-erasing] eliminazione terminata nella pagina degli originali, cancellando ciò che era d'intralcio
-     [home-except] eliminazione terminata nella pagina degli originali, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] eliminazione terminata nella pagina degli originali, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] eliminazione terminata nella vista originali
+     [home-erasing] eliminazione terminata nella vista originali, cancellando ciò che era d'intralcio
+     [home-except] eliminazione terminata nella vista originali, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] eliminazione terminata nella vista originali, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] eliminazione terminata nella vista del backup
      [backup-erasing] eliminazione terminata nella vista del backup, cancellando ciò che era d'intralcio
      [backup-except] eliminazione terminata nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2219,10 +2219,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [settings-erasing] rimosso nelle impostazioni dopo la tua approvazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella pagina degli originali dopo la tua approvazione
-     [home-erasing] rimosso nella pagina degli originali dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella pagina degli originali dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella pagina degli originali dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella vista originali dopo la tua approvazione
+     [home-erasing] rimosso nella vista originali dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella vista originali dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella vista originali dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso nella vista del backup dopo la tua approvazione
      [backup-erasing] rimosso nella vista del backup dopo la tua approvazione, cancellando ciò che era d'intralcio
      [backup-except] rimosso nella vista del backup dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2270,10 +2270,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [settings-erasing] rimosso nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella pagina "oggi"
-     [home-erasing] rimosso nella pagina "oggi", cancellando ciò che era d'intralcio
-     [home-except] rimosso nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella vista oggi
+     [home-erasing] rimosso nella vista oggi, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella vista oggi, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella vista oggi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso nella vista del backup
      [backup-erasing] rimosso nella vista del backup, cancellando ciò che era d'intralcio
      [backup-except] rimosso nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2321,10 +2321,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [settings-erasing] eliminato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] eliminato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] eliminato nella pagina "oggi"
-     [home-erasing] eliminato nella pagina "oggi", cancellando ciò che era d'intralcio
-     [home-except] eliminato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] eliminato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] eliminato nella vista oggi
+     [home-erasing] eliminato nella vista oggi, cancellando ciò che era d'intralcio
+     [home-except] eliminato nella vista oggi, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] eliminato nella vista oggi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] eliminato nella vista del backup
      [backup-erasing] eliminato nella vista del backup, cancellando ciò che era d'intralcio
      [backup-except] eliminato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2372,10 +2372,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [settings-erasing] svuotato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] svuotato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] svuotato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] svuotato nella pagina "oggi"
-     [home-erasing] svuotato nella pagina "oggi", cancellando ciò che era d'intralcio
-     [home-except] svuotato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] svuotato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] svuotato nella vista oggi
+     [home-erasing] svuotato nella vista oggi, cancellando ciò che era d'intralcio
+     [home-except] svuotato nella vista oggi, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] svuotato nella vista oggi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] svuotato nella vista del backup
      [backup-erasing] svuotato nella vista del backup, cancellando ciò che era d'intralcio
      [backup-except] svuotato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2423,10 +2423,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [settings-erasing] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo
-     [home-erasing] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella vista oggi perché "lascia fuori le altre voci" era attivo
+     [home-erasing] rimosso nella vista oggi perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella vista oggi perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella vista oggi perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso nella vista del backup perché "lascia fuori le altre voci" era attivo
      [backup-erasing] rimosso nella vista del backup perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [backup-except] rimosso nella vista del backup perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
@@ -2474,10 +2474,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [settings-erasing] cancellato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] cancellato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] cancellato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] cancellato nella pagina "oggi"
-     [home-erasing] cancellato nella pagina "oggi", cancellando ciò che era d'intralcio
-     [home-except] cancellato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] cancellato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] cancellato nella vista oggi
+     [home-erasing] cancellato nella vista oggi, cancellando ciò che era d'intralcio
+     [home-except] cancellato nella vista oggi, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] cancellato nella vista oggi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] cancellato nella vista del backup
      [backup-erasing] cancellato nella vista del backup, cancellando ciò che era d'intralcio
      [backup-except] cancellato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2525,10 +2525,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [settings-erasing] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio
      [settings-except] cancellato nelle impostazioni alla data prevista, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] cancellato nella pagina "oggi" alla data prevista
-     [home-erasing] cancellato nella pagina "oggi" alla data prevista, cancellando ciò che era d'intralcio
-     [home-except] cancellato nella pagina "oggi" alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] cancellato nella pagina "oggi" alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] cancellato nella vista oggi alla data prevista
+     [home-erasing] cancellato nella vista oggi alla data prevista, cancellando ciò che era d'intralcio
+     [home-except] cancellato nella vista oggi alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] cancellato nella vista oggi alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] cancellato nella vista del backup alla data prevista
      [backup-erasing] cancellato nella vista del backup alla data prevista, cancellando ciò che era d'intralcio
      [backup-except] cancellato nella vista del backup alla data prevista, tranne le note in faccette che non sono più nel tuo diario
@@ -2576,10 +2576,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [settings-erasing] recuperato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] recuperato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] recuperato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] recuperato nella pagina "oggi"
-     [home-erasing] recuperato nella pagina "oggi", cancellando ciò che era d'intralcio
-     [home-except] recuperato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] recuperato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] recuperato nella vista oggi
+     [home-erasing] recuperato nella vista oggi, cancellando ciò che era d'intralcio
+     [home-except] recuperato nella vista oggi, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] recuperato nella vista oggi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] recuperato nella vista del backup
      [backup-erasing] recuperato nella vista del backup, cancellando ciò che era d'intralcio
      [backup-except] recuperato nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2627,10 +2627,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [settings-erasing] spostato nel cestino nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] spostato nel cestino nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] spostato nel cestino nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] spostato nel cestino nella pagina degli originali
-     [home-erasing] spostato nel cestino nella pagina degli originali, cancellando ciò che era d'intralcio
-     [home-except] spostato nel cestino nella pagina degli originali, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] spostato nel cestino nella pagina degli originali, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] spostato nel cestino nella vista originali
+     [home-erasing] spostato nel cestino nella vista originali, cancellando ciò che era d'intralcio
+     [home-except] spostato nel cestino nella vista originali, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] spostato nel cestino nella vista originali, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] spostato nel cestino nella vista del backup
      [backup-erasing] spostato nel cestino nella vista del backup, cancellando ciò che era d'intralcio
      [backup-except] spostato nel cestino nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
@@ -3185,7 +3185,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - elaborazione locale
 
-journal.window.settings.transcribe.languages.body = la trascrizione funziona in inglese e in altre 24 lingue europee. stiamo lavorando al supporto completo per altre lingue, tra cui cinese, hindi, thailandese, telugu e birmano. fino ad allora, le trascrizioni del parlato in altre lingue non saranno leggibili.
+journal.window.settings.transcribe.languages.body = la trascrizione funziona in inglese e in altre 24 lingue europee. stiamo lavorando al supporto completo per altre lingue, tra cui cinese, hindi, thailandese, telugu e birmano. fino ad allora, il parlato in altre lingue non avrà una trascrizione leggibile.
 
 journal.window.settings.transcribe.languages.detail.list = bulgaro, ceco, croato, danese, estone, finlandese, francese, greco, inglese, italiano, lettone, lituano, maltese, olandese, polacco, portoghese, rumeno, russo, slovacco, sloveno, spagnolo, svedese, tedesco, ucraino e ungherese.
 
@@ -6991,15 +6991,15 @@ journal.window.sources.waiting.upload.sending = caricamento di { $name }
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
-    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
-   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
+    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
+   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
-    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
-   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
+    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
+   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = pilota locale sui computer supportati: { $pilot_languages }.
@@ -8644,7 +8644,7 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 journal.window.sources.photos.estimate.gloss2 = i giorni meno recenti vengono elaborati a partire dai più recenti, dopo i giorni recenti. puoi mettere in pausa o riprendere la cronologia meno recente quando vuoi nella pagina stato.
 journal.window.sources.source.or.date.unit.label.other = altre fonti
 
-journal.window.network.free.relay.sees = { $company } vede che c'è stata una connessione.
+journal.window.network.free.relay.sees = { $company } vede che c'è stata una connessione cifrata.
 
 journal.window.network.mode.byo.summary = predefinito: sulla tua rete wifi o VPN, mai tramite { $company }.
 
@@ -8849,3 +8849,23 @@ journal.window.sources.photos.trash.modal.more.body = { $quantity ->
         [many] ogni foto finisce nel cestino con la sua analisi e l'eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionare le foto. le foto eliminate non tornano con le sincronizzazioni successive.
         *[other] ogni foto finisce nel cestino con la sua analisi e l'eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionare le foto. le foto eliminate non tornano con le sincronizzazioni successive.
     }
+
+journal.window.day.speech.waits = { $count ->
+    [one] 1 elemento contiene una registrazione in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta trascritta.
+    [many] { $count } di elementi contengono registrazioni in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta trascritte.
+   *[other] { $count } elementi contengono registrazioni in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta trascritte.
+}
+
+journal.window.settings.journal.language.speech.waits = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni restano in attesa nel tuo diario, a meno che la trascrizione non sia impostata su un'altra lingua parlata.
+
+journal.window.settings.logs.response.beforemute = le altre modifiche sono state salvate. potrebbero mancare nel registro delle attività. l'impostazione "silenzia" è rimasta invariata.
+
+journal.window.settings.logs.response.earlier = una modifica precedente qui è stata salvata. potrebbe mancare nel registro delle attività.
+
+journal.window.settings.logs.response.mute = le altre modifiche sono state salvate. non è stato possibile confermare l'impostazione "silenzia".
+
+journal.window.settings.logs.response.saved = la tua modifica è stata salvata. potrebbe mancare nel registro delle attività.
+
+journal.window.settings.logs.response.unreadable = non è stato possibile leggere queste azioni.
+
+journal.window.settings.spoken.readiness.not.offered.yet = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni restano in attesa nel tuo diario, qualunque sia la lingua parlata. vengono trascritte automaticamente non appena sarà pronta per il tuo diario. se parli soprattutto un'altra lingua, sceglila sopra per le nuove registrazioni.

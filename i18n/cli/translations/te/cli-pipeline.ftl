@@ -850,9 +850,9 @@ journal.cli.think.plan.step.sense = { $presence ->
 }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ఉంది) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (కొత్త) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ఉంది), ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (కొత్త), ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }), ఆడియో ఎంబెడ్డింగ్‌లు ఉంటే
 }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -2619,13 +2619,13 @@ journal.cli.setup.clean.confirm.marker.absent = లేదు
 
 journal.cli.setup.clean.confirm.keep.header = తీసివేయదు:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- జర్నల్ డైరెక్టరీ: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- మీ జర్నల్: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS మైక్రోఫోన్ లేదా స్క్రీన్ రికార్డింగ్ అనుమతులు
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos మైక్రోఫోన్ లేదా స్క్రీన్ రికార్డింగ్ అనుమతులు
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- మిగిలిన pip, uv లేదా pipx journal ఇన్‌స్టాల్
 
@@ -3876,24 +3876,24 @@ journal.cli.importer.telegram.reach = Telegram చాట్‌లను ఎం�
 journal.cli.importer.telegram.reactions = వచనంలో ప్రతిస్పందనలు కనిపించని సందేశాలు: { $value }
 journal.cli.importer.telegram.unread = మీ జర్నల్ చదవలేకపోయిన చాట్‌లు లేదా సందేశాలు: { $value }
 journal.cli.importer.telegram.unwritten = ఈ ఫైల్‌లో లేదా మునుపటి దిగుమతిలో మీ సందేశం లేనందున మినహాయించిన చాట్‌లు: { $value }
-journal.cli.importer.tiktok.activity = చేర్చాల్సిన వ్యాఖ్యలు, లింక్‌లు ({ $value })
-journal.cli.importer.tiktok.chats = మినహాయించిన TikTok చాట్‌లు ({ $value })
+journal.cli.importer.tiktok.activity = చేర్చాల్సిన వ్యాఖ్యలు, లింక్‌లు: { $value }
+journal.cli.importer.tiktok.chats = మినహాయించిన TikTok చాట్‌లు: { $value }
 journal.cli.importer.tiktok.comment = మీ వ్యాఖ్య
-journal.cli.importer.tiktok.favorites = మీ ఇష్టమైన వాటి లింక్‌లను తీసుకురండి ({ $value })
-journal.cli.importer.tiktok.fields = మీ జర్నల్ మినహాయించిన ఫీల్డ్‌లు ({ $value })
-journal.cli.importer.tiktok.files = ఏవైనా చిత్రాలు, వీడియోలతో సహా మినహాయించిన ఇతర ఫైల్‌లు ({ $value })
+journal.cli.importer.tiktok.favorites = మీ ఇష్టమైన వాటి లింక్‌లను తీసుకురండి: { $value }
+journal.cli.importer.tiktok.fields = మీ జర్నల్ మినహాయించిన ఫీల్డ్‌లు: { $value }
+journal.cli.importer.tiktok.files = ఏవైనా చిత్రాలు, వీడియోలతో సహా మినహాయించిన ఇతర ఫైల్‌లు: { $value }
 journal.cli.importer.tiktok.json = TikTok JSON ఫైల్‌ను లేదా అది ఉన్న ZIP ఫైల్‌ను ఎంచుకోండి. టెక్స్ట్ ఫైల్‌లు ఉంటే, TikTokను మీ డేటా మళ్ళీ అడిగి JSON ఎంచుకోండి.
 journal.cli.importer.tiktok.liked = మీరు లైక్ చేసిన వీడియో
-journal.cli.importer.tiktok.likes = మీరు లైక్ చేసిన వీడియోల లింక్‌లను తీసుకురండి ({ $value })
-journal.cli.importer.tiktok.newchats = చేర్చాల్సిన సందేశాలు ఉన్న TikTok చాట్‌లు ({ $value })
-journal.cli.importer.tiktok.outside = ఈ రోజు తర్వాత ఉన్నందున మినహాయించిన ఎంట్రీలు ({ $value })
+journal.cli.importer.tiktok.likes = మీరు లైక్ చేసిన వీడియోల లింక్‌లను తీసుకురండి: { $value }
+journal.cli.importer.tiktok.newchats = చేర్చాల్సిన సందేశాలు ఉన్న TikTok చాట్‌లు: { $value }
+journal.cli.importer.tiktok.outside = ఈ రోజు తర్వాత ఉన్నందున మినహాయించిన ఎంట్రీలు: { $value }
 journal.cli.importer.tiktok.post = మీరు పోస్ట్ చేసిన వీడియో
 journal.cli.importer.tiktok.reach = TikTok చాట్‌లను ఎంత వెనుకటి నుండి తీసుకురావాలి
 journal.cli.importer.tiktok.saved = ఇష్టమైనది
-journal.cli.importer.tiktok.sections = మీ జర్నల్ మినహాయించిన విభాగాలు ({ $value })
+journal.cli.importer.tiktok.sections = మీ జర్నల్ మినహాయించిన విభాగాలు: { $value }
 journal.cli.importer.tiktok.several = ఈ ZIP ఫైల్‌లో ఒకటి కంటే ఎక్కువ TikTok ఎగుమతులు ఉన్నాయి. ఒకేసారి ఒక JSON ఫైల్‌ను ఎంచుకోండి.
-journal.cli.importer.tiktok.unreadable = మీ జర్నల్ చదవలేకపోయిన ఎంట్రీలు ({ $value })
-journal.cli.importer.tiktok.watch = మీ వీక్షణ చరిత్రను తీసుకురండి ({ $value })
+journal.cli.importer.tiktok.unreadable = మీ జర్నల్ చదవలేకపోయిన ఎంట్రీలు: { $value }
+journal.cli.importer.tiktok.watch = మీ వీక్షణ చరిత్రను తీసుకురండి: { $value }
 journal.cli.importer.tiktok.watched = మీరు చూసిన వీడియో
 journal.cli.importer.tiktok.zone = కొన్ని సమయాలకు టైమ్‌జోన్ లేదు. మీ జర్నల్ వాటిని UTCగా పరిగణిస్తుంది, కాబట్టి కొన్ని ఎంట్రీలు వేరే రోజున పడవచ్చు.
 journal.cli.importer.whatsapp.dates = ఈ చాట్‌లో తేదీలు ఎలా రాసి ఉన్నాయి?
@@ -3918,3 +3918,105 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         [one] ఈ రన్ మళ్ళీ రూపొందించని { $count } అవుట్‌పుట్ ఫైల్ ఉంచబడింది
         *[other] ఈ రన్ మళ్ళీ రూపొందించని { $count } అవుట్‌పుట్ ఫైల్‌లు ఉంచబడ్డాయి
     }
+
+journal.cli.backup.step.guide = బ్యాకప్ పని చేయనప్పుడు: { $guide_link }
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = ఉంటే క్లియర్ చేస్తుంది
+
+journal.cli.setup.clean.confirm.detail.service.check = నడుస్తున్న సర్వీస్ ఉందో తనిఖీ చేసి ఆపుతుంది
+
+journal.cli.setup.clean.confirm.detail.service.linux = సర్వీస్‌ను ఆపి డిసేబుల్ చేస్తుంది
+
+journal.cli.setup.clean.confirm.detail.service.macos = సర్వీస్‌ను అన్‌లోడ్ చేస్తుంది
+
+journal.cli.setup.clean.confirm.detail.updates.off = ఆటోమేటిక్ అప్‌డేట్‌లను ఆఫ్ చేస్తుంది
+
+journal.cli.setup.clean.confirm.detail.windows.task = టాస్క్‌ను ఆపి తొలగిస్తుంది
+
+journal.cli.setup.clean.confirm.header.none = { $command } ఈ ఇన్‌స్టాలేషన్ కోసం తీసివేయాల్సిన అంశాలు ఏవీ కనుగొనలేదు; కిందివన్నీ ఇప్పటికే లేవు లేదా [{ $keep_marker }] గుర్తుతో ఉన్నాయి.
+
+journal.cli.setup.clean.confirm.header.remove = { $command } కింద [{ $remove_marker }] గుర్తు ఉన్న అంశాలను తీసివేసి, [{ $keep_marker }] గుర్తు ఉన్న వాటిని ఉంచాలని భావిస్తోంది.
+
+journal.cli.setup.clean.confirm.label.agent.skill = ఏజెంట్ skill
+
+journal.cli.setup.clean.confirm.label.config = కాన్ఫిగ్
+
+journal.cli.setup.clean.confirm.label.launcher = కమాండ్ లాంచర్
+
+journal.cli.setup.clean.confirm.label.launcher.older = పాత కమాండ్ లాంచర్
+
+journal.cli.setup.clean.confirm.label.package.receipt = ప్యాకేజీ ఇన్‌స్టాల్ రసీదు
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool } కాష్
+
+journal.cli.setup.clean.confirm.label.service = బ్యాక్‌గ్రౌండ్ సర్వీస్
+
+journal.cli.setup.clean.confirm.label.setup.backups = సెటప్ లాంచర్ బ్యాకప్‌లు
+
+journal.cli.setup.clean.confirm.label.setup.state = జర్నల్ సెటప్ స్థితి
+
+journal.cli.setup.clean.confirm.label.skills.lock = skills లాక్
+
+journal.cli.setup.clean.confirm.label.skills.state = skills స్థితి
+
+journal.cli.setup.clean.confirm.label.update.service = ఆటోమేటిక్ అప్‌డేట్‌ల సర్వీస్
+
+journal.cli.setup.clean.confirm.label.update.timer = ఆటోమేటిక్ అప్‌డేట్‌ల టైమర్
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = జర్నల్ యాప్ ఐకాన్
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = జర్నల్ యాప్ సెట్టింగ్‌లు
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = జర్నల్ యాప్ తాత్కాలిక సెట్టింగ్‌లు
+
+journal.cli.setup.clean.confirm.label.windows.app.window = జర్నల్ యాప్ విండో డేటా
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = సైన్-ఇన్ రెజ్యూమ్ ఎంట్రీ
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = సైన్-ఇన్ రెజ్యూమ్ స్క్రిప్ట్
+
+journal.cli.setup.clean.confirm.label.windows.task = షెడ్యూల్ చేసిన టాస్క్
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = బ్యాక్‌గ్రౌండ్ టాస్క్ వివరణ
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = అప్‌డేట్ రసీదు
+
+journal.cli.setup.clean.confirm.marker.keep = ఉంచు
+
+journal.cli.setup.clean.confirm.marker.remove = తీసివేయి
+
+journal.cli.setup.clean.confirm.note.none = మీ జర్నల్‌కు ఏమీ కాదు. ఏ దశ విఫలమైనా క్లీనప్ ఆగిపోయి, తర్వాతి దశలను దాటవేస్తుంది; ప్రతి దశ విజయవంతమైతే ఈ ఇన్‌స్టాలేషన్ అన్‌ఇన్‌స్టాల్ అయినట్లు గుర్తిస్తారు.
+
+journal.cli.setup.clean.confirm.note.remove = మీ జర్నల్‌కు ఏమీ కాదు. ఏ దశ విఫలమైనా క్లీనప్ ఆగిపోయి, తర్వాతి దశలను దాటవేస్తుంది.
+
+journal.cli.setup.clean.confirm.reason.journal = మీ జర్నల్‌లో భాగం
+
+journal.cli.setup.clean.confirm.reason.launcher.other = ఈ ఇన్‌స్టాలేషన్ లాంచర్ కాదు
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = కమాండ్ లాంచర్‌తో పాటు దాటవేశారు
+
+journal.cli.setup.clean.confirm.reason.mismatch = ఇన్‌స్టాలేషన్ తనిఖీ సరిపోలలేదు
+
+journal.cli.setup.clean.confirm.reason.not.file = ఇక్కడ ఫైల్ ఉండాలి
+
+journal.cli.setup.clean.confirm.reason.not.folder = సాధారణ ఫోల్డర్ కాదు
+
+journal.cli.setup.clean.confirm.reason.other.install = మరో ఇన్‌స్టాలేషన్ దీన్ని ఇంకా వాడుతోంది
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = ఇతర ఇన్‌స్టాలేషన్‌లను తనిఖీ చేయడం సాధ్యం కాలేదు
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = బ్యాక్‌గ్రౌండ్ సర్వీస్‌తో పాటు దాటవేశారు
+
+journal.cli.setup.clean.confirm.reason.skill.modified = ఈ ఇన్‌స్టాలేషన్ skill కంటే భిన్నంగా ఉంది
+
+journal.cli.setup.clean.confirm.reason.skill.other = ఈ ఇన్‌స్టాలేషన్ skill కాదు
+
+journal.cli.setup.clean.confirm.reason.unverified = ఈ అంశాన్ని ధృవీకరించడం సాధ్యం కాలేదు; దశ విఫలం కావచ్చు
+
+journal.cli.setup.clean.confirm.reason.worktree = git worktree లో దాటవేశారు
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.target.windows.task = windows బ్యాక్‌గ్రౌండ్ టాస్క్

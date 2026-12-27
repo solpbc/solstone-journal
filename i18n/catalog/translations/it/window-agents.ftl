@@ -1727,9 +1727,9 @@ journal.window.stats.response.read.stats.detail = Non è stato possibile leggere
 
 journal.window.stats.response.read.token.detail = Non è stato possibile leggere i dati dei token
 
-journal.window.stats.schema.regeneration.admin = Queste statistiche sono state generate con un formato più vecchio. Apri il terminale di amministrazione dal menu journal dell'app del diario, sul mac su cui gira il tuo diario, ed esegui { $command } per rigenerare.
+journal.window.stats.schema.regeneration.admin = queste statistiche sono state generate con un formato più vecchio. apri il terminale di amministrazione dal menu journal dell'app del diario, sul mac su cui gira il tuo diario, ed esegui { $command } per rigenerare.
 
-journal.window.stats.schema.regeneration.terminal = Queste statistiche sono state generate con un formato più vecchio. Esegui { $command } per rigenerare.
+journal.window.stats.schema.regeneration.terminal = queste statistiche sono state generate con un formato più vecchio. esegui { $command } per rigenerare.
 
 journal.window.stats.section.heading.activities = attività
 
@@ -1803,7 +1803,7 @@ journal.window.stats.totals.days = giorni totali
 
 journal.window.stats.totals.days.unit = giorni
 
-journal.window.stats.totals.disk = uso del disco
+journal.window.stats.totals.disk = dimensione dei tuoi giorni
 
 journal.window.stats.totals.disk.unit = su disco
 
@@ -4198,3 +4198,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 journal.window.thinking.lane.switch.local.from.endpoint = l'elaborazione avverrà direttamente sul computer del tuo diario. il tuo endpoint resta salvato. puoi tornare indietro quando vuoi.
 
 journal.window.thinking.chatgpt.store.unavailable = il tuo diario non può aprire il suo accesso ChatGPT ora. ricarica questa pagina per riprovare. se continua a succedere, controlla che l'archivio delle chiavi sul computer del tuo diario, come il portachiavi su linux, sia in esecuzione e sbloccato.
+
+journal.window.agents.activity.filters.waiting = queste scelte non sono ancora applicate.
+
+journal.window.agents.agent.gone = quell'agente non è più connesso.
+
+journal.window.backup.offload.counting.again = ultimo conteggio: { $counted_at }. nuovo conteggio in corso.
+
+journal.window.backup.status.last.attempt.completed.running = il tuo ultimo backup è terminato ({ $completed_at }). uno è in corso ora.
+
+journal.window.backup.status.link.failing.guide = quando il backup non funziona
+
+journal.window.backup.status.schedule.running = un backup è in corso ora.
+
+journal.window.items.show.newer = mostra più recenti (ancora { $remaining })

@@ -86,7 +86,7 @@ journal.window.tiles.add.error.heading = diese Kachel konnte nicht hinzugefügt 
 
 journal.window.tiles.add.file.button = .tile-Datei wählen
 
-journal.window.tiles.add.file.drop = oder lege hier eine .tile-Datei ab (bis 4 MB Inhalt, 6 MB Upload).
+journal.window.tiles.add.file.drop = oder lege hier eine .tile-Datei ab.
 
 
 journal.window.tiles.add.file.missing = wähle zuerst eine .tile-Datei.
@@ -258,3 +258,11 @@ journal.window.tiles.offers.unavailable = Kacheln zum Ausprobieren konnten nicht
 journal.window.tiles.lede.browser = Kacheln öffnen sich in der solstone-App. hier kannst du sie hinzufügen, anheften und entfernen.
 
 journal.window.view.tiles.keywords = Kacheln, Web-Kacheln, Ansichten, Apps, dasl
+
+journal.window.tiles.add.file.limits = bis 4 MB Inhalt, 6 MB Upload.
+
+journal.window.tiles.suggested.action.add.named = { $name } hinzufügen
+
+journal.window.tiles.suggested.action.add.pin.named = { $name } hinzufügen und anheften
+
+journal.window.tiles.suggested.action.dismiss.named = { $name } verwerfen

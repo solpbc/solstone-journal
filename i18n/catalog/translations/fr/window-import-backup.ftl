@@ -188,7 +188,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = impossible d�
 
 journal.window.backup.copy.destination.edit.saved.credentials = c’est enregistré. les nouveaux identifiants ouvrent ta sauvegarde.
 
-journal.window.backup.copy.destination.edit.saved.existing = c’est enregistré. ton journal utilise la sauvegarde déjà présente, qu’il peut ouvrir.
+journal.window.backup.copy.destination.edit.saved.existing = c’est enregistré. ton journal peut ouvrir le stockage de sauvegarde déjà présent, il va donc l’utiliser. l’enregistrement ne vérifie pas qu’une copie complète s’y trouve, garde donc toute autre copie que tu as.
 
 journal.window.backup.copy.destination.edit.saved.new = c’est enregistré. il n’y avait pas encore de sauvegarde là. ton journal en a créé une.
 
@@ -860,7 +860,7 @@ journal.window.backup.response.tool.package.mismatch = l’installation de ton j
 
 journal.window.backup.response.tool.restart.update = redémarre ton journal pour terminer la mise à jour.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = la reconnaissance de texte à l’écran est indisponible sur cette cible.
+journal.window.backup.response.tool.screen.ocr.unavailable = la lecture du texte à l’écran est indisponible sur cet ordinateur.
 
 journal.window.backup.response.tool.unsafe.path = une partie de l’installation de ton journal est incorrecte. réinstalle ton journal.
 
@@ -1179,7 +1179,7 @@ journal.window.export.breakdown.counting = comptage en cours…
 
 journal.window.export.breakdown.external.note = si tu as choisi de ne pas garder les fichiers d’origine d’une source, elle contient les données extraites par ton journal et des références.
 
-journal.window.export.breakdown.intro = ce détail applique les mêmes vérifications que la libération d’espace. aucun élément en cours de traitement, en échec ou sans résultat confirmé (transcription, description ou enregistrement vide confirmé) n’est exclu.
+journal.window.export.breakdown.intro = un enregistrement ne peut être laissé de côté qu’une fois que ton journal en a une transcription ou une description, ou qu’il a confirmé qu’il est vide.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1187,13 +1187,13 @@ journal.window.export.breakdown.offloaded.note = absent de ce journal. le relev�
 
 journal.window.export.breakdown.offloaded.title = déjà dans la sauvegarde uniquement
 
-journal.window.export.breakdown.processed.note = { $files } · les transcriptions et descriptions restent toujours
+journal.window.export.breakdown.processed.note = { $files }, audio importé inclus · les transcriptions et descriptions restent
 
-journal.window.export.breakdown.processed.title = audio et vidéo traités (dont l’audio importé)
+journal.window.export.breakdown.processed.title = audio et vidéo traités
 
-journal.window.export.breakdown.rest.note = { $files } · jamais exclu
+journal.window.export.breakdown.rest.note = { $files } · transcriptions, résumés, photos, fichiers d’origine importés et conservés, paramètres et identifiants
 
-journal.window.export.breakdown.rest.title = tout le reste : transcriptions, résumés, photos, fichiers d’origine importés et conservés, paramètres et identifiants
+journal.window.export.breakdown.rest.title = tout le reste
 
 journal.window.export.breakdown.status.backup = dans la sauvegarde uniquement
 
@@ -1209,9 +1209,9 @@ journal.window.export.breakdown.summary = contenu inclus et exclu
 
 journal.window.export.breakdown.unknown = inconnu
 
-journal.window.export.breakdown.unprocessed.note = { $files } · en cours de traitement, en échec ou conservés par les vérifications de ton journal
+journal.window.export.breakdown.unprocessed.note = { $files } · pas encore traités, en échec ou conservés par les vérifications de ton journal
 
-journal.window.export.breakdown.unprocessed.title = médias non traités, en échec ou suspendus
+journal.window.export.breakdown.unprocessed.title = autre audio et vidéo
 
 journal.window.export.browser.hint = prévois environ { $size } d’espace libre là où tu enregistres cette copie.
 
@@ -1331,9 +1331,9 @@ journal.window.export.mode.group.label = type de copie
 
 journal.window.export.mode.light.label = sans médias traités
 
-journal.window.export.mode.light.restore = tu ne pourras ni lire ni retraiter l’audio et la vidéo exclus à moins de les avoir aussi dans ta sauvegarde.
+journal.window.export.mode.light.restore = tu ne peux pas lire ni retraiter ce qui est laissé de côté, sauf si c’est aussi dans ta sauvegarde.
 
-journal.window.export.mode.light.summary = garde toutes les transcriptions, les résumés, les entités, les facettes, les photos, les originaux importés et conservés, les importations sans médias, les enregistrements non traités ou en échec, ainsi que tes paramètres et identifiants.
+journal.window.export.mode.light.summary = laisse de côté l’audio et la vidéo que ton journal a déjà traités. tout le reste demeure, y compris tes paramètres et identifiants.
 
 journal.window.export.mode.needs.space = espace insuffisant
 
@@ -5413,3 +5413,5 @@ journal.window.import.import.delete.copy.originals.stay.many = les originaux end
 journal.window.import.import.delete.copy.originals.stay.one = les originaux endommagés de ses segments restent dans la corbeille jusqu’à leur date d’effacement. une fois l’importation effacée, tu ne peux plus récupérer ces originaux.
 
 journal.window.import.import.delete.copy.shared.note = cette importation est restée en place, car l’élément de ton journal pour son entrée de { $time } ({ $day }) est endommagé. cette entrée, partagée avec une autre importation, est peut-être la seule copie restante. supprime cette entrée dans la vue souvenirs, puis réessaie.
+
+journal.window.import.leave.file.question = le fichier que tu as choisi n’a pas été importé. si tu quittes maintenant, tu devras le choisir à nouveau. quitter quand même ?

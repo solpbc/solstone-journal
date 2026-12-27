@@ -3795,3 +3795,5 @@ journal.cli.journal.archive.stopped.try.again = ลองอีกครั้�
 journal.cli.sol.call.thinking.key.set = ตั้งค่าคีย์แล้ว
 
 journal.cli.journal.help.overview.v3 = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }คำสั่งที่ใช้บ่อย:{ $line_break }{ $common }{ $line_break }{ $line_break }คำสั่งภายในเครื่องและการบำรุงรักษา:{ $line_break }{ $local }{ $line_break }{ $line_break }คำสั่งบริการและไปป์ไลน์:{ $line_break }{ $processes }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }แสดงเวอร์ชัน{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }เปิดโหมดแสดงรายละเอียด
+
+journal.cli.journal.facet.retire.trashed = "{ $name }" อยู่ในถังขยะ กู้คืนในการตั้งค่า หรือลบถาวรก่อนจึงจะเลิกใช้ชื่อนี้ได้

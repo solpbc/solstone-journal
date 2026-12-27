@@ -4027,7 +4027,7 @@ journal.window.notifications.loading = carregando notificações...
 journal.window.notifications.locked = este diário está bloqueado
 
 journal.window.notifications.mark.all = { $count ->
-    [one] marcar a notificação não lida como lida
+    [one] marcar { $count } como lida
     [many] marcar todas as { $count } como lidas
    *[other] marcar todas as { $count } como lidas
 }
@@ -4035,7 +4035,7 @@ journal.window.notifications.mark.all = { $count ->
 journal.window.notifications.mark.read = marcar como lida
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] marcar a notificação não lida exibida aqui como lida
+    [one] marcar a exibida aqui como lida
     [many] marcar as { $count } exibidas aqui como lidas
    *[other] marcar as { $count } exibidas aqui como lidas
 }
@@ -4064,7 +4064,7 @@ journal.window.notifications.open.storage = abrir as configurações de armazena
 
 journal.window.notifications.open.thinking = abrir pensamento
 
-journal.window.notifications.page.lede = salvas no seu diário. ler uma aqui fecha o alerta dela nos navegadores em que você ativou os alertas.
+journal.window.notifications.page.lede = salvas no seu diário. ler uma aqui fecha o alerta dela nos seus navegadores.
 
 journal.window.notifications.page.title = notificações
 
@@ -4335,3 +4335,13 @@ journal.window.import.import.delete.copy.originals.stay.many = os originais dani
 journal.window.import.import.delete.copy.originals.stay.one = os originais danificados dos segmentos dela continuam na lixeira até a data em que serão apagados. depois que a importação for apagada, não será possível recuperá-los.
 
 journal.window.import.import.delete.copy.shared.note = isto ficou porque o registro do seu diário da entrada ({ $day }, { $time }) está danificado. essa entrada, compartilhada com outra importação, talvez seja a única cópia que restou. exclua essa entrada na página de lembranças e tente novamente.
+
+journal.window.body.hide.copy.check = verificar
+
+journal.window.body.hide.copy.no.answer.hide.day = os dados do corpo de { $day } talvez já estejam ocultos.
+
+journal.window.body.hide.copy.no.answer.unhide.day = os dados do corpo de { $day } talvez já não estejam mais ocultos.
+
+journal.window.body.hide.data.not.hidden = os dados do corpo de { $day } não estão ocultos.
+
+journal.window.import.leave.file.question = o arquivo que você escolheu não foi importado. se você sair agora, vai precisar escolhê-lo de novo. sair mesmo assim?

@@ -1072,11 +1072,11 @@ journal.window.chrome.report.default.subject = errore del pannello
 
 journal.window.chrome.report.error.code.label = codice errore
 
-journal.window.chrome.report.privacy.note = non esce niente da questo diario finché non invii il modulo sul sito di supporto.
+journal.window.chrome.report.privacy.note = descriverai il problema sul sito di supporto. nulla esce da questo diario finché non invii il modulo lì.
 
 journal.window.chrome.report.recent.label = righe di errore recenti
 
-journal.window.chrome.report.route.label = percorso
+journal.window.chrome.report.route.label = pagina
 
 journal.window.chrome.report.title = rivedi questa segnalazione
 
@@ -5044,7 +5044,7 @@ journal.window.tiles.add.error.heading = non è stato possibile aggiungere quest
 
 journal.window.tiles.add.file.button = scegli file .tile
 
-journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile (fino a 4 MB di contenuto, 6 MB in caricamento).
+journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile.
 
 
 journal.window.tiles.add.file.missing = scegli prima un file .tile.
@@ -5363,7 +5363,7 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = all'a
 journal.window.year.days.scroll.earlier = scorri a sinistra per i mesi precedenti
 
 journal.setup.recovery.check = controlla stato del ripristino
-journal.setup.recovery.checking = controllo stato del ripristino in corso...
+journal.setup.recovery.checking = controllo stato del ripristino in corso…
 journal.setup.recovery.continue = continua il ripristino
 journal.setup.recovery.credentials.incomplete = inserisci entrambe le credenziali di archiviazione.
 journal.setup.recovery.credentials.update = aggiorna le credenziali di archiviazione
@@ -5857,3 +5857,51 @@ journal.window.body.metric.menstrual.cycle.summary = riepilogo ciclo mestruale
 journal.window.body.metric.menstrual.cycle.day = giorno del ciclo mestruale
 
 journal.window.body.metric.nutrition = nutrizione
+
+journal.setup.welcome.speech.waits = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi tutte le tue registrazioni restano in attesa lì. vengono trascritte automaticamente non appena sarà pronta per il tuo diario.
+
+journal.window.body.hide.copy.check = controlla
+
+journal.window.body.hide.copy.no.answer.hide.day = i dati del corpo di { $day } potrebbero essere già nascosti.
+
+journal.window.body.hide.copy.no.answer.unhide.day = i dati del corpo di { $day } potrebbero essere già mostrati di nuovo.
+
+journal.window.body.hide.data.not.hidden = i dati del corpo di { $day } non sono nascosti.
+
+journal.window.health.speech.packs.explanation.not.offered.yet = le registrazioni vengono conservate e restano in attesa. vengono trascritte automaticamente non appena la trascrizione in { $language } sarà pronta per il tuo diario.
+
+journal.window.home.languages.waits.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del tuo computer quando apri questa vista dall'app del diario o, su linux, eseguendo "solstone journal open". trasformare in testo il parlato in { $language } non è ancora pronto, quindi le nuove registrazioni restano in attesa nel tuo diario. vengono trascritte automaticamente non appena sarà pronto per il tuo diario.
+
+journal.window.home.originals.row.preview = vedi questo momento
+
+journal.window.more.dock.pins = la barra in basso mostra le prime due fissate.
+
+journal.window.more.unfinished.heading = riprendi da dove avevi lasciato
+
+journal.window.more.unfinished.position = { $at } di { $of }
+
+journal.window.shared.change.page.over = non è andato a buon fine e questa pagina non può più salvare. copia ciò che vuoi tenere, poi riapri la pagina.
+
+journal.window.shared.leave.action = abbandona
+
+journal.window.shared.leave.page.question = aprendola la pagina si ricarica e ciò che non hai finito andrà perso. aprire comunque?
+
+journal.window.shared.leave.question = se esci ora, ciò che non hai finito andrà perso. abbandonare comunque?
+
+journal.window.shared.look.person.empty = il tuo diario non ha dettagli su { $person_name }, oppure quel nome è stato unito o eliminato.
+
+journal.window.shared.return.label = torna a { $view }
+
+journal.window.shared.return.position = { $position } di { $total }
+
+journal.window.shared.typed.discard = scarta ciò che hai scritto
+
+journal.window.shared.typed.unsaved = hai scritto questo qui e non è salvato: { $text }
+
+journal.window.tiles.add.file.limits = fino a 4 MB di contenuto, 6 MB in caricamento.
+
+journal.window.tiles.suggested.action.add.named = aggiungi { $name }
+
+journal.window.tiles.suggested.action.add.pin.named = aggiungi e fissa { $name }
+
+journal.window.tiles.suggested.action.dismiss.named = ignora { $name }

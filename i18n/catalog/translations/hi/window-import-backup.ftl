@@ -174,7 +174,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = बैकअ�
 
 journal.window.backup.copy.destination.edit.saved.credentials = सहेज लिया गया। नए क्रेडेंशियल से आपका बैकअप खुलता है।
 
-journal.window.backup.copy.destination.edit.saved.existing = सहेज लिया गया। वहाँ पहले से एक बैकअप है जिसे आपका जर्नल खोल सकता है, इसलिए वही इस्तेमाल होगा।
+journal.window.backup.copy.destination.edit.saved.existing = सहेज लिया गया। वहाँ पहले से मौजूद बैकअप स्टोरेज को आपका जर्नल खोल सकता है, इसलिए वही इस्तेमाल होगा। सहेजते समय यह जाँच नहीं होती कि उसमें पूरी कॉपी है या नहीं, इसलिए आपके पास जो भी दूसरी कॉपी है, उसे सँभालकर रखें।
 
 journal.window.backup.copy.destination.edit.saved.new = सहेज लिया गया। वहाँ अभी तक कोई बैकअप नहीं था, इसलिए आपके जर्नल ने नया बैकअप सेट अप किया।
 
@@ -844,7 +844,7 @@ journal.window.backup.response.tool.package.mismatch = जर्नल का �
 
 journal.window.backup.response.tool.restart.update = अपडेट पूरा करने के लिए जर्नल फिर शुरू करें।
 
-journal.window.backup.response.tool.screen.ocr.unavailable = इस सिस्टम पर स्क्रीन OCR उपलब्ध नहीं है।
+journal.window.backup.response.tool.screen.ocr.unavailable = इस कंप्यूटर पर स्क्रीन का टेक्स्ट पढ़ने की सुविधा उपलब्ध नहीं है।
 
 journal.window.backup.response.tool.unsafe.path = जर्नल के इंस्टॉलेशन का एक हिस्सा अपेक्षा के मुताबिक नहीं है। जर्नल फिर इंस्टॉल करें।
 
@@ -1105,7 +1105,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = बैकअप टूल रुक गया और उसने वजह नहीं बताई।
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = यह किसी त्रुटि के कारण रुक गया।
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = बैकअप टूल किसी त्रुटि के कारण रुक गया।
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = बैकअप की आखिरी दर्ज नमूना जाँच विफल रही।
 
@@ -1162,7 +1162,7 @@ journal.window.export.breakdown.counting = गिनती जारी है�
 
 journal.window.export.breakdown.external.note = जिन डेटा स्रोतों की मूल प्रतियाँ आपने नहीं रखीं, उनमें जर्नल से निकली जानकारी और संदर्भ हैं।
 
-journal.window.export.breakdown.intro = यह विवरण उन जाँचों पर आधारित है जो मीडिया दूसरी जगह ले जाते समय होती हैं। जिस मीडिया की प्रोसेसिंग जारी है, विफल हुई है या जिसका नतीजा पक्का नहीं है, वह शामिल रहता है। पुष्टि के लिए बातचीत का टेक्स्ट, वर्णन या रिकॉर्डिंग के खाली होने की पुष्टि चाहिए।
+journal.window.export.breakdown.intro = किसी रिकॉर्डिंग को तभी छोड़ा जा सकता है जब आपके जर्नल के पास उसका बातचीत का टेक्स्ट या विवरण हो, या वह पुष्टि कर चुका हो कि यह खाली है।
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1170,13 +1170,13 @@ journal.window.export.breakdown.offloaded.note = इस जर्नल मे�
 
 journal.window.export.breakdown.offloaded.title = पहले से सिर्फ़ बैकअप में
 
-journal.window.export.breakdown.processed.note = { $files } · बातचीत का टेक्स्ट और वर्णन हमेशा रहते हैं
+journal.window.export.breakdown.processed.note = { $files }, इंपोर्ट किया गया ऑडियो भी शामिल · बातचीत का टेक्स्ट और विवरण रहते हैं
 
-journal.window.export.breakdown.processed.title = प्रोसेस किए गए ऑडियो और वीडियो, इंपोर्ट किया गया ऑडियो भी
+journal.window.export.breakdown.processed.title = प्रोसेस किए गए ऑडियो और वीडियो
 
-journal.window.export.breakdown.rest.note = { $files } · हमेशा शामिल
+journal.window.export.breakdown.rest.note = { $files } · बातचीत के टेक्स्ट, सार, फ़ोटो, इंपोर्ट की रखी गई मूल प्रतियाँ, सेटिंग्स और क्रेडेंशियल
 
-journal.window.export.breakdown.rest.title = बाकी सब कुछ: बातचीत के टेक्स्ट, सार, फ़ोटो, इंपोर्ट की रखी गई मूल प्रतियाँ, सेटिंग्स और क्रेडेंशियल
+journal.window.export.breakdown.rest.title = बाकी सब कुछ
 
 journal.window.export.breakdown.status.backup = सिर्फ़ बैकअप में
 
@@ -1192,9 +1192,9 @@ journal.window.export.breakdown.summary = क्या शामिल है �
 
 journal.window.export.breakdown.unknown = मालूम नहीं
 
-journal.window.export.breakdown.unprocessed.note = { $files } · प्रोसेसिंग जारी है, विफल रही या जर्नल की जाँचों के कारण फ़ाइलें रखी गई हैं
+journal.window.export.breakdown.unprocessed.note = { $files } · अभी प्रोसेस नहीं हुए, विफल रहे, या आपके जर्नल की जाँचों के कारण रखे गए
 
-journal.window.export.breakdown.unprocessed.title = बिना प्रोसेस किया हुआ, विफल या जाँच के कारण रखा गया मीडिया
+journal.window.export.breakdown.unprocessed.title = अन्य ऑडियो और वीडियो
 
 journal.window.export.browser.hint = जहाँ यह कॉपी सहेजेंगे, वहाँ लगभग { $size } जगह खाली चाहिए।
 
@@ -1310,9 +1310,9 @@ journal.window.export.mode.group.label = कॉपी का प्रकार
 
 journal.window.export.mode.light.label = प्रोसेस किए गए मीडिया के बिना
 
-journal.window.export.mode.light.restore = छोड़े गए ऑडियो और वीडियो तब तक चला या दोबारा प्रोसेस नहीं कर सकते जब तक वे आपके बैकअप में भी न हों।
+journal.window.export.mode.light.restore = जो कुछ छोड़ा गया है, उसे तब तक चलाया या दोबारा प्रोसेस नहीं किया जा सकता जब तक वह आपके बैकअप में भी न हो।
 
-journal.window.export.mode.light.summary = बातचीत के सभी टेक्स्ट, सार, पहचानी गई इकाइयाँ, पहलू, फ़ोटो, इंपोर्ट की रखी गई मूल प्रतियाँ, मीडिया के अलावा इंपोर्ट, बिना प्रोसेस हुई या विफल रिकॉर्डिंग, सेटिंग्स और क्रेडेंशियल रखता है।
+journal.window.export.mode.light.summary = जिस ऑडियो और वीडियो को आपका जर्नल पहले ही प्रोसेस कर चुका है, उसे छोड़ देता है। आपकी सेटिंग्स और क्रेडेंशियल समेत बाकी सब कुछ शामिल रहता है।
 
 journal.window.export.mode.needs.space = और जगह चाहिए
 
@@ -5168,3 +5168,5 @@ journal.window.import.import.delete.copy.originals.stay.many = इनके ख�
 journal.window.import.import.delete.copy.originals.stay.one = इसके खंडों की खराब मूल प्रतियाँ मिटने की तारीख तक ट्रैश में रहेंगी। यह इंपोर्ट पूरी तरह मिट जाने के बाद इन्हें वापस नहीं लाया जा सकेगा।
 
 journal.window.import.import.delete.copy.shared.note = यह इसलिए रह गया क्योंकि आपके जर्नल में इसकी प्रविष्टि ({ $day }, { $time }) का रिकॉर्ड खराब है। किसी दूसरे इंपोर्ट के साथ साझा की गई वह प्रविष्टि शायद अकेली बची कॉपी हो। यादें व्यू पर वह प्रविष्टि मिटाएँ, फिर कोशिश करें।
+
+journal.window.import.leave.file.question = आपने जो फ़ाइल चुनी है वह इंपोर्ट नहीं हुई है। अभी जाने पर आपको उसे फिर से चुनना होगा। क्या फिर भी जाना है?

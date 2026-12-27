@@ -2991,7 +2991,7 @@ journal.cli.top.thinking.unavailable = (స్థితి అందుబాట
 journal.cli.top.footer.empty = q: నిష్క్రమించండి
 
 
-journal.cli.top.footer.multi = ↑/↓: నావిగేట్ చేయండి  r: రీస్టార్ట్ చేయండి  q: నిష్క్రమించండి
+journal.cli.top.footer.multi = ↑/↓: నావిగేట్ చేయండి  q: నిష్క్రమించండి
 
 journal.cli.top.task.status.gone = ముగింపు స్థితి తెలియదు
 
@@ -3131,9 +3131,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = బ్యాకప్ ప�
 
 journal.cli.maintenance.backup.taken.over = బ్యాకప్: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది, కాబట్టి ఇక్కడ ఆఫ్‌లో ఉంది. మళ్ళీ బ్యాకప్ సెటప్ చేసే ముందు సహాయం పొందండి: { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = బయటికి తరలించడం ఆగింది: మీ జర్నల్ బ్యాకప్ సెట్టింగ్‌లు ఇక చెల్లవు.
+journal.cli.offload.stopped.binding.invalid = బయటికి తరలించడం ఆగింది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు మీ జర్నల్ లింక్‌ను తిరస్కరించారు.
 
-journal.cli.offload.stopped.binding.superseded = బయటికి తరలించడం ఆగింది: కొత్త బ్యాకప్ సెట్టింగ్‌లు వీటిని భర్తీ చేశాయి.
+journal.cli.offload.stopped.binding.superseded = బయటికి తరలించడం ఆగింది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది.
 
 journal.cli.offload.stopped.broker.error = బయటికి తరలించడం ఆగింది: { $company } నడిపే బ్యాకప్ సేవ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
 
@@ -3158,3 +3158,5 @@ journal.cli.segment.move.held.unknown =
 journal.cli.segment.relocation.glow = ఇది గ్లో. గ్లో కొత్త ప్రదేశానికి తరలదు, మొదట ఉన్న చోటికి మాత్రమే తిరిగి వెళ్ళగలదు. ఏదీ మారలేదు.
 
 journal.cli.segment.relocation.successor = తర్వాతి రికార్డింగ్ ఇక దీన్ని అనుసరించదు, కాబట్టి తర్వాతి దాన్ని అలాగే ఉంచారు
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = బయటికి తరలించడం ఆగింది: సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ చేసి లేదు.

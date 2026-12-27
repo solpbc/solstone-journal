@@ -1598,9 +1598,9 @@ journal.window.stats.response.read.stats.detail = Gagal membaca data statistik
 
 journal.window.stats.response.read.token.detail = Gagal membaca data token
 
-journal.window.stats.schema.regeneration.admin = Statistik ini dibuat dengan format lama. Buka terminal admin dari menu journal di aplikasi jurnal pada mac tempat jurnal Anda berjalan, lalu jalankan { $command } untuk membuatnya ulang.
+journal.window.stats.schema.regeneration.admin = statistik ini dibuat dengan format lama. buka terminal admin dari menu journal di aplikasi jurnal pada mac tempat jurnal Anda berjalan, lalu jalankan { $command } untuk membuatnya ulang.
 
-journal.window.stats.schema.regeneration.terminal = Statistik ini dibuat dengan format lama. Jalankan { $command } untuk membuatnya ulang.
+journal.window.stats.schema.regeneration.terminal = statistik ini dibuat dengan format lama. jalankan { $command } untuk membuatnya ulang.
 
 journal.window.stats.section.heading.activities = aktivitas
 
@@ -1670,7 +1670,7 @@ journal.window.stats.totals.days = total hari
 
 journal.window.stats.totals.days.unit = hari
 
-journal.window.stats.totals.disk = penggunaan disk
+journal.window.stats.totals.disk = ukuran hari-hari Anda
 
 journal.window.stats.totals.disk.unit = di disk
 
@@ -3437,3 +3437,5 @@ journal.window.thinking.window.state.text.tool.calls = panggilan alat
 journal.window.thinking.window.state.text.under = di bawah 1%
 
 journal.window.thinking.window.state.text.your.endpoint = endpoint Anda
+
+journal.setup.welcome.speech.waits = mengubah ucapan { $language } menjadi teks belum siap, sehingga semua rekaman Anda menunggu di sana. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda.

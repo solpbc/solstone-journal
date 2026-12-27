@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA rilevata, ma non è stato poss
 
 journal.cli.check.gpu.readiness.unknown = non è stato possibile stabilire se la GPU è utilizzabile: { $error }
 
-journal.cli.check.gpu.render.permission = esiste un nodo di render della GPU sotto { $path } ma questo utente non può aprirlo — aggiungiti al gruppo render con `{ $repair }`, poi esci e accedi di nuovo ed esegui di nuovo `{ $command }`
+journal.cli.check.gpu.render.permission = esiste un nodo di render della GPU sotto { $path }, ma il tuo account non può aprirlo. aggiungiti al gruppo render con `{ $repair }`, riavvia il computer ed esegui di nuovo `{ $command }`
 
 journal.cli.check.gpu.unified = GPU NVIDIA con { $gb } GB (memoria unificata)
 
@@ -3680,4 +3680,22 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = il tuo diario n
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = la modifica è stata salvata, ma il tuo diario non ha potuto confermare la sua voce nel registro.
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }Con { $flag } { $kinds }, completa ciò che non ha ancora parole o descrizioni e conserva il resto
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }con { $flag } { $kinds }, completa ciò che non ha ancora parole o descrizioni e conserva il resto
+
+journal.cli.doctor.durability.action.restored.v2 = chiedi aiuto per rimettere a posto o rimuovere i file che un ripristino non ha potuto far corrispondere a una registrazione: { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = { $free } liberi dove tieni il diario ({ $path }; avviso sotto { $floor })
+
+journal.cli.doctor.journal.disk.space.low = solo { $free } liberi dove tieni il diario ({ $path }; spazio usato: { $used }%; avviso sotto { $floor })
+
+journal.cli.doctor.journal.disk.space.low.fix = libera spazio sull'unità dove tieni il diario
+
+journal.cli.doctor.journal.disk.space.unknown = non è stato possibile controllare lo spazio libero dove tieni il diario ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = non è stato possibile controllare lo spazio libero dove tieni il diario ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = assicurati che { $path } sia accessibile e controlla direttamente lo spazio libero su quell'unità
+
+journal.cli.host.install.provider.observe.existing.with.different.target = l'installazione di { $provider } è stata sostituita da un'altra per una destinazione diversa. l'esito dell'installazione originale è sconosciuto e lo stato mostrato riguarda quella sostitutiva.
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = non è più possibile seguire l'installazione di { $provider } perché lo stato attuale non ha una destinazione. l'esito di quell'installazione è sconosciuto.

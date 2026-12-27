@@ -3753,7 +3753,7 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }La riparazione potrebbe essere ancora in esecuzione nel diario. Non avviarne un'altra.{ $line_break }Per controllare lo stato:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.refused.run.again = Quando è risolto, esegui di nuovo la riparazione.
+journal.cli.sol.speakers.repair.refused.run.again = quando è risolto, esegui di nuovo la riparazione.
 
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Correzione delle attribuzioni vocali errate in avvio...
 
@@ -3762,24 +3762,24 @@ journal.cli.sol.speakers.repair.status.clean = Nessun problema rilevato:{ $spaci
 journal.cli.sol.speakers.repair.status.last.failure = Ultimo fallimento: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] Lasciato com’era: { $count } segmento in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
-    [many] Lasciati com’erano: { $count } di segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
-   *[other] Lasciati com’erano: { $count } segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
-    }
+    [one] lasciato com'era: { $count } segmento in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+    [many] lasciati com'erano: { $count } di segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+   *[other] lasciati com'erano: { $count } segmenti in cui le tue risposte su chi ha parlato riguardano una trascrizione precedente
+}
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-    [one] Lasciato com'era: { $count } segmento con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
-    [many] Lasciati com'erano: { $count } di segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
-   *[other] Lasciati com'erano: { $count } segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
-    }
+    [one] lasciato com'era: { $count } segmento con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
+    [many] lasciati com'erano: { $count } di segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
+   *[other] lasciati com'erano: { $count } segmenti con un file, o una scelta precedente su a chi si riferisce un nome, che non si può usare
+}
 
-journal.cli.sol.speakers.repair.status.left.rerun = Eseguire di nuovo la riparazione non li cambierà. I registri del tuo diario indicano ciascuno e il motivo.
+journal.cli.sol.speakers.repair.status.left.rerun = eseguire di nuovo la riparazione non li cambierà. i registri del tuo diario indicano ciascuno e il motivo.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-    [one] Lasciato com’era: { $count } file di impronte vocali che la riparazione non può modificare
-    [many] Lasciati com’erano: { $count } di file di impronte vocali che la riparazione non può modificare
-   *[other] Lasciati com’erano: { $count } file di impronte vocali che la riparazione non può modificare
-    }
+    [one] lasciato com'era: { $count } file di impronte vocali che la riparazione non può modificare
+    [many] lasciati com'erano: { $count } di file di impronte vocali che la riparazione non può modificare
+   *[other] lasciati com'erano: { $count } file di impronte vocali che la riparazione non può modificare
+}
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segmenti riparati: { $count }
 
@@ -3797,7 +3797,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entità con i
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Coppie ad alta somiglianza: { $count }
 
-journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Saltati perché hai scelto di tenerli separati ({ $count }):
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }saltati perché hai scelto di tenerli separati ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = L'unione delle varianti dei nomi non si può annullare. Rivedi il rapporto senza { $option_commit }, poi, dopo l'approvazione di chi possiede il diario, esegui di nuovo il comando con { $option_commit } { $option_yes }.
 
@@ -4247,3 +4247,5 @@ journal.cli.journal.archive.stopped.try.again = riprova e, se si ferma ancora, c
 journal.cli.sol.call.thinking.key.set = chiave impostata
 
 journal.cli.journal.help.overview.v3 = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandi comuni:{ $line_break }{ $common }{ $line_break }{ $line_break }comandi locali e di manutenzione:{ $line_break }{ $local }{ $line_break }{ $line_break }comandi dei servizi e della pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostra questo aiuto{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }mostra la versione{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }attiva la modalità dettagliata
+
+journal.cli.journal.facet.retire.trashed = '{ $name }' è nel cestino; recupera la faccetta nelle impostazioni o cancellala prima per ritirarne il nome

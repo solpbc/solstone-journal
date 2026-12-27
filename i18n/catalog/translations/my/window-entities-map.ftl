@@ -168,9 +168,9 @@ journal.window.entities.copy.conn.with.you.failed = ဤမှတ်သားထ�
 
 journal.window.entities.copy.conn.with.you.toggle = ထည့်သွင်းချက်များ ကြည့် ›
 
-journal.window.entities.copy.detach.confirm = { $slot2 } နှင့် { $slot1 } ၏ ဆက်စပ်မှုကို ဖြုတ်မည်လား။ ဂျာနယ်ထဲ ဆက်ရှိမည်၊ အချိန်မရွေး ပြန်ဆက်စပ်နိုင်သည်။
+journal.window.entities.copy.detach.confirm = { $slot1 } ကို { $slot2 } ပြင်ပတွင် ထားမည်လား။ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်ဖြစ်ပြီး အချိန်မရွေး ပြန်ထည့်နိုင်သည်။
 
-journal.window.entities.copy.detach.done = { $slot1 } နှင့် ဆက်စပ်မှု ဖြုတ်ပြီး။ { $slot2 } ဂျာနယ်ထဲ ရှိနေသေးသည်။
+journal.window.entities.copy.detach.done = { $slot1 } ပြင်ပတွင် ထားပြီး။ { $slot2 } သည် သင့်ဂျာနယ်ထဲတွင် ရှိနေသေးသည်။
 
 journal.window.entities.copy.detach.find.action = ဂျာနယ်ထဲတွင် ပြန်ရှာ →
 
@@ -324,7 +324,7 @@ journal.window.entities.copy.grid.unit.other = မှတ်စုများ
 
 journal.window.entities.copy.hide.pane.help = ဖျောက်ထားသည့်စာရင်းသို့ ရွှေ့ပြီး ထိုမှ ပြန်ပြနိုင်သည်။ သိမ်းထားသည့် မှတ်စုများနှင့် ကဏ္ဍများရှိ အမည်တွေ့ရှိချက်များကို ရှာဖွေမှုမှ ဖယ်ပြီး ချိတ်ဆက်အေးဂျင့်များ ရယူမရပါ။
 
-journal.window.entities.copy.obs.disclosure = အခိုက်အတန့် { $slot2 } ခုအနက် နောက်ဆုံး { $slot1 } ခုကို ပြထားသည်
+journal.window.entities.copy.obs.disclosure = မှတ်စု { $slot2 } ခုအနက် နောက်ဆုံး { $slot1 } ခုကို ပြထားသည်
 
 journal.window.entities.copy.obs.empty = { $slot1 } နှင့် ပတ်သက်ပြီး ဘာမှမရှိသေးပါ။
 
@@ -3328,7 +3328,7 @@ journal.window.facets.experiences.shared.state.ok = နောက်ဆုံး�
 
 journal.window.facets.experiences.shared.state.review = ပြန်စစ်ရန် စောင့်နေသည်
 
-journal.window.facets.experiences.shared.state.review.body = ဂျာနယ်က ဤအတွေ့အကြုံထဲတွင် { $parts } ထည့်ထားသည်။ မစစ်ဆေးမချင်း ၎င်းတို့ထဲမှ မည်သည့်အရာကိုမျှ { $name } ထံ မပို့ပါ။
+journal.window.facets.experiences.shared.state.review.body = ဤအတွေ့အကြုံ၏ အစိတ်အပိုင်းတစ်ခု စောင့်နေသည်: { $parts }။ ပြန်စစ်မပြီးမချင်း ထိုအစိတ်အပိုင်းမှ မည်သည့်အရာမျှ { $name } ထံ မပို့ပါ။
 
 journal.window.facets.experiences.shared.state.signin = ပြန်လည် လက်မှတ်ထိုးဝင်
 
@@ -3416,9 +3416,9 @@ journal.window.facets.experiences.sheet.preview.none = လက်ခံသူတ�
 
 journal.window.facets.experiences.sheet.preview.record = သိမ်းထားသည့် အချက်အလက်ကို ကြည့်
 
-journal.window.facets.experiences.sheet.review.heading = မျှဝေပြီးနောက် ထပ်တိုးလာသည်များ
+journal.window.facets.experiences.sheet.review.heading = ပြန်စစ်ရန် စောင့်နေသည်
 
-journal.window.facets.experiences.sheet.review.help = ဤအရာများကို ဂျာနယ်က ထည့်ထားသည်။ { $name } ထံ ပို့မည့်အရာကို အမှန်ခြစ်ပါ။ အမှန်မခြစ်သည့် အရာအားလုံးကို ချန်ထားမည်။
+journal.window.facets.experiences.sheet.review.help = { $name } ထံ ပို့မည့်အရာကို အမှန်ခြစ်ပါ။ အမှန်မခြစ်ဘဲ ချန်ထားသည့်အရာများ မပါဝင်ပါ။
 
 journal.window.facets.experiences.sheet.scope = { $name } ထံ ခေါင်းစဉ်၊ အနှစ်ချုပ်၊ ဖြစ်ပျက်ခဲ့ချိန်နှင့် { $parts } ကို ပို့မည်။
 
@@ -4872,9 +4872,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] လုပ်ဆောင်ချက် ခေါင်းစဉ် { $count } ခု
     }
 
-journal.window.facets.experiences.review.summary = အနှစ်ချုပ် အသစ်
+journal.window.facets.experiences.review.summary = အနှစ်ချုပ်
 
-journal.window.facets.experiences.review.title = ခေါင်းစဉ် အသစ်
+journal.window.facets.experiences.review.title = ခေါင်းစဉ်
 
 journal.window.facets.experiences.shared.state.review.sent = သင့်ဂျာနယ်၏ ယခင်ဗားရှင်းက ဤအရာအချို့ကို { $name } ထံ ပို့ထားပြီး ဖြစ်နိုင်သည်။
 
@@ -4887,3 +4887,47 @@ journal.window.facets.experiences.sheet.review.headings = သိမ်းသည�
 journal.window.facets.experiences.sheet.review.words = သိမ်းသည့်အခါ ဤစကားလုံးများကို { $name } ထံ ပို့မည်။ ဦးစွာ ပြောင်းလိုပါက အတွေ့အကြုံကို ပြင်ပါ။
 
 journal.window.facets.experiences.where.photo = ဓာတ်ပုံ၏ ဖော်ပြချက်
+
+journal.window.entities.folder.filter = စစ်ထုတ်မှု: { $folder }
+
+journal.window.entities.folder.filter.count = စစ်ထုတ်မှု: { $folder } ({ $count })
+
+journal.window.facets.activities.journal.now = ဂျာနယ်တွင် ယခု ဖော်ပြထားသည်: { $text }
+
+journal.window.facets.activities.left.words = ရိုက်ထည့်ခဲ့သည်များ
+
+journal.window.facets.activities.linked.day = ထိုနေ့ကို ကြည့်
+
+journal.window.facets.activities.linked.missing = ဤနေ့တွင် ဤလုပ်ဆောင်ချက်ကို ရှာမတွေ့ပါ။ ပြောင်းလဲသွားခြင်း ဖြစ်နိုင်သည်။
+
+journal.window.facets.activities.linked.reason.facet = ၎င်းသည် ယခု ကြည့်နေသည့် ကဏ္ဍ မဟုတ်ဘဲ { $facet } ထဲတွင် ရှိသည်
+
+journal.window.facets.activities.linked.reason.muted = ၎င်းသည် ရပ်နားထားသည့် { $facet } ကဏ္ဍ ထဲတွင် ရှိသည်
+
+journal.window.facets.activities.look.empty = ဤလုပ်ဆောင်ချက်အကြောင်း နောက်ထပ် ရေးထားခြင်း မရှိပါ။
+
+journal.window.facets.curation.gone = ဤအရာကို ဖြေပြီးဖြစ်သည် သို့မဟုတ် အကြံပြုထားခြင်း မရှိတော့ပါ။
+
+journal.window.facets.curation.gone.typed = ဤနေရာတွင် ရိုက်ထည့်ခဲ့သည်များ: { $text }
+
+journal.window.facets.curation.look.person = { $person_name } အကြောင်း
+
+journal.window.facets.experiences.error.share.changed.review = ဤမျှဝေမှု ပြောင်းလဲသွားသည်။ ပြန်စစ်ရန် မျှဝေမီနူးကို ထပ်ဖွင့်ပါ။
+
+journal.window.facets.experiences.error.share.updated.page = သင့်ဂျာနယ် အပ်ဒိတ်လုပ်ပြီးပါပြီ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး မျှဝေလိုသည်များကို စစ်ဆေးပါ။
+
+journal.window.facets.experiences.shared.state.review.body.more = ဤအတွေ့အကြုံ၏ အစိတ်အပိုင်းတစ်ခု စောင့်နေသည်: { $parts }။ ပြန်စစ်မပြီးမချင်း ဤအစိတ်အပိုင်းမှ နောက်ထပ် မည်သည့်အရာမျှ { $name } ထံ မပို့ပါ။
+
+journal.window.facets.experiences.shared.state.review.deleted = ဤအတွေ့အကြုံ၏ အချို့သည် ဖျက်လိုက်သည့် အရာတစ်ခုမှ လာနိုင်ခြေရှိသည်: { $parts }။ ဖျက်လိုက်သည့်အရာ မပါဘဲ အတွေ့အကြုံကို ဂျာနယ်က ပြန်ရေးပြီးသည်အထိ သို့မဟုတ် ဤအရာကို ပြန်စစ်ပြီးသည်အထိ ထိုအပိုင်းကို { $name } ရရှိမည့်အရာမှ ချန်ထားမည်။
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = ဤအတွေ့အကြုံ၏ အချို့သည် ဖျက်လိုက်သည့် အရာတစ်ခုမှ လာနိုင်ခြေရှိသည်: { $parts }။ သင့်ဂျာနယ်က ပြန်ပို့နိုင်သည်အထိ { $name } ထံ ရှိသည့် မိတ္တူတွင် ထိုအရာ ပါဝင်နေနိုင်သေးသည်။
+
+journal.window.facets.experiences.sheet.changed.meanwhile = တစ်စုံတစ်ဦးကို ဆက်စပ်နေစဉ် ဤအတွေ့အကြုံ ပြောင်းလဲသွားသည်။ အသစ် သို့မဟုတ် စကားလုံးပြောင်းထားသည်များကို အမှန်မခြစ်ဘဲ စတင်ထားသည်။ ခေါင်းစဉ်နှင့် အနှစ်ချုပ်သည် အမြဲ ပါသွားသဖြင့် ယင်းတို့ကို ပြန်ဖတ်ပါ။
+
+journal.window.facets.experiences.sheet.deleted.heading = ဖျက်လိုက်သည့်အရာမှ ဖြစ်နိုင်သည်
+
+journal.window.facets.experiences.sheet.deleted.title = သိမ်းလိုက်သည့်အခါ ခေါင်းစဉ်သည် { $name } ထံ အမြဲ ရောက်သွားသည်။ ဤခေါင်းစဉ်ကို ချန်ထားရန် အတွေ့အကြုံ၏ ခေါင်းစဉ်ကို ဦးစွာ ပြင်ပါ၊ သို့မဟုတ် မသိမ်းဘဲ ပိတ်ပါ။
+
+journal.window.facets.experiences.sheet.deleted.why = ဤအတွေ့အကြုံ ဖန်တီးရာတွင် သုံးခဲ့သည့် အရာတစ်ခုကို ဖျက်ပြီး ဖြစ်သည်။
+
+journal.window.facets.experiences.sheet.scope.deleted = ဤခေါင်းစဉ်သည် ဖျက်လိုက်သည့် အရာတစ်ခုမှ လာနိုင်ခြေရှိသည်။

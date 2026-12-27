@@ -1125,11 +1125,11 @@ journal.window.chrome.report.default.subject = Dashboard-Fehler
 
 journal.window.chrome.report.error.code.label = Fehlercode
 
-journal.window.chrome.report.privacy.note = nichts verlässt dieses Journal, bis du das Formular auf der Support-Website sendest.
+journal.window.chrome.report.privacy.note = du beschreibst das Problem auf der Support-Website. nichts verlässt dieses Journal, bis du das Formular dort sendest.
 
 journal.window.chrome.report.recent.label = letzte Fehlerzeilen
 
-journal.window.chrome.report.route.label = Route
+journal.window.chrome.report.route.label = Seite
 
 journal.window.chrome.report.title = diese Meldung prüfen
 
@@ -4871,7 +4871,7 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = der s
 journal.window.year.days.scroll.earlier = für frühere Monate nach links scrollen
 
 journal.setup.recovery.check = Wiederherstellungsstatus prüfen
-journal.setup.recovery.checking = Wiederherstellungsstatus wird geprüft...
+journal.setup.recovery.checking = Wiederherstellungsstatus wird geprüft…
 journal.setup.recovery.continue = Wiederherstellung fortsetzen
 journal.setup.recovery.credentials.incomplete = gib beide Speicher-Zugangsdaten ein.
 journal.setup.recovery.credentials.update = Speicher-Zugangsdaten aktualisieren
@@ -5350,3 +5350,43 @@ journal.window.body.metric.menstrual.cycle.summary = Menstruationszyklus-Übersi
 journal.window.body.metric.menstrual.cycle.day = Menstruationszyklus-Tag
 
 journal.window.body.metric.nutrition = Ernährung
+
+journal.setup.welcome.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten alle deine Aufnahmen dort. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist.
+
+journal.window.body.hide.copy.check = prüfen
+
+journal.window.body.hide.copy.no.answer.hide.day = Körperdaten von { $day } sind möglicherweise bereits ausgeblendet.
+
+journal.window.body.hide.copy.no.answer.unhide.day = Körperdaten von { $day } sind möglicherweise bereits wieder eingeblendet.
+
+journal.window.body.hide.data.not.hidden = Körperdaten von { $day } sind nicht ausgeblendet.
+
+journal.window.health.speech.packs.explanation.not.offered.yet = Aufnahmen werden behalten und warten. sie werden automatisch transkribiert, sobald die Transkription für { $language } für dein Journal bereit ist.
+
+journal.window.home.languages.waits.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist.
+
+journal.window.home.originals.row.preview = diesen Moment ansehen
+
+journal.window.more.dock.pins = die untere Leiste zeigt die beiden zuerst angehefteten.
+
+journal.window.more.unfinished.heading = dort weitermachen, wo du aufgehört hast
+
+journal.window.more.unfinished.position = { $at } von { $of }
+
+journal.window.shared.change.page.over = das ist nicht durchgegangen, und diese Seite kann nicht mehr speichern. kopiere alles, was du behalten willst, und öffne die Seite dann erneut.
+
+journal.window.shared.leave.action = verlassen
+
+journal.window.shared.leave.page.question = beim Öffnen wird die Seite neu geladen, und was du noch nicht abgeschlossen hast, geht verloren. trotzdem öffnen?
+
+journal.window.shared.leave.question = wenn du jetzt gehst, geht verloren, was du noch nicht abgeschlossen hast. trotzdem verlassen?
+
+journal.window.shared.look.person.empty = dein Journal hat keine Details zu { $person_name }, oder dieser Name wurde zusammengeführt oder gelöscht.
+
+journal.window.shared.return.label = zurück zu { $view }
+
+journal.window.shared.return.position = { $position } von { $total }
+
+journal.window.shared.typed.discard = Getipptes verwerfen
+
+journal.window.shared.typed.unsaved = du hast das hier getippt, und es ist nicht gespeichert: { $text }

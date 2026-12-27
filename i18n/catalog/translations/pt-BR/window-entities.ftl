@@ -144,11 +144,11 @@ journal.window.chrome.report.default.subject = erro no painel
 
 journal.window.chrome.report.error.code.label = código de erro
 
-journal.window.chrome.report.privacy.note = nada sai deste diário até você enviar o formulário no site de suporte.
+journal.window.chrome.report.privacy.note = você vai descrever o problema no site de suporte. nada sai deste diário até você enviar o formulário lá.
 
 journal.window.chrome.report.recent.label = linhas de erro recentes
 
-journal.window.chrome.report.route.label = rota
+journal.window.chrome.report.route.label = página
 
 journal.window.chrome.report.title = revise este relato
 
@@ -435,9 +435,9 @@ journal.window.entities.copy.conn.with.you.failed = não foi possível verificar
 
 journal.window.entities.copy.conn.with.you.toggle = ver as entradas ›
 
-journal.window.entities.copy.detach.confirm = desassociar { $slot1 } de { $slot2 }? continua no seu diário e você pode reassociar a qualquer momento.
+journal.window.entities.copy.detach.confirm = deixar { $slot1 } de fora de { $slot2 }? continua no seu diário e você pode adicionar de volta a qualquer momento.
 
-journal.window.entities.copy.detach.done = desassociação de { $slot1 } concluída. { $slot2 } continua no seu diário.
+journal.window.entities.copy.detach.done = deixado de fora de { $slot1 }. { $slot2 } continua no seu diário.
 
 journal.window.entities.copy.detach.find.action = encontrar no seu diário →
 
@@ -591,7 +591,7 @@ journal.window.entities.copy.grid.unit.other = notas
 
 journal.window.entities.copy.hide.pane.help = move esta entidade para os ocultos, onde você pode mostrá-la de novo. as notas salvas e as detecções do nome nas facetas saem da busca, e os agentes conectados não conseguem acessá-las.
 
-journal.window.entities.copy.obs.disclosure = mostrando os { $slot1 } momentos mais recentes de { $slot2 }
+journal.window.entities.copy.obs.disclosure = mostrando as { $slot1 } notas mais recentes de { $slot2 }
 
 journal.window.entities.copy.obs.empty = nada com { $slot1 } ainda.
 
@@ -2039,7 +2039,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = esta entidade está oculta, então os nomes dela não podem ser alterados até você mostrá-la de novo
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Esta entidade está oculta. Mostre-a de novo primeiro na página de entidades.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = esta entidade está oculta. mostre-a de novo primeiro na página de entidades.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } é obrigatório
 
@@ -2816,7 +2816,7 @@ journal.window.network.free.pending.detail = o seu diário ainda não conseguiu 
 
 journal.window.network.free.pending.headline = aguardando para ativar a rede privada...
 
-journal.window.network.free.relay.sees = { $company } vê que houve uma conexão.
+journal.window.network.free.relay.sees = { $company } vê que houve uma conexão criptografada.
 
 journal.window.network.free.selector.hint = a escolha é sua, troque quando quiser. de um jeito ou de outro, a conexão entre os seus dispositivos e o seu diário é criptografada de ponta a ponta; nada no meio do caminho consegue lê-la.
 
@@ -3132,7 +3132,7 @@ journal.window.network.success.verify.note.this.computer = se o app solstone per
 
 journal.window.network.text.loading.network = carregando a rede…
 
-journal.window.network.this.computer.app.finds = se o app solstone neste computador ainda não estiver pareado, ele pode encontrar o seu diário sozinho: abra o app e escolha "conectar ao seu diário". para usar um link em vez disso:
+journal.window.network.this.computer.app.finds = se o app solstone neste computador ainda não estiver pareado, abra-o e escolha "eu já tenho um diário" ou "conectar", se aparecer. se ele encontrar o seu diário neste computador, escolha "conectar ao seu diário". para usar um link em vez disso:
 
 journal.window.network.this.computer.step.one = copie o link de pareamento abaixo e abra-o no navegador deste computador
 
@@ -4202,3 +4202,7 @@ journal.window.entities.connections.you.entries = { $entries_quantity ->
         [many] { $entries } de entradas · mais recente: { $day }
         *[other] { $entries } entradas · mais recente: { $day }
     }
+
+journal.window.entities.folder.filter = filtro: { $folder }
+
+journal.window.entities.folder.filter.count = filtro: { $folder } ({ $count })

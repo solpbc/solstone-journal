@@ -189,9 +189,9 @@ journal.window.entities.copy.conn.with.you.failed = dein eigener Verlauf mit die
 
 journal.window.entities.copy.conn.with.you.toggle = die Einträge ansehen ›
 
-journal.window.entities.copy.detach.confirm = Zuordnung von { $slot1 } zu { $slot2 } aufheben? die Entität bleibt in deinem Journal und du kannst sie jederzeit wieder zuordnen.
+journal.window.entities.copy.detach.confirm = { $slot1 } aus { $slot2 } heraushalten? bleibt in deinem Journal und kann jederzeit wieder hinzugefügt werden.
 
-journal.window.entities.copy.detach.done = nicht mehr { $slot1 } zugeordnet. { $slot2 } ist noch in deinem Journal.
+journal.window.entities.copy.detach.done = aus { $slot1 } herausgehalten. { $slot2 } ist noch in deinem Journal.
 
 journal.window.entities.copy.detach.find.action = in deinem Journal finden →
 
@@ -345,7 +345,7 @@ journal.window.entities.copy.grid.unit.other = Notizen
 
 journal.window.entities.copy.hide.pane.help = verschiebt diese Entität zu Ausgeblendet (wieder einblendbar). gespeicherte Notizen und Erkennungen des Namens in Facetten fehlen in der Suche und sind für verbundene Agenten unzugänglich.
 
-journal.window.entities.copy.obs.disclosure = zeigt die { $slot1 } neuesten von { $slot2 } Momenten
+journal.window.entities.copy.obs.disclosure = zeigt die { $slot1 } neuesten von { $slot2 } Notizen
 
 journal.window.entities.copy.obs.empty = noch nichts mit { $slot1 }.
 
@@ -1535,7 +1535,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = blende diese Entität wieder ein, um ihre Namen ändern zu können
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Diese Entität ist ausgeblendet. Blende sie zuerst in der Ansicht Entitäten wieder ein.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = diese Entität ist ausgeblendet. blende sie zuerst in der Ansicht Entitäten wieder ein.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } ist erforderlich
 
@@ -3610,7 +3610,7 @@ journal.window.facets.experiences.shared.state.ok = auf dem neuesten Stand
 
 journal.window.facets.experiences.shared.state.review = wartet auf deine Prüfung
 
-journal.window.facets.experiences.shared.state.review.body = dein Journal hat { $parts } zu diesem Erlebnis hinzugefügt. davon geht nichts an { $name }, bis du es geprüft hast.
+journal.window.facets.experiences.shared.state.review.body = ein Teil dieses Erlebnisses wartet: { $parts }. von diesem Teil geht nichts an { $name }, bis du ihn geprüft hast.
 
 journal.window.facets.experiences.shared.state.signin = erneut anmelden
 
@@ -3702,9 +3702,9 @@ journal.window.facets.experiences.sheet.preview.none = was andere sehen werden
 
 journal.window.facets.experiences.sheet.preview.record = Datensatz selbst anzeigen
 
-journal.window.facets.experiences.sheet.review.heading = neu seit dem Teilen
+journal.window.facets.experiences.sheet.review.heading = wartet auf deine Prüfung
 
-journal.window.facets.experiences.sheet.review.help = dein Journal hat diese Inhalte hinzugefügt. wähle aus, was an { $name } gehen soll. alles, was du nicht auswählst, bleibt außen vor.
+journal.window.facets.experiences.sheet.review.help = wähle aus, was an { $name } gehen soll. alles, was du nicht auswählst, bleibt ausgelassen.
 
 journal.window.facets.experiences.sheet.scope = an { $name } gehen Titel, Zusammenfassung und Zeitpunkt sowie { $parts }.
 
@@ -5275,9 +5275,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] { $count } Aktivitätsüberschriften
     }
 
-journal.window.facets.experiences.review.summary = eine neue Zusammenfassung
+journal.window.facets.experiences.review.summary = die Zusammenfassung
 
-journal.window.facets.experiences.review.title = einen neuen Titel
+journal.window.facets.experiences.review.title = der Titel
 
 journal.window.facets.experiences.shared.state.review.sent = eine frühere Version deines Journals hat vielleicht schon einen Teil davon an { $name } gesendet.
 
@@ -5290,3 +5290,47 @@ journal.window.facets.experiences.sheet.review.headings = die Überschrift einer
 journal.window.facets.experiences.sheet.review.words = dieser Wortlaut geht an { $name }, wenn du speicherst. um ihn vorher zu ändern, bearbeite das Erlebnis.
 
 journal.window.facets.experiences.where.photo = einer Fotobeschreibung
+
+journal.window.entities.folder.filter = Filter: { $folder }
+
+journal.window.entities.folder.filter.count = Filter: { $folder } ({ $count })
+
+journal.window.facets.activities.journal.now = in deinem Journal steht jetzt: { $text }
+
+journal.window.facets.activities.left.words = was du getippt hast
+
+journal.window.facets.activities.linked.day = Tag ansehen
+
+journal.window.facets.activities.linked.missing = diese Aktivität wurde an diesem Tag nicht gefunden. sie hat sich vielleicht geändert.
+
+journal.window.facets.activities.linked.reason.facet = sie liegt in { $facet }, nicht in der Facette, die du gerade ansiehst
+
+journal.window.facets.activities.linked.reason.muted = sie liegt in { $facet }, einer Facette, die du stummgeschaltet hast
+
+journal.window.facets.activities.look.empty = zu dieser Aktivität steht nicht mehr geschrieben.
+
+journal.window.facets.curation.gone = das wurde beantwortet oder wird nicht mehr vorgeschlagen.
+
+journal.window.facets.curation.gone.typed = was du hier getippt hattest: { $text }
+
+journal.window.facets.curation.look.person = über { $person_name }
+
+journal.window.facets.experiences.error.share.changed.review = diese Freigabe hat sich geändert. öffne das Teilen-Menü erneut, um sie zu prüfen.
+
+journal.window.facets.experiences.error.share.updated.page = dein Journal wurde aktualisiert. lade die Seite neu und prüfe, was du teilen willst.
+
+journal.window.facets.experiences.shared.state.review.body.more = ein Teil dieses Erlebnisses wartet: { $parts }. von diesem Teil geht nichts weiter an { $name }, bis du ihn geprüft hast.
+
+journal.window.facets.experiences.shared.state.review.deleted = ein Teil dieses Erlebnisses könnte von etwas stammen, das gelöscht wurde: { $parts }. dein Journal lässt das nun aus dem aus, was { $name } erhält, bis es das Erlebnis ohne das Gelöschte neu schreibt oder du das hier prüfst.
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = ein Teil dieses Erlebnisses könnte von etwas stammen, das gelöscht wurde: { $parts }. die Kopie, die { $name } hat, enthält das vielleicht noch, bis dein Journal wieder senden kann.
+
+journal.window.facets.experiences.sheet.changed.meanwhile = dieses Erlebnis hat sich geändert, während du jemanden verknüpft hast. alles Neue oder Umformulierte ist zunächst abgewählt. Titel und Zusammenfassung gehen immer mit, lies sie also noch einmal durch.
+
+journal.window.facets.experiences.sheet.deleted.heading = könnte von etwas Gelöschtem stammen
+
+journal.window.facets.experiences.sheet.deleted.title = der Titel geht immer an { $name }, wenn du speicherst. um diesen zurückzuhalten, bearbeite zuerst den Titel des Erlebnisses oder schließe ohne zu speichern.
+
+journal.window.facets.experiences.sheet.deleted.why = etwas, woraus dieses Erlebnis entstanden ist, wurde gelöscht.
+
+journal.window.facets.experiences.sheet.scope.deleted = der Titel könnte von etwas stammen, das gelöscht wurde.

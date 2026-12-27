@@ -1739,9 +1739,9 @@ journal.window.stats.response.read.stats.detail = Falha ao ler os dados de estat
 
 journal.window.stats.response.read.token.detail = Falha ao ler os dados de tokens
 
-journal.window.stats.schema.regeneration.admin = Estas estatísticas foram geradas com um formato mais antigo. Abra o terminal de administrador pelo menu do diário no app do diário, no mac em que o seu diário é executado, e execute { $command } para gerá-las novamente.
+journal.window.stats.schema.regeneration.admin = estas estatísticas foram geradas com um formato mais antigo. abra o terminal de administrador pelo menu do diário no app do diário, no mac em que o seu diário é executado, e execute { $command } para gerá-las novamente.
 
-journal.window.stats.schema.regeneration.terminal = Estas estatísticas foram geradas com um formato mais antigo. Execute { $command } para gerá-las novamente.
+journal.window.stats.schema.regeneration.terminal = estas estatísticas foram geradas com um formato mais antigo. execute { $command } para gerá-las novamente.
 
 journal.window.stats.section.heading.activities = atividades
 
@@ -1821,7 +1821,7 @@ journal.window.stats.totals.days = total de dias
 
 journal.window.stats.totals.days.unit = dias
 
-journal.window.stats.totals.disk = uso de disco
+journal.window.stats.totals.disk = tamanho dos seus dias
 
 journal.window.stats.totals.disk.unit = em disco
 
@@ -3842,3 +3842,21 @@ journal.window.speakers.named.line.count = { $count_quantity ->
         [many] { $count } de linhas
         *[other] { $count } linhas
     }
+
+journal.setup.welcome.speech.waits = transformar fala em { $language } em texto ainda não está pronto, então todas as suas gravações ficam aguardando lá. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
+
+journal.window.more.dock.pins = a barra inferior mostra as duas fixadas primeiro.
+
+journal.window.more.unfinished.heading = retome de onde você parou
+
+journal.window.more.unfinished.position = { $at } de { $of }
+
+journal.window.speakers.copy.exit.off.list = tirar esta voz da lista
+
+journal.window.speakers.copy.not.person.off.list.done = entendi, não é uma pessoa. ela saiu da lista e volta se aparecer bem mais vezes.
+
+journal.window.speakers.copy.off.list.done = ela saiu da lista e volta se aparecer bem mais vezes.
+
+journal.window.speakers.day.up = voltar para quem falou
+
+journal.window.speakers.known.fix.lines = corrigir quem disse o quê

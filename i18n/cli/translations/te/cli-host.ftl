@@ -3130,7 +3130,7 @@ journal.cli.check.gpu.nvidia.unknown = NVIDIA GPU గుర్తించబడ
 
 journal.cli.check.gpu.readiness.unknown = GPU సిద్ధత తేల్చలేకపోయింది: { $error }
 
-journal.cli.check.gpu.render.permission = { $path } కింద GPU render నోడ్ ఉంది. ఈ యూజర్ ఖాతాతో దాన్ని తెరవలేరు. `{ $repair }` నడిపి మీ ఖాతాను render గ్రూప్‌లో చేర్చండి. తర్వాత లాగ్ అవుట్ చేసి, మళ్ళీ లాగ్ ఇన్ అయ్యాక `{ $command }` నడపండి
+journal.cli.check.gpu.render.permission = { $path } కింద GPU render నోడ్ ఉంది, కానీ మీ ఖాతా దాన్ని తెరవలేకపోతోంది. `{ $repair }` తో మీ ఖాతాను render గ్రూప్‌లో చేర్చి, కంప్యూటర్‌ను రీస్టార్ట్ చేసి, మళ్ళీ `{ $command }` నడపండి
 
 journal.cli.check.gpu.unified = { $gb } GB ఉన్న NVIDIA GPU (యూనిఫైడ్ మెమరీ)
 
@@ -3532,3 +3532,21 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = మీ జర�
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = మీ మార్పు సేవ్ అయింది, కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది.
 
 journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }{ $flag } { $kinds } వాడినప్పుడు, ఇంకా మాటలు లేదా వివరణలు లేనివాటిని పూర్తి చేసి, మిగిలినవి అలాగే ఉంచండి
+
+journal.cli.doctor.durability.action.restored.v2 = ఏ రికార్డింగ్‌తోనూ రీస్టోర్ సరిపోల్చలేని ఫైల్‌లను తిరిగి ఉంచడానికి లేదా తీసివేయడానికి సహాయం పొందండి: { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = మీ జర్నల్ ఉన్న చోట { $free } ఖాళీ ({ $path }; { $floor } కంటే తగ్గితే హెచ్చరిక)
+
+journal.cli.doctor.journal.disk.space.low = మీ జర్నల్ ఉన్న చోట కేవలం { $free } మాత్రమే ఖాళీ ({ $path }; { $used }% నిండింది; { $floor } కంటే తగ్గితే హెచ్చరిక)
+
+journal.cli.doctor.journal.disk.space.low.fix = మీ జర్నల్ ఉన్న డ్రైవ్‌లో చోటు ఖాళీ చేయండి
+
+journal.cli.doctor.journal.disk.space.unknown = మీ జర్నల్ ఉన్న చోట ఖాళీ చోటును తనిఖీ చేయడం సాధ్యం కాలేదు ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = మీ జర్నల్ ఉన్న చోట ఖాళీ చోటును తనిఖీ చేయడం సాధ్యం కాలేదు ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = { $path } పాత్ అందుబాటులో ఉందని నిర్ధారించి, ఆ డ్రైవ్‌లో ఖాళీ చోటును నేరుగా సరిచూడండి
+
+journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } ఇన్‌స్టాల్ స్థానంలో వేరే టార్గెట్ కోసం మరో ఇన్‌స్టాల్ వచ్చింది. అసలు ఇన్‌స్టాల్ ఫలితం తెలియదు, స్థితి అవుట్‌పుట్ కొత్త ఇన్‌స్టాల్‌కు సంబంధించినది.
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = ప్రస్తుత స్థితిలో టార్గెట్ లేనందున ఈ { $provider } ఇన్‌స్టాల్‌ను ఇక అనుసరించలేము. ఆ ఇన్‌స్టాల్ ఫలితం తెలియదు.

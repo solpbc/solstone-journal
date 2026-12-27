@@ -2055,7 +2055,7 @@ journal.window.network.success.verify.note.this.computer = si l’app solstone t
 
 journal.window.network.text.loading.network = chargement du réseau…
 
-journal.window.network.this.computer.app.finds = si l’app solstone sur cet ordinateur n’est pas encore associée, elle peut trouver ton journal toute seule. ouvre-la et choisis "se connecter à ton journal". pour utiliser un lien à la place :
+journal.window.network.this.computer.app.finds = si l’app solstone sur cet ordinateur n’est pas encore associée, ouvre-la et choisis "j’ai déjà un journal" ou "connecter" si tu le vois. si elle trouve ton journal sur cet ordinateur, choisis "se connecter à ton journal". pour utiliser un lien à la place :
 
 journal.window.network.this.computer.step.one = copie le lien d’association ci-dessous et ouvre-le dans le navigateur sur cet ordinateur
 
@@ -2467,9 +2467,9 @@ journal.window.stats.response.read.stats.detail = Impossible de lire les donnée
 
 journal.window.stats.response.read.token.detail = Impossible de lire les données sur les jetons
 
-journal.window.stats.schema.regeneration.admin = Ces statistiques ont été générées dans un ancien format. Ouvre le terminal d’administration depuis le menu journal de l’app journal sur le mac où tourne ton journal, puis exécute { $command } pour les régénérer.
+journal.window.stats.schema.regeneration.admin = ces statistiques ont été générées dans un ancien format. ouvre le terminal d’administration depuis le menu journal de l’app journal sur le mac où tourne ton journal, puis exécute { $command } pour les régénérer.
 
-journal.window.stats.schema.regeneration.terminal = Ces statistiques ont été générées dans un ancien format. Exécute { $command } pour les régénérer.
+journal.window.stats.schema.regeneration.terminal = ces statistiques ont été générées dans un ancien format. exécute { $command } pour les régénérer.
 
 journal.window.stats.section.heading.activities = activités
 
@@ -2543,7 +2543,7 @@ journal.window.stats.totals.days = total de jours
 
 journal.window.stats.totals.days.unit = jours
 
-journal.window.stats.totals.disk = espace disque utilisé
+journal.window.stats.totals.disk = taille de tes jours
 
 journal.window.stats.totals.disk.unit = sur le disque
 
@@ -4709,7 +4709,7 @@ journal.window.agents.activity.technical.note = la requête et le résultat tels
 
 journal.window.agents.permission.changes.apply = les modifications s’appliquent dès sa prochaine requête.
 
-journal.window.network.free.relay.sees = { $company } voit qu’il y a eu une connexion.
+journal.window.network.free.relay.sees = { $company } voit qu’il y a eu une connexion chiffrée.
 
 journal.window.network.mode.byo.summary = par défaut : via ton propre Wi-Fi ou VPN, jamais par { $company }.
 
@@ -4898,3 +4898,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 journal.window.thinking.lane.switch.local.from.endpoint = le traitement s’exécutera directement sur l’ordinateur de ton journal. ton point de terminaison reste enregistré. tu peux revenir en arrière à tout moment.
 
 journal.window.thinking.chatgpt.store.unavailable = ton journal ne peut pas ouvrir sa connexion ChatGPT pour l’instant. recharge cette page pour réessayer. si cela se reproduit, vérifie que le service de stockage des clés sur l’ordinateur de ton journal, comme le trousseau de clés sous linux, est en cours d’exécution et déverrouillé.
+
+journal.window.agents.activity.filters.waiting = ces choix ne sont pas encore appliqués.
+
+journal.window.agents.agent.gone = cet agent n’est plus connecté.
+
+journal.window.backup.offload.counting.again = compté { $counted_at }. nouveau comptage en cours.
+
+journal.window.backup.status.last.attempt.completed.running = ta dernière sauvegarde s’est terminée { $completed_at }. une sauvegarde est en cours.
+
+journal.window.backup.status.link.failing.guide = quand la sauvegarde ne fonctionne pas
+
+journal.window.backup.status.schedule.running = une sauvegarde est en cours.
+
+journal.window.items.show.newer = afficher les plus récents ({ $remaining } restants)

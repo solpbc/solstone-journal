@@ -3502,8 +3502,10 @@ journal.cli.transcribe.sound.probe.helper.exit.code = o auxiliar de sondagem do 
 
 journal.cli.transcribe.sound.probe.helper.exit.stopped = o auxiliar de sondagem do ced foi encerrado antes de terminar: { $stderr }
 
-journal.cli.client.erase.backups.unavailable.here = Erro: seu diário não consegue remover itens dos seus backups. Passe { $skip_backups } para apagar apenas do seu diário.
+journal.cli.client.erase.backups.unavailable.here = erro: seu diário não consegue remover itens dos seus backups. passe { $skip_backups } para apagar apenas do seu diário.
 
 journal.cli.journal.archive.stopped.try.again = tente novamente e, se parar de novo, procure ajuda.
 
 journal.cli.journal.help.overview.v3 = { $invocation } - o diário neste computador{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }comandos comuns:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locais e de manutenção:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de serviço e de pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }exibir esta ajuda{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }exibir a versão{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }ativar modo detalhado
+
+journal.cli.journal.facet.retire.trashed = '{ $name }' está na lixeira; recupere em configurações ou apague primeiro para aposentar o nome

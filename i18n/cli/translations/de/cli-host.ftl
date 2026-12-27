@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = Nvidia-GPU erkannt, aber ihr Speicher kon
 
 journal.cli.check.gpu.readiness.unknown = die GPU-Bereitschaft konnte nicht bestimmt werden: { $error }
 
-journal.cli.check.gpu.render.permission = unter { $path } liegt ein GPU-Render-Knoten, den dein Konto nicht öffnen kann. füge dein Konto mit `{ $repair }` zur Gruppe render hinzu, melde dich ab und wieder an und führe `{ $command }` erneut aus
+journal.cli.check.gpu.render.permission = unter { $path } liegt ein GPU-Render-Knoten, den dein Konto nicht öffnen kann. füge dein Konto mit `{ $repair }` zur Gruppe render hinzu, starte den Computer neu und führe `{ $command }` erneut aus
 
 journal.cli.check.gpu.unified = Nvidia-GPU mit { $gb } GB (gemeinsamer Speicher)
 
@@ -3543,4 +3543,22 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = dein Journal ka
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = deine Änderung wurde gespeichert, aber dein Journal konnte ihren Protokolleintrag nicht bestätigen.
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }Mit { $flag } { $kinds } fertigstellen, was noch keinen Text oder keine Beschreibungen hat, und den Rest behalten
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }mit { $flag } { $kinds } fertigstellen, was noch keinen Text oder keine Beschreibungen hat, und den Rest behalten
+
+journal.cli.doctor.durability.action.restored.v2 = hol dir Hilfe, um Dateien zurückzulegen oder zu entfernen, die eine Wiederherstellung keiner Aufnahme zuordnen konnte: { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = { $free } frei am Speicherort deines Journals ({ $path }; Warnung unter { $floor })
+
+journal.cli.doctor.journal.disk.space.low = nur { $free } frei am Speicherort deines Journals ({ $path }; { $used } % belegt; Warnung unter { $floor })
+
+journal.cli.doctor.journal.disk.space.low.fix = gib Speicherplatz auf dem Laufwerk deines Journals frei
+
+journal.cli.doctor.journal.disk.space.unknown = freier Speicherplatz am Speicherort deines Journals konnte nicht geprüft werden ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = freier Speicherplatz am Speicherort deines Journals konnte nicht geprüft werden ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = stelle sicher, dass { $path } zugänglich ist, und prüfe den freien Speicherplatz auf diesem Laufwerk direkt
+
+journal.cli.host.install.provider.observe.existing.with.different.target = die { $provider }-Installation wurde durch eine andere für ein anderes Ziel ersetzt. das Ergebnis der ursprünglichen Installation ist unbekannt, und die Statusausgabe gilt für die Ersatzinstallation.
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = die { $provider }-Installation lässt sich nicht mehr verfolgen, weil der aktuelle Status kein Ziel hat. das Ergebnis dieser Installation ist unbekannt.

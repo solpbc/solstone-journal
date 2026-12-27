@@ -1096,11 +1096,11 @@ journal.window.chrome.report.default.subject = 仪表盘错误
 
 journal.window.chrome.report.error.code.label = 错误代码
 
-journal.window.chrome.report.privacy.note = 在你于支持网站发送表单之前，不会有任何内容离开这个 journal。
+journal.window.chrome.report.privacy.note = 你将在支持网站上描述这个问题。在你于那里发送表单之前，不会有任何内容离开这个 journal。
 
 journal.window.chrome.report.recent.label = 最近的错误日志行
 
-journal.window.chrome.report.route.label = 路由
+journal.window.chrome.report.route.label = 页面
 
 journal.window.chrome.report.title = 检查这份报告
 
@@ -5211,3 +5211,43 @@ journal.window.body.metric.menstrual.cycle.summary = 月经周期摘要
 journal.window.body.metric.menstrual.cycle.day = 月经周期单日记录
 
 journal.window.body.metric.nutrition = 营养
+
+journal.setup.welcome.speech.waits = 将{ $language }语音转成文字还没准备好，所以你所有的录音文件都会先留在那里。等这项功能在你的 journal 中就绪后，它们会自动转写。
+
+journal.window.body.hide.copy.check = 检查
+
+journal.window.body.hide.copy.no.answer.hide.day = { $day } 的身体数据可能已经隐藏。
+
+journal.window.body.hide.copy.no.answer.unhide.day = { $day } 的身体数据可能已经取消隐藏。
+
+journal.window.body.hide.data.not.hidden = { $day } 的身体数据未隐藏。
+
+journal.window.health.speech.packs.explanation.not.offered.yet = 录音文件会保留并等待。等{ $language }转写在你的 journal 中就绪后，它们会自动转写。
+
+journal.window.home.languages.waits.body = 我们很重视{ $language }，正在努力实现完整支持。这里的按钮和菜单不会随你的 journal 语言设置变化；从 journal 应用打开此视图，或在 linux 上运行 "solstone journal open" 时，它们会跟随你的电脑语言。将{ $language }语音转写成文字还没准备好，所以新的录音文件会留在你的 journal 里。等这项功能在你的 journal 中就绪后，它们会自动转写。
+
+journal.window.home.originals.row.preview = 查看这一刻
+
+journal.window.more.dock.pins = 底栏显示最先固定的两个视图。
+
+journal.window.more.unfinished.heading = 接着刚才的继续
+
+journal.window.more.unfinished.position = { $at }/{ $of }
+
+journal.window.shared.change.page.over = 刚才的操作没有提交成功，此页面已无法保存。先复制你想保留的内容，再重新打开页面。
+
+journal.window.shared.leave.action = 离开
+
+journal.window.shared.leave.page.question = 打开此项会重新加载页面，未完成的内容将会丢失。仍要打开吗？
+
+journal.window.shared.leave.question = 现在离开的话，未完成的内容将会丢失。仍要离开吗？
+
+journal.window.shared.look.person.empty = 你的 journal 里没有关于 { $person_name } 的详细信息，或者该名称已被合并或删除。
+
+journal.window.shared.return.label = 返回{ $view }
+
+journal.window.shared.return.position = { $position }/{ $total }
+
+journal.window.shared.typed.discard = 丢弃输入的内容
+
+journal.window.shared.typed.unsaved = 你在这里输入了以下内容，但尚未保存：{ $text }

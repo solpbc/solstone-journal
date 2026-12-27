@@ -189,9 +189,9 @@ journal.window.entities.copy.conn.with.you.failed = इस पहचानी �
 
 journal.window.entities.copy.conn.with.you.toggle = प्रविष्टियाँ देखें ›
 
-journal.window.entities.copy.detach.confirm = क्या { $slot1 } को { $slot2 } से अलग करें? यह आपके जर्नल में रहेगा। इसे कभी भी फिर जोड़ सकते हैं।
+journal.window.entities.copy.detach.confirm = क्या { $slot1 } को { $slot2 } से बाहर रखें? यह आपके जर्नल में रहता है और इसे कभी भी फिर जोड़ सकते हैं।
 
-journal.window.entities.copy.detach.done = { $slot1 } से अलग किया। { $slot2 } अब भी आपके जर्नल में है।
+journal.window.entities.copy.detach.done = { $slot1 } से बाहर रखा गया। { $slot2 } अब भी आपके जर्नल में है।
 
 journal.window.entities.copy.detach.find.action = अपने जर्नल में ढूँढें →
 
@@ -345,7 +345,7 @@ journal.window.entities.copy.grid.unit.other = नोट
 
 journal.window.entities.copy.hide.pane.help = यह इकाई छिपी सूची में जाएगी, जहाँ से इसे फिर दिखा सकते हैं। पहलुओं में नाम के मिलने के रिकॉर्ड और सहेजे गए नोट खोज से हट जाएँगे। जुड़े एजेंट उन तक नहीं पहुँच सकेंगे।
 
-journal.window.entities.copy.obs.disclosure = { $slot2 } पलों में से सबसे हाल के { $slot1 } दिख रहे हैं
+journal.window.entities.copy.obs.disclosure = { $slot2 } नोट में से सबसे हाल के { $slot1 } दिख रहे हैं
 
 journal.window.entities.copy.obs.empty = अभी { $slot1 } के साथ कुछ दर्ज नहीं है।
 
@@ -3587,7 +3587,7 @@ journal.window.facets.experiences.shared.state.ok = अपडेट है
 
 journal.window.facets.experiences.shared.state.review = आपकी समीक्षा की प्रतीक्षा
 
-journal.window.facets.experiences.shared.state.review.body = आपके जर्नल ने इस अनुभव में { $parts } जोड़े। आपकी समीक्षा तक इनमें से कुछ भी { $name } के पास नहीं जाएगा।
+journal.window.facets.experiences.shared.state.review.body = इस अनुभव का एक हिस्सा प्रतीक्षा में है: { $parts }। आपकी समीक्षा तक उस हिस्से में से कुछ भी { $name } के पास नहीं जाएगा।
 
 journal.window.facets.experiences.shared.state.signin = फिर साइन इन करें
 
@@ -3677,9 +3677,9 @@ journal.window.facets.experiences.sheet.preview.none = उन्हें क्
 
 journal.window.facets.experiences.sheet.preview.record = पूरा रिकॉर्ड देखें
 
-journal.window.facets.experiences.sheet.review.heading = आपके साझा करने के बाद जो नया है
+journal.window.facets.experiences.sheet.review.heading = आपकी समीक्षा के इंतज़ार में
 
-journal.window.facets.experiences.sheet.review.help = आपके जर्नल ने इन्हें जोड़ा। चुनें कि { $name } के पास क्या जाना चाहिए। जिसे नहीं चुनेंगे, वह शामिल नहीं होगा।
+journal.window.facets.experiences.sheet.review.help = जाँचें कि { $name } के पास क्या जाना चाहिए। जिसे नहीं चुनेंगे, वह शामिल नहीं होगा।
 
 journal.window.facets.experiences.sheet.scope = { $name } के पास जाएगा: शीर्षक, सार, यह कब हुआ, और { $parts }।
 
@@ -5227,9 +5227,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] { $count } गतिविधियों के शीर्षक
     }
 
-journal.window.facets.experiences.review.summary = नया सार
+journal.window.facets.experiences.review.summary = सार
 
-journal.window.facets.experiences.review.title = नया शीर्षक
+journal.window.facets.experiences.review.title = शीर्षक
 
 journal.window.facets.experiences.shared.state.review.sent = हो सकता है आपके जर्नल के किसी पिछले वर्शन ने इसका कुछ हिस्सा { $name } को पहले ही भेज दिया हो।
 
@@ -5242,3 +5242,47 @@ journal.window.facets.experiences.sheet.review.headings = सहेजने प
 journal.window.facets.experiences.sheet.review.words = सहेजने पर ये शब्द { $name } के पास जाते हैं। पहले इन्हें बदलने के लिए अनुभव बदलें।
 
 journal.window.facets.experiences.where.photo = किसी फ़ोटो के विवरण
+
+journal.window.entities.folder.filter = फ़िल्टर: { $folder }
+
+journal.window.entities.folder.filter.count = फ़िल्टर: { $folder } ({ $count })
+
+journal.window.facets.activities.journal.now = जर्नल में अब यह लिखा है: { $text }
+
+journal.window.facets.activities.left.words = आपने जो टाइप किया
+
+journal.window.facets.activities.linked.day = उस दिन को देखें
+
+journal.window.facets.activities.linked.missing = इस दिन यह गतिविधि नहीं मिली। हो सकता है यह बदल गई हो।
+
+journal.window.facets.activities.linked.reason.facet = यह { $facet } में है, उस पहलू में नहीं जिसे आप देख रहे हैं
+
+journal.window.facets.activities.linked.reason.muted = यह { $facet } में है, जो एक म्यूट किया गया पहलू है
+
+journal.window.facets.activities.look.empty = इस गतिविधि के बारे में इसके अलावा कुछ नहीं लिखा गया है।
+
+journal.window.facets.curation.gone = इसका जवाब दिया जा चुका है, या अब इसका सुझाव नहीं दिया जा रहा।
+
+journal.window.facets.curation.gone.typed = आपने यहाँ जो टाइप किया था: { $text }
+
+journal.window.facets.curation.look.person = { $person_name } के बारे में
+
+journal.window.facets.experiences.error.share.changed.review = यह साझा अनुभव बदल गया है। इसकी समीक्षा के लिए शेयर पैनल फिर से खोलें।
+
+journal.window.facets.experiences.error.share.updated.page = आपका जर्नल अपडेट हो गया था। पेज फिर लोड करें और जाँचें कि आप क्या साझा करना चाहते हैं।
+
+journal.window.facets.experiences.shared.state.review.body.more = इस अनुभव का एक हिस्सा प्रतीक्षा में है: { $parts }। आपकी समीक्षा तक इस हिस्से से और कुछ भी { $name } के पास नहीं जाएगा।
+
+journal.window.facets.experiences.shared.state.review.deleted = इस अनुभव का कुछ हिस्सा किसी मिटाई गई चीज़ से आया हो सकता है: { $parts }। { $name } को जो मिलता है, उसमें आपका जर्नल फ़िलहाल उसे शामिल नहीं करता, जब तक वह मिटाई गई चीज़ के बिना अनुभव को फिर से न लिखे, या आप इसकी समीक्षा न करें।
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = इस अनुभव का कुछ हिस्सा किसी मिटाई गई चीज़ से आया हो सकता है: { $parts }। { $name } के पास जो कॉपी है, उसमें यह अब भी शामिल हो सकता है, जब तक आपका जर्नल फिर से न भेज सके।
+
+journal.window.facets.experiences.sheet.changed.meanwhile = जब आप किसी को लिंक कर रहे थे, तब यह अनुभव बदल गया। जो भी नया है या जिसके शब्द बदले गए हैं, वह पहले से चुना हुआ नहीं होता। शीर्षक और सार हमेशा जाते हैं, इसलिए उन्हें फिर से पढ़ लें।
+
+journal.window.facets.experiences.sheet.deleted.heading = मिटाई गई चीज़ से हो सकता है
+
+journal.window.facets.experiences.sheet.deleted.title = सहेजने पर शीर्षक हमेशा { $name } के पास जाता है। इसे रोकने के लिए पहले अनुभव का शीर्षक बदलें, या सहेजे बिना बंद करें।
+
+journal.window.facets.experiences.sheet.deleted.why = यह अनुभव जिस किसी चीज़ से बना था, उसे मिटा दिया गया है।
+
+journal.window.facets.experiences.sheet.scope.deleted = शीर्षक किसी मिटाई गई चीज़ से आया हो सकता है।

@@ -1671,7 +1671,7 @@ journal.window.notifications.open.storage = သိုလှောင်မှု
 
 journal.window.notifications.open.thinking = စဉ်းစားမှု ဖွင့်
 
-journal.window.notifications.page.lede = သင့်ဂျာနယ်ထဲတွင် သိမ်းထားသည်။ ဤနေရာတွင် တစ်ခုကို ဖတ်လိုက်ပါက သင် အချက်ပေးချက်များ ဖွင့်ထားသည့် ဘရောက်ဇာများတွင် ၎င်း၏ အချက်ပေးချက်ကို ပိတ်ပေးသည်။
+journal.window.notifications.page.lede = သင့်ဂျာနယ်ထဲတွင် သိမ်းထားသည်။ ဤနေရာတွင် တစ်ခုကို ဖတ်လိုက်ပါက သင့်ဘရောက်ဇာများတွင် ၎င်း၏ အချက်ပေးချက်ကို ပိတ်ပေးသည်။
 
 journal.window.notifications.page.title = အသိပေးချက်များ
 
@@ -4931,3 +4931,43 @@ journal.window.speakers.named.line.count = { $count_quantity ->
 journal.window.transcripts.state.failed.final.audio.part = ဤအသံနှင့် မျက်နှာပြင် ဖိုင်၏ အသံတစ်စိတ်တစ်ပိုင်းကို စာသားပြောင်းမရပါ။ ဂျာနယ်က ထပ်မကြိုးစားတော့ပါ။
 
 journal.window.transcripts.state.failed.final.screen.part = ဤအသံနှင့် မျက်နှာပြင် ဖိုင်တွင် ပါဝင်သည့် မျက်နှာပြင်ပေါ်ရှိ အရာအချို့ကို ဖော်ပြမရပါ။ ဂျာနယ်က ထပ်မကြိုးစားတော့ပါ။
+
+journal.window.dashboard.lock.other = တုံ့ပြန်လာသည့် ဂျာနယ်သည် သင့်ဂျာနယ် မဟုတ်နိုင်ပါ။ ဖွင့်ထားသည့်အရာများကို ဖျောက်ထားခြင်းသာ ဖြစ်ပြီး မပျောက်ဆုံးပါ။ ထပ်စမ်း။ ဤအရာကို ဆက်မြင်နေရပါက တုံ့ပြန်လာသည့် ဂျာနယ်တွင် အသစ်မှ စတင်ရန် ယနေ့သို့ သွားရန် ကို နှိပ်ပါ။
+
+journal.window.dashboard.lock.unsure = ဤသည်မှာ သင့်ဂျာနယ် ဟုတ်မဟုတ် အတည်မပြုနိုင်ပါ
+
+journal.window.search.status.changed = ဤရှာဖွေမှုသည် "{ $query }" အတွက် ဖြစ်သည်။ ထို့နောက် ပြောင်းလဲထားသဖြင့် ထပ်မံ ရှာဖွေပါ။
+
+journal.window.search.status.changed.no.words = စတင်ရှာဖွေပြီးနောက် ဤရှာဖွေမှုကို ပြောင်းလဲထားသဖြင့် ထပ်မံ ရှာဖွေပါ။
+
+journal.window.speakers.copy.exit.off.list = ဤအသံကို စာရင်းမှ ဖယ်ရှား
+
+journal.window.speakers.copy.not.person.off.list.done = နားလည်ပါပြီ၊ လူတစ်ဦး မဟုတ်ပါ။ စာရင်းမှ ဖယ်ရှားပြီးဖြစ်ပြီး ထပ်မံ အကြိမ်များစွာ တွေ့ရပါက ပြန်ပေါ်လာမည်။
+
+journal.window.speakers.copy.off.list.done = စာရင်းမှ ဖယ်ရှားပြီးဖြစ်ပြီး ထပ်မံ အကြိမ်များစွာ တွေ့ရပါက ပြန်ပေါ်လာမည်။
+
+journal.window.speakers.day.up = ပြောသူများသို့ ပြန်သွား
+
+journal.window.speakers.known.fix.lines = မည်သူ ပြောခဲ့သည်ကို ပြင်ဆင်
+
+journal.window.transcripts.analysis.state.waiting.language = စာသားပြောင်းခြင်းကို စောင့်နေသည်
+
+journal.window.transcripts.browse.dayerror.remedy = ထပ်စမ်းပါ။ ဆက်ဖြစ်နေပါက အကူအညီ ရယူပါ။
+
+journal.window.transcripts.browse.entry.ambiguous = ဤလင့်ခ်သည် ဖတ်မရသည့် ထည့်သွင်းချက်တစ်ခုကို ညွှန်နေနိုင်သဖြင့် မဖွင့်ခဲ့ပါ။
+
+journal.window.transcripts.browse.entry.unreadable = ဤလင့်ခ် ညွှန်ထားသည့် ထည့်သွင်းချက်ကို ဖတ်မရပါ။
+
+journal.window.transcripts.browse.partial = { $quantity ->
+   *[other] ဤနေ့မှ ထည့်သွင်းချက် { $count } ခုကို ဖတ်မရသဖြင့် ဤနေ့သည် မပြည့်စုံပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ ဖိုင်တွဲ ခွင့်ပြုချက်များ သို့မဟုတ် ဒစ်ခ် ဝင်ရောက်အသုံးပြုခွင့်ကို စစ်ဆေးပြီး ထပ်စမ်းပါ။ ဆက်ဖြစ်နေပါက အကူအညီ ရယူပါ။
+}
+
+journal.window.transcripts.browse.partial.heading = ဤနေ့၏ အစိတ်အပိုင်းအချို့ကို ဖတ်မရပါ။
+
+journal.window.transcripts.browse.partial.region = မပြည့်စုံသည့် နေ့ သတိပေးချက်
+
+journal.window.transcripts.browse.partial.resolved = ဤနေ့အတွက် ထည့်သွင်းချက်အားလုံး ဖွင့်ပြီးပါပြီ။
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = ဤအသံနှင့် မျက်နှာပြင် ဖိုင်သည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ စောင့်နေစဉ် စာသားပြောင်းရန် အပြင်သို့ မပို့ပါ။ သင့်ဂျာနယ်အတွက် { $language } စာသားပြောင်းခြင်း အဆင်သင့် ဖြစ်သည်နှင့် ယင်းကို အလိုအလျောက် စာသားပြောင်းပေးမည်။ အခြားဘာသာစကားဖြင့် ပြောထားပါက အောက်တွင် ထိုဘာသာစကားကို ရွေးပါ။
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } စာသားပြောင်းခြင်းကို စောင့်နေသည်

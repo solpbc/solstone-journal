@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = ဤ tile ကို ထည့်၍မ�
 
 journal.window.tiles.add.file.button = .tile ဖိုင် ရွေး
 
-journal.window.tiles.add.file.drop = သို့မဟုတ် .tile ဖိုင်ကို ဤနေရာသို့ ချပါ (အကြောင်းအရာ 4 MB အထိ၊ အပ်လုဒ် 6 MB)။
+journal.window.tiles.add.file.drop = သို့မဟုတ် .tile ဖိုင်ကို ဤနေရာသို့ ချပါ။
 
 
 journal.window.tiles.add.file.missing = .tile ဖိုင်ကို အရင် ရွေးပါ။
@@ -252,3 +252,11 @@ journal.window.tiles.offers.unavailable = စမ်းသုံးနိုင�
 journal.window.tiles.lede.browser = tile များကို solstone အက်ပ်တွင် ဖွင့်နိုင်သည်။ ဤနေရာတွင် ထည့်ခြင်း၊ တွယ်ထားခြင်းနှင့် ဖယ်ရှားခြင်း လုပ်နိုင်သည်။
 
 journal.window.view.tiles.keywords = tiles, web tiles, မြင်ကွင်း, အက်ပ်, dasl
+
+journal.window.tiles.add.file.limits = အကြောင်းအရာ 4 MB အထိ၊ အပ်လုဒ် 6 MB။
+
+journal.window.tiles.suggested.action.add.named = { $name } ကို ထည့်
+
+journal.window.tiles.suggested.action.add.pin.named = { $name } ကို ထည့်၍ တွယ်ထား
+
+journal.window.tiles.suggested.action.dismiss.named = { $name } ကို ပယ်

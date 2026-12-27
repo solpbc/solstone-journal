@@ -180,7 +180,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = non è stato 
 
 journal.window.backup.copy.destination.edit.saved.credentials = salvato. le nuove credenziali aprono il tuo backup.
 
-journal.window.backup.copy.destination.edit.saved.existing = salvato. c'è già un backup lì che il tuo diario può aprire, quindi lo usa.
+journal.window.backup.copy.destination.edit.saved.existing = salvato. il tuo diario può aprire lo spazio di backup già lì, quindi userà quello. il salvataggio non controlla se contenga una copia completa, quindi conserva ogni altra copia che hai.
 
 journal.window.backup.copy.destination.edit.saved.new = salvato. lì non c'era ancora un backup, quindi il tuo diario ne ha configurato uno nuovo.
 
@@ -822,7 +822,7 @@ journal.window.backup.response.tool.package.mismatch = l'installazione del tuo d
 
 journal.window.backup.response.tool.restart.update = riavvia il tuo diario per finire l'aggiornamento.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = l'OCR dello schermo non è disponibile su questa piattaforma.
+journal.window.backup.response.tool.screen.ocr.unavailable = lettura del testo sullo schermo non disponibile su questo computer.
 
 journal.window.backup.response.tool.unsafe.path = una parte dell'installazione del tuo diario non è come dovrebbe; reinstalla il tuo diario.
 
@@ -1069,7 +1069,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = lo strumento di backup si è fermato senza indicare il motivo.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = si è fermato con un errore.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = lo strumento di backup si è fermato con un errore.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = l'ultimo controllo a campione registrato del backup non è riuscito.
 
@@ -4152,9 +4152,9 @@ journal.window.export.mode.full.restore = ripristinando questa copia riavrai il 
 
 journal.window.export.mode.light.label = senza contenuti multimediali elaborati
 
-journal.window.export.mode.light.summary = conserva tutte le trascrizioni, i riepiloghi, le entità, le faccette, le foto, gli originali importati conservati, le importazioni non multimediali, le registrazioni non elaborate o con errori, le impostazioni e le credenziali.
+journal.window.export.mode.light.summary = esclude audio e video che il tuo diario ha già elaborato. tutto il resto resta, comprese le tue impostazioni e credenziali.
 
-journal.window.export.mode.light.restore = non potrai riprodurre o rielaborare l'audio e i video esclusi se non li hai anche nel backup.
+journal.window.export.mode.light.restore = non puoi riprodurre o rielaborare ciò che viene escluso, a meno che non sia anche nel tuo backup.
 
 journal.window.export.mode.savings = esclude { $size } di audio e video elaborati
 
@@ -4162,7 +4162,7 @@ journal.window.export.mode.needs.space = serve più spazio
 
 journal.window.export.breakdown.summary = cosa è incluso e cosa è escluso
 
-journal.window.export.breakdown.intro = questo riepilogo usa gli stessi controlli di elaborazione del trasferimento dei contenuti multimediali. resta incluso tutto ciò che è ancora in elaborazione, ha avuto errori o non ha un esito confermato (trascrizione, descrizione o registrazione confermata vuota).
+journal.window.export.breakdown.intro = una registrazione può essere esclusa solo quando il tuo diario ne ha una trascrizione o una descrizione, oppure ha confermato che è vuota.
 
 journal.window.export.breakdown.col.category = categoria
 
@@ -4172,9 +4172,9 @@ journal.window.export.breakdown.col.status = in questa copia
 
 journal.window.export.breakdown.counting = conteggio…
 
-journal.window.export.breakdown.processed.title = audio e video elaborati (compreso l'audio importato)
+journal.window.export.breakdown.processed.title = audio e video elaborati
 
-journal.window.export.breakdown.processed.note = { $files } · trascrizioni e descrizioni restano sempre
+journal.window.export.breakdown.processed.note = { $files }, audio importato incluso · trascrizioni e descrizioni restano
 
 journal.window.export.breakdown.offloaded.title = già presenti solo nel backup
 
@@ -4182,13 +4182,13 @@ journal.window.export.breakdown.offloaded.note = assenti da questo diario. il re
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
-journal.window.export.breakdown.unprocessed.title = contenuti multimediali non elaborati, con errori o trattenuti
+journal.window.export.breakdown.unprocessed.title = altri audio e video
 
-journal.window.export.breakdown.unprocessed.note = { $files } · ancora in elaborazione, con errori o conservati in base ai controlli del diario
+journal.window.export.breakdown.unprocessed.note = { $files } · non ancora elaborati, con errori o conservati in base ai controlli del diario
 
-journal.window.export.breakdown.rest.title = tutto il resto: trascrizioni, riepiloghi, foto, originali importati conservati, impostazioni e credenziali
+journal.window.export.breakdown.rest.title = tutto il resto
 
-journal.window.export.breakdown.rest.note = { $files } · mai esclusi
+journal.window.export.breakdown.rest.note = { $files } · trascrizioni, riepiloghi, foto, originali importati tenuti, impostazioni e credenziali
 
 journal.window.export.breakdown.status.included = incluso
 
@@ -5414,3 +5414,5 @@ journal.window.import.import.delete.copy.originals.stay.many = gli originali dan
 journal.window.import.import.delete.copy.originals.stay.one = gli originali danneggiati dei suoi segmenti restano nel cestino fino alla data di cancellazione. una volta cancellata l'importazione, non puoi più recuperarli.
 
 journal.window.import.import.delete.copy.shared.note = questa importazione è rimasta perché il registro del tuo diario per la sua voce di { $day } alle { $time } è danneggiato. quella voce, condivisa con un'altra importazione, potrebbe essere l'unica copia rimasta. elimina quella voce nella vista ricordi, poi riprova.
+
+journal.window.import.leave.file.question = il file che hai scelto non è stato importato. se esci ora, dovrai sceglierlo di nuovo. abbandonare comunque?

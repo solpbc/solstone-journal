@@ -1877,11 +1877,11 @@ journal.cli.setup.clean.config.not.string = 配置中的 journal 值不是字符
 
 journal.cli.setup.clean.confirm.keep.header = 不会移除：
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- journal 目录：{ $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- 你的 journal：{ $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS 麦克风或屏幕录制权限
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos 麦克风或屏幕录制权限
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
@@ -2526,9 +2526,9 @@ journal.cli.think.plan.step.sense = { $presence ->
     }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在）：如果有音频嵌入向量
-    [new] { $step }. { $name }（{ $kind }/{ $format }）（新）：如果有音频嵌入向量
-    *[plain] { $step }. { $name }（{ $kind }/{ $format }）：如果有音频嵌入向量
+    [existing] { $step }. { $name }（{ $kind }/{ $format }）（已存在），如果有音频嵌入向量
+    [new] { $step }. { $name }（{ $kind }/{ $format }）（新），如果有音频嵌入向量
+    *[plain] { $step }. { $name }（{ $kind }/{ $format }），如果有音频嵌入向量
     }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -3790,24 +3790,24 @@ journal.cli.importer.telegram.reach = 导入多久以前的 Telegram 聊天
 journal.cli.importer.telegram.reactions = 文本中不会显示表情回应的消息：{ $value }
 journal.cli.importer.telegram.unread = 你的 journal 无法读取的聊天或消息：{ $value }
 journal.cli.importer.telegram.unwritten = 已排除的聊天（这个文件或之前的导入中没有你的消息）：{ $value }
-journal.cli.importer.tiktok.activity = 待添加的评论和链接（{ $value }）
-journal.cli.importer.tiktok.chats = 已排除的 TikTok 聊天（{ $value }）
+journal.cli.importer.tiktok.activity = 待添加的评论和链接：{ $value }
+journal.cli.importer.tiktok.chats = 已排除的 TikTok 聊天：{ $value }
 journal.cli.importer.tiktok.comment = 你的评论
-journal.cli.importer.tiktok.favorites = 导入你的收藏链接（{ $value }）
-journal.cli.importer.tiktok.fields = 你的 journal 已排除的字段（{ $value }）
-journal.cli.importer.tiktok.files = 已排除的其他文件，包括所有图片和视频（{ $value }）
+journal.cli.importer.tiktok.favorites = 导入你的收藏链接：{ $value }
+journal.cli.importer.tiktok.fields = 你的 journal 已排除的字段：{ $value }
+journal.cli.importer.tiktok.files = 已排除的其他文件，包括所有图片和视频：{ $value }
 journal.cli.importer.tiktok.json = 选择来自 TikTok 的 JSON 文件或包含该文件的 ZIP 文件。如果你拿到的是文本文件，重新向 TikTok 申请你的数据并选择 JSON 格式。
 journal.cli.importer.tiktok.liked = 你喜欢的视频
-journal.cli.importer.tiktok.likes = 导入你喜欢的视频链接（{ $value }）
-journal.cli.importer.tiktok.newchats = 有消息可添加的 TikTok 聊天（{ $value }）
-journal.cli.importer.tiktok.outside = 已排除日期在今天之后的条目（{ $value }）
+journal.cli.importer.tiktok.likes = 导入你喜欢的视频链接：{ $value }
+journal.cli.importer.tiktok.newchats = 有消息可添加的 TikTok 聊天：{ $value }
+journal.cli.importer.tiktok.outside = 已排除日期在今天之后的条目：{ $value }
 journal.cli.importer.tiktok.post = 你发布的视频
 journal.cli.importer.tiktok.reach = 导入多久以前的 TikTok 聊天
 journal.cli.importer.tiktok.saved = 收藏
-journal.cli.importer.tiktok.sections = 你的 journal 已排除的部分（{ $value }）
+journal.cli.importer.tiktok.sections = 你的 journal 已排除的部分：{ $value }
 journal.cli.importer.tiktok.several = 这个 ZIP 文件中有不止一份 TikTok 导出。每次选择一个 JSON 文件。
-journal.cli.importer.tiktok.unreadable = 你的 journal 无法读取的条目（{ $value }）
-journal.cli.importer.tiktok.watch = 导入你的观看历史（{ $value }）
+journal.cli.importer.tiktok.unreadable = 你的 journal 无法读取的条目：{ $value }
+journal.cli.importer.tiktok.watch = 导入你的观看历史：{ $value }
 journal.cli.importer.tiktok.watched = 你看过的视频
 journal.cli.importer.tiktok.zone = 部分时间没有时区。你的 journal 会将这些时间视为 UTC，因此部分条目可能会落到不同的一天。
 journal.cli.importer.whatsapp.dates = 这个聊天中的日期是怎么写的？
@@ -3831,3 +3831,105 @@ journal.cli.setup.after.logout.stops = 退出这台电脑的登录后，你的 j
 journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         *[other] 保留了 { $count } 个这次运行不会重新生成的输出文件
     }
+
+journal.cli.backup.step.guide = 备份无法正常工作时：{ $guide_link }
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = 若存在则清除
+
+journal.cli.setup.clean.confirm.detail.service.check = 检查并停止正在运行的服务
+
+journal.cli.setup.clean.confirm.detail.service.linux = 停止并停用服务
+
+journal.cli.setup.clean.confirm.detail.service.macos = 卸载服务
+
+journal.cli.setup.clean.confirm.detail.updates.off = 关闭自动更新
+
+journal.cli.setup.clean.confirm.detail.windows.task = 停止并删除计划任务
+
+journal.cli.setup.clean.confirm.header.none = { $command } 未发现此次安装有需要移除的项；以下各项都已不存在，或已标为 [{ $keep_marker }]。
+
+journal.cli.setup.clean.confirm.header.remove = { $command } 计划移除以下标为 [{ $remove_marker }] 的项，并保留标为 [{ $keep_marker }] 的项。
+
+journal.cli.setup.clean.confirm.label.agent.skill = 智能体 skill
+
+journal.cli.setup.clean.confirm.label.config = 配置
+
+journal.cli.setup.clean.confirm.label.launcher = 命令启动器
+
+journal.cli.setup.clean.confirm.label.launcher.older = 旧版命令启动器
+
+journal.cli.setup.clean.confirm.label.package.receipt = 软件包安装回执
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool } 缓存
+
+journal.cli.setup.clean.confirm.label.service = 后台服务
+
+journal.cli.setup.clean.confirm.label.setup.backups = 首次设置启动器备份
+
+journal.cli.setup.clean.confirm.label.setup.state = journal 设置状态
+
+journal.cli.setup.clean.confirm.label.skills.lock = skill 锁文件
+
+journal.cli.setup.clean.confirm.label.skills.state = skill 状态文件
+
+journal.cli.setup.clean.confirm.label.update.service = 自动更新服务
+
+journal.cli.setup.clean.confirm.label.update.timer = 自动更新定时器
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = journal 应用图标
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = journal 应用设置
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = journal 应用临时设置
+
+journal.cli.setup.clean.confirm.label.windows.app.window = journal 应用窗口数据
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = 登录时恢复运行项
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = 登录时恢复运行脚本
+
+journal.cli.setup.clean.confirm.label.windows.task = 计划任务
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = 后台任务定义
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = 更新回执
+
+journal.cli.setup.clean.confirm.marker.keep = 保留
+
+journal.cli.setup.clean.confirm.marker.remove = 移除
+
+journal.cli.setup.clean.confirm.note.none = 你的 journal 本身不会受影响。如果任一步骤失败，清理会停止并跳过后续步骤；如果所有步骤都成功，此次安装会被标记为已卸载。
+
+journal.cli.setup.clean.confirm.note.remove = 你的 journal 本身不会受影响。如果任一步骤失败，清理会停止并跳过后续步骤。
+
+journal.cli.setup.clean.confirm.reason.journal = 属于你的 journal
+
+journal.cli.setup.clean.confirm.reason.launcher.other = 不是此次安装的启动器
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = 随命令启动器步骤一并跳过
+
+journal.cli.setup.clean.confirm.reason.mismatch = 安装检查不匹配
+
+journal.cli.setup.clean.confirm.reason.not.file = 此处预期为文件
+
+journal.cli.setup.clean.confirm.reason.not.folder = 不是普通文件夹
+
+journal.cli.setup.clean.confirm.reason.other.install = 另一处安装仍在使用
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = 无法检查其他安装
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = 随后台服务步骤一并跳过
+
+journal.cli.setup.clean.confirm.reason.skill.modified = 与此次安装的 skill 不同
+
+journal.cli.setup.clean.confirm.reason.skill.other = 不是此次安装的 skill
+
+journal.cli.setup.clean.confirm.reason.unverified = 无法验证此项；该步骤可能失败
+
+journal.cli.setup.clean.confirm.reason.worktree = 在 git 工作树中已跳过
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }：{ $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }：{ $target }（{ $detail }）
+
+journal.cli.setup.clean.confirm.target.windows.task = Windows 后台任务

@@ -90,7 +90,7 @@ journal.window.export.breakdown.counting = menghitung…
 
 journal.window.export.breakdown.external.note = sumber yang file aslinya Anda pilih untuk tidak disimpan berisi apa yang diekstrak jurnal Anda beserta referensinya.
 
-journal.window.export.breakdown.intro = rincian ini memakai pemeriksaan pemrosesan yang sama dengan pengosongan ruang media. item yang masih diproses, gagal, atau tanpa hasil pemrosesan terkonfirmasi (transkrip, deskripsi, atau rekaman kosong terkonfirmasi) tidak ada yang dikecualikan.
+journal.window.export.breakdown.intro = rekaman dapat tidak disertakan hanya setelah jurnal Anda memiliki transkrip atau deskripsinya, atau sudah mengonfirmasi bahwa rekaman itu kosong.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -98,13 +98,13 @@ journal.window.export.breakdown.offloaded.note = tidak disimpan di jurnal ini; c
 
 journal.window.export.breakdown.offloaded.title = sudah hanya ada di cadangan
 
-journal.window.export.breakdown.processed.note = { $files } · transkrip dan deskripsi selalu disimpan
+journal.window.export.breakdown.processed.note = { $files }, termasuk audio impor · transkrip dan deskripsi tetap ada
 
-journal.window.export.breakdown.processed.title = audio dan video yang sudah diproses (termasuk audio impor)
+journal.window.export.breakdown.processed.title = audio dan video yang sudah diproses
 
-journal.window.export.breakdown.rest.note = { $files } · tidak pernah dikecualikan
+journal.window.export.breakdown.rest.note = { $files } · transkrip, ringkasan, foto, file asli impor yang Anda simpan, pengaturan, dan kredensial
 
-journal.window.export.breakdown.rest.title = semua yang lain: transkrip, ringkasan, foto, file asli impor yang disimpan, pengaturan, dan kredensial
+journal.window.export.breakdown.rest.title = semua yang lain
 
 journal.window.export.breakdown.status.backup = hanya di cadangan
 
@@ -120,9 +120,9 @@ journal.window.export.breakdown.summary = yang disertakan dan tidak disertakan
 
 journal.window.export.breakdown.unknown = tidak diketahui
 
-journal.window.export.breakdown.unprocessed.note = { $files } · masih diproses, gagal, atau ditahan oleh pemeriksaan jurnal Anda
+journal.window.export.breakdown.unprocessed.note = { $files } · belum diproses, gagal, atau disimpan oleh pemeriksaan jurnal Anda
 
-journal.window.export.breakdown.unprocessed.title = media belum diproses, gagal, atau ditahan
+journal.window.export.breakdown.unprocessed.title = audio dan video lain
 
 journal.window.export.browser.hint = Anda perlu sekitar { $size } ruang kosong di mana pun Anda menyimpan salinan ini.
 
@@ -242,9 +242,9 @@ journal.window.export.mode.group.label = mode salinan
 
 journal.window.export.mode.light.label = tanpa media yang sudah diproses
 
-journal.window.export.mode.light.restore = Anda tidak dapat memutar atau memproses ulang audio dan video yang tidak disertakan kecuali Anda juga menyimpannya di cadangan.
+journal.window.export.mode.light.restore = Anda tidak dapat memutar atau memproses ulang apa yang tidak disertakan kecuali juga ada di cadangan Anda.
 
-journal.window.export.mode.light.summary = salinan ini menyimpan setiap transkrip, ringkasan, entitas, faset, foto, file asli impor yang disimpan, impor nonmedia, rekaman yang belum diproses atau gagal, serta pengaturan dan kredensial Anda.
+journal.window.export.mode.light.summary = tidak menyertakan audio dan video yang sudah diproses jurnal Anda. semua yang lain tetap ada, termasuk pengaturan dan kredensial Anda.
 
 journal.window.export.mode.needs.space = perlu ruang lebih
 
@@ -3974,3 +3974,13 @@ journal.window.body.metric.menstrual.cycle.summary = ringkasan siklus menstruasi
 journal.window.body.metric.menstrual.cycle.day = hari siklus menstruasi
 
 journal.window.body.metric.nutrition = nutrisi
+
+journal.window.day.speech.waits = { $count ->
+   *[other] { $count } entri memiliki rekaman yang menunggu transkripsi { $language }. ucapan di dalamnya ditambahkan ke hari tersebut setelah selesai ditranskripsi.
+}
+
+journal.window.health.speech.packs.explanation.not.offered.yet = rekaman disimpan dan menunggu. rekaman tersebut ditranskripsi secara otomatis setelah transkripsi { $language } siap untuk jurnal Anda.
+
+journal.window.home.languages.waits.body = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah siap untuk jurnal Anda.
+
+journal.window.home.originals.row.preview = lihat momen ini

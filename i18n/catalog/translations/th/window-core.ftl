@@ -1036,11 +1036,11 @@ journal.window.chrome.report.default.subject = ข้อผิดพลาดข
 
 journal.window.chrome.report.error.code.label = รหัสข้อผิดพลาด
 
-journal.window.chrome.report.privacy.note = จะไม่มีข้อมูลออกจาก journal นี้จนกว่าคุณจะส่งแบบฟอร์มบนเว็บไซต์ช่วยเหลือ
+journal.window.chrome.report.privacy.note = คุณจะอธิบายปัญหาบนเว็บไซต์ช่วยเหลือ ไม่มีข้อมูลออกจาก journal นี้จนกว่าคุณจะส่งแบบฟอร์มที่นั่น
 
 journal.window.chrome.report.recent.label = บรรทัดข้อผิดพลาดล่าสุด
 
-journal.window.chrome.report.route.label = เส้นทาง
+journal.window.chrome.report.route.label = หน้า
 
 journal.window.chrome.report.title = ตรวจทานรายงานนี้
 
@@ -4566,7 +4566,7 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = แ�
 journal.window.year.days.scroll.earlier = เลื่อนซ้ายเพื่อดูเดือนก่อนหน้า
 
 journal.setup.recovery.check = ตรวจสอบสถานะการกู้คืน
-journal.setup.recovery.checking = กำลังตรวจสอบสถานะการกู้คืน...
+journal.setup.recovery.checking = กำลังตรวจสอบสถานะการกู้คืน…
 journal.setup.recovery.continue = กู้คืนต่อ
 journal.setup.recovery.credentials.incomplete = ป้อนข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บทั้งสองช่อง
 journal.setup.recovery.credentials.update = อัปเดตข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บ
@@ -5034,3 +5034,43 @@ journal.window.body.metric.menstrual.cycle.summary = สรุปรอบเด
 journal.window.body.metric.menstrual.cycle.day = วันของรอบเดือน
 
 journal.window.body.metric.nutrition = โภชนาการ
+
+journal.setup.welcome.speech.waits = การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ไฟล์ที่บันทึกไว้ทั้งหมดของคุณจึงรออยู่ที่นั่น และจะถอดเสียงโดยอัตโนมัติเมื่อพร้อมสำหรับ journal ของคุณ
+
+journal.window.body.hide.copy.check = ตรวจสอบ
+
+journal.window.body.hide.copy.no.answer.hide.day = ข้อมูลร่างกายของวันที่ { $day } อาจซ่อนอยู่แล้ว
+
+journal.window.body.hide.copy.no.answer.unhide.day = ข้อมูลร่างกายของวันที่ { $day } อาจเลิกซ่อนแล้ว
+
+journal.window.body.hide.data.not.hidden = ข้อมูลร่างกายของวันที่ { $day } ไม่ได้ซ่อนอยู่
+
+journal.window.health.speech.packs.explanation.not.offered.yet = journal จะเก็บไฟล์ที่บันทึกไว้ให้รออยู่ และจะถอดเสียงโดยอัตโนมัติเมื่อการถอดเสียงภาษา{ $language }พร้อมสำหรับ journal ของคุณ
+
+journal.window.home.languages.waits.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้รองรับอย่างเต็มที่ ปุ่มและเมนูที่นี่ไม่ได้เปลี่ยนตามการตั้งค่าภาษาของ journal แต่จะเป็นไปตามภาษาของคอมพิวเตอร์เมื่อคุณเปิดหน้านี้จากแอป journal หรือบน linux ด้วยการรันคำสั่ง "solstone journal open" การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ไฟล์ที่บันทึกใหม่จึงรออยู่ใน journal ของคุณ และจะถอดเสียงโดยอัตโนมัติเมื่อพร้อมสำหรับ journal ของคุณ
+
+journal.window.home.originals.row.preview = ดูช่วงเวลานี้
+
+journal.window.more.dock.pins = แถบด้านล่างแสดง 2 หน้าที่ปักหมุดไว้ก่อน
+
+journal.window.more.unfinished.heading = ทำต่อจากที่ค้างไว้
+
+journal.window.more.unfinished.position = { $at } จาก { $of }
+
+journal.window.shared.change.page.over = ส่งไม่สำเร็จ และหน้านี้บันทึกไม่ได้อีกแล้ว คัดลอกสิ่งที่ต้องการเก็บไว้ แล้วเปิดหน้านี้อีกครั้ง
+
+journal.window.shared.leave.action = ออก
+
+journal.window.shared.leave.page.question = การเปิดหน้านี้จะโหลดหน้าใหม่ และสิ่งที่คุณยังทำไม่เสร็จจะหายไป ต้องการเปิดเลยไหม?
+
+journal.window.shared.leave.question = หากออกตอนนี้ สิ่งที่คุณยังทำไม่เสร็จจะหายไป ต้องการออกเลยไหม?
+
+journal.window.shared.look.person.empty = journal ของคุณไม่มีรายละเอียดเกี่ยวกับ { $person_name } หรือชื่อนั้นอาจรวมเข้ากับชื่ออื่นหรือลบไปแล้ว
+
+journal.window.shared.return.label = กลับไปยัง { $view }
+
+journal.window.shared.return.position = { $position } จาก { $total }
+
+journal.window.shared.typed.discard = ละทิ้งข้อความที่พิมพ์
+
+journal.window.shared.typed.unsaved = ข้อความที่คุณพิมพ์ที่นี่และยังไม่ได้บันทึก: { $text }

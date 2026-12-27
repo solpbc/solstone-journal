@@ -3445,13 +3445,13 @@ journal.window.notifications.loading = memuat notifikasi...
 journal.window.notifications.locked = jurnal ini terkunci
 
 journal.window.notifications.mark.all = { $count ->
-   *[other] tandai semua yang belum dibaca sebagai dibaca ({ $count })
+   *[other] tandai semua sebagai dibaca ({ $count })
 }
 
 journal.window.notifications.mark.read = tandai dibaca
 
 journal.window.notifications.mark.shown = { $count ->
-   *[other] tandai notifikasi belum dibaca di sini sebagai dibaca ({ $count })
+   *[other] tandai yang ditampilkan di sini sebagai dibaca ({ $count })
 }
 
 journal.window.notifications.mark.unread = tandai belum dibaca
@@ -3480,7 +3480,7 @@ journal.window.notifications.open.storage = buka pengaturan penyimpanan
 
 journal.window.notifications.open.thinking = buka pemikiran
 
-journal.window.notifications.page.lede = disimpan di jurnal Anda. membaca salah satunya di sini menutup peringatannya di browser tempat Anda mengaktifkan peringatan.
+journal.window.notifications.page.lede = disimpan di jurnal Anda. membaca salah satunya di sini menutup peringatannya di browser Anda.
 
 journal.window.notifications.page.title = notifikasi
 
@@ -3631,3 +3631,11 @@ journal.window.security.notice.device.unnamed.title = pembaruan keamanan tersedi
 journal.window.security.notice.journal.title = pembaruan keamanan tersedia untuk jurnal Anda
 
 journal.window.security.notice.restart.title = mulai ulang untuk menyelesaikan pembaruan keamanan
+
+journal.window.body.hide.copy.check = periksa
+
+journal.window.body.hide.copy.no.answer.hide.day = data tubuh dari { $day } mungkin sudah disembunyikan.
+
+journal.window.body.hide.copy.no.answer.unhide.day = data tubuh dari { $day } mungkin sudah ditampilkan lagi.
+
+journal.window.body.hide.data.not.hidden = data tubuh dari { $day } tidak disembunyikan.

@@ -158,7 +158,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = သိုလ�
 
 journal.window.backup.copy.destination.edit.saved.credentials = သိမ်းပြီး။ အထောက်အထားအသစ်ဖြင့် အရန်မိတ္တူ ဖွင့်နိုင်သည်။
 
-journal.window.backup.copy.destination.edit.saved.existing = သိမ်းပြီး။ ဂျာနယ်က ထိုနေရာရှိ ဖွင့်နိုင်သည့် အရန်မိတ္တူကို ဆက်သုံးမည်။
+journal.window.backup.copy.destination.edit.saved.existing = သိမ်းပြီး။ ထိုနေရာတွင် ရှိပြီးသား အရန်သိမ်း သိုလှောင်ရာကို သင့်ဂျာနယ်က ဖွင့်နိုင်သဖြင့် ယင်းကို ဆက်သုံးမည်။ သိမ်းခြင်းသည် မိတ္တူအပြည့် ပါမပါ မစစ်ဆေးသဖြင့် အခြားမိတ္တူများကိုလည်း သိမ်းထားပါ။
 
 journal.window.backup.copy.destination.edit.saved.new = သိမ်းပြီး။ ထိုနေရာတွင် အရန်မိတ္တူ မရှိသေး၍ ဂျာနယ်က အသစ်တစ်ခု ဖန်တီးခဲ့သည်။
 
@@ -822,7 +822,7 @@ journal.window.backup.response.tool.package.mismatch = တပ်ဆင်ထာ�
 
 journal.window.backup.response.tool.restart.update = အပ်ဒိတ် အပြီးသတ်ရန် ဂျာနယ်ကို ပြန်စပါ။
 
-journal.window.backup.response.tool.screen.ocr.unavailable = ဤစက်အမျိုးအစားတွင် မျက်နှာပြင် OCR သုံးမရပါ။
+journal.window.backup.response.tool.screen.ocr.unavailable = ဤကွန်ပျူတာတွင် မျက်နှာပြင်စာသား ဖတ်ခြင်းကို မရနိုင်ပါ။
 
 journal.window.backup.response.tool.unsafe.path = တပ်ဆင်ထားသည့် ဂျာနယ်၏ အစိတ်အပိုင်းတစ်ခု ပုံစံမမှန်ပါ။ ဂျာနယ်ကို ပြန်တပ်ဆင်ပါ။
 
@@ -1083,7 +1083,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = အရန်သိမ်းကိရိယာ ရပ်သွားသည်။ အကြောင်းရင်း မဖော်ပြပါ။
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = အမှားတစ်ခုကြောင့် ရပ်သွားသည်။
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = အရန်သိမ်း ကိရိယာသည် အမှားတစ်ခုကြောင့် ရပ်သွားသည်။
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = မှတ်တမ်းရှိ နောက်ဆုံး နမူနာရွေးစစ်မှု မအောင်မြင်ပါ။
 
@@ -1139,7 +1139,7 @@ journal.window.export.breakdown.counting = ရေတွက်နေသည်…
 
 journal.window.export.breakdown.external.note = မူရင်းများ မသိမ်းရန် ရွေးထားသည့် ရင်းမြစ်များတွင် ဂျာနယ်က ထုတ်ယူထားသည့် အချက်အလက်နှင့် ကိုးကားချက်များ ပါသည်။
 
-journal.window.export.breakdown.intro = ဤစာရင်းတွင် မီဒီယာ ရွှေ့သိမ်းမှုနှင့် တူညီသည့် စစ်ဆေးချက်များကို သုံးသည်။ စီမံနေဆဲ၊ မအောင်မြင်ခဲ့သည့် သို့မဟုတ် စီမံရလဒ် အတည်မပြုရသေးသည့် ဖိုင်များကို မချန်ပါ။ ရလဒ်မှာ အသံမှ ကူးထားသည့်စာ၊ ဖော်ပြချက် သို့မဟုတ် အလွတ်ဖြစ်ကြောင်း အတည်ပြုထားသည့် အသံသွင်းမှု ဖြစ်နိုင်သည်။
+journal.window.export.breakdown.intro = အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုကို သင့်ဂျာနယ်တွင် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် ဖော်ပြချက် ရှိပြီးမှ၊ သို့မဟုတ် ဗလာဖြစ်ကြောင်း အတည်ပြုပြီးမှသာ ချန်ထားနိုင်သည်။
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1147,13 +1147,13 @@ journal.window.export.breakdown.offloaded.note = ဤဂျာနယ်တွင�
 
 journal.window.export.breakdown.offloaded.title = အရန်မိတ္တူတွင်သာ ရှိပြီးသား
 
-journal.window.export.breakdown.processed.note = { $files } · အသံမှ ကူးထားသည့်စာနှင့် ဖော်ပြချက်များ အမြဲ ပါသည်
+journal.window.export.breakdown.processed.note = { $files }၊ ထည့်သွင်းထားသည့် အသံအပါအဝင် · အသံမှ ကူးထားသည့်စာနှင့် ဖော်ပြချက်များ ဆက်ပါရှိသည်
 
-journal.window.export.breakdown.processed.title = စီမံလုပ်ဆောင်ပြီးသည့် အသံနှင့် ဗီဒီယို (ထည့်သွင်းထားသည့် အသံအပါအဝင်)
+journal.window.export.breakdown.processed.title = စီမံလုပ်ဆောင်ပြီးသည့် အသံနှင့် ဗီဒီယို
 
-journal.window.export.breakdown.rest.note = { $files } · လုံးဝ မချန်ပါ
+journal.window.export.breakdown.rest.note = { $files } · အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များ၊ ဓာတ်ပုံများ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်းများ၊ ဆက်တင်များနှင့် အထောက်အထားများ
 
-journal.window.export.breakdown.rest.title = အခြားအရာအားလုံး — အသံမှ ကူးထားသည့်စာများ၊ အနှစ်ချုပ်များ၊ ဓာတ်ပုံများ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်းများ၊ ဆက်တင်များနှင့် အထောက်အထားများ
+journal.window.export.breakdown.rest.title = အခြားအရာအားလုံး
 
 journal.window.export.breakdown.status.backup = အရန်မိတ္တူတွင်သာ ရှိသည်
 
@@ -1169,9 +1169,9 @@ journal.window.export.breakdown.summary = ပါဝင်သည့်အရာ�
 
 journal.window.export.breakdown.unknown = မသိရသေးပါ
 
-journal.window.export.breakdown.unprocessed.note = { $files } · စီမံနေဆဲ၊ မအောင်မြင်ခဲ့ သို့မဟုတ် ဂျာနယ်၏ စစ်ဆေးချက်များအရ သိမ်းထားသည်
+journal.window.export.breakdown.unprocessed.note = { $files } · မစီမံရသေး၊ မအောင်မြင်ခဲ့ သို့မဟုတ် ဂျာနယ်၏ စစ်ဆေးချက်များအရ သိမ်းထားသည်
 
-journal.window.export.breakdown.unprocessed.title = မစီမံရသေးသည့်၊ မအောင်မြင်သည့် သို့မဟုတ် ဆိုင်းထားသည့် မီဒီယာ
+journal.window.export.breakdown.unprocessed.title = အခြား အသံနှင့် ဗီဒီယို
 
 journal.window.export.browser.hint = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် { $size } ခန့် လွတ်ရန် လိုသည်။
 
@@ -1283,9 +1283,9 @@ journal.window.export.mode.group.label = မိတ္တူ အမျိုး�
 
 journal.window.export.mode.light.label = စီမံပြီး မီဒီယာ မပါ
 
-journal.window.export.mode.light.restore = ချန်ထားသည့် အသံနှင့် ဗီဒီယိုများကို အရန်မိတ္တူတွင်ပါ သိမ်းထားမှ ဖွင့်နိုင်မည် သို့မဟုတ် ပြန်စီမံလုပ်ဆောင်နိုင်မည်။
+journal.window.export.mode.light.restore = ချန်ထားသည်များကို အရန်မိတ္တူတွင်ပါ သိမ်းထားမှသာ ဖွင့်နိုင် သို့မဟုတ် ပြန်စီမံလုပ်ဆောင်နိုင်မည်။
 
-journal.window.export.mode.light.summary = အသံမှ ကူးထားသည့်စာ၊ အနှစ်ချုပ်၊ မှတ်သားထားသည့် အရာ၊ ကဏ္ဍ၊ ဓာတ်ပုံ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်း၊ မီဒီယာမဟုတ်သည့် ထည့်သွင်းမှု၊ မစီမံရသေးသည့် သို့မဟုတ် မအောင်မြင်သည့် အသံဖိုင်၊ ဆက်တင်နှင့် အထောက်အထား အားလုံး ပါသည်။
+journal.window.export.mode.light.summary = ဂျာနယ်က စီမံလုပ်ဆောင်ပြီးသည့် အသံနှင့် ဗီဒီယိုများကို ချန်ထားသည်။ ဆက်တင်များနှင့် အထောက်အထားများ အပါအဝင် အခြားအရာအားလုံး ဆက်ပါရှိသည်။
 
 journal.window.export.mode.needs.space = နေရာ ပိုလိုသည်
 
@@ -4906,3 +4906,5 @@ journal.window.import.import.delete.copy.originals.stay.one = ၎င်း၏ �
 
 journal.window.import.import.delete.copy.shared.note =
     { $day }၊ { $time } ထည့်သွင်းချက်၏ သိမ်းထားသည့် အချက်အလက် ပျက်စီးနေသဖြင့် ဤအရာ ဆက်ရှိနေသည်။ အခြားထည့်သွင်းမှုနှင့် မျှသုံးထားသည့် ထိုထည့်သွင်းချက်သည် ကျန်ရှိသည့် တစ်ခုတည်းသော မိတ္တူ ဖြစ်နိုင်သည်။ အမှတ်တရများ မြင်ကွင်းတွင် ထိုထည့်သွင်းချက်ကို ဖျက်ပြီးမှ ထပ်စမ်းပါ။
+
+journal.window.import.leave.file.question = ရွေးထားသည့် ဖိုင်ကို မထည့်သွင်းရသေးပါ။ ယခု ထွက်သွားပါက ထပ်ရွေးရန် လိုအပ်မည်။ ထွက်မည်လား။

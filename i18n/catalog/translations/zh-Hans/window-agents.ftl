@@ -1995,7 +1995,7 @@ journal.window.network.success.verify.note.this.computer = 如果 solstone 应�
 
 journal.window.network.text.loading.network = 正在加载网络…
 
-journal.window.network.this.computer.app.finds = 如果这台电脑上的 solstone 应用还没配对，它可以自己找到你的 journal：打开它并选择“连接到你的 journal”。如果改用链接：
+journal.window.network.this.computer.app.finds = 如果这台电脑上的 solstone 应用还没配对，打开它；如果看到“我已经有 journal 了”或“连接”，就选择其中一项。如果它在这台电脑上找到了你的 journal，选择“连接到你的 journal”。如果改用链接：
 
 journal.window.network.this.computer.step.one = 复制下面的配对链接，并在这台电脑的浏览器里打开它
 
@@ -2459,7 +2459,7 @@ journal.window.stats.totals.days = 总天数
 
 journal.window.stats.totals.days.unit = 天
 
-journal.window.stats.totals.disk = 磁盘用量
+journal.window.stats.totals.disk = 各天数据大小
 
 journal.window.stats.totals.disk.unit = 磁盘上
 
@@ -4501,7 +4501,7 @@ journal.window.agents.activity.technical.note = 你的 journal 保存的请求�
 
 journal.window.agents.permission.changes.apply = 更改会从它的下一次请求起生效。
 
-journal.window.network.free.relay.sees = { $company } 会看到发生过连接。
+journal.window.network.free.relay.sees = { $company } 会看到发生过加密连接。
 
 journal.window.network.mode.byo.summary = 默认：通过你自己的无线局域网或 VPN 连接，从不经过 { $company }。
 
@@ -4640,3 +4640,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 journal.window.thinking.lane.switch.local.from.endpoint = 处理将直接在你的 journal 所在电脑上运行。你的端点会保留，随时可以切回。
 
 journal.window.thinking.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 ChatGPT 登录。重新加载此页面重试。如果问题仍在，检查你的 journal 所在电脑上的密钥存储（例如 linux 上的密钥环）是否正在运行且已解锁。
+
+journal.window.agents.activity.filters.waiting = 这些选择尚未应用。
+
+journal.window.agents.agent.gone = 该智能体已不再连接。
+
+journal.window.backup.offload.counting.again = 统计于 { $counted_at }。正在重新统计。
+
+journal.window.backup.status.last.attempt.completed.running = 上次备份完成于 { $completed_at }。当前有一项备份正在运行。
+
+journal.window.backup.status.link.failing.guide = 备份无法正常工作时
+
+journal.window.backup.status.schedule.running = 当前有一项备份正在运行。
+
+journal.window.items.show.newer = 显示更新的内容（还剩 { $remaining }）

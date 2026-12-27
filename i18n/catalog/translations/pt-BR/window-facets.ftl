@@ -18,7 +18,7 @@ journal.setup.cleanup.retired.support = falha ao limpar o estado do portal de su
 
 journal.setup.recovery.check = verificar estado da restauração
 
-journal.setup.recovery.checking = verificando o estado da restauração...
+journal.setup.recovery.checking = verificando o estado da restauração…
 
 journal.setup.recovery.continue = continuar restauração
 
@@ -2366,7 +2366,7 @@ journal.window.facets.experiences.shared.state.ok = em dia
 
 journal.window.facets.experiences.shared.state.review = aguardando sua revisão
 
-journal.window.facets.experiences.shared.state.review.body = seu diário adicionou { $parts } a esta vivência. nada disso vai para { $name } até você revisar.
+journal.window.facets.experiences.shared.state.review.body = parte desta vivência está aguardando: { $parts }. nada dessa parte vai para { $name } até você revisar.
 
 journal.window.facets.experiences.shared.state.signin = entrar novamente
 
@@ -2458,9 +2458,9 @@ journal.window.facets.experiences.sheet.preview.none = o que a pessoa vai ver
 
 journal.window.facets.experiences.sheet.preview.record = ver o próprio item
 
-journal.window.facets.experiences.sheet.review.heading = novidades desde o compartilhamento
+journal.window.facets.experiences.sheet.review.heading = aguardando sua revisão
 
-journal.window.facets.experiences.sheet.review.help = seu diário adicionou isto. marque o que deve ir para { $name }. o que você deixar sem marcar fica de fora.
+journal.window.facets.experiences.sheet.review.help = marque o que deve ir para { $name }. o que você deixar sem marcar fica de fora.
 
 journal.window.facets.experiences.sheet.scope = vai para { $name }: o título, o resumo e quando aconteceu, além de { $parts }.
 
@@ -3722,9 +3722,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] { $count } títulos de atividade
     }
 
-journal.window.facets.experiences.review.summary = um novo resumo
+journal.window.facets.experiences.review.summary = o resumo
 
-journal.window.facets.experiences.review.title = um novo título
+journal.window.facets.experiences.review.title = o título
 
 journal.window.facets.experiences.shared.state.review.sent = uma versão anterior do seu diário talvez já tenha enviado parte disto para { $name }.
 
@@ -3801,3 +3801,61 @@ journal.window.activity.type.sleep = sono
 journal.window.activity.type.mindfulness = atenção plena
 
 journal.window.activity.type.nap = cochilo
+
+journal.window.facets.activities.journal.now = o diário agora diz: { $text }
+
+journal.window.facets.activities.left.words = o que você digitou
+
+journal.window.facets.activities.linked.day = ver o dia
+
+journal.window.facets.activities.linked.missing = não foi possível encontrar esta atividade neste dia. ela pode ter mudado.
+
+journal.window.facets.activities.linked.reason.facet = ela está em { $facet }, não na faceta que você está vendo
+
+journal.window.facets.activities.linked.reason.muted = ela está em { $facet }, uma faceta que você pausou
+
+journal.window.facets.activities.look.empty = nada mais foi escrito sobre esta atividade.
+
+journal.window.facets.curation.gone = isto já foi respondido ou não é mais sugerido.
+
+journal.window.facets.curation.gone.typed = o que você tinha digitado aqui: { $text }
+
+journal.window.facets.curation.look.person = sobre { $person_name }
+
+journal.window.facets.experiences.error.share.changed.review = este compartilhamento mudou. abra o menu de compartilhamento de novo para revisá-lo.
+
+journal.window.facets.experiences.error.share.updated.page = seu diário foi atualizado. recarregue a página e confira o que você quer compartilhar.
+
+journal.window.facets.experiences.shared.state.review.body.more = parte desta vivência está aguardando: { $parts }. nada mais desta parte vai para { $name } até você revisar.
+
+journal.window.facets.experiences.shared.state.review.deleted = parte desta vivência pode ter vindo de algo que foi excluído: { $parts }. agora seu diário deixa isso de fora do que { $name } recebe, até reescrever a vivência sem o que foi excluído ou até você revisar isto.
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = parte desta vivência pode ter vindo de algo que foi excluído: { $parts }. a cópia que { $name } tem ainda pode incluir isso, até que seu diário possa enviar de novo.
+
+journal.window.facets.experiences.sheet.changed.meanwhile = esta vivência mudou enquanto você associava alguém. tudo o que for novo ou reescrito começa desmarcado. o título e o resumo sempre vão, então leia-os de novo.
+
+journal.window.facets.experiences.sheet.deleted.heading = pode ter vindo do que foi excluído
+
+journal.window.facets.experiences.sheet.deleted.title = o título sempre vai para { $name } quando você salva. para não enviar este, edite o título da vivência primeiro ou feche sem salvar.
+
+journal.window.facets.experiences.sheet.deleted.why = algo que deu origem a esta vivência foi excluído.
+
+journal.window.facets.experiences.sheet.scope.deleted = o título pode ter vindo de algo que foi excluído.
+
+journal.window.shared.change.page.over = isso não foi enviado e esta página não pode mais salvar. copie tudo o que você quer manter e abra a página de novo.
+
+journal.window.shared.leave.action = sair
+
+journal.window.shared.leave.page.question = abrir isto recarrega a página, e o que você não terminou se perde. abrir mesmo assim?
+
+journal.window.shared.leave.question = se você sair agora, o que você não terminou se perde. sair mesmo assim?
+
+journal.window.shared.look.person.empty = seu diário não tem detalhes sobre { $person_name }, ou esse nome foi mesclado ou excluído.
+
+journal.window.shared.return.label = voltar para { $view }
+
+journal.window.shared.return.position = { $position } de { $total }
+
+journal.window.shared.typed.discard = descartar o que você digitou
+
+journal.window.shared.typed.unsaved = você digitou isto aqui, e não foi salvo: { $text }

@@ -1877,11 +1877,11 @@ journal.cli.setup.clean.config.not.string = ค่า journal ในการต
 
 journal.cli.setup.clean.confirm.keep.header = รายการที่จะเก็บไว้:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- ไดเรกทอรี journal: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- journal ของคุณ: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- สิทธิ์ใช้ไมโครโฟนหรือบันทึกหน้าจอบน macOS
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- สิทธิ์ใช้ไมโครโฟนหรือบันทึกหน้าจอบน macos
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
@@ -2530,9 +2530,9 @@ journal.cli.think.plan.step.sense = { $presence ->
 }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (มีอยู่แล้ว) — เมื่อมีเวกเตอร์ฝังตัวของเสียง
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (ใหม่) — เมื่อมีเวกเตอร์ฝังตัวของเสียง
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — เมื่อมีเวกเตอร์ฝังตัวของเสียง
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (มีอยู่แล้ว) เมื่อมีเวกเตอร์ฝังตัวของเสียง
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (ใหม่) เมื่อมีเวกเตอร์ฝังตัวของเสียง
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }) เมื่อมีเวกเตอร์ฝังตัวของเสียง
 }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -3791,24 +3791,24 @@ journal.cli.importer.telegram.reach = นำเข้าแชต Telegram ย�
 journal.cli.importer.telegram.reactions = ข้อความที่การแสดงความรู้สึกจะไม่ปรากฏในเนื้อหา: { $value }
 journal.cli.importer.telegram.unread = แชตหรือข้อความที่ journal ของคุณอ่านไม่ได้: { $value }
 journal.cli.importer.telegram.unwritten = แชตที่เว้นไว้เพราะไม่มีข้อความจากคุณในไฟล์นี้หรือจากการนำเข้าก่อนหน้า: { $value }
-journal.cli.importer.tiktok.activity = ความคิดเห็นและลิงก์ที่จะเพิ่ม ({ $value })
-journal.cli.importer.tiktok.chats = แชต TikTok ที่เว้นไว้ ({ $value })
+journal.cli.importer.tiktok.activity = ความคิดเห็นและลิงก์ที่จะเพิ่ม: { $value }
+journal.cli.importer.tiktok.chats = แชต TikTok ที่เว้นไว้: { $value }
 journal.cli.importer.tiktok.comment = ความคิดเห็นของคุณ
-journal.cli.importer.tiktok.favorites = นำเข้าลิงก์ไปยังรายการโปรดของคุณ ({ $value })
-journal.cli.importer.tiktok.fields = ฟิลด์ที่ journal ของคุณเว้นไว้ ({ $value })
-journal.cli.importer.tiktok.files = ไฟล์อื่นที่เว้นไว้ รวมถึงรูปภาพและวิดีโอ ({ $value })
+journal.cli.importer.tiktok.favorites = นำเข้าลิงก์ไปยังรายการโปรดของคุณ: { $value }
+journal.cli.importer.tiktok.fields = ฟิลด์ที่ journal ของคุณเว้นไว้: { $value }
+journal.cli.importer.tiktok.files = ไฟล์อื่นที่เว้นไว้ รวมถึงรูปภาพและวิดีโอ: { $value }
 journal.cli.importer.tiktok.json = เลือกไฟล์ JSON จาก TikTok หรือ ZIP ที่มีไฟล์นั้น หากคุณมีไฟล์ข้อความ ให้ขอข้อมูลจาก TikTok อีกครั้งแล้วเลือก JSON
 journal.cli.importer.tiktok.liked = วิดีโอที่คุณถูกใจ
-journal.cli.importer.tiktok.likes = นำเข้าลิงก์ไปยังวิดีโอที่คุณถูกใจ ({ $value })
-journal.cli.importer.tiktok.newchats = แชต TikTok ที่มีข้อความให้เพิ่ม ({ $value })
-journal.cli.importer.tiktok.outside = รายการหลังวันนี้ที่เว้นไว้ ({ $value })
+journal.cli.importer.tiktok.likes = นำเข้าลิงก์ไปยังวิดีโอที่คุณถูกใจ: { $value }
+journal.cli.importer.tiktok.newchats = แชต TikTok ที่มีข้อความให้เพิ่ม: { $value }
+journal.cli.importer.tiktok.outside = รายการหลังวันนี้ที่เว้นไว้: { $value }
 journal.cli.importer.tiktok.post = วิดีโอที่คุณโพสต์
 journal.cli.importer.tiktok.reach = นำเข้าแชต TikTok ย้อนหลังไปถึงเมื่อใด
 journal.cli.importer.tiktok.saved = รายการโปรด
-journal.cli.importer.tiktok.sections = ส่วนที่ journal ของคุณเว้นไว้ ({ $value })
+journal.cli.importer.tiktok.sections = ส่วนที่ journal ของคุณเว้นไว้: { $value }
 journal.cli.importer.tiktok.several = ZIP นี้มีไฟล์ส่งออกของ TikTok มากกว่าหนึ่งชุด เลือกไฟล์ JSON ทีละไฟล์
-journal.cli.importer.tiktok.unreadable = รายการที่ journal ของคุณอ่านไม่ได้ ({ $value })
-journal.cli.importer.tiktok.watch = นำเข้าประวัติการดูของคุณ ({ $value })
+journal.cli.importer.tiktok.unreadable = รายการที่ journal ของคุณอ่านไม่ได้: { $value }
+journal.cli.importer.tiktok.watch = นำเข้าประวัติการดูของคุณ: { $value }
 journal.cli.importer.tiktok.watched = วิดีโอที่คุณดู
 journal.cli.importer.tiktok.zone = เวลาบางรายการไม่มีเขตเวลา journal จะถือว่าเวลาเหล่านั้นเป็น UTC จึงอาจทำให้บางรายการตกไปอยู่อีกวันหนึ่ง
 journal.cli.importer.whatsapp.dates = แชตนี้เขียนวันที่แบบใด
@@ -3832,3 +3832,105 @@ journal.cli.setup.after.logout.stops = journal ของคุณจะหยุ
 journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         *[other] เก็บไฟล์ผลลัพธ์ { $count } ไฟล์ที่การรันนี้จะไม่สร้างขึ้นใหม่ไว้
     }
+
+journal.cli.backup.step.guide = เมื่อสำรองข้อมูลไม่ได้ผล: { $guide_link }
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = ล้างหากมีอยู่
+
+journal.cli.setup.clean.confirm.detail.service.check = ตรวจสอบและหยุดบริการที่กำลังทำงาน
+
+journal.cli.setup.clean.confirm.detail.service.linux = หยุดและปิดใช้งานบริการ
+
+journal.cli.setup.clean.confirm.detail.service.macos = ยกเลิกการโหลดบริการ
+
+journal.cli.setup.clean.confirm.detail.updates.off = ปิดการอัปเดตอัตโนมัติ
+
+journal.cli.setup.clean.confirm.detail.windows.task = หยุดและลบงานที่กำหนดเวลา
+
+journal.cli.setup.clean.confirm.header.none = { $command } ไม่พบรายการที่ต้องนำออกสำหรับการติดตั้งนี้ ทุกอย่างด้านล่างไม่มีอยู่แล้วหรือมีเครื่องหมาย [{ $keep_marker }]
+
+journal.cli.setup.clean.confirm.header.remove = { $command } จะนำรายการที่มีเครื่องหมาย [{ $remove_marker }] ด้านล่างออก และเก็บรายการที่มีเครื่องหมาย [{ $keep_marker }] ไว้
+
+journal.cli.setup.clean.confirm.label.agent.skill = skill ของเอเจนต์
+
+journal.cli.setup.clean.confirm.label.config = ไฟล์กำหนดค่า
+
+journal.cli.setup.clean.confirm.label.launcher = ตัวเปิดคำสั่ง
+
+journal.cli.setup.clean.confirm.label.launcher.older = ตัวเปิดคำสั่งรุ่นเก่า
+
+journal.cli.setup.clean.confirm.label.package.receipt = หลักฐานการติดตั้งแพ็กเกจ
+
+journal.cli.setup.clean.confirm.label.rclone.cache = แคช { $tool }
+
+journal.cli.setup.clean.confirm.label.service = บริการเบื้องหลัง
+
+journal.cli.setup.clean.confirm.label.setup.backups = ไฟล์สำรองตัวเปิดคำสั่งจากการตั้งค่า
+
+journal.cli.setup.clean.confirm.label.setup.state = สถานะการตั้งค่า journal
+
+journal.cli.setup.clean.confirm.label.skills.lock = ไฟล์ล็อก skill
+
+journal.cli.setup.clean.confirm.label.skills.state = ไฟล์สถานะ skill
+
+journal.cli.setup.clean.confirm.label.update.service = บริการอัปเดตอัตโนมัติ
+
+journal.cli.setup.clean.confirm.label.update.timer = ตัวตั้งเวลาอัปเดตอัตโนมัติ
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = ไอคอนแอป journal
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = การตั้งค่าแอป journal
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = การตั้งค่าชั่วคราวของแอป journal
+
+journal.cli.setup.clean.confirm.label.windows.app.window = ข้อมูลหน้าต่างแอป journal
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = รายการทำต่อเมื่อลงชื่อเข้าใช้
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = สคริปต์ทำต่อเมื่อลงชื่อเข้าใช้
+
+journal.cli.setup.clean.confirm.label.windows.task = งานที่กำหนดเวลา
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = ไฟล์กำหนดงานเบื้องหลัง
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = หลักฐานหลังการอัปเดต
+
+journal.cli.setup.clean.confirm.marker.keep = เก็บไว้
+
+journal.cli.setup.clean.confirm.marker.remove = นำออก
+
+journal.cli.setup.clean.confirm.note.none = journal ของคุณเองไม่เปลี่ยนแปลง หากมีขั้นตอนใดไม่สำเร็จ การล้างจะหยุดและข้ามขั้นตอนถัดไป หากทุกขั้นตอนสำเร็จ จะทำเครื่องหมายการติดตั้งนี้ว่าถอนการติดตั้งแล้ว
+
+journal.cli.setup.clean.confirm.note.remove = journal ของคุณเองไม่เปลี่ยนแปลง หากมีขั้นตอนใดไม่สำเร็จ การล้างจะหยุดและข้ามขั้นตอนถัดไป
+
+journal.cli.setup.clean.confirm.reason.journal = เป็นส่วนหนึ่งของ journal ของคุณ
+
+journal.cli.setup.clean.confirm.reason.launcher.other = ไม่ใช่ตัวเปิดคำสั่งของการติดตั้งนี้
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = ข้ามพร้อมกับตัวเปิดคำสั่ง
+
+journal.cli.setup.clean.confirm.reason.mismatch = การตรวจสอบการติดตั้งไม่ตรงกัน
+
+journal.cli.setup.clean.confirm.reason.not.file = ต้องเป็นไฟล์ที่นี่
+
+journal.cli.setup.clean.confirm.reason.not.folder = ไม่ใช่โฟลเดอร์ปกติ
+
+journal.cli.setup.clean.confirm.reason.other.install = การติดตั้งอื่นยังใช้งานอยู่
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = ตรวจสอบการติดตั้งอื่นไม่ได้
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = ข้ามพร้อมกับบริการเบื้องหลัง
+
+journal.cli.setup.clean.confirm.reason.skill.modified = ต่างจาก skill ของการติดตั้งนี้
+
+journal.cli.setup.clean.confirm.reason.skill.other = ไม่ใช่ skill ของการติดตั้งนี้
+
+journal.cli.setup.clean.confirm.reason.unverified = ตรวจสอบรายการนี้ไม่ได้ ขั้นตอนนี้อาจไม่สำเร็จ
+
+journal.cli.setup.clean.confirm.reason.worktree = ข้ามใน git worktree
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.target.windows.task = งานเบื้องหลังของ Windows

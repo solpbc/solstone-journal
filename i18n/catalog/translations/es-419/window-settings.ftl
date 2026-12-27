@@ -289,10 +289,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [settings-erasing] se quitó de tus copias de seguridad en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó de tus copias de seguridad en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó de tus copias de seguridad en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó de tus copias de seguridad en la página de hoy
-     [home-erasing] se quitó de tus copias de seguridad en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se quitó de tus copias de seguridad en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó de tus copias de seguridad en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó de tus copias de seguridad en la vista de hoy
+     [home-erasing] se quitó de tus copias de seguridad en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se quitó de tus copias de seguridad en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó de tus copias de seguridad en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó de tus copias de seguridad
      [backup-erasing] se quitó de tus copias de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó de tus copias de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -340,10 +340,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-both] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-plain] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan
-     [home-erasing] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [home-except] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-both] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-plain] se quitó de tus copias de seguridad en la vista de hoy, excepto de algunas copias más antiguas que todavía lo conservan
+     [home-erasing] se quitó de tus copias de seguridad en la vista de hoy, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [home-except] se quitó de tus copias de seguridad en la vista de hoy, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-both] se quitó de tus copias de seguridad en la vista de hoy, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-plain] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
      [backup-erasing] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [backup-except] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -391,10 +391,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [settings-except] desde "configuración" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [settings-both] desde "configuración" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [home-plain] se quitó de tus copias de seguridad en la página de hoy · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [home-erasing] se quitó de tus copias de seguridad en la página de hoy. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [home-except] se quitó de tus copias de seguridad en la página de hoy. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
-     [home-both] se quitó de tus copias de seguridad en la página de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [home-plain] se quitó de tus copias de seguridad en la vista de hoy · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [home-erasing] se quitó de tus copias de seguridad en la vista de hoy. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [home-except] se quitó de tus copias de seguridad en la vista de hoy. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
+     [home-both] se quitó de tus copias de seguridad en la vista de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [backup-plain] se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [backup-erasing] se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido
      [backup-except] se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido
@@ -442,10 +442,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-both] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-plain] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento
-     [home-erasing] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [home-except] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-both] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-plain] se quitó de tus copias de seguridad en la vista de hoy, pero puede que queden copias en el almacenamiento
+     [home-erasing] se quitó de tus copias de seguridad en la vista de hoy, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [home-except] se quitó de tus copias de seguridad en la vista de hoy, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-both] se quitó de tus copias de seguridad en la vista de hoy, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-plain] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
      [backup-erasing] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [backup-except] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -493,10 +493,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [settings-erasing] se eliminó cuando desactivaste la copia de seguridad en la configuración, borrando lo que estaba en el camino
      [settings-except] se eliminó cuando desactivaste la copia de seguridad en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se eliminó cuando desactivaste la copia de seguridad en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se eliminó cuando desactivaste la copia de seguridad en la página de hoy
-     [home-erasing] se eliminó cuando desactivaste la copia de seguridad en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se eliminó cuando desactivaste la copia de seguridad en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se eliminó cuando desactivaste la copia de seguridad en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se eliminó cuando desactivaste la copia de seguridad en la vista de hoy
+     [home-erasing] se eliminó cuando desactivaste la copia de seguridad en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se eliminó cuando desactivaste la copia de seguridad en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se eliminó cuando desactivaste la copia de seguridad en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se eliminó cuando desactivaste la copia de seguridad
      [backup-erasing] se eliminó cuando desactivaste la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se eliminó cuando desactivaste la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -544,10 +544,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [settings-erasing] se fusionó en otra faceta en la configuración, borrando lo que estaba en el camino
      [settings-except] se fusionó en otra faceta en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se fusionó en otra faceta en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se fusionó en otra faceta en la página de hoy
-     [home-erasing] se fusionó en otra faceta en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se fusionó en otra faceta en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se fusionó en otra faceta en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se fusionó en otra faceta en la vista de hoy
+     [home-erasing] se fusionó en otra faceta en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se fusionó en otra faceta en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se fusionó en otra faceta en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se fusionó en otra faceta en la vista de copia de seguridad
      [backup-erasing] se fusionó en otra faceta en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se fusionó en otra faceta en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -595,10 +595,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [settings-erasing] se terminó de eliminar en la configuración, borrando lo que estaba en el camino
      [settings-except] se terminó de eliminar en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se terminó de eliminar en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se terminó de eliminar en la página de originales
-     [home-erasing] se terminó de eliminar en la página de originales, borrando lo que estaba en el camino
-     [home-except] se terminó de eliminar en la página de originales, excepto notas en facetas que ya no están en tu diario
-     [home-both] se terminó de eliminar en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se terminó de eliminar en la vista de originales
+     [home-erasing] se terminó de eliminar en la vista de originales, borrando lo que estaba en el camino
+     [home-except] se terminó de eliminar en la vista de originales, excepto notas en facetas que ya no están en tu diario
+     [home-both] se terminó de eliminar en la vista de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se terminó de eliminar en la vista de copia de seguridad
      [backup-erasing] se terminó de eliminar en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se terminó de eliminar en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -646,10 +646,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [settings-erasing] se quitó después de que lo aprobaste en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó después de que lo aprobaste en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó después de que lo aprobaste en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó después de que lo aprobaste en la página de originales
-     [home-erasing] se quitó después de que lo aprobaste en la página de originales, borrando lo que estaba en el camino
-     [home-except] se quitó después de que lo aprobaste en la página de originales, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó después de que lo aprobaste en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó después de que lo aprobaste en la vista de originales
+     [home-erasing] se quitó después de que lo aprobaste en la vista de originales, borrando lo que estaba en el camino
+     [home-except] se quitó después de que lo aprobaste en la vista de originales, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó después de que lo aprobaste en la vista de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó después de que lo aprobaste en la vista de copia de seguridad
      [backup-erasing] se quitó después de que lo aprobaste en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó después de que lo aprobaste en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -697,10 +697,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [settings-erasing] se quitó en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó en la página de hoy
-     [home-erasing] se quitó en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se quitó en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó en la vista de hoy
+     [home-erasing] se quitó en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se quitó en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó en la vista de copia de seguridad
      [backup-erasing] se quitó en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -748,10 +748,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [settings-erasing] se eliminó en la configuración, borrando lo que estaba en el camino
      [settings-except] se eliminó en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se eliminó en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se eliminó en la página de hoy
-     [home-erasing] se eliminó en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se eliminó en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se eliminó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se eliminó en la vista de hoy
+     [home-erasing] se eliminó en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se eliminó en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se eliminó en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se eliminó en la vista de copia de seguridad
      [backup-erasing] se eliminó en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se eliminó en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -799,10 +799,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [settings-erasing] se vació en la configuración, borrando lo que estaba en el camino
      [settings-except] se vació en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se vació en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se vació en la página de hoy
-     [home-erasing] se vació en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se vació en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se vació en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se vació en la vista de hoy
+     [home-erasing] se vació en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se vació en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se vació en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se vació en la vista de copia de seguridad
      [backup-erasing] se vació en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se vació en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -850,10 +850,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [settings-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado
-     [home-erasing] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
-     [home-except] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado
+     [home-erasing] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [home-except] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad
      [backup-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -901,10 +901,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [settings-erasing] se borró en la configuración, borrando lo que estaba en el camino
      [settings-except] se borró en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se borró en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se borró en la página de hoy
-     [home-erasing] se borró en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se borró en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se borró en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se borró en la vista de hoy
+     [home-erasing] se borró en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se borró en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se borró en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se borró en la vista de copia de seguridad
      [backup-erasing] se borró en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se borró en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -952,10 +952,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [settings-erasing] desde "configuración" se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-both] desde "configuración" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-plain] se borró en la fecha programada en la página de hoy
-     [home-erasing] se borró en la fecha programada en la página de hoy. se borró el contenido que impedía la recuperación
-     [home-except] se borró en la fecha programada en la página de hoy. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-both] se borró en la fecha programada en la página de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-plain] se borró en la fecha programada en la vista de hoy
+     [home-erasing] se borró en la fecha programada en la vista de hoy. se borró el contenido que impedía la recuperación
+     [home-except] se borró en la fecha programada en la vista de hoy. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-both] se borró en la fecha programada en la vista de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-plain] en la vista de copia de seguridad, se borró en la fecha programada
      [backup-erasing] en la vista de copia de seguridad, se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [backup-except] en la vista de copia de seguridad, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -1003,10 +1003,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [settings-erasing] se recuperó en la configuración, borrando lo que estaba en el camino
      [settings-except] se recuperó en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se recuperó en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se recuperó en la página de hoy
-     [home-erasing] se recuperó en la página de hoy, borrando lo que estaba en el camino
-     [home-except] se recuperó en la página de hoy, excepto notas en facetas que ya no están en tu diario
-     [home-both] se recuperó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se recuperó en la vista de hoy
+     [home-erasing] se recuperó en la vista de hoy, borrando lo que estaba en el camino
+     [home-except] se recuperó en la vista de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se recuperó en la vista de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se recuperó en la vista de copia de seguridad
      [backup-erasing] se recuperó en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se recuperó en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -1054,10 +1054,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [settings-erasing] se movió a la papelera en la configuración, borrando lo que estaba en el camino
      [settings-except] se movió a la papelera en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se movió a la papelera en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se movió a la papelera en la página de originales
-     [home-erasing] se movió a la papelera en la página de originales, borrando lo que estaba en el camino
-     [home-except] se movió a la papelera en la página de originales, excepto notas en facetas que ya no están en tu diario
-     [home-both] se movió a la papelera en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se movió a la papelera en la vista de originales
+     [home-erasing] se movió a la papelera en la vista de originales, borrando lo que estaba en el camino
+     [home-except] se movió a la papelera en la vista de originales, excepto notas en facetas que ya no están en tu diario
+     [home-both] se movió a la papelera en la vista de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se movió a la papelera en la vista de copia de seguridad
      [backup-erasing] se movió a la papelera en la vista de copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se movió a la papelera en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -1294,7 +1294,7 @@ journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.an
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = local en este dispositivo
 
-journal.window.settings.transcribe.languages.body = la transcripción funciona en inglés y otros 24 idiomas europeos. estamos trabajando para dar soporte completo a más idiomas, como chino, hindi, tailandés, telugu y birmano. mientras tanto, las transcripciones del habla en otros idiomas no se van a poder leer.
+journal.window.settings.transcribe.languages.body = la transcripción funciona en inglés y otros 24 idiomas europeos. estamos trabajando para dar soporte completo a más idiomas, como chino, hindi, tailandés, telugu y birmano. mientras tanto, el habla en otros idiomas no tendrá una transcripción legible.
 
 journal.window.settings.transcribe.languages.detail.list = alemán, búlgaro, checo, croata, danés, eslovaco, esloveno, español, estonio, finlandés, francés, griego, húngaro, inglés, italiano, letón, lituano, maltés, neerlandés, polaco, portugués, rumano, ruso, sueco y ucraniano.
 
@@ -1786,7 +1786,7 @@ journal.window.network.phone.step.one = abre la app de solstone en tu teléfono 
 
 journal.window.network.phone.step.two = o apunta la cámara de tu teléfono hacia él y toca el enlace
 
-journal.window.network.this.computer.app.finds = si la app de solstone en esta computadora todavía no está vinculada, puede encontrar tu diario por sí misma: ábrela y elige "conectar con tu diario". para usar un enlace en su lugar:
+journal.window.network.this.computer.app.finds = si la app de solstone en esta computadora todavía no está vinculada, ábrela y elige "ya tengo un diario" o "conectar", si te aparece. si encuentra tu diario en esta computadora, elige "conectar con tu diario". para usar un enlace en su lugar:
 
 journal.window.network.this.computer.step.one = copia el enlace de vinculación de abajo y ábrelo en tu navegador en esta computadora
 
@@ -6996,15 +6996,15 @@ journal.window.sources.oura.disconnect = ¿desconectar Oura? tu diario olvidará
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = versión piloto local en computadoras compatibles: { $pilot_languages }.
@@ -8649,7 +8649,7 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 journal.window.sources.photos.estimate.gloss2 = los días anteriores se procesan de lo más reciente a lo más antiguo, después de los días recientes. puedes pausar o reanudar el historial anterior en cualquier momento en la página de estado.
 journal.window.sources.source.or.date.unit.label.other = otras fuentes
 
-journal.window.network.free.relay.sees = { $company } ve que hubo una conexión.
+journal.window.network.free.relay.sees = { $company } ve que hubo una conexión cifrada.
 
 journal.window.network.mode.byo.summary = opción predeterminada: por tu propia wifi o VPN, nunca a través de { $company }.
 
@@ -8854,3 +8854,23 @@ journal.window.sources.photos.trash.modal.more.body = { $quantity ->
         [many] esto mueve cada foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ellas dejan de incluirlas ahora y los textos de esos días y semanas dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar las fotos. las fotos eliminadas no vuelven en una sincronización posterior.
         *[other] esto mueve cada foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ellas dejan de incluirlas ahora y los textos de esos días y semanas dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar las fotos. las fotos eliminadas no vuelven en una sincronización posterior.
     }
+
+journal.window.day.speech.waits = { $count ->
+    [one] 1 entrada tiene una grabación en espera de transcripción en { $language }. lo que se dijo en ella se agregará al día cuando se transcriba.
+    [many] { $count } de entradas tienen grabaciones en espera de transcripción en { $language }. lo que se dijo en ellas se agregará al día cuando se transcriban.
+   *[other] { $count } entradas tienen grabaciones en espera de transcripción en { $language }. lo que se dijo en ellas se agregará al día cuando se transcriban.
+}
+
+journal.window.settings.journal.language.speech.waits = convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario, a menos que la transcripción esté configurada en otro idioma hablado.
+
+journal.window.settings.logs.response.beforemute = tus otros cambios se guardaron. puede que falten en el registro de actividad. la configuración de silencio se mantuvo igual.
+
+journal.window.settings.logs.response.earlier = un cambio anterior aquí se guardó. puede que falte en el registro de actividad.
+
+journal.window.settings.logs.response.mute = tus otros cambios se guardaron. no se pudo confirmar la configuración de silencio.
+
+journal.window.settings.logs.response.saved = tu cambio se guardó. puede que falte en el registro de actividad.
+
+journal.window.settings.logs.response.unreadable = no se pudieron leer estas acciones.
+
+journal.window.settings.spoken.readiness.not.offered.yet = convertir el habla en { $language } a texto todavía no está listo, así que las grabaciones nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente cuando esté listo para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones nuevas.

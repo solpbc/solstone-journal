@@ -1863,7 +1863,7 @@ journal.window.stats.totals.days = మొత్తం రోజులు
 
 journal.window.stats.totals.days.unit = రోజులు
 
-journal.window.stats.totals.disk = డిస్క్ వినియోగం
+journal.window.stats.totals.disk = మీ రోజుల పరిమాణం
 
 journal.window.stats.totals.disk.unit = డిస్క్‌లో
 
@@ -4052,3 +4052,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 journal.window.thinking.lane.switch.local.from.endpoint = ప్రాసెసింగ్ మీ జర్నల్ కంప్యూటర్‌పైనే జరుగుతుంది. మీ endpoint సేవ్ అయి అలాగే ఉంటుంది. ఎప్పుడైనా తిరిగి మారవచ్చు.
 
 journal.window.thinking.chatgpt.store.unavailable = మీ జర్నల్ ఇప్పుడు తన ChatGPT సైన్-ఇన్‌ను తెరవలేకపోతోంది. మళ్ళీ ప్రయత్నించడానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి. ఇలాగే కొనసాగితే, మీ జర్నల్ కంప్యూటర్‌లోని కీ స్టోర్, అంటే linux లో కీరింగ్ వంటిది, నడుస్తూ అన్‌లాక్ అయి ఉందో లేదో సరిచూడండి.
+
+journal.window.agents.activity.filters.waiting = ఈ ఎంపికలు ఇంకా అమలు కాలేదు.
+
+journal.window.agents.agent.gone = ఆ ఏజెంట్ ఇక కనెక్ట్ అయి లేదు.
+
+journal.window.backup.offload.counting.again = లెక్కించిన సమయం: { $counted_at }. ఇప్పుడు మళ్ళీ లెక్కిస్తోంది.
+
+journal.window.backup.status.last.attempt.completed.running = మీ చివరి బ్యాకప్ { $completed_at } నాడు పూర్తయింది. ఇప్పుడు ఒక బ్యాకప్ నడుస్తోంది.
+
+journal.window.backup.status.link.failing.guide = బ్యాకప్ పని చేయనప్పుడు
+
+journal.window.backup.status.schedule.running = ఇప్పుడు బ్యాకప్ నడుస్తోంది.
+
+journal.window.items.show.newer = కొత్తవి చూపండి (మిగిలినవి: { $remaining })

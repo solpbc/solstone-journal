@@ -3796,3 +3796,5 @@ journal.cli.journal.archive.stopped.try.again = 重试；如果再次停止，�
 journal.cli.sol.call.thinking.key.set = 已设置密钥
 
 journal.cli.journal.help.overview.v3 = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }用法：{ $syntax }{ $line_break }{ $line_break }常用命令：{ $line_break }{ $common }{ $line_break }{ $line_break }本机与维护命令：{ $line_break }{ $local }{ $line_break }{ $line_break }服务与流水线命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }显示版本{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }启用详细模式
+
+journal.cli.journal.facet.retire.trashed = '{ $name }' 在回收站里；在设置里恢复它，或者先抹掉它，再让这个名称退役

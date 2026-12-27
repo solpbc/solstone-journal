@@ -189,9 +189,9 @@ journal.window.entities.copy.conn.with.you.failed = ఈ ఎంటిటీతో
 
 journal.window.entities.copy.conn.with.you.toggle = ఎంట్రీలు చూడండి ›
 
-journal.window.entities.copy.detach.confirm = { $slot2 } నుండి { $slot1 } విడదీయాలా? అది మీ జర్నల్‌లో ఉంటుంది, మీరు ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
+journal.window.entities.copy.detach.confirm = { $slot2 } ఫాసెట్ బయట { $slot1 } ఉంచాలా? అది మీ జర్నల్‌లో ఉంటుంది, మీరు ఎప్పుడైనా మళ్ళీ చేర్చవచ్చు.
 
-journal.window.entities.copy.detach.done = { $slot1 } నుండి విడదీయబడింది. { $slot2 } ఇంకా మీ జర్నల్‌లో ఉంది.
+journal.window.entities.copy.detach.done = { $slot1 } ఫాసెట్ బయట ఉంచారు. { $slot2 } ఇంకా మీ జర్నల్‌లో ఉంది.
 
 journal.window.entities.copy.detach.find.action = మీ జర్నల్‌లో కనుక్కోండి →
 
@@ -345,7 +345,7 @@ journal.window.entities.copy.grid.unit.other = నోట్‌లు
 
 journal.window.entities.copy.hide.pane.help = ఈ ఎంటిటీని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. సేవ్ చేసిన నోట్‌లు, ఫాసెట్‌లలో ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.
 
-journal.window.entities.copy.obs.disclosure = { $slot2 } క్షణాలలో ఇటీవలి { $slot1 } చూపిస్తోంది
+journal.window.entities.copy.obs.disclosure = { $slot2 } నోట్‌లలో ఇటీవలి { $slot1 } చూపిస్తోంది
 
 journal.window.entities.copy.obs.empty = { $slot1 } తో ఇంకా ఏమీ లేదు.
 
@@ -3608,7 +3608,7 @@ journal.window.facets.experiences.shared.state.ok = తాజాగా ఉంద
 
 journal.window.facets.experiences.shared.state.review = మీ సమీక్ష కోసం వేచి ఉంది
 
-journal.window.facets.experiences.shared.state.review.body = మీ జర్నల్ ఈ అనుభవానికి { $parts } చేర్చింది. మీరు సమీక్షించే వరకు ఏదీ { $name } వద్దకు వెళ్ళదు.
+journal.window.facets.experiences.shared.state.review.body = ఈ అనుభవంలో ఒక భాగం వేచి ఉంది: { $parts }. మీరు సమీక్షించే వరకు ఆ భాగంలోనిది ఏదీ { $name } వద్దకు వెళ్ళదు.
 
 journal.window.facets.experiences.shared.state.signin = మళ్ళీ సైన్ ఇన్ చేయండి
 
@@ -3700,9 +3700,9 @@ journal.window.facets.experiences.sheet.preview.none = వారికి కన
 
 journal.window.facets.experiences.sheet.preview.record = నమోదునే చూడండి
 
-journal.window.facets.experiences.sheet.review.heading = మీరు పంచుకున్న తర్వాత కొత్తగా వచ్చినవి
+journal.window.facets.experiences.sheet.review.heading = మీ సమీక్ష కోసం వేచి ఉన్నవి
 
-journal.window.facets.experiences.sheet.review.help = వీటిని మీ జర్నల్ చేర్చింది. { $name } వద్దకు వెళ్ళాల్సినవి ఎంచుకోండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
+journal.window.facets.experiences.sheet.review.help = { $name } వద్దకు వెళ్ళాల్సినవి సరిచూడండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
 
 journal.window.facets.experiences.sheet.scope = { $name } వద్దకు వెళ్ళేవి: శీర్షిక, సారాంశం, అది జరిగిన సమయం, అలాగే { $parts }.
 
@@ -5280,9 +5280,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] { $count } కార్యకలాప శీర్షికలు
     }
 
-journal.window.facets.experiences.review.summary = కొత్త సారాంశం
+journal.window.facets.experiences.review.summary = సారాంశం
 
-journal.window.facets.experiences.review.title = కొత్త శీర్షిక
+journal.window.facets.experiences.review.title = శీర్షిక
 
 journal.window.facets.experiences.shared.state.review.sent = మీ జర్నల్ పాత వెర్షన్ ఇందులో కొంత భాగాన్ని ఇప్పటికే { $name } వద్దకు పంపి ఉండవచ్చు.
 
@@ -5295,3 +5295,47 @@ journal.window.facets.experiences.sheet.review.headings = మీరు సేవ
 journal.window.facets.experiences.sheet.review.words = మీరు సేవ్ చేసినప్పుడు ఈ మాటలు { $name } వద్దకు వెళ్తాయి. వాటిని ముందుగా మార్చాలంటే, అనుభవాన్ని ఎడిట్ చేయండి.
 
 journal.window.facets.experiences.where.photo = ఫోటో వివరణ
+
+journal.window.entities.folder.filter = ఫిల్టర్: { $folder }
+
+journal.window.entities.folder.filter.count = ఫిల్టర్: { $folder } ({ $count })
+
+journal.window.facets.activities.journal.now = జర్నల్‌లో ఇప్పుడు ఉన్నది: { $text }
+
+journal.window.facets.activities.left.words = మీరు టైప్ చేసినది
+
+journal.window.facets.activities.linked.day = ఆ రోజును చూడండి
+
+journal.window.facets.activities.linked.missing = ఈ రోజున ఈ కార్యకలాపం దొరకలేదు. అది మారి ఉండవచ్చు.
+
+journal.window.facets.activities.linked.reason.facet = ఇది మీరు చూస్తున్న ఫాసెట్‌లో లేదు, { $facet } ఫాసెట్‌లో ఉంది
+
+journal.window.facets.activities.linked.reason.muted = ఇది మీరు మ్యూట్ చేసిన { $facet } ఫాసెట్‌లో ఉంది
+
+journal.window.facets.activities.look.empty = ఈ కార్యకలాపం గురించి ఇంతకంటే ఎక్కువ ఏమీ రాయలేదు.
+
+journal.window.facets.curation.gone = దీనికి సమాధానం ఇచ్చారు లేదా ఇది ఇక సూచనలలో లేదు.
+
+journal.window.facets.curation.gone.typed = మీరు ఇక్కడ టైప్ చేసినది: { $text }
+
+journal.window.facets.curation.look.person = { $person_name } గురించి
+
+journal.window.facets.experiences.error.share.changed.review = ఈ షేర్ మారింది. సమీక్షించడానికి షేర్ షీట్‌ను మళ్ళీ తెరవండి.
+
+journal.window.facets.experiences.error.share.updated.page = మీ జర్నల్ అప్‌డేట్ అయింది. పేజీని మళ్ళీ లోడ్ చేసి, మీరు ఏమి పంచుకోవాలనుకుంటున్నారో సరిచూడండి.
+
+journal.window.facets.experiences.shared.state.review.body.more = ఈ అనుభవంలో ఒక భాగం వేచి ఉంది: { $parts }. మీరు సమీక్షించే వరకు ఈ భాగం నుండి ఇంకేదీ { $name } వద్దకు వెళ్ళదు.
+
+journal.window.facets.experiences.shared.state.review.deleted = ఈ అనుభవంలోని కొన్ని వివరాలు తొలగించిన దాని నుండి వచ్చి ఉండవచ్చు: { $parts }. తొలగించినది లేకుండా మీ జర్నల్ ఆ అనుభవాన్ని మళ్ళీ రాసే వరకు లేదా మీరు దీన్ని సమీక్షించే వరకు, { $name } పొందే దాని నుండి మీ జర్నల్ దాన్ని మినహాయిస్తుంది.
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = ఈ అనుభవంలోని కొన్ని వివరాలు తొలగించిన దాని నుండి వచ్చి ఉండవచ్చు: { $parts }. మీ జర్నల్ మళ్ళీ పంపగలిగే వరకు, { $name } వద్ద ఉన్న కాపీలో అది ఇంకా ఉండవచ్చు.
+
+journal.window.facets.experiences.sheet.changed.meanwhile = మీరు ఒకరిని లింక్ చేస్తున్నప్పుడు ఈ అనుభవం మారింది. కొత్తగా చేరినవి లేదా మార్చి రాసినవి ఏవైనా ఎంచుకోకుండా మొదలవుతాయి. శీర్షిక, సారాంశం ఎప్పుడూ వెళ్తాయి, కాబట్టి వాటిని మళ్ళీ చదవండి.
+
+journal.window.facets.experiences.sheet.deleted.heading = తొలగించిన దాని నుండి వచ్చి ఉండవచ్చు
+
+journal.window.facets.experiences.sheet.deleted.title = మీరు సేవ్ చేసినప్పుడు శీర్షిక ఎప్పుడూ { $name } వద్దకు వెళ్తుంది. ఈ శీర్షికను పంపకుండా ఆపాలంటే, ముందు అనుభవం శీర్షికను మార్చండి లేదా సేవ్ చేయకుండా మూసివేయండి.
+
+journal.window.facets.experiences.sheet.deleted.why = ఈ అనుభవం రూపొందడానికి ఆధారమైన ఏదో ఒకటి తొలగించబడింది.
+
+journal.window.facets.experiences.sheet.scope.deleted = శీర్షిక తొలగించిన దాని నుండి వచ్చి ఉండవచ్చు.

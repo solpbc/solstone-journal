@@ -2874,7 +2874,7 @@ journal.cli.top.error.width.unavailable = တာမီနယ် အကျယ်�
 
 journal.cli.top.footer.empty = q: ထွက်
 
-journal.cli.top.footer.multi = ↑/↓: ရွှေ့  r: ပြန်စ  q: ထွက်
+journal.cli.top.footer.multi = ↑/↓: ရွှေ့  q: ထွက်
 
 
 journal.cli.top.header.last.log = နောက်ဆုံးမှတ်တမ်း
@@ -3039,9 +3039,9 @@ journal.cli.maintenance.backup.prune.skipped.reason = အရန်မိတ္�
 
 journal.cli.maintenance.backup.taken.over = အရန်သိမ်းခြင်း: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သဖြင့် ဤနေရာတွင် ပိတ်ထားသည်။ အရန်သိမ်းမှုကို ထပ်မံ မစီစဉ်သတ်မှတ်မီ အကူအညီ ရယူပါ: { $support_link }
 
-journal.cli.offload.stopped.binding.invalid = ရွှေ့သိမ်းမှု ရပ်သွားသည်: သင့်ဂျာနယ်၏ အရန်သိမ်း ဆက်တင်များ အကျုံးမဝင်တော့ပါ။
+journal.cli.offload.stopped.binding.invalid = ရွှေ့သိမ်းမှု ရပ်သွားသည်: သင့်ဂျာနယ်၏ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူနှင့် ချိတ်ဆက်မှုကို ငြင်းပယ်ခဲ့သည်။
 
-journal.cli.offload.stopped.binding.superseded = ရွှေ့သိမ်းမှု ရပ်သွားသည်: အရန်သိမ်း ဆက်တင်အသစ်များက ယင်းတို့ကို အစားထိုးလိုက်သည်။
+journal.cli.offload.stopped.binding.superseded = ရွှေ့သိမ်းမှု ရပ်သွားသည်: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သည်။
 
 journal.cli.offload.stopped.broker.error = ရွှေ့သိမ်းမှု ရပ်သွားသည်: { $company } လည်ပတ်ပေးသော အရန်သိမ်း ဝန်ဆောင်မှုသည် တောင်းဆိုချက်ကို အပြီးမသတ်နိုင်ခဲ့ပါ။
 
@@ -3065,3 +3065,5 @@ journal.cli.segment.move.held.unknown = { $day } အတွက် အရန်မ
 journal.cli.segment.relocation.glow = ဤအရာသည် glow ဖြစ်သည်။ glow ကို နေရာအသစ်သို့ ရွှေ့မရဘဲ မူလနေရာသို့သာ ပြန်ရွှေ့နိုင်သည်။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။
 
 journal.cli.segment.relocation.successor = နောက်လာသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်သည် ဤဖိုင်နောက်တွင် မရှိတော့သဖြင့် နောက်ဖိုင်ကို မူလအတိုင်း ထားခဲ့သည်
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ဝန်ဆောင်မှုစာမျက်နှာတွင် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ဖွင့်မထားပါ။

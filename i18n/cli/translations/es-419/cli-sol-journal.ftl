@@ -3894,7 +3894,7 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }La reparación puede seguir en ejecución en el diario. No inicies otra.{ $line_break }Para revisar el estado:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.refused.run.again = Cuando eso esté resuelto, vuelve a ejecutar la reparación.
+journal.cli.sol.speakers.repair.refused.run.again = cuando eso esté resuelto, vuelve a ejecutar la reparación.
 
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Iniciando la reparación de atribuciones de voz incorrectas...
 
@@ -3903,23 +3903,23 @@ journal.cli.sol.speakers.repair.status.clean = Sin problemas detectados:{ $spaci
 journal.cli.sol.speakers.repair.status.last.failure = Último fallo: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] Quedó como estaba: { $count } segmento donde tus respuestas sobre quién habló son de una transcripción anterior
-    [many] Quedaron como estaban: { $count } segmentos donde tus respuestas sobre quién habló son de una transcripción anterior
-   *[other] Quedaron como estaban: { $count } segmentos donde tus respuestas sobre quién habló son de una transcripción anterior
+    [one] quedó como estaba: { $count } segmento donde tus respuestas sobre quién habló son de una transcripción anterior
+    [many] quedaron como estaban: { $count } de segmentos donde tus respuestas sobre quién habló son de una transcripción anterior
+   *[other] quedaron como estaban: { $count } segmentos donde tus respuestas sobre quién habló son de una transcripción anterior
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-    [one] Quedó como estaba: { $count } segmento con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
-    [many] Quedaron como estaban: { $count } segmentos con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
-   *[other] Quedaron como estaban: { $count } segmentos con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
+    [one] quedó como estaba: { $count } segmento con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
+    [many] quedaron como estaban: { $count } de segmentos con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
+   *[other] quedaron como estaban: { $count } segmentos con un archivo, o una elección anterior de a quién se refiere un nombre, que no se puede usar
     }
 
-journal.cli.sol.speakers.repair.status.left.rerun = Volver a ejecutar la reparación no los cambiará. Los registros de tu diario nombran cada uno y dicen por qué.
+journal.cli.sol.speakers.repair.status.left.rerun = volver a ejecutar la reparación no los cambiará. los registros de tu diario nombran cada uno y dicen por qué.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-    [one] Quedó como estaba: { $count } archivo de huellas de voz que la reparación no puede editar
-    [many] Quedaron como estaban: { $count } archivos de huellas de voz que la reparación no puede editar
-   *[other] Quedaron como estaban: { $count } archivos de huellas de voz que la reparación no puede editar
+    [one] quedó como estaba: { $count } archivo de huellas de voz que la reparación no puede editar
+    [many] quedaron como estaban: { $count } de archivos de huellas de voz que la reparación no puede editar
+   *[other] quedaron como estaban: { $count } archivos de huellas de voz que la reparación no puede editar
     }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segmentos reparados: { $count }
@@ -3938,7 +3938,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entidades con
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Pares de similitud alta: { $count }
 
-journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Omitidos porque elegiste dejarlos por separado ({ $count }):
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }omitidos porque elegiste dejarlos por separado ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = La fusión de variantes de nombre no se puede deshacer. Revisa el informe sin { $option_commit } y, cuando la persona propietaria del diario lo apruebe, vuelve a ejecutarlo con { $option_commit } { $option_yes }.
 
@@ -4247,3 +4247,5 @@ journal.cli.journal.archive.stopped.try.again = vuelve a intentarlo y, si vuelve
 journal.cli.sol.call.thinking.key.set = clave configurada
 
 journal.cli.journal.help.overview.v3 = { $invocation } - el diario en esta computadora{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandos comunes:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locales y de mantenimiento:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de servicio y canalización:{ $line_break }{ $processes }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostrar esta ayuda{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }mostrar la versión{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }activar el modo detallado
+
+journal.cli.journal.facet.retire.trashed = '{ $name }' está en la papelera; recupérala en la configuración o bórrala primero para retirar su nombre

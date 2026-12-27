@@ -3176,7 +3176,7 @@ journal.window.tiles.add.error.heading = tidak dapat menambahkan petak ini.
 
 journal.window.tiles.add.file.button = pilih file .tile
 
-journal.window.tiles.add.file.drop = atau lepaskan file .tile di sini (maksimal konten 4 MB, unggahan 6 MB).
+journal.window.tiles.add.file.drop = atau lepaskan file .tile di sini.
 
 journal.window.tiles.add.file.missing = pilih file .tile terlebih dahulu.
 
@@ -3405,3 +3405,11 @@ journal.window.tiles.update.receipt.dismissed = versi lebih baru dari { $name } 
 journal.window.tiles.update.wasm.hint = versi yang lebih baru ini tampaknya menggunakan WebAssembly, yang tidak didukung di tampilan petak aplikasi solstone.
 
 journal.window.tiles.wasm.hint = petak ini tampaknya menggunakan WebAssembly, yang tidak didukung di tampilan petak aplikasi solstone.
+
+journal.window.tiles.add.file.limits = maksimal konten 4 MB, unggahan 6 MB.
+
+journal.window.tiles.suggested.action.add.named = tambahkan { $name }
+
+journal.window.tiles.suggested.action.add.pin.named = tambahkan dan sematkan { $name }
+
+journal.window.tiles.suggested.action.dismiss.named = tutup { $name }

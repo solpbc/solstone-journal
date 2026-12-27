@@ -568,7 +568,7 @@ journal.window.network.success.verify.note.this.computer = wenn die solstone-App
 
 journal.window.network.text.loading.network = Netzwerk wird geladen…
 
-journal.window.network.this.computer.app.finds = wenn die solstone-App auf diesem Computer noch nicht gekoppelt ist, kann sie dein Journal von selbst finden: öffne sie und wähle "mit deinem Journal verbinden". um stattdessen einen Link zu verwenden:
+journal.window.network.this.computer.app.finds = wenn die solstone-App auf diesem Computer noch nicht gekoppelt ist, öffne sie und wähle "ich habe schon ein Journal" oder "verbinden", falls du es siehst. wenn sie dein Journal auf diesem Computer findet, wähle "mit deinem Journal verbinden". um stattdessen einen Link zu verwenden:
 
 journal.window.network.this.computer.step.one = kopiere den Kopplungslink unten und öffne ihn in deinem Browser auf diesem Computer
 
@@ -2469,10 +2469,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [settings-erasing] aus deinen Sicherungen in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war
         [settings-except] aus deinen Sicherungen in den Einstellungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] aus deinen Sicherungen in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] aus deinen Sicherungen auf der Seite Heute entfernt
-        [home-erasing] aus deinen Sicherungen auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war
-        [home-except] aus deinen Sicherungen auf der Seite Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] aus deinen Sicherungen auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] aus deinen Sicherungen in der Ansicht Heute entfernt
+        [home-erasing] aus deinen Sicherungen in der Ansicht Heute entfernt, wobei gelöscht wird, was im Weg war
+        [home-except] aus deinen Sicherungen in der Ansicht Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] aus deinen Sicherungen in der Ansicht Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] aus deinen Sicherungen entfernt
         [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war
         [backup-except] aus deinen Sicherungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2520,10 +2520,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
         [settings-both] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [home-plain] in der Ansicht Heute aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [home-erasing] in der Ansicht Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [home-except] in der Ansicht Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [home-both] in der Ansicht Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
         [backup-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
         [backup-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
@@ -2571,10 +2571,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [settings-both] in den Einstellungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
-        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [home-plain] in der Ansicht Heute aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [home-erasing] in der Ansicht Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [home-except] in der Ansicht Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
+        [home-both] in der Ansicht Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [backup-plain] aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten
@@ -2622,10 +2622,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
         [settings-both] in den Einstellungen aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
-        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [home-plain] in der Ansicht Heute aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [home-erasing] in der Ansicht Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
+        [home-except] in der Ansicht Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [home-both] in der Ansicht Heute aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
         [backup-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
         [backup-erasing] aus deinen Sicherungen entfernt, wobei endgültig gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
@@ -2673,10 +2673,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [settings-erasing] in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast
-        [home-erasing] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute gelöscht, als du die Sicherung ausgeschaltet hast
+        [home-erasing] in der Ansicht Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] gelöscht, als du die Sicherung ausgeschaltet hast
         [backup-erasing] gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
         [backup-except] gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2724,10 +2724,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [settings-erasing] in den Einstellungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute in eine andere Facette zusammengeführt
-        [home-erasing] auf der Seite Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute in eine andere Facette zusammengeführt
+        [home-erasing] in der Ansicht Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung in eine andere Facette zusammengeführt
         [backup-erasing] in der Ansicht Sicherung in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2775,10 +2775,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [settings-erasing] Löschen in den Einstellungen abgeschlossen, wobei gelöscht wird, was im Weg war
         [settings-except] Löschen in den Einstellungen abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] Löschen in den Einstellungen abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] Löschen auf der Seite Originale abgeschlossen
-        [home-erasing] Löschen auf der Seite Originale abgeschlossen, wobei gelöscht wird, was im Weg war
-        [home-except] Löschen auf der Seite Originale abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] Löschen auf der Seite Originale abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] Löschen in der Ansicht Originale abgeschlossen
+        [home-erasing] Löschen in der Ansicht Originale abgeschlossen, wobei gelöscht wird, was im Weg war
+        [home-except] Löschen in der Ansicht Originale abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] Löschen in der Ansicht Originale abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] Löschen in der Ansicht Sicherung abgeschlossen
         [backup-erasing] Löschen in der Ansicht Sicherung abgeschlossen, wobei gelöscht wird, was im Weg war
         [backup-except] Löschen in der Ansicht Sicherung abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2832,10 +2832,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [settings-erasing] in den Einstellungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Originale entfernt, nachdem du es freigegeben hast
-        [home-erasing] auf der Seite Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Originale entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Originale entfernt, nachdem du es freigegeben hast
+        [home-erasing] in der Ansicht Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Originale entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung entfernt, nachdem du es freigegeben hast
         [backup-erasing] in der Ansicht Sicherung entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2883,10 +2883,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [settings-erasing] in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute entfernt
-        [home-erasing] auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute entfernt
+        [home-erasing] in der Ansicht Heute entfernt, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung entfernt
         [backup-erasing] in der Ansicht Sicherung entfernt, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2934,10 +2934,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [settings-erasing] in den Einstellungen gelöscht, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute gelöscht
-        [home-erasing] auf der Seite Heute gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute gelöscht
+        [home-erasing] in der Ansicht Heute gelöscht, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung gelöscht
         [backup-erasing] in der Ansicht Sicherung gelöscht, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2985,10 +2985,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [settings-erasing] in den Einstellungen geleert, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute geleert
-        [home-erasing] auf der Seite Heute geleert, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute geleert
+        [home-erasing] in der Ansicht Heute geleert, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung geleert
         [backup-erasing] in der Ansicht Sicherung geleert, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3036,10 +3036,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [settings-erasing] in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war
-        [home-erasing] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute entfernt, weil "andere Stimmen auslassen" an war
+        [home-erasing] in der Ansicht Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung entfernt, weil "andere Stimmen auslassen" an war
         [backup-erasing] in der Ansicht Sicherung entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3087,10 +3087,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [settings-erasing] in den Einstellungen endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute endgültig gelöscht
-        [home-erasing] auf der Seite Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute endgültig gelöscht
+        [home-erasing] in der Ansicht Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung endgültig gelöscht
         [backup-erasing] in der Ansicht Sicherung endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3138,10 +3138,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [settings-erasing] in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute an seinem Datum endgültig gelöscht
-        [home-erasing] auf der Seite Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute an seinem Datum endgültig gelöscht
+        [home-erasing] in der Ansicht Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung an seinem Datum endgültig gelöscht
         [backup-erasing] in der Ansicht Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3189,10 +3189,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [settings-erasing] in den Einstellungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [settings-except] in den Einstellungen wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute wiederhergestellt
-        [home-erasing] auf der Seite Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
-        [home-except] auf der Seite Heute wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute wiederhergestellt
+        [home-erasing] in der Ansicht Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
+        [home-except] in der Ansicht Heute wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung wiederhergestellt
         [backup-erasing] in der Ansicht Sicherung wiederhergestellt, wobei endgültig gelöscht wurde, was im Weg war
         [backup-except] in der Ansicht Sicherung wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3240,10 +3240,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [settings-erasing] in den Einstellungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Originale in den Papierkorb gelegt
-        [home-erasing] auf der Seite Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Originale in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Originale in den Papierkorb gelegt
+        [home-erasing] in der Ansicht Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Originale in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Ansicht Sicherung in den Papierkorb gelegt
         [backup-erasing] in der Ansicht Sicherung in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
         [backup-except] in der Ansicht Sicherung in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3861,7 +3861,7 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - lokale Verarbeitung
 
-journal.window.settings.transcribe.languages.body = die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen. wir arbeiten an vollständiger Unterstützung für weitere, darunter Chinesisch, Hindi, Thai, Telugu und Birmanisch. bis dahin sind Transkripte von Gesprochenem in anderen Sprachen nicht lesbar.
+journal.window.settings.transcribe.languages.body = die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen. wir arbeiten an vollständiger Unterstützung für weitere, darunter Chinesisch, Hindi, Thai, Telugu und Birmanisch. bis dahin hat Gesprochenes in anderen Sprachen kein lesbares Transkript.
 
 journal.window.settings.transcribe.languages.detail.list = Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch, Französisch, Griechisch, Italienisch, Kroatisch, Lettisch, Litauisch, Maltesisch, Niederländisch, Polnisch, Portugiesisch, Rumänisch, Russisch, Schwedisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Ukrainisch und Ungarisch.
 
@@ -6818,13 +6818,13 @@ journal.window.system.health.unfinished.template.one = eine Aktivität von { $sl
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
-   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
+   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
 }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
-   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
+   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = lokale Pilotversion auf unterstützten Computern: { $pilot_languages }.
@@ -8433,7 +8433,7 @@ journal.window.sources.lunchmoney.syncing.year = { $quantity ->
 journal.window.sources.photos.estimate.gloss2 = ältere Tage werden nach den letzten Tagen verarbeitet, die neuesten zuerst. älteren Verlauf kannst du jederzeit unter Status pausieren oder fortsetzen.
 journal.window.sources.source.or.date.unit.label.other = andere Quellen
 
-journal.window.network.free.relay.sees = { $company } sieht, dass eine Verbindung bestand.
+journal.window.network.free.relay.sees = { $company } sieht, dass eine verschlüsselte Verbindung bestand.
 
 journal.window.network.mode.byo.summary = der Standard: über dein eigenes WLAN oder VPN, nie über { $company }.
 
@@ -8620,3 +8620,22 @@ journal.window.sources.photos.trash.modal.more.body =
             [one] damit werden das Foto, seine Analyse und, falls vorhanden, seine Ortsdaten verschoben. Aktivitäten, die daraus entstanden sind, lassen es ab jetzt weg, und die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
             *[other] damit werden jedes Foto, seine Analyse und, falls vorhanden, seine Ortsdaten verschoben. Aktivitäten, die daraus entstanden sind, lassen sie ab jetzt weg, und die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann die Fotos weiterhin erwähnen. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
         }
+
+journal.window.day.speech.waits = { $count ->
+    [one] 1 Eintrag hat eine Aufnahme, die auf die Transkription für { $language } wartet. was darin gesagt wurde, wird dem Tag hinzugefügt, sobald sie transkribiert ist.
+   *[other] { $count } Einträge haben Aufnahmen, die auf die Transkription für { $language } warten. was darin gesagt wurde, wird dem Tag hinzugefügt, sobald sie transkribiert sind.
+}
+
+journal.window.settings.journal.language.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal, sofern für die Transkription keine andere gesprochene Sprache eingestellt ist.
+
+journal.window.settings.logs.response.beforemute = deine anderen Änderungen wurden gespeichert. sie fehlen vielleicht im Aktivitätsprotokoll. die Stummschaltung blieb unverändert.
+
+journal.window.settings.logs.response.earlier = eine frühere Änderung hier wurde gespeichert. sie fehlt vielleicht im Aktivitätsprotokoll.
+
+journal.window.settings.logs.response.mute = deine anderen Änderungen wurden gespeichert. die Stummschaltung konnte nicht bestätigt werden.
+
+journal.window.settings.logs.response.saved = deine Änderung wurde gespeichert. sie fehlt vielleicht im Aktivitätsprotokoll.
+
+journal.window.settings.logs.response.unreadable = diese Aktionen konnten nicht gelesen werden.
+
+journal.window.settings.spoken.readiness.not.offered.yet = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht bereit, deshalb warten neue Aufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald es für dein Journal bereit ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Aufnahmen.

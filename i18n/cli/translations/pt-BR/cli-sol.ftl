@@ -3362,7 +3362,7 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }O reparo ainda pode estar em execução no diário. Não inicie outro.{ $line_break }Para verificar o estado:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.refused.run.again = Depois que isso for corrigido, execute o reparo novamente.
+journal.cli.sol.speakers.repair.refused.run.again = depois que isso for corrigido, execute o reparo novamente.
 
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Iniciando o reparo da contaminação de falantes...
 
@@ -3371,23 +3371,23 @@ journal.cli.sol.speakers.repair.status.clean = Limpo:{ $spacing_5 }{ $clean }
 journal.cli.sol.speakers.repair.status.last.failure = Última falha: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] Deixado como estava: { $count } segmento em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
-    [many] Deixados como estavam: { $count } de segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
-   *[other] Deixados como estavam: { $count } segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
+    [one] deixado como estava: { $count } segmento em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
+    [many] deixados como estavam: { $count } de segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
+   *[other] deixados como estavam: { $count } segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-    [one] Deixado como estava: { $count } segmento com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
-    [many] Deixados como estavam: { $count } de segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
-   *[other] Deixados como estavam: { $count } segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
+    [one] deixado como estava: { $count } segmento com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
+    [many] deixados como estavam: { $count } de segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
+   *[other] deixados como estavam: { $count } segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
     }
 
-journal.cli.sol.speakers.repair.status.left.rerun = Executar o reparo novamente não vai alterar esses itens. Os registros do seu diário identificam cada um e dizem por quê.
+journal.cli.sol.speakers.repair.status.left.rerun = executar o reparo novamente não vai alterar esses itens. os registros do seu diário identificam cada um e dizem por quê.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-    [one] Deixado como estava: { $count } arquivo de impressão de voz que o reparo não consegue editar
-    [many] Deixados como estavam: { $count } de arquivos de impressão de voz que o reparo não consegue editar
-   *[other] Deixados como estavam: { $count } arquivos de impressão de voz que o reparo não consegue editar
+    [one] deixado como estava: { $count } arquivo de impressão de voz que o reparo não consegue editar
+    [many] deixados como estavam: { $count } de arquivos de impressão de voz que o reparo não consegue editar
+   *[other] deixados como estavam: { $count } arquivos de impressão de voz que o reparo não consegue editar
     }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segmentos reparados: { $count }
@@ -3406,7 +3406,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entidades com
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Pares muito semelhantes: { $count }
 
-journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Pulados porque você escolheu mantê-los separados ({ $count }):
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }pulados porque você escolheu mantê-los separados ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = A mesclagem de variantes de nome não pode ser desfeita. Revise o relatório sem { $option_commit } e, depois que o titular aprovar, execute novamente com { $option_commit } { $option_yes }.
 
@@ -3843,7 +3843,7 @@ journal.cli.top.error.width.unavailable = largura do terminal indisponível
 
 journal.cli.top.footer.empty = q: Sair
 
-journal.cli.top.footer.multi = ↑/↓: Navegar  r: Reiniciar  q: Sair
+journal.cli.top.footer.multi = ↑/↓: Navegar  q: Sair
 
 
 journal.cli.top.header.last.log = Último log
@@ -3990,9 +3990,9 @@ journal.cli.backup.step.turn.on.in.portal.then.try = ative lá e depois escolha 
 
 journal.cli.backup.teardown.question.command = para desativar seu backup e excluir tudo isto também, execute: { $command }
 
-journal.cli.offload.stopped.binding.invalid = a liberação de espaço parou: as configurações de backup do seu diário não são mais válidas.
+journal.cli.offload.stopped.binding.invalid = a liberação de espaço parou: o vínculo do seu diário com o backup criptografado foi recusado.
 
-journal.cli.offload.stopped.binding.superseded = a liberação de espaço parou: configurações de backup mais recentes substituíram estas.
+journal.cli.offload.stopped.binding.superseded = a liberação de espaço parou: outra cópia do seu diário assumiu o backup criptografado.
 
 journal.cli.offload.stopped.broker.error = a liberação de espaço parou: o serviço de backup operado por { $company } não conseguiu concluir a solicitação.
 
@@ -4060,3 +4060,7 @@ journal.cli.segment.move.held.unknown = parte do registro do que está no seu ba
 journal.cli.segment.relocation.glow = isto é um glow, e um glow não pode ser movido para um lugar novo, só de volta para onde estava primeiro. nada foi alterado.
 
 journal.cli.segment.relocation.successor = a próxima gravação não segue mais esta, então a próxima ficou como estava
+
+journal.cli.backup.step.guide = quando o backup não está funcionando: { $guide_link }
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = a liberação de espaço parou: o backup criptografado não está ativado no portal de serviços.

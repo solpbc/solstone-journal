@@ -93,7 +93,7 @@ journal.window.export.breakdown.counting = contando…
 
 journal.window.export.breakdown.external.note = as fontes em que você escolheu não manter os arquivos originais contêm o que seu diário extraiu, junto com referências.
 
-journal.window.export.breakdown.intro = este detalhamento usa as mesmas verificações de processamento da liberação de espaço de mídia. nada que ainda esteja em processamento, que tenha falhado ou que não tenha um resultado de processamento confirmado (uma transcrição, uma descrição ou uma gravação vazia confirmada) fica de fora.
+journal.window.export.breakdown.intro = uma gravação só pode ficar de fora depois que seu diário tiver uma transcrição ou descrição dela, ou confirmar que ela está vazia.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -101,13 +101,13 @@ journal.window.export.breakdown.offloaded.note = não armazenada neste diário; 
 
 journal.window.export.breakdown.offloaded.title = já está só no backup
 
-journal.window.export.breakdown.processed.note = { $files } · transcrições e descrições sempre permanecem
+journal.window.export.breakdown.processed.note = { $files }, incluindo áudio importado · transcrições e descrições permanecem
 
-journal.window.export.breakdown.processed.title = áudio e vídeo processados (incluindo áudio importado)
+journal.window.export.breakdown.processed.title = áudio e vídeo processados
 
-journal.window.export.breakdown.rest.note = { $files } · nunca ficam de fora
+journal.window.export.breakdown.rest.note = { $files } · transcrições, resumos, fotos, arquivos originais de importação que você manteve, configurações e credenciais
 
-journal.window.export.breakdown.rest.title = todo o restante: transcrições, resumos, fotos, arquivos originais de importação mantidos, configurações e credenciais
+journal.window.export.breakdown.rest.title = todo o restante
 
 journal.window.export.breakdown.status.backup = só no backup
 
@@ -123,9 +123,9 @@ journal.window.export.breakdown.summary = o que está incluído e o que fica de 
 
 journal.window.export.breakdown.unknown = desconhecido
 
-journal.window.export.breakdown.unprocessed.note = { $files } · ainda em processamento, com falha ou mantidos pelas verificações do seu diário
+journal.window.export.breakdown.unprocessed.note = { $files } · ainda não processados, com falha ou mantidos pelas verificações do seu diário
 
-journal.window.export.breakdown.unprocessed.title = mídia não processada, com falha ou retida
+journal.window.export.breakdown.unprocessed.title = outros áudios e vídeos
 
 journal.window.export.browser.hint = você vai precisar de cerca de { $size } livres onde quer que salve esta cópia.
 
@@ -249,9 +249,9 @@ journal.window.export.mode.group.label = modo de cópia
 
 journal.window.export.mode.light.label = sem mídia processada
 
-journal.window.export.mode.light.restore = você não vai poder reproduzir nem reprocessar o áudio e o vídeo omitidos, a menos que também os tenha no seu backup.
+journal.window.export.mode.light.restore = você não pode reproduzir nem reprocessar o que fica de fora, a menos que também esteja no seu backup.
 
-journal.window.export.mode.light.summary = mantém cada transcrição, resumo, entidade, faceta, foto, arquivo original de importação guardado, importação que não é mídia, gravação não processada ou com falha, além das suas configurações e credenciais.
+journal.window.export.mode.light.summary = deixa de fora áudio e vídeo que seu diário já processou. todo o restante permanece, incluindo suas configurações e credenciais.
 
 journal.window.export.mode.needs.space = precisa de mais espaço
 
@@ -4907,3 +4907,15 @@ journal.window.body.metric.menstrual.cycle.summary = resumo do ciclo menstrual
 journal.window.body.metric.menstrual.cycle.day = dia do ciclo menstrual
 
 journal.window.body.metric.nutrition = nutrição
+
+journal.window.day.speech.waits = { $count ->
+    [one] { $count } entrada tem uma gravação aguardando transcrição em { $language }. o que foi dito nela é adicionado ao dia assim que ela for transcrita.
+    [many] { $count } de entradas têm gravações aguardando transcrição em { $language }. o que foi dito nelas é adicionado ao dia assim que forem transcritas.
+   *[other] { $count } entradas têm gravações aguardando transcrição em { $language }. o que foi dito nelas é adicionado ao dia assim que forem transcritas.
+}
+
+journal.window.health.speech.packs.explanation.not.offered.yet = as gravações são mantidas e aguardam. elas são transcritas automaticamente assim que a transcrição em { $language } estiver pronta para o seu diário.
+
+journal.window.home.languages.waits.body = nós nos importamos com { $language } e estamos trabalhando para oferecer suporte completo. os botões e menus aqui não mudam com a configuração de idioma do seu diário; eles seguem o idioma do seu computador quando você abre esta tela pelo app do diário ou, no linux, ao executar "solstone journal open". transformar fala em { $language } em texto ainda não está pronto, então as novas gravações ficam aguardando no seu diário. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
+
+journal.window.home.originals.row.preview = ver este momento

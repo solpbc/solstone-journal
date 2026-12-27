@@ -90,7 +90,7 @@ journal.window.tiles.add.error.heading = यह टाइल जोड़ी न
 
 journal.window.tiles.add.file.button = .tile फ़ाइल चुनें
 
-journal.window.tiles.add.file.drop = या यहाँ .tile फ़ाइल छोड़ें (सामग्री 4 MB तक, अपलोड 6 MB)।
+journal.window.tiles.add.file.drop = या यहाँ .tile फ़ाइल छोड़ें।
 
 
 journal.window.tiles.add.file.missing = पहले एक .tile फ़ाइल चुनें।
@@ -264,3 +264,11 @@ journal.window.tiles.offers.unavailable = आज़माने के लिए
 journal.window.tiles.lede.browser = टाइलें solstone ऐप में खुलती हैं। आप यहाँ इन्हें जोड़ सकते हैं, पिन कर सकते हैं और हटा सकते हैं।
 
 journal.window.view.tiles.keywords = टाइलें, वेब टाइलें, व्यू, ऐप, dasl
+
+journal.window.tiles.add.file.limits = 4 MB तक सामग्री, 6 MB अपलोड।
+
+journal.window.tiles.suggested.action.add.named = { $name } जोड़ें
+
+journal.window.tiles.suggested.action.add.pin.named = { $name } जोड़ें और पिन करें
+
+journal.window.tiles.suggested.action.dismiss.named = { $name } बंद करें

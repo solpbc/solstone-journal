@@ -3979,3 +3979,5 @@ journal.cli.journal.archive.stopped.try.again = మళ్ళీ ప్రయత�
 journal.cli.sol.call.thinking.key.set = కీ సెట్ అయింది
 
 journal.cli.journal.help.overview.v3 = { $invocation } - ఈ కంప్యూటర్‌లోని జర్నల్{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }సాధారణ కమాండ్‌లు:{ $line_break }{ $common }{ $line_break }{ $line_break }లోకల్, మెయింటెనెన్స్ కమాండ్‌లు:{ $line_break }{ $local }{ $line_break }{ $line_break }సర్వీస్, పైప్‌లైన్ కమాండ్‌లు:{ $line_break }{ $processes }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ఈ సహాయాన్ని చూపండి{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }వెర్షన్ చూపండి{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }వివరమైన మోడ్‌ను ప్రారంభించండి
+
+journal.cli.journal.facet.retire.trashed = '{ $name }' ట్రాష్‌లో ఉంది; సెట్టింగ్‌లలో దీన్ని రీస్టోర్ చేయండి లేదా పేరును రిటైర్ చేయడానికి ముందు దీన్ని తుడిచివేయండి

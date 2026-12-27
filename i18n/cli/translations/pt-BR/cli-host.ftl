@@ -28,7 +28,7 @@ journal.cli.check.gpu.nvidia.unknown = GPU NVIDIA detectada, mas não foi possí
 
 journal.cli.check.gpu.readiness.unknown = não foi possível determinar a prontidão da GPU: { $error }
 
-journal.cli.check.gpu.render.permission = há um nó de renderização da GPU em { $path }, mas esta conta do sistema não consegue abri-lo — adicione sua conta ao grupo render com `{ $repair }`, depois saia da sessão, entre novamente e execute `{ $command }` de novo
+journal.cli.check.gpu.render.permission = há um nó de renderização da GPU em { $path }, mas sua conta não consegue abri-lo. adicione sua conta ao grupo render com `{ $repair }`, reinicie o computador e execute `{ $command }` novamente
 
 journal.cli.check.gpu.unified = GPU NVIDIA com { $gb } GB (memória unificada)
 
@@ -3428,4 +3428,8 @@ journal.cli.depict.input.kind = não é uma imagem: { $path }. nada foi alterado
 
 journal.cli.describe.input.kind = não é uma gravação da tela nem uma imagem: { $path }. nada foi alterado. escolha um arquivo de vídeo ou de imagem.
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }Com { $flag } { $kinds }, concluir o que ainda não tem palavras nem descrições e manter o resto
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }com { $flag } { $kinds }, concluir o que ainda não tem palavras nem descrições e manter o resto
+
+journal.cli.host.install.provider.observe.existing.with.different.target = a instalação de { $provider } foi substituída por outra para um destino diferente. o resultado da instalação original é desconhecido, e a saída de estado é da substituição.
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = não é mais possível acompanhar a instalação de { $provider } porque o estado atual não tem destino. o resultado dessa instalação é desconhecido.

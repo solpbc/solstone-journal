@@ -216,9 +216,9 @@ journal.window.entities.copy.conn.with.you.failed = non è stato possibile contr
 
 journal.window.entities.copy.conn.with.you.toggle = vedi gli elementi ›
 
-journal.window.entities.copy.detach.confirm = separare { $slot1 } da { $slot2 }? resta nel tuo diario e puoi associarla di nuovo quando vuoi.
+journal.window.entities.copy.detach.confirm = tenere { $slot1 } fuori da { $slot2 }? resta nel tuo diario e puoi aggiungerla di nuovo quando vuoi.
 
-journal.window.entities.copy.detach.done = separata da { $slot1 }. { $slot2 } è ancora nel tuo diario.
+journal.window.entities.copy.detach.done = tenuta fuori da { $slot1 }. { $slot2 } è ancora nel tuo diario.
 
 journal.window.entities.copy.detach.find.action = trova nel tuo diario →
 
@@ -370,7 +370,7 @@ journal.window.entities.copy.grid.unit.other = note
 
 journal.window.entities.copy.hide.pane.help = sposta questa entità tra le nascoste; puoi mostrarla di nuovo. note salvate e rilevamenti del nome nelle faccette escono dalla ricerca, inaccessibili agli agenti connessi.
 
-journal.window.entities.copy.obs.disclosure = { $slot1 } momenti più recenti su { $slot2 }
+journal.window.entities.copy.obs.disclosure = mostrate le { $slot1 } note più recenti su { $slot2 }
 
 journal.window.entities.copy.obs.empty = ancora niente con { $slot1 }.
 
@@ -1556,7 +1556,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = questa entità è nascosta. mostrala di nuovo per poterne cambiare i nomi
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Questa entità è nascosta. Prima mostrala di nuovo nella vista delle entità.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = questa entità è nascosta. prima mostrala di nuovo nella vista delle entità.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } è obbligatorio
 
@@ -5223,11 +5223,11 @@ journal.window.facets.experiences.shared.action.review = rivedi
 
 journal.window.facets.experiences.shared.state.review = in attesa della tua revisione
 
-journal.window.facets.experiences.shared.state.review.body = il diario ha aggiunto { $parts } a questa esperienza. nulla di tutto questo va a { $name } finché non lo rivedi.
+journal.window.facets.experiences.shared.state.review.body = una parte di questa esperienza è in attesa: { $parts }. nulla di quella parte va a { $name } finché non la rivedi.
 
-journal.window.facets.experiences.sheet.review.heading = novità da quando hai condiviso
+journal.window.facets.experiences.sheet.review.heading = in attesa della tua revisione
 
-journal.window.facets.experiences.sheet.review.help = il diario ha aggiunto questi elementi. seleziona quelli da inviare a { $name }. quelli che lasci deselezionati restano fuori.
+journal.window.facets.experiences.sheet.review.help = seleziona ciò che deve andare a { $name }. ciò che lasci deselezionato resta fuori.
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
     [one] { $count } attività da { $source }, dalle { $start } alle { $end }
@@ -5685,9 +5685,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
         *[other] { $count } titoli di attività
     }
 
-journal.window.facets.experiences.review.summary = un nuovo riepilogo
+journal.window.facets.experiences.review.summary = il riepilogo
 
-journal.window.facets.experiences.review.title = un nuovo titolo
+journal.window.facets.experiences.review.title = il titolo
 
 journal.window.facets.experiences.shared.state.review.sent = una versione precedente del tuo diario potrebbe aver già inviato parte di questi contenuti a { $name }.
 
@@ -5700,3 +5700,47 @@ journal.window.facets.experiences.sheet.review.headings = il titolo di un'attivi
 journal.window.facets.experiences.sheet.review.words = queste parole vengono inviate a { $name } quando salvi. per cambiarle prima, modifica l'esperienza.
 
 journal.window.facets.experiences.where.photo = la descrizione di una foto
+
+journal.window.entities.folder.filter = filtro: { $folder }
+
+journal.window.entities.folder.filter.count = filtro: { $folder } ({ $count })
+
+journal.window.facets.activities.journal.now = il diario ora dice: { $text }
+
+journal.window.facets.activities.left.words = ciò che hai scritto
+
+journal.window.facets.activities.linked.day = vedi il giorno
+
+journal.window.facets.activities.linked.missing = non è stato possibile trovare questa attività in questo giorno. potrebbe essere cambiata.
+
+journal.window.facets.activities.linked.reason.facet = è in { $facet }, non nella faccetta che stai guardando
+
+journal.window.facets.activities.linked.reason.muted = è in { $facet }, una faccetta che hai silenziato
+
+journal.window.facets.activities.look.empty = non c'è altro scritto su questa attività.
+
+journal.window.facets.curation.gone = è già stato risposto, oppure non è più tra i suggerimenti.
+
+journal.window.facets.curation.gone.typed = ciò che avevi scritto qui: { $text }
+
+journal.window.facets.curation.look.person = su { $person_name }
+
+journal.window.facets.experiences.error.share.changed.review = questa condivisione è cambiata. apri di nuovo il foglio di condivisione per rivederla.
+
+journal.window.facets.experiences.error.share.updated.page = il tuo diario è stato aggiornato. ricarica la pagina e controlla ciò che vuoi condividere.
+
+journal.window.facets.experiences.shared.state.review.body.more = una parte di questa esperienza è in attesa: { $parts }. non va più nulla di questa parte a { $name } finché non la rivedi.
+
+journal.window.facets.experiences.shared.state.review.deleted = una parte di questa esperienza potrebbe provenire da qualcosa che è stato eliminato: { $parts }. ora il tuo diario lo esclude da ciò che riceve { $name }, finché non riscrive l'esperienza senza ciò che è stato eliminato o finché non rivedi questo.
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = una parte di questa esperienza potrebbe provenire da qualcosa che è stato eliminato: { $parts }. la copia che ha { $name } potrebbe includere ancora quella parte, finché il tuo diario non potrà inviare di nuovo.
+
+journal.window.facets.experiences.sheet.changed.meanwhile = questa esperienza è cambiata mentre collegavi una persona. tutto ciò che è nuovo o riscritto parte deselezionato. il titolo e il riepilogo vengono inviati sempre, quindi rileggili.
+
+journal.window.facets.experiences.sheet.deleted.heading = potrebbe provenire da ciò che è stato eliminato
+
+journal.window.facets.experiences.sheet.deleted.title = il titolo va sempre a { $name } quando salvi. per trattenere questo, modifica prima il titolo dell'esperienza oppure chiudi senza salvare.
+
+journal.window.facets.experiences.sheet.deleted.why = qualcosa da cui questa esperienza era stata creata è stato eliminato.
+
+journal.window.facets.experiences.sheet.scope.deleted = il titolo potrebbe provenire da qualcosa che è stato eliminato.

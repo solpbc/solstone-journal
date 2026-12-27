@@ -18,7 +18,7 @@ journal.cli.client.erase.backups.next = Selanjutnya, item akan dikeluarkan dari 
 
 journal.cli.client.erase.backups.resume = Item akan dikeluarkan dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
-journal.cli.client.erase.backups.unavailable.here = Kesalahan: jurnal Anda tidak dapat menghapus item dari cadangan Anda. Sertakan { $skip_backups } untuk menghapus permanen hanya dari jurnal Anda.
+journal.cli.client.erase.backups.unavailable.here = kesalahan: jurnal Anda tidak dapat menghapus item dari cadangan Anda. sertakan { $skip_backups } untuk menghapus permanen hanya dari jurnal Anda.
 
 journal.cli.client.erase.backups.unchecked = Kesalahan: jurnal Anda tidak dapat memeriksa cadangan Anda saat ini. Coba lagi, atau berikan { $skip_backups } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
 
@@ -3378,3 +3378,5 @@ journal.cli.transcribe.summary.failed = { $processed } diproses, { $skipped } di
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: kesalahan: { $message }
 
 journal.cli.journal.help.overview.v3 = { $invocation } - jurnal di komputer ini{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }perintah umum:{ $line_break }{ $common }{ $line_break }{ $line_break }perintah lokal dan pemeliharaan:{ $line_break }{ $local }{ $line_break }{ $line_break }perintah layanan dan alur:{ $line_break }{ $processes }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }tampilkan bantuan ini{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }tampilkan versi{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }aktifkan mode terperinci
+
+journal.cli.journal.facet.retire.trashed = '{ $name }' ada di tong sampah; pulihkan di pengaturan, atau hapus permanen terlebih dahulu untuk menonaktifkan namanya

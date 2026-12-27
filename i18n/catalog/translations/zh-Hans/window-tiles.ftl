@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = 无法添加这张卡片。
 
 journal.window.tiles.add.file.button = 选择 .tile 文件
 
-journal.window.tiles.add.file.drop = 或把 .tile 文件拖到这里（内容最多 4 MB，上传最多 6 MB）。
+journal.window.tiles.add.file.drop = 或把 .tile 文件拖到这里。
 
 
 journal.window.tiles.add.file.missing = 先选择一个 .tile 文件。
@@ -252,3 +252,11 @@ journal.window.tiles.offers.unavailable = 无法加载可尝试的卡片。
 journal.window.tiles.lede.browser = 卡片在 solstone 应用中打开。你可以在这里添加、固定和移除它们。
 
 journal.window.view.tiles.keywords = 卡片, tiles, web tiles, 视图, 应用, dasl
+
+journal.window.tiles.add.file.limits = 内容最多 4 MB，上传最多 6 MB。
+
+journal.window.tiles.suggested.action.add.named = 添加 { $name }
+
+journal.window.tiles.suggested.action.add.pin.named = 添加并固定 { $name }
+
+journal.window.tiles.suggested.action.dismiss.named = 忽略 { $name }

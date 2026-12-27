@@ -2268,27 +2268,27 @@ journal.cli.importer.text.failed = impor teks gagal: { $error }
 
 journal.cli.importer.text.unconfirmed = impor teks disimpan ke jurnal Anda, tetapi tidak dapat memastikan item sudah siap dicari; jalankan lagi
 
-journal.cli.importer.tiktok.activity = komentar dan tautan untuk ditambahkan ({ $value })
+journal.cli.importer.tiktok.activity = komentar dan tautan untuk ditambahkan: { $value }
 
-journal.cli.importer.tiktok.chats = obrolan TikTok yang tidak disertakan ({ $value })
+journal.cli.importer.tiktok.chats = obrolan TikTok yang tidak disertakan: { $value }
 
 journal.cli.importer.tiktok.comment = komentar Anda
 
-journal.cli.importer.tiktok.favorites = impor tautan ke favorit Anda ({ $value })
+journal.cli.importer.tiktok.favorites = impor tautan ke favorit Anda: { $value }
 
-journal.cli.importer.tiktok.fields = kolom yang tidak disertakan jurnal Anda ({ $value })
+journal.cli.importer.tiktok.fields = kolom yang tidak disertakan jurnal Anda: { $value }
 
-journal.cli.importer.tiktok.files = file lain yang tidak disertakan, termasuk gambar dan video, jika ada ({ $value })
+journal.cli.importer.tiktok.files = file lain yang tidak disertakan, termasuk gambar dan video, jika ada: { $value }
 
 journal.cli.importer.tiktok.json = pilih file JSON dari TikTok atau ZIP yang memuatnya. jika Anda memiliki file teks, minta data Anda lagi dari TikTok lalu pilih JSON.
 
 journal.cli.importer.tiktok.liked = video yang Anda sukai
 
-journal.cli.importer.tiktok.likes = impor tautan ke video yang Anda sukai ({ $value })
+journal.cli.importer.tiktok.likes = impor tautan ke video yang Anda sukai: { $value }
 
-journal.cli.importer.tiktok.newchats = obrolan TikTok dengan pesan untuk ditambahkan ({ $value })
+journal.cli.importer.tiktok.newchats = obrolan TikTok dengan pesan untuk ditambahkan: { $value }
 
-journal.cli.importer.tiktok.outside = entri setelah hari ini, tidak disertakan ({ $value })
+journal.cli.importer.tiktok.outside = entri setelah hari ini, tidak disertakan: { $value }
 
 journal.cli.importer.tiktok.post = video yang Anda posting
 
@@ -2296,13 +2296,13 @@ journal.cli.importer.tiktok.reach = seberapa jauh ke belakang obrolan TikTok yan
 
 journal.cli.importer.tiktok.saved = favorit
 
-journal.cli.importer.tiktok.sections = bagian yang tidak disertakan jurnal Anda ({ $value })
+journal.cli.importer.tiktok.sections = bagian yang tidak disertakan jurnal Anda: { $value }
 
 journal.cli.importer.tiktok.several = ZIP ini berisi lebih dari satu ekspor TikTok. pilih satu file JSON setiap kali mengimpor.
 
-journal.cli.importer.tiktok.unreadable = entri yang tidak dapat dibaca jurnal Anda ({ $value })
+journal.cli.importer.tiktok.unreadable = entri yang tidak dapat dibaca jurnal Anda: { $value }
 
-journal.cli.importer.tiktok.watch = impor riwayat tontonan Anda ({ $value })
+journal.cli.importer.tiktok.watch = impor riwayat tontonan Anda: { $value }
 
 journal.cli.importer.tiktok.watched = video yang Anda tonton
 
@@ -2828,11 +2828,11 @@ journal.cli.setup.clean.config.not.string = nilai journal pada konfigurasi bukan
 
 journal.cli.setup.clean.confirm.keep.header = tidak akan dihapus:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- direktori jurnal: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- jurnal Anda: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- izin mikrofon atau perekaman layar macOS
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- izin mikrofon atau perekaman layar macos
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
@@ -3533,9 +3533,9 @@ journal.cli.think.plan.step.sense = { $presence ->
 }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ada) — jika ada representasi vektor audio
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (baru) — jika ada representasi vektor audio
-   *[plain] { $step }. { $name } ({ $kind }/{ $format }) — jika ada representasi vektor audio
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (ada), jika ada representasi vektor audio
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (baru), jika ada representasi vektor audio
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }), jika ada representasi vektor audio
 }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -3853,3 +3853,117 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } memerlukan perm
 journal.cli.think.wait.cortex = gagal menunggu cortex: { $error }
 
 journal.cli.think.wait.failed = gagal menunggu: { $error }
+
+journal.cli.doctor.durability.action.restored.v2 = minta bantuan untuk mengembalikan atau mengeluarkan file yang tidak dapat dicocokkan dengan rekaman saat pemulihan: { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = { $free } kosong di tempat jurnal Anda berada ({ $path }; peringatan di bawah { $floor })
+
+journal.cli.doctor.journal.disk.space.low = hanya { $free } kosong di tempat jurnal Anda berada ({ $path }; { $used }% terpakai; peringatan di bawah { $floor })
+
+journal.cli.doctor.journal.disk.space.low.fix = kosongkan ruang di drive tempat jurnal Anda berada
+
+journal.cli.doctor.journal.disk.space.unknown = tidak dapat memeriksa ruang kosong di tempat jurnal Anda berada ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = tidak dapat memeriksa ruang kosong di tempat jurnal Anda berada ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = pastikan { $path } dapat diakses, dan periksa ruang kosong di drive tersebut secara langsung
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = membersihkan jika ada
+
+journal.cli.setup.clean.confirm.detail.service.check = memeriksa dan menghentikan layanan yang berjalan
+
+journal.cli.setup.clean.confirm.detail.service.linux = menghentikan dan menonaktifkan layanan
+
+journal.cli.setup.clean.confirm.detail.service.macos = melepas layanan
+
+journal.cli.setup.clean.confirm.detail.updates.off = menonaktifkan pembaruan otomatis
+
+journal.cli.setup.clean.confirm.detail.windows.task = menghentikan dan menghapus tugas
+
+journal.cli.setup.clean.confirm.header.none = { $command } tidak menemukan item untuk dihapus pada instalasi ini; semua yang di bawah sudah tidak ada atau bertanda [{ $keep_marker }].
+
+journal.cli.setup.clean.confirm.header.remove = { $command } berencana menghapus item bertanda [{ $remove_marker }] di bawah ini, dan mempertahankan item bertanda [{ $keep_marker }].
+
+journal.cli.setup.clean.confirm.label.agent.skill = skill agen
+
+journal.cli.setup.clean.confirm.label.config = konfigurasi
+
+journal.cli.setup.clean.confirm.label.launcher = peluncur perintah
+
+journal.cli.setup.clean.confirm.label.launcher.older = peluncur perintah lama
+
+journal.cli.setup.clean.confirm.label.package.receipt = bukti instalasi paket
+
+journal.cli.setup.clean.confirm.label.rclone.cache = cache { $tool }
+
+journal.cli.setup.clean.confirm.label.service = layanan latar belakang
+
+journal.cli.setup.clean.confirm.label.setup.backups = cadangan peluncur penyiapan
+
+journal.cli.setup.clean.confirm.label.setup.state = status penyiapan jurnal
+
+journal.cli.setup.clean.confirm.label.skills.lock = lock file skill
+
+journal.cli.setup.clean.confirm.label.skills.state = status skill
+
+journal.cli.setup.clean.confirm.label.update.service = layanan pembaruan otomatis
+
+journal.cli.setup.clean.confirm.label.update.timer = timer pembaruan otomatis
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = ikon aplikasi journal
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = pengaturan aplikasi journal
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = pengaturan sementara aplikasi journal
+
+journal.cli.setup.clean.confirm.label.windows.app.window = data jendela aplikasi journal
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = entri lanjutkan saat masuk
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = skrip lanjutkan saat masuk
+
+journal.cli.setup.clean.confirm.label.windows.task = tugas terjadwal
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = definisi tugas latar belakang
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = bukti pembaruan
+
+journal.cli.setup.clean.confirm.marker.keep = pertahankan
+
+journal.cli.setup.clean.confirm.marker.remove = hapus
+
+journal.cli.setup.clean.confirm.note.none = jurnal Anda sendiri tidak tersentuh. jika ada langkah yang gagal, pembersihan berhenti dan langkah berikutnya dilewati; jika semua langkah berhasil, instalasi ini ditandai sebagai sudah dicopot.
+
+journal.cli.setup.clean.confirm.note.remove = jurnal Anda sendiri tidak tersentuh. jika ada langkah yang gagal, pembersihan berhenti dan langkah berikutnya dilewati.
+
+journal.cli.setup.clean.confirm.reason.journal = bagian dari jurnal Anda
+
+journal.cli.setup.clean.confirm.reason.launcher.other = bukan peluncur instalasi ini
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = dilewati bersama peluncur perintah
+
+journal.cli.setup.clean.confirm.reason.mismatch = pemeriksaan instalasi tidak cocok
+
+journal.cli.setup.clean.confirm.reason.not.file = seharusnya berupa file di sini
+
+journal.cli.setup.clean.confirm.reason.not.folder = bukan folder biasa
+
+journal.cli.setup.clean.confirm.reason.other.install = masih digunakan instalasi lain
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = tidak dapat memeriksa instalasi lain
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = dilewati bersama layanan latar belakang
+
+journal.cli.setup.clean.confirm.reason.skill.modified = berbeda dari skill instalasi ini
+
+journal.cli.setup.clean.confirm.reason.skill.other = bukan skill instalasi ini
+
+journal.cli.setup.clean.confirm.reason.unverified = tidak dapat memverifikasi item ini; langkah mungkin gagal
+
+journal.cli.setup.clean.confirm.reason.worktree = dilewati di worktree git
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.target.windows.task = tugas latar belakang windows

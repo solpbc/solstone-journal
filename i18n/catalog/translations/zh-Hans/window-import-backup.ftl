@@ -158,7 +158,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = 未能打开�
 
 journal.window.backup.copy.destination.edit.saved.credentials = 已保存。新的凭据可以打开你的备份。
 
-journal.window.backup.copy.destination.edit.saved.existing = 已保存。那里已有一份你的 journal 能打开的备份，因此使用那一份。
+journal.window.backup.copy.destination.edit.saved.existing = 已保存。你的 journal 能打开那里已有的备份存储，因此会使用它。保存时不会检查其中是否有完整副本，所以保留你拥有的其他副本。
 
 journal.window.backup.copy.destination.edit.saved.new = 已保存。那里还没有备份，所以你的 journal 设置了一份新的。
 
@@ -822,7 +822,7 @@ journal.window.backup.response.tool.package.mismatch = 你的 journal 的安装�
 
 journal.window.backup.response.tool.restart.update = 重启你的 journal 以完成更新。
 
-journal.window.backup.response.tool.screen.ocr.unavailable = 此目标上的屏幕 OCR 不可用。
+journal.window.backup.response.tool.screen.ocr.unavailable = 这台电脑上屏幕文字读取不可用。
 
 journal.window.backup.response.tool.unsafe.path = 你的 journal 的安装有一部分不正确；重新安装你的 journal。
 
@@ -1083,7 +1083,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = 备份工具停止了，但没有给出原因。
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = 它因错误停止了。
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = 备份工具因错误停止了。
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = 最近一次有记录的备份抽查失败。
 
@@ -1139,7 +1139,7 @@ journal.window.export.breakdown.counting = 正在计数…
 
 journal.window.export.breakdown.external.note = 你选择不保留原始文件的来源，包含你的 journal 提取的内容以及引用。
 
-journal.window.export.breakdown.intro = 这份明细使用与媒体移出本机相同的处理检查。仍在处理的、已失败的，或没有已确认处理结果（转写、描述，或确认没有内容的录制文件）的内容，都不会被排除。
+journal.window.export.breakdown.intro = 只有当你的 journal 已有某个录下文件的转写或描述，或已确认其中没有内容时，才能将其排除。
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1147,13 +1147,13 @@ journal.window.export.breakdown.offloaded.note = 未存储在这个 journal 里�
 
 journal.window.export.breakdown.offloaded.title = 已经只在备份里
 
-journal.window.export.breakdown.processed.note = { $files } · 转写和描述始终保留
+journal.window.export.breakdown.processed.note = { $files }，包含导入的音频 · 转写和描述会保留
 
-journal.window.export.breakdown.processed.title = 已处理的音频和视频（包括导入的音频）
+journal.window.export.breakdown.processed.title = 已处理的音频和视频
 
-journal.window.export.breakdown.rest.note = { $files } · 从不排除
+journal.window.export.breakdown.rest.note = { $files } · 转写、摘要、照片、留着的导入原始文件、设置和凭据
 
-journal.window.export.breakdown.rest.title = 其余全部：转写、摘要、照片、留着的导入原始文件、设置和凭据
+journal.window.export.breakdown.rest.title = 其余全部
 
 journal.window.export.breakdown.status.backup = 只在备份里
 
@@ -1169,9 +1169,9 @@ journal.window.export.breakdown.summary = 包含了什么、排除了什么
 
 journal.window.export.breakdown.unknown = 未知
 
-journal.window.export.breakdown.unprocessed.note = { $files } · 仍在处理、失败，或由你的 journal 的检查保留
+journal.window.export.breakdown.unprocessed.note = { $files } · 尚未处理、处理失败，或由你的 journal 的检查保留
 
-journal.window.export.breakdown.unprocessed.title = 未处理、失败或暂留的媒体
+journal.window.export.breakdown.unprocessed.title = 其他音频和视频
 
 journal.window.export.browser.hint = 无论把这份副本保存到哪里，大约都需要 { $size } 的可用空间。
 
@@ -1283,9 +1283,9 @@ journal.window.export.mode.group.label = 副本模式
 
 journal.window.export.mode.light.label = 不含已处理媒体
 
-journal.window.export.mode.light.restore = 除非备份里也有这些被排除的音频和视频，否则将无法播放或重新处理它们。
+journal.window.export.mode.light.restore = 除非你的备份里也有被排除的内容，否则无法播放或重新处理它们。
 
-journal.window.export.mode.light.summary = 保留全部转写、摘要、实体、分面、照片、留着的导入原始文件、非媒体导入、未处理或失败的录下的文件，以及你的设置和凭据。
+journal.window.export.mode.light.summary = 排除你的 journal 已处理过的音频和视频。其余内容全部保留，包括你的设置和凭据。
 
 journal.window.export.mode.needs.space = 需要更多空间
 
@@ -2327,7 +2327,7 @@ journal.window.import.guide.mem.also = 每条笔记都会放在你在 { $slot1 }
 
 journal.window.import.guide.mem.left = 录音、PDF 和其他文件暂时还不能导入。要保留你的录音，请再导出一次并选中录音，然后保存好那个 { $slot1 }。
 
-journal.window.import.guide.mem.discard = 导入后，你的 journal 会删除它的 { $slot1 } 副本。请保留你下载的那份。{ $slot2 } 将于 2027 年 1 月 15 日关闭，之后你无法再导出。
+journal.window.import.guide.mem.discard = 导入后，你的 journal 会删除它的 { $slot1 } 副本。保留你下载的那份。{ $slot2 } 将于 2027年1月15日关闭，之后你无法再导出。
 
 journal.window.import.guide.step.number = 步骤 { $step_number }
 
@@ -4885,3 +4885,5 @@ journal.window.import.import.delete.copy.originals.stay.many = 这些导入所�
 journal.window.import.import.delete.copy.originals.stay.one = 这次导入所含各段中已损坏的原始文件，会留在回收站里直到各自的抹掉日期。这次导入一旦抹掉，就无法再恢复这些原始文件。
 
 journal.window.import.import.delete.copy.shared.note = 这次导入已保留，因为它的一个条目（{ $day } { $time }）在你的 journal 里的记录已损坏。该条目与另一次导入共享，可能是仅剩的副本。在记忆视图中删除该条目，然后重试。
+
+journal.window.import.leave.file.question = 你选择的文件尚未导入。现在离开的话，需要重新选择它。仍要离开吗？

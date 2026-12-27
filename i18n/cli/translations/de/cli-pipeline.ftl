@@ -1918,7 +1918,7 @@ journal.cli.setup.clean.config.not.string = journal-Wert der Konfiguration ist k
 
 journal.cli.setup.clean.confirm.keep.header = wird nicht entfernt:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- Journal-Verzeichnis: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- dein Journal: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
@@ -2597,9 +2597,9 @@ journal.cli.think.plan.step.sense = { $presence ->
     }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (vorhanden) — bei Audio-Einbettungen
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (neu) — bei Audio-Einbettungen
-    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — bei Audio-Einbettungen
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (vorhanden), bei Audio-Einbettungen
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (neu), bei Audio-Einbettungen
+    *[plain] { $step }. { $name } ({ $kind }/{ $format }), bei Audio-Einbettungen
     }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -3837,7 +3837,7 @@ journal.cli.backup.rotation.keys.unchanged = dein Wiederherstellungsschlüssel w
 
 journal.cli.backup.teardown.already.off = die Sicherung ist schon aus, es gibt also nichts auszuschalten.
 
-journal.cli.client.erase.backups.unavailable.here = Fehler: dein Journal kann nichts aus deinen Sicherungen entfernen. Übergib { $skip_backups }, um nur aus deinem Journal endgültig zu löschen.
+journal.cli.client.erase.backups.unavailable.here = Fehler: dein Journal kann nichts aus deinen Sicherungen entfernen. übergib { $skip_backups }, um nur aus deinem Journal endgültig zu löschen.
 
 journal.cli.importer.instagram.archived = archivierter Instagram-Beitrag
 journal.cli.importer.instagram.chats = Instagram-Chats, ausgelassen: { $value }
@@ -3877,24 +3877,24 @@ journal.cli.importer.telegram.reach = wie weit zurück Telegram-Chats übernomme
 journal.cli.importer.telegram.reactions = Nachrichten, deren Reaktionen nicht im Text erscheinen: { $value }
 journal.cli.importer.telegram.unread = Chats oder Nachrichten, die dein Journal nicht lesen konnte: { $value }
 journal.cli.importer.telegram.unwritten = Chats, ausgelassen, weil weder diese Datei noch ein früherer Import eine Nachricht von dir enthält: { $value }
-journal.cli.importer.tiktok.activity = Kommentare und Links zum Hinzufügen ({ $value })
-journal.cli.importer.tiktok.chats = ausgelassene TikTok-Chats ({ $value })
+journal.cli.importer.tiktok.activity = Kommentare und Links zum Hinzufügen: { $value }
+journal.cli.importer.tiktok.chats = ausgelassene TikTok-Chats: { $value }
 journal.cli.importer.tiktok.comment = dein Kommentar
-journal.cli.importer.tiktok.favorites = Links zu deinen Favoriten übernehmen ({ $value })
-journal.cli.importer.tiktok.fields = Felder, die dein Journal ausgelassen hat ({ $value })
-journal.cli.importer.tiktok.files = andere ausgelassene Dateien, darunter etwaige Bilder und Videos ({ $value })
+journal.cli.importer.tiktok.favorites = Links zu deinen Favoriten übernehmen: { $value }
+journal.cli.importer.tiktok.fields = Felder, die dein Journal ausgelassen hat: { $value }
+journal.cli.importer.tiktok.files = andere ausgelassene Dateien, darunter etwaige Bilder und Videos: { $value }
 journal.cli.importer.tiktok.json = wähle die JSON-Datei von TikTok oder das ZIP, das sie enthält. falls du Textdateien hast, fordere deine Daten erneut bei TikTok an und wähle JSON.
 journal.cli.importer.tiktok.liked = Video, das dir gefallen hat
-journal.cli.importer.tiktok.likes = Links zu Videos übernehmen, die dir gefallen haben ({ $value })
-journal.cli.importer.tiktok.newchats = TikTok-Chats mit neuen Nachrichten ({ $value })
-journal.cli.importer.tiktok.outside = Einträge nach heute, ausgelassen ({ $value })
+journal.cli.importer.tiktok.likes = Links zu Videos übernehmen, die dir gefallen haben: { $value }
+journal.cli.importer.tiktok.newchats = TikTok-Chats mit neuen Nachrichten: { $value }
+journal.cli.importer.tiktok.outside = Einträge nach heute, ausgelassen: { $value }
 journal.cli.importer.tiktok.post = Video, das du gepostet hast
 journal.cli.importer.tiktok.reach = wie weit zurück TikTok-Chats übernommen werden
 journal.cli.importer.tiktok.saved = Favorit
-journal.cli.importer.tiktok.sections = Abschnitte, die dein Journal ausgelassen hat ({ $value })
+journal.cli.importer.tiktok.sections = Abschnitte, die dein Journal ausgelassen hat: { $value }
 journal.cli.importer.tiktok.several = dieses ZIP enthält mehr als einen TikTok-Export. wähle jeweils eine JSON-Datei aus.
-journal.cli.importer.tiktok.unreadable = Einträge, die dein Journal nicht lesen konnte ({ $value })
-journal.cli.importer.tiktok.watch = deinen Wiedergabeverlauf übernehmen ({ $value })
+journal.cli.importer.tiktok.unreadable = Einträge, die dein Journal nicht lesen konnte: { $value }
+journal.cli.importer.tiktok.watch = deinen Wiedergabeverlauf übernehmen: { $value }
 journal.cli.importer.tiktok.watched = Video, das du angesehen hast
 journal.cli.importer.tiktok.zone = einige Uhrzeiten haben keine Zeitzone. dein Journal behandelt sie als UTC, sodass manche Einträge auf einen anderen Tag fallen können.
 journal.cli.importer.whatsapp.dates = wie sind Datumsangaben in diesem Chat geschrieben?
@@ -3919,3 +3919,105 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         [one] { $count } Ausgabedatei behalten, die dieser Lauf nicht noch einmal erzeugen würde
         *[other] { $count } Ausgabedateien behalten, die dieser Lauf nicht noch einmal erzeugen würde
     }
+
+journal.cli.backup.step.guide = wenn die Sicherung nicht funktioniert: { $guide_link }
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = wird geleert, falls vorhanden
+
+journal.cli.setup.clean.confirm.detail.service.check = prüft auf einen laufenden Dienst und stoppt ihn
+
+journal.cli.setup.clean.confirm.detail.service.linux = stoppt und deaktiviert den Dienst
+
+journal.cli.setup.clean.confirm.detail.service.macos = entlädt den Dienst
+
+journal.cli.setup.clean.confirm.detail.updates.off = schaltet automatische Aktualisierungen aus
+
+journal.cli.setup.clean.confirm.detail.windows.task = stoppt und löscht die Aufgabe
+
+journal.cli.setup.clean.confirm.header.none = { $command } hat keine zu entfernenden Elemente für diese Installation gefunden; alles unten fehlt bereits oder ist mit [{ $keep_marker }] markiert.
+
+journal.cli.setup.clean.confirm.header.remove = { $command } entfernt die unten mit [{ $remove_marker }] markierten Elemente und behält die mit [{ $keep_marker }] markierten.
+
+journal.cli.setup.clean.confirm.label.agent.skill = Agenten-skill
+
+journal.cli.setup.clean.confirm.label.config = Konfiguration
+
+journal.cli.setup.clean.confirm.label.launcher = Befehlsstarter
+
+journal.cli.setup.clean.confirm.label.launcher.older = älterer Befehlsstarter
+
+journal.cli.setup.clean.confirm.label.package.receipt = Paket-Installationsbeleg
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool }-Zwischenspeicher
+
+journal.cli.setup.clean.confirm.label.service = Hintergrunddienst
+
+journal.cli.setup.clean.confirm.label.setup.backups = Sicherungen alter Befehlsstarter
+
+journal.cli.setup.clean.confirm.label.setup.state = Einrichtungsstatus des Journals
+
+journal.cli.setup.clean.confirm.label.skills.lock = skill-Sperrdatei
+
+journal.cli.setup.clean.confirm.label.skills.state = skill-Status
+
+journal.cli.setup.clean.confirm.label.update.service = Dienst für automatische Aktualisierungen
+
+journal.cli.setup.clean.confirm.label.update.timer = Timer für automatische Aktualisierungen
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = Symbol der Journal-App
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = Einstellungen der Journal-App
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = temporäre Einstellungen der Journal-App
+
+journal.cli.setup.clean.confirm.label.windows.app.window = Fensterdaten der Journal-App
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = Eintrag zum Fortsetzen bei der Anmeldung
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = Skript zum Fortsetzen bei der Anmeldung
+
+journal.cli.setup.clean.confirm.label.windows.task = geplante Aufgabe
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = Definition der Hintergrundaufgabe
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = Aktualisierungsbeleg
+
+journal.cli.setup.clean.confirm.marker.keep = behalten
+
+journal.cli.setup.clean.confirm.marker.remove = entfernen
+
+journal.cli.setup.clean.confirm.note.none = dein Journal selbst bleibt unberührt. schlägt ein Schritt fehl, stoppt die Bereinigung und spätere Schritte werden übersprungen; gelingen alle Schritte, wird diese Installation als deinstalliert markiert.
+
+journal.cli.setup.clean.confirm.note.remove = dein Journal selbst bleibt unberührt. schlägt ein Schritt fehl, stoppt die Bereinigung und spätere Schritte werden übersprungen.
+
+journal.cli.setup.clean.confirm.reason.journal = Teil deines Journals
+
+journal.cli.setup.clean.confirm.reason.launcher.other = nicht der Befehlsstarter dieser Installation
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = zusammen mit dem Befehlsstarter übersprungen
+
+journal.cli.setup.clean.confirm.reason.mismatch = Installationsprüfung stimmte nicht überein
+
+journal.cli.setup.clean.confirm.reason.not.file = hier wurde eine Datei erwartet
+
+journal.cli.setup.clean.confirm.reason.not.folder = kein regulärer Ordner
+
+journal.cli.setup.clean.confirm.reason.other.install = wird noch von einer anderen Installation genutzt
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = andere Installationen konnten nicht geprüft werden
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = zusammen mit dem Hintergrunddienst übersprungen
+
+journal.cli.setup.clean.confirm.reason.skill.modified = weicht vom skill dieser Installation ab
+
+journal.cli.setup.clean.confirm.reason.skill.other = nicht der skill dieser Installation
+
+journal.cli.setup.clean.confirm.reason.unverified = Element konnte nicht überprüft werden; Schritt schlägt eventuell fehl
+
+journal.cli.setup.clean.confirm.reason.worktree = in einem Git-Worktree übersprungen
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.target.windows.task = Windows-Hintergrundaufgabe

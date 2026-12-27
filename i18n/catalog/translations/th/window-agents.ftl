@@ -1995,7 +1995,7 @@ journal.window.network.success.verify.note.this.computer = หากแอป so
 
 journal.window.network.text.loading.network = กำลังโหลดเครือข่าย…
 
-journal.window.network.this.computer.app.finds = หากแอป solstone บนเครื่องนี้ยังไม่จับคู่ แอปหา journal ของคุณได้เอง เปิดแอปแล้วเลือก "เชื่อมต่อกับ journal ของคุณ" หากต้องการใช้ลิงก์แทน ให้ทำดังนี้
+journal.window.network.this.computer.app.finds = หากแอป solstone บนคอมพิวเตอร์เครื่องนี้ยังไม่จับคู่ ให้เปิดแอปแล้วเลือก "ฉันมี journal อยู่แล้ว" หรือ "เชื่อมต่อ" หากเห็นตัวเลือกนั้น หากแอปพบ journal ของคุณบนคอมพิวเตอร์เครื่องนี้ ให้เลือก "เชื่อมต่อกับ journal ของคุณ" หากต้องการใช้ลิงก์แทน:
 
 journal.window.network.this.computer.step.one = คัดลอกลิงก์จับคู่ด้านล่างแล้วเปิดในเบราว์เซอร์บนเครื่องนี้
 
@@ -2459,7 +2459,7 @@ journal.window.stats.totals.days = จำนวนวันทั้งหมด
 
 journal.window.stats.totals.days.unit = วัน
 
-journal.window.stats.totals.disk = การใช้พื้นที่ดิสก์
+journal.window.stats.totals.disk = ขนาดของแต่ละวันของคุณ
 
 journal.window.stats.totals.disk.unit = บนดิสก์
 
@@ -4501,7 +4501,7 @@ journal.window.agents.activity.technical.note = คำขอและผลล�
 
 journal.window.agents.permission.changes.apply = การเปลี่ยนแปลงจะมีผลตั้งแต่คำขอถัดไปของเอเจนต์
 
-journal.window.network.free.relay.sees = { $company } เห็นว่ามีการเชื่อมต่อเกิดขึ้น
+journal.window.network.free.relay.sees = { $company } เห็นว่ามีการเชื่อมต่อที่เข้ารหัสเกิดขึ้น
 
 journal.window.network.mode.byo.summary = ค่าเริ่มต้น: ผ่าน Wi-Fi หรือ VPN ของคุณเอง ไม่ผ่าน { $company } เลย
 
@@ -4640,3 +4640,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 journal.window.thinking.lane.switch.local.from.endpoint = การประมวลผลจะทำงานบนคอมพิวเตอร์ของ journal ของคุณโดยตรง เอนด์พอยต์ของคุณจะยังบันทึกไว้ สลับกลับได้ทุกเมื่อ
 
 journal.window.thinking.chatgpt.store.unavailable = ตอนนี้ journal ของคุณเปิดข้อมูลการลงชื่อเข้าใช้ ChatGPT ไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง หากยังเกิดขึ้นอีก ให้ตรวจสอบว่าตัวเก็บคีย์บนคอมพิวเตอร์ของ journal ของคุณ เช่น พวงกุญแจบน linux กำลังทำงานและปลดล็อกอยู่
+
+journal.window.agents.activity.filters.waiting = ยังไม่ได้ใช้ตัวเลือกเหล่านี้
+
+journal.window.agents.agent.gone = เอเจนต์นั้นไม่ได้เชื่อมต่อแล้ว
+
+journal.window.backup.offload.counting.again = นับเมื่อ { $counted_at } กำลังนับใหม่อยู่ตอนนี้
+
+journal.window.backup.status.last.attempt.completed.running = การสำรองข้อมูลล่าสุดเสร็จเมื่อ { $completed_at } และกำลังสำรองข้อมูลอีกรอบอยู่ตอนนี้
+
+journal.window.backup.status.link.failing.guide = เมื่อสำรองข้อมูลไม่ได้ผล
+
+journal.window.backup.status.schedule.running = กำลังสำรองข้อมูลอยู่ตอนนี้
+
+journal.window.items.show.newer = แสดงรายการใหม่กว่า (เหลืออีก { $remaining })

@@ -1182,11 +1182,11 @@ journal.window.chrome.report.default.subject = erreur du tableau de bord
 
 journal.window.chrome.report.error.code.label = code d’erreur
 
-journal.window.chrome.report.privacy.note = rien ne quitte ce journal tant que tu n’envoies pas le formulaire sur le site d’assistance.
+journal.window.chrome.report.privacy.note = tu décriras le problème sur le site d’assistance. rien ne quitte ce journal tant que tu n’envoies pas le formulaire là-bas.
 
 journal.window.chrome.report.recent.label = lignes d’erreur récentes
 
-journal.window.chrome.report.route.label = route
+journal.window.chrome.report.route.label = page
 
 journal.window.chrome.report.title = vérifier ce rapport
 
@@ -4869,7 +4869,7 @@ journal.window.tiles.add.error.heading = impossible d’ajouter cette tuile.
 
 journal.window.tiles.add.file.button = choisir un fichier .tile
 
-journal.window.tiles.add.file.drop = ou dépose un fichier .tile ici (jusqu’à 4 Mo de contenu, envoi de 6 Mo).
+journal.window.tiles.add.file.drop = ou dépose un fichier .tile ici.
 
 
 journal.window.tiles.add.file.missing = choisis d’abord un fichier .tile.
@@ -5188,7 +5188,7 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = il ma
 journal.window.year.days.scroll.earlier = faire défiler à gauche pour les mois précédents
 
 journal.setup.recovery.check = vérifier l’état de la restauration
-journal.setup.recovery.checking = vérification de l’état de la restauration en cours...
+journal.setup.recovery.checking = vérification de l’état de la restauration en cours…
 journal.setup.recovery.continue = poursuivre la restauration
 journal.setup.recovery.credentials.incomplete = saisis les deux identifiants de stockage.
 journal.setup.recovery.credentials.update = mettre à jour les identifiants de stockage
@@ -5670,3 +5670,51 @@ journal.window.body.metric.menstrual.cycle.summary = résumé du cycle menstruel
 journal.window.body.metric.menstrual.cycle.day = jour du cycle menstruel
 
 journal.window.body.metric.nutrition = nutrition
+
+journal.setup.welcome.speech.waits = la transcription de la parole en { $language } n’est pas encore prête, donc tous tes enregistrements attendent là. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal.
+
+journal.window.body.hide.copy.check = vérifier
+
+journal.window.body.hide.copy.no.answer.hide.day = les données du corps de { $day } sont peut-être déjà masquées.
+
+journal.window.body.hide.copy.no.answer.unhide.day = les données du corps de { $day } sont peut-être déjà réaffichées.
+
+journal.window.body.hide.data.not.hidden = les données du corps de { $day } ne sont pas masquées.
+
+journal.window.health.speech.packs.explanation.not.offered.yet = les enregistrements sont conservés et attendent. ils sont transcrits automatiquement dès que la transcription en { $language } est prête pour ton journal.
+
+journal.window.home.languages.waits.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. les boutons et menus ici ne changent pas avec le réglage de langue de ton journal ; ils suivent la langue de ton ordinateur quand tu ouvres cette vue depuis l’app journal ou, sur linux, en lançant "solstone journal open". la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements attendent dans ton journal. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal.
+
+journal.window.home.originals.row.preview = voir ce moment
+
+journal.window.more.dock.pins = la barre inférieure affiche les deux vues épinglées en premier.
+
+journal.window.more.unfinished.heading = reprendre là où tu en étais
+
+journal.window.more.unfinished.position = { $at } sur { $of }
+
+journal.window.shared.change.page.over = cela n’a pas abouti, et cette page ne peut plus enregistrer. copie tout ce que tu veux garder, puis ouvre la page à nouveau.
+
+journal.window.shared.leave.action = quitter
+
+journal.window.shared.leave.page.question = ouvrir ceci recharge la page, et ce que tu n’as pas terminé est perdu. ouvrir quand même ?
+
+journal.window.shared.leave.question = si tu quittes maintenant, ce que tu n’as pas terminé est perdu. quitter quand même ?
+
+journal.window.shared.look.person.empty = ton journal n’a aucun détail sur { $person_name }, ou ce nom a été fusionné ou supprimé.
+
+journal.window.shared.return.label = retour à { $view }
+
+journal.window.shared.return.position = { $position } sur { $total }
+
+journal.window.shared.typed.discard = abandonner ce que tu as saisi
+
+journal.window.shared.typed.unsaved = tu as saisi ceci ici, et ce n’est pas enregistré : { $text }
+
+journal.window.tiles.add.file.limits = jusqu’à 4 Mo de contenu, envoi de 6 Mo.
+
+journal.window.tiles.suggested.action.add.named = ajouter { $name }
+
+journal.window.tiles.suggested.action.add.pin.named = ajouter et épingler { $name }
+
+journal.window.tiles.suggested.action.dismiss.named = ignorer { $name }

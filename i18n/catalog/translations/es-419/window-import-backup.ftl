@@ -1367,7 +1367,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = no se pudo ab
 
 journal.window.backup.copy.destination.edit.saved.credentials = guardado. las nuevas credenciales abren tu copia de seguridad.
 
-journal.window.backup.copy.destination.edit.saved.existing = guardado. ya hay una copia de seguridad ahí que tu diario puede abrir, así que tu diario usa esa.
+journal.window.backup.copy.destination.edit.saved.existing = guardado. tu diario puede abrir el almacenamiento de copias de seguridad que ya está ahí, así que usará ese. guardar no revisa si hay una copia completa adentro, así que conserva cualquier otra copia que tengas.
 
 journal.window.backup.copy.destination.edit.saved.new = guardado. todavía no había una copia de seguridad ahí, así que tu diario configuró una nueva.
 
@@ -1935,7 +1935,7 @@ journal.window.backup.response.tool.package.mismatch = la instalación de tu dia
 
 journal.window.backup.response.tool.restart.update = reinicia tu diario para terminar la actualización.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = el OCR de pantalla no está disponible en esta plataforma.
+journal.window.backup.response.tool.screen.ocr.unavailable = la lectura de texto de pantalla no está disponible en esta computadora.
 
 journal.window.backup.response.tool.unsafe.path = parte de la instalación de tu diario no es lo que debería ser; vuelve a instalar tu diario.
 
@@ -1993,7 +1993,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = la herramienta de copia de seguridad se detuvo por un motivo que no dio.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = se detuvo con un error.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = la herramienta de copia de seguridad se detuvo con un error.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = falló la última revisión por muestreo registrada de la copia de seguridad.
 
@@ -4368,9 +4368,9 @@ journal.window.export.mode.full.restore = restaurar esta copia recupera tu diari
 
 journal.window.export.mode.light.label = sin contenido multimedia procesado
 
-journal.window.export.mode.light.summary = conserva todas las transcripciones, resúmenes, entidades, facetas, fotos, originales de importaciones que guardaste, importaciones que no son multimedia y grabaciones que no se procesaron o cuyo procesamiento falló, además de tu configuración y tus credenciales.
+journal.window.export.mode.light.summary = deja fuera el audio y el video que tu diario ya procesó. todo lo demás se conserva, incluidos tu configuración y tus credenciales.
 
-journal.window.export.mode.light.restore = no podrás reproducir ni volver a procesar el audio y el video que queden fuera, a menos que también estén en tu copia de seguridad.
+journal.window.export.mode.light.restore = no podrás reproducir ni volver a procesar lo que queda fuera, a menos que también esté en tu copia de seguridad.
 
 journal.window.export.mode.savings = deja fuera { $size } de audio y video procesados
 
@@ -4378,7 +4378,7 @@ journal.window.export.mode.needs.space = requiere más espacio
 
 journal.window.export.breakdown.summary = qué se incluye y qué queda fuera
 
-journal.window.export.breakdown.intro = este desglose usa las mismas verificaciones que el traslado de contenido multimedia. se incluye todo lo que siga en proceso, lo que haya fallado y lo que no tenga un resultado de procesamiento confirmado (una transcripción, una descripción o una grabación vacía confirmada).
+journal.window.export.breakdown.intro = una grabación puede quedar fuera solo cuando tu diario tiene una transcripción o descripción de ella, o confirmó que está vacía.
 
 journal.window.export.breakdown.col.category = categoría
 
@@ -4388,9 +4388,9 @@ journal.window.export.breakdown.col.status = en esta copia
 
 journal.window.export.breakdown.counting = contando…
 
-journal.window.export.breakdown.processed.title = audio y video procesados (incluido el audio importado)
+journal.window.export.breakdown.processed.title = audio y video procesados
 
-journal.window.export.breakdown.processed.note = { $files } · las transcripciones y descripciones siempre se conservan
+journal.window.export.breakdown.processed.note = { $files }, incluido el audio importado · las transcripciones y descripciones se conservan
 
 journal.window.export.breakdown.offloaded.title = ya está solo en la copia de seguridad
 
@@ -4398,13 +4398,13 @@ journal.window.export.breakdown.offloaded.note = no se guarda en este diario. el
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
-journal.window.export.breakdown.unprocessed.title = contenido multimedia sin procesar, con fallas o retenido
+journal.window.export.breakdown.unprocessed.title = otro audio y video
 
-journal.window.export.breakdown.unprocessed.note = { $files } · en proceso, con fallas o conservado tras las verificaciones de tu diario
+journal.window.export.breakdown.unprocessed.note = { $files } · todavía sin procesar, con fallas o conservado tras las verificaciones de tu diario
 
-journal.window.export.breakdown.rest.title = todo lo demás: transcripciones, resúmenes, fotos, originales conservados de importaciones, configuración y credenciales
+journal.window.export.breakdown.rest.title = todo lo demás
 
-journal.window.export.breakdown.rest.note = { $files } · nunca queda fuera
+journal.window.export.breakdown.rest.note = { $files } · transcripciones, resúmenes, fotos, originales de importaciones que conservaste, configuración y credenciales
 
 journal.window.export.breakdown.status.included = incluido
 
@@ -5630,3 +5630,5 @@ journal.window.import.import.delete.copy.originals.stay.many = los originales da
 journal.window.import.import.delete.copy.originals.stay.one = los originales dañados de sus segmentos se quedan en la papelera hasta su fecha de borrado. una vez que se borre la importación, no podrás recuperarlos.
 
 journal.window.import.import.delete.copy.shared.note = esto se quedó porque el registro de tu diario sobre su entrada de { $day } ({ $time }) está dañado. esa entrada, compartida con otra importación, puede ser la única copia que queda. elimina esa entrada en la vista recuerdos y vuelve a intentarlo.
+
+journal.window.import.leave.file.question = el archivo que elegiste todavía no se importó. si sales ahora, tendrás que volver a elegirlo. ¿salir de todos modos?

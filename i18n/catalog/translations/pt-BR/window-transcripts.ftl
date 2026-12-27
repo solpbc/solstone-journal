@@ -3858,3 +3858,35 @@ journal.window.transcripts.attachment.sender = de { $sender }
 journal.window.transcripts.state.failed.final.audio.part = não foi possível transformar em palavras parte do áudio desta gravação. seu diário não vai tentar novamente.
 
 journal.window.transcripts.state.failed.final.screen.part = não foi possível descrever parte do que estava na tela nesta gravação. seu diário não vai tentar novamente.
+
+journal.window.dashboard.lock.other = o diário que respondeu pode não ser o seu. tudo o que estava aberto está oculto, não perdido. tente novamente. se você ainda vir isto, escolha "ir para hoje" para começar do zero no diário que respondeu.
+
+journal.window.dashboard.lock.unsure = não dá para saber se este é o seu diário
+
+journal.window.search.status.changed = esta busca foi por "{ $query }". você a alterou desde então, então busque de novo.
+
+journal.window.search.status.changed.no.words = você alterou esta busca desde que ela foi executada, então busque de novo.
+
+journal.window.transcripts.analysis.state.waiting.language = aguardando transcrição
+
+journal.window.transcripts.browse.dayerror.remedy = tente novamente. se isso continuar, procure ajuda.
+
+journal.window.transcripts.browse.entry.ambiguous = este link pode apontar para uma entrada que não pôde ser lida, então ele não foi aberto.
+
+journal.window.transcripts.browse.entry.unreadable = não foi possível ler a entrada para a qual este link aponta.
+
+journal.window.transcripts.browse.partial = { $quantity ->
+        [one] { $count } entrada deste dia não pôde ser lida, então este dia não está completo. verifique as permissões da pasta ou o acesso ao disco no computador do seu diário e tente novamente. se isso continuar, procure ajuda.
+        [many] { $count } de entradas deste dia não puderam ser lidas, então este dia não está completo. verifique as permissões da pasta ou o acesso ao disco no computador do seu diário e tente novamente. se isso continuar, procure ajuda.
+       *[other] { $count } entradas deste dia não puderam ser lidas, então este dia não está completo. verifique as permissões da pasta ou o acesso ao disco no computador do seu diário e tente novamente. se isso continuar, procure ajuda.
+    }
+
+journal.window.transcripts.browse.partial.heading = não foi possível ler parte deste dia.
+
+journal.window.transcripts.browse.partial.region = aviso de dia incompleto
+
+journal.window.transcripts.browse.partial.resolved = todas as entradas deste dia foram carregadas.
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = esta gravação continua no seu diário. enquanto aguarda, ela não é enviada para transcrição. assim que a transcrição em { $language } estiver pronta para o seu diário, ela é transcrita automaticamente. se outro idioma for falado nela, escolha-o abaixo.
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = aguardando transcrição em { $language }

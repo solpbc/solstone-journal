@@ -36,7 +36,7 @@ journal.cli.check.gpu.nvidia.unknown = NVIDIA GPU တွေ့သော်လည
 
 journal.cli.check.gpu.readiness.unknown = GPU အသင့်ဖြစ်မဖြစ် မသတ်မှတ်နိုင်ပါ။ { $error }
 
-journal.cli.check.gpu.render.permission = { $path } အောက်တွင် GPU render node ရှိသော်လည်း ဤအကောင့်က ဖွင့်၍မရပါ။ `{ $repair }` ဖြင့် render အုပ်စုသို့ မိမိအကောင့်ကို ထည့်ပါ။ ထို့နောက် ထွက်၍ ပြန်ဝင်ပြီး `{ $command }` ကို ပြန်လုပ်ဆောင်ပါ။
+journal.cli.check.gpu.render.permission = { $path } အောက်တွင် GPU render node ရှိသော်လည်း ဤအကောင့်က ဖွင့်၍မရပါ။ `{ $repair }` ဖြင့် render အုပ်စုသို့ မိမိအကောင့်ကို ထည့်ပါ။ ထို့နောက် ကွန်ပျူတာကို ပြန်စတင်ပြီး `{ $command }` ကို ပြန်လုပ်ဆောင်ပါ။
 
 journal.cli.check.gpu.unified = { $gb } GB ပါသော NVIDIA GPU (ပေါင်းစည်း မမ်မိုရီ)
 
@@ -3433,3 +3433,21 @@ journal.cli.host.thinking.credential.chatgpt.store.unavailable = သင့်ဂ
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = သင့်ပြောင်းလဲမှုကို သိမ်းထားပြီးဖြစ်သော်လည်း သင့်ဂျာနယ်က ၎င်း၏ လုပ်ဆောင်မှုမှတ်တမ်း ထည့်သွင်းချက်ကို အတည်မပြုနိုင်ခဲ့ပါ။
 
 journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }{ $flag } { $kinds } ဖြင့် စာသား သို့မဟုတ် ဖော်ပြချက် မရှိသေးသည်များကို အပြီးသတ်ပြီး ကျန်သည်များကို သိမ်းထားသည်
+
+journal.cli.doctor.durability.action.restored.v2 = ပြန်ယူစဉ် အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုခုနှင့် ကိုက်ညီအောင် တွဲ၍မရသည့် ဖိုင်များကို ပြန်ထည့်ရန် သို့မဟုတ် ဖယ်ရှားရန် အကူအညီ ရယူပါ: { $support_link }
+
+journal.cli.doctor.journal.disk.space.available = ဂျာနယ် ရှိသည့်နေရာတွင် { $free } လွတ်သည် ({ $path }၊ { $floor } အောက် ရောက်လျှင် သတိပေးမည်)
+
+journal.cli.doctor.journal.disk.space.low = ဂျာနယ် ရှိသည့်နေရာတွင် { $free } သာ လွတ်သည် ({ $path }၊ { $used }% ပြည့်နေသည်၊ { $floor } အောက် ရောက်လျှင် သတိပေးမည်)
+
+journal.cli.doctor.journal.disk.space.low.fix = ဂျာနယ် ရှိသည့် ဒရိုက်ဗ်ပေါ်တွင် နေရာလွတ်အောင် လုပ်ပါ
+
+journal.cli.doctor.journal.disk.space.unknown = ဂျာနယ် ရှိသည့်နေရာရှိ နေရာလွတ်ကို စစ်ဆေးမရပါ ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = ဂျာနယ် ရှိသည့်နေရာရှိ နေရာလွတ်ကို စစ်ဆေးမရပါ ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = { $path } သို့ ဝင်ရောက်နိုင်ကြောင်း သေချာစေပြီး ထိုဒရိုက်ဗ်ရှိ နေရာလွတ်ကို တိုက်ရိုက် စစ်ဆေးပါ
+
+journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } ထည့်သွင်းမှုကို အခြားပစ်မှတ်တစ်ခုအတွက် အခြားထည့်သွင်းမှုတစ်ခုက အစားထိုးလိုက်သည်။ မူလထည့်သွင်းမှု၏ ရလဒ်ကို မသိရသေးဘဲ အခြေအနေ အထွက်သည် အစားထိုးမှုအတွက် ဖြစ်သည်။
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = လက်ရှိ အခြေအနေတွင် ပစ်မှတ် မပါရှိတော့သဖြင့် { $provider } ထည့်သွင်းမှုကို ဆက်လက် စစ်ဆေးမရတော့ပါ။ ထိုထည့်သွင်းမှု၏ ရလဒ်ကို မသိရသေးပါ။

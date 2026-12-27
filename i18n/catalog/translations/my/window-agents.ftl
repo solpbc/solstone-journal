@@ -1996,7 +1996,7 @@ journal.window.network.success.verify.note.this.computer = solstone အက်ပ
 
 journal.window.network.text.loading.network = ကွန်ရက်ကို ဖွင့်နေသည်…
 
-journal.window.network.this.computer.app.finds = ဤကွန်ပျူတာပေါ်ရှိ solstone အက်ပ် မတွဲချိတ်ရသေးလျှင် ဂျာနယ်ကို အလိုအလျောက် ရှာနိုင်သည်။ အက်ပ်ကို ဖွင့်ပြီး "ဂျာနယ်နှင့် ချိတ်ဆက်" ကို ရွေးပါ။ လင့်ခ်ဖြင့် သုံးလိုလျှင် အောက်ပါအတိုင်း လုပ်ပါ။
+journal.window.network.this.computer.app.finds = ဤကွန်ပျူတာပေါ်ရှိ solstone အက်ပ် မတွဲချိတ်ရသေးပါက ယင်းကို ဖွင့်ပြီး တွေ့မြင်ပါက "ဂျာနယ် ရှိပြီးသား" သို့မဟုတ် "ချိတ်ဆက်" ကို ရွေးပါ။ ဤကွန်ပျူတာပေါ်ရှိ သင့်ဂျာနယ်ကို ရှာတွေ့ပါက "ဂျာနယ်နှင့် ချိတ်ဆက်" ကို ရွေးပါ။ ယင်းအစား လင့်ခ် သုံးလိုပါက:
 
 journal.window.network.this.computer.step.one = အောက်ရှိ တွဲချိတ်လင့်ခ်ကို ကူးယူပြီး ဤကွန်ပျူတာပေါ်ရှိ ဘရောက်ဇာတွင် ဖွင့်ပါ
 
@@ -2460,7 +2460,7 @@ journal.window.stats.totals.days = စုစုပေါင်း ရက်
 
 journal.window.stats.totals.days.unit = ရက်
 
-journal.window.stats.totals.disk = ဒစ်ခ် အသုံးပြုမှု
+journal.window.stats.totals.disk = သင့်ရက်များ၏ အရွယ်အစား
 
 journal.window.stats.totals.disk.unit = ဒစ်ခ်ပေါ်တွင်
 
@@ -4503,7 +4503,7 @@ journal.window.agents.activity.technical.note = သင့်ဂျာနယ်�
 
 journal.window.agents.permission.changes.apply = ပြောင်းလဲမှုများသည် ၎င်း၏ နောက်တောင်းဆိုချက်မှ စတင်သက်ရောက်မည်။
 
-journal.window.network.free.relay.sees = { $company } သည် ချိတ်ဆက်မှု ရှိခဲ့ကြောင်း မြင်ရသည်။
+journal.window.network.free.relay.sees = { $company } သည် ကုဒ်ဝှက်ထားသည့် ချိတ်ဆက်မှု ရှိခဲ့ကြောင်း မြင်ရသည်။
 
 journal.window.network.mode.byo.summary = မူလသတ်မှတ်ချက်: ကိုယ်ပိုင် Wi-Fi သို့မဟုတ် VPN မှတစ်ဆင့်သာ၊ { $company } မှတစ်ဆင့် မည်သည့်အခါမျှ မသွားပါ။
 
@@ -4642,3 +4642,17 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 journal.window.thinking.lane.switch.local.from.endpoint = စီမံလုပ်ဆောင်မှုသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်တွင် တိုက်ရိုက် လည်ပတ်မည်။ သင့်ချိတ်ဆက်ရာလိပ်စာကို ဆက်သိမ်းထားမည်။ အချိန်မရွေး ပြန်ပြောင်းနိုင်သည်။
 
 journal.window.thinking.chatgpt.store.unavailable = သင့်ဂျာနယ်သည် ၎င်း၏ ChatGPT ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ယခု ဖွင့်၍ မရပါ။ ထပ်စမ်းရန် ဤစာမျက်နှာကို ပြန်ဖွင့်ပါ။ ဆက်ဖြစ်နေပါက သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ ကီးသိုလှောင်စနစ် (ဥပမာ linux ပေါ်ရှိ keyring) လည်ပတ်နေပြီး သော့ဖွင့်ထားခြင်း ရှိမရှိ စစ်ပါ။
+
+journal.window.agents.activity.filters.waiting = ဤရွေးချယ်မှုများကို သတ်မှတ်ချက် အသုံးမပြုရသေးပါ။
+
+journal.window.agents.agent.gone = ထိုအေးဂျင့် ချိတ်ဆက်ထားခြင်း မရှိတော့ပါ။
+
+journal.window.backup.offload.counting.again = { $counted_at } တွင် ရေတွက်ထားသည်။ ယခု ထပ်မံ ရေတွက်နေသည်။
+
+journal.window.backup.status.last.attempt.completed.running = နောက်ဆုံး အရန်သိမ်းခြင်းသည် { $completed_at } တွင် ပြီးဆုံးခဲ့သည်။ ယခု တစ်ခု လည်ပတ်နေသည်။
+
+journal.window.backup.status.link.failing.guide = အရန်သိမ်းခြင်း အလုပ်မလုပ်သည့်အခါ
+
+journal.window.backup.status.schedule.running = ယခု အရန်သိမ်းခြင်း လည်ပတ်နေသည်။
+
+journal.window.items.show.newer = ပိုသစ်သည်များ ပြ ({ $remaining } ခု ကျန်)

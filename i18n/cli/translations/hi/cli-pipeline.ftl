@@ -1918,7 +1918,7 @@ journal.cli.setup.clean.config.not.string = कॉन्फ़िगरेशन
 
 journal.cli.setup.clean.confirm.keep.header = ये चीज़ें बनी रहेंगी:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- जर्नल की डायरेक्टरी: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- आपका जर्नल: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
@@ -2593,10 +2593,10 @@ journal.cli.think.plan.step.sense = { $presence ->
     }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (मौजूद) — अगर ऑडियो एम्बेडिंग हैं
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (नया) — अगर ऑडियो एम्बेडिंग हैं
-    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — अगर ऑडियो एम्बेडिंग हैं
-    }
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (मौजूद), अगर ऑडियो एम्बेडिंग हैं
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (नया), अगर ऑडियो एम्बेडिंग हैं
+   *[plain] { $step }. { $name } ({ $kind }/{ $format }), अगर ऑडियो एम्बेडिंग हैं
+}
 
 journal.cli.think.plan.table.facet = { $row ->
     [generator_existing] जनरेटर  { $name }/{ $facet } (मौजूद)
@@ -3877,24 +3877,24 @@ journal.cli.importer.telegram.reach = Telegram चैट कितने पी�
 journal.cli.importer.telegram.reactions = वे संदेश जिनके रिएक्शन टेक्स्ट में नहीं दिखेंगे: { $value }
 journal.cli.importer.telegram.unread = वे चैट या संदेश जिन्हें आपका जर्नल पढ़ नहीं सका: { $value }
 journal.cli.importer.telegram.unwritten = वे चैट जो इस फ़ाइल या किसी पिछले इंपोर्ट में आपका संदेश न होने से बाहर रखी गईं: { $value }
-journal.cli.importer.tiktok.activity = जोड़ने के लिए टिप्पणियाँ और लिंक ({ $value })
-journal.cli.importer.tiktok.chats = बाहर रखी गई TikTok चैट ({ $value })
+journal.cli.importer.tiktok.activity = जोड़ने के लिए टिप्पणियाँ और लिंक: { $value }
+journal.cli.importer.tiktok.chats = बाहर रखी गई TikTok चैट: { $value }
 journal.cli.importer.tiktok.comment = आपकी टिप्पणी
-journal.cli.importer.tiktok.favorites = अपने पसंदीदा आइटम के लिंक लाएँ ({ $value })
-journal.cli.importer.tiktok.fields = वे फ़ील्ड जिन्हें आपके जर्नल ने बाहर रखा ({ $value })
-journal.cli.importer.tiktok.files = बाहर रखी गई अन्य फ़ाइलें, जिनमें कोई तस्वीर या वीडियो हो तो वह भी शामिल है ({ $value })
+journal.cli.importer.tiktok.favorites = अपने पसंदीदा आइटम के लिंक लाएँ: { $value }
+journal.cli.importer.tiktok.fields = वे फ़ील्ड जिन्हें आपके जर्नल ने बाहर रखा: { $value }
+journal.cli.importer.tiktok.files = बाहर रखी गई अन्य फ़ाइलें, जिनमें कोई तस्वीर या वीडियो हो तो वह भी शामिल है: { $value }
 journal.cli.importer.tiktok.json = TikTok की JSON फ़ाइल या वह ZIP चुनें जिसमें यह फ़ाइल है। अगर आपके पास टेक्स्ट फ़ाइलें हैं, तो TikTok से अपना डेटा फिर माँगें और JSON चुनें।
 journal.cli.importer.tiktok.liked = आपका लाइक किया हुआ वीडियो
-journal.cli.importer.tiktok.likes = अपने लाइक किए वीडियो के लिंक लाएँ ({ $value })
-journal.cli.importer.tiktok.newchats = जोड़ने लायक संदेशों वाली TikTok चैट ({ $value })
-journal.cli.importer.tiktok.outside = आज के बाद की प्रविष्टियाँ, बाहर रखी गईं ({ $value })
+journal.cli.importer.tiktok.likes = अपने लाइक किए वीडियो के लिंक लाएँ: { $value }
+journal.cli.importer.tiktok.newchats = जोड़ने लायक संदेशों वाली TikTok चैट: { $value }
+journal.cli.importer.tiktok.outside = आज के बाद की प्रविष्टियाँ, बाहर रखी गईं: { $value }
 journal.cli.importer.tiktok.post = आपका पोस्ट किया हुआ वीडियो
 journal.cli.importer.tiktok.reach = TikTok चैट कितने पीछे तक लानी हैं
 journal.cli.importer.tiktok.saved = पसंदीदा
-journal.cli.importer.tiktok.sections = वे सेक्शन जिन्हें आपके जर्नल ने बाहर रखा ({ $value })
+journal.cli.importer.tiktok.sections = वे सेक्शन जिन्हें आपके जर्नल ने बाहर रखा: { $value }
 journal.cli.importer.tiktok.several = इस ZIP में एक से ज़्यादा TikTok एक्सपोर्ट हैं। एक बार में एक JSON फ़ाइल चुनें।
-journal.cli.importer.tiktok.unreadable = वे प्रविष्टियाँ जिन्हें आपका जर्नल पढ़ नहीं सका ({ $value })
-journal.cli.importer.tiktok.watch = अपना देखने का इतिहास लाएँ ({ $value })
+journal.cli.importer.tiktok.unreadable = वे प्रविष्टियाँ जिन्हें आपका जर्नल पढ़ नहीं सका: { $value }
+journal.cli.importer.tiktok.watch = अपना देखने का इतिहास लाएँ: { $value }
 journal.cli.importer.tiktok.watched = आपका देखा हुआ वीडियो
 journal.cli.importer.tiktok.zone = कुछ समय मानों में समय क्षेत्र नहीं है। आपका जर्नल उन्हें UTC मानता है, इसलिए कुछ प्रविष्टियाँ अलग दिन पर पड़ सकती हैं।
 journal.cli.importer.whatsapp.dates = इस चैट में तारीखें कैसे लिखी गई हैं?
@@ -3919,3 +3919,105 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         [one] { $count } आउटपुट फ़ाइल रखी गई जिसे यह रन फिर नहीं बनाता
         *[other] { $count } आउटपुट फ़ाइलें रखी गईं जिन्हें यह रन फिर नहीं बनाता
     }
+
+journal.cli.backup.step.guide = जब बैकअप काम न कर रहा हो: { $guide_link }
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = मौजूद होने पर साफ़ करता है
+
+journal.cli.setup.clean.confirm.detail.service.check = चलती सेवा जाँचता है और रोकता है
+
+journal.cli.setup.clean.confirm.detail.service.linux = सेवा रोकता और बंद करता है
+
+journal.cli.setup.clean.confirm.detail.service.macos = सेवा अनलोड करता है
+
+journal.cli.setup.clean.confirm.detail.updates.off = अपने आप अपडेट बंद करता है
+
+journal.cli.setup.clean.confirm.detail.windows.task = काम रोकता और मिटाता है
+
+journal.cli.setup.clean.confirm.header.none = { $command } को इस इंस्टॉलेशन से हटाने के लिए कोई आइटम नहीं मिला; नीचे सब कुछ पहले से अनुपस्थित है या [{ $keep_marker }] चिह्नित है।
+
+journal.cli.setup.clean.confirm.header.remove = { $command } नीचे [{ $remove_marker }] चिह्नित आइटम हटाएगा और [{ $keep_marker }] चिह्नित आइटम रखेगा।
+
+journal.cli.setup.clean.confirm.label.agent.skill = एजेंट skill
+
+journal.cli.setup.clean.confirm.label.config = कॉन्फ़िगरेशन
+
+journal.cli.setup.clean.confirm.label.launcher = कमांड लॉन्चर
+
+journal.cli.setup.clean.confirm.label.launcher.older = पुराना कमांड लॉन्चर
+
+journal.cli.setup.clean.confirm.label.package.receipt = पैकेज इंस्टॉल रसीद
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool } कैश
+
+journal.cli.setup.clean.confirm.label.service = बैकग्राउंड सेवा
+
+journal.cli.setup.clean.confirm.label.setup.backups = सेटअप लॉन्चर बैकअप
+
+journal.cli.setup.clean.confirm.label.setup.state = जर्नल सेटअप स्थिति
+
+journal.cli.setup.clean.confirm.label.skills.lock = skills लॉक
+
+journal.cli.setup.clean.confirm.label.skills.state = skills स्थिति
+
+journal.cli.setup.clean.confirm.label.update.service = अपने आप अपडेट सेवा
+
+journal.cli.setup.clean.confirm.label.update.timer = अपने आप अपडेट टाइमर
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = जर्नल ऐप आइकन
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = जर्नल ऐप सेटिंग्स
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = जर्नल ऐप अस्थायी सेटिंग्स
+
+journal.cli.setup.clean.confirm.label.windows.app.window = जर्नल ऐप विंडो डेटा
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = साइन-इन के बाद फिर शुरू करने की प्रविष्टि
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = साइन-इन के बाद फिर शुरू करने की स्क्रिप्ट
+
+journal.cli.setup.clean.confirm.label.windows.task = शेड्यूल किया गया काम
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = बैकग्राउंड काम की परिभाषा
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = अपडेट रसीद
+
+journal.cli.setup.clean.confirm.marker.keep = रखें
+
+journal.cli.setup.clean.confirm.marker.remove = हटाएँ
+
+journal.cli.setup.clean.confirm.note.none = आपका जर्नल पूरी तरह अनछुआ रहता है। अगर कोई चरण विफल हो, तो सफ़ाई रुक जाती है और बाद के चरण छोड़ दिए जाते हैं; अगर सभी चरण सफल हों, तो इस इंस्टॉलेशन को अनइंस्टॉल किया हुआ चिह्नित कर दिया जाता है।
+
+journal.cli.setup.clean.confirm.note.remove = आपका जर्नल पूरी तरह अनछुआ रहता है। अगर कोई चरण विफल हो, तो सफ़ाई रुक जाती है और बाद के चरण छोड़ दिए जाते हैं।
+
+journal.cli.setup.clean.confirm.reason.journal = आपके जर्नल का हिस्सा
+
+journal.cli.setup.clean.confirm.reason.launcher.other = इस इंस्टॉलेशन का लॉन्चर नहीं है
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = कमांड लॉन्चर के साथ छोड़ा गया
+
+journal.cli.setup.clean.confirm.reason.mismatch = इंस्टॉलेशन की जाँच मेल नहीं खाई
+
+journal.cli.setup.clean.confirm.reason.not.file = यहाँ फ़ाइल अपेक्षित थी
+
+journal.cli.setup.clean.confirm.reason.not.folder = सामान्य फ़ोल्डर नहीं है
+
+journal.cli.setup.clean.confirm.reason.other.install = कोई दूसरा इंस्टॉलेशन इसे अब भी इस्तेमाल करता है
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = दूसरे इंस्टॉलेशन जाँचे नहीं जा सके
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = बैकग्राउंड सेवा के साथ छोड़ा गया
+
+journal.cli.setup.clean.confirm.reason.skill.modified = इस इंस्टॉलेशन के skill से अलग है
+
+journal.cli.setup.clean.confirm.reason.skill.other = इस इंस्टॉलेशन का skill नहीं है
+
+journal.cli.setup.clean.confirm.reason.unverified = इस आइटम की पुष्टि नहीं हो सकी; चरण विफल हो सकता है
+
+journal.cli.setup.clean.confirm.reason.worktree = git worktree में छोड़ा गया
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.target.windows.task = Windows बैकग्राउंड काम

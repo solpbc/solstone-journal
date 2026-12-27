@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = เพิ่มไทล์นี้ไ
 
 journal.window.tiles.add.file.button = เลือกไฟล์ .tile
 
-journal.window.tiles.add.file.drop = หรือวางไฟล์ .tile ที่นี่ (เนื้อหาไม่เกิน 4 MB และอัปโหลดไม่เกิน 6 MB)
+journal.window.tiles.add.file.drop = หรือวางไฟล์ .tile ที่นี่
 
 
 journal.window.tiles.add.file.missing = เลือกไฟล์ .tile ก่อน
@@ -252,3 +252,11 @@ journal.window.tiles.offers.unavailable = โหลดไทล์ที่น�
 journal.window.tiles.lede.browser = ไทล์เปิดได้ในแอป solstone คุณเพิ่ม ปักหมุด และนำไทล์ออกได้ที่นี่
 
 journal.window.view.tiles.keywords = ไทล์, เว็บไทล์, หน้า, แอป, dasl
+
+journal.window.tiles.add.file.limits = เนื้อหาไม่เกิน 4 MB อัปโหลดไม่เกิน 6 MB
+
+journal.window.tiles.suggested.action.add.named = เพิ่ม { $name }
+
+journal.window.tiles.suggested.action.add.pin.named = เพิ่มและปักหมุด { $name }
+
+journal.window.tiles.suggested.action.dismiss.named = ปิด { $name }

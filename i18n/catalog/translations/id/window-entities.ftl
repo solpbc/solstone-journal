@@ -132,11 +132,11 @@ journal.window.chrome.report.default.subject = kesalahan dasbor
 
 journal.window.chrome.report.error.code.label = kode kesalahan
 
-journal.window.chrome.report.privacy.note = tidak ada yang keluar dari jurnal ini sampai Anda mengirim formulir di situs web dukungan.
+journal.window.chrome.report.privacy.note = Anda akan menjelaskan masalahnya di situs web dukungan. tidak ada yang keluar dari jurnal ini sampai Anda mengirim formulir di sana.
 
 journal.window.chrome.report.recent.label = baris kesalahan terbaru
 
-journal.window.chrome.report.route.label = rute
+journal.window.chrome.report.route.label = halaman
 
 journal.window.chrome.report.title = tinjau laporan ini
 
@@ -363,9 +363,9 @@ journal.window.entities.copy.conn.with.you.failed = saat ini tidak dapat memerik
 
 journal.window.entities.copy.conn.with.you.toggle = lihat entri ›
 
-journal.window.entities.copy.detach.confirm = lepaskan kaitan { $slot1 } dari { $slot2 }? tetap ada di jurnal Anda dan dapat dikaitkan kembali kapan saja.
+journal.window.entities.copy.detach.confirm = kecualikan { $slot1 } dari { $slot2 }? tetap ada di jurnal Anda dan Anda dapat menambahkannya kembali kapan saja.
 
-journal.window.entities.copy.detach.done = kaitan dilepaskan dari { $slot1 }. { $slot2 } masih ada di jurnal Anda.
+journal.window.entities.copy.detach.done = dikecualikan dari { $slot1 }. { $slot2 } masih ada di jurnal Anda.
 
 journal.window.entities.copy.detach.find.action = temukan di jurnal Anda →
 
@@ -519,7 +519,7 @@ journal.window.entities.copy.grid.unit.other = catatan
 
 journal.window.entities.copy.hide.pane.help = memindahkan entitas ini ke bagian tersembunyi, tempat Anda dapat menampilkannya lagi. catatan tersimpan, dan deteksi namanya di faset, tidak lagi muncul di pencarian, dan agen yang terhubung tidak dapat mengaksesnya.
 
-journal.window.entities.copy.obs.disclosure = menampilkan { $slot1 } terbaru dari { $slot2 } momen
+journal.window.entities.copy.obs.disclosure = menampilkan { $slot1 } terbaru dari { $slot2 } catatan
 
 journal.window.entities.copy.obs.empty = belum ada apa-apa dengan { $slot1 }.
 
@@ -1683,7 +1683,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = entitas ini tersembunyi, sehingga namanya tidak dapat berubah sampai entitas ini ditampilkan lagi
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Entitas ini tersembunyi. Tampilkan lagi di tampilan entitas terlebih dahulu.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = entitas ini tersembunyi. tampilkan lagi di tampilan entitas terlebih dahulu.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } wajib diisi
 
@@ -2386,7 +2386,7 @@ journal.window.network.free.pending.detail = jurnal Anda belum dapat terhubung k
 
 journal.window.network.free.pending.headline = menunggu untuk mengaktifkan jaringan pribadi...
 
-journal.window.network.free.relay.sees = { $company } melihat bahwa terjadi koneksi.
+journal.window.network.free.relay.sees = { $company } melihat bahwa ada koneksi terenkripsi.
 
 journal.window.network.free.selector.hint = pilihan Anda, ganti kapan saja. dengan pilihan mana pun, koneksi antara perangkat Anda dan jurnal Anda terenkripsi ujung ke ujung; tidak ada pihak di tengah yang dapat membacanya.
 
@@ -2702,7 +2702,7 @@ journal.window.network.success.verify.note.this.computer = jika aplikasi solston
 
 journal.window.network.text.loading.network = memuat jaringan…
 
-journal.window.network.this.computer.app.finds = jika aplikasi solstone di komputer ini belum dipasangkan, aplikasi dapat menemukan sendiri jurnal Anda: buka aplikasinya lalu pilih "hubungkan ke jurnal Anda". untuk menggunakan tautan sebagai gantinya:
+journal.window.network.this.computer.app.finds = jika aplikasi solstone di komputer ini belum dipasangkan, buka aplikasinya lalu pilih "saya sudah punya jurnal" atau "hubungkan" jika Anda melihatnya. jika aplikasi menemukan jurnal Anda di komputer ini, pilih "hubungkan ke jurnal Anda". untuk menggunakan tautan sebagai gantinya:
 
 journal.window.network.this.computer.step.one = salin tautan pemasangan di bawah dan buka di browser di komputer ini
 
@@ -3558,3 +3558,7 @@ journal.window.time.duration.second.count = { $quantity ->
 journal.window.time.duration.week.count = { $quantity ->
        *[other] { $count } minggu
     }
+
+journal.window.entities.folder.filter = filter: { $folder }
+
+journal.window.entities.folder.filter.count = filter: { $folder } ({ $count })
