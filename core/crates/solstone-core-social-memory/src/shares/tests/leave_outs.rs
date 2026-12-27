@@ -1094,7 +1094,8 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     let entity = |id: &str, name: &str, kind: &str, alias: &str| {
         let dir = root.join("entities").join(id);
         std::fs::create_dir_all(&dir).unwrap();
-        let row = json!({"id":id,"name":name,"type":kind,"aka":[alias]});
+        let row = json!({"id":id,"name":name,"type":kind,"aka":[alias],
+            "label":{"text":"quilting friend","set_by":"owner","at":1}});
         std::fs::write(dir.join("entity.json"), row.to_string()).unwrap();
     };
     entity("sam", "Sam", "Person", "");
@@ -1170,6 +1171,10 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     .unwrap();
     let sent = shared.sent().unwrap();
     assert_eq!(sent["people"], json!([{"name":"Sam"}]));
+    assert!(
+        !sent.to_string().contains("quilting"),
+        "a label stays in the journal"
+    );
     assert_eq!(
         sent["about"],
         json!([{"name":"Guide"},{"name":"Lisbon"},{"name":"Atlas Project"}])

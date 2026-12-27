@@ -3950,6 +3950,7 @@ fn entity_write_declined(error: &solstone_core_facets::FacetEntityWriteError) ->
         | Facet::EntityBlocked { .. }
         | Facet::EntityNotFound { .. }
         | Facet::AkaConflict { .. }
+        | Facet::LabelTooLong
         | Facet::IdentityMapLoser { .. }
         | Facet::RelationshipOccupied { .. } => true,
         Facet::EntityWrite(error) => match error {

@@ -10340,9 +10340,12 @@ editTypeSelect.addEventListener('change', () => {
 // What each field of the form was last filled from.
 const journalEditDrew = {};
 // Its fields, and their text for a record.
+// A label is one line with single spaces, as the journal keeps it.
+const tidyLabel = (text) => tidyText(text).replace(/\s+/g, ' ');
+
 const journalEditFields = {
   name: { id: 'journal-detail-edit-name', text: (record) => record.name },
-  label: { id: 'journal-detail-edit-label', text: (record) => record.label || '' },
+  label: { id: 'journal-detail-edit-label', text: (record) => record.label || '', tidy: tidyLabel },
   type: { id: 'journal-detail-edit-type', text: (record) => record.type },
   aka: {
     id: 'journal-detail-edit-akas',
@@ -10389,8 +10392,8 @@ function saveJournalEdit(taken = null) {
   const name = document.getElementById('journal-detail-edit-name').value.trim();
   // Sent only when the owner changed it: saving anything else must not turn
   // the journal's label into theirs.
-  const label = tidyText(document.getElementById('journal-detail-edit-label').value);
-  const relabeled = label !== tidyText(journalEditDrew.label || '') && !edited.is_principal;
+  const label = tidyLabel(document.getElementById('journal-detail-edit-label').value);
+  const relabeled = label !== (journalEditDrew.label || '') && !edited.is_principal;
   const type = document.getElementById('journal-detail-edit-type').value;
   const akasStr = document.getElementById('journal-detail-edit-akas').value;
   const aka = akasStr ? akasStr.split(',').map(a => a.trim()).filter(a => a) : [];
@@ -10417,7 +10420,7 @@ function saveJournalEdit(taken = null) {
   const there = entityStaysOpen();
   const same = () => currentDetailEntity?.id === entityId
     && document.getElementById('journal-detail-edit-name').value.trim() === name
-    && tidyText(document.getElementById('journal-detail-edit-label').value) === label
+    && tidyLabel(document.getElementById('journal-detail-edit-label').value) === label
     && document.getElementById('journal-detail-edit-type').value === type
     && document.getElementById('journal-detail-edit-akas').value === akasStr;
   followChange((late, drew = filled) => settleChange({
