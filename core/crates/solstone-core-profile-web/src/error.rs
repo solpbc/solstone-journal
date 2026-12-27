@@ -8,6 +8,8 @@ use std::fmt;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ProfileError {
     detail: String,
+    /// The name asked for is both a person's and a place's.
+    pub(crate) name_unclear: bool,
 }
 
 pub(crate) type ProfileResult<T> = Result<T, ProfileError>;
@@ -16,6 +18,17 @@ impl ProfileError {
     pub(crate) fn internal(error: impl fmt::Display) -> Self {
         Self {
             detail: error.to_string(),
+            name_unclear: false,
+        }
+    }
+
+    pub(crate) fn name_unclear(name: &str, ids: &[&str]) -> Self {
+        Self {
+            detail: format!(
+                "'{name}' is both a person and a place: use an entity id, {}",
+                ids.join(" or ")
+            ),
+            name_unclear: true,
         }
     }
 }

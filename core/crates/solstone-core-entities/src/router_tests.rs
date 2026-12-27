@@ -1732,7 +1732,7 @@ async fn types_are_exact() {
     let (_, v) = call(j.path(), "/app/entities/api/types").await;
     assert_eq!(
         v["types"],
-        json!([{"name":"Person"},{"name":"Company"},{"name":"Project"},{"name":"Tool"}])
+        json!([{"name":"Person"},{"name":"Company"},{"name":"Project"},{"name":"Tool"},{"name":"Place"}])
     );
 }
 #[tokio::test]
@@ -3768,6 +3768,152 @@ async fn update_detected_updates_day_row() {
     assert_eq!(detected["items"][0]["description"], "new description");
 }
 
+/// A day's row can be about a friend or the city they're named like. The
+/// change says which when both are there, and touches no other.
+#[tokio::test]
+async fn update_detected_changes_the_row_of_the_type_it_names() {
+    let j = Journal::new();
+    let day = "facets/work/entities/20260101.jsonl";
+    let found = ["Person", "Place"].map(|kind| solstone_core_facets::DetectedEntityInput {
+        entity_type: kind.to_owned(),
+        name: "Austin".to_owned(),
+        description: format!("a {kind}"),
+    });
+    let segment = "20260101/mic/090000_300";
+    solstone_core_facets::upsert_detection_segment(j.path(), "work", "20260101", segment, &found)
+        .unwrap();
+    let descriptions = || {
+        fs::read_to_string(j.path().join(day))
+            .unwrap()
+            .lines()
+            .map(|line| {
+                let row: Value = serde_json::from_str(line).unwrap();
+                let text = |key: &str| row[key].as_str().unwrap().to_owned();
+                (text("type"), text("description"))
+            })
+            .collect::<std::collections::BTreeMap<_, _>>()
+    };
+    let before = descriptions();
+    let uri = "/app/entities/api/work/update-detected";
+    let change = json!({"day":"20260101","entity":"Austin","description":"on the river"});
+
+    let (_, unclear) = post(j.path(), uri, change.clone()).await;
+    assert_eq!(unclear["reason_code"], "invalid_request_value");
+    assert_eq!(descriptions(), before);
+
+    let mut typed = change;
+    typed["type"] = json!("Place");
+    let (status, body) = post(j.path(), uri, typed).await;
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(body["entity"]["type"], "Place");
+    let after = descriptions();
+    assert_eq!(after["Place"], "on the river");
+    assert_eq!(after["Person"], before["Person"]);
+}
+
+#[tokio::test]
+async fn an_exact_id_reaches_the_friend_or_the_city_of_one_name() {
+    let j = Journal::new();
+    for (id, kind) in [("austin", "Person"), ("austin__place", "Place")] {
+        seed_search_entity(j.path(), id, "Austin", kind, &[]);
+        seed_facet_entity(j.path(), "work", id);
+    }
+    let resolve = |name: &'static str| {
+        let uri = format!("/app/entities/api/work/resolve?name={name}");
+        let root = j.path().to_owned();
+        async move { call(&root, &uri).await.1 }
+    };
+    for id in ["austin", "austin__place"] {
+        let found = resolve(id).await;
+        assert_eq!(found["resolved"]["id"], id, "{found}");
+        assert_eq!(found["candidates"], json!([]));
+        assert_eq!(found["blocked"], false);
+    }
+    let unclear = resolve("Austin").await;
+    assert_eq!(unclear["resolved"], Value::Null);
+    let mut offered: Vec<_> = unclear["candidates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|one| (one["id"].as_str().unwrap(), one["type"].as_str().unwrap()))
+        .collect();
+    offered.sort_unstable();
+    assert_eq!(offered, [("austin", "Person"), ("austin__place", "Place")]);
+
+    // Renaming by the name alone says neither.
+    let (status, refused) = put(
+        j.path(),
+        "/app/entities/api/work/update",
+        json!({"old_name": "Austin", "new_name": "Austin, Texas"}),
+    )
+    .await;
+    assert_eq!(status, 400, "{refused}");
+    assert_eq!(refused["reason_code"], "invalid_request_value");
+}
+
+#[tokio::test]
+async fn a_recorded_suggestion_points_to_the_saved_place_or_is_refused() {
+    let j = Journal::new();
+    for (id, name, kind) in [
+        ("snooze__place", "Snooze", "Place"),
+        ("austin", "Austin", "Person"),
+        ("austin__place", "Austin", "Place"),
+    ] {
+        seed_search_entity(j.path(), id, name, kind, &[]);
+    }
+    let suggest = |source: &'static str, target: &'static str| {
+        let root = j.path().to_owned();
+        async move {
+            let body = json!({
+                "facet": "work", "day": "20260101",
+                "source": source, "target": target, "evidence": "same address",
+            });
+            post(&root, "/app/entities/api/record-merge-candidate", body).await
+        }
+    };
+    let (status, made) = suggest("Snooze Eatery", "Snooze").await;
+    assert_eq!(status, 200, "{made}");
+    assert_eq!(made["row"]["source_slug"], "snooze_eatery");
+    assert_eq!(made["row"]["target_slug"], "snooze__place");
+    // An exact id says which of the two is meant.
+    for (written, id) in [("austin", "austin"), ("austin__place", "austin__place")] {
+        let (status, made) = suggest(written, "Austin Inc").await;
+        assert_eq!(status, 200, "{made}");
+        assert_eq!(made["row"]["source_slug"], id);
+    }
+    // With only the city saved, its name still can't be merged into a friend.
+    seed_search_entity(j.path(), "boulder__place", "Boulder", "Place", &[]);
+    seed_search_entity(j.path(), "boulder_reyes", "Boulder Reyes", "Person", &[]);
+    for (source, target) in [
+        ("Austin Inc", "Austin"),
+        ("Austin", "Austin Inc"),
+        ("Boulder", "Boulder Reyes"),
+        ("Boulder Reyes", "Boulder"),
+    ] {
+        let (status, refused) = suggest(source, target).await;
+        assert_eq!(status, 400, "{source} {target} {refused}");
+        assert_eq!(refused["reason_code"], "invalid_request_value");
+    }
+}
+
+#[tokio::test]
+async fn a_note_for_a_name_a_person_and_a_place_share_is_refused() {
+    let j = Journal::new();
+    for (id, kind) in [("austin", "Person"), ("austin__place", "Place")] {
+        seed_search_entity(j.path(), id, "Austin", kind, &[]);
+        seed_facet_entity(j.path(), "work", id);
+    }
+    let uri = "/app/entities/api/work/observe";
+    let note = json!({"name":"Austin","content":"is warm"});
+    let (status, body) = post(j.path(), uri, note).await;
+    assert_eq!(status, 400, "{body}");
+    assert_eq!(body["reason_code"], "invalid_request_value");
+    for id in ["austin", "austin__place"] {
+        let notes = format!("facets/work/entities/{id}/observations.jsonl");
+        assert!(!j.path().join(notes).exists(), "{id}");
+    }
+}
+
 #[tokio::test]
 async fn update_detected_requires_description() {
     let j = Journal::new();
@@ -5464,6 +5610,46 @@ async fn accept_merge_candidate_previews_open_candidate() {
     assert_eq!(response["fields"]["other_changes_not_previewed"], true);
     assert!(response["fields"].get("facet_moved_count").is_none());
     assert!(response["fields"].get("observations_appended").is_none());
+}
+
+#[tokio::test]
+async fn a_suggestion_ends_when_one_of_its_two_becomes_a_place() {
+    for (place, person) in [("source", "target"), ("target", "source")] {
+        let j = Journal::new();
+        seed_search_entity(j.path(), "source", "Source", "Person", &[]);
+        seed_search_entity(j.path(), "target", "Target", "Person", &[]);
+        seed_open_merge_candidate(j.path()).await;
+        let listed = || call(j.path(), "/app/entities/api/journal/tidy-up");
+        assert_eq!(listed().await.1["duplicates"]["count"], 1);
+
+        // A company and a place can still be one.
+        for (kind, pairs) in [("Company", 1), ("Person", 0)] {
+            seed_search_entity(j.path(), person, "Other", kind, &[]);
+            seed_search_entity(j.path(), place, "Austin", "Place", &[]);
+            assert_eq!(listed().await.1["duplicates"]["count"], pairs, "{kind}");
+            for id in ["source", "target"] {
+                let uri = format!("/app/entities/api/journal/entity/{id}");
+                let page = call(j.path(), &uri).await.1;
+                let offered = page["open_merge_suggestions"]
+                    .as_array()
+                    .unwrap_or_else(|| panic!("{page}"));
+                assert_eq!(offered.len(), pairs, "{kind} {id}");
+            }
+        }
+        for commit in [false, true] {
+            let (_, answer) = post(
+                j.path(),
+                "/app/entities/api/accept-merge-candidate",
+                merge_candidate_request(commit),
+            )
+            .await;
+            assert_eq!(answer["status"], "error", "{place} {commit} {answer}");
+        }
+        for id in ["source", "target"] {
+            let uri = format!("/app/entities/api/journal/entity/{id}");
+            assert_eq!(call(j.path(), &uri).await.0, 200, "{id}");
+        }
+    }
 }
 
 #[tokio::test]

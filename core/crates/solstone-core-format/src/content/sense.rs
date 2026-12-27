@@ -114,7 +114,7 @@ fn owner_sense_record(markdown: &str) -> Option<String> {
 }
 
 fn entity_kind(kind: &str) -> bool {
-    matches!(kind, "Person" | "Company" | "Project" | "Tool")
+    matches!(kind, "Person" | "Company" | "Project" | "Tool" | "Place")
 }
 
 pub(super) fn render(records: &[JsonObject]) -> ProducedChunks {

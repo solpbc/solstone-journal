@@ -1127,6 +1127,7 @@ fn resolve_participation(
             .collect();
         (principals.len() == 1).then(|| principals[0].to_owned())
     };
+    let live = solstone_core_entity::LiveTypes::of(&journal_entities);
     let owner_names = solstone_core_entity::journal_identity_names(root);
     let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
         &journal_entities,
@@ -1137,15 +1138,15 @@ fn resolve_participation(
         .into_iter()
         .filter_map(|entity| entity.as_object().cloned())
         .map(|entity| {
-            let is_person = solstone_core_entity::entity_type_is_person(
-                entity.get("type").and_then(Value::as_str),
-            );
-            let id = entity.get("id").and_then(Value::as_str).map(str::to_owned);
+            let entity_type = entity.get("type").and_then(Value::as_str);
+            let is_person = solstone_core_entity::entity_type_is_person(entity_type);
             let name = entity
                 .get("name")
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .to_owned();
+            let id =
+                live.row_entity_id(entity.get("id").and_then(Value::as_str), &name, entity_type);
             let is_principal = (principal_id.is_some() && id.as_deref() == principal_id.as_deref())
                 || (is_person && polite_guards.matches_unshadowed_principal(&name));
             let res = EntityResolutionEntity {
@@ -1157,10 +1158,7 @@ fn resolve_participation(
                     .get("blocked")
                     .is_some_and(solstone_core_facets::activity_value_truthy),
             };
-            let meta = solstone_core_entity::PoliteCandidateMeta {
-                is_person,
-                is_principal,
-            };
+            let meta = solstone_core_entity::PoliteCandidateMeta::typed(entity_type, is_principal);
             (res, meta)
         })
         .unzip();
@@ -1188,7 +1186,7 @@ fn resolve_participation(
                 &entities,
                 &polite_meta,
                 Some(&polite_guards),
-                true,
+                solstone_core_entity::NameOf::PERSON,
                 facet,
                 json!({"lane":"apps.activities.create","facet":facet,"day":day,"record_id":record_id,"field":"participation.name"}),
                 90.0,

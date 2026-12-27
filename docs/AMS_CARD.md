@@ -52,7 +52,7 @@ Integration is by protocol. Any MCP client can connect on the same computer, ove
 
 ### Remembered Information
 
-- **Information types:** Accounts of the owner's days (what was said and by whom, what was on screen, places, body data); people, companies, projects and tools, with notes and connections; notes, documents, email the owner wrote, calendar entries and photos; and agent notes about the owner's preferences, saved only when the owner asks. Experiences other people share with the owner are kept apart from the owner's own memories.
+- **Information types:** Accounts of the owner's days (what was said and by whom, what was on screen, places, body data); people, companies, projects, tools and named places, with notes and connections; notes, documents, email the owner wrote, calendar entries and photos; and agent notes about the owner's preferences, saved only when the owner asks. Experiences other people share with the owner are kept apart from the owner's own memories.
 - **Temporal scope:** Lifelong and cross-session, organized by day. Nothing dated after the journal's today is shown or returned.
 - **Granularity:** Layered: original media in 5-minute segments; extracts (transcript lines with time and speaker, screen descriptions, screen text); activities with short stories; experiences that group activities; a daily briefing and weekly reflection; entities with notes and connections; agent notes.
 - **Persistence:** Kept until the owner removes it or, for an experience someone else shared, until that person unshares it. A retention rule can only propose raw media for removal, and the owner approves each removal. The search index is derived and can be rebuilt from the files.

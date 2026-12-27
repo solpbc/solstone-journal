@@ -84,7 +84,7 @@ Use `solstone journal health --help` for status flags,
 | **Day** | 24-hour activity directory | `20250119/` |
 | **Segment** | Timestamped window of original media | `143022_300/` |
 | **Facet** | Project/context scope | `#work`, `#personal` |
-| **Entity** | Tracked person/project/tool | People, companies, tools |
+| **Entity** | Tracked person/project/tool/place | People, companies, tools, places |
 | **Activity** | Completed span of one activity type | Meeting, coding session, review |
 
 ## Top-Level Layout

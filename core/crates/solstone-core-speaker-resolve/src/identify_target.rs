@@ -13,7 +13,9 @@ use solstone_core_entity::{
     read_entity_identity, read_identity_map,
     record_entity_resolution_from_name_evidence_with_polite_meta,
 };
-use solstone_core_entity_matching::{MatchTier, PoliteCandidateMeta, entity_slug, token_sort};
+use solstone_core_entity_matching::{
+    MatchTier, NameOf, PoliteCandidateMeta, entity_slug, token_sort,
+};
 use thiserror::Error;
 
 use crate::eligibility::{
@@ -142,10 +144,7 @@ pub fn resolve_identify_target(
         .collect::<Vec<_>>();
     let polite_meta = eligible
         .iter()
-        .map(|entity| PoliteCandidateMeta {
-            is_person: true,
-            is_principal: entity.is_principal(),
-        })
+        .map(|entity| PoliteCandidateMeta::person(entity.is_principal()))
         .collect::<Vec<_>>();
     let resolution = record_entity_resolution_from_name_evidence_with_polite_meta(
         &request.journal_root,
@@ -153,7 +152,7 @@ pub fn resolve_identify_target(
         &resolution_entities,
         &polite_meta,
         None,
-        true,
+        NameOf::PERSON,
         json!({"kind": "journal"}),
         json!({
             "lane": "speaker_resolve.identify_cluster",
@@ -215,9 +214,17 @@ pub fn resolve_identify_target(
     // A name merged into a live entity names that entity. A name that was
     // deleted, or merged into an entity that is gone, is the owner making a
     // new entity: it gets a suffixed id and keeps the name.
+    // So does one whose id a place has: the city isn't who spoke.
+    let is_place = |id: &str| {
+        entities.iter().any(|entity| {
+            entity.id == id && solstone_core_entity::entity_type_is_place(entity.entity_type())
+        })
+    };
     let suffix = match solstone_core_entity::retired_state(&request.journal_root, &proposed_id) {
         Ok(Some(solstone_core_entity::RetiredState::Merged { successor })) => {
-            match solstone_core_entity::live_merge_successor(&request.journal_root, &successor) {
+            match solstone_core_entity::live_merge_successor(&request.journal_root, &successor)
+                .filter(|successor| !is_place(successor))
+            {
                 Some(successor) => {
                     return Ok(IdentifyTargetOutcome::EntityMerged {
                         entity_id: proposed_id,
@@ -228,7 +235,7 @@ pub fn resolve_identify_target(
             }
         }
         Ok(Some(solstone_core_entity::RetiredState::Deleted)) => true,
-        Ok(None) | Err(_) => false,
+        Ok(None) | Err(_) => is_place(&proposed_id),
     };
     if suffix
         && let Ok(fresh) =

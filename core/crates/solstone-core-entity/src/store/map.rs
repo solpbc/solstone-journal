@@ -22,6 +22,29 @@ use super::identity::{
 pub struct EntityIdentityMap {
     pub resolved: HashMap<String, String>,
     pub losers: Vec<IdentityMapLoser>,
+    /// The effective ids whose stored type is Place.
+    pub places: BTreeSet<String>,
+}
+
+impl EntityIdentityMap {
+    /// Whether one of two saved entities is a person and the other a place.
+    /// Nothing suggests merging such a pair, so in a suggestion one of them has
+    /// changed since.
+    pub fn is_person_and_place(&self, journal_root: &Path, one: &str, other: &str) -> bool {
+        let someone = match (self.places.contains(one), self.places.contains(other)) {
+            (true, false) => other,
+            (false, true) => one,
+            _ => return false,
+        };
+        self.resolved.get(someone).is_some_and(|entity_dir| {
+            matches!(
+                read_entity_identity(journal_root, entity_dir),
+                Ok(Some(identity)) if solstone_core_entity_matching::entity_type_is_person(
+                    identity.value().get("type").and_then(Value::as_str),
+                )
+            )
+        })
+    }
 }
 
 /// In-memory grouping from effective identity id to every matching directory.
@@ -69,26 +92,33 @@ enum IdentitySource {
 /// going through many entities reads the map once and passes it, or the folder
 /// it gives, to what it calls: once per item is quadratic in the journal.
 pub fn read_identity_map(journal_root: &Path) -> Result<EntityIdentityMap, EntityStoreError> {
-    let group_map = read_identity_group_map(journal_root)?;
+    let (groups, mut losers) = identity_groups(journal_root)?;
     let mut resolved = HashMap::new();
-    let mut losers = group_map.losers;
-    for (identity_id, candidates) in group_map.groups {
-        let winner = candidates
+    let mut places = BTreeSet::new();
+    for (identity_id, candidates) in groups {
+        let (winner, identity) = candidates
             .first()
             .expect("non-empty identity candidate group");
+        if snapshot_is_place(identity) {
+            places.insert(identity_id.clone());
+        }
         resolved.insert(identity_id, winner.clone());
         losers.extend(
             candidates
                 .into_iter()
                 .skip(1)
-                .map(|entity_dir| IdentityMapLoser {
+                .map(|(entity_dir, _)| IdentityMapLoser {
                     entity_dir,
                     reason: IdentityMapLoserReason::CollisionLost,
                 }),
         );
     }
     losers.sort_by(|left, right| left.entity_dir.cmp(&right.entity_dir));
-    Ok(EntityIdentityMap { resolved, losers })
+    Ok(EntityIdentityMap {
+        resolved,
+        losers,
+        places,
+    })
 }
 
 /// Build deterministic effective-identity groups without discarding collisions.

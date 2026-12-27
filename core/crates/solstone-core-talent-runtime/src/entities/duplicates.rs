@@ -449,9 +449,9 @@ fn holder_pairs<'a>(holders: &[(usize, &'a str)]) -> Vec<(usize, usize, &'a str)
     pairs
 }
 
-/// Both of one type, or neither typed.
+/// Both of one type, neither typed, or a company and a place.
 fn same_kind(a: &Saved, b: &Saved) -> bool {
-    a.entity_type.eq_ignore_ascii_case(&b.entity_type)
+    solstone_core_entity_matching::same_kind(Some(&a.entity_type), Some(&b.entity_type))
 }
 
 /// Whether `a`'s name is the fuller of the two, so it is kept: for compatible

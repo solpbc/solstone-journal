@@ -26,8 +26,8 @@ use std::sync::OnceLock;
 
 use serde_json::{Value, json};
 use solstone_core_entity_matching::{
-    EntityNameCandidate, ExclusionKeys, NameProbe, PoliteGuards, normalize_resolution_query,
-    polite_base_normalized,
+    EntityNameCandidate, ExclusionKeys, KindKeys, NameOf, NameProbe, PoliteCandidateMeta,
+    PoliteGuards, normalize_resolution_query, polite_base_normalized,
 };
 use solstone_core_journal_io::PathError;
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
@@ -287,6 +287,8 @@ pub struct HidingEntity {
     pub name: String,
     /// Exact/case-insensitive/email/slug keys (never polite-expanded).
     keys: ExclusionKeys,
+    /// The entity's type, or its link's when it has none on record.
+    entity_type: Option<String>,
     is_person: bool,
     is_principal: bool,
     /// Raw Layer A polite bases of this entity's `name` and `aka` (empty for
@@ -303,6 +305,22 @@ impl HidingEntity {
     pub fn covers(&self, name: &str) -> bool {
         self.keys.contains_without_polite(name)
     }
+
+    fn left_out(&self, asked: NameOf) -> bool {
+        asked.leaves_out(PoliteCandidateMeta::typed(
+            self.entity_type.as_deref(),
+            self.is_principal,
+        ))
+    }
+}
+
+/// What a detected name of `entity_type` was said of. With no type at all,
+/// nothing says, and a hidden person and a hidden place of that name each
+/// hide it.
+fn asked_of(entity_type: Option<&str>) -> NameOf {
+    entity_type.map_or(NameOf::UNKNOWN, |entity_type| {
+        NameOf::typed(Some(entity_type))
+    })
 }
 
 /// What keeps a detected name hidden in a facet.
@@ -376,23 +394,24 @@ impl HiddenKeys {
     }
 
     /// What hides the detected `name` of `entity_type`, applying Layer A
-    /// polite-honorific matching only for `Person` (or untyped) probes.
+    /// polite-honorific matching only for `Person` (or untyped) probes. A
+    /// hidden place doesn't hide a person of its name, nor a hidden person a
+    /// place; a name the owner hid is hidden whatever it is of.
     pub fn hidden_by_typed(&self, name: &str, entity_type: Option<&str>) -> Option<HiddenBy<'_>> {
-        self.hidden_by_inner(name, entity_type_is_person(entity_type))
+        self.hidden_by_inner(name, asked_of(entity_type))
     }
 
     /// What hides `name` without Layer A polite-honorific matching.
     pub fn hidden_by_without_polite(&self, name: &str) -> Option<HiddenBy<'_>> {
-        self.hidden_by_inner(name, false)
+        self.hidden_by_inner(name, NameOf::UNKNOWN.as_written())
     }
 
-    fn hidden_by_inner(&self, name: &str, allow_polite: bool) -> Option<HiddenBy<'_>> {
+    fn hidden_by_inner(&self, name: &str, asked: NameOf) -> Option<HiddenBy<'_>> {
         let probe = NameProbe::new(name);
         if self.owner.contains(probe.normalized()) {
             return Some(HiddenBy::Owner);
         }
-        self.entity_probe_inner(&probe, allow_polite)
-            .map(HiddenBy::Entity)
+        self.entity_probe_inner(&probe, asked).map(HiddenBy::Entity)
     }
 
     /// Whether the detected `name` is hidden in the facet, by either kind.
@@ -408,6 +427,13 @@ impl HiddenKeys {
     /// Whether `name` is hidden in the facet without Layer A polite-honorific matching.
     pub fn is_hidden_without_polite(&self, name: &str) -> bool {
         self.hidden_by_without_polite(name).is_some()
+    }
+
+    /// Whether the saved entity's `name` or id is hidden in the facet, by
+    /// neither the other of a person and a place nor a polite form.
+    pub fn is_hidden_as_written(&self, name: &str, entity_type: Option<&str>) -> bool {
+        self.hidden_by_inner(name, NameOf::typed(entity_type).as_written())
+            .is_some()
     }
 
     /// Whether the owner hid the detected `name` itself.
@@ -426,22 +452,16 @@ impl HiddenKeys {
         name: &str,
         entity_type: Option<&str>,
     ) -> Option<&HidingEntity> {
-        self.entity_probe_inner(&NameProbe::new(name), entity_type_is_person(entity_type))
+        self.entity_probe_inner(&NameProbe::new(name), asked_of(entity_type))
     }
 
-    fn entity_probe_inner(
-        &self,
-        probe: &NameProbe<'_>,
-        allow_polite: bool,
-    ) -> Option<&HidingEntity> {
-        if let Some(exact) = self
-            .entities
-            .iter()
-            .find(|entity| entity.keys.contains_probe_without_polite(probe))
-        {
+    fn entity_probe_inner(&self, probe: &NameProbe<'_>, asked: NameOf) -> Option<&HidingEntity> {
+        if let Some(exact) = self.entities.iter().find(|entity| {
+            !entity.left_out(asked) && entity.keys.contains_probe_without_polite(probe)
+        }) {
             return Some(exact);
         }
-        if !allow_polite {
+        if !asked.allows_polite() {
             return None;
         }
         let probe_base = probe.polite_base();
@@ -473,13 +493,14 @@ impl HiddenKeys {
     }
 
     /// Add everything the facet keeps hidden to `keys`, which then covers
-    /// every name [`Self::is_hidden`] says is hidden.
-    pub fn add_to(&self, keys: &mut ExclusionKeys) {
+    /// every name [`Self::is_hidden_typed`] says is hidden.
+    pub fn add_to(&self, keys: &mut KindKeys) {
         for name in &self.owner {
-            keys.add_normalized_key(name);
+            keys.of_any().add_normalized_key(name);
         }
         for entity in &self.entities {
-            keys.add_keys(&entity.keys);
+            keys.of(entity.entity_type.as_deref())
+                .add_keys(&entity.keys);
         }
         let has_polite = self
             .entities
@@ -492,7 +513,7 @@ impl HiddenKeys {
                 }
                 for base in &entity.polite_bases {
                     if guards.allows_polite_base(true, entity.is_principal, base) {
-                        keys.add_polite_base(base);
+                        keys.of(entity.entity_type.as_deref()).add_polite_base(base);
                     }
                 }
             }
@@ -663,11 +684,17 @@ fn facet_hidden_keys_inner(
     })
 }
 
-fn hiding_link_is_person(link: &Value, identity: Option<&IdentitySnapshot>) -> bool {
-    let entity_type = identity
+fn hiding_link_type<'a>(
+    link: &'a Value,
+    identity: Option<&'a IdentitySnapshot>,
+) -> Option<&'a str> {
+    identity
         .and_then(|snapshot| snapshot.value().get("type").and_then(Value::as_str))
-        .or_else(|| link.get("type").and_then(Value::as_str));
-    entity_type_is_person(entity_type)
+        .or_else(|| link.get("type").and_then(Value::as_str))
+}
+
+fn hiding_link_is_person(link: &Value, identity: Option<&IdentitySnapshot>) -> bool {
+    entity_type_is_person(hiding_link_type(link, identity))
 }
 
 fn is_hidden_entity(identity: &IdentitySnapshot) -> bool {
@@ -785,6 +812,7 @@ fn hiding_entity(
         id: entity_id.to_owned(),
         name,
         keys,
+        entity_type: hiding_link_type(link, identity).map(str::to_owned),
         is_person,
         is_principal,
         polite_bases,

@@ -35377,9 +35377,9 @@ m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6c6162656c = Vorschl�
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e736f75726365 = dein Journal schl채gt sie bei der Verarbeitung vor
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = Personen, Firmen, Projekte und Werkzeuge im Journal, zum Bearbeiten, Zusammenf체hren oder Ausblenden
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = Personen, Firmen, Projekte, Werkzeuge und Orte im Journal, zum Bearbeiten, Zusammenf체hren oder Ausblenden
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = Entit채ten, Personen, Leute, Namen, Firmen, Unternehmen, Projekte, Werkzeuge, Tools, Kontakte
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = Entit채ten, Personen, Leute, Namen, Firmen, Unternehmen, Projekte, Werkzeuge, Tools, Kontakte, Orte
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6c6162656c = Entit채ten
 

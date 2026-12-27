@@ -2938,7 +2938,7 @@ journal.window.view.curation.label = sugerencias
 
 journal.window.view.curation.source = sugerido por tu diario mientras trabaja
 
-journal.window.view.entities.description = las personas, empresas, proyectos y herramientas que tu diario guarda, para editar, fusionar u ocultar
+journal.window.view.entities.description = las personas, empresas, proyectos, herramientas y lugares que tu diario guarda, para editar, fusionar u ocultar
 
 journal.window.view.entities.label = entidades
 
@@ -5409,7 +5409,7 @@ journal.window.view.body.keywords = cuerpo, salud, sueño, entrenamiento, strava
 
 journal.window.view.curation.keywords = sugerencias, curación, revisar, revisión, duplicados, fusionar
 
-journal.window.view.entities.keywords = entidades, personas, nombres, empresas, proyectos, herramientas, contactos
+journal.window.view.entities.keywords = entidades, personas, nombres, empresas, proyectos, herramientas, contactos, lugares
 
 journal.window.view.experiences.keywords = experiencias, episodios, historias, destacados, momentos, días, actividades
 

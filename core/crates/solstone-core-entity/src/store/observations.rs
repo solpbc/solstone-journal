@@ -1425,19 +1425,17 @@ pub fn resolve_observation_entity_dir_with_resolved_ids(
     let mut scoped = Vec::new();
     for link in links.into_iter().filter(|link| link.id_written) {
         let entity_dir = resolved_ids.get(&link.entity_id).cloned();
-        let name = entity_dir.as_ref().and_then(|edir| {
-            read_entity_identity(journal_root, edir)
-                .ok()
-                .flatten()
-                .and_then(|identity| {
-                    identity
-                        .value()
-                        .get("name")
-                        .and_then(Value::as_str)
-                        .map(str::to_owned)
-                })
-        });
-        scoped.push((link.dir, link.entity_id, entity_dir, name));
+        let identity = entity_dir
+            .as_ref()
+            .and_then(|edir| read_entity_identity(journal_root, edir).ok().flatten());
+        let field = |key: &str| {
+            identity
+                .as_ref()
+                .and_then(|identity| identity.value().get(key).and_then(Value::as_str))
+                .map(str::to_owned)
+        };
+        let named = field("name").map(|name| (name, field("type")));
+        scoped.push((link.dir, link.entity_id, entity_dir, named));
     }
     // A matched link resolves to its entity's preferred folder.
     let preferred = |link_id: &str| -> String {
@@ -1466,9 +1464,19 @@ pub fn resolve_observation_entity_dir_with_resolved_ids(
         return resolved(rel_dir.clone());
     }
     let wanted = normalize_resolution_query(entity_query);
-    if let Some((_, id, _, _)) = scoped.iter().find(|(_, _, _, name)| {
-        name.as_deref().map(normalize_resolution_query).as_deref() == Some(&wanted)
-    }) {
+    let mut named = scoped.iter().filter_map(|(_, id, _, named)| {
+        let (name, entity_type) = named.as_ref()?;
+        (normalize_resolution_query(name) == wanted).then_some((id, entity_type.as_deref()))
+    });
+    if let Some((id, entity_type)) = named.next() {
+        // Neither a person nor a place that share the name is the obvious one.
+        if let Some((other, _)) =
+            named.find(|(_, other)| solstone_core_entity_matching::types_apart(entity_type, *other))
+        {
+            return Err(ObservationLookupError::Resolve(format!(
+                "{entity_query:?} is both a person and a place here: use an entity id, {id} or {other}"
+            )));
+        }
         return resolved(preferred(id));
     }
 
@@ -1601,7 +1609,7 @@ fn ensure_facet_relationship_internal(
     entity_id: &str,
     name: &str,
 ) -> Result<String, ObservationWriteError> {
-    let slug = entity_slug(entity_id);
+    let slug = solstone_core_entity_matching::written_entity_id(entity_id);
     let entity_dir = if slug.is_empty() {
         entity_slug(name)
     } else {
@@ -1690,7 +1698,7 @@ pub fn record_observation_ops_strict(
                 entity_dir
             }
             ObservationEntityResolution::NoSuchEntity => {
-                let entity_id = entity_slug(entity_query);
+                let entity_id = solstone_core_entity_matching::written_entity_id(entity_query);
                 // A merged or deleted entity is never recreated, not even as a
                 // bare link its observations would be hidden behind.
                 if super::retired::retired_state(journal_root, &entity_id)

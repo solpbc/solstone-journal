@@ -17258,9 +17258,9 @@ journal.window.view.curation.label = suggestions
 
 journal.window.view.curation.source = suggested by your journal as it works
 
-journal.window.view.entities.description = the people, companies, projects and tools your journal keeps, to edit, merge or hide
+journal.window.view.entities.description = the people, companies, projects, tools and places your journal keeps, to edit, merge or hide
 
-journal.window.view.entities.keywords = people, names, companies, projects, tools, contacts
+journal.window.view.entities.keywords = people, names, companies, projects, tools, contacts, places
 
 journal.window.view.entities.label = entities
 

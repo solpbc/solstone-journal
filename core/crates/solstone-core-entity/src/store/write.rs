@@ -841,7 +841,7 @@ pub fn publish_identity_change(
         && !after
             .get("type")
             .and_then(Value::as_str)
-            .is_some_and(|kind| crate::ENTITY_TYPES.contains(&kind))
+            .is_some_and(crate::is_saved_type)
     {
         return Err(ReviewOwnerError::conflict_message(
             ReviewOwnerConflictKind::IdentityChanged,

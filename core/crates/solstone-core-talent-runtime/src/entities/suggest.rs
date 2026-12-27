@@ -346,15 +346,12 @@ fn assemble_suggest_context_in(
 
     let meta = scoped
         .iter()
-        .map(
-            |entity| solstone_core_entity_matching::PoliteCandidateMeta {
-                is_person: solstone_core_entity::entity_type_is_person(
-                    entity.identity.get("type").and_then(Value::as_str),
-                ),
-                is_principal: entity.identity.get("is_principal").and_then(Value::as_bool)
-                    == Some(true),
-            },
-        )
+        .map(|entity| {
+            solstone_core_entity_matching::PoliteCandidateMeta::typed(
+                entity.identity.get("type").and_then(Value::as_str),
+                entity.identity.get("is_principal").and_then(Value::as_bool) == Some(true),
+            )
+        })
         .collect::<Vec<_>>();
     let polite_guards =
         solstone_core_entity::load_journal_polite_guards(journal).map_err(|e| e.to_string())?;
@@ -371,14 +368,12 @@ fn assemble_suggest_context_in(
         if name.is_empty() {
             continue;
         }
-        let row_is_person = row
-            .get("type")
-            .and_then(Value::as_str)
-            .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
+        let asked =
+            solstone_core_entity_matching::NameOf::typed(row.get("type").and_then(Value::as_str));
         if let solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
             candidate_index,
             ..
-        } = matcher.find_detailed_with_polite(name, 90.0, row_is_person)
+        } = matcher.find_detailed_for(name, 90.0, asked)
         {
             let entity = scoped[candidate_index].clone();
             active

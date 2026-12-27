@@ -1415,7 +1415,7 @@ fn list_entities_input_schema(context: &SchemaContext<'_>) -> Value {
             "include_summary": {
                 "type": "boolean",
                 "default": false,
-                "description": "add up to 400-character description, notes_count, last_seen, and (with summaries) activity, corresponded, and in_photo counts with first_day and last_day.",
+                "description": "add up to 400-character description, notes_count, last_seen, and (with summaries) activity, corresponded, and in_photo counts with first_day and last_day. for a place, mentioned_days, mentioned_activities, first_mentioned and last_mentioned replace last_seen, the activity counts, first_day and last_day: when it came up, never visits.",
             },
         }
     });

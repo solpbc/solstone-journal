@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde_json::{Value, json};
 
 use solstone_core_entity_matching::{
-    EntityNameCandidate, MatchTier, PoliteCandidateMeta, find_matching_entity,
+    EntityNameCandidate, MatchTier, NameOf, PoliteCandidateMeta, find_matching_entity,
 };
 
 use crate::resolution::collect_low_confidence_candidates;
@@ -838,10 +838,12 @@ fn low_confidence_and_resolution_veto_role_title_mismatches_while_resolving_poli
     ];
     let person = PoliteCandidateMeta {
         is_person: true,
+        is_place: false,
         is_principal: false,
     };
     let non_person = PoliteCandidateMeta {
         is_person: false,
+        is_place: false,
         is_principal: false,
     };
     let meta = [person, person, non_person, person, person, non_person];
@@ -865,7 +867,7 @@ fn low_confidence_and_resolution_veto_role_title_mismatches_while_resolving_poli
         &entities,
         &meta,
         None,
-        true,
+        NameOf::UNKNOWN,
         journal_scope(),
         origin("ja_polite"),
         90.0,
@@ -881,7 +883,7 @@ fn low_confidence_and_resolution_veto_role_title_mismatches_while_resolving_poli
         &entities,
         &meta,
         None,
-        true,
+        NameOf::UNKNOWN,
         journal_scope(),
         origin("ko_polite"),
         90.0,
@@ -899,7 +901,7 @@ fn low_confidence_and_resolution_veto_role_title_mismatches_while_resolving_poli
         &entities,
         &meta,
         None,
-        true,
+        NameOf::UNKNOWN,
         journal_scope(),
         origin("cross_type_fuzzy"),
         90.0,
@@ -938,7 +940,7 @@ fn low_confidence_and_resolution_veto_role_title_mismatches_while_resolving_poli
             slice,
             slice_meta,
             None,
-            false,
+            NameOf::UNKNOWN.as_written(),
             journal_scope(),
             origin(query),
             90.0,
@@ -970,7 +972,7 @@ fn low_confidence_and_resolution_veto_role_title_mismatches_while_resolving_poli
             &entities,
             &meta,
             None,
-            true,
+            NameOf::UNKNOWN,
             journal_scope(),
             origin(query),
             90.0,
@@ -1284,4 +1286,162 @@ fn untyped_record_entity_resolution_fails_closed_on_polite_tiers_5_to_8() {
             "{label}: must not record false polite ambiguity"
         );
     }
+}
+
+fn write_place(root: &Path, id: &str, name: &str) {
+    let folder = root.join("entities").join(id);
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(
+        folder.join("entity.json"),
+        json!({"id":id,"name":name,"type":"Place","created_at":"2026-11-11T23:40:53.628529Z"})
+            .to_string(),
+    )
+    .unwrap();
+}
+
+/// What an activity's `query` is, when it says it is `asked`.
+fn named_in_activity(
+    root: &Path,
+    query: &str,
+    detected: &[(EntityResolutionEntity, PoliteCandidateMeta)],
+    asked: NameOf,
+) -> Option<String> {
+    let (detected, meta): (Vec<_>, Vec<_>) = detected.iter().cloned().unzip();
+    crate::activity_name_with_polite_meta(
+        root,
+        query,
+        &detected,
+        &meta,
+        None,
+        asked,
+        "work",
+        origin("participation"),
+        90.0,
+    )
+    .unwrap()
+    .entity_id
+}
+
+/// The owner said "Austin" in this facet is the city. That answers nothing
+/// about someone called Austin who took part, and the reverse.
+#[test]
+fn an_answer_about_a_place_is_never_a_person_nor_the_reverse() {
+    for (answered, other_kind) in [
+        ("austin_texas__place", NameOf::PERSON),
+        ("austin_rivera", NameOf::PLACE),
+    ] {
+        let journal = TempDir::new();
+        let root = journal.path();
+        write_place(root, "austin_texas__place", "Austin Texas");
+        write_person(root, "austin_rivera", "Austin Rivera", false);
+        let named = if answered == "austin_texas__place" {
+            "Austin Texas"
+        } else {
+            "Austin Rivera"
+        };
+        answer_in_facet(
+            root,
+            "work",
+            "Austin",
+            &[entity(Some(answered), named, false)],
+        );
+        // What the answer is about, and a name with nothing said of its type.
+        for asked in [
+            if answered == "austin_texas__place" {
+                NameOf::PLACE
+            } else {
+                NameOf::PERSON
+            },
+            NameOf::UNKNOWN,
+        ] {
+            assert_eq!(
+                named_in_activity(root, "Austin", &[], asked).as_deref(),
+                Some(answered)
+            );
+        }
+        assert_eq!(named_in_activity(root, "Austin", &[], other_kind), None);
+        // The day's own detection still says who the other one is.
+        let day = [
+            (
+                entity(Some("austin"), "Austin", false),
+                PoliteCandidateMeta::person(false),
+            ),
+            (
+                entity(Some("austin__place"), "Austin", false),
+                PoliteCandidateMeta::typed(Some("Place"), false),
+            ),
+        ];
+        let expected = if answered == "austin_texas__place" {
+            "austin"
+        } else {
+            "austin__place"
+        };
+        assert_eq!(
+            named_in_activity(root, "Austin", &day, other_kind).as_deref(),
+            Some(expected)
+        );
+    }
+}
+
+/// A day's row is stored under its name's slug, whatever it is about. Which
+/// entity it stands for comes from its type and what is saved.
+#[test]
+fn a_days_row_stands_for_the_entity_of_its_own_kind() {
+    let saved = |entities: &[(&str, &str, &str)]| {
+        let journal = TempDir::new();
+        for (id, name, kind) in entities {
+            let folder = journal.path().join("entities").join(id);
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(
+                folder.join("entity.json"),
+                json!({"id":id,"name":name,"type":kind}).to_string(),
+            )
+            .unwrap();
+        }
+        crate::load_all_journal_entities(journal.path()).unwrap()
+    };
+    let friend = ("austin", "Austin", "Person");
+    let city = ("austin__place", "Austin", "Place");
+    // (saved, the row's type, whose row it is)
+    type Saved<'a> = &'a [(&'a str, &'a str, &'a str)];
+    let cases: [(Saved, &str, Option<&str>); 14] = [
+        (&[], "Person", Some("austin")),
+        (&[], "Place", Some("austin__place")),
+        (&[], "Company", Some("austin")),
+        (&[friend], "Person", Some("austin")),
+        (&[friend], "Place", Some("austin__place")),
+        (&[city], "Person", Some("austin")),
+        (&[city], "Place", Some("austin__place")),
+        // A company of the name is the place, once the place is saved.
+        (&[city], "Company", Some("austin__place")),
+        (&[friend, city], "Person", Some("austin")),
+        (&[friend, city], "Place", Some("austin__place")),
+        // Saved as a company first: the place's days are its own.
+        (&[("austin", "Austin", "Company")], "Place", Some("austin")),
+        // The owner made the entity a place, so the person's id is the city's.
+        (&[("austin", "Austin", "Place")], "Place", Some("austin")),
+        (&[("austin", "Austin", "Place")], "Person", None),
+        (
+            &[
+                ("austin", "Austin", "Place"),
+                ("austin_2", "Austin", "Person"),
+            ],
+            "Person",
+            Some("austin_2"),
+        ),
+    ];
+    for (entities, kind, expected) in cases {
+        let loaded = saved(entities);
+        let live = crate::LiveTypes::of(&loaded);
+        assert_eq!(
+            live.row_entity_id(Some("austin"), "Austin", Some(kind))
+                .as_deref(),
+            expected,
+            "{entities:?} {kind}"
+        );
+    }
+    let loaded = saved(&[friend, city]);
+    let live = crate::LiveTypes::of(&loaded);
+    assert!(live.is_place("austin__place") && !live.is_place("austin"));
+    assert_eq!(live.row_entity_id(None, "Austin", Some("Place")), None);
 }

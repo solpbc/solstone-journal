@@ -18,7 +18,9 @@ use solstone_core_entity::{
     read_entity_identity, read_identity_map, record_entity_resolution_with_polite_meta,
     save_entity_identity,
 };
-use solstone_core_entity_matching::{EntityNameCandidate, entity_slug, find_entity_by_email};
+use solstone_core_entity_matching::{
+    EntityNameCandidate, NameOf, entity_id_for, find_entity_by_email,
+};
 use solstone_core_time::Precision;
 
 use super::declaration::read_facet_declaration;
@@ -94,6 +96,7 @@ pub enum SeedEntitiesError {
     FacetEntityWrite(FacetEntityWriteError),
     ObservationWrite(ObservationWriteError),
     ResolvedEntityVanished { entity_id: String },
+    NoFreeEntityId(String),
 }
 
 impl fmt::Display for SeedEntitiesError {
@@ -113,6 +116,7 @@ impl fmt::Display for SeedEntitiesError {
                     "resolved entity vanished before email merge: {entity_id}"
                 )
             }
+            Self::NoFreeEntityId(detail) => formatter.write_str(detail),
         }
     }
 }
@@ -128,7 +132,7 @@ impl Error for SeedEntitiesError {
             Self::FacetWrite(error) => Some(error),
             Self::FacetEntityWrite(error) => Some(error),
             Self::ObservationWrite(error) => Some(error),
-            Self::ResolvedEntityVanished { .. } => None,
+            Self::ResolvedEntityVanished { .. } | Self::NoFreeEntityId(_) => None,
         }
     }
 }
@@ -216,9 +220,14 @@ pub fn seed_entities(
             .unwrap_or("Person");
         let email = input.email.as_deref().filter(|email| !email.is_empty());
 
-        let mut matched = email.and_then(|email| find_entity_by_email(email, &candidates));
+        // A place never answers for a person, nor a person for a place, not
+        // even by an email address it holds.
+        let asked = NameOf::typed(Some(entity_type));
+        let mut matched = email
+            .and_then(|email| find_entity_by_email(email, &candidates))
+            .filter(|index| !asked.leaves_out(polite_meta[*index]));
         if matched.is_none() {
-            // Mutating seed resolution keeps Layer A polite matching off (`allow_polite = false`)
+            // Mutating seed resolution keeps Layer A polite matching off (`as_written`)
             // while passing typed candidate metadata so 4+ char cross-type / guarded polite
             // pairs ("田中太郎" vs "田中太郎さん", "Alice Smith" vs "Alice Smith님") veto
             // Tiers 7-8 and low-confidence ambiguity collection cleanly.
@@ -228,7 +237,7 @@ pub fn seed_entities(
                 &resolution_entities,
                 &polite_meta,
                 Some(&polite_guards),
-                false,
+                asked.as_written(),
                 json!({"kind": "journal"}),
                 json!({
                     "lane": "think.entities.seed_entities",
@@ -273,7 +282,18 @@ pub fn seed_entities(
             }
             (entity_id, SeedEntityBaseOutcome::Resolved)
         } else {
-            let entity_id = entity_slug(name);
+            let mut entity_id = entity_id_for(name, Some(entity_type));
+            let held_by_one_apart =
+                resolution_entities
+                    .iter()
+                    .zip(&polite_meta)
+                    .any(|(entity, meta)| {
+                        entity.id.as_deref() == Some(entity_id.as_str()) && asked.leaves_out(*meta)
+                    });
+            if held_by_one_apart {
+                entity_id = solstone_core_entity::fresh_entity_id(journal_root, &entity_id)
+                    .map_err(SeedEntitiesError::NoFreeEntityId)?;
+            }
             let emails: Vec<String> = email
                 .map(|email| vec![email.to_lowercase()])
                 .unwrap_or_default();
@@ -302,12 +322,8 @@ pub fn seed_entities(
                         aka: Vec::new(),
                         emails,
                     });
-                    let is_person = entity_type_is_person(Some(entity_type));
-                    polite_meta.push(PoliteCandidateMeta {
-                        is_person,
-                        is_principal: false,
-                    });
-                    if is_person {
+                    polite_meta.push(PoliteCandidateMeta::typed(Some(entity_type), false));
+                    if entity_type_is_person(Some(entity_type)) {
                         polite_guards.record_person_forms(false, std::iter::once(name));
                     }
                     (entity_id, SeedEntityBaseOutcome::Created)
@@ -428,7 +444,6 @@ fn load_candidates(journal_root: &Path) -> Result<LoadedSeedCandidates, SeedEnti
             .to_owned();
         let aka = string_array(identity, "aka");
         let emails = string_array(identity, "emails");
-        let is_person = entity_type_is_person(identity.get("type").and_then(Value::as_str));
         let is_principal = solstone_core_entity::identity_is_principal(identity);
         resolution_entities.push(EntityResolutionEntity {
             id: Some(entity_id.clone()),
@@ -443,10 +458,10 @@ fn load_candidates(journal_root: &Path) -> Result<LoadedSeedCandidates, SeedEnti
             aka,
             emails,
         });
-        polite_meta.push(PoliteCandidateMeta {
-            is_person,
+        polite_meta.push(PoliteCandidateMeta::typed(
+            identity.get("type").and_then(Value::as_str),
             is_principal,
-        });
+        ));
         identities.insert(entity_id, snapshot);
     }
     let owner_names = journal_identity_names(journal_root);
@@ -728,6 +743,60 @@ mod tests {
                 entity_id: "alice_chen".to_owned(),
             }
         );
+    }
+
+    /// A contact or a calendar guest is a person, whatever place has the name:
+    /// the city gets no email address and the friend is their own entity.
+    #[test]
+    fn a_contact_named_like_a_place_is_a_person_of_its_own() {
+        // The city as it's saved, then as one the owner made a place, then with
+        // the friend's address already on it.
+        for (id, address, friend) in [
+            ("austin__place", None, "austin"),
+            ("austin", None, "austin_2"),
+            ("austin__place", Some("austin@example.com"), "austin"),
+        ] {
+            let temporary = TempDir::new();
+            let root = temporary.path();
+            let held = address.map(str::to_owned).into_iter().collect::<Vec<_>>();
+            create_journal_entity(
+                root,
+                id,
+                "Austin",
+                "Place",
+                None,
+                Some(&held),
+                &[],
+                false,
+                None,
+            )
+            .unwrap();
+            let city = root.join(format!("entities/{id}/entity.json"));
+            let before = std::fs::read(&city).unwrap();
+            let guest = SeedEntityInput {
+                email: Some("austin@example.com".to_owned()),
+                ..input("Austin")
+            };
+            let twice = [guest.clone(), guest.clone()];
+            let first = seed_entities(root, "work", "20260806", &twice).unwrap();
+            assert_eq!(
+                first[0].outcome,
+                SeedEntityOutcome::Created {
+                    entity_id: friend.to_owned()
+                }
+            );
+            let again = seed_entities(root, "work", "20260807", &[guest]).unwrap();
+            for result in [&first[1], &again[0]] {
+                assert_eq!(
+                    result.outcome,
+                    SeedEntityOutcome::Resolved {
+                        entity_id: friend.to_owned()
+                    }
+                );
+            }
+            assert_eq!(std::fs::read(&city).unwrap(), before, "{id} {address:?}");
+            assert_eq!(entity_count(root), 2);
+        }
     }
 
     #[test]

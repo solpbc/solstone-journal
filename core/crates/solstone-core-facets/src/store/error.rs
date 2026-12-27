@@ -358,6 +358,15 @@ pub enum FacetEntityWriteError {
     EntityNotFound {
         entity_id: String,
     },
+    /// A day has the name as both a person's and a place's, and nothing says
+    /// which is meant.
+    DetectedTypeNeeded {
+        name: String,
+    },
+    /// The same of a name the facet links.
+    NameUnclear {
+        name: String,
+    },
     AkaConflict {
         alias: String,
         conflict_name: String,
@@ -405,6 +414,12 @@ impl fmt::Display for FacetEntityWriteError {
             }
             Self::EntityNotFound { entity_id } => {
                 write!(formatter, "entity not found: {entity_id}")
+            }
+            Self::DetectedTypeNeeded { name } => {
+                write!(formatter, "{name:?} is both a person and a place that day")
+            }
+            Self::NameUnclear { name } => {
+                write!(formatter, "{name:?} is both a person and a place here")
             }
             Self::AkaConflict {
                 alias,
@@ -467,6 +482,8 @@ impl Error for FacetEntityWriteError {
             | Self::MoveConflict { .. }
             | Self::RelationshipOccupied { .. }
             | Self::MutationRefused(_)
+            | Self::DetectedTypeNeeded { .. }
+            | Self::NameUnclear { .. }
             | Self::SameFacet { .. } => None,
         }
     }

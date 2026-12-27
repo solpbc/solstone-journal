@@ -3309,12 +3309,11 @@ impl BackfillDefaultsCache {
                 .collect();
             let meta = scoped
                 .iter()
-                .map(|e| solstone_core_entity_matching::PoliteCandidateMeta {
-                    is_person: solstone_core_entity::entity_type_is_person(
+                .map(|e| {
+                    solstone_core_entity_matching::PoliteCandidateMeta::typed(
                         e.identity.get("type").and_then(Value::as_str),
-                    ),
-                    is_principal: e.identity.get("is_principal").and_then(Value::as_bool)
-                        == Some(true),
+                        e.identity.get("is_principal").and_then(Value::as_bool) == Some(true),
+                    )
                 })
                 .collect();
             self.facet_candidates
@@ -3533,7 +3532,12 @@ fn populate_backfill_activity_defaults_with_cache(
         .facet_candidates
         .get(facet)
         .map_or((&[][..], &[][..]), |(c, m)| (c.as_slice(), m.as_slice()));
-    let allow_polite = cache.polite_guards.is_some();
+    // Everyone here took part, so a place of the same name is never them.
+    let asked = if cache.polite_guards.is_some() {
+        solstone_core_entity_matching::NameOf::PERSON
+    } else {
+        solstone_core_entity_matching::NameOf::PERSON.as_written()
+    };
     let matcher = solstone_core_entity_matching::NameMatcher::with_explicit_polite_guards(
         candidates,
         candidate_meta,
@@ -3543,14 +3547,15 @@ fn populate_backfill_activity_defaults_with_cache(
     let resolve_id = |name: &str, email: Option<&str>| -> Option<String> {
         if let Some(em) = email {
             let em_low = em.trim().to_lowercase();
-            if let Some(cand) = candidates
+            if let Some((cand, _)) = candidates
                 .iter()
-                .find(|c| c.emails.iter().any(|ce| ce == &em_low))
+                .zip(candidate_meta)
+                .find(|(c, meta)| !meta.is_place && c.emails.iter().any(|ce| ce == &em_low))
             {
                 return cand.id.clone();
             }
         }
-        match matcher.find_detailed_with_polite(name, 90.0, allow_polite) {
+        match matcher.find_detailed_for(name, 90.0, asked) {
             solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
                 candidate_index,
                 ..
@@ -3854,7 +3859,8 @@ fn signs_as_a_service(name: &str) -> bool {
 
 /// What the span consolidation reads, as a cheap stamp: it runs again only
 /// when one of these files changed. The date is no part of it, so a new day
-/// alone redoes nothing.
+/// alone redoes nothing. What a moment's reading named isn't in it either: a
+/// new reading that logs nothing is read with the next change.
 fn backfill_span_fingerprint(
     journal: &std::path::Path,
     backfill_days: &[String],
@@ -3928,6 +3934,10 @@ fn backfill_span_fingerprint(
 /// A person is promoted once they took part on this many days of history. One
 /// day's mail is one occasion, however many messages it held.
 const SPAN_PERSON_MIN_DAYS: usize = 2;
+/// A place the log kept on two days of history is saved, however far apart. One
+/// it kept once is saved as it would have been then: it came up on another day
+/// of the same week. See [`came_up_again_that_week`].
+const SPAN_PLACE_MIN_DAYS: usize = solstone_core_facets::PLACE_MIN_DAYS;
 /// A company or project is named in passing far more often than a person
 /// takes part, so it needs more sightings, on more than one day.
 const SPAN_ORGANIZATION_MIN_EPISODES: usize = 3;
@@ -3952,7 +3962,9 @@ fn entity_write_declined(error: &solstone_core_facets::FacetEntityWriteError) ->
         | Facet::AkaConflict { .. }
         | Facet::LabelTooLong
         | Facet::IdentityMapLoser { .. }
-        | Facet::RelationshipOccupied { .. } => true,
+        | Facet::RelationshipOccupied { .. }
+        | Facet::DetectedTypeNeeded { .. }
+        | Facet::NameUnclear { .. } => true,
         Facet::EntityWrite(error) => match error {
             Entity::IdentityMerged { .. }
             | Entity::IdentityDeleted { .. }
@@ -4231,6 +4243,64 @@ impl SpanOwnerForms {
     }
 }
 
+/// The days of history each place came up on, by the id it would be saved with,
+/// or `None` when it was stopped. On a day that is only partly history, only
+/// the moments that arrived as history count.
+fn places_through_history(
+    journal: &std::path::Path,
+    backfill_days: &[(String, bool)],
+    stopped: &dyn Fn() -> bool,
+) -> Result<Option<BTreeMap<String, BTreeSet<jiff::civil::Date>>>, String> {
+    let mut found: BTreeMap<String, BTreeSet<jiff::civil::Date>> = BTreeMap::new();
+    for (day, backfill_only) in backfill_days {
+        if stopped() {
+            return Ok(None);
+        }
+        let Some(date) = solstone_core_time::parse_day(day) else {
+            continue;
+        };
+        let places = solstone_core_facets::places_that_came_up(journal, day, |segment| {
+            *backfill_only
+                || segment.record_identity().is_ok_and(|moment| {
+                    solstone_core_segment::stream_arrived_as_history_on_day(
+                        journal,
+                        moment.stream,
+                        day,
+                    )
+                })
+        })
+        .map_err(|error| error.to_string())?;
+        for place in places {
+            found.entry(place).or_default().insert(date);
+        }
+    }
+    Ok(Some(found))
+}
+
+/// Whether a place the log kept on `kept` came up on another day less than a
+/// week from one of those.
+fn came_up_again_that_week(
+    name: &str,
+    kept: &BTreeSet<String>,
+    came_up: &BTreeMap<String, BTreeSet<jiff::civil::Date>>,
+) -> bool {
+    let place = solstone_core_entity_matching::entity_id_for(
+        name,
+        Some(solstone_core_entity_matching::PLACE_TYPE),
+    );
+    let Some(days) = came_up.get(&place) else {
+        return false;
+    };
+    kept.iter()
+        .filter_map(|day| solstone_core_time::parse_day(day))
+        .any(|kept| {
+            days.iter().any(|day| {
+                let apart = day.duration_since(kept).as_hours().abs() / 24;
+                (1..solstone_core_facets::PLACE_WINDOW_DAYS).contains(&apart)
+            })
+        })
+}
+
 /// Read the span and write what it earns, returning what could not be written.
 fn consolidate_span_days(
     journal: &std::path::Path,
@@ -4264,7 +4334,7 @@ fn consolidate_span_days(
     }
 
     let mut owner_forms = SpanOwnerForms::default();
-    let mut owner_or_blocked = solstone_core_entity_matching::ExclusionKeys::default();
+    let mut owner_or_blocked = solstone_core_entity_matching::KindKeys::default();
     let mut polite_guards = solstone_core_entity_matching::PoliteGuards::new();
     // Read owner configs and entities/*/entity.json once across the entire
     // consolidation pass; without owner/blocked exclusions nobody can be
@@ -4281,7 +4351,8 @@ fn consolidate_span_days(
                 }
             };
         for email in owner_emails {
-            owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
+            let owned = owner_or_blocked.of_any();
+            owned.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
                 id: None,
                 name: email.clone(),
                 aka: Vec::new(),
@@ -4296,7 +4367,8 @@ fn consolidate_span_days(
             }
         };
         for alias in email_aliases {
-            owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
+            let owned = owner_or_blocked.of_any();
+            owned.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
                 id: None,
                 name: alias.clone(),
                 aka: Vec::new(),
@@ -4327,7 +4399,8 @@ fn consolidate_span_days(
                         aka: Vec::new(),
                         emails: Vec::new(),
                     };
-                    owner_or_blocked.add_candidate_with_polite_filter(&candidate, |base| {
+                    let person = owner_or_blocked.of(Some("Person"));
+                    person.add_candidate_with_polite_filter(&candidate, |base| {
                         polite_guards.allows_polite_base(true, true, base)
                     });
                 }
@@ -4363,16 +4436,14 @@ fn consolidate_span_days(
                             aka: res.aka,
                             emails: res.emails,
                         };
-                        let allow_polite = entity.entity_type().is_none_or(|t| {
-                            t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person")
-                        });
-                        if allow_polite {
+                        let keys = owner_or_blocked.of(entity.entity_type());
+                        if solstone_core_entity::entity_type_is_person(entity.entity_type()) {
                             let is_principal = entity.is_principal();
-                            owner_or_blocked.add_candidate_with_polite_filter(&candidate, |base| {
+                            keys.add_candidate_with_polite_filter(&candidate, |base| {
                                 polite_guards.allows_polite_base(true, is_principal, base)
                             });
                         } else {
-                            owner_or_blocked.add_candidate_without_polite(&candidate);
+                            keys.add_candidate_without_polite(&candidate);
                         }
                     }
                 }
@@ -4409,22 +4480,41 @@ fn consolidate_span_days(
         Ambiguous,
     }
 
+    /// Which entities answer to a name. A place's name never finds a person,
+    /// nor a person's a place, so each side has its own keys.
+    #[derive(Clone, Copy, PartialEq, Eq, Hash)]
+    enum Side {
+        Person,
+        Place,
+        Other,
+    }
+
+    impl Side {
+        fn of(entity_type: &str) -> Self {
+            if solstone_core_entity::entity_type_is_person(Some(entity_type)) {
+                Self::Person
+            } else if solstone_core_entity::entity_type_is_place(Some(entity_type)) {
+                Self::Place
+            } else {
+                Self::Other
+            }
+        }
+    }
+
+    type ActiveSlots = std::collections::HashMap<(Side, String), Option<ActiveFacetTarget>>;
+
     #[derive(Default)]
     struct ActiveFacetIndex {
-        by_norm: std::collections::HashMap<String, Option<ActiveFacetTarget>>,
-        by_id: std::collections::HashMap<String, Option<ActiveFacetTarget>>,
+        by_norm: ActiveSlots,
+        by_id: ActiveSlots,
     }
 
     impl ActiveFacetIndex {
-        fn insert_slot(
-            map: &mut std::collections::HashMap<String, Option<ActiveFacetTarget>>,
-            key: String,
-            target: &ActiveFacetTarget,
-        ) {
+        fn insert_slot(map: &mut ActiveSlots, key: String, target: &ActiveFacetTarget) {
             if key.is_empty() {
                 return;
             }
-            match map.entry(key) {
+            match map.entry((Side::of(&target.entity_type), key)) {
                 std::collections::hash_map::Entry::Vacant(slot) => {
                     slot.insert(Some(target.clone()));
                 }
@@ -4475,19 +4565,42 @@ fn consolidate_span_days(
             }
         }
 
-        fn lookup(&self, canonical_name: &str) -> ActiveLookup {
+        fn lookup(&self, canonical_name: &str, entity_type: &str) -> ActiveLookup {
+            match Side::of(entity_type) {
+                side @ (Side::Person | Side::Place) => {
+                    self.lookup_among(canonical_name, entity_type, &[side, Side::Other])
+                }
+                // A company of a name both a person and a place have is the
+                // place's.
+                Side::Other => {
+                    let sides = [Side::Other, Side::Place];
+                    match self.lookup_among(canonical_name, entity_type, &[Side::Place]) {
+                        ActiveLookup::Absent => {
+                            let sides = [Side::Other, Side::Person];
+                            self.lookup_among(canonical_name, entity_type, &sides)
+                        }
+                        _ => self.lookup_among(canonical_name, entity_type, &sides),
+                    }
+                }
+            }
+        }
+
+        fn lookup_among(
+            &self,
+            canonical_name: &str,
+            entity_type: &str,
+            sides: &[Side],
+        ) -> ActiveLookup {
             let norm = solstone_core_entity_matching::normalize_resolution_query(canonical_name);
-            let slug = solstone_core_entity_matching::entity_slug(canonical_name);
+            let ids =
+                solstone_core_entity_matching::ids_for_name(canonical_name, Some(entity_type));
             let mut found: Option<&ActiveFacetTarget> = None;
-            for entry in [
-                (!norm.is_empty())
-                    .then(|| self.by_norm.get(&norm))
-                    .flatten(),
-                (!slug.is_empty()).then(|| self.by_id.get(&slug)).flatten(),
-            ]
-            .into_iter()
-            .flatten()
-            {
+            let entries = sides.iter().flat_map(|side| {
+                let named = self.by_norm.get(&(*side, norm.clone()));
+                let held = ids.iter().map(|id| self.by_id.get(&(*side, id.clone())));
+                std::iter::once(named).chain(held).collect::<Vec<_>>()
+            });
+            for entry in entries.flatten() {
                 let Some(target) = entry.as_ref() else {
                     return ActiveLookup::Ambiguous;
                 };
@@ -4503,6 +4616,9 @@ fn consolidate_span_days(
             }
         }
     }
+
+    // The history each place came up on. Read once, when a place needs it.
+    let mut came_up: Option<BTreeMap<String, BTreeSet<jiff::civil::Date>>> = None;
 
     let normalized_emails_of = |identity: &Value| -> BTreeSet<String> {
         identity
@@ -4540,7 +4656,7 @@ fn consolidate_span_days(
                 continue;
             }
         };
-        let mut detached_or_blocked = solstone_core_entity_matching::ExclusionKeys::default();
+        let mut detached_or_blocked = solstone_core_entity_matching::KindKeys::default();
         let mut active_index = ActiveFacetIndex::default();
         let mut claimed_by_entity: std::collections::HashMap<String, BTreeSet<String>> =
             std::collections::HashMap::new();
@@ -4581,14 +4697,15 @@ fn consolidate_span_days(
                     aka: item_aka,
                     emails: item_emails,
                 };
-                if item_type.is_empty() || item_type.eq_ignore_ascii_case("Person") {
+                let keys = detached_or_blocked.of(Some(item_type));
+                if solstone_core_entity::entity_type_is_person(Some(item_type)) {
                     let is_principal =
                         item.identity.get("is_principal").and_then(Value::as_bool) == Some(true);
-                    detached_or_blocked.add_candidate_with_polite_filter(&candidate, |base| {
+                    keys.add_candidate_with_polite_filter(&candidate, |base| {
                         polite_guards.allows_polite_base(true, is_principal, base)
                     });
                 } else {
-                    detached_or_blocked.add_candidate_without_polite(&candidate);
+                    keys.add_candidate_without_polite(&candidate);
                 }
             } else if solstone_core_entity::is_placeholder_name_or_slug(&item.entity_id)
                 || solstone_core_entity::is_placeholder_name_or_slug(&item_name)
@@ -4684,12 +4801,13 @@ fn consolidate_span_days(
                     }
                     let name_key = solstone_core_facets::hidden_names::hidden_name_key(name);
                     let email = correspondent_address(&addresses, name);
-                    if owner_or_blocked.contains(name)
+                    let person = solstone_core_entity_matching::NameOf::PERSON;
+                    if owner_or_blocked.cover(name, person)
                         || email
                             .as_deref()
-                            .is_some_and(|em| owner_or_blocked.contains(em))
+                            .is_some_and(|em| owner_or_blocked.cover(em, person))
                         || hides.is_hidden_typed(name, Some("Person"))
-                        || detached_or_blocked.contains(name)
+                        || detached_or_blocked.cover(name, person)
                         || solstone_core_entity::is_placeholder_name_or_slug(name)
                         || solstone_core_entity::is_non_entity_person_label(name)
                         || signs_as_a_service(name)
@@ -4700,7 +4818,8 @@ fn consolidate_span_days(
                     // An address can veto an observation on an owner-like
                     // spelling. Never group by it or add it to the identity.
                     let email = if owner_forms.is_variant(&name_key) {
-                        let ActiveLookup::Unique(target) = active_index.lookup(name) else {
+                        let ActiveLookup::Unique(target) = active_index.lookup(name, "Person")
+                        else {
                             continue;
                         };
                         if !owner_forms.known_as(&name_key, &target.entity_id)
@@ -4784,7 +4903,7 @@ fn consolidate_span_days(
                     continue;
                 };
                 let etype = det.get("type").and_then(Value::as_str).unwrap_or("Person");
-                if !matches!(etype, "Person" | "Company" | "Project" | "Tool") {
+                if !solstone_core_entity::is_saved_type(etype) {
                     continue;
                 }
                 let centrality = det
@@ -4796,19 +4915,14 @@ fn consolidate_span_days(
                     "Person" => centrality == "high",
                     "Company" | "Project" => matches!(centrality, "high" | "medium"),
                     "Tool" => centrality == "high",
+                    // Older rows carry none, and a place needs none.
+                    "Place" => true,
                     _ => false,
                 };
-                let is_person = etype.eq_ignore_ascii_case("person") || etype.is_empty();
-                let excluded = if is_person {
-                    owner_or_blocked.contains(name)
-                        || hides.is_hidden_typed(name, Some(etype))
-                        || detached_or_blocked.contains(name)
-                } else {
-                    owner_or_blocked.contains_without_polite(name)
-                        || hides.is_hidden_typed(name, Some(etype))
-                        || detached_or_blocked.contains_without_polite(name)
-                };
-                if excluded
+                let asked = solstone_core_entity_matching::NameOf::typed(Some(etype));
+                if owner_or_blocked.cover(name, asked)
+                    || hides.is_hidden_typed(name, Some(etype))
+                    || detached_or_blocked.cover(name, asked)
                     || solstone_core_entity::is_placeholder_name_or_slug(name)
                     || (etype == "Person" && solstone_core_entity::is_non_entity_person_label(name))
                     || (etype == "Person" && signs_as_a_service(name))
@@ -4821,7 +4935,7 @@ fn consolidate_span_days(
                 // identify the subject of a surname-only observation.
                 if etype == "Person"
                     && owner_forms.is_variant(&name_key)
-                    && !matches!(active_index.lookup(name), ActiveLookup::Unique(t) if owner_forms.known_as(&name_key, &t.entity_id))
+                    && !matches!(active_index.lookup(name, etype), ActiveLookup::Unique(t) if owner_forms.known_as(&name_key, &t.entity_id))
                 {
                     continue;
                 }
@@ -4847,6 +4961,38 @@ fn consolidate_span_days(
                     entry.day_notes.insert(day.clone(), desc.to_owned());
                 }
             }
+        }
+
+        // A business with an address is read as a company on some days and as
+        // a place on others. The days count together, toward whichever has
+        // more, and a tie is a place's.
+        let read_both_ways: Vec<String> = groups
+            .keys()
+            .filter(|(kind, name)| {
+                kind == "place" && groups.contains_key(&("company".to_owned(), name.clone()))
+            })
+            .map(|(_, name)| name.clone())
+            .collect();
+        for name in read_both_ways {
+            let company = groups.remove(&("company".to_owned(), name.clone()));
+            let place = groups.remove(&("place".to_owned(), name.clone()));
+            let (Some(company), Some(place)) = (company, place) else {
+                continue;
+            };
+            let (mut most, other) = if company.days.len() > place.days.len() {
+                (company, place)
+            } else {
+                (place, company)
+            };
+            for (written, count) in other.names {
+                *most.names.entry(written).or_default() += count;
+            }
+            most.active_episodes.extend(other.active_episodes);
+            most.days.extend(other.days);
+            for (day, note) in other.day_notes {
+                most.day_notes.entry(day).or_insert(note);
+            }
+            groups.insert((most.entity_type.to_ascii_lowercase(), name), most);
         }
 
         // A person seen without an address is the one addressed person of
@@ -4888,11 +5034,27 @@ fn consolidate_span_days(
             else {
                 continue;
             };
+            let lookup = active_index.lookup(&canonical_name, &cand.entity_type);
             let meets_promotion = match cand.entity_type.as_str() {
                 "Person" => cand.days.len() >= SPAN_PERSON_MIN_DAYS,
                 "Company" | "Project" => {
                     cand.active_episodes.len() >= SPAN_ORGANIZATION_MIN_EPISODES
                         && cand.days.len() >= SPAN_ORGANIZATION_MIN_DAYS
+                }
+                "Place" if cand.days.len() >= SPAN_PLACE_MIN_DAYS => true,
+                "Place" if !cand.days.is_empty() && matches!(lookup, ActiveLookup::Absent) => {
+                    let came_up = match &mut came_up {
+                        Some(came_up) => came_up,
+                        unread => match places_through_history(journal, backfill_days, stopped) {
+                            Ok(Some(found)) => unread.insert(found),
+                            Ok(None) => return failures,
+                            Err(error) => {
+                                failures.push(format!("places: {error}"));
+                                unread.insert(BTreeMap::new())
+                            }
+                        },
+                    };
+                    came_up_again_that_week(&canonical_name, &cand.days, came_up)
                 }
                 "Tool" => {
                     cand.active_episodes.len() >= SPAN_TOOL_MIN_EPISODES
@@ -4901,7 +5063,6 @@ fn consolidate_span_days(
                 _ => false,
             };
 
-            let lookup = active_index.lookup(&canonical_name);
             if cand.entity_type == "Person" {
                 let key =
                     solstone_core_entity_matching::normalize_resolution_query(&canonical_name);
@@ -12937,3 +13098,7 @@ fn consolidate_span_owner_polite_exclusion_respects_colliding_colleague_guard() 
         "unrelated participant must remain visible: {pref_names:?}"
     );
 }
+
+#[cfg(test)]
+#[path = "segment_place_tests.rs"]
+mod place_tests;

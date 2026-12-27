@@ -405,6 +405,7 @@ pub(crate) fn open_entity_merge_row_is_live(
         .unwrap_or_default();
     entity_slug_is_live_and_shown(root, identity_map, source_slug)
         && entity_slug_is_live_and_shown(root, identity_map, target_slug)
+        && !identity_map.is_person_and_place(root, source_slug, target_slug)
 }
 
 fn load_state(root: &Path, today: Date, locale: &str, query: &StateQuery) -> Result<Value, String> {
@@ -1467,6 +1468,14 @@ fn entity_transition(root: &Path, body: Value, accept: bool, locale: &str) -> Re
     }
 }
 
+/// Why a suggestion can't be accepted once its two are a person and a place:
+/// one of them has changed since it was made.
+fn no_longer_one(root: &Path, source: &str, target: &str, locale: &str) -> Option<String> {
+    read_identity_map(root)
+        .is_ok_and(|saved| saved.is_person_and_place(root, source, target))
+        .then(|| solstone_core_entity::EntityMergeRefusal::Changed.render(locale))
+}
+
 fn entity_transition_value(
     root: &Path,
     facet: &str,
@@ -1534,6 +1543,9 @@ fn entity_transition_value(
                 Err(error) if entity_busy(&error) => Err(TransitionFailure::Busy),
                 Err(error) => Err(TransitionFailure::Internal(error.to_string())),
             };
+        }
+        if let Some(changed) = no_longer_one(root, source, target, locale) {
+            return Ok(result_error_value("entity_merge", key, &changed));
         }
         let report = match commit_entity_merge(
             root,
@@ -1848,6 +1860,9 @@ fn speaker_transition_value(
                     Err(error) => Err(TransitionFailure::Internal(error.to_string())),
                 };
             }
+        }
+        if let Some(changed) = no_longer_one(root, source, target, locale) {
+            return Ok(result_error_value("speaker_name_variant", key, &changed));
         }
         let report = match commit_entity_merge(
             root,
@@ -3069,6 +3084,49 @@ mod tests {
                 assert_eq!(rows.len(), 1, "{case}");
             }
         }
+    }
+
+    #[tokio::test]
+    async fn a_person_and_what_became_a_place_are_not_merged() {
+        let root = crate::test_support::phase_root("established_empty");
+        crate::test_support::write(
+            &root.path().join("entities/review-candidates.jsonl"),
+            "{\"facet\":\"work\",\"source_slug\":\"austin\",\"target_slug\":\"austin_rivera\",\"status\":\"open\",\"evidence\":{\"detection_count\":1}}\n",
+        );
+        for (id, name, kind) in [
+            ("austin", "Austin", "Place"),
+            ("austin_rivera", "Austin Rivera", "Person"),
+        ] {
+            solstone_core_entity::save_entity_identity(
+                root.path(),
+                id,
+                &json!({"id":id,"name":name,"type":kind}),
+                None,
+            )
+            .expect("identity");
+        }
+        let rows = solstone_core_entity::load_merge_candidates(root.path(), None, None).unwrap();
+        let map = read_identity_map(root.path()).unwrap();
+        assert!(!open_entity_merge_row_is_live(root.path(), &map, &rows[0]));
+        let answer = post_json(
+            routes(root.path().to_path_buf()),
+            "/app/curation/api/entity/accept",
+            json!({"facet":"work","source_slug":"austin","target_slug":"austin_rivera"}),
+        )
+        .await;
+        assert_eq!(answer["status"], "error", "{answer}");
+        crate::test_support::write(
+            &root.path().join("speakers/review-candidates.jsonl"),
+            "{\"source_id\":\"austin\",\"source_label\":\"Austin\",\"target_id\":\"austin_rivera\",\"target_label\":\"Austin Rivera\",\"status\":\"open\"}\n",
+        );
+        let answer = post_json(
+            routes(root.path().to_path_buf()),
+            "/app/curation/api/speaker/accept",
+            json!({"key":"austin|austin_rivera","source_id":"austin","target_id":"austin_rivera"}),
+        )
+        .await;
+        assert_eq!(answer["status"], "error", "{answer}");
+        assert_eq!(read_identity_map(root.path()).unwrap(), map);
     }
 
     /// A suggestion for a pair already merged elsewhere is accepted against

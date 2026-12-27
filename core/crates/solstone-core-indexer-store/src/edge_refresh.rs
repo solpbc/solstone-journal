@@ -37,6 +37,7 @@ const TIMEZONE_PATH: &str = "edges:timezone";
 const SPEAKER_TIERS_PATH: &str = "edges:speaker-tiers";
 const RETIRE_SPEAKER_MENTIONS_PATH: &str = "edges:retire-speaker-mentions";
 const PRINCIPAL_PATH: &str = "edges:principal";
+const ACTIVITY_IDS_PATH: &str = "edges:activity-ids";
 const SPEAKERS_PATH: &str = "edges:speakers";
 const CANDIDATES_PREFIX: &str = "edges:candidates:";
 const CANDIDATE_POLITE_META_PREFIX: &str = "edges:candidates:meta:";
@@ -141,6 +142,16 @@ pub(crate) fn invalidate_edges(
             [],
         )?;
         set_marker(&tx, RETIRE_SPEAKER_MENTIONS_PATH, 1)?;
+        crate::db::admit_scan_journal(checkpoint)?;
+        tx.commit()?;
+    }
+
+    // Activity files kept no record of the ids they connect. Extract each once
+    // more so that it does, and follows an entity the owner makes a place.
+    if !known.contains_key(ACTIVITY_IDS_PATH) {
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        report.marked += mark_where(&tx, "path LIKE 'facets/%/activities/%'", &[])?;
+        set_marker(&tx, ACTIVITY_IDS_PATH, 1)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
     }

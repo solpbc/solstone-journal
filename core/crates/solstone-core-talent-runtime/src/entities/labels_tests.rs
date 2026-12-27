@@ -270,6 +270,24 @@ fn a_muted_facet_says_nothing_and_a_shared_name_goes_by_type() {
 }
 
 #[test]
+fn a_friends_notes_never_label_the_city_of_that_name() {
+    for (saved, other) in [("Place", "Person"), ("Person", "Place")] {
+        let journal = Journal::new();
+        journal.entity("austin", json!({"name": "Austin", "type": saved}));
+        journal.day(
+            "home",
+            "20260101",
+            &[(other, "Austin", "said of the other")],
+        );
+        journal.day("home", "20260102", &[(saved, "Austin", "said of this one")]);
+        let (_, sent) = run(&journal, "20260102", |_| answer(""));
+        assert_eq!(sent.len(), 1, "{saved}");
+        assert!(sent[0].contains("said of this one"), "{}", sent[0]);
+        assert!(!sent[0].contains("said of the other"), "{}", sent[0]);
+    }
+}
+
+#[test]
 fn a_run_stops_when_told_and_carries_on_the_next_day() {
     let journal = Journal::new();
     for (id, name) in [("a", "Ada"), ("b", "Bo"), ("c", "Cy")] {

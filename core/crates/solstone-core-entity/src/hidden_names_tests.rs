@@ -452,12 +452,15 @@ fn entities_already_read_give_the_same_hides_and_are_not_read_again() {
     assert_eq!(keys, alone);
 
     // One set holds them all, and covers what the facet hides and no more.
-    let mut all = solstone_core_entity_matching::ExclusionKeys::default();
+    let mut all = solstone_core_entity_matching::KindKeys::default();
+    let covers = |all: &solstone_core_entity_matching::KindKeys, name: &str| {
+        all.cover(name, solstone_core_entity_matching::NameOf::UNKNOWN)
+    };
     keys.add_to(&mut all);
     for name in ["bob smith", "Adalina", "Dora", "Cleo", "Bob", "Cleolina"] {
-        assert_eq!(all.contains(name), keys.is_hidden(name), "{name}");
+        assert_eq!(covers(&all, name), keys.is_hidden(name), "{name}");
     }
-    assert!(all.contains("bob smith") && all.contains("Adalina") && all.contains("Dora"));
+    assert!(covers(&all, "bob smith") && covers(&all, "Adalina") && covers(&all, "Dora"));
 }
 
 #[test]
@@ -574,8 +577,10 @@ fn hidden_person_polite_keys_respect_conflicting_titles_and_colliding_principals
     assert!(!keys.is_hidden_typed("김민수", Some("Person")));
     assert!(!keys.is_hidden_typed("김민수 씨", Some("Person")));
 
-    let mut combined = solstone_core_entity_matching::ExclusionKeys::default();
+    let mut combined = solstone_core_entity_matching::KindKeys::default();
     keys.add_to(&mut combined);
-    assert!(!combined.contains("山田さん"));
-    assert!(!combined.contains("김민수 씨"));
+    let person = solstone_core_entity_matching::NameOf::PERSON;
+    assert!(combined.cover("山田", person));
+    assert!(!combined.cover("山田さん", person));
+    assert!(!combined.cover("김민수 씨", person));
 }

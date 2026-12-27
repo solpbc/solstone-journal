@@ -656,6 +656,7 @@ pub(crate) fn resolve_activity_participants<'a>(
             {
                 continue;
             }
+            let explicit_id = exclude_owner.map_or(explicit_id, |owner| owner.someone(explicit_id));
             let is_photo = if role == "visible" {
                 *photo_record.get_or_insert_with(|| match (journal_root, day) {
                     (Some(root), Some(day_key)) => {
@@ -1127,8 +1128,8 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
     if let Some(owner) = owner
         && let Some(Value::Array(participation)) = record.get_mut("participation")
     {
-        participation.retain(|entry| {
-            let Some(obj) = entry.as_object() else {
+        participation.retain_mut(|entry| {
+            let Some(obj) = entry.as_object_mut() else {
                 return true;
             };
             let entity_id = obj
@@ -1137,7 +1138,11 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
                 .map(str::trim)
                 .filter(|s| !s.is_empty());
             let name = obj.get("name").and_then(Value::as_str).unwrap_or_default();
-            !owner.excludes(entity_id, name)
+            let shown = !owner.excludes(entity_id, name);
+            if entity_id.is_some() && owner.someone(entity_id).is_none() {
+                obj.remove("entity_id");
+            }
+            shown
         });
     }
     if let Some(src) = record.get("source")

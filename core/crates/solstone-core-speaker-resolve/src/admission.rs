@@ -33,10 +33,7 @@ pub fn admissible_resolution_entities(pool: &[&JournalEntity]) -> Vec<EntityReso
 /// Project an admitted Person pool into guarded Layer A polite metadata.
 pub fn admissible_polite_meta(pool: &[&JournalEntity]) -> Vec<PoliteCandidateMeta> {
     pool.iter()
-        .map(|entity| PoliteCandidateMeta {
-            is_person: true,
-            is_principal: entity.is_principal(),
-        })
+        .map(|entity| PoliteCandidateMeta::person(entity.is_principal()))
         .collect()
 }
 

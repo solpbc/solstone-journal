@@ -461,4 +461,5 @@ params = [
   { name = "description", kind = "argument", type = "text", required = true, nargs = 1, multiple = false, options = ["description"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "facet", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--facet", "-f"], secondary = [], hidden = false, is_flag = false, count = false },
   { name = "day", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--day", "-d"], secondary = [], hidden = false, is_flag = false, count = false },
+  { name = "type", kind = "option", type = "text", required = false, nargs = 1, multiple = false, options = ["--type", "-t"], secondary = [], hidden = false, is_flag = false, count = false },
 ]

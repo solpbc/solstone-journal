@@ -4353,7 +4353,7 @@ journal.window.view.curation.label = सुझाव
 
 journal.window.view.curation.source = आपका जर्नल काम करते हुए ये सुझाव देता है
 
-journal.window.view.entities.description = आपके जर्नल में रखे लोग, कंपनियाँ, प्रोजेक्ट और टूल, जिन्हें आप बदल, मिला या छिपा सकते हैं
+journal.window.view.entities.description = आपके जर्नल में रखे लोग, कंपनियाँ, प्रोजेक्ट, टूल और जगहें, जिन्हें आप बदल, मिला या छिपा सकते हैं
 
 journal.window.view.entities.label = पहचानी गई इकाइयाँ
 
@@ -5115,7 +5115,7 @@ journal.window.view.body.keywords = शरीर, स्वास्थ्य, �
 
 journal.window.view.curation.keywords = सुझाव, समीक्षा, डुप्लिकेट, मिलाएँ, मर्ज
 
-journal.window.view.entities.keywords = पहचानी गई इकाइयाँ, लोग, नाम, कंपनियाँ, प्रोजेक्ट, टूल, संपर्क
+journal.window.view.entities.keywords = पहचानी गई इकाइयाँ, लोग, नाम, कंपनियाँ, प्रोजेक्ट, टूल, संपर्क, जगहें
 
 journal.window.view.experiences.keywords = अनुभव, कड़ियाँ, कहानियाँ, खास पल, पल, दिन, गतिविधियाँ
 

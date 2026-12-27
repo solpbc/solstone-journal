@@ -1,7 +1,7 @@
 ---
 name: entities
 description: >
-  Tracked entities — people, companies, projects, tools — within facets.
+  Tracked entities — people, companies, projects, tools, places — within facets.
   Detect, attach, move, merge/undo, resolve ambiguities, restore versions, update,
   alias, search, network, relationship history, entity history, overview.
   TRIGGER: entity, person, company, relationship, who is, contact, solstone call
@@ -106,7 +106,7 @@ solstone call entities attach "Company" "Acme Corp" "Primary platform vendor" -f
 ## update
 
 ```bash
-solstone call entities update ENTITY DESCRIPTION [-f FACET] [-d DAY]
+solstone call entities update ENTITY DESCRIPTION [-f FACET] [-d DAY] [-t TYPE]
 ```
 
 Update entity description.
@@ -115,6 +115,7 @@ Update entity description.
 - `DESCRIPTION`: new description.
 - `-f, --facet`: facet name (default: `SOL_FACET` env).
 - `-d, --day`: optional day (`YYYYMMDD`) to update a detected entity.
+- `-t, --type`: with `--day`, the entity's type. Needed only when that day has the name as both a person and a place.
 
 Behavior notes:
 

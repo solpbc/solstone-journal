@@ -16,7 +16,7 @@ use crate::hold_facet_trust_lock;
 
 use super::declaration::require_declared_facet;
 use super::error::FacetEntityWriteError;
-use super::facet_entities::list_scoped_facet_entities;
+use super::facet_entities::{ScopedFacetEntity, list_scoped_facet_entities};
 use super::hidden_names::queue_facet_detections;
 use super::identity::read_facet_entity_link;
 use super::write::save_facet_entity_link;
@@ -59,19 +59,42 @@ fn linked_entity_for_name(
     entity_name: &str,
 ) -> Result<Option<String>, FacetEntityWriteError> {
     let wanted = normalize_resolution_query(entity_name);
-    Ok(
-        list_scoped_facet_entities(journal_root, facet_dir, true, true)?
-            .into_iter()
-            .find(|entity| {
-                let name = entity
-                    .identity
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default();
-                normalize_resolution_query(name) == wanted
-            })
-            .map(|entity| entity.entity_id),
-    )
+    let mut named = list_scoped_facet_entities(journal_root, facet_dir, true, true)?;
+    named.retain(|entity| {
+        let name = entity
+            .identity
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        normalize_resolution_query(name) == wanted
+    });
+    Ok(one_named(entity_name, named)?.map(|entity| entity.entity_id))
+}
+
+/// The first of the linked entities `named` by a name with no type. A person
+/// and a place that share it are refused: neither is the obvious one.
+pub fn one_named(
+    name: &str,
+    named: Vec<ScopedFacetEntity>,
+) -> Result<Option<ScopedFacetEntity>, FacetEntityWriteError> {
+    let type_of = |entity: &ScopedFacetEntity| {
+        entity
+            .identity
+            .get("type")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+    };
+    let first = named.first().map(type_of);
+    if let Some(first) = first
+        && named.iter().any(|entity| {
+            solstone_core_entity::types_apart(first.as_deref(), type_of(entity).as_deref())
+        })
+    {
+        return Err(FacetEntityWriteError::NameUnclear {
+            name: name.to_owned(),
+        });
+    }
+    Ok(named.into_iter().next())
 }
 
 fn entity_is_blocked(journal_root: &Path, entity_id: &str) -> bool {

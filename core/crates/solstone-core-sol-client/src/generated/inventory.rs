@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
-// authority-source-sha256: 210b9a72d53a2270a00a58118ef3c8b1ff0d6f8d125058bd52cca192155ab661
+// authority-source-sha256: 5e05b716020cd9a4aa8ed01f1b6a88482eb8fb8df17190c70df7019cbc6498fb
 
 use crate::aggregate::{Handler, InventoryEntry};
 use crate::resident::ResidentHandler;
@@ -617,7 +617,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         kind: "command",
         help: "Update an entity description.",
         authority_path: "core/native-sol/apps/entities/native/authority.toml",
-        params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"argument\",\"multiple\":false,\"name\":\"entity\",\"nargs\":1,\"options\":[\"entity\"],\"required\":true,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"argument\",\"multiple\":false,\"name\":\"description\",\"nargs\":1,\"options\":[\"description\"],\"required\":true,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"facet\",\"nargs\":1,\"options\":[\"--facet\",\"-f\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"day\",\"nargs\":1,\"options\":[\"--day\",\"-d\"],\"required\":false,\"secondary\":[],\"type\":\"text\"}]",
+        params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"argument\",\"multiple\":false,\"name\":\"entity\",\"nargs\":1,\"options\":[\"entity\"],\"required\":true,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"argument\",\"multiple\":false,\"name\":\"description\",\"nargs\":1,\"options\":[\"description\"],\"required\":true,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"facet\",\"nargs\":1,\"options\":[\"--facet\",\"-f\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"day\",\"nargs\":1,\"options\":[\"--day\",\"-d\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"type\",\"nargs\":1,\"options\":[\"--type\",\"-t\"],\"required\":false,\"secondary\":[],\"type\":\"text\"}]",
         entry_type: "http",
         operation_id: "entities.update",
         method: Some("POST"),

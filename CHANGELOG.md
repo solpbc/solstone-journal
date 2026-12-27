@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can now choose place as an entity's type, beside person, company, project and tool. choose it for somewhere that came up in your journal, whether or not you were there.
 - when your journal's language is set to Japanese, your journal's computer now downloads local screen and PDF text files in the background (about 21.2 MB from updates.solstone.app) so new Japanese screen text and scanned PDFs are searchable offline, while keeping Chinese and English text readable too. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - when your journal's language is set to Korean, your journal's computer now downloads local screen and PDF text files in the background (about 13.5 MB from updates.solstone.app) so new Korean screen text and scanned PDFs are searchable offline. Chinese and English lines on the same screen stay readable through the built-in files. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - an entity can now have a label: a word or two for who or what it is, like friend, cat or bank. after a day is finished, your journal may write labels for entities that don't have one. you can write or change a label when you edit an entity, and your journal never changes one you typed. on the entities view, search finds labels as well as names. with all facets showing, once three entities share a label you can choose it to see just those. when you share an experience, labels aren't sent.
@@ -35,7 +36,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - your journal could make a second entity for a name it treated as a person on one day and as a project or a tool on another. it no longer does. any it already kept apart stay as they are.
 - when someone shares an experience with you, you now see where it happened, if they included it. before, their journal sent the place's name but yours didn't show it.
 - your journal can now recognize a person you paid by name. it still treats a payee as a company when the name is unclear.
-- when you choose an entity type, the command line and journal now accept only Person, Company, Project or Tool. you can still edit older entries with other types.
+- when you choose an entity type, the command line and journal now accept only Person, Company, Project, Tool or Place. you can still edit older entries with other types.
 - experiences now show what they were about separately from who was there. you can leave out individual names when you share.
 - in the items view, the lines of some imported transcripts showed the wrong time. they now show when each line was said. if a text transcript had no title and just said "import", you'll see its first words instead.
 - when you open an activity or experience from a past week, the way back now names that week. it used to say "return to today".

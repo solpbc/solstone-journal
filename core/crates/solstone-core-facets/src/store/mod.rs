@@ -92,10 +92,10 @@ pub use declaration::{
     require_declared_facet, require_facet_write_identity, require_observed_facet_write_identity,
 };
 pub use detected_entities::{
-    DESCRIBED_BY, DetectedEntityInput, DetectionUpsertReport, detected_written_name,
-    detections_naming, narrow_detections, prune_removed_detections, read_detected_entities,
-    read_detected_entities_strict, restore_detections, save_detected_entity,
-    update_detected_entity, upsert_detection_segment,
+    DESCRIBED_BY, DetectedEntityInput, DetectionUpsertReport, detected_row_for,
+    detected_written_name, detections_naming, narrow_detections, prune_removed_detections,
+    read_detected_entities, read_detected_entities_strict, restore_detections, same_detected_rows,
+    save_detected_entity, update_detected_entity, upsert_detection_segment,
 };
 pub use detected_entity_activity::{
     DetectedLinkRef, DetectedRecent, detected_days,
@@ -144,7 +144,7 @@ pub use facet_entities::{
 };
 pub use facet_entity_move::{
     FacetEntityMoveOptions, FacetEntityMoveResult, move_facet_entity,
-    move_facet_entity_with_options,
+    move_facet_entity_with_options, one_named,
 };
 pub use facet_id::{
     BackfillReport, allocate_facet_id, allocate_facet_id_locked, assign_new_facet_id,

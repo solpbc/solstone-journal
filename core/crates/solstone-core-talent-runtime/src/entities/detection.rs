@@ -73,7 +73,12 @@ pub fn known_lines_for_active_facets(
     facets: &[Map<String, Value>],
 ) -> Vec<String> {
     let mut lookup = ActiveFacetLookup::load(journal, facets, None);
-    lookup.known_lines(journal, name, true, facets)
+    lookup.known_lines(
+        journal,
+        name,
+        solstone_core_entity_matching::NameOf::UNKNOWN,
+        facets,
+    )
 }
 
 /// Preloaded per-facet entity candidates and lazily cached facet relationships
@@ -155,18 +160,13 @@ impl ActiveFacetLookup {
                         .collect::<Vec<_>>();
                     let meta = scoped
                         .iter()
-                        .map(
-                            |entity| solstone_core_entity_matching::PoliteCandidateMeta {
-                                is_person: solstone_core_entity::entity_type_is_person(
-                                    entity.identity.get("type").and_then(Value::as_str),
-                                ),
-                                is_principal: entity
-                                    .identity
-                                    .get("is_principal")
-                                    .and_then(Value::as_bool)
+                        .map(|entity| {
+                            solstone_core_entity_matching::PoliteCandidateMeta::typed(
+                                entity.identity.get("type").and_then(Value::as_str),
+                                entity.identity.get("is_principal").and_then(Value::as_bool)
                                     == Some(true),
-                            },
-                        )
+                            )
+                        })
                         .collect::<Vec<_>>();
                     (candidates, meta)
                 });
@@ -184,7 +184,7 @@ impl ActiveFacetLookup {
         &mut self,
         journal: &std::path::Path,
         name: &str,
-        allow_polite: bool,
+        asked: solstone_core_entity_matching::NameOf,
         facets: &[Map<String, Value>],
     ) -> Vec<String> {
         let mut lines = Vec::new();
@@ -203,7 +203,7 @@ impl ActiveFacetLookup {
                 meta,
                 self.polite_guards.clone(),
             )
-            .find_detailed_with_polite(name, 90.0, allow_polite)
+            .find_detailed_for(name, 90.0, asked)
             else {
                 continue;
             };
@@ -239,6 +239,7 @@ pub fn daily_summary_lines(
     journal: &std::path::Path,
     day: &str,
     name: &str,
+    entity_type: Option<&str>,
     facets: &[Map<String, Value>],
 ) -> Vec<String> {
     let slug = solstone_core_entity_matching::entity_slug(name);
@@ -260,14 +261,19 @@ pub fn daily_summary_lines(
             )
         };
         // The row for this name as written, else a row that shares its slug.
-        let entity = entities
-            .iter()
-            .find(|entity| row_name(entity) == key)
+        // Never a person's for a place, nor a place's for a person.
+        let row_where = |matches: &dyn Fn(&Value) -> bool| {
+            solstone_core_facets::detected_row_for(
+                entities.iter().enumerate(),
+                entity_type,
+                matches,
+            )
+        };
+        let entity = row_where(&|entity| row_name(entity) == key)
             .or_else(|| {
-                entities
-                    .iter()
-                    .find(|entity| entity.get("id").and_then(Value::as_str) == Some(slug.as_str()))
-            });
+                row_where(&|entity| entity.get("id").and_then(Value::as_str) == Some(slug.as_str()))
+            })
+            .and_then(|index| entities.get(index));
         if let Some(description) = entity
             .and_then(|entity| entity.get("description"))
             .and_then(Value::as_str)
@@ -343,6 +349,7 @@ fn build_packet_with_resolved_identities(
     } else {
         None
     };
+    let both = names_of_both(candidates);
     for candidate in candidates {
         let name = candidate
             .get("name")
@@ -357,16 +364,30 @@ fn build_packet_with_resolved_identities(
             .and_then(Value::as_str)
             .unwrap_or_default()
             .trim();
-        lines.extend([format!("### {name}"), "What's known:".to_owned()]);
-        let allow_polite = solstone_core_entity::entity_type_is_person(
-            candidate.get("type").and_then(Value::as_str),
-        );
+        let entity_type = candidate.get("type").and_then(Value::as_str);
+        let is_place = solstone_core_entity::entity_type_is_place(entity_type);
+        let ending = if is_place
+            && both.contains(&solstone_core_entity_matching::normalize_resolution_query(
+                name,
+            )) {
+            PLACE_HEADING_ENDING
+        } else {
+            ""
+        };
+        lines.extend([format!("### {name}{ending}"), "What's known:".to_owned()]);
         if let Some(lookup) = facet_lookup.as_mut() {
-            lines.extend(lookup.known_lines(journal, name, allow_polite, facets));
+            lines.extend(lookup.known_lines(
+                journal,
+                name,
+                solstone_core_entity_matching::NameOf::typed(entity_type),
+                facets,
+            ));
         }
-        lines.extend(daily_summary_lines(journal, day, name, facets));
+        lines.extend(daily_summary_lines(journal, day, name, entity_type, facets));
+        // Told only the name, the step leaves out most places that mattered.
         lines.push(format!(
-            "In this moment: {}",
+            "In this moment: {}{}",
+            if is_place { "This is a place. " } else { "" },
             if context.is_empty() {
                 "No one-line activity was provided."
             } else {
@@ -512,6 +533,38 @@ pub(crate) fn empty_skip_input_binding(
         ),
     )))
 }
+/// How a place's heading ends when a person in the same moment has its name.
+/// The model's answer names an entry by its heading and carries no type.
+const PLACE_HEADING_ENDING: &str = " (place)";
+
+/// The names, in resolution form, that this moment gives both a person and a
+/// place.
+fn names_of_both(candidates: &[Map<String, Value>]) -> BTreeSet<String> {
+    let named = |wanted: fn(Option<&str>) -> bool| -> BTreeSet<String> {
+        candidates
+            .iter()
+            .filter(|candidate| wanted(candidate.get("type").and_then(Value::as_str)))
+            .filter_map(|candidate| candidate.get("name").and_then(Value::as_str))
+            .map(solstone_core_entity_matching::normalize_resolution_query)
+            .collect()
+    };
+    let places = named(solstone_core_entity::entity_type_is_place);
+    named(solstone_core_entity::entity_type_is_person)
+        .intersection(&places)
+        .cloned()
+        .collect()
+}
+
+/// The name in a place's heading, for an answer that repeats the heading.
+fn place_heading_name(text: &str) -> Option<&str> {
+    let (name, ending) =
+        text.split_at_checked(text.len().checked_sub(PLACE_HEADING_ENDING.len())?)?;
+    ending
+        .eq_ignore_ascii_case(PLACE_HEADING_ENDING)
+        .then(|| name.trim())
+        .filter(|name| !name.is_empty())
+}
+
 fn build_inline_detection_output(
     facets: &[Map<String, Value>],
     candidates: &[Map<String, Value>],
@@ -524,6 +577,7 @@ fn build_inline_detection_output(
         .filter_map(|row| row.get("facet").and_then(Value::as_str))
         .filter(|f| !f.is_empty())
         .collect();
+    let both = names_of_both(candidates);
     let mut detections = Vec::new();
     let mut valid_count = 0_usize;
     for candidate in candidates {
@@ -557,12 +611,18 @@ fn build_inline_detection_output(
             .and_then(Value::as_str)
             .filter(|l| matches!(*l, "high" | "medium" | "low"))
             .unwrap_or("medium");
-        detections.push(serde_json::json!({
+        let mut detection = serde_json::json!({
             "name": name,
             "facet": facet,
             "description": context,
             "centrality": centrality,
-        }));
+        });
+        if both.contains(&solstone_core_entity_matching::normalize_resolution_query(
+            name,
+        )) {
+            detection["type"] = candidate.get("type").cloned().unwrap_or_default();
+        }
+        detections.push(detection);
     }
     let any_high_med = candidates.iter().any(|c| {
         matches!(
@@ -982,8 +1042,20 @@ fn apply_detections(
         .collect::<BTreeSet<_>>();
     // A detection takes the type sense gave that name as written, or failing
     // that, the type of a name sharing its slug: the model may respell a name.
-    let mut written_types = BTreeMap::new();
-    let mut slug_types = BTreeMap::new();
+    // A name sense gave as both a person's and a place's is told apart by the
+    // detection's own type or by the place's heading. Failing both it's the
+    // person's, and the place's the second time.
+    let mut written_types = BTreeMap::<String, Vec<String>>::new();
+    let mut slug_types = BTreeMap::<String, Vec<String>>::new();
+    let add = |types: &mut Vec<String>, entity_type: &str| {
+        let same = types.iter_mut().find(|other| {
+            !solstone_core_entity_matching::types_apart(Some(entity_type), Some(other))
+        });
+        match same {
+            Some(other) => *other = entity_type.to_owned(),
+            None => types.push(entity_type.to_owned()),
+        }
+    };
     for row in sense
         .get("entities")
         .and_then(Value::as_array)
@@ -996,20 +1068,32 @@ fn apply_detections(
         if name.is_empty() {
             continue;
         }
-        let entity_type = row
-            .get("type")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .to_owned();
-        written_types.insert(
-            solstone_core_entity_matching::normalize_resolution_query(name),
-            entity_type.clone(),
+        let entity_type = row.get("type").and_then(Value::as_str).unwrap_or_default();
+        add(
+            written_types
+                .entry(solstone_core_entity_matching::normalize_resolution_query(
+                    name,
+                ))
+                .or_default(),
+            entity_type,
         );
-        slug_types.insert(
-            solstone_core_entity_matching::entity_slug(name),
+        add(
+            slug_types
+                .entry(solstone_core_entity_matching::entity_slug(name))
+                .or_default(),
             entity_type,
         );
     }
+    for types in written_types.values_mut().chain(slug_types.values_mut()) {
+        types.sort_by_key(|kind| solstone_core_entity::entity_type_is_place(Some(kind)));
+    }
+    let types_of = |name: &str| {
+        written_types
+            .get(&solstone_core_entity_matching::normalize_resolution_query(
+                name,
+            ))
+            .or_else(|| slug_types.get(&solstone_core_entity_matching::entity_slug(name)))
+    };
     let Ok(Value::Object(value)) = serde_json::from_str(output) else {
         return (counts, error);
     };
@@ -1019,6 +1103,7 @@ fn apply_detections(
     let mut kept_by_facet =
         BTreeMap::<String, Vec<solstone_core_facets::DetectedEntityInput>>::new();
     let mut owner: Option<Option<crate::JournalOwner>> = None;
+    let mut times_named = BTreeMap::<(String, String), usize>::new();
     for row in rows {
         let Some(row) = row.as_object() else {
             counts.drop("malformed");
@@ -1041,13 +1126,30 @@ fn apply_detections(
             counts.drop("facet_not_in_sense");
             continue;
         }
-        let Some(entity_type) = written_types
-            .get(&solstone_core_entity_matching::normalize_resolution_query(
-                name,
-            ))
-            .or_else(|| slug_types.get(&solstone_core_entity_matching::entity_slug(name)))
-            .cloned()
-        else {
+        let mut name = name;
+        let mut told = row.get("type").and_then(Value::as_str);
+        if let Some(place) = place_heading_name(name)
+            && types_of(place).is_some_and(|types| types.len() > 1)
+        {
+            name = place;
+            told = Some(solstone_core_entity_matching::PLACE_TYPE);
+        }
+        let entity_type = types_of(name).and_then(|types| {
+            if let Some(told) = told {
+                return types
+                    .iter()
+                    .find(|kind| {
+                        !solstone_core_entity_matching::types_apart(Some(told), Some(kind))
+                    })
+                    .cloned();
+            }
+            let query = solstone_core_entity_matching::normalize_resolution_query(name);
+            let named = times_named.entry((facet.to_owned(), query)).or_default();
+            let entity_type = types.get(*named).or(types.last()).cloned();
+            *named += 1;
+            entity_type
+        });
+        let Some(entity_type) = entity_type else {
             counts.drop("name_not_in_sense");
             continue;
         };
@@ -1158,6 +1260,160 @@ mod tests {
         );
         assert_eq!(centrality_cue(&Value::String("other".to_owned())), None);
     }
+    /// A journal whose one moment on 2026-01-01 holds `entities`, with what the
+    /// moment gives each of them.
+    fn moment(entities: Value) -> (tempfile::TempDir, std::path::PathBuf) {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let segment = root.path().join("chronicle/20260101/default/090000_300");
+        fs::create_dir_all(segment.join("talents")).unwrap();
+        let sense = serde_json::json!({"facets": [{"facet": "work"}], "entities": entities});
+        fs::write(segment.join("talents/sense.json"), sense.to_string()).unwrap();
+        (root, segment)
+    }
+
+    /// The day's `(type, name, description)` rows after `output` is applied.
+    fn rows_after(
+        root: &std::path::Path,
+        segment: &std::path::Path,
+        output: &str,
+    ) -> Vec<(String, String, String)> {
+        let never = solstone_core_generate::Cancellation::never();
+        let (_, error) = apply_detections(root, output, "20260101", segment, &never);
+        assert_eq!(error, None);
+        solstone_core_facets::read_detected_entities(root, "work", "20260101")
+            .unwrap()
+            .iter()
+            .map(|row| {
+                let text = |key: &str| row[key].as_str().unwrap().to_owned();
+                (text("type"), text("name"), text("description"))
+            })
+            .collect()
+    }
+
+    fn of(kind: &str, name: &str, description: &str) -> (String, String, String) {
+        (kind.to_owned(), name.to_owned(), description.to_owned())
+    }
+
+    #[test]
+    fn an_inline_answer_keeps_a_friend_and_a_city_of_one_name_apart() {
+        // Each one's facet, in either order: a row with none is left out of the
+        // answer, and the one that's left keeps its own type.
+        for (friend, city) in [
+            (Some("work"), Some("work")),
+            (None, Some("work")),
+            (Some("work"), None),
+        ] {
+            for city_first in [false, true] {
+                let mut entities = vec![
+                    serde_json::json!({"name": "Austin", "type": "Person", "facet": friend,
+                        "level": "high", "context": "had lunch"}),
+                    serde_json::json!({"name": "Austin", "type": "Place", "facet": city,
+                        "level": "high", "context": "came up"}),
+                ];
+                if city_first {
+                    entities.reverse();
+                }
+                let (root, segment) = moment(Value::Array(entities));
+                let sense = read_sense(&segment).unwrap();
+                let output =
+                    build_inline_detection_output(&segment_facets(&sense), &candidate_rows(&sense))
+                        .unwrap();
+                let mut rows = rows_after(root.path(), &segment, &output);
+                rows.sort();
+                let mut expected = Vec::new();
+                if friend.is_some() {
+                    expected.push(of("Person", "Austin", "had lunch"));
+                }
+                if city.is_some() {
+                    expected.push(of("Place", "Austin", "came up"));
+                }
+                assert_eq!(rows, expected, "{friend:?} {city:?} {city_first}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_models_answer_can_name_the_city_and_not_the_friend() {
+        for city_first in [false, true] {
+            let mut entities = vec![
+                serde_json::json!({"name": "Austin", "type": "Person"}),
+                serde_json::json!({"name": "Austin", "type": "Place"}),
+            ];
+            if city_first {
+                entities.reverse();
+            }
+            // The packet has a heading for each, and no two the same.
+            let (root, segment) = moment(Value::Array(entities.clone()));
+            let sense = read_sense(&segment).unwrap();
+            let packet = build_packet(
+                root.path(),
+                "20260101",
+                &segment_facets(&sense),
+                &candidate_rows(&sense),
+            );
+            let mut headings: Vec<_> = packet
+                .lines()
+                .filter_map(|line| line.strip_prefix("### "))
+                .filter(|heading| *heading != "work")
+                .collect();
+            headings.sort_unstable();
+            assert_eq!(headings.len(), 2);
+            let (friend, city) = (headings[0], headings[1]);
+            assert_eq!(friend, "Austin");
+            assert_ne!(friend, city);
+
+            let person = of("Person", "Austin", "x");
+            let place = of("Place", "Austin", "x");
+            for (named, expected) in [
+                (vec![city], vec![place.clone()]),
+                (vec![friend], vec![person.clone()]),
+                (vec![city, friend], vec![person.clone(), place.clone()]),
+                // The heading's ending left out both times.
+                (vec![friend, friend], vec![person.clone(), place.clone()]),
+            ] {
+                let (root, segment) = moment(Value::Array(entities.clone()));
+                let detections: Vec<_> = named
+                    .iter()
+                    .map(|name| {
+                        serde_json::json!({"name": name, "facet": "work", "description": "x"})
+                    })
+                    .collect();
+                let output = serde_json::json!({ "detections": detections }).to_string();
+                let mut rows = rows_after(root.path(), &segment, &output);
+                rows.sort();
+                assert_eq!(rows, expected, "{named:?}");
+            }
+        }
+        // With no friend of its name the city's heading is only its name.
+        let alone = [serde_json::json!({"name": "Austin", "type": "Place"})
+            .as_object()
+            .unwrap()
+            .clone()];
+        let root = tempfile::tempdir().unwrap();
+        assert!(build_packet(root.path(), "20260101", &[], &alone).contains("### Austin\n"));
+    }
+
+    #[test]
+    fn only_a_places_moment_says_it_is_one() {
+        let candidates = ["Place", "Company", "Person", "Project", "Tool"].map(|kind| {
+            serde_json::json!({"name": format!("The {kind}"), "type": kind, "context": "came up"})
+                .as_object()
+                .unwrap()
+                .clone()
+        });
+        let root = tempfile::tempdir().unwrap();
+        let packet = build_packet(root.path(), "20260101", &[], &candidates);
+        let told_more: Vec<_> = packet
+            .split("### ")
+            .skip(1)
+            .filter(|part| !part.lines().any(|line| line.ends_with(": came up")))
+            .map(|part| part.lines().next().unwrap())
+            .collect();
+        assert_eq!(told_more, ["The Place"], "{packet}");
+        assert_eq!(packet.matches("came up").count(), candidates.len());
+    }
+
     #[test]
     fn a_name_reads_its_own_row_and_type_where_two_share_a_slug() {
         let root = tempfile::tempdir().unwrap();
@@ -1191,12 +1447,18 @@ mod tests {
             Value::String("work".to_owned()),
         )])];
         assert_eq!(
-            daily_summary_lines(root.path(), "20260101", "章三", &facets),
+            daily_summary_lines(root.path(), "20260101", "章三", Some("Company"), &facets),
             ["Summary so far today in work: the company"]
         );
         // A spelling with no row of its own still reads the row sharing its slug.
         assert_eq!(
-            daily_summary_lines(root.path(), "20260101", "Zhang San", &facets),
+            daily_summary_lines(
+                root.path(),
+                "20260101",
+                "Zhang San",
+                Some("Company"),
+                &facets
+            ),
             ["Summary so far today in work: the company"]
         );
     }
@@ -1232,7 +1494,7 @@ mod tests {
             vec!["- No saved notes for the active facets."]
         );
         assert_eq!(
-            daily_summary_lines(root.path(), "20260101", "Ada", &facets),
+            daily_summary_lines(root.path(), "20260101", "Ada", Some("Person"), &facets),
             vec!["Summary so far today: Nothing saved yet in the active facets."]
         );
     }

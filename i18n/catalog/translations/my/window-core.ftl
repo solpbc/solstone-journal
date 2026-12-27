@@ -4153,7 +4153,7 @@ journal.window.view.curation.label = အကြံပြုချက်မျာ�
 
 journal.window.view.curation.source = လုပ်ဆောင်နေစဉ် ဂျာနယ်က အကြံပြုထားသည်
 
-journal.window.view.entities.description = ဂျာနယ်တွင် သိမ်းထားပြီး ပြင်နိုင်၊ ပေါင်းစည်းနိုင်၊ ဖျောက်နိုင်သည့် လူ၊ ကုမ္ပဏီ၊ ပရောဂျက်နှင့် ကိရိယာများ
+journal.window.view.entities.description = ဂျာနယ်တွင် သိမ်းထားပြီး ပြင်နိုင်၊ ပေါင်းစည်းနိုင်၊ ဖျောက်နိုင်သည့် လူ၊ ကုမ္ပဏီ၊ ပရောဂျက်၊ ကိရိယာနှင့် နေရာများ
 
 journal.window.view.entities.label = မှတ်သားထားသည့် အရာများ
 
@@ -4831,7 +4831,7 @@ journal.window.view.body.keywords = ခန္ဓာကိုယ်, ကျန်
 
 journal.window.view.curation.keywords = အကြံပြုချက်များ, ရွေးချယ်စီစဉ်မှု, ပြန်စစ်, ထပ်နေသည့်အရာ, ပေါင်းစည်း, အမည်
 
-journal.window.view.entities.keywords = မှတ်သားထားသည့် အရာများ, လူများ, အမည်, ကုမ္ပဏီများ, ပရောဂျက်များ, ကိရိယာများ, အဆက်အသွယ်များ, ဆက်သွယ်ရန်
+journal.window.view.entities.keywords = မှတ်သားထားသည့် အရာများ, လူများ, အမည်, ကုမ္ပဏီများ, ပရောဂျက်များ, ကိရိယာများ, အဆက်အသွယ်များ, ဆက်သွယ်ရန်, နေရာများ
 
 journal.window.view.experiences.keywords = အတွေ့အကြုံများ, အဖြစ်အပျက်, ဇာတ်လမ်း, အထူးမှတ်ချက်, အခိုက်အတန့်, ရက်, လုပ်ဆောင်ချက်များ
 

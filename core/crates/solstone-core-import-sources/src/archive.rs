@@ -16,9 +16,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::{
-    AmbiguityObservation, EntityResolutionOutcome, PoliteCandidateMeta, archive_dedupe_akas,
-    archive_dedupe_emails, every_journal_entity, live_journal_entities, notify_entity_change,
-    read_journal_principal, record_ambiguity_observations,
+    AmbiguityObservation, EntityResolutionOutcome, NameOf, PoliteCandidateMeta,
+    archive_dedupe_akas, archive_dedupe_emails, every_journal_entity, live_journal_entities,
+    notify_entity_change, read_journal_principal, record_ambiguity_observations,
     record_entity_resolution_from_name_evidence_with_polite_meta,
 };
 use solstone_core_entity_matching::normalize_resolution_query;
@@ -1673,6 +1673,9 @@ fn raise_open_file_limit(_extra: usize) {}
 struct MergeState {
     summary: MergeSummary,
     entity_dispositions: Vec<EntityDisposition>,
+    /// The archive's entity ids that this journal has for the other of a person
+    /// and a place: the city here, say, where the archive has a friend.
+    ids_apart: std::collections::BTreeSet<String>,
     segment_dispositions: Vec<SegmentDisposition>,
     owner_entity_after: Option<Value>,
     principal_collision: Option<PrincipalCollision>,
@@ -1721,6 +1724,7 @@ impl MergeState {
         Self {
             summary: MergeSummary::default(),
             entity_dispositions: Vec::new(),
+            ids_apart: std::collections::BTreeSet::new(),
             segment_dispositions: Vec::new(),
             owner_entity_after: None,
             principal_collision: None,
@@ -1987,18 +1991,25 @@ fn stage_entities(
             .and_then(Value::as_str)
             .unwrap_or_default();
         let source_claims_principal = source_value.get("is_principal") == Some(&Value::Bool(true));
+        let source_type = source_value.get("type").and_then(Value::as_str);
+        if target_entities.iter().any(|(_, here)| {
+            here.id == source_id
+                && solstone_core_entity::types_apart(here.entity_type(), source_type)
+        }) {
+            state.ids_apart.insert(source_id.clone());
+        }
         let target_resolution_entities: Vec<_> = target_entities
             .iter()
             .map(|(_, entity)| entity.resolution_entity())
             .collect();
         let target_polite_meta: Vec<_> = target_entities
             .iter()
-            .map(|(_, entity)| PoliteCandidateMeta {
-                is_person: solstone_core_entity::entity_type_is_person(entity.entity_type()),
-                is_principal: entity.is_principal(),
+            .map(|(_, entity)| {
+                PoliteCandidateMeta::typed(entity.entity_type(), entity.is_principal())
             })
             .collect();
-        // Keep Layer A polite merging off (`allow_polite = false`) while passing
+        // A person never folds into a place of the same name, nor a place into a
+        // person. Keep Layer A polite merging off (`as_written`) while passing
         // typed candidate metadata so 4+ char cross-type / guarded polite pairs
         // veto Tiers 7-8 and low-confidence ambiguity collection cleanly.
         let resolution = record_entity_resolution_from_name_evidence_with_polite_meta(
@@ -2007,7 +2018,7 @@ fn stage_entities(
             &target_resolution_entities,
             &target_polite_meta,
             Some(&target_polite_guards),
-            false,
+            NameOf::typed(source_type).as_written(),
             json!({"kind":"journal"}),
             json!({"source_entity_id": source_id, "lane":"archive_merge"}),
             ENTITY_FUZZY_THRESHOLD,
@@ -2536,8 +2547,8 @@ fn merge_facet_relationships(
         let linked = match link_gate(target, state, facet, source_link.entity_id())? {
             LinkGate::Keep => source_link.entity_id().to_owned(),
             LinkGate::Remap(to) => to,
-            LinkGate::Skip => {
-                skip_link(state, facet, &entity_dir)?;
+            LinkGate::Skip(reason) => {
+                skip_link_because(state, facet, &entity_dir, reason)?;
                 continue;
             }
         };
@@ -2670,9 +2681,10 @@ enum LinkGate {
     /// The import matched the archive's entity by name to this live one,
     /// under another id.
     Remap(String),
-    /// The id is merged or deleted here, with nothing it could point to: a
-    /// link would sit where nothing lists it.
-    Skip,
+    /// Not imported, and why. The id is merged or deleted here, with nothing
+    /// it could point to: a link would sit where nothing lists it. Or it's
+    /// another entity's here, which would take the link as its own.
+    Skip(&'static str),
 }
 
 fn link_gate(
@@ -2683,14 +2695,15 @@ fn link_gate(
 ) -> Result<LinkGate, ImportSourcesError> {
     // The archive's entity went into a live one here, so its links do too,
     // whatever this journal holds under the archive's id.
-    if let Some(resolved) = state
+    let resolved = state
         .entity_dispositions
         .iter()
         .find(|disposition| disposition.source_id == entity_id)
-        .and_then(|disposition| disposition.target_id.clone())
-        .filter(|resolved| resolved != entity_id)
-    {
-        return Ok(LinkGate::Remap(resolved));
+        .and_then(|disposition| disposition.target_id.clone());
+    match resolved {
+        Some(resolved) if resolved != entity_id => return Ok(LinkGate::Remap(resolved)),
+        None if state.ids_apart.contains(entity_id) => return Ok(LinkGate::Skip("entity_unclear")),
+        _ => {}
     }
     let retired = solstone_core_entity::retired_state(target, entity_id).map_err(|detail| {
         ImportSourcesError::FacetMerge {
@@ -2701,16 +2714,8 @@ fn link_gate(
     Ok(if retired.is_none() {
         LinkGate::Keep
     } else {
-        LinkGate::Skip
+        LinkGate::Skip("entity_retired")
     })
-}
-
-fn skip_link(
-    state: &mut MergeState,
-    facet: &str,
-    entity_dir: &str,
-) -> Result<(), ImportSourcesError> {
-    skip_link_because(state, facet, entity_dir, "entity_retired")
 }
 
 fn skip_link_because(
@@ -2777,7 +2782,7 @@ fn gate_staged_facet_links(
     gated.sort_by_key(|(name, _, gate)| match gate {
         LinkGate::Remap(to) if to == name => 0,
         LinkGate::Remap(_) => 2,
-        LinkGate::Keep | LinkGate::Skip => 1,
+        LinkGate::Keep | LinkGate::Skip(_) => 1,
     });
     let settle_kept = |kept: &std::collections::BTreeSet<String>| {
         for entity_id in kept {
@@ -2838,10 +2843,10 @@ fn gate_staged_facet_links(
                     Err(error) => return Err(staging_error(archive_detail(&error))),
                 }
             }
-            LinkGate::Skip => {
+            LinkGate::Skip(reason) => {
                 fs::remove_dir_all(entities.join(&name))
                     .map_err(|error| staging_error(archive_detail(&error)))?;
-                skip_link(state, facet, &name)?;
+                skip_link_because(state, facet, &name, reason)?;
             }
         }
     }
@@ -8276,6 +8281,192 @@ mod tests {
         }));
         assert!(panicked.is_err());
         assert_eq!(hidden_here(&target), HiddenDays::Days(days(&["20260102"])));
+    }
+
+    /// Merge a journal of `arriving` entities, each linked in `work`, into one
+    /// that holds `here`, twice, and check the second changes nothing. Each is
+    /// `(id, type, name)`. Gives back the merged journal's own ids and types.
+    fn merged_twice(
+        here: &[(&str, &str, &str)],
+        arriving: &[(&str, &str, &str)],
+        check: impl Fn(&Path, &ArchiveMergeResult),
+    ) -> BTreeMap<String, String> {
+        let identity = |(id, kind, name): &(&str, &str, &str)| json!({"id": id, "name": name, "type": kind, "aka": [format!("{name} {kind}")]});
+        let link = |(id, kind, _): &(&str, &str, &str)| json!({"entity_id": id, "description": format!("a {kind}")});
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        let mut members = vec![(
+            "facets/work/facet.json".to_owned(),
+            json!({"title": "Work"}).to_string(),
+        )];
+        for entity in here {
+            let id = entity.0;
+            write_target(
+                &target,
+                &format!("entities/{id}/entity.json"),
+                identity(entity).to_string().as_bytes(),
+            );
+        }
+        for entity in arriving {
+            let id = entity.0;
+            for (path, value) in [
+                (format!("entities/{id}/entity.json"), identity(entity)),
+                (
+                    format!("facets/work/entities/{id}/entity.json"),
+                    link(entity),
+                ),
+            ] {
+                members.push((path, value.to_string()));
+            }
+        }
+        let members: Vec<_> = members
+            .iter()
+            .map(|(path, bytes)| (path.as_str(), bytes.as_bytes()))
+            .collect();
+        let archive = write_zip(&tree.path, &members);
+        let entities = || {
+            let mut files = journal_family_snapshot(&target);
+            files.retain(|path, _| path.starts_with("entities/"));
+            files
+        };
+        let before = entities();
+        let result = merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+        check(&target, &result);
+        let after = entities();
+        for (path, bytes) in before {
+            assert_eq!(after.get(&path), Some(&bytes), "{path} changed");
+        }
+        merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+        assert_eq!(entities(), after, "a second import changed something");
+        solstone_core_entity::load_all_journal_entities(&target)
+            .unwrap()
+            .into_iter()
+            .map(|entity| {
+                let kind = entity.entity_type().unwrap().to_owned();
+                (entity.id, kind)
+            })
+            .collect()
+    }
+
+    fn ids_of(entities: &[(&str, &str, &str)]) -> BTreeMap<String, String> {
+        entities
+            .iter()
+            .map(|(id, kind, _)| ((*id).to_owned(), (*kind).to_owned()))
+            .collect()
+    }
+
+    #[test]
+    fn an_arriving_friend_and_a_city_here_stay_two_and_the_reverse() {
+        let friend = ("austin", "Person", "Austin");
+        let city = ("austin__place", "Place", "Austin");
+        for (here, arriving) in [(city, friend), (friend, city)] {
+            let after = merged_twice(&[here], &[arriving], |target, result| {
+                assert_eq!(result.merge_summary.entities_created, 1);
+                let link = fs::read(
+                    target.join(format!("facets/work/entities/{}/entity.json", arriving.0)),
+                )
+                .unwrap();
+                let link: Value = serde_json::from_slice(&link).unwrap();
+                assert_eq!(link["entity_id"], arriving.0);
+            });
+            assert_eq!(after, ids_of(&[here, arriving]));
+        }
+        // A company of the name is the place, as it is here.
+        let company = ("snooze", "Company", "Snooze");
+        let place = ("snooze__place", "Place", "Snooze");
+        for (here, arriving) in [(company, place), (place, company)] {
+            let tree = PlanTree::new();
+            let target = tree.path.join("target");
+            let identity = |(id, kind, name): (&str, &str, &str)| {
+                json!({"id": id, "name": name, "type": kind}).to_string()
+            };
+            write_target(
+                &target,
+                &format!("entities/{}/entity.json", here.0),
+                identity(here).as_bytes(),
+            );
+            let path = format!("entities/{}/entity.json", arriving.0);
+            let archive = write_zip(&tree.path, &[(&path, identity(arriving).as_bytes())]);
+            merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+            assert!(!target.join(path).exists(), "{}", arriving.1);
+        }
+    }
+
+    #[test]
+    fn an_arriving_friend_whose_id_a_city_here_holds_is_held_with_its_links() {
+        // The owner made the entity a place, so it kept a person's id. The
+        // reverse is a friend here and an old-id city arriving.
+        let friend = ("austin", "Person", "Austin");
+        let city = ("austin", "Place", "Austin");
+        let second = ("austin_2", "Person", "Austin");
+        let third = ("austin_3", "Person", "Austin");
+        for (here, arriving) in [
+            (vec![city], friend),
+            (vec![friend], city),
+            // Two here have the name, so whose it is isn't clear either.
+            (vec![city, second, third], friend),
+        ] {
+            let after = merged_twice(&here, &[arriving], |target, result| {
+                assert_eq!(result.merge_summary.entities_staged, 1);
+                assert_eq!(result.merge_summary.entities_created, 0);
+                assert_eq!(result.merge_summary.entity_links_skipped, 1);
+                assert!(!target.join("facets/work/entities/austin").exists());
+                let log = fs::read_to_string(&result.decision_log_path).unwrap();
+                assert!(log.contains("entity_unclear"), "{log}");
+                assert!(!log.contains("entity_retired"), "{log}");
+            });
+            assert_eq!(after, ids_of(&here));
+        }
+        // One friend here has the name: that's who arrives, links and all.
+        merged_with_a_friend_here(city, second, friend);
+    }
+
+    fn merged_with_a_friend_here(
+        city: (&str, &str, &str),
+        here: (&str, &str, &str),
+        arriving: (&str, &str, &str),
+    ) {
+        let tree = PlanTree::new();
+        let target = tree.path.join("target");
+        for (id, kind, name) in [city, here] {
+            write_target(
+                &target,
+                &format!("entities/{id}/entity.json"),
+                json!({"id": id, "name": name, "type": kind})
+                    .to_string()
+                    .as_bytes(),
+            );
+        }
+        let (id, kind, name) = arriving;
+        let entity = json!({"id": id, "name": name, "type": kind}).to_string();
+        let link = json!({"entity_id": id, "description": "a friend"}).to_string();
+        let day = "facets/work/activities/20260101.jsonl";
+        let took_part = json!([{"entity_id": id, "name": name, "role": "attendee"}]);
+        let activity = json!({"id": "a", "title": "Lunch", "participation": took_part}).to_string();
+        let archive = write_zip(
+            &tree.path,
+            &[
+                (day, activity.as_bytes()),
+                (&format!("entities/{id}/entity.json"), entity.as_bytes()),
+                (
+                    &format!("facets/work/entities/{id}/entity.json"),
+                    link.as_bytes(),
+                ),
+            ],
+        );
+        merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+        let linked: Vec<_> =
+            solstone_core_facets::list_scoped_facet_entities(&target, "work", true, true)
+                .unwrap()
+                .into_iter()
+                .map(|entity| (entity.entity_id, entity.relationship["description"].clone()))
+                .collect();
+        assert_eq!(linked, [(here.0.to_owned(), json!("a friend"))]);
+        // Who took part keeps the name it was written down with. Its id is the
+        // city's here, so that name is how every reader tells it's the friend.
+        let arrived: Value =
+            serde_json::from_str(fs::read_to_string(target.join(day)).unwrap().trim()).unwrap();
+        assert_eq!(arrived["participation"], took_part);
     }
 
     #[test]

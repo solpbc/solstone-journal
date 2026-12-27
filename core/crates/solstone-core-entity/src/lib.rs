@@ -23,7 +23,10 @@ pub use resolution::{
     record_entity_resolution_with_polite_meta, resolve_activity_name,
 };
 pub use review_owner::{ReviewOwnerConflictKind, ReviewOwnerError};
-pub use solstone_core_entity_matching::{PoliteCandidateMeta, PoliteGuards};
+pub use solstone_core_entity_matching::{
+    NameOf, PLACE_TYPE, PoliteCandidateMeta, PoliteGuards, entity_id_for, id_name_slug,
+    is_place_id, types_apart,
+};
 pub use solstone_core_journal_io::FileLock;
 pub use solstone_core_journal_io::LockError;
 pub use solstone_core_journal_io::LockTimeout;
@@ -45,37 +48,37 @@ pub use store::{
     EntityReviewCandidateError, EntitySaveError, EntitySaveResult, EntityStoreError,
     EntityWriteError, HistoryEntry, HistoryEvent, IdentityCensus, IdentityMapLoser,
     IdentityMapLoserReason, IdentityObservation, IdentitySnapshot, IncomingObservationRow,
-    JournalEntity, LABEL_MAX_CHARS, LabelTooLong, MergeLogRow, MergedEntity, NamedIdentityGroups,
-    ObservationChange, ObservationEntityResolution, ObservationErrorSource, ObservationLookup,
-    ObservationLookupError, ObservationOperationCounts, ObservationPage, ObservationPageItem,
-    ObservationParseSource, ObservationReadOrder, ObservationReadQuery, ObservationRow,
-    ObservationStoreError, ObservationSummary, ObservationWriteError, ObservationWriteOutcome,
-    PREFIX_CUTOFF, ParsedObservations, PreparedHistoryEvent, PreparedHistoryOutcome,
-    PreparedIdentityChange, PreparedMergeProposals, PreparedObservationBatch,
-    PreparedReconcileFailure, RETIRED_ENTITIES_FILE, REVIEW_SWEEP_RECEIPT_RELATIVE_PATH,
-    ResolvedEntityIdentities, Retired, RetiredEntities, RetiredState, ReviewRestoreTarget,
-    TYPO_FLOOR, TakenVoiceprint, VoiceprintArchive, VoiceprintEnvelope, VoiceprintItem,
-    VoiceprintKey, VoiceprintNpzError, VoiceprintOperationError, VoiceprintRecording,
-    VoiceprintRemoval, VoiceprintRemovalReport, VoiceprintSkipReasons, accept_merge_candidate,
-    add_observation, add_observation_for_entity, adopt_configured_principal,
-    ambiguity_group_revision, append_moved_observation_locked, apply_ambiguity_review_policy,
-    apply_merge_candidate_review_policy, apply_merged_label, apply_observation_change,
-    apply_ops_to_parsed, becomes_journal_principal, classify_prepared_history,
-    cmp_composite_then_key, commit_entity_merge, commit_entity_merge_attributed,
-    count_observations, create_journal_entity, damaged_record_detail, delete_entity_directory,
-    dismiss_ambiguity, dismiss_merge_candidate, edit_observation_by_owner,
-    ensure_configured_principal, entity_edge_aliases, entity_identity_destination_occupied,
-    entity_identity_files, entity_identity_path, entity_is_hidden, entity_is_hide_protected,
-    entity_label, entity_last_active_day, entity_last_active_ts, entity_matches_identity_name,
-    entity_memory_path, entity_merge_open_class, entity_merge_recovery_pending,
-    entity_merge_row_key, entity_path, entity_type_is_person, entity_voiceprints_path,
-    every_journal_entity, every_journal_entity_with_resolved_identities,
-    extract_identity_names_and_emails_from_config, facet_entity_observations_path,
-    find_active_recorded_merge, fresh_entity_id, fresh_entity_id_excluding,
-    guard_restore_does_not_cross_merge, guard_visible_event_collision, guess_stream_layout,
-    has_journal_principal, hidden_participation_entity_ids, hidden_participation_ids_for_live,
-    identity_is_principal, identity_name_restore_allowed, is_admissible_person,
-    is_journal_label_event, is_non_entity_person_label, is_placeholder_name,
+    JournalEntity, LABEL_MAX_CHARS, LabelTooLong, LiveTypes, MergeLogRow, MergedEntity,
+    NamedIdentityGroups, ObservationChange, ObservationEntityResolution, ObservationErrorSource,
+    ObservationLookup, ObservationLookupError, ObservationOperationCounts, ObservationPage,
+    ObservationPageItem, ObservationParseSource, ObservationReadOrder, ObservationReadQuery,
+    ObservationRow, ObservationStoreError, ObservationSummary, ObservationWriteError,
+    ObservationWriteOutcome, PREFIX_CUTOFF, ParsedObservations, PreparedHistoryEvent,
+    PreparedHistoryOutcome, PreparedIdentityChange, PreparedMergeProposals,
+    PreparedObservationBatch, PreparedReconcileFailure, RETIRED_ENTITIES_FILE,
+    REVIEW_SWEEP_RECEIPT_RELATIVE_PATH, ResolvedEntityIdentities, Retired, RetiredEntities,
+    RetiredState, ReviewRestoreTarget, TYPO_FLOOR, TakenVoiceprint, VoiceprintArchive,
+    VoiceprintEnvelope, VoiceprintItem, VoiceprintKey, VoiceprintNpzError,
+    VoiceprintOperationError, VoiceprintRecording, VoiceprintRemoval, VoiceprintRemovalReport,
+    VoiceprintSkipReasons, accept_merge_candidate, add_observation, add_observation_for_entity,
+    adopt_configured_principal, ambiguity_group_revision, append_moved_observation_locked,
+    apply_ambiguity_review_policy, apply_merge_candidate_review_policy, apply_merged_label,
+    apply_observation_change, apply_ops_to_parsed, becomes_journal_principal,
+    classify_prepared_history, cmp_composite_then_key, commit_entity_merge,
+    commit_entity_merge_attributed, count_observations, create_journal_entity,
+    damaged_record_detail, delete_entity_directory, dismiss_ambiguity, dismiss_merge_candidate,
+    edit_observation_by_owner, ensure_configured_principal, entity_edge_aliases,
+    entity_identity_destination_occupied, entity_identity_files, entity_identity_path,
+    entity_is_hidden, entity_is_hide_protected, entity_label, entity_last_active_day,
+    entity_last_active_ts, entity_matches_identity_name, entity_memory_path,
+    entity_merge_open_class, entity_merge_recovery_pending, entity_merge_row_key, entity_path,
+    entity_type_is_person, entity_type_is_place, entity_voiceprints_path, every_journal_entity,
+    every_journal_entity_with_resolved_identities, extract_identity_names_and_emails_from_config,
+    facet_entity_observations_path, find_active_recorded_merge, fresh_entity_id,
+    fresh_entity_id_excluding, guard_restore_does_not_cross_merge, guard_visible_event_collision,
+    guess_stream_layout, has_journal_principal, hidden_participation_entity_ids,
+    hidden_participation_ids_for_live, identity_is_principal, identity_name_restore_allowed,
+    is_admissible_person, is_journal_label_event, is_non_entity_person_label, is_placeholder_name,
     is_placeholder_name_or_slug, is_placeholder_query, is_valid_entity_type, journal_day_start_ms,
     journal_identity_emails, journal_identity_names, journal_identity_names_and_emails,
     journal_label_text, journal_principal_entry, json_i64, last_active_day_for_ts,
@@ -195,4 +198,9 @@ pub fn commit_entity_merge_with_injector_for_test(
 }
 
 /// Choices for a new type. Historical records can contain other labels.
-pub const ENTITY_TYPES: [&str; 4] = ["Person", "Company", "Project", "Tool"];
+pub const ENTITY_TYPES: [&str; 5] = ["Person", "Company", "Project", "Tool", "Place"];
+
+/// Whether the journal itself saves entities of this type from what it reads.
+pub fn is_saved_type(entity_type: &str) -> bool {
+    ENTITY_TYPES.contains(&entity_type)
+}

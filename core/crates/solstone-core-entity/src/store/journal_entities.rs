@@ -277,14 +277,75 @@ fn string_list_field(value: &Value, field: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Whether a stored or detected entity `"type"` denotes a `Person`, treating
-/// absent or blank legacy `"type"` values as `Person` consistently across
-/// polite guards, hide/exclusion sets, and [`solstone_core_entity_matching::PoliteCandidateMeta`].
-pub fn entity_type_is_person(entity_type: Option<&str>) -> bool {
-    entity_type.is_none_or(|t| {
-        let trimmed = t.trim();
-        trimmed.is_empty() || trimmed.eq_ignore_ascii_case("Person")
-    })
+pub use solstone_core_entity_matching::{entity_type_is_person, entity_type_is_place};
+
+/// The live entities by id, to tell whose an id is.
+pub struct LiveTypes<'a>(std::collections::BTreeMap<&'a str, &'a JournalEntity>);
+
+impl<'a> LiveTypes<'a> {
+    pub fn of(entities: &'a [JournalEntity]) -> Self {
+        Self(
+            entities
+                .iter()
+                .map(|entity| (entity.id.as_str(), entity))
+                .collect(),
+        )
+    }
+
+    /// Whether `id` is a place's, which no person's name or voice stands for.
+    pub fn is_place(&self, id: &str) -> bool {
+        self.0
+            .get(id)
+            .is_some_and(|entity| entity_type_is_place(entity.entity_type()))
+    }
+
+    /// The entity id a day's detected row stands for. A row's own id is only
+    /// its name's slug, whatever the row is about: a place is saved under
+    /// another id, and the slug can be the id of a person of the same name.
+    ///
+    /// The saved entity the row can be about, else the id it would be saved
+    /// under. `None` when that id is taken by one it can't be about and no
+    /// single other entity has the name.
+    pub fn row_entity_id(
+        &self,
+        row_id: Option<&str>,
+        name: &str,
+        entity_type: Option<&str>,
+    ) -> Option<String> {
+        use solstone_core_entity_matching::{
+            ids_for_name, normalize_resolution_query, type_distance,
+        };
+
+        let row_id = row_id.filter(|id| !id.is_empty())?;
+        let mut ids = ids_for_name(name, entity_type);
+        if !ids.iter().any(|id| id == row_id) {
+            ids.insert(0, row_id.to_owned());
+        }
+        let distance = |entity: &JournalEntity| type_distance(entity_type, entity.entity_type());
+        let saved = ids
+            .iter()
+            .enumerate()
+            .filter_map(|(order, id)| Some((distance(self.0.get(id.as_str())?)?, order)))
+            .min();
+        if let Some((_, order)) = saved {
+            return Some(ids.swap_remove(order));
+        }
+        let own = ids.swap_remove(0);
+        if !self.0.contains_key(own.as_str()) {
+            return Some(own);
+        }
+        let query = normalize_resolution_query(name);
+        let mut named = self.0.values().filter(|entity| {
+            distance(entity).is_some()
+                && entity
+                    .value
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .is_some_and(|name| normalize_resolution_query(name) == query)
+        });
+        let first = named.next()?;
+        named.next().is_none().then(|| first.id.clone())
+    }
 }
 
 fn record_entity_value_into_polite_guards(

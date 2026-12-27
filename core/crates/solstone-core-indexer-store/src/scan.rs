@@ -5944,6 +5944,62 @@ mod tests {
     }
 
     #[test]
+    fn an_entity_made_a_place_leaves_the_activities_it_was_connected_in() {
+        let root = temp_root("edge-refresh-made-a-place");
+        seed_edge_entity(&root, "austin", "Austin");
+        seed_edge_entity(&root, "priya", "Priya");
+        let met = "facets/work/activities/20260304.jsonl";
+        let alone = "facets/work/activities/20260305.jsonl";
+        write(
+            &root,
+            met,
+            "{\"id\":\"a\",\"activity\":\"meeting\",\"participation\":[\
+             {\"role\":\"attendee\",\"entity_id\":\"austin\"},\
+             {\"role\":\"attendee\",\"entity_id\":\"priya\"}]}\n",
+        );
+        write(
+            &root,
+            alone,
+            "{\"id\":\"b\",\"activity\":\"meeting\",\"participation\":[\
+             {\"role\":\"attendee\",\"entity_id\":\"priya\"},\
+             {\"role\":\"attendee\",\"entity_id\":\"sam\"}]}\n",
+        );
+        scan_journal(&root, true).expect("scan");
+        let conn = Connection::open(db_path(&root)).expect("open db");
+        assert_eq!(edge_rowids(&conn, met).len(), 1);
+        // An index from before activity files kept the ids they connect.
+        conn.execute("DELETE FROM edge_lookups", [])
+            .expect("forget");
+        conn.execute(
+            "DELETE FROM edge_files WHERE path = 'edges:activity-ids'",
+            [],
+        )
+        .expect("forget the marker");
+        drop(conn);
+        let stale = || {
+            let admission = IndexAdmission::acquire(&root, "test").expect("admission");
+            invalidate_edges_admitted(&root, &admission, &|| Ok(())).expect("invalidate")
+        };
+        assert_eq!(stale(), 2);
+        rebuild_edges(&root).expect("refresh once");
+        assert_eq!(stale(), 0);
+
+        // Only the type changes: neither activity's own file does.
+        write(
+            &root,
+            "entities/austin/entity.json",
+            r#"{"name":"Austin","type":"Place"}"#,
+        );
+        assert_eq!(stale(), 1);
+        rebuild_edges(&root).expect("refresh after the change");
+        let conn = Connection::open(db_path(&root)).expect("open db after the change");
+        assert_eq!(edge_rowids(&conn, met).len(), 0);
+        assert_eq!(edge_rowids(&conn, alone).len(), 1);
+        drop(conn);
+        fs::remove_dir_all(root).expect("cleanup made-a-place root");
+    }
+
+    #[test]
     fn editing_entity_type_refreshes_polite_edge_lookups_even_when_names_are_unchanged() {
         let root = temp_root("edge-refresh-polite-type");
         write(
@@ -7858,6 +7914,7 @@ mod tests {
             edge_file_paths(&conn),
             vec![
                 "edges:__schema__".to_string(),
+                "edges:activity-ids".to_string(),
                 "edges:calendar-people".to_string(),
                 "edges:retire-speaker-mentions".to_string(),
                 "edges:retired-plans".to_string(),

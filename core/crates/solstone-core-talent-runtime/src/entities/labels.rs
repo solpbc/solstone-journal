@@ -25,7 +25,7 @@ use jiff::{Span, Timestamp, civil::Date};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use solstone_core_entity::{entity_is_hidden, entity_label, identity_is_principal};
-use solstone_core_entity_matching::normalize_resolution_query;
+use solstone_core_entity_matching::{normalize_resolution_query, types_apart};
 use solstone_core_format::content::body_hidden_days::read_hidden_days;
 use solstone_core_generate::{
     ContentPart, GenerateRequest, GenerateResponse, GenerateSessionAdapter,
@@ -508,18 +508,27 @@ impl Names {
     }
 
     /// The one entity `row` names. When several share the name, the one of the
-    /// row's type, and none when that still leaves more than one.
+    /// row's type, and none when that still leaves more than one. What a row
+    /// says of a person is never a place's, nor the other way round.
     fn holder(&self, entries: &[Entry], row: &Value) -> Option<usize> {
         let name = row.get("name").and_then(Value::as_str)?;
-        let holders = self.0.get(&normalize_resolution_query(name))?;
+        let kind = |value: &Value| value.get("type").and_then(Value::as_str).map(str::to_owned);
+        let row_kind = kind(row);
+        let holders: Vec<usize> = self
+            .0
+            .get(&normalize_resolution_query(name))?
+            .iter()
+            .copied()
+            .filter(|at| !types_apart(kind(&entries[*at].identity).as_deref(), row_kind.as_deref()))
+            .collect();
         if let [only] = holders.as_slice() {
             return Some(*only);
         }
         let mut same_type = holders
-            .iter()
-            .filter(|at| entries[**at].identity.get("type") == row.get("type"));
+            .into_iter()
+            .filter(|at| kind(&entries[*at].identity) == row_kind);
         let first = same_type.next()?;
-        same_type.next().is_none().then_some(*first)
+        same_type.next().is_none().then_some(first)
     }
 }
 

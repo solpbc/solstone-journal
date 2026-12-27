@@ -195,17 +195,14 @@ pub(crate) fn apply_result_cancellable(
         .map(|entity| {
             (
                 entity.resolution_entity(),
-                solstone_core_entity_matching::PoliteCandidateMeta {
-                    is_person: true,
-                    is_principal: entity.is_principal(),
-                },
+                solstone_core_entity_matching::PoliteCandidateMeta::person(entity.is_principal()),
             )
         })
         .unzip();
     let admitted_people_by_id = admitted_non_owner_people_map(&people, owner.id.as_deref());
     let hidden_ids = solstone_core_entity::hidden_participation_entity_ids(journal);
     let detected_day_people =
-        detected_day_person_entities(journal, facet, day, &owner, &hidden_ids)?;
+        detected_day_person_entities(journal, facet, day, &owner, &journal_entities, &hidden_ids)?;
     let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
         &journal_entities,
         owner.forms.iter().map(String::as_str),
@@ -1072,17 +1069,14 @@ pub fn judge_again(
         .map(|entity| {
             (
                 entity.resolution_entity(),
-                solstone_core_entity_matching::PoliteCandidateMeta {
-                    is_person: true,
-                    is_principal: entity.is_principal(),
-                },
+                solstone_core_entity_matching::PoliteCandidateMeta::person(entity.is_principal()),
             )
         })
         .unzip();
     let admitted_people_by_id = admitted_non_owner_people_map(&people, owner.id.as_deref());
     let hidden_ids = solstone_core_entity::hidden_participation_entity_ids(journal);
     let detected_day_people =
-        detected_day_person_entities(journal, facet, day, &owner, &hidden_ids)?;
+        detected_day_person_entities(journal, facet, day, &owner, &journal_entities, &hidden_ids)?;
     let mut polite_guards = solstone_core_entity::polite_guards_from_entities(
         &journal_entities,
         owner.forms.iter().map(String::as_str),
@@ -1512,7 +1506,7 @@ fn name_resolves_to(
             evidence.people,
             evidence.people_meta,
             Some(evidence.polite_guards),
-            true,
+            solstone_core_entity_matching::NameOf::PERSON,
             json!({"kind":"facet","facet":evidence.facet}),
             json!({"lane":"talent.participation","facet":evidence.facet,"day":evidence.day,"record_id":evidence.record_id,"field":"speaker.name"}),
             90.0,
@@ -1956,8 +1950,10 @@ fn detected_day_person_entities(
     facet: &str,
     day: &str,
     owner: &crate::JournalOwner,
+    saved: &[solstone_core_entity::JournalEntity],
     hidden_ids: &BTreeSet<String>,
 ) -> Result<Vec<solstone_core_entity::EntityResolutionEntity>, String> {
+    let live = solstone_core_entity::LiveTypes::of(saved);
     let rows = solstone_core_facets::read_detected_entities(journal, facet, day)
         .map_err(|error| error.to_string())?;
     let mut out = Vec::new();
@@ -1990,12 +1986,11 @@ fn detected_day_person_entities(
         {
             continue;
         }
-        let id = item
-            .get("id")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|id| !id.is_empty())
-            .map(str::to_owned);
+        let id = live.row_entity_id(
+            item.get("id").and_then(Value::as_str).map(str::trim),
+            &name,
+            Some("Person"),
+        );
         if id
             .as_deref()
             .is_some_and(|id| hidden_ids.contains(id) || owner.id.as_deref() == Some(id))
@@ -2039,10 +2034,7 @@ fn resolve_participation_person(
         return Ok(solstone_core_entity::ActivityName::default());
     }
     let detected_meta = vec![
-        solstone_core_entity_matching::PoliteCandidateMeta {
-            is_person: true,
-            is_principal: false,
-        };
+        solstone_core_entity_matching::PoliteCandidateMeta::person(false);
         detected_day_people.len()
     ];
     let mut resolved = solstone_core_entity::activity_name_with_polite_meta(
@@ -2051,7 +2043,7 @@ fn resolve_participation_person(
         detected_day_people,
         &detected_meta,
         Some(polite_guards),
-        true,
+        solstone_core_entity_matching::NameOf::PERSON,
         facet,
         origin,
         90.0,
@@ -5812,6 +5804,48 @@ mod tests {
                 ("Al".into(), "mentioned".into(), String::new()),
             ]
         );
+    }
+
+    /// Someone called Austin took part. Whatever the city of that name is saved
+    /// as, they're the friend, saved or not, and never the city.
+    #[test]
+    fn someone_taking_part_is_never_a_place() {
+        for (saved, expected) in [
+            (vec![("austin__place", "Place")], "austin"),
+            (
+                vec![("austin__place", "Place"), ("austin", "Person")],
+                "austin",
+            ),
+            // The owner made the entity a place, so it holds the plain id.
+            (
+                vec![("austin", "Place"), ("austin_2", "Person")],
+                "austin_2",
+            ),
+            (vec![("austin", "Place")], ""),
+        ] {
+            let root = tempfile::tempdir().expect("temporary journal");
+            write_participation_fixture(root.path(), json!({"labels":[]}), json!([]));
+            for (id, kind) in &saved {
+                write_entity(root.path(), id, "Austin", kind);
+            }
+            let rows = root
+                .path()
+                .join(format!("facets/{FACET}/entities/{DAY}.jsonl"));
+            let mut day = fs::read_to_string(&rows).unwrap();
+            for kind in ["Place", "Person"] {
+                day += &format!("{}\n", json!({"id":"austin","name":"Austin","type":kind}));
+            }
+            fs::write(&rows, day).unwrap();
+            let entry = apply(
+                root.path(),
+                json!({"name":"Austin","role":"mentioned","source":"transcript"}),
+            );
+            assert_eq!(
+                entry["entity_id"].as_str().unwrap_or_default(),
+                expected,
+                "{saved:?}"
+            );
+        }
     }
 
     #[test]

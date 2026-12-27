@@ -213,9 +213,7 @@ pub async fn link_import(
         let Some(target) = entities.iter().find(|entity| entity.id == entity_id) else {
             return err(locale, "entity_not_found", &entity_id, StatusCode::NOT_FOUND);
         };
-        let target_is_person = target
-            .entity_type()
-            .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
+        let asked = solstone_core_entity_matching::NameOf::typed(target.entity_type());
         let owner_names = solstone_core_entity::journal_identity_names(&root.0);
         let polite_guards = solstone_core_entity::polite_guards_from_entities(
             &entities,
@@ -252,12 +250,10 @@ pub async fn link_import(
                         .map(str::to_owned)
                         .collect(),
                 };
-                let meta = solstone_core_entity_matching::PoliteCandidateMeta {
-                    is_person: entity.entity_type().is_none_or(|t| {
-                        t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person")
-                    }),
-                    is_principal: entity.is_principal(),
-                };
+                let meta = solstone_core_entity_matching::PoliteCandidateMeta::typed(
+                    entity.entity_type(),
+                    entity.is_principal(),
+                );
                 (candidate, meta)
             })
             .unzip();
@@ -267,7 +263,7 @@ pub async fn link_import(
             polite_guards,
         );
         if matches!(
-            matcher.find_detailed_with_polite(&name, 90.0, target_is_person),
+            matcher.find_detailed_for(&name, 90.0, asked),
             solstone_core_entity_matching::EntityNameMatchOutcome::Matched { .. }
                 | solstone_core_entity_matching::EntityNameMatchOutcome::Ambiguous { .. }
         ) {

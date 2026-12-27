@@ -114,12 +114,12 @@ fn resolve_relation_target(
     candidates: &[solstone_core_entity_matching::EntityNameCandidate],
     matcher: &solstone_core_entity_matching::NameMatcher,
     target_name: &str,
-    allow_polite: bool,
+    asked: solstone_core_entity_matching::NameOf,
     current_entity_id: &str,
 ) -> Option<String> {
     let solstone_core_entity_matching::EntityNameMatchOutcome::Matched {
         candidate_index, ..
-    } = matcher.find_detailed_with_polite(target_name, 90.0, allow_polite)
+    } = matcher.find_detailed_for(target_name, 90.0, asked)
     else {
         return None;
     };
@@ -165,12 +165,12 @@ fn clean_relation(
     if kind == "other" && note.is_none() {
         return Ok((None, Some("refused")));
     }
-    let allow_polite = !matches!(kind, "works-at" | "uses" | "created");
+    let asked = crate::relation_target_name_of(kind);
     let target_entity_id = resolve_relation_target(
         context.candidates,
         context.matcher,
         target_name,
-        allow_polite,
+        asked,
         context.entity_id,
     );
     let status = target_entity_id.is_none().then_some("relation_unresolved");
@@ -1168,11 +1168,11 @@ fn attached_entities(journal: &Path, facet: &str) -> Result<AttachedEntities, St
         .collect();
     let polite_meta: Vec<_> = scoped
         .iter()
-        .map(|e| solstone_core_entity_matching::PoliteCandidateMeta {
-            is_person: solstone_core_entity::entity_type_is_person(
+        .map(|e| {
+            solstone_core_entity_matching::PoliteCandidateMeta::typed(
                 e.identity.get("type").and_then(Value::as_str),
-            ),
-            is_principal: e.identity.get("is_principal").and_then(Value::as_bool) == Some(true),
+                e.identity.get("is_principal").and_then(Value::as_bool) == Some(true),
+            )
         })
         .collect();
     let candidates: Vec<_> = scoped

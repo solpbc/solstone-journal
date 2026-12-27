@@ -4318,7 +4318,7 @@ journal.window.view.curation.label = 建议
 
 journal.window.view.curation.source = 你的 journal 在工作时提出的建议
 
-journal.window.view.entities.description = 你的 journal 留着的人、公司、项目和工具，供你编辑、合并或隐藏
+journal.window.view.entities.description = 你的 journal 留着的人、公司、项目、工具和地点，供你编辑、合并或隐藏
 
 journal.window.view.entities.label = 实体
 
@@ -5005,7 +5005,7 @@ journal.window.view.body.keywords = 身体, 健康, 睡眠, 体能训练, 锻炼
 
 journal.window.view.curation.keywords = 建议, 整理, 检查, 重复, 重复项, 合并
 
-journal.window.view.entities.keywords = 实体, 人, 人物, 名称, 名字, 公司, 项目, 工具, 联系人
+journal.window.view.entities.keywords = 实体, 人, 人物, 名称, 名字, 公司, 项目, 工具, 联系人, 地点
 
 journal.window.view.experiences.keywords = 经历, 故事, 精彩, 时刻, 天, 活动, 值得记下
 

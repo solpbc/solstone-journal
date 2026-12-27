@@ -37345,9 +37345,9 @@ m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6c6162656c = sugerenc
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e736f75726365 = sugerido por tu diario mientras trabaja
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = las personas, empresas, proyectos y herramientas que tu diario guarda, para editar, fusionar u ocultar
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = las personas, empresas, proyectos, herramientas y lugares que tu diario guarda, para editar, fusionar u ocultar
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = entidades, personas, nombres, empresas, proyectos, herramientas, contactos
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = entidades, personas, nombres, empresas, proyectos, herramientas, contactos, lugares
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6c6162656c = entidades
 

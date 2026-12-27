@@ -477,7 +477,7 @@ function journal(copy) {
     if (method !== 'GET') return undefined;
     if (u.pathname === '/app/entities/api/state') return { entities_copy: copy, attendance_kinds: [] };
     if (u.pathname === '/app/settings/api/facets') return { facets: [{ name: 'work', title: 'Work', color: '#2f6fdd' }] };
-    if (u.pathname === '/app/entities/api/types') return { types: [{ name: 'Person' }, { name: 'Company' }, { name: 'Project' }, { name: 'Tool' }] };
+    if (u.pathname === '/app/entities/api/types') return { types: [{ name: 'Person' }, { name: 'Company' }, { name: 'Project' }, { name: 'Tool' }, { name: 'Place' }] };
     if (u.pathname === '/app/entities/api/journal/summary') {
       const hidden = u.searchParams.get('hidden') === 'only';
       return summary({ offset: Number(u.searchParams.get('offset') || 0), total: hidden ? 5 : (u.searchParams.get('q') ? 3 : 120), folder: hidden ? 'hidden' : '' });

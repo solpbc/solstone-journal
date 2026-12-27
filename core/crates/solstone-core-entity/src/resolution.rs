@@ -11,7 +11,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use solstone_core_entity_matching::{
-    ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, MatchTier, NameMatcher,
+    ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, MatchTier, NameMatcher, NameOf,
     PoliteCandidateMeta, PoliteGuards, candidate_has_role_title_mismatch, char_len,
     find_matching_entity_detailed, first_word_match, matchable_resolution_query,
     normalize_resolution_query, polite_heuristic_veto_untyped, prefix_token_match,
@@ -191,7 +191,7 @@ pub(crate) fn collect_low_confidence_candidates(
         match_query,
         entities,
         None,
-        true,
+        NameOf::UNKNOWN,
         fuzzy_threshold,
     )
 }
@@ -200,7 +200,7 @@ pub(crate) fn collect_low_confidence_candidates_with_polite(
     match_query: &str,
     entities: &[EntityResolutionEntity],
     polite_guard: Option<&ConfidentMatcher>,
-    allow_polite_query: bool,
+    asked: NameOf,
     fuzzy_threshold: f64,
 ) -> (Option<MatchTier>, Vec<ResolutionCandidate>) {
     if match_query.is_empty() || entities.is_empty() {
@@ -220,7 +220,7 @@ pub(crate) fn collect_low_confidence_candidates_with_polite(
                     index,
                     &normalized_query,
                     &forms,
-                    allow_polite_query,
+                    asked.allows_polite(),
                 ),
                 None => polite_heuristic_veto_untyped(&normalized_query, &forms),
             }
@@ -397,11 +397,12 @@ pub fn record_entity_resolution(
 /// already been loaded; passing `None` loads whole-journal guards from
 /// `journal_root` and merges `entities` so facet- or day-scoped callers remain
 /// guarded against cross-facet conflicting titles and colliding principals.
-/// Pass `allow_polite_query = false` when the query itself is known to be a
-/// non-`Person` or when a mutating caller keeps Layer A polite matching off
-/// while still enforcing [`ConfidentMatcher::vetoes_polite_heuristic`] against
-/// 4+ character cross-type/guarded polite pairs in Tiers 5-8 and low-confidence
-/// candidate collection.
+/// `asked` says what the name was said of: a person's name never resolves to a
+/// place, nor a place's to a person. Pass [`NameOf::as_written`] when a mutating
+/// caller keeps Layer A polite matching off while still enforcing
+/// [`ConfidentMatcher::vetoes_polite_heuristic`] against 4+ character
+/// cross-type/guarded polite pairs in Tiers 5-8 and low-confidence candidate
+/// collection.
 #[allow(clippy::too_many_arguments)]
 pub fn record_entity_resolution_with_polite_meta(
     journal_root: &Path,
@@ -409,7 +410,7 @@ pub fn record_entity_resolution_with_polite_meta(
     entities: &[EntityResolutionEntity],
     polite_meta: &[PoliteCandidateMeta],
     polite_guards: Option<&PoliteGuards>,
-    allow_polite_query: bool,
+    asked: NameOf,
     scope: Value,
     origin: Value,
     fuzzy_threshold: f64,
@@ -421,7 +422,7 @@ pub fn record_entity_resolution_with_polite_meta(
         entities,
         Some(polite_meta),
         polite_guards,
-        allow_polite_query,
+        asked,
         scope,
         origin,
         fuzzy_threshold,
@@ -448,7 +449,7 @@ pub fn record_entity_resolution_checked(
         entities,
         None,
         None,
-        false,
+        NameOf::UNKNOWN.as_written(),
         scope,
         origin,
         fuzzy_threshold,
@@ -478,7 +479,7 @@ pub fn record_entity_resolution_from_name_evidence(
         entities,
         None,
         None,
-        false,
+        NameOf::UNKNOWN.as_written(),
         scope,
         origin,
         fuzzy_threshold,
@@ -497,7 +498,7 @@ pub fn record_entity_resolution_from_name_evidence_with_polite_meta(
     entities: &[EntityResolutionEntity],
     polite_meta: &[PoliteCandidateMeta],
     polite_guards: Option<&PoliteGuards>,
-    allow_polite_query: bool,
+    asked: NameOf,
     scope: Value,
     origin: Value,
     fuzzy_threshold: f64,
@@ -509,7 +510,7 @@ pub fn record_entity_resolution_from_name_evidence_with_polite_meta(
         entities,
         Some(polite_meta),
         polite_guards,
-        allow_polite_query,
+        asked,
         scope,
         origin,
         fuzzy_threshold,
@@ -572,7 +573,7 @@ pub fn activity_name(
         detected,
         None,
         None,
-        false,
+        NameOf::UNKNOWN.as_written(),
         facet,
         origin,
         fuzzy_threshold,
@@ -589,7 +590,7 @@ pub fn activity_name_with_polite_meta(
     detected: &[EntityResolutionEntity],
     polite_meta: &[PoliteCandidateMeta],
     polite_guards: Option<&PoliteGuards>,
-    allow_polite_query: bool,
+    asked: NameOf,
     facet: &str,
     origin: Value,
     fuzzy_threshold: f64,
@@ -600,7 +601,7 @@ pub fn activity_name_with_polite_meta(
         detected,
         Some(polite_meta),
         polite_guards,
-        allow_polite_query,
+        asked,
         facet,
         origin,
         fuzzy_threshold,
@@ -614,7 +615,7 @@ fn activity_name_impl(
     detected: &[EntityResolutionEntity],
     polite_meta: Option<&[PoliteCandidateMeta]>,
     polite_guards: Option<&PoliteGuards>,
-    allow_polite_query: bool,
+    asked: NameOf,
     facet: &str,
     origin: Value,
     fuzzy_threshold: f64,
@@ -625,6 +626,7 @@ fn activity_name_impl(
             .as_ref()
             .and_then(|row| row.get("resolved_entity_id"))
             .and_then(Value::as_str)
+        && !answer_is_left_out(journal_root, answer, asked)?
     {
         return Ok(ActivityName {
             entity_id: answered_entity(journal_root, answer, detected)?,
@@ -638,7 +640,7 @@ fn activity_name_impl(
             detected,
             meta,
             polite_guards,
-            allow_polite_query,
+            asked,
             scope,
             origin,
             fuzzy_threshold,
@@ -664,6 +666,29 @@ fn activity_name_impl(
             .flatten(),
         answered: false,
     })
+}
+
+/// Whether the entity an owner's answer names is one `asked` leaves out: an
+/// answer that "Austin" is the city isn't about a person called Austin.
+fn answer_is_left_out(
+    journal_root: &Path,
+    entity_id: &str,
+    asked: NameOf,
+) -> Result<bool, EntityResolutionError> {
+    if !asked.leaves_someone_out() {
+        return Ok(false);
+    }
+    let entities =
+        crate::load_all_journal_entities(journal_root).map_err(EntityResolutionError::Read)?;
+    Ok(answered_or_survivor(journal_root, entity_id, |id| {
+        entities.iter().find(|entity| entity.id == id)
+    })
+    .is_some_and(|entity| {
+        asked.leaves_out(PoliteCandidateMeta::typed(
+            entity.entity_type(),
+            entity.is_principal(),
+        ))
+    }))
 }
 
 /// The entity an answer in a facet's activities stands for now.
@@ -703,7 +728,7 @@ fn record_entity_resolution_impl(
     entities: &[EntityResolutionEntity],
     polite_meta: Option<&[PoliteCandidateMeta]>,
     polite_guards: Option<&PoliteGuards>,
-    allow_polite_query: bool,
+    asked: NameOf,
     scope: Value,
     origin: Value,
     fuzzy_threshold: f64,
@@ -742,29 +767,40 @@ fn record_entity_resolution_impl(
             .unwrap_or_default()
             .to_owned();
         // An answer naming someone merged away since names their survivor.
-        let Some(entity_index) = answered_or_survivor(journal_root, &entity_id, |id| {
+        let answered = answered_or_survivor(journal_root, &entity_id, |id| {
             entities
                 .iter()
                 .position(|entity| entity.id.as_deref() == Some(id))
-        }) else {
-            return Err(EntityResolutionError::ResolvedChoiceEntityAbsent {
-                ambiguity_id,
-                entity_id,
-            });
+        });
+        // An answer about the other of a person and a place with one name says
+        // nothing about this one, whether or not the caller's list still has it.
+        let other_kind = match answered {
+            Some(index) => polite_meta
+                .and_then(|meta| meta.get(index))
+                .is_some_and(|meta| asked.leaves_out(*meta)),
+            None => answer_is_left_out(journal_root, &entity_id, asked)?,
         };
-        if entities[entity_index].blocked {
-            return Err(EntityResolutionError::ResolvedChoiceEntityBlocked {
-                ambiguity_id,
-                entity_id,
+        if !other_kind {
+            let Some(entity_index) = answered else {
+                return Err(EntityResolutionError::ResolvedChoiceEntityAbsent {
+                    ambiguity_id,
+                    entity_id,
+                });
+            };
+            if entities[entity_index].blocked {
+                return Err(EntityResolutionError::ResolvedChoiceEntityBlocked {
+                    ambiguity_id,
+                    entity_id,
+                });
+            }
+            return Ok(EntityResolution {
+                outcome: EntityResolutionOutcome::Resolved,
+                entity_index: Some(entity_index),
+                tier: None,
+                candidates: Vec::new(),
+                ambiguity_id: None,
             });
         }
-        return Ok(EntityResolution {
-            outcome: EntityResolutionOutcome::Resolved,
-            entity_index: Some(entity_index),
-            tier: None,
-            candidates: Vec::new(),
-            ambiguity_id: None,
-        });
     }
 
     if entities.is_empty() {
@@ -811,7 +847,7 @@ fn record_entity_resolution_impl(
         let outcome = match (polite_meta, effective_guards.as_ref()) {
             (Some(meta), Some(guards)) => {
                 NameMatcher::with_explicit_polite_guards(&candidates, meta, guards.clone())
-                    .find_detailed_with_polite(&match_query, fuzzy_threshold, allow_polite_query)
+                    .find_detailed_for(&match_query, fuzzy_threshold, asked)
             }
             _ => find_matching_entity_detailed(&match_query, &candidates, fuzzy_threshold),
         };
@@ -858,11 +894,36 @@ fn record_entity_resolution_impl(
     let polite_guard = polite_meta.zip(effective_guards).map(|(meta, guards)| {
         ConfidentMatcher::with_explicit_polite_guards(&candidates, meta, guards)
     });
+    // Left out here as they are above: blank, so every position still holds.
+    let in_question: Vec<_>;
+    let entities = match polite_meta {
+        Some(meta) if meta.iter().any(|meta| asked.leaves_out(*meta)) => {
+            in_question = entities
+                .iter()
+                .enumerate()
+                .map(|(index, entity)| {
+                    if meta.get(index).is_some_and(|meta| asked.leaves_out(*meta)) {
+                        EntityResolutionEntity {
+                            id: None,
+                            name: String::new(),
+                            aka: Vec::new(),
+                            emails: Vec::new(),
+                            blocked: entity.blocked,
+                        }
+                    } else {
+                        entity.clone()
+                    }
+                })
+                .collect();
+            in_question.as_slice()
+        }
+        _ => entities,
+    };
     let (tier, candidates) = collect_low_confidence_candidates_with_polite(
         &match_query,
         entities,
         polite_guard.as_ref(),
-        allow_polite_query,
+        asked,
         fuzzy_threshold,
     );
     if let Some(tier) = tier

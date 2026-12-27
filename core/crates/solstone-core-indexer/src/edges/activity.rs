@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use serde_json::Value;
 
+use super::candidates::EdgeResolver;
 use super::{
     EdgeContext, EdgeError, EdgeRow, EdgeValue, JsonObject, edge_int, edge_str, json_type_name,
     python_title,
@@ -13,6 +14,7 @@ use super::{
 pub(crate) fn extract_activity_edges(
     entries: &[JsonObject],
     context: &EdgeContext,
+    resolver: &mut EdgeResolver,
 ) -> Result<Vec<EdgeRow>, EdgeError> {
     let mut rows = Vec::new();
 
@@ -27,8 +29,23 @@ pub(crate) fn extract_activity_edges(
         let edge_title = edge_str(Some(&Value::String(title)), "title")?;
         let ts = edge_int(entry.get("created_at"), "created_at")?;
 
-        extract_participation_edges(entry, context, &record_id, &edge_title, ts, &mut rows);
-        extract_relation_rows(entry.get("relations"), context, &record_id, ts, &mut rows)?;
+        extract_participation_edges(
+            entry,
+            context,
+            resolver,
+            &record_id,
+            &edge_title,
+            ts,
+            &mut rows,
+        )?;
+        extract_relation_rows(
+            entry.get("relations"),
+            context,
+            resolver,
+            &record_id,
+            ts,
+            &mut rows,
+        )?;
     }
 
     Ok(rows)
@@ -61,13 +78,14 @@ fn fallback_activity_title(record: &JsonObject) -> Result<String, EdgeError> {
 fn extract_participation_edges(
     record: &JsonObject,
     context: &EdgeContext,
+    resolver: &mut EdgeResolver,
     record_id: &str,
     title: &str,
     ts: i64,
     rows: &mut Vec<EdgeRow>,
-) {
+) -> Result<(), EdgeError> {
     let Some(Value::Array(participation)) = record.get("participation") else {
-        return;
+        return Ok(());
     };
     let mut attendees = Vec::new();
     let mut seen = BTreeSet::new();
@@ -80,9 +98,10 @@ fn extract_participation_edges(
         };
         if part.get("role") == Some(&Value::String("attendee".to_string()))
             && !entity_id.is_empty()
-            && seen.insert(entity_id.clone())
+            && let Some(someone) = resolver.someone(context, entity_id, part.get("name"))?
+            && seen.insert(someone.clone())
         {
-            attendees.push(entity_id.clone());
+            attendees.push(someone);
         }
     }
 
@@ -105,11 +124,13 @@ fn extract_participation_edges(
             });
         }
     }
+    Ok(())
 }
 
 fn extract_relation_rows(
     value: Option<&Value>,
     context: &EdgeContext,
+    resolver: &mut EdgeResolver,
     anchor: &str,
     ts: i64,
     rows: &mut Vec<EdgeRow>,
@@ -145,9 +166,19 @@ fn extract_relation_rows(
                 });
             }
         };
+        // A relation is always from a person.
+        let Some(src) = resolver.someone(context, src, relation.get("from"))? else {
+            continue;
+        };
+        let Some(dst) = resolver.related_to(context, dst, relation.get("to"), &kind)? else {
+            continue;
+        };
+        if src == dst {
+            continue;
+        }
         rows.push(EdgeRow {
-            src: src.clone(),
-            dst: dst.clone(),
+            src,
+            dst,
             kind,
             src_name: EdgeValue::Text(edge_str(relation.get("from"), "from")?),
             dst_name: EdgeValue::Text(edge_str(relation.get("to"), "to")?),

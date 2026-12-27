@@ -30,7 +30,9 @@
 use std::cmp::Ordering;
 use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::sync::{Arc, OnceLock};
 
+use crate::kind::{NameOf, blank_left_out, id_name_slug};
 use crate::normalize::{
     ConflictingTitleIndex, candidate_has_role_title_mismatch, insert_person_guard_bases,
     name_filter_key, normalize_resolution_query, polite_base_normalized,
@@ -65,7 +67,8 @@ pub struct EntityNameCandidate {
     pub emails: Vec<String>,
 }
 
-/// Per-candidate metadata controlling guarded Layer A polite-honorific matching.
+/// Per-candidate metadata controlling guarded Layer A polite-honorific matching
+/// and which candidates a name of a known kind can't mean ([`NameOf`]).
 ///
 /// Only candidates with `is_person == true` enter the polite index, excluding
 /// any base with conflicting role titles across the pool and any principal form
@@ -73,7 +76,150 @@ pub struct EntityNameCandidate {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct PoliteCandidateMeta {
     pub is_person: bool,
+    pub is_place: bool,
     pub is_principal: bool,
+}
+
+impl PoliteCandidateMeta {
+    /// The metadata of an entity stored or detected with `entity_type`.
+    pub fn typed(entity_type: Option<&str>, is_principal: bool) -> Self {
+        Self {
+            is_person: crate::kind::entity_type_is_person(entity_type),
+            is_place: crate::kind::entity_type_is_place(entity_type),
+            is_principal,
+        }
+    }
+
+    /// The metadata of an entity already known to be a person.
+    pub fn person(is_principal: bool) -> Self {
+        Self {
+            is_person: true,
+            is_place: false,
+            is_principal,
+        }
+    }
+}
+
+/// A matcher over the candidates left once some are left out, built the first
+/// time a name needs it.
+struct View<M> {
+    candidates: Vec<EntityNameCandidate>,
+    matcher: OnceLock<Box<M>>,
+}
+
+/// The same matcher over the candidates a name of each kind can mean. A side
+/// that would leave no one out is `None`, and the whole pool answers for it.
+struct Views<M> {
+    without_places: Option<View<M>>,
+    without_people: Option<View<M>>,
+    /// Each person's name, other names and first name, and each place's name
+    /// and other names, to the candidates that go by it. Empty with no place.
+    namesakes: BTreeMap<String, BTreeSet<usize>>,
+    guards: Arc<PoliteHeuristicGuards>,
+    build: fn(&[EntityNameCandidate], Arc<PoliteHeuristicGuards>) -> M,
+}
+
+impl<M> Views<M> {
+    fn build(
+        candidates: &[EntityNameCandidate],
+        guards: Arc<PoliteHeuristicGuards>,
+        build: fn(&[EntityNameCandidate], Arc<PoliteHeuristicGuards>) -> M,
+    ) -> Self {
+        let meta = &guards.meta;
+        let has_places = meta.iter().any(|meta| meta.is_place);
+        let mut namesakes = BTreeMap::new();
+        for (index, (candidate, meta)) in candidates.iter().zip(meta).enumerate() {
+            if !has_places || candidate.name.is_empty() || !(meta.is_person || meta.is_place) {
+                continue;
+            }
+            for name in std::iter::once(&candidate.name).chain(&candidate.aka) {
+                let key = normalize_resolution_query(name);
+                if !key.is_empty() {
+                    insert_candidate(&mut namesakes, key, index);
+                }
+            }
+            if meta.is_person
+                && let Some(first) = first_word_key(&candidate.name)
+            {
+                insert_candidate(&mut namesakes, first, index);
+            }
+        }
+        let view = |asked: NameOf| {
+            meta.iter()
+                .any(|meta| asked.leaves_out(*meta))
+                .then(|| View {
+                    candidates: blank_left_out(candidates, meta, asked),
+                    matcher: OnceLock::new(),
+                })
+        };
+        Self {
+            without_places: view(NameOf::PERSON),
+            without_people: view(NameOf::PLACE),
+            namesakes,
+            guards,
+            build,
+        }
+    }
+
+    /// The matcher that answers for `asked`, or `None` for the whole pool.
+    fn view(&self, asked: NameOf) -> Option<&M> {
+        let view = if asked.leaves_out_places() {
+            self.without_places.as_ref()
+        } else if asked.leaves_out_people() {
+            self.without_people.as_ref()
+        } else {
+            None
+        }?;
+        Some(
+            view.matcher
+                .get_or_init(|| Box::new((self.build)(&view.candidates, self.guards.clone()))),
+        )
+    }
+
+    /// An answer for a name nothing says the kind of. When a place and a person
+    /// both go by it, it's a tie between them, never quietly the place.
+    fn or_unclear(&self, name: &str, outcome: EntityNameMatchOutcome) -> EntityNameMatchOutcome {
+        if self.namesakes.is_empty() {
+            return outcome;
+        }
+        let (tier, found) = match &outcome {
+            EntityNameMatchOutcome::Matched {
+                candidate_index,
+                tier,
+            } => (*tier, vec![*candidate_index]),
+            EntityNameMatchOutcome::Ambiguous {
+                tier,
+                candidate_indices,
+            } => (*tier, candidate_indices.clone()),
+            EntityNameMatchOutcome::NoMatch => return outcome,
+        };
+        let meta = &self.guards.meta;
+        let found_place = found.iter().any(|index| meta[*index].is_place);
+        let found_person = found.iter().any(|index| meta[*index].is_person);
+        let others = self
+            .namesakes
+            .get(&normalize_resolution_query(name))
+            .into_iter()
+            .flatten()
+            .filter(|index| {
+                let meta = meta[**index];
+                (found_place && meta.is_person) || (found_person && meta.is_place)
+            })
+            .copied()
+            .collect::<BTreeSet<_>>();
+        if others.iter().all(|index| found.contains(index)) {
+            return outcome;
+        }
+        EntityNameMatchOutcome::Ambiguous {
+            tier,
+            candidate_indices: others
+                .into_iter()
+                .chain(found)
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect(),
+        }
+    }
 }
 
 /// Shared Layer A polite-matching guard tables built from a pool of entities:
@@ -287,6 +433,7 @@ pub fn find_matching_entity_with_polite(
 /// cannot cross-match `Person("田中さん")` against `Company("田中")` or bypass
 /// conflicting-title and colliding-principal guards. Callers with typed
 /// metadata opt in via [`ConfidentMatcher::with_polite_guards`].
+#[derive(Clone)]
 struct PoliteHeuristicGuards {
     meta: Vec<PoliteCandidateMeta>,
     guards: PoliteGuards,
@@ -309,7 +456,8 @@ pub struct ConfidentMatcher {
     email: BTreeMap<String, BTreeSet<usize>>,
     id: BTreeMap<String, BTreeSet<usize>>,
     written_keys: Vec<Vec<String>>,
-    polite_guards: Option<PoliteHeuristicGuards>,
+    polite_guards: Option<Arc<PoliteHeuristicGuards>>,
+    views: Option<Views<ConfidentMatcher>>,
 }
 
 /// Whether Layer A polite matching is vetoed on heuristic Tiers 5-8 when a
@@ -368,18 +516,21 @@ impl ConfidentMatcher {
         meta: &[PoliteCandidateMeta],
         guards: PoliteGuards,
     ) -> Self {
-        Self::build(
-            candidates,
-            Some(PoliteHeuristicGuards {
-                meta: meta.to_vec(),
-                guards,
-            }),
-        )
+        let guards = Arc::new(PoliteHeuristicGuards {
+            meta: meta.to_vec(),
+            guards,
+        });
+        let build: fn(&[EntityNameCandidate], Arc<PoliteHeuristicGuards>) -> Self =
+            |candidates, guards| Self::build(candidates, Some(guards));
+        Self {
+            views: Some(Views::build(candidates, guards.clone(), build)),
+            ..build(candidates, guards)
+        }
     }
 
     fn build(
         candidates: &[EntityNameCandidate],
-        polite_guards: Option<PoliteHeuristicGuards>,
+        polite_guards: Option<Arc<PoliteHeuristicGuards>>,
     ) -> Self {
         let mut matcher = Self {
             exact_case: BTreeMap::new(),
@@ -389,6 +540,7 @@ impl ConfidentMatcher {
             id: BTreeMap::new(),
             written_keys: Vec::with_capacity(candidates.len()),
             polite_guards,
+            views: None,
         };
         for (candidate_index, candidate) in candidates.iter().enumerate() {
             let name = candidate.name.as_str();
@@ -444,7 +596,11 @@ impl ConfidentMatcher {
                     normalize_resolution_query(entity_id),
                     candidate_index,
                 );
-                insert_candidate(&mut matcher.id, entity_id.to_string(), candidate_index);
+                insert_candidate(
+                    &mut matcher.id,
+                    id_name_slug(entity_id).to_string(),
+                    candidate_index,
+                );
             }
 
             for aka in &candidate.aka {
@@ -499,15 +655,35 @@ impl ConfidentMatcher {
     }
 
     /// The first high-confidence tier that knows the name, matched or tied;
-    /// None when none does.
+    /// None when none does. For a name nothing says the kind of.
     pub fn outcome(&self, detected_name: &str) -> Option<EntityNameMatchOutcome> {
-        self.outcome_with_polite(detected_name, true)
+        self.outcome_for(detected_name, NameOf::UNKNOWN)
     }
 
-    /// Like [`Self::outcome`], allowing callers whose query carries a known
-    /// non-`Person` type to suppress Layer A polite matching even on a
-    /// polite-enabled matcher.
-    pub fn outcome_with_polite(
+    /// Like [`Self::outcome`], for a name whose kind the caller knows. Only a
+    /// person's name takes part in Layer A polite matching.
+    pub fn outcome_for(
+        &self,
+        detected_name: &str,
+        asked: NameOf,
+    ) -> Option<EntityNameMatchOutcome> {
+        let polite = asked.allows_polite();
+        let Some(views) = &self.views else {
+            return self.outcome_in_pool(detected_name, polite);
+        };
+        match views.view(asked) {
+            Some(view) => view.outcome_in_pool(detected_name, polite),
+            None => self.outcome_in_pool(detected_name, polite).map(|outcome| {
+                if asked.is_unknown() {
+                    views.or_unclear(detected_name, outcome)
+                } else {
+                    outcome
+                }
+            }),
+        }
+    }
+
+    fn outcome_in_pool(
         &self,
         detected_name: &str,
         allow_polite: bool,
@@ -579,7 +755,12 @@ impl ConfidentMatcher {
 
     /// The one candidate a name names with high confidence; a tie is no match.
     pub fn find(&self, detected_name: &str) -> Option<usize> {
-        match self.outcome(detected_name)? {
+        self.find_for(detected_name, NameOf::UNKNOWN)
+    }
+
+    /// Like [`Self::find`], for a name whose kind the caller knows.
+    pub fn find_for(&self, detected_name: &str, asked: NameOf) -> Option<usize> {
+        match self.outcome_for(detected_name, asked)? {
             EntityNameMatchOutcome::Matched {
                 candidate_index, ..
             } => Some(candidate_index),
@@ -625,6 +806,7 @@ pub struct NameMatcher {
     first_word_map: BTreeMap<String, Vec<usize>>,
     /// Fuzzy keys in first-insertion order, each already token-sorted.
     fuzzy: Vec<(String, BTreeSet<usize>)>,
+    views: Option<Views<NameMatcher>>,
 }
 
 impl NameMatcher {
@@ -638,9 +820,10 @@ impl NameMatcher {
         candidates: &[EntityNameCandidate],
         meta: &[PoliteCandidateMeta],
     ) -> Self {
-        Self::build(
+        Self::with_explicit_polite_guards(
             candidates,
-            ConfidentMatcher::with_polite_guards(candidates, meta),
+            meta,
+            PoliteGuards::from_candidates(candidates, meta),
         )
     }
 
@@ -651,10 +834,21 @@ impl NameMatcher {
         meta: &[PoliteCandidateMeta],
         guards: PoliteGuards,
     ) -> Self {
-        Self::build(
-            candidates,
-            ConfidentMatcher::with_explicit_polite_guards(candidates, meta, guards),
-        )
+        let guards = Arc::new(PoliteHeuristicGuards {
+            meta: meta.to_vec(),
+            guards,
+        });
+        let build: fn(&[EntityNameCandidate], Arc<PoliteHeuristicGuards>) -> Self =
+            |candidates, guards| {
+                Self::build(
+                    candidates,
+                    ConfidentMatcher::build(candidates, Some(guards)),
+                )
+            };
+        Self {
+            views: Some(Views::build(candidates, guards.clone(), build)),
+            ..build(candidates, guards)
+        }
     }
 
     fn build(candidates: &[EntityNameCandidate], confident: ConfidentMatcher) -> Self {
@@ -701,6 +895,7 @@ impl NameMatcher {
             normalized,
             first_word_map,
             fuzzy,
+            views: None,
         }
     }
 
@@ -725,10 +920,34 @@ impl NameMatcher {
         detected_name: &str,
         fuzzy_threshold: f64,
     ) -> EntityNameMatchOutcome {
-        self.find_detailed_with_polite(detected_name, fuzzy_threshold, true)
+        self.find_detailed_for(detected_name, fuzzy_threshold, NameOf::UNKNOWN)
     }
 
-    pub fn find_detailed_with_polite(
+    /// Like [`Self::find_detailed`], for a name whose kind the caller knows.
+    pub fn find_detailed_for(
+        &self,
+        detected_name: &str,
+        fuzzy_threshold: f64,
+        asked: NameOf,
+    ) -> EntityNameMatchOutcome {
+        let polite = asked.allows_polite();
+        let Some(views) = &self.views else {
+            return self.find_in_pool(detected_name, fuzzy_threshold, polite);
+        };
+        match views.view(asked) {
+            Some(view) => view.find_in_pool(detected_name, fuzzy_threshold, polite),
+            None => {
+                let outcome = self.find_in_pool(detected_name, fuzzy_threshold, polite);
+                if asked.is_unknown() {
+                    views.or_unclear(detected_name, outcome)
+                } else {
+                    outcome
+                }
+            }
+        }
+    }
+
+    fn find_in_pool(
         &self,
         detected_name: &str,
         fuzzy_threshold: f64,
@@ -739,10 +958,7 @@ impl NameMatcher {
         }
 
         let detected_lower = normalize_resolution_query(detected_name);
-        if let Some(outcome) = self
-            .confident
-            .outcome_with_polite(detected_name, allow_polite)
-        {
+        if let Some(outcome) = self.confident.outcome_in_pool(detected_name, allow_polite) {
             return outcome;
         }
 
@@ -1742,14 +1958,17 @@ mod tests {
     fn polite_honorifics_match_confidently_while_role_titles_and_conflicts_are_vetoed() {
         let person = PoliteCandidateMeta {
             is_person: true,
+            is_place: false,
             is_principal: false,
         };
         let company = PoliteCandidateMeta {
             is_person: false,
+            is_place: false,
             is_principal: false,
         };
         let principal = PoliteCandidateMeta {
             is_person: true,
+            is_place: false,
             is_principal: true,
         };
 
@@ -2061,14 +2280,17 @@ mod tests {
         // fuzzy matching or bare Korean role titles via TokenSubset/Prefix/Fuzzy.
         let non_person = PoliteCandidateMeta {
             is_person: false,
+            is_place: false,
             is_principal: false,
         };
         let person = PoliteCandidateMeta {
             is_person: true,
+            is_place: false,
             is_principal: false,
         };
         let principal = PoliteCandidateMeta {
             is_person: true,
+            is_place: false,
             is_principal: true,
         };
         assert_eq!(
@@ -2109,7 +2331,7 @@ mod tests {
             &[person],
         );
         assert_eq!(
-            polite_person_matcher.find_detailed_with_polite("Alice Smith", 90.0, false),
+            polite_person_matcher.find_detailed_for("Alice Smith", 90.0, NameOf::THING),
             EntityNameMatchOutcome::NoMatch
         );
         assert_eq!(
@@ -2273,6 +2495,7 @@ mod tests {
         let alice = [candidate(Some("alice"), "Alice", &[], &[])];
         let company = PoliteCandidateMeta {
             is_person: false,
+            is_place: false,
             is_principal: false,
         };
         assert_eq!(

@@ -4497,7 +4497,7 @@ journal.window.view.curation.label = suggestions
 
 journal.window.view.curation.source = proposées par ton journal pendant son traitement
 
-journal.window.view.entities.description = les personnes, entreprises, projets et outils que ton journal garde, à modifier, fusionner ou masquer
+journal.window.view.entities.description = les personnes, entreprises, projets, outils et lieux que ton journal garde, à modifier, fusionner ou masquer
 
 journal.window.view.entities.label = entités
 
@@ -5460,7 +5460,7 @@ journal.window.view.body.keywords = corps, santé, sommeil, entraînement, sport
 
 journal.window.view.curation.keywords = suggestions, tri, examen, vérifier, doublons, fusion, fusionner, sélection
 
-journal.window.view.entities.keywords = entités, personnes, gens, noms, entreprises, sociétés, projets, outils, contacts
+journal.window.view.entities.keywords = entités, personnes, gens, noms, entreprises, sociétés, projets, outils, contacts, lieux
 
 journal.window.view.experiences.keywords = expériences, épisodes, histoires, temps forts, moments, jours, journées, activités
 

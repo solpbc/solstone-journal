@@ -359,7 +359,8 @@ pub fn count_possible_duplicates(
 
 /// The open, unsuppressed suggestions grouped by pair, strongest first. A pair
 /// is left out while either side is hidden or is no live entity: one in the
-/// trash, merged away or never saved can't be merged.
+/// trash, merged away or never saved can't be merged. So is a person with what
+/// has since become a place.
 fn open_duplicate_pairs(
     journal_root: &Path,
     identity_map: &solstone_core_entity::EntityIdentityMap,
@@ -473,6 +474,10 @@ fn open_duplicate_pairs(
         !solstone_core_entity::entity_is_hidden(identity.value())
     };
 
-    pair_order.retain(|pair| is_slug_shown(&pair.0) && is_slug_shown(&pair.1));
+    pair_order.retain(|pair| {
+        is_slug_shown(&pair.0)
+            && is_slug_shown(&pair.1)
+            && !identity_map.is_person_and_place(journal_root, &pair.0, &pair.1)
+    });
     Ok((pair_order, pair_data))
 }

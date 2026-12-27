@@ -93,10 +93,17 @@ fn detected_save_is_fold_insensitive_but_update_is_exact() {
         Err(FacetEntityWriteError::EntityExists { .. })
     ));
     assert!(matches!(
-        update_detected_entity(temporary.path(), "scope", "20260101", "STRASSE", "two"),
+        update_detected_entity(
+            temporary.path(),
+            "scope",
+            "20260101",
+            None,
+            "STRASSE",
+            "two"
+        ),
         Err(FacetEntityWriteError::EntityNotFound { .. })
     ));
-    update_detected_entity(temporary.path(), "scope", "20260101", "Straße", "two").unwrap();
+    update_detected_entity(temporary.path(), "scope", "20260101", None, "Straße", "two").unwrap();
     assert_eq!(
         read_detected_entities(temporary.path(), "scope", "20260101")
             .unwrap()
@@ -193,7 +200,15 @@ fn invalid_detected_rows_are_dropped_after_a_write_round_trip() {
     );
     let rows = read_detected_entities(temporary.path(), "scope", "20260101").unwrap();
     assert_eq!(rows.len(), 1);
-    update_detected_entity(temporary.path(), "scope", "20260101", "Valid", "after").unwrap();
+    update_detected_entity(
+        temporary.path(),
+        "scope",
+        "20260101",
+        None,
+        "Valid",
+        "after",
+    )
+    .unwrap();
     let raw = fs::read_to_string(
         temporary
             .path()

@@ -415,10 +415,6 @@ struct LivePrivacyState {
 }
 
 impl LivePrivacyState {
-    fn is_hidden(&self, name: &str) -> bool {
-        self.hidden_keys.iter().any(|keys| keys.is_hidden(name))
-    }
-
     fn is_hidden_typed(&self, name: &str, entity_type: Option<&str>) -> bool {
         self.hidden_keys
             .iter()
@@ -431,9 +427,9 @@ impl LivePrivacyState {
             .any(|keys| keys.is_hidden_without_polite(name))
     }
 
-    fn is_hidden_entity(&self, id: &str, folder: &str) -> bool {
+    fn is_hidden_entity(&self, id: &str, folder: &str, entity_type: Option<&str>) -> bool {
         self.hidden_keys.iter().any(|keys| {
-            keys.is_hidden_without_polite(id)
+            keys.is_hidden_as_written(id, entity_type)
                 || keys
                     .entities()
                     .iter()
@@ -456,8 +452,8 @@ impl LivePrivacyState {
         match entry.kind {
             InternalKind::Person => {
                 if self.persons_blocked()
-                    || self.is_hidden(&entry.word)
-                    || self.is_hidden(&entry.display)
+                    || self.is_hidden_typed(&entry.word, Some("Person"))
+                    || self.is_hidden_typed(&entry.display, Some("Person"))
                 {
                     return None;
                 }
@@ -773,7 +769,7 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
                 let etype = entity.entity_type().unwrap_or("");
                 let is_hidden_entity = hidden_keys.iter().any(|keys| {
                     keys.is_hidden_typed(&name, Some(etype))
-                        || keys.is_hidden_without_polite(&entity.id)
+                        || keys.is_hidden_as_written(&entity.id, Some(etype))
                         || keys
                             .entities()
                             .iter()
@@ -873,6 +869,13 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
         identity_map: EntityIdentityMap {
             resolved,
             losers: Vec::new(),
+            places: entities_by_id
+                .iter()
+                .filter(|(_, (_, entity))| {
+                    solstone_core_entity::entity_type_is_place(entity.entity_type())
+                })
+                .map(|(id, _)| id.clone())
+                .collect(),
         },
         entities_by_id,
         blocked_or_owner_person_keys,
@@ -883,7 +886,7 @@ fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
 }
 
 fn entity_is_hidden(folder: &str, entity: &JournalEntity, state: &LivePrivacyState) -> bool {
-    if state.is_hidden_entity(&entity.id, folder) {
+    if state.is_hidden_entity(&entity.id, folder, entity.entity_type()) {
         return true;
     }
     let etype = entity.entity_type();

@@ -4150,7 +4150,7 @@ journal.window.view.curation.label = ข้อเสนอแนะ
 
 journal.window.view.curation.source = journal ของคุณเสนอขณะทำงาน
 
-journal.window.view.entities.description = ผู้คน บริษัท โครงการ และเครื่องมือที่ journal เก็บไว้ ให้แก้ไข รวม หรือซ่อนได้
+journal.window.view.entities.description = ผู้คน บริษัท โครงการ เครื่องมือ และสถานที่ที่ journal เก็บไว้ ให้แก้ไข รวม หรือซ่อนได้
 
 journal.window.view.entities.label = เอนทิตี
 
@@ -4828,7 +4828,7 @@ journal.window.view.body.keywords = ร่างกาย, สุขภาพ, �
 
 journal.window.view.curation.keywords = ข้อเสนอแนะ, การคัดสรร, ตรวจทาน, แนะนำ, รายการซ้ำ, ซ้ำ, รวม, รวมรายการ
 
-journal.window.view.entities.keywords = เอนทิตี, ผู้คน, คน, ชื่อ, บริษัท, โครงการ, เครื่องมือ, รายชื่อติดต่อ
+journal.window.view.entities.keywords = เอนทิตี, ผู้คน, คน, ชื่อ, บริษัท, โครงการ, เครื่องมือ, รายชื่อติดต่อ, สถานที่
 
 journal.window.view.experiences.keywords = ประสบการณ์, ตอน, เรื่องราว, ไฮไลต์, ช่วงเวลา, วัน, กิจกรรม
 

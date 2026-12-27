@@ -5,6 +5,7 @@
 
 use std::collections::HashSet;
 
+use crate::kind::{NameOf, entity_type_is_person, entity_type_is_place, id_name_slug};
 use crate::matcher::EntityNameCandidate;
 use crate::normalize::{normalize_resolution_query, polite_base_normalized};
 use crate::slug::entity_slug;
@@ -125,7 +126,7 @@ impl ExclusionKeys {
         match candidate.id.as_deref().filter(|id| !id.is_empty()) {
             Some(id) => {
                 self.add_exact_filtered(id, None);
-                self.slug.insert(id.to_owned());
+                self.slug.insert(id_name_slug(id).to_owned());
             }
             None => {
                 let slug = entity_slug(&candidate.name);
@@ -231,6 +232,60 @@ impl ExclusionKeys {
             || self.normalized.contains(&probe.normalized)
             || (probe.name.contains('@') && self.email.contains(&probe.normalized))
             || self.slug.contains(&probe.slug)
+    }
+}
+
+/// Exclusion keys by the kind of entity each comes from, so that the city of
+/// Austin never covers a friend called Austin, nor the friend the city.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct KindKeys {
+    people: ExclusionKeys,
+    places: ExclusionKeys,
+    others: ExclusionKeys,
+}
+
+impl KindKeys {
+    /// The keys that come from entities of `entity_type`.
+    pub fn of(&mut self, entity_type: Option<&str>) -> &mut ExclusionKeys {
+        if entity_type_is_person(entity_type) {
+            &mut self.people
+        } else if entity_type_is_place(entity_type) {
+            &mut self.places
+        } else {
+            &mut self.others
+        }
+    }
+
+    /// The keys that cover a name whatever it was said of.
+    pub fn of_any(&mut self) -> &mut ExclusionKeys {
+        &mut self.others
+    }
+
+    /// Whether these keys cover the detected `name`. Polite forms count when
+    /// `asked` allows them.
+    pub fn cover(&self, name: &str, asked: NameOf) -> bool {
+        self.cover_probe(&NameProbe::new(name), asked)
+    }
+
+    /// Whether these keys cover the probed name.
+    pub fn cover_probe(&self, probe: &NameProbe<'_>, asked: NameOf) -> bool {
+        let covers = |keys: &ExclusionKeys| {
+            if asked.allows_polite() {
+                keys.contains_probe(probe)
+            } else {
+                keys.contains_probe_without_polite(probe)
+            }
+        };
+        covers(&self.others)
+            || (!asked.leaves_out_people() && covers(&self.people))
+            || (!asked.leaves_out_places() && covers(&self.places))
+    }
+
+    /// Whether every key of `other` is here too, from the same kind of entity.
+    pub fn holds_every_key_of(&self, other: &Self) -> bool {
+        self.people.holds_every_key_of(&other.people)
+            && self.places.holds_every_key_of(&other.places)
+            && self.others.holds_every_key_of(&other.others)
     }
 }
 

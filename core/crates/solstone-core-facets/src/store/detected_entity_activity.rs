@@ -3,7 +3,7 @@
 
 //! Read models derived from day-scoped detected-entity records.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 use jiff::Timestamp;
@@ -17,7 +17,7 @@ use solstone_core_entity::hidden_names::{
 use solstone_core_entity_matching::EntityNameMatchOutcome;
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_entity_matching::MatchTier;
-use solstone_core_entity_matching::{EntityNameCandidate, ExclusionKeys};
+use solstone_core_entity_matching::{EntityNameCandidate, KindKeys, NameOf};
 #[cfg(all(test, feature = "full-tests"))]
 use solstone_core_entity_matching::{EntityNameMatchOutcome, find_matching_entity_detailed};
 use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
@@ -96,7 +96,7 @@ pub fn load_detected_entities_recent_at(
         HiddenNames::Present(names) => names,
     };
     let hides = facet_hidden_keys(journal_root, facet_dir)?;
-    let (keys_exact, keys_person) = exclusion_keys_for_facet(journal_root, facet_dir)?;
+    let covered = exclusion_keys_for_facet(journal_root, facet_dir)?;
     let today = now
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal_root))
         .date();
@@ -126,9 +126,7 @@ pub fn load_detected_entities_recent_at(
             let verdict = *verdicts
                 .entry((entity_type.to_owned(), name.clone()))
                 .or_insert_with(|| {
-                    let is_person =
-                        entity_type.is_empty() || entity_type.eq_ignore_ascii_case("Person");
-                    if keys_exact.contains(&name) || (is_person && keys_person.contains(&name)) {
+                    if covered.cover(&name, NameOf::typed(Some(entity_type))) {
                         return Verdict::Covered;
                     }
                     match hides.hidden_by_typed(&name, Some(entity_type)) {
@@ -406,7 +404,7 @@ pub(crate) fn cutoff_day(local_today: Date, days: i64) -> String {
 fn exclusion_keys_for_facet(
     journal_root: &Path,
     facet_dir: &str,
-) -> Result<(ExclusionKeys, ExclusionKeys), FacetEntityWriteError> {
+) -> Result<KindKeys, FacetEntityWriteError> {
     let scoped = list_scoped_facet_entities(journal_root, facet_dir, false, true)?;
     let has_attached_person = scoped.iter().any(|entity| {
         let entity_type = entity
@@ -426,8 +424,7 @@ fn exclusion_keys_for_facet(
     } else {
         solstone_core_entity_matching::PoliteGuards::new()
     };
-    let mut exact = ExclusionKeys::default();
-    let mut person = ExclusionKeys::default();
+    let mut covered = KindKeys::default();
     let mut staged_persons = Vec::new();
     for entity in scoped {
         let enriched =
@@ -457,7 +454,9 @@ fn exclusion_keys_for_facet(
             aka: string_values(enriched.get("aka")),
             emails: string_values(enriched.get("emails")),
         };
-        exact.add_candidate_without_polite(&candidate);
+        covered
+            .of(Some(entity_type))
+            .add_candidate_without_polite(&candidate);
         if is_person {
             polite_guards
                 .conflicting_titles
@@ -469,11 +468,13 @@ fn exclusion_keys_for_facet(
         }
     }
     for (candidate, is_principal) in staged_persons {
-        person.add_candidate_with_polite_filter(&candidate, |base| {
-            polite_guards.allows_polite_base(true, is_principal, base)
-        });
+        covered
+            .of(Some("Person"))
+            .add_candidate_with_polite_filter(&candidate, |base| {
+                polite_guards.allows_polite_base(true, is_principal, base)
+            });
     }
-    Ok((exact, person))
+    Ok(covered)
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -541,9 +542,37 @@ pub struct DetectedLinkRef<'a> {
     pub relationship_dir: &'a str,
     pub entity_dir: &'a str,
     pub entity_id: &'a str,
+    /// The entity's type: a person's days never count for a place of the same
+    /// name, nor a place's for a person.
+    pub entity_type: Option<&'a str>,
     /// Best YYYYMMDD already known from last_seen and source_day.
     /// Caller has already dropped days later than today.
     pub established_day: Option<&'a str>,
+}
+
+/// The slug a numbered id's rows are written under, when it's numbered because
+/// something it's apart from holds the id it would have had: the friend saved
+/// as `austin_2` after the owner made `austin` a place.
+fn slug_behind_number(journal_root: &Path, link: &DetectedLinkRef<'_>) -> Option<String> {
+    let (first_id, number) = link.entity_id.rsplit_once('_')?;
+    if number.is_empty() || !number.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let identity = |dir: &str| {
+        solstone_core_entity::read_entity_identity(journal_root, dir)
+            .ok()
+            .flatten()
+    };
+    let holder = identity(first_id)?;
+    let holder_type = holder.value().get("type").and_then(Value::as_str);
+    if !solstone_core_entity_matching::types_apart(link.entity_type, holder_type) {
+        return None;
+    }
+    // "Studio 2" has a numbered id of its own.
+    let own = identity(link.entity_dir)?;
+    let name = own.value().get("name").and_then(Value::as_str)?;
+    let slug = solstone_core_entity_matching::id_name_slug(first_id);
+    (solstone_core_entity_matching::entity_slug(name) == slug).then(|| slug.to_owned())
 }
 
 /// Look up detected activity days for entity links in one facet.
@@ -562,12 +591,24 @@ pub fn load_detected_link_days(
         return Ok(HashMap::new());
     }
 
-    // Any of the three names can refer to more than one relationship.
+    // Any of the names can refer to more than one relationship. A row's id is
+    // its name's slug, which a place's own id only starts with.
     // Visit each name's matches only on its newest day.
-    let mut by_id: HashMap<&str, Vec<&str>> = HashMap::new();
-    for link in links {
-        for key in [link.relationship_dir, link.entity_dir, link.entity_id] {
-            by_id.entry(key).or_default().push(link.relationship_dir);
+    let numbered: Vec<_> = links
+        .iter()
+        .map(|link| slug_behind_number(journal_root, link))
+        .collect();
+    let mut by_id: HashMap<&str, Vec<&DetectedLinkRef<'_>>> = HashMap::new();
+    for (link, slug) in links.iter().zip(&numbered) {
+        let mut keys = BTreeSet::from([
+            link.relationship_dir,
+            link.entity_dir,
+            link.entity_id,
+            solstone_core_entity_matching::id_name_slug(link.entity_id),
+        ]);
+        keys.extend(slug.as_deref());
+        for key in keys {
+            by_id.entry(key).or_default().push(link);
         }
     }
     let mut detected: HashMap<String, String> = HashMap::new();
@@ -604,12 +645,29 @@ pub fn load_detected_link_days(
             let Some(id) = row.get("id").and_then(Value::as_str) else {
                 continue;
             };
-            if let Some(folders) = by_id.remove(id) {
-                for folder in folders {
-                    detected
-                        .entry(folder.to_owned())
-                        .or_insert_with(|| stem.clone());
-                }
+            let Some((id, named)) = by_id.remove_entry(id) else {
+                continue;
+            };
+            let row_type = row.get("type").and_then(Value::as_str);
+            let distance = |link: &DetectedLinkRef<'_>| {
+                solstone_core_entity_matching::type_distance(row_type, link.entity_type)
+            };
+            // With a place and a person of the name here, a company's row is
+            // the place's.
+            let nearest = named.iter().filter_map(|link| distance(link)).min();
+            let place_here = named
+                .iter()
+                .any(|link| solstone_core_entity_matching::entity_type_is_place(link.entity_type));
+            let (found, left): (Vec<_>, Vec<_>) = named.into_iter().partition(|link| {
+                distance(link).is_some_and(|d| !place_here || Some(d) == nearest)
+            });
+            for link in found {
+                detected
+                    .entry(link.relationship_dir.to_owned())
+                    .or_insert_with(|| stem.clone());
+            }
+            if !left.is_empty() {
+                by_id.insert(id, left);
             }
         }
     }
@@ -638,9 +696,9 @@ fn string_values(value: Option<&Value>) -> Vec<String> {
 // is what an owner sees, and it should not wait for `ci-full` to be checked.
 #[cfg(all(test, not(feature = "full-tests")))]
 mod suppression_tests {
-    use super::{ExclusionKeys, suppresses_detection};
+    use super::suppresses_detection;
     use solstone_core_entity_matching::{
-        EntityNameCandidate, EntityNameMatchOutcome, MatchTier, PoliteCandidateMeta,
+        EntityNameCandidate, EntityNameMatchOutcome, ExclusionKeys, MatchTier, PoliteCandidateMeta,
         find_matching_entity_detailed_with_polite,
     };
 
@@ -679,13 +737,7 @@ mod suppression_tests {
             },
         ];
         let keys = ExclusionKeys::from_candidates(&candidates);
-        let person_meta = vec![
-            PoliteCandidateMeta {
-                is_person: true,
-                is_principal: false,
-            };
-            candidates.len()
-        ];
+        let person_meta = vec![PoliteCandidateMeta::person(false); candidates.len()];
         for name in [
             "Sunstone App",
             "sunstone app",
@@ -812,24 +864,28 @@ mod suppression_tests {
                 relationship_dir: "shared",
                 entity_dir: "a",
                 entity_id: "a",
+                entity_type: None,
                 established_day: Some("20260102"),
             },
             DetectedLinkRef {
                 relationship_dir: "second",
                 entity_dir: "shared",
                 entity_id: "b",
+                entity_type: None,
                 established_day: None,
             },
             DetectedLinkRef {
                 relationship_dir: "third",
                 entity_dir: "c",
                 entity_id: "shared",
+                entity_type: None,
                 established_day: None,
             },
             DetectedLinkRef {
                 relationship_dir: "unseen",
                 entity_dir: "unseen",
                 entity_id: "unseen",
+                entity_type: None,
                 established_day: None,
             },
         ];
@@ -896,6 +952,7 @@ mod suppression_tests {
             relationship_dir: "ida",
             entity_dir: "ida",
             entity_id: "ida",
+            entity_type: None,
             established_day: None,
         }];
 

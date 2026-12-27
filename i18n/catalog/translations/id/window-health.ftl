@@ -3665,9 +3665,9 @@ journal.window.view.curation.label = saran
 
 journal.window.view.curation.source = disarankan oleh jurnal Anda saat bekerja
 
-journal.window.view.entities.description = orang, perusahaan, proyek, dan alat yang disimpan jurnal Anda, untuk diedit, digabung, atau disembunyikan
+journal.window.view.entities.description = orang, perusahaan, proyek, alat, dan tempat yang disimpan jurnal Anda, untuk diedit, digabung, atau disembunyikan
 
-journal.window.view.entities.keywords = orang, nama, perusahaan, proyek, alat, kontak
+journal.window.view.entities.keywords = orang, nama, perusahaan, proyek, alat, kontak, tempat
 
 journal.window.view.entities.label = entitas
 

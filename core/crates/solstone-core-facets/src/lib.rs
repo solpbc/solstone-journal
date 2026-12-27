@@ -18,6 +18,7 @@ pub mod facet_trash;
 mod link_heal;
 mod moment_copies;
 mod moment_titles;
+mod place_days;
 mod speculative_facets;
 mod store;
 mod trust_lock;
@@ -57,6 +58,7 @@ pub use experiences::{
 pub use link_heal::{FacetLinkHealError, FacetLinkHealReport, self_heal_facet_links};
 pub use moment_copies::{Moment, merge_moment_copies, moment_key};
 pub use moment_titles::MomentTitles;
+pub use place_days::{PLACE_MIN_DAYS, PLACE_WINDOW_DAYS, places_that_came_up};
 pub use solstone_core_entity::facet_links;
 pub use solstone_core_entity::hidden_names;
 pub use solstone_core_entity::{
@@ -116,8 +118,8 @@ pub use store::{
     apply_observation_change, assign_new_facet_id, assign_new_facet_id_locked, backfill_facet_ids,
     block_journal_entities, block_journal_entity, count_observations, create_facet,
     declare_undeclared_facet, delete_created_entity_if_unreferenced, delete_facet,
-    delete_facet_entity_link, delete_journal_entity, detected_written_name, detections_naming,
-    dismiss_candidate, edit_observation_by_owner, edit_removable, edit_removed,
+    delete_facet_entity_link, delete_journal_entity, detected_row_for, detected_written_name,
+    detections_naming, dismiss_candidate, edit_observation_by_owner, edit_removable, edit_removed,
     enrich_relationship_with_journal, ensure_daily_facet_id, ensure_default_facet,
     extract_spoken_names, facet_declaration_entry, facet_declaration_file, facet_name_is_free,
     facet_name_key, facet_slug, facet_write_identity, first_free_facet_name, get_activity_record,
@@ -152,7 +154,7 @@ pub use store::{
     resolve_facet_id, resolve_observation_entity_dir,
     resolve_observation_entity_dir_with_resolved_ids, restore_activity_media_link,
     restore_detections, restore_retired_files, retired_facet_entry, retired_facets_path,
-    retitle_facet, review_promotion_snapshot, review_promotion_snapshot_typed,
+    retitle_facet, review_promotion_snapshot, review_promotion_snapshot_typed, same_detected_rows,
     save_detected_entity, save_facet_entity_link, scan_facet_relationships,
     scrub_erased_media_coords, seed_entities, serialize_observation_rows, set_activity_hidden,
     set_activity_hidden_checked, set_facet_entity_link_detached, set_facet_muted,
@@ -211,7 +213,7 @@ pub use store::{
     list_scoped_facet_entities_tolerant_with_resolved_ids,
     list_scoped_facet_entities_with_identities, list_scoped_facet_entities_with_resolved_ids,
     list_scoped_facet_links_for_entity, move_facet_entity, move_facet_entity_with_options,
-    update_facet_entity_description, update_facet_entity_identity,
+    one_named, update_facet_entity_description, update_facet_entity_identity,
 };
 #[cfg(any(test, feature = "test-hooks"))]
 pub use store::{
@@ -255,6 +257,8 @@ mod hide_unhide_tests;
 mod lifecycle_tests;
 #[cfg(all(test, feature = "full-tests"))]
 mod observation_tests;
+#[cfg(test)]
+mod place_and_person_tests;
 #[cfg(all(test, feature = "full-tests"))]
 mod relationship_scans_tests;
 #[cfg(all(test, feature = "full-tests"))]

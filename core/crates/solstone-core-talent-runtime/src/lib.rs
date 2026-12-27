@@ -198,13 +198,29 @@ pub(crate) fn detected_resolution_entities(
     facet: &str,
     day: &str,
 ) -> Result<Vec<solstone_core_entity::EntityResolutionEntity>, String> {
-    Ok(detected_resolution_entities_with_polite_meta(journal, facet, day)?.0)
+    let live = solstone_core_entity::LiveTypes::of(&[]);
+    Ok(detected_resolution_entities_with_polite_meta(journal, facet, day, &live)?.0)
 }
 
+/// What a relation says about the name it points to: who someone works with or
+/// knows is never a place, and what they use or made isn't a person's courtesy
+/// name.
+pub(crate) fn relation_target_name_of(kind: &str) -> solstone_core_entity_matching::NameOf {
+    use solstone_core_entity_matching::NameOf;
+    match kind {
+        "works-with" | "reports-to" | "family-of" | "knows" => NameOf::PERSON,
+        "works-at" | "uses" | "created" => NameOf::THING,
+        _ => NameOf::UNKNOWN,
+    }
+}
+
+/// The day's detected rows as candidates, each lending the id of the entity it
+/// stands for.
 pub(crate) fn detected_resolution_entities_with_polite_meta(
     journal: &Path,
     facet: &str,
     day: &str,
+    live: &solstone_core_entity::LiveTypes<'_>,
 ) -> Result<
     (
         Vec<solstone_core_entity::EntityResolutionEntity>,
@@ -217,27 +233,23 @@ pub(crate) fn detected_resolution_entities_with_polite_meta(
         .into_iter()
         .filter_map(|value| value.as_object().cloned())
         .map(|item| {
-            let is_person = item
-                .get("type")
+            let entity_type = item.get("type").and_then(Value::as_str);
+            let name = item
+                .get("name")
                 .and_then(Value::as_str)
-                .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person"));
+                .unwrap_or_default()
+                .to_owned();
             let entity = solstone_core_entity::EntityResolutionEntity {
-                id: item.get("id").and_then(Value::as_str).map(str::to_owned),
-                name: item
-                    .get("name")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned(),
+                id: live.row_entity_id(item.get("id").and_then(Value::as_str), &name, entity_type),
+                name,
                 aka: string_values(&item, "aka"),
                 emails: string_values(&item, "emails"),
                 blocked: item
                     .get("blocked")
                     .is_some_and(solstone_core_facets::activity_value_truthy),
             };
-            let meta = solstone_core_entity_matching::PoliteCandidateMeta {
-                is_person,
-                is_principal: false,
-            };
+            let meta =
+                solstone_core_entity_matching::PoliteCandidateMeta::typed(entity_type, false);
             (entity, meta)
         })
         .unzip();

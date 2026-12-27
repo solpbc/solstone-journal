@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+#[cfg(test)]
+mod apart_tests;
 mod batch;
 mod exclusion;
+mod kind;
 mod matcher;
 mod normalize;
 mod slug;
 
 pub use batch::{build_name_resolution_map, find_entity_by_email, is_name_variant_match};
-pub use exclusion::{ExclusionKeys, NameProbe};
+pub use exclusion::{ExclusionKeys, KindKeys, NameProbe};
+pub use kind::{
+    NameOf, PLACE_TYPE, entity_id_for, entity_type_is_person, entity_type_is_place, id_name_slug,
+    ids_for_name, is_place_id, place_id_slug, same_kind, type_distance, types_apart,
+    written_entity_id,
+};
 pub use matcher::{
     ConfidentMatcher, EntityNameCandidate, EntityNameMatch, EntityNameMatchOutcome, MatchTier,
     NameMatcher, PoliteCandidateMeta, PoliteGuards, char_len, find_matching_entity,

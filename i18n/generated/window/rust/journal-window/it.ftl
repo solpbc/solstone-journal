@@ -37417,9 +37417,9 @@ m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6c6162656c = suggerim
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e736f75726365 = suggeriti dal tuo diario mentre lavora
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = le persone, le aziende, i progetti e gli strumenti che il tuo diario tiene, da modificare, unire o nascondere
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = le persone, le aziende, i progetti, gli strumenti e i luoghi che il tuo diario tiene, da modificare, unire o nascondere
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = entità, persone, nomi, aziende, progetti, strumenti, contatti
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = entità, persone, nomi, aziende, progetti, strumenti, contatti, luoghi
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6c6162656c = entità
 

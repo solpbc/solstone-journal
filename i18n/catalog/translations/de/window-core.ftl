@@ -4442,7 +4442,7 @@ journal.window.view.curation.label = Vorschläge
 
 journal.window.view.curation.source = dein Journal schlägt sie bei der Verarbeitung vor
 
-journal.window.view.entities.description = Personen, Firmen, Projekte und Werkzeuge im Journal, zum Bearbeiten, Zusammenführen oder Ausblenden
+journal.window.view.entities.description = Personen, Firmen, Projekte, Werkzeuge und Orte im Journal, zum Bearbeiten, Zusammenführen oder Ausblenden
 
 journal.window.view.entities.label = Entitäten
 
@@ -5144,7 +5144,7 @@ journal.window.view.body.keywords = Körper, Gesundheit, Schlaf, Training, Strav
 
 journal.window.view.curation.keywords = Vorschläge, Prüfung, prüfen, Duplikate, doppelt, zusammenführen, aufräumen, kuratieren
 
-journal.window.view.entities.keywords = Entitäten, Personen, Leute, Namen, Firmen, Unternehmen, Projekte, Werkzeuge, Tools, Kontakte
+journal.window.view.entities.keywords = Entitäten, Personen, Leute, Namen, Firmen, Unternehmen, Projekte, Werkzeuge, Tools, Kontakte, Orte
 
 journal.window.view.experiences.keywords = Erlebnisse, Episoden, Geschichten, Highlights, Momente, Tage, Aktivitäten
 

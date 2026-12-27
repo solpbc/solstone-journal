@@ -3719,9 +3719,9 @@ journal.window.view.curation.label = 제안
 
 journal.window.view.curation.source = 작동하면서 내 저널이 제안한 항목
 
-journal.window.view.entities.description = 내 저널이 보관하는 사람, 회사, 프로젝트, 도구(편집, 합치기, 숨기기 가능)
+journal.window.view.entities.description = 내 저널이 보관하는 사람, 회사, 프로젝트, 도구, 장소(편집, 합치기, 숨기기 가능)
 
-journal.window.view.entities.keywords = 사람, 이름, 회사, 프로젝트, 도구, 연락처, 개체
+journal.window.view.entities.keywords = 사람, 이름, 회사, 프로젝트, 도구, 연락처, 개체, 장소
 
 journal.window.view.entities.label = 개체
 

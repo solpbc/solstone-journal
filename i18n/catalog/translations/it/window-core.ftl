@@ -3977,7 +3977,7 @@ journal.window.view.curation.label = suggerimenti
 
 journal.window.view.curation.source = suggeriti dal tuo diario mentre lavora
 
-journal.window.view.entities.description = le persone, le aziende, i progetti e gli strumenti che il tuo diario tiene, da modificare, unire o nascondere
+journal.window.view.entities.description = le persone, le aziende, i progetti, gli strumenti e i luoghi che il tuo diario tiene, da modificare, unire o nascondere
 
 journal.window.view.entities.label = entità
 
@@ -5649,7 +5649,7 @@ journal.window.view.body.keywords = corpo, salute, sonno, allenamento, strava, o
 
 journal.window.view.curation.keywords = suggerimenti, revisione, rivedi, duplicati, unisci, cura
 
-journal.window.view.entities.keywords = entità, persone, nomi, aziende, progetti, strumenti, contatti
+journal.window.view.entities.keywords = entità, persone, nomi, aziende, progetti, strumenti, contatti, luoghi
 
 journal.window.view.experiences.keywords = esperienze, episodi, racconti, in evidenza, momenti, giorni, attività
 

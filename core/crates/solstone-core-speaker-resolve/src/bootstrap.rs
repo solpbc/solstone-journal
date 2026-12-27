@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use solstone_core_entity::{
     EncoderIdentity, EntityResolutionEntity, EntityResolutionError, EntityResolutionOutcome,
-    JournalEntity, PoliteCandidateMeta, VoiceprintItem, VoiceprintKey, load_all_journal_entities,
-    load_entity_voiceprints_file, record_entity_resolution_from_name_evidence_with_polite_meta,
-    save_voiceprints_batch,
+    JournalEntity, NameOf, PoliteCandidateMeta, VoiceprintItem, VoiceprintKey,
+    load_all_journal_entities, load_entity_voiceprints_file,
+    record_entity_resolution_from_name_evidence_with_polite_meta, save_voiceprints_batch,
 };
 use solstone_core_journal_io::{
     PathOrDay, SegmentIdentityError, SegmentLayout, day_dirs, iter_segments,
@@ -200,7 +200,7 @@ pub fn bootstrap_voiceprints(
             &resolution_entities,
             &polite_meta,
             Some(&polite_guards),
-            true,
+            NameOf::PERSON,
             scope.clone(),
             json!({"lane": "speaker_resolve.bootstrap", "day": segment.day, "segment_id": segment.key}),
             RESOLUTION_FUZZY_THRESHOLD,
@@ -421,7 +421,7 @@ pub fn seed_from_imports(
                                 &resolution_entities,
                                 &polite_meta,
                                 Some(&polite_guards),
-                                true,
+                                NameOf::PERSON,
                                 scope.clone(),
                                 json!({"lane": "apps.speakers.seed_from_imports", "day": segment.day, "segment_id": segment.key, "field": "speaker"}),
                                 RESOLUTION_FUZZY_THRESHOLD,
@@ -566,12 +566,7 @@ pub fn merge_names(
         .collect::<Vec<_>>();
     let polite_meta = entities
         .iter()
-        .map(|entity| PoliteCandidateMeta {
-            is_person: entity
-                .entity_type()
-                .is_none_or(|t| t.trim().is_empty() || t.trim().eq_ignore_ascii_case("Person")),
-            is_principal: entity.is_principal(),
-        })
+        .map(|entity| PoliteCandidateMeta::typed(entity.entity_type(), entity.is_principal()))
         .collect::<Vec<_>>();
     let owner_names = solstone_core_entity::journal_identity_names(journal_root);
     let polite_guards = solstone_core_entity::polite_guards_from_entities(
@@ -644,7 +639,7 @@ fn resolve_merge_name(
             entities,
             polite_meta,
             Some(polite_guards),
-            true,
+            NameOf::PERSON,
             json!({"kind": "journal"}),
             json!({"lane": "speaker_resolve.bootstrap.merge_names", "field": field}),
             RESOLUTION_FUZZY_THRESHOLD,

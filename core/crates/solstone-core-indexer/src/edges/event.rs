@@ -51,7 +51,7 @@ pub(crate) fn extract_event_edges(
             if stripped.is_empty() {
                 continue;
             }
-            let Some(entity_id) = resolver.resolve(context, name)? else {
+            let Some(entity_id) = resolver.resolve_typed(context, name, Some("Person"))? else {
                 continue;
             };
             if !resolved

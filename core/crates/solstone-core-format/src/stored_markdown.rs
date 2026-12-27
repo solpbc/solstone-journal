@@ -306,10 +306,12 @@ impl Message {
         else {
             return None;
         };
-        if !matches!(kind.as_str(), "Person" | "Company" | "Project" | "Tool")
-            || ![role, source]
-                .iter()
-                .all(|s| s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'))
+        if !matches!(
+            kind.as_str(),
+            "Person" | "Company" | "Project" | "Tool" | "Place"
+        ) || ![role, source]
+            .iter()
+            .all(|s| s.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'))
         {
             return None;
         }

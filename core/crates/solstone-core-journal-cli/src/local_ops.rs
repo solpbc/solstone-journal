@@ -4781,6 +4781,62 @@ mod facet_merge_tests {
     }
 
     #[test]
+    fn facet_merge_keeps_a_friend_and_a_city_of_one_name() {
+        // Rows as the store writes them.
+        let stored = |kind: &str| {
+            let journal = TempJournal::new();
+            solstone_core_facets::upsert_detection_segment(
+                journal.path(),
+                "work",
+                "20261002",
+                &format!("20261002/{kind}/090000_300"),
+                &[solstone_core_facets::DetectedEntityInput {
+                    entity_type: kind.to_owned(),
+                    name: "Austin".to_owned(),
+                    description: format!("a {kind}"),
+                }],
+            )
+            .expect("row");
+            let day = journal.path().join("facets/work").join(day_of("entities"));
+            fs::read_to_string(day).expect("day").trim().to_owned()
+        };
+        let (friend, city, firm) = (stored("Person"), stored("Place"), stored("Company"));
+        let (friend, city, firm) = (friend.as_str(), city.as_str(), firm.as_str());
+        for (destination, source) in [
+            (&[friend][..], &[city][..]),
+            (&[city], &[friend]),
+            (&[], &[city, friend]),
+            (&[friend, city], &[]),
+            // The same two, in either order.
+            (&[friend, city], &[city, friend]),
+            (&[QUINCY], &[friend, city]),
+        ] {
+            let mut expected = destination.to_vec();
+            expected.extend(source.iter().filter(|row| !destination.contains(row)));
+            assert_eq!(
+                merged_lines(&day_of("entities"), destination, source),
+                (expected.iter().map(ToString::to_string).collect(), 0),
+                "{destination:?} {source:?}"
+            );
+        }
+        // A company and a place are one name's, so the destination's stays.
+        for (destination, source, kept) in [
+            (&[city][..], &[firm][..], &[city][..]),
+            (&[firm], &[city], &[firm]),
+            (&[friend, city], &[firm], &[friend, city]),
+            // The firm's row is the city's, never the friend's, whichever comes first.
+            (&[firm], &[friend, city], &[firm, friend]),
+            (&[firm], &[city, friend], &[firm, friend]),
+        ] {
+            assert_eq!(
+                merged_lines(&day_of("entities"), destination, source),
+                (kept.iter().map(ToString::to_string).collect(), 1),
+                "{destination:?} {source:?}"
+            );
+        }
+    }
+
+    #[test]
     fn facet_merge_drops_no_detection_for_a_row_that_isnt_one() {
         let refused = r#"{"id":"munoz","type":"AI","name":"Munoz"}"#;
         let nameless = r#"{"id":"munoz","type":"Person","name":" "}"#;
@@ -6290,50 +6346,76 @@ fn is_detection_day(relative: &Path) -> bool {
 #[cfg(not(target_os = "ios"))]
 /// Returns how many records were dropped for a different record with the
 /// same id. Identical duplicates lose nothing and are not counted. In a day of
-/// `detections` two names can share an id, and one never drops the other.
+/// `detections` two names can share an id, and one never drops the other;
+/// neither do a person and a place of one name, or two rows of one file.
 fn merge_jsonl(destination: &Path, source: &Path, detections: bool) -> Result<usize, String> {
     let destination_text = fs::read_to_string(destination).map_err(|error| error.to_string())?;
     let source_text = fs::read_to_string(source).map_err(|error| error.to_string())?;
-    let mut kept_by_id: BTreeMap<String, Vec<(Option<String>, &str)>> = BTreeMap::new();
+    struct Line<'a> {
+        text: &'a str,
+        id: Option<String>,
+        /// The row, when it's a detection with an id.
+        detection: Option<Value>,
+    }
+    fn read(text: &str, detections: bool) -> Vec<Line<'_>> {
+        text.lines()
+            .filter(|text| !text.trim().is_empty())
+            .map(|text| {
+                let row = serde_json::from_str::<Value>(text).ok();
+                let id = row
+                    .as_ref()
+                    .and_then(|row| row.get("id")?.as_str())
+                    .filter(|id| !id.is_empty())
+                    .map(str::to_owned);
+                let detection = row.filter(|row| {
+                    detections
+                        && id.is_some()
+                        && solstone_core_facets::detected_written_name(row).is_some()
+                });
+                Line {
+                    text,
+                    id,
+                    detection,
+                }
+            })
+            .collect()
+    }
+    let mut here = read(&destination_text, detections);
+    let mut written = BTreeSet::new();
+    here.retain(|line| line.detection.is_none() || written.insert(line.text));
+    let arriving = read(&source_text, detections);
+    let (rows, row_lines): (Vec<_>, Vec<_>) = here
+        .iter()
+        .filter_map(|line| Some((line.detection.as_ref()?, line.text)))
+        .unzip();
+    let new_rows: Vec<_> = arriving
+        .iter()
+        .filter_map(|line| line.detection.as_ref())
+        .collect();
+    let mut row_of = solstone_core_facets::same_detected_rows(&rows, &new_rows).into_iter();
+    let mut first_of_id: BTreeMap<&str, &str> = BTreeMap::new();
     let mut seen_lines = BTreeSet::new();
     let mut lines = Vec::new();
     let mut dropped = 0;
-    for line in destination_text.lines().chain(source_text.lines()) {
-        if line.trim().is_empty() {
+    let both = here
+        .iter()
+        .map(|line| (false, line))
+        .chain(arriving.iter().map(|line| (true, line)));
+    for (arrived, line) in both {
+        let kept = match (&line.id, &line.detection) {
+            (Some(_), Some(_)) if arrived => row_of.next().flatten().map(|row| row_lines[row]),
+            (Some(_), Some(_)) => None,
+            (Some(id), None) => first_of_id.get(id.as_str()).copied(),
+            (None, _) => (!seen_lines.insert(line.text)).then_some(line.text),
+        };
+        if let Some(kept) = kept {
+            dropped += usize::from(kept != line.text);
             continue;
         }
-        let row = serde_json::from_str::<Value>(line).ok();
-        let id = row
-            .as_ref()
-            .and_then(|value| value.get("id").and_then(Value::as_str).map(str::to_owned));
-        let keep = match id {
-            Some(id) if !id.is_empty() => {
-                let name = row
-                    .as_ref()
-                    .filter(|_| detections)
-                    .and_then(solstone_core_facets::detected_written_name);
-                let kept = kept_by_id.entry(id).or_default();
-                match kept
-                    .iter()
-                    .find(|(other, _)| name.is_none() || *other == name)
-                {
-                    Some((_, same)) => {
-                        if *same != line {
-                            dropped += 1;
-                        }
-                        false
-                    }
-                    None => {
-                        kept.push((name, line));
-                        true
-                    }
-                }
-            }
-            _ => seen_lines.insert(line.to_owned()),
-        };
-        if keep {
-            lines.push(line);
+        if let Some(id) = &line.id {
+            first_of_id.entry(id).or_insert(line.text);
         }
+        lines.push(line.text);
     }
     let mut merged = lines.join("\n");
     if !merged.is_empty() {

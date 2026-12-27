@@ -15,7 +15,7 @@ Your journal is a folder of dated directories on a machine you choose. You can r
 ## What you get
 
 - **transcription with speaker attribution.** Conversations you share with the solstone app go into your journal, transcribed on your machine by default, with who said what worked out over time.
-- **people, companies, projects and tools.** Surfaced from your days and remembered across them, with the evidence that connects them.
+- **people, companies, projects, tools and places.** Surfaced from your days and remembered across them, with the evidence that connects them.
 - **connections.** Who spoke with whom, who was in the room, which projects touch which people. A knowledge graph that builds itself.
 - **meetings.** Detected from natural conversation and kept with their source context. No manual entry.
 - **facets.** Group everything by project or context (work, personal, a client name) and see your journal through that lens in every view.
@@ -195,7 +195,7 @@ Everything above reads and writes one directory, `~/journal` by default. No data
 |------|-------|
 | `chronicle/YYYYMMDD/` | one directory per day. Inside, one directory per segment (`HHMMSS_LEN/`): the audio and screen frames as they arrived, their `.jsonl` transcripts and descriptions, and that segment's talent outputs |
 | `chronicle/YYYYMMDD/talents/` | the day's synthesized outputs: briefing, stories, reflections |
-| `entities/<id>/entity.json` | canonical identity for every person, company, project and tool the journal knows. Its edit history and voiceprints sit beside it in `entities/<id>/`; each facet's link to it, with that facet's notes, sits under `facets/<name>/entities/` |
+| `entities/<id>/entity.json` | canonical identity for every person, company, project, tool and place the journal knows. Its edit history and voiceprints sit beside it in `entities/<id>/`; each facet's link to it, with that facet's notes, sits under `facets/<name>/entities/` |
 | `facets/<name>/` | per-facet activities, relationships, events, news and action logs |
 | `talents/` | run logs for every talent execution |
 | `imports/` | imported files and their processing artifacts |

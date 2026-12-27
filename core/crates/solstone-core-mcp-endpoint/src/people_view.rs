@@ -44,6 +44,11 @@ pub(crate) struct OwnerIdentity {
     id: Option<String>,
     excluded_ids: BTreeSet<String>,
     excluded_names: BTreeSet<String>,
+    /// Places' ids. No one takes part as a place: the owner may have made the
+    /// entity one since, and then only the name says who it was.
+    places: BTreeSet<String>,
+    /// The folded names of the people saved, the other names they go by too.
+    people: BTreeSet<String>,
 }
 
 impl OwnerIdentity {
@@ -83,13 +88,26 @@ impl OwnerIdentity {
         }
         let mut live_person_names = BTreeSet::new();
         let mut candidate_excluded_names = BTreeSet::new();
+        let mut places = BTreeSet::new();
+        let mut people = BTreeSet::new();
         for (_, entity) in &live {
+            // The city of Austin doesn't hide a friend called Austin.
+            if solstone_core_entity::entity_type_is_place(entity.entity_type()) {
+                places.insert(entity.id.clone());
+                continue;
+            }
             let name = entity_name(&entity.value);
             if !name.is_empty() {
                 if excluded_ids.contains(&entity.id) {
                     candidate_excluded_names.insert(fold_literal(&name));
                 } else {
                     live_person_names.insert(fold_literal(&name));
+                    let other_names = entity.value.get("aka").and_then(Value::as_array);
+                    people.extend(
+                        std::iter::once(name.as_str())
+                            .chain(other_names.into_iter().flatten().filter_map(Value::as_str))
+                            .map(|name| fold_literal(name.trim())),
+                    );
                 }
             }
         }
@@ -102,7 +120,14 @@ impl OwnerIdentity {
             id,
             excluded_ids,
             excluded_names,
+            places,
+            people,
         }
+    }
+
+    /// The id a participant was written down with, unless it's a place's.
+    pub(crate) fn someone<'a>(&self, entity_id: Option<&'a str>) -> Option<&'a str> {
+        entity_id.filter(|id| !self.places.contains(*id))
     }
 
     pub(crate) fn matches_id(&self, entity_id: &str) -> bool {
@@ -114,10 +139,13 @@ impl OwnerIdentity {
         !trimmed.is_empty() && self.excluded_names.contains(&fold_literal(trimmed))
     }
 
+    /// Written down with what is now a place's id, it was someone only if a
+    /// person of that name is saved. Otherwise the owner has corrected a mistake.
     pub(crate) fn excludes(&self, entity_id: Option<&str>, name: &str) -> bool {
-        match entity_id {
-            Some(id) => self.excluded_ids.contains(id),
-            None => self.matches_name(name),
+        match (entity_id, self.someone(entity_id)) {
+            (_, Some(id)) => self.excluded_ids.contains(id),
+            (Some(_), None) => !self.people.contains(&fold_literal(name.trim())),
+            (None, None) => self.matches_name(name),
         }
     }
 }
@@ -375,7 +403,8 @@ pub(crate) fn people_range(
                 || solstone_core_entity::identity_is_principal(&item.identity)
                 || owner.matches_id(&item.entity_id)
             {
-                if !name.is_empty() {
+                // The city of Austin doesn't hide a friend called Austin.
+                if !name.is_empty() && !solstone_core_entity::entity_type_is_place(kind) {
                     excluded_names.insert(fold_literal(&name));
                 }
                 continue;
@@ -524,6 +553,7 @@ pub(crate) fn people_range(
                     if owner.excludes(explicit_id, trimmed) {
                         continue;
                     }
+                    let explicit_id = owner.someone(explicit_id);
                     let (key, resolved_name) = if let Some(eid) = explicit_id {
                         let Some(allowed) = allowed_people.get(eid) else {
                             // Explicit entity_id not in this connection's allowed

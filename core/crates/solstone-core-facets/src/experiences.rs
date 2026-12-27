@@ -594,6 +594,16 @@ fn hydrate_experience_cached(
                         story,
                     ]
                     .map(normalize_resolution_query);
+                    // The list of names has everyone who took part too, with no
+                    // types, so one of theirs there isn't a place.
+                    let took_part: BTreeSet<String> = row
+                        .get("participation")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|part| part["name"].as_str())
+                        .map(normalize_resolution_query)
+                        .collect();
                     for label in labels.iter().filter_map(Value::as_str) {
                         let key = normalize_resolution_query(label);
                         let Some(id) = context.subjects.get(&key).filter(|id| !id.is_empty())
@@ -604,10 +614,15 @@ fn hydrate_experience_cached(
                             continue;
                         };
                         if subject.entity_type.eq_ignore_ascii_case("person")
+                            || (took_part.contains(&key)
+                                && solstone_core_entity::entity_type_is_place(Some(
+                                    &subject.entity_type,
+                                )))
                             || subject.name.is_empty()
                             || subject.name == *id
-                            || hidden.hidden_by_without_polite(label).is_some()
-                            || hidden.hidden_by_without_polite(&subject.name).is_some()
+                            || hidden.is_hidden_as_written(label, Some(&subject.entity_type))
+                            || hidden
+                                .is_hidden_as_written(&subject.name, Some(&subject.entity_type))
                             || !fields.iter().any(|text| mentions(text, &key))
                         {
                             continue;
@@ -1374,6 +1389,56 @@ mod tests {
             .expect("evidence serializes");
         assert_eq!(wire[0]["summary"], "You and Maya ordered dinner.");
         assert!(wire[1].get("summary").is_none());
+    }
+
+    /// An activity's names say nothing about what each one is. A friend called
+    /// Austin who was there doesn't make the experience about the city.
+    #[test]
+    fn someone_who_took_part_doesnt_make_it_about_a_place_of_their_name() {
+        for (participation, expected) in [
+            (json!([]), vec!["Austin", "Rome"]),
+            (
+                json!([{"name": "Austin", "role": "attendee", "source": "voice"}]),
+                vec!["Rome"],
+            ),
+        ] {
+            let dir = tempfile::tempdir().expect("journal");
+            let root = dir.path();
+            create_facet(
+                root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+            )
+            .expect("facet");
+            for (id, name) in [("austin__place", "Austin"), ("rome__place", "Rome")] {
+                let folder = root.join("entities").join(id);
+                std::fs::create_dir_all(&folder).expect("entity folder");
+                std::fs::write(
+                    folder.join("entity.json"),
+                    json!({"id": id, "name": name, "type": "Place"}).to_string(),
+                )
+                .expect("entity");
+            }
+            let row = json!({
+                "id": "social_180000_600",
+                "stream": "watch",
+                "activity": "social",
+                "description": "Dinner with Austin, planning Rome",
+                "segments": ["180000_300"],
+                "active_entities": ["Austin", "Rome"],
+                "participation": participation,
+            });
+            let row = row.as_object().expect("row").clone();
+            let _ = append_activity_record(root, "personal", "20260304", row).expect("activity");
+            let hydrated = hydrate_experience(root, experience_over("social_180000_600"), None);
+            let mut about: Vec<_> = hydrated
+                .hydrated
+                .about
+                .iter()
+                .map(|subject| subject.name.as_str())
+                .collect();
+            about.sort_unstable();
+            assert_eq!(about, expected);
+            assert!(hydrated.hydrated.people.is_empty());
+        }
     }
 
     #[test]

@@ -9555,7 +9555,7 @@ function buildCluesAddPanel(slug, facetTitle, facet) {
     });
     if (types.includes(picked)) typeSelect.value = picked;
   };
-  populateTypes(facetCluesEntityTypes || ['Person', 'Company', 'Project', 'Tool']);
+  populateTypes(facetCluesEntityTypes || ['Person', 'Company', 'Project', 'Tool', 'Place']);
   if (!facetCluesEntityTypes) {
     settingsApi('/app/entities/api/types')
       .then(data => {

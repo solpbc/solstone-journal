@@ -633,10 +633,11 @@ pub(crate) fn apply_story_cancellable(
         })
     });
     let value = grounded.as_ref().unwrap_or(value);
-    let (entities, mut entity_polite_meta) =
-        crate::detected_resolution_entities_with_polite_meta(root, facet, day)?;
     let journal_entities =
         solstone_core_entity::load_all_journal_entities(root).map_err(|error| error.to_string())?;
+    let live = solstone_core_entity::LiveTypes::of(&journal_entities);
+    let (entities, mut entity_polite_meta) =
+        crate::detected_resolution_entities_with_polite_meta(root, facet, day, &live)?;
     let owner = crate::JournalOwner::from_entities(root, &journal_entities);
     for (entity, meta) in entities.iter().zip(entity_polite_meta.iter_mut()) {
         if (owner.id.is_some() && entity.id.as_deref() == owner.id.as_deref())
@@ -675,8 +676,11 @@ pub(crate) fn apply_story_cancellable(
     let said = heard.as_deref().map(normalize_words).unwrap_or_default();
     // The owner's own references always resolve to the owner; "your agent" and
     // "unknown" never resolve, so neither can be matched to the owner by name.
-    let resolve = |name: &str, field: &str, allow_polite: bool| -> Result<Value, String> {
-        match owner.actor_with_polite(name, allow_polite) {
+    let resolve = |name: &str,
+                   field: &str,
+                   asked: solstone_core_entity_matching::NameOf|
+     -> Result<Value, String> {
+        match owner.actor_with_polite(name, asked.allows_polite()) {
             NamedActor::Owner => return Ok(owner.id.clone().map_or(Value::Null, Value::String)),
             NamedActor::Agent | NamedActor::Unknown => return Ok(Value::Null),
             NamedActor::Other => {}
@@ -687,7 +691,7 @@ pub(crate) fn apply_story_cancellable(
             &entities,
             &entity_polite_meta,
             Some(&polite_guards),
-            allow_polite,
+            asked,
             facet,
             json!({"lane":"talent.story","facet":facet,"day":day,"record_id":record_id,"field":field}),
             90.0,
@@ -727,8 +731,12 @@ pub(crate) fn apply_story_cancellable(
                 .and_then(Value::as_str)
                 .map(str::to_owned)
             {
-                let allow_polite =
-                    actor_field == "from" || !matches!(kind, "works-at" | "uses" | "created");
+                let asked = if actor_field == "from" {
+                    solstone_core_entity_matching::NameOf::PERSON
+                } else {
+                    crate::relation_target_name_of(kind)
+                };
+                let allow_polite = asked.allows_polite();
                 let mut name = name.as_str();
                 if owner.actor_with_polite(name, allow_polite) == NamedActor::Agent {
                     row.insert(actor_field.into(), Value::String(AGENT_ACTOR.to_owned()));
@@ -758,7 +766,7 @@ pub(crate) fn apply_story_cancellable(
                         name = UNKNOWN_ACTOR;
                     }
                 }
-                let resolved = resolve(name, &format!("relations.{actor_field}"), allow_polite)?;
+                let resolved = resolve(name, &format!("relations.{actor_field}"), asked)?;
                 row.insert(id_field.into(), resolved);
             }
         }

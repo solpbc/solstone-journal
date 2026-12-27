@@ -199,7 +199,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             json_body(&body)["types"],
-            json!([{"name":"Person"},{"name":"Company"},{"name":"Project"},{"name":"Tool"}])
+            json!([{"name":"Person"},{"name":"Company"},{"name":"Project"},{"name":"Tool"},{"name":"Place"}])
         );
 
         let (status, _headers, body) =

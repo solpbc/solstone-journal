@@ -11,7 +11,7 @@ use solstone_core_entity::{
     EntityResolutionEntity, EntityResolutionError, EntityResolutionOutcome, JournalEntity,
     record_entity_resolution_from_name_evidence_with_polite_meta,
 };
-use solstone_core_entity_matching::{PoliteCandidateMeta, PoliteGuards};
+use solstone_core_entity_matching::{NameOf, PoliteCandidateMeta, PoliteGuards};
 
 use crate::admission::{
     admissible_person_pool, admissible_polite_meta, admissible_resolution_entities,
@@ -186,7 +186,7 @@ fn resolve_entity<'a>(
         resolution_entities,
         polite_meta,
         Some(polite_guards),
-        true,
+        NameOf::PERSON,
         scope,
         json!({
             "lane": "apps.speakers.attribution",

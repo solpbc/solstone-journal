@@ -1237,7 +1237,8 @@ fn write_link(path: &Path, link: &Map<String, Value>) -> Result<(), LinkFolderEr
 /// names was linked there, when those notes can only be about `entity_id`: it
 /// is an unlinked folder, the name's slug is not the entity's id, and no other
 /// entity -- live, merged away or deleted -- answers to that slug or has that
-/// name. Otherwise `None`, and such a folder is left alone.
+/// name. Otherwise `None`, and such a folder is left alone. A place never takes
+/// one: nothing says the notes aren't about a person of its name.
 pub fn adoptable_name_folder(
     journal: &Path,
     facet: &str,
@@ -1245,7 +1246,10 @@ pub fn adoptable_name_folder(
     name: &str,
 ) -> Result<Option<String>, LinkFolderError> {
     let slug = solstone_core_entity_matching::entity_slug(name);
-    if slug == entity_id || !is_folder_name(&slug) {
+    if slug == entity_id
+        || solstone_core_entity_matching::is_place_id(entity_id)
+        || !is_folder_name(&slug)
+    {
         return Ok(None);
     }
     // Most names have no such folder; only one that does pays for the checks.
@@ -1268,11 +1272,19 @@ pub fn adoptable_name_folder(
         return Ok(None);
     }
     for (id, dir) in &live.resolved {
-        if id == entity_id {
-            continue;
-        }
         let other = super::identity::read_entity_identity(journal, dir)
             .map_err(|error| LinkFolderError::Resolve(error.to_string()))?;
+        if id == entity_id {
+            let is_place = other.as_ref().is_some_and(|entity| {
+                solstone_core_entity_matching::entity_type_is_place(
+                    entity.value().get("type").and_then(Value::as_str),
+                )
+            });
+            if is_place {
+                return Ok(None);
+            }
+            continue;
+        }
         let named = other
             .as_ref()
             .and_then(|other| other.value().get("name"))

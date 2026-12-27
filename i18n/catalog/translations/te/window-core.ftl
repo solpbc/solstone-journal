@@ -4384,7 +4384,7 @@ journal.window.view.curation.label = సూచనలు
 
 journal.window.view.curation.source = మీ జర్నల్ పని చేస్తూ సూచించినవి
 
-journal.window.view.entities.description = మీ జర్నల్ ఉంచుకునే వ్యక్తులు, సంస్థలు, ప్రాజెక్ట్‌లు, టూల్స్. సవరించడం, జత చేయడం, దాచడం
+journal.window.view.entities.description = మీ జర్నల్ ఉంచుకునే వ్యక్తులు, సంస్థలు, ప్రాజెక్ట్‌లు, టూల్స్, ప్రదేశాలు. సవరించడం, జత చేయడం, దాచడం
 
 journal.window.view.entities.label = ఎంటిటీలు
 
@@ -5148,7 +5148,7 @@ journal.window.view.body.keywords = శరీరం, ఆరోగ్యం, న�
 
 journal.window.view.curation.keywords = సూచనలు, క్యూరేషన్, సమీక్ష, నకలు, జత, విలీనం
 
-journal.window.view.entities.keywords = ఎంటిటీలు, వ్యక్తులు, పేర్లు, సంస్థలు, ప్రాజెక్ట్‌లు, టూల్స్, పరిచయాలు
+journal.window.view.entities.keywords = ఎంటిటీలు, వ్యక్తులు, పేర్లు, సంస్థలు, ప్రాజెక్ట్‌లు, టూల్స్, పరిచయాలు, ప్రదేశాలు
 
 journal.window.view.experiences.keywords = అనుభవాలు, సంఘటనలు, కథలు, ముఖ్యమైనవి, క్షణాలు, రోజులు, కార్యకలాపాలు
 

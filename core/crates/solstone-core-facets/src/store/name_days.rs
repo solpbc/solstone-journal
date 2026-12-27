@@ -14,7 +14,7 @@ use solstone_core_entity::{
     IdentityObservation, IdentitySnapshot, JournalEntity, entity_identity_files,
     observe_contained_entity_identity,
 };
-use solstone_core_entity_matching::{EntityNameCandidate, ExclusionKeys, NameProbe};
+use solstone_core_entity_matching::{EntityNameCandidate, KindKeys, NameOf, NameProbe};
 use solstone_core_journal_io::file_stamp::{FileStamp, FileStamps, Standing};
 use solstone_core_journal_io::side_by_side::side_by_side;
 use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
@@ -106,26 +106,22 @@ pub fn detected_name_days_with_basis(
         trimmed.is_empty() || trimmed.eq_ignore_ascii_case("person")
     };
 
-    // Whether a name is left out, and its key when it isn't, rest on whether
-    // the row is a Person (eligible for Layer A polite matching) and the name.
-    let mut verdicts: HashMap<(bool, String), Option<String>> = HashMap::new();
+    // Whether a name is left out, and its key when it isn't, rest on what the
+    // row says the name is of and the name.
+    let mut verdicts: HashMap<(NameOf, String), Option<String>> = HashMap::new();
     let mut found: BTreeMap<(String, String), (String, String, BTreeSet<&str>)> = BTreeMap::new();
     let mut stamps = Vec::with_capacity(files.len());
     for ((_, day), (stamp, rows)) in files.iter().zip(read) {
         stamps.push(stamp);
         for (entity_type, name) in rows? {
-            let is_person = is_person_type(&entity_type);
-            let key = match verdicts.get(&(is_person, name.clone())) {
+            let asked = NameOf::typed(Some(&entity_type));
+            let key = match verdicts.get(&(asked, name.clone())) {
                 Some(key) => key.clone(),
                 None => {
                     let probe = NameProbe::new(&name);
-                    let excluded = if is_person {
-                        rules.left_out.contains_probe(&probe)
-                    } else {
-                        rules.left_out.contains_probe_without_polite(&probe)
-                    };
+                    let excluded = rules.left_out.cover_probe(&probe, asked);
                     let key = (!excluded).then(|| probe.normalized().to_owned());
-                    verdicts.insert((is_person, name.clone()), key.clone());
+                    verdicts.insert((asked, name.clone()), key.clone());
                     key
                 }
             };
@@ -149,11 +145,7 @@ pub fn detected_name_days_with_basis(
         } else {
             2
         };
-        let promoted = if is_person_type(entity_type) {
-            rules.promoted.contains(name)
-        } else {
-            rules.promoted.contains_without_polite(name)
-        };
+        let promoted = rules.promoted.cover(name, NameOf::typed(Some(entity_type)));
         days >= enough || promoted
     };
     let in_question: BTreeSet<&str> = found
@@ -222,9 +214,9 @@ pub fn detected_name_days_with_basis(
 struct NameRules {
     /// The declared facets that aren't muted, in name order.
     facets: Vec<String>,
-    left_out: ExclusionKeys,
+    left_out: KindKeys,
     /// The names of the entities the owner keeps.
-    promoted: ExclusionKeys,
+    promoted: KindKeys,
     kept: KeptNames,
 }
 
@@ -296,12 +288,17 @@ impl KeptNames {
 
     /// An entity whose own name is left out names no row. Its other names, when
     /// they may be listed, stay as they were found.
-    fn leave_out(&mut self, left_out: &ExclusionKeys) {
+    fn leave_out(&mut self, left_out: &KindKeys) {
         let entities = &self.entities;
+        let is_left_out = |(entity_type, name): &(String, String)| {
+            let asked = match NameOf::typed(Some(entity_type)) {
+                NameOf::THING => NameOf::UNKNOWN,
+                known => known,
+            };
+            left_out.cover(name, asked)
+        };
         let stays = |owner: &NameOwner| match owner {
-            NameOwner::Named(entity) | NameOwner::Alias(entity) => {
-                !left_out.contains(&entities[*entity].1)
-            }
+            NameOwner::Named(entity) | NameOwner::Alias(entity) => !is_left_out(&entities[*entity]),
             NameOwner::Shared { .. } => true,
         };
         self.owners.retain(|_, owner| stays(owner));
@@ -363,7 +360,8 @@ impl NameRules {
                 &mut rules.left_out
             } else {
                 &mut rules.promoted
-            };
+            }
+            .of(entity.entity_type());
             if allow_polite {
                 target.add_candidate_with_polite_filter(&candidate, |base| {
                     polite_guards.allows_polite_base(true, is_principal, base)
@@ -387,7 +385,10 @@ impl NameRules {
                 aka: Vec::new(),
                 emails: Vec::new(),
             };
-            rules.left_out.add_candidate_without_polite(&candidate);
+            rules
+                .left_out
+                .of_any()
+                .add_candidate_without_polite(&candidate);
         }
         rules.kept.leave_out(&rules.left_out);
         for facet in list_declared_facet_names(journal_root)? {
@@ -523,9 +524,12 @@ impl NameDaysBasis {
         // An empty name leaves nothing out, so there is nothing to look for.
         // External `also_left_out` hides are exact/non-polite, so a Person's
         // polite key never satisfies them.
-        let left_out = also_left_out
-            .iter()
-            .all(|name| name.is_empty() || self.rules.left_out.contains_without_polite(name));
+        let left_out = also_left_out.iter().all(|name| {
+            name.is_empty()
+                || [NameOf::PERSON, NameOf::PLACE]
+                    .iter()
+                    .all(|asked| self.rules.left_out.cover(name, asked.as_written()))
+        });
         if !left_out {
             return Ok(Standing::Withdrawn);
         }

@@ -881,7 +881,7 @@ pub fn normalize_word(
     }
     let word_is_hidden = |s: &str| {
         if kind == WordKind::Person {
-            catalog.is_hidden_name(s)
+            catalog.is_hidden_name_typed(s, Some("Person"))
         } else {
             catalog.is_hidden_name_without_polite(s)
         }

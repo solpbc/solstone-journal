@@ -37345,9 +37345,9 @@ m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6c6162656c = suggesti
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e736f75726365 = proposées par ton journal pendant son traitement
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = les personnes, entreprises, projets et outils que ton journal garde, à modifier, fusionner ou masquer
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = les personnes, entreprises, projets, outils et lieux que ton journal garde, à modifier, fusionner ou masquer
 
-m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = entités, personnes, gens, noms, entreprises, sociétés, projets, outils, contacts
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = entités, personnes, gens, noms, entreprises, sociétés, projets, outils, contacts, lieux
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6c6162656c = entités
 

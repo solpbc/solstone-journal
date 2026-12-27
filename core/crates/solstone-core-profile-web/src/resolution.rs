@@ -6,8 +6,8 @@
 use std::path::Path;
 
 use solstone_core_entity::{
-    EntityResolutionEntity, JournalEntity, entity_type_is_person, journal_identity_names,
-    load_all_journal_entities, polite_guards_from_entities,
+    EntityResolutionEntity, JournalEntity, entity_type_is_person, entity_type_is_place,
+    journal_identity_names, load_all_journal_entities, polite_guards_from_entities,
 };
 use solstone_core_entity_matching::{
     EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, PoliteCandidateMeta,
@@ -41,21 +41,46 @@ pub(crate) fn resolve_target(
     let candidates = entities.iter().map(entity_candidate).collect::<Vec<_>>();
     let polite_meta = entities
         .iter()
-        .map(|entity| PoliteCandidateMeta {
-            is_person: entity_type_is_person(entity.entity_type()),
-            is_principal: entity.is_principal(),
-        })
+        .map(|entity| PoliteCandidateMeta::typed(entity.entity_type(), entity.is_principal()))
         .collect::<Vec<_>>();
     let owner_names = journal_identity_names(journal_root);
     let polite_guards =
         polite_guards_from_entities(&entities, owner_names.iter().map(String::as_str));
-    let EntityNameMatchOutcome::Matched {
-        candidate_index, ..
-    } = NameMatcher::with_explicit_polite_guards(&candidates, &polite_meta, polite_guards)
-        .find_detailed(name, RESOLUTION_FUZZY_THRESHOLD)
-    else {
-        return Ok(None);
-    };
+    let candidate_index =
+        match NameMatcher::with_explicit_polite_guards(&candidates, &polite_meta, polite_guards)
+            .find_detailed(name, RESOLUTION_FUZZY_THRESHOLD)
+        {
+            EntityNameMatchOutcome::Matched {
+                candidate_index, ..
+            } => candidate_index,
+            EntityNameMatchOutcome::Ambiguous {
+                candidate_indices, ..
+            } => 'found: {
+                // An id is one entity's, whoever else goes by it as a name.
+                if let Some(index) = candidate_indices
+                    .iter()
+                    .find(|index| entities[**index].id == name)
+                {
+                    break 'found *index;
+                }
+                let matched = candidate_indices.iter().map(|index| &entities[*index]);
+                let (places, people): (Vec<_>, Vec<_>) = matched
+                    .filter(|entity| {
+                        entity_type_is_place(entity.entity_type())
+                            || entity_type_is_person(entity.entity_type())
+                    })
+                    .partition(|entity| entity_type_is_place(entity.entity_type()));
+                if places.is_empty() || people.is_empty() {
+                    return Ok(None);
+                }
+                let ids = people
+                    .iter()
+                    .chain(&places)
+                    .map(|entity| entity.id.as_str());
+                return Err(ProfileError::name_unclear(name, &ids.collect::<Vec<_>>()));
+            }
+            EntityNameMatchOutcome::NoMatch => return Ok(None),
+        };
     let entity = entities
         .get(candidate_index)
         .expect("matcher candidate index originated from journal entities")
@@ -157,6 +182,41 @@ mod tests {
             assert_eq!(resolved.r#type, "Person");
             assert!(resolved.is_self);
         }
+    }
+
+    #[test]
+    fn a_name_a_person_and_a_place_share_asks_for_an_id() {
+        let temporary = journal();
+        for (id, kind) in [("austin", "Person"), ("austin__place", "Place")] {
+            write_json(
+                temporary.path(),
+                &format!("entities/{id}/entity.json"),
+                json!({"id":id,"name":"Austin","type":kind}),
+            );
+        }
+        for id in ["austin", "austin__place"] {
+            let found = resolve_target(temporary.path(), id).unwrap().unwrap();
+            assert_eq!(found.entity_id, id);
+        }
+        let error = resolve_target(temporary.path(), "Austin").unwrap_err();
+        assert!(error.name_unclear);
+        let said = error.to_string();
+        assert!(
+            said.contains("austin or austin__place"),
+            "both are offered: {said}"
+        );
+        // Two people of one name are left as they were.
+        write_json(
+            temporary.path(),
+            "entities/pat_a/entity.json",
+            json!({"id":"pat_a","name":"Pat","type":"Person"}),
+        );
+        write_json(
+            temporary.path(),
+            "entities/pat_b/entity.json",
+            json!({"id":"pat_b","name":"Pat","type":"Person"}),
+        );
+        assert!(resolve_target(temporary.path(), "Pat").unwrap().is_none());
     }
 
     #[test]

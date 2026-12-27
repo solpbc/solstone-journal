@@ -278,7 +278,7 @@ pub fn extract_file_edges(
                     solstone_core_segment::GoneSegments::new(journal, &context.day);
                 entries.retain(|entry| !gone_segments.record_names_gone_segment(entry));
             }
-            activity::extract_activity_edges(&entries, &context)?
+            activity::extract_activity_edges(&entries, &context, resolver)?
         }
         EdgeSourceKind::Observation => {
             let entries = read_jsonl_objects(path)?;
@@ -728,6 +728,9 @@ fn timestamp_with_pre_gap_offset(local: DateTime, offset_seconds: i32) -> Result
 }
 
 #[cfg(test)]
+mod place_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::edges::candidates::EdgeResolver;
@@ -1112,6 +1115,7 @@ mod tests {
         let rows = activity::extract_activity_edges(
             &[record("shown", false), record("muted", true)],
             &context,
+            &mut EdgeResolver::new(Path::new("/nonexistent")),
         )
         .expect("activity edges");
         assert!(!rows.is_empty());
@@ -1124,8 +1128,12 @@ mod tests {
             rows.iter()
                 .any(|row| row.anchor.as_deref() == Some("shown"))
         );
-        let none = activity::extract_activity_edges(&[record("muted", true)], &context)
-            .expect("hidden only");
+        let none = activity::extract_activity_edges(
+            &[record("muted", true)],
+            &context,
+            &mut EdgeResolver::new(Path::new("/nonexistent")),
+        )
+        .expect("hidden only");
         assert!(none.is_empty(), "{none:?}");
     }
 
@@ -1151,6 +1159,7 @@ mod tests {
             .expect("object")
             .clone()],
             &context,
+            &mut EdgeResolver::new(Path::new("/nonexistent")),
         )
         .expect("activity edges");
         let summary: Vec<_> = rows
@@ -1232,6 +1241,7 @@ mod tests {
             .expect("object")
             .clone()],
             &context,
+            &mut EdgeResolver::new(Path::new("/nonexistent")),
         )
         .expect("untitled activity edges");
         assert_eq!(
@@ -1261,6 +1271,7 @@ mod tests {
             .unwrap()
             .clone()],
             &context,
+            &mut EdgeResolver::new(Path::new("/nonexistent")),
         )
         .expect("activity edges");
 
@@ -1290,6 +1301,7 @@ mod tests {
             .unwrap()
             .clone()],
             &context,
+            &mut EdgeResolver::new(Path::new("/nonexistent")),
         )
         .expect("activity edges");
 

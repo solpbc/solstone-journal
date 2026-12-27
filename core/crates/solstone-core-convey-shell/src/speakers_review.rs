@@ -18,7 +18,8 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_entity_matching::{
-    EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, PoliteCandidateMeta, entity_slug,
+    EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, NameOf, PoliteCandidateMeta,
+    entity_slug,
 };
 use solstone_core_format::segment::{past_midnight_seconds, segment_start_and_length};
 use solstone_core_journal_io::{SegmentLayout, is_day_key};
@@ -644,15 +645,14 @@ pub(crate) fn find_matching_entity_with_owner_names<'a>(
         .collect::<Vec<_>>();
     let meta = admitted_entities
         .iter()
-        .map(|(_, entity)| PoliteCandidateMeta {
-            is_person: true,
-            is_principal: entity.get("is_principal").is_some_and(value_truthy),
+        .map(|(_, entity)| {
+            PoliteCandidateMeta::person(entity.get("is_principal").is_some_and(value_truthy))
         })
         .collect::<Vec<_>>();
     let EntityNameMatchOutcome::Matched {
         candidate_index, ..
     } = NameMatcher::with_explicit_polite_guards(&candidates, &meta, polite_guards)
-        .find_detailed(detected_name, 90.0)
+        .find_detailed_for(detected_name, 90.0, NameOf::PERSON)
     else {
         return None;
     };

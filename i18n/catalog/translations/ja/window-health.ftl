@@ -3675,9 +3675,9 @@ journal.window.view.curation.label = 候補
 
 journal.window.view.curation.source = 動作中にジャーナルが提案
 
-journal.window.view.entities.description = ジャーナルが保管している人、会社、プロジェクト、ツール（編集、統合、非表示）
+journal.window.view.entities.description = ジャーナルが保管している人、会社、プロジェクト、ツール、場所（編集、統合、非表示）
 
-journal.window.view.entities.keywords = 人, 名前, 会社, プロジェクト, ツール, 連絡先, エンティティ
+journal.window.view.entities.keywords = 人, 名前, 会社, プロジェクト, ツール, 連絡先, エンティティ, 場所
 
 journal.window.view.entities.label = エンティティ
 

@@ -197,6 +197,9 @@ fn invalid_request(detail: &str) -> Response {
 }
 
 fn internal_error(error: ProfileError) -> Response {
+    if error.name_unclear {
+        return invalid_request(&error.to_string());
+    }
     log::error!("profile route failed: {error}");
     error_envelope(
         "profile_unavailable",
@@ -301,6 +304,28 @@ mod tests {
         let (status, active) = send_request(router, "GET", "/api/profiles/active", None).await;
         assert_eq!(status, StatusCode::OK);
         assert!(active.get("items").is_some());
+    }
+
+    #[tokio::test]
+    async fn a_profile_asked_for_by_an_unclear_name_is_a_request_to_fix() {
+        let temporary = journal();
+        for (id, kind) in [("austin", "Person"), ("austin__place", "Place")] {
+            write_json(
+                temporary.path(),
+                &format!("entities/{id}/entity.json"),
+                json!({"id":id,"name":"Austin","type":kind}),
+            );
+        }
+        for path in ["", "/brief", "/cadence"] {
+            let router = crate::routes(temporary.path().to_path_buf());
+            let uri = format!("/api/profile/Austin{path}");
+            let (status, body) = send_request(router, "GET", &uri, None).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
+            assert!(body.to_string().contains("austin__place"), "{body}");
+        }
+        let router = crate::routes(temporary.path().to_path_buf());
+        let (_, city) = send_request(router, "GET", "/api/profile/austin__place", None).await;
+        assert_eq!(city["entity_id"], "austin__place");
     }
 
     #[tokio::test]

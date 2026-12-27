@@ -252,11 +252,6 @@ pub struct EntityCatalog {
 
 impl EntityCatalog {
     #[must_use]
-    pub(crate) fn is_hidden_name(&self, name: &str) -> bool {
-        self.hidden_keys.iter().any(|keys| keys.is_hidden(name))
-    }
-
-    #[must_use]
     pub(crate) fn is_hidden_name_typed(&self, name: &str, entity_type: Option<&str>) -> bool {
         self.hidden_keys
             .iter()
@@ -271,9 +266,9 @@ impl EntityCatalog {
     }
 
     #[must_use]
-    pub(crate) fn is_hidden_entity(&self, id: &str, folder: &str) -> bool {
+    pub(crate) fn is_hidden_entity(&self, id: &str, folder: &str, entity_type: &str) -> bool {
         self.hidden_keys.iter().any(|keys| {
-            keys.is_hidden_without_polite(id)
+            keys.is_hidden_as_written(id, Some(entity_type))
                 || keys
                     .entities()
                     .iter()
@@ -730,7 +725,7 @@ pub fn load_entity_catalog(journal: &Path, owner: &OwnerContext) -> EntityCatalo
             && !rec.has_personal_attach
             && WORK_ONLY_PERSON_RE.is_match(&rec.combined_desc);
         let is_hidden_in_facet = catalog.is_hidden_name_typed(&rec.name, Some(&rec.etype))
-            || catalog.is_hidden_entity(&rec.id, &rec.folder)
+            || catalog.is_hidden_entity(&rec.id, &rec.folder, &rec.etype)
             || rec
                 .akas
                 .iter()
@@ -1603,7 +1598,7 @@ pub fn gather_day_context(
                 }
                 let nl = nm.to_lowercase();
                 if catalog.blocked_entities.contains(&nl)
-                    || catalog.is_hidden_name(nm)
+                    || catalog.is_hidden_name_typed(nm, Some("Person"))
                     || is_hard_system_token(&nl)
                     || is_owner_self_name(&nl, owner, &catalog.distinct_other_persons)
                 {

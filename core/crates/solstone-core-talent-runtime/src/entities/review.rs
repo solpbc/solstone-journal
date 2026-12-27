@@ -19,7 +19,7 @@ pub struct ReviewState {
     packet: String,
 }
 
-const REVIEW_WINDOW_DAYS: i64 = 7;
+const REVIEW_WINDOW_DAYS: i64 = solstone_core_facets::PLACE_WINDOW_DAYS;
 
 fn format_name_key(name: &str) -> (String, String) {
     (default_case_fold_str(name), name.to_owned())
@@ -46,12 +46,15 @@ fn names_known_other(
     owner: &crate::JournalOwner,
 ) -> bool {
     known_matcher
-        .find(name)
+        .find_for(name, solstone_core_entity_matching::NameOf::PERSON)
         .is_some_and(|index| candidates[index].id.as_deref() != owner.id.as_deref())
 }
 
+/// The days the daily log has to have kept a name on. A place needs one, and
+/// to have come up on [`solstone_core_facets::PLACE_MIN_DAYS`].
 fn threshold(entity_type: &str) -> usize {
     match entity_type {
+        "Place" => 1,
         "Person" => 2,
         "Company" | "Project" => 3,
         "Tool" => 5,
@@ -350,24 +353,70 @@ type CandidateBucket = (
 );
 
 /// The type carried on the most days, with its day count. A tie for the most days has no
-/// dominant type.
+/// dominant type. A company's and a place's days count together, toward whichever has more:
+/// a business with an address is read as either. Between those two a tie is a place's.
 fn dominant_type(type_days: &BTreeMap<String, BTreeSet<String>>) -> Option<(&str, usize)> {
-    let most = type_days.values().map(BTreeSet::len).max()?;
-    let mut leaders = type_days.iter().filter(|(_, days)| days.len() == most);
-    let (entity_type, _) = leaders.next()?;
-    leaders
-        .next()
-        .is_none()
-        .then_some((entity_type.as_str(), most))
+    let mut counts: Vec<(&str, usize)> = type_days
+        .iter()
+        .map(|(entity_type, days)| (entity_type.as_str(), days.len()))
+        .collect();
+    if let (Some(company), Some(place)) = (type_days.get("Company"), type_days.get("Place")) {
+        let winner = if company.len() > place.len() {
+            "Company"
+        } else {
+            "Place"
+        };
+        counts.retain(|(entity_type, _)| !matches!(*entity_type, "Company" | "Place"));
+        counts.push((winner, company.union(place).count()));
+    }
+    let most = counts.iter().map(|(_, days)| *days).max()?;
+    let mut leaders = counts.into_iter().filter(|(_, days)| *days == most);
+    let leader = leaders.next()?;
+    leaders.next().is_none().then_some(leader)
+}
+
+/// The days of the review's window each place came up on, by the id it would be
+/// saved with. See [`solstone_core_facets::places_that_came_up`]. A day that
+/// can't be listed counts for none, so everyone else is still reviewed.
+fn place_days(journal: &Path, day: &str) -> BTreeMap<String, BTreeSet<String>> {
+    let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for day in review_days(day) {
+        match solstone_core_facets::places_that_came_up(journal, &day, |_| true) {
+            Ok(places) => {
+                for place in places {
+                    found.entry(place).or_default().insert(day.clone());
+                }
+            }
+            Err(error) => log::warn!("entity review: {day}'s places can't be read: {error}"),
+        }
+    }
+    found
+}
+
+/// Whether it's the place's turn when a person and a place of one name could
+/// both be offered on `day`. The review's answer names a candidate by name
+/// alone, so only one of them is read at a time. The turns follow no regular
+/// step, so a week's rhythm never keeps giving it to the same one.
+fn place_goes_first(day: &str) -> bool {
+    solstone_core_time::parse_day(day).is_some_and(|day| {
+        let since = day
+            .since(jiff::civil::date(2000, 1, 1))
+            .map_or(0, |span| span.get_days());
+        since.count_ones() % 2 == 1
+    })
 }
 
 /// The bucket every name the owner answers to falls into. No entity slug is
 /// empty, so it never collides with another candidate's bucket.
 const OWNER_BUCKET: &str = "";
 
+/// Whether an entity this facet knows is already the one the days name. `days`
+/// is what they say of it: a place's days are never covered by a person of the
+/// name, whichever type they come out as, nor a person's by a place.
 fn known_covers_candidate(
     name: &str,
     entity_type: &str,
+    days: Option<&str>,
     known: &[solstone_core_facets::ScopedFacetEntity],
     candidates: &[solstone_core_entity_matching::EntityNameCandidate],
     owner: &crate::JournalOwner,
@@ -376,6 +425,16 @@ fn known_covers_candidate(
     if name.is_empty() {
         return false;
     }
+    let (known, candidates): (Vec<_>, Vec<_>) = known
+        .iter()
+        .zip(candidates)
+        .filter(|(known, _)| {
+            !solstone_core_entity_matching::types_apart(
+                days,
+                known.identity.get("type").and_then(Value::as_str),
+            )
+        })
+        .unzip();
     let norm = solstone_core_entity_matching::normalize_resolution_query(name);
     let slug = solstone_core_entity_matching::entity_slug(name);
 
@@ -458,7 +517,7 @@ fn known_covers_candidate(
                     return false;
                 }
                 let id_matches = match candidate.id.as_deref().filter(|id| !id.is_empty()) {
-                    Some(id) => id == slug,
+                    Some(id) => solstone_core_entity_matching::id_name_slug(id) == slug,
                     None => solstone_core_entity_matching::entity_slug(&candidate.name) == slug,
                 };
                 if !id_matches {
@@ -570,7 +629,7 @@ fn entity_is_transliteration_collision_for_slug(
     candidate_name: &str,
     slug: &str,
 ) -> bool {
-    if slug.is_empty() || entity.id != slug {
+    if slug.is_empty() || solstone_core_entity_matching::id_name_slug(&entity.id) != slug {
         return false;
     }
     let Some(primary) = entity
@@ -602,7 +661,7 @@ where
 /// `杉本` vs `山本`), and unique unconflicted Layer A polite matches for
 /// `Person` endpoints. When `entity_type` is present and non-empty, every
 /// branch restricts candidates to type-compatible entities (stored type absent,
-/// empty, or matching `entity_type` case-insensitively).
+/// empty, or of the same kind as `entity_type`).
 fn resolve_saved_endpoint_id(
     name: &str,
     entity_type: Option<&str>,
@@ -614,16 +673,18 @@ fn resolve_saved_endpoint_id(
         return None;
     }
     let slug = solstone_core_entity_matching::entity_slug(name);
+    let ids = solstone_core_entity_matching::ids_for_name(name, entity_type);
     let expected_type = entity_type.map(str::trim).filter(|t| !t.is_empty());
     let type_matches = |entity: &solstone_core_entity::JournalEntity| -> bool {
         let Some(expected) = expected_type else {
             return true;
         };
-        entity.entity_type().is_none_or(|stored| {
-            let stored = stored.trim();
-            stored.is_empty() || stored.eq_ignore_ascii_case(expected)
-        })
+        let stored = entity.entity_type();
+        solstone_core_entity_matching::same_kind(stored, Some(expected))
+            || (stored.is_none_or(|stored| stored.trim().is_empty())
+                && !solstone_core_entity_matching::types_apart(stored, Some(expected)))
     };
+    let by_id = |held: &[&str]| ids.iter().find(|id| held.contains(&id.as_str())).cloned();
     let mut exact_name: Vec<&str> = live_entities
         .iter()
         .filter(|entity| !entity.is_blocked() && type_matches(entity))
@@ -644,10 +705,7 @@ fn resolve_saved_endpoint_id(
         return Some(exact_name[0].to_owned());
     }
     if exact_name.len() > 1 {
-        return exact_name
-            .iter()
-            .find(|&&id| id == slug)
-            .map(|&id| id.to_owned());
+        return by_id(&exact_name);
     }
     let mut exact_aka: Vec<&str> = live_entities
         .iter()
@@ -672,20 +730,20 @@ fn resolve_saved_endpoint_id(
         return Some(exact_aka[0].to_owned());
     }
     if exact_aka.len() > 1 {
-        return exact_aka
-            .iter()
-            .find(|&&id| id == slug)
-            .map(|&id| id.to_owned());
+        return by_id(&exact_aka);
     }
-    if !slug.is_empty()
-        && let Some(entity) = live_entities.iter().find(|entity| {
+    let with_id: Vec<&str> = live_entities
+        .iter()
+        .filter(|entity| {
             !entity.is_blocked()
                 && type_matches(entity)
-                && entity.id == slug
+                && ids.contains(&entity.id)
                 && !entity_is_transliteration_collision_for_slug(entity, name, &slug)
         })
-    {
-        return Some(entity.id.clone());
+        .map(|entity| entity.id.as_str())
+        .collect();
+    if let Some(id) = by_id(&with_id) {
+        return Some(id);
     }
     let allows_person = expected_type.is_none_or(|t| t.eq_ignore_ascii_case("person"));
     if allows_person {
@@ -782,7 +840,7 @@ fn resolve_merge_entity_id(
     if let Some(id) = resolve_saved_endpoint_id(name, entity_type, live_entities, polite_guards) {
         return Some(id);
     }
-    let slug = solstone_core_entity_matching::entity_slug(name);
+    let slug = solstone_core_entity_matching::entity_id_for(name, entity_type);
     if slug.is_empty() {
         return None;
     }
@@ -945,15 +1003,12 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         .collect::<Vec<_>>();
     let candidate_polite_meta = known
         .iter()
-        .map(
-            |entity| solstone_core_entity_matching::PoliteCandidateMeta {
-                is_person: solstone_core_entity::entity_type_is_person(
-                    entity.identity.get("type").and_then(Value::as_str),
-                ),
-                is_principal: entity.identity.get("is_principal").and_then(Value::as_bool)
-                    == Some(true),
-            },
-        )
+        .map(|entity| {
+            solstone_core_entity_matching::PoliteCandidateMeta::typed(
+                entity.identity.get("type").and_then(Value::as_str),
+                entity.identity.get("is_principal").and_then(Value::as_bool) == Some(true),
+            )
+        })
         .collect::<Vec<_>>();
     let known_confident_matcher =
         solstone_core_entity_matching::ConfidentMatcher::with_explicit_polite_guards(
@@ -1031,13 +1086,16 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
     // bucketing: a written base gets a shared Person polite bucket when at
     // least one polite-stripped Person row maps to it, no non-Person row or
     // saved non-Person entity collides with that base, and no conflicting role
-    // titles exist for that base across the whole journal.
+    // titles exist for that base across the whole journal. A place collides
+    // with no one: 千葉 the city says nothing about whether 千葉さん is 千葉.
     let mut polite_stripped_person_bases = BTreeSet::new();
     let mut non_person_bases = BTreeSet::new();
     for entity in &all_entities {
         if entity.entity_type().is_some_and(|t| {
             let t = t.trim();
-            !t.is_empty() && !t.eq_ignore_ascii_case("Person")
+            !t.is_empty()
+                && !t.eq_ignore_ascii_case("Person")
+                && !solstone_core_entity::entity_type_is_place(Some(t))
         }) {
             for form in entity
                 .value
@@ -1074,7 +1132,7 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             {
                 polite_stripped_person_bases.insert(base.to_owned());
             }
-        } else {
+        } else if !solstone_core_entity::entity_type_is_place(Some(&row.entity_type)) {
             non_person_bases.insert(row.normalized.clone());
             non_person_bases.insert(
                 solstone_core_entity_matching::polite_base_normalized(&row.normalized).to_owned(),
@@ -1090,8 +1148,16 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         })
         .collect();
 
+    // A place's days never count toward a person of its name, so they have a
+    // bucket of their own, under the id the place would be saved with. Anything
+    // else that isn't a person's joins them there.
+    let place_buckets: BTreeSet<String> = window_rows
+        .iter()
+        .filter(|row| solstone_core_entity::entity_type_is_place(Some(&row.entity_type)))
+        .map(|row| solstone_core_entity_matching::entity_id_for(&row.name, Some(&row.entity_type)))
+        .collect();
     let mut names = BTreeSet::new();
-    let mut name_buckets: BTreeMap<String, String> = BTreeMap::new();
+    let mut name_buckets: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for row in &window_rows {
         let bucket_key = if row.is_owner {
             OWNER_BUCKET.to_owned()
@@ -1103,7 +1169,15 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
                 row.slug.clone()
             }
         } else {
-            row.slug.clone()
+            let place = solstone_core_entity_matching::entity_id_for(
+                &row.name,
+                Some(solstone_core_entity_matching::PLACE_TYPE),
+            );
+            if place_buckets.contains(&place) {
+                place
+            } else {
+                row.slug.clone()
+            }
         };
         let bucket = buckets.entry(bucket_key.clone()).or_default();
         bucket.0.insert(row.day.clone());
@@ -1119,34 +1193,41 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         }));
         if !row.is_owner {
             names.insert(row.name.clone());
-            name_buckets.insert(row.name.clone(), bucket_key);
+            name_buckets
+                .entry(row.name.clone())
+                .or_default()
+                .insert(bucket_key);
         }
     }
-    // Each pair name's days and type, read from its own bucket before the
-    // buckets are spent on candidates.
-    let mut name_days = BTreeMap::new();
-    let mut types = BTreeMap::new();
-    for name in &names {
-        let bucket_key = name_buckets
-            .get(name)
-            .cloned()
-            .unwrap_or_else(|| solstone_core_entity_matching::entity_slug(name));
-        if let Some((days, type_days, _)) = buckets.get(&bucket_key) {
-            name_days.insert(name.clone(), days.len());
-            if let Some((entity_type, _)) = dominant_type(type_days) {
-                types.insert(name.clone(), entity_type.to_owned());
-            }
-        }
-    }
+    let place_first = place_goes_first(day);
+    // The days each place came up on. Read once, when the log has kept one.
+    let mut came_up: Option<BTreeMap<String, BTreeSet<String>>> = None;
+    // The bucket each candidate comes from, by its name in resolution form.
+    let mut offered: BTreeMap<String, String> = BTreeMap::new();
     let mut eligible = Vec::new();
-    for (bucket_key, (days, type_days, mut contexts)) in buckets {
-        let Some((entity_type, type_day_count)) = dominant_type(&type_days) else {
+    for (bucket_key, (days, type_days, contexts)) in &buckets {
+        let mut contexts = contexts.clone();
+        let Some((entity_type, type_day_count)) = dominant_type(type_days) else {
             continue;
         };
-        if !solstone_core_entity::ENTITY_TYPES.contains(&entity_type)
+        if !solstone_core_entity::is_saved_type(entity_type)
             || type_day_count < threshold(entity_type)
         {
             continue;
+        }
+        let is_place_bucket = place_buckets.contains(bucket_key);
+        let mut seen_days = days.len();
+        if solstone_core_entity::entity_type_is_place(Some(entity_type)) {
+            let came_up = match &mut came_up {
+                Some(came_up) => came_up,
+                unread => unread.insert(place_days(journal, day)),
+            };
+            if let Some(more) = came_up.get(bucket_key) {
+                seen_days = days.union(more).count();
+            }
+            if seen_days < solstone_core_facets::PLACE_MIN_DAYS {
+                continue;
+            }
         }
         contexts.sort_by_key(|context| {
             (
@@ -1209,6 +1290,11 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         if known_covers_candidate(
             &name,
             entity_type,
+            Some(if is_place_bucket {
+                solstone_core_entity_matching::PLACE_TYPE
+            } else {
+                entity_type
+            }),
             &known,
             &candidates,
             &owner,
@@ -1216,7 +1302,22 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         ) {
             continue;
         }
-        eligible.push(serde_json::json!({"name":name,"slug":slug,"type":entity_type,"day_count":days.len(),"contexts":contexts}));
+        let key = solstone_core_entity_matching::normalize_resolution_query(&name);
+        if let Some(other) = offered.get(&key)
+            && place_buckets.contains(other) != is_place_bucket
+        {
+            // The person of this name and the place of it are both ready.
+            if place_buckets.contains(other) == place_first {
+                continue;
+            }
+            eligible.retain(|item: &Value| {
+                item["name"].as_str().is_none_or(|name| {
+                    solstone_core_entity_matching::normalize_resolution_query(name) != key
+                })
+            });
+        }
+        offered.insert(key, bucket_key.clone());
+        eligible.push(serde_json::json!({"name":name,"slug":slug,"type":entity_type,"day_count":days.len(),"seen_days":seen_days,"contexts":contexts}));
     }
     eligible.sort_by_key(|item| {
         (
@@ -1225,6 +1326,31 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         )
     });
 
+    // Each pair name's days and type, read from its own bucket. A name with two
+    // is the candidate offered today, else the one whose turn it is.
+    let bucket_of = |name: &str| -> Option<&String> {
+        let own = name_buckets.get(name)?;
+        let offered = offered.get(&solstone_core_entity_matching::normalize_resolution_query(
+            name,
+        ));
+        offered
+            .and_then(|key| own.get(key))
+            .or_else(|| {
+                own.iter()
+                    .find(|key| place_buckets.contains(*key) == place_first)
+            })
+            .or_else(|| own.first())
+    };
+    let mut name_days = BTreeMap::new();
+    let mut types = BTreeMap::new();
+    for name in &names {
+        if let Some((days, type_days, _)) = bucket_of(name).and_then(|key| buckets.get(key)) {
+            name_days.insert(name.clone(), days.len());
+            if let Some((entity_type, _)) = dominant_type(type_days) {
+                types.insert(name.clone(), entity_type.to_owned());
+            }
+        }
+    }
     let names = names.into_iter().collect::<Vec<_>>();
     let mut hints = Vec::new();
     for (index, left) in names.iter().enumerate() {
@@ -1234,8 +1360,7 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             {
                 continue;
             }
-            if name_buckets.contains_key(left) && name_buckets.get(left) == name_buckets.get(right)
-            {
+            if bucket_of(left).is_some() && bucket_of(left) == bucket_of(right) {
                 continue;
             }
             if solstone_core_entity_matching::honorific_titles_conflict(left, right) {
@@ -1243,6 +1368,10 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             }
             let left_type = types.get(left).map(String::as_str);
             let right_type = types.get(right).map(String::as_str);
+            // A person and a place are never one, however close the names are.
+            if solstone_core_entity_matching::types_apart(left_type, right_type) {
+                continue;
+            }
             let both_person = left_type == Some("Person") && right_type == Some("Person");
             let is_polite_pair = solstone_core_entity_matching::polite_names_match(left, right);
             let polite_pair_allowed = is_polite_pair && both_person && {
@@ -1389,7 +1518,10 @@ fn select_review_inputs(
         match endpoint {
             HintEndpoint::Saved(id) => Some(id.clone()),
             HintEndpoint::Candidate(_) => {
-                let slug = solstone_core_entity_matching::entity_slug(name);
+                let slug = solstone_core_entity_matching::entity_id_for(
+                    name,
+                    types.get(name).map(String::as_str),
+                );
                 (!slug.is_empty() && !saved_entities.iter().any(|e| e.id == slug)).then_some(slug)
             }
         }
@@ -1496,7 +1628,10 @@ fn format_review_packet(inputs: &ReviewInputs) -> String {
         lines.extend([
             format!("### {}", item["name"].as_str().unwrap_or_default()),
             format!("Type: {}", item["type"].as_str().unwrap_or_default()),
-            format!("Distinct days seen: {}", item["day_count"]),
+            format!(
+                "Distinct days seen: {}",
+                item.get("seen_days").unwrap_or(&item["day_count"])
+            ),
             "What happened:".to_owned(),
         ]);
         for context in item["contexts"].as_array().into_iter().flatten() {
@@ -1537,8 +1672,8 @@ fn format_review_packet(inputs: &ReviewInputs) -> String {
 /// alias the review gives one entity that another already answers to, in any
 /// facet, would become evidence that the two are one; the review leaves such
 /// an alias out.
-fn journal_name_claims(journal: &Path) -> Result<BTreeMap<String, String>, String> {
-    let mut claims = BTreeMap::new();
+fn journal_name_claims(journal: &Path) -> Result<NameClaims, String> {
+    let mut claims = NameClaims::default();
     for entity in
         solstone_core_entity::load_all_journal_entities(journal).map_err(|e| e.to_string())?
     {
@@ -1562,11 +1697,48 @@ fn journal_name_claims(journal: &Path) -> Result<BTreeMap<String, String>, Strin
         for name in names {
             let query = solstone_core_entity_matching::normalize_resolution_query(name.trim());
             if !query.is_empty() {
-                claims.entry(query).or_insert_with(|| entity.id.clone());
+                claims.claim(&query, &entity.id, entity.entity_type());
             }
         }
     }
     Ok(claims)
+}
+
+/// The names taken, as an entity of each kind sees them: a person's name isn't
+/// taken for a place, nor a place's for a person.
+#[derive(Default)]
+struct NameClaims {
+    for_people: BTreeMap<String, String>,
+    for_places: BTreeMap<String, String>,
+    for_others: BTreeMap<String, String>,
+}
+
+impl NameClaims {
+    fn claim(&mut self, query: &str, entity_id: &str, entity_type: Option<&str>) {
+        let person = solstone_core_entity::entity_type_is_person(entity_type);
+        let place = solstone_core_entity::entity_type_is_place(entity_type);
+        for (names, taken) in [
+            (&mut self.for_people, !place),
+            (&mut self.for_places, !person),
+            (&mut self.for_others, true),
+        ] {
+            if taken {
+                names
+                    .entry(query.to_owned())
+                    .or_insert_with(|| entity_id.to_owned());
+            }
+        }
+    }
+
+    fn seen_by(&self, entity_type: &str) -> &BTreeMap<String, String> {
+        if solstone_core_entity::entity_type_is_person(Some(entity_type)) {
+            &self.for_people
+        } else if solstone_core_entity::entity_type_is_place(Some(entity_type)) {
+            &self.for_places
+        } else {
+            &self.for_others
+        }
+    }
 }
 
 /// The suggestion keys each pair of entities already holds, in any facet and
@@ -2027,7 +2199,7 @@ pub fn prepare_publication(
         let candidate_type = candidate
             .get("type")
             .and_then(Value::as_str)
-            .filter(|kind| solstone_core_entity::ENTITY_TYPES.contains(kind))
+            .filter(|kind| solstone_core_entity::is_saved_type(kind))
             .ok_or_else(|| MessageDetail::message("journal.cli.talent.daily.review.type", []))?;
         let aliases = row
             .get("aliases")
@@ -2082,7 +2254,7 @@ pub fn prepare_publication(
             description,
             &aliases,
             batch_principal_taken,
-            &batch_claims,
+            batch_claims.seen_by(candidate_type),
             &effective_reserved,
         )?;
         // A merged entity is never created again. A name a live entity
@@ -2106,9 +2278,7 @@ pub fn prepare_publication(
             batch_principal_taken = true;
         }
         for claim in &promotion.claims {
-            batch_claims
-                .entry(claim.clone())
-                .or_insert_with(|| promotion.attachment.entity_id.clone());
+            batch_claims.claim(claim, &promotion.attachment.entity_id, Some(candidate_type));
         }
         promoted_ids.insert(
             canonical_key.clone(),
@@ -2362,7 +2532,7 @@ pub(crate) fn apply_result_cancellable(
             })
             .filter(|key| !key.is_empty())
             .collect();
-        let mut claims: Option<BTreeMap<String, String>> = None;
+        let mut claims: Option<NameClaims> = None;
         for row in promotions {
             let Some(row) = row.as_object() else {
                 *counts.get_mut("skipped").unwrap() += 1;
@@ -2402,7 +2572,7 @@ pub(crate) fn apply_result_cancellable(
             }
             let canonical_slug = candidate["slug"].as_str().unwrap_or_default();
             let candidate_type = candidate["type"].as_str().unwrap_or_default();
-            if !solstone_core_entity::ENTITY_TYPES.contains(&candidate_type) {
+            if !solstone_core_entity::is_saved_type(candidate_type) {
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
             }
@@ -2439,9 +2609,7 @@ pub(crate) fn apply_result_cancellable(
                             batch_reserved_ids.insert(created_id.clone());
                             promoted_ids.insert(canonical_key.clone(), created_id.clone());
                             if let Some(ref mut claim_map) = claims {
-                                claim_map
-                                    .entry(canonical_key)
-                                    .or_insert_with(|| created_id.clone());
+                                claim_map.claim(&canonical_key, created_id, Some(candidate_type));
                             }
                         }
                         id
@@ -2501,6 +2669,7 @@ pub(crate) fn apply_result_cancellable(
                 };
                 let held_by_other = claims.as_ref().is_some_and(|claims| {
                     claims
+                        .seen_by(candidate_type)
                         .get(&solstone_core_entity_matching::normalize_resolution_query(
                             alias,
                         ))
@@ -2694,6 +2863,10 @@ fn write_outcome(
     crate::partial_input::copy_marker(output, &mut payload);
     fs::write(path, format!("{}\n", Value::Object(payload))).map_err(|e| e.to_string())
 }
+
+#[cfg(test)]
+#[path = "review_place_tests.rs"]
+mod place_tests;
 
 #[cfg(test)]
 mod tests {
@@ -5579,10 +5752,9 @@ mod tests {
                 aka: vec![],
                 emails: vec![],
             }];
-            let person_meta = [solstone_core_entity_matching::PoliteCandidateMeta {
-                is_person: true,
-                is_principal: false,
-            }];
+            let person_meta = [solstone_core_entity_matching::PoliteCandidateMeta::person(
+                false,
+            )];
             let confident_ab = matches!(
                 solstone_core_entity_matching::ConfidentMatcher::with_polite_guards(
                     &cand_a,

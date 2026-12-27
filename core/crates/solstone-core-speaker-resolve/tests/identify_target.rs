@@ -363,3 +363,64 @@ fn create_new_for_a_name_merged_into_a_deleted_entity_is_suffixed_too() {
     };
     assert_eq!(target.entity_id, "bob_2");
 }
+
+/// A voice named "Austin" is a person's, whatever the city of that name is
+/// saved as, and naming it never lands on the city.
+#[test]
+fn a_voice_named_like_a_place_is_a_person_of_its_own() {
+    // Saved as a place, then made one by the owner, then the id a merged
+    // name leads to.
+    for (id, merged, expected) in [
+        ("austin__place", None, "austin"),
+        ("austin", None, "austin_2"),
+        ("atx", Some("austin"), "austin_2"),
+    ] {
+        let temporary = Temp::new();
+        entity(temporary.path(), id, "Austin", "Place");
+        if let Some(merged) = merged {
+            fs::write(
+                temporary.path().join("entities/retired.json"),
+                json!({"ids":{merged:{"state":"merged","dir":merged,"successor":id}}}).to_string(),
+            )
+            .unwrap();
+        }
+        let mut named = request(temporary.path());
+        named.name = Some("Austin".to_owned());
+        assert!(
+            matches!(
+                resolve_identify_target(&named).unwrap(),
+                IdentifyTargetOutcome::NoMatch { candidates } if candidates.is_empty()
+            ),
+            "{id}"
+        );
+        named.create_new = true;
+        let IdentifyTargetOutcome::Ready(target) = resolve_identify_target(&named).unwrap() else {
+            panic!("the friend can't be made beside {id}");
+        };
+        assert_eq!(
+            (target.entity_id.as_str(), target.will_create),
+            (expected, true)
+        );
+
+        // Once the friend is saved, the name is theirs without a question.
+        entity(temporary.path(), expected, "Austin", "Person");
+        named.create_new = false;
+        assert!(
+            matches!(
+                resolve_identify_target(&named).unwrap(),
+                IdentifyTargetOutcome::Ready(target) if target.entity_id == expected
+            ),
+            "{id}"
+        );
+        // The city's own id takes no voice either.
+        named.name = None;
+        named.entity_id = Some(id.to_owned());
+        assert!(
+            matches!(
+                resolve_identify_target(&named).unwrap(),
+                IdentifyTargetOutcome::NonPersonEntity { .. }
+            ),
+            "{id}"
+        );
+    }
+}

@@ -10,7 +10,7 @@ use jiff::tz::TimeZone;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use solstone_core_entity_matching::{
-    ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, NameMatcher,
+    ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, NameMatcher, NameOf,
     PoliteCandidateMeta, PoliteGuards,
 };
 
@@ -42,26 +42,57 @@ impl EdgeDropCounter {
 /// so invalidation re-checks each file with the same rules extraction used.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum LookupMode {
-    /// Standard fuzzy entity matching (`EdgeResolver::resolve`).
+    /// Standard fuzzy entity matching for a name nothing says the kind of
+    /// (`EdgeResolver::resolve`).
     Standard,
-    /// High-confidence match only: exact name, email, or entity id (`EdgeResolver::resolve_confident`).
+    /// High-confidence match of someone taking part: exact name, email, or entity id
+    /// (`EdgeResolver::resolve_confident`).
     Confident,
     /// Messaging sender resolution (`EdgeResolver::resolve_messaging_sender`): owner self-pronouns
-    /// map exclusively to the unique live admissible principal; other names match as `Standard`.
+    /// map exclusively to the unique live admissible principal; other names match as `Person`.
     MessagingSender,
     /// Standard fuzzy entity matching for a known non-`Person` mention
-    /// (`EdgeResolver::resolve_non_polite`): Layer A polite matching is disabled
+    /// (`EdgeResolver::resolve_typed`): Layer A polite matching is disabled
     /// and 4+ char cross-type polite fuzzy/prefix pairs are vetoed.
     StandardNonPolite,
+    /// Standard fuzzy matching of a person's name, which no place answers to
+    /// (`EdgeResolver::resolve_typed`).
+    Person,
+    /// Standard fuzzy matching of a place's name, which no person answers to
+    /// (`EdgeResolver::resolve_typed`).
+    Place,
+    /// The stored id of someone, never a place's (`EdgeResolver::someone`).
+    SomeoneId,
+    /// The stored id something is related to, which may be anyone's
+    /// (`EdgeResolver::related_to`).
+    RelatedId,
+    /// The same, where the relation is one only a thing can have.
+    RelatedThingId,
 }
 
 impl LookupMode {
+    /// What the looked-up name was said of.
+    fn asked(self) -> NameOf {
+        match self {
+            Self::Standard => NameOf::UNKNOWN,
+            Self::Confident | Self::MessagingSender | Self::Person => NameOf::PERSON,
+            Self::StandardNonPolite => NameOf::THING,
+            Self::Place => NameOf::PLACE,
+            Self::SomeoneId | Self::RelatedId | Self::RelatedThingId => NameOf::UNKNOWN,
+        }
+    }
+
     pub fn to_sql(self) -> i64 {
         match self {
             Self::Standard => 0,
             Self::Confident => 1,
             Self::MessagingSender => 2,
             Self::StandardNonPolite => 3,
+            Self::Person => 4,
+            Self::Place => 5,
+            Self::SomeoneId => 6,
+            Self::RelatedId => 7,
+            Self::RelatedThingId => 8,
         }
     }
 
@@ -70,6 +101,11 @@ impl LookupMode {
             1 => Self::Confident,
             2 => Self::MessagingSender,
             3 => Self::StandardNonPolite,
+            4 => Self::Person,
+            5 => Self::Place,
+            6 => Self::SomeoneId,
+            7 => Self::RelatedId,
+            8 => Self::RelatedThingId,
             _ => Self::Standard,
         }
     }
@@ -159,9 +195,90 @@ impl EdgeResolver {
             day: String::new(),
             facet: facet.to_owned(),
         };
-        let answer = self.resolve_with(&context, name, mode);
+        let answer = match mode {
+            LookupMode::SomeoneId | LookupMode::RelatedId | LookupMode::RelatedThingId => {
+                self.stored_id(name, mode)
+            }
+            _ => self.resolve_with(&context, name, mode),
+        };
         self.file_lookups.clear();
         answer
+    }
+
+    /// The someone that a stored `entity_id` and `name` stand for. That's the
+    /// id, unless it's a place's: the owner may have made the entity a place
+    /// since, and then only the name still says who it was.
+    pub fn someone(
+        &mut self,
+        context: &EdgeContext,
+        entity_id: &str,
+        name: Option<&Value>,
+    ) -> Result<Option<String>, EdgeError> {
+        if let Some(id) = self.stored_id(entity_id, LookupMode::SomeoneId)? {
+            return Ok(Some(id));
+        }
+        match name.and_then(Value::as_str) {
+            Some(name) if !name.trim().is_empty() => self.resolve_confident(context, name),
+            _ => Ok(None),
+        }
+    }
+
+    /// The entity a relation of `kind` to the stored `entity_id` and `name` is
+    /// with. Only a person can be a friend or a colleague. Otherwise a name can
+    /// be written down before its entity is saved, as a company or a place, and
+    /// then saved as the other of the two.
+    pub fn related_to(
+        &mut self,
+        context: &EdgeContext,
+        entity_id: &str,
+        name: Option<&Value>,
+        kind: &str,
+    ) -> Result<Option<String>, EdgeError> {
+        match kind {
+            "works-with" | "reports-to" | "family-of" | "knows" => {
+                self.someone(context, entity_id, name)
+            }
+            "works-at" | "uses" => self.stored_id(entity_id, LookupMode::RelatedThingId),
+            _ => self.stored_id(entity_id, LookupMode::RelatedId),
+        }
+    }
+
+    fn stored_id(
+        &mut self,
+        entity_id: &str,
+        mode: LookupMode,
+    ) -> Result<Option<String>, EdgeError> {
+        let (entities, dirs_by_id) = self.ensure_journal_entities("")?;
+        // Each live entity's type, by the id a record names it with.
+        let type_of = |id: &str| {
+            let dir = dirs_by_id.get(id).map_or(id, String::as_str);
+            entities
+                .get(dir)
+                .map(|entity| entity.get("type").and_then(Value::as_str))
+        };
+        let answer = if mode == LookupMode::SomeoneId {
+            let place = type_of(entity_id).is_some_and(solstone_core_entity::entity_type_is_place);
+            (!place).then(|| entity_id.to_owned())
+        } else {
+            let was_place = solstone_core_entity::is_place_id(entity_id);
+            let other = if was_place {
+                solstone_core_entity::id_name_slug(entity_id).to_owned()
+            } else {
+                solstone_core_entity::entity_id_for(entity_id, Some("Place"))
+            };
+            let moved = type_of(entity_id).is_none()
+                && (was_place || mode == LookupMode::RelatedThingId)
+                && type_of(&other)
+                    .is_some_and(|kind| !solstone_core_entity::entity_type_is_person(kind));
+            Some(if moved { other } else { entity_id.to_owned() })
+        };
+        self.file_lookups.insert(EdgeLookup {
+            facet: String::new(),
+            mode,
+            name: entity_id.to_owned(),
+            entity_id: answer.clone(),
+        });
+        Ok(answer)
     }
 
     pub fn drops(&self) -> usize {
@@ -180,13 +297,21 @@ impl EdgeResolver {
         self.resolve_with(context, name, LookupMode::Standard)
     }
 
-    /// Resolve a known non-`Person` mention without Layer A polite matching.
-    pub fn resolve_non_polite(
+    /// Resolve the name of an entity detected with `entity_type`.
+    pub fn resolve_typed(
         &mut self,
         context: &EdgeContext,
         name: &str,
+        entity_type: Option<&str>,
     ) -> Result<Option<String>, EdgeError> {
-        self.resolve_with(context, name, LookupMode::StandardNonPolite)
+        let mode = if solstone_core_entity::entity_type_is_person(entity_type) {
+            LookupMode::Person
+        } else if solstone_core_entity::entity_type_is_place(entity_type) {
+            LookupMode::Place
+        } else {
+            LookupMode::StandardNonPolite
+        };
+        self.resolve_with(context, name, mode)
     }
 
     /// Resolve a name only to an entity it names with high confidence: as
@@ -254,6 +379,8 @@ impl EdgeResolver {
         }
         self.load_facet(&context.facet)?;
         let candidate = match mode {
+            // An id is never matched as a name: `stored_id` answers these.
+            LookupMode::SomeoneId | LookupMode::RelatedId | LookupMode::RelatedThingId => None,
             LookupMode::Confident => {
                 if !self.confident.contains_key(&context.facet) {
                     let guards = self.facet_polite_guards(&context.facet)?;
@@ -276,12 +403,15 @@ impl EdgeResolver {
                     .get(&context.facet)
                     .expect("confident matcher inserted above");
                 matcher
-                    .find(name)
+                    .find_for(name, mode.asked())
                     .and_then(|index| candidates.get(index))
                     .filter(|candidate| candidate.id.as_deref().is_some_and(|id| !id.is_empty()))
             }
-            LookupMode::Standard | LookupMode::MessagingSender | LookupMode::StandardNonPolite => {
-                let allow_polite = mode != LookupMode::StandardNonPolite;
+            LookupMode::Standard
+            | LookupMode::MessagingSender
+            | LookupMode::StandardNonPolite
+            | LookupMode::Person
+            | LookupMode::Place => {
                 if !self.matchers.contains_key(&context.facet) {
                     let guards = self.facet_polite_guards(&context.facet)?;
                     let candidates = self.cache.get(&context.facet).ok_or_else(|| {
@@ -302,7 +432,7 @@ impl EdgeResolver {
                     .matchers
                     .get(&context.facet)
                     .expect("name matcher inserted above");
-                match matcher.find_detailed_with_polite(name, 90.0, allow_polite) {
+                match matcher.find_detailed_for(name, 90.0, mode.asked()) {
                     EntityNameMatchOutcome::Matched {
                         candidate_index, ..
                     } => candidates.get(candidate_index),
@@ -412,7 +542,7 @@ impl EdgeResolver {
         Ok(digest_i64(candidates_digest_text(candidates)))
     }
 
-    /// A digest of the [`PoliteCandidateMeta`] (`is_person`, `is_principal`) for
+    /// A digest of the [`PoliteCandidateMeta`] (its kind, `is_principal`) for
     /// `facet`'s candidates together with whole-journal [`PoliteGuards`], paired
     /// with [`Self::candidates_digest`] in edge invalidation so entity `type`,
     /// `is_principal`, or cross-facet conflicting-title/colleague edits refresh
@@ -508,7 +638,7 @@ impl KnownPeople {
     pub fn invitee(&self, name: Option<&str>, email: Option<&str>) -> Option<&EntityNameCandidate> {
         let find = |text: &str| {
             self.matcher
-                .find(text)
+                .find_for(text, NameOf::PERSON)
                 .and_then(|index| self.candidates.get(index))
                 .filter(|candidate| candidate.id.as_deref().is_some_and(|id| !id.is_empty()))
         };
@@ -783,8 +913,6 @@ fn candidate_and_meta_from_entity(
         return None;
     }
     let id = string_field(entity.get("id")).filter(|value| !value.is_empty());
-    let is_person =
-        solstone_core_entity::entity_type_is_person(entity.get("type").and_then(Value::as_str));
     let is_principal = json_truthy(entity.get("is_principal"));
     Some((
         EntityNameCandidate {
@@ -793,10 +921,7 @@ fn candidate_and_meta_from_entity(
             aka: string_array(entity.get("aka")),
             emails: string_array(entity.get("emails")),
         },
-        PoliteCandidateMeta {
-            is_person,
-            is_principal,
-        },
+        PoliteCandidateMeta::typed(entity.get("type").and_then(Value::as_str), is_principal),
     ))
 }
 
@@ -887,7 +1012,11 @@ fn polite_meta_digest_text(meta: &[PoliteCandidateMeta]) -> String {
         if index > 0 {
             text.push(',');
         }
-        text.push(if item.is_person { 'P' } else { 'O' });
+        text.push(match item {
+            _ if item.is_person => 'P',
+            _ if item.is_place => 'L',
+            _ => 'O',
+        });
         text.push(if item.is_principal { '1' } else { '0' });
     }
     text.push(']');
@@ -1451,7 +1580,7 @@ mod tests {
         );
         assert_eq!(
             work_before
-                .resolve_non_polite(&work_ctx, "山田さん")
+                .resolve_typed(&work_ctx, "山田さん", Some("Company"))
                 .unwrap(),
             None
         );

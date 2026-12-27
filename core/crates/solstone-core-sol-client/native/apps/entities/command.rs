@@ -354,7 +354,11 @@ pub fn update(ctx: CommandContext<'_>) -> CommandOutput {
 }
 
 fn update_output(ctx: CommandContext<'_>) -> CommandOutput {
-    let value_options = &[("--facet", Some("-f")), ("--day", Some("-d"))];
+    let value_options = &[
+        ("--facet", Some("-f")),
+        ("--day", Some("-d")),
+        ("--type", Some("-t")),
+    ];
     let locale = locale_for_options(ctx, value_options);
     let parsed = match parse_args(locale, ctx.args, value_options, &[]) {
         Ok(parsed) => parsed,
@@ -379,13 +383,18 @@ fn update_output(ctx: CommandContext<'_>) -> CommandOutput {
         Err(output) => return output,
     };
     if let Some(day) = parsed.value("--day") {
+        let mut body = json!({"day": day, "entity": entity, "description": description});
+        // Which one, on a day with both a person and a place of the name.
+        if let Some(entity_type) = parsed.value("--type") {
+            body["type"] = json!(entity_type);
+        }
         return match request_json(
             locale,
             ctx,
             HttpMethod::Post,
             &format!("/app/entities/api/{facet}/update-detected"),
             vec![],
-            Some(json!({"day": day, "entity": entity, "description": description})),
+            Some(body),
         ) {
             Ok(_body) => stdout_line(display_for(
                 locale,
@@ -2249,10 +2258,23 @@ fn render_resolve_error(locale: &str, facet: &str, entity: &str, body: &Value) -
     }
     let candidates = array_field(body, "candidates");
     if !candidates.is_empty() {
+        let name_of = |candidate: &Value| value_or_default(candidate.get("name"), "");
+        // A name that two of them share needs the id to tell them apart.
+        let shared = |name: &str| {
+            let named = |candidate: &&Value| name_of(candidate) == name;
+            candidates.iter().filter(named).count() > 1
+        };
         let names = candidates
             .iter()
             .take(3)
-            .map(|candidate| value_or_default(candidate.get("name"), ""))
+            .map(|candidate| {
+                let name = name_of(candidate);
+                if shared(&name) {
+                    candidate_display(candidate)
+                } else {
+                    name
+                }
+            })
             .collect::<Vec<_>>()
             .join(", ");
         return stderr(display_for(
@@ -3400,6 +3422,28 @@ mod tests {
             assert!(transport.recorded().is_empty(), "{path:?}");
         }
         assert!(crate::aggregate::handler_for(&["entities", "undo-merge"]).is_none());
+    }
+
+    /// A friend and a city of one name are offered by id, since the name again
+    /// would only be unclear again.
+    #[test]
+    fn choices_that_share_a_name_are_offered_with_their_ids() {
+        let choice = |id: &str, name: &str| json!({"id": id, "name": name});
+        let choices = json!({"candidates": [
+            choice("austin", "Austin"),
+            choice("austin__place", "Austin"),
+            choice("dallas_reed", "Dallas Reed"),
+        ]});
+        let said = render_resolve_error("en", "work", "Austin", &choices).stderr;
+        assert!(said.contains("austin__place"), "{said}");
+        assert!(
+            said.replace("austin__place", "").contains("austin"),
+            "{said}"
+        );
+        assert!(
+            said.contains("Dallas Reed") && !said.contains("dallas_reed"),
+            "{said}"
+        );
     }
 
     /// An alias or an email can find one of two people with the same name, and
