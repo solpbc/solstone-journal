@@ -1086,7 +1086,7 @@ journal.cli.journal.archive.negative.identity = ソースの識別子が負の�
 
 journal.cli.journal.archive.negative.size = 通常のファイルのサイズが負の値です
 
-journal.cli.journal.archive.offload.degraded = 警告: メディアのバックアップへの移動に関する記録全体を読み取れませんでした。古い録音の一部はバックアップにのみあり、この{ $token_zip }に含まれていない可能性があります。バックアップを残し、このジャーナルの使用をやめる前に、サポートにお問い合わせください。
+journal.cli.journal.archive.offload.degraded = 警告: メディアのバックアップへの移動に関する記録全体を読み取れませんでした。古い録音の一部はバックアップにのみあり、この{ $token_zip }に含まれていない可能性があります。バックアップを残し、このジャーナルの使用をやめる前に、ヘルプを見てください。
 
 journal.cli.journal.archive.offload.note = { $days ->
    *[other] 注: { $days }日分 ({ $size })の古い録音はバックアップへ移動済みのため、この{ $token_zip }には含まれません。確認または復元するには、ジャーナルでバックアップ画面を開いてください。
@@ -1292,7 +1292,7 @@ journal.cli.journal.archive.space.overflow = 利用可能なディスク容量�
 
 journal.cli.journal.archive.space.platform = このプラットフォームではディスク容量の確認に対応していません
 
-journal.cli.journal.archive.stopped.try.again = もう一度お試しください。それでも停止する場合は、サポートにお問い合わせください。
+journal.cli.journal.archive.stopped.try.again = もう一度お試しください。それでも停止する場合は、ヘルプを見てください。
 
 journal.cli.journal.archive.summary = アーカイブの統合: コミット済み{ $committed }件、スキップ{ $skipped }件、失敗{ $failed }件。
 

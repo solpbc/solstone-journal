@@ -60,7 +60,7 @@ journal.cli.backup.destination.refused.access = ストレージへのアクセ�
 
 journal.cli.backup.destination.refused.auth.failed = 保存先が認証情報を拒否しました。何も保存されませんでした。
 
-journal.cli.backup.destination.refused.backup.key.refused = ストレージはこの認証情報を受け入れましたが、ジャーナル自身のキーではそこのバックアップを開けなかったため、何も保存されませんでした。サポートにお問い合わせください。
+journal.cli.backup.destination.refused.backup.key.refused = ストレージはこの認証情報を受け入れましたが、ジャーナル自身のキーではそこのバックアップを開けなかったため、何も保存されませんでした。この問題についてヘルプを見てください。
 
 journal.cli.backup.destination.refused.bucket.not.found = この認証情報ではその名前のバケットを開けません。リポジトリ内のバケット名を確認してください。何も保存されませんでした。
 
@@ -182,7 +182,7 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = 以前のバー�
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = 以前のバージョンのジャーナルがバックアップへ移動したメディアのバックアップコピーが記録と一致しなかったため、復元されませんでした
 
-journal.cli.backup.offload.restore.reason.locked = ジャーナルまたはバックアップが処理中だったため、復元を停止しました。数分後にもう一度お試しください。それでも繰り返す場合は、サポートにお問い合わせください
+journal.cli.backup.offload.restore.reason.locked = ジャーナルまたはバックアップが処理中だったため、復元を停止しました。数分後にもう一度お試しください。それでも繰り返す場合は、ヘルプを見てください
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = 復元で戻ってくるはずのファイルが見つかりません
 
@@ -212,7 +212,7 @@ journal.cli.backup.offload.restore.reason.unknown.code = 理由不明で停止�
 
 journal.cli.backup.offload.restore.reason.verification.failed = 復元したファイルが本来の内容と一致しなかったため、破損している可能性があります
 
-journal.cli.backup.offload.restore.step.unreadable = 同じ復元をもう一度実行してください。それでもすべて戻らない場合は、サポートにお問い合わせください。すべて戻るまでバックアップはそのままにしてください。オフにしたり、保存先を変更したりしないでください。戻らなかったデータの唯一のコピーがそこに残っている可能性があります。
+journal.cli.backup.offload.restore.step.unreadable = 同じ復元をもう一度実行してください。それでもすべて戻らない場合は、ヘルプを見てください。すべて戻るまでバックアップはそのままにしてください。オフにしたり、保存先を変更したりしないでください。戻らなかったデータの唯一のコピーがそこに残っている可能性があります。
 
 journal.cli.backup.offload.restore.unfinished = 復元が正常に完了しませんでした。あとでもう一度お試しください。
 
@@ -250,7 +250,7 @@ journal.cli.backup.prune.busy = バックアップのチェックか、古いバ
 
 journal.cli.backup.prune.complete = 保持設定に基づく古いバックアップの削除が完了しました。
 
-journal.cli.backup.prune.damaged = チェックでバックアップの破損が見つかったため、古いバックアップの削除を保留しています。サポートにお問い合わせください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
+journal.cli.backup.prune.damaged = チェックでバックアップの破損が見つかったため、古いバックアップの削除を保留しています。この問題についてヘルプを見てください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
 
 journal.cli.backup.prune.detail.failure.rclone.unavailable = 古いバックアップの削除に失敗しました: { $rclone_program }プログラムは利用できません。{ $detail_field }{ $detail }
 
@@ -492,7 +492,7 @@ journal.cli.backup.rotation.failure.access = ローテーションに失敗し�
 
 journal.cli.backup.rotation.failure.auth.failed = ローテーションに失敗しました: バックアップキーで保存先を開けませんでした。
 
-journal.cli.backup.rotation.failure.backup.setup.changed = 復旧キーの変更が終わる前にバックアップの設定が変わったため、キーをもう一度置き換えても完了できません。`{ $command_show }`を実行して新しいキーを保存し、古いキーも残してください。その後、サポートにお問い合わせください。
+journal.cli.backup.rotation.failure.backup.setup.changed = 復旧キーの変更が終わる前にバックアップの設定が変わったため、キーをもう一度置き換えても完了できません。`{ $command_show }`を実行して新しいキーを保存し、古いキーも残してください。その後、ヘルプを見てください。
 
 journal.cli.backup.rotation.failure.binding.invalid = ローテーションに失敗しました: このコンピューターと暗号化バックアップの紐付けが拒否されました。
 
@@ -520,7 +520,7 @@ journal.cli.backup.rotation.failure.pds.recovery.bound = ジャーナルのパ�
 
 journal.cli.backup.rotation.failure.rclone.unavailable = ローテーションに失敗しました: { $rclone_program }プログラムは利用できません。
 
-journal.cli.backup.rotation.failure.recovery.key.refused = ジャーナルに保存されている復旧キーではこのバックアップを開けないため、ここでキーを置き換えられません。サポートにお問い合わせください。
+journal.cli.backup.rotation.failure.recovery.key.refused = ジャーナルに保存されている復旧キーではこのバックアップを開けないため、ここでキーを置き換えられません。この問題についてヘルプを見てください。
 
 journal.cli.backup.rotation.failure.repo.exists = ローテーションに失敗しました: そこにはすでにバックアップがあります。
 
@@ -538,7 +538,7 @@ journal.cli.backup.rotation.failure.unreachable = ローテーションに失敗
 
 journal.cli.backup.rotation.key = 新しい復旧キー (書き留めてください):{ $line_break }{ $key_grid }
 
-journal.cli.backup.rotation.keys.changing = 新しい復旧キーへの変更が完了しませんでした。`{ $command_show }`を実行して新しいキーを保存し、古いキーも残してください。同じ新しいキーで完了させるには、もう一度キーを置き換えてください。それでもうまくいかない場合は、サポートにお問い合わせください。
+journal.cli.backup.rotation.keys.changing = 新しい復旧キーへの変更が完了しませんでした。`{ $command_show }`を実行して新しいキーを保存し、古いキーも残してください。同じ新しいキーで完了させるには、もう一度キーを置き換えてください。それでもうまくいかない場合は、ヘルプを見てください。
 
 journal.cli.backup.rotation.keys.replaced = `{ $command_show }`を実行して表示されるキーを保存してください。現在、そのキーでバックアップを開けます。
 
@@ -612,19 +612,19 @@ journal.cli.backup.run.taken.over = バックアップに失敗しました: ジ
 
 journal.cli.backup.skipped.turning.off = バックアップをオフにして削除しているため、今回は実行されませんでした。
 
-journal.cli.backup.step.check.storage = ストレージや認証情報が変更された場合は、ジャーナルで「保存先を変更」を選んでください。それ以外の場合は、サポートにお問い合わせください。
+journal.cli.backup.step.check.storage = ストレージまたは認証情報が変更された場合は、ジャーナルで「保存先を変更」を選んでください。それ以外の場合は、ヘルプを見てください。
 
-journal.cli.backup.step.find.storage = バケットとフォルダがまだそこにあることを確認してください。移動した場合は、ジャーナルで「保存先を変更」を選んでください。なくなっている場合は、新しくセットアップする前にサポートにお問い合わせください。
+journal.cli.backup.step.find.storage = バケットとフォルダがまだそこにあることを確認してください。移動した場合は、ジャーナルで「保存先を変更」を選んでください。なくなっている場合は、新しくセットアップする前にヘルプを見てください。
 
 journal.cli.backup.step.guide = バックアップがうまくいかないとき: { $guide_link }
 
 journal.cli.backup.step.if.this.stays = この状態が続く場合は、ヘルプを見てください。
 
-journal.cli.backup.step.link.again = ジャーナルで「バックアップをセットアップ」を選んで、もう一度リンクしてください。sol pbcが以前のコピーをもう保持していない場合、新しいバックアップが始まります。再びリンクが拒否される場合は、サポートにお問い合わせください。
+journal.cli.backup.step.link.again = ジャーナルで「バックアップをセットアップ」を選んで、もう一度紐付けてください。sol pbcが以前のコピーをもう保持していない場合、新しいバックアップが始まります。再び紐付けが拒否される場合は、ヘルプを見てください。
 
-journal.cli.backup.step.support = サポート: { $support_link }
+journal.cli.backup.step.support = ヘルプ: { $support_link }
 
-journal.cli.backup.step.try.by.hand = もう一度試すには`{ $command_run }`を実行してください。繰り返す場合は、サポートにお問い合わせください。
+journal.cli.backup.step.try.by.hand = もう一度試すには`{ $command_run }`を実行してください。繰り返す場合は、ヘルプを見てください。
 
 journal.cli.backup.step.turn.on.in.portal.then.try = そこでオンにしてから、ジャーナルで「今すぐバックアップ」を選んでください。暗号化バックアップが停止してから30日後に、sol pbcは保持しているバックアップを削除します。
 
@@ -934,11 +934,11 @@ journal.cli.brain.writer.validation.result.is.not.an.object = 検証結果がオ
 
 journal.cli.offload.guidance.changed.retry = 実行中にジャーナルが変更されたため、バックアップへの移動が停止しました。このコンピューターから削除されたものはありません。もう一度実行してください。
 
-journal.cli.offload.guidance.changed.review = 実行中にジャーナルが変更されたため、バックアップへの移動が停止しました。このコンピューターから削除されたものはありません。サポートにお問い合わせください。
+journal.cli.offload.guidance.changed.review = 実行中にジャーナルが変更されたため、バックアップへの移動が停止しました。このコンピューターから削除されたものはありません。この問題についてヘルプを見てください。
 
 journal.cli.offload.guidance.clock = 操作の時計を確認できませんでした。
 
-journal.cli.offload.guidance.journal = ジャーナルのフォルダを確認できなかったため、バックアップへの移動が停止しました。もう一度実行し、再び停止する場合はサポートにお問い合わせください。
+journal.cli.offload.guidance.journal = ジャーナルのフォルダを確認できなかったため、バックアップへの移動が停止しました。もう一度実行し、再び停止する場合はヘルプを見てください。
 
 journal.cli.offload.guidance.platform = このプラットフォームではバックアップへの移動は利用できません。
 
@@ -946,7 +946,7 @@ journal.cli.offload.guidance.start = バックアップへの移動は開始さ�
 
 journal.cli.offload.guidance.tool = インストール済みの{ $solstone }コマンドを、同梱のバックアップツールと組み合わせて使ってください。
 
-journal.cli.offload.guidance.unfinished = バックアップへの移動が完了前に停止しました。バックアップ内のコピーが確認されるまで、元のファイルは削除しません。もう一度実行し、再び停止する場合はサポートにお問い合わせください。
+journal.cli.offload.guidance.unfinished = バックアップへの移動が完了前に停止しました。バックアップ内のコピーが確認されるまで、元のファイルは削除しません。もう一度実行し、再び停止する場合はヘルプを見てください。
 
 journal.cli.offload.stopped.archive.activity.busy = バックアップへの移動が停止しました: 別のバックアップまたは復元処理がすでに実行中です。
 
@@ -1274,11 +1274,11 @@ journal.cli.segment.move.fail.tail.write = 移動後の手順4のストリーム
 
 journal.cli.segment.move.held.changed = 移動を開始している間に、この区間のあとに別の区間が届いたか、次の区間が移動しました。何も変更していません。同じコマンドをもう一度実行してください。
 
-journal.cli.segment.move.held.destination = バックアップには、{ $path }の区間から移動した元のファイルがまだ保管されているため、この移動先には何も移動できません。何も変更していません。別の日付または時刻を選んでください。この移動先に区間を戻そうとしている場合は、先にサポートにお問い合わせください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
+journal.cli.segment.move.held.destination = バックアップには、{ $path }の区間から移動した元のファイルがまだ保管されているため、この移動先には何も移動できません。何も変更していません。別の日付または時刻を選んでください。この移動先に区間を戻そうとしている場合は、先にヘルプを見てください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
 
 journal.cli.segment.move.held.source = { $path }では、元のファイルの一部がバックアップへ移動済みです。この区間を移動すると、バックアップにある元のファイルとのつながりが切れます。何も変更していません。その日の元のファイルを戻すには、`{ $command } { $day }`を実行してください。そのあとで、区間を移動してください。
 
-journal.cli.segment.move.held.unknown = バックアップに何があるかを示す{ $day }の控えの一部が欠けているか、読み取れないため、ジャーナルはこの区間を安全に移動できるかどうかを判断できません。何も変更していません。サポートにお問い合わせください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
+journal.cli.segment.move.held.unknown = バックアップに何があるかを示す{ $day }の控えの一部が欠けているか、読み取れないため、ジャーナルはこの区間を安全に移動できるかどうかを判断できません。何も変更していません。この問題についてヘルプを見てください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
 
 journal.cli.segment.move.markers.touched = 状態マーカーを更新しました: { $days }
 

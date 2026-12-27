@@ -2424,7 +2424,7 @@ journal.window.backup.link.label.open.export = エクスポートを開く
 
 journal.window.backup.notice.failure.auth.failed = ジャーナルのキーでは、保存先にあるバックアップを開けませんでした。バックアップ画面を開いて確認してください。
 
-journal.window.backup.notice.failure.binding.invalid = 暗号化バックアップへのジャーナルのリンクが拒否されました。詳細はバックアップ画面を開いて確認してください。
+journal.window.backup.notice.failure.binding.invalid = ジャーナルと暗号化バックアップの紐付けが拒否されました。詳細はバックアップ画面を開いて確認してください。
 
 journal.window.backup.notice.failure.broker.unreachable = 暗号化バックアップに接続できませんでした。詳細はバックアップ画面を開いて確認してください。
 
@@ -2550,7 +2550,7 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = 暗号化バックアップからの復元が完了しませんでした。
 
-journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = このジャーナルはすでにsol pbcが運営する暗号化バックアップとリンクされています。
+journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = このジャーナルはすでにsol pbcが運営する暗号化バックアップと紐付けられています。
 
 journal.window.backup.response.backup.refusal.your.destination.changed.since = 確認後にバックアップの保存先が変わったため、何もオンにせず保存もしませんでした。
 
@@ -2909,7 +2909,7 @@ journal.window.backup.status.step.leave.damaged = チェックでバックアッ
 
 journal.window.backup.status.step.leave.replaced.storage = このチェックは以前使っていたストレージに対するものです。一部の古い元のファイルはそこにしかない可能性があるため、そのままにして、この問題についてヘルプを見てください。
 
-journal.window.backup.status.step.link.again = バックアップ画面で「バックアップをセットアップ」を選び、もう一度リンクしてください。sol pbcが古いコピーをもう保管していない場合は、新しいコピーを作り始めます。リンクがまた拒否される場合は、ヘルプを見てください。
+journal.window.backup.status.step.link.again = バックアップ画面で「バックアップをセットアップ」を選び、もう一度紐付けてください。sol pbcが古いコピーをもう保管していない場合は、新しいコピーを作り始めます。紐付けがまた拒否される場合は、ヘルプを見てください。
 
 journal.window.backup.status.step.moved.computer = ジャーナルを別のコンピューターに移動した場合は、ここでは何もする必要はありません。このコンピューターからバックアップしたい場合や、別のコピーに心当たりがない場合は、もう一度セットアップする前にヘルプを見てください。
 
@@ -2973,7 +2973,7 @@ journal.window.backup.status.window.explanation.these.are.recorded.results.they.
 
 journal.window.backup.status.window.explanation.this.computer.can.t.set.up = ジャーナルが動いているコンピューターは暗号化バックアップをセットアップしたり復元したりできません。
 
-journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = 暗号化バックアップへのジャーナルのリンクが拒否されました。
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = ジャーナルと暗号化バックアップの紐付けが拒否されました。
 
 journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = バックアップを一時停止しました。日付は不明です。
 

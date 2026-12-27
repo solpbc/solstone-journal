@@ -3911,7 +3911,7 @@ journal.window.settings.trash.selection.count = { $quantity ->
 }
 
 journal.window.settings.trash.unread.count = { $quantity ->
-   *[other] ゴミ箱内の{ $count }件が読み取れないため、ジャーナルでは復元できず消去もしません。サポートに相談してください。
+   *[other] ゴミ箱内の{ $count }件が読み取れないため、ジャーナルでは復元できず消去もしません。この問題についてヘルプを見てください。
 }
 
 journal.window.settings.validation.invalid = 無効
@@ -4076,7 +4076,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = ここ�
 
 journal.window.settings.visible.text.facet.description.hint = ここに含まれるものと含まれないものをジャーナルに伝え、1日の出来事を分野ごとに仕分けしやすくします。
 
-journal.window.settings.visible.text.facet.icon.hint = 設定、アクティビティ、今日のページ、エンティティ、エージェントに表示されます。
+journal.window.settings.visible.text.facet.icon.hint = 設定、アクティビティ、今日の画面、エンティティ、エージェントに表示されます。
 
 journal.window.settings.visible.text.facet.no.description.detail.note = 説明を追加すると、ジャーナルが「{ $facet_name }」をほかの分野と区別しやすくなります。
 
