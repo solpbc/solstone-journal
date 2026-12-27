@@ -130,6 +130,11 @@ const ALLOWLIST: &[AllowlistRow] = &[
         reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
     },
     AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "ocr-ppocrv6-japanese",
+        reason: "catalog optional regional OCR pack flat generation member upstream_url rows",
+    },
+    AllowlistRow {
         path: "core/crates/solstone-core-local/src/install/coreml_install.rs",
         marker: "PARAKEET_COREML_DOWNLOAD_DISCLOSURE",
         reason: "disclosure copy",

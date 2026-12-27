@@ -5828,6 +5828,41 @@ module.exports = async function settingsContractCases(crateDir) {
     await settle();
     assert.strictEqual(autoPage.byId('ocrPackStatus').getAttribute('data-ocr-pack-state'), 'ready');
     autoPage.leave();
+
+    // 7. HTTP 503 from /app/settings/api/ocr-packs on identity.language = "ja" keeps
+    //    #ocrPackStatus visible in state = "unknown" with data-ocr-pack-tag="ja" and 日本語.
+    const jaErrPage = await boot(env, '/app/settings/#profile', {
+      before: (pg) => {
+        pg.statuses.push([(call) => call.url === '/app/settings/api/ocr-packs', 503]);
+      },
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/config') {
+          const base = baseAnswers(url, opts);
+          return { ...base, identity: { ...(base.identity || {}), language: 'ja' } };
+        }
+        if (u.pathname === '/app/settings/api/journal-language') {
+          return {
+            selected: 'ja',
+            options: [{ tag: 'en-US', name: 'English' }, { tag: 'ja', name: '日本語' }],
+          };
+        }
+        if (u.pathname === '/app/settings/api/ocr-packs') {
+          return { error: 'unavailable' };
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    await readsOver(jaErrPage);
+    const jaStrip = jaErrPage.byId('ocrPackStatus');
+    assert.strictEqual(jaStrip.hidden, false, 'HTTP 503 on ja keeps #ocrPackStatus visible');
+    assert.strictEqual(jaStrip.getAttribute('data-ocr-pack-state'), 'unknown');
+    assert.strictEqual(jaStrip.getAttribute('data-ocr-pack-tag'), 'ja');
+    const jaLangSpan = jaStrip.querySelector('[lang="ja"]');
+    assert.ok(jaLangSpan, 'Japanese unknown fallback renders [lang="ja"] span');
+    assert.strictEqual(jaLangSpan.textContent, '日本語');
+    assert.ok(jaStrip.textContent.includes('日本語'), 'Japanese unknown fallback copy uses 日本語');
+    jaErrPage.leave();
   });
 
   await test('Settings About and Notices link canonical devices to Device Detail, About shows security pill, and Vision lives under AI group', async () => {

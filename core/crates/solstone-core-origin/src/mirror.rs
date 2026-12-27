@@ -36,6 +36,7 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "ocr-ppocrv5-korean",
     "ocr-ppocrv5-te",
     "ocr-ppocrv5-th",
+    "ocr-ppocrv6-japanese",
     "ocr-solstone-burmese",
 ];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[

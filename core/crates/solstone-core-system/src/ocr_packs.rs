@@ -1856,7 +1856,8 @@ origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
                     .push((pack_id.to_owned(), lang.to_owned()));
             };
 
-            // 1. Checked-in shipped catalog emits demand for active `ko`, stays quiet when opted out or dormant (`ja`).
+            // 1. Checked-in shipped catalog emits demand for active `ko` and `ja`, stays quiet when opted out,
+            // and a synthetic dormant-`ja` catalog returns None with zero demand and no cache-dir creation.
             let shipped = op::HostOcrPackManager::production(
                 paths,
                 Arc::new(op::StaticMeteredProvider(
@@ -1866,7 +1867,7 @@ origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
             .unwrap();
             for cfg in [
                 r#"{"identity":{"language":"ko"},"ocr":{"packs":{"disabled_packs":["korean"]}}}"#,
-                r#"{"identity":{"language":"ja"}}"#,
+                r#"{"identity":{"language":"ja"},"ocr":{"packs":{"disabled_packs":["japanese"]}}}"#,
             ] {
                 write_journal_cfg(&journal, cfg);
                 assert!(
@@ -1877,15 +1878,52 @@ origin_key = "assets/ocr-ppocrv5-korean/r1/Apache-2.0.txt"
             assert!(demands.lock().unwrap().is_empty());
             assert!(!shipped.paths().cache_root.exists());
 
-            write_journal_cfg(&journal, r#"{"identity":{"language":"ko"}}"#);
+            for (cfg, expected_pack, expected_lang) in [
+                (r#"{"identity":{"language":"ko"}}"#, "korean", "ko"),
+                (r#"{"identity":{"language":"ja"}}"#, "japanese", "ja"),
+            ] {
+                write_journal_cfg(&journal, cfg);
+                assert!(
+                    resolve_regional_ocr_pack_with_manager(&journal, &shipped, record_demand)
+                        .is_none()
+                );
+                assert_eq!(
+                    demands.lock().unwrap().drain(..).collect::<Vec<_>>(),
+                    vec![(expected_pack.to_owned(), expected_lang.to_owned())]
+                );
+                assert!(!shipped.paths().cache_root.exists());
+            }
+
+            let ja_enabled_block = "pack_id = \"japanese\"\nunit = \"ocr-ppocrv6-japanese\"\nrevision = \"r1\"\nenabled = true";
+            let ja_dormant_block = "pack_id = \"japanese\"\nunit = \"ocr-ppocrv6-japanese\"\nrevision = \"r1\"\nenabled = false";
+            let dormant_ja_toml = op::PACKS_TOML.replacen(ja_enabled_block, ja_dormant_block, 1);
+            assert_ne!(dormant_ja_toml, op::PACKS_TOML);
+            let dormant_paths = op::OcrPackPaths::new(
+                tmp.path().join("dormant-ja-cache"),
+                tmp.path().join("dormant-ja-state"),
+            );
+            let dormant_mgr = op::HostOcrPackManager::new(
+                dormant_paths,
+                op::OcrPackCatalog::from_toml(&dormant_ja_toml).unwrap(),
+                Arc::new(FakeAuth),
+                Arc::new(FakeTransport(BTreeMap::new())),
+                Arc::new(op::StaticMeteredProvider(
+                    op::MeteredConnectionState::Unmetered,
+                )),
+                Arc::new(FakeDisk),
+            )
+            .with_headroom_bytes(1024);
+            assert!(matches!(
+                dormant_mgr.catalog().resolve_language("ja"),
+                op::OcrPackResolution::DormantPack(p) if p.pack_id == "japanese"
+            ));
+            write_journal_cfg(&journal, r#"{"identity":{"language":"ja"}}"#);
             assert!(
-                resolve_regional_ocr_pack_with_manager(&journal, &shipped, record_demand).is_none()
+                resolve_regional_ocr_pack_with_manager(&journal, &dormant_mgr, record_demand)
+                    .is_none()
             );
-            assert_eq!(
-                demands.lock().unwrap().drain(..).collect::<Vec<_>>(),
-                vec![("korean".to_owned(), "ko".to_owned())]
-            );
-            assert!(!shipped.paths().cache_root.exists());
+            assert!(demands.lock().unwrap().is_empty());
+            assert!(!dormant_mgr.paths().cache_root.exists());
 
             // 2. Opted out, auto_download=false, and ko-Latn emit zero demand.
             for cfg in [

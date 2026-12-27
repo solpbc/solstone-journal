@@ -419,6 +419,10 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         ("ko-KR", "korean"),
         ("KO_kr", "korean"),
         ("ko-Hang-KR", "korean"),
+        ("ja", "japanese"),
+        ("ja-JP", "japanese"),
+        ("JA_jp", "japanese"),
+        ("ja-Jpan-JP", "japanese"),
     ] {
         match catalog.resolve_language(tag) {
             OcrPackResolution::ActivePack(pack) => assert_eq!(pack.pack_id, expected_pack, "{tag}"),
@@ -440,8 +444,6 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
         ("uz-Cyrl", "cyrillic"),
         ("ta", "ta"),
         ("el-GR", "el"),
-        ("ja", "japanese"),
-        ("ja-JP", "japanese"),
     ] {
         match catalog.resolve_language(tag) {
             OcrPackResolution::DormantPack(pack) => {
@@ -511,6 +513,23 @@ fn declarative_catalog_routing_covers_packaged_dormant_and_latin_exclusions() {
                 .resolve_configured_journal_language(cfg.as_object().unwrap())
                 .is_none(),
             "{tag} must not activate the Korean recognizer"
+        );
+    }
+    for tag in ["ja", "ja-JP", "JA-jp", "ja-Jpan-JP"] {
+        let cfg = json!({ "identity": { "language": tag } });
+        let (lang, res) = catalog
+            .resolve_configured_journal_language(cfg.as_object().unwrap())
+            .unwrap_or_else(|| panic!("unresolved journal language {tag}"));
+        assert_eq!(lang, "ja");
+        assert!(matches!(res, OcrPackResolution::ActivePack(p) if p.pack_id == "japanese"));
+    }
+    for tag in ["ja-Latn", "ja-Latn-JP"] {
+        let cfg = json!({ "identity": { "language": tag } });
+        assert!(
+            catalog
+                .resolve_configured_journal_language(cfg.as_object().unwrap())
+                .is_none(),
+            "{tag} must not activate the Japanese recognizer"
         );
     }
 
@@ -1365,7 +1384,7 @@ fn line_script_catalog_schema_latin_exclusions_and_cross_crate_vocabulary_parity
     let ko = catalog.find_pack("korean").expect("korean pack declared");
     assert_eq!(ko.routing_mode, OcrPackRoutingMode::LineScript);
     assert_eq!(ko.route_scripts, vec!["ko_hangul".to_owned()]);
-    for whole_id in ["devanagari", "te", "th", "burmese"] {
+    for whole_id in ["devanagari", "te", "th", "burmese", "japanese"] {
         let pack = catalog
             .find_pack(whole_id)
             .expect("active whole-screen pack");

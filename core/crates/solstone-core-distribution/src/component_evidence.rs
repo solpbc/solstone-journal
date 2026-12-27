@@ -5815,6 +5815,7 @@ mod tests {
             "ocr-ppocrv5-korean",
             "ocr-ppocrv5-te",
             "ocr-ppocrv5-th",
+            "ocr-ppocrv6-japanese",
             "ocr-solstone-burmese",
         ];
         for target in [
@@ -5835,12 +5836,15 @@ mod tests {
                     "{target}/{id} leaked owner origin host: {}",
                     row.source
                 );
+                let expected_prefix = match id {
+                    "ocr-solstone-burmese" => "https://huggingface.co/solpbc/solstone-ocr-burmese@",
+                    "ocr-ppocrv6-japanese" => {
+                        "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx@"
+                    }
+                    _ => "https://huggingface.co/PaddlePaddle/",
+                };
                 assert!(
-                    row.source.starts_with(if id == "ocr-solstone-burmese" {
-                        "https://huggingface.co/solpbc/solstone-ocr-burmese@"
-                    } else {
-                        "https://huggingface.co/PaddlePaddle/"
-                    }),
+                    row.source.starts_with(expected_prefix),
                     "{target}/{id} missing upstream model provenance: {}",
                     row.source
                 );
@@ -5894,23 +5898,23 @@ mod tests {
             .expect_err("tampered NOTICE.txt must fail closed");
         assert!(err.to_string().contains("disagrees"), "{err}");
 
-        // Dormant PP-OCRv6 Japanese pack dispatches through is_ocr_pack_unit to
+        // Dormant Arabic pack dispatches through is_ocr_pack_unit to
         // ocr_pack_source and fails closed as dormant rather than owner-origin-source.
-        let ja_art = solstone_core_assets::Artifact {
-            unit: "ocr-ppocrv6-japanese",
+        let ar_art = solstone_core_assets::Artifact {
+            unit: "ocr-ppocrv5-arabic",
             version: "r1",
             filename: "recognizer.onnx",
-            sha256: "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
-            size_bytes: 21159378,
-            upstream_url: "https://updates.solstone.app/assets/ocr-ppocrv6-japanese/r1/recognizer.onnx",
-            origin_key: "assets/ocr-ppocrv6-japanese/r1/recognizer.onnx",
+            sha256: "0000000000000000000000000000000000000000000000000000000000000000",
+            size_bytes: 1,
+            upstream_url: "https://updates.solstone.app/assets/ocr-ppocrv5-arabic/r1/recognizer.onnx",
+            origin_key: "assets/ocr-ppocrv5-arabic/r1/recognizer.onnx",
             artifact_key: None,
             platform: None,
             backend: None,
             extracted_binary_sha256: None,
         };
-        let ja_err = catalog_source(&ja_art, "ocr-ppocrv6-japanese", checkout)
-            .expect_err("dormant ocr-ppocrv6-japanese must fail closed");
-        assert!(ja_err.to_string().contains("is dormant"), "{ja_err}");
+        let ar_err = catalog_source(&ar_art, "ocr-ppocrv5-arabic", checkout)
+            .expect_err("dormant ocr-ppocrv5-arabic must fail closed");
+        assert!(ar_err.to_string().contains("is dormant"), "{ar_err}");
     }
 }

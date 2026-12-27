@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- when your journal's language is set to Japanese, your journal's computer now downloads local screen and PDF text files in the background (about 21.2 MB from updates.solstone.app) so new Japanese screen text and scanned PDFs are searchable offline, while keeping Chinese and English text readable too. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - when your journal's language is set to Korean, your journal's computer now downloads local screen and PDF text files in the background (about 13.5 MB from updates.solstone.app) so new Korean screen text and scanned PDFs are searchable offline. Chinese and English lines on the same screen stay readable through the built-in files. you can check status, view attribution and licenses, or remove the files in settings under profile.
 
 ### Changed

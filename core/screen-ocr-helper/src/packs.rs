@@ -509,7 +509,8 @@ mod tests {
         // Isolate dictionary.source_filename mutation on japanese alone so earlier
         // packs do not short-circuit validation before reaching the japanese arm.
         let mut bad_ja_dict = PacksManifest::load().unwrap();
-        assert!(bad_ja_dict.find_active("japanese").is_none());
+        assert!(bad_ja_dict.find_active("japanese").is_some());
+        assert!(bad_ja_dict.find_active("arabic").is_none());
         let ja = bad_ja_dict
             .packs
             .iter_mut()

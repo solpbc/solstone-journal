@@ -5134,6 +5134,30 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
   assert.ok(!/\bko\b/.test(koRow.getAttribute('aria-label')), 'Korean aria-label never leaks raw tag');
   assert.ok(koRow.querySelector('[data-role="ocr-health-state"]').textContent.includes('한국어'));
   assert.ok(koRow.querySelector('[data-role="ocr-health-explanation"]').textContent.includes('13.5 MB'));
+
+  // 8. Japanese OCR pack resolves its autonym (日本語) in [lang="ja"], status text, and aria-label.
+  env.context.getJson = async () => ({
+    applicable: true,
+    visible: true,
+    pack_id: 'japanese',
+    language_tag: 'ja',
+    state: 'downloading',
+    downloaded_bytes: 10600000,
+    total_bytes: 21246501,
+    size_bytes: 21246501,
+    auto_download: true,
+  });
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  assert.strictEqual(host.hidden, false);
+  const jaRow = host.querySelector('.ocr-pack-health-item');
+  assert.strictEqual(jaRow.getAttribute('data-ocr-pack-tag'), 'ja');
+  const jaLangSpan = jaRow.querySelector('[lang="ja"]');
+  assert.ok(jaLangSpan, 'Japanese OCR health row renders [lang="ja"] span');
+  assert.strictEqual(jaLangSpan.textContent, '日本語');
+  assert.ok(jaRow.getAttribute('aria-label').includes('日本語'), 'Japanese aria-label uses autonym');
+  assert.ok(!/\bja\b/.test(jaRow.getAttribute('aria-label')), 'Japanese aria-label never leaks raw tag');
+  assert.ok(jaRow.querySelector('[data-role="ocr-health-state"]').textContent.includes('日本語'));
+  assert.ok(jaRow.querySelector('[data-role="ocr-health-explanation"]').textContent.includes('21.2 MB'));
 });
 
 test('security advisory device (including no_capture) drives real glance attention verdict and #registeredClientsCard row with Device Detail link', async () => {
