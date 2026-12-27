@@ -6501,6 +6501,30 @@ async function keeperPage(name = 'support', query = '', options = {}) {
 }
 const last = (list) => list.at(-1);
 
+asyncCase('places: a late pane adjustment cannot move the page, and input ends restoration', async () => {
+  const page = await keeperPage('support');
+  const pane = () => page.document.getElementById('support-b');
+  pane().setAttribute('data-place-scroll', 'pane');
+  pane().scrollTop = 130;
+  page.window.scrollY = 182;
+  await page.menu('home');
+  const frames = new Set();
+  page.window.requestAnimationFrame = (fn) => { frames.add(fn); return fn; };
+  page.window.cancelAnimationFrame = (fn) => frames.delete(fn);
+  await page.menu('support');
+  pane().setAttribute('data-place-scroll', 'pane');
+  page.window.scrollY = 0;
+  pane().scrollTop = 0;
+  for (const frame of [...frames]) { frames.delete(frame); frame(); }
+  assert.deepStrictEqual([page.window.scrollY, pane().scrollTop], [182, 130]);
+  page.drew();
+  assert.ok(frames.size);
+  page.window.dispatchEvent({ type: 'wheel' });
+  page.window.scrollY = 40;
+  for (const frame of [...frames]) frame();
+  assert.strictEqual(page.window.scrollY, 40);
+});
+
 asyncCase('places: the menu opens a view where it was left, with its address, its scroll and its focus', async () => {
   const page = await keeperPage('support', '?ticket=4');
   const { support } = page.kept;

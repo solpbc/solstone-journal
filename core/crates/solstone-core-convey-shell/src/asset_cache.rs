@@ -866,8 +866,11 @@ mod tests {
     async fn every_embedded_asset_is_classed_by_what_its_bytes_depend_on() {
         let journal = established_journal();
         // With the agents app, which serves the one workspace the default omits.
-        let app =
-            crate::router_with_hosted_parent(journal.path().to_owned(), None, Some(Router::new()));
+        let app = crate::router_with_hosted_parent(
+            journal.path().to_owned(),
+            None,
+            Some(crate::test_agent_views()),
+        );
         for record in assets::INVENTORY {
             let (status, headers, body) = fetch(&app, record.path, None).await;
             // The setup page redirects once a journal is set up; never stored either way.

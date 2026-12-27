@@ -610,12 +610,24 @@
     const place = on?.place;
     if (!place) return false;
     let due = place.control;
-    const apply = () => {
+    let frame = null;
+    const position = () => {
       put(place);
       if (due && focusIsFree() && focusControl(due)) due = null;
       // Its row can be longer now: on a page of another width, where it can scroll in
       // another box too, or with a line that the journal has added.
       if (place.seen && !due && !focusIsFree()) showControl(document.activeElement, place.whole);
+    };
+    // WebKit can adjust both the pane and the page as the newly drawn rows
+    // settle, after the observer ran. Check the two together on the next paint.
+    const apply = () => {
+      position();
+      if (place.boxes.length && frame === null && window.requestAnimationFrame) {
+        frame = window.requestAnimationFrame(() => {
+          frame = null;
+          position();
+        });
+      }
     };
     apply();
     const watching = [];
@@ -632,6 +644,7 @@
     const timer = window.setTimeout(release, FOLLOW_MS);
     OWNER_INPUT.forEach((type) => window.addEventListener(type, release, { capture: true, passive: true }));
     follow = () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
       watching.forEach((observer) => observer.disconnect());
       window.clearTimeout(timer);
       OWNER_INPUT.forEach((type) => window.removeEventListener(type, release, true));

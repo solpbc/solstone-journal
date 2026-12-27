@@ -752,6 +752,21 @@ pub async fn bind_embedded_device_door_with_payload(
     .await
 }
 
+/// The host supplies the routes and their read-only counter together.
+/// A shell without the endpoint has no dependency on its suggestion store.
+pub struct AgentViews {
+    pub routes: Router,
+    pub pending: fn(&FsPath) -> Option<usize>,
+}
+
+#[cfg(test)]
+fn test_agent_views() -> AgentViews {
+    AgentViews {
+        routes: Router::new(),
+        pending: solstone_core_mcp_endpoint::suggestions::owner::pending_suggestion_count,
+    }
+}
+
 /// Compose app-owned routes using the same optional agent owner surface as the
 /// desktop host. The device authorization gate still admits every network call.
 #[cfg(feature = "host")]
@@ -759,7 +774,7 @@ pub async fn bind_embedded_device_door_with_routes(
     journal_root: PathBuf,
     address: std::net::SocketAddrV4,
     payload_root: Option<PathBuf>,
-    agents_routes: Router,
+    agents_routes: AgentViews,
     import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
 ) -> Result<EmbeddedConveyHandle, ConveyServeError> {
     bind_embedded_with_dependencies(
@@ -778,7 +793,7 @@ pub async fn bind_embedded_device_door_with_routes_and_startup(
     journal_root: PathBuf,
     address: std::net::SocketAddrV4,
     payload_root: Option<PathBuf>,
-    agents_routes: Router,
+    agents_routes: AgentViews,
     startup: EmbeddedStartup,
     import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
 ) -> Result<EmbeddedConveyHandle, ConveyServeError> {
@@ -799,7 +814,7 @@ pub async fn bind_embedded_device_door_with_root(
     root: Arc<solstone_core_journal_io::JournalRoot>,
     address: std::net::SocketAddrV4,
     payload_root: Option<PathBuf>,
-    agents_routes: Router,
+    agents_routes: AgentViews,
     startup: EmbeddedStartup,
     import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
 ) -> Result<EmbeddedConveyHandle, ConveyServeError> {
@@ -852,7 +867,7 @@ async fn bind_embedded_with_dependencies(
     journal_root: PathBuf,
     address: std::net::SocketAddrV4,
     payload_root: Option<PathBuf>,
-    agents_routes: Option<Router>,
+    agents_routes: Option<AgentViews>,
     startup: Option<EmbeddedStartup>,
     import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
 ) -> Result<EmbeddedConveyHandle, ConveyServeError> {
@@ -1558,7 +1573,7 @@ pub fn run_convey_with_hosted_parent_and_routes(
     journal_root: PathBuf,
     port: u16,
     hosted_parent: Option<Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>>,
-    agents_routes: Option<Router>,
+    agents_routes: Option<AgentViews>,
     #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<(), String> {
     let executable = std::env::current_exe()
@@ -1601,7 +1616,7 @@ fn run_convey_bound(
     journal_root: PathBuf,
     port: u16,
     hosted_parent: Option<Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>>,
-    agents_routes: Option<Router>,
+    agents_routes: Option<AgentViews>,
     #[cfg(windows)] discovery_generation: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<(), String> {
     use solstone_core_journal_config::read_direct_door_port;
@@ -2518,7 +2533,7 @@ pub fn router(journal_root: PathBuf) -> Router {
 fn router_with_hosted_parent(
     journal_root: PathBuf,
     hosted_parent: Option<Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>>,
-    agents_routes: Option<Router>,
+    agents_routes: Option<AgentViews>,
 ) -> Router {
     router_with_roots(
         journal_root,
@@ -3038,7 +3053,7 @@ pub fn run_convey_router_until_signal_for_test(
 fn router_with_roots(
     journal_root: PathBuf,
     hosted_parent: Option<Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>>,
-    agents_routes: Option<Router>,
+    agents_routes: Option<AgentViews>,
     payload_roots: Option<thinking_sol_reads::TalentRoots>,
     backup_deps: Option<solstone_core_backup_web::BackupWebDeps>,
     import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
@@ -3062,7 +3077,7 @@ fn router_with_roots(
 fn router_with_roots_and_options(
     journal_root: PathBuf,
     hosted_parent: Option<Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>>,
-    agents_routes: Option<Router>,
+    agents_routes: Option<AgentViews>,
     payload_roots: Option<thinking_sol_reads::TalentRoots>,
     backup_deps: Option<solstone_core_backup_web::BackupWebDeps>,
     import_route: Option<Arc<solstone_core_import_web::ImportRouteSlot>>,
@@ -3072,6 +3087,9 @@ fn router_with_roots_and_options(
     speech: SpeechShellBundle,
 ) -> Router {
     let include_agents = agents_routes.is_some();
+    let agent_reviews = agents_routes
+        .as_ref()
+        .map(|views| solstone_core_facets_web::AgentReviewCount(views.pending));
     let dashboard_lock_changed = Arc::new(tokio::sync::Notify::new());
     let shell = Arc::new(if include_agents {
         shell_payload_with_agents(true)
@@ -3164,6 +3182,7 @@ fn router_with_roots_and_options(
             search,
             speech.catalog.clone(),
             Arc::clone(&speech.readiness),
+            agent_reviews,
         ));
     #[cfg(feature = "host")]
     {
@@ -3264,7 +3283,7 @@ fn router_with_roots_and_options(
             "/app/agents",
             operation_registry.clone(),
         ))
-        .merge(agents_routes.unwrap_or_default())
+        .merge(agents_routes.map(|views| views.routes).unwrap_or_default())
         .merge({
             #[cfg(all(feature="journal-pds",not(target_os="ios")))]
             { atmosphere::router(&journal_root,read_only,operation_registry.clone()) }
@@ -3702,6 +3721,10 @@ fn router_with_roots_and_options(
         .layer(Extension(agents_consent_cancel))
         .layer(Extension(HostedLaunchContext(hosted_parent)))
         .layer(Extension(FixedClock(fixed_now)));
+    let routes = match agent_reviews {
+        Some(reader) => routes.layer(Extension(reader)),
+        None => routes,
+    };
     // Each hashed asset path answers through these same routes, inside the gates.
     let routes = routes
         .clone()
@@ -4324,6 +4347,86 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn menu_counts_the_whole_available_queue_once() {
+        use serde_json::json;
+        use solstone_core_mcp_endpoint::suggestions::store;
+
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        for dir in ["config", "entities/ada", "facets"] {
+            fs::create_dir_all(root.join(dir)).unwrap();
+        }
+        fs::write(
+            root.join("config/journal.json"),
+            br#"{"setup":{"completed_at":1700000000000}}"#,
+        )
+        .unwrap();
+        fs::write(
+            root.join("entities/ada/entity.json"),
+            br#"{"id":"ada","name":"Ada Elm","type":"Person"}"#,
+        )
+        .unwrap();
+        fs::write(
+            root.join("facets/review-candidates.jsonl"),
+            br#"{"name":"garden","name_key":"garden","status":"open","count":5,"window_days":14,"evidence":{"samples":[]}}"#,
+        )
+        .unwrap();
+        fs::create_dir_all(store::records_dir(root)).unwrap();
+        // The last baseline no longer matches. The other cards span two pages.
+        for n in 1..=22 {
+            let id = format!("sc_{n:032x}");
+            let card = json!({
+                "id":id, "schema":1, "status":"pending", "kind":"name", "basis":"owner_said",
+                "reason":"Garden", "operation_id":id, "request_sha256":format!("{n:064x}"),
+                "similarity_key":id, "authority_id":"bearer:garden", "label":"Garden",
+                "source":format!("{n:08x}"), "created_at":"2026-04-10T10:00:00Z",
+                "updated_at":"2026-04-10T10:00:00Z", "tool_result":{},
+                "target":{"entity_id":"ada"}, "value":{"text":"Ada E.","mode":"also_known_as"},
+                "baseline":{"name":if n == 22 { "Ada Fir" } else { "Ada Elm" },
+                    "type":"Person","aka":null,"blocked":null,"owner_answers":[]}
+            });
+            fs::write(store::record_path(root, &id), card.to_string()).unwrap();
+        }
+        for (case, expected) in [
+            ("unmounted", json!(1)),
+            ("mounted", json!(22)),
+            ("corrupt", Value::Null),
+            ("absent", json!(1)),
+            ("inaccessible", Value::Null),
+        ] {
+            let mounted = case != "unmounted";
+            match case {
+                "corrupt" => fs::write(store::records_dir(root).join("broken.json"), b"{").unwrap(),
+                "absent" => fs::rename(store::suggestions_dir(root), root.join("old")).unwrap(),
+                "inaccessible" => fs::write(store::suggestions_dir(root), b"").unwrap(),
+                _ => {}
+            }
+            let app = super::router_with_hosted_parent(
+                root.to_owned(),
+                None,
+                mounted.then(super::test_agent_views),
+            );
+            for (path, key) in [
+                ("/app/curation/api/summary", "to_review"),
+                ("/api/shell/badges", "curation"),
+            ] {
+                let response = app
+                    .clone()
+                    .oneshot(Request::get(path).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap();
+                assert_eq!(response.status(), StatusCode::OK);
+                let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+                let body: Value = serde_json::from_slice(&bytes).unwrap();
+                assert_eq!(body.get(key), Some(&expected), "{path}");
+                if key == "curation" {
+                    assert!(body["home"]["issues"].is_number());
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn every_served_app_redirects_its_bare_path_including_the_mounted_agents_app() {
         let journal = tempfile::TempDir::new_in("/var/tmp").expect("journal root");
         fs::create_dir_all(journal.path().join("config")).expect("config directory");
@@ -4336,7 +4439,7 @@ mod tests {
             let app = super::router_with_hosted_parent(
                 journal.path().to_path_buf(),
                 None,
-                include_agents.then(axum::Router::new),
+                include_agents.then(super::test_agent_views),
             );
             for definition in crate::registry::served_apps(include_agents) {
                 let path = format!("/app/{}", definition.name);

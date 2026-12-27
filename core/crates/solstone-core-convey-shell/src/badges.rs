@@ -147,6 +147,7 @@ pub(crate) fn routes(
         search,
         solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
         Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
+        None,
     )
 }
 
@@ -156,6 +157,7 @@ pub(crate) fn routes_with_speech(
     search: solstone_core_home_web::SearchProblemReader,
     speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
     speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+    agent_reviews: Option<solstone_core_facets_web::AgentReviewCount>,
 ) -> Router {
     let counter = Arc::new(Counter {
         backup_deps,
@@ -163,6 +165,7 @@ pub(crate) fn routes_with_speech(
         search,
         speech_catalog,
         speech_readiness,
+        agent_reviews,
         kept: KeptAnswers::new(OwnerReadRole::ShellBadges, KEPT_COUNTS),
     });
     Router::new().route(
@@ -210,6 +213,7 @@ struct Counter {
     search: solstone_core_home_web::SearchProblemReader,
     speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
     speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+    agent_reviews: Option<solstone_core_facets_web::AgentReviewCount>,
     kept: Arc<KeptAnswers<Question, Value>>,
 }
 
@@ -262,6 +266,7 @@ impl Counter {
             now,
             &self.speech_catalog,
             self.speech_readiness.as_ref(),
+            self.agent_reviews,
         )
     }
 }
@@ -330,6 +335,7 @@ pub(crate) fn badges_payload_at(
         now,
         &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
         &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
+        None,
     )
 }
 
@@ -343,6 +349,7 @@ pub(crate) fn badges_payload_at_with_speech(
     now: jiff::Timestamp,
     speech_catalog: &solstone_core_journal_config::speech_language::ReleaseCatalog,
     speech_readiness: &dyn solstone_core_system::speech_routing::HostSpeechReadiness,
+    agent_reviews: Option<solstone_core_facets_web::AgentReviewCount>,
 ) -> Value {
     let context = solstone_core_home::HomeContext::new(root, now);
     let summary = solstone_core_home::health_glance::status_badge_summary_with_search(
@@ -436,7 +443,7 @@ pub(crate) fn badges_payload_at_with_speech(
     let today = now
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
         .date();
-    let curation = solstone_core_facets_web::to_review_count(root, today);
+    let curation = solstone_core_facets_web::review_total(root, today, agent_reviews);
     let (import, import_reviews) =
         solstone_core_import_web::pending_review_summaries_in(root, import_route, locale);
 

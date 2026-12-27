@@ -608,7 +608,10 @@ mod tests {
         let app = crate::router_with_roots(
             root.clone(),
             None,
-            Some(solstone_core_mcp_endpoint::owner_routes(root.clone())),
+            Some(crate::AgentViews {
+                routes: solstone_core_mcp_endpoint::owner_routes(root.clone()),
+                ..crate::test_agent_views()
+            }),
             None,
             Some(backup.clone()),
             None,
