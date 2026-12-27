@@ -1876,7 +1876,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   });
 
   await test('the owner\'s own page has no label and no field for one', async () => {
-    const p = await open('/app/entities/#p1', (j) => { Object.assign(j.entities.get('p1'), { label: 'founder', is_principal: true }); });
+    const p = await open('/app/entities/#p1', (j) => { Object.assign(j.entities.get('p1'), { label: 'baker', is_principal: true }); });
     assert.strictEqual(p.byId('journal-detail-label').textContent, '');
     assert.strictEqual(p.byId('journal-detail-edit-label-group').hidden, true);
     p.byId('journal-detail-edit-name').value = 'Pepper';
