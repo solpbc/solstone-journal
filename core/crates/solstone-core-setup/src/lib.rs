@@ -4802,7 +4802,8 @@ mod tests {
         }
     }
 
-    #[cfg(unix)]
+    // Setup writes no launchers on a Mac, so there is none to replace.
+    #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn clean_uninstall_flow_spares_guarded_launcher_replaced_during_confirmation() {
         for swap_kind in ["foreign", "symlink-to-valid"] {
