@@ -4097,8 +4097,6 @@ journal.window.sources.discovery.reset = အားလုံး ပြ
 
 journal.window.sources.discovery.search.aria = ထည့်ရန် ရင်းမြစ်များ ရှာဖွေ
 
-journal.window.sources.discovery.search.placeholder = ထပ်တူညှိမှု၊ ထည့်သွင်းကိရိယာ သို့မဟုတ် စက်များ ရှာရန်…
-
 journal.window.sources.email.attention.password.alert = Gmail က ဤအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်များကို အလိုအလျောက် ရုပ်သိမ်းသည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် Google တွင် အက်ပ်သုံး စကားဝှက်အသစ် ဖန်တီးပြီး ဤနေရာတွင် သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.attention.password.field = အက်ပ်သုံး စကားဝှက်အသစ်

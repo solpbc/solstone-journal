@@ -17,6 +17,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the speakers and entities views, names and details now grow when you choose larger text in your browser. on a phone, long names in the full list of entities wrap onto another line.
+- on the sources view, the search hint now sits above the field so it can wrap. on a phone, it used to get cut off in some languages.
+- in Burmese at large text sizes, the bottom bar could cut off part of the word for "today", and the line above "more" could cover part of the word. both labels now show in full.
 - disk space and backup sizes on the command line now use your language's decimal separator.
 - if setup loses its connection, you can open the technical details when you need them.
 - when you turned on the private network, your journal could tell you it hadn't worked even though it was on.

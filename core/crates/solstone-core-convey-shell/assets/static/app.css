@@ -1230,6 +1230,21 @@ html[data-window-top] #app-rail::before {
     white-space: nowrap;
   }
 
+  /* The room a Burmese name's marks need grows with the type. It lies over the link's own
+     padding, so it takes none from the names. The mark of the current place stands on the
+     link's edge, over the bar's padding, where no letter reaches. */
+  #app-dock.is-short .app-chrome-label:lang(my) {
+    --marks: min(0.25em, 8px);
+    max-width: calc(100% + 2 * var(--marks));
+    margin-inline: calc(-1 * var(--marks));
+    padding-inline: var(--marks);
+  }
+
+  #app-dock.is-short .app-dock-link.is-current:lang(my)::before {
+    top: -3px;
+    border-radius: 2px 2px 0 0;
+  }
+
   /* The lock is an icon there, and keeps its size however long the names are. */
   #app-dock.is-short .dashboard-lock-action {
     flex: 0 0 52px;

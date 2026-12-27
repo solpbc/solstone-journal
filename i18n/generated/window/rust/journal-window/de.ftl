@@ -26289,8 +26289,6 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7265736574 = 
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7365617263682e61726961 = Quellen zum Hinzufügen suchen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7365617263682e706c616365686f6c646572 = Abgleiche, Importer oder Geräte suchen…
-
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e617474656e74696f6e2e70617373776f72642e616c657274 = Gmail akzeptiert dieses App-Passwort nicht mehr. wenn du dein Google-Passwort änderst, werden App-Passwörter automatisch widerrufen. erstelle bei Google ein neues App-Passwort und speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e617474656e74696f6e2e70617373776f72642e6669656c64 = neues App-Passwort

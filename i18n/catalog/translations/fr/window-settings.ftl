@@ -4613,8 +4613,6 @@ journal.window.sources.discovery.reset = tout afficher
 
 journal.window.sources.discovery.search.aria = rechercher des sources à ajouter
 
-journal.window.sources.discovery.search.placeholder = rechercher synchronisations, outils d’importation, appareils…
-
 journal.window.sources.email.attention.password.alert = Gmail n’accepte plus ce mot de passe d’application. Changer ton mot de passe Google révoque automatiquement les mots de passe d’application. Crée-en un autre dans Google et enregistre-le ici pour reprendre la synchronisation. Les messages déjà dans ton journal y restent.
 
 journal.window.sources.email.attention.password.field = nouveau mot de passe d’application

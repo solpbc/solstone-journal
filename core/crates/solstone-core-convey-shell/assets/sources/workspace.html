@@ -2137,10 +2137,20 @@
     font-size: 0.84rem;
     color: var(--ink-faint);
   }
-  .sources-discovery-search {
+  .sources-search-field {
     flex: 1 1 310px;
     min-width: min(100%, 310px);
     max-width: 380px;
+  }
+  .sources-search-label {
+    display: block;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+    margin-bottom: 4px;
+  }
+  .sources-discovery-search {
+    width: 100%;
+    min-width: 0;
     min-height: 44px;
     padding: 8px 14px;
     border-radius: 10px;
@@ -2375,7 +2385,7 @@
     .sources-waiting, .sources-devices-band, .sources-folders, .sources-syncs, .sources-discovery, .sources-detail-card { padding: 16px; }
     .sources-device-grid, .sources-discovery-grid { grid-template-columns: 1fr; }
     .sources-discovery-card-top { flex-wrap: wrap; }
-    .sources-discovery-search { max-width: none; width: 100%; }
+    .sources-search-field { max-width: none; width: 100%; }
     .ss-input-grid, .ss-stat-row, .ss-est-units { grid-template-columns: 1fr; }
     dl.ss-facts-dl > div { grid-template-columns: 1fr; gap: 2px; }
     .ph-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

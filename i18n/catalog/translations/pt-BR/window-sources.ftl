@@ -660,8 +660,6 @@ journal.window.sources.discovery.reset = mostrar tudo
 
 journal.window.sources.discovery.search.aria = buscar fontes para adicionar
 
-journal.window.sources.discovery.search.placeholder = buscar sincronizações, importadores ou dispositivos…
-
 journal.window.sources.email.attention.password.alert = o Gmail parou de aceitar esta senha de app. alterar sua senha do Google revoga as senhas de app automaticamente. crie uma nova senha de app no Google e salve aqui para retomar a sincronização; as mensagens que já estão no seu diário continuam lá.
 
 journal.window.sources.email.attention.password.field = nova senha de app

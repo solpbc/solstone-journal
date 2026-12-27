@@ -6924,8 +6924,6 @@ journal.window.sources.discovery.heading = agregar a tu diario
 
 journal.window.sources.discovery.lede = conecta una sincronización del diario, suelta un archivo o explora importadores de una sola vez.
 
-journal.window.sources.discovery.search.placeholder = buscar sincronizaciones, importadores o dispositivos…
-
 journal.window.sources.discovery.search.aria = buscar fuentes para agregar
 
 journal.window.sources.discovery.drop.title = suelta un archivo o pega texto

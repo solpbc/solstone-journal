@@ -712,8 +712,6 @@ journal.window.sources.discovery.reset = 모두 보기
 
 journal.window.sources.discovery.search.aria = 추가할 소스 검색
 
-journal.window.sources.discovery.search.placeholder = 동기화, 가져오기 도구, 기기 검색…
-
 journal.window.sources.email.attention.password.alert = Gmail에서 이 앱 비밀번호를 더 이상 허용하지 않습니다. Google 비밀번호를 변경하면 앱 비밀번호가 자동으로 폐기됩니다. 동기화를 재개하려면 Google에서 새 앱 비밀번호를 만들어 여기에 저장하세요. 이미 내 저널에 있는 메시지는 그대로 남습니다.
 
 journal.window.sources.email.attention.password.field = 새 앱 비밀번호

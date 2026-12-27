@@ -6827,8 +6827,6 @@ journal.window.sources.discovery.reset = mostra tutto
 
 journal.window.sources.discovery.search.aria = cerca fonti da aggiungere
 
-journal.window.sources.discovery.search.placeholder = cerca sincronizzazioni, importatori o dispositivi…
-
 journal.window.sources.folders.browse.link = sfoglia elementi
 
 journal.window.sources.garmin.disconnect.modal.body = questo rimuove la tua chiave { $garmin } e ferma l'arrivo di nuovi dati. tutto ciò che è già nel tuo diario resta.

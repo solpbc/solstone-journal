@@ -1644,6 +1644,11 @@ test('concept 1A add-to-your-journal band renders drop entry, unconnected syncs,
   // Search filters across syncs (including connected syncs!), importers (by synonym), and device sources.
   const search = band.querySelector('.sources-discovery-search');
   const fireInput = () => (search.listeners.input || []).forEach((fn) => fn());
+  const searchName = globalThis.JournalI18n.render('journal.window.sources.discovery.search.aria');
+  assert.ok(searchName.trim());
+  const searchLabel = band.querySelector('.sources-search-label');
+  assert.strictEqual(searchLabel.textContent, searchName);
+  assert.strictEqual(searchLabel.getAttribute('for'), search.getAttribute('id'));
   search.value = 'gmail';
   fireInput();
   assert.notStrictEqual(band.querySelector('[data-discovery-slug="email"]'), null, 'search finds connected syncs too');

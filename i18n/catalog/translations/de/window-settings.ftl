@@ -4918,8 +4918,6 @@ journal.window.sources.discovery.reset = alles anzeigen
 
 journal.window.sources.discovery.search.aria = Quellen zum Hinzufügen suchen
 
-journal.window.sources.discovery.search.placeholder = Abgleiche, Importer oder Geräte suchen…
-
 journal.window.sources.email.attention.password.alert = Gmail akzeptiert dieses App-Passwort nicht mehr. wenn du dein Google-Passwort änderst, werden App-Passwörter automatisch widerrufen. erstelle bei Google ein neues App-Passwort und speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.attention.password.field = neues App-Passwort

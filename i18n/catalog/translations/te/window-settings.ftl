@@ -4911,8 +4911,6 @@ journal.window.sources.discovery.reset = అన్నీ చూపండి
 
 journal.window.sources.discovery.search.aria = చేర్చడానికి మూలాలను వెతకండి
 
-journal.window.sources.discovery.search.placeholder = సింక్‌లు, దిగుమతి సాధనాలు లేదా పరికరాలను వెతకండి…
-
 journal.window.sources.email.attention.password.alert = Gmail ఈ యాప్ పాస్‌వర్డ్‌ను అంగీకరించడం ఆపింది. మీ Google పాస్‌వర్డ్ మారిస్తే యాప్ పాస్‌వర్డ్‌లు ఆటోమేటిక్‌గా రివోక్ అవుతాయి. సింక్ కొనసాగించడానికి Googleలో కొత్త యాప్ పాస్‌వర్డ్ తయారు చేసి ఇక్కడ సేవ్ చేయండి. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.email.attention.password.field = కొత్త యాప్ పాస్‌వర్డ్

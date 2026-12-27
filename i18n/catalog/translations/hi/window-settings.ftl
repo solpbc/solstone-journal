@@ -4389,8 +4389,6 @@ journal.window.sources.discovery.reset = सब दिखाएँ
 
 journal.window.sources.discovery.search.aria = जोड़ने के लिए डेटा स्रोत खोजें
 
-journal.window.sources.discovery.search.placeholder = सिंक, इंपोर्टर या डिवाइस खोजें…
-
 journal.window.sources.email.attention.password.alert = Gmail अब यह ऐप पासवर्ड स्वीकार नहीं करता। Google का पासवर्ड बदलने पर ऐप पासवर्ड अपने आप रद्द हो जाते हैं। सिंक फिर शुरू करने के लिए Google में नया ऐप पासवर्ड बनाएँ और यहाँ सहेजें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.attention.password.field = नया ऐप पासवर्ड

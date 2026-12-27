@@ -2926,11 +2926,14 @@
     search.setAttribute('type', 'search');
     search.setAttribute('id', 'sources-discovery-search');
     search.setAttribute('data-place-part', 'search');
-    search.setAttribute('placeholder', t('journal.window.sources.discovery.search.placeholder'));
-    search.setAttribute('aria-label', t('journal.window.sources.discovery.search.aria'));
+    const label = text(doc, 'label', 'sources-search-label', t('journal.window.sources.discovery.search.aria'));
+    label.setAttribute('for', 'sources-discovery-search');
     search.setAttribute('autocomplete', 'off');
     search.value = String(opts.discoveryQuery || '');
-    head.appendChild(search);
+    const field = el(doc, 'div', 'sources-search-field');
+    field.appendChild(label);
+    field.appendChild(search);
+    head.appendChild(field);
     section.appendChild(head);
 
     const bodyHost = el(doc, 'div', 'sources-discovery-body');

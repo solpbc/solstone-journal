@@ -27745,8 +27745,6 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7265736574 = 
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7365617263682e61726961 = buscar fuentes para agregar
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7365617263682e706c616365686f6c646572 = buscar sincronizaciones, importadores o dispositivos…
-
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e617474656e74696f6e2e70617373776f72642e616c657274 = Gmail dejó de aceptar esta contraseña de aplicación. si cambias tu contraseña de Google, se revocan automáticamente las contraseñas de aplicación. crea una nueva en Google y guárdala aquí para reanudar la sincronización. los mensajes que ya están en tu diario se quedan.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e617474656e74696f6e2e70617373776f72642e6669656c64 = nueva contraseña de aplicación

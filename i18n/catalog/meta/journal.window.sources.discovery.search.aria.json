@@ -1,5 +1,5 @@
 {
-  "description": "Accessible label for the discovery band search box on /app/sources/.",
+  "description": "Visible hint and accessible label for the discovery band search box on /app/sources/.",
   "context": "Journal window, sources view, discovery band search.",
   "bundles": [
     "journal-window"

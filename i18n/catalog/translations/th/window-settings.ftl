@@ -4073,8 +4073,6 @@ journal.window.sources.discovery.reset = แสดงทุกอย่าง
 
 journal.window.sources.discovery.search.aria = ค้นหาแหล่งข้อมูลที่จะเพิ่ม
 
-journal.window.sources.discovery.search.placeholder = ค้นหาการซิงก์ ตัวนำเข้า หรืออุปกรณ์…
-
 journal.window.sources.email.attention.password.alert = Gmail ไม่ยอมรับรหัสผ่านแอปนี้แล้ว การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปโดยอัตโนมัติ สร้างรหัสผ่านแอปใหม่ใน Google และบันทึกที่นี่เพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.email.attention.password.field = รหัสผ่านแอปใหม่

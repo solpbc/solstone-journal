@@ -30395,8 +30395,6 @@ journal.window.sources.discovery.heading = add to your journal
 
 journal.window.sources.discovery.lede = connect a journal sync, drop a file, or browse one-time importers.
 
-journal.window.sources.discovery.search.placeholder = search syncs, importers, or devices…
-
 journal.window.sources.discovery.search.aria = search sources to add
 
 journal.window.sources.discovery.drop.title = drop a file or paste text

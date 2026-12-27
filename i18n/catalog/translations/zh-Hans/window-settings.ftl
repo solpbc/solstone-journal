@@ -4214,8 +4214,6 @@ journal.window.sources.discovery.reset = 显示全部
 
 journal.window.sources.discovery.search.aria = 搜索可添加的来源
 
-journal.window.sources.discovery.search.placeholder = 搜索同步、导入器或设备…
-
 journal.window.sources.email.attention.password.alert = Gmail 已停止接受此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。在 Google 中创建新的应用专用密码并保存在这里以继续同步；已在你的 journal 中的邮件会保留。
 
 journal.window.sources.email.attention.password.field = 新应用专用密码

@@ -727,8 +727,6 @@ journal.window.sources.discovery.reset = tampilkan semua
 
 journal.window.sources.discovery.search.aria = cari sumber untuk ditambahkan
 
-journal.window.sources.discovery.search.placeholder = cari sinkronisasi, pengimpor, atau perangkat…
-
 journal.window.sources.email.attention.password.alert = Gmail berhenti menerima sandi aplikasi ini. mengubah kata sandi Google Anda otomatis mencabut sandi aplikasi. buat sandi aplikasi baru di Google dan simpan di sini untuk melanjutkan sinkronisasi; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.email.attention.password.field = sandi aplikasi baru

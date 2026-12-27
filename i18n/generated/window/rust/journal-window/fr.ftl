@@ -27745,8 +27745,6 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7265736574 = 
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7365617263682e61726961 = rechercher des sources à ajouter
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646973636f766572792e7365617263682e706c616365686f6c646572 = rechercher synchronisations, outils d’importation, appareils…
-
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e617474656e74696f6e2e70617373776f72642e616c657274 = Gmail n’accepte plus ce mot de passe d’application. Changer ton mot de passe Google révoque automatiquement les mots de passe d’application. Crée-en un autre dans Google et enregistre-le ici pour reprendre la synchronisation. Les messages déjà dans ton journal y restent.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e617474656e74696f6e2e70617373776f72642e6669656c64 = nouveau mot de passe d’application

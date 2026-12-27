@@ -712,8 +712,6 @@ journal.window.sources.discovery.reset = すべて表示
 
 journal.window.sources.discovery.search.aria = 追加するソースを検索
 
-journal.window.sources.discovery.search.placeholder = 同期、インポート機能、デバイスを検索…
-
 journal.window.sources.email.attention.password.alert = Gmailがこのアプリ パスワードを受け付けなくなりました。Googleのパスワードを変更すると、アプリ パスワードは自動で取り消されます。Googleで新しいアプリ パスワードを作成してここに保存すると同期を再開できます。ジャーナルにすでにあるメッセージは残ります。
 
 journal.window.sources.email.attention.password.field = 新しいアプリ パスワード
