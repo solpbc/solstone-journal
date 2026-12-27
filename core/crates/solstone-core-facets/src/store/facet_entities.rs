@@ -1876,6 +1876,7 @@ pub fn update_facet_entity_identity(
     new_name: &str,
     entity_type: &str,
     aka_list: &[String],
+    label: Option<&str>,
     expected_entity_id: Option<&str>,
     metadata: Value,
     checkpoint: impl FnOnce(&Value) -> Result<(), FacetEntityWriteError>,
@@ -1949,6 +1950,10 @@ pub fn update_facet_entity_identity(
     }
     if !aka_list.is_empty() {
         object.insert("aka".to_owned(), json!(aliases));
+    }
+    if let Some(label) = label {
+        solstone_core_entity::set_owner_label(object, label, Timestamp::now().as_millisecond())
+            .map_err(|_| FacetEntityWriteError::LabelTooLong)?;
     }
     save_entity_identity(
         journal_root,

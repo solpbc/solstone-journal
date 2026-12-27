@@ -3060,6 +3060,45 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(long.location.search, '?page=2');
     assert.strictEqual(arrows(long, 'journal-list-pager-end')[0].disabled, false);
 
+    // Labels that enough entities share are filters, last in the list, eight before "show all".
+    const labelCounts = Array.from({ length: 10 }, (_, i) => ({ label: `Kind ${i}`, count: 20 - i }));
+    const labelled = await boot(env, '/app/entities/', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname !== '/app/entities/api/journal/summary') return serve(url, opts);
+        const label = u.searchParams.get('label');
+        const q = u.searchParams.get('q');
+        return {
+          items: [{ id: 'p1', name: 'Pepper', type: 'Person', label: 'Kind 9', facets: [], total_observation_count: 0, ...(q ? { label_matched: true } : {}) }],
+          total: 1, entity_total: 200, offset: 0,
+          folder_counts: { all: 200, people: 200, companies: 0, projects: 0, tools: 0, other: 0, hidden: 0 },
+          label_counts: label ? labelCounts.map((one) => (one.label.toLowerCase() === label ? { ...one, count: 1 } : one)) : labelCounts,
+          facet_counts: {},
+        };
+      },
+    });
+    const folders = () => [...labelled.byId('journal-folders').querySelectorAll('.journal-folder')].map((one) => one.dataset.folder).filter((one) => one?.startsWith('label:'));
+    const rowLabel = () => labelled.byId('journal-entity-cards-content').querySelector('.journal-row-label')?.textContent;
+    assert.deepStrictEqual(folders(), labelCounts.slice(0, 8).map((one) => one.label.toLowerCase()).map((one) => `label:${one}`));
+    assert.strictEqual(rowLabel(), undefined, 'a row shows no label until a search finds it by one');
+    const last = [...labelled.byId('journal-folders').children].at(-1);
+    assert.strictEqual(last.id, 'journal-labels-more');
+    last.click();
+    assert.strictEqual(folders().length, 10);
+    labelled.byId('journal-folders').querySelector('[data-folder="label:kind 9"]').click();
+    await settle();
+    assert.strictEqual(new URLSearchParams(labelled.location.search).get('folder'), 'label:kind 9');
+    const asked = new URL(labelled.reads('/app/entities/api/journal/summary').at(-1).url, ORIGIN).searchParams;
+    assert.deepStrictEqual([asked.get('label'), asked.get('type')], ['kind 9', null]);
+    labelled.byId('journal-labels-more').click();
+    assert.strictEqual(folders().at(-1), 'label:kind 9', 'the filter being looked at stays when the rest fold away');
+    const searched = await boot(env, '/app/entities/?q=kind', { answers: (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname !== '/app/entities/api/journal/summary') return serve(url, opts);
+      return { items: [{ id: 'p1', name: 'Pepper', type: 'Person', label: 'Kind 9', label_matched: true, facets: [], total_observation_count: 0 }], total: 1, entity_total: 1, offset: 0, folder_counts: { all: 1 }, facet_counts: {} };
+    } });
+    assert.strictEqual(searched.byId('journal-entity-cards-content').querySelector('.journal-row-label').textContent, 'Kind 9');
+
     // Hiding an entity from detail issues a single summary read (not duplicate parallel reads).
     const active = await boot(env, '/app/entities/#p3', {
       answers: (url, opts) => {

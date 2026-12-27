@@ -1851,6 +1851,41 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.deepStrictEqual(p.j.commits, ['identity p1']);
   });
 
+  await test('a label: the page shows it in place of the type, and only a changed one is sent', async () => {
+    const p = await open('/app/entities/#p1', (j) => { j.entities.get('p1').label = 'dog'; });
+    const field = p.byId('journal-detail-edit-label');
+    const shown = () => p.byId('journal-detail-label').textContent;
+    const save = async () => {
+      submit(p, 'journal-detail-edit-form');
+      await settle();
+      return p.calls.filter((call) => call.method === 'PUT').at(-1).body;
+    };
+    assert.deepStrictEqual([shown(), field.value, field.maxLength], ['dog', 'dog', 40]);
+
+    p.byId('journal-detail-edit-name').value = 'Pepper';
+    assert.strictEqual('label' in await save(), false, 'a save for the name leaves the journal\'s label alone');
+
+    field.value = ' old  cat ';
+    assert.strictEqual((await save()).label, 'old cat');
+    assert.strictEqual(shown(), 'old cat');
+
+    field.value = '';
+    assert.strictEqual((await save()).label, '', 'clearing it is a change too');
+    assert.strictEqual(shown(), '');
+    p.leave();
+  });
+
+  await test('the owner\'s own page has no label and no field for one', async () => {
+    const p = await open('/app/entities/#p1', (j) => { Object.assign(j.entities.get('p1'), { label: 'founder', is_principal: true }); });
+    assert.strictEqual(p.byId('journal-detail-label').textContent, '');
+    assert.strictEqual(p.byId('journal-detail-edit-label-group').hidden, true);
+    p.byId('journal-detail-edit-name').value = 'Pepper';
+    submit(p, 'journal-detail-edit-form');
+    await settle();
+    assert.strictEqual('label' in p.calls.filter((call) => call.method === 'PUT').at(-1).body, false);
+    p.leave();
+  });
+
   await test('a lock over a facet\'s page of an entity: the half-written description and the open question to detach stay', async () => {
     const p = await open('/app/entities/?facet=work#p1');
     p.byId('detail-description-container').querySelector('.entity-desc-display').click();

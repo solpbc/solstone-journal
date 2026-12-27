@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+#![allow(clippy::disallowed_methods)]
+
 use std::path::Path;
 
 use serde_json::{Value, json};
@@ -148,9 +150,21 @@ fn the_owners_label_survives_a_merge_from_either_side() {
     let of = |text: &str, set_by: &str| json!({"label":{"text":text,"set_by":set_by,"at":1}});
     let none = json!({});
     for (survivor, source, expected) in [
-        (of("cat", "journal"), of("old cat", "owner"), Some("old cat")),
-        (of("old cat", "owner"), of("cat", "journal"), Some("old cat")),
-        (of("old cat", "owner"), of("tabby", "owner"), Some("old cat")),
+        (
+            of("cat", "journal"),
+            of("old cat", "owner"),
+            Some("old cat"),
+        ),
+        (
+            of("old cat", "owner"),
+            of("cat", "journal"),
+            Some("old cat"),
+        ),
+        (
+            of("old cat", "owner"),
+            of("tabby", "owner"),
+            Some("old cat"),
+        ),
         (of("cat", "journal"), of("pet", "journal"), Some("cat")),
         (none.clone(), of("pet", "journal"), Some("pet")),
         (of("cat", "journal"), none.clone(), Some("cat")),

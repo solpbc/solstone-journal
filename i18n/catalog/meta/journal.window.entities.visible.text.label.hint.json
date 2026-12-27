@@ -1,0 +1,16 @@
+{
+  "description": "Entity page, edit form. Always shown under the label field.",
+  "context": "Journal window. Hint for an entity's label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

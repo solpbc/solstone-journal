@@ -366,6 +366,7 @@ fn aka_does_not_conflict_with_a_blocked_entitys_name() {
         "",
         &["reserved".to_owned()],
         None,
+        None,
         json!({}),
         |_| Ok(()),
     )

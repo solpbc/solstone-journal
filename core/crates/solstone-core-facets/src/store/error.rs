@@ -362,6 +362,8 @@ pub enum FacetEntityWriteError {
         alias: String,
         conflict_name: String,
     },
+    /// The owner's label is longer than a label may be.
+    LabelTooLong,
     IdentityMapLoser {
         entity_id: String,
         entity_dir: String,
@@ -411,6 +413,11 @@ impl fmt::Display for FacetEntityWriteError {
                 formatter,
                 "alias {alias:?} conflicts with entity {conflict_name:?}"
             ),
+            Self::LabelTooLong => write!(
+                formatter,
+                "label is longer than {} characters",
+                solstone_core_entity::LABEL_MAX_CHARS
+            ),
             Self::IdentityMapLoser {
                 entity_id,
                 entity_dir,
@@ -455,6 +462,7 @@ impl Error for FacetEntityWriteError {
             | Self::EntityBlocked { .. }
             | Self::EntityNotFound { .. }
             | Self::AkaConflict { .. }
+            | Self::LabelTooLong
             | Self::IdentityMapLoser { .. }
             | Self::MoveConflict { .. }
             | Self::RelationshipOccupied { .. }

@@ -1,0 +1,21 @@
+{
+  "description": "Entities list. Button under the first eight labels, showing the rest. The count is how many labels there are, already formatted.",
+  "context": "Journal window. Button for an entity's label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

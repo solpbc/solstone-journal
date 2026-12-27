@@ -2920,6 +2920,7 @@ impl ProjectedEntity {
             activity_ts,
             &ctx.zone,
         );
+        insert_label(&mut record, identity);
         (record, self.notes, self.active_links)
     }
 }
@@ -3142,6 +3143,42 @@ pub(crate) fn assemble_journal_entity_records_at(
         .collect())
 }
 
+/// Put the label a page shows on `record`: its text, or nothing when the
+/// entity has none. Who wrote it stays on the entity.
+fn insert_label(record: &mut Value, identity: &Value) {
+    let label = solstone_core_entity::entity_label(identity);
+    if let Some(object) = record.as_object_mut() {
+        match label {
+            Some(label) => object.insert("label".to_owned(), Value::String(label.text)),
+            None => object.remove("label"),
+        };
+    }
+}
+
+/// An identity as a page reads it, with its label as the text alone.
+fn with_label_text(mut identity: Value) -> Value {
+    let read = identity.clone();
+    insert_label(&mut identity, &read);
+    identity
+}
+
+/// The label in an edit, when the owner changed it. The page sends the field
+/// only then, so the journal's own label never becomes theirs by a save made
+/// for another reason.
+fn edited_label(body: &Value) -> Option<String> {
+    body.get("label").and_then(Value::as_str).map(str::to_owned)
+}
+
+fn label_too_long() -> Response {
+    refusal(
+        ReasonCode::InvalidRequestValue,
+        RefusalDetail::Formatted(
+            "journal.window.entities.response.label.too.long",
+            vec![("maximum", solstone_core_entity::LABEL_MAX_CHARS.to_string())],
+        ),
+    )
+}
+
 /// Card-sized projection of the journal entity graph, paged for the list view.
 ///
 /// The full `/app/entities/api/journal` read stays available for callers that
@@ -3155,6 +3192,8 @@ const JOURNAL_SUMMARY_MAX_LIMIT: usize = 100;
 /// filter option.
 const JOURNAL_TYPE_BUCKETS: [&str; 4] = ["person", "company", "project", "tool"];
 const JOURNAL_OTHER_BUCKET: &str = "other";
+/// How many entities share a label before it is offered as a filter.
+const JOURNAL_LABEL_FILTER_MINIMUM: usize = 3;
 
 pub(crate) fn journal_type_bucket(stored: &str) -> &'static str {
     let normalized = stored.trim().to_lowercase();
@@ -3177,6 +3216,7 @@ struct JournalSummaryQuery {
     limit: Option<String>,
     #[serde(rename = "type")]
     entity_type: Option<String>,
+    label: Option<String>,
     q: Option<String>,
     sort: Option<String>,
     hidden: Option<String>,
@@ -3193,6 +3233,7 @@ struct JournalSummaryParams {
     offset: usize,
     limit: usize,
     bucket: Option<String>,
+    label: Option<String>,
     needle: Option<String>,
     by_name: bool,
     hidden: JournalHiddenFilter,
@@ -3266,6 +3307,8 @@ fn parse_journal_summary_query(
         offset: usize::try_from(offset).unwrap_or_default(),
         limit: usize::try_from(limit).unwrap_or_default(),
         bucket,
+        label: normalize_entity_search_value(query.label.clone())
+            .map(|value| name_filter_key(&value)),
         needle: normalize_entity_search_value(query.q.clone()).map(|value| name_filter_key(&value)),
         by_name,
         hidden,
@@ -3277,6 +3320,7 @@ struct JournalSummaryRow {
     last_active_ts: i64,
     name_key: String,
     bucket: &'static str,
+    label_key: Option<String>,
     blocked: bool,
     item: Value,
 }
@@ -3289,6 +3333,8 @@ fn summarize_journal_entities(
     let entity_total = records.len();
     let mut type_counts: HashMap<&'static str, usize> = HashMap::new();
     let mut facet_counts: HashMap<String, usize> = HashMap::new();
+    // Spellings that differ only in case are one label.
+    let mut label_counts: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
     let mut folder_all = 0usize;
     let mut folder_people = 0usize;
     let mut folder_companies = 0usize;
@@ -3306,6 +3352,15 @@ fn summarize_journal_entities(
             .and_then(Value::as_bool)
             .unwrap_or(false);
         let entity_id = record.get("entity_id").cloned().unwrap_or(Value::Null);
+        let label = record.get("label").and_then(Value::as_str);
+        let label_key = label.map(name_filter_key);
+        if let (Some(label), Some(key), false) = (label, &label_key, blocked) {
+            *label_counts
+                .entry(key.clone())
+                .or_default()
+                .entry(label.to_owned())
+                .or_default() += 1;
+        }
 
         if blocked {
             folder_hidden += 1;
@@ -3362,6 +3417,7 @@ fn summarize_journal_entities(
             last_active_ts,
             name_key: name.to_lowercase(),
             bucket,
+            label_key,
             blocked,
             item: json!({
                 "id": record.get("id").cloned().unwrap_or_else(|| json!("")),
@@ -3378,8 +3434,11 @@ fn summarize_journal_entities(
                 "facets": dots,
             }),
         });
+        if let (Some(label), Some(row)) = (label, rows.last_mut()) {
+            row.item["label"] = json!(label);
+        }
     }
-    rows.retain(|row| {
+    rows.retain_mut(|row| {
         let matches_hidden = match params.hidden {
             JournalHiddenFilter::Include => true,
             JournalHiddenFilter::Exclude => !row.blocked,
@@ -3390,10 +3449,43 @@ fn summarize_journal_entities(
                 .bucket
                 .as_deref()
                 .is_none_or(|bucket| bucket == row.bucket)
+            && params
+                .label
+                .as_deref()
+                .is_none_or(|label| row.label_key.as_deref() == Some(label))
             && params.needle.as_deref().is_none_or(|needle| {
-                name_filter_key(row.item["name"].as_str().unwrap_or("")).contains(needle)
+                let by_name =
+                    name_filter_key(row.item["name"].as_str().unwrap_or("")).contains(needle);
+                let by_label = row
+                    .label_key
+                    .as_deref()
+                    .is_some_and(|label| label.contains(needle));
+                // The row says why it is here only when its name doesn't.
+                if by_label && !by_name {
+                    row.item["label_matched"] = Value::Bool(true);
+                }
+                by_name || by_label
             })
     });
+    // A filter being looked at stays offered, even with too few to start one.
+    if let Some(label) = &params.label {
+        label_counts.entry(label.clone()).or_default();
+    }
+    let mut labels: Vec<(String, usize)> = label_counts
+        .into_iter()
+        .filter_map(|(key, spellings)| {
+            let count = spellings.values().sum();
+            let current = params.label.as_ref() == Some(&key);
+            // The most used spelling, and the first of equals.
+            let label = spellings
+                .into_iter()
+                .rev()
+                .max_by_key(|(_, count)| *count)
+                .map_or(key, |(label, _)| label);
+            (current || count >= JOURNAL_LABEL_FILTER_MINIMUM).then_some((label, count))
+        })
+        .collect();
+    labels.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
     // Each page reads a fresh identity map. Break ties with the unique
     // folder so equal names and dates cannot move across page boundaries.
     rows.sort_by(|left, right| {
@@ -3443,6 +3535,10 @@ fn summarize_journal_entities(
         "type_counts": type_totals,
         "facet_counts": facet_counts,
         "folder_counts": folder_counts,
+        "label_counts": labels
+            .into_iter()
+            .map(|(label, count)| json!({"label": label, "count": count}))
+            .collect::<Vec<_>>(),
     }))
 }
 
@@ -4594,6 +4690,16 @@ async fn update_journal_entity_route(
         let object = updated
             .as_object_mut()
             .expect("identity reader returns objects");
+        if let Some(label) = edited_label(&body)
+            && solstone_core_entity::set_owner_label(
+                object,
+                &label,
+                Timestamp::now().as_millisecond(),
+            )
+            .is_err()
+        {
+            return label_too_long();
+        }
 
         if let Some(name) = body
             .get("name")
@@ -4678,7 +4784,9 @@ async fn update_journal_entity_route(
     })
     .await
     {
-        Ok(Ok(entity)) => Json(json!({"success":true,"entity":entity})).into_response(),
+        Ok(Ok(entity)) => {
+            Json(json!({"success":true,"entity":with_label_text(entity)})).into_response()
+        }
         Ok(Err(solstone_core_entity::EntityWriteError::TrustLock(
             solstone_core_entity::EntityTrustLockError::Lock(
                 solstone_core_entity::LockError::Timeout(_),
@@ -7303,6 +7411,7 @@ async fn update_entity_route(
         .collect::<Vec<_>>();
     let old_name = old_name.to_owned();
     let new_name = new_name.to_owned();
+    let label = edited_label(&body);
     let new_name_for_detail = new_name.clone();
     match run_facet_entity_write(move || {
         solstone_core_facets::update_facet_entity_identity(
@@ -7312,6 +7421,7 @@ async fn update_entity_route(
             &new_name,
             &entity_type,
             &aka_list,
+            label.as_deref(),
             None,
             serde_json::json!({"owner_answer": true}),
             |_| Ok(()),
@@ -7322,7 +7432,10 @@ async fn update_entity_route(
         Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
             solstone_core_entity::EntityLifecycleError::InvalidEntityType,
         ))) => invalid_entity_type(),
-        Ok(Ok(entity)) => Json(json!({"success":true,"entity":entity})).into_response(),
+        Ok(Err(solstone_core_facets::FacetEntityWriteError::LabelTooLong)) => label_too_long(),
+        Ok(Ok(entity)) => {
+            Json(json!({"success":true,"entity":with_label_text(entity)})).into_response()
+        }
         Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityNotFound { .. })) => refusal(
             ReasonCode::EntityNotFound,
             RefusalDetail::Catalog(
@@ -7431,7 +7544,7 @@ async fn entity_detail_route(
                 &today,
                 &zone,
             );
-            let mut entity = row.identity;
+            let mut entity = with_label_text(row.identity);
             let voiceprint = has_voiceprint_in_entity_dir(&root, &row.entity_dir);
             let photo_state = crate::photos::panel(&root, &id).map_err(|e| format!("{e:?}"))?.state;
             let object = entity.as_object_mut().expect("identity reader returns objects");
@@ -7466,7 +7579,11 @@ async fn entity_detail_route(
         Ok(identity.map(|identity| {
             let value = identity.value();
             (
-                json!({"id":id,"entity_id":own_id,"name":value.get("name").cloned().unwrap_or_default(),"type":value.get("type").cloned().unwrap_or_default(),"aka":value.get("aka").cloned().unwrap_or_else(||json!([])),"is_principal":value.get("is_principal").cloned().unwrap_or_else(||json!(false)),"needs_attachment":true,"observation_count":0,"has_voiceprint":false,"has_photo":crate::photos::has_photo_in_dir(&root,&id,crate::photos::enabled_for_lists(&root)),"photo_state":photo_state}),
+                {
+                    let mut record = json!({"id":id,"entity_id":own_id,"name":value.get("name").cloned().unwrap_or_default(),"type":value.get("type").cloned().unwrap_or_default(),"aka":value.get("aka").cloned().unwrap_or_else(||json!([])),"is_principal":value.get("is_principal").cloned().unwrap_or_else(||json!(false)),"needs_attachment":true,"observation_count":0,"has_voiceprint":false,"has_photo":crate::photos::has_photo_in_dir(&root,&id,crate::photos::enabled_for_lists(&root)),"photo_state":photo_state});
+                    insert_label(&mut record, value);
+                    record
+                },
                 Some(Vec::new()),
                 Some(0),
                 Some(false),

@@ -173,7 +173,11 @@ pub(crate) fn merged_label(survivor: &Value, source: &Value) -> Option<Value> {
 
 /// Carry the merged label onto `after`, which starts as the survivor.
 /// Returns whether that changed it.
-pub fn apply_merged_label(after: &mut Map<String, Value>, survivor: &Value, source: &Value) -> bool {
+pub fn apply_merged_label(
+    after: &mut Map<String, Value>,
+    survivor: &Value,
+    source: &Value,
+) -> bool {
     match merged_label(survivor, source) {
         Some(label) if after.get(FIELD) != Some(&label) => {
             after.insert(FIELD.to_owned(), label);

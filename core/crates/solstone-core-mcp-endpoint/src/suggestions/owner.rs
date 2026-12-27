@@ -857,6 +857,7 @@ pub async fn accept_suggestion(
                         new_text,
                         &ent_kind,
                         &ent_aka,
+                        None,
                         Some(entity_id),
                         metadata,
                         checkpoint,

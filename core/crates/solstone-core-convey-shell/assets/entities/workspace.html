@@ -287,15 +287,13 @@
   margin: 0;
 }
 
-.entity-detail-type {
-  background: var(--cream);
+.entity-detail-label {
   color: var(--ink-soft);
-  padding: 0.25em 0.75em;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-transform: lowercase;
+  font-size: 0.95rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
+.entity-detail-label:empty { display: none; }
 
 .entity-detail-detached-badge {
   background: var(--warn);
@@ -2110,7 +2108,7 @@ body.presentation-mode .entity-card-type-indicator { width: 14px; height: 14px; 
 
 body.presentation-mode .entity-detail-header { padding: 2em 2em 1.5em; }
 body.presentation-mode .entity-detail-name { font-size: 2.2em; color: var(--ink); }
-body.presentation-mode .entity-detail-type,
+body.presentation-mode .entity-detail-label { font-size: 1.15em; color: var(--ink); }
 body.presentation-mode .entity-detail-detached-badge,
 body.presentation-mode .entity-detail-principal-badge,
 body.presentation-mode .entity-detail-blocked-badge {
@@ -2185,6 +2183,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-row-tick { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 .journal-row-tick input { width: 20px; height: 20px; margin: 0; cursor: pointer; }
 .journal-row-name { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.journal-row-label { display: inline-block; max-width: 100%; margin-left: 0.5em; color: var(--ink-soft); font-size: 0.85em; }
 .journal-row-badge { display: inline-block; margin-left: 0.5em; padding: 0 0.4em; border-radius: 999px; font-size: 0.75em; background: var(--cream-bright); color: var(--ink-soft); }
 .journal-row-notes, .journal-row-date { color: var(--ink-soft); font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .journal-row-notes { font-variant-numeric: tabular-nums; }
@@ -2982,10 +2981,6 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-#journal-entity-detail-view .entity-detail-type {
-  font-size: 0.78125rem;
-  border: 1px solid var(--hairline);
-}
 #journal-entity-detail-view .entity-detail-principal-badge {
   background: var(--orange-wash);
   color: var(--ink);
@@ -3546,7 +3541,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
             <div class="entity-hero-title-row">
               <div class="entity-detail-title">
                 <h2 class="entity-detail-name" id="journal-detail-name" tabindex="-1"></h2>
-                <span class="entity-detail-type" id="journal-detail-type"></span>
+                <span class="entity-detail-label" id="journal-detail-label"></span>
               </div>
               <button type="button" class="entity-hero-edit-btn" id="journal-hero-edit-btn" hidden>{{journal.window.entities.link.label.edit}}</button>
             </div>
@@ -3637,6 +3632,11 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
               <div class="form-group">
                 <label for="journal-detail-edit-name">{{journal.window.entities.field.label.name}}</label>
                 <input type="text" id="journal-detail-edit-name" required>
+              </div>
+              <div class="form-group" id="journal-detail-edit-label-group">
+                <label for="journal-detail-edit-label">{{journal.window.entities.field.label.label}}</label>
+                <input type="text" id="journal-detail-edit-label" maxlength="40" aria-describedby="journal-detail-edit-label-hint">
+                <small id="journal-detail-edit-label-hint">{{journal.window.entities.visible.text.label.hint}}</small>
               </div>
               <div class="form-group">
                 <label for="journal-detail-edit-type">{{journal.window.entities.field.label.type}}</label>
@@ -3794,7 +3794,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       <div id="detail-error-slot" hidden></div>
       <div class="entity-detail-title">
         <h2 class="entity-detail-name" id="detail-name"></h2>
-        <span class="entity-detail-type" id="detail-type"></span>
+        <span class="entity-detail-label" id="detail-label"></span>
       </div>
       <div class="entity-detail-aka" id="detail-aka"></div>
       <div class="entity-detail-indicators" id="detail-indicators"></div>
@@ -3951,11 +3951,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     const params = new URLSearchParams(search);
     const folder = (params.get('folder') || params.get('type') || '').trim().toLowerCase();
     const isGroup = folder === 'ids' || folder === 'duplicates';
+    const label = folder.startsWith('label:') ? folder.slice('label:'.length).trim() : '';
     const page = Number.parseInt(params.get('page') || '', 10);
     return {
       folder,
       isGroup,
-      type: folder === 'hidden' || isGroup ? '' : folder,
+      label,
+      type: folder === 'hidden' || isGroup || label ? '' : folder,
       search: isGroup ? '' : (params.get('q') || '').trim(),
       sort: params.get('sort') === 'name' ? 'name' : '',
       page: Number.isFinite(page) && page > 1 ? page - 1 : 0,
@@ -3967,6 +3969,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     params.set('offset', String(list.page * JOURNAL_ENTITY_PAGE_SIZE));
     params.set('limit', String(JOURNAL_ENTITY_PAGE_SIZE));
     if (list.type) params.set('type', list.type);
+    if (list.label) params.set('label', list.label);
     if (list.search) params.set('q', list.search);
     params.set('hidden', list.folder === 'hidden' ? 'only' : 'exclude');
     if (list.sort) params.set('sort', list.sort);
@@ -8413,7 +8416,7 @@ function showFacetDetailView(entityId) {
   loadLinkedinConnection(null, 'detail-linkedin');
   document.getElementById('detail-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
   document.getElementById('detail-allfacets-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
-  document.getElementById('detail-type').textContent = '';
+  document.getElementById('detail-label').textContent = '';
   renderEntityOtherNames('detail-aka', []);
   document.getElementById('detail-indicators').innerHTML = '';
   document.getElementById('detail-description-container').innerHTML = `<span class="entity-desc-display empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
@@ -8578,6 +8581,8 @@ function setJournalEditLoading(note, typeLabel) {
   if (mergeButton) mergeButton.disabled = true;
   const nameField = document.getElementById('journal-detail-edit-name');
   if (nameField) nameField.value = '';
+  const labelField = document.getElementById('journal-detail-edit-label');
+  if (labelField) labelField.value = '';
   const akaField = document.getElementById('journal-detail-edit-akas');
   if (akaField) akaField.value = '';
   setJournalEditTypeState(typeLabel);
@@ -8804,7 +8809,7 @@ function showJournalDetailView(entityId, { preserveFilterFacet = keptFor(entityI
   setJournalDetailLoadingState(true, knownName);
   document.getElementById('journal-detail-name').textContent = knownName || window.JournalI18n.render('journal.window.entities.visible.text.loading');
   setJournalEditLoading(window.JournalI18n.render('journal.window.entities.window.state.text.loading.this.entity'), window.JournalI18n.render('journal.window.entities.state.edit.loading'));
-  document.getElementById('journal-detail-type').textContent = '';
+  document.getElementById('journal-detail-label').textContent = '';
   renderEntityOtherNames('journal-detail-aka', []);
   document.getElementById('journal-detail-indicators').innerHTML = '';
   const heroFacets = document.getElementById('journal-detail-hero-facets');
@@ -8909,10 +8914,12 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
 
   // Header
   document.getElementById('journal-detail-name').textContent = entity.name;
-  document.getElementById('journal-detail-type').textContent = entity.type;
+  // The owner's own page already says "you".
+  document.getElementById('journal-detail-label').textContent = isPrincipal ? '' : entity.label || '';
+  document.getElementById('journal-detail-edit-label-group').hidden = isPrincipal;
 
   // Add or remove principal badge
-  const typeEl = document.getElementById('journal-detail-type');
+  const labelEl = document.getElementById('journal-detail-label');
   let principalBadge = document.getElementById('journal-detail-principal-badge');
   if (isPrincipal) {
     if (!principalBadge) {
@@ -8921,7 +8928,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       principalBadge.className = 'entity-detail-principal-badge';
       principalBadge.textContent = window.JournalI18n.render('journal.window.entities.visible.text.you');
       principalBadge.title = window.JournalI18n.render('journal.window.entities.tooltip.this.is.you');
-      typeEl.parentNode.insertBefore(principalBadge, typeEl.nextSibling);
+      labelEl.parentNode.insertBefore(principalBadge, labelEl.nextSibling);
     }
   } else if (principalBadge) {
     principalBadge.remove();
@@ -8936,7 +8943,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       blockedBadge.className = 'entity-detail-blocked-badge';
       blockedBadge.textContent = window.JournalI18n.render('journal.window.entities.visible.text.hidden');
       blockedBadge.title = window.JournalI18n.render('journal.window.entities.tooltip.this.entity.is.hidden');
-      typeEl.parentNode.insertBefore(blockedBadge, typeEl.nextSibling);
+      labelEl.parentNode.insertBefore(blockedBadge, labelEl.nextSibling);
     }
   } else if (blockedBadge) {
     blockedBadge.remove();
@@ -10337,6 +10344,7 @@ const journalEditDrew = {};
 // Its fields, and their text for a record.
 const journalEditFields = {
   name: { id: 'journal-detail-edit-name', text: (record) => record.name },
+  label: { id: 'journal-detail-edit-label', text: (record) => record.label || '' },
   type: { id: 'journal-detail-edit-type', text: (record) => record.type },
   aka: {
     id: 'journal-detail-edit-akas',
@@ -10350,6 +10358,7 @@ const journalEditFields = {
 // has what they sent by now. One changed back while that was out is a change as well.
 function fillJournalEdit(entity, before) {
   const nameInput = document.getElementById('journal-detail-edit-name');
+  const labelInput = document.getElementById('journal-detail-edit-label');
   const typeSelect = document.getElementById('journal-detail-edit-type');
   const akasInput = document.getElementById('journal-detail-edit-akas');
   const akasText = (record) => (record.aka || []).join(', ');
@@ -10364,6 +10373,7 @@ function fillJournalEdit(entity, before) {
     return drawn;
   };
   if (draws('name', nameInput.value === (before?.name || ''))) nameInput.value = entity.name || '';
+  if (draws('label', labelInput.value === (before?.label || ''))) labelInput.value = entity.label || '';
   if (draws('type', typeSelect.value === before?.type)) setJournalEditType(entity.type);
   if (draws('aka', akasInput.value === akasText(before || {}))) akasInput.value = akasText(entity);
 }
@@ -10379,6 +10389,10 @@ function saveJournalEdit(taken = null) {
   if (!entityId) return;
 
   const name = document.getElementById('journal-detail-edit-name').value.trim();
+  // Sent only when the owner changed it: saving anything else must not turn
+  // the journal's label into theirs.
+  const label = tidyText(document.getElementById('journal-detail-edit-label').value);
+  const relabeled = label !== tidyText(journalEditDrew.label || '') && !edited.is_principal;
   const type = document.getElementById('journal-detail-edit-type').value;
   const akasStr = document.getElementById('journal-detail-edit-akas').value;
   const aka = akasStr ? akasStr.split(',').map(a => a.trim()).filter(a => a) : [];
@@ -10397,7 +10411,7 @@ function saveJournalEdit(taken = null) {
   saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saving');
   const press = sendsFrom(Object.values(journalEditFields).map(({ id }) => document.getElementById(id)), [carries]);
 
-  const identity = (record) => JSON.stringify([record.name, record.type, record.aka || []]);
+  const identity = (record) => JSON.stringify([record.name, record.type, record.aka || [], ...(relabeled ? [record.label || ''] : [])]);
   const filled = identity(journalEditDrew);
   const changed = Object.values(journalEditFields).map(({ id, text, tidy = tidyText }) => [document.getElementById(id), tidy(text(journalEditDrew)), tidy])
     .filter(([field, was, tidy]) => tidy(field.value) !== was)
@@ -10405,12 +10419,13 @@ function saveJournalEdit(taken = null) {
   const there = entityStaysOpen();
   const same = () => currentDetailEntity?.id === entityId
     && document.getElementById('journal-detail-edit-name').value.trim() === name
+    && tidyText(document.getElementById('journal-detail-edit-label').value) === label
     && document.getElementById('journal-detail-edit-type').value === type
     && document.getElementById('journal-detail-edit-akas').value === akasStr;
   followChange((late, drew = filled) => settleChange({
     url: chosenEntityUrl(edited),
     method: 'PUT',
-    payload: { name, type, aka },
+    payload: { name, type, aka, ...(relabeled ? { label } : {}) },
     over: { drew, same, there, now: (read) => (read ? identity(read) : undefined) },
     from: journalEntityUrl(entityId),
     subject: `identity:${entityId}`,
@@ -10418,7 +10433,7 @@ function saveJournalEdit(taken = null) {
     carries,
     refused: ['missing_request_body', 'invalid_entity_type', 'entity_blocked', 'entity_changed'],
     check: () => readEntitiesRecord(ctx, entityId),
-    shown: (read) => sameEntity(read, edited) && read.name === name && read.type === type && JSON.stringify(read.aka || []) === JSON.stringify(aka),
+    shown: (read) => sameEntity(read, edited) && read.name === name && read.type === type && JSON.stringify(read.aka || []) === JSON.stringify(aka) && (!relabeled || (read.label || '') === label),
     late,
   }), {
     // All of the words that are not saved then.
@@ -10427,18 +10442,18 @@ function saveJournalEdit(taken = null) {
     same,
     press,
     done: ({ value }) => {
-      const record = value?.entity || { name, type, aka };
-      const saved = { name: record.name, type: record.type, aka: record.aka };
+      const record = value?.entity || { name, type, aka, label };
+      const saved = { name: record.name, type: record.type, aka: record.aka, label: record.label || '' };
       const before = { ...currentDetailEntity };
       Object.assign(currentDetailEntity, saved);
       // Opened anew since, the form was filled from before this was saved.
       if (there()) {
         Object.assign(journalEditDrew, saved);
         // The journal can have tidied what was pressed.
-        fillJournalEdit(saved, { name, type, aka });
+        fillJournalEdit(saved, { name, type, aka, label });
       } else fillJournalEdit(saved, before);
       document.getElementById('journal-detail-name').textContent = saved.name;
-      document.getElementById('journal-detail-type').textContent = saved.type;
+      document.getElementById('journal-detail-label').textContent = currentDetailEntity.is_principal ? '' : saved.label;
       renderEntityOtherNames('journal-detail-aka', saved.aka);
       errorEl.style.display = 'none';
       saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saved');
@@ -11905,8 +11920,8 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
   document.getElementById('detail-allfacets-name').textContent = entity.name;
 
   // Type badge and detached badge
-  const typeEl = document.getElementById('detail-type');
-  typeEl.textContent = entity.type;
+  const labelEl = document.getElementById('detail-label');
+  labelEl.textContent = entity.is_principal ? '' : entity.label || '';
 
   // Add or remove detached / not-attached badge
   let detachedBadge = document.getElementById('detail-detached-badge');
@@ -11915,7 +11930,7 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
       detachedBadge = document.createElement('span');
       detachedBadge.id = 'detail-detached-badge';
       detachedBadge.className = 'entity-detail-detached-badge';
-      typeEl.parentNode.insertBefore(detachedBadge, typeEl.nextSibling);
+      labelEl.parentNode.insertBefore(detachedBadge, labelEl.nextSibling);
     }
     detachedBadge.textContent = needsAttachment ? window.JournalI18n.render('journal.window.entities.visible.text.not.attached') : window.JournalI18n.render('journal.window.entities.visible.text.detached');
   } else if (detachedBadge) {
@@ -11932,7 +11947,7 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
       principalBadge.className = 'entity-detail-principal-badge';
       principalBadge.textContent = window.JournalI18n.render('journal.window.entities.visible.text.you');
       principalBadge.title = window.JournalI18n.render('journal.window.entities.tooltip.this.is.your.entity.in.this');
-      typeEl.parentNode.insertBefore(principalBadge, typeEl.nextSibling);
+      labelEl.parentNode.insertBefore(principalBadge, labelEl.nextSibling);
     }
   } else if (principalBadge) {
     principalBadge.remove();
@@ -12908,17 +12923,32 @@ const JOURNAL_FOLDERS = [
   ['hidden', window.JournalI18n.render('journal.window.entities.folder.hidden'), 'hidden'],
 ];
 
+// The labels offered as filters, most used first. The journal counts them, and
+// always includes the one being looked at, so it stays until the owner leaves it.
+const JOURNAL_LABELS_SHOWN = 8;
+let journalLabelsOpen = false;
+
+function journalLabelOf(folder) {
+  return folder.startsWith('label:') ? folder.slice('label:'.length) : '';
+}
+
+function journalLabels() {
+  return (journalSummary?.label_counts || [])
+    .map(({label, count}) => ({key: `label:${label.toLowerCase()}`, label, count}));
+}
+
 function journalFolderCount(folder) {
   const counts = journalSummary?.folder_counts || {};
   if (folder === 'ids') return tidyState.data?.id_shaped?.count || 0;
   if (folder === 'duplicates') return tidyState.data?.duplicates?.count || 0;
+  if (journalLabelOf(folder)) return journalLabels().find(({key}) => key === folder)?.count || 0;
   const entry = JOURNAL_FOLDERS.find(([key]) => key === folder);
   return entry ? (counts[entry[2]] || 0) : 0;
 }
 
 function selectJournalFolder(folder) {
   journalFolder = folder;
-  journalEntityType = ['', 'hidden', 'ids', 'duplicates'].includes(folder) ? '' : folder;
+  journalEntityType = ['', 'hidden', 'ids', 'duplicates'].includes(folder) || journalLabelOf(folder) ? '' : folder;
   journalEntitySearch = '';
   journalEntityPage = 0;
   const searchInput = document.getElementById('journal-entity-card-search');
@@ -13019,6 +13049,29 @@ function renderJournalFolders() {
   const loaded = Boolean(tidyState.data);
   nav.append(folderButton('ids', window.JournalI18n.render('journal.window.entities.window.explanation.look.like.an.id'), loaded ? journalFolderCount('ids') : null));
   nav.append(folderButton('duplicates', window.JournalI18n.render('journal.window.entities.folder.duplicates'), loaded ? journalFolderCount('duplicates') : null));
+  // Last, because this list grows with the journal.
+  const labels = journalLabels();
+  if (!labels.length) return;
+  const labelsHeading = document.createElement('p');
+  labelsHeading.className = 'journal-folder-heading';
+  labelsHeading.textContent = window.JournalI18n.render('journal.window.entities.folder.labels.common');
+  nav.append(labelsHeading);
+  labels.filter(({key}, at) => journalLabelsOpen || at < JOURNAL_LABELS_SHOWN || key === journalFolder)
+    .forEach(({key, label, count}) => nav.append(folderButton(key, label, count)));
+  if (labels.length <= JOURNAL_LABELS_SHOWN) return;
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'journal-folder';
+  more.id = 'journal-labels-more';
+  more.setAttribute('aria-expanded', String(journalLabelsOpen));
+  more.textContent = journalLabelsOpen ? window.JournalI18n.render('journal.window.entities.folder.labels.show.fewer')
+    : window.JournalI18n.render('journal.window.entities.folder.labels.show.all', [['count', groupedCount(labels.length)]]);
+  more.onclick = () => {
+    journalLabelsOpen = !journalLabelsOpen;
+    renderJournalFolders();
+    document.getElementById('journal-labels-more')?.focus();
+  };
+  nav.append(more);
 }
 
 /// The per-entity count is the notes count everywhere in this app. A null
@@ -13043,6 +13096,13 @@ function appendJournalRowCells(row, entity, {notes, day}) {
   name.textContent = entity.name;
   const thumb = entityPhotoThumb(entity);
   if (thumb) name.prepend(thumb);
+  // Says why a search found this one, when its name doesn't.
+  if (entity.label_matched && entity.label && !journalLabelOf(journalFolder)) {
+    const label = document.createElement('span');
+    label.className = 'journal-row-label';
+    label.textContent = entity.label;
+    name.append(label);
+  }
   if (entity.is_principal) {
     const badge = document.createElement('span');
     badge.className = 'journal-row-badge';

@@ -12016,3 +12016,148 @@ fn entity_search_bounds_identity_map_reads_and_skips_zero_facets() {
     assert_eq!(l20, l1);
     assert!((1..=2).contains(&l20));
 }
+
+fn seed_labeled(root: &Path, id: &str, name: &str, label: Option<(&str, &str)>, blocked: bool) {
+    let mut entity = json!({"id": id, "name": name, "type": "Person", "blocked": blocked});
+    if let Some((text, set_by)) = label {
+        entity["label"] = json!({"text": text, "set_by": set_by, "at": 1});
+    }
+    write(root, &format!("entities/{id}/entity.json"), entity);
+}
+
+#[tokio::test]
+async fn a_label_becomes_a_filter_once_three_entities_share_it() {
+    let j = Journal::new();
+    for (id, name, label, blocked) in [
+        ("a", "Pepper", Some("cat"), false),
+        ("b", "Miso", Some("Cat"), false),
+        ("c", "Tofu", Some("cat"), false),
+        ("d", "Hugo", Some("friend"), false),
+        ("e", "Ines", Some("friend"), false),
+        ("f", "Omar", Some("friend"), true),
+        ("g", "Rosa", None, false),
+    ] {
+        seed_labeled(
+            j.path(),
+            id,
+            name,
+            label.map(|text| (text, "journal")),
+            blocked,
+        );
+    }
+    let summary = |query: &'static str| {
+        let root = j.path().to_owned();
+        async move {
+            let uri = format!("/app/entities/api/journal/summary?hidden=exclude{query}");
+            let (status, body) = call(&root, &uri).await;
+            assert_eq!(status, 200);
+            body
+        }
+    };
+    let names = |body: &Value| -> Vec<String> {
+        body["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let all = summary("").await;
+    assert_eq!(
+        all["label_counts"],
+        json!([{"label": "cat", "count": 3}]),
+        "a hidden entity doesn't count toward three"
+    );
+    let rosa = &all["items"].as_array().unwrap()[4];
+    assert_eq!(rosa["name"], "Rosa");
+    assert_eq!(rosa.get("label"), None);
+
+    let cats = summary("&label=CAT&sort=name").await;
+    assert_eq!(names(&cats), ["Miso", "Pepper", "Tofu"]);
+
+    let friends = summary("&label=friend&sort=name").await;
+    assert_eq!(names(&friends), ["Hugo", "Ines"]);
+    assert_eq!(
+        friends["label_counts"],
+        json!([{"label": "cat", "count": 3}, {"label": "friend", "count": 2}]),
+        "the filter being looked at stays offered"
+    );
+    let gone = summary("&label=dog").await;
+    assert_eq!(gone["total"], 0);
+    assert_eq!(gone["label_counts"][1], json!({"label": "dog", "count": 0}));
+}
+
+#[tokio::test]
+async fn search_finds_labels_and_marks_only_the_rows_a_label_found() {
+    let j = Journal::new();
+    seed_labeled(j.path(), "a", "Pepper", Some(("cat", "journal")), false);
+    seed_labeled(
+        j.path(),
+        "b",
+        "Catrin",
+        Some(("cat sitter", "owner")),
+        false,
+    );
+    seed_labeled(j.path(), "c", "Hugo", Some(("friend", "journal")), false);
+    let (_, found) = call(
+        j.path(),
+        "/app/entities/api/journal/summary?q=cat&sort=name",
+    )
+    .await;
+    let rows: Vec<_> = found["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| (item["name"].clone(), item.get("label_matched").cloned()))
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            (json!("Catrin"), None),
+            (json!("Pepper"), Some(json!(true)))
+        ]
+    );
+}
+
+#[tokio::test]
+async fn an_edit_makes_a_label_the_owners_only_when_it_carries_one() {
+    let j = Journal::new();
+    seed_labeled(j.path(), "a", "Pepper", Some(("dog", "journal")), false);
+    seed_facet_entity(j.path(), "work", "a");
+    let stored = || {
+        let bytes = fs::read(j.path().join("entities/a/entity.json")).unwrap();
+        serde_json::from_slice::<Value>(&bytes)
+            .unwrap()
+            .get("label")
+            .cloned()
+    };
+    let journal_uri = "/app/entities/api/journal/entity/a";
+
+    let (status, body) = put(j.path(), journal_uri, json!({"name": "Pepper Pot"})).await;
+    assert_eq!((status, &body["entity"]["label"]), (200, &json!("dog")));
+    assert_eq!(stored().unwrap()["set_by"], "journal");
+
+    let (status, body) = put(j.path(), journal_uri, json!({"label": " old  cat "})).await;
+    assert_eq!((status, &body["entity"]["label"]), (200, &json!("old cat")));
+    assert_eq!(stored().unwrap()["set_by"], "owner");
+    let (_, shown) = call(j.path(), journal_uri).await;
+    assert_eq!(shown["entity"]["label"], "old cat");
+
+    let long = "x".repeat(41);
+    let (status, _) = put(j.path(), journal_uri, json!({"label": long})).await;
+    assert_eq!(status, 400);
+    let update =
+        |label: Value| json!({"old_name": "Pepper Pot", "new_name": "Pepper Pot", "label": label});
+    let work_uri = "/app/entities/api/work/update";
+    let (status, _) = put(j.path(), work_uri, update(json!(long))).await;
+    assert_eq!(status, 400);
+    assert_eq!(stored().unwrap()["text"], "old cat");
+
+    let (status, body) = put(j.path(), work_uri, update(json!("tabby"))).await;
+    assert_eq!((status, &body["entity"]["label"]), (200, &json!("tabby")));
+
+    let (status, body) = put(j.path(), journal_uri, json!({"label": ""})).await;
+    assert_eq!(status, 200);
+    assert_eq!(body["entity"].get("label"), None);
+    assert_eq!(stored(), None, "a cleared label leaves nothing behind");
+}

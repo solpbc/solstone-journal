@@ -1759,6 +1759,14 @@ journal.window.entities.facet.membership.list = in { $leading_facets } and { $fi
 
 journal.window.entities.facet.membership.single = in { $facet_name }
 
+journal.window.entities.field.label.label = label
+
+journal.window.entities.folder.labels.common = common labels
+
+journal.window.entities.folder.labels.show.all = show all { $count }
+
+journal.window.entities.folder.labels.show.fewer = show fewer
+
 journal.window.entities.hide.already.absent.count = { $existing_quantity ->
         [one] 1 was already hidden or gone.
        *[other] { $existing } were already hidden or gone.
@@ -2069,6 +2077,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }' isn't
 
 journal.window.entities.response.ids.count.invalid = invalid ids count: { $id_count }
 
+journal.window.entities.response.label.too.long = keep the label to { $maximum } characters or fewer.
+
 journal.window.entities.response.operation.already.undone = operation { $operation_id } has already been undone
 
 journal.window.entities.response.operation.id.invalid = invalid operation id: { $operation_id }
@@ -2188,6 +2198,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 journal.window.entities.trust.merge.swap.direction = keep "{ $source_name }" as the name instead
 
 journal.window.entities.visible.text.detected.entities = detected entities
+
+journal.window.entities.visible.text.label.hint = a word or two for who or what this is, like friend, cat or bank. if it's empty, your journal may fill it in, even with a word you cleared. your journal never changes one you typed.
 
 journal.window.entities.voice.heading.count = { $samples_quantity ->
         [one] voice samples ({ $samples })
