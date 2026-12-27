@@ -559,18 +559,29 @@ pub fn turn_on_at_in(
     home: &Path,
     systemctl: &dyn Systemctl,
 ) -> Result<(), SwitchRefusal> {
-    enable_service(
-        locale,
-        service_unit_for_receipt(&prefix.join("current/bin/solstone"), data_dir),
-        home,
-        systemctl,
-    )?;
-    save_enabled_choice(locale, data_dir)?;
+    let unit = service_unit_for_receipt(&prefix.join("current/bin/solstone"), data_dir);
+    let dir = unit_dir(home);
+    let had_timer = dir.join(TIMER_UNIT).try_exists().unwrap_or(true);
+    let had_service = dir.join(SERVICE_UNIT).try_exists().unwrap_or(true);
+    enable_service(locale, unit.clone(), home, systemctl)?;
     let mut state = read_state(data_dir);
     state.paused = false;
     state.consecutive_failures = 0;
-    write_state(data_dir, &state)
+    let result = write_state(data_dir, &state)
         .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))
+        .and_then(|()| save_enabled_choice(locale, data_dir));
+    if result.is_err()
+        && !had_timer
+        && fs::read_to_string(dir.join(SERVICE_UNIT)).ok() == unit
+        && fs::read_to_string(dir.join(TIMER_UNIT)).as_deref().ok() == Some(TIMER)
+    {
+        if had_service {
+            remove_update_files(home, systemctl, &[TIMER_UNIT]);
+        } else {
+            remove_units(home, systemctl);
+        }
+    }
+    result
 }
 
 fn enable_service(
@@ -2775,6 +2786,38 @@ mod run_tests {
         assert_eq!(run(&f, &s).result, "held");
         assert_eq!(*s.copy.1.lock().unwrap(), 0);
         assert_eq!(read_state(&f.data).consecutive_failures, 0);
+    }
+
+    #[test]
+    fn a_failed_journal_resume_keeps_off_or_paused() {
+        let f = fixture();
+        let ctl = Recording::default();
+        let dir = unit_dir(&f.home);
+        let resume = || turn_on_at(&f.home, &f.data, &f.home, &ctl);
+        let blocker = f
+            .data
+            .join(format!(".{STATE_FILENAME}.{}", std::process::id()));
+        write_choice(&f.data, Choice::Off).unwrap();
+        fs::create_dir(&blocker).unwrap();
+        assert_eq!(resume().unwrap_err().code, "state-write-failed");
+        assert_eq!(read_choice(&f.data), Choice::Off);
+        assert!(!dir.join(SERVICE_UNIT).exists());
+        assert!(!dir.join(TIMER_UNIT).exists());
+        fs::remove_dir(&blocker).unwrap();
+        resume().unwrap();
+        let unit = fs::read(dir.join(SERVICE_UNIT)).unwrap();
+        let paused = State {
+            paused: true,
+            consecutive_failures: 2,
+            ..Default::default()
+        };
+        write_state(&f.data, &paused).unwrap();
+        fs::create_dir(&blocker).unwrap();
+        assert_eq!(resume().unwrap_err().code, "state-write-failed");
+        assert_eq!(read_choice(&f.data), Choice::On);
+        assert_eq!(read_state(&f.data), paused);
+        assert_eq!(fs::read(dir.join(SERVICE_UNIT)).unwrap(), unit);
+        assert_eq!(fs::read_to_string(dir.join(TIMER_UNIT)).unwrap(), TIMER);
     }
 
     #[test]
