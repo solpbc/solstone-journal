@@ -20,6 +20,50 @@ journal.setup.mark.title = 내 저널 표식
 
 journal.setup.mark.try.another = 다른 표식 보기
 
+journal.window.activity.type.ai.conversation = AI 대화
+
+journal.window.activity.type.browsing = 브라우징
+
+journal.window.activity.type.coding = 코딩
+
+journal.window.activity.type.design = 디자인
+
+journal.window.activity.type.email = 이메일
+
+journal.window.activity.type.gaming = 게임
+
+journal.window.activity.type.idle = 활동 없음
+
+journal.window.activity.type.media = 미디어
+
+journal.window.activity.type.meeting = 회의
+
+journal.window.activity.type.messaging = 메시지
+
+journal.window.activity.type.mindfulness = 마음 챙기기
+
+journal.window.activity.type.music = 음악
+
+journal.window.activity.type.nap = 낮잠
+
+journal.window.activity.type.planning = 계획
+
+journal.window.activity.type.productivity = 생산성
+
+journal.window.activity.type.reading = 읽기
+
+journal.window.activity.type.sleep = 수면
+
+journal.window.activity.type.social = 소셜 미디어
+
+journal.window.activity.type.terminal = 터미널
+
+journal.window.activity.type.video = 동영상
+
+journal.window.activity.type.workout = 운동
+
+journal.window.activity.type.writing = 글쓰기
+
 journal.window.calendar.note.added = 캘린더 일정 추가됨
 
 journal.window.calendar.note.added.titled = 캘린더 일정 추가됨: { $title }
@@ -3874,113 +3918,3 @@ journal.window.view.year.keywords = 연도, 해, 캘린더, 달력, 장소, 사�
 journal.window.view.year.label = 연도
 
 journal.window.view.year.source = 내 저널이 보관하는 내용에서 집계됨
-
-journal.window.body.label.night = 야간
-
-journal.window.body.label.nap = 낮잠
-
-journal.window.body.label.session = 세션
-
-journal.window.body.label.long.sleep = 긴 수면
-
-journal.window.body.label.late.nap = 늦은 낮잠
-
-journal.window.body.label.workout = 운동
-
-journal.window.body.stage.asleep.core = 코어 수면
-
-journal.window.body.stage.asleep.deep = 깊은 수면
-
-journal.window.body.stage.asleep.light = 얕은 수면
-
-journal.window.body.stage.asleep.rem = REM 수면
-
-journal.window.body.stage.asleep.unspecified = 수면(미분류)
-
-journal.window.body.stage.asleep = 수면
-
-journal.window.body.stage.awake = 깨어 있음
-
-journal.window.body.stage.in.bed = 침대에 누워 있음
-
-journal.window.body.metric.heart.rate = 심박수
-
-journal.window.body.metric.resting.heart.rate = 휴식기 심박수
-
-journal.window.body.metric.walking.heart.rate.average = 걷기 평균 심박수
-
-journal.window.body.metric.hrv.sdnn = 심박 변이(SDNN)
-
-journal.window.body.metric.hrv = 심박 변이
-
-journal.window.body.metric.overnight.hrv = 야간 심박 변이
-
-journal.window.body.metric.blood.glucose = 혈당
-
-journal.window.body.metric.oxygen.saturation = 혈중 산소 포화도
-
-journal.window.body.metric.spo2 = SpO2
-
-journal.window.body.metric.daily.spo2 = 일일 SpO2
-
-journal.window.body.metric.respiratory.rate = 호흡수
-
-journal.window.body.metric.blood.pressure.systolic = 수축기 혈압
-
-journal.window.body.metric.blood.pressure.diastolic = 이완기 혈압
-
-journal.window.body.metric.body.temperature = 체온
-
-journal.window.body.metric.basal.body.temperature = 기초 체온
-
-journal.window.body.metric.body.mass = 체중
-
-journal.window.body.metric.weight = 체중
-
-journal.window.body.metric.body.fat.percentage = 체지방률
-
-journal.window.body.metric.vo2.max = VO2 max
-
-journal.window.body.metric.step.count = 걸음 수
-
-journal.window.body.metric.distance.walking.running = 걷기 및 달리기 거리
-
-journal.window.body.metric.distance.cycling = 자전거 주행 거리
-
-journal.window.body.metric.distance.swimming = 수영 거리
-
-journal.window.body.metric.flights.climbed = 오른 층수
-
-journal.window.body.metric.headache = 두통
-
-journal.window.body.metric.dietary.water = 수분 섭취량
-
-journal.window.body.metric.dietary.caffeine = 카페인 섭취량
-
-journal.window.body.metric.dietary.energy.consumed = 섭취 에너지
-
-journal.window.body.metric.daily.readiness = 일일 준비도
-
-journal.window.body.metric.daily.sleep = 일일 수면
-
-journal.window.body.metric.daily.movement = 일일 활동량
-
-journal.window.body.metric.daily.stress = 일일 스트레스
-
-journal.window.body.metric.daily.resilience = 일일 회복력
-
-journal.window.body.metric.cardiovascular.age = 심혈관 나이
-
-journal.window.body.metric.daily.summary = 일일 요약
-
-journal.window.body.metric.sleep.scores = 수면 점수
-
-journal.window.body.metric.hydration = 수분 섭취
-
-journal.window.body.metric.fitness.age = 피트니스 연령
-
-journal.window.body.metric.menstrual.cycle.summary = 생리 주기 요약
-
-journal.window.body.metric.menstrual.cycle.day = 생리 주기 일차
-
-journal.window.body.metric.nutrition = 영양

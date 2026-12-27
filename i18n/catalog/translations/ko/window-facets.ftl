@@ -1943,6 +1943,10 @@ journal.window.facets.experiences.error.save.received.memory = 내 저널이 받
 
 journal.window.facets.experiences.error.save.received.photo = 내 저널이 받은 사진을 저장하지 못했습니다.
 
+journal.window.facets.experiences.error.share.changed.review = 공유 내용이 바뀌었습니다. 공유 시트를 다시 열어 검토하세요.
+
+journal.window.facets.experiences.error.share.updated.page = 내 저널이 업데이트되었습니다. 페이지를 새로 고치고 공유할 내용을 확인하세요.
+
 journal.window.facets.experiences.error.sign.account.you.used.link = 이 연결에 사용한 계정으로 로그인하세요.
 
 journal.window.facets.experiences.error.sign.atmosphere.account.make.change = 이 변경을 하려면 Atmosphere 계정으로 로그인하세요.
@@ -3608,47 +3612,3 @@ journal.window.year.view.empty = { $year }년에는 여기에 표시할 내용�
 journal.window.year.year.invalid = 그 연도를 사용하지 못했습니다.
 
 journal.window.year.year.invalid.detail = 잘못된 연도입니다. YYYY 형식이어야 합니다
-
-journal.window.activity.type.meeting = 회의
-
-journal.window.activity.type.coding = 코딩
-
-journal.window.activity.type.browsing = 브라우징
-
-journal.window.activity.type.email = 이메일
-
-journal.window.activity.type.messaging = 메시지
-
-journal.window.activity.type.ai.conversation = AI 대화
-
-journal.window.activity.type.writing = 글쓰기
-
-journal.window.activity.type.reading = 읽기
-
-journal.window.activity.type.video = 동영상
-
-journal.window.activity.type.media = 미디어
-
-journal.window.activity.type.gaming = 게임
-
-journal.window.activity.type.social = 소셜 미디어
-
-journal.window.activity.type.planning = 계획
-
-journal.window.activity.type.productivity = 생산성
-
-journal.window.activity.type.terminal = 터미널
-
-journal.window.activity.type.design = 디자인
-
-journal.window.activity.type.music = 음악
-
-journal.window.activity.type.idle = 활동 없음
-
-journal.window.activity.type.workout = 운동
-
-journal.window.activity.type.sleep = 수면
-
-journal.window.activity.type.mindfulness = 마음 챙기기
-
-journal.window.activity.type.nap = 낮잠

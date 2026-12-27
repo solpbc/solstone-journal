@@ -536,6 +536,18 @@ journal.window.body.import.span.month = {$month}{ $slot1 }(월 단위)
 
 journal.window.body.import.span.unknown = 알 수 없는 기간
 
+journal.window.body.label.late.nap = 늦은 낮잠
+
+journal.window.body.label.long.sleep = 긴 수면
+
+journal.window.body.label.nap = 낮잠
+
+journal.window.body.label.night = 야간
+
+journal.window.body.label.session = 세션
+
+journal.window.body.label.workout = 운동
+
 journal.window.body.link.label.body.overview = 신체 개요 →
 
 journal.window.body.link.label.body.overview.variant2 = ← 신체 개요
@@ -560,6 +572,88 @@ journal.window.body.message.it.s.still.in.the.trash = 아직 휴지통에 있습
 
 journal.window.body.message.it.s.still.in.your.journal = 아직 내 저널에 있습니다.
 
+journal.window.body.metric.basal.body.temperature = 기초 체온
+
+journal.window.body.metric.blood.glucose = 혈당
+
+journal.window.body.metric.blood.pressure.diastolic = 이완기 혈압
+
+journal.window.body.metric.blood.pressure.systolic = 수축기 혈압
+
+journal.window.body.metric.body.fat.percentage = 체지방률
+
+journal.window.body.metric.body.mass = 체중
+
+journal.window.body.metric.body.temperature = 체온
+
+journal.window.body.metric.cardiovascular.age = 심혈관 나이
+
+journal.window.body.metric.daily.movement = 일일 활동량
+
+journal.window.body.metric.daily.readiness = 일일 준비도
+
+journal.window.body.metric.daily.resilience = 일일 회복력
+
+journal.window.body.metric.daily.sleep = 일일 수면
+
+journal.window.body.metric.daily.spo2 = 일일 SpO2
+
+journal.window.body.metric.daily.stress = 일일 스트레스
+
+journal.window.body.metric.daily.summary = 일일 요약
+
+journal.window.body.metric.dietary.caffeine = 카페인 섭취량
+
+journal.window.body.metric.dietary.energy.consumed = 섭취 에너지
+
+journal.window.body.metric.dietary.water = 수분 섭취량
+
+journal.window.body.metric.distance.cycling = 자전거 주행 거리
+
+journal.window.body.metric.distance.swimming = 수영 거리
+
+journal.window.body.metric.distance.walking.running = 걷기 및 달리기 거리
+
+journal.window.body.metric.fitness.age = 피트니스 연령
+
+journal.window.body.metric.flights.climbed = 오른 층수
+
+journal.window.body.metric.headache = 두통
+
+journal.window.body.metric.heart.rate = 심박수
+
+journal.window.body.metric.hrv = 심박 변이
+
+journal.window.body.metric.hrv.sdnn = 심박 변이(SDNN)
+
+journal.window.body.metric.hydration = 수분 섭취
+
+journal.window.body.metric.menstrual.cycle.day = 생리 주기 일차
+
+journal.window.body.metric.menstrual.cycle.summary = 생리 주기 요약
+
+journal.window.body.metric.nutrition = 영양
+
+journal.window.body.metric.overnight.hrv = 야간 심박 변이
+
+journal.window.body.metric.oxygen.saturation = 혈중 산소 포화도
+
+journal.window.body.metric.respiratory.rate = 호흡수
+
+journal.window.body.metric.resting.heart.rate = 휴식기 심박수
+
+journal.window.body.metric.sleep.scores = 수면 점수
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.step.count = 걸음 수
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.walking.heart.rate.average = 걷기 평균 심박수
+
+journal.window.body.metric.weight = 체중
+
 journal.window.body.section.heading.counts = 집계
 
 journal.window.body.section.heading.earlier.imports.kept.but.not.read = 이전 가져오기 항목, 보관되어 있지만 여기서는 읽지 않음
@@ -579,6 +673,22 @@ journal.window.body.section.heading.sources.held = 저널에 있는 소스
 journal.window.body.section.heading.strava = Strava
 
 journal.window.body.sleep.stage = 수면 단계{ $slot1 }{$stage}
+
+journal.window.body.stage.asleep = 수면
+
+journal.window.body.stage.asleep.core = 코어 수면
+
+journal.window.body.stage.asleep.deep = 깊은 수면
+
+journal.window.body.stage.asleep.light = 얕은 수면
+
+journal.window.body.stage.asleep.rem = REM 수면
+
+journal.window.body.stage.asleep.unspecified = 수면(미분류)
+
+journal.window.body.stage.awake = 깨어 있음
+
+journal.window.body.stage.in.bed = 침대에 누워 있음
 
 journal.window.body.status.text.couldn.t.load.body.day = 이날의 신체 데이터를 불러오지 못했습니다
 

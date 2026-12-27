@@ -383,9 +383,9 @@ journal.window.entities.copy.conn.with.you.failed = 지금은 나와 이 개체�
 
 journal.window.entities.copy.conn.with.you.toggle = 항목 보기 ›
 
-journal.window.entities.copy.detach.confirm = { $slot2 } 패싯에서 { $slot1 } 항목을 분리하시겠습니까? 내 저널에는 그대로 남으며 언제든 다시 연결할 수 있습니다.
+journal.window.entities.copy.detach.confirm = { $slot2 } 패싯에서 { $slot1 } 항목을 제외하시겠습니까? 내 저널에는 그대로 남으며 언제든 다시 추가할 수 있습니다.
 
-journal.window.entities.copy.detach.done = { $slot1 } 패싯에서 분리했습니다. { $slot2 } 항목은 내 저널에 그대로 있습니다.
+journal.window.entities.copy.detach.done = { $slot1 } 패싯에서 제외했습니다. { $slot2 } 항목은 내 저널에 그대로 있습니다.
 
 journal.window.entities.copy.detach.find.action = 내 저널에서 찾기 →
 
@@ -539,7 +539,7 @@ journal.window.entities.copy.grid.unit.other = 메모
 
 journal.window.entities.copy.hide.pane.help = 이 개체를 숨긴 항목으로 옮기며, 거기에서 숨김을 해제할 수 있습니다. 저장된 메모와 패싯에서 감지된 이 이름은 검색에서 빠지고, 연결된 에이전트가 접근할 수 없습니다.
 
-journal.window.entities.copy.obs.disclosure = 순간 { $slot2 }개 중 가장 최근 { $slot1 }개 표시 중
+journal.window.entities.copy.obs.disclosure = 메모 { $slot2 }개 중 가장 최근 { $slot1 }개 표시 중
 
 journal.window.entities.copy.obs.empty = 아직 { $slot1 } 관련 항목이 없습니다.
 
@@ -2516,7 +2516,7 @@ journal.window.network.free.pending.detail = 내 저널이 아직 { $slot1 } 측
 
 journal.window.network.free.pending.headline = 비공개 네트워크를 켜려고 대기 중…
 
-journal.window.network.free.relay.sees = { $company } 측은 연결이 있었다는 사실을 알게 됩니다.
+journal.window.network.free.relay.sees = { $company } 측은 암호화된 연결이 있었다는 사실을 알게 됩니다.
 
 journal.window.network.free.selector.hint = 직접 선택하며 언제든 바꿀 수 있습니다. 어느 쪽이든 기기와 내 저널 사이의 연결은 종단 간 암호화되며, 중간에서는 아무도 읽을 수 없습니다.
 

@@ -366,6 +366,9 @@ journal.cli.doctor.durability.action.recovered = 조치가 필요하지 않습�
 journal.cli.doctor.durability.action.refused = 이 문제가 해결될 때까지 저널이 시작되지 않습니다. 컴퓨터를 다시 시작하면 해결되는지, 도움이 필요한지는 위의 각 줄에 나와 있습니다
 
 
+journal.cli.doctor.durability.action.restored.v2 = 복원 과정에서 녹음·녹화 파일과 짝을 맞추지 못한 파일을 되돌려 놓거나 제거하려면 도움을 받으세요: { $support_link }
+
+
 journal.cli.doctor.durability.action.unreadable = '확인하지 못함' 아래의 경로를 확인하세요. 복구된 레코드가 있으면 원본 옆에 그대로 있으며 여기에 표시됩니다
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
@@ -2240,27 +2243,27 @@ journal.cli.importer.text.failed = 텍스트 가져오기 실패: { $error }
 
 journal.cli.importer.text.unconfirmed = 텍스트 가져오기를 내 저널에 저장했지만, 항목을 검색할 준비가 되었는지 확인하지 못했습니다. 다시 실행하세요
 
-journal.cli.importer.tiktok.activity = 추가할 댓글과 링크({ $value })
+journal.cli.importer.tiktok.activity = 추가할 댓글과 링크: { $value }
 
-journal.cli.importer.tiktok.chats = 제외한 TikTok 채팅({ $value })
+journal.cli.importer.tiktok.chats = 제외한 TikTok 채팅: { $value }
 
 journal.cli.importer.tiktok.comment = 내 댓글
 
-journal.cli.importer.tiktok.favorites = 즐겨찾기 링크 가져오기({ $value })
+journal.cli.importer.tiktok.favorites = 즐겨찾기 링크 가져오기: { $value }
 
-journal.cli.importer.tiktok.fields = 내 저널이 제외한 필드({ $value })
+journal.cli.importer.tiktok.fields = 내 저널이 제외한 필드: { $value }
 
-journal.cli.importer.tiktok.files = 사진과 동영상이 있으면 이를 포함해 제외한 다른 파일({ $value })
+journal.cli.importer.tiktok.files = 사진과 동영상이 있으면 이를 포함해 제외한 다른 파일: { $value }
 
 journal.cli.importer.tiktok.json = TikTok의 JSON 파일 또는 그 파일이 있는 ZIP을 선택하세요. 텍스트 파일을 받았다면 TikTok에 데이터를 다시 요청하고 JSON을 선택하세요.
 
 journal.cli.importer.tiktok.liked = 좋아요 표시한 동영상
 
-journal.cli.importer.tiktok.likes = 좋아요 표시한 동영상의 링크 가져오기({ $value })
+journal.cli.importer.tiktok.likes = 좋아요 표시한 동영상의 링크 가져오기: { $value }
 
-journal.cli.importer.tiktok.newchats = 추가할 메시지가 있는 TikTok 채팅({ $value })
+journal.cli.importer.tiktok.newchats = 추가할 메시지가 있는 TikTok 채팅: { $value }
 
-journal.cli.importer.tiktok.outside = 오늘 이후라서 제외한 항목({ $value })
+journal.cli.importer.tiktok.outside = 오늘 이후라서 제외한 항목: { $value }
 
 journal.cli.importer.tiktok.post = 게시한 동영상
 
@@ -2268,13 +2271,13 @@ journal.cli.importer.tiktok.reach = TikTok 채팅을 얼마나 이전까지 가�
 
 journal.cli.importer.tiktok.saved = 즐겨찾기
 
-journal.cli.importer.tiktok.sections = 내 저널이 제외한 섹션({ $value })
+journal.cli.importer.tiktok.sections = 내 저널이 제외한 섹션: { $value }
 
 journal.cli.importer.tiktok.several = 이 ZIP에는 TikTok 내보내기가 2개 이상 있습니다. 한 번에 JSON 파일 하나만 선택하세요.
 
-journal.cli.importer.tiktok.unreadable = 내 저널이 읽지 못한 항목({ $value })
+journal.cli.importer.tiktok.unreadable = 내 저널이 읽지 못한 항목: { $value }
 
-journal.cli.importer.tiktok.watch = 시청 기록 가져오기({ $value })
+journal.cli.importer.tiktok.watch = 시청 기록 가져오기: { $value }
 
 journal.cli.importer.tiktok.watched = 시청한 동영상
 

@@ -1775,6 +1775,8 @@ journal.window.transcripts.browse.day = 하루 전체
 
 journal.window.transcripts.browse.dayerror = 이날의 내용을 불러오지 못했습니다.
 
+journal.window.transcripts.browse.dayerror.remedy = 다시 시도하세요. 이 문제가 계속되면 도움을 받으세요.
+
 journal.window.transcripts.browse.earlier = 이전 시간 범위
 
 journal.window.transcripts.browse.entries = 항목
@@ -1786,9 +1788,13 @@ journal.window.transcripts.browse.entries.count =
 
 journal.window.transcripts.browse.entry.absent = 이 링크가 가리키는 항목은 내 저널에 없습니다.
 
+journal.window.transcripts.browse.entry.ambiguous = 이 링크가 읽지 못한 항목을 가리킬 수 있어 열지 않았습니다.
+
 journal.window.transcripts.browse.entry.error = 이 항목을 불러오지 못했습니다.
 
 journal.window.transcripts.browse.entry.loading = 항목을 불러오는 중…
+
+journal.window.transcripts.browse.entry.unreadable = 이 링크가 가리키는 항목을 읽지 못했습니다.
 
 journal.window.transcripts.browse.filtered = 여기에는 이 소스의 항목이 없습니다
 
@@ -1831,6 +1837,16 @@ journal.window.transcripts.browse.next = 다음 항목
 journal.window.transcripts.browse.none = 항목 없음
 
 journal.window.transcripts.browse.overview = 하루 개요
+
+journal.window.transcripts.browse.partial = { $quantity ->
+       *[other] 이날의 항목 { $count }개를 읽지 못해 이날의 내용이 완전하지 않습니다. 내 저널이 있는 컴퓨터의 폴더 권한이나 디스크 접근 권한을 확인한 다음 다시 시도하세요. 이 문제가 계속되면 도움을 받으세요.
+    }
+
+journal.window.transcripts.browse.partial.heading = 이날의 내용 일부를 읽지 못했습니다.
+
+journal.window.transcripts.browse.partial.region = 하루 내용 불완전 경고
+
+journal.window.transcripts.browse.partial.resolved = 이날의 항목을 모두 불러왔습니다.
 
 journal.window.transcripts.browse.past = 이전 항목: { $time }
 

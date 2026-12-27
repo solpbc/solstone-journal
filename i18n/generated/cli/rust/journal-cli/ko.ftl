@@ -1090,7 +1090,7 @@ m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e6e657874 = �
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e726573756d65 = 백업을 재개하면 백업에서 이 항목을 제거합니다.
 
-m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = error: your journal can't remove things from your backups. pass { "--not-from-backups" } to erase from your journal only.
+m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = 오류: 내 저널은 백업에서 항목을 제거할 수 없습니다. 내 저널에서만 영구 삭제하려면 { "--not-from-backups" } 옵션을 전달하세요.
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564 = 오류: 방금 내 저널이 백업을 확인하지 못했습니다. 다시 시도하거나, 백업에서 제거하지 않고 영구 삭제하려면 { "--not-from-backups" } 옵션을 전달하세요.
 
@@ -2282,7 +2282,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656675736564 = 이 문제가 해결될 때까지 저널이 시작되지 않습니다. 컴퓨터를 다시 시작하면 해결되는지, 도움이 필요한지는 위의 각 줄에 나와 있습니다
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = get help to put back or remove the files a restore couldn't match to a recording: { "https://support.solstone.app/" }
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = 복원 과정에서 녹음·녹화 파일과 짝을 맞추지 못한 파일을 되돌려 놓거나 제거하려면 도움을 받으세요: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e756e7265616461626c65 = '확인하지 못함' 아래의 경로를 확인하세요. 복구된 레코드가 있으면 원본 옆에 그대로 있으며 여기에 표시됩니다
 
@@ -4266,7 +4266,7 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "sols
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }들어오는 파일이나 특정 날짜의 파일을 처리합니다{ "\u000a" }{ "\u000a" }옵션:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }이 도움말 메시지를 표시하고 종료{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }상시 대기 대신 특정 날짜({ "YYYYMMDD" } 형식)의 파일 처리{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }세부 화면 설명 최대 동시 작업 수 ({ "--day" } 사용 시, 기본값: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }기존 화면 또는 오디오 출력 중 원본이 여기에 남아 있는 것을 삭제하고 다시 처리 ({ "--day" } 필요){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }특정 구간으로 필터링 ({ "HHMMSS_LEN" } 형식, { "--day" } 필요){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }특정 스트림으로 필터링 ({ "--day" } 필요){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }변경하지 않고 처리할 항목(또는 { "--reprocess" } 사용 시 삭제할 항목) 표시{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }자세한 출력 활성화{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }디버그 로깅 활성화{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }with { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }{ "--reprocess" } { "{screen,audio}" } 사용 시, 아직 전사문이나 설명이 없는 항목을 마저 처리하고 나머지는 유지
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense 일괄 처리 실패: { $error }
 
@@ -6186,27 +6186,27 @@ m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = 텍스트 �
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = 텍스트 가져오기를 내 저널에 저장했지만, 항목을 검색할 준비가 되었는지 확인하지 못했습니다. 다시 실행하세요
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comments and links to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = 추가할 댓글과 링크: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = TikTok chats left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = 제외한 TikTok 채팅: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = 내 댓글
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = bring in links to your favorites: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = 즐겨찾기 링크 가져오기: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = fields your journal left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = 내 저널이 제외한 필드: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = other files left out, including any pictures and videos: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = 사진과 동영상이 있으면 이를 포함해 제외한 다른 파일: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = TikTok의 JSON 파일 또는 그 파일이 있는 ZIP을 선택하세요. 텍스트 파일을 받았다면 TikTok에 데이터를 다시 요청하고 JSON을 선택하세요.
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = 좋아요 표시한 동영상
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = bring in links to videos you liked: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = 좋아요 표시한 동영상의 링크 가져오기: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = TikTok chats with messages to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = 추가할 메시지가 있는 TikTok 채팅: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entries after today, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = 오늘 이후라서 제외한 항목: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = 게시한 동영상
 
@@ -6214,13 +6214,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = TikTok 채
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = 즐겨찾기
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sections your journal left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = 내 저널이 제외한 섹션: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = 이 ZIP에는 TikTok 내보내기가 2개 이상 있습니다. 한 번에 JSON 파일 하나만 선택하세요.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entries your journal couldn't read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = 내 저널이 읽지 못한 항목: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = bring in your watch history: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = 시청 기록 가져오기: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = 시청한 동영상
 
@@ -8672,9 +8672,9 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e746f6f6
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e756e7265736f6c7665642e6163746976697479 = 공간 비우기 중지됨: 내 저널에 끝나지 않은 백업 또는 복원 작업이 아직 있습니다.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = offload stopped: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = 공간 비우기 중지됨: 내 저널과 암호화 백업의 연결이 거부되었습니다.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = offload stopped: another copy of your journal took over encrypted backup.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = 공간 비우기 중지됨: 내 저널의 다른 사본이 암호화 백업을 넘겨받았습니다.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72 = 공간 비우기 중지됨: { "sol pbc" }가 운영하는 백업 서비스에서 요청을 완료하지 못했습니다.
 
@@ -8682,7 +8682,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e72656
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e6372656174696f6e = 공간 비우기 중지됨: 제안을 만드는 작업이 끝나지 않았습니다.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e6163746976652e7632 = offload stopped: encrypted backup isn't turned on in the services portal.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e6163746976652e7632 = 공간 비우기 중지됨: 서비스 포털에서 암호화 백업이 켜져 있지 않습니다.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e696e707574732e696f = 공간 비우기 중지됨: 내 저널의 파일을 열거나 읽지 못했습니다.
 
@@ -11674,7 +11674,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e6472792e72756e2
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e696e2e70726f67726573732e7374617475732e616476696365 = { "\u000a" }저널에서 복구가 아직 실행 중일 수 있습니다. 다른 복구를 시작하지 마세요.{ "\u000a" }상태를 확인하려면:{ "\u000a" }{ "  " }{ "solstone call speakers repair-status" } { $operation_id }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = once that's fixed, run the repair again.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = 문제를 해결한 다음 복구를 다시 실행하세요.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617274696e672e737065616b65722e636f6e74616d696e6174696f6e2e726570616972 = 섞인 화자 복구를 시작하는 중...
 
@@ -11683,20 +11683,17 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6173742e6661696c757265 = 마지막 실패: { $stage } ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e6f6c6465722e7472616e736372697074 = { $i18nCategory ->
-    [one] left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
-   *[other] left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
+   *[other] 그대로 둠: 누가 말했는지에 대한 내 답이 이전 전사문에 속한 구간 { $count }개
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e7265636f7264696e672e756e757361626c65 = { $i18nCategory ->
-    [one] left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
-   *[other] left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
+   *[other] 그대로 둠: 파일을 사용할 수 없거나, 이름이 누구를 뜻하는지에 대한 이전 선택을 사용할 수 없는 구간 { $count }개
 }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = running the repair again won't change these. your journal's logs name each one and say why.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = 복구를 다시 실행해도 이 항목들은 바뀌지 않습니다. 내 저널의 로그에 각 항목의 이름과 이유가 있습니다.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e73616d706c65732e756e757361626c65 = { $i18nCategory ->
-    [one] left as it was: { $count } voiceprint file the repair can't edit
-   *[other] left as they were: { $count } voiceprint files the repair can't edit
+   *[other] 그대로 둠: 복구 작업이 편집할 수 없는 성문 파일 { $count }개
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e7365676d656e74732e7265706169726564 = 복구한 구간: { $count }
@@ -11715,7 +11712,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e686967682e73696d696c61726974792e7061697273 = 유사도가 높은 쌍: { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }skipped because you chose to keep them separate ({ $count }):
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }합치지 않기로 선택해 건너뜀({ $count }):
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = 이름 변형 합치기는 되돌릴 수 없습니다. { "--commit" } 옵션 없이 보고서를 검토한 다음, 소유자가 승인하면 { "--commit" } { "--yes" } 옵션을 붙여 다시 실행하세요.
 
@@ -13285,11 +13282,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v6e6577 = { 
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }): 필수
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (exists), if audio embeddings
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (있음): 오디오 임베딩이 있는 경우
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (new), if audio embeddings
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (신규): 오디오 임베딩이 있는 경우
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }), if audio embeddings
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }): 오디오 임베딩이 있는 경우
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e7461626c652e6661636574_v67656e657261746f725f6578697374696e67 = 생성  { $name }/{ $facet } (있음)
 

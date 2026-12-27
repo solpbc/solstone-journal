@@ -984,15 +984,18 @@ journal.cli.offload.stopped.archive.tool.unavailable = 공간 비우기 중지�
 
 journal.cli.offload.stopped.archive.unresolved.activity = 공간 비우기 중지됨: 내 저널에 끝나지 않은 백업 또는 복원 작업이 아직 있습니다.
 
-journal.cli.offload.stopped.binding.invalid = 공간 비우기 중지됨: 내 저널의 백업 설정이 더 이상 유효하지 않습니다.
+journal.cli.offload.stopped.binding.invalid = 공간 비우기 중지됨: 내 저널과 암호화 백업의 연결이 거부되었습니다.
 
-journal.cli.offload.stopped.binding.superseded = 공간 비우기 중지됨: 더 새로운 백업 설정이 이 설정을 대체했습니다.
+journal.cli.offload.stopped.binding.superseded = 공간 비우기 중지됨: 내 저널의 다른 사본이 암호화 백업을 넘겨받았습니다.
 
 journal.cli.offload.stopped.broker.error = 공간 비우기 중지됨: { $company }가 운영하는 백업 서비스에서 요청을 완료하지 못했습니다.
 
 journal.cli.offload.stopped.broker.unreachable = 공간 비우기 중지됨: { $company }가 운영하는 백업 서비스에 연결하지 못했습니다.
 
 journal.cli.offload.stopped.creation = 공간 비우기 중지됨: 제안을 만드는 작업이 끝나지 않았습니다.
+
+
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = 공간 비우기 중지됨: 서비스 포털에서 암호화 백업이 켜져 있지 않습니다.
 
 
 journal.cli.offload.stopped.inputs.io = 공간 비우기 중지됨: 내 저널의 파일을 열거나 읽지 못했습니다.

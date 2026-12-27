@@ -2612,7 +2612,7 @@ journal.window.backup.response.tool.package.mismatch = 내 저널의 설치가 �
 
 journal.window.backup.response.tool.restart.update = 업데이트를 마치려면 내 저널을 다시 시작하세요.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = 이 대상에서는 화면 OCR 기능을 사용할 수 없습니다.
+journal.window.backup.response.tool.screen.ocr.unavailable = 이 컴퓨터에서는 화면 텍스트 읽기를 사용할 수 없습니다.
 
 journal.window.backup.response.tool.unsafe.path = 내 저널 설치의 일부가 있어야 할 상태가 아닙니다. 저널을 다시 설치하세요.
 
@@ -2957,7 +2957,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = 백업 도구가 이유를 알리지 않고 중지되었습니다.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = 오류로 중지되었습니다.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = 백업 도구가 오류로 중지되었습니다.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = 마지막으로 기록된 백업 표본 확인이 실패했습니다.
 
