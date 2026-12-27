@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 use solstone_core_journal::resolve_checkout_root_from_executable_dir;
 
+pub(crate) mod desktop;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PackageDbState {
     Installed { version: String, arch: String },

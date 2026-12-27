@@ -3,7 +3,7 @@
 
 //! Automatic updates for a Linux tree install, the `curl … | sh` route.
 //!
-//! A systemd user timer runs `solstone update --unattended` once a day. That
+//! A systemd user timer runs the installed updater once a day. That
 //! run reads the signed catalogue, fetches the installer copy published beside
 //! it, checks the copy against the digest the signed catalogue names, and runs
 //! it pinned to that catalogue. It never passes `--yes` and never asks
@@ -26,6 +26,7 @@ use crate::catalogue::{CatalogueListing, InstallerCopy, PlatformCatalogue};
 use crate::delegate::InstallerRunner;
 use crate::fetch::{CopyFetchError, download_installer_copy, update_origin};
 use crate::hold::{HoldState, read_hold_state};
+use crate::ownership::desktop::DesktopInstall;
 use crate::ownership::{
     OwnershipResult, PackageProbe, PositiveOwnership, RouteKind, classify_ownership,
 };
@@ -86,7 +87,7 @@ pub struct State {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct AutomaticStatus {
     pub choice: Choice,
-    /// Whether this install can update itself (a tree install with a journal).
+    /// Whether this install can update itself.
     pub eligible: bool,
     /// Whether the solstone app updates with it.
     pub with_app: bool,
@@ -558,7 +559,27 @@ pub fn turn_on_at_in(
     home: &Path,
     systemctl: &dyn Systemctl,
 ) -> Result<(), SwitchRefusal> {
-    let service = service_unit(&prefix.join("current/bin/solstone")).ok_or_else(|| {
+    enable_service(
+        locale,
+        &prefix.join("current/bin/solstone"),
+        home,
+        systemctl,
+    )?;
+    save_enabled_choice(locale, data_dir)?;
+    let mut state = read_state(data_dir);
+    state.paused = false;
+    state.consecutive_failures = 0;
+    let _ = write_state(data_dir, &state);
+    Ok(())
+}
+
+fn enable_service(
+    locale: &str,
+    executable: &Path,
+    home: &Path,
+    systemctl: &dyn Systemctl,
+) -> Result<(), SwitchRefusal> {
+    let service = service_unit(executable).ok_or_else(|| {
         SwitchRefusal::new(
             "prefix-unsupported",
             solstone_core_cli_copy::render_for(
@@ -588,6 +609,10 @@ pub fn turn_on_at_in(
             ),
         ));
     }
+    Ok(())
+}
+
+fn save_enabled_choice(locale: &str, data_dir: &Path) -> Result<(), SwitchRefusal> {
     write_choice(data_dir, Choice::On).map_err(|_| {
         SwitchRefusal::new(
             "write-failed",
@@ -597,13 +622,7 @@ pub fn turn_on_at_in(
                 &[],
             ),
         )
-    })?;
-    // Turning it on is the owner trying again.
-    let mut state = read_state(data_dir);
-    state.paused = false;
-    state.consecutive_failures = 0;
-    let _ = write_state(data_dir, &state);
-    Ok(())
+    })
 }
 
 /// Turn automatic updates off. This works on any install, so the off command
@@ -728,16 +747,191 @@ pub struct UnattendedRun<'a> {
     pub now_unix: u64,
 }
 
+/// A timer must keep addressing the public link even when its current
+/// invocation is still running from a superseded version directory.
+pub struct DesktopUpdater<'a> {
+    pub executable: &'a Path,
+    pub version: &'a str,
+    pub data_dir: &'a Path,
+    pub etc_dir: &'a Path,
+}
+
+fn desktop_state(data_dir: &Path) -> io::Result<State> {
+    let path = data_dir.join(STATE_FILENAME);
+    match fs::symlink_metadata(&path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(State::default()),
+        Ok(meta) if meta.is_file() => {
+            serde_json::from_slice(&fs::read(path)?).map_err(io::Error::other)
+        }
+        Ok(_) => Err(io::ErrorKind::InvalidData.into()),
+        Err(e) => Err(e),
+    }
+}
+
+impl DesktopUpdater<'_> {
+    fn owned(&self) -> Option<DesktopInstall> {
+        DesktopInstall::running(self.executable, self.data_dir, self.etc_dir, self.version)
+    }
+
+    pub fn status(&self) -> io::Result<AutomaticStatus> {
+        let state = desktop_state(self.data_dir)?;
+        let eligible = self.owned().is_some();
+        Ok(AutomaticStatus {
+            choice: read_choice(self.data_dir),
+            eligible,
+            with_app: eligible,
+            paused: state.paused,
+            last_check_unix: state.last_check_unix,
+            last_result: state.last_result,
+            last_installed: state.last_installed,
+        })
+    }
+
+    /// Only the installer may offer the fresh-install default. An explicit
+    /// action by the owner may also resume updates after a pause or opt-out.
+    pub fn enable(
+        &self,
+        locale: &str,
+        home: &Path,
+        systemctl: &dyn Systemctl,
+        fresh: bool,
+    ) -> Result<(), SwitchRefusal> {
+        let Some(app) = self.owned() else {
+            return Err(SwitchRefusal::new(
+                "not-eligible",
+                solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.sol.update.automatic.ineligible.generic",
+                    &[],
+                ),
+            ));
+        };
+        let state = desktop_state(self.data_dir)
+            .map_err(|e| SwitchRefusal::new("state-invalid", e.to_string()))?;
+        let choice = read_choice(self.data_dir);
+        if fresh
+            && (state.paused
+                || choice != Choice::Unasked
+                || app.component.policy != crate::ownership::ServicePolicy::Start)
+        {
+            return Err(SwitchRefusal::new(
+                "already-configured",
+                "already-configured",
+            ));
+        }
+        enable_service(locale, &app.public(), home, systemctl)?;
+        let mut current = desktop_state(self.data_dir)
+            .map_err(|e| SwitchRefusal::new("state-invalid", e.to_string()))?;
+        if current != state
+            || self.owned().as_ref() != Some(&app)
+            || read_choice(self.data_dir) != choice
+        {
+            return Err(SwitchRefusal::new("ownership-changed", "ownership-changed"));
+        }
+        if !fresh {
+            current.paused = false;
+            current.consecutive_failures = 0;
+            write_state(self.data_dir, &current)
+                .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))?;
+        }
+        save_enabled_choice(locale, self.data_dir)
+    }
+}
+
+struct InstallTarget<'a> {
+    lane: &'a str,
+    components: &'a [crate::ownership::RecordedComponent],
+    platform_prefix: Option<&'a Path>,
+    journal: Option<&'a PositiveOwnership>,
+    desktop: Option<&'a DesktopInstall>,
+}
+
+fn desktop_newer(
+    coordinate: &str,
+    version: &str,
+    candidate: &str,
+    offered: Option<&str>,
+) -> Result<bool, &'static str> {
+    let platform = compare_platform_versions(candidate, coordinate).ok_or("catalogue-invalid")?;
+    let app = compare_semver_3part(offered.ok_or("desktop-missing")?, version)
+        .ok_or("catalogue-invalid")?;
+    if [platform, app].contains(&Ordering::Less) {
+        return Err("downgrade-refused");
+    }
+    Ok(platform.max(app) == Ordering::Greater)
+}
+
+fn desktop_offer(app: &DesktopInstall, listing: &CatalogueListing) -> Result<bool, &'static str> {
+    let newer = desktop_newer(
+        &app.coordinate,
+        &app.version,
+        &listing.platform_version,
+        listing.desktop_version.as_deref(),
+    )?;
+    // The release catalogue has already authenticated these exact bytes.
+    let doc = listing
+        .pq
+        .as_ref()
+        .and_then(|p| p.advisory_document.as_deref())
+        .ok_or("advisory-missing")?;
+    let advisory: crate::advisory::Advisory =
+        serde_json::from_slice(doc).map_err(|_| "advisory-schema-invalid")?;
+    if let Some(floor) = advisory.clients.get("solstone-linux")
+        && crate::advisory::is_below(&app.version, &floor.fixed_in)
+        && crate::advisory::is_below(
+            listing
+                .desktop_version
+                .as_deref()
+                .ok_or("desktop-missing")?,
+            &floor.fixed_in,
+        )
+    {
+        return Err("security-update-unavailable");
+    }
+    Ok(newer)
+}
+
 impl UnattendedRun<'_> {
     pub fn run(&self) -> RunOutcome {
         self.run_with_compiled_version(None)
     }
 
     pub fn run_with_compiled_version(&self, compiled_version: Option<&str>) -> RunOutcome {
+        self.run_for(compiled_version, None)
+    }
+
+    /// Run only for a positively identified desktop-only installation.
+    pub fn run_desktop(&self, version: &str) -> RunOutcome {
         if read_choice(self.data_dir) != Choice::On {
             return quiet("off");
         }
-        let mut state = read_state(self.data_dir);
+        let Some(app) =
+            DesktopInstall::running(self.executable, self.data_dir, self.etc_dir, version)
+        else {
+            return quiet("not-eligible");
+        };
+        self.run_for(None, Some(&app))
+    }
+
+    fn run_for(
+        &self,
+        compiled_version: Option<&str>,
+        desktop: Option<&DesktopInstall>,
+    ) -> RunOutcome {
+        if read_choice(self.data_dir) != Choice::On {
+            return quiet("off");
+        }
+        let mut state = if desktop.is_some() {
+            let Ok(state) = desktop_state(self.data_dir) else {
+                return RunOutcome {
+                    failure: true,
+                    ..quiet("state-invalid")
+                };
+            };
+            state
+        } else {
+            read_state(self.data_dir)
+        };
         if state.paused {
             return RunOutcome {
                 result: "paused".to_owned(),
@@ -746,7 +940,26 @@ impl UnattendedRun<'_> {
                 installed: None,
             };
         }
-        let step = self.step(&mut state, compiled_version);
+        let before = state.clone();
+        let step = self.step(&mut state, compiled_version, desktop);
+        if let Some(app) = desktop {
+            // A journal may have taken over this timer while we fetched.
+            let expected = step.replacement.as_ref().unwrap_or(app);
+            if read_choice(self.data_dir) != Choice::On
+                || desktop_state(self.data_dir).ok().as_ref() != Some(&before)
+                || DesktopInstall::read(self.data_dir, self.etc_dir, &expected.version).as_ref()
+                    != Some(expected)
+            {
+                return if step.failure {
+                    RunOutcome {
+                        failure: true,
+                        ..quiet(&step.result)
+                    }
+                } else {
+                    quiet("ownership-changed")
+                };
+            }
+        }
         state.last_check_unix = Some(self.now_unix);
         state.last_result = Some(step.result.clone());
         if step.failure {
@@ -758,7 +971,12 @@ impl UnattendedRun<'_> {
         if let Some(ref installed) = step.installed {
             state.last_installed = Some(installed.clone());
         }
-        let _ = write_state(self.data_dir, &state);
+        if write_state(self.data_dir, &state).is_err() && desktop.is_some() {
+            return RunOutcome {
+                failure: true,
+                ..quiet("state-write-failed")
+            };
+        }
         RunOutcome {
             result: step.result,
             failure: step.failure,
@@ -767,16 +985,49 @@ impl UnattendedRun<'_> {
         }
     }
 
-    fn step(&self, state: &mut State, compiled_version: Option<&str>) -> Step {
+    fn still_owned(&self, app: &DesktopInstall) -> bool {
+        DesktopInstall::running(self.executable, self.data_dir, self.etc_dir, &app.version).as_ref()
+            == Some(app)
+    }
+
+    fn step(
+        &self,
+        state: &mut State,
+        compiled_version: Option<&str>,
+        desktop: Option<&DesktopInstall>,
+    ) -> Step {
         match read_hold_state(self.data_dir) {
             HoldState::Unheld => {}
             HoldState::Held => return Step::skipped("held"),
             HoldState::Unknown => return Step::skipped("hold-unknown"),
         }
-        let pos = match classify_ownership(self.executable, self.data_dir, self.etc_dir, self.probe)
-        {
-            OwnershipResult::Positive(pos) if eligible(&pos) => pos,
-            _ => return Step::skipped("not-eligible"),
+        let journal;
+        let pos = if let Some(app) = desktop {
+            InstallTarget {
+                lane: "release",
+                components: std::slice::from_ref(&app.component),
+                platform_prefix: Some(&app.prefix),
+                journal: None,
+                desktop,
+            }
+        } else {
+            let OwnershipResult::Positive(owned) =
+                classify_ownership(self.executable, self.data_dir, self.etc_dir, self.probe)
+            else {
+                return Step::skipped("not-eligible");
+            };
+            if !eligible(&owned) {
+                return Step::skipped("not-eligible");
+            }
+            journal = owned;
+            let owned = &journal;
+            InstallTarget {
+                lane: &owned.lane,
+                components: &owned.components,
+                platform_prefix: owned.platform_prefix.as_deref(),
+                journal: Some(owned),
+                desktop,
+            }
         };
         if self.meter.metered() == Some(true) {
             return Step::skipped("metered");
@@ -784,7 +1035,7 @@ impl UnattendedRun<'_> {
         let Ok(pin) = crate::auth::active_root_pin() else {
             return Step::failed("pin-invalid");
         };
-        let listing = match self.catalogue.listing(&pos.lane, None) {
+        let listing = match self.catalogue.listing(pos.lane, None) {
             Ok(listing) => listing,
             Err(refusal) if refusal.code == "fetch-failed" => return Step::skipped("offline"),
             Err(refusal) => return Step::failed(refusal.code),
@@ -799,10 +1050,10 @@ impl UnattendedRun<'_> {
             };
         let entry = persisted
             .as_ref()
-            .and_then(|st| st.lane_state(crate::auth::PRODUCT_LINUX_TREE, &pos.lane));
+            .and_then(|st| st.lane_state(crate::auth::PRODUCT_LINUX_TREE, pos.lane));
         let offline = offline_floor
             .as_ref()
-            .and_then(|f| f.lane_entry(crate::auth::PRODUCT_LINUX_TREE, &pos.lane));
+            .and_then(|f| f.lane_entry(crate::auth::PRODUCT_LINUX_TREE, pos.lane));
         if entry.is_some() || offline.is_some() {
             let Some(cand_key) = crate::auth::parse_coordinate_tuple(&listing.platform_version)
             else {
@@ -849,7 +1100,10 @@ impl UnattendedRun<'_> {
                 return Step::failed(err.code);
             }
         }
-        if pq_floor_is_downgrade(&pos, &listing, compiled_version) {
+        if pos
+            .journal
+            .is_some_and(|j| pq_floor_is_downgrade(j, &listing, compiled_version))
+        {
             return Step::failed("downgrade-refused");
         }
         // The release rail never moves a coordinate back, so an older one is
@@ -863,25 +1117,33 @@ impl UnattendedRun<'_> {
             return Step::failed("downgrade-refused");
         }
         raise_highest(state, &listing.platform_version);
-        let effective_floor = pq
-            .advisory_linux_floor
-            .clone()
-            .or_else(|| self.floor.linux_floor());
-        if let Some(floor) = effective_floor
-            && crate::advisory::is_below(&pos.current_journal_version, &floor)
-            && crate::advisory::is_below(&listing.journal_version, &floor)
-        {
-            return Step::failed("security-update-unavailable");
+        if let Some(pos) = pos.journal {
+            let effective_floor = pq
+                .advisory_linux_floor
+                .clone()
+                .or_else(|| self.floor.linux_floor());
+            if let Some(floor) = effective_floor
+                && crate::advisory::is_below(&pos.current_journal_version, &floor)
+                && crate::advisory::is_below(&listing.journal_version, &floor)
+            {
+                return Step::failed("security-update-unavailable");
+            }
+            if !platform_update_available(pos, &listing) {
+                return Step::succeeded("up-to-date", None);
+            }
+        } else if let Some(app) = desktop {
+            match desktop_offer(app, &listing) {
+                Err(code) => return Step::failed(code),
+                Ok(false) => return Step::succeeded("up-to-date", None),
+                Ok(true) => {}
+            }
         }
-        if !platform_update_available(&pos, &listing) {
-            return Step::succeeded("up-to-date", None);
-        }
-        if let Some(prefix) = pos.prefix.as_deref()
+        if let Some(prefix) = pos.journal.and_then(|j| j.prefix.as_deref())
             && let Some((_, tree_dir)) = crate::ownership::positive_tree_release(prefix)
             && let Err(err) = crate::auth::check_installed_payload_digest(
                 self.data_dir,
                 &pin,
-                &pos.lane,
+                pos.lane,
                 &tree_dir,
             )
         {
@@ -895,7 +1157,7 @@ impl UnattendedRun<'_> {
         };
         let fetched = match self
             .copy_fetch
-            .fetch_copy(&pos.lane, &listing.platform_version, copy)
+            .fetch_copy(pos.lane, &listing.platform_version, copy)
         {
             Ok(path) => path,
             Err(CopyFetchError::Offline) => return Step::skipped("offline"),
@@ -920,7 +1182,7 @@ impl UnattendedRun<'_> {
         }
         let (trust_path, offer_path) = match crate::auth::resolve_cached_auth_files(
             self.data_dir,
-            &pos.lane,
+            pos.lane,
             pq.cached_trust_path.as_deref(),
             pq.cached_offer_path.as_deref(),
             &pq.trust_bytes,
@@ -964,8 +1226,14 @@ impl UnattendedRun<'_> {
                 return Step::failed(err.code);
             }
         };
+        if let Some(app) = desktop
+            && (!self.still_owned(app) || read_choice(self.data_dir) != Choice::On)
+        {
+            let _ = fs::remove_file(&staged);
+            return Step::skipped("ownership-changed");
+        }
         let prior_pending =
-            match crate::auth::record_pending_install(self.data_dir, &pin, &pos.lane, pending) {
+            match crate::auth::record_pending_install(self.data_dir, &pin, pos.lane, pending) {
                 Ok(prev) => prev,
                 Err(err) => {
                     let _ = fs::remove_file(&staged);
@@ -978,7 +1246,7 @@ impl UnattendedRun<'_> {
             let _ = crate::auth::restore_pending_install(
                 self.data_dir,
                 &pin,
-                &pos.lane,
+                pos.lane,
                 &pq.offer_sha256,
                 prior_pending,
             );
@@ -1000,17 +1268,16 @@ impl UnattendedRun<'_> {
                 offer_sequence: pq.offer_sequence,
             };
             let payload = pos
-                .prefix
-                .as_deref()
+                .journal
+                .and_then(|j| j.prefix.as_deref())
                 .and_then(crate::auth::measure_installed_payload);
-            if let Err(err) = crate::auth::record_install_completed(
-                self.data_dir,
-                &pin,
-                &pos.lane,
-                floor,
-                payload,
-            ) {
-                return Step::failed(err.code);
+            if let Err(err) =
+                crate::auth::record_install_completed(self.data_dir, &pin, pos.lane, floor, payload)
+            {
+                return Step {
+                    replacement: result.replacement,
+                    ..Step::failed(err.code)
+                };
             }
         }
         result
@@ -1018,22 +1285,25 @@ impl UnattendedRun<'_> {
 
     fn install(
         &self,
-        pos: &PositiveOwnership,
+        pos: &InstallTarget<'_>,
         listing: &CatalogueListing,
         script: &Path,
         pq: &crate::auth::DelegatedPqContext,
     ) -> (Step, bool) {
-        let Ok(invocation) = crate::delegate::build_platform_mutation_invocation(
+        let Ok(mut invocation) = crate::delegate::build_platform_mutation_invocation(
             script,
-            &pos.components,
-            pos.platform_prefix.as_deref(),
+            pos.components,
+            pos.platform_prefix,
             &listing.platform_version,
-            &pos.lane,
+            pos.lane,
             crate::delegate::PlatformInvocationMode::Unattended,
             pq,
         ) else {
             return (Step::failed("argv-failed"), true);
         };
+        if pos.desktop.is_some() {
+            invocation.args.extend(["--route".into(), "tree".into()]);
+        }
         let out = match self.runner.run(
             Path::new("/bin/sh"),
             &invocation.args,
@@ -1053,10 +1323,23 @@ impl UnattendedRun<'_> {
             }
             return (Step::failed(code), clear);
         }
-        (
-            Step::succeeded("installed", Some(listing.platform_version.clone())),
-            false,
-        )
+        let mut completed = Step::succeeded("installed", Some(listing.platform_version.clone()));
+        if let Some(before) = pos.desktop {
+            let after = listing
+                .desktop_version
+                .as_deref()
+                .and_then(|v| DesktopInstall::read(self.data_dir, self.etc_dir, v));
+            if !after.as_ref().is_some_and(|a| {
+                a.prefix == before.prefix
+                    && a.dual_verified
+                    && a.coordinate == listing.platform_version
+                    && a.component.policy == before.component.policy
+            }) {
+                return (Step::failed("installation-unconfirmed"), false);
+            }
+            completed.replacement = after;
+        }
+        (completed, false)
     }
 }
 
@@ -1162,11 +1445,13 @@ struct Step {
     failure: bool,
     counts_as_success: bool,
     installed: Option<String>,
+    replacement: Option<DesktopInstall>,
 }
 
 impl Step {
     fn skipped(result: &str) -> Self {
         Self {
+            replacement: None,
             result: result.to_owned(),
             failure: false,
             counts_as_success: false,
@@ -1175,6 +1460,7 @@ impl Step {
     }
     fn failed(result: &str) -> Self {
         Self {
+            replacement: None,
             result: result.to_owned(),
             failure: true,
             counts_as_success: false,
@@ -1183,6 +1469,7 @@ impl Step {
     }
     fn succeeded(result: &str, installed: Option<String>) -> Self {
         Self {
+            replacement: None,
             result: result.to_owned(),
             failure: false,
             counts_as_success: true,
@@ -1196,6 +1483,16 @@ mod tests {
     use super::*;
     use crate::delegate::StdinMode;
     use crate::ownership::ServicePolicy;
+
+    #[test]
+    fn desktop_updates_require_both_coordinates_to_move_forward_or_stay_put() {
+        let newer = |coordinate, version| desktop_newer("2.0.80-r2", "2.0.50", coordinate, version);
+        assert_eq!(newer("2.0.80-r2", Some("2.0.50")), Ok(false));
+        assert_eq!(newer("2.0.80-r10", Some("2.0.50")), Ok(true));
+        assert_eq!(newer("2.0.80-r1", Some("2.0.51")), Err("downgrade-refused"));
+        assert_eq!(newer("2.0.81", Some("2.0.49")), Err("downgrade-refused"));
+        assert_eq!(newer("2.0.81", None), Err("desktop-missing"));
+    }
 
     #[test]
     fn a_metered_connection_is_only_what_networkmanager_says_is_metered() {
@@ -1656,6 +1953,308 @@ mod run_tests {
             now_unix: 1_700_000_000,
         }
         .run()
+    }
+
+    fn desktop(f: &Fixture, version: &str, platform: &str, verification: &str) -> PathBuf {
+        use std::os::unix::fs::symlink;
+        let prefix = f.home.join(".local");
+        let root = prefix.join("opt/solstone/desktop");
+        let target = format!("{version}-012345abcdef");
+        let exe = root.join(&target).join("bin/solstone-linux");
+        let arch = crate::auth::compiled_linux_arch().unwrap();
+        let sha = crate::auth::hex(&crate::auth::sha256(version.as_bytes()));
+        fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        fs::write(&exe, version).unwrap();
+        if root.join("current").is_symlink() {
+            fs::remove_file(root.join("current")).unwrap();
+        }
+        symlink(&target, root.join("current")).unwrap();
+        let public = prefix.join("bin/solstone-linux");
+        if !public.is_symlink() {
+            fs::create_dir_all(public.parent().unwrap()).unwrap();
+            symlink(root.join("current/bin/solstone-linux"), &public).unwrap();
+        }
+        let common = format!(
+            "origin=https://updates.solstone.app\nlane=release\narch={arch}\nprefix={}\nplatform_version={platform}\nverification={verification}\ninstaller_revision=37\nroute=tree\n",
+            prefix.display()
+        );
+        fs::write(f.data.join("install.conf"),format!("[solstone]\nschema_version=1\nphase=complete\n{common}[component:desktop]\n{common}role=desktop\nstatus=installed\nversion={version}\nno_start=0\nno_path=0\ncurrent={}/current\ncurrent_target={target}\nexecutable_relpath=bin/solstone-linux\nexecutable_sha256={sha}\npublic_path={}\n",root.display(),public.display())).unwrap();
+        exe
+    }
+
+    fn app_listing(coordinate: &str, version: &str, floor: &str) -> CatalogueListing {
+        let mut offer = listing(coordinate, "2.0.81", true);
+        offer.desktop_version = Some(version.into());
+        let pq = offer.pq.as_mut().unwrap();
+        pq.advisory_linux_floor = Some("8.0.0".into());
+        pq.advisory_document = Some(
+            serde_json::to_vec(&serde_json::json!({
+                "schema_version":1,"sequence":1,"issued_unix":1,"expires_unix":2,
+                "clients":{"solstone-linux":{"fixed_in":floor, "notes":"fixture"}}
+            }))
+            .unwrap(),
+        );
+        offer
+    }
+
+    fn run_app(f: &Fixture, s: &Seams, runner: &dyn InstallerRunner) -> RunOutcome {
+        UnattendedRun {
+            catalogue: &s.catalogue,
+            copy_fetch: &s.copy,
+            runner,
+            probe: &Probe,
+            meter: &s.meter,
+            floor: &s.floor,
+            executable: &f.exe,
+            data_dir: &f.data,
+            etc_dir: &f.etc,
+            now_unix: 1_700_000_000,
+        }
+        .run_desktop("2.0.50")
+    }
+
+    #[test]
+    fn a_journal_taking_over_during_fetch_keeps_its_result_and_timer() {
+        struct Takeover<'a>(&'a Fixture);
+        impl InstallerCopyFetch for Takeover<'_> {
+            fn fetch_copy(
+                &self,
+                _: &str,
+                _: &str,
+                _: &InstallerCopy,
+            ) -> Result<PathBuf, CopyFetchError> {
+                use std::io::Write;
+                let f = self.0;
+                let mut receipt = fs::OpenOptions::new()
+                    .append(true)
+                    .open(f.data.join("install.conf"))
+                    .unwrap();
+                writeln!(receipt, "[component:journal]\nrole=journal").unwrap();
+                turn_on_at(&f.home, &f.data, &f.home, &Recording::default()).unwrap();
+                write_state(
+                    &f.data,
+                    &State {
+                        last_result: Some("journal-result".into()),
+                        ..Default::default()
+                    },
+                )
+                .unwrap();
+                Ok(f._dir.path().join("copy.sh"))
+            }
+            fn cleanup(&self, _: &Path) {}
+        }
+        let mut f = fixture();
+        f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign");
+        on(&f);
+        let s = seams_for(&f, vec![Ok(app_listing("2.0.81-r1", "2.0.51", "2.0.51"))]);
+        let out = UnattendedRun {
+            catalogue: &s.catalogue,
+            copy_fetch: &Takeover(&f),
+            runner: &s.runner,
+            probe: &Probe,
+            meter: &s.meter,
+            floor: &s.floor,
+            executable: &f.exe,
+            data_dir: &f.data,
+            etc_dir: &f.etc,
+            now_unix: 1_700_000_000,
+        }
+        .run_desktop("2.0.50");
+        assert_eq!(out.result, "ownership-changed");
+        assert!(s.runner.1.lock().unwrap().is_empty());
+        assert_eq!(
+            read_state(&f.data).last_result.as_deref(),
+            Some("journal-result")
+        );
+        assert!(
+            fs::read_to_string(unit_dir(&f.home).join(SERVICE_UNIT))
+                .unwrap()
+                .contains("/current/bin/solstone\" update --unattended")
+        );
+    }
+
+    #[test]
+    fn desktop_receipt_must_identify_just_this_signed_current_app() {
+        let mut f = fixture();
+        f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign");
+        on(&f);
+        let s = seams_for(&f, vec![]);
+        let receipt = f.data.join("install.conf");
+        let original = fs::read_to_string(&receipt).unwrap();
+        let check = || run_app(&f, &s, &s.runner);
+        for changed in [
+            original.replace("complete", "pending"),
+            original.replace("minisign", "unsigned"),
+            original.replace("release", "staging"),
+            original.replace("2.0.50", "2.0.49"),
+            original.replace("no_start=0", "no_start=2"),
+            original.replacen("2.0.80-r1", "2.0.79", 1),
+            format!("{original}[component:journal]\nrole=journal\n"),
+        ] {
+            assert_ne!(changed, original);
+            fs::write(&receipt, changed).unwrap();
+            assert_eq!(check().result, "not-eligible");
+        }
+        fs::write(&receipt, original).unwrap();
+        let pkg = f.etc.join("solstone/install.conf");
+        fs::create_dir_all(pkg.parent().unwrap()).unwrap();
+        fs::write(&pkg, "").unwrap();
+        assert_eq!(check().result, "not-eligible");
+        fs::remove_file(pkg).unwrap();
+        fs::write(&f.exe, b"altered").unwrap();
+        assert_eq!(check().result, "not-eligible");
+        fs::write(&f.exe, "2.0.50").unwrap();
+        let public = f.home.join(".local/bin/solstone-linux");
+        fs::remove_file(&public).unwrap();
+        std::os::unix::fs::symlink(&f.exe, public).unwrap();
+        assert_eq!(check().result, "not-eligible");
+        assert_eq!(read_state(&f.data), State::default());
+    }
+
+    #[test]
+    fn desktop_activation_preserves_choice_and_pause_until_explicit_opt_in() {
+        let mut f = fixture();
+        f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign");
+        let updater = DesktopUpdater {
+            executable: &f.exe,
+            version: "2.0.50",
+            data_dir: &f.data,
+            etc_dir: &f.etc,
+        };
+        let ctl = Recording::default();
+        let enable = |fresh| updater.enable("en-US", &f.home, &ctl, fresh);
+        enable(true).unwrap();
+        assert!(updater.status().unwrap().eligible);
+        let unit = fs::read_to_string(unit_dir(&f.home).join(SERVICE_UNIT)).unwrap();
+        assert!(unit.contains("/.local/bin/solstone-linux\" update --unattended"));
+        let state = State {
+            paused: true,
+            consecutive_failures: 2,
+            ..Default::default()
+        };
+        write_state(&f.data, &state).unwrap();
+        assert!(enable(true).is_err());
+        assert_eq!(read_state(&f.data), state);
+        turn_off(&f.data, &f.home, &ctl).unwrap();
+        assert!(enable(true).is_err());
+        assert_eq!(read_choice(&f.data), Choice::Off);
+        let blocker = f
+            .data
+            .join(format!(".{STATE_FILENAME}.{}", std::process::id()));
+        fs::create_dir(&blocker).unwrap();
+        assert_eq!(enable(false).unwrap_err().code, "state-write-failed");
+        assert_eq!(read_choice(&f.data), Choice::Off);
+        assert!(read_state(&f.data).paused);
+        fs::remove_dir(blocker).unwrap();
+        enable(false).unwrap();
+        assert!(!read_state(&f.data).paused);
+        fs::write(f.data.join(STATE_FILENAME), "{").unwrap();
+        assert!(updater.status().is_err());
+        assert!(enable(true).is_err());
+        let s = seams_for(&f, vec![]);
+        assert_eq!(run_app(&f, &s, &s.runner).result, "state-invalid");
+    }
+
+    #[test]
+    fn signed_desktop_offer_requires_its_own_fix_and_proof_of_installation() {
+        let mut f = fixture();
+        f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign");
+        let offer = app_listing("2.0.81-r1", "2.0.51", "2.0.51");
+        let s = seams_for(&f, vec![Ok(offer.clone())]);
+        assert_eq!(run_app(&f, &s, &s.runner).result, "off");
+        on(&f);
+        let blocked = seams_for(&f, vec![Ok(app_listing("2.0.81-r1", "2.0.51", "2.0.52"))]);
+        assert_eq!(
+            run_app(&f, &blocked, &blocked.runner).result,
+            "security-update-unavailable"
+        );
+        assert_eq!(*blocked.copy.1.lock().unwrap(), 0);
+        let out = run_app(&f, &s, &s.runner);
+        assert_eq!(out.result, "installation-unconfirmed");
+        assert!(out.installed.is_none());
+        assert!(out.paused);
+        assert_eq!(run_app(&f, &s, &s.runner).result, "paused");
+        let calls = s.runner.1.lock().unwrap();
+        assert_eq!(calls.len(), 1);
+        for pair in [
+            ["--components", "desktop"],
+            ["--route", "tree"],
+            ["--version", "2.0.81-r1"],
+        ] {
+            assert!(calls[0].windows(2).any(|args| args == pair));
+        }
+        assert!(!calls[0].iter().any(|a| a == "--yes"));
+    }
+
+    #[test]
+    fn an_incomplete_swap_or_failed_watermark_write_never_reports_success() {
+        struct Incomplete<'a>(&'a Fixture, bool);
+        impl InstallerRunner for Incomplete<'_> {
+            fn run(&self, _: &Path, _: &[OsString], _: StdinMode) -> io::Result<InstallerOutput> {
+                let f = self.0;
+                if self.1 {
+                    desktop(f, "2.0.51", "2.0.81-r1", "minisign+ml-dsa-65");
+                    fs::write(f.data.join("update-auth/state.json"), "{")?;
+                } else {
+                    let path = f.data.join("install.conf");
+                    let header_only = fs::read_to_string(&path)?
+                        .replacen("2.0.80-r1", "2.0.81-r1", 1)
+                        .replacen(
+                            "verification=minisign",
+                            "verification=minisign+ml-dsa-65",
+                            1,
+                        );
+                    fs::write(path, header_only)?;
+                }
+                Ok(installed(true, "installed"))
+            }
+        }
+        for swap in [false, true] {
+            let mut f = fixture();
+            f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign");
+            on(&f);
+            let proposed = if swap { "2.0.51" } else { "2.0.50" };
+            let s = seams_for(&f, vec![Ok(app_listing("2.0.81-r1", proposed, "2.0.50"))]);
+            let result = run_app(&f, &s, &Incomplete(&f, swap));
+            assert!(result.failure, "{result:?}");
+            assert!(result.installed.is_none());
+            if swap {
+                assert_eq!(read_state(&f.data).consecutive_failures, 1);
+            } else {
+                assert_eq!(result.result, "installation-unconfirmed");
+            }
+        }
+    }
+
+    #[test]
+    fn unchanged_recut_then_an_app_swap_completes_from_the_old_process() {
+        struct Replace<'a>(&'a Fixture);
+        impl InstallerRunner for Replace<'_> {
+            fn run(&self, _: &Path, _: &[OsString], _: StdinMode) -> io::Result<InstallerOutput> {
+                desktop(self.0, "2.0.51", "2.0.81-r1", "minisign+ml-dsa-65");
+                Ok(installed(true, "installed"))
+            }
+        }
+        let mut f = fixture();
+        f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign+ml-dsa-65");
+        let path = f.data.join("install.conf");
+        let receipt = fs::read_to_string(&path)
+            .unwrap()
+            .replacen("2.0.80-r1", "2.0.80-r2", 1);
+        fs::write(&path, receipt).unwrap();
+        on(&f);
+        let same = seams_for(&f, vec![Ok(app_listing("2.0.80-r2", "2.0.50", "2.0.50"))]);
+        assert_eq!(run_app(&f, &same, &same.runner).result, "up-to-date");
+        let s = seams_for(&f, vec![Ok(app_listing("2.0.81-r1", "2.0.51", "2.0.51"))]);
+        assert_eq!(
+            run_app(&f, &s, &Replace(&f)).installed.as_deref(),
+            Some("2.0.81-r1")
+        );
+        assert_eq!(run_app(&f, &s, &s.runner).result, "not-eligible");
+        assert_eq!(
+            read_state(&f.data).last_installed.as_deref(),
+            Some("2.0.81-r1")
+        );
     }
 
     fn on(f: &Fixture) {
