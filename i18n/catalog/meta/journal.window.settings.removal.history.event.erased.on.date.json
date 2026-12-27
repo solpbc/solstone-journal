@@ -1,6 +1,6 @@
 {
   "description": "Settings window. removal history event erased on date.",
-  "context": "Journal window. Settings window. removal history event erased on date.",
+  "context": "Journal window. Settings window. removal history event erased on date. Only none-plain is shown. The journal erased an item automatically once it was due, possibly later than scheduled. No specific date is promised.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "3c1e136c2171163e785d24ea61ed79bc3a69f0e9015aabddd872496105ad6669",
+  "source_revision": "ef7e28bb35087f1348fa31f3c3db5d872c07c692254501ddeb059ac4cb7a55f4",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

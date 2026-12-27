@@ -1,6 +1,6 @@
-journal.mac.admin.terminal.failure.title = เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบไม่ได้
+journal.mac.admin.terminal.failure.title = เปิดเทอร์มินัลสำหรับจัดการ journal ไม่ได้
 
-journal.mac.admin.terminal.menu.item.title = เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ
+journal.mac.admin.terminal.menu.item.title = เปิดเทอร์มินัลสำหรับจัดการ journal
 
 journal.mac.app.journal = journal
 

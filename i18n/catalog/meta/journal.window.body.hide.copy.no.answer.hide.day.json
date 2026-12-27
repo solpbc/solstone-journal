@@ -1,6 +1,6 @@
 {
   "description": "The journal didn't answer after the owner hid a day.",
-  "context": "Notice, below the title \"your journal didn't answer\". It can show over any view, so it names the day. A \"check\" button follows.",
+  "context": "Notice, below the title \"your journal didn't answer\". It can show over any view, so it names the day. A \"check\" button follows. The day is a localized label such as \"today\", \"yesterday\" or a calendar date. Only that one day is affected. Avoid wording that means \"since\" or a form that needs the label to change case.",
   "bundles": [
     "journal-window"
   ],

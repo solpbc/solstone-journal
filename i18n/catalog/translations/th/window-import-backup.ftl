@@ -1243,9 +1243,9 @@ journal.window.export.err.generic.title = เตรียมสำเนาน�
 
 journal.window.export.err.no.space.action = เลือกแบบไม่รวมสื่อที่ประมวลผลแล้ว
 
-journal.window.export.err.no.space.macos = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
+journal.window.export.err.no.space.macos = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลสำหรับจัดการ journal ที่เปิดจากแอป journal บน mac
 
-journal.window.export.err.no.space.macos.light = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว เพิ่มพื้นที่ว่างใน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
+journal.window.export.err.no.space.macos.light = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว เพิ่มพื้นที่ว่างใน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลสำหรับจัดการ journal ที่เปิดจากแอป journal บน mac
 
 journal.window.export.err.no.space.other = นำสำเนาที่ไม่สมบูรณ์ออกและคืนพื้นที่แล้ว ลองใช้สำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal
 
@@ -1373,7 +1373,7 @@ journal.window.export.ready.save = บันทึกสำเนา…
 
 journal.window.export.ready.title = สำเนาพร้อมแล้ว
 
-journal.window.export.space.both.macos = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
+journal.window.export.space.both.macos = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลสำหรับจัดการ journal ที่เปิดจากแอป journal บน mac
 
 journal.window.export.space.both.other = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal
 
@@ -1381,7 +1381,7 @@ journal.window.export.space.both.title = พื้นที่ว่างบน
 
 journal.window.export.space.choose.another = เลือกตำแหน่งอื่น
 
-journal.window.export.space.cli.macos = ในเมนู journal ของแอป journal บนเครื่อง mac ที่ใช้ journal ให้เลือก "เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ" แล้วเรียกใช้คำสั่งนี้ (ระบบจะเขียนตรงไปยังไดรฟ์ภายนอกโดยไม่เตรียมสำเนาอีกชุดบนเครื่องที่ใช้ journal):
+journal.window.export.space.cli.macos = ในเมนู journal ของแอป journal บนเครื่อง mac ที่ใช้ journal ให้เลือก "เปิดเทอร์มินัลสำหรับจัดการ journal" แล้วเรียกใช้คำสั่งนี้ (ระบบจะเขียนตรงไปยังไดรฟ์ภายนอกโดยไม่เตรียมสำเนาอีกชุดบนเครื่องที่ใช้ journal):
 
 journal.window.export.space.cli.other = เรียกใช้คำสั่งนี้จากเทอร์มินัลบนเครื่องที่ใช้ journal (ระบบจะเขียนตรงไปยังไดรฟ์ภายนอกโดยไม่เตรียมสำเนาอีกชุดบนเครื่องที่ใช้ journal):
 
@@ -1403,7 +1403,7 @@ journal.window.export.space.ok = { $drive }: พื้นที่ว่าง {
 
 journal.window.export.space.switch.light = เปลี่ยนเป็นแบบไม่รวมสื่อที่ประมวลผลแล้ว
 
-journal.window.export.space.tight.macos = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac ได้
+journal.window.export.space.tight.macos = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลสำหรับจัดการ journal ที่เปิดจากแอป journal บน mac ได้
 
 journal.window.export.space.tight.other = การเตรียมสำเนาแบบเต็มต้องใช้ประมาณ { $needed } บน { $drive } ซึ่งมีพื้นที่ว่าง { $free } คุณเตรียมสำเนาที่ไม่รวมสื่อที่ประมวลผลแล้ว ({ $light }) ที่นี่ หรือเขียนสำเนาแบบเต็มตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลบนเครื่องที่ใช้ journal ได้
 
@@ -1661,7 +1661,7 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }เพิ่�
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }นำเข้าไฟล์ส่งออกอีกครั้งเพื่อทำให้เสร็จ
 
-journal.window.import.body.status.upload.limit.mac = ไฟล์ส่งออกนี้มีขนาดเกิน 4.3 { $slot1 } ซึ่งเป็นขีดจำกัดการอัปโหลดของหน้านี้ ให้เปิดเมนู journal ในแอป journal เลือก "เปิดเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบ" แล้วเรียกใช้คำสั่งนี้แทน: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = ไฟล์ส่งออกนี้มีขนาดเกิน 4.3 { $slot1 } ซึ่งเป็นขีดจำกัดการอัปโหลดของหน้านี้ ให้เปิดเมนู journal ในแอป journal เลือก "เปิดเทอร์มินัลสำหรับจัดการ journal" แล้วเรียกใช้คำสั่งนี้แทน: { $slot2 }
 
 journal.window.import.body.status.upload.limit.other = ไฟล์ส่งออกนี้มีขนาดเกิน 4.3 { $slot1 } ซึ่งเป็นขีดจำกัดการอัปโหลดของหน้านี้ ให้เรียกใช้คำสั่งนี้จากเทอร์มินัลบนเครื่องที่ใช้ journal แทน: { $slot2 }
 

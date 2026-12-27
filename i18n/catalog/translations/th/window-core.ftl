@@ -3938,7 +3938,7 @@ journal.window.shell.guard.authorization.revoked.detail = เพิกถอน�
 
 journal.window.shell.guard.authorization.unavailable.detail = ไม่มีข้อมูลการอนุญาตของอุปกรณ์ที่จับคู่
 
-journal.window.shell.guard.authorization.unavailable.mac = journal ของคุณตรวจสอบไม่ได้ว่าจับคู่กับอุปกรณ์ใด หากยังเกิดปัญหา ให้เปิดเทอร์มินัลที่มีสิทธิ์ผู้ดูแลระบบจากเมนู journal ในแอป journal บน mac ที่ journal ทำงานอยู่ แล้วรัน `{ $slot1 }`
+journal.window.shell.guard.authorization.unavailable.mac = journal ของคุณตรวจสอบไม่ได้ว่าจับคู่กับอุปกรณ์ใด หากยังเกิดปัญหา ให้เปิดเทอร์มินัลสำหรับจัดการ journal จากเมนู journal ในแอป journal บน mac ที่ journal ทำงานอยู่ แล้วรัน `{ $slot1 }`
 
 journal.window.shell.guard.authorization.unavailable.other = journal ของคุณตรวจสอบไม่ได้ว่าจับคู่กับอุปกรณ์ใด หากยังเกิดปัญหา ให้รัน `{ $slot1 }` บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
 

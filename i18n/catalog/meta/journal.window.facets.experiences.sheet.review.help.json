@@ -1,6 +1,6 @@
 {
   "description": "Share sheet: help above the things to check, under waiting for your review or could be from what was deleted. They can be new, back again, or from before a delete, so don't say the journal added them (sheet.review.help).",
-  "context": "Journal window. Share sheet: help above the things to check, under waiting for your review or could be from what was deleted. They can be new, back again, or from before a delete, so don't say the journal added them (sheet.review.help).",
+  "context": "Journal window. Share sheet: help above the things to check, under waiting for your review or could be from what was deleted. They can be new, back again, or from before a delete, so don't say the journal added them (sheet.review.help). Choose means select by ticking checkboxes. Only the selected items go to this person or group.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "7b7ad23854315a9c0b8103633c34833c0b3bc511454e319b8ca7c19d749982ee",
+  "source_revision": "f800add0957fc8aa0302e16370dfcff9f7259994311b9a0754966296da24836d",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

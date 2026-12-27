@@ -12995,7 +12995,7 @@ journal.cli.setup.clean.confirm.target.windows.task = windows background task
 
 journal.cli.setup.clean.confirm.detail.service.linux = stops and disables service
 
-journal.cli.setup.clean.confirm.detail.service.macos = unloads service
+journal.cli.setup.clean.confirm.detail.service.macos = unloads the service if loaded and removes its plist file
 
 journal.cli.setup.clean.confirm.detail.service.check = checks for and stops a running service
 

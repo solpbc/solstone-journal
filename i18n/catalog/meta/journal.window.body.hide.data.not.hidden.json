@@ -1,6 +1,6 @@
 {
   "description": "What a check of a day found.",
-  "context": "Notice after the owner chose \"check\" on the notice that a day may already be hidden or unhidden.",
+  "context": "Notice after the owner chose \"check\" on the notice that a day may already be hidden or unhidden. The day is a localized label such as \"today\", \"yesterday\" or a calendar date. Only that one day is affected. Avoid wording that means \"since\" or a form that needs the label to change case.",
   "bundles": [
     "journal-window"
   ],

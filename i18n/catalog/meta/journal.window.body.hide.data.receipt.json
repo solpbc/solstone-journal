@@ -1,6 +1,6 @@
 {
   "description": "Body view. hide data receipt.",
-  "context": "Journal window. Body view. hide data receipt.",
+  "context": "Journal window. Body view. hide data receipt. The day is a localized label such as \"today\", \"yesterday\" or a calendar date. Only that one day is affected. Avoid wording that means \"since\" or a form that needs the label to change case.",
   "bundles": [
     "journal-window"
   ],

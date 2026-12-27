@@ -1,6 +1,6 @@
 {
   "description": "Body of the one-time language note on the today view, for a language whose recordings wait.",
-  "context": "Journal window, today view. The same note as journal.window.home.languages.unsupported.body up to the last part: here recordings are kept and wait, so nothing is transcribed wrongly. Keep the command `solstone journal open` verbatim. No date. language is the language's own name in its own script. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet.",
+  "context": "Journal window, today view. The same note as journal.window.home.languages.unsupported.body up to the last part: here recordings are kept and wait, so nothing is transcribed wrongly. Keep the command `solstone journal open` verbatim. No date. language is the language's own name in its own script. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet. Only audio waits for speech transcription. This does not include screen recordings.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "f4a1c71f2d9b1a2131f00225eb2dbdee1d9bb04176894af1e91917f4257d3bab",
+  "source_revision": "3ab0e88445d837bcc76e50078507d532c2aeab8616a537a0cfa7d2a10ae8b326",
   "max_length": 600,
   "risk": "routine",
   "auto_merge": true,

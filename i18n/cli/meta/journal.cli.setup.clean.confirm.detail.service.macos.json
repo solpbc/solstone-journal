@@ -1,12 +1,12 @@
 {
   "description": "Clean-uninstall preview action detail for a removable macOS background service.",
-  "context": "Parenthetical action detail shown on the macOS background service row when marked for removal.",
+  "context": "Parenthetical action detail shown on the macOS background service row when marked for removal. This row names the service file marked for removal. The service may already be unloaded. Describe both actions as a preview, not an instruction.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "2bb37aa2843b1c1a7136c67640baa82971af093d7df1d3824b5e8320c32557c3",
+  "source_revision": "d07318207f362fa4ff2792456d27ce62918dc5ffed07b7ca8dd3bbc9aba6fc2a",
   "max_length": 120,
   "risk": "routine",
   "auto_merge": true,

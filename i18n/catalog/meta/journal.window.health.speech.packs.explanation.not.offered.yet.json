@@ -1,6 +1,6 @@
 {
   "description": "Status view. What happens to recordings in a language whose speech isn't offered to this journal yet.",
-  "context": "Journal window, status view, under a line saying transcription in the language isn't available. The recordings are kept and transcribed by themselves when it is offered. True as well when a pilot exists that this journal hasn't joined, so never say it's missing from the release. language is the language's own name in its own script. No date. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet.",
+  "context": "Journal window, status view, under a line saying transcription in the language isn't available. The recordings are kept and transcribed by themselves when it is offered. True as well when a pilot exists that this journal hasn't joined, so never say it's missing from the release. language is the language's own name in its own script. No date. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet. Only audio waits for speech transcription. This does not include screen recordings.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "cb123bed527f6fcf49ba49d84d882d6070e784fe775c18108f595f28a339a3a2",
+  "source_revision": "40f3c8bc75c54688ee507250b22f78fe85109c702143f5fb7cbf65fd01d375d2",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

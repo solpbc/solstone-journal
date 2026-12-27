@@ -1,6 +1,6 @@
 {
   "description": "Settings, profile, the line added under the journal language setting when recordings in the picked language would wait.",
-  "context": "Journal window, settings, profile, after the help line under the journal language setting. Shown only while the picked language is one whose speech can't be turned into text in this journal yet. New recordings follow the journal's language unless a spoken language is set under transcription. No date. language is the language's own name in its own script.",
+  "context": "Journal window, settings, profile, after the help line under the journal language setting. Shown only while the picked language is one whose speech can't be turned into text in this journal yet. New recordings follow the journal's language unless a spoken language is set under transcription. No date. language is the language's own name in its own script. Only audio waits for speech transcription. This does not include screen recordings.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "d4fa4569040b9222389e7337b51dbedf7fd04287aca7acd6ffc4c492881fc2d3",
+  "source_revision": "e21704c59700e48e6325359d18d686cc3ca91d6968b06cc9a8cc76dab1188e03",
   "max_length": 400,
   "risk": "routine",
   "auto_merge": true,

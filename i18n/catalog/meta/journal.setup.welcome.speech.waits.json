@@ -1,6 +1,6 @@
 {
   "description": "Added to the setup welcome when the journal is being set up in a language whose speech can't be transcribed yet.",
-  "context": "Journal setup, end of the welcome paragraph, right after \"the solstone app takes in what you share with it, and all of it goes into your journal.\" Says plainly that recordings aren't transcribed yet, that they're kept, and what they wait for. Every recording waits, whatever language is spoken in it, because the journal's language decides. No date. language is the language's own name in its own script. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet.",
+  "context": "Journal setup, end of the welcome paragraph, right after \"the solstone app takes in what you share with it, and all of it goes into your journal.\" Says plainly that recordings aren't transcribed yet, that they're kept, and what they wait for. Every recording waits, whatever language is spoken in it, because the journal's language decides. No date. language is the language's own name in its own script. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet. Only audio waits for speech transcription. This does not include screen recordings.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "9de422f6dcc4f9bedcc39e16a88ed5f3ea01920359c693971ddf671213438380",
+  "source_revision": "9e99da2f80e6f95c4563e5b0b2f8a59ca1c2dce34169d7710b19f23f30f19414",
   "max_length": 400,
   "risk": "routine",
   "auto_merge": true,

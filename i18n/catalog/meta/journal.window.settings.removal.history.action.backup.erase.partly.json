@@ -1,6 +1,6 @@
 {
   "description": "Settings window. removal history action backup erase partly.",
-  "context": "Journal window. Settings window. removal history action backup erase partly.",
+  "context": "Journal window. Settings window. removal history action backup erase partly. The view or command line identifies where the action took place. Keep it with the action, before any exception or reason. Only the plain variants are used for this action. The other suffixes are for recovery.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "511738a2c4a8ee55af16ddc7c8986e9146d6ec8ea7606ca266192d08ba047ade",
+  "source_revision": "8d123bb375defdf3aaa30e99cda247445fb330e62e007338ebf2c91d6260f3fb",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

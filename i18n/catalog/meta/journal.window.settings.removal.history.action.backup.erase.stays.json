@@ -1,6 +1,6 @@
 {
   "description": "Settings window. removal history action backup erase stays.",
-  "context": "Journal window. Settings window. removal history action backup erase stays.",
+  "context": "Journal window. Settings window. removal history action backup erase stays. The view or command line identifies where the action took place. Keep it with the action, before any exception or reason. Only the plain variants are used for this action. The other suffixes are for recovery.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "fced09065da0555cfa86296caebc9775517ac8543aa5f2c01566b676b881d607",
+  "source_revision": "d8e55e3b252ee22272f87540335605a53b08f657169624d649eee093607c6d21",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,
