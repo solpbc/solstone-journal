@@ -12155,6 +12155,8 @@ async fn an_edit_makes_a_label_the_owners_only_when_it_carries_one() {
 
     let (status, body) = put(j.path(), work_uri, update(json!("tabby"))).await;
     assert_eq!((status, &body["entity"]["label"]), (200, &json!("tabby")));
+    let (_, list) = call(j.path(), "/app/entities/api/work").await;
+    assert_eq!(list["attached"][0]["label"], "tabby");
 
     let (status, body) = put(j.path(), journal_uri, json!({"label": ""})).await;
     assert_eq!(status, 200);

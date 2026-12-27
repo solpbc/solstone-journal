@@ -10339,10 +10339,9 @@ editTypeSelect.addEventListener('change', () => {
 
 // What each field of the form was last filled from.
 const journalEditDrew = {};
-// Its fields, and their text for a record.
 // A label is one line with single spaces, as the journal keeps it.
 const tidyLabel = (text) => tidyText(text).replace(/\s+/g, ' ');
-
+// Its fields, and their text for a record.
 const journalEditFields = {
   name: { id: 'journal-detail-edit-name', text: (record) => record.name },
   label: { id: 'journal-detail-edit-label', text: (record) => record.label || '', tidy: tidyLabel },
@@ -13236,9 +13235,13 @@ function renderEntityCards(searchTerm = '') {
 
   noEntities.style.display = 'none';
 
+  const nameMatches = (entity) => window.JournalI18n.filterText(entity.name).includes(term);
+  // Your own page and cards show no label.
+  const labelMatches = (entity) => !entity.is_principal && window.JournalI18n.filterText(entity.label || '').includes(term);
+
   groupEntitiesByType(attached).forEach(({label, items}) => {
     const filteredEntities = term
-      ? items.filter(entity => window.JournalI18n.filterText(entity.name).includes(term))
+      ? items.filter(entity => nameMatches(entity) || labelMatches(entity))
       : items;
     if (filteredEntities.length === 0) return;
 
@@ -13258,6 +13261,13 @@ function renderEntityCards(searchTerm = '') {
 
     filteredEntities.forEach(entity => {
       const card = createEntityCard(entity);
+      // Says why the search found this one, when its name doesn't.
+      if (term && !nameMatches(entity)) {
+        const found = document.createElement('span');
+        found.className = 'journal-row-label';
+        found.textContent = entity.label;
+        card.querySelector('.entity-card-name').append(found);
+      }
       grid.appendChild(card);
     });
 

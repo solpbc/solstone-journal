@@ -1273,7 +1273,7 @@ async fn facet_route(
                 &zone,
             );
             let voiceprint = has_voiceprint_in_entity_dir(&root, &entity.entity_dir);
-            let mut value = entity.identity;
+            let mut value = with_label_text(entity.identity);
             let object = value
                 .as_object_mut()
                 .expect("identity reader returns objects");

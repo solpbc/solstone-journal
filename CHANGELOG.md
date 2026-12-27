@@ -10,6 +10,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when your journal's language is set to Japanese, your journal's computer now downloads local screen and PDF text files in the background (about 21.2 MB from updates.solstone.app) so new Japanese screen text and scanned PDFs are searchable offline, while keeping Chinese and English text readable too. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - when your journal's language is set to Korean, your journal's computer now downloads local screen and PDF text files in the background (about 13.5 MB from updates.solstone.app) so new Korean screen text and scanned PDFs are searchable offline. Chinese and English lines on the same screen stay readable through the built-in files. you can check status, view attribution and licenses, or remove the files in settings under profile.
+- an entity can now have a label: a word or two for who or what it is, like friend, cat or bank. after a day is finished, your journal may write labels for entities that don't have one. you can write or change a label when you edit an entity, and your journal never changes one you typed. on the entities view, search finds labels as well as names. with all facets showing, once three entities share a label you can choose it to see just those. when you share an experience, labels aren't sent.
 
 ### Changed
 
@@ -26,6 +27,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - security fix. someone you shared an experience with could see a new or changed name before you reviewed it. your journal can't tell whether that happened on an older share. names in the list now wait for your review, including on older shares. leaving a name out of the list doesn't change the story or photo descriptions. a copy someone already has can stay with them.
+- your journal could make a second entity for a name it treated as a person on one day and as a project or a tool on another. it no longer does. any it already kept apart stay as they are.
 - your journal can now recognize a person you paid by name. it still treats a payee as a company when the name is unclear.
 - when you choose an entity type, the command line and journal now accept only Person, Company, Project or Tool. you can still edit older entries with other types.
 - experiences now show what they were about separately from who was there. you can leave out individual names when you share.

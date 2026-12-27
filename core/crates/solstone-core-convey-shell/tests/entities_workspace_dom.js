@@ -491,6 +491,15 @@ async function facetDetachSetCases(workspace) {
     byId('facet-pick-done-some').onclick();
     check(api.facetPick.on === false && api.facetPick.items.size === 0 && h.doc.activeElement === byId('facet-select-btn'), 'done clears and leaves select mode');
 
+    // Search inside a facet finds labels too, and says so only on a card its name didn't find.
+    api.setAttached([ent('me', { is_principal: true, label: 'cat' }), ent('a', { label: 'cat' }), ent('cat', { label: 'cat' }), ent('b', { label: 'friend' }), ent('c')]);
+    api.renderEntityCards('CAT');
+    check(cards().map((card) => card.dataset.entityId).join() === 'a,cat', 'a search inside a facet finds a label or a name');
+    check(cards()[0].querySelector('.journal-row-label')?.textContent === 'cat' && !cards()[1].querySelector('.journal-row-label'),
+      'only the card its label found shows the label');
+    api.setAttached([ent('me', { is_principal: true }), ent('a'), ent('b'), ent('c')]);
+    api.renderEntityCards();
+
     // Another facet lets go of what was picked.
     byId('facet-select-btn').onclick();
     cards()[1].fire('click');
