@@ -25111,12 +25111,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = abrir estado
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = open journal integrity in status
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-    [one] 1 segmento tiene un original de 0 bytes en el disco.
-    [many] { $count } segmentos tienen originales de 0 bytes en el disco.
-   *[other] { $count } segmentos tienen originales de 0 bytes en el disco.
+    [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
+   *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = conservar todo
@@ -26097,7 +26096,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = esto borra todos los rostros que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste para las personas, tus respuestas sobre los rostros y las sugerencias de fusión basadas en ellos. incluye las copias en la papelera. no se puede deshacer.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = esto ocurre después de que el audio llega a tu diario. al procesar una grabación, tu diario elimina el audio original, incluso las partes con tu voz. el audio procesado antes de activar esto y las copias de seguridad existentes quedan igual. una copia anterior al procesamiento todavía puede guardar el audio original.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = no se pudo leer esta configuración. vuelve a intentarlo en un momento.
 

@@ -1,12 +1,12 @@
 {
   "description": "Settings view. storage originals zero byte link.",
-  "context": "Journal window. Settings view. storage originals zero byte link.",
+  "context": "Settings, storage. Link to the journal integrity section of the status view, beside a count of segments with empty originals.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "fed7a000d1bcd86123691225087e6d24967f6c005776fe5cf77e0a6ac38e9d01",
+  "source_revision": "742a5ac06e1804e5c61039514587d1c59df88512c514264609dd6e9662bfa1f2",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

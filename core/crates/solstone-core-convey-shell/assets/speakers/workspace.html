@@ -7010,7 +7010,7 @@ function runOverview(ctx, page) {
       const targetDay = speakerDayKey(speaker.last_seen_ts);
       const href = `/app/speakers/${targetDay}?speaker=${encodeURIComponent(speaker.entity_id)}`;
       const expanded = knownListenState.expandedId === speaker.entity_id;
-      const count = Number(speaker.embedding_count || 0);
+      const count = Number(speaker.sample_count ?? speaker.embedding_count ?? 0);
       const segCount = Number(speaker.segment_count || 0);
       const locale = window.JournalI18n.formatLocale;
       const allSamplesLabel = count > 0

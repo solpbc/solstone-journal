@@ -19403,7 +19403,7 @@ journal.window.settings.visible.text.this.computer = journal computer
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = this erases every face your journal found in your meeting recordings, the profile pics you chose for people and your answers about faces, and the merge suggestions that came from faces, including any copies in the trash. it can't be undone.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = this runs after audio arrives in your journal. once a recording is processed, your journal deletes its original audio, including the parts with your voice. audio processed before you turned this on, and existing backups, are unchanged. a backup made before processing may still hold the original audio.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = this setting could not be read. try again shortly.
 
@@ -25153,11 +25153,11 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
 
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-        [one] 1 segment has a 0-byte original on disk.
-       *[other] { $count } segments have 0-byte originals on disk.
+        [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
+       *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
     }
 
-journal.window.settings.storage.originals.zero.byte.link = open status
+journal.window.settings.storage.originals.zero.byte.link = open journal integrity in status
 
 journal.window.entities.merge.evidence.same.email = both have the same email address
 

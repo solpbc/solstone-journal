@@ -25,6 +25,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the speakers view could count the same line twice for one person. the sample count now matches that person's voice tab.
+- the settings view now explains when leaving out other voices deletes the original audio and why storage can warn about empty files that the latest integrity check doesn't show.
 - security fix: if an activity came back while you had the share sheet open, it could go to someone you shared an experience with even though it wasn't listed. now it waits for you to review it. if you shared an experience before this update, choose "change" under "shared with" and check what's ticked. someone who already got a copy can keep it.
 - security fix: if you shared an experience during a rewrite and saved again afterward from the same sheet, the new words could go before you saw them. now they wait for your review. your journal can't tell whether either happened to you.
 - security fix: your journal could rewrite a shared experience using an activity you hid or the wrong activity when it couldn't find the right one. if the hidden activity disappeared during the rewrite, or your journal used the other activity, the new words could reach someone you shared with before you saw them. now they wait for your review. your journal can't tell if this happened to you. check the experience and choose "change" under "shared with" to see what they'll get if you save. someone who already got a copy can keep it.

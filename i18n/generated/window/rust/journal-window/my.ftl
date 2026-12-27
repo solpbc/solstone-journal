@@ -22687,10 +22687,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = အခြေအနေ ဖွင့်
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = open journal integrity in status
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-   *[other] အပိုင်း { $count } ခု၏ မူရင်းများက ဒစ်ခ်ပေါ်တွင် 0 ဘိုက် ဖြစ်နေသည်။
+    [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
+   *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = အားလုံး သိမ်းထား
@@ -23505,7 +23506,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = အစည်းအဝေး မှတ်တမ်းဖိုင်များမှ ဂျာနယ် ရှာတွေ့သည့် မျက်နှာတိုင်း၊ လူများအတွက် ရွေးထားသည့် ပရိုဖိုင်ပုံများ၊ မျက်နှာများအကြောင်း ဖြေထားသည်များနှင့် မျက်နှာများမှ ရသည့် ပေါင်းစည်းရန် အကြံပြုချက်များကို အပြီးဖျက်မည်။ အမှိုက်ပုံးထဲရှိ မိတ္တူများလည်း ပါဝင်သည်။ ပြန်ပြင်၍ မရပါ။
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = အသံ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဤလုပ်ဆောင်ချက် လည်ပတ်သည်။ မှတ်တမ်းဖိုင်တစ်ခု စီမံလုပ်ဆောင်ပြီးလျှင် မိမိအသံပါသည့် အပိုင်းများ အပါအဝင် ၎င်း၏ မူရင်းအသံကို ဂျာနယ်က ဖျက်သည်။ ၎င်းကို မဖွင့်မီ စီမံလုပ်ဆောင်ပြီးသား အသံနှင့် ရှိပြီးသား အရန်မိတ္တူများ မပြောင်းပါ။ စီမံမလုပ်ဆောင်မီ ပြုလုပ်သည့် အရန်မိတ္တူတွင် မူရင်းအသံ ကျန်နေနိုင်သည်။
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = ဤဆက်တင်ကို ဖတ်မရပါ။ ခဏနေလျှင် ထပ်စမ်းပါ။
 
