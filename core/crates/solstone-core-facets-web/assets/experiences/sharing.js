@@ -395,6 +395,16 @@
 
   function stateRowHtml(share) {
     const state = ['up_to_date', 'updating', 'waiting', 'signin'].includes(share.state) ? share.state : 'waiting';
+    if (share.removing) {
+      const reason = state === 'signin'
+        ? 'error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy'
+        : 'error.will.retry.confirm.shared.copy.removed';
+      return `<li class="exp-share-srow exp-share-srow--${state}"><div class="exp-share-srow-main">`
+        + `<button type="button" class="exp-link-btn exp-share-srow-name" data-share-goto-link="${app.esc(share.link_id)}">${app.esc(linkName(share.link_id))}</button>`
+        + `<p class="exp-share-srow-body">${te(reason)}</p>`
+        + (state === 'signin' ? `<button type="button" class="exp-btn exp-share-target" data-share-goto-signin>${te('people.account.signin')}</button>` : '')
+        + `</div><button type="button" class="exp-btn exp-btn--quiet exp-share-target" data-share-unshare="${app.esc(share.link_id)}">${te('shared.action.unshare')}</button></li>`;
+    }
     const label = { up_to_date: 'shared.state.ok', updating: 'shared.state.updating', waiting: 'shared.state.waiting', signin: 'shared.state.signin' }[state];
     const name = linkName(share.link_id);
     // Beside what waits, "up to date" would only say that the last send worked. And
@@ -688,7 +698,7 @@
     // screen is from before a failed read.
     const share = linkId && listed.data?.find((s) => s.link_id === linkId);
     if (linkId && !listed.data) return stopReview(sheet, t('load.error'));
-    if (linkId && !share && (!returning || existing)) return stopReview(sheet, t('error.share.changed.review'));
+    if (share?.removing || (linkId && !share && (!returning || existing))) return stopReview(sheet, t('error.share.changed.review'));
     sheet.editing = Boolean(share);
     if (share) applyShare(sheet, share);
     sheet.opened = chosenIn({ ...sheet, link: share ? linkId : null });
@@ -865,10 +875,11 @@
 
   // Ask the journal for just the record that goes with this choice.
   async function loadRecord(sheet, asked, choice) {
-    sheet.record = { asked };
+    const request = { asked };
+    sheet.record = request;
     const link = sheet.link ? `&link=${encodeURIComponent(sheet.link)}` : '';
     const r = await call('POST', `${sharingPath(sheet.exp, 'record')}${link}`, choice);
-    if (S.sheet !== sheet || sheet.record?.asked !== asked) return;
+    if (S.sheet !== sheet || sheet.record !== request) return;
     if (r.status === 412 || r.status === 428) return stopReview(sheet, failText(r, t('error.share.changed.review')));
     sheet.record = r.ok && r.data && r.data.record ? { asked, value: r.data.record } : { asked, failed: failText(r, t('load.error')) };
     renderOverlay();
@@ -876,6 +887,7 @@
 
   function recordHtml(sheet) {
     if (!sheet.recordOpen) return '';
+    if (sheet.link && sheet.sending === sheet.link) return `<p class="exp-share-muted">${te('loading')}</p>`;
     const choice = choiceOf(sheet);
     const asked = JSON.stringify([sheet.link, choice]);
     if (!sheet.record || sheet.record.asked !== asked) loadRecord(sheet, asked, choice);
@@ -970,7 +982,7 @@
     }
     const shared = sharesFor(sheet.exp);
     return `<div class="exp-share-picks">${links.data.map((l) => {
-      const already = shared.some((s) => s.link_id === l.id) && !(sheet.editing && sheet.link === l.id);
+      const already = shared.some((s) => s.link_id === l.id && !s.removing) && !(sheet.editing && sheet.link === l.id);
       const isGroup = l.kind === 'group';
       const meta = [isGroup ? t('sheet.group.members', count((l.members || []).length + 1)) : (l.handle || '')];
       const disabled = already || l.role === 'reader';
@@ -1215,6 +1227,9 @@
       return;
     }
     const { exp, link } = sheet;
+    // An outstanding preview belongs to the old review, even if its
+    // answer comes after this save. Ask again once we know the version.
+    sheet.record = null;
     sheet.sending = link;
     sheet.error = null;
     renderOverlay();
@@ -1235,7 +1250,7 @@
         if (open && (r.status === 412 || r.status === 428)) return stopReview(sheet, said);
         if (open) {
           sheet.error = said;
-          sheet.editing = sharesFor(exp).some((s) => s.link_id === link);
+          sheet.editing = sharesFor(exp).some((s) => s.link_id === link && !s.removing);
         } else {
           app.notice(said, exp);
         }
@@ -2698,7 +2713,7 @@
       sheet.validation = false;
       sheet.error = null;
       const existing = sharesFor(sheet.exp).find((s) => s.link_id === target.value);
-      sheet.editing = Boolean(existing);
+      sheet.editing = Boolean(existing && !existing.removing);
       if (existing) {
         applyShare(sheet, existing);
         sheet.opened = chosenIn(sheet);

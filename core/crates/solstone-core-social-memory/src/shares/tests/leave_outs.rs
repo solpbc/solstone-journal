@@ -3467,6 +3467,13 @@ fn a_review_ends_with_the_share_even_if_shared_again() {
     save(root, &rows).unwrap();
     assert_eq!(put(stale.clone()).unwrap_err().0, 412);
     assert!(list(root).unwrap()[0].remove);
+    let pending = views(root, &s.addr).unwrap();
+    assert_eq!(pending[0]["removing"], true);
+    let mut resume = choice.clone();
+    resume.share_version = Some(pending[0]["share_version"].as_str().unwrap().to_owned());
+    put(resume).unwrap();
+    assert!(s.sent().is_some());
+    assert!(!list(root).unwrap()[0].remove);
     save(root, &[]).unwrap();
     assert_eq!(put(stale.clone()).unwrap_err().0, 412);
     assert!(s.sent().is_none());

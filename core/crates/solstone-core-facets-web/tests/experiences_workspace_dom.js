@@ -1628,15 +1628,49 @@ test('sharing: the version read on return cannot take the place of the one revie
   assert.strictEqual(env.posts.length, 0);
 });
 
+test('sharing: a removal in progress can be tried again, but only a new Share can reverse it', async () => {
+  const removing = { ...SHARED, removing: true, share_version: 'removing', state: 'signin',
+    mask: { ...SHARED.mask, media: ['p2'] } };
+  const env = await pictured({ [SHARES]: { shares: [SHARED] } });
+  await env.click('[data-share-close]');
+  env.answers[SHARES] = { shares: [removing] };
+  await env.click('[data-share-change]');
+  assert.ok(!env.q('[data-share-send]'));
+  await env.click('[data-share-cancel]');
+  assert.ok(!env.q('[data-share-change]') && !env.q('[data-share-review]'));
+  assert.ok(env.q('[data-share-unshare]') && env.q('[data-share-goto-signin]'));
+  await env.click('[data-share-open]');
+  assert.ok(!env.q('[data-share-pick]').disabled);
+  await env.fire('[data-share-pick]', 'change');
+  assert.ok(!maskBox(env, 'media', 'p2').checked);
+  assert.strictEqual(env.posts.length, 0);
+  env.answers[`PUT ${shareUrl('l1')}`] = { share: SHARED };
+  await env.click('[data-share-send]');
+  assert.strictEqual(sentShare(env).share_version, 'removing');
+  assert.deepStrictEqual(sentShare(env).mask.media, ['p2']);
+});
+
 test('sharing: more choices during a save follow the version the journal just returned', async () => {
   const env = await pictured();
   const put = `PUT ${shareUrl('l1')}`;
   const saved = { share: { ...SHARED, share_version: 'just-made' } };
+  const late = env.hold(RECORD_FOR);
+  env.q('[data-share-record]').open = true;
+  await env.fire('[data-share-record]', 'toggle');
+  const records = () => env.posts.filter(({ method }) => method === 'POST');
+  assert.strictEqual(records().length, 1);
   const reply = env.hold(put);
   await env.click('[data-share-send]');
   assert.strictEqual(sentShare(env).share_version, 'new');
   await setKept(env, 'media', 'p2', false);
+  assert.strictEqual(records().length, 1);
+  env.answers[RECORD_FOR] = { record: { title: 'fresh' } };
   await reply(saved);
+  assert.strictEqual(records().length, 2);
+  assert.strictEqual(records()[1].body.share_version, 'just-made');
+  assert.deepStrictEqual(records()[1].body.mask.media, ['p2']);
+  await late(answered(412, 'old'));
+  assert.ok(env.q('[data-share-record] pre'));
   env.answers[put] = saved;
   await env.click('[data-share-send]');
   assert.strictEqual(sentShare(env).share_version, 'just-made');

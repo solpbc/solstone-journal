@@ -147,6 +147,7 @@ impl Share {
         json!({
             "link_id": self.link_id,
             "share_version": self.version(),
+            "removing": self.remove,
             "tier": self.tier,
             "mask": self.mask,
             "state": self.state,
