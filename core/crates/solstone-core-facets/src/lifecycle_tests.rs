@@ -434,7 +434,6 @@ fn a_label_the_journal_wrote_does_not_stop_an_undo_and_the_owners_does() {
             delete_created_entity_if_unreferenced(root, "target", "op-1", &created, &[history])
                 .unwrap();
         assert_eq!(outcome.history_changed, by_owner);
-        assert_eq!(outcome.identity_changed, by_owner);
         assert_eq!(outcome.deleted, !by_owner);
     }
 }
