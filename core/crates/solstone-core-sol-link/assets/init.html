@@ -336,6 +336,7 @@
             <p id="thinking-spare-body"></p>
           </details>
           <p><a id="requirements-link" href="https://github.com/solpbc/solstone-journal/blob/main/INSTALL.md#choosing-a-provider" target="_blank" rel="noopener noreferrer"></a></p>
+          <div id="thinking-check" role="status" aria-live="polite"></div>
           <button type="submit" id="thinking-continue" class="cta-button"></button>
           <div id="thinking-error" class="error-message" role="alert" tabindex="-1" hidden></div>
           <div id="thinking-way-out" class="restore-way-out" hidden></div>
@@ -1151,10 +1152,15 @@
       pickedChoice = choice;
       selectionEpoch++;
       if (continueWaitsForCheck) {
-        continueWaitsForCheck = false;
+        setContinueWait(false);
         releaseThinkingContinue();
       }
       renderThinkingUI();
+    }
+
+    function setContinueWait(waiting) {
+      continueWaitsForCheck = waiting;
+      document.getElementById('thinking-check').textContent = waiting ? setupCopy.thinking.checking : '';
     }
 
     function releaseThinkingContinue() {
@@ -2239,11 +2245,11 @@
       clearThinkingError();
 
       if (shownThinkingChoice() === 'local' && localCapability === null && thinkingCapability() !== 'ok') {
-        continueWaitsForCheck = true;
+        setContinueWait(true);
         await loadLocalCapabilityOnce();
         // Another pick ended the wait, and Continue is the owner's again.
         if (!continueWaitsForCheck) return;
-        continueWaitsForCheck = false;
+        setContinueWait(false);
         if (!localChoiceAdmitted(localCapability)) {
           releaseThinkingContinue();
           document.getElementById('thinking-options').hidden = false;

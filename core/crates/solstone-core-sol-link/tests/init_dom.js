@@ -326,6 +326,7 @@ const stubCopy = {
     change: "stub-thinking-change",
     later: "stub-later-choice",
     continue: "stub-thinking-continue",
+    checking: "stub-checking",
     check_unknown: "stub-check-unknown",
     spare_computer_summary: "stub-spare-summary",
     spare_computer_body: "stub-spare-body"
@@ -511,6 +512,7 @@ function stubGroup(prefix, group) {
 }
 
 async function runTests(manifestDir, setupCopy) {
+  assert.ok(setupCopy.thinking.checking);
   stubCopy.restore = stubGroup('stub-restore', setupCopy.restore);
   stubCopy.recovery = stubGroup('stub-recovery', setupCopy.recovery);
   stubCopy.thinking.requirements = 'stub-requirements';
@@ -1237,6 +1239,13 @@ async function runTests(manifestDir, setupCopy) {
       assert.ok(env.nextPending(CHECK));
       return env;
     };
+    const assertWaiting = (env, waiting) => {
+      const status = env.doc.getElementById('thinking-check');
+      assert.strictEqual(status?.textContent || '', waiting ? stubCopy.thinking.checking : '');
+      if (waiting) {
+        for (let el = status; el; el = el.parent) assert.ok(!el.hidden);
+      }
+    };
     const button = (env) => env.doc.getElementById('thinking-continue');
     const click = async (element) => { element.click(); await settle(); };
     const pick = (env, choice) => click(
@@ -1263,11 +1272,14 @@ async function runTests(manifestDir, setupCopy) {
     // Continue before the check answers, and after it: Local is sent once the check admits it.
     const early = await open();
     await pick(early, 'local');
+    assertWaiting(early, false);
     await click(button(early));
+    assertWaiting(early, true);
     assert.deepStrictEqual(actions(early), []);
     assert.strictEqual(button(early).disabled, true);
     assert.deepStrictEqual(checked(early), ['local']);
     await check(early, ADMITTED);
+    assertWaiting(early, false);
     assert.deepStrictEqual(actions(early), ['save_thinking local']);
     await saveAs(early, 'local');
     assert.deepStrictEqual(actions(early), ['save_thinking local', 'finalize']);
@@ -1305,7 +1317,9 @@ async function runTests(manifestDir, setupCopy) {
     const savedLocalRefused = await open({ choice: 'local', saved: true });
     assert.strictEqual(savedLocalRefused.doc.getElementById('thinking-options').hidden, true);
     await click(button(savedLocalRefused));
+    assertWaiting(savedLocalRefused, true);
     await check(savedLocalRefused, REFUSED);
+    assertWaiting(savedLocalRefused, false);
     assertStopped(savedLocalRefused, []);
 
     // Another pick ends the wait, and the late answer sends nothing.
@@ -1313,6 +1327,7 @@ async function runTests(manifestDir, setupCopy) {
     await pick(changed, 'local');
     await click(button(changed));
     await pick(changed, 'byo');
+    assertWaiting(changed, false);
     assert.strictEqual(button(changed).disabled, false);
     await check(changed, ADMITTED);
     assert.deepStrictEqual(actions(changed), []);
@@ -1334,6 +1349,7 @@ async function runTests(manifestDir, setupCopy) {
     const refusedDuringSave = await open({ capability: 'ok' });
     await pick(refusedDuringSave, 'local');
     await click(button(refusedDuringSave));
+    assertWaiting(refusedDuringSave, false);
     assert.deepStrictEqual(actions(refusedDuringSave), ['save_thinking local']);
     await check(refusedDuringSave, REFUSED);
     await saveAs(refusedDuringSave, 'local', 'ok');
