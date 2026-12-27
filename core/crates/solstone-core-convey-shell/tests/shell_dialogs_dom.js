@@ -168,7 +168,9 @@ class Element extends Target {
   hasAttribute(k) { return this.attrs.has(k); }
   removeAttribute(k) { this.attrs.delete(k); this.ownerDocument.mutated(this, 'attributes', k); }
   get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
-  set textContent(v) { this.replaceChildren(); if (String(v ?? '')) this.append(String(v)); }
+  set textContent(v) {
+    if (this.getAttribute('role') === 'status' && v) (this.announced ??= []).push(String(v));
+    this.replaceChildren(); if (String(v ?? '')) this.append(String(v)); }
   set innerHTML(html) { this.replaceChildren(); parseInto(this.ownerDocument, this, String(html ?? '')); }
   get innerHTML() { return this.textContent; }
   get isConnected() {
@@ -3572,6 +3574,14 @@ async function main() {
     assert.ok(!lost.p.part('body').textContent.includes('another'));
   });
 
+  await test('an entry that is gone says so, also to a screen reader, and leads to its day', async () => {
+    const gone = await memoryPage(`${MEMORY}?stream=desk#090000_300`, {});
+    const why = gone.p.part('body').textContent.trim();
+    assert.ok(why && why !== gone.p.part('title').textContent);
+    assert.deepStrictEqual(gone.p.part('card').children.at(-1).announced, [why]);
+    assert.strictEqual(gone.full, MEMORY);
+  });
+
   await test('a glow, whose words are kept another way, shows them', async () => {
     const picks = encodeURIComponent(JSON.stringify([['glow.phone', '090000_300']]));
     const seen = await memoryPage(`${MEMORY}?stream=glow.phone#090000_300`, {
@@ -3724,9 +3734,10 @@ async function main() {
     experience: ['/app/experiences/20260309#work/stand%20up', '/app/activities/api/day/20260309/experience/stand%20up?facet=work'],
   };
   // `answer` is what the journal says, or the status of a read that failed.
-  async function recordPage(what, answer) {
+  async function recordPage(what, answer, stream = '') {
     const p = glancePage();
-    const [href, address] = PLACES[what];
+    const [place, address] = PLACES[what];
+    const href = place + stream;
     const page = { p, asked: [], answer, href, address };
     p.win.location = { href: 'http://journal.test/app/experiences/' };
     p.win.SolStore = Object.assign({}, p.win.SolStore, {
@@ -3764,6 +3775,20 @@ async function main() {
     assert.strictEqual(written.body(), 'We met. Then lunch.');
   });
 
+  await test('a link that names a stream shows only the activity in that one', async () => {
+    // Which stream it is in is the journal's to tell, and empty when it can't: the
+    // record leaves out the name of the default one too.
+    for (const [stream, meant, same] of [['desk', '/desk', true], ['desk', '', true], ['_default', '/_default', true], ['_default', '', true], ['', '/_default', false], ['', '', true], ['phone', '/desk', false], ['', '/desk', false], ['desk', '/_default', false]]) {
+      const record = { title: 'Edited since', description: 'We met.', segments: [], ...(stream && stream !== '_default' ? { stream } : {}) };
+      const page = await recordPage('activity', { record, effective_stream: stream }, meant);
+      const label = `${stream || 'none'} for ${meant || 'any'}`;
+      assert.deepStrictEqual(page.asked, [page.address], label);
+      assert.strictEqual(page.p.part('title').textContent === 'Edited since', same, label);
+      assert.strictEqual(page.body().includes('We met.'), same, label);
+      assert.strictEqual(page.full(), same ? page.href : '/app/activities/20260309?facet=work', label);
+    }
+  });
+
   await test('one with nothing written, gone, or that can not be read says which', async () => {
     const bare = { activity: { record: { title: 'Stand-up', segments: [] } }, experience: { experience: { title: 'Stand-up', summary: '', moments: [] } } };
     for (const what of Object.keys(PLACES)) {
@@ -3773,8 +3798,9 @@ async function main() {
       const said = [empty, gone, failed].map((page) => page.body());
       assert.ok(said.every((text) => text.trim()) && new Set(said).size === 3, what);
       assert.strictEqual(empty.full(), empty.href);
-      assert.strictEqual(gone.full(), `/app/${what === 'activity' ? 'activities' : 'experiences'}/20260309`);
+      assert.strictEqual(gone.full(), { activity: '/app/activities/20260309?facet=work', experience: '/app/experiences/20260309' }[what]);
       assert.strictEqual(failed.full(), failed.href, 'nothing says it is gone');
+      assert.deepStrictEqual(gone.p.part('card').children.at(-1).announced, [gone.body()]);
       failed.answer = bare[what];
       failed.p.doc.dispatch(failed.p.part('body').querySelector('.surface-state-retry'), { type: 'click', bubbles: true });
       await settle();
@@ -5926,6 +5952,26 @@ async function main() {
     page.key(page.put(p.el('main-content').appendChild(p.doc.createElement('button')), -40, 20));
     p.tick(1000);
     assert.ok(!page.away() && p.card(id));
+  });
+
+  await test('the day of one that is gone is asked for as its link asks, with the facet it was in', async () => {
+    for (const [link, day] of [
+      ['activities/20260309?facet=work#work/standup/desk', 'activities/20260309?facet=work'],
+      ['activities/20260309?facet=home#work/standup/desk', 'activities/20260309?facet=work'],
+      ['activities/20260309?facet=side%20work#side%20work/standup', 'activities/20260309?facet=side%20work'],
+      ['activities/20260309#work/standup', 'activities/20260309'],
+      ['activities/20260309?facet=#work/standup', 'activities/20260309'],
+      ['experiences/20260309#work/standup', 'experiences/20260309'],
+      ['experiences/20260309?facet=home#work/standup', 'experiences/20260309?facet=work'],
+    ]) {
+      const p = glancePage();
+      p.win.location = { href: 'http://journal.test/app/experiences/?facet=garden' };
+      const read = async () => { throw Object.assign(new Error('no'), { status: 404 }); };
+      p.win.SolStore = Object.assign({}, p.win.SolStore, { scope: () => ({ read }) });
+      p.win.SolActivityPreview.open({ href: `/app/${link}` });
+      await settle();
+      assert.strictEqual(p.part('full').getAttribute('href'), `/app/${day}`, link);
+    }
   });
 
   if (failed.length) {

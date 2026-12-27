@@ -4282,8 +4282,6 @@ journal.window.view.year.source = นับจากสิ่งที่ journa
 
 journal.window.year.copy.days.days = วัน
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = ช่องสี่เหลี่ยมแต่ละช่องแทนหนึ่งวัน สีขึ้นอยู่กับจำนวนที่คุณเลือกนับด้านล่าง
-
 journal.window.year.copy.days.lede.experiences = ช่องสี่เหลี่ยมแต่ละช่องแทน 1 วัน ลงสีตามจำนวนประสบการณ์ของวันนั้น
 
 journal.window.year.copy.empty.action.see.your.sources = ดูแหล่งข้อมูลของคุณ

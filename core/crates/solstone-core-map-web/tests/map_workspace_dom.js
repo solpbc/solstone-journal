@@ -579,7 +579,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, lessMotion = false, clock = null, journalClock = null, journalFormat = null, lang, intl = Intl }) {
+async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, lessMotion = false, clock = null, journalClock = null, journalFormat = null, lang, browser = undefined, intl = Intl }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-shell': element('map-shell'),
@@ -623,6 +623,7 @@ async function run({ pathname, place = null, hash = '', arrival = 'push', respon
     },
     solRouter: { arrival: () => arrival },
     history: { state: { solRoute: { id: 'entry-1' } } },
+    navigator: { language: browser },
     location: {
       pathname,
       search: '',
@@ -876,6 +877,22 @@ test('readings between two stops are one line that opens in place, below the map
   lines[0].click();
   assert.strictEqual(lines[0].getAttribute('aria-expanded'), 'false');
   assert.ok(view.querySelector('.map-fold-rows').hidden);
+});
+
+test('a run with a rough reading never says that every one is inside its area', async () => {
+  const good = [39.75, -105.0, 10];
+  const rough = [39.6, -105.2, 2519];
+  const reasons = async (points) => {
+    const entry = { ...readingsAt('07:41', points.length, '08:10'), points,
+      area: { label: 'in Denver, Colorado', town: 'Denver', town_km: 2, within: { locality: 'Denver' } } };
+    const data = { ...stayDay, entries: [entry] };
+    const { workspace } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': data } });
+    return [...workspace.entryWhy(entry, data)];
+  };
+  const inside = 'every reading here, with its margin of error, is inside Denver.';
+  assert.deepStrictEqual(await reasons([good, good]), [inside]);
+  assert.deepStrictEqual(await reasons([good, rough, good]), []);
+  assert.deepStrictEqual(await reasons([rough, rough]), []);
 });
 
 // What a page keeps as the owner leaves, as the shell holds it.
@@ -1392,6 +1409,29 @@ test('a stop named by the download says at and near, and why', async () => {
   assert.ok(markup.includes('Overture Maps'), 'the download is credited');
 });
 
+test('distances are in miles and feet where the browser is set to a place that uses them', async () => {
+  const words = async (browser) => {
+    const { elements } = await run({ pathname: '/app/map/20261002', browser, responses: { '/app/map/api/day/20261002': named }, withLeaflet: true });
+    return elements['map-view-root'].innerHTML;
+  };
+  for (const browser of ['en-US', 'en-GB']) {
+    const markup = await words(browser);
+    assert.ok(markup.includes('Tattered Cover is 66 ft away; your device placed you within 82 ft.'), browser);
+    assert.ok(!/\d (?:m|km)\b/.test(markup), browser);
+  }
+  assert.ok((await words('en-CA')).includes('Tattered Cover is 20 m away; your device placed you within 25 m.'));
+});
+
+test('a stop near places with long names has a short heading, and every name in its details', async () => {
+  const names = ['The Long Hall of the Old Reading Rooms (second floor, east side)', 'The Assembly Rooms and Winter Garden', 'Blue Bottle'];
+  const entry = { ...named.entries[1], place: { margin_m: 25, at: null, near: names.map((name) => ({ name, category: '', distance_m: 12 })) } };
+  const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': { ...named, entries: [entry] } }, withLeaflet: true });
+  const view = elements['map-view-root'];
+  const title = view.querySelector('.map-row-title').textContent;
+  assert.ok(title.includes('The Long Hall of the Old Reading Rooms') && !title.includes('second floor') && !title.includes('Winter Garden'), title);
+  names.forEach((name) => assert.ok(view.innerHTML.includes(name), name));
+});
+
 test('a visit placed by a stay another device made is worded as readings', async () => {
   const entries = named.entries.map((entry) => (entry.kind === 'visit' ? { ...entry, placed_by: 'stay' } : entry));
   const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': { ...named, entries } }, withLeaflet: true });
@@ -1626,6 +1666,24 @@ test('a place counts the photos taken there and never says how long they were a 
     `${nine} · ${counted('journal.window.map.count.photo.over', 4, [['duration', duration(5400)]])}`,
     `${nine} · ${i18n.render('journal.window.map.window.explanation.from.a.photo')}`,
   ]);
+});
+
+test('spots that share a name are one row, which opens to each and is open again on the way back', async () => {
+  const spot = (id, label, near, extra) => ({ id, label, hidden: false, area: { label: 'near Denver, Colorado' }, dates: 2,
+    words: near && { at: null, near: near.map((name) => ({ name })) }, first: '20260929', last: '20261001', night_dates: 0, ...extra });
+  const places = [spot('0123456789aa', 'near the bakery', ['the bakery', 'the florist']), spot('0123456789ab', 'the reading room', null),
+    spot('0123456789ac', 'near the bakery', ['the bakery'], { hidden: true })];
+  const open = (place) => run({ pathname: '/app/map/places', place, responses: { '/app/map/api/places': { places } } });
+  const page = await open(null);
+  const view = page.elements['map-view-root'];
+  const spots = view.querySelector('.map-spots');
+  assert.strictEqual(view.querySelectorAll('.map-spots').length, 1, 'one spot is a row of its own');
+  assert.ok(spots.querySelector('summary').textContent.includes('2 spots'));
+  assert.deepStrictEqual(spots.querySelectorAll('a').map((link) => link.getAttribute('href')), ['/app/map/place/0123456789aa', '/app/map/place/0123456789ac']);
+  assert.ok(spots.innerHTML.includes('near the bakery and the florist'));
+  spots.open = true;
+  const back = await open(leaves(page).state);
+  assert.strictEqual(back.elements['map-view-root'].querySelector('.map-spots').open, true);
 });
 
 test('a place known in two years says the year at both ends', async () => {

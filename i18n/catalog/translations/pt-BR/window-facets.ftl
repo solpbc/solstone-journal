@@ -582,8 +582,6 @@ journal.window.facets.activities.copy.empty.today.heading = nada ainda hoje
 
 journal.window.facets.activities.copy.evidence.open = abrir em lembranças ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = abrir ›
-
 journal.window.facets.activities.copy.heading.accounts = o que registrou isto
 
 journal.window.facets.activities.copy.heading.description = descrição
@@ -630,15 +628,11 @@ journal.window.facets.activities.copy.reason.owner = você ocultou isto
 
 journal.window.facets.activities.copy.save = salvar
 
-journal.window.facets.activities.copy.scope.all = mostrando todas as facetas
-
 journal.window.facets.activities.copy.scope.all.option = todas as facetas
 
 journal.window.facets.activities.copy.sheet.close = fechar
 
 journal.window.facets.activities.copy.show.hidden = mostrar ocultas
-
-journal.window.facets.activities.copy.source.unknown = fonte desconhecida
 
 journal.window.facets.activities.copy.speaker.me = eu
 
@@ -3435,8 +3429,6 @@ journal.window.shared.websocket.title.connection.lost = conexão perdida
 journal.window.shared.websocket.title.reconnected = reconectado
 
 journal.window.year.copy.days.days = dias
-
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = cada quadrado é um dia, colorido pela contagem que você escolher abaixo.
 
 journal.window.year.copy.days.lede.experiences = cada quadrado é um dia, colorido pelo número de vivências que ele tem.
 

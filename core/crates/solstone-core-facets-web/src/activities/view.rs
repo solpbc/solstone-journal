@@ -11,6 +11,7 @@ use solstone_core_facets::{
     list_activity_day_stems, list_declared_facet_names, load_activity_records_readable,
     observe_facet_declaration, place_activity_records, read_activity_definitions,
 };
+use solstone_core_system::activity_state::effective_activity_stream;
 
 type Faces = BTreeMap<String, Vec<solstone_core_location::body_records::Face>>;
 
@@ -472,16 +473,24 @@ pub fn build_view_in(
                 item.insert("corrected".to_owned(), Value::Bool(true));
             }
             let stream = string_field(row, "stream");
-            item.insert("record_stream".to_owned(), Value::String(stream.clone()));
-            let mut backrefs = experience_backrefs
-                .get(&(facet.clone(), stream.clone(), id.clone()))
-                .cloned()
-                .unwrap_or_default();
-            if backrefs.is_empty() && !stream.is_empty() {
-                backrefs = experience_backrefs
-                    .get(&(facet.clone(), String::new(), id.clone()))
-                    .cloned()
-                    .unwrap_or_default();
+            item.insert("record_stream".to_owned(), Value::String(stream));
+            // The stream it is in as the journal tells it, for a link that names one. Empty
+            // when it can't: only the journal knows whether a row that names none is of the
+            // default stream.
+            let known = effective_activity_stream(root, day, row).unwrap_or_default();
+            item.insert("effective_stream".to_owned(), json!(known));
+            // An experience names the stream it means, also the default one, which a
+            // row leaves out. One that names none means any.
+            let mut backrefs: Vec<Value> = Vec::new();
+            if !experience_backrefs.is_empty() {
+                for named in [known, ""] {
+                    let key = (facet.clone(), named.to_owned(), id.clone());
+                    for exp in experience_backrefs.get(&key).into_iter().flatten() {
+                        if !backrefs.iter().any(|shown| shown["id"] == exp["id"]) {
+                            backrefs.push(exp.clone());
+                        }
+                    }
+                }
             }
             if !backrefs.is_empty() {
                 item.insert("experiences".to_owned(), Value::Array(backrefs));
@@ -542,6 +551,8 @@ pub fn build_view_in(
             }
             let mut item = solstone_core_location::body_records::face_json_in(&face, locale);
             place_body_item(&mut item, &face, &zone, day, locale);
+            // Body data is of no recording's stream.
+            item["effective_stream"] = json!("");
             if let Some(span) = solstone_core_location::body_records::shown_span(&face) {
                 // A record with nothing still there sits beside nothing, either way.
                 let there = solstone_core_location::body_records::face_still_there(&face);

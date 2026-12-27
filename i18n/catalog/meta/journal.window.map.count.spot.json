@@ -1,0 +1,30 @@
+{
+  "description": "Standalone count of spots in Map.",
+  "context": "Journal window. On the places list, how many separate spots share one name. The row opens to list them.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "9611794fce6ef2e8a250de169194418e7bdd8007d3d4da03f86ebb71b2f67f84",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

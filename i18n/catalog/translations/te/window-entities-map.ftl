@@ -365,8 +365,6 @@ journal.window.entities.copy.scope.facet.missing = ఆ ఫాసెట్ ఇక
 
 journal.window.entities.copy.scope.showing = చూపిస్తోంది
 
-journal.window.entities.copy.scope.whole.journal = మీ జర్నల్ అంతా
-
 journal.window.entities.copy.trust.action.failed = ఆ ఎంటిటీ మార్పు పూర్తి కాలేదు.
 
 journal.window.entities.copy.trust.heading = జత, అలియాస్‌లు
@@ -1613,9 +1611,7 @@ journal.window.entities.response.refused = ఎంటిటీ అభ్యర్
 
 journal.window.entities.response.summary.limit.bounded = పరిమితి 0 నుండి { $maximum } మధ్య ఉండాలి
 
-journal.window.entities.scope.showing.facet = { $facet_name } చూపిస్తోంది ⌄
-
-journal.window.entities.scope.showing.journal = మీ జర్నల్ మొత్తం చూపిస్తోంది ⌄
+journal.window.entities.scope.showing.facet = { $facet_name } చూపిస్తోంది
 
 journal.window.entities.search.finding.names = "{ $query }" అనే శోధనకు సరిపోయే ఎంటిటీల కోసం వెతుకుతోంది…
 
@@ -2022,8 +2018,6 @@ journal.window.facets.activities.copy.empty.today.heading = ఈ రోజు ఇ
 
 journal.window.facets.activities.copy.evidence.open = జ్ఞాపకాలలో తెరవండి ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = తెరవండి ›
-
 journal.window.facets.activities.copy.heading.accounts = దేనివల్ల నమోదు అయింది
 
 journal.window.facets.activities.copy.heading.description = వివరణ
@@ -2070,15 +2064,11 @@ journal.window.facets.activities.copy.reason.owner = మీరు దీన్�
 
 journal.window.facets.activities.copy.save = సేవ్ చేయండి
 
-journal.window.facets.activities.copy.scope.all = అన్ని ఫాసెట్‌లు చూపిస్తోంది
-
 journal.window.facets.activities.copy.scope.all.option = అన్ని ఫాసెట్‌లు
 
 journal.window.facets.activities.copy.sheet.close = మూసివేయండి
 
 journal.window.facets.activities.copy.show.hidden = దాచబడినవి చూపండి
-
-journal.window.facets.activities.copy.source.unknown = మూలం తెలియదు
 
 journal.window.facets.activities.copy.speaker.me = నేను
 
@@ -3938,8 +3928,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = దగ్గర పేరున్న పట్టణం లేని ప్రదేశం
 
-journal.window.map.area.size = దాదాపు{ $slot1 }{ $size }{ $slot2 }km
-
 journal.window.map.attribution.base = పట్టణాలు { $geonames_start }GeoNames{ $geonames_end } నుండి ({ $licence_start }CC BY 4.0{ $licence_end }) · సరిహద్దులు Natural Earth నుండి
 
 journal.window.map.attribution.outlines = పట్టణాలు { $geonames_start }GeoNames{ $geonames_end } నుండి ({ $licence_start }CC BY 4.0{ $licence_end }) · సరిహద్దులు Natural Earth నుండి · ప్రదేశాలు మరియు అవుట్‌లైన్‌లు { $overture_start }Overture Maps{ $overture_end } నుండి
@@ -4239,13 +4227,13 @@ journal.window.map.disclosure.label.licences = లైసెన్స్‌లు
 
 journal.window.map.disclosure.label.why.these.words = ఈ మాటలు ఎందుకు
 
-journal.window.map.entry.area.town.reason = ఈ ప్రాంతాన్ని సూచించడానికి { $town } అన్నింటికంటే సరైన పట్టణం. అది { $distance_km } km దూరంలో ఉంది.
+journal.window.map.entry.area.town.away.reason = ఈ ప్రాంతాన్ని సూచించడానికి { $town } అన్నింటికంటే సరైన పట్టణం. అది { $distance } దూరంలో ఉంది.
 
-journal.window.map.entry.checkin.margin.inside.place = చెక్-ఇన్ లొకేషన్ { $margin_meters } m పరిధిలో ఉంది, ఆ పరిధి అంతా { $place } లోపలే ఉంది.
+journal.window.map.entry.checkin.within.inside.place = చెక్-ఇన్ లొకేషన్ { $margin } పరిధిలో ఉంది, ఆ పరిధి అంతా { $place } లోపలే ఉంది.
 
-journal.window.map.entry.checkin.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; చెక్-ఇన్ లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+journal.window.map.entry.checkin.within.near.place = { $place } { $distance } దూరంలో ఉంది; చెక్-ఇన్ లొకేషన్ { $margin } పరిధిలో ఉంది.
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; చెక్-ఇన్ లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) { $distance } దూరంలో ఉంది; చెక్-ఇన్ లొకేషన్ { $margin } పరిధిలో ఉంది.
 
 journal.window.map.entry.checkin.margin.too.wide = ఈ చెక్-ఇన్ స్థలం మొత్తం పట్టణం లేదా ప్రాంతం కావచ్చు, భవనాన్ని లేదా దగ్గరలోని ప్రదేశాలను పేర్కొనడానికి ఇది చాలా పెద్దది.
 
@@ -4262,13 +4250,13 @@ journal.window.map.entry.open.arrival = { $departure } వరకు, రాక �
 
 journal.window.map.entry.open.departure = { $arrival } నుండి, బయలుదేరడం నివేదించబడలేదు
 
-journal.window.map.entry.photo.margin.inside.place = ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది, ఆ పరిధి అంతా { $place } లోపలే ఉంది.
+journal.window.map.entry.photo.within.inside.place = ఫోటో లొకేషన్ { $margin } పరిధిలో ఉంది, ఆ పరిధి అంతా { $place } లోపలే ఉంది.
 
-journal.window.map.entry.photo.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+journal.window.map.entry.photo.within.near.place = { $place } { $distance } దూరంలో ఉంది; ఫోటో లొకేషన్ { $margin } పరిధిలో ఉంది.
 
-journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) { $distance } దూరంలో ఉంది; ఫోటో లొకేషన్ { $margin } పరిధిలో ఉంది.
 
-journal.window.map.entry.photo.margin.too.wide = ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది, భవనాన్ని లేదా దగ్గరలోని ప్రదేశాలను పేర్కొనడానికి ఇది చాలా పెద్ద పరిధి.
+journal.window.map.entry.photo.within.too.wide = ఫోటో లొకేషన్ { $margin } పరిధిలో ఉంది, భవనాన్ని లేదా దగ్గరలోని ప్రదేశాలను పేర్కొనడానికి ఇది చాలా పెద్ద పరిధి.
 
 journal.window.map.entry.photo.within = ఫోటో లొకేషన్, దాని లోప పరిధితో సహా, { $area } లోపల ఉంది.
 
@@ -4278,16 +4266,16 @@ journal.window.map.entry.readings.within = ఇక్కడి ప్రతి �
 
 journal.window.map.entry.reported.visit = { $device }{ $slot1 }నివేదించిన{ $slot2 }సందర్శన
 
-journal.window.map.entry.stay.margin.inside.place = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి, అదంతా { $place } లోపల ఉంది.
+journal.window.map.entry.stay.within.inside.place = ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin } లోపలే ఉన్నాయి, అదంతా { $place } లోపల ఉంది.
 
-journal.window.map.entry.stay.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి.
+journal.window.map.entry.stay.within.near.place = { $place } { $distance } దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin } లోపలే ఉన్నాయి.
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin_meters } m లోపలే ఉన్నాయి.
+journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) { $distance } దూరంలో ఉంది; ఈ కొలతలు, వాటి దోష పరిధులతో సహా, అన్నీ వాటి కేంద్రం నుండి { $margin } లోపలే ఉన్నాయి.
 
-journal.window.map.entry.stay.precise.reason =
+journal.window.map.entry.stay.precise.within.reason =
     { $quantity ->
     [one] ఈ ఆగిన చోటుకు { $count } ఖచ్చితమైన కొలత జాబితాలో ఉంది.
-   *[other] మీ జర్నల్ ఈ ఆగిన చోటును { $count } ఖచ్చితమైన కొలతల నుండి తేల్చింది. అవి మొదటిది నుండి 100 m లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. దీని ప్రారంభం, ముగింపు మొదటి, చివరి కొలతల సమయాలే.
+   *[other] మీ జర్నల్ ఈ ఆగిన చోటును { $count } ఖచ్చితమైన కొలతల నుండి తేల్చింది. అవి మొదటిది నుండి { $distance } లోపల కనీసం ఐదు నిమిషాలు ఉన్నాయి. దీని ప్రారంభం, ముగింపు మొదటి, చివరి కొలతల సమయాలే.
 }
 
 journal.window.map.entry.stay.recorded.device = { $device } కొలతల నుండి మీ జర్నల్ తేల్చిన ఆగిన చోటు
@@ -4307,13 +4295,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] జ్ఞాపకాలలో తెరవండి: { $count } సెగ్మెంట్‌లు
 }
 
-journal.window.map.entry.visit.margin.inside.place = మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది, అదంతా { $place } లోపల ఉంది.
+journal.window.map.entry.visit.within.inside.place = మీ పరికరం మీ స్థానాన్ని { $margin } దోష పరిధితో అంచనా వేసింది, అదంతా { $place } లోపల ఉంది.
 
-journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
+journal.window.map.entry.visit.within.near.place = { $place } { $distance } దూరంలో ఉంది; మీ పరికరం మీ స్థానాన్ని { $margin } దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) { $distance } దూరంలో ఉంది; మీ పరికరం మీ స్థానాన్ని { $margin } దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.too.wide = మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది. భవనాన్ని లేదా దగ్గరి ప్రదేశాలను గుర్తించడానికి ఆ పరిధి చాలా పెద్దది.
+journal.window.map.entry.visit.within.too.wide = మీ పరికరం మీ స్థానాన్ని { $margin } దోష పరిధితో అంచనా వేసింది. భవనాన్ని లేదా దగ్గరి ప్రదేశాలను గుర్తించడానికి ఆ పరిధి చాలా పెద్దది.
 
 journal.window.map.entry.visit.within = మీ పరికరం స్థానం, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
 
@@ -4329,7 +4317,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = మీ జర్న
 
 journal.window.map.heading.no.location.kept.for.this.day = ఆ రోజుకు లొకేషన్ నిల్వ కాలేదు
 
-journal.window.map.label.about.km = సుమారు 1 km
+journal.window.map.label.about.distance = సుమారు { $distance }
 
 journal.window.map.leaflet.zoom.in = జూమ్ పెంచండి
 
@@ -4374,36 +4362,36 @@ journal.window.map.month.area.days.show.all = { $quantity ->
 }
 
 journal.window.map.month.area.distance.first = { $direction ->
-   *[east] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km తూర్పు
-    [north-east] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km ఈశాన్యం
-    [north] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km ఉత్తరం
-    [north-west] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km వాయవ్యం
-    [west] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km పడమర
-    [south-west] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km నైరుతి
-    [south] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km దక్షిణం
-    [south-east] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } km ఆగ్నేయం
+   *[east] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } తూర్పు
+    [north-east] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } ఈశాన్యం
+    [north] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } ఉత్తరం
+    [north-west] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } వాయవ్యం
+    [west] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } పడమర
+    [south-west] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } నైరుతి
+    [south] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } దక్షిణం
+    [south-east] జాబితాలో మొదటి ప్రాంతం నుండి { $distance } ఆగ్నేయం
 }
 
 journal.window.map.month.area.distance.month = { $direction ->
-   *[east] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km తూర్పు
-    [north-east] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km ఈశాన్యం
-    [north] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km ఉత్తరం
-    [north-west] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km వాయవ్యం
-    [west] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km పడమర
-    [south-west] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km నైరుతి
-    [south] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km దక్షిణం
-    [south-east] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km ఆగ్నేయం
+   *[east] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } తూర్పు
+    [north-east] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } ఈశాన్యం
+    [north] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } ఉత్తరం
+    [north-west] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } వాయవ్యం
+    [west] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } పడమర
+    [south-west] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } నైరుతి
+    [south] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } దక్షిణం
+    [south-east] ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } ఆగ్నేయం
 }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-   *[east] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km తూర్పు
-    [north-east] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km ఈశాన్యం
-    [north] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km ఉత్తరం
-    [north-west] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km వాయవ్యం
-    [west] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km పడమర
-    [south-west] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km నైరుతి
-    [south] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km దక్షిణం
-    [south-east] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } km ఆగ్నేయం
+   *[east] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } తూర్పు
+    [north-east] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } ఈశాన్యం
+    [north] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } ఉత్తరం
+    [north-west] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } వాయవ్యం
+    [west] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } పడమర
+    [south-west] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } నైరుతి
+    [south] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } దక్షిణం
+    [south-east] ఈ ప్రయాణంలో ఎక్కువ రోజులున్న ప్రాంతం నుండి { $distance } ఆగ్నేయం
 }
 
 journal.window.map.month.area.live.days = { $quantity ->
@@ -4564,16 +4552,16 @@ journal.window.map.month.stops.glance.home.days =
    *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు ఉన్నాయి: { $home_days } { $home_area } చుట్టూ.
 }
 
-journal.window.map.month.stops.glance.trips.days =
+journal.window.map.month.stops.glance.trips.far.days =
     { $trip_quantity ->
-    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు { $stops_quantity ->
-        [one] ఉంది
-       *[other] ఉన్నాయి
-    }: { $home_days } { $home_area } చుట్టూ, మరియు 50 km కంటే దూరంగా { $trips } ప్రయాణం.
-   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో ఆగిన చోట్లు { $stops_quantity ->
-        [one] ఉంది
-       *[other] ఉన్నాయి
-    }: { $home_days } { $home_area } చుట్టూ, మరియు 50 km కంటే దూరంగా { $trips } ప్రయాణాలు.
+    [one] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో { $stops_quantity ->
+        [one] ఆగిన చోటు ఉంది
+       *[other] ఆగిన చోట్లు ఉన్నాయి
+    }: { $home_days } రోజులు { $home_area } చుట్టూ, మరియు { $distance } కంటే దూరంగా { $trips } ప్రయాణం.
+   *[other] { $days_in_month } రోజుల్లో { $days_with_stops } రోజుల్లో { $stops_quantity ->
+        [one] ఆగిన చోటు ఉంది
+       *[other] ఆగిన చోట్లు ఉన్నాయి
+    }: { $home_days } రోజులు { $home_area } చుట్టూ, మరియు { $distance } కంటే దూరంగా { $trips } ప్రయాణాలు.
 }
 
 journal.window.map.month.stops.undrawn.hidden = { $quantity ->
@@ -4581,9 +4569,9 @@ journal.window.map.month.stops.undrawn.hidden = { $quantity ->
    *[other] మీరు దాచిన { $count } ప్రదేశాలు
 }
 
-journal.window.map.month.stops.undrawn.wide = { $quantity ->
-    [one] { $count } ఆగిన చోటు, దోష పరిధి 500 m కంటే ఎక్కువ లేదా నివేదించబడలేదు
-   *[other] { $count } ఆగిన చోట్లు, దోష పరిధి 500 m కంటే ఎక్కువ లేదా నివేదించబడలేదు
+journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
+    [one] { $count } ఆగిన చోటు, దోష పరిధి { $margin } కంటే ఎక్కువ లేదా నివేదించబడలేదు
+   *[other] { $count } ఆగిన చోట్లు, దోష పరిధి { $margin } కంటే ఎక్కువ లేదా నివేదించబడలేదు
 }
 
 journal.window.map.month.strip.faded.bar = మసక బార్‌లో రాక లేదా బయలుదేరిన సమయం లేదు.
@@ -4714,13 +4702,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = రెండు వే�
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = ప్రదేశం ఏర్పడటానికి మూలమైన సెగ్మెంట్ ఉన్నంతకాలం ఆ ప్రదేశం ఉంటుంది. ఆ సెగ్మెంట్‌లను జ్ఞాపకాల వ్యూలో తొలగిస్తే ప్రదేశం, దాని పేరు కూడా పోతాయి.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = కనీసం రెండు తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు ఒకదానికొకటి 50 m లోపల, మరే ప్రదేశం నుంచైనా 100 m కంటే ఎక్కువ దూరంలో ఉంటే ప్రదేశం ఏర్పడుతుంది. తరువాత 50 m లోపలివి దానిలో చేరతాయి. దోష పరిధి 50 m దాటితే అవి ప్రదేశాన్ని ఏర్పరచవు, దానిలో చేరవు.
+journal.window.map.visible.text.a.place.starts.from.visits.within = కనీసం రెండు తేదీల్లో సందర్శనలు లేదా ఆగిన చోట్లు ఒకదానికొకటి { $near } లోపల, మరే ప్రదేశం నుంచైనా { $apart } కంటే ఎక్కువ దూరంలో ఉంటే ప్రదేశం ఏర్పడుతుంది. తరువాత { $near } లోపలివి దానిలో చేరతాయి. దోష పరిధి { $near } దాటితే అవి ప్రదేశాన్ని ఏర్పరచవు, దానిలో చేరవు.
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = మీరు దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. దాని సందర్శనలు ఆయా రోజుల జాబితాల్లో కనిపిస్తాయి.
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = వరుసగా తీసిన ఖచ్చితమైన కొలతలకు మధ్య ఐదు నిమిషాలకు మించకుండా, మొదటి కొలతకు 100 m లోపల కనీసం ఐదు నిమిషాలు ఉంటే ఆగిన చోటు తేలుతుంది. ఉజ్జాయింపు కొలతలతో అది తేలదు. మొదటి, చివరి కొలతల సమయాలే ప్రారంభం, ముగింపు.
+journal.window.map.visible.text.a.stay.is.worked.out.within = వరుసగా తీసిన ఖచ్చితమైన కొలతలకు మధ్య ఐదు నిమిషాలకు మించకుండా, మొదటి కొలతకు { $distance } లోపల కనీసం ఐదు నిమిషాలు ఉంటే ఆగిన చోటు తేలుతుంది. ఉజ్జాయింపు కొలతలతో అది తేలదు. మొదటి, చివరి కొలతల సమయాలే ప్రారంభం, ముగింపు.
 
-journal.window.map.visible.text.a.stop.at.one.of.your = మీ ప్రదేశాల్లో ఎక్కడైనా ఆగితే మ్యాప్‌లో అక్కడే చూపుతుంది. అందువల్ల ఒక ప్రదేశం రెండు ప్రాంతాలుగా విడిపోదు. దోష పరిధి తెలియకపోతే లేదా 500 m దాటితే ఆగిన చోటు కనిపించదు. ఆగిన చోట్ల మధ్య సమయమూ కనిపించదు.
+journal.window.map.visible.text.a.stop.at.one.of.your.places = మీ ప్రదేశాల్లో ఎక్కడైనా ఆగితే మ్యాప్‌లో అక్కడే చూపుతుంది. అందువల్ల ఒక ప్రదేశం రెండు ప్రాంతాలుగా విడిపోదు. దోష పరిధి తెలియకపోతే లేదా { $margin } దాటితే ఆగిన చోటు కనిపించదు. ఆగిన చోట్ల మధ్య సమయమూ కనిపించదు.
 
 journal.window.map.visible.text.also.in.this.area = ఈ ప్రాంతంలో ఇంకా
 
@@ -4730,7 +4718,7 @@ journal.window.map.visible.text.days.here = ఇక్కడి రోజుల�
 
 journal.window.map.visible.text.days.with.a.stop = ఆగిన చోటు ఉన్న రోజులు
 
-journal.window.map.visible.text.each.area.is.about.km.across = ప్రతి ప్రాంతం దాదాపు 1 km వెడల్పు. ఇందులో ఆగిన చోట్లు కనిపిస్తాయి: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
+journal.window.map.visible.text.each.area.is.about.across = ప్రతి ప్రాంతం దాదాపు { $distance } వెడల్పు. ఇందులో ఆగిన చోట్లు కనిపిస్తాయి: మీ ఫోన్ నివేదించిన సందర్శనలు, మీ జర్నల్ తేల్చిన ఆగిన చోట్లు.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = పైనున్న ప్రతి నమోదును జ్ఞాపకాల వ్యూలో తెరవవచ్చు, అక్కడ దాని సెగ్మెంట్‌లను మిగతా వాటిలాగే తొలగించవచ్చు. తొలగించిన సెగ్మెంట్ మ్యాప్ వ్యూలో, వెతుకులాటలో ఇక కనిపించదు.
 
@@ -4796,7 +4784,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = ప్రదేశా�
 
 journal.window.map.visible.text.where = ఎక్కడ
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "ఎక్కడ" ఎక్కువ రోజులున్న ప్రాంతం చుట్టూ మొదలవుతుంది: దాని 50 km లోపల ప్రతి ఆగిన చోటు. అంతకంటే దూరంగా ఆగిన చోటు ఉన్న రోజుల వరుస ఒక ప్రయాణం, దాని తేదీల పేరుతో.
+journal.window.map.visible.text.where.starts.around.the.area.within = "ఎక్కడ" ఎక్కువ రోజులున్న ప్రాంతం చుట్టూ మొదలవుతుంది: దానికి { $distance } దూరంలోపు ఉన్న ప్రతి ఆగిన చోటు. అంతకంటే దూరంగా ఆగిన చోటు ఉన్న రోజుల వరుస ఒక ప్రయాణం, దాని తేదీల పేరుతో.
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = లొకేషన్ ఖచ్చితత్వం ఉంటే, ఫోన్ దోష పరిధిలోని ప్రదేశాల "దగ్గర" అని సందర్శనను చూపవచ్చు. ఆ పేరు ఎలా వచ్చిందో ప్రతి నమోదు చెబుతుంది.
 
@@ -4806,7 +4794,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = ఆ ఖచ్చ�
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = లొకేషన్ ఖచ్చితత్వం లేకపోతే, కొలతకు ఆ ప్రాంతాన్ని సూచించే పట్టణం పేరు వస్తుంది. మీరు ఉన్న పట్టణం అదే కాకపోవచ్చు. అందుకే "దగ్గర" అని కనిపిస్తుంది.
 
-journal.window.map.visible.text.you.can.name.a.place.call = ప్రదేశానికి పేరు పెట్టవచ్చు, ఇల్లు లేదా పని అనవచ్చు, లేదా దాచవచ్చు. దాచితే దాని చుట్టూ 50 m లోపల ఉన్నదేదీ మ్యాప్‌లో కనిపించదు. రోజూ మీరు ఎక్కడ ఉన్నారో రాసేటప్పుడు జర్నల్ దాన్ని మినహాయిస్తుంది. ఆ రోజు జాబితాలో మాత్రం కనిపిస్తుంది.
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = ప్రదేశానికి పేరు పెట్టవచ్చు, ఇల్లు లేదా పని అనవచ్చు, లేదా దాచవచ్చు. దాచితే దాని చుట్టూ { $distance } లోపల ఉన్నదేదీ మ్యాప్‌లో కనిపించదు. రోజూ మీరు ఎక్కడ ఉన్నారో రాసేటప్పుడు జర్నల్ దాన్ని మినహాయిస్తుంది. ఆ రోజు జాబితాలో మాత్రం కనిపిస్తుంది.
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = ఆ రోజు నిల్వ చేసిన లొకేషన్‌ను మీ జర్నల్ చదవలేకపోయింది.
 
@@ -4858,7 +4846,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = లొకే�
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = ఈ ప్రాంతాలకు సరిపోయేలా అమర్చిన మ్యాప్
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = దోష పరిధి 500 m కంటే ఎక్కువ లేదా నివేదించబడలేదు
+journal.window.map.window.explanation.margin.of.error.over.or = దోష పరిధి { $margin } కంటే ఎక్కువ లేదా నివేదించబడలేదు
 
 journal.window.map.window.explanation.no.named.town.nearby = దగ్గరలో పేరున్న పట్టణం లేదు
 

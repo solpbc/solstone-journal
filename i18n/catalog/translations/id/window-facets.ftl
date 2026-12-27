@@ -584,8 +584,6 @@ journal.window.facets.activities.copy.empty.today.heading = belum ada apa-apa ha
 
 journal.window.facets.activities.copy.evidence.open = buka di kenangan ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = buka ›
-
 journal.window.facets.activities.copy.heading.accounts = yang mencatatnya
 
 journal.window.facets.activities.copy.heading.description = deskripsi
@@ -632,15 +630,11 @@ journal.window.facets.activities.copy.reason.owner = Anda menyembunyikan ini
 
 journal.window.facets.activities.copy.save = simpan
 
-journal.window.facets.activities.copy.scope.all = menampilkan semua faset
-
 journal.window.facets.activities.copy.scope.all.option = semua faset
 
 journal.window.facets.activities.copy.sheet.close = tutup
 
 journal.window.facets.activities.copy.show.hidden = tampilkan yang tersembunyi
-
-journal.window.facets.activities.copy.source.unknown = sumber tidak diketahui
 
 journal.window.facets.activities.copy.speaker.me = saya
 
@@ -3343,8 +3337,6 @@ journal.window.shared.write.not.sent = perubahan yang Anda buat tidak tersimpan.
 journal.window.shared.write.unconfirmed = tidak dapat mengonfirmasi perubahan yang Anda buat. perubahan itu mungkin sudah selesai, jadi periksa terlebih dahulu sebelum mencoba lagi.
 
 journal.window.year.copy.days.days = hari
-
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = setiap kotak adalah satu hari, diwarnai sesuai jumlah yang Anda pilih di bawah.
 
 journal.window.year.copy.days.lede.experiences = setiap kotak adalah satu hari, diwarnai sesuai jumlah pengalamannya.
 

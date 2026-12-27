@@ -41,6 +41,9 @@ use crate::stay::{Sample, find_stays};
 pub const LOCATION_FILE: &str = "location.jsonl";
 /// Readings further apart than this start a new run even in the same area.
 const RUN_BREAK_SECONDS: i64 = 60 * 60;
+/// A reading at least this far off says little about where a device was. Between
+/// two better ones at the same spot it counts with them, and starts no run.
+const ROUGH_ACCURACY_M: f64 = 1000.0;
 /// A complete report is the arrival-only one again when it comes from the same
 /// device, arrived no earlier and at most this much later, and within
 /// [`TWIN_DISTANCE_M`]: the phone refines both when it reports the departure.
@@ -160,6 +163,25 @@ pub struct Point {
     pub accuracy_m: Option<f64>,
 }
 
+impl Point {
+    /// Whether its margin of error is too wide to say where in a town it was.
+    pub fn is_rough(&self) -> bool {
+        self.accuracy_m
+            .is_some_and(|accuracy| accuracy >= ROUGH_ACCURACY_M)
+    }
+}
+
+/// A segment holding a reading its device had sent before. The reading counts
+/// once, with the segment that sent it first.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Repeat {
+    pub stream: String,
+    pub segment: String,
+    pub device: usize,
+    /// When the reading it repeats was taken.
+    pub taken: Timestamp,
+}
+
 /// One line in the day's list.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Entry {
@@ -253,6 +275,7 @@ pub struct DayLocation {
     /// The folders and files that couldn't be read. With any, the day may hold
     /// more than `entries` says, and an empty day isn't known to be empty.
     pub unread: Vec<PathBuf>,
+    pub repeats: Vec<Repeat>,
 }
 
 impl DayLocation {
@@ -405,6 +428,164 @@ struct VisitObservation {
 
 fn same_point(a: &Point, b: &Point) -> bool {
     a.latitude == b.latitude && a.longitude == b.longitude && a.accuracy_m == b.accuracy_m
+}
+
+/// Consecutive readings of one device in one area, and any rough ones since its
+/// last good one that may turn out to belong to it.
+struct Run {
+    entry: Entry,
+    key: String,
+    /// The last reading good enough to say the device was still here.
+    held: Option<(Point, LocalTime)>,
+    /// Every reading in it is a rough one.
+    rough: bool,
+    waiting: Vec<Run>,
+}
+
+impl Run {
+    fn new(observation: &Observation, area: AreaName, segments: &[LocatedSegment]) -> Self {
+        let key = format!(
+            "{}|{}|{:?}",
+            observation.device,
+            observation.precision.as_str(),
+            area.label()
+        );
+        let mut sources = Vec::new();
+        add_line(&mut sources, segments, observation.source, observation.line);
+        Self {
+            entry: Entry::Readings {
+                device: observation.device,
+                area,
+                precision: observation.precision,
+                first: observation.time,
+                last: observation.time,
+                points: vec![observation.point],
+                times: vec![observation.time],
+                origins: vec![(observation.source, observation.line)],
+                sources,
+            },
+            key,
+            held: observation
+                .point
+                .accuracy_m
+                .is_some_and(|accuracy| accuracy < ROUGH_ACCURACY_M)
+                .then_some((observation.point, observation.time)),
+            rough: observation.point.is_rough(),
+            waiting: Vec::new(),
+        }
+    }
+
+    /// The run still open once `next`, a single reading, has followed this one.
+    fn then(mut self, next: Self, entries: &mut Vec<Entry>) -> Self {
+        let near =
+            |from: LocalTime, to: LocalTime| (to.utc - from.utc).as_secs() <= RUN_BREAK_SECONDS;
+        let (Some(ended), Some(starts)) = (self.last(), next.last()) else {
+            self.close(entries);
+            return next;
+        };
+        if self.waiting.is_empty() && self.key == next.key && near(ended, starts) {
+            self.absorb(next);
+            return self;
+        }
+        if let Some((spot, at)) = self.held
+            && self.entry.device() == next.entry.device()
+            && near(at, starts)
+        {
+            if next.rough {
+                self.waiting.push(next);
+                return self;
+            }
+            if self.key == next.key
+                && next.held.is_some_and(|(back, _)| {
+                    crate::pack::distance_m(
+                        spot.latitude,
+                        spot.longitude,
+                        back.latitude,
+                        back.longitude,
+                    ) <= crate::stay::STAY_RADIUS_M
+                })
+            {
+                for rough in std::mem::take(&mut self.waiting) {
+                    self.absorb(rough);
+                }
+                self.absorb(next);
+                return self;
+            }
+        }
+        // What was waiting may lead into what follows.
+        match self.end(entries) {
+            Some(open) => open.then(next, entries),
+            None => next,
+        }
+    }
+
+    /// Ends this run. What was waiting stands on its own: the last run of it
+    /// is still open.
+    fn end(self, entries: &mut Vec<Entry>) -> Option<Self> {
+        entries.push(self.entry);
+        let mut waiting = self.waiting.into_iter();
+        let first = waiting.next()?;
+        Some(waiting.fold(first, |open, run| open.then(run, entries)))
+    }
+
+    fn last(&self) -> Option<LocalTime> {
+        match &self.entry {
+            Entry::Readings { last, .. } => Some(*last),
+            _ => None,
+        }
+    }
+
+    fn absorb(&mut self, other: Self) {
+        let (
+            Entry::Readings {
+                last,
+                points,
+                times,
+                origins,
+                sources,
+                ..
+            },
+            Entry::Readings {
+                last: other_last,
+                points: other_points,
+                times: other_times,
+                origins: other_origins,
+                sources: other_sources,
+                ..
+            },
+        ) = (&mut self.entry, other.entry)
+        else {
+            return;
+        };
+        *last = other_last;
+        points.extend(other_points);
+        times.extend(other_times);
+        origins.extend(other_origins);
+        for source in other_sources {
+            match sources.iter_mut().find(|known| {
+                known.stream == source.stream
+                    && known.segment == source.segment
+                    && known.layout == source.layout
+            }) {
+                Some(known) => {
+                    for line in source.lines {
+                        if !known.lines.contains(&line) {
+                            known.lines.push(line);
+                        }
+                    }
+                }
+                None => sources.push(source),
+            }
+        }
+        self.held = other.held.or(self.held);
+        self.rough &= other.rough;
+    }
+
+    fn close(self, entries: &mut Vec<Entry>) {
+        if let Some(open) = self.end(entries) {
+            open.close(entries);
+        }
+    }
 }
 
 fn add_line(sources: &mut Vec<SourceRef>, located: &[LocatedSegment], source: usize, line: u32) {
@@ -1018,6 +1199,7 @@ fn assemble(
         (a.device, a.time.utc, a.source, a.line).cmp(&(b.device, b.time.utc, b.source, b.line))
     });
     let mut kept: Vec<Observation> = Vec::with_capacity(observations.len());
+    let mut repeats: Vec<Repeat> = Vec::new();
     for observation in observations {
         if let Some(previous) = kept.last()
             && previous.device == observation.device
@@ -1025,6 +1207,15 @@ fn assemble(
                 || (devices[observation.device].platform == Platform::Watchos
                     && same_point(&previous.point, &observation.point)))
         {
+            let again = &located_segments[observation.source].source;
+            if previous.source != observation.source && again.day == day {
+                repeats.push(Repeat {
+                    stream: again.stream.clone(),
+                    segment: again.segment.clone(),
+                    device: previous.device,
+                    taken: previous.time.utc,
+                });
+            }
             continue;
         }
         kept.push(observation);
@@ -1212,12 +1403,12 @@ fn assemble(
     }
 
     let mut entries = Vec::new();
-    let mut run: Option<(Entry, String)> = None;
+    let mut run: Option<Run> = None;
     for (index, observation) in kept.iter().enumerate() {
         if in_stay[index] {
             // A reading inside a stay closes the run before it.
-            if let Some((entry, _)) = run.take() {
-                entries.push(entry);
+            if let Some(run) = run.take() {
+                run.close(&mut entries);
             }
             continue;
         }
@@ -1238,71 +1429,14 @@ fn assemble(
         } else {
             AreaName::default()
         };
-        let run_key = format!(
-            "{}|{}|{:?}",
-            observation.device,
-            observation.precision.as_str(),
-            area.label()
-        );
-        let extends = match &run {
-            Some((Entry::Readings { last, .. }, key)) => {
-                key == &run_key && (observation.time.utc - last.utc).as_secs() <= RUN_BREAK_SECONDS
-            }
-            _ => false,
-        };
-        if extends {
-            if let Some((
-                Entry::Readings {
-                    last,
-                    points,
-                    times,
-                    origins,
-                    sources,
-                    ..
-                },
-                _,
-            )) = &mut run
-            {
-                *last = observation.time;
-                points.push(observation.point);
-                times.push(observation.time);
-                origins.push((observation.source, observation.line));
-                add_line(
-                    sources,
-                    &located_segments,
-                    observation.source,
-                    observation.line,
-                );
-            }
-            continue;
-        }
-        if let Some((entry, _)) = run.take() {
-            entries.push(entry);
-        }
-        let mut sources = Vec::new();
-        add_line(
-            &mut sources,
-            &located_segments,
-            observation.source,
-            observation.line,
-        );
-        run = Some((
-            Entry::Readings {
-                device: observation.device,
-                area,
-                precision: observation.precision,
-                first: observation.time,
-                last: observation.time,
-                points: vec![observation.point],
-                times: vec![observation.time],
-                origins: vec![(observation.source, observation.line)],
-                sources,
-            },
-            run_key,
-        ));
+        let next = Run::new(observation, area, &located_segments);
+        run = Some(match run.take() {
+            Some(open) => open.then(next, &mut entries),
+            None => next,
+        });
     }
-    if let Some((entry, _)) = run.take() {
-        entries.push(entry);
+    if let Some(run) = run.take() {
+        run.close(&mut entries);
     }
 
     entries.extend(visit_entries);
@@ -1341,6 +1475,7 @@ fn assemble(
         devices,
         entries,
         unread: Vec::new(),
+        repeats,
     }
 }
 
@@ -1849,6 +1984,116 @@ pub(crate) mod tests {
             &solstone_core_time::zone("America/Denver").unwrap(),
         );
         assert_eq!(day.visits(), 2);
+    }
+
+    /// One tablet's readings, a quarter hour apart, as (place, accuracy).
+    fn rows_of(readings: &[((f64, f64), f64)]) -> Vec<(Option<String>, usize)> {
+        let root = tempfile::tempdir().unwrap();
+        let lines: Vec<String> = readings
+            .iter()
+            .enumerate()
+            .map(|(index, ((lat, lon), accuracy))| {
+                let minute = index * 15;
+                let t = format!("2026-10-01T{:02}:{:02}:05Z", 8 + minute / 60, minute % 60);
+                fix(&t, *lat, *lon, *accuracy)
+            })
+            .collect();
+        write(
+            root.path(),
+            "20261001",
+            "tablet_mobile-segment",
+            "020000_300",
+            &format!("{}\n{}\n", iphone_header("full", "full"), lines.join("\n")),
+        );
+        let day = read_day(
+            root.path(),
+            "20261001",
+            tier(),
+            None,
+            &directory(),
+            &solstone_core_time::zone("America/Denver").unwrap(),
+        );
+        day.entries
+            .iter()
+            .filter_map(|entry| match entry {
+                Entry::Readings {
+                    area,
+                    points,
+                    times,
+                    origins,
+                    ..
+                } => {
+                    assert_eq!((points.len(), points.len()), (times.len(), origins.len()));
+                    assert!(times.windows(2).all(|pair| pair[0].utc <= pair[1].utc));
+                    Some((area.label(), points.len()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    const GOLDEN: (f64, f64) = (39.7555, -105.2211);
+    const DENVER: (f64, f64) = (39.7527, -105.0001);
+
+    #[test]
+    fn a_rough_reading_between_two_good_ones_at_one_spot_counts_with_them() {
+        let good = (GOLDEN, 12.0);
+        let rough = (DENVER, 2_519.0);
+        let night = rows_of(&[good, rough, good, rough, rough, good]);
+        assert_eq!(night.len(), 1, "{night:?}");
+        assert_eq!(night[0].1, 6);
+        assert_eq!(night[0].0.as_deref(), Some("near Golden, Colorado"));
+    }
+
+    #[test]
+    fn a_reading_that_says_the_device_moved_still_starts_its_own_row() {
+        let good = (GOLDEN, 12.0);
+        let rough = (DENVER, 2_519.0);
+        // A good reading elsewhere is a move, there and back.
+        assert_eq!(rows_of(&[good, (DENVER, 40.0), good]).len(), 3);
+        // Back in the same town but not at the same spot.
+        let across_town = ((39.7455, -105.2211), 12.0);
+        assert_eq!(rows_of(&[good, rough, across_town]).len(), 3);
+        // Nothing good after it says where the device was, and the rough ones
+        // are one row of their own.
+        assert_eq!(rows_of(&[good, rough]).len(), 2);
+        assert_eq!(rows_of(&[good, rough, rough, rough]).len(), 2);
+        assert_eq!(rows_of(&[rough, good]).len(), 2);
+        // The good readings on either side are over an hour apart.
+        assert_eq!(rows_of(&[good, rough, rough, rough, rough, good]).len(), 3);
+    }
+
+    #[test]
+    fn rough_readings_before_a_stay_are_one_row() {
+        let root = tempfile::tempdir().unwrap();
+        let mut lines = vec![iphone_header("full", "full")];
+        lines.push(fix("2026-10-01T08:00:05Z", GOLDEN.0, GOLDEN.1, 12.0));
+        for minute in [10, 20, 30] {
+            let t = format!("2026-10-01T08:{minute}:05Z");
+            lines.push(fix(&t, DENVER.0, DENVER.1, 2_519.0));
+        }
+        for minute in 40..=50 {
+            let t = format!("2026-10-01T08:{minute}:05Z");
+            lines.push(fix(&t, GOLDEN.0, GOLDEN.1, 12.0));
+        }
+        write(
+            root.path(),
+            "20261001",
+            "tablet_mobile-segment",
+            "020000_300",
+            &format!("{}\n", lines.join("\n")),
+        );
+        let day = day_of(root.path());
+        let kinds: Vec<_> = day
+            .entries
+            .iter()
+            .map(|entry| match entry {
+                Entry::Readings { points, .. } => ("readings", points.len()),
+                Entry::Stay { count, .. } => ("stay", *count),
+                _ => ("other", 0),
+            })
+            .collect();
+        assert_eq!(kinds, [("readings", 1), ("readings", 3), ("stay", 11)]);
     }
 
     #[test]

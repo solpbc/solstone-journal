@@ -1461,6 +1461,8 @@ fn current_activity_rows(
 /// What a day file has of the activities a compose asks it for.
 #[derive(Default)]
 pub(super) struct ComposerDay {
+    /// The composer got words from a row the share sheet cannot show.
+    pub needs_review: bool,
     pub removed: Vec<solstone_core_format::content::experiences::ActivityRef>,
     pub rows: Vec<ActivityRecord>,
     /// Those the composer gets, and with `false` those it isn't told of though they
@@ -1503,9 +1505,8 @@ pub(super) fn composer_inputs_for_day(
     let mut removed = solstone_core_segment::GoneSegments::new(root, day);
     let mut inputs = ComposerDay::default();
     for member in refs {
-        let row = by_key
-            .get(&(member.stream.as_str(), member.id.as_str()))
-            .or_else(|| by_key.get(&("", member.id.as_str())));
+        let exact = by_key.get(&(member.stream.as_str(), member.id.as_str()));
+        let row = exact.or_else(|| by_key.get(&("", member.id.as_str())));
         let Some(&row) = row else {
             if !lines.kept.is_empty() && !read.contains(&member.id) {
                 inputs.told.push(((*member).clone(), false));
@@ -1530,6 +1531,8 @@ pub(super) fn composer_inputs_for_day(
             .any(|key| segment_start_and_end_seconds(&key).is_some());
         inputs.told.push(((*member).clone(), usable));
         if usable {
+            inputs.needs_review |=
+                exact.is_none() || row.get("hidden").and_then(Value::as_bool) == Some(true);
             inputs.rows.push(row.clone());
         }
     }

@@ -4643,8 +4643,6 @@ journal.window.view.year.source = décompté à partir de ce que ton journal gar
 
 journal.window.year.copy.days.days = jours
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = chaque case représente un jour et sa couleur suit le décompte que tu choisis ci-dessous.
-
 journal.window.year.copy.days.lede.experiences = chaque carré représente un jour, coloré selon son nombre d’expériences.
 
 journal.window.year.copy.empty.action.see.your.sources = voir tes sources

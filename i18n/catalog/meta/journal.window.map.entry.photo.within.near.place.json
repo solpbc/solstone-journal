@@ -1,0 +1,29 @@
+{
+  "description": "Explanation note when a photo location's margin of error reaches a nearby named place.",
+  "context": "Journal window, map view. Why-these-words note for a photo visit near a place. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    },
+    {
+      "name": "distance",
+      "type": "string"
+    },
+    {
+      "name": "margin",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ce6b0b8ca269aae3379761012e227909a6efda74ef49d57f417d331e2be0333a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

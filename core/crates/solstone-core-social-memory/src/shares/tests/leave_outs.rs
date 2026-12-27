@@ -658,7 +658,8 @@ fn sharing_again_during_a_rewrite_waits_too() {
     shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
     shared.asks_to_be_written("owner");
     save(shared.root(), &[]).unwrap();
-    shared.save(Mask::default(), Some(shared.row().revision));
+    let shown = shared.row().revision;
+    shared.save(Mask::default(), Some(shown));
     shared.sent();
     shared.compose(
         overview("Rewritten", "Rewritten.", &[]),
@@ -670,6 +671,21 @@ fn sharing_again_during_a_rewrite_waits_too() {
     assert_eq!(sent["title"], "Errands");
     assert_eq!(summaries(&sent), [PRIVATE, "Pharmacy stop"]);
     assert_eq!(shared.pending()["title"], "Rewritten");
+
+    // A sheet that was open all along didn't show it either.
+    shared.save(Mask::default(), Some(shown));
+    assert!(shared.sent().is_none_or(|sent| sent["title"] == "Errands"));
+    assert!(shared.sync().is_none());
+    assert_eq!(shared.pending()["title"], "Rewritten");
+    // One that did lets it go, and so the next one the owner asks for.
+    shared.save(Mask::default(), Some(shared.row().revision));
+    assert_eq!(shared.sent().unwrap()["title"], "Rewritten");
+    shared.compose(
+        overview("Again", "Again.", &[]),
+        vec![],
+        "2026-11-20T15:05:00Z",
+    );
+    assert_eq!(shared.sync().unwrap()["title"], "Again");
 }
 
 #[test]
@@ -1135,7 +1151,7 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
             (p.entity_type.clone(), p.name.clone(), true),
         );
     }
-    let choice = current(root, &shared.addr, &shared.link.id, choice);
+    let mut choice = current(root, &shared.addr, &shared.link.id, choice);
     let preview = record(
         root,
         shared.addr.clone(),
@@ -1813,6 +1829,58 @@ fn a_heading_the_journal_writes_again_waits_and_the_owners_goes() {
     shared.writes_the_clinic(json!({"title": "Checkup"}), "owner:update");
     assert_eq!(headings(&shared.sync().unwrap())[0], "Checkup");
     assert!(shared.pending().is_null());
+}
+
+/// Nothing of the day can be read, and then all of it but a line in between.
+fn reads_again_but_for_a_line(shared: &Shared) -> Value {
+    let day = shared
+        .root()
+        .join("facets/personal/activities/20261120.jsonl");
+    let whole = std::fs::read(&day).unwrap();
+    std::fs::remove_file(&day).unwrap();
+    std::fs::create_dir(&day).unwrap();
+    shared.sync();
+    assert!(
+        headings_now(shared.root(), &shared.addr)
+            .iter()
+            .all(|heading| heading.title.is_empty())
+    );
+
+    let mut lines: Vec<&[u8]> = whole.split_inclusive(|byte| *byte == b'\n').collect();
+    assert_eq!(lines.len(), 3);
+    lines.insert(1, b"\xff\xfe not text\n");
+    std::fs::remove_dir(&day).unwrap();
+    std::fs::write(&day, lines.concat()).unwrap();
+    shared.sync().expect("it goes out again")
+}
+
+#[test]
+fn a_left_out_activity_stays_out_once_its_day_reads_again() {
+    let shared = Shared::written();
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    mask.activities.insert(shared.clinic.clone());
+    shared.save(mask, Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap()), ["Pharmacy stop"]);
+
+    let sent = reads_again_but_for_a_line(&shared);
+    assert_eq!(headings(&sent), ["Pharmacy stop"]);
+    assert!(!sent.to_string().contains("Doctor visit"));
+    Shared::kept_out(Some(&sent));
+}
+
+#[test]
+fn a_heading_nobody_looked_at_waits_once_its_day_reads_again() {
+    let shared = Shared::written();
+    shared.save(without_a_place(), Some(shared.row().revision));
+    shared.sent();
+    let again = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(again, "story");
+
+    let sent = reads_again_but_for_a_line(&shared);
+    assert_eq!(headings(&sent), ["", "Pharmacy stop"]);
+    assert!(!sent.to_string().contains("Tybalt"));
+    assert_eq!(waiting(&shared.pending(), "headings", "title"), [HEADING]);
 }
 
 #[test]
@@ -2599,6 +2667,71 @@ fn a_share_goes_again_when_its_times_were_worked_out_while_a_day_could_not_be_re
         assert_eq!(sent["startedAt"], PHARMACY_AT, "{unread:?}");
         assert_eq!(sent["endedAt"], "2026-11-20T13:30:00Z", "{unread:?}");
         assert!(shared.pending().is_null(), "{unread:?}");
+    }
+}
+
+#[test]
+fn words_from_a_row_the_sheet_cannot_show_wait_even_if_it_disappears() {
+    for prefix in [b"\xff\n".as_slice(), b""] {
+        for (stream, hidden, clip) in [
+            ("other", false, false),
+            ("other", false, true),
+            ("watch", true, true),
+            ("watch", false, false),
+        ] {
+            let visible = stream == "watch" && !hidden;
+            let shared = Shared::with_the_clinic_in_health();
+            let path = shared
+                .root()
+                .join("facets/health/activities/20261120.jsonl");
+            let mut row: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+            row["stream"] = json!(stream);
+            row["hidden"] = json!(hidden);
+            std::fs::write(&path, [prefix, format!("{row}\n").as_bytes()].concat()).unwrap();
+            let loaded = shared.row();
+            let inputs =
+                solstone_core_facets::experience_composition_inputs(shared.root(), &loaded)
+                    .unwrap();
+            assert_eq!(
+                inputs.rows[&("20261120".into(), "health".into())][0]["stream"],
+                stream
+            );
+            shared.save(Mask::default(), Some(loaded.revision));
+            let before = shared.sent().unwrap();
+            assert_eq!(headings(&before).contains(&"Doctor visit"), visible);
+
+            if clip {
+                std::fs::write(&path, b"{").unwrap();
+            }
+            let mut words = overview(
+                "Clinic and pharmacy",
+                "The clinic, then more.",
+                &["Pharmacy"],
+            );
+            words.moments = vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)];
+            solstone_core_facets::apply_partly_composed_experience(
+                shared.root(),
+                &loaded,
+                &inputs.rewrite,
+                words,
+                "2026-11-20T15:01:00Z",
+            )
+            .unwrap()
+            .unwrap();
+            let first = shared.sync();
+            let again = shared.sync_again().unwrap();
+            if visible {
+                assert_eq!(first.unwrap()["title"], "Clinic and pharmacy");
+                assert_eq!(again["title"], "Clinic and pharmacy");
+            } else {
+                for sent in first.iter().chain([&again]) {
+                    for words in [PRIVATE, "Clinic and pharmacy", "The clinic, then more."] {
+                        assert!(!sent.to_string().contains(words), "{sent}");
+                    }
+                }
+                assert_eq!(shared.pending()["title"], "Clinic and pharmacy");
+            }
+        }
     }
 }
 
@@ -3780,7 +3913,7 @@ fn a_review_ends_with_the_share_even_if_shared_again() {
     assert!(list(root).unwrap().is_empty());
     assert_eq!(put(stale.clone()).unwrap_err().0, 412);
     assert!(s.sent().is_none());
-    let mut fresh = choice;
+    let mut fresh = current(root, &s.addr, id, choice);
     fresh.mask.moments.insert(s.id_of(PRIVATE));
     put(fresh).unwrap();
     let sent = s.sent().unwrap();
@@ -4104,4 +4237,258 @@ fn recovery_restores_the_unread_moment_but_a_late_partial_write_cannot() {
     assert_eq!(shared.id_of(PRIVATE), loaded.moments[0].id);
     let sent = shared.sync_again().unwrap();
     assert!(sent.to_string().contains(PRIVATE));
+}
+
+impl Shared {
+    /// Save from a sheet that listed only the pharmacy.
+    fn save_without_a_row_for_the_clinic(&self, tier: &str, mask: Mask) -> Value {
+        self.save_from(tier, mask, [self.pharmacy.clone()].into())
+    }
+
+    fn save_from(&self, tier: &str, mask: Mask, listed: BTreeSet<ActivityRef>) -> Value {
+        let session = self.session();
+        let mut headings = headings_now(self.root(), &self.addr);
+        headings.retain(|shown| tier == "full" && listed.contains(&shown.activity));
+        let choice = Selection {
+            tier: tier.into(),
+            headings,
+            listed: Some(listed),
+            ..full(mask, Some(self.row().revision))
+        };
+        let (root, addr) = (self.root(), self.addr.clone());
+        let choice = current(root, &addr, &self.link.id, choice);
+        put_with(root, addr, &self.link.id, choice, deliver_for(&session)).unwrap()
+    }
+}
+
+#[test]
+fn the_only_row_on_the_sheet_disappeared_as_another_came_back() {
+    let s = Shared::with_the_clinic_in_health();
+    s.loses_the_clinic(Gone::Hidden);
+    let rev = Some(s.row().revision);
+    s.save(Mask::default(), rev);
+    assert_eq!(headings(&s.sent().unwrap()), ["Pharmacy stop"]);
+    let (root, id) = (s.root(), &s.link.id);
+    let choice = current(root, &s.addr, id, full(Mask::default(), rev));
+    let file = root.join("social/sent/experience-shares.json");
+    let kept = std::fs::read(&file).unwrap();
+    s.finds_the_clinic(Gone::Hidden);
+    s.hides(&s.pharmacy, true, "2026-11-20T21:00:00Z");
+    for link in [None, Some(id.as_str())] {
+        assert_eq!(
+            record(root, s.addr.clone(), link, choice.clone())
+                .unwrap_err()
+                .0,
+            412
+        );
+    }
+    let result = put_with(root, s.addr.clone(), id, choice, deliver_for(&s.session()));
+    assert_eq!(result.unwrap_err().0, 412);
+    assert_eq!(std::fs::read(&file).unwrap(), kept);
+    assert!(s.server.take_deletes().is_empty());
+    assert!(s.sent().is_none());
+}
+
+#[test]
+fn an_activity_that_can_be_read_again_while_the_sheet_is_open_waits() {
+    for gone in [Gone::Unread, Gone::Damaged, Gone::Hidden] {
+        for mask in [Mask::default(), without_a_place()] {
+            for shared_before in [false, true] {
+                let at = format!("{gone:?} {shared_before} {}", mask.left_out());
+                let shared = if shared_before {
+                    Shared::without_a_row_for_the_clinic(gone, mask.clone())
+                } else {
+                    let shared = Shared::with_the_clinic_in_health();
+                    shared.loses_the_clinic(gone);
+                    shared
+                };
+                let opened_at = shared.row().revision;
+                shared.finds_the_clinic(gone);
+                assert_eq!(shared.row().revision, opened_at, "{at}");
+
+                let choice = Selection {
+                    listed: Some([shared.pharmacy.clone()].into()),
+                    headings: headings_now(shared.root(), &shared.addr)
+                        .into_iter()
+                        .filter(|a| a.activity == shared.pharmacy)
+                        .collect(),
+                    ..full(mask.clone(), Some(opened_at))
+                };
+                let id = &shared.link.id;
+                let choice = current(shared.root(), &shared.addr, id, choice);
+                let preview = record(shared.root(), shared.addr.clone(), Some(id), choice).unwrap();
+                assert_eq!(headings(&preview), ["Pharmacy stop"], "{at}");
+                shared.save_without_a_row_for_the_clinic("full", mask.clone());
+                let sent = shared.sent();
+                assert_eq!(sent.is_none(), shared_before, "{at}: {sent:?}");
+                if let Some(sent) = sent {
+                    assert_eq!(headings(&sent), ["Pharmacy stop"], "{at}");
+                }
+                shared.asks_about_the_clinic();
+                assert!(shared.sync().is_none(), "{at}");
+                shared.asks_about_the_clinic();
+
+                assert_eq!(
+                    headings(&shared.sync_again().unwrap()),
+                    ["Pharmacy stop"],
+                    "{at}"
+                );
+                shared.asks_about_the_clinic();
+
+                // Opened again it has a row, and goes.
+                shared.save(mask.clone(), Some(opened_at));
+                let sent = shared.sent().expect("the clinic goes");
+                assert_eq!(headings(&sent), ["Doctor visit", "Pharmacy stop"], "{at}");
+                assert!(shared.pending().is_null(), "{at}");
+            }
+        }
+    }
+}
+
+#[test]
+fn an_activity_left_out_before_stays_out_when_it_can_be_read_again_while_the_sheet_is_open() {
+    let shared = Shared::with_the_clinic_in_health();
+    let mut mask = Mask::default();
+    mask.activities.insert(shared.clinic.clone());
+    shared.save(mask.clone(), Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap()), ["Pharmacy stop"]);
+    shared.loses_the_clinic(Gone::Unread);
+    shared.sync();
+    shared.finds_the_clinic(Gone::Unread);
+    // They leave out a place too, on a sheet with no row for the clinic.
+    mask.places = without_a_place().places;
+    shared.save_without_a_row_for_the_clinic("full", mask.clone());
+    let sent = shared.sent().or_else(|| shared.sync()).unwrap();
+    assert_eq!(headings(&sent), ["Pharmacy stop"]);
+    assert!(shared.sync().is_none());
+    // Nor does it go once they leave out nothing, on another such sheet.
+    shared.save_without_a_row_for_the_clinic("full", Mask::default());
+    let sent = shared.sent().or_else(|| shared.sync());
+    assert!(sent.is_none_or(|sent| headings(&sent) == ["Pharmacy stop"]));
+    shared.asks_about_the_clinic();
+}
+
+#[test]
+fn sharing_more_later_goes_by_what_that_sheet_was_made_from() {
+    // Where activities don't go, a sheet has no rows for them.
+    for tier in ["overview", "moments"] {
+        for (gone, knew_of_it) in [
+            (Gone::Hidden, true),
+            (Gone::Hidden, false),
+            (Gone::Unread, true),
+            (Gone::Unread, false),
+        ] {
+            let at = format!("{tier} {gone:?} {knew_of_it}");
+            let shared = Shared::with_the_clinic_in_health();
+            if knew_of_it {
+                let all = [&shared.clinic, &shared.pharmacy].map(Clone::clone);
+                shared.save_from(tier, Mask::default(), all.into());
+            }
+            shared.loses_the_clinic(gone);
+            if !knew_of_it {
+                shared.save_without_a_row_for_the_clinic(tier, Mask::default());
+            }
+            let sent = shared.sent().unwrap();
+            assert!(
+                sent.get("activities").is_none_or(|all| *all == json!([])),
+                "{at}"
+            );
+            shared.finds_the_clinic(gone);
+
+            // The sheet that shares it all was opened before that.
+            shared.save_without_a_row_for_the_clinic("full", Mask::default());
+            let sent = shared.sent().unwrap();
+            assert_eq!(headings(&sent), ["Pharmacy stop"], "{at}");
+            shared.asks_about_the_clinic();
+            // Opened again it has a row for it.
+            shared.save(Mask::default(), Some(shared.row().revision));
+            let sent = shared.sent().unwrap();
+            assert_eq!(headings(&sent), ["Doctor visit", "Pharmacy stop"], "{at}");
+            assert!(shared.pending().is_null(), "{at}");
+        }
+    }
+}
+
+/// A line that isn't text, at the end of a day that otherwise reads.
+fn adds_a_line_that_is_not_text(day: &std::path::Path) {
+    let mut lines = std::fs::read(day).unwrap();
+    lines.extend_from_slice(b"\xff\xfe not text\n");
+    std::fs::write(day, lines).unwrap();
+}
+
+#[test]
+fn an_older_share_waits_for_what_only_this_journal_can_read() {
+    // Nothing is repaired: this journal reads a day the one that saved it couldn't.
+    for (shown, with_headings) in [(false, true), (false, false), (true, false)] {
+        let shared = if shown {
+            let shared = Shared::with_the_clinic_in_health();
+            shared.save(Mask::default(), Some(shared.row().revision));
+            shared.sent();
+            shared.loses_the_clinic(Gone::Unread);
+            shared.sync();
+            shared
+        } else {
+            Shared::without_a_row_for_the_clinic(Gone::Unread, Mask::default())
+        };
+        shared.kept_by_an_older_journal(with_headings);
+        shared.finds_the_clinic(Gone::Unread);
+        adds_a_line_that_is_not_text(&shared.clinic_day().0);
+        shared.asks_about_the_clinic();
+        let sent = shared.sync();
+        assert!(sent.is_none(), "{shown} {with_headings}: {sent:?}");
+        shared.asks_about_the_clinic();
+        assert!(shared.sync().is_none());
+    }
+}
+
+#[test]
+fn an_older_share_goes_back_whole_when_only_this_journal_can_read_its_day() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    let before = shared.sent().unwrap();
+    let day = shared
+        .root()
+        .join("facets/personal/activities/20261120.jsonl");
+    let kept = shared.root().join("kept.jsonl");
+    std::fs::rename(&day, &kept).unwrap();
+    std::fs::create_dir(&day).unwrap();
+    shared.sync();
+    shared.kept_by_an_older_journal(false);
+    std::fs::remove_dir(&day).unwrap();
+    std::fs::rename(kept, &day).unwrap();
+    adds_a_line_that_is_not_text(&day);
+    let sent = shared.sync().expect("it goes back");
+    assert_eq!(sent["activities"], before["activities"]);
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn an_older_share_waits_for_one_hidden_in_a_day_only_this_journal_can_read() {
+    for with_headings in [true, false] {
+        let shared = Shared::written();
+        shared.hides(&shared.clinic, true, "2026-11-20T14:04:00Z");
+        shared.save(Mask::default(), Some(shared.row().revision));
+        assert_eq!(headings(&shared.sent().unwrap()), ["Pharmacy stop"]);
+        shared.kept_by_an_older_journal(with_headings);
+        let day = "facets/personal/activities/20261120.jsonl";
+        adds_a_line_that_is_not_text(&shared.root().join(day));
+        shared.sync();
+        // As the owner shows it again, by hand: a change to a day with such a line
+        // isn't what this is about.
+        let rows = std::fs::read(shared.root().join(day)).unwrap();
+        let shown: Vec<u8> = rows
+            .split_inclusive(|byte| *byte == b'\n')
+            .flat_map(|line| match serde_json::from_slice::<Value>(line) {
+                Ok(mut row) => {
+                    row.as_object_mut().unwrap().remove("hidden");
+                    format!("{row}\n").into_bytes()
+                }
+                Err(_) => line.to_vec(),
+            })
+            .collect();
+        std::fs::write(shared.root().join(day), shown).unwrap();
+        let sent = shared.sync();
+        assert!(sent.is_none(), "{with_headings}: {sent:?}");
+        shared.asks_about_the_clinic();
+    }
 }

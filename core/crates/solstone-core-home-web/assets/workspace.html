@@ -197,9 +197,18 @@
   color: var(--ink-soft);
 }
 
-.pulse-device-awaiting {
+/* The quiet devices at one end of the last line, the ways out at the other. */
+.pulse-device-foot {
   flex-basis: 100%;
-  margin-top: 0.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+}
+
+.pulse-device-awaiting[open] {
+  flex-basis: 100%;
 }
 
 .pulse-device-awaiting-summary {
@@ -1181,7 +1190,6 @@ a.pulse-device-chip--failing {
 .pulse-connections-meta,
 .pulse-connections-cluster,
 .pulse-connections-note,
-.pulse-connections-horizon,
 .pulse-connections-footer {
   color: var(--ink-soft);
   font-size: 0.85rem;
@@ -1197,19 +1205,6 @@ a.pulse-device-chip--failing {
 
 .pulse-connections-cluster-count {
   color: var(--ink-faint);
-}
-
-.pulse-connections-horizon {
-  border-top: 1px solid var(--hairline);
-  margin-top: 0.9rem;
-  padding-top: 0.75rem;
-  font-style: italic;
-}
-
-.pulse-connections-horizon + .pulse-connections-footer {
-  border-top: none;
-  margin-top: 0.5rem;
-  padding-top: 0;
 }
 
 .pulse-connections-footer {

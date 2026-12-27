@@ -21,7 +21,7 @@ use solstone_core_facets::{
     ExperienceStoreError, FacetDeclarationSnapshot, HydratedExperience, ShareDetailPolicy,
     create_owner_experience, experience_needs_composition, get_experience, hydrate_experience,
     hydrate_experiences, list_declared_facet_names, list_experience_day_stems,
-    list_experiences_in_range, load_activity_records, load_experiences,
+    list_experiences_in_range, load_activity_records_readable, load_experiences,
     load_experiences_overlapping_day, mutate_experience_activities, observe_facet_declaration,
     project_experience_for_share, set_experience_hidden, update_experience_direct,
 };
@@ -661,7 +661,8 @@ pub(super) async fn create(
         .map(|mut act_ref| {
             let eff_facet = act_ref.effective_facet(primary_facet).to_owned();
             if (act_ref.stream == "default" || act_ref.stream == "_default")
-                && let Ok(rows) = load_activity_records(&root, &eff_facet, &act_ref.day, true)
+                && let Ok(rows) =
+                    load_activity_records_readable(&root, &eff_facet, &act_ref.day, true)
             {
                 let has_exact = rows.iter().any(|row| {
                     row.get("id").and_then(Value::as_str) == Some(act_ref.id.as_str())
@@ -1611,6 +1612,122 @@ mod tests {
             format!("/app/activities/api/day/20260304/experience/{id}/update?facet=personal");
         call(&app, "POST", &update, json!({"summary": "A story."})).await;
         assert_eq!(pending(&app, &id).await, no);
+    }
+
+    #[tokio::test]
+    async fn an_activity_shows_its_experience_whichever_way_the_stream_is_written() {
+        let dir = TempDir::new().unwrap();
+        let (app, created) = grouped(&dir, json!({"title": "Dinner"})).await;
+        // A recording of the default stream, which its activity's row leaves out. Without
+        // one, a row that names no stream has none.
+        let recording = dir.path().join("chronicle/20260304/180000_600");
+        let facet = dir.path().join("facets/personal");
+        let rewrite = |file: &str, change: &dyn Fn(&mut Value)| {
+            let path = facet.join(file).join("20260304.jsonl");
+            let text = std::fs::read_to_string(&path).unwrap();
+            let mut row: Value = serde_json::from_str(text.trim()).unwrap();
+            change(&mut row);
+            std::fs::write(&path, format!("{row}\n")).unwrap();
+        };
+        // `none`, `live` or `removed`: what there is of the recording.
+        for (recorded, row, meant, shown) in [
+            ("none", None, "", true),
+            ("none", None, "_default", false),
+            ("live", None, "_default", true),
+            ("live", None, "", true),
+            ("live", None, "phone", false),
+            ("live", Some("watch"), "watch", true),
+            ("live", Some("watch"), "", true),
+            ("live", Some("watch"), "_default", false),
+            ("live", Some("watch"), "phone", false),
+            ("removed", None, "_default", true),
+        ] {
+            if recorded != "none" {
+                std::fs::create_dir_all(&recording).unwrap();
+            }
+            if recorded == "removed" {
+                std::fs::write(recording.join("tombstone.json"), "{}").unwrap();
+            }
+            rewrite("activities", &|record| {
+                let record = record.as_object_mut().unwrap();
+                record.remove("stream");
+                if let Some(stream) = row {
+                    record.insert("stream".to_owned(), json!(stream));
+                }
+            });
+            rewrite("experiences", &|record| {
+                record["activities"][0]["stream"] = json!(meant);
+            });
+            let (status, view) = call(
+                &app,
+                "GET",
+                "/app/activities/api/day/20260304/view",
+                json!({}),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK);
+            let item = &view["items"][0];
+            assert_eq!(item["id"], "social_180000_600", "{view}");
+            let ids: Vec<&Value> = item["experiences"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|exp| &exp["id"])
+                .collect();
+            let wanted = if shown { vec![&created["id"]] } else { vec![] };
+            let label = format!("{recorded} {row:?} for {meant:?}");
+            assert_eq!(ids, wanted, "{label}");
+
+            // A link that names a stream finds it by the one these two reads give, or not
+            // at all, just as the experience itself does.
+            let stream = &item["effective_stream"];
+            assert_eq!(meant.is_empty() || stream == meant, shown, "{label}");
+            let (_, one) = call(
+                &app,
+                "GET",
+                "/app/activities/api/day/20260304/record/social_180000_600?facet=personal",
+                json!({}),
+            )
+            .await;
+            assert_eq!(&one["effective_stream"], stream, "{label}");
+            let uri = format!(
+                "/app/activities/api/day/20260304/experience/{}?facet=personal",
+                created["id"].as_str().unwrap()
+            );
+            let (_, seen) = call(&app, "GET", &uri, json!({})).await;
+            let of = &seen["experience"]["hydrated"]["activities"][0];
+            assert_eq!(
+                of["missing"],
+                json!(!shown || recorded == "removed"),
+                "{label}: {seen}"
+            );
+        }
+
+        // Two experiences over it, one that names the default stream and one that names
+        // none: it shows both.
+        rewrite("activities", &|record| {
+            record.as_object_mut().unwrap().remove("stream");
+        });
+        let path = facet.join("experiences/20260304.jsonl");
+        let first: Value =
+            serde_json::from_str(std::fs::read_to_string(&path).unwrap().trim()).unwrap();
+        let over = |id: &str, stream: &str| {
+            let mut exp = first.clone();
+            exp["id"] = json!(id);
+            exp["activities"][0]["stream"] = json!(stream);
+            format!("{exp}\n")
+        };
+        let both = over("exp_named", "_default") + &over("exp_unnamed", "");
+        std::fs::write(&path, both).unwrap();
+        let uri = "/app/activities/api/day/20260304/view";
+        let (_, view) = call(&app, "GET", uri, json!({})).await;
+        let ids: Vec<&Value> = view["items"][0]["experiences"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|exp| &exp["id"])
+            .collect();
+        assert_eq!(ids, ["exp_named", "exp_unnamed"], "{view}");
     }
 
     #[tokio::test]

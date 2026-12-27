@@ -10,7 +10,7 @@ use std::path::Path;
 use jiff::civil::{Date, Time};
 use solstone_core_window_catalog::{ENGLISH, strings};
 
-use crate::day::{DayLocation, Entry, LocalTime, Point};
+use crate::day::{DayLocation, Entry, LocalTime, Point, Repeat};
 use crate::places::PlaceStore;
 use crate::record::{Platform, Precision};
 
@@ -75,6 +75,19 @@ impl DayBeside {
     /// is the activity's stream.
     pub fn beside(&self, span: (u32, u32), stream: Option<&str>) -> Option<Beside> {
         beside_in(self.day.as_ref()?, &self.store, span, stream, &self.locale)
+    }
+
+    /// Where a segment that holds only location was recorded: the entry its own
+    /// readings are in. A lone reading lasts no time, so it seldom falls on the
+    /// segment's middle.
+    pub fn recorded(&self, span: (u32, u32), stream: &str, segment: &str) -> Option<Beside> {
+        recorded_in(
+            self.day.as_ref()?,
+            &self.store,
+            span,
+            (stream, segment),
+            &self.locale,
+        )
     }
 
     /// The entry covering `instant`, as each entry's device timed it, ranked
@@ -235,7 +248,72 @@ fn beside_in(
     stream: Option<&str>,
     locale: &str,
 ) -> Option<Beside> {
-    let middle = span.0 + span.1.saturating_sub(span.0) / 2;
+    describe(
+        day,
+        store,
+        covering(day, span, stream)?,
+        None,
+        Some(middle_of(span)),
+        locale,
+    )
+}
+
+fn recorded_in(
+    day: &DayLocation,
+    store: &PlaceStore,
+    span: (u32, u32),
+    (stream, segment): (&str, &str),
+    locale: &str,
+) -> Option<Beside> {
+    let middle = middle_of(span);
+    let own: Vec<&Entry> = day
+        .entries
+        .iter()
+        .filter(|entry| {
+            entry.sources().iter().any(|source| {
+                source.day == day.day && source.stream == stream && source.segment == segment
+            }) || day.repeats.iter().any(|repeat| {
+                repeat.stream == stream && repeat.segment == segment && holds(entry, repeat)
+            })
+        })
+        .collect();
+    // Part of it at a hidden place leaves all of it unsaid.
+    if own.iter().any(|entry| {
+        crate::projection::hidden_reach(store, entry) != crate::projection::Reach::Clear
+    }) {
+        return None;
+    }
+    // Its own readings say where it was, whatever another device has over the
+    // same minutes.
+    let entry = own
+        .into_iter()
+        .max_by_key(|entry| {
+            let over = covered(entry, &day.day)
+                .is_some_and(|(start, end)| start <= middle && middle <= end);
+            (over, rank(entry))
+        })
+        .or_else(|| covering(day, span, Some(stream)))?;
+    describe(day, store, entry, None, Some(middle), locale)
+}
+
+/// Whether an entry has the reading a segment sent again.
+fn holds(entry: &Entry, repeat: &Repeat) -> bool {
+    entry.device() == repeat.device
+        && match entry {
+            Entry::Readings { times, .. } => times.iter().any(|time| time.utc == repeat.taken),
+            Entry::Stay { first, last, .. } => {
+                first.utc <= repeat.taken && repeat.taken <= last.utc
+            }
+            Entry::Visit { .. } | Entry::Unreadable { .. } => false,
+        }
+}
+
+fn middle_of(span: (u32, u32)) -> u32 {
+    span.0 + span.1.saturating_sub(span.0) / 2
+}
+
+fn covering<'a>(day: &'a DayLocation, span: (u32, u32), stream: Option<&str>) -> Option<&'a Entry> {
+    let middle = middle_of(span);
     let same_stream = |entry: &Entry| {
         stream.is_some_and(|stream| entry.sources().iter().any(|source| source.stream == stream))
     };
@@ -247,7 +325,7 @@ fn beside_in(
             (start <= middle && middle <= end).then_some((entry, end - start))
         })
         .max_by_key(|(entry, length)| (same_stream(entry), rank(entry), std::cmp::Reverse(*length)))
-        .and_then(|(entry, _)| describe(day, store, entry, None, Some(middle), locale))
+        .map(|(entry, _)| entry)
 }
 
 fn rank(entry: &Entry) -> u8 {
@@ -389,6 +467,7 @@ fn describe(
     })
 }
 
+/// The good reading nearest in time, or the nearest of all when none is good.
 fn nearest_reading_point(
     day: &DayLocation,
     points: &[Point],
@@ -396,14 +475,14 @@ fn nearest_reading_point(
     instant: Option<i64>,
     middle_sec: Option<u32>,
 ) -> Option<Point> {
-    if points.is_empty() {
-        return None;
-    }
+    let any_good = points.iter().any(|point| !point.is_rough());
+    let speaks = |index: usize| !any_good || !points[index].is_rough();
     if let Some(target) = instant
         && times.len() == points.len()
         && let Some((index, _)) = times
             .iter()
             .enumerate()
+            .filter(|(index, _)| speaks(*index))
             .min_by_key(|(_, time)| (time.utc.as_second() - target).abs())
     {
         return Some(points[index]);
@@ -414,6 +493,7 @@ fn nearest_reading_point(
         && let Some((index, _)) = times
             .iter()
             .enumerate()
+            .filter(|(index, _)| speaks(*index))
             .filter_map(|(index, time)| {
                 let sec = clock_on(time, date, 0).or_else(|| clock_on(time, date, DAY_SECONDS))?;
                 Some((index, sec.abs_diff(target_sec)))
@@ -422,7 +502,11 @@ fn nearest_reading_point(
     {
         return Some(points[index]);
     }
-    points.get(points.len() / 2).copied()
+    let spoken: Vec<&Point> = (0..points.len())
+        .filter(|index| speaks(*index))
+        .map(|index| &points[index])
+        .collect();
+    spoken.get(spoken.len() / 2).map(|point| **point)
 }
 
 #[cfg(test)]
@@ -553,6 +637,134 @@ mod tests {
         assert!(watch.words.starts_with("near Golden"), "{watch:?}");
         let other = location_beside(&day, &store, span, Some("laptop")).unwrap();
         assert!(other.words.starts_with("near Denver"), "{other:?}");
+    }
+
+    #[test]
+    fn a_segment_with_one_reading_is_named_where_that_reading_was() {
+        let root = tempfile::tempdir().unwrap();
+        seed(root.path());
+        let header = iphone_header("full", "full");
+        let golden = fix("2026-10-01T18:00:05Z", 39.7555, -105.2211, 10.0);
+        let denver = fix("2026-10-01T18:15:05Z", 39.7527, -105.0001, 10.0);
+        let during = fix("2026-10-01T21:20:05Z", 39.7555, -105.2211, 10.0);
+        write(
+            root.path(),
+            DAY,
+            "tablet_mobile-segment",
+            "120000_300",
+            &format!("{header}\n{golden}\n"),
+        );
+        write(
+            root.path(),
+            DAY,
+            "tablet_mobile-segment",
+            "121500_300",
+            &format!("{header}\n{denver}\n"),
+        );
+        write(
+            root.path(),
+            DAY,
+            "tablet_mobile-segment",
+            "152000_300",
+            &format!("{header}\n{during}\n"),
+        );
+        let day = day(root.path());
+        let recorded = |store: &PlaceStore, start: u32, segment: &str| {
+            let segment = ("tablet_mobile-segment", segment);
+            recorded_in(&day, store, (start, start + 300), segment, ENGLISH)
+        };
+        let clear = PlaceStore::default();
+        // Nothing covers the middle, so an activity then has nothing beside it.
+        let span = (at(12, 0), at(12, 5));
+        assert!(location_beside(&day, &clear, span, None).is_none());
+        let first = recorded(&clear, at(12, 0), "120000_300").unwrap();
+        assert!(first.words.starts_with("near Golden"), "{first:?}");
+        let second = recorded(&clear, at(12, 15), "121500_300").unwrap();
+        assert!(second.words.starts_with("near Denver"), "{second:?}");
+        assert_eq!(recorded(&clear, at(12, 30), "123000_300"), None);
+        // A phone's visit over the same minutes doesn't speak for the tablet.
+        let third = recorded(&clear, at(15, 20), "152000_300").unwrap();
+        assert!(third.words.starts_with("near Golden"), "{third:?}");
+        // Hidden, the reading says nothing; its neighbour still does.
+        let hidden = PlaceStore {
+            version: 1,
+            places: vec![Place {
+                id: "hidden".to_owned(),
+                latitude: 39.7555,
+                longitude: -105.2211,
+                name: None,
+                alias: None,
+                hidden: true,
+                days: Vec::new(),
+                dormant: false,
+            }],
+        };
+        assert_eq!(recorded(&hidden, at(12, 0), "120000_300"), None);
+        assert!(recorded(&hidden, at(12, 15), "121500_300").is_some());
+    }
+
+    #[test]
+    fn a_segment_that_only_sends_a_reading_again_is_named_where_that_reading_was() {
+        let root = tempfile::tempdir().unwrap();
+        seed(root.path());
+        let header = iphone_header("full", "full");
+        let golden = fix("2026-10-01T21:20:05Z", 39.7555, -105.2211, 10.0);
+        for segment in ["152000_300", "152500_300"] {
+            write(
+                root.path(),
+                DAY,
+                "tablet_mobile-segment",
+                segment,
+                &format!("{header}\n{golden}\n"),
+            );
+        }
+        let day = day(root.path());
+        let recorded = |store: &PlaceStore| {
+            let segment = ("tablet_mobile-segment", "152500_300");
+            recorded_in(&day, store, (at(15, 25), at(15, 30)), segment, ENGLISH)
+        };
+        // A phone's visit covers those minutes, and doesn't speak for the tablet.
+        let words = recorded(&PlaceStore::default()).unwrap().words;
+        assert!(words.starts_with("near Golden"), "{words}");
+        let hidden = PlaceStore {
+            version: 1,
+            places: vec![Place {
+                id: "hidden".to_owned(),
+                latitude: 39.7555,
+                longitude: -105.2211,
+                name: None,
+                alias: None,
+                hidden: true,
+                days: Vec::new(),
+                dormant: false,
+            }],
+        };
+        assert_eq!(recorded(&hidden), None);
+    }
+
+    #[test]
+    fn a_run_stands_where_its_good_readings_are() {
+        let good = Point {
+            latitude: 39.7555,
+            longitude: -105.2211,
+            accuracy_m: Some(12.0),
+        };
+        let rough = Point {
+            latitude: 39.7527,
+            longitude: -105.0001,
+            accuracy_m: Some(2_519.0),
+        };
+        let time = |second: i64| LocalTime {
+            utc: jiff::Timestamp::from_second(1_790_000_000 + second).unwrap(),
+            offset: jiff::tz::Offset::UTC,
+        };
+        let day = DayLocation::default();
+        let times = [time(0), time(600), time(900)];
+        let near = |points: &[Point]| {
+            nearest_reading_point(&day, points, &times, Some(1_790_000_600), None)
+        };
+        assert_eq!(near(&[good, rough, good]), Some(good));
+        assert_eq!(near(&[rough, rough, rough]), Some(rough));
     }
 
     #[test]

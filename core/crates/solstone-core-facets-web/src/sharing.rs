@@ -982,6 +982,7 @@ mod tests {
             for (seen, code) in [
                 (None, StatusCode::PRECONDITION_REQUIRED),
                 (Some("new"), StatusCode::PRECONDITION_FAILED),
+                (Some(version), StatusCode::PRECONDITION_REQUIRED),
             ] {
                 let mut choice = json!({"tier":"full","mask":{}});
                 if let Some(token) = seen {
@@ -1022,7 +1023,7 @@ mod tests {
                     .header("x-solstone-actor", "owner")
                     .header(header::CONTENT_TYPE, "application/json")
                     .body(Body::from(
-                        json!({"tier":"full","mask":{},"reviewed_revision":999,"share_version":version}).to_string(),
+                        json!({"tier":"full","mask":{},"listed":[],"reviewed_revision":999,"share_version":version}).to_string(),
                     ))
                     .expect("request"),
             )

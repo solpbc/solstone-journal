@@ -1249,6 +1249,19 @@ test('reading an open experience again keeps it without an answer, and says so w
   assert.ok(env.q('.exp-error'));
 });
 
+test('an experience the journal does not have says so, and one that could not be read offers a reload', async () => {
+  const said = [];
+  for (const status of [404, 500]) {
+    const env = await createPage();
+    env.answers[DETAIL] = () => answered(status, 'no');
+    await env.click('[data-exp-card-id="standup"]');
+    said.push(plain(env.q('.exp-error').textContent));
+    assert.ok(env.q('[data-exp-card-id="standup"]'), 'the list is still there');
+  }
+  assert.ok(said[0].includes("couldn't find this experience") && !said[0].includes('reload'), said[0]);
+  assert.ok(said[1].includes('reload'), said[1]);
+});
+
 test('another facet keeps the address of the experience opened while it was read', async () => {
   const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
   await env.click('[data-exp-card-id="standup"]');
@@ -1600,13 +1613,13 @@ test('sharing: a changed share stops a linked preview or save until a new review
   const put = `PUT ${shareUrl('l1')}`;
   const older = { ...SHARED, share_version: 'first' };
   const newer = { ...SHARED, share_version: 'second', mask: { ...SHARED.mask, media: ['p2'] } };
-  for (const preview of [true, false]) {
+  for (const [preview, status] of [[true, 412], [false, 412], [true, 428], [false, 428]]) {
     const env = await pictured({ [SHARES]: { shares: [older] } });
     await env.click('[data-share-close]');
     await env.click('[data-share-change]');
     // The same choice elsewhere must not turn a refusal into success by readback.
     env.answers[SHARES] = { shares: [newer] };
-    env.answers[preview ? RECORD_FOR : put] = () => answered(412, 'changed');
+    env.answers[preview ? RECORD_FOR : put] = () => answered(status, 'changed');
     await setKept(env, 'media', 'p2', false);
     if (preview) {
       env.q('[data-share-record]').open = true;
@@ -1695,6 +1708,35 @@ test('sharing: a late refusal of a collapsed preview belongs to the previous per
   assert.ok(!maskBox(env, 'media', 'p1').checked);
   assert.ok(env.q('[data-share-send]'));
   assert.strictEqual(env.posts.length, 1);
+});
+
+test('sharing: another choice during a save cannot approve a row that just went missing', async () => {
+  const part = (id, title) => ({ ref: { day: DAY, stream: 'room', id }, title });
+  const walk = part('a', 'the walk');
+  const clinic = part('b', 'the clinic');
+  const exp = { ...PICTURED, hydrated: { ...PICTURED.hydrated, activities: [walk, clinic] } };
+  const share = { ...SHARED, tier: 'full', share_version: 'first' };
+  const env = await createPage({
+    list: listOf([exp]),
+    sharing: social({
+      [SHARES]: { shares: [share] },
+      [previewAt('full')]: { preview: { title: exp.title, moments: exp.moments, activities: [walk, clinic] } },
+    }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-change]');
+  const reply = env.hold(`PUT ${shareUrl('l1')}`);
+  await env.click('[data-share-send]');
+  await setKept(env, 'media', 'p2', false);
+  const saved = { ...share, share_version: 'second', unfound: [clinic.ref] };
+  await reply({ share: saved });
+  assert.ok(!env.q('[data-share-send]'));
+  await env.click('[data-share-cancel]');
+  env.answers[SHARES] = { shares: [saved] };
+  await env.click('[data-share-change]');
+  const boxes = env.doc.querySelectorAll('[data-share-mask="activities"]');
+  assert.deepStrictEqual(boxes.map((b) => b.checked).sort(), [false, true]);
+  assert.ok(!env.q('.exp-share-preview').textContent.includes(clinic.title));
 });
 
 test('sharing: more choices during a save follow the version the journal just returned', async () => {
@@ -1900,6 +1942,77 @@ test('sharing: an activity whose heading is only its description is previewed wi
   assert.ok(env.q('.exp-share-stays').textContent.includes('met Tybalt'));
   await env.click('[data-share-send]');
   assert.deepStrictEqual(sentShare(env).headings, []);
+});
+
+test('sharing: an activity waiting in either read starts unchecked, including after a refusal', async () => {
+  const part = (id, title) => ({ ref: { day: DAY, stream: 'room', id }, title });
+  const walk = part('a', 'the walk');
+  const clinic = part('b', 'the clinic');
+  const share = { ...SHARED, tier: 'full', share_version: 'first' };
+  const put = `PUT ${shareUrl('l1')}`;
+  for (const first of ['detail', 'shares']) {
+    for (const foundIn of ['detail', 'shares', 'neither', 'both']) {
+      const listed = foundIn === 'detail' || foundIn === 'both';
+      const waiting = foundIn === 'shares' || foundIn === 'both';
+      const exp = { ...PICTURED, hydrated: { ...PICTURED.hydrated, activities: [walk, listed ? clinic : { ref: clinic.ref, missing: true }] } };
+      const now = { ...share, ...(waiting ? { pending: { activities: [clinic] } } : { unfound: [clinic.ref] }) };
+      const env = await createPage({
+        list: listOf([exp]),
+        sharing: social({
+          [SHARES]: { shares: [share] },
+          [previewAt('full')]: { preview: { title: exp.title, moments: exp.moments, activities: [walk, clinic] } },
+          [put]: () => answered(412, 'changed'),
+        }),
+      });
+      await env.click('[data-exp-card-id="standup"]');
+      const open = async () => {
+        const reply = { detail: env.hold(DETAIL), shares: env.hold(SHARES) };
+        await env.click('[data-share-change]');
+        const data = { detail: { experience: exp }, shares: { shares: [now] } };
+        for (const key of [first, first === 'shares' ? 'detail' : 'shares']) await reply[key](data[key]);
+        const boxes = env.doc.querySelectorAll('[data-share-mask="activities"]');
+        assert.deepStrictEqual(boxes.map((b) => b.checked).sort(), listed || waiting ? [false, true] : [true]);
+        assert.ok(!env.q('.exp-share-preview').textContent.includes(clinic.title));
+      };
+      await open();
+      await env.click('[data-share-send]');
+      assert.ok(!env.q('[data-share-send]'));
+      await env.click('[data-share-cancel]');
+      await open();
+      env.answers[put] = { share: now };
+      await env.click('[data-share-send]');
+      const { listed: refs, mask, headings } = sentShare(env);
+      assert.deepStrictEqual(refs, listed || waiting ? [walk.ref, clinic.ref] : [walk.ref]);
+      assert.deepStrictEqual(mask.activities, listed || waiting ? [clinic.ref] : []);
+      assert.deepStrictEqual(headings.map((a) => a.title), [walk.title]);
+    }
+  }
+});
+
+test('sharing: an activity that can be read again after the sheet opened is not said to go', async () => {
+  const part = (id, title) => ({ ref: { day: DAY, stream: 'room', id }, title, started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00' });
+  const parts = [part('a', 'the walk'), part('b', 'the clinic'), part('c', 'the call')];
+  for (const pending of [null, { activities: [parts[2]] }]) {
+    const env = await createPage({
+      list: listOf([{ ...PICTURED, revision: 1, hydrated: { ...PICTURED.hydrated, activities: [parts[0], { ...parts[1], missing: true }] } }]),
+      sharing: social({
+        [SHARES]: { shares: [{ ...SHARED, revision: 1, tier: 'full', pending }] },
+        [previewAt('full')]: { preview: { title: PICTURED.title, moments: [], activities: parts } },
+        [`PUT ${shareUrl('l1')}`]: { share: SHARED },
+      }),
+    });
+    await env.click('[data-exp-card-id="standup"]');
+    await env.click('[data-share-change]');
+    const shown = pending ? [parts[0], parts[2]] : [parts[0]];
+    const sheet = plain(env.q('[data-share-dialog]').textContent);
+    assert.deepStrictEqual(parts.filter((a) => sheet.includes(a.title)), shown);
+    await env.click('[data-share-send]');
+    const { listed, headings, mask } = sentShare(env);
+    assert.deepStrictEqual(listed, shown.map((a) => a.ref));
+    // One that waits doesn't go until it is checked.
+    assert.deepStrictEqual(headings, [{ ref: parts[0].ref, title: 'the walk' }]);
+    assert.deepStrictEqual(mask.activities, pending ? [parts[2].ref] : []);
+  }
 });
 
 test('sharing: the heading shown for each activity that goes is sent, and only when activities go', async () => {
@@ -2743,10 +2856,23 @@ test('an undo nobody can confirm keeps the message, and its undo', async () => {
   }
 });
 
+test('a link to an activity says which stream it means, when that is known', async () => {
+  const known = inside('b');
+  known.ref = { ...known.ref, stream: 'a phone' };
+  const unknown = inside('c');
+  unknown.ref = { ...unknown.ref, stream: '' };
+  unknown.stream = '';
+  const resolved = { ...unknown, stream: '_default' };
+  for (const [act, hash] of [[known, '#work/b/a%20phone'], [unknown, '#work/c'], [resolved, '#work/c/_default']]) {
+    const env = await hidden([inside('a', { hidden: true }), act]);
+    assert.strictEqual(env.q('a[data-exp-receipt-activities]').getAttribute('href'), `/app/activities/${DAY}?facet=work${hash}`);
+  }
+});
+
 test('the message leads to the activities that still show', async () => {
   const one = await hidden([inside('a', { hidden: true }), inside('b')]);
   says(one, '[data-exp-receipt]', 'hide.activities.shown', [quantity(one, 1), ['count', '1']]);
-  assert.strictEqual(one.q('a[data-exp-receipt-activities]').getAttribute('href'), `/app/activities/${DAY}?facet=work#work/b`);
+  assert.strictEqual(one.q('a[data-exp-receipt-activities]').getAttribute('href'), `/app/activities/${DAY}?facet=work#work/b/room`);
 
   const several = await hidden([inside('a'), inside('b')]);
   await several.click('[data-exp-card-id="chores"]');
@@ -3229,6 +3355,104 @@ test('sharing: half a handle is asked about before another person is opened', as
   assert.strictEqual(lossesAsked(env), 2);
   await env.click('[data-share-tab="people"]');
   assert.strictEqual(env.q('#exp-share-handle').value, 'half typed');
+});
+
+test('an activity that was not found says so, never by its id, and has its name once it is found', async () => {
+  const lost = (id) => inside(id, { missing: true, title: '' });
+  const named = (env, selector) => [...env.doc.querySelectorAll(selector)].map((node) => plain(node.textContent));
+  // Reads what the experience is based on, and what it says where its activities are chosen.
+  const read = async (...parts) => {
+    const env = await createPage({ list: listOf([experience('standup', { summary: 'a story', ...holding(...parts) })]) });
+    await env.click('[data-exp-card-id="standup"]');
+    const cards = [...env.doc.querySelectorAll('[data-exp-prov-card]')].map((card) => ({
+      looks: card.querySelectorAll('[data-look]').length,
+      links: [...card.querySelectorAll('a.exp-inline-link')].map((link) => link.getAttribute('href')),
+    }));
+    const names = named(env, '.exp-prov-title');
+    await activities(env);
+    assert.deepStrictEqual(named(env, '.exp-act-row-title'), names, 'the same where they are chosen');
+    return { names, cards, words: env.win.JournalI18n.render('journal.window.facets.activities.linked.missing') };
+  };
+  const { names, cards, words } = await read(inside('a'), lost('b'), lost('c'));
+  assert.deepStrictEqual(names, ['part a', words, words]);
+  assert.deepStrictEqual(cards.map((card) => card.looks), [1, 0, 0]);
+  const day = cards[1].links[0];
+  assert.ok(day && cards[0].links[0].startsWith(`${day}#`), 'its day in its facet, and no activity that only shares its id');
+  // Found by the time the owner comes back.
+  const now = await read(inside('a'), inside('b'), lost('c'));
+  assert.deepStrictEqual(now.names, ['part a', 'part b', words]);
+  assert.deepStrictEqual(now.cards.map((card) => card.looks), [1, 1, 0]);
+  assert.ok(now.cards[1].links[0].startsWith(`${day}#`), 'and now the activity itself');
+  assert.strictEqual(now.cards[2].links[0], day);
+});
+
+test('of two activities that were not found, the owner sees by the moments written from them which one they remove', async () => {
+  const lost = (id) => inside(id, { missing: true, title: '' });
+  const from = (id, hour, summary, ...ids) => ({
+    id, summary, started_at: `2026-10-29T${hour}:00:00`, ended_at: `2026-10-29T${hour}:15:00`, activity_refs: ids.map((one) => part(one).ref),
+  });
+  const parts = [inside('a'), lost('b'), lost('c')];
+  const moments = [from('m1', '09', 'the boxes came', 'a'), from('m2', '10', 'the shelf was hung', 'b'), from('m3', '11', 'the paint was picked', 'c'), from('m4', '12', 'all of it was tidied', 'b', 'c')];
+  const before = experience('standup', { summary: 'a story', moments, ...holding(...parts) });
+  const env = await createPage({ list: listOf([before]) });
+  await env.click('[data-exp-card-id="standup"]');
+  await activities(env);
+  const rows = () => [...env.doc.querySelectorAll('[data-exp-remove-act]')].map((button) => ({
+    row: plain(env.doc.getElementById(button.getAttribute('aria-describedby')).textContent),
+    own: button.closest('.exp-act-row').contains(env.doc.getElementById(button.getAttribute('aria-describedby'))),
+    moments: moments.filter(({ summary }) => button.closest('.exp-act-row').textContent.includes(summary)).map(({ id }) => id),
+  }));
+  const [a, b, c] = rows();
+  assert.deepStrictEqual([a.moments, b.moments, c.moments], [[], ['m2', 'm4'], ['m3', 'm4']], 'one that was found has its name');
+  assert.ok(a.own && b.own && c.own && b.row !== c.row, 'and each button says which row it is for');
+  env.answers[recordUrl('standup', 'activities')] = () => {
+    const now = { ...before, revision: 2, moments: moments.filter(({ id }) => id !== 'm3'), ...holding(...parts.slice(0, 2)) };
+    env.answers[DETAIL] = { experience: now };
+    return { experience: now };
+  };
+  await env.click('[data-exp-remove-act="2"]');
+  assert.deepStrictEqual(env.posts.pop().body, { add: [], remove: [part('c').ref] });
+  assert.deepStrictEqual(rows().map(({ moments: left }) => left), [[], ['m2', 'm4']]);
+});
+
+test('of activities that were not found, one that reads like another has its day and no way to remove it', async () => {
+  const lost = (id, over = {}) => inside(id, { missing: true, title: '', ...over });
+  const from = (id, hour, summary, ...ids) => ({
+    id, summary, started_at: hour && `2026-10-29T${hour}:00:00`, ended_at: hour && `2026-10-29T${hour}:15:00`, activity_refs: ids.map((one) => part(one).ref),
+  });
+  const cases = [
+    ['readable twins', [inside('b', { title: 'same' }), inside('c', { title: 'same' })], [], [false, false]],
+    ['another day and facet', [lost('b'), lost('c', { facet: 'home', ref: { ...part('c').ref, day: '20261028', facet: 'home' } })], [], [true, true]],
+    ['no moments', [lost('b'), lost('c')], [], [false, false]],
+    ['a moment each that says the same', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '10', 'a walk', 'c')], [false, false]],
+    ['one moment for both', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b', 'c')], [false, false]],
+    ['another time', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '11', 'a walk', 'c')], [true, true]],
+    ['no time, the same words', [lost('b'), lost('c')], [from('m1', '', 'a walk', 'b'), from('m2', '', 'a walk', 'c')], [false, false]],
+    ['a time and none', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '', 'a walk', 'c')], [true, true]],
+    ['the seconds, which nobody sees', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), { ...from('m2', '10', 'a walk', 'c'), started_at: '2026-10-29T10:00:30' }], [false, false]],
+    ['spaces, which nobody sees', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '10', ' a  walk ', 'c')], [false, false]],
+    ['an accent stored in two ways', [lost('b'), lost('c')], [from('m1', '10', 'a caf\u00e9', 'b'), from('m2', '10', 'a cafe\u0301', 'c')], [false, false]],
+    ['facets whose names read the same', [lost('b'), lost('c', { facet: 'home' })], [], [false, false], { work: 'Caf\u00e9', home: 'Cafe\u0301 ' }],
+    ['an accent and none', [lost('b'), lost('c')], [from('m1', '10', 'a caf\u00e9', 'b'), from('m2', '10', 'a cafe', 'c')], [true, true]],
+    ['a source each that has no name here', [lost('b'), lost('c', { ref: { day: DAY, stream: 'attic', id: 'c' } })], [], [false, false]],
+    ['a third that differs', [lost('b'), lost('c'), lost('d')], [from('m1', '10', 'a gate', 'd')], [false, false, true]],
+    ['one that was found', [inside('a'), lost('b')], [], [true, true]],
+  ];
+  for (const [label, parts, moments, removable, names = {}] of cases) {
+    const list = listOf([experience('standup', { summary: 'a story', moments, ...holding(...parts) })]);
+    list.facets.forEach((facet) => { facet.title = names[facet.name] || facet.title; });
+    const env = await createPage({ list });
+    await env.click('[data-exp-card-id="standup"]');
+    await activities(env);
+    const rows = [...env.doc.querySelector('.exp-act-list').querySelectorAll('.exp-act-row')];
+    assert.deepStrictEqual(rows.map((row) => Boolean(row.querySelector('[data-exp-remove-act]'))), removable, label);
+    assert.strictEqual(Boolean(env.q('[data-exp-acts-alike]')), removable.includes(false), label);
+    rows.forEach((row, at) => {
+      const day = row.querySelector('a');
+      assert.strictEqual(Boolean(day), parts[at].missing || !removable[at], label);
+      if (day) assert.strictEqual(day.getAttribute('href'), `/app/activities/${parts[at].ref.day}?facet=${parts[at].facet}`, label);
+    });
+  }
 });
 
 test('an activity and its sources open in a look, while reading and while editing, and the form stays', async () => {

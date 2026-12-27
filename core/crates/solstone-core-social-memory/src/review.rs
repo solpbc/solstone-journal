@@ -75,10 +75,16 @@ pub(crate) fn hides_one(h: &HydratedExperience) -> bool {
     h.hydrated.activities.iter().any(|a| a.hidden)
 }
 
-/// The activities the share sheet has no row for: hidden, or not found.
-pub(crate) fn unlisted(h: &HydratedExperience) -> BTreeSet<ActivityRef> {
+/// The activities the share sheet has no row for: hidden, or not found. One can be
+/// found again while the sheet is open, so what the sheet `listed` counts too.
+pub(crate) fn unlisted(
+    h: &HydratedExperience,
+    listed: &BTreeSet<ActivityRef>,
+) -> BTreeSet<ActivityRef> {
+    let primary = &h.experience.primary_facet;
+    let was_listed = |a: &HydratedActivity| has_activity(listed, &a.ref_item, primary);
     let activities = h.hydrated.activities.iter();
-    let unlisted = activities.filter(|a| a.missing || a.hidden);
+    let unlisted = activities.filter(|a| a.missing || a.hidden || !was_listed(a));
     unlisted.map(|a| a.ref_item.clone()).collect()
 }
 

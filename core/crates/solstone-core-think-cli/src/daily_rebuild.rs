@@ -183,6 +183,16 @@ pub(crate) fn continuation_use(
     {
         return Err("daily continuation packet changed".into());
     }
+    // Continuations must keep the exact packet. Hold an obsolete one before
+    // marking dispatch or losing the original evidence of a possible send.
+    if !solstone_core_talent_runtime::daily_location::has_owner_actions(record)
+        && solstone_core_talent_runtime::daily_location::obsolete_location_packet(
+            &record.identity.name,
+            packet,
+        )
+    {
+        return Err("daily model outcome is uncertain or held; owner review required".into());
+    }
     let prior = record
         .use_id
         .as_deref()
@@ -636,5 +646,18 @@ pub(crate) mod tests {
                 .is_err()
         );
         assert!(continuation_use(&context, &after, &uncertain, "changed-E", "C").is_err());
+
+        let mut old = after;
+        old.identity = DailyUnitIdentity::new(
+            &context.day,
+            "entities:entity_observer",
+            Some("work".into()),
+        );
+        let packet = serde_json::json!({"prepared":{"config":{"_daily_location_text":"a visit"}}});
+        old.packet_digest = Some(solstone_core_talent_runtime::daily_prepare::packet_digest(
+            &packet,
+        ));
+        old.frozen_packet = Some(packet);
+        assert!(continuation_use(&context, &old, &uncertain, "E", "C").is_err());
     }
 }

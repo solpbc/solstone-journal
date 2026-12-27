@@ -298,6 +298,8 @@ async function issueReadCases() {
   assert(pairedHtml.includes('data-device-chip="active"'), pairedHtml);
   assert(pairedHtml.includes('data-device-chip="quiet"'), pairedHtml);
   assert.strictEqual((pairedHtml.match(/data-device-chip="awaiting"/g) || []).length, 2, pairedHtml);
+  const foot = pairedHtml.slice(pairedHtml.indexOf('pulse-device-foot'));
+  assert(foot.indexOf('data-device-chip="awaiting"') >= 0 && foot.indexOf('data-device-chip="awaiting"') < foot.indexOf('href="/app/sources/"'), 'quiet devices, then the links, on the last line');
   assert(pairedHtml.includes('data-device-chip="failing"'), pairedHtml);
   assert(pairedHtml.includes('href="/app/health/#registeredClientsCard"'), pairedHtml);
   assert(pairedHtml.includes('href="/app/sources/"'), pairedHtml);

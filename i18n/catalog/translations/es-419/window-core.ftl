@@ -3058,8 +3058,6 @@ journal.window.view.year.source = se cuenta a partir de lo que tu diario guarda
 
 journal.window.year.copy.days.days = días
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = cada cuadrado es un día, coloreado según el conteo que eliges abajo.
-
 journal.window.year.copy.empty.action.see.your.sources = ver tus fuentes
 
 journal.window.year.copy.empty.detail.once.your.journal.has.activities.places = el año aparece aquí cuando tu diario tiene actividades, lugares o nombres de algún día.

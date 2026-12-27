@@ -1,0 +1,16 @@
+{
+  "description": "Text shown and announced in a memory preview when the entry could not be found. A day link replaces the link to the entry.",
+  "context": "Journal window. The entry may still exist.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2e7e3dade2f9df701b0f88abe7e81497896ce969f47c6adc05e9ea73eeb01248",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

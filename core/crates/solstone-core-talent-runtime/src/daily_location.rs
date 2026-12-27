@@ -15,7 +15,7 @@ use solstone_core_system::daily_evidence::DAILY_INPUTS;
 pub enum DailyLocationFreshness {
     /// The stored fingerprint is a successful read of the inputs now.
     Reuse,
-    /// An eligible packet has no fingerprint, or a different one.
+    /// The fingerprint changed or the packet carries words no longer admitted.
     Stale,
     /// The location inputs could not be read.
     Unreadable,
@@ -34,7 +34,7 @@ pub fn daily_location_freshness(
     stored_packet: Option<&Value>,
 ) -> Result<DailyLocationFreshness, String> {
     if !location_applies(journal, hook, day)? {
-        return Ok(DailyLocationFreshness::NotApplicable);
+        return Ok(without_location(hook, stored_packet));
     }
     compare_fingerprint(journal, day, stored_packet)
 }
@@ -50,7 +50,7 @@ pub fn publication_location_freshness(
     stored_packet: Option<&Value>,
 ) -> Result<DailyLocationFreshness, String> {
     if !location_applies(journal, hook, day)? {
-        return Ok(DailyLocationFreshness::NotApplicable);
+        return Ok(without_location(hook, stored_packet));
     }
     let first = match daily_location_fingerprint(journal, day) {
         Ok(hex) => hex,
@@ -75,14 +75,37 @@ pub fn publication_location_freshness(
     })
 }
 
+// An unfinished packet can predate the removal of location from entity notes.
+// Discard its answer and plan as well, even when the phone data is unchanged.
+pub fn obsolete_location_packet(hook: &str, packet: &Value) -> bool {
+    !receives_location(hook)
+        && packet
+            .pointer("/prepared/config/_daily_location_text")
+            .is_some()
+}
+
+fn without_location(hook: &str, packet: Option<&Value>) -> DailyLocationFreshness {
+    if packet.is_some_and(|p| obsolete_location_packet(hook, p)) {
+        DailyLocationFreshness::Stale
+    } else {
+        DailyLocationFreshness::NotApplicable
+    }
+}
+
+// Only the briefing describes a day. Keep the original daily input contract
+// intact so an upgrade never reopens accepted suggestions or observations.
+fn receives_location(hook: &str) -> bool {
+    hook == "morning_briefing"
+}
+
 pub(crate) fn location_applies(journal: &Path, hook: &str, day: &str) -> Result<bool, String> {
+    if !receives_location(hook) {
+        return Ok(false);
+    }
     let input = DAILY_INPUTS
         .iter()
         .find(|input| input.id == "location")
         .expect("registered provider");
-    if !input.recipients.contains(&hook) {
-        return Ok(false);
-    }
     let configured = read_journal_config(journal)
         .map_err(|error| error.to_string())?
         .config

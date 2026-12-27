@@ -188,9 +188,11 @@
 
   // The link would lead nowhere, so its day takes its place.
   function gone(target) {
+    const why = words('journal.window.transcripts.preview.unavailable');
     return {
       title: global.JournalFormat.day(target.day),
-      node: element('p', '', words('journal.window.transcripts.browse.entry.absent')),
+      node: element('p', '', why),
+      said: why,
       full: { label: words('journal.window.search.link.day'), href: `/app/memories/${target.day}` }
     };
   }

@@ -1,0 +1,25 @@
+{
+  "description": "Explains the margin of error and the named place that contains it.",
+  "context": "Journal window. Explains the margin of error and the named place that contains it. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "margin",
+      "type": "string"
+    },
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e03fb9fe1c859e11f04248f0a1743cbf2b5cb01d2200c2fa62ff0fb1c416176d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

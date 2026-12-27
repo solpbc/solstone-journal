@@ -4579,8 +4579,6 @@ journal.window.view.year.source = aus den Inhalten deines Journals gezählt
 
 journal.window.year.copy.days.days = Tage
 
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl, die du unten wählst.
-
 journal.window.year.copy.days.lede.experiences = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl der Erlebnisse.
 
 journal.window.year.copy.empty.action.see.your.sources = deine Quellen ansehen

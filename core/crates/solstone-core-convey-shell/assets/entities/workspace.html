@@ -1204,6 +1204,7 @@ tr:hover .entity-delete-btn {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   color: var(--ink-soft);
   background: transparent;
   font: inherit;
@@ -8029,7 +8030,7 @@ function openScopeMenu() {
   if (isSheet) {
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
-    layer.setAttribute('aria-label', ENT_COPY.ENT_SCOPE_WHOLE_JOURNAL || '');
+    layer.setAttribute('aria-label', window.JournalI18n.render('journal.window.facets.experiences.scope.all'));
   } else {
     layer.removeAttribute('role');
     layer.removeAttribute('aria-modal');
@@ -8074,7 +8075,11 @@ function renderScopeControl() {
   const facetTitle = currentFacetRecord()?.title;
   trigger.textContent = facetTitle
     ? window.JournalI18n.render('journal.window.entities.scope.showing.facet', [['facet_name', facetTitle]])
-    : window.JournalI18n.render('journal.window.entities.scope.showing.journal');
+    : window.JournalI18n.render('journal.window.facets.experiences.scope.all');
+  const chevron = document.createElement('span');
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '▾';
+  trigger.append(chevron);
 
   const layer = document.createElement('div');
   layer.id = 'entities-scope-layer';
@@ -8083,7 +8088,7 @@ function renderScopeControl() {
   const backdrop = document.createElement('button');
   backdrop.type = 'button';
   backdrop.className = 'entities-scope-backdrop';
-  backdrop.setAttribute('aria-label', ENT_COPY.ENT_SCOPE_WHOLE_JOURNAL || '');
+  backdrop.setAttribute('aria-label', window.JournalI18n.render('journal.window.facets.experiences.scope.all'));
   backdrop.addEventListener('click', () => closeScopeMenu({restoreFocus: true}));
   const listbox = document.createElement('div');
   listbox.id = 'entities-scope-menu';
@@ -8147,7 +8152,7 @@ function renderScopeControl() {
     listbox.appendChild(option);
   };
 
-  addOption(null, ENT_COPY.ENT_SCOPE_WHOLE_JOURNAL || '', null, null);
+  addOption(null, window.JournalI18n.render('journal.window.facets.experiences.scope.all'), null, null);
   facetRoster.forEach((facet) => addOption(facet.name, facet.title || facet.name, facetCount(facet.name), facet));
   trigger.addEventListener('click', () => {
     if (layer.hidden) openScopeMenu();

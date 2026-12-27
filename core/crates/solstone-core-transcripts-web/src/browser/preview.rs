@@ -35,7 +35,7 @@ use solstone_core_format::content::{Family, produce_chunks_for_locale};
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
 use solstone_core_location::DayBeside;
 
-use crate::browser::day::build_or_get_day_overview_for_memories;
+use crate::browser::day::{build_or_get_day_overview_for_memories, shows_in_hour};
 use crate::browser::{
     BrowserSegment, MAX_PREVIEW_LINE_CHARS, MAX_PREVIEW_READ_BYTES, VisualRef, format_hhmmss,
     invalid_request_value, is_library_photos_stream, overlaps_interval, parse_bool_flag,
@@ -453,7 +453,6 @@ fn build_window_response(
                     continue;
                 }
                 let from_sec = u32::from(hour) * 3_600;
-                let to_sec = from_sec + 3_600;
                 let candidates: Vec<&BrowserSegment> = overview
                     .segments
                     .iter()
@@ -469,7 +468,7 @@ fn build_window_response(
                         let (Some(s), Some(e)) = (seg.start_sec, seg.end_sec) else {
                             return false;
                         };
-                        overlaps_interval(s, e, from_sec, to_sec)
+                        shows_in_hour(s, e, from_sec)
                     })
                     .collect();
                 if candidates.is_empty() {
@@ -629,7 +628,7 @@ pub(crate) fn extract_segment_preview(
             seg.start_sec.unwrap_or(0),
             seg.end_sec.unwrap_or_else(|| seg.start_sec.unwrap_or(0)),
         );
-        if let Some(line) = location_words(beside, &seg.stream, span) {
+        if let Some(line) = location_words(beside, (&seg.stream, &seg.key), span) {
             return ExtractedPreview {
                 preview_state: "ready",
                 partial: false,
@@ -1024,8 +1023,12 @@ fn parse_bounded_jsonl(path: &Path) -> Option<(Vec<Map<String, Value>>, bool)> {
 
 /// Where a location entry was recorded, in the words its preview and its row
 /// share. Nothing for a place that is hidden or has no name.
-pub(crate) fn location_words(beside: &DayBeside, stream: &str, span: (u32, u32)) -> Option<String> {
-    let words = clean_line(&beside.beside(span, Some(stream))?.words);
+pub(crate) fn location_words(
+    beside: &DayBeside,
+    (stream, segment): (&str, &str),
+    span: (u32, u32),
+) -> Option<String> {
+    let words = clean_line(&beside.recorded(span, stream, segment)?.words);
     (!words.is_empty()).then_some(words)
 }
 

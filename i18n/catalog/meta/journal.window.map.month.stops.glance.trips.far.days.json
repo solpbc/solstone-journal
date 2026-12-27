@@ -1,0 +1,55 @@
+{
+  "description": "Share of the month with stops, with the main area and distant trips.",
+  "context": "Journal window. Share of the month with stops, with the main area and distant trips. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "trip_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "days_with_stops",
+      "type": "string"
+    },
+    {
+      "name": "days_in_month",
+      "type": "string"
+    },
+    {
+      "name": "home_days",
+      "type": "string"
+    },
+    {
+      "name": "home_area",
+      "type": "string"
+    },
+    {
+      "name": "trips",
+      "type": "string"
+    },
+    {
+      "name": "stops_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "distance",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "366cd68cc7271ddfdcc4716af75cb17e8057f39857b3b7d39422c6b569e3f28e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "trip_quantity",
+    "type": "cardinal"
+  }
+}

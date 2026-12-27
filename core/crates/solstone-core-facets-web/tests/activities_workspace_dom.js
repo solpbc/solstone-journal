@@ -115,7 +115,7 @@ async function settle() {
   for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0));
 }
 
-async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, detour = null, views = {}, language = '', undatedLanguage = '', whole = null, readsAnswered = Infinity, place = null }) {
+async function createPage({ items, url = `https://journal.example/app/activities/${DAY}#work/standup`, transcripts = {}, post = () => respond(200, { record: {}, markdown: '', asked: true }), narrow = false, width = null, detour = null, views = {}, language = '', undatedLanguage = '', whole = null, readsAnswered = Infinity, place = null, sources = {} }) {
   const doc = new Document();
   if (language) doc.documentElement.lang = language;
   parseHtml(markup, doc).forEach((el) => doc.body.appendChild(el));
@@ -170,7 +170,9 @@ async function createPage({ items, url = `https://journal.example/app/activities
         hour: String(d.getUTCHours()).padStart(2, '0'), minute: String(d.getUTCMinutes()).padStart(2, '0'), second: String(d.getUTCSeconds()).padStart(2, '0'),
       }),
     },
-    JournalFormat: { hasStreamLabel: () => false, stream: (s) => s },
+    JournalFormat: {
+      hasStreamLabel: (stream) => stream in sources, stream: (s) => s, knownStream: (stream) => sources[stream],
+    },
     ConveyIcons: { svg: (name) => `<svg data-icon="${name}"></svg>` },
     SurfaceState: {
       loading: () => '<div></div>',
@@ -1268,6 +1270,60 @@ test('a link to an activity the day does not have says so, and leads to the day'
   assert.ok(!env.panel().querySelector('[data-linked-state]'));
 });
 
+// Which stream a row is in is the journal's to tell: a row that names none is of the
+// default one, or of none the journal can tell.
+test('a link that names a stream opens only the activity in that one, and leads to the day for another', async () => {
+  for (const [stream, meant, opens] of [['room', '/room', true], ['room', '', true], ['_default', '/_default', true], ['_default', '', true], ['', '/_default', false], ['', '', true], ['room', '/desk', false], ['_default', '/desk', false], ['', '/desk', false], ['room', '/_default', false]]) {
+    const label = `${stream || 'none'} for ${meant || 'any'}`;
+    const env = await createPage({ items: [activity({ title: 'Edited since', record_stream: stream === '_default' ? '' : stream, effective_stream: stream })], url: `${LIST}#work/standup${meant}` });
+    assert.strictEqual(read(env.panel()).includes('Edited since'), opens, label);
+    assert.strictEqual(Boolean(env.panel().querySelector('[data-copy-key="linked-missing"]')), !opens, label);
+    assert.strictEqual(env.doc.querySelectorAll('.act-block--selected').length, opens ? 1 : 0, label);
+    if (opens) continue;
+    await env.click(env.panel().querySelector('[data-linked-day]'));
+    assert.strictEqual(env.win.location.hash, '', label);
+    // The one that is there can be opened from the list.
+    await env.click(env.doc.querySelector('button.act-block[data-id="standup"]'));
+    assert.ok(read(env.panel()).includes('Edited since'), label);
+    assert.strictEqual(env.win.location.hash, '#work/standup', label);
+  }
+});
+
+test('the stream a link named goes with that link, and not to the next activity opened from the list', async () => {
+  const items = [activity({ effective_stream: 'room' }), activity({ id: 'walk', title: 'A walk', effective_stream: 'desk', start_min: 700, end_min: 715 })];
+  const env = await createPage({ items, url: `${LIST}#work/standup/room` });
+  assert.ok(read(env.panel()).includes('Standup'));
+  await env.click(env.doc.querySelector('button.act-block[data-id="walk"]'));
+  assert.ok(read(env.panel()).includes('A walk'));
+  assert.ok(!env.panel().querySelector('[data-copy-key="linked-missing"]'));
+  assert.strictEqual(env.doc.querySelector('.act-block--selected').getAttribute('data-id'), 'walk');
+  assert.strictEqual(env.win.location.hash, '#work/walk');
+});
+
+test('one just hidden is not shown for a link that means another stream', async () => {
+  const env = await createPage({ items: [activity({ effective_stream: 'desk' })], url: `${LIST}#work/standup` });
+  env.view = view([]);
+  await env.click(env.panel().querySelector('[data-action-hide]'));
+  assert.ok(read(env.panel()).includes('Standup'), 'it stays, to be shown again');
+  for (const [stream, shown] of [['room', false], ['desk', true]]) {
+    env.win.location.hash = `#work/standup/${stream}`;
+    env.win.dispatchEvent({ type: 'popstate' });
+    await settle();
+    assert.strictEqual(read(env.panel()).includes('Standup'), shown, stream);
+    assert.strictEqual(Boolean(env.panel().querySelector('[data-copy-key="linked-missing"]')), !shown, stream);
+  }
+});
+
+test('an activity a link opened is not found once another stream has its id', async () => {
+  const items = [activity({ effective_stream: 'room', updating: true })];
+  const env = await createPage({ items, url: `${LIST}#work/standup/room` });
+  assert.ok(read(env.panel()).includes('Standup'));
+  env.view = view([activity({ effective_stream: 'desk', title: 'A walk' })]);
+  await env.poll();
+  assert.ok(env.panel().querySelector('[data-copy-key="linked-missing"]'));
+  assert.ok(!read(env.panel()).includes('A walk'));
+});
+
 test('an activity that is never found by a failed read is not said to be gone, and can be looked for again', async () => {
   const { whole, ...page } = leftOut({ muted: true, at: '#home/chores' });
   const env = await createPage({ ...page, whole, readsAnswered: 1 });
@@ -1991,6 +2047,49 @@ test('Escape goes back to the activity in the facet it was opened from', async (
   same(env.doc.activeElement, inHome());
 });
 
+test('closing a link whose activity is gone puts focus on the heading, and never on another one with its id', async () => {
+  const closers = {
+    escape: async (env) => { env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} }); await settle(); },
+    close: (env) => env.click(env.panel().querySelector('[data-close-sheet]')),
+    day: (env) => env.click(env.panel().querySelector('[data-linked-day]')),
+  };
+  const url = `${LIST}#work/standup/room`;
+  for (const narrow of [false, true]) {
+    for (const [how, close] of Object.entries(closers)) {
+      if (how === 'close' && !narrow) continue;
+      for (const [what, items] of [['another', [activity({ effective_stream: 'desk' })]], ['none', [activity(REVIEW)]], ['its own', [activity({ effective_stream: 'room' })]]]) {
+        if (what === 'its own' && how === 'day') continue;
+        const label = `${what}, ${how}${narrow ? ', on a phone' : ''}`;
+        const env = await createPage({ items, url, narrow });
+        env.panel().focus();
+        await close(env);
+        const at = env.doc.activeElement;
+        if (what === 'its own') same(at, env.doc.querySelector('button.act-block[data-id="standup"]'), label);
+        else same(at, env.doc.querySelector('.page-title'), label);
+        assert.strictEqual(env.win.location.hash, '', label);
+      }
+    }
+  }
+  // One the list left out is still on show when its own look fails. By then the list has
+  // another one with its id.
+  const { whole, ...page } = leftOut({ muted: true, item: { updating: true, effective_stream: 'room' }, at: '#home/chores/room' });
+  const late = await createPage({ ...page, whole });
+  late.view = view([activity(), activity({ id: 'chores', facet: 'home', effective_stream: 'desk', title: 'A walk' })]);
+  late.failReadsAfter(1);
+  await late.poll();
+  assert.ok(late.doc.querySelector('button.act-block[data-id="chores"]'));
+  assert.ok(read(late.panel()).includes('Chores'));
+  late.panel().focus();
+  await closers.escape(late);
+  same(late.doc.activeElement, late.doc.querySelector('.page-title'), 'one the list left out');
+  // It isn't taken from where the owner has put it.
+  const env = await createPage({ items: [activity({ effective_stream: 'desk' })], url });
+  const scope = env.doc.querySelector('[data-scope-btn]');
+  scope.focus();
+  await closers.escape(env);
+  same(env.doc.activeElement, scope);
+});
+
 test('on a phone, Escape gives focus back once the page behind the sheet can take it', async () => {
   const env = await createPage({ items: [activity(), activity(REVIEW)], narrow: true });
   const review = () => env.doc.querySelector('button.act-block[data-id="review"]');
@@ -2439,7 +2538,7 @@ test('a correction comes back at its lines, with those that are still there tick
 test('the hidden ones and the sources that were open come back', async () => {
   const segments = Array.from({ length: 6 }, (_, i) => ({ key: `10${i}000_300`, start: `10:${i}0`, start_min: 600 + i * 10, seconds: 300, stream: 'room' }));
   const env = await createPage({ items: [activity({ segments })] });
-  const sources = (page) => page.panel().querySelectorAll('.act-panel-evidence-link').length;
+  const sources = (page) => page.panel().querySelectorAll('.act-panel-evidence-item').length;
   assert.strictEqual(sources(env), 4);
   await env.click(env.panel().querySelector('[data-action-edit]'));
   await typeIn(env, 'title', 'the vendor call');
@@ -2453,6 +2552,20 @@ test('the hidden ones and the sources that were open come back', async () => {
   assert.ok(read.some((url) => url.includes('include_hidden=1')), read.join());
 });
 
+test('a source the journal has no name for is said once, in the words for that', async () => {
+  const seen = async (name) => {
+    const env = await createPage({ items: [activity()], sources: { [activity().stream]: name } });
+    return [env.panel().querySelector('.act-panel-source')?.textContent, env.panel().querySelector('[data-copy-key="evidence-count"]').textContent];
+  };
+  const [top, count] = await seen('your phone');
+  assert.strictEqual(top, 'your phone');
+  assert.ok(count.includes('your phone'), count);
+  // The journal's table of names can hold a source it knows nothing about.
+  const [none, unknown] = await seen('');
+  assert.strictEqual(none, undefined);
+  assert.ok(unknown.includes('an unknown source'), unknown);
+});
+
 test('the time of a source opens a look at it, and the way back from the look is that time', async () => {
   const env = await createPage({ items: [activity({ segments: [...activity().segments, { key: '101000_300', start: '10:10', start_min: 610, seconds: 300, stream: null }] })] });
   const looked = [];
@@ -2460,7 +2573,8 @@ test('the time of a source opens a look at it, and the way back from the look is
   await env.click(env.panel().querySelector('[data-action-edit]'));
   await typeIn(env, 'title', 'the vendor call');
   const times = env.panel().querySelectorAll('[data-look="moment"]');
-  assert.strictEqual(times.length, 1, 'one without a stream only has its link');
+  assert.strictEqual(times.length, 1, 'one without a stream goes there instead');
+  assert.deepStrictEqual(env.panel().querySelectorAll('.act-panel-evidence-item').map((item) => item.querySelectorAll('a').length), [1, 1], 'each source is one link');
   await env.click(times[0]);
   assert.strictEqual(looked[0].href, `/app/memories/${DAY}?stream=room#100000_300`);
   await env.poll();

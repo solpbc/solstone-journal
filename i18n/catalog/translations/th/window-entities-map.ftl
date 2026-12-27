@@ -344,8 +344,6 @@ journal.window.entities.copy.scope.facet.missing = facet นั้นไม่�
 
 journal.window.entities.copy.scope.showing = กำลังแสดง
 
-journal.window.entities.copy.scope.whole.journal = journal ทั้งหมดของคุณ
-
 journal.window.entities.copy.trust.action.failed = เปลี่ยนแปลงเอนทิตีไม่สำเร็จ
 
 journal.window.entities.copy.trust.heading = การรวมและชื่ออื่น
@@ -1447,9 +1445,7 @@ journal.window.entities.response.refused = คำขอเกี่ยวกั�
 
 journal.window.entities.response.summary.limit.bounded = limit ต้องอยู่ระหว่าง 0 ถึง { $maximum }
 
-journal.window.entities.scope.showing.facet = กำลังแสดง { $facet_name } ⌄
-
-journal.window.entities.scope.showing.journal = กำลังแสดง journal ทั้งหมดของคุณ ⌄
+journal.window.entities.scope.showing.facet = กำลังแสดง { $facet_name }
 
 journal.window.entities.search.finding.names = กำลังค้นหาเอนทิตีที่ตรงกับ "{ $query }"…
 
@@ -1823,8 +1819,6 @@ journal.window.facets.activities.copy.empty.today.heading = วันนี้�
 
 journal.window.facets.activities.copy.evidence.open = เปิดในความทรงจำ ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = เปิด ›
-
 journal.window.facets.activities.copy.heading.accounts = แหล่งที่บันทึกไว้
 
 journal.window.facets.activities.copy.heading.description = คำอธิบาย
@@ -1871,15 +1865,11 @@ journal.window.facets.activities.copy.reason.owner = คุณซ่อนรา
 
 journal.window.facets.activities.copy.save = บันทึก
 
-journal.window.facets.activities.copy.scope.all = กำลังแสดง facet ทั้งหมด
-
 journal.window.facets.activities.copy.scope.all.option = ทุก facet
 
 journal.window.facets.activities.copy.sheet.close = ปิด
 
 journal.window.facets.activities.copy.show.hidden = แสดงรายการที่ซ่อน
-
-journal.window.facets.activities.copy.source.unknown = ไม่ทราบแหล่งข้อมูล
 
 journal.window.facets.activities.copy.speaker.me = ฉัน
 
@@ -3643,8 +3633,6 @@ journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = สถานที่ที่ไม่มีเมืองที่มีชื่ออยู่ใกล้เคียง
 
-journal.window.map.area.size = ประมาณ{ $slot1 }{ $size }{ $slot2 }km
-
 journal.window.map.attribution.base = เมืองจาก { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · เส้นเขตแดนจาก Natural Earth
 
 journal.window.map.attribution.outlines = เมืองจาก { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · เส้นเขตแดนจาก Natural Earth · สถานที่และเส้นขอบเขตจาก { $overture_start }Overture Maps{ $overture_end }
@@ -3918,13 +3906,13 @@ journal.window.map.disclosure.label.licences = สัญญาอนุญาต
 
 journal.window.map.disclosure.label.why.these.words = เหตุผลที่ใช้คำเหล่านี้
 
-journal.window.map.entry.area.town.reason = { $town } คือเมืองที่เป็นตัวแทนของพื้นที่นี้ได้ดีที่สุด อยู่ห่างออกไป { $distance_km } km
+journal.window.map.entry.area.town.away.reason = { $town } คือเมืองที่เป็นตัวแทนของพื้นที่นี้ได้ดีที่สุด อยู่ห่างออกไป { $distance }
 
-journal.window.map.entry.checkin.margin.inside.place = ตำแหน่งของเช็คอินอยู่ในระยะ { $margin_meters } m และระยะทั้งหมดนั้นอยู่ภายใน { $place }
+journal.window.map.entry.checkin.within.inside.place = ตำแหน่งของเช็คอินอยู่ในระยะ { $margin } และระยะทั้งหมดนั้นอยู่ภายใน { $place }
 
-journal.window.map.entry.checkin.margin.near.place = { $place } อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของเช็คอินอยู่ในระยะ { $margin_meters } m
+journal.window.map.entry.checkin.within.near.place = { $place } อยู่ห่างออกไป { $distance } ส่วนตำแหน่งของเช็คอินอยู่ในระยะ { $margin }
 
-journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของเช็คอินอยู่ในระยะ { $margin_meters } m
+journal.window.map.entry.checkin.within.near.place.category = { $place } ({ $category }) อยู่ห่างออกไป { $distance } ส่วนตำแหน่งของเช็คอินอยู่ในระยะ { $margin }
 
 journal.window.map.entry.checkin.margin.too.wide = สถานที่ของเช็คอินนี้อาจเป็นทั้งเมืองหรือทั้งย่าน ซึ่งกว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียงได้
 
@@ -3940,13 +3928,13 @@ journal.window.map.entry.open.arrival = จนถึง { $departure } ไม่
 
 journal.window.map.entry.open.departure = ตั้งแต่ { $arrival } ไม่มีรายงานเวลาออก
 
-journal.window.map.entry.photo.margin.inside.place = ตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m และระยะทั้งหมดนั้นอยู่ภายใน { $place }
+journal.window.map.entry.photo.within.inside.place = ตำแหน่งของรูปภาพอยู่ในระยะ { $margin } และระยะทั้งหมดนั้นอยู่ภายใน { $place }
 
-journal.window.map.entry.photo.margin.near.place = { $place } อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m
+journal.window.map.entry.photo.within.near.place = { $place } อยู่ห่างออกไป { $distance } ส่วนตำแหน่งของรูปภาพอยู่ในระยะ { $margin }
 
-journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m
+journal.window.map.entry.photo.within.near.place.category = { $place } ({ $category }) อยู่ห่างออกไป { $distance } ส่วนตำแหน่งของรูปภาพอยู่ในระยะ { $margin }
 
-journal.window.map.entry.photo.margin.too.wide = ตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m ซึ่งกว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียงได้
+journal.window.map.entry.photo.within.too.wide = ตำแหน่งของรูปภาพอยู่ในระยะ { $margin } ซึ่งกว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียงได้
 
 journal.window.map.entry.photo.within = ตำแหน่งของรูปภาพ รวมถึงระยะคลาดเคลื่อน อยู่ภายใน { $area }
 
@@ -3956,14 +3944,14 @@ journal.window.map.entry.readings.within = ค่าที่วัดได้�
 
 journal.window.map.entry.reported.visit = การแวะที่{ $slot1 }{ $device }{ $slot2 }รายงาน
 
-journal.window.map.entry.stay.margin.inside.place = ค่าที่วัดได้เหล่านี้รวมถึงขอบเขตความคลาดเคลื่อนอยู่ในระยะ { $margin_meters } m จากจุดศูนย์กลาง และทั้งหมดอยู่ใน { $place }
+journal.window.map.entry.stay.within.inside.place = ค่าที่วัดได้เหล่านี้รวมถึงขอบเขตความคลาดเคลื่อนอยู่ในระยะ { $margin } จากจุดศูนย์กลาง และทั้งหมดอยู่ใน { $place }
 
-journal.window.map.entry.stay.margin.near.place = { $place } อยู่ห่าง { $distance_meters } m ค่าที่วัดได้เหล่านี้รวมถึงขอบเขตความคลาดเคลื่อนอยู่ในระยะ { $margin_meters } m จากจุดศูนย์กลาง
+journal.window.map.entry.stay.within.near.place = { $place } อยู่ห่าง { $distance } ค่าที่วัดได้เหล่านี้รวมถึงขอบเขตความคลาดเคลื่อนอยู่ในระยะ { $margin } จากจุดศูนย์กลาง
 
-journal.window.map.entry.stay.margin.near.place.category = { $place } ({ $category }) อยู่ห่าง { $distance_meters } m ค่าที่วัดได้เหล่านี้รวมถึงขอบเขตความคลาดเคลื่อนอยู่ในระยะ { $margin_meters } m จากจุดศูนย์กลาง
+journal.window.map.entry.stay.within.near.place.category = { $place } ({ $category }) อยู่ห่าง { $distance } ค่าที่วัดได้เหล่านี้รวมถึงขอบเขตความคลาดเคลื่อนอยู่ในระยะ { $margin } จากจุดศูนย์กลาง
 
-journal.window.map.entry.stay.precise.reason = { $quantity ->
-    *[other] journal ของคุณระบุจุดที่แวะพักนี้จากตำแหน่งที่แม่นยำ { $count } ค่า ซึ่งอยู่ในระยะ 100 m จากค่าแรกเป็นเวลาอย่างน้อย 5 นาที โดยใช้เวลาของค่าแรกและค่าสุดท้าย
+journal.window.map.entry.stay.precise.within.reason = { $quantity ->
+    *[other] journal ของคุณระบุจุดที่แวะพักนี้จากตำแหน่งที่แม่นยำ { $count } ค่า ซึ่งอยู่ในระยะ { $distance } จากค่าแรกเป็นเวลาอย่างน้อย 5 นาที โดยใช้เวลาของค่าแรกและค่าสุดท้าย
 }
 
 journal.window.map.entry.stay.recorded.device = จุดที่แวะพักที่ journal ของคุณระบุจากค่าที่วัดได้จาก { $device }
@@ -3982,13 +3970,13 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] เปิดในความทรงจำ: { $count } ช่วง
     }
 
-journal.window.map.entry.visit.margin.inside.place = อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m และขอบเขตทั้งหมดนั้นอยู่ใน { $place }
+journal.window.map.entry.visit.within.inside.place = อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin } และขอบเขตทั้งหมดนั้นอยู่ใน { $place }
 
-journal.window.map.entry.visit.margin.near.place = { $place } อยู่ห่าง { $distance_meters } m อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m
+journal.window.map.entry.visit.within.near.place = { $place } อยู่ห่าง { $distance } อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin }
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) อยู่ห่าง { $distance_meters } m อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m
+journal.window.map.entry.visit.within.near.place.category = { $place } ({ $category }) อยู่ห่าง { $distance } อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin }
 
-journal.window.map.entry.visit.margin.too.wide = อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m กว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียง
+journal.window.map.entry.visit.within.too.wide = อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin } ซึ่งกว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียงได้
 
 journal.window.map.entry.visit.within = ตำแหน่งจากอุปกรณ์ของคุณรวมถึงขอบเขตความคลาดเคลื่อนอยู่ใน { $area }
 
@@ -4004,7 +3992,7 @@ journal.window.map.heading.no.location.in.your.journal.yet = ยังไม่�
 
 journal.window.map.heading.no.location.kept.for.this.day = ไม่ได้เก็บข้อมูลตำแหน่งของวันนั้น
 
-journal.window.map.label.about.km = ประมาณ 1 km
+journal.window.map.label.about.distance = ประมาณ { $distance }
 
 journal.window.map.leaflet.zoom.in = ซูมเข้า
 
@@ -4047,36 +4035,36 @@ journal.window.map.month.area.days.show.all = { $quantity ->
 }
 
 journal.window.map.month.area.distance.first = { $direction ->
-    *[east] อยู่ทางตะวันออกของพื้นที่แรกในรายการ { $distance } km
-     [north-east] อยู่ทางตะวันออกเฉียงเหนือของพื้นที่แรกในรายการ { $distance } km
-     [north] อยู่ทางเหนือของพื้นที่แรกในรายการ { $distance } km
-     [north-west] อยู่ทางตะวันตกเฉียงเหนือของพื้นที่แรกในรายการ { $distance } km
-     [west] อยู่ทางตะวันตกของพื้นที่แรกในรายการ { $distance } km
-     [south-west] อยู่ทางตะวันตกเฉียงใต้ของพื้นที่แรกในรายการ { $distance } km
-     [south] อยู่ทางใต้ของพื้นที่แรกในรายการ { $distance } km
-     [south-east] อยู่ทางตะวันออกเฉียงใต้ของพื้นที่แรกในรายการ { $distance } km
+    *[east] อยู่ทางตะวันออกของพื้นที่แรกในรายการ { $distance }
+     [north-east] อยู่ทางตะวันออกเฉียงเหนือของพื้นที่แรกในรายการ { $distance }
+     [north] อยู่ทางเหนือของพื้นที่แรกในรายการ { $distance }
+     [north-west] อยู่ทางตะวันตกเฉียงเหนือของพื้นที่แรกในรายการ { $distance }
+     [west] อยู่ทางตะวันตกของพื้นที่แรกในรายการ { $distance }
+     [south-west] อยู่ทางตะวันตกเฉียงใต้ของพื้นที่แรกในรายการ { $distance }
+     [south] อยู่ทางใต้ของพื้นที่แรกในรายการ { $distance }
+     [south-east] อยู่ทางตะวันออกเฉียงใต้ของพื้นที่แรกในรายการ { $distance }
 }
 
 journal.window.map.month.area.distance.month = { $direction ->
-    *[east] อยู่ทางตะวันออกของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
-     [north-east] อยู่ทางตะวันออกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
-     [north] อยู่ทางเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
-     [north-west] อยู่ทางตะวันตกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
-     [west] อยู่ทางตะวันตกของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
-     [south-west] อยู่ทางตะวันตกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
-     [south] อยู่ทางใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
-     [south-east] อยู่ทางตะวันออกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance } km
+    *[east] อยู่ทางตะวันออกของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
+     [north-east] อยู่ทางตะวันออกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
+     [north] อยู่ทางเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
+     [north-west] อยู่ทางตะวันตกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
+     [west] อยู่ทางตะวันตกของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
+     [south-west] อยู่ทางตะวันตกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
+     [south] อยู่ทางใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
+     [south-east] อยู่ทางตะวันออกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุด { $distance }
 }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-    *[east] อยู่ทางตะวันออกของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
-     [north-east] อยู่ทางตะวันออกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
-     [north] อยู่ทางเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
-     [north-west] อยู่ทางตะวันตกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
-     [west] อยู่ทางตะวันตกของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
-     [south-west] อยู่ทางตะวันตกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
-     [south] อยู่ทางใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
-     [south-east] อยู่ทางตะวันออกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance } km
+    *[east] อยู่ทางตะวันออกของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
+     [north-east] อยู่ทางตะวันออกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
+     [north] อยู่ทางเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
+     [north-west] อยู่ทางตะวันตกเฉียงเหนือของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
+     [west] อยู่ทางตะวันตกของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
+     [south-west] อยู่ทางตะวันตกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
+     [south] อยู่ทางใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
+     [south-east] อยู่ทางตะวันออกเฉียงใต้ของพื้นที่ที่มีจุดแวะบ่อยที่สุดในการเดินทางนี้ { $distance }
 }
 
 journal.window.map.month.area.live.days = { $quantity ->
@@ -4193,18 +4181,18 @@ journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
     *[other] มีจุดแวะ { $days_with_stops } วันจากทั้งหมด { $days_in_month } วัน โดยอยู่รอบ { $home_area } { $home_days } วัน
 }
 
-journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
+journal.window.map.month.stops.glance.trips.far.days = { $trip_quantity ->
     *[other] { $stops_quantity ->
         *[other] มี
-    }จุดแวะ { $days_with_stops } วันจากทั้งหมด { $days_in_month } วัน โดยอยู่รอบ { $home_area } { $home_days } วัน และมีการเดินทางไกลกว่า 50 km อีก { $trips } ครั้ง
+    }จุดแวะ { $days_with_stops } วันจากทั้งหมด { $days_in_month } วัน โดยอยู่รอบ { $home_area } { $home_days } วัน และมีการเดินทางไกลกว่า { $distance } อีก { $trips } ครั้ง
 }
 
 journal.window.map.month.stops.undrawn.hidden = { $quantity ->
     *[other] สถานที่ที่คุณซ่อนไว้ { $count } แห่ง
 }
 
-journal.window.map.month.stops.undrawn.wide = { $quantity ->
-    *[other] จุดแวะ { $count } จุดมีขอบเขตความคลาดเคลื่อนเกิน 500 m หรือไม่มีรายงานขอบเขต
+journal.window.map.month.stops.undrawn.over.margin = { $quantity ->
+    *[other] จุดแวะ { $count } จุดมีขอบเขตความคลาดเคลื่อนเกิน { $margin } หรือไม่มีรายงานขอบเขต
 }
 
 journal.window.map.month.strip.faded.bar = แถบที่ค่อย ๆ จางไม่มีเวลามาถึงหรือเวลาออก
@@ -4335,13 +4323,13 @@ journal.window.map.visible.text.a.place.is.a.spot.your = สถานที่�
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = สถานที่จะคงอยู่ตราบใดที่ยังมีช่วงต้นทางอยู่ เมื่อลบช่วงเหล่านั้นในหน้าความทรงจำ สถานที่และชื่อของสถานที่ก็จะหายไปด้วย
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = สถานที่เริ่มจากการแวะหรือแวะพักในอย่างน้อย 2 วัน จุดทั้งหมดอยู่ห่างกันไม่เกิน 50 m และห่างจากสถานที่อื่นเกิน 100 m จุดที่พบภายหลังในระยะ 50 m จะรวมในสถานที่นั้น การแวะหรือแวะพักที่มีขอบเขตความคลาดเคลื่อนเกิน 50 m จะไม่สร้างหรือรวมในสถานที่
+journal.window.map.visible.text.a.place.starts.from.visits.within = สถานที่เริ่มจากการแวะหรือแวะพักในอย่างน้อย 2 วัน จุดทั้งหมดอยู่ห่างกันไม่เกิน { $near } และห่างจากสถานที่อื่นเกิน { $apart } จุดที่พบภายหลังในระยะ { $near } จะรวมในสถานที่นั้น การแวะหรือแวะพักที่มีขอบเขตความคลาดเคลื่อนเกิน { $near } จะไม่สร้างหรือรวมในสถานที่
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = สถานที่ที่คุณซ่อนไว้จะไม่ปรากฏบนแผนที่ การแวะที่สถานที่นั้นยังแสดงในรายการของแต่ละวัน
 
-journal.window.map.visible.text.a.stay.is.worked.out.from = ระบบระบุจุดที่แวะพักจากตำแหน่งที่แม่นยำแต่ละค่าห่างกันไม่เกิน 5 นาที และทั้งหมดอยู่ในระยะ 100 m จากค่าแรกอย่างน้อย 5 นาที ตำแหน่งโดยประมาณจะไม่สร้างจุดที่แวะพัก ระบบใช้เวลาของค่าแรกและค่าสุดท้าย
+journal.window.map.visible.text.a.stay.is.worked.out.within = ระบบระบุจุดที่แวะพักจากตำแหน่งที่แม่นยำแต่ละค่าห่างกันไม่เกิน 5 นาที และทั้งหมดอยู่ในระยะ { $distance } จากค่าแรกอย่างน้อย 5 นาที ตำแหน่งโดยประมาณจะไม่สร้างจุดที่แวะพัก ระบบใช้เวลาของค่าแรกและค่าสุดท้าย
 
-journal.window.map.visible.text.a.stop.at.one.of.your = ระบบแสดงจุดแวะที่ตำแหน่งของสถานที่ของคุณ สถานที่จึงไม่ถูกแบ่งเป็นสองพื้นที่ ระบบจะไม่แสดงจุดแวะที่ไม่มีรายงานขอบเขตความคลาดเคลื่อนหรือมีขอบเขตเกิน 500 m รวมถึงเวลาระหว่างจุดแวะ
+journal.window.map.visible.text.a.stop.at.one.of.your.places = ระบบแสดงจุดแวะที่ตำแหน่งของสถานที่ของคุณ สถานที่จึงไม่ถูกแบ่งเป็นสองพื้นที่ ระบบจะไม่แสดงจุดแวะที่ไม่มีรายงานขอบเขตความคลาดเคลื่อนหรือมีขอบเขตเกิน { $margin } รวมถึงเวลาระหว่างจุดแวะ
 
 journal.window.map.visible.text.also.in.this.area = อยู่ในพื้นที่นี้ด้วย
 
@@ -4351,7 +4339,7 @@ journal.window.map.visible.text.days.here = วันที่อยู่ที
 
 journal.window.map.visible.text.days.with.a.stop = วันที่มีจุดแวะ
 
-journal.window.map.visible.text.each.area.is.about.km.across = แต่ละพื้นที่กว้างประมาณ 1 km และรวมจุดแวะในพื้นที่นั้น ทั้งการแวะที่โทรศัพท์รายงานและจุดที่แวะพักที่ journal ของคุณระบุ
+journal.window.map.visible.text.each.area.is.about.across = แต่ละพื้นที่กว้างประมาณ { $distance } และรวมจุดแวะในพื้นที่นั้น ทั้งการแวะที่โทรศัพท์รายงานและจุดที่แวะพักที่ journal ของคุณระบุ
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = รายการด้านบนทุกรายการเปิดในหน้าความทรงจำได้ คุณลบช่วงของรายการได้ตามปกติ ช่วงที่ลบจะออกจากหน้าแผนที่และการค้นหา
 
@@ -4417,7 +4405,7 @@ journal.window.map.visible.text.what.you.call.a.place.a = ชื่อที่�
 
 journal.window.map.visible.text.where = สถานที่
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "สถานที่" เริ่มจากบริเวณรอบพื้นที่ที่มีจำนวนวันมากที่สุด รวมทุกจุดแวะในระยะ 50 km จากพื้นที่นั้น วันต่อเนื่องที่มีจุดแวะไกลกว่านั้นจะนับเป็นการเดินทาง โดยตั้งชื่อตามวันที่
+journal.window.map.visible.text.where.starts.around.the.area.within = "สถานที่" เริ่มจากบริเวณรอบพื้นที่ที่มีจำนวนวันมากที่สุด รวมทุกจุดแวะในระยะ { $distance } จากพื้นที่นั้น วันต่อเนื่องที่มีจุดแวะไกลกว่านั้นจะนับเป็นการเดินทาง โดยตั้งชื่อตามวันที่
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = เมื่อใช้ความแม่นยำของตำแหน่ง การแวะอาจแสดงว่า "ใกล้" สถานที่ในขอบเขตความคลาดเคลื่อนของโทรศัพท์ แต่ละรายการอธิบายเหตุผลที่ใช้คำนั้น
 
@@ -4427,7 +4415,7 @@ journal.window.map.visible.text.without.it.a.visit.is.named = เมื่อไ
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = เมื่อไม่ใช้ความแม่นยำของตำแหน่ง ค่าที่วัดได้แต่ละค่าจะตั้งชื่อตามเมืองที่เป็นตัวแทนของพื้นที่ได้ดีที่สุด ซึ่งอาจต่างจากเมืองที่คุณอยู่ จึงใช้คำว่า "ใกล้"
 
-journal.window.map.visible.text.you.can.name.a.place.call = คุณตั้งชื่อสถานที่ ระบุว่าเป็นบ้านหรือที่ทำงาน หรือซ่อนไว้ได้ เมื่อซ่อน ทุกอย่างในระยะ 50 m จะไม่ปรากฏบนแผนที่ และ journal ของคุณจะไม่รวมไว้ในคำบรรยายสถานที่ที่คุณไปในแต่ละวัน รายการของวันนั้นที่นี่ยังแสดงข้อมูลอยู่
+journal.window.map.visible.text.you.can.name.a.place.hiding.within = คุณตั้งชื่อสถานที่ ระบุว่าเป็นบ้านหรือที่ทำงาน หรือซ่อนไว้ได้ เมื่อซ่อน ทุกอย่างในระยะ { $distance } จะไม่ปรากฏบนแผนที่ และ journal ของคุณจะไม่รวมไว้ในคำบรรยายสถานที่ที่คุณไปในแต่ละวัน รายการของวันนั้นที่นี่ยังแสดงข้อมูลอยู่
 
 journal.window.map.visible.text.your.journal.couldn.t.read.the = journal ของคุณอ่านข้อมูลตำแหน่งที่เก็บไว้สำหรับวันนั้นไม่ได้
 
@@ -4478,7 +4466,7 @@ journal.window.map.window.explanation.location.couldn.t.be.read = อ่าน�
 
 journal.window.map.window.explanation.map.fitted.to.these.areas = ปรับแผนที่ให้พอดีกับพื้นที่เหล่านี้แล้ว
 
-journal.window.map.window.explanation.margin.of.error.over.m.or = ขอบเขตความคลาดเคลื่อนเกิน 500 m หรือไม่มีรายงาน
+journal.window.map.window.explanation.margin.of.error.over.or = ขอบเขตความคลาดเคลื่อนเกิน { $margin } หรือไม่มีรายงาน
 
 journal.window.map.window.explanation.no.named.town.nearby = ไม่มีเมืองที่มีชื่ออยู่ใกล้เคียง
 

@@ -830,7 +830,11 @@ mod tests {
         assert_tells(&whole, &["Dinner", "Clinic"], &[DINNER, CLINIC], &all);
 
         hide_the_clinic(root, true);
+        let day = root.join("facets/personal/activities/20260304.jsonl");
+        let original = std::fs::read(&day).unwrap();
+        std::fs::write(&day, [b"\xff\n".as_slice(), &original].concat()).unwrap();
         let hidden = read(root, &id);
+        std::fs::write(day, original).unwrap();
         assert_tells(&hidden, &["Dinner"], &[DINNER], &all[..2]);
         assert_eq!(hidden["activities"][0], whole["activities"][0]);
         assert_eq!(whole["activities"][0]["description"], "Dinner words");

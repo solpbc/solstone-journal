@@ -241,6 +241,39 @@
   border-top: 0;
 }
 
+.map-spots > summary {
+  cursor: pointer;
+  min-height: var(--touch-min);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  gap: 0 0.5rem;
+  list-style: none;
+}
+
+.map-spots > summary::-webkit-details-marker {
+  display: none;
+}
+
+.map-spots > summary::before {
+  content: "▸";
+  font-size: 0.85em;
+  transition: transform 0.15s ease;
+}
+
+.map-spots[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.map-spots .map-places {
+  padding-left: var(--space-4);
+}
+
+.map-spots .map-places p {
+  margin: 0;
+}
+
 .map-edit {
   display: grid;
   gap: var(--space-3);
@@ -1248,8 +1281,24 @@ button.map-month-row:hover { background: var(--cream); }
     return window.JournalI18n.render('journal.window.shared.list.and', [['leading', window.JournalI18n.list(names.slice(0, -1))], ['last', String(names[names.length - 1])]]);
   }
 
+  // A name without what it says in brackets, unless that is all there is.
+  const shortName = (name) => String(name || "").replace(/\s*[([（【][^)\]）】]*[)\]）】]/g, "").trim() || String(name || "");
+
+  // About two lines of a heading on a phone.
+  const NAMES_ROOM = 64;
+
+  // The places near a stop, for its heading: as many as fit, and always one.
+  // Its details have every name in full.
   function nearNames(place) {
-    return listed(asArray(place?.near).map((near) => near.name));
+    const names = [];
+    let room = NAMES_ROOM;
+    for (const near of asArray(place?.near)) {
+      const name = shortName(near.name);
+      room -= name.length + 2;
+      if (names.length && room < 0) break;
+      if (!names.includes(name)) names.push(name);
+    }
+    return listed(names);
   }
 
   function withinName(within) {
@@ -1385,7 +1434,9 @@ button.map-month-row:hover { background: var(--cream); }
   function deviceNotes(device) {
     const notes = [];
     if (device.platform === "android") {
-      notes.push(window.JournalI18n.renderHtml('journal.window.map.window.explanation.approximate.location.each.reading.is.only'));
+      notes.push(window.JournalI18n.renderHtml(MILES
+        ? 'journal.window.map.window.explanation.approximate.location.miles'
+        : 'journal.window.map.window.explanation.approximate.location.each.reading.is.only'));
     } else if (device.platform === "watchos") {
       notes.push(window.JournalI18n.renderHtml('journal.window.map.window.explanation.your.watch.gives.only.approximate.location'));
     } else if (DEVICE_TIERS.has(device.tier)) {
@@ -1459,7 +1510,7 @@ button.map-month-row:hover { background: var(--cream); }
       return window.JournalI18n.render('journal.window.map.area.label.at.place', [['name', String(entry.place_ref.owner_name)]]);
     }
     const place = entry.kind === "visit" || entry.kind === "stay" ? entry.place : null;
-    if (place?.at) return window.JournalI18n.render('journal.window.map.area.label.at.place', [['name', String(place.at.name)]]);
+    if (place?.at) return window.JournalI18n.render('journal.window.map.area.label.at.place', [['name', shortName(place.at.name)]]);
     if (asArray(place?.near).length) return window.JournalI18n.render('journal.window.map.area.label.near.place', [['name', String(nearNames(place))]]);
     return entry.area?.label || window.JournalI18n.render('journal.window.map.window.explanation.no.named.town.nearby');
   }
@@ -1478,6 +1529,34 @@ button.map-month-row:hover { background: var(--cream); }
     return where.filter(Boolean);
   }
 
+  // Miles and feet where the reader's browser is set to a place that uses them.
+  const MILES = (() => {
+    try {
+      return ["US", "GB"].includes(new Intl.Locale(window.navigator.language).maximize().region);
+    } catch {
+      return false;
+    }
+  })();
+  const MILE = 1609.344;
+  const FOOT = 0.3048;
+
+  // A distance with its unit, as the page's language writes it. `about` is for
+  // a size given to two figures.
+  function distanceText(meters, { about = false } = {}) {
+    const near = MILES ? meters / FOOT : meters;
+    const far = near >= 1000;
+    let amount = far ? meters / (MILES ? MILE : 1000) : near;
+    if (about) amount = Number(amount.toPrecision(2));
+    else if (MILES && !far && amount > 100) amount = Math.round(amount / 10) * 10;
+    const { formatLocale, locale } = window.JournalI18n;
+    return new Intl.NumberFormat(formatLocale || locale, {
+      style: "unit",
+      unit: far ? (MILES ? "mile" : "kilometer") : MILES ? "foot" : "meter",
+      numberingSystem: "latn",
+      maximumFractionDigits: far && amount < 10 ? 1 : 0,
+    }).format(amount);
+  }
+
   // The reasons behind a record's words, from the map and the phone's own
   // margin of error.
   function entryWhy(entry, data) {
@@ -1488,7 +1567,7 @@ button.map-month-row:hover { background: var(--cream); }
       reasons.push(window.JournalI18n.render('journal.window.map.place.named.reason', [['name', String(entry.place_ref.owner_name)]]));
     }
     if (entry.kind === "stay" && !entry.reports) {
-      reasons.push(window.JournalI18n.render('journal.window.map.entry.stay.precise.reason', [...quantityArgs(entry.count)]));
+      reasons.push(window.JournalI18n.render('journal.window.map.entry.stay.precise.within.reason', [...quantityArgs(entry.count), ['distance', distanceText(100)]]));
     }
     // A stay's margin is the journal's circle around its readings, not one
     // reported by a device, photo or check-in.
@@ -1498,18 +1577,19 @@ button.map-month-row:hover { background: var(--cream); }
     // A visit one device reported can be placed by a stay another made.
     const kind = entry.kind === 'stay' || entry.placed_by === 'stay' ? 'stay' : (isPhotoVisit ? 'photo' : (isCheckIn ? 'checkin' : 'visit'));
     if (place?.at) {
-      reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.margin.inside.place`, [
-        ['margin_meters', String(margin)], ['place', String(place.at.name)],
+      reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.within.inside.place`, [
+        ['margin', distanceText(margin)], ['place', String(place.at.name)],
       ]));
     }
     asArray(place?.near).forEach((near) => {
-      const args = [['place', String(near.name)], ['distance_meters', String(near.distance_m)], ['margin_meters', String(margin)]];
+      const args = [['place', String(near.name)], ['distance', distanceText(near.distance_m)], ['margin', distanceText(margin)]];
       if (near.category) args.push(['category', String(near.category)]);
       const category = near.category ? '.category' : '';
-      reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.margin.near.place${category}`, args));
+      reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.within.near.place${category}`, args));
     });
     const within = withinName(entry.area?.within);
-    if (within) {
+    // The area is where the good readings are. A rough one may reach past it.
+    if (within && !roughReadings(entry)) {
       reasons.push(margin
         ? window.JournalI18n.render('journal.window.map.entry.margin.within', [['area', String(within)]])
         : entry.kind === "readings"
@@ -1521,18 +1601,18 @@ button.map-month-row:hover { background: var(--cream); }
               : isCheckIn
               ? window.JournalI18n.render('journal.window.map.entry.checkin.within', [['area', String(within)]])
               : window.JournalI18n.render('journal.window.map.entry.visit.within', [['area', String(within)]]));
-    } else if (entry.area?.town && entry.kind !== "unreadable") {
-      reasons.push(window.JournalI18n.render('journal.window.map.entry.area.town.reason', [['town', String(entry.area.town)], ['distance_km', String(entry.area.town_km)]]));
+    } else if (!within && entry.area?.town && entry.kind !== "unreadable") {
+      reasons.push(window.JournalI18n.render('journal.window.map.entry.area.town.away.reason', [['town', String(entry.area.town)], ['distance', distanceText(entry.area.town_km * 1000)]]));
     }
     const accuracy = entry.kind === "visit" ? entry.point?.[2] : null;
     if (kind !== "stay" && entry.kind === "visit" && !place && data.accuracy?.installed && Number.isFinite(accuracy) && accuracy > 100) {
       reasons.push(window.JournalI18n.render(
         isPhotoVisit
-          ? 'journal.window.map.entry.photo.margin.too.wide'
+          ? 'journal.window.map.entry.photo.within.too.wide'
           : isCheckIn
           ? 'journal.window.map.entry.checkin.margin.too.wide'
-          : 'journal.window.map.entry.visit.margin.too.wide',
-        isCheckIn ? [] : [['margin_meters', String(accuracy)]]
+          : 'journal.window.map.entry.visit.within.too.wide',
+        isCheckIn ? [] : [['margin', distanceText(accuracy)]]
       ));
     }
     return reasons;
@@ -1627,11 +1707,20 @@ button.map-month-row:hover { background: var(--cream); }
     return dotted([seen, photos.length ? whole(plural(photos.length, "photo")) : ""]);
   }
 
+  // From this margin of error up, a reading counts with the good ones around it.
+  const ROUGH_M = 1000;
+
+  function roughReadings(entry) {
+    return entry.kind === "readings" ? asArray(entry.points).filter((point) => point[2] >= ROUGH_M).length : 0;
+  }
+
   // What a row rests on: each device's own report of the stop, then the
   // readings that count with it.
   function entryMetaLines(entry, data) {
     const lines = (entry.reports || [entry]).map((report) => entryMeta(report, data, entry)).filter(Boolean);
     if (entry.readings) lines.push(plural(entry.readings, "reading"));
+    const rough = entry.precision === "precise" ? roughReadings(entry) : 0;
+    if (rough) lines.push(window.JournalI18n.render('journal.window.map.entry.readings.rough', [...quantityArgs(rough), ['distance', distanceText(ROUGH_M)]]));
     return lines;
   }
 
@@ -2109,7 +2198,7 @@ button.map-month-row:hover { background: var(--cream); }
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.without.location.accuracy.each.reading.is')}</p>
         ${accuracyDrawn(data.accuracy)}
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.for.readings.the.times.are.the')}</p>
-        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.stay.is.worked.out.from')}</p>
+        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.stay.is.worked.out.within', [['distance', distanceText(100)]])}</p>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.one.stop.one.row')}</p>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.on.the.map.a.run.of')}</p>
       </details></section>
@@ -2210,7 +2299,7 @@ button.map-month-row:hover { background: var(--cream); }
       }
     }
     map.fitBounds([[south, west], [north, east]], MAP_FIT);
-    L.control.scale({ imperial: false, position: "bottomright" }).addTo(map);
+    L.control.scale({ metric: !MILES, imperial: MILES, position: "bottomright" }).addTo(map);
     const line = (lines, style) => asArray(lines).forEach((points) => L.polyline(points, style).addTo(map));
     asArray(data.map.countries).forEach((country) => line(country.lines, { color: ink, weight: 1.6, opacity: 0.8, interactive: false }));
     asArray(data.map.regions).forEach((region) => line(region.lines, { color: ink, weight: 1, opacity: 0.6, dashArray: "4 4", interactive: false }));
@@ -2580,23 +2669,52 @@ button.map-month-row:hover { background: var(--cream); }
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.night.counts', [['from', formatClock("22:00")], ['to', formatClock("06:00")]])}</p></details>`;
   }
 
+  // What is at or near a spot, else the area it is in.
+  function placeNear(place) {
+    if (place.words?.at) return window.JournalI18n.render('journal.window.map.area.label.at.place', [['name', shortName(place.words.at.name)]]);
+    const near = nearNames(place.words);
+    if (near) return window.JournalI18n.render('journal.window.map.area.label.near.place', [['name', near]]);
+    return place.area?.label || "";
+  }
+
   function renderPlaces(data) {
+    const was = wasLeft();
     const places = asArray(data.places);
-    const items = places.map((place) => `<li data-place="${escapeHtml(place.id)}">
-        <p class="map-row-title"><a class="map-link" data-place-part="open" href="/app/map/place/${encodeURIComponent(place.id)}">${escapeHtml(place.label)}</a></p>
+    // One row for each name, where its most recent spot stands. A name with more
+    // than one spot opens to them.
+    const byName = new Map();
+    places.forEach((place) => byName.set(place.label, [...(byName.get(place.label) || []), place]));
+    const link = (place, text) => `<a class="map-link" data-place-part="open" href="/app/map/place/${encodeURIComponent(place.id)}">${escapeHtml(text)}</a>`;
+    const hidden = (place) => (place.hidden ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.hidden')}</p>` : "");
+    const spot = (place) => {
+      const near = placeNear(place);
+      return `<li data-place="${escapeHtml(place.id)}"><p>${link(place, recorded(place))}</p>
+          ${near ? `<p class="map-muted">${escapeHtml(near)}</p>` : ""}${hidden(place)}</li>`;
+    };
+    const items = Array.from(byName, ([name, spots]) => {
+      const [place] = spots;
+      if (spots.length > 1) {
+        return `<li data-place="${escapeHtml(`name ${name}`)}"><details class="map-spots"><summary><span class="map-row-title">${escapeHtml(name)}</span>
+          <span class="map-muted">${escapeHtml(plural(spots.length, "spot"))}</span></summary><ol class="map-places">${spots.map(spot).join("")}</ol></details></li>`;
+      }
+      return `<li data-place="${escapeHtml(place.id)}">
+        <p class="map-row-title">${link(place, name)}</p>
         ${place.owner_name && place.area?.label ? `<p class="map-row-where">${escapeHtml(place.area.label)}</p>` : ""}
         <p class="map-muted">${escapeHtml(recorded(place))}</p>
-        ${place.hidden ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.hidden')}</p>` : ""}</li>`).join("");
+        ${hidden(place)}</li>`;
+    }).join("");
     const body = places.length
       ? `<section class="map-card"><ol class="map-places">${items}</ol>${places.some((place) => place.night_dates) ? nightsCounted() : ""}</section>`
       : `<section class="map-card"><p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.no.places.yet')}</p><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.is.a.spot.your')}</p></section>`;
     const [title, nav] = placesHead();
     pageShell(title, `${body}
       <section class="map-card"><details class="map-details"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.how.places.are.worked.out')}</summary>
-        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.starts.from.visits.or')}</p>
-        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.you.can.name.a.place.call')}</p>
+        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.starts.from.visits.within', [['near', distanceText(50)], ['apart', distanceText(100)]])}</p>
+        <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.you.can.name.a.place.hiding.within', [['distance', distanceText(50)]])}</p>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.lasts.as.long.as')}</p>
       </details></section>`, nav);
+    openAgain(was.open);
+    keepPage = () => ({ open: openParts() });
   }
 
   function renderPlace(place) {
@@ -2807,7 +2925,7 @@ button.map-month-row:hover { background: var(--cream); }
     pageShell(
       title,
       `<section class="map-card">${sections || `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.calendar.location.none')}</p>`}</section>
-      <section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.filled.bars.are.visits.your.phone')}</p></section>`,
+      ${asArray(data.days).some((day) => asArray(day.items).length) ? `<section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.filled.bars.are.visits.your.phone')}</p></section>` : ""}`,
       nav,
       opts
     );
@@ -2870,15 +2988,15 @@ button.map-month-row:hover { background: var(--cream); }
   }
 
   const H3_RES = 8;
-  const SIZE = { label: window.JournalI18n.render('journal.window.map.label.about.km') };
+  const SIZE = { label: window.JournalI18n.render('journal.window.map.label.about.distance', [['distance', distanceText(1000)]]) };
   // Resolution 8 cells are about 1 km across. The ring is the cell's own
   // boundary, projected with the stops, so a pentagon keeps five corners.
   // When a resolution 8 ring would draw under MIN_RING_PX, the month draws
   // the areas' fixed parent cells instead, at the finest resolution that
   // reaches it. DRAWN_SIZE is each resolution's average width, corner to corner.
   const MIN_RING_PX = 8;
-  const DRAWN_SIZE = [...["2,600", "1,000", "370", "140", "50", "20", "7", "3"].map((size) =>
-    window.JournalI18n.render('journal.window.map.area.size', [['size', String(size)]])), SIZE.label];
+  const DRAWN_SIZE = [...[2600, 1000, 370, 140, 50, 20, 7, 3].map((km) =>
+    window.JournalI18n.render('journal.window.map.label.about.distance', [['distance', distanceText(km * 1000, { about: true })]])), SIZE.label];
   const COMPASS = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'];
 
   function locationGrid() {
@@ -2984,11 +3102,10 @@ button.map-month-row:hover { background: var(--cream); }
     const tie = list.length > 1 && list[1].dayCount === a.dayCount;
     if (c === a) return tie ? window.JournalI18n.render('journal.window.map.window.explanation.tied.for.the.most.days') : isTrip ? window.JournalI18n.render('journal.window.map.window.explanation.this.trip.s.busiest.area') : window.JournalI18n.render('journal.window.map.window.explanation.the.area.with.the.most.days');
     const reference = tie ? 'first' : isTrip ? 'trip' : 'month';
-    const dx = c.cx - a.cx, dy = c.cy - a.cy, km = Math.hypot(dx, dy) / 1000;
+    const dx = c.cx - a.cx, dy = c.cy - a.cy;
     const direction = COMPASS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
-    const distance = km < 10 ? window.JournalI18n.decimal(km, 1).replace(/[.,]0$/, '') : Math.round(km);
     return window.JournalI18n.render(`journal.window.map.month.area.distance.${reference}`, [
-      ['distance', String(distance)], ['direction', direction],
+      ['distance', distanceText(Math.hypot(dx, dy))], ['direction', direction],
     ]);
   }
 
@@ -3683,13 +3800,13 @@ button.map-month-row:hover { background: var(--cream); }
     const bin = (n) => n >= 15 ? 5 : n >= 8 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1;
 
     const prevLastDayNum = parseInt(m.previousMonthLastDay.slice(6, 8), 10);
-    const explainerMarkup = `<p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.each.area.is.about.km.across')}</p>
+    const explainerMarkup = `<p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.each.area.is.about.across', [['distance', distanceText(1000)]])}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.the.shade.counts.days.not.hours')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.your.phone.often.reports.an.arrival')}</p>
-      <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.where.starts.around.the.area.with')}</p>
+      <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.where.starts.around.the.area.within', [['distance', distanceText(50000)]])}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.hours.are.shown.for.one.area')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.month.explanation.midnight', [['month', String(m.monthName)], ['previous', String(m.previousMonthName)], ['day', String(prevLastDayNum)]])}</p>
-      <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.stop.at.one.of.your')}</p>
+      <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.stop.at.one.of.your.places', [['margin', distanceText(500)]])}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.you.hid.isn.t')}</p>
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.there.s.no.street.map.the')}</p>`;
 
@@ -3824,7 +3941,7 @@ button.map-month-row:hover { background: var(--cream); }
           items.push(["hidden", window.JournalI18n.render('journal.window.map.month.stops.undrawn.hidden', quantityArgs(nd.hiddenPlaces))]);
         }
         if (nd.wide > 0) {
-          items.push(["wide", window.JournalI18n.render('journal.window.map.month.stops.undrawn.wide', [...quantityArgs(nd.wide)])]);
+          items.push(["wide", window.JournalI18n.render('journal.window.map.month.stops.undrawn.over.margin', [...quantityArgs(nd.wide), ['margin', distanceText(500)]])]);
         }
         const notDrawnHtml = items.length
           ? `<div class="map-month-notdrawn" style="padding:0 16px 16px"><span>${window.JournalI18n.renderHtml('journal.window.map.visible.text.not.drawn.here')}</span><ul>${items.map(([r, t]) => `<li data-reason="${r}">${escapeHtml(t)}</li>`).join("")}</ul></div>`
@@ -3871,7 +3988,8 @@ button.map-month-row:hover { background: var(--cream); }
       }));
 
       const target = 110 / k;
-      const nice = [100, 200, 500, 1000, 2000, 5000, 10000].find((n) => n >= target * 0.6) || 10000;
+      const lengths = MILES ? [500 * FOOT, ...[0.2, 0.5, 1, 2, 5].map((miles) => miles * MILE)] : [100, 200, 500, 1000, 2000, 5000, 10000];
+      const nice = lengths.find((n) => n >= target * 0.6) || lengths.at(-1);
       const bl = nice * k;
       const scaleBoxW = Math.max(bl, 48) + 16;
       const collidesBottomLeft = visibleTowns.some((t) => t.x < 14 + scaleBoxW + 36 && t.y > H - 52);
@@ -3887,7 +4005,7 @@ button.map-month-row:hover { background: var(--cream); }
         const left = sides[index] === "left";
         return [`<g class="map-month-town" aria-hidden="true"><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="2.5"/><text x="${(t.x + (left ? -6 : 6)).toFixed(1)}" y="${(t.y - 6).toFixed(1)}" text-anchor="${left ? "end" : "start"}">${escapeHtml(t.name)}</text></g>`];
       });
-      const scale = `<g class="map-month-scale" aria-hidden="true"><rect x="${(sx - 8).toFixed(1)}" y="${(sy - 22).toFixed(1)}" width="${scaleBoxW.toFixed(1)}" height="30" rx="6"/><line x1="${sx.toFixed(1)}" y1="${sy}" x2="${(sx + bl).toFixed(1)}" y2="${sy}"/><line x1="${sx.toFixed(1)}" y1="${sy - 5}" x2="${sx.toFixed(1)}" y2="${sy + 5}"/><line x1="${(sx + bl).toFixed(1)}" y1="${sy - 5}" x2="${(sx + bl).toFixed(1)}" y2="${sy + 5}"/><text x="${sx.toFixed(1)}" y="${sy - 9}">${nice >= 1000 ? `${nice / 1000} km` : `${nice} m`}</text></g>`;
+      const scale = `<g class="map-month-scale" aria-hidden="true"><rect x="${(sx - 8).toFixed(1)}" y="${(sy - 22).toFixed(1)}" width="${scaleBoxW.toFixed(1)}" height="30" rx="6"/><line x1="${sx.toFixed(1)}" y1="${sy}" x2="${(sx + bl).toFixed(1)}" y2="${sy}"/><line x1="${sx.toFixed(1)}" y1="${sy - 5}" x2="${sx.toFixed(1)}" y2="${sy + 5}"/><line x1="${(sx + bl).toFixed(1)}" y1="${sy - 5}" x2="${(sx + bl).toFixed(1)}" y2="${sy + 5}"/><text x="${sx.toFixed(1)}" y="${sy - 9}">${escapeHtml(distanceText(nice))}</text></g>`;
 
       const home = activeChoice?.id === 'home';
       const area = ['area', String((home ? activeChoice.placeName : activeChoice?.name) || '')];
@@ -3929,7 +4047,7 @@ button.map-month-row:hover { background: var(--cream); }
         items.push(["hidden", window.JournalI18n.render('journal.window.map.month.stops.undrawn.hidden', quantityArgs(nd.hiddenPlaces))]);
       }
       if (nd.wide > 0) {
-        items.push(["wide", window.JournalI18n.render('journal.window.map.month.stops.undrawn.wide', [...quantityArgs(nd.wide)])]);
+        items.push(["wide", window.JournalI18n.render('journal.window.map.month.stops.undrawn.over.margin', [...quantityArgs(nd.wide), ['margin', distanceText(500)]])]);
       }
       ndEl.innerHTML = items.length ? `<span>${window.JournalI18n.renderHtml('journal.window.map.visible.text.not.drawn.here')}</span><ul>${items.map(([r, t]) => `<li data-reason="${r}">${escapeHtml(t)}</li>`).join("")}</ul>` : "";
     }
@@ -4042,7 +4160,7 @@ button.map-month-row:hover { background: var(--cream); }
               s.start == null ? window.JournalI18n.render('journal.window.map.entry.time.missing.arrival') : s.end == null ? window.JournalI18n.render('journal.window.map.entry.time.missing.departure') : "",
             ].filter(Boolean);
             if (!s.onMap) bits.push(window.JournalI18n.render('journal.window.map.window.explanation.hidden.from.the.map'));
-            else if (!s.drawable) bits.push(window.JournalI18n.render('journal.window.map.window.explanation.margin.of.error.over.m.or'));
+            else if (!s.drawable) bits.push(window.JournalI18n.render('journal.window.map.window.explanation.margin.of.error.over.or', [['margin', distanceText(500)]]));
             else if (choiceOfStop && choiceOfStop !== activeChoice) bits.push(choiceOfStop.trip ? window.JournalI18n.render('journal.window.map.month.choice.trip.dates', [['date', String(choiceOfStop.dateLabel)]]) : choiceOfStop.name);
             const inner = `<span class="when">${escapeHtml(spanText(s, activeDay))}</span><span class="what">${escapeHtml(s.words)}</span><span class="meta">${escapeHtml(bits.join(" · "))}</span>`;
             return cellOfStop ? `<li><button class="map-month-row" type="button" data-cell="${cellOfStop.id}" data-choice="${choiceOfStop.id}">${inner}</button></li>` : `<li><div class="map-month-row">${inner}</div></li>`;
@@ -4068,7 +4186,7 @@ button.map-month-row:hover { background: var(--cream); }
           const home = m.choices[0];
           const daysInArea = [...dates, ['home_days', String(home.days.length)], ['home_area', String(home.placeName)]];
           glanceText = trips
-            ? window.JournalI18n.render('journal.window.map.month.stops.glance.trips.days', [...daysInArea, ...quantityArgs(trips, 'trips', 'trip_quantity')])
+            ? window.JournalI18n.render('journal.window.map.month.stops.glance.trips.far.days', [...daysInArea, ['distance', distanceText(50000)], ...quantityArgs(trips, 'trips', 'trip_quantity')])
             : window.JournalI18n.render('journal.window.map.month.stops.glance.home.days', daysInArea);
         } else {
           glanceText = window.JournalI18n.render('journal.window.map.month.stops.glance', dates);

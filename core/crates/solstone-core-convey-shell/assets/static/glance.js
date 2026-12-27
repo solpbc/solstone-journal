@@ -64,7 +64,8 @@
   // - `load({ read, signal })`: gives the node to show, or null for nothing. It
   //   can give `{ node, title, … }` instead, when the words come with the answer.
   //   It runs again on "try again", so it never writes.
-  // - `empty`: what is said when there is nothing.
+  // - `empty`: what is said when there is nothing. An answer that shows why something
+  //   isn't there gives those words as `said` too, or only its title would be said.
   // - `full`: `{ label, href }`, the way to all of it.
   function open({ signal, opener = document.activeElement, load, empty = '', ...head }) {
     const before = shown;
@@ -177,7 +178,7 @@
       const node = plain ? answer : answer.node;
       drawHead();
       fill(node || global.SurfaceState.empty({ desc: empty }));
-      said.textContent = node ? title.textContent : empty;
+      said.textContent = (!plain && answer.said) || (node ? title.textContent : empty);
     }
 
     function finish(how) {

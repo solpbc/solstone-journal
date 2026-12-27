@@ -122,7 +122,6 @@
   "ENT_CONN_HORIZON": "journal.window.entities.copy.conn.horizon",
   "ENT_CONN_HORIZON_ONE": "journal.window.entities.copy.conn.horizon.one",
   "ENT_SCOPE_SHOWING": "journal.window.entities.copy.scope.showing",
-  "ENT_SCOPE_WHOLE_JOURNAL": "journal.window.entities.copy.scope.whole.journal",
   "ENT_SCOPE_EMPTY_TITLE": "journal.window.entities.copy.scope.empty.title",
   "ENT_SCOPE_EMPTY_BODY": "journal.window.entities.copy.scope.empty.body",
   "ENT_SCOPE_EMPTY_ACTION": "journal.window.entities.copy.scope.empty.action",

@@ -1,0 +1,16 @@
+{
+  "description": "Shown in place of an experience the journal has no record of.",
+  "context": "Journal window. Shown beside the list of experiences when the one asked for isn’t found. It may have been removed or may be unreadable, so the sentence says neither.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "460e82b9394cdfed5eb92c1bea9c47b72798895b347cef43f39e2dc0d4fa835a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

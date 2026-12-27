@@ -1,0 +1,16 @@
+{
+  "description": "Explains approximate location to a reader whose region uses miles.",
+  "context": "Journal window, map view. The same sentence as journal.window.map.window.explanation.approximate.location.each.reading.is.only, in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc41f12bdf7798dc3dc3f5c6a0f3533c2a749a35f958cece46ca2668e5d4f177",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

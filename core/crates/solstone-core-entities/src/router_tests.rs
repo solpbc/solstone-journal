@@ -1651,7 +1651,6 @@ async fn state_has_copy_and_attendance() {
     );
     for key in [
         "ENT_SCOPE_SHOWING",
-        "ENT_SCOPE_WHOLE_JOURNAL",
         "ENT_SCOPE_EMPTY_TITLE",
         "ENT_SCOPE_EMPTY_BODY",
         "ENT_SCOPE_EMPTY_ACTION",

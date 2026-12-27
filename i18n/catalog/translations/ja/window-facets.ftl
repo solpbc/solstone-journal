@@ -584,8 +584,6 @@ journal.window.facets.activities.copy.empty.today.heading = 今日はまだあ�
 
 journal.window.facets.activities.copy.evidence.open = 記憶画面で開く ›
 
-journal.window.facets.activities.copy.evidence.open.narrow = 開く ›
-
 journal.window.facets.activities.copy.heading.accounts = 元になったソース
 
 journal.window.facets.activities.copy.heading.description = 説明
@@ -632,15 +630,11 @@ journal.window.facets.activities.copy.reason.owner = 自分で非表示にしま
 
 journal.window.facets.activities.copy.save = 保存
 
-journal.window.facets.activities.copy.scope.all = すべての分野を表示中
-
 journal.window.facets.activities.copy.scope.all.option = すべての分野
 
 journal.window.facets.activities.copy.sheet.close = 閉じる
 
 journal.window.facets.activities.copy.show.hidden = 非表示の項目を表示
-
-journal.window.facets.activities.copy.source.unknown = ソース不明
 
 journal.window.facets.activities.copy.speaker.me = 自分
 
@@ -3359,8 +3353,6 @@ journal.window.shared.write.not.sent = 行った変更は保存されません�
 journal.window.shared.write.unconfirmed = 行った変更が反映されたか確認できませんでした。すでに反映されている可能性があるため、もう一度試す前に確認してください。
 
 journal.window.year.copy.days.days = 日
-
-journal.window.year.copy.days.lede.each.square.is.a.day.colored = 各マスは1日を表し、下で選んだ対象の件数に応じて色分けされます。
 
 journal.window.year.copy.days.lede.experiences = 各マスは1日を表し、体験の件数に応じて色分けされます。
 

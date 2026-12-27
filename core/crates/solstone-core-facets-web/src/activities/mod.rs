@@ -296,13 +296,25 @@ async fn record(
     }
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::ActivitiesRecordDetail,
-        move || match solstone_core_facets::get_activity_record(&root, &facet, &day, &span_id) {
+        // Read as the day view reads it: a line that isn't text costs only itself.
+        move || match solstone_core_facets::load_activity_records_readable(
+            &root, &facet, &day, true,
+        )
+        .map(|rows| rows.into_iter().find(|row| string(row, "id") == span_id))
+        {
             Ok(Some(value)) => {
                 let mut cache = solstone_core_facets::ActivityMediaCache::new();
                 let (media, removed_media) =
                     solstone_core_facets::hydrate_activity_media_cached(&root, &value, &mut cache);
+                // As in the day view: the stream it is in, empty when the journal can't tell.
+                let known = solstone_core_system::activity_state::effective_activity_stream(
+                    &root, &day, &value,
+                )
+                .unwrap_or_default()
+                .to_owned();
                 let mut body = payload(value);
                 if let Some(obj) = body.as_object_mut() {
+                    obj.insert("effective_stream".to_owned(), json!(known));
                     if !media.is_empty() {
                         obj.insert("media".to_owned(), json!(media));
                     }
@@ -3417,6 +3429,7 @@ mod tests {
             "{item}"
         );
         assert_eq!(item["activity_label"], "workout", "{item}");
+        assert_eq!(item["effective_stream"], "", "{item}");
         let (start, end) = (item["start_min"].as_i64(), item["end_min"].as_i64());
         assert!(
             start.is_some() && end >= start && item["start"].is_string(),
@@ -3882,6 +3895,30 @@ mod tests {
         let items = view["items"].as_array().unwrap();
         assert_eq!(items.len(), 1, "{view}");
         assert_eq!(items[0]["id"], "cap", "{view}");
+        // Its own read answers too, also once it's hidden. One that isn't there is
+        // still not found, and a day that can't be read at all still says so.
+        let day = activities.join(format!("{BODY_DAY}.jsonl"));
+        let own = |id: &'static str| {
+            let path = format!("record/{id}?facet=work");
+            let root = root.path().to_owned();
+            async move { body_call(&root, &path, None, None).await }
+        };
+        let (status, body) = own("cap").await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["record"]["title"], "Early pages", "{body}");
+        assert_eq!(own("nope").await.0, StatusCode::NOT_FOUND);
+        let mut hidden = capture.clone();
+        hidden["hidden"] = json!(true);
+        let mut bytes = b"\xff\xfe not text\n".to_vec();
+        bytes.extend_from_slice(format!("{hidden}\n").as_bytes());
+        std::fs::write(&day, &bytes).unwrap();
+        let (status, body) = own("cap").await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["record"]["hidden"], true, "{body}");
+        std::fs::remove_file(&day).unwrap();
+        assert_eq!(own("cap").await.0, StatusCode::NOT_FOUND);
+        std::fs::create_dir(&day).unwrap();
+        assert_eq!(own("cap").await.0, StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     #[tokio::test]

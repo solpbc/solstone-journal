@@ -912,7 +912,8 @@ fn reserve_daily_attempt_inner(
                         &identity.day,
                         Some(frozen_packet),
                     ),
-                    Ok(solstone_core_talent_runtime::daily_location::DailyLocationFreshness::Reuse)
+                    Ok(solstone_core_talent_runtime::daily_location::DailyLocationFreshness::Reuse
+                        | solstone_core_talent_runtime::daily_location::DailyLocationFreshness::NotApplicable)
                 );
                 if caller_matches {
                     record.packet_digest = None;
@@ -5103,6 +5104,79 @@ cat "${0%/*}/review-response.json"
         let mut log = RunLogWriter::open(root, day, "daily");
         run(&context, &mut log, None, false, 1).unwrap();
         assert_eq!(stored_cutoff(root), stored);
+    }
+
+    #[test]
+    fn unfinished_entity_attempt_drops_location_and_its_generated_plan() {
+        let root = tempfile::tempdir().unwrap();
+        location_config(root.path());
+        for name in ["entities:entity_suggest", "entities:entity_observer"] {
+            let identity = DailyUnitIdentity::new("20260101", name, Some("work".into()));
+            let clean = json!({"prepared":{"name":name,"config":{"prompt":"ordinary"}}});
+            let mut old = clean.clone();
+            old["prepared"]["config"]["_daily_location_text"] = json!("yesterday's visit");
+            old["prepared"]["config"]["_daily_location_fingerprint"] = briefing_packet(root.path())
+                ["prepared"]["config"]["_daily_location_fingerprint"]
+                .clone();
+            assert!(old["prepared"]["config"]["_daily_location_fingerprint"].is_string());
+            assert_eq!(
+                solstone_core_talent_runtime::daily_location::daily_location_freshness(
+                    root.path(),
+                    name,
+                    &identity.day,
+                    Some(&old),
+                ),
+                Ok(solstone_core_talent_runtime::daily_location::DailyLocationFreshness::Stale)
+            );
+            assert_eq!(
+                solstone_core_talent_runtime::daily_location::publication_location_freshness(
+                    root.path(),
+                    name,
+                    &identity.day,
+                    Some(&old),
+                ),
+                Ok(solstone_core_talent_runtime::daily_location::DailyLocationFreshness::Stale)
+            );
+            let mut record = DailyUnitRecord::new(identity.clone(), "E", "C");
+            record.frozen_packet = Some(old.clone());
+            record.packet_digest = Some(
+                solstone_core_talent_runtime::daily_prepare::packet_digest(&old),
+            );
+            record.generated_result = Some(json!({"response":"old"}));
+            record.action_plan = Some(json!({"actions":[]}));
+            let reserve = |packet: &Value| {
+                reserve_daily_attempt(
+                    root.path(),
+                    &identity,
+                    "E",
+                    "C",
+                    packet,
+                    "20260102",
+                    "worker-token",
+                    false,
+                    false,
+                    9,
+                    &|| Ok(()),
+                )
+            };
+            save_daily_unit_record(root.path(), &record).unwrap();
+            reserve(&clean).unwrap();
+            let stored = load_daily_unit_record(root.path(), &identity)
+                .unwrap()
+                .unwrap();
+            assert_eq!(stored.frozen_packet.as_ref(), Some(&clean));
+            assert_eq!(
+                stored.packet_digest,
+                Some(solstone_core_talent_runtime::daily_prepare::packet_digest(
+                    &clean
+                ))
+            );
+            assert!(stored.generated_result.is_none());
+            assert!(stored.action_plan.is_none());
+
+            save_daily_unit_record(root.path(), &record).unwrap();
+            assert!(reserve(&old).is_err());
+        }
     }
 
     #[test]

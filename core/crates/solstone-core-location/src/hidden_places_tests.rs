@@ -213,6 +213,38 @@ fn readings_all_within_reach_go_whole_and_partly_within_reach_lose_their_area() 
 }
 
 #[test]
+fn a_rough_reading_among_good_ones_at_a_hidden_place_shows_none_of_them() {
+    let root = tempfile::tempdir().unwrap();
+    let header = iphone_header("full", "full");
+    let away = (39.7527, -105.0001, 2_519.0);
+    write(
+        root.path(),
+        DAY,
+        "phone_mobile-segment",
+        "140000_300",
+        &format!(
+            "{header}\n{}\n{}\n{}\n",
+            fix("2026-10-01T20:00:10Z", GOLDEN.0, GOLDEN.1, 10.0),
+            fix("2026-10-01T20:15:10Z", away.0, away.1, away.2),
+            fix("2026-10-01T20:30:10Z", GOLDEN.0, GOLDEN.1, 10.0)
+        ),
+    );
+    let day = day(root.path());
+    let open = render_day_document(&day, &PlaceStore::default());
+    assert_eq!(lines_with(&open, "14:00 to 14:30").len(), 1, "{open}");
+    let hidden = store(vec![place("p-golden", GOLDEN, None, true)]);
+    let text = render_day_document(&day, &hidden);
+    for said in ["Golden", "14:00", "14:30", "3 readings"] {
+        assert!(!text.contains(said), "{said}: {text}");
+    }
+    // Hidden where only the rough one was, the rest keep their times.
+    let elsewhere = store(vec![place("p-away", (away.0, away.1), None, true)]);
+    let text = render_day_document(&day, &elsewhere);
+    assert_eq!(lines_with(&text, "14:00 to 14:30").len(), 1, "{text}");
+    assert!(!text.contains("Golden"), "{text}");
+}
+
+#[test]
 fn nothing_is_beside_an_activity_at_a_hidden_place() {
     let root = tempfile::tempdir().unwrap();
     seed(root.path(), 40.0);

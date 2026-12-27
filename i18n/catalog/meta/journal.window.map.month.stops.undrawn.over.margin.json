@@ -1,0 +1,34 @@
+{
+  "description": "Count of stops excluded from the map because their locations are too wide or unknown.",
+  "context": "Journal window. Count of stops excluded from the map because their locations are too wide or unknown. Each distance arrives with its unit, in kilometers or in miles.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "margin",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c8a5508b0dfbd80074be197ee2e61950f9be3722854986ff666eee87c4a8caa5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}
