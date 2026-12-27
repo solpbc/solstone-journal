@@ -7,11 +7,35 @@
   function mountSupport(ctx) {
     const button = document.getElementById('make-report');
     if (!button) throw new Error('support has no report button');
-    ctx.on(button, 'click', () => {
+    const failure = document.getElementById('report-load-error');
+    const openReport = () => {
       const report = window.convey?.reportError;
-      if (typeof report === 'function') {
-        report({ source: 'support-page' });
+      if (typeof report !== 'function') return false;
+      report({ source: 'support-page' });
+      return true;
+    };
+    // The flow is in the shell's second file, which can still be on its way.
+    // The press waits for it, and counts once. A file that didn't come is asked
+    // for again by the next press.
+    ctx.on(button, 'click', async () => {
+      if (button.getAttribute('aria-busy') === 'true' || window.solDashboardLock?.left) return;
+      failure.hidden = true;
+      if (openReport()) return;
+      button.setAttribute('aria-busy', 'true');
+      // Expire only this press. The shared script may still finish for a retry.
+      let timer;
+      let loaded;
+      try {
+        loaded = await Promise.race([
+          window.loadShellRest?.(),
+          new Promise(resolve => { timer = setTimeout(resolve, 15000, false); })
+        ]);
+      } finally {
+        clearTimeout(timer);
+        button.removeAttribute('aria-busy');
       }
+      if (ctx.signal.aborted || window.solDashboardLock?.left) return;
+      if (!loaded || !openReport()) failure.hidden = false;
     });
     const i18n = window.JournalI18n;
     const actions = button.parentElement;

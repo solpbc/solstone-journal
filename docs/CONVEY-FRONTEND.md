@@ -39,6 +39,8 @@ serving path.
   per file. The served page names the stylesheet and the boot script. The rest
   script is a placeholder with no `src` until boot fetches it, after the first
   view is ready, or about three seconds after boot, whichever is first.
+  The rest script runs asynchronously, so a view can open while it downloads.
+  A press that needs it awaits `loadShellRest()`, which answers whether it ran.
   A rest file that needs the workspace calls `bindWorkspaceMount`: it runs for
   the mount already on the page, then for each mount after it.
   Nothing is minified or transpiled, and no other toolchain is involved.
@@ -811,6 +813,18 @@ tab it isn't opened either.
 The window hears
 `sol-dashboard-journal-left` first: end any request, and let go of any file or leave
 question. A journal whose name can't be read is not another one.
+When a different journal returns its ID, the page stores a note for the next page
+(`solstone:switched`): a random word, and a hash of it with that new name. Nothing in it is
+of the journal that was left. The next page's lock then says that another journal is there,
+above the PIN field and in the field's description, if the one that answers is that very
+journal. For any other journal with a name it only asks to check which one this is: the
+first one can be back, or a third one be there. As soon as that one has answered the note is
+only `changed`, with no hash of the journal that has gone again. `left` says only that
+somebody was here: a page writes it when it leaves without knowing who comes, when there is
+no note yet and a journal answers that can't say its name, and when it is open but can't tell
+whose it still is. No lock says anything for that, and the first journal still isn't called
+another one when it comes back. The note is gone once the owner has seen the dashboard of a
+journal that says its name.
 
 **The first view waits for the journal's name.** A reload or a Back that loads a page can
 reach another journal before anything has said so, with what was searched for in the
@@ -862,7 +876,9 @@ while this tab saves a change to the lock, the page stays as it is and only send
 until it has asked again. "try again" brings everything back once its own journal
 answers, and "go to today" gives it up and loads the dashboard anew. All of this is the
 page's say only until the turn in which it hands a request to the browser. One that is out
-isn't called back. The answer and the PIN are two requests, so a journal that takes over
+isn't called back, except the lock's own question: `static/dashboard-lock.js` aborts pending
+lock checks when the page leaves and starts no new ones.
+The answer and the PIN are two requests, so a journal that takes over
 after the answer and before the PIN arrives gets the PIN from the page itself. Apart from
 that, the browser can repeat a request that was cut off without telling the page. Pictures,
 sound and downloads that a view names by address are loaded without `static/api.js`. Settings' own change is the one exception (`changed`): its

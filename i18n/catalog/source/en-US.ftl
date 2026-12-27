@@ -14941,6 +14941,8 @@ journal.window.support.report.automatic.disclosure = the journal does not send a
 
 journal.window.support.report.open = make a report
 
+journal.window.support.report.open.failed = couldn't open the report. try again.
+
 journal.window.support.report.review.disclosure = make a report here. you'll review everything before the journal opens the support website.
 
 journal.window.support.requests.link = track requests
@@ -29616,11 +29618,17 @@ journal.window.dashboard.lock.other = the journal that answered may not be yours
 
 journal.window.dashboard.lock.prompt = enter your journal PIN
 
+journal.window.dashboard.lock.prompt.switched = enter this journal's PIN
+
 journal.window.dashboard.lock.recover = on the device where your journal lives, choose 'clear dashboard PIN' in the journal app. if your journal lives on a computer, you can run this command there.
 
 journal.window.dashboard.lock.retry = try again
 
 journal.window.dashboard.lock.retry.detail = check the connection to your journal and try again.
+
+journal.window.dashboard.lock.switched = this isn't the journal that was here before. enter a PIN only if you want to open this one.
+
+journal.window.dashboard.lock.switched.check = check which journal this is before you enter a PIN.
 
 journal.window.dashboard.lock.unavailable = can't reach your journal
 

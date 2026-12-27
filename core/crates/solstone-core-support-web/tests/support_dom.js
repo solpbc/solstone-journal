@@ -65,6 +65,7 @@ class Element extends Target {
   setAttribute(k, v) { this.attrs.set(k, String(v)); }
   getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
   hasAttribute(k) { return this.attrs.has(k); }
+  removeAttribute(k) { this.attrs.delete(k); }
   get textContent() { return this.childNodes.map((n) => (n.nodeType === 3 ? n.data : n.textContent)).join(''); }
   appendChild(node) { node.parentNode = this; this.childNodes.push(node); return node; }
   replaceChildren() { this.childNodes.forEach((n) => { n.parentNode = null; }); this.childNodes = []; }
@@ -144,7 +145,7 @@ function makePage(env) {
     window, document: doc, location: window.location,
     URL, AbortController, AbortSignal, DOMException, Map, Set, Promise, WeakMap,
     console, Math, Number, String, Object, Array, Boolean, Date, JSON, Error, TypeError, RegExp, Symbol,
-    setTimeout, clearTimeout,
+    setTimeout: env.setTimeout || setTimeout, clearTimeout,
   });
   vm.runInContext(fs.readFileSync(path.join(shellDir, 'store.js'), 'utf8'), context);
   loadMoves(context);
@@ -238,17 +239,103 @@ function makePage(env) {
     assert.strictEqual(p.reports.length, 1, 'one press, one report flow');
   });
 
-  await test('a press before the report flow has loaded does nothing and throws nothing; the next press after it loads opens it', async () => {
+  // The shell's second file, held back: `come()` lets it in, `fail()` ends it.
+  const holdRest = (p) => {
+    const held = { asked: 0 };
+    p.window.loadShellRest = () => {
+      held.asked += 1;
+      return new Promise((resolve) => {
+        held.come = () => { p.loadReportFlow(); resolve(true); return settle(); };
+        held.fail = () => { resolve(false); return settle(); };
+      });
+    };
+    return held;
+  };
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  await test('a press before the report flow is here waits for it, and presses meanwhile count once', async () => {
     const p = makePage(env);
+    const rest = holdRest(p);
     p.loadScript();
     p.place();
     await p.mount();
     p.button().click();
-    assert.strictEqual(p.reports.length, 0, 'nothing opens');
-    assert.strictEqual(p.errors.length, 0, 'no error');
-    p.loadReportFlow();
     p.button().click();
-    assert.strictEqual(p.reports.length, 1, 'it opens once the flow is there');
+    await settle();
+    assert.strictEqual(p.reports.length, 0, 'nothing opens yet');
+    assert.strictEqual(rest.asked, 1, 'the file is asked for once');
+    assert.strictEqual(p.button().getAttribute('aria-busy'), 'true', 'the button says it is at it');
+    await rest.come();
+    assert.strictEqual(p.reports.length, 1, 'one report flow');
+    assert.strictEqual(p.button().hasAttribute('aria-busy'), false, 'and is itself again');
+    p.button().click();
+    assert.strictEqual(p.reports.length, 2, 'the next press opens it at once');
+    assert.strictEqual(rest.asked, 1, 'without asking for the file');
+    assert.strictEqual(p.errors.length, 0, 'no error');
+  });
+
+  await test('a report flow that does not come leaves a button that can be pressed again', async () => {
+    const p = makePage(env);
+    const rest = holdRest(p);
+    p.loadScript();
+    p.place();
+    await p.mount();
+    p.button().click();
+    await rest.fail();
+    const failure = p.doc.getElementById('report-load-error');
+    assert.strictEqual(failure.hidden, false, 'show the retry guidance');
+    assert.strictEqual(p.reports.length, 0, 'nothing opens');
+    assert.strictEqual(p.button().hasAttribute('aria-busy'), false, 'it can be pressed');
+    p.button().click();
+    assert.strictEqual(failure.hidden, true, 'retry clears the failure');
+    assert.strictEqual(rest.asked, 2, 'which asks again');
+    await rest.come();
+    assert.strictEqual(p.reports.length, 1, 'and opens');
+    assert.strictEqual(p.errors.length, 0, 'no error');
+  });
+
+  await test('a stalled download expires the press without opening a report later', async () => {
+    let expire;
+    const p = makePage({ ...env, setTimeout(fn, ms, ...args) { expire = () => fn(...args); } });
+    const rest = holdRest(p);
+    p.loadScript();
+    p.place();
+    await p.mount();
+    p.button().click();
+    expire();
+    await settle();
+    assert.strictEqual(p.button().hasAttribute('aria-busy'), false);
+    assert.strictEqual(p.doc.getElementById('report-load-error').hidden, false);
+    await rest.come();
+    assert.strictEqual(p.reports.length, 0);
+    p.button().click();
+    assert.strictEqual(p.reports.length, 1);
+  });
+
+  await test('access ends with the report pending, before the next page arrives', async () => {
+    const p = makePage(env);
+    const rest = holdRest(p);
+    p.loadScript();
+    p.place();
+    await p.mount();
+    p.button().click();
+    p.window.solDashboardLock = { left: true };
+    await rest.come();
+    assert.strictEqual(p.reports.length, 0);
+    assert.strictEqual(p.errors.length, 0);
+  });
+
+  await test('a press whose view was left while it waited opens nothing', async () => {
+    const p = makePage(env);
+    const rest = holdRest(p);
+    p.loadScript();
+    p.place();
+    await p.mount();
+    p.button().click();
+    p.window.SolViews.dispose();
+    await rest.come();
+    assert.strictEqual(p.reports.length, 0, 'the owner is elsewhere');
+    assert.strictEqual(p.errors.length, 0, 'no error');
   });
 
   await test('a mount with no button throws, takes back what it added, and a second try mounts clean', async () => {

@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. Shown above the PIN field when the journal at the same address has changed and the page can't say whether this is the one that was in the browser tab first.",
+  "context": "Dashboard PIN screen in the journal window. It stands in the place of journal.window.dashboard.lock.switched, above the label journal.window.dashboard.lock.prompt.switched. \"this\" is the journal whose lock is on the screen, with its mark (two pictures and two words) above the heading. It can be the owner's own journal, back again, or another one, and the page can't say which: so don't say that it is another one, don't write \"your PIN\" or \"your journal\", and don't say that it is safe. One short sentence: a keypad has to fit below it on a small phone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "29f7efb511f8a39549d804c44aff30a473d1ae9ea789c08dbd068fef1811cbbf",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

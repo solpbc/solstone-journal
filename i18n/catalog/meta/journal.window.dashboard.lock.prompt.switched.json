@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. Label of the PIN field when the journal at the same address isn't, or may not be, the one that was in this browser tab before.",
+  "context": "Dashboard PIN screen in the journal window. It takes the place of journal.window.dashboard.lock.prompt while the text journal.window.dashboard.lock.switched or journal.window.dashboard.lock.switched.check stands above it. \"this journal\" is the journal whose lock is on the screen. Don't write \"your PIN\" or \"your journal\": the owner may have another journal's PIN in mind, and that one is wrong here.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "24046df9fdcfc27c727eb91fd90ee539665fe618e90af764b9b1c753041a63d0",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

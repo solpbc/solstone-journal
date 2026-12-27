@@ -400,7 +400,7 @@ function host() {
   return sandbox;
 }
 
-check('a view that is not ready by three seconds still gets the rest file', () => {
+function bootWithRest() {
   const timers = [];
   const created = [];
   const restSrc = '/static/0123456789abcdef/shell-rest.js';
@@ -451,6 +451,11 @@ check('a view that is not ready by three seconds still gets the rest file', () =
     sandbox,
     { filename: '/static/shell_boot.js' }
   );
+  return { sandbox, created, timers, restSrc };
+}
+
+check('a view that is not ready by three seconds still gets the rest file', () => {
+  const { sandbox, created, timers, restSrc } = bootWithRest();
   assert.strictEqual(
     created.length,
     0,
@@ -461,7 +466,22 @@ check('a view that is not ready by three seconds still gets the rest file', () =
   wait[0].fn();
   assert.strictEqual(created.length, 1);
   assert.strictEqual(created[0].src, restSrc);
-  assert.strictEqual(created[0].async, false);
+  // In order, it would hold the scripts of a view opened while it loads.
+  assert.strictEqual(created[0].async, true);
+  const first = sandbox.loadShellRest();
+  assert.strictEqual(created.length, 1, 'asked again while it loads: the same file');
+  created[0].onload();
+  assert.strictEqual(sandbox.loadShellRest(), first, 'and once it ran, no other');
+  assert.strictEqual(created.length, 1);
+});
+
+check('a rest file that failed to load is asked for again', () => {
+  const { sandbox, created } = bootWithRest();
+  sandbox.loadShellRest();
+  assert.strictEqual(created.length, 1);
+  created[0].onerror();
+  sandbox.loadShellRest();
+  assert.strictEqual(created.length, 2);
 });
 
 check('an error before the diagnostic console loads is shown once the console loads', () => {
