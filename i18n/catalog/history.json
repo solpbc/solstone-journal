@@ -52609,6 +52609,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.field.label.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6669656c642e6c6162656c2e6c6162656c",
+      "namespace": "journal.window.entities.field.label",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.field.label.name",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e6669656c642e6c6162656c2e6e616d65",
       "namespace": "journal.window.entities.field.label",
@@ -52810,6 +52822,50 @@
       "id": "journal.window.entities.folder.hidden",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e68696464656e",
       "namespace": "journal.window.entities.folder",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.folder.labels.common",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e636f6d6d6f6e",
+      "namespace": "journal.window.entities.folder.labels",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.folder.labels.show.all",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e73686f772e616c6c",
+      "namespace": "journal.window.entities.folder.labels.show",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.folder.labels.show.fewer",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e73686f772e6665776572",
+      "namespace": "journal.window.entities.folder.labels.show",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -57768,6 +57824,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.response.label.too.long",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6c6162656c2e746f6f2e6c6f6e67",
+      "namespace": "journal.window.entities.response.label.too",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "maximum",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.response.merge.refusal.both.principal",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6d657267652e7265667573616c2e626f74682e7072696e636970616c",
       "namespace": "journal.window.entities.response.merge.refusal.both",
@@ -60635,6 +60711,18 @@
           "value": " "
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.entities.visible.text.label.hint",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6c6162656c2e68696e74",
+      "namespace": "journal.window.entities.visible.text.label",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {
