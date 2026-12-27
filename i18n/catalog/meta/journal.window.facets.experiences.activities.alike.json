@@ -1,0 +1,16 @@
+{
+  "description": "Explanation below activities which read alike, each with a link to its day and no remove button.",
+  "context": "Journal window. The entry may still exist.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "77478a030bc720f7a95a191d334912226fcd2f4745349e6743d5856f84a36c01",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

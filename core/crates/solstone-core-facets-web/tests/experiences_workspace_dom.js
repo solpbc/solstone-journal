@@ -3319,6 +3319,104 @@ test('sharing: half a handle is asked about before another person is opened', as
   assert.strictEqual(env.q('#exp-share-handle').value, 'half typed');
 });
 
+test('an activity that was not found says so, never by its id, and has its name once it is found', async () => {
+  const lost = (id) => inside(id, { missing: true, title: '' });
+  const named = (env, selector) => [...env.doc.querySelectorAll(selector)].map((node) => plain(node.textContent));
+  // Reads what the experience is based on, and what it says where its activities are chosen.
+  const read = async (...parts) => {
+    const env = await createPage({ list: listOf([experience('standup', { summary: 'a story', ...holding(...parts) })]) });
+    await env.click('[data-exp-card-id="standup"]');
+    const cards = [...env.doc.querySelectorAll('[data-exp-prov-card]')].map((card) => ({
+      looks: card.querySelectorAll('[data-look]').length,
+      links: [...card.querySelectorAll('a.exp-inline-link')].map((link) => link.getAttribute('href')),
+    }));
+    const names = named(env, '.exp-prov-title');
+    await activities(env);
+    assert.deepStrictEqual(named(env, '.exp-act-row-title'), names, 'the same where they are chosen');
+    return { names, cards, words: env.win.JournalI18n.render('journal.window.facets.activities.linked.missing') };
+  };
+  const { names, cards, words } = await read(inside('a'), lost('b'), lost('c'));
+  assert.deepStrictEqual(names, ['part a', words, words]);
+  assert.deepStrictEqual(cards.map((card) => card.looks), [1, 0, 0]);
+  const day = cards[1].links[0];
+  assert.ok(day && cards[0].links[0].startsWith(`${day}#`), 'its day in its facet, and no activity that only shares its id');
+  // Found by the time the owner comes back.
+  const now = await read(inside('a'), inside('b'), lost('c'));
+  assert.deepStrictEqual(now.names, ['part a', 'part b', words]);
+  assert.deepStrictEqual(now.cards.map((card) => card.looks), [1, 1, 0]);
+  assert.ok(now.cards[1].links[0].startsWith(`${day}#`), 'and now the activity itself');
+  assert.strictEqual(now.cards[2].links[0], day);
+});
+
+test('of two activities that were not found, the owner sees by the moments written from them which one they remove', async () => {
+  const lost = (id) => inside(id, { missing: true, title: '' });
+  const from = (id, hour, summary, ...ids) => ({
+    id, summary, started_at: `2026-10-29T${hour}:00:00`, ended_at: `2026-10-29T${hour}:15:00`, activity_refs: ids.map((one) => part(one).ref),
+  });
+  const parts = [inside('a'), lost('b'), lost('c')];
+  const moments = [from('m1', '09', 'the boxes came', 'a'), from('m2', '10', 'the shelf was hung', 'b'), from('m3', '11', 'the paint was picked', 'c'), from('m4', '12', 'all of it was tidied', 'b', 'c')];
+  const before = experience('standup', { summary: 'a story', moments, ...holding(...parts) });
+  const env = await createPage({ list: listOf([before]) });
+  await env.click('[data-exp-card-id="standup"]');
+  await activities(env);
+  const rows = () => [...env.doc.querySelectorAll('[data-exp-remove-act]')].map((button) => ({
+    row: plain(env.doc.getElementById(button.getAttribute('aria-describedby')).textContent),
+    own: button.closest('.exp-act-row').contains(env.doc.getElementById(button.getAttribute('aria-describedby'))),
+    moments: moments.filter(({ summary }) => button.closest('.exp-act-row').textContent.includes(summary)).map(({ id }) => id),
+  }));
+  const [a, b, c] = rows();
+  assert.deepStrictEqual([a.moments, b.moments, c.moments], [[], ['m2', 'm4'], ['m3', 'm4']], 'one that was found has its name');
+  assert.ok(a.own && b.own && c.own && b.row !== c.row, 'and each button says which row it is for');
+  env.answers[recordUrl('standup', 'activities')] = () => {
+    const now = { ...before, revision: 2, moments: moments.filter(({ id }) => id !== 'm3'), ...holding(...parts.slice(0, 2)) };
+    env.answers[DETAIL] = { experience: now };
+    return { experience: now };
+  };
+  await env.click('[data-exp-remove-act="2"]');
+  assert.deepStrictEqual(env.posts.pop().body, { add: [], remove: [part('c').ref] });
+  assert.deepStrictEqual(rows().map(({ moments: left }) => left), [[], ['m2', 'm4']]);
+});
+
+test('of activities that were not found, one that reads like another has its day and no way to remove it', async () => {
+  const lost = (id, over = {}) => inside(id, { missing: true, title: '', ...over });
+  const from = (id, hour, summary, ...ids) => ({
+    id, summary, started_at: hour && `2026-10-29T${hour}:00:00`, ended_at: hour && `2026-10-29T${hour}:15:00`, activity_refs: ids.map((one) => part(one).ref),
+  });
+  const cases = [
+    ['readable twins', [inside('b', { title: 'same' }), inside('c', { title: 'same' })], [], [false, false]],
+    ['another day and facet', [lost('b'), lost('c', { facet: 'home', ref: { ...part('c').ref, day: '20261028', facet: 'home' } })], [], [true, true]],
+    ['no moments', [lost('b'), lost('c')], [], [false, false]],
+    ['a moment each that says the same', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '10', 'a walk', 'c')], [false, false]],
+    ['one moment for both', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b', 'c')], [false, false]],
+    ['another time', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '11', 'a walk', 'c')], [true, true]],
+    ['no time, the same words', [lost('b'), lost('c')], [from('m1', '', 'a walk', 'b'), from('m2', '', 'a walk', 'c')], [false, false]],
+    ['a time and none', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '', 'a walk', 'c')], [true, true]],
+    ['the seconds, which nobody sees', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), { ...from('m2', '10', 'a walk', 'c'), started_at: '2026-10-29T10:00:30' }], [false, false]],
+    ['spaces, which nobody sees', [lost('b'), lost('c')], [from('m1', '10', 'a walk', 'b'), from('m2', '10', ' a  walk ', 'c')], [false, false]],
+    ['an accent stored in two ways', [lost('b'), lost('c')], [from('m1', '10', 'a caf\u00e9', 'b'), from('m2', '10', 'a cafe\u0301', 'c')], [false, false]],
+    ['facets whose names read the same', [lost('b'), lost('c', { facet: 'home' })], [], [false, false], { work: 'Caf\u00e9', home: 'Cafe\u0301 ' }],
+    ['an accent and none', [lost('b'), lost('c')], [from('m1', '10', 'a caf\u00e9', 'b'), from('m2', '10', 'a cafe', 'c')], [true, true]],
+    ['a source each that has no name here', [lost('b'), lost('c', { ref: { day: DAY, stream: 'attic', id: 'c' } })], [], [false, false]],
+    ['a third that differs', [lost('b'), lost('c'), lost('d')], [from('m1', '10', 'a gate', 'd')], [false, false, true]],
+    ['one that was found', [inside('a'), lost('b')], [], [true, true]],
+  ];
+  for (const [label, parts, moments, removable, names = {}] of cases) {
+    const list = listOf([experience('standup', { summary: 'a story', moments, ...holding(...parts) })]);
+    list.facets.forEach((facet) => { facet.title = names[facet.name] || facet.title; });
+    const env = await createPage({ list });
+    await env.click('[data-exp-card-id="standup"]');
+    await activities(env);
+    const rows = [...env.doc.querySelector('.exp-act-list').querySelectorAll('.exp-act-row')];
+    assert.deepStrictEqual(rows.map((row) => Boolean(row.querySelector('[data-exp-remove-act]'))), removable, label);
+    assert.strictEqual(Boolean(env.q('[data-exp-acts-alike]')), removable.includes(false), label);
+    rows.forEach((row, at) => {
+      const day = row.querySelector('a');
+      assert.strictEqual(Boolean(day), parts[at].missing || !removable[at], label);
+      if (day) assert.strictEqual(day.getAttribute('href'), `/app/activities/${parts[at].ref.day}?facet=${parts[at].facet}`, label);
+    });
+  }
+});
+
 test('an activity and its sources open in a look, while reading and while editing, and the form stays', async () => {
   const href = '/app/transcripts/20261029?stream=desk#100000_600';
   const act = {

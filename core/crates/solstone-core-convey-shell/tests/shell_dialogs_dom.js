@@ -168,7 +168,9 @@ class Element extends Target {
   hasAttribute(k) { return this.attrs.has(k); }
   removeAttribute(k) { this.attrs.delete(k); this.ownerDocument.mutated(this, 'attributes', k); }
   get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
-  set textContent(v) { this.replaceChildren(); if (String(v ?? '')) this.append(String(v)); }
+  set textContent(v) {
+    if (this.getAttribute('role') === 'status' && v) (this.announced ??= []).push(String(v));
+    this.replaceChildren(); if (String(v ?? '')) this.append(String(v)); }
   set innerHTML(html) { this.replaceChildren(); parseInto(this.ownerDocument, this, String(html ?? '')); }
   get innerHTML() { return this.textContent; }
   get isConnected() {
@@ -3572,6 +3574,14 @@ async function main() {
     assert.ok(!lost.p.part('body').textContent.includes('another'));
   });
 
+  await test('an entry that is gone says so, also to a screen reader, and leads to its day', async () => {
+    const gone = await memoryPage(`${MEMORY}?stream=desk#090000_300`, {});
+    const why = gone.p.part('body').textContent.trim();
+    assert.ok(why && why !== gone.p.part('title').textContent);
+    assert.deepStrictEqual(gone.p.part('card').children.at(-1).announced, [why]);
+    assert.strictEqual(gone.full, MEMORY);
+  });
+
   await test('a glow, whose words are kept another way, shows them', async () => {
     const picks = encodeURIComponent(JSON.stringify([['glow.phone', '090000_300']]));
     const seen = await memoryPage(`${MEMORY}?stream=glow.phone#090000_300`, {
@@ -3790,6 +3800,7 @@ async function main() {
       assert.strictEqual(empty.full(), empty.href);
       assert.strictEqual(gone.full(), { activity: '/app/activities/20260309?facet=work', experience: '/app/experiences/20260309' }[what]);
       assert.strictEqual(failed.full(), failed.href, 'nothing says it is gone');
+      assert.deepStrictEqual(gone.p.part('card').children.at(-1).announced, [gone.body()]);
       failed.answer = bare[what];
       failed.p.doc.dispatch(failed.p.part('body').querySelector('.surface-state-retry'), { type: 'click', bubbles: true });
       await settle();

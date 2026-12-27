@@ -120,10 +120,12 @@
     }
     // It can be gone, or written on a line that can't be read. The link would lead
     // nowhere, so its day takes its place.
+    const why = words(missing);
     return {
       title: global.JournalFormat.day(target.day),
       source: '',
-      node: element('p', '', words(missing)),
+      node: element('p', '', why),
+      said: why,
       full: { label: words('journal.window.search.link.day'), href: target.dayHref }
     };
   }

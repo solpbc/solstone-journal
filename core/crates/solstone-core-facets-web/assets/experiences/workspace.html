@@ -1208,12 +1208,21 @@ button[data-exp-open-photo] {
   min-width: 0;
 }
 
-.exp-act-row-main {
+.exp-act-row-main,
+.exp-act-row-says {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
+}
+
+.exp-act-row-main {
   flex: 1;
+}
+
+.exp-act-row-main > .exp-inline-link {
+  align-self: flex-start;
+  font-size: 0.88rem;
 }
 
 .exp-act-row-meta {
@@ -1228,6 +1237,19 @@ button[data-exp-open-photo] {
 .exp-act-row-title {
   font-size: 0.88rem;
   font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.exp-act-row-moments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+  line-height: 1.45;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -1902,7 +1924,7 @@ button[data-exp-open-photo] {
   }
 
   function activityHref(act, exp) {
-    const facet = act.facet || exp.primary_facet;
+    const facet = act.facet || act.ref?.facet || exp.primary_facet;
     const day = `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(facet)}`;
     // By now another stream's activity can have this one's id, so the link says which
     // stream it means. One that wasn't found is left to its day.
@@ -2221,6 +2243,39 @@ button[data-exp-open-photo] {
     return html;
   }
 
+  // One that wasn't found has only its id, which says nothing to the owner. Why
+  // it wasn't isn't known here: it can be gone, or its day can't be read whole.
+  function activityName(act) {
+    if (act.missing) return window.JournalI18n.render('journal.window.facets.activities.linked.missing');
+    return act.title || act.description || act.activity || act.ref?.id || '';
+  }
+
+  // Words as they show: the same letters can be stored in two ways, and spaces at the
+  // ends don't show.
+  const asShown = (text) => String(text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+
+  // Its facet and day, plus the source if it has a name here.
+  function activityAbout(act, exp) {
+    const stream = act.stream || act.ref?.stream;
+    const known = stream && stream !== '_default' && window.JournalFormat?.hasStreamLabel?.(stream);
+    return [facetTitle(act.facet || act.ref?.facet || exp.primary_facet), formatDayHeading(act.ref?.day || exp.anchor_day), known ? formatStream(stream) : ''];
+  }
+
+  // Match the stored reference used by removal. A link may resolve a
+  // streamless reference, but that does not change the stored membership.
+  function lostMoments(act, exp) {
+    const key = refKey(act.ref, exp.primary_facet);
+    return (exp.moments || [])
+      .filter((m) => (m.activity_refs || []).some((ref) => refKey(ref, exp.primary_facet) === key))
+      .map((m) => ({ time: formatTimeRange(m.started_at, m.ended_at), words: asShown(m.summary) }));
+  }
+
+  function momentLinesHtml(lines) {
+    if (!lines.length) return '';
+    return `<ul class="exp-act-row-moments">${lines.map(({ time, words }) =>
+      `<li>${time ? `<span class="exp-moment-time">${esc(time)}</span> ` : ''}${esc(words)}</li>`).join('')}</ul>`;
+  }
+
   // The activities it was made from and their sources, up to where the part ends:
   // reading has one more button in it.
   function provenanceHtml(exp, hydratedActs) {
@@ -2231,14 +2286,15 @@ button[data-exp-open-photo] {
       + `<p class="exp-helper">${esc(t('provenance.helper'))}</p>`;
 
     hydratedActs.forEach((act, actIdx) => {
-      const actFacet = act.facet || exp.primary_facet;
+      const actFacet = act.facet || act.ref?.facet || exp.primary_facet;
       const actTime = formatTimeRange(act.started_at, act.ended_at);
       const actStream = formatStream(act.stream || act.ref?.stream);
       const actHref = activityHref(act, exp);
+      const about = act.missing ? activityAbout(act, exp) : [facetTitle(actFacet), actTime, actStream];
       const highlighted = state.provHighlight === actIdx;
       html += `<div class="exp-prov-card${highlighted ? ' exp-prov-card--hl' : ''}" data-exp-prov-card="${actIdx}" tabindex="-1">`
-        + `<div class="exp-prov-top">${facetMarkHtml(actFacet)}<span>${esc([facetTitle(actFacet), actTime, actStream].filter(Boolean).join(' · '))}</span></div>`
-        + `<h4 class="exp-prov-title">${lookHtml('activity', actHref, act.title || act.description || act.activity || act.ref?.id || '', `activity:${actIdx}`)}</h4>`
+        + `<div class="exp-prov-top">${facetMarkHtml(actFacet)}<span>${esc(about.filter(Boolean).join(' · '))}</span></div>`
+        + `<h4 class="exp-prov-title">${act.missing ? esc(activityName(act)) : lookHtml('activity', actHref, activityName(act), `activity:${actIdx}`)}</h4>`
         + (act.description && act.description !== act.title ? `<p class="exp-prov-desc">${esc(act.description)}</p>` : '');
       const evidence = Array.isArray(act.segment_evidence) ? act.segment_evidence : [];
       if (evidence.length) {
@@ -2258,7 +2314,7 @@ button[data-exp-open-photo] {
         });
         html += '</ul>';
       }
-      html += `<div><a class="exp-inline-link" href="${esc(actHref)}" data-place-part="activity:${actIdx}">${esc(t('action.open.in.activities'))}</a></div>`
+      html += `<div><a class="exp-inline-link" href="${esc(actHref)}" data-place-part="activity:${actIdx}">${esc(act.missing ? window.JournalI18n.render('journal.window.facets.activities.linked.day') : t('action.open.in.activities'))}</a></div>`
         + `</div>`;
     });
 
@@ -2564,18 +2620,32 @@ button[data-exp-open-photo] {
       html += `<p class="exp-error" role="alert">${esc(form.error)}</p>`;
     }
 
-    // Included
+    // Compare only what the owner can read, including localized times.
     html += `<section class="exp-section"><h3 class="exp-section-heading">${esc(t('activities.included'))}</h3><ul class="exp-act-list">`;
-    included.forEach((act, idx) => {
-      const f = act.facet || exp.primary_facet;
-      const meta = [facetTitle(f), formatTimeRange(act.started_at, act.ended_at)].filter(Boolean).join(' · ');
+    const counts = new Map();
+    const rows = included.map((act) => {
+      const f = act.facet || act.ref?.facet || exp.primary_facet;
+      const about = activityAbout(act, exp);
+      if (!act.missing) about.splice(2, 0, formatTimeRange(act.started_at, act.ended_at));
+      const meta = about.filter(Boolean).join(' · ');
+      const lines = act.missing ? lostMoments(act, exp) : [];
+      const says = asShown([meta, activityName(act), ...lines.flatMap(({ time, words }) => [time, words])].join(' '));
+      counts.set(says, (counts.get(says) || 0) + 1);
+      return { act, f, meta, moments: momentLinesHtml(lines), says };
+    });
+    const alike = ({ says }) => counts.get(says) > 1;
+    rows.forEach((row, idx) => {
+      const { act, f, meta, moments } = row;
       html += `<li class="exp-act-row">`
-        + `<div class="exp-act-row-main"><span class="exp-act-row-meta">${facetMarkHtml(f)}<span>${esc(meta)}</span></span>`
-        + `<span class="exp-act-row-title">${esc(act.title || act.description || act.activity || act.ref?.id || '')}</span></div>`
-        + `<button type="button" class="exp-btn exp-btn--sm" data-exp-remove-act="${idx}"${(!canRemove || form.saving) ? ' disabled' : ''}>${esc(t('action.remove'))}</button>`
+        + `<div class="exp-act-row-main"><div class="exp-act-row-says" id="exp-act-in-${idx}"><span class="exp-act-row-meta">${facetMarkHtml(f)}<span>${esc(meta)}</span></span>`
+        + `<span class="exp-act-row-title">${esc(activityName(act))}</span>${moments}</div>`
+        + (act.missing || alike(row) ? `<a class="exp-inline-link" href="${esc(activityHref({ ...act, missing: true }, exp))}" aria-describedby="exp-act-in-${idx}">${esc(window.JournalI18n.render('journal.window.facets.activities.linked.day'))}</a>` : '')
+        + `</div>`
+        + (alike(row) ? '' : `<button type="button" class="exp-btn exp-btn--sm" aria-describedby="exp-act-in-${idx}" data-exp-remove-act="${idx}"${(!canRemove || form.saving) ? ' disabled' : ''}>${esc(t('action.remove'))}</button>`)
         + `</li>`;
     });
-    html += `</ul><p class="exp-helper">${esc(t('activities.remove.note'))}</p></section>`;
+    html += `</ul>${rows.some(alike) ? `<p class="exp-helper" data-exp-acts-alike>${esc(t('activities.alike'))}</p>` : ''}`
+      + `<p class="exp-helper">${esc(t('activities.remove.note'))}</p></section>`;
 
     // Nearby candidates + explicit B1 cross-facet toggle
     const candHeading = state.includeCrossFacet

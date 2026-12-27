@@ -34249,3 +34249,7 @@ journal.window.facets.experiences.error.share.changed.review = this share has ch
 journal.setup.request.unanswered = no answer
 
 journal.setup.request.failed = couldn't finish that step. try again.
+
+journal.window.facets.experiences.activities.alike = some of these activities look the same, so you can't remove them here. check the day to see what's there.
+
+journal.window.transcripts.preview.unavailable = couldn't open this memory. check the day to see what's there.
