@@ -568,7 +568,10 @@ pub fn turn_on_at_in(
         state.consecutive_failures = 0;
         write_state(data_dir, &state)
             .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))?;
-        save_enabled_choice(locale, data_dir)
+        if read_choice(data_dir) != Choice::On {
+            save_enabled_choice(locale, data_dir)?;
+        }
+        Ok(())
     })
 }
 
@@ -2819,6 +2822,17 @@ mod run_tests {
         assert_eq!(read_state(&f.data), paused);
         assert_eq!(fs::read(dir.join(SERVICE_UNIT)).unwrap(), unit);
         assert_eq!(fs::read_to_string(dir.join(TIMER_UNIT)).unwrap(), TIMER);
+
+        // Resuming an enabled timer only needs to commit the cleared pause.
+        fs::remove_dir(blocker).unwrap();
+        let choice_blocker = f
+            .data
+            .join(format!(".{CHOICE_FILENAME}.{}", std::process::id()));
+        fs::create_dir(&choice_blocker).unwrap();
+        resume().unwrap();
+        assert_eq!(read_choice(&f.data), Choice::On);
+        assert!(!read_state(&f.data).paused);
+        assert_eq!(fs::read(dir.join(SERVICE_UNIT)).unwrap(), unit);
     }
 
     #[test]
