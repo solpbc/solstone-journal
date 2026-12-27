@@ -3440,6 +3440,8 @@ journal.cli.sol.update.automatic.ineligible.generic = 此安装无法自行更�
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } 在 Linux 上可用。
 
+journal.cli.sol.update.automatic.mixed = 如果只将 { $brand } 的一部分安装为系统软件包，就无法自动更新。要更新，请运行 { $update_command }。
+
 journal.cli.sol.update.automatic.off = 自动更新已关闭。要更新，运行 { $update_command }。
 
 journal.cli.sol.update.automatic.on = 自动更新已开启。你的 journal 从不会自行重启；新版本会在下次重启时启动。

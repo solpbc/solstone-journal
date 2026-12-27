@@ -691,9 +691,14 @@ window.whenShellReady(() => {
     }
   }
 
+  // The saved choice can outlive the installation it applied to.
+  function eligibleAutomatic(version) {
+    return version?.automatic?.eligible && !version.package ? version.automatic : null;
+  }
+
   // How an update gets here, said after the version when the journal updates itself.
   function automaticSuffix(version, available) {
-    const automatic = version?.automatic;
+    const automatic = eligibleAutomatic(version);
     if (automatic?.choice !== 'on' || automatic.paused) return '';
     if (!available) return window.JournalI18n.render('journal.window.shared.status.pane.automatic.updates');
     if (automatic.last_result === 'metered') return window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn');
@@ -760,8 +765,8 @@ window.whenShellReady(() => {
   function renderAutomaticUpdate(version) {
     const box = document.getElementById('automatic-update-text');
     if (!box) return;
-    box.textContent = '';
-    const automatic = version?.automatic;
+    box.replaceChildren();
+    const automatic = eligibleAutomatic(version);
     const line = text => {
       const div = document.createElement('div');
       div.textContent = text;
@@ -781,7 +786,7 @@ window.whenShellReady(() => {
         link.textContent = window.JournalI18n.render('journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages');
         div.append(...window.JournalI18n.renderMarkup('journal.window.shared.status.pane.version.package.repository.link', [], { fixed: { repository_link: link } }));
       }
-    } else if (automatic?.eligible && automatic.choice === 'unasked') {
+    } else if (automatic?.choice === 'unasked') {
       const ask = line(window.JournalI18n.render('journal.window.shared.status.pane.window.explanation.update.your.journal.automatically'));
       ask.style.fontWeight = '600';
       line(automatic.with_app
@@ -810,10 +815,10 @@ window.whenShellReady(() => {
   function placeVersionSection(version, security) {
     const notice = document.getElementById('healthVersionNotice');
     if (!notice || !versionSection || !afterVersion) return;
-    const automatic = version?.package ? null : version?.automatic;
+    const automatic = eligibleAutomatic(version);
     const needed = version?.availability === 'available' || (!version?.availability && Boolean(version?.update_available))
       || Boolean(security?.flags?.length) || security?.state === 'unconfirmed'
-      || (automatic?.eligible && automatic.choice === 'unasked') || (automatic?.choice === 'on' && Boolean(automatic.paused));
+      || (automatic?.choice === 'unasked') || (automatic?.choice === 'on' && Boolean(automatic.paused));
     if (needed && versionSection.parentElement !== notice) notice.appendChild(versionSection);
     if (!needed && versionSection.parentElement !== afterVersion.parentElement) afterVersion.parentElement.insertBefore(versionSection, afterVersion);
     notice.hidden = !needed;

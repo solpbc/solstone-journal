@@ -122360,6 +122360,29 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.update.automatic.mixed",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6d69786564",
+      "namespace": "journal.cli.sol.update.automatic",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "brand",
+          "kind": "mark-word",
+          "value": "solstone"
+        },
+        {
+          "name": "update_command",
+          "kind": "command",
+          "value": "solstone update"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.update.automatic.off",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666",
       "namespace": "journal.cli.sol.update.automatic",

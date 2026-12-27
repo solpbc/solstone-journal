@@ -431,6 +431,19 @@ impl SwitchRefusal {
     }
 }
 
+/// Only the packaged components can use the system updater. A saved
+/// preference can remain on even though the timer skips this installation.
+pub fn mixed_tree_message_in(locale: &str, pos: &PositiveOwnership) -> Option<String> {
+    (pos.route_kind == RouteKind::PlatformMixed
+        && pos
+            .components
+            .iter()
+            .any(|c| matches!(c.name.as_str(), "journal" | "cli") && c.route == "tree"))
+    .then(|| {
+        solstone_core_cli_copy::render_for(locale, "journal.cli.sol.update.automatic.mixed", &[])
+    })
+}
+
 /// The words for an install that can't update itself, which also say how a
 /// package install gets updates.
 pub fn ineligible_message(ownership: &OwnershipResult, has_repository: bool) -> String {
@@ -442,6 +455,11 @@ pub fn ineligible_message_in(
     ownership: &OwnershipResult,
     has_repository: bool,
 ) -> String {
+    if let OwnershipResult::Positive(pos) = ownership
+        && let Some(message) = mixed_tree_message_in(locale, pos)
+    {
+        return message;
+    }
     let package = matches!(
         ownership,
         OwnershipResult::Positive(pos)
@@ -1233,6 +1251,41 @@ mod tests {
                     version: Some("2.0.80".to_owned()),
                 })
                 .collect(),
+        }
+    }
+
+    #[test]
+    fn mixed_update_advice_follows_the_journal_or_cli_route() {
+        for role in ["journal", "cli"] {
+            let mut pos = owned(&[
+                (role, ServicePolicy::NoStart),
+                ("desktop", ServicePolicy::Start),
+            ]);
+            pos.route_kind = RouteKind::PlatformMixed;
+            pos.components[1].route = "deb".to_owned();
+            for repo in [false, true] {
+                let advice =
+                    ineligible_message_in("fr", &OwnershipResult::Positive(pos.clone()), repo);
+                assert_eq!(
+                    advice,
+                    solstone_core_cli_copy::render_for(
+                        "fr",
+                        "journal.cli.sol.update.automatic.mixed",
+                        &[]
+                    )
+                );
+            }
+            pos.components[0].route = "deb".to_owned();
+            pos.components[1].route = "tree".to_owned();
+            let mut package = pos.clone();
+            package.route_kind = RouteKind::PlatformPackage;
+            package.components.pop();
+            for repo in [false, true] {
+                assert_eq!(
+                    ineligible_message(&OwnershipResult::Positive(pos.clone()), repo),
+                    ineligible_message(&OwnershipResult::Positive(package.clone()), repo)
+                );
+            }
         }
     }
 

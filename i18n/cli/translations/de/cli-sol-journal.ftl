@@ -3622,6 +3622,8 @@ journal.cli.sol.update.automatic.ineligible.generic = diese Installation kann si
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } funktioniert unter Linux.
 
+journal.cli.sol.update.automatic.mixed = wenn nur ein Teil von { $brand } als Systempaket installiert wurde, sind automatische Updates nicht möglich. führe zum Aktualisieren { $update_command } aus.
+
 journal.cli.sol.update.automatic.off = automatische Aktualisierungen sind aus. zum Aktualisieren führe { $update_command } aus.
 
 journal.cli.sol.update.automatic.on = automatische Aktualisierungen sind an. dein Journal startet nie von selbst neu; eine neue Version startet beim nächsten Neustart.

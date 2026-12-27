@@ -3235,6 +3235,8 @@ journal.cli.sol.update.automatic.ineligible.generic = 이 설치는 스스로 �
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } 명령은 linux에서 작동합니다.
 
+journal.cli.sol.update.automatic.mixed = { $brand }의 일부만 시스템 패키지로 설치한 경우 자동 업데이트를 사용할 수 없습니다. 업데이트하려면 { $update_command } 명령을 실행하세요.
+
 journal.cli.sol.update.automatic.off = 자동 업데이트가 꺼져 있습니다. 업데이트하려면 { $update_command } 명령을 실행하세요.
 
 journal.cli.sol.update.automatic.on = 자동 업데이트가 켜져 있습니다. 내 저널은 절대 스스로 다시 시작하지 않습니다. 새 버전은 다음에 저널이 다시 시작될 때부터 실행됩니다.

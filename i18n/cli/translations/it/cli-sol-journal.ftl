@@ -3891,6 +3891,8 @@ journal.cli.sol.update.automatic.ineligible.generic = questa installazione non p
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } funziona su linux.
 
+journal.cli.sol.update.automatic.mixed = se hai installato solo una parte di { $brand } come pacchetto di sistema, gli aggiornamenti automatici non sono disponibili. per aggiornare, esegui { $update_command }.
+
 journal.cli.sol.update.automatic.off = gli aggiornamenti automatici sono disattivati. per aggiornare, esegui { $update_command }.
 
 journal.cli.sol.update.automatic.on = gli aggiornamenti automatici sono attivi. il tuo diario non si riavvia mai da solo; la nuova versione si avvia al prossimo riavvio.

@@ -5508,6 +5508,8 @@ journal.cli.sol.update.automatic.ineligible.generic = this install can't update 
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } works on linux.
 
+journal.cli.sol.update.automatic.mixed = automatic updates aren't available when only part of { $brand } was installed as a system package. to update, run { $update_command }.
+
 journal.cli.sol.update.automatic.off = automatic updates are off. to update, run { $update_command }.
 
 journal.cli.sol.update.automatic.on = automatic updates are on. your journal never restarts on its own; a new version starts the next time it does.

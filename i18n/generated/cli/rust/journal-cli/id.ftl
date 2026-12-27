@@ -11802,6 +11802,8 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c69676
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6c696e7578 = { "solstone update --automatic" } berfungsi pada linux.
 
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6d69786564 = pembaruan otomatis tidak tersedia jika hanya sebagian { "solstone" } yang diinstal sebagai paket sistem. untuk memperbarui, jalankan { "solstone update" }.
+
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = pembaruan otomatis nonaktif. untuk memperbarui, jalankan { "solstone update" }.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6e = pembaruan otomatis aktif. jurnal Anda tidak pernah dimulai ulang sendiri; versi baru mulai berjalan saat jurnal dimulai ulang berikutnya.

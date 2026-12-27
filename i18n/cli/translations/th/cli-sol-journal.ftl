@@ -3439,6 +3439,8 @@ journal.cli.sol.update.automatic.ineligible.generic = การติดตั�
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } ใช้ได้บน linux
 
+journal.cli.sol.update.automatic.mixed = หากติดตั้ง { $brand } เพียงบางส่วนเป็นแพ็กเกจระบบ จะอัปเดตอัตโนมัติไม่ได้ หากต้องการอัปเดต ให้รัน { $update_command }
+
 journal.cli.sol.update.automatic.off = ปิดการอัปเดตอัตโนมัติอยู่ หากต้องการอัปเดต ให้รัน { $update_command }
 
 journal.cli.sol.update.automatic.on = เปิดการอัปเดตอัตโนมัติอยู่ journal ของคุณจะไม่เริ่มใหม่เอง รุ่นใหม่จะเริ่มทำงานเมื่อ journal เริ่มใหม่ครั้งถัดไป

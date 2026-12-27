@@ -3891,6 +3891,8 @@ journal.cli.sol.update.automatic.ineligible.generic = cette installation ne peut
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } fonctionne sur linux.
 
+journal.cli.sol.update.automatic.mixed = si tu as installé seulement une partie de { $brand } sous forme de paquet système, les mises à jour automatiques ne sont pas disponibles. lance { $update_command } pour mettre à jour.
+
 journal.cli.sol.update.automatic.off = les mises à jour automatiques sont désactivées. lance { $update_command } pour mettre à jour.
 
 journal.cli.sol.update.automatic.on = les mises à jour automatiques sont activées. ton journal ne redémarre jamais tout seul. la nouvelle version démarre au prochain redémarrage.

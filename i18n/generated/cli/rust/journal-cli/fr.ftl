@@ -12772,6 +12772,8 @@ m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e696e656c69676
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6c696e7578 = { "solstone update --automatic" } fonctionne sur linux.
 
+m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6d69786564 = si tu as installé seulement une partie de { "solstone" } sous forme de paquet système, les mises à jour automatiques ne sont pas disponibles. lance { "solstone update" } pour mettre à jour.
+
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6666 = les mises à jour automatiques sont désactivées. lance { "solstone update" } pour mettre à jour.
 
 m6a6f75726e616c2e636c692e736f6c2e7570646174652e6175746f6d617469632e6f6e = les mises à jour automatiques sont activées. ton journal ne redémarre jamais tout seul. la nouvelle version démarre au prochain redémarrage.

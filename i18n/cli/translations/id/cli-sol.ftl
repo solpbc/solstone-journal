@@ -3233,6 +3233,8 @@ journal.cli.sol.update.automatic.ineligible.generic = instalasi ini tidak dapat 
 
 journal.cli.sol.update.automatic.linux = { $automatic_command } berfungsi pada linux.
 
+journal.cli.sol.update.automatic.mixed = pembaruan otomatis tidak tersedia jika hanya sebagian { $brand } yang diinstal sebagai paket sistem. untuk memperbarui, jalankan { $update_command }.
+
 journal.cli.sol.update.automatic.off = pembaruan otomatis nonaktif. untuk memperbarui, jalankan { $update_command }.
 
 journal.cli.sol.update.automatic.on = pembaruan otomatis aktif. jurnal Anda tidak pernah dimulai ulang sendiri; versi baru mulai berjalan saat jurnal dimulai ulang berikutnya.
