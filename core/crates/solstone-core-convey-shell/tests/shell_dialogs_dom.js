@@ -3600,6 +3600,39 @@ async function main() {
 
   // ---- a person, in a glance (person_preview.js)
 
+  await test('a late reply moves focus to close only when it removes the focused link', async () => {
+    for (const scenario of ['gone', 'renamed', 'moved']) {
+      const p = glancePage();
+      const href = '/app/entities/#mia';
+      p.win.location = { href: 'http://journal.test/app/curation/' };
+      let reply;
+      const pending = new Promise((resolve, reject) => {
+        reply = () => scenario === 'renamed'
+          ? resolve({ entity: { name: 'Mia Torres' } })
+          : reject(Object.assign(new Error('gone'), { status: 404 }));
+      });
+      p.win.SolStore = { ...p.win.SolStore, scope: () => ({ read: () => pending }) };
+      p.win.SolPersonPreview.open({ href, name: 'Mia' });
+      const link = p.part('full');
+      assert.ok(!link.hidden);
+      link.focus();
+      assert.ok(p.doc.activeElement === link);
+      if (scenario === 'moved') p.part('card').focus();
+      reply();
+      await settle();
+      if (scenario === 'renamed') {
+        assert.strictEqual(p.part('title').textContent, 'Mia Torres');
+        assert.ok(!link.hidden && p.doc.activeElement === link);
+        assert.strictEqual(link.getAttribute('href'), href);
+      } else {
+        assert.ok(link.hidden);
+        assert.ok(p.doc.activeElement === p.part(scenario === 'moved' ? 'card' : 'close'), scenario);
+      }
+      p.part('close').click();
+      focusIs(p, 'unpair', 'closed');
+    }
+  });
+
   await test('a person is shown as the journal has them written down, and only read', async () => {
     const p = glancePage();
     const asked = [];

@@ -122,6 +122,8 @@
       kind.hidden = !kind.textContent;
       source.textContent = head.source || '';
       source.hidden = !head.source;
+      // A late reply can remove the link after the owner has tabbed to it.
+      if (!head.full && document.activeElement === full) dismiss.focus();
       full.hidden = !head.full;
       if (head.full) {
         full.textContent = head.full.label;
