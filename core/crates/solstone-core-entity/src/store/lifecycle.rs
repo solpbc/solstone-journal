@@ -469,6 +469,7 @@ pub fn restore_journal_entity_version<'a>(
         .as_object_mut()
         .expect("identity reader returns an object")
         .remove("blocked");
+    super::label::keep_owner_label(current.value(), &mut snapshot);
 
     let operation = EntityOperationContext {
         kind: EntityOperationKind::Restore,

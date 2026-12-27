@@ -39,13 +39,13 @@ pub use store::{
     EntityAmbiguityRescopeError, EntityAmbiguityRescopeReport, EntityEdgeAlias,
     EntityIdentityGroupMap, EntityIdentityMap, EntityIdentityRepairError,
     EntityIdentityRepairGuard, EntityIdentityRepairRefusal, EntityIdentityRepairReport,
-    EntityIdentityRepairSkip, EntityIdentityRepairSkipReason, EntityLifecycleError,
+    EntityIdentityRepairSkip, EntityIdentityRepairSkipReason, EntityLabel, EntityLifecycleError,
     EntityMergeError, EntityMergeOpenClass, EntityMergeOptions, EntityMergePreview,
     EntityMergeRefusal, EntityMergeReport, EntityOperationContext, EntityOperationKind,
     EntityReviewCandidateError, EntitySaveError, EntitySaveResult, EntityStoreError,
     EntityWriteError, HistoryEntry, HistoryEvent, IdentityCensus, IdentityMapLoser,
     IdentityMapLoserReason, IdentityObservation, IdentitySnapshot, IncomingObservationRow,
-    JournalEntity, MergeLogRow, MergedEntity, NamedIdentityGroups, ObservationChange,
+    JournalEntity, LABEL_MAX_CHARS, LabelTooLong, MergeLogRow, MergedEntity, NamedIdentityGroups, ObservationChange,
     ObservationEntityResolution, ObservationErrorSource, ObservationLookup, ObservationLookupError,
     ObservationOperationCounts, ObservationPage, ObservationPageItem, ObservationParseSource,
     ObservationReadOrder, ObservationReadQuery, ObservationRow, ObservationStoreError,
@@ -58,6 +58,8 @@ pub use store::{
     VoiceprintOperationError, VoiceprintRecording, VoiceprintRemoval, VoiceprintRemovalReport,
     VoiceprintSkipReasons, accept_merge_candidate, add_observation, add_observation_for_entity,
     adopt_configured_principal, ambiguity_group_revision, append_moved_observation_locked,
+    apply_merged_label, entity_label, is_journal_label_event, journal_label_text, set_owner_label,
+    write_journal_label,
     apply_ambiguity_review_policy, apply_merge_candidate_review_policy, apply_observation_change,
     apply_ops_to_parsed, becomes_journal_principal, classify_prepared_history,
     cmp_composite_then_key, commit_entity_merge, commit_entity_merge_attributed,
@@ -147,6 +149,8 @@ mod facet_links_tests;
 mod fixture_tests;
 #[cfg(test)]
 mod hidden_names_tests;
+#[cfg(test)]
+mod label_tests;
 #[cfg(test)]
 mod lifecycle_tests;
 #[cfg(test)]

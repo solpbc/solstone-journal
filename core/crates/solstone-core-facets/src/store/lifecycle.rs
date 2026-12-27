@@ -957,6 +957,12 @@ fn history_changed(
     expected_history_refs: &[EntityHistoryReference],
     operation_id: &str,
 ) -> Result<bool, EntityStoreError> {
+    // The journal labels new entities on its own, often before the owner undoes
+    // the naming that made one.
+    let events = events
+        .iter()
+        .filter(|event| !solstone_core_entity::is_journal_label_event(event.value()))
+        .collect::<Vec<_>>();
     let current_refs = events
         .iter()
         .map(|event| Ok((event.version_id()?.to_owned(), event.sequence()?)))

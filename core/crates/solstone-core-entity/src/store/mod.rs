@@ -14,6 +14,7 @@ mod folder_contents;
 mod history;
 mod identity;
 mod journal_entities;
+mod label;
 mod lifecycle;
 pub mod linkedin;
 mod map;
@@ -72,6 +73,10 @@ pub use journal_entities::{
     live_journal_entities, live_journal_entities_with_malformed_check, load_all_journal_entities,
     load_all_journal_entities_in, load_journal_polite_guards, polite_guards_from_entities,
     polite_guards_from_identities, polite_guards_from_resolved,
+};
+pub use label::{
+    EntityLabel, LABEL_MAX_CHARS, LabelTooLong, apply_merged_label, entity_label,
+    is_journal_label_event, journal_label_text, set_owner_label, write_journal_label,
 };
 pub use lifecycle::{
     ChosenEntity, EntityLifecycleError, adopt_configured_principal, delete_entity_directory,

@@ -187,6 +187,18 @@ pub async fn link_import(
         );
     };
     crate::speakers::run_blocking(move || {
+        // Held from the read to the save, so nothing written in between is lost.
+        let _trust = match solstone_core_entity::hold_entity_trust_lock(&root.0) {
+            Ok(trust) => trust,
+            Err(error) => {
+                return err(
+                    locale,
+                    "entity_operation_failed",
+                    &error.to_string(),
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                );
+            }
+        };
         let entities = match solstone_core_entity::load_all_journal_entities(&root.0) {
             Ok(entities) => entities,
             Err(error) => {

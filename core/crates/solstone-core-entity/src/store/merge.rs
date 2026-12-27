@@ -1825,6 +1825,7 @@ fn plan_merge(
             "merged_into",
             "blocked",
             "is_principal",
+            "label",
         ]
         .contains(&field.as_str())
             && !is_blank(Some(value))
@@ -1833,6 +1834,7 @@ fn plan_merge(
             object.insert(field.clone(), value.clone());
         }
     }
+    super::label::apply_merged_label(object, &target, &source);
     if principal_transferred {
         object.insert("is_principal".to_owned(), Value::Bool(true));
     }

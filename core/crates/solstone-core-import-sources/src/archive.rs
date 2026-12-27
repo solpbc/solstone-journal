@@ -2299,6 +2299,7 @@ fn identity_relative(target: &Path, entity_dir: &str) -> Result<String, ImportSo
 }
 
 fn merge_entity_fields(target: &mut Value, source: &Value) -> Vec<String> {
+    let survivor = target.clone();
     let Some(target_object) = target.as_object_mut() else {
         return Vec::new();
     };
@@ -2316,6 +2317,9 @@ fn merge_entity_fields(target: &mut Value, source: &Value) -> Vec<String> {
     if emails != target_emails && !emails.is_empty() {
         target_object.insert("emails".to_owned(), json!(emails));
         changed.push("emails".to_owned());
+    }
+    if solstone_core_entity::apply_merged_label(target_object, &survivor, source) {
+        changed.push("label".to_owned());
     }
     changed
 }
