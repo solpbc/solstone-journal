@@ -3332,7 +3332,7 @@ solstone-linux setup &lt; pairing-link.txt
         <section class="device-detail-card" data-device-sources-card="true">
           <div class="device-detail-card-head">
             <h2>${window.JournalI18n.renderHtml('journal.window.network.device.sources.heading')}</h2>
-            <a class="device-detail-action-link" href="/app/sources/">${window.JournalI18n.renderHtml('journal.window.network.device.sources.open')}</a>
+            <a class="device-detail-action-link" href="/app/sources/" data-place-part="sources:${escapeHtml(client.cid)}">${window.JournalI18n.renderHtml('journal.window.network.device.sources.open')}</a>
           </div>
           ${sourcesListHtml}
           ${dc.listsRecentKinds(client) ? `<p data-device-sources-recent>${window.JournalI18n.renderHtml('journal.window.network.device.sources.recent')}</p>` : ''}
@@ -3779,6 +3779,7 @@ solstone-linux setup &lt; pairing-link.txt
           if (detailActive.dataset?.labelAction) restoreSelector = `[data-label-action="${CSS.escape(detailActive.dataset.labelAction)}"]`;
           else if (detailActive.dataset?.forgetAction) restoreSelector = `[data-forget-action="${CSS.escape(detailActive.dataset.forgetAction)}"]`;
           else if (detailActive.dataset?.networkAction) restoreSelector = `[data-network-action="${CSS.escape(detailActive.dataset.networkAction)}"]`;
+          else if (detailActive.dataset?.placePart) restoreSelector = `[data-place-part="${CSS.escape(detailActive.dataset.placePart)}"]`;
           else if (detailActive.dataset?.deviceCopyId) restoreSelector = '[data-device-copy-id]';
           else if (detailActive.matches?.('.device-detail-tech > summary')) restoreSelector = '.device-detail-tech > summary';
           else if (detailActive.matches?.('.device-detail-title')) restoreSelector = '.device-detail-title';
