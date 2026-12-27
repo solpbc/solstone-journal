@@ -12904,12 +12904,8 @@ function selectJournalFolder(folder) {
   journalEntityPage = 0;
   const searchInput = document.getElementById('journal-entity-card-search');
   if (searchInput) searchInput.value = '';
-  if (folder === 'ids') { tidyState.idsPage = 0; captureIdSelection(); }
-  if (folder === 'duplicates') {
-    tidyState.dupsPage = 0;
-    tidyState.dupsPageData = tidyState.data;
-    ++tidyState.dupsRequest;
-  }
+  if (folder === 'ids') { resetTidyPanelPage('ids', 0); captureIdSelection(); }
+  if (folder === 'duplicates') resetTidyPanelPage('duplicates', 0);
   if (!writeJournalListState()) return;
   // The folders are drawn again, so focus goes to the one chosen.
   // Where they open under one button, choosing closes them and leaves that button.
@@ -13680,8 +13676,11 @@ const tidyState = {
   error: null,
   loading: false,
   pending: null,
+  groupsRequest: 0,
+  resetCapturePending: false,
   idsPage: ctx.place?.ids?.page || 0,
   dupsPage: ctx.place?.dups?.page || 0,
+  idsRequest: 0,
   dupsRequest: 0,
   idsPageData: null,
   dupsPageData: null,
@@ -13689,11 +13688,25 @@ const tidyState = {
   unticked: new Set(),
   dupSelected: new Set(ctx.place?.dups?.ticked),
   dupBusy: false,
+  dupRun: 0,
+  dupReport: 0,
   dupStatus: null,
   dupConfirm: null,
   op: null,
   running: false,
 };
+
+const TIDY_PANELS = {
+  ids: { pageKey: 'idsPage', dataKey: 'idsPageData', requestKey: 'idsRequest' },
+  duplicates: { pageKey: 'dupsPage', dataKey: 'dupsPageData', requestKey: 'dupsRequest' },
+};
+
+function resetTidyPanelPage(panel, page = 0) {
+  const { pageKey, dataKey, requestKey } = TIDY_PANELS[panel];
+  tidyState[pageKey] = page;
+  tidyState[dataKey] = page === 0 ? tidyState.data : null;
+  ++tidyState[requestKey];
+}
 
 // One batch of a change to many. It goes once, and the next only when it is
 // saved. Pressed again it carries the same operation, or the same pairs, so what
@@ -13712,54 +13725,86 @@ function loadTidyGroups(options) {
   if (tidyState.loading && tidyState.pending && !(options && options.force)) {
     return tidyState.pending;
   }
-  tidyState.pending = readTidyGroups(options);
-  return tidyState.pending;
+  if (options?.resetCapture) tidyState.resetCapturePending = true;
+  const request = ++tidyState.groupsRequest;
+  const pending = readTidyGroups({ ...options, request });
+  tidyState.pending = pending;
+  return pending;
 }
 
-async function readTidyGroups({attempts = 1, resetCapture = false} = {}) {
+async function readTidyGroups({ attempts = 1, resetCapture = false, request = ++tidyState.groupsRequest } = {}) {
+  if (resetCapture) tidyState.resetCapturePending = true;
   tidyState.loading = true;
+  const superseded = () => (tidyState.pending ? tidyState.pending : Boolean(tidyState.data));
   let lastErr = null;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    if (attempt > 0) await tidyClock.sleep(TIDY_RETRY_MS);
+    if (attempt > 0) {
+      await tidyClock.sleep(TIDY_RETRY_MS);
+      if (ctx.disposed) return false;
+      if (request !== tidyState.groupsRequest) return superseded();
+    }
     try {
       const data = await fetchTidyPage(0);
+      if (ctx.disposed) return false;
+      if (request !== tidyState.groupsRequest) return superseded();
       tidyState.data = data;
-      tidyState.idsPageData = tidyState.idsPage === 0 ? data : null;
-      tidyState.dupsPageData = tidyState.dupsPage === 0 ? data : null;
+      resetTidyPanelPage('ids', tidyState.idsPage);
+      resetTidyPanelPage('duplicates', tidyState.dupsPage);
       tidyState.error = null;
+      const shouldCapture = tidyState.resetCapturePending || (journalFolder === 'ids' && !tidyState.captured);
+      tidyState.resetCapturePending = false;
+      if (shouldCapture) captureIdSelection();
+      if (tidyState.idsPage > 0 || tidyState.dupsPage > 0) await loadTidyPanelPages(request);
+      if (ctx.disposed) return false;
+      if (request !== tidyState.groupsRequest) return superseded();
       tidyState.loading = false;
-      if (resetCapture || (journalFolder === 'ids' && !tidyState.captured)) captureIdSelection();
-      if (tidyState.idsPage > 0 || tidyState.dupsPage > 0) await loadTidyPanelPages();
       renderJournalEntities();
       return true;
     } catch (err) {
+      if (ctx.disposed) return false;
+      if (request !== tidyState.groupsRequest) return superseded();
       lastErr = err;
     }
   }
+  if (ctx.disposed) return false;
+  if (request !== tidyState.groupsRequest) return superseded();
   window.logError(lastErr, { context: 'entities: tidy-up groups failed' });
   tidyState.error = lastErr;
+  ++tidyState.idsRequest;
+  ++tidyState.dupsRequest;
+  if (tidyState.idsPage > 0 && !tidyState.idsPageData) tidyState.idsPageData = { error: lastErr };
+  if (tidyState.dupsPage > 0 && !tidyState.dupsPageData) tidyState.dupsPageData = { error: lastErr };
   tidyState.loading = false;
   renderJournalEntities();
   return false;
 }
 
-async function loadTidyPanelPages() {
-  try {
-    if (tidyState.idsPage > 0) tidyState.idsPageData = await fetchTidyPage(tidyState.idsPage * TIDY_PAGE_SIZE);
-  } catch (err) {
-    window.logError(err, { context: 'entities: tidy-up page failed' });
-    if (!tidyState.idsPageData) tidyState.idsPageData = { error: err };
-  }
-  if (tidyState.dupsPage > 0) await loadDuplicatePage();
+async function loadTidyPanelPages(groupsRequest = tidyState.groupsRequest) {
+  if (ctx.disposed || groupsRequest !== tidyState.groupsRequest) return;
+  await Promise.all([
+    tidyState.idsPage > 0 ? loadTidyPanelPage('ids') : null,
+    tidyState.dupsPage > 0 ? loadTidyPanelPage('duplicates') : null,
+  ]);
 }
 
-async function loadDuplicatePage() {
-  const request = ++tidyState.dupsRequest;
+async function loadTidyPanelPage(panel) {
+  const { pageKey, dataKey, requestKey } = TIDY_PANELS[panel];
+  const page = tidyState[pageKey];
+  const request = ++tidyState[requestKey];
+  if (page === 0) {
+    tidyState[dataKey] = tidyState.data;
+    return !ctx.disposed;
+  }
   try {
-    const data = await fetchTidyPage(tidyState.dupsPage * TIDY_PAGE_SIZE);
-    if (request === tidyState.dupsRequest) tidyState.dupsPageData = data;
+    const data = await fetchTidyPage(page * TIDY_PAGE_SIZE);
+    if (ctx.disposed || request !== tidyState[requestKey]) return false;
+    tidyState[dataKey] = data;
+    return true;
   } catch (err) {
-    if (request === tidyState.dupsRequest) tidyState.dupsPageData = { error: err };
+    if (ctx.disposed || request !== tidyState[requestKey]) return false;
+    window.logError(err, { context: 'entities: tidy-up page failed' });
+    tidyState[dataKey] = { error: err };
+    return true;
   }
 }
 
@@ -13814,7 +13859,7 @@ function tidyLoadError(panel) {
       finishDuplicateReport(tidyState.dupConfirm.pendingReport);
       return;
     }
-    loadTidyGroups();
+    loadTidyGroups({ force: true });
   };
   box.append(text, retry);
   panel.append(box);
@@ -13918,15 +13963,9 @@ function renderIdsPanel() {
     bar.append(clear);
   }
   bar.append(tidyPager(tidyState.idsPage, total, async (page) => {
-    tidyState.idsPage = page;
-    tidyState.idsPageData = page === 0 ? tidyState.data : null;
+    resetTidyPanelPage('ids', page);
     renderIdsPanel();
-    if (page > 0) {
-      try {
-        tidyState.idsPageData = await fetchTidyPage(page * TIDY_PAGE_SIZE);
-      } catch (err) {
-        tidyState.idsPageData = { error: err };
-      }
+    if (page > 0 && await loadTidyPanelPage('ids') && journalFolder === 'ids') {
       renderIdsPanel();
     }
   }));
@@ -14522,14 +14561,10 @@ function renderDupsPanel() {
     bar.append(clear);
   }
   bar.append(tidyPager(tidyState.dupsPage, members.length, async (page) => {
-    tidyState.dupsPage = page;
-    tidyState.dupsPageData = page === 0 ? tidyState.data : null;
+    resetTidyPanelPage('duplicates', page);
     renderDupsPanel();
-    if (page === 0) {
-      ++tidyState.dupsRequest;
-    } else {
-      await loadDuplicatePage();
-      if (page === tidyState.dupsPage) renderDupsPanel();
+    if (page > 0 && await loadTidyPanelPage('duplicates') && journalFolder === 'duplicates') {
+      renderDupsPanel();
     }
   }));
   sticky.append(bar);
@@ -14710,9 +14745,31 @@ function renderMergeConfirm(plan) {
   return box;
 }
 
+function duplicateMergeOutcome(ending, proof) {
+  // Without an HTTP payload (`value`), the write helper or doubt check already
+  // established the merge from the target's standing history.
+  if (!Object.hasOwn(ending, 'value')) return 'merged';
+  if (['accepted', 'already_accepted'].includes(ending.value?.results?.[0]?.status)) return 'merged';
+  // What it says went wrong can have come after the merge was made.
+  return (async () => {
+    try {
+      return proof.shown(await proof.check()) ? 'merged' : 'failed';
+    } catch (_) {
+      return 'unconfirmed';
+    }
+  })();
+}
+
+function clearSettledDupConfirm(settledKeys) {
+  if (Array.isArray(tidyState.dupConfirm?.kept) && tidyState.dupConfirm.kept.some(member => settledKeys.has(dupKey(member.pair)))) {
+    tidyState.dupConfirm = null;
+  }
+}
+
 async function runDuplicateMerge(plan) {
   if (tidyState.dupBusy) return;
   tidyState.dupBusy = true;
+  const run = ++tidyState.dupRun;
   const t = plan.kept.length;
   const statuses = new Map();
   let unsettled = '';
@@ -14723,41 +14780,59 @@ async function runDuplicateMerge(plan) {
   // One pair at a time, so each has its own proof.
   for (const [index, member] of plan.kept.entries()) {
     if (index > 0) await tidyClock.sleep(TIDY_GAP_MS);
+    if (ctx.disposed) return;
     const key = dupKey(member.pair);
     const [item] = member.rows;
     const proof = mergeProof({ id: item.source_slug }, { id: item.target_slug });
-    const {state, value: data, error} = !still() ? {state: 'not_sent'} : await settleChange({
+    const ending = !still() ? {state: 'not_sent'} : await settleChange({
       url: '/app/curation/api/entity/accept-batch',
       payload: {items: [item]},
       subject: `pairs:${key}`,
       kind: 'merge',
       ...proof,
       limitMs: 300000,
-      late: async (ending) => {
-        if (ctx.disposed || ending.state !== 'saved') return;
-        statuses.set(key, 'merged');
+      late: async (lateEnding) => {
+        if (ctx.disposed || lateEnding.state !== 'saved') return;
+        const resolved = duplicateMergeOutcome(lateEnding, proof);
+        const outcome = typeof resolved === 'string' ? resolved : await resolved;
+        if (ctx.disposed) return;
+        if (run !== tidyState.dupRun) {
+          if (outcome === 'merged') {
+            tidyState.dupSelected.delete(key);
+            clearSettledDupConfirm(new Set([key]));
+            if (!tidyState.dupBusy) {
+              loadTidyGroups({ force: true });
+              loadJournalEntities({ refresh: true, silent: true });
+            }
+          }
+          return;
+        }
+        if (outcome === 'unconfirmed') {
+          unsettled = window.SolWrites.unsettledText('unconfirmed');
+          return;
+        }
+        statuses.set(key, outcome);
         unsettled = '';
         if (told) await finishDuplicateReport(report(), { again: true });
       },
     });
-    if (state === 'dropped') return;
+    const {state, error} = ending;
+    if (state === 'dropped' || ctx.disposed) return;
     if (state !== 'saved') {
       window.logError(error || new Error(state), { context: 'entities: merge batch failed' });
       unsettled = window.SolWrites.unsettledText(state);
       await askAfterRest({ state });
+      if (ctx.disposed) return;
       break;
     }
-    let merged = !data || ['accepted', 'already_accepted'].includes(data.results?.[0]?.status);
-    if (!merged) {
-      // What it says went wrong can have come after the merge was made.
-      try {
-        merged = proof.shown(await proof.check());
-      } catch (_) {
-        unsettled = window.SolWrites.unsettledText('unconfirmed');
-        break;
-      }
+    const resolved = duplicateMergeOutcome(ending, proof);
+    const outcome = typeof resolved === 'string' ? resolved : await resolved;
+    if (ctx.disposed) return;
+    if (outcome === 'unconfirmed') {
+      unsettled = window.SolWrites.unsettledText('unconfirmed');
+      break;
     }
-    statuses.set(key, merged ? 'merged' : 'failed');
+    statuses.set(key, outcome);
     tidyState.dupStatus = window.JournalI18n.render('journal.window.entities.merge.progress', [...entityCountArgs('done', index + 1), ...entityCountArgs('total', t)]);
     renderDupsPanel();
   }
@@ -14766,7 +14841,7 @@ async function runDuplicateMerge(plan) {
   await finishDuplicateReport(report());
 
   function report() {
-    return {kind: 'merge', keys: plan.kept.map(member => dupKey(member.pair)), statuses, unsettled};
+    return {kind: 'merge', run, keys: plan.kept.map(member => dupKey(member.pair)), statuses: new Map(statuses), unsettled};
   }
 }
 
@@ -14775,6 +14850,7 @@ async function keepDuplicatesSeparate() {
   const members = dupMembers().filter(member => tidyState.dupSelected.has(dupKey(member.pair)));
   if (!members.length) return;
   tidyState.dupBusy = true;
+  const run = ++tidyState.dupRun;
   tidyState.dupConfirm = null;
   tidyState.dupStatus = window.JournalI18n.render('journal.window.entities.merge.keep.progress', [...entityCountArgs('total', members.length)]);
   renderDupsPanel();
@@ -14788,6 +14864,7 @@ async function keepDuplicatesSeparate() {
   });
   for (let start = 0; start < rows.length; start += TIDY_HIDE_BATCH) {
     if (start > 0) await tidyClock.sleep(TIDY_GAP_MS);
+    if (ctx.disposed) return;
     const items = rows.slice(start, start + TIDY_HIDE_BATCH);
     const { state, value: data, error } = await settleTidyBatch(still, {
       url: '/app/curation/api/entity/dismiss-batch',
@@ -14798,11 +14875,25 @@ async function keepDuplicatesSeparate() {
       late: async (ending) => {
         if (ctx.disposed || ending.state !== 'saved') return;
         count(ending.value, items);
+        if (run !== tidyState.dupRun) {
+          const settled = new Set(
+            members.filter(member => member.rows.every(row => kept.has(row))).map(member => dupKey(member.pair)),
+          );
+          if (settled.size) {
+            settled.forEach(key => tidyState.dupSelected.delete(key));
+            clearSettledDupConfirm(settled);
+            if (!tidyState.dupBusy) {
+              loadTidyGroups({ force: true });
+              loadJournalEntities({ refresh: true, silent: true });
+            }
+          }
+          return;
+        }
         unsettled = '';
         if (told) await finishDuplicateReport(report(), { again: true });
       },
     });
-    if (state === 'dropped') return;
+    if (state === 'dropped' || ctx.disposed) return;
     if (state !== 'saved') {
       window.logError(error || new Error(state), { context: 'entities: keep separate failed' });
       unsettled = window.SolWrites.unsettledText(state);
@@ -14817,6 +14908,7 @@ async function keepDuplicatesSeparate() {
   function report() {
     return {
       kind: 'keep',
+      run,
       keys: members.map(member => dupKey(member.pair)),
       statuses: new Map(members.filter(member => member.rows.every(row => kept.has(row))).map(member => [dupKey(member.pair), 'kept'])),
       unsettled,
@@ -14829,15 +14921,25 @@ async function keepDuplicatesSeparate() {
 /// `again` is for an answer that came after the report: what the owner has
 /// picked since stays.
 async function finishDuplicateReport(report, { again = false } = {}) {
+  if (ctx.disposed) return;
+  if (report.run !== undefined && report.run !== tidyState.dupRun) return;
+  const reportSeq = ++tidyState.dupReport;
   pageReadBegins();
-  if (!again) tidyState.dupConfirm = {pendingReport: report};
-  const reread = await loadTidyGroups({attempts: 3});
+  if (!again || tidyState.dupConfirm?.pendingReport?.run === report.run) {
+    tidyState.dupConfirm = { pendingReport: report };
+  }
+  const reread = await loadTidyGroups({ force: true, attempts: 3 });
+  if (ctx.disposed || reportSeq !== tidyState.dupReport) return;
+  if (report.run !== undefined && report.run !== tidyState.dupRun) return;
   const t = report.keys.length;
   let m = 0;
   let f = 0;
   let { unsettled } = report;
   if (!reread) {
     if (report.keys.some(key => !report.statuses.has(key))) {
+      if (!again || !tidyState.dupConfirm || tidyState.dupConfirm.pendingReport?.run === report.run) {
+        tidyState.dupConfirm = { pendingReport: report };
+      }
       renderDupsPanel();
       return;
     }
@@ -14852,9 +14954,15 @@ async function finishDuplicateReport(report, { again = false } = {}) {
     f += 1;
     if (!status && !listed.has(key)) unsettled ||= window.SolWrites.unsettledText('unconfirmed');
   });
-  if (!again) tidyState.dupConfirm = null;
+  const settledKeys = new Set();
   // A pair that wasn't sent, or that nobody can speak for, stays picked.
-  report.statuses.forEach((status, key) => { if (status !== 'failed') tidyState.dupSelected.delete(key); });
+  report.statuses.forEach((status, key) => { if (status !== 'failed') settledKeys.add(key); });
+  if (!again || (tidyState.dupConfirm?.pendingReport && tidyState.dupConfirm.pendingReport.run === report.run)) {
+    tidyState.dupConfirm = null;
+  } else {
+    clearSettledDupConfirm(settledKeys);
+  }
+  settledKeys.forEach(key => tidyState.dupSelected.delete(key));
   const text = report.kind === 'merge' ? mergeReportText(m, f, t) : keepReportText(m, f, t);
   // The one without an answer may still be merged, or kept.
   tidyState.dupStatus = [m || !unsettled ? text : '', unsettled].filter(Boolean).join(' ');

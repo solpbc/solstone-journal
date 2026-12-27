@@ -4301,12 +4301,355 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(await pairStatus(lost, 'dup-keep'), unconfirmed(lost));
   });
 
+  const ACCEPT = '/app/curation/api/entity/accept-batch';
+  const KEEP = '/app/curation/api/entity/dismiss-batch';
+  const BUSY = { results: [{ status: 'error', error: 'busy' }], accepted: 0, failed: 1 };
+  const ACCEPTED = { results: [{ status: 'accepted' }], accepted: 1, failed: 0 };
+  const dupPanel = (p) => p.byId('journal-dups-panel');
+  const dupStatus = (p) => dupPanel(p).querySelector('[data-tidy-state="dup-status"]')?.textContent || '';
+  const dupChecked = (p) => dupPanel(p).querySelectorAll('.journal-dup-row input').map((box) => box.checked);
+  const tickDup = (p, index, value = true) => {
+    const box = dupPanel(p).querySelectorAll('.journal-dup-row input')[index];
+    box.checked = value;
+    p.doc.dispatch(box, { type: 'change' });
+  };
+  const acceptCalls = (p) => p.calls.filter((call) => call.url === ACCEPT);
+  const historyCalls = (p) => p.calls.filter((call) => /\/history$/.test(call.url));
+  const startDupMerge = async (p, indices = [0]) => {
+    indices.forEach((index) => tickDup(p, index, true));
+    dupPanel(p).querySelector('[data-action="dup-merge"]').click();
+    await settle();
+    dupPanel(p).querySelector('[data-action="dup-merge-confirm"]').click();
+    await settle();
+  };
+  const waitDupUnconfirmed = async (p) => {
+    for (let i = 0; i < 12 && !dupStatus(p).includes(unconfirmed(p)); i += 1) await pass(p, 60000);
+    assert.ok(dupStatus(p).includes(unconfirmed(p)), `expected unconfirmed, got: ${dupStatus(p)}`);
+  };
+  const heldMerge = async (pairs, indices = [0], late = true) => {
+    const p = await open('/app/entities/?folder=duplicates', withPairs(...pairs));
+    p.holds.push((call) => call.url === ACCEPT);
+    await startDupMerge(p, indices);
+    const write = acceptCalls(p).at(-1);
+    if (late) await waitDupUnconfirmed(p);
+    return { p, write };
+  };
+  const commitPair = (j, n) => {
+    const [source, target] = [`s${n}`, `t${n}`];
+    j.commits.push(`pair ${source}`);
+    j.pairs = j.pairs.filter((one) => one.pair[0] !== source);
+    j.entities.delete(source);
+    j.history.set(target, [
+      { kind: 'merge', operation: { merge_id: `em_late_${n}`, source_id: source, target_id: target }, merge_state: 'open', ts: '2026-11-12T10:00:00Z' },
+      ...(j.history.get(target) || []),
+    ]);
+  };
+
+  await test('delayed HTTP 200 merge item error reports failure, keeps selection, and retry succeeds', async () => {
+    const { p, write } = await heldMerge([pair(1)]);
+    p.holds.length = 0;
+    write.answer(BUSY);
+    await settle();
+    assert.strictEqual(dupStatus(p), say(p, 'window.explanation.couldn.t.merge.it.it.s'));
+    assert.deepStrictEqual(dupChecked(p), [true]);
+    assert.strictEqual(p.j.commits.length, 0);
+    dupPanel(p).querySelector('[data-action="dup-merge"]').click();
+    await settle();
+    dupPanel(p).querySelector('[data-action="dup-merge-confirm"]').click();
+    for (let i = 0; i < 4; i += 1) await pass(p, 200);
+    assert.strictEqual(asking(p), false);
+    assert.strictEqual(acceptCalls(p).length, 2);
+    assert.strictEqual(dupStatus(p), say(p, 'merge.merge.done', 1));
+    assert.deepStrictEqual(dupChecked(p), []);
+    assert.deepStrictEqual(p.j.commits, ['pair s1']);
+  });
+
+  await test('delayed HTTP 200 merge item error after a real commit checks history and reports merged', async () => {
+    const { p, write } = await heldMerge([pair(1), pair(2)]);
+    commitPair(p.j, 1);
+    const histBefore = historyCalls(p).length;
+    p.holds.length = 0;
+    write.answer(BUSY);
+    await settle();
+    assert.ok(historyCalls(p).length > histBefore);
+    assert.strictEqual(dupStatus(p), say(p, 'merge.merge.done', 1));
+    assert.deepStrictEqual(dupChecked(p), [false]);
+  });
+
+  await test('immediate and late already_accepted, unexpected HTTP 200 bodies, and unavailable history resolve consistently', async () => {
+    for (const late of [false, true]) {
+      // already_accepted needs no history check.
+      {
+        const { p, write } = await heldMerge([pair(1)], [0], late);
+        commitPair(p.j, 1);
+        const histBefore = historyCalls(p).length;
+        p.holds.length = 0;
+        write.answer({ results: [{ status: 'already_accepted' }], accepted: 1, failed: 0 });
+        await settle();
+        assert.strictEqual(historyCalls(p).length, histBefore);
+        assert.strictEqual(dupStatus(p), say(p, 'merge.merge.done', 1));
+        assert.deepStrictEqual(dupChecked(p), []);
+      }
+      // null / empty-results bodies check history and fail when unmerged.
+      for (const body of [null, { results: [] }]) {
+        const { p, write } = await heldMerge([pair(1)], [0], late);
+        const histBefore = historyCalls(p).length;
+        p.holds.length = 0;
+        write.answer(body);
+        await settle();
+        assert.ok(historyCalls(p).length > histBefore);
+        assert.strictEqual(dupStatus(p), say(p, 'window.explanation.couldn.t.merge.it.it.s'));
+        assert.deepStrictEqual(dupChecked(p), [true]);
+      }
+      // Unavailable history stays unconfirmed without clearing selection or triggering extra late retries.
+      {
+        const { p, write } = await heldMerge([pair(1)], [0], late);
+        p.j.get[`${ONE}/s1/history`] = refusal(500, 'entity_operation_failed');
+        const tidyBefore = p.reads(`${API}/journal/tidy-up`).length;
+        p.holds.length = 0;
+        write.answer(BUSY);
+        await settle();
+        assert.strictEqual(dupStatus(p), unconfirmed(p));
+        assert.deepStrictEqual(dupChecked(p), [true]);
+        if (late) assert.strictEqual(p.reads(`${API}/journal/tidy-up`).length, tidyBefore);
+      }
+    }
+  });
+
+  await test('late merge answers preserve newer selections and handle open merge-confirm dialogs', async () => {
+    for (const outcome of ['merged', 'failed', 'unconfirmed']) {
+      const { p, write } = await heldMerge([pair(1), pair(2)]);
+      tickDup(p, 1, true);
+      if (outcome === 'merged') commitPair(p.j, 1);
+      if (outcome === 'unconfirmed') p.j.get[`${ONE}/s1/history`] = refusal(500, 'entity_operation_failed');
+      p.holds.length = 0;
+      write.answer(outcome === 'merged' ? ACCEPTED : BUSY);
+      await settle();
+      assert.strictEqual(
+        dupStatus(p),
+        outcome === 'merged' ? say(p, 'merge.merge.done', 1) : outcome === 'failed' ? say(p, 'window.explanation.couldn.t.merge.it.it.s') : unconfirmed(p),
+      );
+      assert.deepStrictEqual(dupChecked(p), outcome === 'merged' ? [true] : [true, true]);
+    }
+    for (const overlaps of [true, false]) {
+      const { p, write } = await heldMerge([pair(1), pair(2)]);
+      if (!overlaps) { tickDup(p, 0, false); tickDup(p, 1, true); }
+      dupPanel(p).querySelector('[data-action="dup-merge"]').click();
+      await settle();
+      assert.ok(dupPanel(p).querySelector('[data-tidy-state="merge-confirm"]'));
+      commitPair(p.j, 1);
+      p.holds.length = 0;
+      write.answer(ACCEPTED);
+      await settle();
+      assert.strictEqual(Boolean(dupPanel(p).querySelector('[data-tidy-state="merge-confirm"]')), !overlaps);
+      assert.strictEqual(dupStatus(p), say(p, 'merge.merge.done', 1));
+    }
+  });
+
+  await test('late merge overlaps in-flight finishDuplicateReport and handles failed rereads and askAfterRest', async () => {
+    // 1. Late answer during in-flight initial finishDuplicateReport forces a fresh reread and supersedes stale status.
+    for (const body of [ACCEPTED, BUSY]) {
+      const p = await open('/app/entities/?folder=duplicates', withPairs(pair(1)));
+      p.holds.push((call) => call.url === ACCEPT || call.url.includes('/tidy-up'));
+      await startDupMerge(p, [0]);
+      const write = acceptCalls(p).at(-1);
+      for (let i = 0; i < 12 && !p.reads(`${API}/journal/tidy-up`).some((c) => !c.settled); i += 1) await pass(p, 60000);
+      const initialRead = p.reads(`${API}/journal/tidy-up`).find((c) => !c.settled);
+      const isMerged = body === ACCEPTED;
+      if (isMerged) commitPair(p.j, 1);
+      write.answer(body);
+      await settle();
+      const forcedRead = p.reads(`${API}/journal/tidy-up`).filter((c) => !c.settled && c !== initialRead).at(-1);
+      assert.ok(forcedRead);
+      forcedRead.answer(p.j.answers(forcedRead.url, { method: 'GET' }));
+      await settle();
+      initialRead.answer({ id_shaped: { count: 0, members: [], items: [] }, duplicates: { count: 1, members: [pair(1)], items: [pair(1)] }, damage: { count: 0, paths: [] } });
+      await settle();
+      assert.strictEqual(dupStatus(p), isMerged ? say(p, 'merge.merge.done', 1) : say(p, 'window.explanation.couldn.t.merge.it.it.s'));
+      assert.deepStrictEqual(dupChecked(p), isMerged ? [] : [true]);
+    }
+
+    // 2. Failed again:true reread clears pendingReport on 1-pair and updates it on 2-pair for Try again.
+    for (const [pairs, indices, expectsRetry] of [[[pair(1)], [0], false], [[pair(1), pair(2)], [0, 1], true]]) {
+      const { p, write } = await heldMerge(pairs, indices, false);
+      p.j.get[`${API}/journal/tidy-up`] = refusal(500, 'entity_operation_failed');
+      for (let i = 0; i < 12 && !dupPanel(p).querySelector('[data-tidy-state="load-error"]'); i += 1) await pass(p, 60000);
+      p.holds.length = 0;
+      write.answer(BUSY);
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      const retryBtn = dupPanel(p).querySelector('[data-tidy-state="load-error"] button');
+      assert.strictEqual(Boolean(retryBtn), expectsRetry);
+      if (!expectsRetry) {
+        assert.strictEqual(dupStatus(p), say(p, 'window.explanation.couldn.t.merge.it.it.s'));
+        assert.deepStrictEqual(dupChecked(p), [true]);
+      } else {
+        p.j.get = {};
+        retryBtn.click();
+        await settle();
+        assert.strictEqual(dupStatus(p), say(p, 'window.explanation.couldn.t.merge.them.they.re'));
+        assert.deepStrictEqual(dupChecked(p), [true, true]);
+      }
+    }
+
+    // 2b. Clicking Try again while an again:true reread is in flight replays the updated late report, not frozen unconfirmed.
+    {
+      const { p, write } = await heldMerge([pair(1)], [0], false);
+      p.j.get[`${API}/journal/tidy-up`] = refusal(500, 'entity_operation_failed');
+      for (let i = 0; i < 12 && !dupPanel(p).querySelector('[data-tidy-state="load-error"]'); i += 1) await pass(p, 60000);
+      p.j.get = {};
+      p.holds.push((call) => call.url.includes('/tidy-up'));
+      write.answer(BUSY);
+      await settle();
+      const heldAgainRead = p.reads(`${API}/journal/tidy-up`).filter((c) => !c.settled).at(-1);
+      assert.ok(heldAgainRead);
+      const retryBtn = dupPanel(p).querySelector('[data-tidy-state="load-error"] button');
+      assert.ok(retryBtn);
+      p.holds.length = 0;
+      retryBtn.click();
+      await settle();
+      heldAgainRead.answer(p.j.answers(heldAgainRead.url, { method: 'GET' }));
+      await settle();
+      assert.strictEqual(dupStatus(p), say(p, 'window.explanation.couldn.t.merge.it.it.s'));
+      assert.deepStrictEqual(dupChecked(p), [true]);
+    }
+
+    // 3. Synchronous askAfterRest entityDoubtRead settles while told === false with zero redundant history checks and one finishDuplicateReport.
+    {
+      const { p } = await heldMerge([pair(1)], [0], false);
+      p.link(false);
+      commitPair(p.j, 1);
+      const tidyBefore = p.reads(`${API}/journal/tidy-up`).length;
+      const histBefore = historyCalls(p).length;
+      for (let i = 0; i < 6; i += 1) await pass(p, 60000);
+      assert.strictEqual(dupStatus(p), say(p, 'merge.merge.done', 1));
+      assert.strictEqual(p.reads(`${API}/journal/tidy-up`).length - tidyBefore, 1);
+      assert.strictEqual(historyCalls(p).length - histBefore, 2);
+    }
+
+    // 4. Async late item error overlapping suspended askAfterRest settles (or stays unconfirmed on history error) after told flips true.
+    for (const histFails of [false, true]) {
+      const { p, write } = await heldMerge([pair(1)], [0], false);
+      p.link(false);
+      p.holds.push((call) => /\/history$/.test(call.url));
+      for (let i = 0; i < 8 && !historyCalls(p).some((c) => !c.settled); i += 1) await pass(p, 60000);
+      const askHist = historyCalls(p).filter((c) => !c.settled);
+      assert.ok(askHist.length > 0 && !dupStatus(p).includes(unconfirmed(p)));
+      write.answer(BUSY);
+      await settle();
+      const lateHist = historyCalls(p).filter((c) => !c.settled && !askHist.includes(c));
+      assert.ok(lateHist.length > 0);
+      p.holds.length = 0;
+      p.link(true);
+      askHist.forEach((c) => c.answer(p.j.answers(c.url, { method: 'GET' })));
+      for (let i = 0; i < 3; i += 1) await pass(p, 200);
+      assert.strictEqual(dupStatus(p), unconfirmed(p));
+      const tidyAfterAsk = p.reads(`${API}/journal/tidy-up`).length;
+      lateHist.forEach((c) => (histFails
+        ? c.answer({ error: 'Entity request refused', reason_code: 'entity_operation_failed' }, 500)
+        : c.answer(p.j.answers(c.url, { method: 'GET' }))));
+      await settle();
+      assert.strictEqual(dupStatus(p), histFails ? unconfirmed(p) : say(p, 'window.explanation.couldn.t.merge.it.it.s'));
+      assert.deepStrictEqual(dupChecked(p), [true]);
+      if (histFails) assert.strictEqual(p.reads(`${API}/journal/tidy-up`).length, tidyAfterAsk);
+    }
+  });
+
+  await test('stale views and newer duplicate runs are not overwritten by older late answers', async () => {
+    // 1. Disposed view while late merge awaits history check or finishDuplicateReport reread.
+    {
+      const { p, write } = await heldMerge([pair(1)]);
+      p.holds.push((call) => /\/history$/.test(call.url));
+      const tidyBefore = p.reads(`${API}/journal/tidy-up`).length;
+      write.answer(BUSY);
+      await settle();
+      const held = historyCalls(p).filter((c) => !c.settled);
+      p.leave();
+      await settle();
+      p.holds.length = 0;
+      held.forEach((c) => c.answer(p.j.answers(c.url, { method: 'GET' })));
+      await settle();
+      assert.strictEqual(p.reads(`${API}/journal/tidy-up`).length, tidyBefore);
+    }
+    {
+      const { p, write } = await heldMerge([pair(1)]);
+      p.holds.push((call) => call.url.includes('/tidy-up'));
+      write.answer(BUSY);
+      await settle();
+      const heldTidy = p.reads(`${API}/journal/tidy-up`).filter((c) => !c.settled).at(-1);
+      const detached = dupPanel(p);
+      const statusBefore = dupStatus(p);
+      const summaryBefore = p.reads(`${API}/journal/summary`).length;
+      p.leave();
+      await settle();
+      p.holds.length = 0;
+      heldTidy.answer(p.j.answers(heldTidy.url, { method: 'GET' }));
+      await settle();
+      assert.strictEqual(detached.querySelector('[data-tidy-state="dup-status"]')?.textContent, statusBefore);
+      assert.strictEqual(p.reads(`${API}/journal/summary`).length, summaryBefore);
+    }
+
+    // 2. Newer duplicate runs: older late merge (settled or failed) never overwrites Run 2's distinct status.
+    {
+      // Run 1 merge (held) -> Run 2 keep-separate (merge.keep.done) -> Run 1 settles merged quietly without clobbering keep.done.
+      const { p, write } = await heldMerge([pair(1), pair(2)]);
+      tickDup(p, 0, false);
+      p.holds.length = 0;
+      tickDup(p, 1, true);
+      dupPanel(p).querySelector('[data-action="dup-keep"]').click();
+      for (let i = 0; i < 4; i += 1) await pass(p, 200);
+      assert.strictEqual(dupStatus(p), say(p, 'merge.keep.done', 1));
+      tickDup(p, 0, true);
+      commitPair(p.j, 1);
+      const tidyBefore = p.reads(`${API}/journal/tidy-up`).length;
+      write.answer(ACCEPTED);
+      await settle();
+      assert.strictEqual(dupStatus(p), say(p, 'merge.keep.done', 1));
+      assert.deepStrictEqual(dupChecked(p), []);
+      assert.ok(p.reads(`${API}/journal/tidy-up`).length > tidyBefore);
+    }
+    {
+      // Run 1 merge (held) -> Run 2 merge (merge.merge.done) -> Run 1 late error leaves Run 2's status intact and pair 1 ticked.
+      const { p, write } = await heldMerge([pair(1), pair(2)]);
+      tickDup(p, 0, false);
+      p.holds.length = 0;
+      await startDupMerge(p, [1]);
+      for (let i = 0; i < 4; i += 1) await pass(p, 200);
+      assert.strictEqual(dupStatus(p), say(p, 'merge.merge.done', 1));
+      tickDup(p, 0, true);
+      write.answer(BUSY);
+      await settle();
+      assert.strictEqual(dupStatus(p), say(p, 'merge.merge.done', 1));
+      assert.deepStrictEqual(dupChecked(p), [true]);
+    }
+
+    // 3. Newer keep-separate run: older late keep-separate error does not clobber Run 2's status.
+    {
+      const p = await open('/app/entities/?folder=duplicates', withPairs(pair(1), pair(2)));
+      p.holds.push((call) => call.url === KEEP);
+      tickDup(p, 0, true);
+      dupPanel(p).querySelector('[data-action="dup-keep"]').click();
+      await settle();
+      const oldKeep = p.calls.filter((call) => call.url === KEEP).at(-1);
+      await waitDupUnconfirmed(p);
+      tickDup(p, 0, false);
+      p.holds.length = 0;
+      tickDup(p, 1, true);
+      dupPanel(p).querySelector('[data-action="dup-keep"]').click();
+      for (let i = 0; i < 4; i += 1) await pass(p, 200);
+      assert.strictEqual(dupStatus(p), say(p, 'merge.keep.done', 1));
+      tickDup(p, 0, true);
+      oldKeep.answer({ results: [{ status: 'error', error: 'busy' }] });
+      await settle();
+      assert.strictEqual(dupStatus(p), say(p, 'merge.keep.done', 1));
+      assert.deepStrictEqual(dupChecked(p), [true]);
+    }
+  });
+
   // ---- tidy-up: many in one press, a batch at a time
 
   const sentTo = (p, path) => p.j.sent.filter((line) => line.startsWith(`POST ${path} `)).map((line) => JSON.parse(line.slice(line.indexOf('{'))));
   const BLOCK = `${API}/journal/block`;
   const UNBLOCK = `${API}/journal/unblock`;
-  const KEEP = '/app/curation/api/entity/dismiss-batch';
   // Names that look like an ID, hidden and put back by operation as the journal does.
   const withIds = (count) => (j) => {
     const left = Array.from({ length: count }, (_, i) => `id${i}`);

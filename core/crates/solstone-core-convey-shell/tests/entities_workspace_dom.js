@@ -601,6 +601,7 @@ async function entityDeleteCases(workspace) {
       const journalSummaryKey = 'current';
       function journalListStateKey() { return journalSummaryKey; }
       function renderDupsPanel() {}
+      function resetTidyPanelPage() {}
       function captureIdSelection() {}
       function loadTidyGroups() {}
       function writeJournalListState() { return true; }
@@ -2023,6 +2024,64 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyC
     release();
     await shown;
     check(host.children.some(node => node.className === 'journal-detail-id-note'), 'a detail opened while the groups read is in flight shows the ID line once the read lands');
+  }
+
+  {
+    // Overlapping loadTidyGroups: resetCapture carry-forward through winner failure -> retry,
+    // superseded caller result, retry cancellation after sleep, and two-tab page-2 guard.
+    const deferred = () => { let resolve, reject; const promise = new Promise((res, rej) => { resolve = res; reject = rej; }); return { promise, resolve, reject }; };
+    const tick = () => new Promise(resolve => setImmediate(resolve));
+    const queue = [];
+    const urls = [];
+    let sleepGate = null;
+    const {context} = tidyHarness(async (url) => { urls.push(url); const d = deferred(); queue.push({ url, ...d }); return d.promise; });
+    context.tidyClock.sleep = async () => { if (sleepGate) await sleepGate.promise; };
+    const makeData = (tag) => ({
+      id_shaped: { count: 55, actionable: true, members: [`${tag}-0`, `${tag}-1`], items: [{ id: `${tag}-0`, name: `${tag}-0` }] },
+      duplicates: { count: 55, members: [{ pair: [`${tag}-a`, `${tag}-b`], names: ['A', 'B'], rows: [] }], items: [{ pair: [`${tag}-a`, `${tag}-b`], names: ['A', 'B'], rows: [] }] },
+      damage: { count: 0, paths: [] },
+    });
+
+    context.tidyState.captured = ['stale-0'];
+    context.tidyState.unticked = new Set();
+    sleepGate = deferred();
+    const older = context.loadTidyGroups({ force: true, resetCapture: true, attempts: 3 });
+    await tick();
+    queue.shift().reject(new Error('transient'));
+    await tick();
+    const newer = context.loadTidyGroups({ force: true, resetCapture: false });
+    await tick();
+    const newerReq = queue.shift();
+    const urlsBeforeWake = urls.length;
+    sleepGate.resolve();
+    sleepGate = null;
+    await tick();
+    check(urls.length === urlsBeforeWake, 'superseded retry waking from sleep issues no extra fetch');
+    newerReq.reject(new Error('winner-fail'));
+    check((await newer) === false && (await older) === false, 'superseded caller resolves with winner false result');
+    check(context.tidyState.captured[0] === 'stale-0', 'failed winner does not clobber captured IDs');
+    const retry = context.loadTidyGroups({ force: true });
+    await tick();
+    queue.shift().resolve(makeData('fresh'));
+    check((await retry) === true && JSON.stringify(context.tidyState.captured) === '["fresh-0","fresh-1"]', 'carried resetCapture applies on later success');
+
+    context.tidyState.idsPage = 1;
+    context.tidyState.dupsPage = 1;
+    const oldTwo = context.loadTidyGroups({ force: true });
+    await tick();
+    queue.shift().resolve(makeData('old2'));
+    await tick();
+    const oldPages = queue.splice(0);
+    check(oldPages.length === 2, 'two-tab refresh launches ids and dups page fetches together');
+    const newTwo = context.loadTidyGroups({ force: true });
+    await tick();
+    queue.shift().resolve(makeData('win2'));
+    await tick();
+    queue.splice(0).forEach((req) => req.resolve(makeData('win2-p2')));
+    check((await newTwo) === true, 'winning two-tab refresh completes');
+    oldPages.forEach((req) => req.resolve(makeData('old2-p2')));
+    check((await oldTwo) === true, 'superseded two-tab caller returns winner true result');
+    check(context.tidyState.idsPageData.id_shaped.items[0].id === 'win2-p2-0' && context.tidyState.dupsPageData.duplicates.items[0].pair[0] === 'win2-p2-a', 'superseded two-tab pages do not overwrite winner');
   }
 
   {

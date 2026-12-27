@@ -1879,6 +1879,237 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.ok(!p.calls.some(call => call.method !== 'GET'));
   });
 
+  const makeIdReply = (list, offset = 0) => ({
+    id_shaped: { count: list.length, actionable: true, members: list, items: list.slice(offset, offset + 50).map((id) => ({ id, folder: id, name: id })) },
+    duplicates: { count: 0, members: [], items: [] },
+    damage: { count: 0, paths: [] },
+  });
+  const openIdsTidy = async (getList, extraAnswers) => {
+    const serve = journal(copy);
+    const p = await boot(env, '/app/entities/?folder=ids', { answers(url, opts) {
+      if (extraAnswers) {
+        const hit = extraAnswers(url, opts);
+        if (hit !== undefined) return hit;
+      }
+      if (String(url).includes('/tidy-up')) {
+        return makeIdReply(getList(), Number(new URL(url, ORIGIN).searchParams.get('offset') || 0));
+      }
+      return serve(url, opts);
+    } });
+    const panel = p.byId('journal-ids-panel');
+    const rowIds = () => panel.querySelectorAll('.journal-row').map((row) => row.dataset.entityId);
+    const boxes = () => panel.querySelectorAll('.journal-row input');
+    const rangeText = () => panel.querySelector('.journal-tidy-pager .journal-tidy-count')?.textContent || '';
+    const countText = () => panel.querySelector('[data-tidy-count="ids"]')?.textContent || '';
+    const folderCount = () => p.byId('journal-folders').querySelectorAll('.journal-folder').find((b) => b.dataset.folder === 'ids').querySelector('.journal-folder-count')?.textContent || '';
+    const turn = (index) => panel.querySelectorAll('.journal-tidy-pager button')[index].click();
+    const openFolder = (key) => p.byId('journal-folders').querySelectorAll('.journal-folder').find((b) => b.dataset.folder === key).click();
+    const tidyReads = () => p.reads('/app/entities/api/journal/tidy-up');
+    const tickBox = (i, checked = true) => { boxes()[i].checked = checked; p.doc.dispatch(boxes()[i], { type: 'change' }); };
+    return { p, panel, rowIds, boxes, rangeText, countText, folderCount, turn, openFolder, tidyReads, tickBox };
+  };
+
+  await test('ID-like names reentry, rapid paging, delayed answers, retry, and cross-page ticks stay consistent', async () => {
+    const ids = Array.from({ length: 112 }, (_, i) => `code-${String(i).padStart(3, '0')}`);
+    const t = await openIdsTidy(() => ids);
+
+    // Page 2 -> leave -> re-enter: reuses page 1 without extra fetch and shows page-1 rows + range.
+    t.turn(1);
+    await settle();
+    assert.strictEqual(t.rowIds()[0], 'code-050');
+    assert.ok(t.rangeText().includes('51') && t.rangeText().includes('100'));
+    const readsBefore = t.tidyReads().length;
+    t.openFolder('');
+    await settle();
+    t.openFolder('ids');
+    await settle();
+    assert.strictEqual(t.tidyReads().length, readsBefore);
+    assert.strictEqual(t.rowIds()[0], 'code-000');
+    assert.ok(t.rangeText().includes('1') && t.rangeText().includes('50'));
+
+    // Held page-2 fetch across leave + reentry: delayed success or failure cannot overwrite page 1.
+    for (const fails of [false, true]) {
+      t.p.holds.push((call) => call.url.includes('/tidy-up'));
+      t.turn(1);
+      await settle();
+      const delayed = t.tidyReads().at(-1);
+      t.openFolder('');
+      await settle();
+      t.openFolder('ids');
+      await settle();
+      t.p.holds.length = 0;
+      delayed.answer(fails ? { error: 'failed' } : makeIdReply(ids, 50), fails ? 500 : 200);
+      await settle();
+      assert.strictEqual(t.rowIds()[0], 'code-000');
+      assert.ok(!t.panel.querySelector('[data-tidy-state="load-error"]'));
+    }
+
+    // Tick on page 1, switch to page 2 (held) -> back to page 1 (cache reuse); delayed page 2 ignored.
+    t.tickBox(0);
+    assert.ok(t.countText().includes('1') && t.countText().includes('112'));
+    for (const fails of [false, true]) {
+      t.p.holds.push((call) => call.url.includes('/tidy-up'));
+      t.turn(1);
+      await settle();
+      const delayed = t.tidyReads().at(-1);
+      const beforeBack = t.tidyReads().length;
+      t.turn(0);
+      await settle();
+      assert.strictEqual(t.tidyReads().length, beforeBack);
+      t.p.holds.length = 0;
+      delayed.answer(fails ? { error: 'failed' } : makeIdReply(ids, 50), fails ? 500 : 200);
+      await settle();
+      assert.strictEqual(t.rowIds()[0], 'code-000');
+      assert.strictEqual(t.boxes()[0].checked, true);
+    }
+
+    // Rapid page 1 -> page 2 (held) -> page 3 (resolves first) -> delayed page 2 (ok and error) ignored.
+    for (const fails of [false, true]) {
+      t.p.holds.push((call) => call.url.includes('/tidy-up'));
+      t.turn(1);
+      await settle();
+      const slowP2 = t.tidyReads().at(-1);
+      t.turn(1);
+      await settle();
+      const fastP3 = t.tidyReads().at(-1);
+      assert.ok(fastP3.url.includes('offset=100'));
+      fastP3.answer(makeIdReply(ids, 100));
+      await settle();
+      assert.strictEqual(t.rowIds().length, 12);
+      assert.strictEqual(t.rowIds()[0], 'code-100');
+      t.p.holds.length = 0;
+      slowP2.answer(fails ? { error: 'failed' } : makeIdReply(ids, 50), fails ? 500 : 200);
+      await settle();
+      assert.strictEqual(t.rowIds().length, 12);
+      assert.strictEqual(t.rowIds()[0], 'code-100');
+      t.turn(0); await settle(); t.turn(0); await settle();
+    }
+
+    // Same-page rapid switch: page 2 (slow) -> page 1 -> page 2 (fresh); slow page 2 ignored.
+    t.p.holds.push((call) => call.url.includes('/tidy-up'));
+    t.turn(1); await settle();
+    const firstP2 = t.tidyReads().at(-1);
+    t.turn(0); await settle();
+    t.turn(1); await settle();
+    const secondP2 = t.tidyReads().at(-1);
+    firstP2.answer(makeIdReply(ids.map((id) => `stale-${id}`), 50));
+    await settle();
+    assert.strictEqual(t.rowIds().length, 0);
+    t.p.holds.length = 0;
+    secondP2.answer(makeIdReply(ids, 50));
+    await settle();
+    assert.strictEqual(t.rowIds()[0], 'code-050');
+
+    // Cross-page selection survives page turns and failed page-2 retry.
+    t.tickBox(1);
+    assert.ok(t.countText().includes('2') && t.countText().includes('112'));
+    t.turn(0); await settle();
+    assert.strictEqual(t.boxes()[0].checked, true);
+    t.p.holds.push((call) => call.url.includes('/tidy-up'));
+    t.turn(1); await settle();
+    t.tidyReads().at(-1).answer({ error: 'failed' }, 500);
+    await settle();
+    const retry = t.panel.querySelector('[data-tidy-state="load-error"] button');
+    assert.ok(retry);
+    t.p.holds.length = 0;
+    retry.click();
+    await settle();
+    assert.strictEqual(t.rowIds()[0], 'code-050');
+    assert.strictEqual(t.boxes()[1].checked, true);
+
+    // Inactive tab and disposed view ignore delayed page answers.
+    t.p.holds.push((call) => call.url.includes('/tidy-up'));
+    t.turn(1); await settle();
+    const inactiveP3 = t.tidyReads().at(-1);
+    t.openFolder(''); await settle();
+    const beforeInactive = t.panel.children.slice();
+    t.p.holds.length = 0;
+    inactiveP3.answer(makeIdReply(ids, 100));
+    await settle();
+    assert.deepStrictEqual(t.panel.children, beforeInactive);
+
+    t.openFolder('ids'); await settle();
+    t.p.holds.push((call) => call.url.includes('/tidy-up'));
+    t.turn(1); await settle();
+    const disposedP2 = t.tidyReads().at(-1);
+    t.p.leave(); await settle();
+    const rowsBefore = t.rowIds();
+    t.p.holds.length = 0;
+    disposedP2.answer(makeIdReply(ids, 50));
+    await settle();
+    assert.deepStrictEqual(t.rowIds(), rowsBefore);
+  });
+
+  await test('overlapping loadTidyGroups({force:true}) keeps newer rows, counts and ticks, and recovers failed refresh on page 2', async () => {
+    const oldIds = Array.from({ length: 55 }, (_, i) => `old-${String(i).padStart(2, '0')}`);
+    const newIds = Array.from({ length: 52 }, (_, i) => `new-${String(i).padStart(2, '0')}`);
+    let current = oldIds;
+    const t = await openIdsTidy(() => current, (url) => {
+      if (String(url).endsWith('/journal/block')) {
+        current = newIds;
+        return { hidden: ['old-00'], already_hidden: [], missing: [], unreadable: [] };
+      }
+    });
+
+    // Older groups read held while bulk hide triggers forced refresh; newer completes first, older arrives last (ok & error).
+    for (const olderFails of [false, true]) {
+      current = oldIds;
+      t.p.holds.push((call) => call.url.includes('/tidy-up'));
+      t.turn(1); await settle();
+      t.tidyReads().at(-1).answer({ error: 'err' }, 500);
+      await settle();
+      t.panel.querySelector('[data-tidy-state="load-error"] button').click();
+      await settle();
+      const olderRead = t.tidyReads().filter((c) => !c.settled && c.url.includes('offset=0')).at(-1);
+      t.turn(0); await settle();
+      t.tickBox(0);
+      t.panel.querySelector('[data-action="tidy-hide"]').click();
+      await settle();
+      const newerRead = t.tidyReads().filter((c) => !c.settled && c !== olderRead && c.url.includes('offset=0')).at(-1);
+      assert.ok(newerRead);
+      newerRead.answer(makeIdReply(newIds, 0));
+      await settle();
+      assert.strictEqual(t.rowIds()[0], 'new-00');
+      assert.strictEqual(t.folderCount(), '52');
+      t.tickBox(1);
+      t.p.holds.length = 0;
+      olderRead.answer(olderFails ? { error: 'stale' } : makeIdReply(oldIds, 0), olderFails ? 500 : 200);
+      await settle();
+      assert.strictEqual(t.rowIds()[0], 'new-00');
+      assert.strictEqual(t.folderCount(), '52');
+      assert.strictEqual(t.boxes()[1].checked, true);
+      assert.ok(!t.panel.querySelector('[data-tidy-state="load-error"]'));
+      t.p.byId('journal-tidy-toast').querySelector('.journal-tidy-toast-close')?.click();
+      await settle();
+    }
+
+    // On page 2: refresh #1 holds page-2 fetch while superseding refresh #2 fails at offset 0 -> shows Try again, ignores stale page 2, recovers on retry.
+    current = newIds;
+    t.p.holds.push((call) => call.url.includes('/tidy-up'));
+    t.turn(1); await settle();
+    t.tidyReads().at(-1).answer({ error: 'e' }, 500);
+    await settle();
+    t.panel.querySelector('[data-tidy-state="load-error"] button').click();
+    await settle();
+    t.tidyReads().filter((c) => !c.settled && c.url.includes('offset=0')).at(-1).answer(makeIdReply(oldIds, 0));
+    await settle();
+    const r1p2 = t.tidyReads().filter((c) => !c.settled && c.url.includes('offset=50')).at(-1);
+    assert.ok(r1p2);
+    t.p.link(false); await settle();
+    t.p.link(true); await settle();
+    t.tidyReads().filter((c) => !c.settled && c.url.includes('offset=0')).at(-1).answer({ error: 'down' }, 500);
+    await settle();
+    const retry = t.panel.querySelector('[data-tidy-state="load-error"] button');
+    assert.ok(retry);
+    r1p2.answer(makeIdReply(oldIds, 50));
+    await settle();
+    assert.ok(t.panel.querySelector('[data-tidy-state="load-error"]'));
+    t.p.holds.length = 0;
+    retry.click();
+    await settle();
+    assert.strictEqual(t.rowIds()[0], 'new-50');
+  });
+
   await test('entity page shows live facet clues pill, inline context edit, add-to-facet, and kept-out add-back', async () => {
     const serve = journal(copy);
     const answers = (url, opts) => {
