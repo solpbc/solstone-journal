@@ -189,6 +189,7 @@ class Element extends Target {
   set id(v) { this.setAttribute('id', v); }
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
+  get accept() { return this.getAttribute('accept') || ''; }
   get type() { return this.getAttribute('type') || ''; }
   set type(v) { this.setAttribute('type', v); }
   get title() { return this.getAttribute('title') || ''; }
@@ -2537,6 +2538,56 @@ module.exports = async function importContractCases(crateDir) {
     const reviewLink = reviewRow.querySelector('a.import-review-link');
     assert.ok(reviewLink && reviewLink.getAttribute('href') === '/app/import/20261122_143000', 'review link points directly to /app/import/<id>');
     assert.ok(reviewLink.textContent.includes('review and confirm'), 'review link copy');
+  });
+
+  await test('dismissing a native file picker leaves imports and the other handoffs alone', async () => {
+    const p = makePage(env, '/app/import/', { answers: journal() });
+    const picks = [];
+    let answer;
+    p.window.solstoneImportContract = { capability: 'solstoneJournalHost', version: 2, pick: 'import.pick', drop: 'solstone:drop', event: 'solstone:handoff' };
+    p.window.solstoneJournalHost = { version: 2, types: ['import.pick'], send: async request => {
+      picks.push(request);
+      return { id: request.id, ...answer };
+    } };
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await settle();
+    const tray = p.byId('handoffStatus');
+    const rows = () => tray.querySelectorAll('.import-handoff-row').length;
+    const history = () => p.qa('tr[data-import-id]').map(row => row.getAttribute('data-import-id'));
+    const before = history();
+    async function pick(control, reply) {
+      answer = reply;
+      const n = picks.length;
+      p.press(p.byId(control));
+      await settle();
+      assert.strictEqual(picks.length, n + 1);
+      assert.strictEqual(picks[n].type, 'import.pick');
+      assert.ok(picks[n].id);
+    }
+    await pick('importDropChooseBtn', { outcome: 'cancelled' });
+    assert.ok(tray.hidden && rows() === 0, 'no alert on picker dismissal');
+    await pick('importDropChooseBtn', { outcome: 'queued', items: [{ item: 'pending', name: 'first.txt' }] });
+    p.press(p.byId('importDropPasteBtn'));
+    await settle();
+    await pick('dropArea', { outcome: 'cancelled' });
+    assert.strictEqual(rows(), 1);
+    assert.ok(tray.querySelector('[data-handoff-item="pending"]'));
+    assert.deepStrictEqual(history(), before);
+    assert.strictEqual(p.writes().length, 0);
+    await pick('dropArea', { outcome: 'queued', items: [{ item: 'second', name: 'second.txt' }],
+      refused: [{ name: 'third.txt', reason: 'unreadable' }] });
+    assert.ok(tray.querySelector('[data-handoff-item="second"]'));
+    assert.strictEqual(tray.querySelectorAll('.is-attention').length, 1);
+    await pick('dropArea', { outcome: 'refused', reason: 'permission denied' });
+    assert.strictEqual(tray.querySelectorAll('.is-attention').length, 2);
+    answer = { outcome: 'cancelled' };
+    p.window.fire({ type: 'solstone:drop', detail: { token: 'drop-token' }, preventDefault() {} });
+    await settle();
+    assert.strictEqual(picks.at(-1).drop, 'drop-token');
+    assert.strictEqual(tray.querySelectorAll('.is-attention').length, 3);
+    p.leave();
   });
 
   await test('live handoff tray lifecycle under import host: waiting -> uploading -> review_required (no focus steal) -> SSE delivered -> gone', async () => {
