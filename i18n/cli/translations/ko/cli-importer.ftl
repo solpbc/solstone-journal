@@ -2253,7 +2253,7 @@ journal.cli.importer.tiktok.favorites = 즐겨찾기 링크 가져오기: { $val
 
 journal.cli.importer.tiktok.fields = 내 저널이 제외한 필드: { $value }
 
-journal.cli.importer.tiktok.files = 사진과 동영상이 있으면 이를 포함해 제외한 다른 파일: { $value }
+journal.cli.importer.tiktok.files = 사진과 동영상이 있으면 이를 포함해 제외한 기타 파일: { $value }
 
 journal.cli.importer.tiktok.json = TikTok의 JSON 파일 또는 그 파일이 있는 ZIP을 선택하세요. 텍스트 파일을 받았다면 TikTok에 데이터를 다시 요청하고 JSON을 선택하세요.
 

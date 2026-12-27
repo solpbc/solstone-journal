@@ -1788,7 +1788,7 @@ journal.window.transcripts.browse.entries.count =
 
 journal.window.transcripts.browse.entry.absent = 이 링크가 가리키는 항목은 내 저널에 없습니다.
 
-journal.window.transcripts.browse.entry.ambiguous = 이 링크가 읽지 못한 항목을 가리킬 수 있어 열지 않았습니다.
+journal.window.transcripts.browse.entry.ambiguous = 이 링크는 읽을 수 없는 항목을 가리킬 수 있어 열지 않았습니다.
 
 journal.window.transcripts.browse.entry.error = 이 항목을 불러오지 못했습니다.
 
