@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Windows sign-in resume helper script.",
+  "context": "Label for the saved VBScript sign-in resume helper file in the clean-uninstall preview on Windows.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "38b389a238934eab779a5af4d7ced6b694e43250da1f7d1f09dee3b1257c0b86",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

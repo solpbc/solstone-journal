@@ -1875,10 +1875,6 @@ journal.cli.setup.clean.config.not.absolute = พาธ journal ในการ�
 
 journal.cli.setup.clean.config.not.string = ค่า journal ในการตั้งค่าไม่ใช่สตริง
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] การตั้งค่า: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall จะลบไฟล์และรายการรันไทม์ต่อไปนี้:
-
 journal.cli.setup.clean.confirm.keep.header = รายการที่จะเก็บไว้:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- ไดเรกทอรี journal: { $path }
@@ -1891,19 +1887,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- journal ที่ติดตั้งด้วย pip, uv หรือ pipx ที่ยังค้างอยู่
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] แมนิเฟสต์ journal: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = ไม่มี
 
-journal.cli.setup.clean.confirm.marker.present = มีอยู่
-
-journal.cli.setup.clean.confirm.marker.retain = เก็บไว้
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] บริการ: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }ไม่พบตำแหน่งบริการ: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] ตัวครอบคำสั่ง: { $path }
 
 journal.cli.setup.clean.journal.line = journal: { $path }
 

@@ -1,0 +1,16 @@
+{
+  "description": "Second line of clean-uninstall confirmation header when items are marked for removal.",
+  "context": "Reassures the owner that their journal data is not removed and explains that cleanup halts on any step failure.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ebca2982aaeb64ad62ba6e64a0d7a1b3ff2612728e79b75e2660fc9700513005",
+  "max_length": 285,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

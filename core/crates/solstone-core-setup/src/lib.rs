@@ -4801,4 +4801,161 @@ mod tests {
             }
         }
     }
+
+    #[cfg(unix)]
+    #[test]
+    fn clean_uninstall_flow_spares_guarded_launcher_replaced_during_confirmation() {
+        for swap_kind in ["foreign", "symlink-to-valid"] {
+            let root = root(&format!("clean-flow-swap-{swap_kind}"));
+            let home = root.join("home");
+            let executable_dir = root.join("bin");
+            let journal = root.join("journal");
+            fs::create_dir_all(&home).unwrap();
+            fs::create_dir_all(&executable_dir).unwrap();
+            fs::write(executable_dir.join("solstone"), "#!/bin/sh\nexit 0\n").unwrap();
+            fs::create_dir_all(&journal).unwrap();
+
+            let service_path = steps::service_artifact_path(&home)
+                .expect("resolve service artifact")
+                .expect("supported unix test platform");
+            let mut setup_stdout = Vec::new();
+            let mut setup_stderr = Vec::new();
+            let setup_args = parsed(
+                &[
+                    "--yes".into(),
+                    "--journal".into(),
+                    journal.to_string_lossy().into_owned(),
+                    "--skip-models".into(),
+                    "--skip-skills".into(),
+                    "--skip-brain".into(),
+                ],
+                &root,
+            );
+            assert_eq!(
+                run_owner_setup_with_io_with_resolution_env(
+                    setup_args,
+                    home.clone(),
+                    executable_dir.clone(),
+                    root.to_path_buf(),
+                    None,
+                    None,
+                    false,
+                    false,
+                    Seams {
+                        runner: Box::new(ServiceArtifactRunner::new(service_path.clone())),
+                        service_ops: Box::new(HealthyService),
+                        check_report_builder: Box::new(Check),
+                        already_keeps_journal_probe: no_probe,
+                        prompt: Box::new(Prompt),
+                        confirm_clean_uninstall: Box::new(|| true),
+                    },
+                    &mut setup_stdout,
+                    &mut setup_stderr,
+                ),
+                ExitCode::SUCCESS
+            );
+
+            let wrappers = wrapper_paths(&home);
+            let original_wrapper = fs::read_to_string(&wrappers.solstone).unwrap();
+            let parsed_wrapper = crate::wrapper::parse_wrapper(
+                crate::wrapper::WrapperCommand::Solstone,
+                &original_wrapper,
+            )
+            .expect("installed guarded wrapper");
+            let guard = parsed_wrapper.guard.expect("wrapper guard");
+            let legacy_body = crate::wrapper::render_wrapper_version(
+                crate::wrapper::WrapperCommand::LegacyJournal,
+                &journal,
+                &root.join("older/bin/journal"),
+                Some(&guard),
+                8,
+            )
+            .unwrap();
+            fs::write(&wrappers.legacy_journal, &legacy_body).unwrap();
+
+            let solstone_path = wrappers.solstone.clone();
+            let backup_valid = root.join("valid-guarded-target");
+            let original_clone = original_wrapper.clone();
+            let mut clean_stdout = Vec::new();
+            let mut clean_stderr = Vec::new();
+            let clean_args = parsed(&["--clean-uninstall".into()], &root);
+            let exit = run_owner_setup_with_io_with_resolution_env(
+                clean_args,
+                home.clone(),
+                executable_dir,
+                root.to_path_buf(),
+                None,
+                None,
+                true,
+                false,
+                Seams {
+                    runner: Box::new(ServiceArtifactRunner::new(service_path)),
+                    service_ops: Box::new(HealthyService),
+                    check_report_builder: Box::new(Check),
+                    already_keeps_journal_probe: no_probe,
+                    prompt: Box::new(Prompt),
+                    confirm_clean_uninstall: Box::new(move || {
+                        fs::remove_file(&solstone_path).unwrap();
+                        if swap_kind == "foreign" {
+                            fs::write(&solstone_path, "#!/bin/sh\necho custom\n").unwrap();
+                        } else {
+                            fs::write(&backup_valid, &original_clone).unwrap();
+                            std::os::unix::fs::symlink(&backup_valid, &solstone_path).unwrap();
+                        }
+                        true
+                    }),
+                },
+                &mut clean_stdout,
+                &mut clean_stderr,
+            );
+            assert_eq!(exit, ExitCode::SUCCESS, "{swap_kind}");
+            let stdout_text = String::from_utf8_lossy(&clean_stdout);
+            let locale = solstone_core_cli_copy::cli_locale();
+            let remove_badge = format!(
+                "[{}]",
+                solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.setup.clean.confirm.marker.remove",
+                    &[],
+                )
+            );
+            assert!(
+                stdout_text.lines().any(|line| {
+                    line.trim_start().starts_with(&remove_badge)
+                        && line.contains(&wrappers.solstone.display().to_string())
+                }),
+                "{swap_kind}: preview must show solstone as removable before swap:\n{stdout_text}"
+            );
+            assert!(
+                stdout_text.lines().any(|line| {
+                    line.trim_start().starts_with(&remove_badge)
+                        && line.contains(&wrappers.legacy_journal.display().to_string())
+                }),
+                "{swap_kind}: preview must show legacy journal as removable before swap:\n{stdout_text}"
+            );
+            assert!(
+                stdout_text.contains("skipped wrapper"),
+                "{swap_kind}: wrapper step must skip after swap:\n{stdout_text}"
+            );
+            if swap_kind == "foreign" {
+                assert_eq!(
+                    fs::read_to_string(&wrappers.solstone).unwrap(),
+                    "#!/bin/sh\necho custom\n"
+                );
+            } else {
+                assert!(
+                    wrappers
+                        .solstone
+                        .symlink_metadata()
+                        .unwrap()
+                        .file_type()
+                        .is_symlink()
+                );
+            }
+            assert_eq!(
+                fs::read_to_string(&wrappers.legacy_journal).unwrap(),
+                legacy_body
+            );
+        }
+    }
 }

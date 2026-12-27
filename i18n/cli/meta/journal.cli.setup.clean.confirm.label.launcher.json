@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the solstone command launcher.",
+  "context": "Label for the ~/.local/bin/solstone launcher row in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6faceb632325d0b599aad56c22f1d727c6266af7348029782536eecc9e8e1489",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

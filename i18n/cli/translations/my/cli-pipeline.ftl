@@ -1515,10 +1515,6 @@ journal.cli.setup.clean.config.not.absolute = ဆက်တင်များ၏ 
 
 journal.cli.setup.clean.config.not.string = ဆက်တင်များ၏ journal တန်ဖိုးသည် စာသားတန်ဖိုး မဟုတ်ပါ
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] ဆက်တင်များ: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall က လည်ပတ်မှုဆိုင်ရာ ဤဖိုင်များကို ဖယ်ရှားမည်:
-
 journal.cli.setup.clean.confirm.keep.header = မဖယ်ရှားမည့် အရာများ:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- ဂျာနယ် ဖိုင်လမ်းညွှန်: { $path }
@@ -1531,19 +1527,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- pip၊ uv သို့မဟုတ် pipx မှ ထည့်သွင်းထားဆဲ ဂျာနယ်
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] ဂျာနယ် ဖိုင်စာရင်း: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = မရှိပါ
 
-journal.cli.setup.clean.confirm.marker.present = ရှိသည်
-
-journal.cli.setup.clean.confirm.marker.retain = သိမ်းထားမည်
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] ဝန်ဆောင်မှု: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }ဝန်ဆောင်မှုနေရာ မရနိုင်ပါ: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] ကြားခံပရိုဂရမ်: { $path }
 
 journal.cli.setup.clean.journal.line = ဂျာနယ်: { $path }
 

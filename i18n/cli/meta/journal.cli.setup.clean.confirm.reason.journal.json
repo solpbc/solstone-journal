@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: path is inside a protected journal.",
+  "context": "Parenthetical reason on a [keep] row explaining the path belongs to or overlaps an owner journal and will not be removed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "58108d4bbf137c1a9829baed31485e74ea6bb7e73c3e153563ee481ba829e818",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

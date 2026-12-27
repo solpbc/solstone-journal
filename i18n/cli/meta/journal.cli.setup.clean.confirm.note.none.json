@@ -1,0 +1,16 @@
+{
+  "description": "Second line of clean-uninstall confirmation header when zero items are marked for removal.",
+  "context": "Reassures the owner that their journal data is untouched and explains that continuing still runs cleanup checks and records the installation as uninstalled only if every step succeeds.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb9b42cd1441c59bb5b56e2dda289c2485b88bcad8877d1b62195d88a83239a2",
+  "max_length": 480,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

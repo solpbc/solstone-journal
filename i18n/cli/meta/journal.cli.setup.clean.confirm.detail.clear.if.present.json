@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview action detail for the Windows sign-in resume registry entry.",
+  "context": "Parenthetical action detail shown on the Windows sign-in resume entry row when clean uninstall will clear it if present.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9facf1a4622d80ec0df75459426f867cf8baea947fc5d956d22875f1e3fe50b2",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

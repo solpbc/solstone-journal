@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: setup installation check did not match this installation.",
+  "context": "Parenthetical reason on a [keep] service or launcher row explaining the installation identity check did not match.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ffa048f59119f7c6f81b8d58dd54429e5c3a4b1e42e1132aae042100998488b7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

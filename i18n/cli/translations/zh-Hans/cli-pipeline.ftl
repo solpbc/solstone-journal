@@ -1875,10 +1875,6 @@ journal.cli.setup.clean.config.not.absolute = 配置中的 journal 路径不是�
 
 journal.cli.setup.clean.config.not.string = 配置中的 journal 值不是字符串
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] 配置：{ $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall 将移除这些运行时产物：
-
 journal.cli.setup.clean.confirm.keep.header = 不会移除：
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- journal 目录：{ $path }
@@ -1891,19 +1887,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 残留的 pip、uv 或 pipx journal 安装
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] journal 清单：{ $path }
-
 journal.cli.setup.clean.confirm.marker.absent = 不存在
 
-journal.cli.setup.clean.confirm.marker.present = 存在
-
-journal.cli.setup.clean.confirm.marker.retain = 保留
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] 服务：{ $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }服务位置不可用：{ $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] 包装程序：{ $path }
 
 journal.cli.setup.clean.journal.line = journal：{ $path }
 

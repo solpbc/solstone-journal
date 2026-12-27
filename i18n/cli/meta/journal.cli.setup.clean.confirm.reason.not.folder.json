@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: expected a regular directory rather than a symlink or file.",
+  "context": "Parenthetical reason on a [keep] directory row (such as rclone cache, setup launcher backups, or webview folder) when the path is a symlink or non-directory.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cf6f3d8d7786c6229f2bd1f7e321f02f5d416f813853b075a10a81ad573e48ca",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

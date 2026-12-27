@@ -1916,10 +1916,6 @@ journal.cli.setup.clean.config.not.absolute = journal-Pfad der Konfiguration ist
 
 journal.cli.setup.clean.config.not.string = journal-Wert der Konfiguration ist keine Zeichenkette
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] Konfiguration: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall wird diese Laufzeit-Artefakte entfernen:
-
 journal.cli.setup.clean.confirm.keep.header = wird nicht entfernt:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- Journal-Verzeichnis: { $path }
@@ -1932,19 +1928,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- eine übrig gebliebene pip-, uv- oder pipx-Installation von journal
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] Journal-Manifest: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = nicht vorhanden
 
-journal.cli.setup.clean.confirm.marker.present = vorhanden
-
-journal.cli.setup.clean.confirm.marker.retain = behalten
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] Dienst: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }Speicherort des Dienstes nicht verfügbar: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] Wrapper: { $path }
 
 journal.cli.setup.clean.journal.line = Journal: { $path }
 

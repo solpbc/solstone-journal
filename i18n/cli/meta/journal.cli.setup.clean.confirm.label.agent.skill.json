@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for an installed agent skill directory or symlink.",
+  "context": "Label for each present agent skill entry (Claude, Codex, Gemini, or Agents skills/solstone) in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9b829ccc8023dd2041f39fe477a993e82d9ab241c77f1086da40b454df020822",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

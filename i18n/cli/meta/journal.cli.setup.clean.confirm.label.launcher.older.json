@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the retired legacy journal command launcher.",
+  "context": "Label for the older ~/.local/bin/journal launcher row when recognized as belonging to this installation.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7cce961da580308bf636ba5f37404e301d3f1012fc23725b123681cc4d8220c6",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

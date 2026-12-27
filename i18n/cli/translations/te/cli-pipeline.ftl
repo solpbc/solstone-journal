@@ -2613,23 +2613,9 @@ journal.cli.setup.clean.refusal.jsonl = ఈ వెర్షన్‌లో --cle
 
 journal.cli.setup.clean.refusal.incompatible = --clean-uninstall { $flags } తో కలపలేం
 
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall ఈ రన్‌టైమ్ ఆర్టిఫ్యాక్ట్‌లను తీసివేస్తుంది:
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }సర్వీస్ స్థానం అందుబాటులో లేదు: { $error }
 
-journal.cli.setup.clean.confirm.marker.present = ఉంది
-
 journal.cli.setup.clean.confirm.marker.absent = లేదు
-
-journal.cli.setup.clean.confirm.marker.retain = ఉంచుతుంది
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] సర్వీస్: { $path }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] ర్యాపర్: { $path }
-
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] కాన్ఫిగ్: { $path }
-
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] జర్నల్ మానిఫెస్ట్: { $path }
 
 journal.cli.setup.clean.confirm.keep.header = తీసివేయదు:
 

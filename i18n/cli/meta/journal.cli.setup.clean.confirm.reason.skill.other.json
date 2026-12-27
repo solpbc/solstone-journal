@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: agent skill symlink or file does not belong to this installation.",
+  "context": "Parenthetical reason on a [keep] agent skill row when it is a regular file or points to a different target.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2807ef5ba2792a80f07e96572ca0c169e7d0cb26eefaaa7f99f498c37ac57335",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

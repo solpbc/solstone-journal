@@ -1,0 +1,32 @@
+{
+  "description": "Clean-uninstall confirmation header when one or more items are marked for removal.",
+  "context": "Shown before interactive confirmation of clean uninstall when at least one row carries the remove marker. Keep the bracketed marker placeholders matching the markers shown in the rows below.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "remove_marker",
+      "type": "string"
+    },
+    {
+      "name": "keep_marker",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d52651553d7cc11fb1e41d80d8330695eeb63227c70ebeb9c47c037c3991908f",
+  "max_length": 345,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone journal setup --clean-uninstall"
+    }
+  ]
+}

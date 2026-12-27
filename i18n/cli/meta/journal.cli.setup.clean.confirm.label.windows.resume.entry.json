@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Windows sign-in Run registry entry.",
+  "context": "Label for the Windows HKCU Run registry entry that resumes the background task at sign-in.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d180b5abe0d05b9725e26baf52f2dd4647b5a9f407627feae6475d6b65c4a6a9",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

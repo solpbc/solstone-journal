@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview action detail for a removable Linux background service.",
+  "context": "Parenthetical action detail shown on the Linux background service row when marked for removal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "842698d09cea354db33922fa078b6e3996cd66f8bb4b3cddecc19b5d6b4bb201",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

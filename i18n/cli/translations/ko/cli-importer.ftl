@@ -2321,10 +2321,6 @@ journal.cli.setup.clean.config.not.absolute = 구성의 저널 경로가 절대 
 
 journal.cli.setup.clean.config.not.string = 구성의 journal 값이 문자열이 아닙니다
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] 구성: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall 명령은 다음 런타임 결과물을 제거합니다:
-
 journal.cli.setup.clean.confirm.keep.header = 제거하지 않는 항목:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- 저널 디렉터리: { $path }
@@ -2337,19 +2333,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 남아 있는 pip, uv 또는 pipx 저널 설치
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] 저널 매니페스트: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = 없음
 
-journal.cli.setup.clean.confirm.marker.present = 있음
-
-journal.cli.setup.clean.confirm.marker.retain = 유지
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] 서비스: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }서비스 위치를 사용할 수 없음: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] 래퍼: { $path }
 
 journal.cli.setup.clean.journal.line = 저널: { $path }
 

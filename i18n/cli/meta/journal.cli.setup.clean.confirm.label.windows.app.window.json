@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Windows journal app webview data folder.",
+  "context": "Label for the journal-app-webview folder under LocalAppData in the clean-uninstall preview on Windows.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "15318664b9e138b4433738df30e12c07c4829ed856a72c09f5c3d561dd959f9c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

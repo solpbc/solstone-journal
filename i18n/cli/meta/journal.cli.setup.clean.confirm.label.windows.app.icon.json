@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Windows journal app icon file.",
+  "context": "Label for journal-mark.ico under LocalAppData in the clean-uninstall preview on Windows.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4eb61b1625f54c6f6aacb903957985c39bc77eb7537a27196b50e51e5f1ebedc",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

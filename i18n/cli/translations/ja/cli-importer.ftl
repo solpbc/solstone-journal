@@ -2321,10 +2321,6 @@ journal.cli.setup.clean.config.not.absolute = 構成のjournalパスが絶対パ
 
 journal.cli.setup.clean.config.not.string = 構成のjournal値が文字列ではありません
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] 構成: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstallは次のランタイム成果物を削除します:
-
 journal.cli.setup.clean.confirm.keep.header = 削除しないもの:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- ジャーナルディレクトリ: { $path }
@@ -2337,19 +2333,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 残っているpip、uv、またはpipxによるジャーナルのインストール
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] ジャーナルのマニフェスト: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = なし
 
-journal.cli.setup.clean.confirm.marker.present = あり
-
-journal.cli.setup.clean.confirm.marker.retain = 保持
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] サービス: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }サービスの場所は利用できません: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] ラッパー: { $path }
 
 journal.cli.setup.clean.journal.line = ジャーナル: { $path }
 

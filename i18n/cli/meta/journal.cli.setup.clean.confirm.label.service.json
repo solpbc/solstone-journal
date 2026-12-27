@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Linux or macOS background service unit.",
+  "context": "Label for the systemd user service or launchd agent plist row in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eb2eba1db6b372120955ae3aabee604bc02c1b612ff12053283a33b117dc2e2b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

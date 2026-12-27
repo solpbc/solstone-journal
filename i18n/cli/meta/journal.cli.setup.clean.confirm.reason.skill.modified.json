@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: installed agent skill folder differs from this installation's bundled copy.",
+  "context": "Parenthetical reason on a [keep] agent skill row when the folder contents differ byte-for-byte from this installation's bundled skill.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7569b1c8f2fae2a7ed0cfcf168bdf05100b84ffdbbdb5f78be618d955f694826",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

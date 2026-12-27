@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the package installation receipt file.",
+  "context": "Label for ~/.local/share/solstone/package-install-receipt in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04e78e34adf3b30348aa128d0138b7f517994f60bfd1be7f549457eb3fbd1163",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

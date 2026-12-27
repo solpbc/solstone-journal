@@ -1,0 +1,37 @@
+{
+  "description": "Clean-uninstall confirmation inventory row with a parenthetical action detail or kept reason.",
+  "context": "One preview row with a short parenthetical explanation at the end. { $marker } is already wrapped in brackets and right-padded for column alignment.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "indent",
+      "type": "string"
+    },
+    {
+      "name": "marker",
+      "type": "string"
+    },
+    {
+      "name": "label",
+      "type": "string"
+    },
+    {
+      "name": "target",
+      "type": "string"
+    },
+    {
+      "name": "detail",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1c1d35d8e427a6904707f5e53e5d3f4d312d4ae86cc796db27dd940a3f2ea787",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

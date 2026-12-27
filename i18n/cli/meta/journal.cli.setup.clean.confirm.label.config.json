@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the journal config file.",
+  "context": "Label for the config.toml row in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "118c177166e072d160c68c911e00fff91b36923a2363c3abe40b4bb97be80add",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

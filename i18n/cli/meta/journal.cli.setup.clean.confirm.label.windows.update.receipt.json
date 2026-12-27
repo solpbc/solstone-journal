@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Windows after-update receipt file.",
+  "context": "Label for the saved after-update JSON receipt file in the clean-uninstall preview on Windows.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6a9a6dae4e1c034fc052c1679153ad02253833009f3ebf3afbc3c2e6cdebd96d",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

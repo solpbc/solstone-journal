@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: installation registry could not be read.",
+  "context": "Parenthetical reason on a [keep] row explaining a shared item is kept because other installations could not be checked safely.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "276ba88757da38d6251918eb405b73ee43686b92eb0dc4d454a72ba509a8d735",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

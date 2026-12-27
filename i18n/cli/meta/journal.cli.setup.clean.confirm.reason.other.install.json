@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: shared item is still used by another installation.",
+  "context": "Parenthetical reason on a [keep] row explaining a shared file or folder is kept because another solstone installation still uses it.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0587516f5d2791dc1275750b692ddc99b6161aac6f2e9437c525328489c4e2b9",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

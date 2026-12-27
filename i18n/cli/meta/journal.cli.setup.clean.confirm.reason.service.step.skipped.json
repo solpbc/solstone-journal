@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: service companion skipped because the background service step is skipped.",
+  "context": "Parenthetical reason on a [keep] service companion row (update timer/service, Windows resume/receipt/app state) when the background service step is skipped.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a88a92fd5fe54b74b6ddae665975d501cd400176290f146bab6b3e72afedaa9c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

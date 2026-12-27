@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the shared agent-skills lock file.",
+  "context": "Label for user-skills.lock in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1335e87ba4246a3c19b8ab0c442db91c79cc8e5e7811e1351415d61237ddd813",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

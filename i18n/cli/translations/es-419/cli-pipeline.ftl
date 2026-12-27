@@ -2705,23 +2705,9 @@ journal.cli.setup.clean.refusal.jsonl = JSONL no se admite como salida para --cl
 
 journal.cli.setup.clean.refusal.incompatible = --clean-uninstall no se puede combinar con { $flags }
 
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall quitará estos componentes del entorno de ejecución:
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }la ubicación del servicio no está disponible: { $error }
 
-journal.cli.setup.clean.confirm.marker.present = presente
-
 journal.cli.setup.clean.confirm.marker.absent = ausente
-
-journal.cli.setup.clean.confirm.marker.retain = se conserva
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] servicio: { $path }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] wrapper: { $path }
-
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] configuración: { $path }
-
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] manifiesto del diario: { $path }
 
 journal.cli.setup.clean.confirm.keep.header = no se quitará:
 

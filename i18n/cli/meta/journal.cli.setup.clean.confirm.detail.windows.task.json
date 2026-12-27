@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview action detail for the Windows scheduled task when marked for removal.",
+  "context": "Parenthetical action detail shown on the Windows scheduled task row when marked for removal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4a8274f51221b8140839fb585f863c0ec6377d8371bceee6f83576ee5b62a933",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

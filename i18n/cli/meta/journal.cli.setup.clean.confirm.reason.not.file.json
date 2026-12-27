@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: expected a file rather than a directory.",
+  "context": "Parenthetical reason on a [keep] file row (such as skills state or skills lock) when a directory sits at that path.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fbb7cb71b99194ed872628bfe1dc0273339562a85c78b65d1df94244434bb4cd",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

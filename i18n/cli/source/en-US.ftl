@@ -12949,33 +12949,119 @@ journal.cli.setup.clean.refusal.jsonl = JSONL output is not supported for --clea
 
 journal.cli.setup.clean.refusal.incompatible = --clean-uninstall cannot be combined with { $flags }
 
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall will remove these runtime artifacts:
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }service location unavailable: { $error }
-
-journal.cli.setup.clean.confirm.marker.present = present
 
 journal.cli.setup.clean.confirm.marker.absent = absent
 
-journal.cli.setup.clean.confirm.marker.retain = retain
+journal.cli.setup.clean.confirm.header.remove = { $command } plans to remove the items marked [{ $remove_marker }] below, and keep those marked [{ $keep_marker }].
 
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] service: { $path }
+journal.cli.setup.clean.confirm.note.remove = your journal itself is untouched. if any step fails, cleanup stops and later steps are skipped.
 
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] wrapper: { $path }
+journal.cli.setup.clean.confirm.header.none = { $command } found no items to remove for this installation; everything below is already absent or marked [{ $keep_marker }].
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] config: { $path }
+journal.cli.setup.clean.confirm.note.none = your journal itself is untouched. if any step fails, cleanup stops and later steps are skipped; if every step succeeds, this installation is marked uninstalled.
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] journal manifest: { $path }
+journal.cli.setup.clean.confirm.marker.remove = remove
+
+journal.cli.setup.clean.confirm.marker.keep = keep
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.label.service = background service
+
+journal.cli.setup.clean.confirm.label.update.timer = automatic updates timer
+
+journal.cli.setup.clean.confirm.label.update.service = automatic updates service
+
+journal.cli.setup.clean.confirm.label.windows.task = scheduled task
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = sign-in resume entry
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = background task definition
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = update receipt
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = sign-in resume script
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = journal app settings
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = journal app temporary settings
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = journal app icon
+
+journal.cli.setup.clean.confirm.label.windows.app.window = journal app window data
+
+journal.cli.setup.clean.confirm.label.launcher = command launcher
+
+journal.cli.setup.clean.confirm.label.launcher.older = older command launcher
+
+journal.cli.setup.clean.confirm.label.config = config
+
+journal.cli.setup.clean.confirm.label.skills.state = skills state
+
+journal.cli.setup.clean.confirm.label.skills.lock = skills lock
+
+journal.cli.setup.clean.confirm.label.setup.state = journal setup state
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool } cache
+
+journal.cli.setup.clean.confirm.label.package.receipt = package install receipt
+
+journal.cli.setup.clean.confirm.label.setup.backups = setup launcher backups
+
+journal.cli.setup.clean.confirm.label.agent.skill = agent skill
+
+journal.cli.setup.clean.confirm.target.windows.task = windows background task
+
+journal.cli.setup.clean.confirm.detail.service.linux = stops and disables service
+
+journal.cli.setup.clean.confirm.detail.service.macos = unloads service
+
+journal.cli.setup.clean.confirm.detail.service.check = checks for and stops a running service
+
+journal.cli.setup.clean.confirm.detail.updates.off = turns off automatic updates
+
+journal.cli.setup.clean.confirm.detail.windows.task = stops and deletes task
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = clears if present
+
+journal.cli.setup.clean.confirm.reason.journal = part of your journal
+
+journal.cli.setup.clean.confirm.reason.other.install = another installation still uses it
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = couldn't check other installations
+
+journal.cli.setup.clean.confirm.reason.mismatch = installation check didn't match
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = skipped with the background service
+
+journal.cli.setup.clean.confirm.reason.launcher.other = not this installation's launcher
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = skipped with the command launcher
+
+journal.cli.setup.clean.confirm.reason.worktree = skipped in a git worktree
+
+journal.cli.setup.clean.confirm.reason.skill.modified = differs from this installation's skill
+
+journal.cli.setup.clean.confirm.reason.skill.other = not this installation's skill
+
+journal.cli.setup.clean.confirm.reason.unverified = couldn't verify this item; step may fail
+
+journal.cli.setup.clean.confirm.reason.not.folder = not a regular folder
+
+journal.cli.setup.clean.confirm.reason.not.file = expected a file here
 
 journal.cli.setup.clean.confirm.keep.header = will not remove:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- journal directory: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- your journal: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS microphone or screen recording permissions
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos microphone or screen recording permissions
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- a leftover pip, uv or pipx journal install
 

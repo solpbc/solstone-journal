@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Linux automatic-updates systemd service.",
+  "context": "Label for the solstone-update.service unit file row in the clean-uninstall preview on Linux.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "edf17e8b4ab5a09be46cc2de18d3b6a6c675131b39447e2d93e3dea24748a9c2",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

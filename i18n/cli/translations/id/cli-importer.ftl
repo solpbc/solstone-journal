@@ -2827,10 +2827,6 @@ journal.cli.setup.clean.config.not.absolute = jalur journal pada konfigurasi tid
 
 journal.cli.setup.clean.config.not.string = nilai journal pada konfigurasi bukan string
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] konfigurasi: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall akan menghapus artefak runtime berikut:
-
 journal.cli.setup.clean.confirm.keep.header = tidak akan dihapus:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- direktori jurnal: { $path }
@@ -2843,19 +2839,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- instalasi jurnal pip, uv, atau pipx yang tersisa
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] manifes jurnal: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = tidak ada
 
-journal.cli.setup.clean.confirm.marker.present = ada
-
-journal.cli.setup.clean.confirm.marker.retain = dipertahankan
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] layanan: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }lokasi layanan tidak tersedia: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] wrapper: { $path }
 
 journal.cli.setup.clean.journal.line = jurnal: { $path }
 

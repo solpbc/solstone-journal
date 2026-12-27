@@ -1916,10 +1916,6 @@ journal.cli.setup.clean.config.not.absolute = कॉन्फ़िगरेश�
 
 journal.cli.setup.clean.config.not.string = कॉन्फ़िगरेशन में journal का मान स्ट्रिंग नहीं है
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] कॉन्फ़िगरेशन: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall रनटाइम की ये चीज़ें हटाएगा:
-
 journal.cli.setup.clean.confirm.keep.header = ये चीज़ें बनी रहेंगी:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- जर्नल की डायरेक्टरी: { $path }
@@ -1932,19 +1928,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- pip, uv या pipx से किया गया बचा हुआ जर्नल इंस्टॉलेशन
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] जर्नल का मैनिफ़ेस्ट: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = मौजूद नहीं
 
-journal.cli.setup.clean.confirm.marker.present = मौजूद
-
-journal.cli.setup.clean.confirm.marker.retain = बनाए रखें
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] सेवा: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }सेवा की जगह उपलब्ध नहीं है: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] रैपर: { $path }
 
 journal.cli.setup.clean.journal.line = जर्नल: { $path }
 

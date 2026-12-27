@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the backup folder holding older command launchers.",
+  "context": "Label for ~/.local/share/solstone/setup-backups in the clean-uninstall preview; refers to backups of older launchers, not journal backups.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "52c90a674d09db38d2e46c5b1ad49133dbe63b4817ff4e08ea9196369086609b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

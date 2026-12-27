@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: launcher removal is skipped inside a git worktree.",
+  "context": "Parenthetical reason on a [keep] command launcher row when running from a git worktree.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0e3652a76cc465984907652ca07b8b97c90bd4945eba2824055282518d4e33ef",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the shared agent-skills state file.",
+  "context": "Label for user-skills.json in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1c7441b9e10c35dd2fb02b2204ca256d788348cf052b984b0cb717c5bf429970",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

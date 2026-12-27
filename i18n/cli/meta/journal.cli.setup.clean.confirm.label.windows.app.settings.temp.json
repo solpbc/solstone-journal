@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Windows journal app temporary settings file.",
+  "context": "Label for journal-app.json.tmp under LocalAppData in the clean-uninstall preview on Windows.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36caf22b6429722e7563b97b56ffba70f0221af7547b40ef94ece3c215af1bf9",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

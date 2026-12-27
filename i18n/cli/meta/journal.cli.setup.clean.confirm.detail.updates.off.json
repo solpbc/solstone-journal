@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview action detail for the Linux automatic-updates timer.",
+  "context": "Parenthetical action detail shown on the Linux solstone-update.timer row when marked for removal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a023dcdc001d682c456d350e6f5cee630df4b6037a799212df6972ffc31da060",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

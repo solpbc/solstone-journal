@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the saved Windows scheduled-task XML file.",
+  "context": "Label for the saved XML task definition file in the clean-uninstall preview on Windows.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8cb91d599ce79b0703e7e8cc3502c4fa58738b92d4436f4829036cb8058fec0c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the Windows Task Scheduler entry.",
+  "context": "Label for the Windows background scheduled task row in the clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4d14cd67b19c7c673bc6c2c7bfee56c6aaa7cc5b672cb32db1b68eb1120a7177",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

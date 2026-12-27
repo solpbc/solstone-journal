@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: command launcher does not belong to this installation.",
+  "context": "Parenthetical reason on a [keep] command launcher row when the file or symlink is foreign or belongs to another installation.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82243e00e347878ed277332181a8565443603aaff613aaef1cfca72be6976c2b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

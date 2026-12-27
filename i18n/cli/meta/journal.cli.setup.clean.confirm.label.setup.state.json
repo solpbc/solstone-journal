@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview item label for the setup-state file inside the journal folder.",
+  "context": "Label for <journal>/health/setup-state.json in the clean-uninstall preview; this file is inside the owner's journal and is always kept.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "85e514e7b84e1d8ed3e3a84b00b7283514b895da550410119348237f19be6876",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -3037,10 +3037,6 @@ journal.cli.setup.clean.config.not.absolute = o caminho do diário na configura�
 
 journal.cli.setup.clean.config.not.string = o valor journal da configuração não é uma string
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] configuração: { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall vai remover estes artefatos de execução:
-
 journal.cli.setup.clean.confirm.keep.header = não vai remover:
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- diretório do diário: { $path }
@@ -3053,19 +3049,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- uma instalação restante do diário feita com pip, uv ou pipx
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] manifesto do diário: { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = ausente
 
-journal.cli.setup.clean.confirm.marker.present = presente
-
-journal.cli.setup.clean.confirm.marker.retain = manter
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] serviço: { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }local do serviço indisponível: { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] script de encapsulamento: { $path }
 
 journal.cli.setup.clean.journal.line = diário: { $path }
 

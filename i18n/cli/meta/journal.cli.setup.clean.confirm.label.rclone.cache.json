@@ -1,0 +1,23 @@
+{
+  "description": "Clean-uninstall preview item label for the cached rclone tool folder on Linux.",
+  "context": "Label for ~/.cache/solstone/rclone on Linux. Keep the protected tool name intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0f8525283f9142e290e6799d68466c6b195d01dcc051685ad749ea0e081822b7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tool",
+      "kind": "accepted-input",
+      "value": "rclone"
+    }
+  ]
+}

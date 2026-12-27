@@ -1,0 +1,28 @@
+{
+  "description": "Clean-uninstall confirmation header when zero items are marked for removal.",
+  "context": "Shown before interactive confirmation when every listed item is already absent or kept (for example, shared files retained for another installation).",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "keep_marker",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "99c02bc4dbe2f1d299149738dd861aa89c1f4e9d74d4f7b3519af0113fdb2978",
+  "max_length": 375,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command",
+      "kind": "command",
+      "value": "solstone journal setup --clean-uninstall"
+    }
+  ]
+}

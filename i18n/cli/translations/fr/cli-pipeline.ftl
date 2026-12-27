@@ -1957,10 +1957,6 @@ journal.cli.setup.clean.config.not.absolute = le chemin du journal dans la confi
 
 journal.cli.setup.clean.config.not.string = la valeur journal de la configuration n’est pas une chaîne
 
-journal.cli.setup.clean.confirm.config = { $indent }[{ $marker }] configuration : { $path }
-
-journal.cli.setup.clean.confirm.header = solstone journal setup --clean-uninstall supprimera les artefacts d’exécution suivants :
-
 journal.cli.setup.clean.confirm.keep.header = éléments qui seront conservés :
 
 journal.cli.setup.clean.confirm.keep.journal = { $indent }- répertoire du journal : { $path }
@@ -1973,19 +1969,9 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- une installation restante du journal via pip, uv ou pipx
 
-journal.cli.setup.clean.confirm.manifest = { $indent }[{ $marker }] manifeste du journal : { $path }
-
 journal.cli.setup.clean.confirm.marker.absent = absent
 
-journal.cli.setup.clean.confirm.marker.present = présent
-
-journal.cli.setup.clean.confirm.marker.retain = à conserver
-
-journal.cli.setup.clean.confirm.service = { $indent }[{ $marker }] service : { $path }
-
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }emplacement du service indisponible : { $error }
-
-journal.cli.setup.clean.confirm.wrapper = { $indent }[{ $marker }] lanceur : { $path }
 
 journal.cli.setup.clean.journal.line = journal : { $path }
 

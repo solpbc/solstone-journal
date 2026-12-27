@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview action detail when the service file is absent but service uninstall still runs.",
+  "context": "Parenthetical action detail shown on an absent Linux or macOS background service row when clean uninstall will still check for and stop any running service.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60a8a079547ce26cecdc6f32eb3647d4c99d217a9b790b5b4a1929f320c3e0eb",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

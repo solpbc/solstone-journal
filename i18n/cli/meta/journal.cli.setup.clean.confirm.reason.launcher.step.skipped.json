@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: older launcher skipped because the command launcher step is skipped or blocked.",
+  "context": "Parenthetical reason on a [keep] older command launcher row when the main command launcher prevents the launcher step from running.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "535e4da9b08288ed495b49702e6218a97afb881b956c1d118a5420c99d34f4cd",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

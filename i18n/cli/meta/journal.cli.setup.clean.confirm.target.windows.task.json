@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview target description for the Windows scheduled task row.",
+  "context": "Target text placed after 'scheduled task:' in the Windows clean-uninstall preview.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e16e0fc16ddc53e227a45f73ff4ef4a1b0aba889050c263b6e52a013354c5678",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

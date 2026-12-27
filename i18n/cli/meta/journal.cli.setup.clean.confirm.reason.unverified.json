@@ -1,0 +1,16 @@
+{
+  "description": "Clean-uninstall preview kept reason: item could not be inspected and cleanup may stop on that step.",
+  "context": "Parenthetical reason on a [keep] row when inspecting the file, link, or skill copy failed with an I/O error.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c1672b3a54e73f4311c2bd0507ebe5007067f9e8d65544e580a67ce0cb140ebb",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}
