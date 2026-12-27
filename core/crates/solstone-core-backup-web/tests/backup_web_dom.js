@@ -2284,6 +2284,7 @@ asyncCase('initial panel decisions match between view and BackupStatus helper', 
     [Object.assign(status(), { cleanup_admission: 'pending', enabled: false, mode: 'byo', operation: null }), 'destination'],
     [Object.assign(status(), { cleanup_admission: 'contended', enabled: false, mode: 'byo', operation: null }), 'destination'],
     [Object.assign(status(restoreOperation('cleanup_pending')), { enabled: false, mode: 'byo' }), 'destination'],
+    [setUp(running('enable', 'cleanup_pending')), 'destination'],
     [Object.assign(status(restoreOperation('done')), { enabled: false, mode: 'byo', cleanup_admission: null, recovery_key_confirmed: false }), 'intro'],
   ];
 
@@ -3234,6 +3235,48 @@ async function openBackup(journal, options = {}) {
   harness.keyShown = () => harness.panelShown() === 'display' && harness.root.querySelectorAll('[data-recovery-block]').length === 2;
   harness.press = async (action) => { click(harness.button(action)); await settle(); };
   return harness;
+}
+
+asyncCase('returning during setup follows it to the saved destination without enabling twice', async () => {
+  const journal = backupJournal(setUp(running('enable', 'setting_up')));
+  const h = await openBackup(journal);
+  assert.strictEqual(h.panelShown(), 'management');
+  assert.ok(h.destination.hidden && h.byoLocation.hidden);
+  journal.saved = { ...setUp(running('enable', 'done')), enabled: true };
+  await h.runTimer(800);
+  await settle();
+  assert.strictEqual(h.panelShown(), 'management');
+  assert.ok(!h.byoLocation.hidden && allText(h.byoLocation).includes(EARLIER));
+  assert.ok(!h.backupNow.hidden && !h.backupNow.disabled && h.destination.hidden);
+
+  await h.press('destination-edit');
+  const replacement = 's3:host/bucket/replacement';
+  typeDestination(h, replacement);
+  const before = journal.reads;
+  h.connection(false);
+  h.connection(true);
+  await settle();
+  assert.ok(journal.reads > before);
+  assert.strictEqual(h.panelShown(), 'destination');
+  assert.strictEqual(h.destinationForm.elements.repository.value, replacement);
+  assert.deepStrictEqual(journal.posts, []);
+});
+
+for (const reason of ['auth_failed', 'existing_backup']) {
+  asyncCase('returning during setup still shows the destination response for ' + reason, async () => {
+    const journal = backupJournal(setUp(running('enable', 'setting_up')));
+    const h = await openBackup(journal);
+    const question = reason === 'existing_backup';
+    journal.saved = setUp({ ...askingOperation(), reason_code: reason, detail: question ? EARLIER : null });
+    await h.runTimer(800);
+    await settle();
+    assert.strictEqual(h.panelShown(), 'destination');
+    assert.strictEqual(h.existingGate.hidden, !question);
+    assert.strictEqual(h.banner.hidden, question);
+    if (question) assert.strictEqual(h.existingRepository.textContent, EARLIER);
+    else assert.ok(allText(h.banner).includes('the destination rejected the key or credentials'));
+    assert.deepStrictEqual(journal.posts, []);
+  });
 }
 
 const rotates = (url, body, journal) => {

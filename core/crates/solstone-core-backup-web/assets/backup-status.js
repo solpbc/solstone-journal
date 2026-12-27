@@ -467,6 +467,10 @@
   }
 
   function initialPanel(state) {
+    // Match turnOn while setup is running, before the journal reports enabled.
+    if (state?.operation?.kind === 'enable' && state.operation.phase === 'setting_up' && !cleanupRequired(state)) {
+      return 'management';
+    }
     if (operationActive(state?.operation) || cleanupRequired(state)) {
       return managedMode(state) ? 'management' : 'destination';
     }

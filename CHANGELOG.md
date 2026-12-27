@@ -65,6 +65,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if you leave the backup view while you're turning on backup with your own storage and come back before it finishes, you can now see that setup is still in progress without being asked to turn it on again.
 - security fix: if you left something out of a shared experience in one window, saving a change in another could send it again. your journal can't tell whether this happened to you. now, if the share has changed, you'll be asked to review it before saving. if you had the page open during the update, reload it before sharing. a copy someone already has can stay with them.
 - in activities, if you select words while editing and come back through the menu, typing now replaces the words you selected.
 - on a small screen, tapping the middle of an experience card could do nothing while the introduction was showing. the card now opens when you tap there.
