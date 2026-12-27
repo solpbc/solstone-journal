@@ -22,11 +22,17 @@ journal.window.dashboard.lock.now.hint = verrouiller le tableau de bord maintena
 
 journal.window.dashboard.lock.prompt = saisis le code PIN de ton journal
 
+journal.window.dashboard.lock.prompt.switched = saisis le code PIN de ce journal
+
 journal.window.dashboard.lock.recover = sur l’appareil où se trouve ton journal, choisis "effacer le code PIN du tableau de bord" dans l’app journal. si ton journal se trouve sur un ordinateur, tu peux y exécuter cette commande.
 
 journal.window.dashboard.lock.retry = réessayer
 
 journal.window.dashboard.lock.retry.detail = vérifie la connexion à ton journal et réessaie.
+
+journal.window.dashboard.lock.switched = ce n’est pas le journal qui était ici avant. saisis un code PIN seulement si tu veux ouvrir celui-ci.
+
+journal.window.dashboard.lock.switched.check = vérifie de quel journal il s’agit avant de saisir un code PIN.
 
 journal.window.dashboard.lock.unavailable = impossible d’accéder à ton journal
 
@@ -6361,6 +6367,8 @@ journal.window.sources.waiting.upload.sending = téléversement de { $name }
 journal.window.support.report.automatic.disclosure = le journal n’envoie pas de signalement et ne t’inscrit pas auprès de l’assistance de lui-même.
 
 journal.window.support.report.open = faire un signalement
+
+journal.window.support.report.open.failed = impossible d’ouvrir le signalement. réessaie.
 
 journal.window.support.report.review.disclosure = fais un signalement ici. tu vérifieras tout avant que le journal ouvre le site d’assistance.
 

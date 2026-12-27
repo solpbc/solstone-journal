@@ -1287,6 +1287,9 @@ pub fn load_connections_network(
     let request = NetworkRequest {
         limit: 12,
         evidence_limit: 1,
+        // The card is about who is in the owner's life. A place that only
+        // came up beside them is neither that nor somewhere they were.
+        leave_out_came_up: true,
         as_of,
         ..NetworkRequest::default()
     };
@@ -2732,6 +2735,42 @@ mod tests {
         assert_eq!(network.neighbors[0].entity_id, "ada");
         assert_eq!(network.neighbors[0].count, 2);
         assert_eq!(network.neighbors[0].name.as_deref(), Some("Ada Lovelace"));
+    }
+
+    #[test]
+    fn the_connections_card_leaves_out_a_place_that_only_came_up() {
+        let root = TempDir::new().unwrap();
+        let context = context(root.path());
+        for (dir, name, kind) in [
+            ("me", "Me", "Person"),
+            ("ada", "Ada Lovelace", "Person"),
+            ("rome", "Rome", "Place"),
+        ] {
+            write(
+                root.path(),
+                &format!("entities/{dir}/entity.json"),
+                &json!({"id": dir, "name": name, "type": kind}).to_string(),
+            );
+        }
+        let connection = solstone_core_indexer_store::db::open_index(root.path()).unwrap();
+        for dst in ["ada", "rome"] {
+            connection
+                .execute(
+                    "INSERT INTO edges(src,dst,kind,directed,src_name,dst_name,day,facet,source,path,anchor,label,ts,weight) VALUES('me',?,'co-present',0,NULL,NULL,'20260601','work','test',?,NULL,NULL,1,1)",
+                    rusqlite::params![dst, dst],
+                )
+                .unwrap();
+        }
+        drop(connection);
+        let network = load_connections_network(&context, &json!({"id":"me"}), None)
+            .unwrap()
+            .unwrap();
+        let shown: Vec<&str> = network
+            .neighbors
+            .iter()
+            .map(|neighbor| neighbor.entity_id.as_str())
+            .collect();
+        assert_eq!(shown, ["ada"]);
     }
 
     #[test]

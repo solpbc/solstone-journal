@@ -859,6 +859,18 @@ journal.window.entities.folder.people = လူများ
 
 journal.window.entities.folder.projects = ပရောဂျက်များ
 
+journal.window.entities.folder.places = နေရာများ
+
+journal.window.entities.places.folder.note = သင့်ဂျာနယ်တွင် ပါလာသည့် နေရာများ ဖြစ်သည်။ ထိုနေရာတွင် သင်ရှိခဲ့ခြင်း ရှိ၊ မရှိနှင့် မသက်ဆိုင်ပါ။
+
+journal.window.entities.connections.came.up.word = တူညီသည့် ထည့်သွင်းချက်များတွင်
+
+journal.window.entities.connections.came.up.you = သင်ပါဝင်သည့် ထည့်သွင်းချက်များတွင်
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+   *[other] တူညီသည့် ထည့်သွင်းချက်များတွင် ပါလာသည့် အမည် { $names } ခု
+}
+
 journal.window.entities.folder.tools = ကိရိယာများ
 
 journal.window.entities.heading.couldn.t.load.entities = မှတ်သားထားသည့် အရာများကို ဖွင့်မရပါ
@@ -1102,6 +1114,8 @@ journal.window.entities.observation.range = { $start_day } – { $end_day }
 journal.window.entities.observation.show.all = { $observations_quantity ->
    *[other] မှတ်စု { $observations } ခုလုံး ပြ
     }
+
+journal.window.entities.response.type.choices = { $choices } သို့မဟုတ် { $last } ကို ရွေးပါ။
 
 journal.window.entities.response.alias.conflict = အခြားခေါ်အမည် "{ $alias }" သည် မှတ်သားထားသည့် အရာ "{ $conflicting_name }" နှင့် တိုက်ဆိုင်နေသည်။
 
@@ -2759,6 +2773,8 @@ journal.window.facets.experiences.action.undo = ပြန်ရုပ်သိ�
 
 journal.window.facets.experiences.action.unhide = ပြန်ပြ
 
+journal.window.facets.experiences.activities.alike = ဤလုပ်ဆောင်ချက်အချို့သည် တူနေသဖြင့် ဤနေရာတွင် ဖယ်ရှား၍မရပါ။ ဘာရှိသည်ကို ကြည့်ရန် ထိုရက်ကို စစ်ပါ။
+
 journal.window.facets.experiences.activities.cross.helper = အခြားကဏ္ဍများမှ အချိန်နီးသည့် လုပ်ဆောင်ချက်များကို ပြသည်။ ဤအတွေ့အကြုံက { $facet_name } ထဲတွင် ဆက်ရှိမည်။
 
 journal.window.facets.experiences.activities.cross.toggle = အခြားကဏ္ဍများမှ လုပ်ဆောင်ချက်များ ထည့်
@@ -2776,6 +2792,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name 
 journal.window.facets.experiences.activities.nearby.facet = { $facet_name } ထဲမှ အချိန်နီးသည့် လုပ်ဆောင်ချက်များ
 
 journal.window.facets.experiences.activities.remove.note = လုပ်ဆောင်ချက်တစ်ခုကို ဖယ်ရှားလျှင် ဂျာနယ်က ၎င်းကို အလိုအလျောက် ပြန်မထည့်ပါ။
+
+journal.window.facets.experiences.detail.not.found = ဤအတွေ့အကြုံကို သင့်ဂျာနယ်တွင် ရှာမတွေ့ပါ။ စာရင်းထဲမှ နောက်တစ်ခုကို ရွေးနိုင်သည်။
 
 journal.window.facets.experiences.activities.update.error = လုပ်ဆောင်ချက်များကို အပ်ဒိတ်လုပ်မရပါ။ ဘာမှ မပြောင်းလဲပါ။
 
@@ -3164,6 +3182,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
     *[other] ဓာတ်ပုံ { $count } ပုံ
     }
 
+journal.window.facets.experiences.meta.about = အကြောင်းအရာ — { $names }
+
 journal.window.facets.experiences.meta.with = { $people } နှင့်အတူ
 
 journal.window.facets.experiences.moment.add = အခိုက်အတန့် ထည့်
@@ -3377,6 +3397,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
     }
 
 journal.window.facets.experiences.sheet.group.moments = အခိုက်အတန့်များ
+
+journal.window.facets.experiences.sheet.group.about = အကြောင်းအရာ
 
 journal.window.facets.experiences.sheet.group.people = လူများ
 
@@ -3704,6 +3726,10 @@ journal.window.map.count.reading = { $quantity ->
    *[other] တိုင်းတာချက် { $count } ခု
 }
 
+journal.window.map.count.spot = { $quantity ->
+   *[other] နေရာ { $count } ခု
+}
+
 journal.window.map.count.visit = { $quantity ->
     *[other] သွားရောက်မှု { $count } ကြိမ်
     }
@@ -3942,6 +3968,10 @@ journal.window.map.entry.photo.within.too.wide = ဓာတ်ပုံ၏ တည
 journal.window.map.entry.photo.within = ဓာတ်ပုံ၏ တည်နေရာသည် လွဲချော်နိုင်သည့် အပိုင်းအခြား အပါအဝင် { $area } အတွင်း၌ ရှိသည်။
 
 journal.window.map.entry.precision.approximate = ခန့်မှန်း
+
+journal.window.map.entry.readings.rough = { $quantity ->
+   *[other] { $count } ခုသည် အကြမ်းဖျင်းသာ ဖြစ်ပြီး ဖြစ်နိုင်သည့် အမှားအကွာအဝေးမှာ { $distance } သို့မဟုတ် ထို့ထက်ပိုသည်
+}
 
 journal.window.map.entry.readings.within = ဤနေရာတွင်ရှိသည့် တိုင်းတာချက်တိုင်းသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
 
@@ -4443,6 +4473,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = သင့�
 journal.window.map.window.explanation.a.visit.your.phone.reported = ဖုန်းက ပေးပို့သည့် သွားရောက်မှု
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ခန့်မှန်းတည်နေရာ — တိုင်းတာချက်တစ်ခုစီတွင် ကီလိုမီတာ အနည်းငယ်အတွင်းသာ တိကျသည်။ မြို့အမည် ပေးနိုင်ပြီး အဆောက်အအုံအမည် မပေးနိုင်ပါ။
+
+journal.window.map.window.explanation.approximate.location.miles = ခန့်မှန်းတည်နေရာ — တိုင်းတာချက်တစ်ခုစီတွင် မိုင် အနည်းငယ်အတွင်းသာ တိကျသည်။ မြို့အမည် ပေးနိုင်ပြီး အဆောက်အအုံအမည် မပေးနိုင်ပါ။
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = ပြက္ခဒိန်ထဲတွင် ရက်တစ်ရက် ရွေးပါ။
 

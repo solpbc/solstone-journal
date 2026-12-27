@@ -4308,6 +4308,8 @@ journal.window.support.report.automatic.disclosure = o diário não envia um rel
 
 journal.window.support.report.open = fazer um relato
 
+journal.window.support.report.open.failed = não foi possível abrir o relato. tente novamente.
+
 journal.window.support.report.review.disclosure = faça um relato aqui. você vai revisar tudo antes de o diário abrir o site de suporte.
 
 journal.window.support.requests.link = acompanhar solicitações

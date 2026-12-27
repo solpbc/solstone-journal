@@ -1051,7 +1051,7 @@
       const first = String(p.name || '').split(/\s+/)[0];
       const note = kept ? '' : namedNoteHtml(sheet, first, [p.name, first, ...(p.aliases || [])]);
       const same = people.filter((other) => other.name === p.name);
-      const label = same.length > 1 ? `${p.name} (${p.type || 'Person'} ${same.indexOf(p) + 1})` : p.name;
+      const label = same.length > 1 ? `${p.name} (${window.JournalFormat.entityType(p.type || 'Person')} ${same.indexOf(p) + 1})` : p.name;
       return checkRow('people', p.entity_id, app.esc(label), note, kept);
     };
     const placeRow = (name) => {
@@ -1165,9 +1165,10 @@
     const exp = sheet.exp;
     const names = record.people || [];
     const meta = [app.formatDayHeading(exp.anchor_day), app.formatTimeRange(record.started_at, record.ended_at)];
+    // Where it happened comes first, apart from the places it was only about.
+    if (record.locations) meta.push(window.JournalI18n.list(record.locations));
     if (names.length) meta.push(t('preview.with', [['names', window.JournalI18n.list(names)]]));
     if (record.about) meta.push(t('meta.about', [['names', window.JournalI18n.list(record.about)]]));
-    if (record.locations) meta.push(window.JournalI18n.list(record.locations));
     let html = `<div class="exp-share-rcard">`
       + `<h4 class="exp-share-rcard-title">${app.esc(record.title || '')}</h4>`
       + `<p class="exp-share-muted">${app.esc(meta.filter(Boolean).join(' · '))}</p>`
@@ -1628,6 +1629,12 @@
     const moments = Array.isArray(it.moments) ? it.moments : [];
     const made = Array.isArray(it.made_from) ? it.made_from : [];
     const saysAnything = made.some((a) => a.summary || (a.segments || []).some((s) => s.summary));
+    // Where it happened comes first, apart from the places it was only about.
+    const context = [
+      it.locations?.length && window.JournalI18n.list(it.locations),
+      it.people?.length && t('meta.with', [['people', window.JournalI18n.list(it.people)]]),
+      it.about?.length && t('meta.about', [['names', window.JournalI18n.list(it.about)]]),
+    ].filter(Boolean);
     let html = `<article class="exp-share-recv" aria-labelledby="exp-share-recv-h">`
       + `<button type="button" class="exp-btn exp-btn--sm exp-back-btn exp-share-target" data-share-recv-back>← ${te('action.back.to.list')}</button>`
       + `<div class="exp-share-by">${avatar(name)}<div><strong>${app.esc(t('cue.shared.by', [['name', name]]))}</strong>`
@@ -1636,8 +1643,7 @@
       + (lost ? `<div class="exp-status-banner exp-status-banner--hidden" role="status">${app.esc(t('received.lost', [['name', name]]))}</div>` : '')
       + `<p class="exp-detail-meta">${app.esc([dayOf(it.started_at), rangeOf(it.started_at, it.ended_at)].filter(Boolean).join(' · '))}</p>`
       + `<h2 class="exp-detail-title" id="exp-share-recv-h">${app.esc(it.title || dayOf(it.started_at))}</h2>`
-      + (it.people?.length ? `<p class="exp-detail-meta">${app.esc(t('meta.with', [['people', window.JournalI18n.list(it.people)]]))}</p>` : '')
-      + (it.about?.length ? `<p class="exp-detail-meta">${app.esc(t('meta.about', [['names', window.JournalI18n.list(it.about)]]))}</p>` : '')
+      + (context.length ? `<div class="exp-detail-context">${context.map((line) => `<span>${app.esc(line)}</span>`).join('')}</div>` : '')
       + (it.summary ? `<p class="exp-summary">${app.esc(it.summary)}</p>` : '');
     if (moments.length) {
       html += `<section class="exp-section"><h3 class="exp-section-heading">${te('heading.moments')}</h3><ol class="exp-moments-list">${moments.map((m) => `<li class="exp-moment">`

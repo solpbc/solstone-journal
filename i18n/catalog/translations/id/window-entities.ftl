@@ -1143,6 +1143,18 @@ journal.window.entities.folder.people = orang
 
 journal.window.entities.folder.projects = proyek
 
+journal.window.entities.folder.places = tempat
+
+journal.window.entities.places.folder.note = tempat yang muncul di jurnal Anda, baik Anda pernah berada di sana maupun tidak.
+
+journal.window.entities.connections.came.up.word = di entri yang sama
+
+journal.window.entities.connections.came.up.you = di entri yang sama dengan Anda
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+   *[other] { $names } yang muncul di entri yang sama
+}
+
 journal.window.entities.folder.tools = alat
 
 journal.window.entities.heading.couldn.t.load.entities = Tidak dapat memuat entitas
@@ -1414,6 +1426,8 @@ journal.window.entities.observation.range = { $start_day } – { $end_day }
 journal.window.entities.observation.show.all = { $observations_quantity ->
        *[other] tampilkan semua { $observations } catatan
     }
+
+journal.window.entities.response.type.choices = pilih { $choices } atau { $last }.
 
 journal.window.entities.response.alias.conflict = Alias '{ $alias }' bentrok dengan entitas '{ $conflicting_name }'.
 

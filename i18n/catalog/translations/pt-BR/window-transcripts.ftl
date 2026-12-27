@@ -98,11 +98,17 @@ journal.window.dashboard.lock.now.hint = bloquear o painel agora
 
 journal.window.dashboard.lock.prompt = digite o PIN do seu diário
 
+journal.window.dashboard.lock.prompt.switched = digite o PIN deste diário
+
 journal.window.dashboard.lock.recover = no dispositivo onde o seu diário fica, escolha 'remover o PIN do painel' no app do diário. se o seu diário fica em um computador, você pode executar este comando lá.
 
 journal.window.dashboard.lock.retry = tentar novamente
 
 journal.window.dashboard.lock.retry.detail = verifique a conexão com o seu diário e tente novamente.
+
+journal.window.dashboard.lock.switched = este não é o diário que estava aqui antes. digite um PIN só se quiser abrir este.
+
+journal.window.dashboard.lock.switched.check = confira qual diário é este antes de digitar um PIN.
 
 journal.window.dashboard.lock.unavailable = não foi possível conectar ao seu diário
 
@@ -252,6 +258,12 @@ journal.window.map.count.reading = { $quantity ->
     [one] { $count } leitura
     [many] { $count } de leituras
    *[other] { $count } leituras
+}
+
+journal.window.map.count.spot = { $quantity ->
+    [one] { $count } ponto
+    [many] { $count } de pontos
+   *[other] { $count } pontos
 }
 
 journal.window.map.count.visit = { $quantity ->
@@ -517,6 +529,12 @@ journal.window.map.entry.photo.within.too.wide = a localização da foto está d
 journal.window.map.entry.photo.within = a localização da foto, com a margem de erro, fica dentro de { $area }.
 
 journal.window.map.entry.precision.approximate = aproximado
+
+journal.window.map.entry.readings.rough = { $quantity ->
+    [one] { $count } é imprecisa, com margem de erro de { $distance } ou mais
+    [many] { $count } são imprecisas, cada uma com margem de erro de { $distance } ou mais
+   *[other] { $count } são imprecisas, cada uma com margem de erro de { $distance } ou mais
+}
 
 journal.window.map.entry.readings.within = todas as leituras aqui, com suas margens de erro, ficam dentro de { $area }.
 
@@ -1111,6 +1129,8 @@ journal.window.map.window.explanation.a.visit.your.phone.reported = uma visita i
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = localização aproximada: cada leitura só é precisa dentro de alguns quilômetros, o bastante para indicar a cidade, não o prédio.
 
+journal.window.map.window.explanation.approximate.location.miles = localização aproximada: cada leitura só é precisa dentro de algumas milhas, o bastante para indicar a cidade, não o prédio.
+
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = escolha um dia no calendário.
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = escolha uma área no mapa ou na lista, ou um dia no calendário.
@@ -1670,6 +1690,8 @@ journal.window.search.status.retry = tentar novamente
 journal.window.search.status.search.failed.other = não foi possível buscar no seu diário.{ $slot1 }{ $detail }
 
 journal.window.search.transactions.only = apenas lançamentos
+
+journal.window.transcripts.preview.unavailable = não foi possível abrir esta lembrança. confira o dia para ver o que há nele.
 
 journal.window.transcripts.accessible.label.current.time = horário atual
 

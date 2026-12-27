@@ -194,6 +194,26 @@ mod tests {
     }
 
     #[test]
+    fn every_entity_type_has_a_word_in_every_packaged_language() {
+        let words = parse_js_string_map(
+            include_str!("../assets/static/date_format.js"),
+            "ENTITY_TYPE_WORDS",
+        );
+        for entity_type in solstone_core_entity::ENTITY_TYPES {
+            let word = words
+                .get(&entity_type.to_lowercase())
+                .unwrap_or_else(|| panic!("missing ENTITY_TYPE_WORDS entry for {entity_type}"));
+            for locale in solstone_core_journal_config::packaged_locales() {
+                let shown = text(locale, &format!("journal.window.shared.entity.type.{word}"));
+                assert!(
+                    !shown.trim().is_empty(),
+                    "blank {entity_type} word in {locale}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn dashboard_import_items_map_to_packaged_window_catalog_messages() {
         let registered =
             solstone_core_format::content::kinds::DashboardImportItem::all_registered();

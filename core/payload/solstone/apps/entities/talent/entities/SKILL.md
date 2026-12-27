@@ -277,7 +277,7 @@ Show one-hop recorded connections for a journal entity.
 Behavior notes:
 
 - Empty output means the edge table exists but this entity has no recorded connections under the filters.
-- Ranking counts only evidence dated up to today; each item carries an `evidence_class` of attendance, scheduled (linked by calendar entries only), semantic, or mixed.
+- Ranking counts only evidence dated up to today; each item carries an `evidence_class` of attendance, scheduled (linked by calendar entries only), semantic, mixed, or came-up (one of the two is a place that came up in the same entries, which doesn't mean anyone was there).
 - If the edge index has not been built, the command tells the owner to run `solstone journal indexer --rescan`.
 
 Examples:
@@ -308,7 +308,7 @@ Behavior notes:
 
 - Evidence rows include day, edge kind, available label/anchor, source, and path.
 - History is the full honest pair record, including future-dated evidence rows.
-- Each response carries the pair's `evidence_class` (`attendance`, `scheduled`, `semantic`, or `mixed`), computed over every matching row, not just the returned page. It is null when no row matches.
+- Each response carries the pair's `evidence_class` (`attendance`, `scheduled`, `semantic`, `mixed`, or `came-up`), computed over every matching row, not just the returned page. It is null when no row matches. `with_place` is true when one of the two is a place: sharing entries with it means it came up, never a visit.
 - If no principal entity exists and `PEER` is omitted, the command fails and asks for `PEER`.
 
 Examples:
@@ -335,7 +335,7 @@ Show the global recorded-connections overview.
 Behavior notes:
 
 - Use this before `network` when you need to know which entities are most connected.
-- Ranking counts only evidence dated up to today; each item carries an `evidence_class` of attendance, scheduled (linked by calendar entries only), semantic, or mixed.
+- Ranking counts only evidence dated up to today; each item carries an `evidence_class` of attendance, scheduled (linked by calendar entries only), semantic, mixed, or came-up (a place, or something that shared entries only with places, which doesn't mean anyone was there; the row's type says which).
 - The header reports total entities and whether the displayed list is truncated.
 
 Example:

@@ -458,6 +458,17 @@ fn received_view(root: &FsPath, item: &ReceivedExperience, link: &Link) -> Value
                 .collect::<Vec<_>>()
         );
     }
+    // Where it happened, by name alone: any other kind of location is left out.
+    out["locations"] = json!(
+        v["locations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|place| place["$type"] == "app.solstone.memory.defs#placeName")
+            .filter_map(|place| place["name"].as_str())
+            .filter(|name| !name.trim().is_empty())
+            .collect::<Vec<_>>()
+    );
     out["moments"] = json!(
         v["moments"]
             .as_array()
@@ -659,6 +670,28 @@ mod tests {
             assert_eq!(status, StatusCode::OK);
             assert_eq!(serde_json::from_slice::<Value>(&body).unwrap(), expected);
         }
+    }
+
+    #[test]
+    fn a_received_experience_names_where_it_happened_apart_from_what_it_was_about() {
+        let item: ReceivedExperience = serde_json::from_value(json!({
+            "author":{"did":"did:plc:sender","handle":"sender.test"},
+            "space":"at:space/did:plc:authority/app.solstone.memory.shared/3n2wamhgx6k2n",
+            "link_id":"link-one","cid":"unread","rkey":"3n2wamhgx6k2o","hidden":false,
+            "record":{"$type":"app.solstone.memory.experience",
+                "startedAt":"2026-11-20T12:00:00Z","createdAt":"2026-11-20T12:00:00Z",
+                "about":[{"name":"Mantua"}],
+                "locations":[
+                    {"$type":"app.solstone.memory.defs#placeName","name":"Friar's Coffee"},
+                    {"$type":"app.solstone.memory.defs#later","name":"Elsewhere","latitude":"1"},
+                    {"$type":"app.solstone.memory.defs#placeName","name":" "}
+                ]}
+        }))
+        .unwrap();
+        let link: Link = serde_json::from_value(json!({"id":"link-one","account":"did:plc:owner","space":item.space,"kind":"group","name":"Garden","role":"writer","members":[],"pending":false})).unwrap();
+        let view = received_view(FsPath::new("/nonexistent"), &item, &link);
+        assert_eq!(view["locations"], json!(["Friar's Coffee"]));
+        assert_eq!(view["about"], json!(["Mantua"]));
     }
 
     #[tokio::test]

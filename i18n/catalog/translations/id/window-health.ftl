@@ -3591,6 +3591,8 @@ journal.window.support.report.automatic.disclosure = jurnal tidak mengirim lapor
 
 journal.window.support.report.open = buat laporan
 
+journal.window.support.report.open.failed = tidak dapat membuka laporan. coba lagi.
+
 journal.window.support.report.review.disclosure = buat laporan di sini. Anda akan meninjau semuanya sebelum jurnal membuka situs web dukungan.
 
 journal.window.support.requests.link = lihat status permintaan

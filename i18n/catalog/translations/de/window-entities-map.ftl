@@ -925,6 +925,19 @@ journal.window.entities.folder.people = Personen
 
 journal.window.entities.folder.projects = Projekte
 
+journal.window.entities.folder.places = Orte
+
+journal.window.entities.places.folder.note = Orte, die in deinem Journal vorkommen, egal ob du dort warst oder nicht.
+
+journal.window.entities.connections.came.up.word = in denselben Einträgen
+
+journal.window.entities.connections.came.up.you = in denselben Einträgen wie du
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+    [one] { $names } aus denselben Einträgen
+   *[other] { $names } aus denselben Einträgen
+}
+
 journal.window.entities.folder.tools = Werkzeuge
 
 journal.window.entities.heading.couldn.t.load.entities = Entitäten konnten nicht geladen werden
@@ -1266,6 +1279,8 @@ journal.window.entities.observation.show.all = { $observations_quantity ->
     [one] { $observations } Notiz anzeigen
    *[other] alle { $observations } Notizen anzeigen
     }
+
+journal.window.entities.response.type.choices = wähle { $choices } oder { $last }.
 
 journal.window.entities.response.alias.conflict = Alias '{ $alias }' steht in Konflikt mit der Entität '{ $conflicting_name }'.
 
@@ -3007,6 +3022,8 @@ journal.window.facets.experiences.action.undo = rückgängig machen
 
 journal.window.facets.experiences.action.unhide = wieder einblenden
 
+journal.window.facets.experiences.activities.alike = einige dieser Aktivitäten sehen gleich aus, deshalb kannst du sie hier nicht entfernen. sieh dir den Tag an, um zu sehen, was dort ist.
+
 journal.window.facets.experiences.activities.cross.helper = zeigt zeitlich nahe Aktivitäten aus anderen Facetten. dieses Erlebnis bleibt in { $facet_name }.
 
 journal.window.facets.experiences.activities.cross.toggle = Aktivitäten aus anderen Facetten einschließen
@@ -3024,6 +3041,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = keine weiteren
 journal.window.facets.experiences.activities.nearby.facet = zeitlich nahe Aktivitäten in { $facet_name }
 
 journal.window.facets.experiences.activities.remove.note = wenn du eine Aktivität entfernst, fügt dein Journal sie nicht automatisch wieder hinzu.
+
+journal.window.facets.experiences.detail.not.found = dieses Erlebnis wurde in deinem Journal nicht gefunden. du kannst ein anderes aus der Liste auswählen.
 
 journal.window.facets.experiences.activities.update.error = die Aktivitäten konnten nicht aktualisiert werden. es wurde nichts geändert.
 
@@ -3422,6 +3441,8 @@ journal.window.facets.experiences.meta.photos.count =
        *[other] { $count } Fotos
     }
 
+journal.window.facets.experiences.meta.about = über { $names }
+
 journal.window.facets.experiences.meta.with = mit { $people }
 
 journal.window.facets.experiences.moment.add = Moment hinzufügen
@@ -3663,6 +3684,8 @@ journal.window.facets.experiences.sheet.group.members =
     }
 
 journal.window.facets.experiences.sheet.group.moments = Momente
+
+journal.window.facets.experiences.sheet.group.about = Themen
 
 journal.window.facets.experiences.sheet.group.people = Personen
 
@@ -4002,6 +4025,11 @@ journal.window.map.count.reading = { $quantity ->
    *[other] { $count } Messwerte
 }
 
+journal.window.map.count.spot = { $quantity ->
+    [one] { $count } Stelle
+   *[other] { $count } Stellen
+}
+
 journal.window.map.count.visit = { $quantity ->
     [one] { $count } Besuch
    *[other] { $count } Besuche
@@ -4260,6 +4288,11 @@ journal.window.map.entry.photo.within.too.wide = der Standort des Fotos ist auf 
 journal.window.map.entry.photo.within = der Standort des Fotos liegt einschließlich seiner Fehlerspanne innerhalb von { $area }.
 
 journal.window.map.entry.precision.approximate = ungefähr
+
+journal.window.map.entry.readings.rough = { $quantity ->
+    [one] { $count } ist ungenau, mit einer Fehlerspanne von { $distance } oder mehr
+   *[other] { $count } sind ungenau, jeweils mit einer Fehlerspanne von { $distance } oder mehr
+}
 
 journal.window.map.entry.readings.within = jeder Messwert hier liegt, mit seiner Fehlerspanne, in { $area }.
 
@@ -4815,6 +4848,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = ein Besuch,
 journal.window.map.window.explanation.a.visit.your.phone.reported = ein Besuch, den dein Telefon gemeldet hat
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ungefährer Standort: Messwerte sind nur auf ein paar Kilometer genau. das reicht für den Namen der Ortschaft, aber nicht für das Gebäude.
+
+journal.window.map.window.explanation.approximate.location.miles = ungefährer Standort: Messwerte sind nur auf ein paar Meilen genau. das reicht für den Namen der Ortschaft, aber nicht für das Gebäude.
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = wähle einen Tag im Kalender.
 

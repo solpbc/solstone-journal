@@ -98,11 +98,17 @@ journal.window.dashboard.lock.now.hint = kunci dasbor sekarang
 
 journal.window.dashboard.lock.prompt = masukkan PIN jurnal Anda
 
+journal.window.dashboard.lock.prompt.switched = masukkan PIN jurnal ini
+
 journal.window.dashboard.lock.recover = di perangkat tempat jurnal berada, pilih 'hapus PIN dasbor' di aplikasi jurnal. jika jurnal Anda berada di komputer, Anda dapat menjalankan perintah ini di sana.
 
 journal.window.dashboard.lock.retry = coba lagi
 
 journal.window.dashboard.lock.retry.detail = periksa koneksi ke jurnal Anda lalu coba lagi.
+
+journal.window.dashboard.lock.switched = ini bukan jurnal yang sebelumnya ada di sini. masukkan PIN hanya jika Anda ingin membuka jurnal ini.
+
+journal.window.dashboard.lock.switched.check = periksa dulu jurnal mana ini sebelum memasukkan PIN.
 
 journal.window.dashboard.lock.unavailable = tidak dapat terhubung ke jurnal Anda
 
@@ -259,6 +265,10 @@ journal.window.map.count.reading =
     { $quantity ->
        *[other] { $count } pembacaan lokasi
     }
+
+journal.window.map.count.spot = { $quantity ->
+   *[other] { $count } titik
+}
 
 journal.window.map.count.visit =
     { $quantity ->
@@ -513,6 +523,10 @@ journal.window.map.entry.photo.within.too.wide = lokasi foto dalam rentang { $ma
 journal.window.map.entry.photo.within = lokasi foto, beserta batas kesalahannya, berada di dalam { $area }.
 
 journal.window.map.entry.precision.approximate = perkiraan
+
+journal.window.map.entry.readings.rough = { $quantity ->
+   *[other] { $count } kurang akurat, dengan batas kesalahan { $distance } atau lebih
+}
 
 journal.window.map.entry.readings.within = setiap pembacaan lokasi di sini, beserta batas kesalahannya, berada di dalam { $area }.
 
@@ -1064,6 +1078,8 @@ journal.window.map.window.explanation.a.visit.your.phone.reported = kunjungan ya
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = lokasi perkiraan: setiap pembacaan lokasi hanya akurat hingga beberapa kilometer, cukup untuk menyebut kota, bukan gedung.
 
+journal.window.map.window.explanation.approximate.location.miles = lokasi perkiraan: setiap pembacaan lokasi hanya akurat hingga beberapa mil, cukup untuk menyebut kota, bukan gedung.
+
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = pilih tanggal di kalender.
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = pilih area di peta atau pada daftar, atau pilih tanggal di kalender.
@@ -1606,6 +1622,8 @@ journal.window.search.status.retry = coba lagi
 journal.window.search.status.search.failed.other = tidak dapat mencari di jurnal Anda.{ $slot1 }{ $detail }
 
 journal.window.search.transactions.only = hanya transaksi
+
+journal.window.transcripts.preview.unavailable = tidak dapat membuka kenangan ini. periksa harinya untuk melihat isinya.
 
 journal.window.transcripts.accessible.label.current.time = waktu saat ini
 

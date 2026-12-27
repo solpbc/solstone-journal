@@ -284,7 +284,7 @@ function pickHarness() {
     'journal-select-btn', 'journal-pick-bar', 'journal-pick-idle', 'journal-pick-some', 'journal-pick-all', 'journal-pick-all-label',
     'journal-pick-count', 'journal-pick-delete', 'journal-pick-done-idle', 'journal-pick-done-some',
     'journal-entity-cards-content', 'no-journal-entities', 'journal-card-search-count', 'no-journal-card-matches',
-    'journal-list-panel', 'journal-ids-panel', 'journal-dups-panel', 'journal-entity-card-search', 'journal-list-pager', 'journal-list-pager-end', 'journal-folders',
+    'journal-list-panel', 'journal-ids-panel', 'journal-dups-panel', 'journal-entity-card-search', 'journal-list-pager', 'journal-list-pager-end', 'journal-folders', 'journal-places-note',
   ].forEach((id) => make(id, id.endsWith('-btn') || /Modal(Close|Erase|Cancel|Confirm|Back|EraseConfirm)$/.test(id) || id.startsWith('journal-pick-d') ? 'button' : id === 'journal-pick-all' ? 'input' : 'div'));
   const log = { fetches: [], receipts: [], navigated: [], toList: 0, reloads: 0 };
   const answers = {};
@@ -302,7 +302,7 @@ function pickHarness() {
     window: { crypto: webcrypto,
       AppServices: { notifications: { show: (notice) => { log.receipts.push(notice); return log.receipts.length; } } },
       JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, '') },
-      JournalFormat: { day: (key) => `day:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day:${key}`]] },
+      JournalFormat: { day: (key) => `day:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day:${key}`]], entityType: (type) => String(type || '').toLowerCase(), isPlace: (entity) => String(entity?.type || '').toLowerCase() === 'place' },
       location: { href: '' },
       SurfaceState: { loading: () => '' },
     },
@@ -940,7 +940,7 @@ async function detectedHideCases(workspace, copy) {
       if (answer instanceof Error) throw answer;
       return typeof answer === 'function' ? answer() : answer;
     };
-    h.context.window.JournalFormat = { day: (key) => `DAY:${key}` };
+    h.context.window.JournalFormat = { ...h.context.window.JournalFormat, day: (key) => `DAY:${key}` };
     h.context.apiJson = (...args) => h.context.window.apiJson(...args);
     changesOver(h.context, h.context.apiJson);
     vm.runInContext(`
@@ -988,6 +988,18 @@ async function detectedHideCases(workspace, copy) {
     check(ada.innerHTML.includes('eye-off') && !ada.innerHTML.includes('trash'), 'the hide carries the eye-off icon');
     check(el(h, 'detected-hidden-foot').hidden === true, 'nothing hidden: no foot line');
     check(el(h, 'no-detected-entities').style.display === 'none', 'rows: no empty line');
+  }
+
+  // A name can be somebody's and a place's: hiding it says at once that it took both.
+  {
+    const h = setup({ attached: [], detected: [row('Paris', { type: 'Place' }), row('Paris'), row('Cy')], hidden: [] });
+    h.context.api.renderDetectedTable('');
+    h.answers['POST /app/entities/api/work/detected/hide'] = { success: true, changed: true, search_queued: true };
+    hideButtons(h)[0].fire('click');
+    await flush();
+    const [hidden] = h.context.api.data().hidden;
+    check(JSON.stringify(hidden.types) === JSON.stringify(['Place', 'Person']), 'a name just hidden says everything it came up as');
+    check(hidden.count === null, 'and makes no count of days from two rows that can share them');
   }
 
   // A hide: the row leaves, the hidden count rises, focus moves on, the receipt shows.
@@ -1121,6 +1133,15 @@ async function detectedHideCases(workspace, copy) {
     h.context.api.data().hidden = hidden;
     h.context.api.renderDetectedTable('');
     check(el(h, 'detected-hidden-list').hidden === true, 'a facet change closes the list');
+  }
+
+  // A hidden name says every type it came up as, so a person caught by a place's name shows.
+  {
+    const h = setup({ attached: [], detected: [], hidden: [{ name: 'Paris', type: 'Place', types: ['Place', 'Person'], count: 3, last_seen: '20261101' }, { name: 'Bob', type: null, types: [], count: null, last_seen: null }] });
+    h.context.api.renderDetectedTable('');
+    el(h, 'detected-hidden-toggle').onclick();
+    const said = el(h, 'detected-hidden-tbody').children.map((one) => one.all('ent-hidden-type').map((kind) => kind.textContent));
+    check(JSON.stringify(said) === JSON.stringify([['place', 'person'], []]), 'each hidden name lists the types it came up as');
   }
 
   // Unhide while a hidden entity still matches: the card names it and opens it.
@@ -1628,6 +1649,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
   const sectionContainer = new Element(null, 'section-connections');
   const connDoc = {
     createElement() { return new Element(connDoc); },
+    createTextNode(text) { return Object.assign(new Element(connDoc), { textContent: text }); },
     getElementById(id) { return id === 'section-connections' ? sectionContainer : null; },
   };
   sectionContainer.ownerDocument = connDoc;
@@ -1659,6 +1681,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     renderConnectionsEmpty() {},
     renderConnectionsAmbiguous() {},
     drawnFrom: () => false,
+    linkRecording() {},
     keptFor: () => null,
     ENT_COPY: {
       ENT_CONN_CALENDAR_ONLY: 'ENT_CONN_CALENDAR_ONLY',
@@ -1676,6 +1699,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     workspace.slice(loadNetStart, loadNetEnd),
     workspace.slice(renderSecStart, renderSecEnd),
     workspace.slice(netStart, netEnd),
+    workspace.slice(workspace.indexOf('function evidenceRecording('), workspace.indexOf('function clearEvidenceTrailingControls(')),
   ].join('\n');
   runWithJournalCatalog(connSource, connContext, { filename: 'entities-connections.js' });
 
@@ -1748,6 +1772,22 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     'summary without scheduled neighbours omits calendar clause',
   );
 
+  // A place that only came up gets its own fold and words, never the ones for shared events.
+  const said = (key, args) => connContext.window.JournalI18n.render(`journal.window.entities.connections.${key}`, args);
+  const cameUp = (count) => said('came.up.disclosure', [['names_quantity', count], ['names', String(count)]]);
+  const rome = { entity_id: 'rome', name: 'Rome', evidence_class: 'came-up', with_place: true, count: 2, last_seen: '20260502', kinds: { 'co-present': { count: 2, weighted: 1 } } };
+  const folds = (container) => allDescendants(container).filter((n) => n.className === 'entity-conn-events-disclosure')
+    .map((fold) => ({ words: fold.children[0].textContent, open: fold.open === true, names: allDescendants(fold).filter((n) => n.className === 'entity-conn-name').map((n) => n.textContent), chips: allDescendants(fold).filter((n) => String(n.className).includes('entity-conn-chip-event-only')).map((n) => n.textContent) }));
+  const beside = new Element(connDoc);
+  connContext.renderConnectionsNetwork(beside, 'self', [...testNeighbors, rome], '20260530', true);
+  const [events, places] = folds(beside);
+  check(events.names.join() === 'Bea' && events.chips.join() === 'ENT_CONN_EVENTS_ONLY', 'shared events keep their own fold');
+  check(places.names.join() === 'Rome' && places.words === cameUp(1) && places.chips.join() === said('came.up.word') && !places.open, 'a place that came up is in a fold of its own');
+  check(allDescendants(beside).find((n) => n.className === 'entity-conn-summary').textContent === summary.textContent, 'and is not counted as a shared event');
+  const alone = new Element(connDoc);
+  connContext.renderConnectionsNetwork(alone, 'self', [rome], '20260530', true);
+  check(!allDescendants(alone).some((n) => n.className === 'entity-conn-summary') && folds(alone).length === 1 && folds(alone)[0].open, 'with nothing else, the fold is open and is the whole list');
+
   function checkWithYou(history, label) {
     const container = new Element(connDoc);
     const rendered = connContext.renderWithYouBlock(container, 'alice', history, '20260530');
@@ -1771,6 +1811,19 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     check(withYou(cls, 1).text === '1 entry · latest May 1', `${cls} counts one entry`);
     check(withYou(cls, 4).text === '4 entries · latest May 1', `${cls} counts its entries`);
   }
+  const eyebrow = (history) => allDescendants(checkWithYou(history, 'eyebrow').container).map((n) => n.textContent);
+  const moments = { total: 1, evidence: [{ kind: 'co-present', day: '20260501' }] };
+  check(eyebrow({ ...moments, evidence_class: 'came-up', with_place: true }).includes(said('came.up.you')), 'your history with a place is not headed as time with someone');
+  check(!eyebrow({ ...moments, evidence_class: 'attendance' }).includes(said('came.up.you')), 'and anyone else keeps the heading they had');
+  const rowWords = (kind, withPlace) => {
+    const list = new Element(connDoc);
+    list.closest = () => ({ dataset: { peer: 'alice' } });
+    connContext.appendEvidenceRows(list, [{ kind, day: '20260501' }], '20260530', withPlace);
+    return allDescendants(list).map((node) => node.textContent).join(' ').replaceAll('\u00a0', ' ');
+  };
+  const sameEntries = said('came.up.word');
+  check(rowWords('co-present', true).includes(sameEntries) && !rowWords('co-present', false).includes(sameEntries), 'an entry shared with a place says it came up');
+  check(!rowWords('scheduled-with', true).includes(sameEntries) && !rowWords('mentioned', true).includes(sameEntries), 'and other evidence keeps its word');
   const resScheduled1 = withYou('scheduled', 1);
 
   check(

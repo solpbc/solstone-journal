@@ -1209,6 +1209,18 @@ journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
 
 journal.window.shared.gate.drawer.threshold = necesita { $threshold }
 
+journal.window.shared.entity.type.person = persona
+
+journal.window.shared.entity.type.company = empresa
+
+journal.window.shared.entity.type.project = proyecto
+
+journal.window.shared.entity.type.tool = herramienta
+
+journal.window.shared.entity.type.place = lugar
+
+journal.window.shared.entity.type.other = otra
+
 journal.window.shared.import.item.kind.conversation = conversación
 
 journal.window.shared.import.item.kind.message = mensaje
@@ -3076,7 +3088,7 @@ journal.window.year.copy.other.names.other.names = otros nombres
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = elige una fila o una de sus semanas para ver los días.
 
-journal.window.year.copy.places.places = lugares
+journal.window.year.copy.places.places = lugares en tu mapa
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = no se muestran lugares: no se pudieron leer los nombres de lugares incluidos con tu diario.
 
@@ -3192,7 +3204,7 @@ journal.window.year.type.labels.organization.organizations = organizaciones
 
 journal.window.year.type.labels.person.people = personas
 
-journal.window.year.type.labels.place.named.places = lugares con nombre
+journal.window.year.type.labels.place.named.places = lugares que aparecen en tu diario
 
 journal.window.year.type.labels.project.projects = proyectos
 
@@ -4713,6 +4725,10 @@ journal.window.view.experiences.label = experiencias
 
 journal.window.view.experiences.source = tu diario las agrupa a partir de tus actividades o tú las inicias
 
+journal.window.year.copy.days.lede.location = cada cuadrado es un día, coloreado según cuántos registros de ubicación tiene.
+
+journal.window.year.copy.days.lede.activities = cada cuadrado es un día, coloreado según cuántas actividades tiene.
+
 journal.window.year.copy.days.lede.experiences = cada cuadrado es un día, coloreado según cuántas experiencias tiene.
 
 journal.window.year.source.or.date.unit.label.experience = experiencia
@@ -4745,11 +4761,17 @@ journal.window.dashboard.lock.now.hint = bloquear el panel ahora
 
 journal.window.dashboard.lock.prompt = ingresa el PIN de tu diario
 
+journal.window.dashboard.lock.prompt.switched = ingresa el PIN de este diario
+
 journal.window.dashboard.lock.recover = en el dispositivo donde vive tu diario, elige "borrar PIN del panel" en la app del diario. si tu diario vive en una computadora, puedes ejecutar este comando ahí.
 
 journal.window.dashboard.lock.retry = reintentar
 
 journal.window.dashboard.lock.retry.detail = revisa la conexión con tu diario y vuelve a intentarlo.
+
+journal.window.dashboard.lock.switched = este no es el diario que estaba aquí antes. ingresa un PIN solo si quieres abrir este.
+
+journal.window.dashboard.lock.switched.check = revisa qué diario es este antes de ingresar un PIN.
 
 journal.window.dashboard.lock.unavailable = no se puede conectar con tu diario
 
@@ -5328,6 +5350,8 @@ journal.window.items.screenshot.untitled = captura de pantalla
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.shared.list.and = { $leading } y { $last }
+
+journal.window.year.thread.group.came.up.once = aparecen un solo día
 
 journal.window.year.thread.group.seen.once = visto una vez
 

@@ -349,7 +349,7 @@
   const link=node('a','',entity.name);link.href='/app/entities/#'+encodeURIComponent(entity.id);link.setAttribute('data-place','entity '+entity.id);
   row.append(link);
   const meta=node('div','search-meta');
-  if(entity.type)meta.append(node('span','',entity.type));
+  if(entity.type)meta.append(node('span','',window.JournalFormat.entityType(entity.type)));
   if(entity.other_name)meta.append(node('span','',window.JournalI18n.render('journal.window.entities.detail.aliases.other.names',[['aliases',entity.other_name]])));
   if(meta.childNodes.length)row.append(meta);
   return row;

@@ -3073,6 +3073,8 @@ journal.window.time.duration.week.count = { $quantity ->
        *[other] { $count } Wochen
     }
 
+journal.window.transcripts.preview.unavailable = diese Erinnerung konnte nicht geöffnet werden. sieh dir den Tag an, um zu sehen, was dort ist.
+
 journal.window.transcripts.accessible.label.current.time = aktuelle Zeit
 
 journal.window.transcripts.accessible.label.screenshot.viewer = Bildschirmfoto-Betrachter

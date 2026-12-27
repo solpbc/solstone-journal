@@ -3190,7 +3190,7 @@ const JOURNAL_SUMMARY_MAX_LIMIT: usize = 100;
 /// Canonical filter buckets, in display order. Every stored type outside this
 /// set collapses into [`JOURNAL_OTHER_BUCKET`] rather than becoming its own
 /// filter option.
-const JOURNAL_TYPE_BUCKETS: [&str; 4] = ["person", "company", "project", "tool"];
+const JOURNAL_TYPE_BUCKETS: [&str; 5] = ["person", "company", "project", "tool", "place"];
 const JOURNAL_OTHER_BUCKET: &str = "other";
 /// How many entities share a label before it is offered as a filter.
 const JOURNAL_LABEL_FILTER_MINIMUM: usize = 3;
@@ -3340,6 +3340,7 @@ fn summarize_journal_entities(
     let mut folder_companies = 0usize;
     let mut folder_projects = 0usize;
     let mut folder_tools = 0usize;
+    let mut folder_places = 0usize;
     let mut folder_other = 0usize;
     let mut folder_hidden = 0usize;
     let mut rows: Vec<JournalSummaryRow> = Vec::with_capacity(entity_total);
@@ -3371,6 +3372,7 @@ fn summarize_journal_entities(
                 "company" => folder_companies += 1,
                 "project" => folder_projects += 1,
                 "tool" => folder_tools += 1,
+                "place" => folder_places += 1,
                 _ => folder_other += 1,
             }
         }
@@ -3523,6 +3525,7 @@ fn summarize_journal_entities(
         "companies": folder_companies,
         "projects": folder_projects,
         "tools": folder_tools,
+        "places": folder_places,
         "other": folder_other,
         "hidden": folder_hidden,
     });

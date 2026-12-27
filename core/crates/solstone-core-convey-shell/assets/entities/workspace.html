@@ -187,6 +187,12 @@
 .entity-card-type-company { --type-color: var(--warn); }
 .entity-card-type-project { --type-color: var(--success); }
 .entity-card-type-tool { --type-color: var(--orange); }
+/* A place is a ring: every hue here is taken. */
+.entity-card-type-place .entity-card-type-indicator {
+  box-sizing: border-box;
+  background: transparent;
+  border: 2px solid var(--ink-soft);
+}
 
 /* Detail view affordance chevron */
 .entity-card-detail-affordance {
@@ -2185,6 +2191,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-row-name { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
 .journal-row-label { display: inline-block; max-width: 100%; margin-left: 0.5em; color: var(--ink-soft); font-size: 0.85em; }
 .journal-row-badge { display: inline-block; margin-left: 0.5em; padding: 0 0.4em; border-radius: 999px; font-size: 0.75em; background: var(--cream-bright); color: var(--ink-soft); }
+/* On the hidden list's own cream, so its pills don't run together as words. */
+.ent-hidden-list .journal-row-badge { background: var(--cream); }
 .journal-row-notes, .journal-row-date { color: var(--ink-soft); font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .journal-row-notes { font-variant-numeric: tabular-nums; }
 .journal-row-dots { display: flex; gap: 3px; flex-wrap: wrap; }
@@ -3480,6 +3488,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
               <span class="trash-bar-actions"><button type="button" class="btn btn-secondary btn-sm" id="journal-pick-delete"></button><button type="button" class="btn btn-secondary btn-sm" id="journal-pick-done-some"></button></span>
             </div>
           </div>
+          <p class="entity-card-legend" id="journal-places-note" hidden>{{journal.window.entities.places.folder.note}}</p>
           <p class="entity-card-legend" id="journal-entity-legend"><span class="entity-facet-dot" aria-hidden="true"></span>{{journal.window.entities.visible.text.dots.are.the.facets.a.name}}</p>
           <div id="journal-entity-cards-error" class="journal-entity-cards-error" hidden></div>
           <div id="journal-entity-cards-content" class="journal-rows"></div>
@@ -5049,7 +5058,7 @@ function populateEntityTypeSelect() {
   ENTITY_TYPES.forEach(t => {
     const opt = document.createElement('option');
     opt.value = t.name;
-    opt.textContent = t.name.toLowerCase();
+    opt.textContent = window.JournalFormat.entityType(t.name);
     select.appendChild(opt);
   });
   if (placeholder) select.value = '';
@@ -7218,7 +7227,10 @@ function entityConnCopyMap(name) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 
-function entityConnKindWord(kind) {
+// With a place on either side, a moment two names share says that it came up
+// then, never that anyone was there.
+function entityConnKindWord(kind, withPlace = false) {
+  if (withPlace && ATTENDANCE_KINDS.has(kind) && kind !== 'scheduled-with') return window.JournalI18n.render('journal.window.entities.connections.came.up.word');
   const words = entityConnCopyMap('ENT_CONN_KIND_WORDS');
   return words[kind] || kind || '';
 }
@@ -7238,19 +7250,21 @@ function entityConnSourceWord(row) {
   return entityConnCopyMap('ENT_CONN_SOURCE_WORDS')[row?.source] || '';
 }
 
-function entityConnEvidenceLabel(row) {
+function entityConnEvidenceLabel(row, withPlace = false) {
   const rawLabel = row?.label;
   const label = rawLabel === null || rawLabel === undefined ? '' : String(rawLabel).trim();
   if (label) {
-    const kindWord = entityConnKindWord(row?.kind);
+    const kindWord = entityConnKindWord(row?.kind, withPlace);
     if (kindWord && label.toLowerCase().startsWith(kindWord.toLowerCase())) {
       const trimmed = label.slice(kindWord.length).replace(/^[\s,\u2013\u2014-]+/, '');
       if (trimmed) return trimmed;
     }
     return label;
   }
+  const kindWord = entityConnKindWord(row?.kind, withPlace);
+  if (withPlace && kindWord !== entityConnKindWord(row?.kind)) return kindWord;
   const fallbacks = entityConnCopyMap('ENT_CONN_LABEL_FALLBACKS');
-  return fallbacks[row?.kind] || entityConnKindWord(row?.kind);
+  return fallbacks[row?.kind] || kindWord;
 }
 
 function formatEntityConnDay(day, referenceDay) {
@@ -7371,7 +7385,7 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal, limi
         drawnFrom(`${containerId} you`, history);
         hasWithYou = renderWithYouBlock(withYouSlot, entityId, history, referenceDay);
         const withYouRows = Array.isArray(history?.evidence) ? history.evidence : [];
-        withYouIsSharedEvent = hasWithYou && (
+        withYouIsSharedEvent = hasWithYou && history?.with_place !== true && (
           history?.evidence_class === 'attendance'
           || (withYouRows.length > 0 && withYouRows.every((row) => (
             row?.kind === 'attended-with' || row?.kind === 'co-present'
@@ -7402,7 +7416,7 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal, limi
 
     const classTotals = connectionClassTotals(neighbors, network.evidence_class_totals);
     const hasSharedNeighbors = classTotals.shared > 0;
-    const hasNonSharedNeighbors = classTotals.direct + classTotals.scheduled + classTotals.other > 0;
+    const hasNonSharedNeighbors = classTotals.direct + classTotals.scheduled + classTotals.other + classTotals.cameUp > 0;
     const withYouHasNonShared = hasWithYou && !withYouFailed && !withYouIsSharedEvent;
     const allConnectionsShared = !withYouFailed
       && (hasSharedNeighbors || withYouIsSharedEvent)
@@ -7504,11 +7518,12 @@ function connectionClassTotals(neighbors, totals) {
     all[neighbor.evidence_class] = (all[neighbor.evidence_class] || 0) + 1;
     return all;
   }, {});
-  const {semantic = 0, mixed = 0, attendance = 0, scheduled = 0, ...rest} = counts;
+  const {semantic = 0, mixed = 0, attendance = 0, scheduled = 0, 'came-up': cameUp = 0, ...rest} = counts;
   return {
     direct: semantic + mixed,
     shared: attendance,
     scheduled,
+    cameUp,
     other: Object.values(rest).reduce((sum, count) => sum + count, 0),
   };
 }
@@ -7525,6 +7540,8 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
     const summary = document.createElement('div');
     summary.className = 'entity-conn-summary';
     const totals = connectionClassTotals(neighbors, evidenceClassTotals);
+    // Its own fold counts what only came up, so with nothing else there is no summary.
+    const onlyCameUp = totals.cameUp > 0 && totals.direct + totals.shared + totals.scheduled + totals.other === 0;
     const facts = [
       ...entityCountArgs('direct', totals.direct),
       ...entityCountArgs('shared', totals.shared),
@@ -7534,22 +7551,24 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
         ...facts, ...entityCountArgs('calendar', totals.scheduled)
       ])
       : window.JournalI18n.render('journal.window.entities.connections.summary', facts);
-    container.appendChild(summary);
+    if (!onlyCameUp) container.appendChild(summary);
 
     const directNeighbors = neighbors.filter(neighbor => (
       neighbor.evidence_class === 'semantic' || neighbor.evidence_class === 'mixed'
     ));
     const scheduledNeighbors = neighbors.filter(neighbor => neighbor.evidence_class === 'scheduled');
     const attendanceNeighbors = neighbors.filter(neighbor => neighbor.evidence_class === 'attendance');
+    const cameUpNeighbors = neighbors.filter(neighbor => neighbor.evidence_class === 'came-up');
     const otherNeighbors = neighbors.filter(neighbor => (
       neighbor.evidence_class !== 'semantic'
       && neighbor.evidence_class !== 'mixed'
       && neighbor.evidence_class !== 'scheduled'
       && neighbor.evidence_class !== 'attendance'
+      && neighbor.evidence_class !== 'came-up'
     ));
 
     if (directNeighbors.length > 0) {
-      if (attendanceNeighbors.length > 0 || scheduledNeighbors.length > 0) {
+      if (attendanceNeighbors.length > 0 || scheduledNeighbors.length > 0 || cameUpNeighbors.length > 0) {
         const shelfHead = document.createElement('div');
         shelfHead.className = 'entity-conn-shelf-head';
         shelfHead.textContent = entityWindowText('journal.window.entities.connections.direct.heading', {
@@ -7566,7 +7585,7 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
     }
 
     if (scheduledNeighbors.length > 0) {
-      if (directNeighbors.length > 0 || attendanceNeighbors.length > 0) {
+      if (directNeighbors.length > 0 || attendanceNeighbors.length > 0 || cameUpNeighbors.length > 0) {
         const shelfHead = document.createElement('div');
         shelfHead.className = 'entity-conn-shelf-head';
         shelfHead.textContent = entityWindowText('journal.window.entities.connections.calendar.heading', {
@@ -7591,24 +7610,31 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
       container.appendChild(list);
     }
 
-    if (attendanceNeighbors.length > 0) {
+    const fold = (rows, words, open) => {
       const details = document.createElement('details');
       details.className = 'entity-conn-events-disclosure';
-      if (directNeighbors.length === 0 && scheduledNeighbors.length === 0 && otherNeighbors.length === 0 && isPrincipal) {
-        details.open = true;
-      }
+      details.open = open;
       const disclosureSummary = document.createElement('summary');
-      disclosureSummary.textContent = window.JournalI18n.render(
-        'journal.window.entities.connections.events.disclosure',
-        entityCountArgs('events', totals.shared)
-      );
+      disclosureSummary.textContent = words;
       const list = document.createElement('div');
       list.className = 'entity-conn-list';
-      attendanceNeighbors.forEach(neighbor => {
+      rows.forEach(neighbor => {
         list.appendChild(renderConnectionNeighborRow(entityId, neighbor, referenceDay));
       });
       details.append(disclosureSummary, list);
       container.appendChild(details);
+    };
+    if (attendanceNeighbors.length > 0) {
+      fold(attendanceNeighbors, window.JournalI18n.render(
+        'journal.window.entities.connections.events.disclosure',
+        entityCountArgs('events', totals.shared)
+      ), directNeighbors.length === 0 && scheduledNeighbors.length === 0 && otherNeighbors.length === 0 && isPrincipal);
+    }
+    if (cameUpNeighbors.length > 0) {
+      fold(cameUpNeighbors, window.JournalI18n.render(
+        'journal.window.entities.connections.came.up.disclosure',
+        entityCountArgs('names', totals.cameUp)
+      ), onlyCameUp);
     }
 
     if (totalNeighbors > neighbors.length) {
@@ -7658,7 +7684,9 @@ function renderWithYouBlock(container, entityId, history, referenceDay) {
 
   const eyebrow = document.createElement('div');
   eyebrow.className = 'entity-conn-with-you-eyebrow';
-  eyebrow.textContent = ENT_COPY.ENT_CONN_WITH_YOU_EYEBROW || '';
+  eyebrow.textContent = history.with_place === true
+    ? window.JournalI18n.render('journal.window.entities.connections.came.up.you')
+    : ENT_COPY.ENT_CONN_WITH_YOU_EYEBROW || '';
   card.appendChild(eyebrow);
 
   const latest = rows[0];
@@ -7752,10 +7780,12 @@ function renderConnectionKindChips(neighbor) {
   const wrap = document.createElement('span');
   wrap.className = 'entity-conn-chip-list';
 
-  if (neighbor.evidence_class === 'attendance') {
+  if (neighbor.evidence_class === 'attendance' || neighbor.evidence_class === 'came-up') {
     const chip = document.createElement('span');
     chip.className = 'entity-conn-chip entity-conn-chip-event-only';
-    chip.textContent = ENT_COPY.ENT_CONN_EVENTS_ONLY || '';
+    chip.textContent = neighbor.evidence_class === 'came-up'
+      ? window.JournalI18n.render('journal.window.entities.connections.came.up.word')
+      : ENT_COPY.ENT_CONN_EVENTS_ONLY || '';
     wrap.appendChild(chip);
     return wrap;
   }
@@ -7839,7 +7869,7 @@ function renderEvidencePane(pane, entityId, peerId, history, referenceDay, showV
   list.className = 'entity-conn-evidence-list';
   pane.appendChild(list);
 
-  appendEvidenceRows(list, history?.evidence || [], referenceDay);
+  appendEvidenceRows(list, history?.evidence || [], referenceDay, history?.with_place === true);
   pane.dataset.offset = String((history?.evidence || []).length);
   renderEvidenceActions(pane, entityId, peerId, referenceDay, showViewLink);
 }
@@ -7858,7 +7888,7 @@ function evidenceRecording(row) {
 
 // One entry: its day, what happened and where it came from on one line, and its
 // words under it. A line that wraps breaks after a separator, never before one.
-function appendEvidenceRows(list, rows, referenceDay) {
+function appendEvidenceRows(list, rows, referenceDay, withPlace = false) {
   rows.forEach(row => {
     const item = document.createElement('div');
     item.className = 'entity-conn-evidence-row';
@@ -7872,13 +7902,13 @@ function appendEvidenceRows(list, rows, referenceDay) {
     date.dataset.placePart = `${row.kind} ${row.anchor || row.day}`;
     date.textContent = formatEntityConnDay(row.day, referenceDay);
     about.appendChild(date);
-    const happened = entityConnKindWord(row.kind);
+    const happened = entityConnKindWord(row.kind, withPlace);
     const said = [happened, entityConnSourceWord(row)].filter(Boolean)
       .map((part) => `\u00a0· ${part.replaceAll(' ', '\u00a0')}`).join('');
     about.appendChild(document.createTextNode(said));
     item.appendChild(about);
 
-    const words = entityConnEvidenceLabel(row);
+    const words = entityConnEvidenceLabel(row, withPlace);
     if (words && words !== happened) {
       const label = document.createElement('div');
       label.className = 'entity-conn-evidence-label';
@@ -7912,7 +7942,7 @@ function renderEvidenceActions(pane, entityId, peerId, referenceDay, showViewLin
         const history = await loadConnectionHistory(entityId, peerId, offset);
         if (!isCurrentConnectionEntity(entityId)) return;
         const rows = Array.isArray(history.evidence) ? history.evidence : [];
-        appendEvidenceRows(pane.querySelector('.entity-conn-evidence-list'), rows, referenceDay);
+        appendEvidenceRows(pane.querySelector('.entity-conn-evidence-list'), rows, referenceDay, history.with_place === true);
         pane.dataset.offset = String(offset + rows.length);
         pane.dataset.total = String(history.total || total);
         renderEvidenceActions(pane, entityId, peerId, referenceDay, showViewLink);
@@ -8528,7 +8558,7 @@ function setJournalEditType(type) {
   if (![...select.options].some(option => option.value === value)) {
     const option = document.createElement('option');
     option.value = value;
-    option.textContent = value.toLowerCase();
+    option.textContent = window.JournalFormat.entityType(value);
     select.appendChild(option);
   }
   const placeholder = select.querySelector('option[data-placeholder]');
@@ -9724,7 +9754,7 @@ function entityTrustIdentitySummary(identity) {
   return entityWindowText('journal.window.entities.trust.identity.details', {
     entity_name: identity.name || identity.id || '',
     // The label changes on its own, so a change shows it beside the type.
-    entity_type: [identity.type, identity.label?.text].filter(Boolean).join(' · '),
+    entity_type: [window.JournalFormat.entityType(identity.type), identity.label?.text].filter(Boolean).join(' · '),
     aliases: (identity.aka || []).join(', ')
   });
 }
@@ -10455,6 +10485,15 @@ function saveJournalEdit(taken = null) {
       } else fillJournalEdit(saved, before);
       document.getElementById('journal-detail-name').textContent = saved.name;
       document.getElementById('journal-detail-label').textContent = currentDetailEntity.is_principal ? '' : saved.label;
+      // These are for people alone: when you last spoke or met, a voice, LinkedIn.
+      if (saved.type !== before.type) {
+        renderEntityCadence(currentDetailEntity, 'journal-detail-indicators');
+        document.getElementById('journal-tab-voice').hidden = saved.type !== 'Person' && currentDetailEntity.is_principal !== true;
+        loadLinkedinConnection(currentDetailEntity, 'journal-detail-linkedin');
+      }
+      // What two names share reads differently with a place in it.
+      if (window.JournalFormat.isPlace(saved) !== window.JournalFormat.isPlace(before)
+        && document.getElementById('journal-detail-connections').children.length) readConnectionsAgain(currentDetailEntity, 'journal-detail-connections');
       renderEntityOtherNames('journal-detail-aka', saved.aka);
       errorEl.style.display = 'none';
       saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saved');
@@ -10716,14 +10755,14 @@ function entityReason(reason) {
   return ENTITY_REASONS.has(reason) ? reason : 'other';
 }
 
-// An entity as the dialog and the strip name it: its name and its type,
-// lowercased as the list writes it.
+// An entity as the dialog and the strip name it: its name and its type, as
+// the list writes it.
 function entityDeleteItem(entity) {
   return {
     id: entity.id,
     entity_id: entity.entity_id,
     name: entity.name || '',
-    type: String(entity.type_bucket || entity.type || 'other').toLowerCase(),
+    type: window.JournalFormat.entityType(entity.type_bucket || entity.type || 'other'),
   };
 }
 
@@ -12679,7 +12718,7 @@ function renderLoadedJournalEntities({ silent = false } = {}) {
 /// shows the shared labelled loading state naming what it's looking for.
 function journalFilterLoadingLabel() {
   const term = journalEntitySearch;
-  const type = journalEntityType;
+  const type = window.JournalFormat.entityType(journalEntityType);
   if (term && type) return window.JournalI18n.render('journal.window.entities.search.finding.type.and.names', [['entity_type', String(type)], ['query', String(term)]]);
   if (term) return window.JournalI18n.render('journal.window.entities.search.finding.names', [['query', String(term)]]);
   if (type) return window.JournalI18n.render('journal.window.entities.search.finding.type', [['entity_type', String(type)]]);
@@ -12920,6 +12959,7 @@ const JOURNAL_FOLDERS = [
   ['company', window.JournalI18n.render('journal.window.entities.folder.companies'), 'companies'],
   ['project', window.JournalI18n.render('journal.window.entities.folder.projects'), 'projects'],
   ['tool', window.JournalI18n.render('journal.window.entities.folder.tools'), 'tools'],
+  ['place', window.JournalI18n.render('journal.window.entities.folder.places'), 'places'],
   ['other', window.JournalI18n.render('journal.window.entities.folder.other'), 'other'],
   ['hidden', window.JournalI18n.render('journal.window.entities.folder.hidden'), 'hidden'],
 ];
@@ -13042,7 +13082,11 @@ function renderJournalFolders() {
     button.onclick = () => selectJournalFolder(key);
     return button;
   };
-  JOURNAL_FOLDERS.forEach(([key, label]) => nav.append(folderButton(key, label, journalFolderCount(key))));
+  // Most journals have no places yet, and an empty folder would read as one to fill.
+  JOURNAL_FOLDERS
+    .filter(([key]) => key !== 'place' || journalFolder === key || journalFolderCount(key) > 0)
+    .forEach(([key, label]) => nav.append(folderButton(key, label, journalFolderCount(key))));
+  document.getElementById('journal-places-note').hidden = journalFolder !== 'place';
   const heading = document.createElement('p');
   heading.className = 'journal-folder-heading';
   heading.textContent = window.JournalI18n.render('journal.window.entities.visible.text.worth.a.look');
@@ -13177,7 +13221,7 @@ function appendTypeIndicator(card, type) {
   card.classList.add('entity-card-type-' + label.replace(/\s+/g, '-'));
   const dot = document.createElement('span');
   dot.className = 'entity-card-type-indicator';
-  dot.title = window.JournalI18n.render('journal.window.entities.tooltip.entity.type', [['entity_type', String(label)]]);
+  dot.title = window.JournalI18n.render('journal.window.entities.tooltip.entity.type', [['entity_type', window.JournalFormat.entityType(label)]]);
   dot.setAttribute('role', 'img');
   dot.setAttribute('aria-label', dot.title);
   let markers = card.querySelector('.entity-card-facet-dots');
@@ -13254,7 +13298,7 @@ function renderEntityCards(searchTerm = '') {
 
     const header = document.createElement('div');
     header.className = 'entity-type-header';
-    header.textContent = label;
+    header.textContent = window.JournalFormat.entityType(label);
     groupDiv.appendChild(header);
 
     const grid = document.createElement('div');
@@ -13571,6 +13615,13 @@ function createHiddenRow(entry) {
   badge.className = 'journal-row-badge';
   badge.textContent = detectedCopy('ENT_DETECTED_HIDDEN_BADGE');
   nameCell.appendChild(badge);
+  // A hidden name covers everyone and everything called it, so say what it came up as.
+  (entry.types || []).forEach(type => {
+    const kind = document.createElement('span');
+    kind.className = 'journal-row-badge ent-hidden-type';
+    kind.textContent = window.JournalFormat.entityType(type);
+    nameCell.appendChild(kind);
+  });
   if (entry.count && entry.count > 0) {
     const mentions = document.createElement('span');
     mentions.className = 'mention-count-badge';
@@ -13632,8 +13683,10 @@ async function hideDetectedName(entity, button) {
       const hidden = entitiesData.hidden || [];
       if (!hidden.some(entry => detectedNameKey(entry.name) === key)) {
         const last = leaving.map(row => row.last_seen).filter(Boolean).sort().at(-1) || null;
-        const count = leaving.reduce((sum, row) => sum + (row.count || 0), 0);
-        entitiesData.hidden = [...hidden, { name, type: entity.type || null, count: count || null, last_seen: last }];
+        const types = [...new Set(leaving.map(row => row.type).filter(Boolean))];
+        // Two rows can share a day, so only one row's days are a count of days.
+        const count = leaving.length === 1 ? leaving[0].count : null;
+        entitiesData.hidden = [...hidden, { name, type: entity.type || null, types, count: count || null, last_seen: last }];
       }
       renderDetectedTable(detectedSearchValue());
       // With nothing attached, the cards line says whether there is one to star.

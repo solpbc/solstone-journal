@@ -3144,6 +3144,8 @@ journal.window.time.duration.week.count =
        *[other] { $count } हफ़्ते
     }
 
+journal.window.transcripts.preview.unavailable = यह याद नहीं खुल सकी। वहाँ क्या है, यह देखने के लिए वह दिन देखें।
+
 journal.window.transcripts.accessible.label.current.time = मौजूदा समय
 
 journal.window.transcripts.accessible.label.screenshot.viewer = स्क्रीनशॉट व्यूअर

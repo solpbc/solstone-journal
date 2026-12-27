@@ -846,6 +846,8 @@ journal.window.entities.observation.show.all = { $observations_quantity ->
        *[other] mostrar todas las { $observations } notas
     }
 
+journal.window.entities.response.type.choices = elige { $choices } o { $last }.
+
 journal.window.entities.response.alias.conflict = El alias '{ $alias }' entra en conflicto con la entidad '{ $conflicting_name }'.
 
 journal.window.entities.response.alias.conflict.rename = El alias '{ $alias }' entra en conflicto con la entidad '{ $conflicting_name }'
@@ -1603,6 +1605,12 @@ journal.window.map.count.reading =
        *[other] { $count } lecturas
     }
 
+journal.window.map.count.spot = { $quantity ->
+    [one] { $count } punto
+    [many] { $count } de puntos
+   *[other] { $count } puntos
+}
+
 journal.window.map.count.visit =
     { $quantity ->
         [one] { $count } visita
@@ -1837,6 +1845,12 @@ journal.window.map.entry.photo.within.near.place.category = { $place } ({ $categ
 journal.window.map.entry.photo.within.too.wide = la ubicación de la foto tiene un margen de { $margin }, demasiado amplio para nombrar un edificio o los lugares cercanos.
 
 journal.window.map.entry.photo.within = la ubicación de la foto, con su margen de error, está dentro de { $area }.
+
+journal.window.map.entry.readings.rough = { $quantity ->
+    [one] { $count } es imprecisa, con un margen de error de { $distance } o más
+    [many] { $count } son imprecisas, cada una con un margen de error de { $distance } o más
+   *[other] { $count } son imprecisas, cada una con un margen de error de { $distance } o más
+}
 
 journal.window.map.entry.readings.within = cada lectura aquí, con su margen de error, está dentro de { $area }.
 
@@ -2654,6 +2668,20 @@ journal.window.entities.folder.other = otras
 journal.window.entities.folder.people = personas
 
 journal.window.entities.folder.projects = proyectos
+
+journal.window.entities.folder.places = lugares
+
+journal.window.entities.places.folder.note = lugares que aparecen en tu diario, hayas estado ahí o no.
+
+journal.window.entities.connections.came.up.word = en las mismas entradas
+
+journal.window.entities.connections.came.up.you = en las mismas entradas que tú
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+    [one] { $names } que aparece en las mismas entradas
+    [many] { $names } que aparecen en las mismas entradas
+   *[other] { $names } que aparecen en las mismas entradas
+}
 
 journal.window.entities.folder.tools = herramientas
 
@@ -4241,6 +4269,8 @@ journal.window.map.window.explanation.a.visit.your.phone.reported = una visita q
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ubicación aproximada: cada lectura tiene un margen de unos kilómetros. basta para identificar la localidad, pero no el edificio.
 
+journal.window.map.window.explanation.approximate.location.miles = ubicación aproximada: cada lectura tiene un margen de un par de millas. basta para identificar la localidad, pero no el edificio.
+
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = elige un día en el calendario.
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = elige un área en el mapa o en la lista, o un día en el calendario.
@@ -4416,6 +4446,8 @@ journal.window.facets.experiences.action.undo = deshacer
 
 journal.window.facets.experiences.action.unhide = volver a mostrar
 
+journal.window.facets.experiences.activities.alike = algunas de estas actividades se ven iguales, así que no puedes quitarlas aquí. revisa el día para ver qué hay.
+
 journal.window.facets.experiences.activities.cross.helper = muestra actividades cercanas de otras facetas. esta experiencia se queda en { $facet_name }.
 
 journal.window.facets.experiences.activities.cross.toggle = incluir actividades de otras facetas
@@ -4433,6 +4465,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = no hay otras a
 journal.window.facets.experiences.activities.nearby.facet = actividades cercanas en { $facet_name }
 
 journal.window.facets.experiences.activities.remove.note = quitar una actividad impide que tu diario vuelva a agregarla automáticamente.
+
+journal.window.facets.experiences.detail.not.found = no se encontró esta experiencia en tu diario. puedes elegir otra de la lista.
 
 journal.window.facets.experiences.activities.update.error = no se pudieron actualizar las actividades. no cambió nada.
 
@@ -4549,6 +4583,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
     [many] { $count } fotos
    *[other] { $count } fotos
 }
+
+journal.window.facets.experiences.meta.about = sobre { $names }
 
 journal.window.facets.experiences.meta.with = con { $people }
 
@@ -4877,6 +4913,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
 }
 
 journal.window.facets.experiences.sheet.group.moments = momentos
+
+journal.window.facets.experiences.sheet.group.about = sobre
 
 journal.window.facets.experiences.sheet.group.people = personas
 

@@ -2768,6 +2768,8 @@ journal.window.time.duration.week.count =
        *[other] { $count } semanas
     }
 
+journal.window.transcripts.preview.unavailable = no se pudo abrir este recuerdo. revisa el día para ver qué hay.
+
 journal.window.transcripts.also.at.this.time = también a esta hora:
 
 journal.window.transcripts.also.item = { $label }, { $span }

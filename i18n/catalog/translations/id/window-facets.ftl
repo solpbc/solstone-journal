@@ -1700,6 +1700,8 @@ journal.window.facets.experiences.action.undo = urungkan
 
 journal.window.facets.experiences.action.unhide = tampilkan lagi
 
+journal.window.facets.experiences.activities.alike = beberapa dari aktivitas ini terlihat sama, jadi Anda tidak dapat mengeluarkannya di sini. periksa harinya untuk melihat isinya.
+
 journal.window.facets.experiences.activities.cross.helper = menampilkan aktivitas terdekat dari faset lain. pengalaman ini tetap berada di { $facet_name }.
 
 journal.window.facets.experiences.activities.cross.toggle = sertakan aktivitas dari faset lain
@@ -1717,6 +1719,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = tidak ada akti
 journal.window.facets.experiences.activities.nearby.facet = aktivitas terdekat di { $facet_name }
 
 journal.window.facets.experiences.activities.remove.note = mengeluarkan aktivitas mencegah jurnal Anda menambahkannya kembali secara otomatis.
+
+journal.window.facets.experiences.detail.not.found = pengalaman ini tidak ditemukan di jurnal Anda. Anda dapat memilih yang lain dari daftar.
 
 journal.window.facets.experiences.activities.update.error = tidak dapat memperbarui aktivitas. tidak ada yang berubah.
 
@@ -2120,6 +2124,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
     *[other] { $count } foto
 }
 
+journal.window.facets.experiences.meta.about = tentang { $names }
+
 journal.window.facets.experiences.meta.with = bersama { $people }
 
 journal.window.facets.experiences.moment.add = tambahkan momen
@@ -2359,6 +2365,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
 }
 
 journal.window.facets.experiences.sheet.group.moments = momen
+
+journal.window.facets.experiences.sheet.group.about = tentang
 
 journal.window.facets.experiences.sheet.group.people = orang
 
@@ -2926,6 +2934,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = orang
+
+journal.window.shared.entity.type.company = perusahaan
+
+journal.window.shared.entity.type.project = proyek
+
+journal.window.shared.entity.type.tool = alat
+
+journal.window.shared.entity.type.place = tempat
+
+journal.window.shared.entity.type.other = lainnya
+
 journal.window.shared.import.item.kind.conversation = percakapan
 
 journal.window.shared.import.item.kind.document = dokumen
@@ -3338,6 +3358,10 @@ journal.window.shared.write.unconfirmed = tidak dapat mengonfirmasi perubahan ya
 
 journal.window.year.copy.days.days = hari
 
+journal.window.year.copy.days.lede.location = setiap kotak adalah satu hari, diwarnai sesuai jumlah item lokasinya.
+
+journal.window.year.copy.days.lede.activities = setiap kotak adalah satu hari, diwarnai sesuai jumlah aktivitasnya.
+
 journal.window.year.copy.days.lede.experiences = setiap kotak adalah satu hari, diwarnai sesuai jumlah pengalamannya.
 
 journal.window.year.copy.empty.action.see.your.sources = lihat sumber Anda
@@ -3358,7 +3382,7 @@ journal.window.year.copy.other.names.other.names = nama lain
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = pilih baris, atau minggu di baris tersebut, untuk melihat hari-harinya.
 
-journal.window.year.copy.places.places = tempat
+journal.window.year.copy.places.places = tempat di peta Anda
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = tempat tidak tercantum: nama tempat bawaan jurnal Anda tidak dapat dibaca.
 
@@ -3448,6 +3472,8 @@ journal.window.year.thread.group.place.count = { $total_quantity ->
     *[other] { $total_count } tempat
 }
 
+journal.window.year.thread.group.came.up.once = hanya muncul pada satu hari
+
 journal.window.year.thread.group.seen.once = terlihat satu kali
 
 journal.window.year.thread.jump.to.first.day = mulai dari { $first_day }
@@ -3468,7 +3494,7 @@ journal.window.year.type.labels.organization.organizations = organisasi
 
 journal.window.year.type.labels.person.people = orang
 
-journal.window.year.type.labels.place.named.places = tempat bernama
+journal.window.year.type.labels.place.named.places = tempat yang muncul di jurnal Anda
 
 journal.window.year.type.labels.project.projects = proyek
 

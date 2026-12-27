@@ -41,6 +41,7 @@ pub fn copy_text(locale: &str, key: &str) -> String {
 /// any more (a deleted one) is listed as no one. The live ids are the ones
 /// a network request resolves exactly: every entity directory and every
 /// identity's id. When they can't be read, every stored id is listed.
+/// It also says which are places, as they are typed now.
 pub fn edge_aliases(journal_root: &std::path::Path) -> solstone_core_indexer_query::EdgeAliases {
     let mut aliases = solstone_core_indexer_query::EdgeAliases::default();
     for alias in solstone_core_entity::entity_edge_aliases(journal_root) {
@@ -55,6 +56,7 @@ pub fn edge_aliases(journal_root: &std::path::Path) -> solstone_core_indexer_que
                 .flat_map(|(id, dirs)| std::iter::once(id).chain(dirs)),
         );
         aliases.set_entity_names(named.names);
+        aliases.set_places(named.places);
     }
     aliases
 }

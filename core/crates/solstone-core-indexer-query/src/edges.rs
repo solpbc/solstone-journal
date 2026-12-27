@@ -73,6 +73,9 @@ pub struct EdgeAliases {
     live: Option<BTreeSet<String>>,
     // Live entity names from the caller, not merge entries, ignored by is_empty.
     entity_names: BTreeMap<String, String>,
+    // The ids that are places. Sharing a moment with one says it came up
+    // then, never that anyone was there.
+    places: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -107,6 +110,14 @@ impl EdgeAliases {
             .into_iter()
             .filter(|(_, name)| !name.is_empty())
             .collect();
+    }
+
+    pub fn set_places(&mut self, ids: impl IntoIterator<Item = String>) {
+        self.places = ids.into_iter().collect();
+    }
+
+    fn is_place(&self, canonical: &str) -> bool {
+        self.places.contains(canonical)
     }
 
     fn entity_name(&self, id: &str) -> Option<&str> {
@@ -161,6 +172,7 @@ impl EdgeAliases {
             entries,
             live: None,
             entity_names: BTreeMap::new(),
+            places: BTreeSet::new(),
         }
     }
 
@@ -285,6 +297,9 @@ pub struct EdgeFilters {
 pub struct NetworkRequest {
     pub filters: EdgeFilters,
     pub include_principal: bool,
+    /// Leave out neighbors that only came up in the same moments, which is
+    /// what a place does. Their totals go too, and they spend none of `limit`.
+    pub leave_out_came_up: bool,
     pub limit: i64,
     pub evidence_limit: i64,
     pub reference_day: Option<String>,
@@ -297,6 +312,7 @@ impl Default for NetworkRequest {
         Self {
             filters: EdgeFilters::default(),
             include_principal: false,
+            leave_out_came_up: false,
             limit: 25,
             evidence_limit: 5,
             reference_day: None,
@@ -415,6 +431,9 @@ pub struct NetworkNeighbor {
     pub kinds: BTreeMap<String, KindSummary>,
     pub evidence: Vec<EvidenceRow>,
     pub evidence_class: String,
+    /// One of the two is a place.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub with_place: bool,
 }
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct NetworkResponse {
@@ -439,6 +458,9 @@ pub struct EdgeEvidenceResponse {
     pub offset: i64,
     pub evidence: Vec<EvidenceRow>,
     pub evidence_class: Option<String>,
+    /// One of the two is a place.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub with_place: bool,
 }
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct OverviewTotals {
@@ -580,12 +602,18 @@ fn load_entity_network_unreported(
     let mut retained = Vec::with_capacity(neighbor_limit);
     let mut in_flight: Option<NetworkNeighbor> = None;
     let mut evidence_class_totals = BTreeMap::new();
+    let subject_is_place = aliases.is_place(entity_id);
 
     let finish_in_flight = |in_flight: &mut Option<NetworkNeighbor>,
                             retained: &mut Vec<NetworkNeighbor>,
                             totals: &mut BTreeMap<String, usize>| {
         if let Some(mut neighbor) = in_flight.take() {
-            neighbor.evidence_class = evidence_class(&neighbor.kinds, attendance_kinds);
+            neighbor.with_place = subject_is_place || aliases.is_place(&neighbor.entity_id);
+            neighbor.evidence_class =
+                evidence_class(&neighbor.kinds, attendance_kinds, neighbor.with_place);
+            if request.leave_out_came_up && neighbor.evidence_class == CAME_UP {
+                return;
+            }
             *totals.entry(neighbor.evidence_class.clone()).or_default() += 1;
             consider_neighbor(retained, neighbor, neighbor_limit);
         }
@@ -622,6 +650,7 @@ fn load_entity_network_unreported(
             kinds: BTreeMap::new(),
             evidence: Vec::new(),
             evidence_class: String::new(),
+            with_place: false,
         });
         let kind = neighbor.kinds.entry(row.kind).or_insert(KindSummary {
             count: 0,
@@ -722,6 +751,7 @@ fn load_edge_evidence_unreported(
     let filter = build_filters(&request.filters)?;
     let connection = open_edges_reader(journal)?;
     let (members, peer_members) = (aliases.members(entity_id), aliases.members(peer_id));
+    let with_place = aliases.is_place(entity_id) || aliases.is_place(peer_id);
     let source = edge_source(
         &aliases.restricted_to(&[&members, &peer_members]),
         &members,
@@ -769,7 +799,9 @@ fn load_edge_evidence_unreported(
             peer_id,
             &filter,
             attendance_kinds,
+            with_place,
         )?,
+        with_place,
     })
 }
 
@@ -918,9 +950,13 @@ fn load_network_overview_unreported(
         entity.score += weighted;
         update_seen(&mut entity.first_seen, &mut entity.last_seen, row.day);
     }
+    let only_with_places =
+        load_only_with_places(&connection, aliases, &source, &ranking, attendance_kinds)?;
     let mut ordered: Vec<_> = entities.into_values().collect();
     for entity in &mut ordered {
-        entity.evidence_class = evidence_class(&entity.kinds, attendance_kinds);
+        let with_place =
+            aliases.is_place(&entity.entity_id) || only_with_places.contains(&entity.entity_id);
+        entity.evidence_class = evidence_class(&entity.kinds, attendance_kinds, with_place);
     }
     ordered.sort_by(|a, b| {
         b.score
@@ -947,6 +983,59 @@ fn load_network_overview_unreported(
         kinds: global_kinds,
         entities: ordered,
     })
+}
+
+/// The entities that shared moments with places and with nobody else. Sharing
+/// a moment with a place says it came up then, never that anyone was there.
+fn load_only_with_places(
+    connection: &Connection,
+    aliases: &EdgeAliases,
+    source: &EdgeSource,
+    filter: &FilterSql,
+    attendance_kinds: &[&str],
+) -> Result<BTreeSet<String>, EdgeQueryError> {
+    if aliases.places.is_empty() {
+        return Ok(BTreeSet::new());
+    }
+    let sql = format!(
+        "{} SELECT DISTINCT src, dst, kind FROM e WHERE 1 = 1 {}",
+        source.sql, filter.sql
+    );
+    let mut params = source.params.clone();
+    params.extend(filter.params.clone());
+    let mut statement = connection
+        .prepare(&sql)
+        .map_err(|error| unavailable_db(connection, error))?;
+    let rows = statement
+        .query_map(params_from_iter(params.iter()), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        })
+        .map_err(|error| unavailable_db(connection, error))?;
+    let (mut beside_place, mut beside_other) = (BTreeSet::new(), BTreeSet::new());
+    for row in rows {
+        let (src, dst, kind) = row.map_err(|error| unavailable_db(connection, error))?;
+        if kind == "scheduled-with" || !attendance_kinds.contains(&kind.as_str()) {
+            continue;
+        }
+        let (src, dst) = (aliases.canonical(&src), aliases.canonical(&dst));
+        if src == dst {
+            continue;
+        }
+        for (one, other) in [(src, dst), (dst, src)] {
+            let beside = if aliases.is_place(other) {
+                &mut beside_place
+            } else {
+                &mut beside_other
+            };
+            beside.insert(one.to_owned());
+        }
+    }
+    beside_place.retain(|id| !beside_other.contains(id));
+    Ok(beside_place)
 }
 
 struct StoredEdge {
@@ -1294,7 +1383,15 @@ fn kind_weight(
     };
     Ok(multiplier * weight_sum as f64 * decay_factor(day, reference)?)
 }
-fn evidence_class(kinds: &BTreeMap<String, KindSummary>, attendance_kinds: &[&str]) -> String {
+/// The class of a pair that only shared moments, when one of the two is a
+/// place: it came up then, and nobody is said to have been there.
+const CAME_UP: &str = "came-up";
+
+fn evidence_class(
+    kinds: &BTreeMap<String, KindSummary>,
+    attendance_kinds: &[&str],
+    with_place: bool,
+) -> String {
     if !kinds.is_empty() && kinds.keys().all(|kind| kind == "scheduled-with") {
         return "scheduled".to_string();
     }
@@ -1306,6 +1403,8 @@ fn evidence_class(kinds: &BTreeMap<String, KindSummary>, attendance_kinds: &[&st
         .any(|kind| kind != "scheduled-with" && !attendance_kinds.contains(&kind.as_str()));
     if attendance && semantic {
         "mixed"
+    } else if attendance && with_place {
+        CAME_UP
     } else if attendance {
         "attendance"
     } else {
@@ -1505,6 +1604,7 @@ fn load_evidence_class(
     peer_id: &str,
     filter: &FilterSql,
     attendance_kinds: &[&str],
+    with_place: bool,
 ) -> Result<Option<String>, EdgeQueryError> {
     let sql = format!(
         "{} SELECT DISTINCT kind FROM e {} {}",
@@ -1539,7 +1639,7 @@ fn load_evidence_class(
     if kinds.is_empty() {
         Ok(None)
     } else {
-        Ok(Some(evidence_class(&kinds, attendance_kinds)))
+        Ok(Some(evidence_class(&kinds, attendance_kinds, with_place)))
     }
 }
 fn load_peer_name(

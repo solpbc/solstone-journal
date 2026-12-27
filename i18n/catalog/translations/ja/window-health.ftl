@@ -3601,6 +3601,8 @@ journal.window.support.report.automatic.disclosure = ジャーナルが自動で
 
 journal.window.support.report.open = レポートを作成
 
+journal.window.support.report.open.failed = レポートを開けませんでした。もう一度お試しください。
+
 journal.window.support.report.review.disclosure = ここでレポートを作成します。ジャーナルがサポートのウェブサイトを開く前に、内容をすべて確認できます。
 
 journal.window.support.requests.link = 依頼の状況を見る

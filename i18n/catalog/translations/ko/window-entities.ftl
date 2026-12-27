@@ -1203,6 +1203,18 @@ journal.window.entities.folder.people = 사람
 
 journal.window.entities.folder.projects = 프로젝트
 
+journal.window.entities.folder.places = 장소
+
+journal.window.entities.places.folder.note = 내 저널에 나온 장소입니다. 그곳에 있었는지와는 관계없습니다.
+
+journal.window.entities.connections.came.up.word = 같은 항목에 나옴
+
+journal.window.entities.connections.came.up.you = 나와 같은 항목에 나옴
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+   *[other] 같은 항목에 나온 이름 { $names }개
+}
+
 journal.window.entities.folder.tools = 도구
 
 journal.window.entities.heading.couldn.t.load.entities = 개체를 불러오지 못했습니다
@@ -1525,6 +1537,8 @@ journal.window.entities.observation.show.all =
     { $observations_quantity ->
        *[other] 메모 { $observations }개 모두 보기
     }
+
+journal.window.entities.response.type.choices = { $choices }, { $last } 중에서 선택하세요.
 
 journal.window.entities.response.alias.conflict = '{ $alias }' 별칭이 '{ $conflicting_name }' 개체와 충돌합니다.
 

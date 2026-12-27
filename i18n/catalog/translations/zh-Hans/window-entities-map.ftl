@@ -858,6 +858,18 @@ journal.window.entities.folder.people = 人
 
 journal.window.entities.folder.projects = 项目
 
+journal.window.entities.folder.places = 地点
+
+journal.window.entities.places.folder.note = 在你的 journal 里出现过的地点，不管你当时是否在那里。
+
+journal.window.entities.connections.came.up.word = 在相同条目中
+
+journal.window.entities.connections.came.up.you = 与你出现在相同条目中
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+   *[other] { $names } 个在相同条目中出现的名称
+}
+
 journal.window.entities.folder.tools = 工具
 
 journal.window.entities.heading.couldn.t.load.entities = 无法加载实体
@@ -1099,6 +1111,8 @@ journal.window.entities.observation.range = { $start_day } – { $end_day }
 journal.window.entities.observation.show.all = { $observations_quantity ->
    *[other] 显示全部 { $observations } 条笔记
     }
+
+journal.window.entities.response.type.choices = 选择 { $choices } 或 { $last }。
 
 journal.window.entities.response.alias.conflict = 别名“{ $alias }”与实体“{ $conflicting_name }”冲突。
 
@@ -2756,6 +2770,8 @@ journal.window.facets.experiences.action.undo = 撤销
 
 journal.window.facets.experiences.action.unhide = 取消隐藏
 
+journal.window.facets.experiences.activities.alike = 其中一些活动看起来一样，所以无法在这里移除。查看当天，看看那里有什么。
+
 journal.window.facets.experiences.activities.cross.helper = 会显示其他分面中相关日期的活动。这条经历仍留在 { $facet_name }。
 
 journal.window.facets.experiences.activities.cross.toggle = 包含其他分面的活动
@@ -2773,6 +2789,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name 
 journal.window.facets.experiences.activities.nearby.facet = { $facet_name } 中相关日期的活动
 
 journal.window.facets.experiences.activities.remove.note = 移除一项活动后，你的 journal 不会再自动把它加回来。
+
+journal.window.facets.experiences.detail.not.found = 在你的 journal 里找不到这段经历。你可以从列表中选择另一段。
 
 journal.window.facets.experiences.activities.update.error = 无法更新活动。没有任何更改。
 
@@ -3160,6 +3178,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
     *[other] { $count } 张照片
 }
 
+journal.window.facets.experiences.meta.about = 关于 { $names }
+
 journal.window.facets.experiences.meta.with = 与 { $people }
 
 journal.window.facets.experiences.moment.add = 添加时刻
@@ -3373,6 +3393,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
 }
 
 journal.window.facets.experiences.sheet.group.moments = 时刻
+
+journal.window.facets.experiences.sheet.group.about = 关于
 
 journal.window.facets.experiences.sheet.group.people = 人
 
@@ -3700,6 +3722,10 @@ journal.window.map.count.reading = { $quantity ->
    *[other] { $count } 个读数
     }
 
+journal.window.map.count.spot = { $quantity ->
+   *[other] { $count } 个地点
+}
+
 journal.window.map.count.visit = { $quantity ->
     *[other] { $count } 次经过
 }
@@ -3938,6 +3964,10 @@ journal.window.map.entry.photo.within.too.wide = 照片位置的误差范围在 
 journal.window.map.entry.photo.within = 照片的位置及其误差范围都在 { $area } 内。
 
 journal.window.map.entry.precision.approximate = 近似
+
+journal.window.map.entry.readings.rough = { $quantity ->
+   *[other] { $count } 个不够精确，误差范围为 { $distance } 或更大
+}
 
 journal.window.map.entry.readings.within = 这里的每个读数连同其误差范围都在 { $area } 内。
 
@@ -4439,6 +4469,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = 你的设�
 journal.window.map.window.explanation.a.visit.your.phone.reported = 你的手机报告的一次经过
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = 大致位置：每个读数只精确到几公里以内，足够标明城镇，不足以标明建筑物。
+
+journal.window.map.window.explanation.approximate.location.miles = 大致位置：每个读数只精确到几英里以内，足够标明城镇，不足以标明建筑物。
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = 在日历里选择一天。
 

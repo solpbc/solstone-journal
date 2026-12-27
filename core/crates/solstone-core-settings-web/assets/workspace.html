@@ -9550,7 +9550,7 @@ function buildCluesAddPanel(slug, facetTitle, facet) {
     types.forEach(t => {
       const opt = document.createElement('option');
       opt.value = t;
-      opt.textContent = t;
+      opt.textContent = window.JournalFormat.entityType(t);
       typeSelect.appendChild(opt);
     });
     if (types.includes(picked)) typeSelect.value = picked;
@@ -17491,7 +17491,7 @@ function trashRowBody(item, stoppedState) {
       qualifiers = [item.day && removalDay(item.day), trashClock(item.start), removalSourceName(item.source)];
       break;
     case 'entity':
-      qualifiers = [item.label, item.entity_type && String(item.entity_type).toLowerCase(), item.hidden === true ? TRASH_COPY.entityHidden : null];
+      qualifiers = [item.label, window.JournalFormat.entityType(item.entity_type), item.hidden === true ? TRASH_COPY.entityHidden : null];
       break;
     case 'facet':
       qualifiers = [item.label];

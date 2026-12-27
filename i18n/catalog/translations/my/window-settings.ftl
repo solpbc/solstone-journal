@@ -5744,6 +5744,8 @@ journal.window.support.report.automatic.disclosure = ဂျာနယ်က အ�
 
 journal.window.support.report.open = အစီရင်ခံစာ ပြုလုပ်
 
+journal.window.support.report.open.failed = အစီရင်ခံစာကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+
 journal.window.support.report.review.disclosure = ဤနေရာတွင် အစီရင်ခံစာ ပြုလုပ်ပါ။ ဂျာနယ်က ပံ့ပိုးကူညီမှု ဝဘ်ဆိုက်ကို မဖွင့်မီ သင် အားလုံးကို ပြန်စစ်ရမည်။
 
 journal.window.support.requests.link = တောင်းဆိုချက်များ၏ အခြေအနေ ကြည့်

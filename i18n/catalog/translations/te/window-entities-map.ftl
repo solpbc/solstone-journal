@@ -925,6 +925,19 @@ journal.window.entities.folder.people = వ్యక్తులు
 
 journal.window.entities.folder.projects = ప్రాజెక్ట్‌లు
 
+journal.window.entities.folder.places = ప్రదేశాలు
+
+journal.window.entities.places.folder.note = మీ జర్నల్‌లో కనిపించిన ప్రదేశాలు, మీరు అక్కడ ఉన్నా లేకపోయినా.
+
+journal.window.entities.connections.came.up.word = అవే ఎంట్రీలలో
+
+journal.window.entities.connections.came.up.you = మీరు ఉన్న ఎంట్రీలలోనే
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+    [one] అవే ఎంట్రీలలో కనిపించిన పేరు: { $names }
+   *[other] అవే ఎంట్రీలలో కనిపించిన పేర్లు: { $names }
+}
+
 journal.window.entities.folder.tools = టూల్స్
 
 journal.window.entities.heading.couldn.t.load.entities = ఎంటిటీలు లోడ్ చేయలేకపోయింది
@@ -1266,6 +1279,8 @@ journal.window.entities.observation.show.all = { $observations_quantity ->
     [one] { $observations } నోట్ చూపండి
    *[other] అన్ని { $observations } నోట్‌లను చూపండి
     }
+
+journal.window.entities.response.type.choices = { $choices } లేదా { $last } ఎంచుకోండి.
 
 journal.window.entities.response.alias.conflict = అలియాస్ '{ $alias }' ఇప్పటికే ఉన్న ఎంటిటీకి సరిపోతోంది: '{ $conflicting_name }'.
 
@@ -3005,6 +3020,8 @@ journal.window.facets.experiences.action.undo = అన్‌డూ చేయం�
 
 journal.window.facets.experiences.action.unhide = మళ్ళీ చూపండి
 
+journal.window.facets.experiences.activities.alike = వీటిలో కొన్ని కార్యకలాపాలు ఒకేలా కనిపిస్తున్నాయి, కాబట్టి వాటిని ఇక్కడ తీసివేయలేరు. అక్కడ ఏముందో చూడటానికి ఆ రోజును చూడండి.
+
 journal.window.facets.experiences.activities.cross.helper = ఇతర ఫాసెట్‌లలో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలను చూపుతుంది. ఈ అనుభవం { $facet_name }లోనే ఉంటుంది.
 
 journal.window.facets.experiences.activities.cross.toggle = ఇతర ఫాసెట్‌ల కార్యకలాపాలను చేర్చండి
@@ -3022,6 +3039,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name 
 journal.window.facets.experiences.activities.nearby.facet = { $facet_name }లో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలు
 
 journal.window.facets.experiences.activities.remove.note = కార్యకలాపాన్ని తీసివేస్తే మీ జర్నల్ దాన్ని ఆటోమేటిక్‌గా మళ్ళీ చేర్చదు.
+
+journal.window.facets.experiences.detail.not.found = ఈ అనుభవం మీ జర్నల్‌లో కనబడలేదు. మీరు జాబితా నుండి మరొకటి ఎంచుకోవచ్చు.
 
 journal.window.facets.experiences.activities.update.error = కార్యకలాపాలను అప్‌డేట్ చేయలేకపోయింది. ఏదీ మారలేదు.
 
@@ -3420,6 +3439,8 @@ journal.window.facets.experiences.meta.photos.count =
        *[other] { $count } ఫోటోలు
     }
 
+journal.window.facets.experiences.meta.about = విషయాలు: { $names }
+
 journal.window.facets.experiences.meta.with = తోడుగా: { $people }
 
 journal.window.facets.experiences.moment.add = ఒక క్షణాన్ని చేర్చండి
@@ -3661,6 +3682,8 @@ journal.window.facets.experiences.sheet.group.members =
     }
 
 journal.window.facets.experiences.sheet.group.moments = క్షణాలు
+
+journal.window.facets.experiences.sheet.group.about = విషయాలు
 
 journal.window.facets.experiences.sheet.group.people = వ్యక్తులు
 
@@ -4003,6 +4026,11 @@ journal.window.map.count.reading = { $quantity ->
    *[other] { $count } కొలతలు
 }
 
+journal.window.map.count.spot = { $quantity ->
+    [one] { $count } చోటు
+   *[other] { $count } చోట్లు
+}
+
 journal.window.map.count.visit = { $quantity ->
     [one] { $count } సందర్శన
    *[other] { $count } సందర్శనలు
@@ -4261,6 +4289,11 @@ journal.window.map.entry.photo.within.too.wide = ఫోటో లొకేషన
 journal.window.map.entry.photo.within = ఫోటో లొకేషన్, దాని లోప పరిధితో సహా, { $area } లోపల ఉంది.
 
 journal.window.map.entry.precision.approximate = ఉజ్జాయింపు
+
+journal.window.map.entry.readings.rough = { $quantity ->
+    [one] { $count } కొలత ఖచ్చితంగా లేదు, దోష పరిధి { $distance } లేదా అంతకంటే ఎక్కువ
+   *[other] { $count } కొలతలు ఖచ్చితంగా లేవు, ఒక్కోదాని దోష పరిధి { $distance } లేదా అంతకంటే ఎక్కువ
+}
 
 journal.window.map.entry.readings.within = ఇక్కడి ప్రతి కొలత, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
 
@@ -4820,6 +4853,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = మీ ప�
 journal.window.map.window.explanation.a.visit.your.phone.reported = మీ ఫోన్ నివేదించిన సందర్శన
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ఉజ్జాయింపు లొకేషన్: ప్రతి కొలతలో కొన్ని కిలోమీటర్ల తేడా ఉండవచ్చు. పట్టణం గుర్తించడానికి అది చాలు, భవనం గుర్తించడానికి కాదు.
+
+journal.window.map.window.explanation.approximate.location.miles = ఉజ్జాయింపు లొకేషన్: ప్రతి కొలతలో కొన్ని మైళ్ల తేడా ఉండవచ్చు. పట్టణం గుర్తించడానికి అది చాలు, భవనం గుర్తించడానికి కాదు.
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = క్యాలెండర్‌లో ఒక రోజు ఎంచుకోండి.
 

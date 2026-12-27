@@ -39,6 +39,8 @@ pub struct EntityIdentityGroupMap {
 pub struct NamedIdentityGroups {
     pub groups: EntityIdentityGroupMap,
     pub names: BTreeMap<String, String>,
+    /// Folders and effective ids whose stored type is Place.
+    pub places: BTreeSet<String>,
 }
 
 /// An entity omitted from the identity map with its visible reason.
@@ -108,29 +110,31 @@ pub fn read_named_identity_groups(
     journal_root: &Path,
 ) -> Result<NamedIdentityGroups, EntityStoreError> {
     let (groups, losers) = identity_groups(journal_root)?;
-    let names = {
-        let all_folders: BTreeSet<&str> = groups
-            .values()
-            .flat_map(|members| members.iter().map(|(dir, _)| dir.as_str()))
-            .collect();
-        let mut names = BTreeMap::new();
-        for (effective_id, members) in &groups {
-            for (folder, snapshot) in members {
-                if let Some(name) = snapshot_name(snapshot) {
-                    names.insert(folder.clone(), name);
-                }
-            }
-            let Some((winner_folder, winner)) = members.first() else {
-                continue;
-            };
-            if let Some(name) = snapshot_name(winner)
-                && (winner_folder == effective_id || !all_folders.contains(effective_id.as_str()))
-            {
-                names.insert(effective_id.clone(), name);
-            }
+    let all_folders: BTreeSet<&str> = groups
+        .values()
+        .flat_map(|members| members.iter().map(|(dir, _)| dir.as_str()))
+        .collect();
+    let mut names = BTreeMap::new();
+    let mut places = BTreeSet::new();
+    let mut keep = |key: &str, snapshot: &IdentitySnapshot| {
+        if let Some(name) = snapshot_name(snapshot) {
+            names.insert(key.to_owned(), name);
         }
-        names
+        if snapshot_is_place(snapshot) {
+            places.insert(key.to_owned());
+        }
     };
+    for (effective_id, members) in &groups {
+        for (folder, snapshot) in members {
+            keep(folder, snapshot);
+        }
+        // An id that is also another folder's name stays that folder's.
+        if let Some((winner_folder, winner)) = members.first()
+            && (winner_folder == effective_id || !all_folders.contains(effective_id.as_str()))
+        {
+            keep(effective_id, winner);
+        }
+    }
     Ok(NamedIdentityGroups {
         groups: EntityIdentityGroupMap {
             groups: groups
@@ -140,7 +144,16 @@ pub fn read_named_identity_groups(
             losers,
         },
         names,
+        places,
     })
+}
+
+fn snapshot_is_place(identity: &IdentitySnapshot) -> bool {
+    identity
+        .value()
+        .get("type")
+        .and_then(Value::as_str)
+        .is_some_and(|kind| kind.trim().eq_ignore_ascii_case("place"))
 }
 
 fn snapshot_name(identity: &IdentitySnapshot) -> Option<String> {

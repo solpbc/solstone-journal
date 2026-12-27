@@ -1500,11 +1500,17 @@ journal.window.dashboard.lock.now.hint = डैशबोर्ड अभी ल�
 
 journal.window.dashboard.lock.prompt = अपना जर्नल PIN दर्ज करें
 
+journal.window.dashboard.lock.prompt.switched = इस जर्नल का PIN दर्ज करें
+
 journal.window.dashboard.lock.recover = जिस डिवाइस पर आपका जर्नल है, वहाँ जर्नल ऐप में "डैशबोर्ड PIN साफ़ करें" चुनें। अगर आपका जर्नल कंप्यूटर पर है, तो वहाँ यह कमांड चला सकते हैं।
 
 journal.window.dashboard.lock.retry = फिर कोशिश करें
 
 journal.window.dashboard.lock.retry.detail = अपने जर्नल से कनेक्शन जाँचें और फिर कोशिश करें।
+
+journal.window.dashboard.lock.switched = यह वह जर्नल नहीं है जो पहले यहाँ था। PIN तभी दर्ज करें जब आपको यही जर्नल खोलना हो।
+
+journal.window.dashboard.lock.switched.check = PIN दर्ज करने से पहले देख लें कि यह कौन-सा जर्नल है।
 
 journal.window.dashboard.lock.unavailable = आपके जर्नल से कनेक्शन नहीं बन सका
 
@@ -3783,6 +3789,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = व्यक्ति
+
+journal.window.shared.entity.type.company = कंपनी
+
+journal.window.shared.entity.type.project = प्रोजेक्ट
+
+journal.window.shared.entity.type.tool = टूल
+
+journal.window.shared.entity.type.place = जगह
+
+journal.window.shared.entity.type.other = अन्य
+
 journal.window.shared.import.item.kind.conversation = बातचीत
 
 journal.window.shared.import.item.kind.document = दस्तावेज़
@@ -4489,6 +4507,10 @@ journal.window.view.year.source = आपके जर्नल में रख�
 
 journal.window.year.copy.days.days = दिन
 
+journal.window.year.copy.days.lede.location = हर चौकोर एक दिन है, जिसका रंग उस दिन के स्थान रिकॉर्ड की संख्या के अनुसार होता है।
+
+journal.window.year.copy.days.lede.activities = हर चौकोर एक दिन है, जिसका रंग उस दिन की गतिविधियों की संख्या के अनुसार होता है।
+
 journal.window.year.copy.days.lede.experiences = हर चौकोर एक दिन है, जिसका रंग उस दिन के अनुभवों की संख्या के अनुसार होता है।
 
 journal.window.year.copy.empty.action.see.your.sources = अपने डेटा स्रोत देखें
@@ -4509,7 +4531,7 @@ journal.window.year.copy.other.names.other.names = दूसरे नाम
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = उसके दिन देखने के लिए कोई पंक्ति या उसमें कोई हफ़्ता चुनें।
 
-journal.window.year.copy.places.places = जगहें
+journal.window.year.copy.places.places = आपके मैप की जगहें
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = जगहें सूची में नहीं हैं। आपके जर्नल के साथ आए जगहों के नाम पढ़े नहीं जा सके।
 
@@ -4621,7 +4643,7 @@ journal.window.year.type.labels.organization.organizations = संगठन
 
 journal.window.year.type.labels.person.people = लोग
 
-journal.window.year.type.labels.place.named.places = नाम वाली जगहें
+journal.window.year.type.labels.place.named.places = जर्नल में आई जगहें
 
 journal.window.year.type.labels.project.projects = प्रोजेक्ट
 
@@ -5034,6 +5056,8 @@ journal.window.items.screenshot.untitled = स्क्रीनशॉट
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.shared.list.and = { $leading } और { $last }
+
+journal.window.year.thread.group.came.up.once = सिर्फ़ एक दिन ज़िक्र हुआ
 
 journal.window.year.thread.group.seen.once = एक बार दिखा
 

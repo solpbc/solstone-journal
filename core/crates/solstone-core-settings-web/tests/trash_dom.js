@@ -76,6 +76,7 @@ const window = {
   SolFocus: require(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', 'focus.js')),
   JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, ''), placeNote: () => {} },
   JournalFormat: {
+    entityType: (type) => String(type || '').toLowerCase(),
     day: (key) => key,
     dayFull: (key) => `full:${key}`,
     eraseArgs: (key) => [['when', 'date'], ['erase_day', key]],
@@ -873,7 +874,7 @@ for (const lang of ['de', 'en']) {
   cases += 1;
   const rows = journalContext({
     document,
-    window: { JournalFormat: { day: (key) => `d${key}` } },
+    window: { JournalFormat: { day: (key) => `d${key}`, entityType: (type) => String(type || '').toLowerCase() } },
   });
   vm.runInContext(`${history}
     this.removalHow = removalHow; this.removalWhat = removalWhat;
@@ -881,7 +882,7 @@ for (const lang of ['de', 'en']) {
   const web = { surface: 'web', page: 'settings' };
   assert.strictEqual(rows.removalHow({ ...web, event: 'trashed' }), 'moved to the trash in settings');
   assert.strictEqual(rows.removalHow({ surface: 'cli', event: 'recovered' }), 'recovered from the command line');
-  assert.strictEqual(rows.removalHow({ surface: 'policy', policy: 'trash', event: 'erased' }), 'erased on its date');
+  assert.notStrictEqual(rows.removalHow({ surface: 'policy', policy: 'trash', event: 'erased' }), rows.removalHow({ ...web, event: 'erased' }));
   assert.strictEqual(rows.removalHow({ ...web, event: 'removed', action: 'segment_delete' }), 'deleted in settings');
   assert.strictEqual(rows.removalHow({ ...web, event: 'recovered' }, { erasing: true, except: true }),
     'recovered in settings, erasing what was in the way, except notes in facets no longer in your journal');

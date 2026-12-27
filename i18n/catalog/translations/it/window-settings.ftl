@@ -4356,6 +4356,8 @@ journal.window.support.report.automatic.disclosure = il diario non invia una seg
 
 journal.window.support.report.open = crea una segnalazione
 
+journal.window.support.report.open.failed = non è stato possibile aprire la segnalazione. riprova.
+
 journal.window.support.report.review.disclosure = crea una segnalazione qui. rivedrai tutto prima che il diario apra il sito del supporto.
 
 journal.window.support.requests.link = segui le richieste

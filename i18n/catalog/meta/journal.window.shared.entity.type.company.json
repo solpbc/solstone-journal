@@ -1,0 +1,16 @@
+{
+  "description": "The entity type company, as one word.",
+  "context": "Journal window, wherever an entity's type is shown: a page heading, a list, a type menu, a preview card. Singular. Use the word the entities folders use in the plural.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c2262169b4643c667d3eaa30a0b1ee5fbe05558056a3bd3bb90c581d0c7f55a5",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

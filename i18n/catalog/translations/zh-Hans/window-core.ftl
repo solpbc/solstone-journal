@@ -1488,11 +1488,17 @@ journal.window.dashboard.lock.now.hint = 立即锁定仪表盘
 
 journal.window.dashboard.lock.prompt = 输入你的 journal PIN
 
+journal.window.dashboard.lock.prompt.switched = 输入这个 journal 的 PIN
+
 journal.window.dashboard.lock.recover = 在你的 journal 所在的设备上，打开 journal 应用并选择“清除仪表盘 PIN”。如果你的 journal 在电脑上，可以在那里运行这条命令。
 
 journal.window.dashboard.lock.retry = 重试
 
 journal.window.dashboard.lock.retry.detail = 检查与你的 journal 的连接后重试。
+
+journal.window.dashboard.lock.switched = 这不是之前在这里的 journal。只有想打开这一个时，才输入 PIN。
+
+journal.window.dashboard.lock.switched.check = 输入 PIN 之前，先确认这是哪个 journal。
 
 journal.window.dashboard.lock.unavailable = 连不上你的 journal
 
@@ -3693,6 +3699,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = 人
+
+journal.window.shared.entity.type.company = 公司
+
+journal.window.shared.entity.type.project = 项目
+
+journal.window.shared.entity.type.tool = 工具
+
+journal.window.shared.entity.type.place = 地点
+
+journal.window.shared.entity.type.other = 其他
+
 journal.window.shared.import.item.kind.conversation = 对话
 
 journal.window.shared.import.item.kind.document = 文档
@@ -4454,6 +4472,10 @@ journal.window.view.year.source = 根据你的 journal 留着的内容计数
 
 journal.window.year.copy.days.days = 天
 
+journal.window.year.copy.days.lede.location = 每一格是一天，颜色对应该天的位置记录数量。
+
+journal.window.year.copy.days.lede.activities = 每一格是一天，颜色对应该天的活动数量。
+
 journal.window.year.copy.days.lede.experiences = 每一格是一天，颜色对应该天的经历数量。
 
 journal.window.year.copy.empty.action.see.your.sources = 查看你的来源
@@ -4474,7 +4496,7 @@ journal.window.year.copy.other.names.other.names = 其他名称
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = 选择一行，或选择该行中的一周，查看对应的日期。
 
-journal.window.year.copy.places.places = 地点
+journal.window.year.copy.places.places = 你地图上的地点
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = 地点未列出：随你的 journal 附带的地点名称无法读取。
 
@@ -4585,7 +4607,7 @@ journal.window.year.type.labels.organization.organizations = 组织
 
 journal.window.year.type.labels.person.people = 人
 
-journal.window.year.type.labels.place.named.places = 已命名的地点
+journal.window.year.type.labels.place.named.places = 你的 journal 里出现过的地点
 
 journal.window.year.type.labels.project.projects = 项目
 
@@ -4924,6 +4946,8 @@ journal.window.items.screenshot.untitled = 截图
 journal.window.shared.list.next = { $items }、{ $next }
 
 journal.window.shared.list.and = { $leading } 和 { $last }
+
+journal.window.year.thread.group.came.up.once = 仅在某一天出现过
 
 journal.window.year.thread.group.seen.once = 仅出现一次
 

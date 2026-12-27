@@ -2778,6 +2778,8 @@ journal.window.time.duration.week.count = { $quantity ->
     *[other] { $count } 周
 }
 
+journal.window.transcripts.preview.unavailable = 无法打开这段记忆。查看当天，看看那里有什么。
+
 journal.window.transcripts.accessible.label.current.time = 当前时间
 
 journal.window.transcripts.accessible.label.screenshot.viewer = 截图查看器

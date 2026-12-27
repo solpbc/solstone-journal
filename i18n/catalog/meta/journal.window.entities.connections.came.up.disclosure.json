@@ -1,0 +1,30 @@
+{
+  "description": "Heading of the list of names that only came up in the same entries as a place.",
+  "context": "Journal window, entities view. Heading on a fold in a connections list. $names is how many names are in it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "0c525a3a0a9f5e8068d4351b55c84e80bacd85efd9ab69496261e5012eae59d6",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "names_quantity",
+    "type": "cardinal"
+  }
+}

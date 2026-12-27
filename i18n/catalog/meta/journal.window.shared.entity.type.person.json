@@ -1,0 +1,16 @@
+{
+  "description": "The entity type person, as one word.",
+  "context": "Journal window, wherever an entity's type is shown: a page heading, a list, a type menu, a preview card. Singular. Use the word the entities folders use in the plural.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f16173fc51c6a5e37ec4155dd904047ecb9e66d18fc39f480f927f52511a6e0c",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

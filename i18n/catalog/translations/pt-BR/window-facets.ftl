@@ -1760,6 +1760,8 @@ journal.window.facets.experiences.action.undo = desfazer
 
 journal.window.facets.experiences.action.unhide = mostrar de novo
 
+journal.window.facets.experiences.activities.alike = algumas dessas atividades parecem iguais, então não dá para removê-las aqui. confira o dia para ver o que há nele.
+
 journal.window.facets.experiences.activities.cross.helper = mostra atividades próximas de outras facetas. esta vivência continua em { $facet_name }.
 
 journal.window.facets.experiences.activities.cross.toggle = incluir atividades de outras facetas
@@ -1777,6 +1779,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = não há outra
 journal.window.facets.experiences.activities.nearby.facet = atividades próximas em { $facet_name }
 
 journal.window.facets.experiences.activities.remove.note = remover uma atividade impede que seu diário a adicione de volta automaticamente.
+
+journal.window.facets.experiences.detail.not.found = não foi possível encontrar esta vivência no seu diário. você pode escolher outra na lista.
 
 journal.window.facets.experiences.activities.update.error = não foi possível atualizar as atividades. nada mudou.
 
@@ -2180,6 +2184,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
        *[other] { $count } fotos
     }
 
+journal.window.facets.experiences.meta.about = sobre { $names }
+
 journal.window.facets.experiences.meta.with = com { $people }
 
 journal.window.facets.experiences.moment.add = adicionar um momento
@@ -2423,6 +2429,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
     }
 
 journal.window.facets.experiences.sheet.group.moments = momentos
+
+journal.window.facets.experiences.sheet.group.about = sobre
 
 journal.window.facets.experiences.sheet.group.people = pessoas
 
@@ -2988,6 +2996,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = pessoa
+
+journal.window.shared.entity.type.company = empresa
+
+journal.window.shared.entity.type.project = projeto
+
+journal.window.shared.entity.type.tool = ferramenta
+
+journal.window.shared.entity.type.place = lugar
+
+journal.window.shared.entity.type.other = outro
+
 journal.window.shared.import.item.kind.conversation = conversa
 
 journal.window.shared.import.item.kind.document = documento
@@ -3430,6 +3450,10 @@ journal.window.shared.websocket.title.reconnected = reconectado
 
 journal.window.year.copy.days.days = dias
 
+journal.window.year.copy.days.lede.location = cada quadrado é um dia, colorido pelo número de registros de localização que ele tem.
+
+journal.window.year.copy.days.lede.activities = cada quadrado é um dia, colorido pelo número de atividades que ele tem.
+
 journal.window.year.copy.days.lede.experiences = cada quadrado é um dia, colorido pelo número de vivências que ele tem.
 
 journal.window.year.copy.empty.action.see.your.sources = ver suas fontes
@@ -3450,7 +3474,7 @@ journal.window.year.copy.other.names.other.names = outros nomes
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = escolha uma linha, ou uma semana nela, para ver os dias.
 
-journal.window.year.copy.places.places = lugares
+journal.window.year.copy.places.places = lugares no seu mapa
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = os lugares não estão listados: não foi possível ler os nomes de lugares que vêm com seu diário.
 
@@ -3574,7 +3598,7 @@ journal.window.year.type.labels.organization.organizations = organizações
 
 journal.window.year.type.labels.person.people = pessoas
 
-journal.window.year.type.labels.place.named.places = lugares com nome
+journal.window.year.type.labels.place.named.places = lugares que aparecem no seu diário
 
 journal.window.year.type.labels.project.projects = projetos
 
@@ -3587,6 +3611,8 @@ journal.window.year.year.invalid = não foi possível usar esse ano.
 journal.window.year.year.invalid.detail = Ano inválido, esperado YYYY
 
 journal.setup.recovery.unfinished.storage = a restauração não terminou. digite sua chave de recuperação e as duas credenciais de armazenamento para continuar.
+
+journal.window.year.thread.group.came.up.once = aparecem em um único dia
 
 journal.window.year.thread.group.seen.once = visto uma vez
 

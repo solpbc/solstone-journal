@@ -663,6 +663,26 @@
     ]);
   }
 
+  const ENTITY_TYPE_WORDS = {
+    person: 'person',
+    company: 'company',
+    project: 'project',
+    tool: 'tool',
+    place: 'place',
+    other: 'other',
+  };
+
+  // What an entity is, in the reader's language. The stored type is an
+  // English value; a type there is no word for shows as stored, in lowercase.
+  function entityType(stored) {
+    const kind = String(stored || '').trim().toLowerCase();
+    return Object.hasOwn(ENTITY_TYPE_WORDS, kind)
+      ? window.JournalI18n.render('journal.window.shared.entity.type.' + ENTITY_TYPE_WORDS[kind])
+      : kind;
+  }
+
+  const isPlace = (entity) => String(entity?.type || '').trim().toLowerCase() === 'place';
+
   function isDateOnlyImport(item) {
     return item?.kind === 'notes' || item?.kind === 'documents';
   }
@@ -686,6 +706,8 @@
     conversationItem,
     conversationKind,
     isDateOnlyImport,
+    entityType,
+    isPlace,
     filedDay,
     processingLane,
     sinceDay,

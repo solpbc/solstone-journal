@@ -2778,6 +2778,8 @@ journal.window.time.duration.week.count = { $quantity ->
        *[other] { $count } สัปดาห์
     }
 
+journal.window.transcripts.preview.unavailable = เปิดความทรงจำนี้ไม่ได้ ตรวจดูวันนั้นเพื่อดูว่ามีอะไรอยู่
+
 journal.window.transcripts.accessible.label.current.time = เวลาปัจจุบัน
 
 journal.window.transcripts.accessible.label.screenshot.viewer = ตัวดูภาพหน้าจอ

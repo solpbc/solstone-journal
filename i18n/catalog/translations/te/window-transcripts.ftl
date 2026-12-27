@@ -3071,6 +3071,8 @@ journal.window.time.duration.week.count = { $quantity ->
        *[other] { $count } వారాలు
     }
 
+journal.window.transcripts.preview.unavailable = ఈ జ్ఞాపకాన్ని తెరవలేకపోయింది. అక్కడ ఏముందో చూడటానికి ఆ రోజును చూడండి.
+
 journal.window.transcripts.accessible.label.current.time = ప్రస్తుత సమయం
 
 journal.window.transcripts.accessible.label.screenshot.viewer = స్క్రీన్‌షాట్ వ్యూయర్

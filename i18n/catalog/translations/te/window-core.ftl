@@ -1520,11 +1520,17 @@ journal.window.dashboard.lock.now.hint = ఇప్పుడే డాష్‌�
 
 journal.window.dashboard.lock.prompt = మీ జర్నల్ PIN నమోదు చేయండి
 
+journal.window.dashboard.lock.prompt.switched = ఈ జర్నల్ PIN నమోదు చేయండి
+
 journal.window.dashboard.lock.recover = మీ జర్నల్ ఉన్న పరికరంలోని జర్నల్ యాప్‌లో "డాష్‌బోర్డ్ PIN క్లియర్ చేయండి" ఎంచుకోండి. మీ జర్నల్ కంప్యూటర్‌లో ఉంటే, అక్కడ ఈ కమాండ్ నడపవచ్చు.
 
 journal.window.dashboard.lock.retry = మళ్ళీ ప్రయత్నించండి
 
 journal.window.dashboard.lock.retry.detail = మీ జర్నల్‌తో కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.dashboard.lock.switched = ఇది ఇంతకు ముందు ఇక్కడ ఉన్న జర్నల్ కాదు. దీన్ని తెరవాలనుకుంటేనే PIN నమోదు చేయండి.
+
+journal.window.dashboard.lock.switched.check = PIN నమోదు చేసే ముందు ఇది ఏ జర్నలో సరిచూడండి.
 
 journal.window.dashboard.lock.unavailable = మీ జర్నల్‌కు కనెక్ట్ కాలేదు
 
@@ -3814,6 +3820,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = వ్యక్తి
+
+journal.window.shared.entity.type.company = సంస్థ
+
+journal.window.shared.entity.type.project = ప్రాజెక్ట్
+
+journal.window.shared.entity.type.tool = టూల్
+
+journal.window.shared.entity.type.place = ప్రదేశం
+
+journal.window.shared.entity.type.other = ఇతర
+
 journal.window.shared.import.item.kind.conversation = సంభాషణ
 
 journal.window.shared.import.item.kind.document = డాక్యుమెంట్
@@ -4521,6 +4539,10 @@ journal.window.view.year.source = మీ జర్నల్ ఉంచుకు�
 
 journal.window.year.copy.days.days = రోజులు
 
+journal.window.year.copy.days.lede.location = ప్రతి చతురస్రం ఒక రోజు; దానిలోని లొకేషన్ నమోదుల సంఖ్యను బట్టి రంగు ఉంటుంది.
+
+journal.window.year.copy.days.lede.activities = ప్రతి చతురస్రం ఒక రోజు; దానిలోని కార్యకలాపాల సంఖ్యను బట్టి రంగు ఉంటుంది.
+
 journal.window.year.copy.days.lede.experiences = ప్రతి చతురస్రం ఒక రోజు; దానిలోని అనుభవాల సంఖ్యను బట్టి రంగు ఉంటుంది.
 
 journal.window.year.copy.empty.action.see.your.sources = మీ మూలాలు చూడండి
@@ -4541,7 +4563,7 @@ journal.window.year.copy.other.names.other.names = ఇతర పేర్లు
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = రోజులు చూడటానికి ఒక వరుసను లేదా అందులో ఒక వారాన్ని ఎంచుకోండి.
 
-journal.window.year.copy.places.places = ప్రదేశాలు
+journal.window.year.copy.places.places = మీ మ్యాప్‌లోని ప్రదేశాలు
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = ప్రదేశాలు జాబితాలో లేవు: మీ జర్నల్‌తో వచ్చే ప్రదేశాల పేర్లను చదవలేకపోయింది.
 
@@ -4653,7 +4675,7 @@ journal.window.year.type.labels.organization.organizations = ఆర్గనై�
 
 journal.window.year.type.labels.person.people = వ్యక్తులు
 
-journal.window.year.type.labels.place.named.places = పేరున్న ప్రదేశాలు
+journal.window.year.type.labels.place.named.places = మీ జర్నల్‌లో కనిపించిన ప్రదేశాలు
 
 journal.window.year.type.labels.project.projects = ప్రాజెక్ట్‌లు
 
@@ -5067,6 +5089,8 @@ journal.window.items.screenshot.untitled = స్క్రీన్‌షాట�
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.shared.list.and = { $leading } మరియు { $last }
+
+journal.window.year.thread.group.came.up.once = ఒక్క రోజు మాత్రమే ప్రస్తావన
 
 journal.window.year.thread.group.seen.once = ఒకసారి కనబడింది
 

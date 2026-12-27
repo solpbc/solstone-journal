@@ -2732,6 +2732,8 @@ journal.window.time.duration.week.count = { $quantity ->
        *[other] { $count } settimane
     }
 
+journal.window.transcripts.preview.unavailable = non è stato possibile aprire questo ricordo. controlla il giorno per vedere cosa contiene.
+
 journal.window.transcripts.accessible.label.current.time = ora attuale
 
 journal.window.transcripts.accessible.label.screenshot.viewer = visualizzatore di screenshot

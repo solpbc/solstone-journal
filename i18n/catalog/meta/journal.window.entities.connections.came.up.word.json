@@ -1,0 +1,16 @@
+{
+  "description": "How a place and another name are connected.",
+  "context": "Journal window, entities view. Short label on a connection. Neither is said to have been at the place.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2f1a903dac9c46e187c1879bde72efe4538d574d7987f6c9ac6057974b47548f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

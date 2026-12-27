@@ -100,11 +100,17 @@ journal.window.dashboard.lock.other = 응답한 저널이 내 저널이 아닐 �
 
 journal.window.dashboard.lock.prompt = 내 저널의 PIN을 입력하세요
 
+journal.window.dashboard.lock.prompt.switched = 이 저널의 PIN을 입력하세요
+
 journal.window.dashboard.lock.recover = 내 저널이 있는 기기의 저널 앱에서 '대시보드 PIN 삭제'를 선택하세요. 저널이 컴퓨터에 있다면 그 컴퓨터에서 이 명령을 실행해도 됩니다.
 
 journal.window.dashboard.lock.retry = 다시 시도
 
 journal.window.dashboard.lock.retry.detail = 내 저널과의 연결을 확인하고 다시 시도하세요.
+
+journal.window.dashboard.lock.switched = 이전에 여기에 있던 저널이 아닙니다. 이 저널을 열려는 경우에만 PIN을 입력하세요.
+
+journal.window.dashboard.lock.switched.check = PIN을 입력하기 전에 어떤 저널인지 확인하세요.
 
 journal.window.dashboard.lock.unavailable = 내 저널에 연결할 수 없습니다
 
@@ -265,6 +271,10 @@ journal.window.map.count.reading =
     { $quantity ->
        *[other] 위치 지점 { $count }개
     }
+
+journal.window.map.count.spot = { $quantity ->
+   *[other] 지점 { $count }곳
+}
 
 journal.window.map.count.visit =
     { $quantity ->
@@ -519,6 +529,10 @@ journal.window.map.entry.photo.within.too.wide = 사진 위치의 오차 범위�
 journal.window.map.entry.photo.within = 오차 범위를 포함한 사진 위치가 { $area } 안에 있습니다.
 
 journal.window.map.entry.precision.approximate = 대략적인 위치
+
+journal.window.map.entry.readings.rough = { $quantity ->
+   *[other] { $count }개는 정확도가 낮으며, 오차 범위가 { $distance } 이상입니다
+}
 
 journal.window.map.entry.readings.within = 여기의 모든 위치 지점은 오차 범위를 포함해 { $area } 안에 있습니다.
 
@@ -1072,6 +1086,8 @@ journal.window.map.window.explanation.a.visit.your.phone.reported = 내 휴대�
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = 대략적인 위치: 각 위치 지점은 몇 km 이내로만 정확하므로, 도시나 마을의 이름은 붙일 수 있지만 건물의 이름은 붙일 수 없습니다.
 
+journal.window.map.window.explanation.approximate.location.miles = 대략적인 위치: 각 위치 지점은 몇 마일 이내로만 정확하므로, 도시나 마을의 이름은 붙일 수 있지만 건물의 이름은 붙일 수 없습니다.
+
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = 달력에서 날짜를 선택하세요.
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = 지도나 목록에서 구역을 선택하거나 달력에서 날짜를 선택하세요.
@@ -1614,6 +1630,8 @@ journal.window.search.status.retry = 다시 시도
 journal.window.search.status.search.failed.other = 내 저널을 검색하지 못했습니다.{ $slot1 }{ $detail }
 
 journal.window.search.transactions.only = 거래만
+
+journal.window.transcripts.preview.unavailable = 이 기억을 열지 못했습니다. 해당 날짜에서 내용을 확인하세요.
 
 journal.window.transcripts.accessible.label.current.time = 현재 시각
 

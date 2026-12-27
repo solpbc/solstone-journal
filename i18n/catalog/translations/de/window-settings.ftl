@@ -6666,6 +6666,8 @@ journal.window.support.report.automatic.disclosure = das Journal sendet von sich
 
 journal.window.support.report.open = einen Bericht erstellen
 
+journal.window.support.report.open.failed = der Bericht konnte nicht geöffnet werden. versuche es erneut.
+
 journal.window.support.report.review.disclosure = erstelle hier einen Bericht. du prüfst alles, bevor das Journal die Support-Website öffnet.
 
 journal.window.support.requests.link = Anfragen verfolgen

@@ -1,0 +1,16 @@
+{
+  "description": "Label of the folded group, at the end of each section of names (people, companies, projects, tools, places that came up) on the year view's threads tab, of names that came up on one day of the year. A count follows it. It covers people as well as things and places. These were named in the journal: never suggest that the owner saw one, met one or was there.",
+  "context": "Journal window, year view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa7413b69ae7b2ae1ff7a131f617fb206546c6457994ccf5ba118bddf5a92653",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

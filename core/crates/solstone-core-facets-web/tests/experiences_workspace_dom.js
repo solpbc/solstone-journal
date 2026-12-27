@@ -149,7 +149,7 @@ async function createPage({ url = '/app/experiences/', list = listOf([experience
   });
   loadWindowCatalog(context);
   vm.runInContext(dateFormatSource, context);
-  win.JournalFormat = { clockSpan: win.JournalFormat.clockSpan };
+  win.JournalFormat = { clockSpan: win.JournalFormat.clockSpan, entityType: win.JournalFormat.entityType };
   shellSources.forEach((source) => vm.runInContext(source, context));
   let handle = null;
   let definition = null;
@@ -1585,25 +1585,27 @@ const setKept = async (env, group, value, kept) => {
 const copyOf = (env, id, args) => plain(env.win.JournalI18n.render(`journal.window.facets.experiences.${id}`, args));
 
 test('sharing: a person and a project with the same name have independent choices', async () => {
-  const mixed = { ...PICTURED, hydrated: { ...PICTURED.hydrated,
+  const mixed = { ...PICTURED, locations: ["Friar's Coffee"], hydrated: { ...PICTURED.hydrated,
     about: [{ entity_id: 'book', type: 'Project', name: 'Rosaline Capulet' },
       { entity_id: 'tool', type: 'Tool', name: 'Cedar Press' }] } };
   const env = await createPage({
     list: listOf([mixed]),
-    sharing: social({ [PREVIEW]: { preview: { title: mixed.title, moments: [], media: PHOTOS } },
+    sharing: social({ [PREVIEW]: { preview: { title: mixed.title, moments: [], media: PHOTOS, locations: mixed.locations } },
       [`PUT ${shareUrl('l1')}`]: { share: SHARED } }),
   });
-  assert.ok(env.q('[data-exp-card-id="standup"]').textContent.includes('Cedar Press'));
+  const placeFirst = (text) => assert.ok(text.includes("Friar's Coffee") && text.indexOf("Friar's Coffee") < text.indexOf('Cedar Press'), text);
+  placeFirst(plain(env.q('[data-exp-card-id="standup"]').textContent));
   await env.click('[data-exp-card-id="standup"]');
   await env.click('[data-share-open]');
   await env.fire('[data-share-pick]', 'change');
   const book = maskBox(env, 'people', 'book');
-  assert.ok(book.closest('label').textContent.includes('Project'));
+  assert.ok(book.closest('label').textContent.includes(env.win.JournalFormat.entityType('Project')));
   assert.ok(book.closest('.exp-share-group').textContent.includes(copyOf(env, 'sheet.group.about')));
   await setKept(env, 'people', 'book', false);
   assert.ok(maskBox(env, 'people', 'rosaline').checked);
   const preview = env.q('.exp-share-rcard').textContent;
   assert.ok(preview.includes('Rosaline Capulet') && preview.includes('Cedar Press'));
+  placeFirst(plain(preview));
   await env.click('[data-share-send]');
   assert.deepStrictEqual(sentShare(env).names, { rosaline: ['Person', 'Rosaline Capulet', false], tool: ['Tool', 'Cedar Press', false] });
   assert.deepStrictEqual(sentShare(env).mask.people, ['book']);
@@ -2294,6 +2296,15 @@ test('sharing: something shared without its title is shown by its day', async ()
   assert.ok(env.q('[data-share-recv] .exp-card-title').textContent.trim());
   await env.click('[data-share-recv]');
   assert.ok(env.q('#exp-share-recv-h').textContent.trim());
+});
+
+test('sharing: something shared says where it happened before what it was about', async () => {
+  const item = { id: 'r1', title: 'dinner', started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00', by: { name: 'Benvolio' }, about: ['Mantua'], locations: ["Friar's Coffee"], moments: [] };
+  const env = await createPage({ sharing: social({ [RECEIVED]: { items: [item], access_lost: [] } }) });
+  await env.click('[data-share-tab="received"]');
+  await env.click('[data-share-recv]');
+  const said = plain(env.q('.exp-share-recv').textContent);
+  assert.ok(said.includes("Friar's Coffee") && said.indexOf("Friar's Coffee") < said.indexOf('Mantua'), said);
 });
 
 test('sharing: nothing is sent until what goes has been shown', async () => {

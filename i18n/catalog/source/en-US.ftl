@@ -1669,6 +1669,8 @@ journal.window.entities.detail.id.description = this name looks like an ID.
 
 journal.window.entities.detail.last.mentioned.date = last mentioned: { $day }
 
+journal.window.entities.places.folder.note = places that came up in your journal, whether or not you were there.
+
 journal.window.entities.detail.last.mentioned.full.day = last mentioned: { $day }
 
 journal.window.entities.detected.hidden.heading = hidden in { $facet_name }
@@ -6987,6 +6989,18 @@ journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
 
 journal.window.shared.gate.drawer.threshold = needs { $threshold }
 
+journal.window.shared.entity.type.company = company
+
+journal.window.shared.entity.type.other = other
+
+journal.window.shared.entity.type.person = person
+
+journal.window.shared.entity.type.place = place
+
+journal.window.shared.entity.type.project = project
+
+journal.window.shared.entity.type.tool = tool
+
 journal.window.shared.import.item.kind.conversation = conversation
 
 journal.window.shared.import.item.kind.message = message
@@ -9907,6 +9921,8 @@ journal.window.entities.folder.other = other
 journal.window.entities.folder.people = people
 
 journal.window.entities.folder.projects = projects
+
+journal.window.entities.folder.places = places
 
 journal.window.entities.folder.tools = tools
 
@@ -17411,7 +17427,7 @@ journal.window.year.copy.other.names.other.names = other names
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = choose a row, or a week on it, to see its days.
 
-journal.window.year.copy.places.places = places
+journal.window.year.copy.places.places = places on your map
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = places aren't listed: the place names that come with your journal couldn't be read.
 
@@ -17498,6 +17514,8 @@ journal.window.year.thread.group.place.count = { $total_quantity ->
        *[other] { $total_count } places
     }
 
+journal.window.year.thread.group.came.up.once = came up on only one day
+
 journal.window.year.thread.group.seen.once = seen once
 
 journal.window.year.thread.jump.to.first.day = start at { $first_day }
@@ -17517,7 +17535,7 @@ journal.window.year.type.labels.organization.organizations = organizations
 
 journal.window.year.type.labels.person.people = people
 
-journal.window.year.type.labels.place.named.places = named places
+journal.window.year.type.labels.place.named.places = places that came up
 
 journal.window.year.type.labels.project.projects = projects
 
@@ -32108,6 +32126,15 @@ journal.window.entities.connections.events.disclosure = { $events_quantity ->
     [one] { $events } from shared events only
    *[other] { $events } from shared events only
 }
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+    [one] { $names } that came up in the same entries
+   *[other] { $names } that came up in the same entries
+}
+
+journal.window.entities.connections.came.up.word = in the same entries
+
+journal.window.entities.connections.came.up.you = in the same entries as you
 
 journal.window.entities.voice.subtitle = audio loads when you play a sample. remove any sample that isn't { $name }.
 

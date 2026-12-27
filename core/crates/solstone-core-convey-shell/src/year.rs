@@ -184,13 +184,22 @@ fn merge_name_rows(
 ) -> Vec<(String, String, Vec<String>)> {
     // A name detected under several entity types combines under the type with
     // the most days (tie-breaking alphabetically) so the same name does not
-    // fragment into duplicate rows across sections.
-    let mut by_name: BTreeMap<String, MergedName> = BTreeMap::new();
+    // fragment into duplicate rows across sections. A person and a place that
+    // share a name are two things, so each keeps its own days.
+    let is = |entity_type: &str, kind: &str| entity_type.trim().eq_ignore_ascii_case(kind);
+    let people: std::collections::BTreeSet<String> = names
+        .iter()
+        .filter(|(entity_type, _, days)| is(entity_type, "person") && !days.is_empty())
+        .map(|(_, name, _)| name.trim().to_lowercase())
+        .collect();
+    let mut by_name: BTreeMap<(String, bool), MergedName> = BTreeMap::new();
     for (entity_type, name, days) in names {
         if days.is_empty() {
             continue;
         }
-        let key = name.trim().to_lowercase();
+        let name_key = name.trim().to_lowercase();
+        let beside_a_person = is(&entity_type, "place") && people.contains(&name_key);
+        let key = (name_key, beside_a_person);
         let count = days.len();
         let entry = by_name.entry(key).or_insert_with(|| MergedName {
             display: name,
@@ -881,6 +890,36 @@ pub(crate) mod tests {
         assert_eq!(
             names[0].2,
             vec!["20250102", "20250103", "20250104", "20250105"]
+        );
+    }
+
+    #[test]
+    fn a_person_and_a_place_with_one_name_keep_their_own_days() {
+        let row = |kind: &str, name: &str, days: &[&str]| {
+            (
+                kind.to_owned(),
+                name.to_owned(),
+                days.iter().map(|day| (*day).to_owned()).collect::<Vec<_>>(),
+            )
+        };
+        let names = super::merge_name_rows(vec![
+            row("Person", "Austin", &["20250104", "20250105", "20250106"]),
+            row("Place", "austin", &["20250201", "20250202"]),
+            // With no person of that name, a company and a place are one spot.
+            row("Company", "Blue Bottle", &["20250301"]),
+            row("Place", "Blue Bottle", &["20250302", "20250303"]),
+        ]);
+        assert_eq!(
+            names,
+            vec![
+                row("Person", "Austin", &["20250104", "20250105", "20250106"]),
+                row(
+                    "Place",
+                    "Blue Bottle",
+                    &["20250301", "20250302", "20250303"]
+                ),
+                row("Place", "austin", &["20250201", "20250202"]),
+            ]
         );
     }
 

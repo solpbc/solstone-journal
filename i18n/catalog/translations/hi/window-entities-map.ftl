@@ -923,6 +923,19 @@ journal.window.entities.folder.people = लोग
 
 journal.window.entities.folder.projects = प्रोजेक्ट
 
+journal.window.entities.folder.places = जगहें
+
+journal.window.entities.places.folder.note = आपके जर्नल में आई जगहें, चाहे आप वहाँ थे या नहीं।
+
+journal.window.entities.connections.came.up.word = उन्हीं प्रविष्टियों में
+
+journal.window.entities.connections.came.up.you = उन्हीं प्रविष्टियों में जिनमें आप हैं
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+    [one] उन्हीं प्रविष्टियों से { $names }
+   *[other] उन्हीं प्रविष्टियों से { $names }
+}
+
 journal.window.entities.folder.tools = टूल
 
 journal.window.entities.heading.couldn.t.load.entities = पहचानी गई इकाइयाँ लोड नहीं हो सकीं
@@ -1264,6 +1277,8 @@ journal.window.entities.observation.show.all = { $observations_quantity ->
     [one] { $observations } नोट दिखाएँ
    *[other] सभी { $observations } नोट दिखाएँ
     }
+
+journal.window.entities.response.type.choices = { $choices } या { $last } चुनें।
 
 journal.window.entities.response.alias.conflict = दूसरा नाम "{ $alias }" पहचानी गई इकाई "{ $conflicting_name }" से टकराता है।
 
@@ -2999,6 +3014,8 @@ journal.window.facets.experiences.action.undo = बदलाव वापस ल
 
 journal.window.facets.experiences.action.unhide = फिर दिखाएँ
 
+journal.window.facets.experiences.activities.alike = इनमें से कुछ गतिविधियाँ एक जैसी दिखती हैं, इसलिए आप उन्हें यहाँ नहीं हटा सकते। वहाँ क्या है, यह देखने के लिए वह दिन देखें।
+
 journal.window.facets.experiences.activities.cross.helper = दूसरे पहलुओं की आस-पास के समय की गतिविधियाँ दिखाता है। यह अनुभव { $facet_name } में ही रहेगा।
 
 journal.window.facets.experiences.activities.cross.toggle = दूसरे पहलुओं की गतिविधियाँ शामिल करें
@@ -3016,6 +3033,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name 
 journal.window.facets.experiences.activities.nearby.facet = { $facet_name } में आस-पास के समय की गतिविधियाँ
 
 journal.window.facets.experiences.activities.remove.note = अगर आप कोई गतिविधि हटाते हैं, तो आपका जर्नल उसे अपने आप फिर नहीं जोड़ेगा।
+
+journal.window.facets.experiences.detail.not.found = यह अनुभव आपके जर्नल में नहीं मिला। आप सूची से कोई और चुन सकते हैं।
 
 journal.window.facets.experiences.activities.update.error = गतिविधियाँ अपडेट नहीं हो सकीं। कोई बदलाव नहीं हुआ।
 
@@ -3410,6 +3429,8 @@ journal.window.facets.experiences.meta.photos.count =
        *[other] { $count } फ़ोटो
     }
 
+journal.window.facets.experiences.meta.about = विषय: { $names }
+
 journal.window.facets.experiences.meta.with = { $people } के साथ
 
 journal.window.facets.experiences.moment.add = पल जोड़ें
@@ -3638,6 +3659,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
     }
 
 journal.window.facets.experiences.sheet.group.moments = पल
+
+journal.window.facets.experiences.sheet.group.about = विषय
 
 journal.window.facets.experiences.sheet.group.people = लोग
 
@@ -3974,6 +3997,11 @@ journal.window.map.count.reading = { $quantity ->
    *[other] { $count } रीडिंग
     }
 
+journal.window.map.count.spot = { $quantity ->
+    [one] { $count } अलग जगह
+   *[other] { $count } अलग जगहें
+}
+
 journal.window.map.count.visit = { $quantity ->
     [one] किसी जगह { $count } बार जाना
     *[other] किसी जगह { $count } बार जाना
@@ -4224,6 +4252,11 @@ journal.window.map.entry.photo.within.too.wide = फ़ोटो का स्�
 journal.window.map.entry.photo.within = फ़ोटो का स्थान, अपनी त्रुटि की सीमा सहित, { $area } के अंदर है।
 
 journal.window.map.entry.precision.approximate = अनुमानित
+
+journal.window.map.entry.readings.rough = { $quantity ->
+    [one] { $count } रीडिंग कम सटीक है, जिसमें त्रुटि की सीमा { $distance } या उससे ज़्यादा है
+   *[other] { $count } रीडिंग कम सटीक हैं, हर एक में त्रुटि की सीमा { $distance } या उससे ज़्यादा है
+}
 
 journal.window.map.entry.readings.within = यहाँ की हर रीडिंग अपनी त्रुटि की सीमा समेत { $area } के अंदर आती है।
 
@@ -4767,6 +4800,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = आपक�
 journal.window.map.window.explanation.a.visit.your.phone.reported = किसी जगह जाने की रिपोर्ट आपके फ़ोन से
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = अनुमानित स्थान: हर रीडिंग कुछ किलोमीटर तक ही सटीक है। यह कस्बे का नाम बताने के लिए काफ़ी है, इमारत का नाम बताने के लिए नहीं।
+
+journal.window.map.window.explanation.approximate.location.miles = अनुमानित स्थान: हर रीडिंग कुछ मील तक ही सटीक है। यह कस्बे का नाम बताने के लिए काफ़ी है, इमारत का नाम बताने के लिए नहीं।
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = कैलेंडर में कोई दिन चुनें।
 

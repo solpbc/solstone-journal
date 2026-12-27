@@ -5905,6 +5905,8 @@ journal.window.support.report.automatic.disclosure = journal 不会自行发送�
 
 journal.window.support.report.open = 创建报告
 
+journal.window.support.report.open.failed = 无法打开报告。重试。
+
 journal.window.support.report.review.disclosure = 在这里创建报告。journal 会先让你检查报告的全部内容，再打开支持网站。
 
 journal.window.support.requests.link = 查看请求

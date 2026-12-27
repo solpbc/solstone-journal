@@ -2784,6 +2784,8 @@ journal.window.time.duration.week.count = { $quantity ->
        *[other] { $count } ပတ်
     }
 
+journal.window.transcripts.preview.unavailable = ဤအမှတ်တရကို ဖွင့်မရပါ။ ဘာရှိသည်ကို ကြည့်ရန် ထိုရက်ကို စစ်ပါ။
+
 journal.window.transcripts.accessible.label.current.time = လက်ရှိ အချိန်
 
 journal.window.transcripts.accessible.label.screenshot.viewer = မျက်နှာပြင်ပုံ ကြည့်ရန်

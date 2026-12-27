@@ -31,6 +31,7 @@
     placesUnavailable: global.JournalI18n.render('journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place'),
     peekHint: global.JournalI18n.render('journal.window.year.copy.peek.hint.choose.a.row.or.a.week'),
     seenOnce: global.JournalI18n.render('journal.window.year.thread.group.seen.once'),
+    cameUpOnce: global.JournalI18n.render('journal.window.year.thread.group.came.up.once'),
     weekBefore: global.JournalI18n.render('journal.window.year.copy.week.before.the.earlier.week.with.days.on'),
     weekAfter: global.JournalI18n.render('journal.window.year.copy.week.after.the.later.week.with.days.on'),
     empty: global.JournalI18n.render('journal.window.year.copy.empty.nothing.here.yet'),
@@ -569,7 +570,7 @@
       group.rest = rowList();
       group.once = rowList();
       group.fold = el(doc, 'h3', 'year-th-fold');
-      group.foldButton = el(doc, 'button', 'year-th-fold-button', `${COPY.seenOnce} `);
+      group.foldButton = el(doc, 'button', 'year-th-fold-button', `${group.key === 'places' ? COPY.seenOnce : COPY.cameUpOnce} `);
       group.foldButton.setAttribute('type', 'button');
       group.onceCount = el(doc, 'small');
       group.foldButton.appendChild(group.onceCount);

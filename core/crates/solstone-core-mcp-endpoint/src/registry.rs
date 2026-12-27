@@ -286,7 +286,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListEntities,
         wire_name: "list_entities",
         title: "list people and projects",
-        description: "list permitted people, projects, books, and other entities with types (deduplicated across facets with facets, reference, and facet_references unless facet is set). pass reference or references to get_entity for notes and profile pics; when present, link opens the entity in the owner's solstone app (keep reference for tool calls). page with next_cursor as cursor.",
+        description: "list permitted people, projects, places that came up, books, and other entities with types (deduplicated across facets with facets, reference, and facet_references unless facet is set). pass reference or references to get_entity for notes and profile pics; when present, link opens the entity in the owner's solstone app (keep reference for tool calls). page with next_cursor as cursor.",
         input_schema: list_entities_input_schema,
         requires: ENTITIES,
         audit_name: solstone_core_mcp_audit::ToolName::ListEntities,
@@ -1207,7 +1207,7 @@ fn with_find_filters(mut schema: Value, context: &SchemaContext<'_>) -> Value {
     }
     schema["properties"]["person"] =
         json!({"type": "string", "maxLength": 256, "description": "person named on an activity."});
-    schema["properties"]["place"] = json!({"type": "string", "maxLength": 256, "description": "named location (requires whole-journal access and places)."});
+    schema["properties"]["place"] = json!({"type": "string", "maxLength": 256, "description": "named location from the owner's location history (requires whole-journal access and places). a place that was only mentioned is found with query, not here."});
     schema["properties"]["activity"] = json!({"type": "string", "maxLength": 256, "description": "activity type (such as writing); other kinds can still match."});
     with_scoped_facet(schema, context)
 }

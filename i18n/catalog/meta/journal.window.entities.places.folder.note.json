@@ -1,0 +1,16 @@
+{
+  "description": "Says what the places folder lists.",
+  "context": "Journal window, entities view. One line above the list when the places folder is open. The list is of places named or seen in the journal, not places visited.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9e1e76e147a8c696afad40a311fb2ee65eec3c47a4eb534ff963edc2348bd2be",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

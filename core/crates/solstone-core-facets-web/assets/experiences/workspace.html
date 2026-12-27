@@ -1935,6 +1935,9 @@ button[data-exp-open-photo] {
 
   function cardMetaSummary(exp) {
     const parts = [];
+    // Where it happened comes first, apart from the places it was only about.
+    const locs = Array.isArray(exp.locations) ? exp.locations.filter(Boolean) : [];
+    if (locs.length) parts.push(locs.slice(0, 2).join(' · '));
     const people = (exp.hydrated?.people || []).map((p) => p.name).filter(Boolean);
     if (people.length) {
       const shown = people.slice(0, 3).join(', ');
@@ -1945,8 +1948,6 @@ button[data-exp-open-photo] {
       const shown = about.slice(0, 3).join(', ');
       parts.push(t('meta.about', [['names', about.length > 3 ? `${shown} +${about.length - 3}` : shown]]));
     }
-    const locs = Array.isArray(exp.locations) ? exp.locations.filter(Boolean) : [];
-    if (locs.length) parts.push(locs.slice(0, 2).join(' · '));
     const momentsCount = Array.isArray(exp.moments) ? exp.moments.length : 0;
     if (momentsCount > 0) parts.push(t('meta.moments.count', countArgs(momentsCount)));
     const photoCount = (exp.available_media || []).filter((m) => m && m.live && m.image_url).length;

@@ -1427,11 +1427,17 @@ journal.window.dashboard.lock.now.hint = ဒက်ရှ်ဘုတ်ကို
 
 journal.window.dashboard.lock.prompt = ဂျာနယ် PIN ကို ထည့်ပါ
 
+journal.window.dashboard.lock.prompt.switched = ဤဂျာနယ်၏ PIN ကို ထည့်ပါ
+
 journal.window.dashboard.lock.recover = ဂျာနယ် သိမ်းထားသည့် စက်ပေါ်ရှိ ဂျာနယ်အက်ပ်တွင် 'clear dashboard PIN' ကို ရွေးပါ။ ဂျာနယ်သည် ကွန်ပျူတာပေါ်တွင် ရှိပါက ထိုစက်၌ ဤကွန်မန်းကို လုပ်ဆောင်နိုင်သည်။
 
 journal.window.dashboard.lock.retry = ထပ်စမ်း
 
 journal.window.dashboard.lock.retry.detail = ဂျာနယ်နှင့် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
+
+journal.window.dashboard.lock.switched = ဤသည်မှာ ယခင်က ဤနေရာတွင် ရှိခဲ့သည့် ဂျာနယ် မဟုတ်ပါ။ ဤဂျာနယ်ကို ဖွင့်လိုမှသာ PIN ထည့်ပါ။
+
+journal.window.dashboard.lock.switched.check = PIN မထည့်မီ ဤသည်မှာ မည်သည့်ဂျာနယ်ဖြစ်ကြောင်း စစ်ပါ။
 
 journal.window.dashboard.lock.unavailable = သင့်ဂျာနယ်ကို ချိတ်ဆက်မရပါ
 
@@ -3550,6 +3556,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = လူ
+
+journal.window.shared.entity.type.company = ကုမ္ပဏီ
+
+journal.window.shared.entity.type.project = ပရောဂျက်
+
+journal.window.shared.entity.type.tool = ကိရိယာ
+
+journal.window.shared.entity.type.place = နေရာ
+
+journal.window.shared.entity.type.other = အခြား
+
 journal.window.shared.import.item.kind.conversation = စကားဝိုင်း
 
 journal.window.shared.import.item.kind.document = စာရွက်စာတမ်း
@@ -4285,6 +4303,10 @@ journal.window.view.year.source = ဂျာနယ်တွင် သိမ်း
 
 journal.window.year.copy.days.days = ရက်
 
+journal.window.year.copy.days.lede.location = လေးထောင့်ကွက် တစ်ကွက်စီသည် တစ်ရက်ကို ပြပြီး ထိုရက်တွင် ရှိသည့် တည်နေရာမှတ်တမ်း အရေအတွက်အလိုက် အရောင်ခြယ်ထားသည်။
+
+journal.window.year.copy.days.lede.activities = လေးထောင့်ကွက် တစ်ကွက်စီသည် တစ်ရက်ကို ပြပြီး ထိုရက်တွင် ရှိသည့် လုပ်ဆောင်ချက် အရေအတွက်အလိုက် အရောင်ခြယ်ထားသည်။
+
 journal.window.year.copy.days.lede.experiences = လေးထောင့်ကွက် တစ်ကွက်စီသည် တစ်ရက်ကို ပြပြီး ထိုရက်တွင် ရှိသည့် အတွေ့အကြုံ အရေအတွက်အလိုက် အရောင်ခြယ်ထားသည်။
 
 journal.window.year.copy.empty.action.see.your.sources = ရင်းမြစ်များကို ကြည့်
@@ -4305,7 +4327,7 @@ journal.window.year.copy.other.names.other.names = အခြားအမည်�
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = ရက်များကြည့်ရန် အတန်း သို့မဟုတ် ထိုအတန်းရှိ အပတ်တစ်ပတ်ကို ရွေးပါ။
 
-journal.window.year.copy.places.places = နေရာများ
+journal.window.year.copy.places.places = သင့်မြေပုံပေါ်ရှိ နေရာများ
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = ဂျာနယ်နှင့်အတူ ပါလာသည့် နေရာအမည်များကို ဖတ်မရသဖြင့် နေရာများကို စာရင်းမပြပါ။
 
@@ -4411,7 +4433,7 @@ journal.window.year.type.labels.organization.organizations = အဖွဲ့အ�
 
 journal.window.year.type.labels.person.people = လူများ
 
-journal.window.year.type.labels.place.named.places = အမည်ပေးထားသည့် နေရာများ
+journal.window.year.type.labels.place.named.places = ဂျာနယ်တွင် ပါလာသည့် နေရာများ
 
 journal.window.year.type.labels.project.projects = ပရောဂျက်များ
 
@@ -4750,6 +4772,8 @@ journal.window.items.screenshot.untitled = မျက်နှာပြင်ပ�
 journal.window.shared.list.next = { $items }၊ { $next }
 
 journal.window.shared.list.and = { $leading } နှင့် { $last }
+
+journal.window.year.thread.group.came.up.once = ဂျာနယ်တွင် တစ်ရက်သာ ပါလာသည်
 
 journal.window.year.thread.group.seen.once = တစ်ကြိမ်သာ တွေ့ရှိ
 

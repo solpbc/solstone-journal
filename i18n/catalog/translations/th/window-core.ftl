@@ -1427,11 +1427,17 @@ journal.window.dashboard.lock.now.hint = ล็อกแดชบอร์ดต
 
 journal.window.dashboard.lock.prompt = ป้อน PIN ของ journal
 
+journal.window.dashboard.lock.prompt.switched = ป้อน PIN ของ journal นี้
+
 journal.window.dashboard.lock.recover = บนอุปกรณ์ที่เก็บ journal ของคุณ ให้เลือก "ล้าง PIN แดชบอร์ด" ในแอป journal หาก journal ของคุณอยู่บนคอมพิวเตอร์ คุณรันคำสั่งนี้บนเครื่องนั้นได้
 
 journal.window.dashboard.lock.retry = ลองอีกครั้ง
 
 journal.window.dashboard.lock.retry.detail = ตรวจสอบการเชื่อมต่อกับ journal ของคุณแล้วลองอีกครั้ง
+
+journal.window.dashboard.lock.switched = นี่ไม่ใช่ journal ที่อยู่ตรงนี้ก่อนหน้านี้ ป้อน PIN เฉพาะเมื่อคุณต้องการเปิด journal นี้
+
+journal.window.dashboard.lock.switched.check = ตรวจดูว่านี่คือ journal ใดก่อนป้อน PIN
 
 journal.window.dashboard.lock.unavailable = เชื่อมต่อกับ journal ของคุณไม่ได้
 
@@ -3547,6 +3553,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = บุคคล
+
+journal.window.shared.entity.type.company = บริษัท
+
+journal.window.shared.entity.type.project = โครงการ
+
+journal.window.shared.entity.type.tool = เครื่องมือ
+
+journal.window.shared.entity.type.place = สถานที่
+
+journal.window.shared.entity.type.other = อื่น ๆ
+
 journal.window.shared.import.item.kind.conversation = บทสนทนา
 
 journal.window.shared.import.item.kind.document = เอกสาร
@@ -4282,6 +4300,10 @@ journal.window.view.year.source = นับจากสิ่งที่ journa
 
 journal.window.year.copy.days.days = วัน
 
+journal.window.year.copy.days.lede.location = ช่องสี่เหลี่ยมแต่ละช่องแทน 1 วัน ลงสีตามจำนวนรายการข้อมูลตำแหน่งของวันนั้น
+
+journal.window.year.copy.days.lede.activities = ช่องสี่เหลี่ยมแต่ละช่องแทน 1 วัน ลงสีตามจำนวนกิจกรรมของวันนั้น
+
 journal.window.year.copy.days.lede.experiences = ช่องสี่เหลี่ยมแต่ละช่องแทน 1 วัน ลงสีตามจำนวนประสบการณ์ของวันนั้น
 
 journal.window.year.copy.empty.action.see.your.sources = ดูแหล่งข้อมูลของคุณ
@@ -4302,7 +4324,7 @@ journal.window.year.copy.other.names.other.names = ชื่ออื่น
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = เลือกแถวหรือสัปดาห์ในแถวเพื่อดูวันต่าง ๆ
 
-journal.window.year.copy.places.places = สถานที่
+journal.window.year.copy.places.places = สถานที่บนแผนที่ของคุณ
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = ไม่แสดงสถานที่ เพราะอ่านชื่อสถานที่ที่มาพร้อมกับ journal ของคุณไม่ได้
 
@@ -4408,7 +4430,7 @@ journal.window.year.type.labels.organization.organizations = องค์กร
 
 journal.window.year.type.labels.person.people = ผู้คน
 
-journal.window.year.type.labels.place.named.places = สถานที่ที่ตั้งชื่อไว้
+journal.window.year.type.labels.place.named.places = สถานที่ที่ปรากฏใน journal ของคุณ
 
 journal.window.year.type.labels.project.projects = โครงการ
 
@@ -4747,6 +4769,8 @@ journal.window.items.screenshot.untitled = ภาพหน้าจอ
 journal.window.shared.list.next = { $items } { $next }
 
 journal.window.shared.list.and = { $leading } และ { $last }
+
+journal.window.year.thread.group.came.up.once = ปรากฏเพียงวันเดียว
 
 journal.window.year.thread.group.seen.once = พบครั้งเดียว
 

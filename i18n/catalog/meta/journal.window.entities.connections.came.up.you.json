@@ -1,0 +1,16 @@
+{
+  "description": "Label above the owner's own history with a place.",
+  "context": "Journal window, entities view. Small heading. The place came up in entries the owner is in. It must not read as being there with someone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26d1edbf3e1729b5563f07c45c57243a7fbac81a15b9ab1ffcae55d706e1900d",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

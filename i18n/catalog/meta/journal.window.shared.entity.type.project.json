@@ -1,0 +1,16 @@
+{
+  "description": "The entity type project, as one word.",
+  "context": "Journal window, wherever an entity's type is shown: a page heading, a list, a type menu, a preview card. Singular. Use the word the entities folders use in the plural.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d3b718f0c038d5a478cac0b8bc0eeb14557bfca2f4334c408a94482d10e191b3",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

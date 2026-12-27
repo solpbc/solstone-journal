@@ -404,6 +404,16 @@ test('the find box hides rows and sections that do not match', () => {
   assert.deepStrictEqual(visible(), ['place:aa', 'name:person:Ada Wong', 'name:person:Ben Okri']);
 });
 
+test('a place on the map and a name that came up are not said to be the same thing', () => {
+  const view = draw(ok({
+    places: [{ id: 'aa', label: 'the bakery', days: ['20250105'] }],
+    names: [{ type: 'Place', name: 'the bakery', days: ['20250105'] }, { type: 'Person', name: 'Ben Okri', days: ['20250105'] }],
+  }), '?view=threads');
+  const [onMap, ...cameUp] = view.root.querySelectorAll('.year-th-fold-button').filter(shown).map((fold) => fold.textContent);
+  assert.strictEqual(cameUp.length, 2);
+  assert.ok(cameUp.every((said) => said === cameUp[0] && said !== onMap), [onMap, ...cameUp].join(' | '));
+});
+
 test('names on one day fold away, counted, and open a page at a time', () => {
   const names = [{ type: 'Person', name: 'Ada Wong', days: ['20250105', '20250106'] }];
   for (let i = 1; i <= 1120; i += 1) {

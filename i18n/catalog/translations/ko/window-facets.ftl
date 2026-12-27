@@ -1735,6 +1735,8 @@ journal.window.facets.experiences.action.undo = 실행 취소
 
 journal.window.facets.experiences.action.unhide = 숨김 해제
 
+journal.window.facets.experiences.activities.alike = 일부 활동이 똑같아 보여서 여기에서는 제거할 수 없습니다. 해당 날짜에서 내용을 확인하세요.
+
 journal.window.facets.experiences.activities.cross.helper = 다른 패싯에서 가까운 시간의 활동을 표시합니다. 이 경험은 계속 { $facet_name }에 남습니다.
 
 journal.window.facets.experiences.activities.cross.toggle = 다른 패싯의 활동 포함
@@ -1752,6 +1754,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name 
 journal.window.facets.experiences.activities.nearby.facet = { $facet_name }에서 가까운 시간의 활동
 
 journal.window.facets.experiences.activities.remove.note = 활동을 제거하면 내 저널이 그 활동을 자동으로 다시 추가하지 않습니다.
+
+journal.window.facets.experiences.detail.not.found = 내 저널에서 이 경험을 찾지 못했습니다. 목록에서 다른 경험을 선택할 수 있습니다.
 
 journal.window.facets.experiences.activities.update.error = 활동을 업데이트하지 못했습니다. 변경된 내용은 없습니다.
 
@@ -2167,6 +2171,8 @@ journal.window.facets.experiences.meta.photos.count =
        *[other] 사진 { $count }장
     }
 
+journal.window.facets.experiences.meta.about = 주제: { $names }
+
 journal.window.facets.experiences.meta.with = 함께한 사람: { $people }
 
 journal.window.facets.experiences.moment.add = 순간 추가
@@ -2429,6 +2435,8 @@ journal.window.facets.experiences.sheet.group.members =
     }
 
 journal.window.facets.experiences.sheet.group.moments = 순간
+
+journal.window.facets.experiences.sheet.group.about = 주제
 
 journal.window.facets.experiences.sheet.group.people = 사람
 
@@ -3019,6 +3027,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = 사람
+
+journal.window.shared.entity.type.company = 회사
+
+journal.window.shared.entity.type.project = 프로젝트
+
+journal.window.shared.entity.type.tool = 도구
+
+journal.window.shared.entity.type.place = 장소
+
+journal.window.shared.entity.type.other = 기타
+
 journal.window.shared.import.item.kind.conversation = 대화
 
 journal.window.shared.import.item.kind.document = 문서
@@ -3458,6 +3478,10 @@ journal.window.shared.write.unconfirmed = 내가 변경한 내용이 적용되�
 
 journal.window.year.copy.days.days = 날짜
 
+journal.window.year.copy.days.lede.location = 각 칸은 하루이며, 그날의 위치 항목 수에 따라 색이 달라집니다.
+
+journal.window.year.copy.days.lede.activities = 각 칸은 하루이며, 그날의 활동 수에 따라 색이 달라집니다.
+
 journal.window.year.copy.days.lede.experiences = 각 칸은 하루이며, 그날의 경험 수에 따라 색이 달라집니다.
 
 journal.window.year.copy.empty.action.see.your.sources = 내 소스 보기
@@ -3478,7 +3502,7 @@ journal.window.year.copy.other.names.other.names = 그 밖의 이름
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = 행이나 행에 있는 주를 선택하면 해당 날짜가 표시됩니다.
 
-journal.window.year.copy.places.places = 장소
+journal.window.year.copy.places.places = 내 지도의 장소
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = 장소를 표시하지 않았습니다. 내 저널과 함께 제공되는 장소 이름을 읽지 못했습니다.
 
@@ -3572,6 +3596,8 @@ journal.window.year.thread.group.place.count =
        *[other] 장소 { $total_count }곳
     }
 
+journal.window.year.thread.group.came.up.once = 저널에 하루만 나옴
+
 journal.window.year.thread.group.seen.once = 한 번만 나옴
 
 journal.window.year.thread.jump.to.first.day = { $first_day }부터 시작
@@ -3593,7 +3619,7 @@ journal.window.year.type.labels.organization.organizations = 조직
 
 journal.window.year.type.labels.person.people = 사람
 
-journal.window.year.type.labels.place.named.places = 이름이 있는 장소
+journal.window.year.type.labels.place.named.places = 내 저널에 나온 장소
 
 journal.window.year.type.labels.project.projects = 프로젝트
 

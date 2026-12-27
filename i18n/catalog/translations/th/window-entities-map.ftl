@@ -859,6 +859,18 @@ journal.window.entities.folder.people = ผู้คน
 
 journal.window.entities.folder.projects = โครงการ
 
+journal.window.entities.folder.places = สถานที่
+
+journal.window.entities.places.folder.note = สถานที่ที่ปรากฏใน journal ของคุณ ไม่ว่าตอนนั้นคุณจะอยู่ที่นั่นหรือไม่
+
+journal.window.entities.connections.came.up.word = ในรายการเดียวกัน
+
+journal.window.entities.connections.came.up.you = ในรายการเดียวกับคุณ
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+   *[other] { $names } ชื่อที่ปรากฏในรายการเดียวกัน
+}
+
 journal.window.entities.folder.tools = เครื่องมือ
 
 journal.window.entities.heading.couldn.t.load.entities = โหลดเอนทิตีไม่ได้
@@ -1100,6 +1112,8 @@ journal.window.entities.observation.range = { $start_day } – { $end_day }
 journal.window.entities.observation.show.all = { $observations_quantity ->
    *[other] แสดงโน้ตทั้งหมด { $observations } รายการ
     }
+
+journal.window.entities.response.type.choices = เลือก { $choices } หรือ { $last }
 
 journal.window.entities.response.alias.conflict = ชื่อแทน "{ $alias }" ขัดกับเอนทิตี "{ $conflicting_name }"
 
@@ -2757,6 +2771,8 @@ journal.window.facets.experiences.action.undo = เลิกทำ
 
 journal.window.facets.experiences.action.unhide = เลิกซ่อน
 
+journal.window.facets.experiences.activities.alike = กิจกรรมบางรายการดูเหมือนกัน คุณจึงนำออกที่นี่ไม่ได้ ตรวจดูวันนั้นเพื่อดูว่ามีอะไรอยู่
+
 journal.window.facets.experiences.activities.cross.helper = แสดงกิจกรรมใกล้เคียงจาก facet อื่น ประสบการณ์นี้ยังอยู่ใน { $facet_name }
 
 journal.window.facets.experiences.activities.cross.toggle = รวมกิจกรรมจาก facet อื่นด้วย
@@ -2774,6 +2790,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = ไม่ม�
 journal.window.facets.experiences.activities.nearby.facet = กิจกรรมใกล้เคียงใน { $facet_name }
 
 journal.window.facets.experiences.activities.remove.note = เมื่อนำกิจกรรมออก journal ของคุณจะไม่เพิ่มกิจกรรมนั้นกลับมาโดยอัตโนมัติ
+
+journal.window.facets.experiences.detail.not.found = ไม่พบประสบการณ์นี้ใน journal ของคุณ คุณเลือกประสบการณ์อื่นจากรายการได้
 
 journal.window.facets.experiences.activities.update.error = อัปเดตกิจกรรมไม่ได้ ไม่มีการเปลี่ยนแปลง
 
@@ -3161,6 +3179,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
     *[other] รูปภาพ { $count } รูป
 }
 
+journal.window.facets.experiences.meta.about = เกี่ยวกับ { $names }
+
 journal.window.facets.experiences.meta.with = กับ { $people }
 
 journal.window.facets.experiences.moment.add = เพิ่มช่วงเวลา
@@ -3374,6 +3394,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
 }
 
 journal.window.facets.experiences.sheet.group.moments = ช่วงเวลา
+
+journal.window.facets.experiences.sheet.group.about = เกี่ยวกับ
 
 journal.window.facets.experiences.sheet.group.people = ผู้คน
 
@@ -3701,6 +3723,10 @@ journal.window.map.count.reading = { $quantity ->
     *[other] ค่าที่วัดได้ { $count } ค่า
 }
 
+journal.window.map.count.spot = { $quantity ->
+   *[other] { $count } จุด
+}
+
 journal.window.map.count.visit = { $quantity ->
     *[other] แวะ { $count } ครั้ง
 }
@@ -3939,6 +3965,10 @@ journal.window.map.entry.photo.within.too.wide = ตำแหน่งของ�
 journal.window.map.entry.photo.within = ตำแหน่งของรูปภาพ รวมถึงระยะคลาดเคลื่อน อยู่ภายใน { $area }
 
 journal.window.map.entry.precision.approximate = โดยประมาณ
+
+journal.window.map.entry.readings.rough = { $quantity ->
+   *[other] { $count } ค่าไม่ค่อยแม่นยำ มีขอบเขตความคลาดเคลื่อน { $distance } ขึ้นไป
+}
 
 journal.window.map.entry.readings.within = ค่าที่วัดได้ที่นี่ทุกค่ารวมถึงขอบเขตความคลาดเคลื่อนอยู่ภายใน { $area }
 
@@ -4440,6 +4470,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = การ�
 journal.window.map.window.explanation.a.visit.your.phone.reported = การแวะที่โทรศัพท์ของคุณรายงาน
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ตำแหน่งโดยประมาณ: ค่าที่วัดได้แต่ละค่าแม่นยำในระยะไม่กี่กิโลเมตร พอระบุชื่อเมืองแต่ระบุอาคารไม่ได้
+
+journal.window.map.window.explanation.approximate.location.miles = ตำแหน่งโดยประมาณ: ค่าที่วัดได้แต่ละค่าแม่นยำในระยะไม่กี่ไมล์ พอระบุชื่อเมืองแต่ระบุอาคารไม่ได้
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = เลือกวันในปฏิทิน
 

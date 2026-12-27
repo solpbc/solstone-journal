@@ -5716,6 +5716,8 @@ journal.window.support.report.automatic.disclosure = journal จะไม่ส�
 
 journal.window.support.report.open = สร้างรายงาน
 
+journal.window.support.report.open.failed = เปิดรายงานไม่ได้ ลองอีกครั้ง
+
 journal.window.support.report.review.disclosure = สร้างรายงานที่นี่ คุณจะได้ตรวจทานทุกอย่างก่อนที่ journal จะเปิดเว็บไซต์ช่วยเหลือ
 
 journal.window.support.requests.link = ติดตามคำขอ

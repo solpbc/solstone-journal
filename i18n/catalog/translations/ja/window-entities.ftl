@@ -1147,6 +1147,18 @@ journal.window.entities.folder.people = 人
 
 journal.window.entities.folder.projects = プロジェクト
 
+journal.window.entities.folder.places = 場所
+
+journal.window.entities.places.folder.note = ジャーナルに出てきた場所です。そこにいたかどうかは問いません。
+
+journal.window.entities.connections.came.up.word = 同じ項目に登場
+
+journal.window.entities.connections.came.up.you = 自分と同じ項目に登場
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+   *[other] 同じ項目に登場{ $names }件
+}
+
 journal.window.entities.folder.tools = ツール
 
 journal.window.entities.heading.couldn.t.load.entities = エンティティを読み込めませんでした
@@ -1418,6 +1430,8 @@ journal.window.entities.observation.range = { $start_day }～{ $end_day }
 journal.window.entities.observation.show.all = { $observations_quantity ->
    *[other] メモ{ $observations }件をすべて表示
 }
+
+journal.window.entities.response.type.choices = { $choices }、{ $last }のいずれかを選んでください。
 
 journal.window.entities.response.alias.conflict = 別名'{ $alias }'はエンティティ'{ $conflicting_name }'と競合しています。
 

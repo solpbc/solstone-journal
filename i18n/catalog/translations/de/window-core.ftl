@@ -1518,11 +1518,17 @@ journal.window.dashboard.lock.now.hint = Dashboard jetzt sperren
 
 journal.window.dashboard.lock.prompt = Journal-PIN eingeben
 
+journal.window.dashboard.lock.prompt.switched = PIN dieses Journals eingeben
+
 journal.window.dashboard.lock.recover = wähle auf dem Gerät, auf dem dein Journal liegt, in der Journal-App "Dashboard-PIN löschen". wenn dein Journal auf einem Computer liegt, kannst du diesen Befehl dort ausführen.
 
 journal.window.dashboard.lock.retry = erneut versuchen
 
 journal.window.dashboard.lock.retry.detail = prüfe die Verbindung zu deinem Journal und versuch es noch einmal.
+
+journal.window.dashboard.lock.switched = das ist nicht das Journal, das vorher hier war. gib nur dann eine PIN ein, wenn du dieses öffnen willst.
+
+journal.window.dashboard.lock.switched.check = prüfe, welches Journal das ist, bevor du eine PIN eingibst.
 
 journal.window.dashboard.lock.unavailable = dein Journal ist nicht erreichbar
 
@@ -3810,6 +3816,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = Person
+
+journal.window.shared.entity.type.company = Firma
+
+journal.window.shared.entity.type.project = Projekt
+
+journal.window.shared.entity.type.tool = Werkzeug
+
+journal.window.shared.entity.type.place = Ort
+
+journal.window.shared.entity.type.other = Sonstiges
+
 journal.window.shared.import.item.kind.conversation = Gespräch
 
 journal.window.shared.import.item.kind.document = Dokument
@@ -4579,6 +4597,10 @@ journal.window.view.year.source = aus den Inhalten deines Journals gezählt
 
 journal.window.year.copy.days.days = Tage
 
+journal.window.year.copy.days.lede.location = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl der Standortdatensätze.
+
+journal.window.year.copy.days.lede.activities = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl der Aktivitäten.
+
 journal.window.year.copy.days.lede.experiences = jedes Quadrat ist ein Tag, gefärbt nach der Anzahl der Erlebnisse.
 
 journal.window.year.copy.empty.action.see.your.sources = deine Quellen ansehen
@@ -4599,7 +4621,7 @@ journal.window.year.copy.other.names.other.names = andere Namen
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = wähle eine Zeile oder eine Woche in der Zeile, um die Tage zu sehen.
 
-journal.window.year.copy.places.places = Orte
+journal.window.year.copy.places.places = Orte auf deiner Karte
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = keine Orte aufgeführt: die mit deinem Journal gelieferten Ortsnamen waren nicht lesbar.
 
@@ -4711,7 +4733,7 @@ journal.window.year.type.labels.organization.organizations = Organisationen
 
 journal.window.year.type.labels.person.people = Personen
 
-journal.window.year.type.labels.place.named.places = benannte Orte
+journal.window.year.type.labels.place.named.places = Orte, die im Journal vorkommen
 
 journal.window.year.type.labels.project.projects = Projekte
 
@@ -5063,6 +5085,8 @@ journal.window.items.screenshot.untitled = Bildschirmfoto
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.shared.list.and = { $leading } und { $last }
+
+journal.window.year.thread.group.came.up.once = nur an einem Tag vorgekommen
 
 journal.window.year.thread.group.seen.once = einmal gesehen
 

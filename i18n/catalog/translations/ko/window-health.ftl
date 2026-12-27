@@ -3645,6 +3645,8 @@ journal.window.support.report.automatic.disclosure = 저널은 자체적으로 �
 
 journal.window.support.report.open = 보고서 만들기
 
+journal.window.support.report.open.failed = 보고서를 열지 못했습니다. 다시 시도하세요.
+
 journal.window.support.report.review.disclosure = 여기에서 보고서를 만들 수 있습니다. 저널이 지원 웹사이트를 열기 전에 모든 내용을 직접 검토합니다.
 
 journal.window.support.requests.link = 요청 상태 보기

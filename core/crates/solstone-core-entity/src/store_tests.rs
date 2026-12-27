@@ -247,6 +247,41 @@ fn read_named_identity_groups_keys_winner_by_id_and_folder_and_isolates_loser_na
 }
 
 #[test]
+fn read_named_identity_groups_says_which_folders_and_ids_are_places() {
+    let temporary = TempDir::new();
+    for (folder, record) in [
+        (
+            "rome_dir",
+            json!({"id": "rome", "name": "Rome", "type": "Place"}),
+        ),
+        ("ada", json!({"id": "ada", "name": "Ada", "type": "Person"})),
+        ("untyped", json!({"id": "untyped", "name": "Untyped"})),
+        // An id that is also another folder's name stays that folder's.
+        (
+            "city",
+            json!({"id": "austin", "name": "Austin", "type": "Place"}),
+        ),
+        (
+            "austin",
+            json!({"id": "friend", "name": "Austin", "type": "Person"}),
+        ),
+    ] {
+        write_json(
+            temporary.path(),
+            &format!("entities/{folder}/entity.json"),
+            &record,
+        );
+    }
+
+    let named = crate::read_named_identity_groups(temporary.path()).unwrap();
+
+    assert_eq!(
+        named.places.iter().map(String::as_str).collect::<Vec<_>>(),
+        ["city", "rome", "rome_dir"]
+    );
+}
+
+#[test]
 fn prepared_history_is_discovered_from_staging_directory() {
     let fixture = fixture();
     let temporary = TempDir::new();

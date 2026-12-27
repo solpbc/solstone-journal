@@ -1261,6 +1261,20 @@ journal.window.entities.folder.people = pessoas
 
 journal.window.entities.folder.projects = projetos
 
+journal.window.entities.folder.places = lugares
+
+journal.window.entities.places.folder.note = lugares que aparecem no seu diário, tendo você estado lá ou não.
+
+journal.window.entities.connections.came.up.word = nas mesmas entradas
+
+journal.window.entities.connections.came.up.you = nas mesmas entradas que você
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+    [one] { $names } que aparece nas mesmas entradas
+    [many] { $names } que aparecem nas mesmas entradas
+   *[other] { $names } que aparecem nas mesmas entradas
+}
+
 journal.window.entities.folder.tools = ferramentas
 
 journal.window.entities.heading.couldn.t.load.entities = Não foi possível carregar as entidades
@@ -1770,6 +1784,8 @@ journal.window.entities.observation.show.all = { $observations_quantity ->
         [many] mostrar todas as { $observations } de notas
        *[other] mostrar todas as { $observations } notas
     }
+
+journal.window.entities.response.type.choices = escolha { $choices } ou { $last }.
 
 journal.window.entities.response.alias.conflict = O alias '{ $alias }' entra em conflito com a entidade '{ $conflicting_name }'.
 

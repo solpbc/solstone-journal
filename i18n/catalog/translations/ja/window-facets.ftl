@@ -1700,6 +1700,8 @@ journal.window.facets.experiences.action.undo = 元に戻す
 
 journal.window.facets.experiences.action.unhide = 再表示
 
+journal.window.facets.experiences.activities.alike = 見分けのつかないアクティビティがあるため、ここでは外せません。その日を開いて内容を確認してください。
+
 journal.window.facets.experiences.activities.cross.helper = ほかの分野の近くのアクティビティを表示します。この体験は引き続き{ $facet_name }に残ります。
 
 journal.window.facets.experiences.activities.cross.toggle = ほかの分野のアクティビティを含める
@@ -1717,6 +1719,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name 
 journal.window.facets.experiences.activities.nearby.facet = 近くのアクティビティ（{ $facet_name }）
 
 journal.window.facets.experiences.activities.remove.note = アクティビティを外すと、ジャーナルが自動で再び追加しなくなります。
+
+journal.window.facets.experiences.detail.not.found = この体験はジャーナルに見つかりませんでした。一覧から別の体験を選べます。
 
 journal.window.facets.experiences.activities.update.error = アクティビティを更新できませんでした。何も変更されていません。
 
@@ -2122,6 +2126,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
    *[other] 写真{ $count }枚
 }
 
+journal.window.facets.experiences.meta.about = 話題: { $names }
+
 journal.window.facets.experiences.meta.with = { $people }と一緒
 
 journal.window.facets.experiences.moment.add = 場面を追加
@@ -2367,6 +2373,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
 }
 
 journal.window.facets.experiences.sheet.group.moments = 場面
+
+journal.window.facets.experiences.sheet.group.about = 話題
 
 journal.window.facets.experiences.sheet.group.people = 人
 
@@ -2942,6 +2950,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = 人
+
+journal.window.shared.entity.type.company = 会社
+
+journal.window.shared.entity.type.project = プロジェクト
+
+journal.window.shared.entity.type.tool = ツール
+
+journal.window.shared.entity.type.place = 場所
+
+journal.window.shared.entity.type.other = その他
+
 journal.window.shared.import.item.kind.conversation = 会話
 
 journal.window.shared.import.item.kind.document = 書類
@@ -3354,6 +3374,10 @@ journal.window.shared.write.unconfirmed = 行った変更が反映されたか�
 
 journal.window.year.copy.days.days = 日
 
+journal.window.year.copy.days.lede.location = 各マスは1日を表し、位置情報の項目の件数に応じて色分けされます。
+
+journal.window.year.copy.days.lede.activities = 各マスは1日を表し、アクティビティの件数に応じて色分けされます。
+
 journal.window.year.copy.days.lede.experiences = 各マスは1日を表し、体験の件数に応じて色分けされます。
 
 journal.window.year.copy.empty.action.see.your.sources = ソースを見る
@@ -3374,7 +3398,7 @@ journal.window.year.copy.other.names.other.names = ほかの名前
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = 行またはその中の週を選ぶと、該当する日を確認できます。
 
-journal.window.year.copy.places.places = 場所
+journal.window.year.copy.places.places = 地図上の場所
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = 場所は表示されません: ジャーナル付属の地名を読み取れませんでした。
 
@@ -3464,6 +3488,8 @@ journal.window.year.thread.group.place.count = { $total_quantity ->
    *[other] 場所{ $total_count }か所
 }
 
+journal.window.year.thread.group.came.up.once = 1日だけ登場
+
 journal.window.year.thread.group.seen.once = 1日だけ登場
 
 journal.window.year.thread.jump.to.first.day = { $first_day }から表示
@@ -3484,7 +3510,7 @@ journal.window.year.type.labels.organization.organizations = 組織
 
 journal.window.year.type.labels.person.people = 人
 
-journal.window.year.type.labels.place.named.places = 名前付きの場所
+journal.window.year.type.labels.place.named.places = ジャーナルに出てきた場所
 
 journal.window.year.type.labels.project.projects = プロジェクト
 

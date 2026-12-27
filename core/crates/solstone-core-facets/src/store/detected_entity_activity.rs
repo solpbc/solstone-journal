@@ -105,7 +105,9 @@ pub fn load_detected_entities_recent_at(
     let mut detected: Vec<Value> = Vec::new();
     let mut detected_indices: HashMap<(String, String), usize> = HashMap::new();
     let hidden_keys: Vec<String> = hidden_names.iter().map(HiddenName::key).collect();
-    let mut hidden_seen: Vec<Option<(String, u64, String)>> = vec![None; hidden_names.len()];
+    // The types it came up as and the days it did, both latest first.
+    let mut hidden_seen: Vec<(Vec<String>, Vec<String>)> =
+        vec![Default::default(); hidden_names.len()];
 
     for day in detected_days(journal_root, facet_dir)?.into_iter().rev() {
         if day < cutoff {
@@ -140,9 +142,14 @@ pub fn load_detected_entities_recent_at(
                 Verdict::OwnerHidden => {
                     let key = hidden_name_key(&name);
                     if let Some(index) = hidden_keys.iter().position(|hidden| *hidden == key) {
-                        let seen = hidden_seen[index]
-                            .get_or_insert_with(|| (entity_type.to_owned(), 0, day.clone()));
-                        seen.1 += 1;
+                        let (types, days) = &mut hidden_seen[index];
+                        if !entity_type.is_empty() && !types.iter().any(|one| one == entity_type) {
+                            types.push(entity_type.to_owned());
+                        }
+                        // One day can hold the name as a person and as a place.
+                        if days.last() != Some(&day) {
+                            days.push(day.clone());
+                        }
                     }
                     continue;
                 }
@@ -176,20 +183,13 @@ pub fn load_detected_entities_recent_at(
     let hidden = hidden_names
         .into_iter()
         .zip(hidden_seen)
-        .map(|(entry, seen)| {
-            let (entity_type, count, last_seen) = match seen {
-                Some((entity_type, count, day)) => (
-                    Value::String(entity_type),
-                    Value::from(count),
-                    Value::String(day),
-                ),
-                None => (Value::Null, Value::Null, Value::Null),
-            };
+        .map(|(entry, (types, days))| {
             json!({
                 "name": entry.name,
-                "type": entity_type,
-                "count": count,
-                "last_seen": last_seen,
+                "type": types.first(),
+                "types": types,
+                "count": (!days.is_empty()).then_some(days.len()),
+                "last_seen": days.first(),
                 "hidden_at": entry.hidden_at,
             })
         })
@@ -1112,5 +1112,58 @@ mod suppression_tests {
                 .any(|r| r["type"] == "Person" && r["name"] == "山田さん"),
             "facet-hidden titled Person must not hide polite 山田さん when conflicting title exists"
         );
+    }
+
+    #[test]
+    fn a_hidden_name_lists_every_type_it_came_up_as_latest_first() {
+        use super::load_detected_entities_recent_at;
+        use jiff::Timestamp;
+        use serde_json::{Value, json};
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        crate::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        let entities = root.join("facets/work/entities");
+        std::fs::create_dir_all(&entities).unwrap();
+        for (day, types) in [
+            ("20260928", vec!["Person"]),
+            ("20260929", vec!["Place", "Person"]),
+            ("20260930", vec!["Place"]),
+        ] {
+            let rows: String = types
+                .iter()
+                .map(|kind| format!("{}\n", json!({"type": kind, "name": "Paris"})))
+                .collect();
+            std::fs::write(entities.join(format!("{day}.jsonl")), rows).unwrap();
+        }
+        std::fs::write(
+            root.join("facets/work/hidden-names.json"),
+            json!({"names": [
+                {"name": "Paris", "hidden_at": "2026-09-30T07:00:00Z"},
+                {"name": "Oslo", "hidden_at": "2026-09-30T07:00:00Z"},
+            ]})
+            .to_string(),
+        )
+        .unwrap();
+        let now: Timestamp = "2026-09-30T18:00:00Z".parse().unwrap();
+        let recent = load_detected_entities_recent_at(root, "work", 7, now).unwrap();
+        assert!(recent.detected.is_empty());
+        let said = |name: &str| {
+            let row = recent
+                .hidden
+                .iter()
+                .find(|row| row["name"] == name)
+                .unwrap();
+            (
+                row["type"].clone(),
+                row["types"].clone(),
+                row["count"].clone(),
+            )
+        };
+        assert_eq!(
+            said("Paris"),
+            (json!("Place"), json!(["Place", "Person"]), json!(3))
+        );
+        assert_eq!(said("Oslo"), (Value::Null, json!([]), Value::Null));
     }
 }

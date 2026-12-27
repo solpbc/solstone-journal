@@ -3842,6 +3842,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = personne
+
+journal.window.shared.entity.type.company = entreprise
+
+journal.window.shared.entity.type.project = projet
+
+journal.window.shared.entity.type.tool = outil
+
+journal.window.shared.entity.type.place = lieu
+
+journal.window.shared.entity.type.other = autre
+
 journal.window.shared.import.item.kind.conversation = conversation
 
 journal.window.shared.import.item.kind.document = document
@@ -4643,6 +4655,10 @@ journal.window.view.year.source = décompté à partir de ce que ton journal gar
 
 journal.window.year.copy.days.days = jours
 
+journal.window.year.copy.days.lede.location = chaque carré représente un jour, coloré selon son nombre de données de localisation.
+
+journal.window.year.copy.days.lede.activities = chaque carré représente un jour, coloré selon son nombre d’activités.
+
 journal.window.year.copy.days.lede.experiences = chaque carré représente un jour, coloré selon son nombre d’expériences.
 
 journal.window.year.copy.empty.action.see.your.sources = voir tes sources
@@ -4663,7 +4679,7 @@ journal.window.year.copy.other.names.other.names = autres noms
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = choisis une ligne, ou une semaine sur cette ligne, pour voir les jours.
 
-journal.window.year.copy.places.places = lieux
+journal.window.year.copy.places.places = lieux sur ta carte
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = les lieux ne sont pas affichés : impossible de lire les noms de lieux fournis avec ton journal.
 
@@ -4785,7 +4801,7 @@ journal.window.year.type.labels.organization.organizations = organisations
 
 journal.window.year.type.labels.person.people = personnes
 
-journal.window.year.type.labels.place.named.places = lieux nommés
+journal.window.year.type.labels.place.named.places = lieux qui apparaissent dans ton journal
 
 journal.window.year.type.labels.project.projects = projets
 
@@ -5385,6 +5401,8 @@ journal.window.shared.list.next = { $items }, { $next }
 journal.window.shared.list.and = { $leading } et { $last }
 
 journal.window.tiles.lede.browser = les tuiles s’ouvrent dans l’app solstone. tu peux les ajouter, les épingler et les retirer ici.
+
+journal.window.year.thread.group.came.up.once = apparaissent un seul jour
 
 journal.window.year.thread.group.seen.once = vu une seule fois
 

@@ -1037,6 +1037,58 @@ async fn connections_list_only_ids_network_resolves_after_a_delete() {
 }
 
 #[tokio::test]
+async fn sharing_an_entry_with_a_stored_place_is_read_as_coming_up() {
+    let journal = Journal::new();
+    let root = journal.path();
+    save_person(root, "person-ada", "Ada Lovelace");
+    save_person(root, "person-bob", "Bob");
+    solstone_core_entity::save_entity_identity(
+        root,
+        "rome",
+        &json!({"id":"rome","name":"Rome","type":"Place"}),
+        None,
+    )
+    .unwrap();
+    seed_edge_rows(
+        root,
+        &[
+            ("person-ada", "rome", "co-present", Some("20260501"), "a"),
+            (
+                "person-ada",
+                "person-bob",
+                "co-present",
+                Some("20260501"),
+                "b",
+            ),
+        ],
+    );
+    let (_, network) = call(root, "/app/entities/api/network?entity=person-ada").await;
+    let row = |id: &str| {
+        network["neighbors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["entity_id"] == id)
+            .unwrap_or_else(|| panic!("{id}: {network}"))
+            .clone()
+    };
+    assert_eq!(row("rome")["evidence_class"], "came-up");
+    assert_eq!(row("rome")["with_place"], true);
+    assert_eq!(row("person-bob")["evidence_class"], "attendance");
+    assert_eq!(row("person-bob").get("with_place"), None);
+
+    for (peer, class) in [("rome", "came-up"), ("person-bob", "attendance")] {
+        let (status, history) = call(
+            root,
+            &format!("/app/entities/api/history?entity=person-ada&peer={peer}"),
+        )
+        .await;
+        assert_eq!(status, 200, "{history}");
+        assert_eq!(history["evidence_class"], class, "{history}");
+    }
+}
+
+#[tokio::test]
 async fn index_plate_unresolved_entity_returns_candidates() {
     let journal = Journal::new();
     save_person(journal.path(), "person-ada", "Ada Lovelace");
@@ -9989,6 +10041,40 @@ async fn tidy_up_candidate_load_failure_keeps_the_id_group() {
 }
 
 #[tokio::test]
+async fn journal_summary_lists_places_apart_from_everything_else() {
+    let j = Journal::new();
+    for (id, kind) in [
+        ("rome", "Place"),
+        ("ada", "Person"),
+        ("solder", "Tool"),
+        ("moby_dick", "Book"),
+    ] {
+        write(
+            j.path(),
+            &format!("entities/{id}/entity.json"),
+            json!({"id": id, "name": id, "type": kind}),
+        );
+    }
+    let (status, all) = call(j.path(), "/app/entities/api/journal/summary").await;
+    assert_eq!(status, 200);
+    assert_eq!(all["folder_counts"]["places"], 1);
+    assert_eq!(all["folder_counts"]["other"], 1);
+    let ids = |body: &Value| {
+        body["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item["id"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(ids(&all), ["ada", "solder", "rome", "moby_dick"]);
+    let (status, places) = call(j.path(), "/app/entities/api/journal/summary?type=place").await;
+    assert_eq!(status, 200);
+    assert_eq!(ids(&places), ["rome"]);
+    assert_eq!(places["items"][0]["type_bucket"], "place");
+}
+
+#[tokio::test]
 async fn journal_summary_hidden_splits_truthy_blocked_without_moving_folder_counts() {
     let j = Journal::new();
     write(j.path(), "facets/work/facet.json", json!({"title": "Work"}));
@@ -10035,6 +10121,7 @@ async fn journal_summary_hidden_splits_truthy_blocked_without_moving_folder_coun
         "companies": 0,
         "projects": 0,
         "tools": 0,
+        "places": 0,
         "other": 0,
         "hidden": 2,
     });

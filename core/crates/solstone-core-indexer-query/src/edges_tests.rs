@@ -649,6 +649,122 @@ fn evidence_class_scheduled_only_is_scheduled() {
 }
 
 #[test]
+fn sharing_moments_with_a_place_is_coming_up_never_attendance() {
+    let root = seed(
+        "place_classes",
+        &[
+            SeedEdge::new("me", "rome", "co-present", Some("20260501"), "p_1"),
+            SeedEdge::new("me", "ada", "co-present", Some("20260501"), "p_2"),
+            SeedEdge::new("me", "paris", "co-present", Some("20260501"), "p_3"),
+            SeedEdge::new("me", "paris", "mentioned", Some("20260501"), "p_4"),
+            SeedEdge::new("ada", "rome", "co-present", Some("20260501"), "p_5"),
+            SeedEdge::new("bo", "rome", "co-present", Some("20260501"), "p_7"),
+            // A row stored under the id a merge folded into a place.
+            SeedEdge::new("me", "roma", "co-present", Some("20260502"), "p_6"),
+        ],
+    );
+    let mut aliases = EdgeAliases::default();
+    aliases.insert("roma", "rome", None);
+    aliases.set_places(["rome".to_owned(), "paris".to_owned()]);
+    let network = |id: &str, request: &NetworkRequest| {
+        crate::load_entity_network(&root, id, request, None, ATTENDANCE, &aliases).unwrap()
+    };
+    let read = |response: &NetworkResponse| {
+        response
+            .neighbors
+            .iter()
+            .map(|row| {
+                (
+                    row.entity_id.clone(),
+                    (row.evidence_class.clone(), row.with_place),
+                )
+            })
+            .collect::<BTreeMap<_, _>>()
+    };
+    let said = |class: &str, with_place: bool| (class.to_owned(), with_place);
+
+    // Whichever of the two is the place.
+    let mine = network("me", &default_network("20260530"));
+    assert_eq!(
+        read(&mine),
+        BTreeMap::from([
+            ("ada".to_owned(), said("attendance", false)),
+            ("paris".to_owned(), said("mixed", true)),
+            ("rome".to_owned(), said("came-up", true)),
+        ])
+    );
+    assert_eq!(mine.evidence_class_totals["came-up"], 1);
+    let of_rome = network("rome", &default_network("20260530"));
+    assert_eq!(
+        read(&of_rome),
+        BTreeMap::from([
+            ("ada".to_owned(), said("came-up", true)),
+            ("bo".to_owned(), said("came-up", true)),
+            ("me".to_owned(), said("came-up", true)),
+        ])
+    );
+
+    // Leaving them out takes them out of the totals, and spends no room.
+    let without = network(
+        "me",
+        &NetworkRequest {
+            leave_out_came_up: true,
+            limit: 2,
+            ..default_network("20260530")
+        },
+    );
+    assert_eq!(
+        read(&without).into_keys().collect::<Vec<_>>(),
+        ["ada", "paris"]
+    );
+    assert_eq!(without.total_neighbors, 2);
+
+    let history = |peer: &str| {
+        crate::load_edge_evidence(
+            &root,
+            "me",
+            peer,
+            &EdgeEvidenceRequest::default(),
+            ATTENDANCE,
+            &aliases,
+        )
+        .unwrap()
+    };
+    let rome = history("rome");
+    assert_eq!(rome.evidence_class.as_deref(), Some("came-up"));
+    assert!(rome.with_place);
+    assert_eq!(rome.total, 2);
+    // A pair with no place in it answers as it always did.
+    let ada = serde_json::to_value(history("ada")).unwrap();
+    assert_eq!(ada["evidence_class"], "attendance");
+    assert!(ada.get("with_place").is_none());
+
+    let overview = crate::load_network_overview(
+        &root,
+        &default_overview("20260530"),
+        ATTENDANCE,
+        &|_| None,
+        &aliases,
+    )
+    .unwrap();
+    let class = |id: &str| {
+        overview
+            .entities
+            .iter()
+            .find(|row| row.entity_id == id)
+            .map(|row| row.evidence_class.as_str())
+    };
+    assert_eq!(class("rome"), Some("came-up"));
+    assert_eq!(class("ada"), Some("attendance"));
+    assert_eq!(
+        class("bo"),
+        Some("came-up"),
+        "beside a place and nobody else"
+    );
+    cleanup(root);
+}
+
+#[test]
 fn history_evidence_class_reads_every_matching_row_not_the_page() {
     let root = seed(
         "history_classes",

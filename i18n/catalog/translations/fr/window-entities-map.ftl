@@ -998,6 +998,20 @@ journal.window.entities.folder.people = personnes
 
 journal.window.entities.folder.projects = projets
 
+journal.window.entities.folder.places = lieux
+
+journal.window.entities.places.folder.note = les lieux qui apparaissent dans ton journal, que tu y aies été ou non.
+
+journal.window.entities.connections.came.up.word = dans les mêmes entrées
+
+journal.window.entities.connections.came.up.you = dans les mêmes entrées que toi
+
+journal.window.entities.connections.came.up.disclosure = { $names_quantity ->
+    [one] { $names } qui apparaît dans les mêmes entrées
+    [many] { $names } qui apparaissent dans les mêmes entrées
+   *[other] { $names } qui apparaissent dans les mêmes entrées
+}
+
 journal.window.entities.folder.tools = outils
 
 journal.window.entities.heading.couldn.t.load.entities = Impossible de charger les entités
@@ -1473,6 +1487,8 @@ journal.window.entities.observation.show.all = { $observations_quantity ->
     [many] afficher { $observations } de notes
    *[other] afficher les { $observations } notes
     }
+
+journal.window.entities.response.type.choices = choisis { $choices } ou { $last }.
 
 journal.window.entities.response.alias.conflict = L’alias "{ $alias }" entre en conflit avec l’entité "{ $conflicting_name }".
 
@@ -3304,6 +3320,8 @@ journal.window.facets.experiences.action.undo = annuler
 
 journal.window.facets.experiences.action.unhide = afficher à nouveau
 
+journal.window.facets.experiences.activities.alike = certaines de ces activités se ressemblent, tu ne peux donc pas les retirer ici. regarde la journée pour voir ce qui s’y trouve.
+
 journal.window.facets.experiences.activities.cross.helper = affiche les activités d’autres facettes qui sont proches dans le temps. cette expérience reste dans { $facet_name }.
 
 journal.window.facets.experiences.activities.cross.toggle = inclure les activités d’autres facettes
@@ -3321,6 +3339,8 @@ journal.window.facets.experiences.activities.nearby.empty.facet = aucune autre a
 journal.window.facets.experiences.activities.nearby.facet = activités proches dans le temps dans { $facet_name }
 
 journal.window.facets.experiences.activities.remove.note = si tu retires une activité, ton journal ne la rajoute pas automatiquement.
+
+journal.window.facets.experiences.detail.not.found = cette expérience est introuvable dans ton journal. tu peux en choisir une autre dans la liste.
 
 journal.window.facets.experiences.activities.update.error = impossible de mettre à jour les activités. rien n’a changé.
 
@@ -3720,6 +3740,8 @@ journal.window.facets.experiences.meta.photos.count = { $quantity ->
        *[other] { $count } photos
     }
 
+journal.window.facets.experiences.meta.about = sujets : { $names }
+
 journal.window.facets.experiences.meta.with = avec { $people }
 
 journal.window.facets.experiences.moment.add = ajouter un moment
@@ -3961,6 +3983,8 @@ journal.window.facets.experiences.sheet.group.members = { $quantity ->
     }
 
 journal.window.facets.experiences.sheet.group.moments = moments
+
+journal.window.facets.experiences.sheet.group.about = sujets
 
 journal.window.facets.experiences.sheet.group.people = personnes
 
@@ -4306,6 +4330,12 @@ journal.window.map.count.reading = { $quantity ->
        *[other] { $count } relevés
     }
 
+journal.window.map.count.spot = { $quantity ->
+    [one] { $count } endroit
+    [many] { $count } d’endroits
+   *[other] { $count } endroits
+}
+
 journal.window.map.count.visit = { $quantity ->
         [one] { $count } visite
         [many] { $count } de visites
@@ -4568,6 +4598,12 @@ journal.window.map.entry.photo.within.too.wide = la position de la photo se situ
 journal.window.map.entry.photo.within = la position de la photo, avec sa marge d’erreur, se trouve dans { $area }.
 
 journal.window.map.entry.precision.approximate = approximatif
+
+journal.window.map.entry.readings.rough = { $quantity ->
+    [one] { $count } est imprécis, avec une marge d’erreur de { $distance } ou plus
+    [many] { $count } sont imprécis, chacun avec une marge d’erreur de { $distance } ou plus
+   *[other] { $count } sont imprécis, chacun avec une marge d’erreur de { $distance } ou plus
+}
 
 journal.window.map.entry.readings.within = chaque relevé ici, marge d’erreur comprise, se trouve dans { $area }.
 
@@ -5159,6 +5195,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = une visite 
 journal.window.map.window.explanation.a.visit.your.phone.reported = une visite signalée par ton téléphone
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = localisation approximative. chaque relevé est précis à quelques kilomètres près, assez pour nommer la ville, mais pas le bâtiment.
+
+journal.window.map.window.explanation.approximate.location.miles = localisation approximative. chaque relevé est précis à quelques miles près, assez pour nommer la ville, mais pas le bâtiment.
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = choisis un jour dans le calendrier.
 

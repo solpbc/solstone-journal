@@ -100,11 +100,17 @@ journal.window.dashboard.lock.other = 応答したのは、自分のジャーナ
 
 journal.window.dashboard.lock.prompt = ジャーナルのPINを入力してください
 
+journal.window.dashboard.lock.prompt.switched = このジャーナルのPINを入力してください
+
 journal.window.dashboard.lock.recover = ジャーナルがあるデバイスで、journalアプリの「ダッシュボードのPINを削除」を選んでください。ジャーナルがコンピューター上にある場合は、そこでこのコマンドを実行できます。
 
 journal.window.dashboard.lock.retry = 再試行
 
 journal.window.dashboard.lock.retry.detail = ジャーナルへの接続を確認してから、もう一度お試しください。
+
+journal.window.dashboard.lock.switched = これは、前にここにあったジャーナルではありません。このジャーナルを開きたい場合だけPINを入力してください。
+
+journal.window.dashboard.lock.switched.check = PINを入力する前に、これがどのジャーナルか確認してください。
 
 journal.window.dashboard.lock.unavailable = ジャーナルに接続できません
 
@@ -256,6 +262,10 @@ journal.window.map.count.photo.over = { $quantity ->
 
 journal.window.map.count.reading = { $quantity ->
    *[other] 位置の読み取り{ $count }件
+}
+
+journal.window.map.count.spot = { $quantity ->
+   *[other] { $count }地点
 }
 
 journal.window.map.count.visit = { $quantity ->
@@ -499,6 +509,10 @@ journal.window.map.entry.photo.within.too.wide = 写真の位置の誤差は{ $m
 journal.window.map.entry.photo.within = 写真の位置は、誤差の範囲を含めて{ $area }の中にあります。
 
 journal.window.map.entry.precision.approximate = おおよそ
+
+journal.window.map.entry.readings.rough = { $quantity ->
+   *[other] { $count }件は精度が低く、誤差の範囲が{ $distance }以上です
+}
 
 journal.window.map.entry.readings.within = ここにある位置の読み取りは、どれも誤差の範囲を含めて{ $area }の中にあります。
 
@@ -1018,6 +1032,8 @@ journal.window.map.window.explanation.a.visit.your.device.reported = お使い�
 journal.window.map.window.explanation.a.visit.your.phone.reported = お使いのスマートフォンが報告した訪問
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = おおよその位置: 各位置の読み取りの精度は数キロメートル程度です。町の名前はわかりますが、建物まではわかりません。
+
+journal.window.map.window.explanation.approximate.location.miles = おおよその位置: 各位置の読み取りの精度は数マイル程度です。町の名前はわかりますが、建物まではわかりません。
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = カレンダーで日を選んでください。
 
@@ -1554,6 +1570,8 @@ journal.window.search.status.retry = 再試行
 journal.window.search.status.search.failed.other = { $slot1 }ジャーナルを検索できませんでした。{ $detail }
 
 journal.window.search.transactions.only = 取引のみ
+
+journal.window.transcripts.preview.unavailable = この記憶を開けませんでした。その日を開いて内容を確認してください。
 
 journal.window.transcripts.accessible.label.current.time = 現在の時刻
 

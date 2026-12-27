@@ -3412,6 +3412,18 @@ journal.window.shared.gate.drawer.window.explanation.you.ve.taught.enough.to.sav
 
 journal.window.shared.import.item.dated.label = { $label } · { $date }
 
+journal.window.shared.entity.type.person = persona
+
+journal.window.shared.entity.type.company = azienda
+
+journal.window.shared.entity.type.project = progetto
+
+journal.window.shared.entity.type.tool = strumento
+
+journal.window.shared.entity.type.place = luogo
+
+journal.window.shared.entity.type.other = altro
+
 journal.window.shared.import.item.kind.conversation = conversazione
 
 journal.window.shared.import.item.kind.document = documento
@@ -4115,7 +4127,7 @@ journal.window.year.copy.other.names.other.names = altri nomi
 
 journal.window.year.copy.peek.hint.choose.a.row.or.a.week = scegli una riga o una delle sue settimane per vederne i giorni.
 
-journal.window.year.copy.places.places = luoghi
+journal.window.year.copy.places.places = luoghi sulla tua mappa
 
 journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place = i luoghi non sono elencati: non è stato possibile leggere i nomi dei luoghi forniti con il tuo diario.
 
@@ -4231,7 +4243,7 @@ journal.window.year.type.labels.organization.organizations = organizzazioni
 
 journal.window.year.type.labels.person.people = persone
 
-journal.window.year.type.labels.place.named.places = luoghi con un nome
+journal.window.year.type.labels.place.named.places = luoghi che compaiono nel tuo diario
 
 journal.window.year.type.labels.project.projects = progetti
 
@@ -4712,6 +4724,10 @@ journal.window.view.experiences.label = esperienze
 
 journal.window.view.experiences.source = raggruppate dal tuo diario a partire dalle tue attività, o avviate da te
 
+journal.window.year.copy.days.lede.location = ogni quadrato è un giorno, colorato in base al numero di dati sulla posizione che contiene.
+
+journal.window.year.copy.days.lede.activities = ogni quadrato è un giorno, colorato in base al numero di attività che contiene.
+
 journal.window.year.copy.days.lede.experiences = ogni quadrato è un giorno, colorato in base al numero di esperienze che contiene.
 
 journal.window.year.source.or.date.unit.label.experience = esperienza
@@ -4746,11 +4762,17 @@ journal.window.dashboard.lock.now.hint = blocca subito il pannello
 
 journal.window.dashboard.lock.prompt = inserisci il PIN del tuo diario
 
+journal.window.dashboard.lock.prompt.switched = inserisci il PIN di questo diario
+
 journal.window.dashboard.lock.recover = sul dispositivo in cui si trova il tuo diario, scegli 'rimuovi PIN del pannello' nell'app del diario. se il diario è su un computer, puoi eseguire questo comando lì.
 
 journal.window.dashboard.lock.retry = riprova
 
 journal.window.dashboard.lock.retry.detail = controlla la connessione al tuo diario e riprova.
+
+journal.window.dashboard.lock.switched = questo non è il diario che era qui prima. inserisci un PIN solo se vuoi aprire questo.
+
+journal.window.dashboard.lock.switched.check = controlla quale diario è questo prima di inserire un PIN.
 
 journal.window.dashboard.lock.unavailable = non è stato possibile connettersi al tuo diario
 
@@ -5568,6 +5590,8 @@ journal.window.shared.list.next = { $items }, { $next }
 journal.window.shared.list.and = { $leading } e { $last }
 
 journal.window.tiles.lede.browser = i riquadri si aprono nell'app di solstone. qui puoi aggiungerli, fissarli e rimuoverli.
+
+journal.window.year.thread.group.came.up.once = compaiono un solo giorno
 
 journal.window.year.thread.group.seen.once = visti una volta
 

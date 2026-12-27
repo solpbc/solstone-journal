@@ -582,7 +582,7 @@ function makePage(env, address = '/app/entities/', { answers, storage, place, lo
     replaceLoading(id, html) { const node = doc.getElementById(id); if (node) node.innerHTML = html; },
     serverMessageFrom: (err) => err?.serverMessage || '',
   };
-  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (raw) => raw, knownStream: (raw) => raw, segmentTimeOfDay: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts) };
+  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (raw) => raw, knownStream: (raw) => raw, segmentTimeOfDay: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts), entityType: (type) => String(type || '').toLowerCase(), isPlace: (entity) => String(entity?.type || '').toLowerCase() === 'place' };
   window.AppServices = { notifications: { show: (notice) => notices.push(notice) && notice, dismiss: (notice) => { if (notices.includes(notice)) notices.splice(notices.indexOf(notice), 1); } }, escapeHtml: (s) => String(s) };
   window.logError = (error, context) => { errors.push({ error, context }); };
   // The modal layer reconciles a frame after a dialog opens or closes; the
@@ -3027,6 +3027,32 @@ module.exports = async function entitiesContractCases(manifestDir) {
     });
     assert.strictEqual(hiddenPage.byId('journal-entity-legend').hidden, true, 'hidden folder hides facet-dot legend when no row has facet dots');
 
+    // A folder of places is there once there is one, or while it is the one open.
+    const withPlaces = (address, places) => boot(env, address, {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname !== '/app/entities/api/journal/summary') return serve(url, opts);
+        const type = u.searchParams.get('type');
+        const items = [{ id: 'ada', name: 'Ada', type: 'Person', type_bucket: 'person' }, ...(places ? [{ id: 'rome', name: 'Rome', type: 'Place', type_bucket: 'place' }] : [])]
+          .filter((item) => !type || item.type_bucket === type).map((item) => ({ ...item, facets: [], total_observation_count: 0 }));
+        return {
+          items, total: items.length, entity_total: 1 + places, offset: 0, facet_counts: {},
+          folder_counts: { all: 1 + places, people: 1, companies: 0, projects: 0, tools: 0, places, other: 0, hidden: 0 },
+        };
+      },
+    });
+    const foldersListed = (page) => page.byId('journal-folders').querySelectorAll('button').map((button) => button.dataset.folder);
+    const none = await withPlaces('/app/entities/', 0);
+    assert.ok(foldersListed(none).includes('tool') && !foldersListed(none).includes('place'), 'no empty folder of places');
+    const one = await withPlaces('/app/entities/', 1);
+    assert.ok(foldersListed(one).includes('place'));
+    assert.strictEqual(one.byId('journal-places-note').hidden, true, 'its note is for the folder alone');
+    for (const places of [0, 1]) {
+      const open = await withPlaces('/app/entities/?folder=place', places);
+      assert.ok(foldersListed(open).includes('place'), 'a folder that is open is listed');
+      assert.strictEqual(open.byId('journal-places-note').hidden, false);
+    }
+
     // A row's dots are the facets the entity's own page counts: not a muted one, nor one it was taken out of.
     const facet = (name, extra) => ({ name, title: name, color: '#123456', ...extra });
     const listWith = (total, facets) => boot(env, '/app/entities/', {
@@ -3534,6 +3560,47 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const shown = p.byId(name === 'a description' ? 'detail-description-container' : 'journal-detail-view') || p.main;
       assert.ok(shown.textContent.includes(WRITING) || EDITORS[name].field(p)?.value === WRITING, name);
       assert.deepStrictEqual([unfinished(p), p.writes().length], [false, 1], name);
+      p.leave();
+    }
+  });
+
+  await test('in a facet, what each group is reads in the language of the page', async () => {
+    const p = await boot(env, '/app/entities/?facet=work', {});
+    p.window.JournalFormat.entityType = (stored) => `translated ${stored}`;
+    p.byId('entity-card-search').value = 'work';
+    p.doc.dispatch(p.byId('entity-card-search'), { type: 'input' });
+    await settle();
+    assert.deepStrictEqual(p.byId('entity-cards-content').querySelectorAll('.entity-type-header').map((head) => head.textContent), ['translated person']);
+    p.leave();
+  });
+
+  await test('switching something to or from a place reads its connections again', async () => {
+    for (const [from, to, again] of [['Person', 'Place', true], ['Place', 'Person', true], ['Person', 'Company', false]]) {
+      const serve = journal(env.copy);
+      const p = await boot(env, '/app/entities/?tab=connections#p3', {
+        answers: (url, opts) => {
+          const u = new URL(url, ORIGIN);
+          if (u.pathname === '/app/entities/api/types') return { types: ['Person', 'Company', 'Project', 'Tool', 'Place'].map((name) => ({ name })) };
+          if (u.pathname === '/app/entities/api/journal/entity/p3/cadence') return { last_seen: '20260501' };
+          const answer = serve(url, opts);
+          if (u.pathname === '/app/entities/api/journal/entity/p3' && answer) answer.entity.type = from;
+          return answer;
+        },
+      });
+      const reads = p.reads('/app/entities/api/network').length;
+      assert.ok(reads > 0);
+      const spoke = () => Boolean(p.byId('journal-detail-indicators').querySelector('[data-entity-cadence]'));
+      assert.strictEqual(spoke(), from === 'Person');
+      p.byId('journal-tab-manage').click();
+      await settle();
+      p.byId('journal-detail-edit-type').value = to;
+      p.doc.dispatch(p.byId('journal-detail-edit-form'), { type: 'submit' });
+      await settle();
+      p.writes()[0].answer({ success: true, entity: { ...detail('p3').entity, type: to } });
+      await settle();
+      assert.strictEqual(p.reads('/app/entities/api/network').length > reads, again, `${from} to ${to}`);
+      assert.strictEqual(spoke(), to === 'Person', 'when you last spoke or met is said of people alone');
+      assert.strictEqual(p.byId('journal-tab-voice').hidden, to !== 'Person', 'only people have a voice');
       p.leave();
     }
   });

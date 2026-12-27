@@ -50,7 +50,7 @@
       return { node: null, full: null };
     }
     const called = entity.name || name;
-    return { node: draw(entity), title: called, kind: entity.type?.toLocaleLowerCase(document.documentElement.lang || undefined), full: full(href, called) };
+    return { node: draw(entity), title: called, kind: global.JournalFormat.entityType(entity.type) || undefined, full: full(href, called) };
   }
 
   function open({ href, name, kind, opener, signal }) {

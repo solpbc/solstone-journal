@@ -14,6 +14,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on the year view, two lists in threads have new names: "places" is now "places on your map", and "named places" is now "places that came up".
+- an entity's type, such as person or company, now shows in your language in menus, in search, on the entities view and in the trash. before, it was always in English.
+- on the entities view, each name you've hidden in a facet now shows what it came up as in the last 30 days, such as person or company. if it came up as more than one, it shows each.
 - if you turn on detailed reading for games, your journal can now describe the scene and include the score and chat you see on screen. detailed reading for games stays off by default.
 - people's names with Japanese or Korean polite honorifics (such as さん, 様, 님 and 씨) now match the same person automatically across notes, entities and speakers, while names with Japanese role titles (such as 部長) or Korean titles with 님 (such as 과장님) are suggested for your review instead of matched automatically.
 - on the year view, threads now has one row for each entity, under its own name and type. days found under a name it's also known as count there too. less common types with only a few names are now together at the end, under "other names".
@@ -28,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - security fix. someone you shared an experience with could see a new or changed name before you reviewed it. your journal can't tell whether that happened on an older share. names in the list now wait for your review, including on older shares. leaving a name out of the list doesn't change the story or photo descriptions. a copy someone already has can stay with them.
 - your journal could make a second entity for a name it treated as a person on one day and as a project or a tool on another. it no longer does. any it already kept apart stay as they are.
+- when someone shares an experience with you, you now see where it happened, if they included it. before, their journal sent the place's name but yours didn't show it.
 - your journal can now recognize a person you paid by name. it still treats a payee as a company when the name is unclear.
 - when you choose an entity type, the command line and journal now accept only Person, Company, Project or Tool. you can still edit older entries with other types.
 - experiences now show what they were about separately from who was there. you can leave out individual names when you share.

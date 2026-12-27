@@ -1,0 +1,16 @@
+{
+  "description": "The entity type place, as one word.",
+  "context": "Journal window, wherever an entity's type is shown: a page heading, a list, a type menu, a preview card. Singular. Use the word the entities folders use in the plural.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5f72324d8a74412ffce1233fd604af15228ea8b1339a1dca0f287f4de9c56fdd",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
