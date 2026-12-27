@@ -1816,7 +1816,7 @@
       </div>
       <div data-date-nav data-date-nav-keep-search></div>
     </div>
-    <h1 class="page-title">{{journal.window.view.activities.label}} <span class="act-heading-day" data-date-nav-heading></span></h1>
+    <h1 class="page-title" tabindex="-1">{{journal.window.view.activities.label}} <span class="act-heading-day" data-date-nav-heading></span></h1>
     <div class="act-day-note" data-day-note></div>
   </div>
   <section class="act-tip" data-activities-tip hidden aria-label="{{journal.window.facets.activities.tip.heading}}">
@@ -2086,6 +2086,8 @@
     view: null,
     selectedFacet: null,
     selectedId: null,
+    // The stream that a link means it in, when the link says.
+    selectedStream: null,
     // The open edit form: { item, known }, `known` being the words the journal has.
     editing: null,
     expandedEvidence: false,
@@ -2132,17 +2134,21 @@
   function named() {
     const facet = new URLSearchParams(window.location.search).get('facet') || null;
     const hash = (window.location.hash || '').replace(/^#/, '');
-    if (!hash) return { facet, selectedFacet: null, selectedId: null };
-    const slash = hash.indexOf('/');
-    return {
-      facet,
-      selectedFacet: slash === -1 ? null : decodeURIComponent(hash.slice(0, slash)),
-      selectedId: decodeURIComponent(hash.slice(slash + 1)),
-    };
+    if (!hash) return { facet, selectedFacet: null, selectedId: null, selectedStream: null };
+    const parts = hash.split('/').map(decodeURIComponent);
+    // An address may name only its id.
+    if (parts.length === 1) parts.unshift(null);
+    const [selectedFacet, selectedId, selectedStream = null] = parts;
+    return { facet, selectedFacet, selectedId, selectedStream };
   }
 
   function readUrlParams() {
     Object.assign(state, named());
+  }
+
+  // Whether these name another activity than the one that is open.
+  function namesAnother({ selectedFacet, selectedId, selectedStream }) {
+    return selectedId !== state.selectedId || selectedFacet !== state.selectedFacet || selectedStream !== state.selectedStream;
   }
 
   // Up to here the panel is a sheet over the list, as the styles above draw it.
@@ -2335,7 +2341,7 @@
   // stays on the page, so its unhide is reachable.
   function offList() {
     return Boolean(state.selectedId) && !(state.view?.items || []).some(selects)
-      && !justHiddenMatches(state.selectedId, state.selectedFacet);
+      && !openJustHidden();
   }
 
   // Looks for it in all that its own facet has that day, hidden or not. What was
@@ -2475,10 +2481,10 @@
   // Takes the facet and the activity that the address names. An open form stays
   // if its activity does.
   function followAddress() {
-    const { selectedId, selectedFacet } = state;
+    const before = { ...state };
     readUrlParams();
     const item = openForm()?.item;
-    const left = state.selectedId !== selectedId || state.selectedFacet !== selectedFacet;
+    const left = namesAnother(before);
     if (left || (item && state.facet && item.facet !== state.facet)) leaveActivity();
   }
 
@@ -2538,6 +2544,9 @@
     return Boolean(jh && jh.item.id === id && (!facet || jh.item.facet === facet));
   }
 
+  // Whether the activity that is open is the one just hidden.
+  const openJustHidden = () => Boolean(state.justHidden) && selects(state.justHidden.item);
+
   function computeDayContext() {
     if (!window.JournalClock) return 'past';
     const today = window.JournalClock.today();
@@ -2573,10 +2582,10 @@
 
   // Focus goes on from a control in the panel, or one a redraw took away. It is
   // never taken from a field, or from where the owner has put it since.
-  function focusNext(el) {
+  function focusNext(el, options) {
     const at = document.activeElement;
     const inPanel = document.querySelector('[data-panel-area]')?.contains(at) && !at.matches('input, textarea');
-    if (!at?.isConnected || at === document.body || inPanel) el?.focus();
+    if (!at?.isConnected || at === document.body || inPanel) el?.focus(options);
   }
 
   function renderHeader() {
@@ -3231,7 +3240,7 @@
       return;
     }
 
-    if (!state.selectedId || (!items.length && !state.linked && !justHiddenMatches(state.selectedId, state.selectedFacet))) {
+    if (!state.selectedId || (!items.length && !state.linked && !openJustHidden())) {
       syncBackdrop(false);
       if (sheet) {
         panelArea.hidden = true;
@@ -3249,7 +3258,7 @@
 
     panelArea.hidden = false;
     const found = items.find(selects);
-    const justHidden = !found && justHiddenMatches(state.selectedId, state.selectedFacet);
+    const justHidden = !found && openJustHidden();
     const linked = found || justHidden ? null : state.linked;
     const item = found || linked?.item || (justHidden ? { ...state.justHidden.item, hidden: true, hidden_reason: 'owner' } : null);
     if (!item && !linked) {
@@ -3775,9 +3784,11 @@
     });
   }
 
-  // Whether an activity is the one that is open.
+  // Whether an activity is the one that is open. One with its id in another stream is
+  // another activity, and so is one the journal can't tell the stream of.
   function selects(item) {
-    return item.id === state.selectedId && (!state.selectedFacet || item.facet === state.selectedFacet);
+    return item.id === state.selectedId && (!state.selectedFacet || item.facet === state.selectedFacet)
+      && (!state.selectedStream || item.effective_stream === state.selectedStream);
   }
 
   // The activity as the day on the page has it now.
@@ -5168,6 +5179,7 @@
     }
     state.selectedId = id;
     state.selectedFacet = facet;
+    state.selectedStream = null;
     state.linked = null;
     leaveActivity();
     const url = `${window.location.pathname}${window.location.search}#${encodeURIComponent(facet)}/${encodeURIComponent(id)}`;
@@ -5197,11 +5209,15 @@
     const moving = window.solMoves?.current?.();
     const stepBack = openedFromList && !(moving && !moving.committed);
     openedFromList = false;
+    // Only one in the list has a row to go back to, and what has its id there now can be
+    // another activity.
+    const there = (state.view?.items || []).some(selects);
     // Two facets can hold the same activity. An address may name only its id.
     const opened = `[data-id="${cssId(state.selectedId)}"]`
       + (state.selectedFacet ? `[data-facet="${cssId(state.selectedFacet)}"]` : '');
     state.selectedId = null;
     state.selectedFacet = null;
+    state.selectedStream = null;
     state.linked = null;
     leaveActivity();
     if (!stepBack) historyReplace(window.location.pathname + window.location.search);
@@ -5210,7 +5226,9 @@
     // On a phone the page behind the sheet can't take focus until the shell has
     // seen the sheet close.
     window.ConveyModalLayer?.reconcile?.({ restore: false });
-    document.querySelector(`button.act-block${opened}, button.act-untimed-row${opened}`)?.focus();
+    const row = there && document.querySelector(`button.act-block${opened}, button.act-untimed-row${opened}`);
+    if (row) row.focus();
+    else focusNext(document.querySelector('.page-title'), { preventScroll: true });
     if (stepBack) window.history.back();
   }
 
@@ -5458,8 +5476,8 @@
     // path, including another day, is the router's.
     ctx.on(window, 'popstate', () => {
       if (pathDay() !== state.day) return;
-      const { facet, selectedFacet, selectedId } = named();
-      const leaves = selectedId !== state.selectedId || selectedFacet !== state.selectedFacet || facetDropsForm(facet);
+      const next = named();
+      const leaves = namesAnother(next) || facetDropsForm(next.facet);
       if (leaves && unsavedWork()) {
         // The address is put back while the question is up. A yes goes again.
         ctx.confirmLoss({ back: true }).then((may) => {
@@ -5505,6 +5523,7 @@
     state.view = null;
     state.selectedFacet = null;
     state.selectedId = null;
+    state.selectedStream = null;
     state.editing = null;
     state.expandedEvidence = false;
     resetMediaUiState();

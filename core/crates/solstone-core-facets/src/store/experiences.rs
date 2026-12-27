@@ -23,7 +23,9 @@ use solstone_core_journal_io::{
 };
 use solstone_core_segment::{GoneSegments, effective_activity_stream};
 
-use super::activity_records::{EDIT_BEFORE, EDIT_SET, load_activity_records};
+use super::activity_records::{
+    EDIT_BEFORE, EDIT_SET, load_activity_records, load_activity_records_readable,
+};
 use super::declaration::{
     FacetIdentityError, observe_facet_write_identity, require_observed_facet_write_identity,
 };
@@ -712,6 +714,8 @@ pub struct ExperienceCompositionInputs {
 /// even when no current moment is eligible to stay.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ExperienceRewrite {
+    #[serde(default)]
+    needs_review: bool,
     pub untold_moments: BTreeSet<String>,
     unread: Vec<ActivityRef>,
     removed: Vec<ActivityRef>,
@@ -736,6 +740,7 @@ pub fn experience_composition_inputs(
     for ((facet, day), members) in days {
         match super::activity_records::composer_inputs_for_day(root, facet, day, &members) {
             Ok(found) => {
+                inputs.rewrite.needs_review |= found.needs_review;
                 inputs.rewrite.removed.extend(found.removed);
                 inputs.rewrite.unread.extend(
                     found
@@ -878,7 +883,8 @@ fn activities_span(
         let rows = day_cache
             .entry((facet.clone(), act.day.clone()))
             .or_insert_with(|| {
-                load_activity_records(root, &facet, &act.day, include_hidden).unwrap_or_default()
+                load_activity_records_readable(root, &facet, &act.day, include_hidden)
+                    .unwrap_or_default()
             });
         let found = rows.iter().find(|row| {
             let row_id = row.get("id").and_then(Value::as_str).unwrap_or("");
@@ -1892,7 +1898,11 @@ pub fn apply_partly_composed_experience(
             let mut activities = existing.activities.iter();
             activities.any(|act| activity_may_be_hidden(root, facet, act))
         };
-        let owner_started = written_before && !existing.detect_recompose_pending && !hides_one;
+        // A hidden or mismatched row can disappear while the writer works.
+        let owner_started = written_before
+            && !existing.detect_recompose_pending
+            && !hides_one
+            && !rewrite.needs_review;
         let (stay, missed_delete) = settle_rewrite(root, existing, &mut prior, rewrite);
         let live_keys: BTreeSet<(String, String, String, String)> = existing
             .activities
@@ -2834,16 +2844,35 @@ fn activity_composable(root: &Path, primary_facet: &str, act: &ActivityRef) -> b
     activity_on_disk(root, primary_facet, act, true).unwrap_or(true)
 }
 
-/// Whether the composer reads `act` though the owner hid it, or its day file
-/// can't be read and so can't say. By id alone, as the composer falls back to.
+/// A rewrite waits if the composer could read a hidden activity or fall
+/// back by id to another stream that the share sheet cannot show.
 fn activity_may_be_hidden(root: &Path, primary_facet: &str, act: &ActivityRef) -> bool {
     let facet = act.effective_facet(primary_facet);
-    load_activity_records(root, facet, &act.day, true).map_or(true, |rows| {
-        rows.iter().any(|row| {
-            row.get("id").and_then(Value::as_str) == Some(act.id.as_str())
-                && row.get("hidden").and_then(Value::as_bool) == Some(true)
-        })
-    })
+    // Keep the distinction used by existing shares. A malformed JSON line
+    // in readable text supplied no words. If the day itself could not be
+    // read as text, only a positive match can clear the uncertainty.
+    let (rows, unreadable) = match load_activity_records(root, facet, &act.day, true) {
+        Ok(rows) => (rows, false),
+        Err(_) => (
+            load_activity_records_readable(root, facet, &act.day, true).unwrap_or_default(),
+            true,
+        ),
+    };
+    let mut named = false;
+    let mut matched = false;
+    for row in &rows {
+        if row.get("id").and_then(Value::as_str) != Some(act.id.as_str()) {
+            continue;
+        }
+        if row.get("hidden").and_then(Value::as_bool) == Some(true) {
+            return true;
+        }
+        named = true;
+        matched |= act.stream.is_empty()
+            || effective_activity_stream(root, &act.day, row) == Some(act.stream.as_str());
+    }
+    // A damaged line can be this activity until we find it.
+    !matched && (named || unreadable)
 }
 
 /// Whether the day file has `act` with a recording behind it, or `None` when it has no
@@ -3639,6 +3668,76 @@ mod tests {
         let next = compose(&first, "Walks").unwrap();
         assert_eq!(next.title, "Walks");
         assert!(names(&next, "title"));
+    }
+
+    #[test]
+    fn a_line_that_is_not_text_costs_neither_the_times_nor_whose_rewrite_it_is() {
+        let dir = test_journal();
+        write_activities(
+            &dir,
+            &[
+                ("call", "154000_600"),
+                ("meeting", "160200_1440"),
+                ("private", "161000_300"),
+            ],
+        );
+        let file = dir.path().join("facets/personal/activities/20260304.jsonl");
+        let rows = std::fs::read_to_string(&file).unwrap();
+        let hidden = rows.replace(r#""id":"private""#, r#""hidden":true,"id":"private""#);
+        assert_ne!(hidden, rows);
+        std::fs::write(&file, [b"\xff\xfe not text\n", hidden.as_bytes()].concat()).unwrap();
+
+        let call = detect(
+            &dir,
+            &["call"],
+            "2026-03-04T15:40:00",
+            "2026-03-04T15:50:00",
+        );
+        let add = |id: &str| {
+            let mutation = ExperienceActivitiesMutation {
+                add: vec![act(id)],
+                remove: vec![],
+                note: None,
+            };
+            mutate_experience_activities(
+                dir.path(),
+                "personal",
+                "20260304",
+                &call.id,
+                mutation,
+                "owner:update",
+                "2026-03-04T23:05:00Z",
+            )
+            .unwrap()
+        };
+        let compose = |from: &ExperienceRecord, title: &str| {
+            let words = ComposedExperienceUpdate {
+                title: title.to_owned(),
+                summary: "A call and a meeting.".to_owned(),
+                locations: vec![],
+                entity_refs: vec![],
+                moments: vec![],
+                started_at: None,
+                ended_at: None,
+            };
+            let row = apply_composed_experience(dir.path(), from, words, "2026-03-04T23:10:00Z")
+                .unwrap()
+                .unwrap();
+            let owner_started = row.journal_additions.last().unwrap().owner_started;
+            (row, owner_started)
+        };
+
+        assert!(activity_may_be_hidden(dir.path(), "personal", &act("lost")));
+        let grown = add("meeting");
+        assert_eq!(grown.started_at, "2026-03-04T15:40:00");
+        assert_eq!(grown.ended_at, "2026-03-04T16:26:00");
+
+        let (first, _) = compose(&grown, "Calls");
+        let (_, owner_started) = compose(&first, "Calls and a meeting");
+        assert!(owner_started, "nothing in it is hidden");
+
+        let (_, owner_started) = compose(&add("private"), "Three of them");
+        assert!(!owner_started, "one the owner hid is in it");
     }
 
     fn names(row: &ExperienceRecord, field: &str) -> bool {

@@ -1542,6 +1542,58 @@ fn a_heading_the_journal_writes_again_waits_and_the_owners_goes() {
     assert!(shared.pending().is_null());
 }
 
+/// Nothing of the day can be read, and then all of it but a line in between.
+fn reads_again_but_for_a_line(shared: &Shared) -> Value {
+    let day = shared
+        .root()
+        .join("facets/personal/activities/20261120.jsonl");
+    let whole = std::fs::read(&day).unwrap();
+    std::fs::remove_file(&day).unwrap();
+    std::fs::create_dir(&day).unwrap();
+    shared.sync();
+    assert!(
+        headings_now(shared.root(), &shared.addr)
+            .iter()
+            .all(|heading| heading.title.is_empty())
+    );
+
+    let mut lines: Vec<&[u8]> = whole.split_inclusive(|byte| *byte == b'\n').collect();
+    assert_eq!(lines.len(), 3);
+    lines.insert(1, b"\xff\xfe not text\n");
+    std::fs::remove_dir(&day).unwrap();
+    std::fs::write(&day, lines.concat()).unwrap();
+    shared.sync().expect("it goes out again")
+}
+
+#[test]
+fn a_left_out_activity_stays_out_once_its_day_reads_again() {
+    let shared = Shared::written();
+    let mut mask = Mask::default();
+    mask.moments.insert(shared.id_of(PRIVATE));
+    mask.activities.insert(shared.clinic.clone());
+    shared.save(mask, Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap()), ["Pharmacy stop"]);
+
+    let sent = reads_again_but_for_a_line(&shared);
+    assert_eq!(headings(&sent), ["Pharmacy stop"]);
+    assert!(!sent.to_string().contains("Doctor visit"));
+    Shared::kept_out(Some(&sent));
+}
+
+#[test]
+fn a_heading_nobody_looked_at_waits_once_its_day_reads_again() {
+    let shared = Shared::written();
+    shared.save(without_a_place(), Some(shared.row().revision));
+    shared.sent();
+    let again = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(again, "story");
+
+    let sent = reads_again_but_for_a_line(&shared);
+    assert_eq!(headings(&sent), ["", "Pharmacy stop"]);
+    assert!(!sent.to_string().contains("Tybalt"));
+    assert_eq!(waiting(&shared.pending(), "headings", "title"), [HEADING]);
+}
+
 #[test]
 fn a_heading_that_was_not_going_waits_once_only_its_description_changes() {
     // The same line in both isn't sent, as it's the private description.
@@ -2326,6 +2378,71 @@ fn a_share_goes_again_when_its_times_were_worked_out_while_a_day_could_not_be_re
         assert_eq!(sent["startedAt"], PHARMACY_AT, "{unread:?}");
         assert_eq!(sent["endedAt"], "2026-11-20T13:30:00Z", "{unread:?}");
         assert!(shared.pending().is_null(), "{unread:?}");
+    }
+}
+
+#[test]
+fn words_from_a_row_the_sheet_cannot_show_wait_even_if_it_disappears() {
+    for prefix in [b"\xff\n".as_slice(), b""] {
+        for (stream, hidden, clip) in [
+            ("other", false, false),
+            ("other", false, true),
+            ("watch", true, true),
+            ("watch", false, false),
+        ] {
+            let visible = stream == "watch" && !hidden;
+            let shared = Shared::with_the_clinic_in_health();
+            let path = shared
+                .root()
+                .join("facets/health/activities/20261120.jsonl");
+            let mut row: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+            row["stream"] = json!(stream);
+            row["hidden"] = json!(hidden);
+            std::fs::write(&path, [prefix, format!("{row}\n").as_bytes()].concat()).unwrap();
+            let loaded = shared.row();
+            let inputs =
+                solstone_core_facets::experience_composition_inputs(shared.root(), &loaded)
+                    .unwrap();
+            assert_eq!(
+                inputs.rows[&("20261120".into(), "health".into())][0]["stream"],
+                stream
+            );
+            shared.save(Mask::default(), Some(loaded.revision));
+            let before = shared.sent().unwrap();
+            assert_eq!(headings(&before).contains(&"Doctor visit"), visible);
+
+            if clip {
+                std::fs::write(&path, b"{").unwrap();
+            }
+            let mut words = overview(
+                "Clinic and pharmacy",
+                "The clinic, then more.",
+                &["Pharmacy"],
+            );
+            words.moments = vec![moment("11:00", "11:30", PRIVATE, &shared.clinic)];
+            solstone_core_facets::apply_partly_composed_experience(
+                shared.root(),
+                &loaded,
+                &inputs.rewrite,
+                words,
+                "2026-11-20T15:01:00Z",
+            )
+            .unwrap()
+            .unwrap();
+            let first = shared.sync();
+            let again = shared.sync_again().unwrap();
+            if visible {
+                assert_eq!(first.unwrap()["title"], "Clinic and pharmacy");
+                assert_eq!(again["title"], "Clinic and pharmacy");
+            } else {
+                for sent in first.iter().chain([&again]) {
+                    for words in [PRIVATE, "Clinic and pharmacy", "The clinic, then more."] {
+                        assert!(!sent.to_string().contains(words), "{sent}");
+                    }
+                }
+                assert_eq!(shared.pending()["title"], "Clinic and pharmacy");
+            }
+        }
     }
 }
 
@@ -4000,5 +4117,89 @@ fn sharing_more_later_goes_by_what_that_sheet_was_made_from() {
             assert_eq!(headings(&sent), ["Doctor visit", "Pharmacy stop"], "{at}");
             assert!(shared.pending().is_null(), "{at}");
         }
+    }
+}
+
+/// A line that isn't text, at the end of a day that otherwise reads.
+fn adds_a_line_that_is_not_text(day: &std::path::Path) {
+    let mut lines = std::fs::read(day).unwrap();
+    lines.extend_from_slice(b"\xff\xfe not text\n");
+    std::fs::write(day, lines).unwrap();
+}
+
+#[test]
+fn an_older_share_waits_for_what_only_this_journal_can_read() {
+    // Nothing is repaired: this journal reads a day the one that saved it couldn't.
+    for (shown, with_headings) in [(false, true), (false, false), (true, false)] {
+        let shared = if shown {
+            let shared = Shared::with_the_clinic_in_health();
+            shared.save(Mask::default(), Some(shared.row().revision));
+            shared.sent();
+            shared.loses_the_clinic(Gone::Unread);
+            shared.sync();
+            shared
+        } else {
+            Shared::without_a_row_for_the_clinic(Gone::Unread, Mask::default())
+        };
+        shared.kept_by_an_older_journal(with_headings);
+        shared.finds_the_clinic(Gone::Unread);
+        adds_a_line_that_is_not_text(&shared.clinic_day().0);
+        shared.asks_about_the_clinic();
+        let sent = shared.sync();
+        assert!(sent.is_none(), "{shown} {with_headings}: {sent:?}");
+        shared.asks_about_the_clinic();
+        assert!(shared.sync().is_none());
+    }
+}
+
+#[test]
+fn an_older_share_goes_back_whole_when_only_this_journal_can_read_its_day() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    let before = shared.sent().unwrap();
+    let day = shared
+        .root()
+        .join("facets/personal/activities/20261120.jsonl");
+    let kept = shared.root().join("kept.jsonl");
+    std::fs::rename(&day, &kept).unwrap();
+    std::fs::create_dir(&day).unwrap();
+    shared.sync();
+    shared.kept_by_an_older_journal(false);
+    std::fs::remove_dir(&day).unwrap();
+    std::fs::rename(kept, &day).unwrap();
+    adds_a_line_that_is_not_text(&day);
+    let sent = shared.sync().expect("it goes back");
+    assert_eq!(sent["activities"], before["activities"]);
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn an_older_share_waits_for_one_hidden_in_a_day_only_this_journal_can_read() {
+    for with_headings in [true, false] {
+        let shared = Shared::written();
+        shared.hides(&shared.clinic, true, "2026-11-20T14:04:00Z");
+        shared.save(Mask::default(), Some(shared.row().revision));
+        assert_eq!(headings(&shared.sent().unwrap()), ["Pharmacy stop"]);
+        shared.kept_by_an_older_journal(with_headings);
+        let day = "facets/personal/activities/20261120.jsonl";
+        adds_a_line_that_is_not_text(&shared.root().join(day));
+        shared.sync();
+        // As the owner shows it again, by hand: a change to a day with such a line
+        // isn't what this is about.
+        let rows = std::fs::read(shared.root().join(day)).unwrap();
+        let shown: Vec<u8> = rows
+            .split_inclusive(|byte| *byte == b'\n')
+            .flat_map(|line| match serde_json::from_slice::<Value>(line) {
+                Ok(mut row) => {
+                    row.as_object_mut().unwrap().remove("hidden");
+                    format!("{row}\n").into_bytes()
+                }
+                Err(_) => line.to_vec(),
+            })
+            .collect();
+        std::fs::write(shared.root().join(day), shown).unwrap();
+        let sent = shared.sync();
+        assert!(sent.is_none(), "{with_headings}: {sent:?}");
+        shared.asks_about_the_clinic();
     }
 }

@@ -22,7 +22,8 @@ use solstone_core_segment::{effective_activity_stream, live_segment_dir};
 
 use crate::store::experiences::{activity_row_bounds_secs, format_hm, format_iso_day};
 use crate::{
-    leave_out_removed, list_declared_facet_names, load_activity_records, read_facet_declaration,
+    leave_out_removed, list_declared_facet_names, load_activity_records_readable,
+    read_facet_declaration,
 };
 
 /// Hydrated corroborated person attached to an Experience.
@@ -280,7 +281,7 @@ struct HydrationStats {
 
 #[derive(Default)]
 struct HydrationBatchCache {
-    /// Cached `load_activity_records(..., include_hidden = true)` rows per `(facet, day)`.
+    /// Cached `load_activity_records_readable(..., include_hidden = true)` rows per `(facet, day)`.
     /// Never shared with `nearby_candidate_activities`, which needs `include_hidden = false`.
     day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>>,
     media_cache: HashMap<String, Option<HydratedMedia>>,
@@ -400,7 +401,8 @@ fn hydrate_experience_cached(
                 cache.stats.day_loads += 1;
             }
             let mut loaded =
-                load_activity_records(journal_root, &facet, &act_ref.day, true).unwrap_or_default();
+                load_activity_records_readable(journal_root, &facet, &act_ref.day, true)
+                    .unwrap_or_default();
             leave_out_removed(journal_root, &act_ref.day, &mut loaded);
             cache.day_cache.insert(day_key.clone(), loaded);
         }
@@ -677,7 +679,9 @@ pub fn nearby_candidate_activities(
     for facet in target_facets {
         let is_cross = facet != experience.primary_facet;
         for day in &days {
-            let rows = load_activity_records(journal_root, &facet, day, false).unwrap_or_default();
+            let mut rows = load_activity_records_readable(journal_root, &facet, day, false)
+                .unwrap_or_default();
+            leave_out_removed(journal_root, day, &mut rows);
             for row in rows {
                 let act_type = row.get("activity").and_then(Value::as_str).unwrap_or("");
                 let source = row.get("source").and_then(Value::as_str).unwrap_or("");
@@ -696,8 +700,12 @@ pub fn nearby_candidate_activities(
                 let stream = effective_activity_stream(journal_root, day, &row)
                     .unwrap_or("")
                     .to_owned();
-                if existing_keys.contains(&(day.clone(), facet.clone(), stream.clone(), id.clone()))
-                {
+                // One that is in it without a stream named is in it all the same.
+                let is_in = |named: &str| {
+                    let key = (day.clone(), facet.clone(), named.to_owned(), id.clone());
+                    existing_keys.contains(&key)
+                };
+                if is_in(&stream) || is_in("") {
                     continue;
                 }
                 let ref_item = ActivityRef {
@@ -1328,6 +1336,81 @@ mod tests {
             assert!(hydrated.live);
             assert!(hydrated.image_url.is_some());
             assert!(!hydrated.caption.is_empty());
+        }
+    }
+
+    #[test]
+    fn a_line_that_is_not_text_costs_only_itself() {
+        let dir = tempfile::tempdir().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+        let activities = root.join("facets/personal/activities");
+        std::fs::create_dir_all(&activities).expect("activities dir");
+        let line = |id: &str, hidden: bool| {
+            let row = json!({
+                "id": id, "stream": "watch", "activity": "walk", "title": id,
+                "segments": ["180000_300"], "hidden": hidden,
+            });
+            format!("{row}\n").into_bytes()
+        };
+        let day = [
+            line("before", false),
+            b"\xff\xfe not text\n".to_vec(),
+            line("walk", false),
+            line("hidden", true),
+            line("after", false),
+        ];
+        std::fs::write(activities.join("20260304.jsonl"), day.concat()).expect("day");
+
+        let hydrated = hydrate_experience(root, experience_over("walk"), Some(false));
+        let found = &hydrated.hydrated.activities[0];
+        assert!(!found.missing);
+        assert_eq!(found.title, "walk");
+        let nearby = hydrated.nearby_candidates.expect("nearby");
+        let mut nearby: Vec<_> = nearby.iter().map(|near| near.title.as_str()).collect();
+        nearby.sort_unstable();
+        assert_eq!(nearby, ["after", "before"]);
+    }
+
+    #[test]
+    fn an_activity_that_is_in_it_is_not_offered_again_whichever_way_its_stream_is_written() {
+        let dir = tempfile::tempdir().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+        let activities = root.join("facets/personal/activities");
+        std::fs::create_dir_all(&activities).expect("activities dir");
+        // Two from the default stream, which a row leaves out.
+        for segment in ["180000_300", "190000_300"] {
+            std::fs::create_dir_all(root.join("chronicle/20260304").join(segment))
+                .expect("segment");
+        }
+        let line = |id: &str, segment: &str| {
+            let row = json!({"id": id, "activity": "walk", "title": id, "segments": [segment]});
+            format!("{row}\n")
+        };
+        let removed = root.join("chronicle/20260304/183000_300");
+        std::fs::create_dir_all(&removed).unwrap();
+        std::fs::write(removed.join("tombstone.json"), "{}").unwrap();
+        let day =
+            line("walk", "180000_300") + &line("gone", "183000_300") + &line("other", "190000_300");
+        std::fs::write(activities.join("20260304.jsonl"), day).expect("day");
+
+        for (stream, offered) in [
+            ("", vec!["other"]),
+            ("_default", vec!["other"]),
+            ("watch", vec!["walk", "other"]),
+        ] {
+            let mut experience = experience_over("walk");
+            experience.activities[0].stream = stream.to_owned();
+            let nearby = nearby_candidate_activities(root, &experience, false);
+            let nearby: Vec<_> = nearby.iter().map(|near| near.title.as_str()).collect();
+            assert_eq!(nearby, offered, "{stream:?}");
         }
     }
 

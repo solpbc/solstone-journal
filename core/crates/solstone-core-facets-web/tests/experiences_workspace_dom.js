@@ -2818,10 +2818,23 @@ test('an undo nobody can confirm keeps the message, and its undo', async () => {
   }
 });
 
+test('a link to an activity says which stream it means, when that is known', async () => {
+  const known = inside('b');
+  known.ref = { ...known.ref, stream: 'a phone' };
+  const unknown = inside('c');
+  unknown.ref = { ...unknown.ref, stream: '' };
+  unknown.stream = '';
+  const resolved = { ...unknown, stream: '_default' };
+  for (const [act, hash] of [[known, '#work/b/a%20phone'], [unknown, '#work/c'], [resolved, '#work/c/_default']]) {
+    const env = await hidden([inside('a', { hidden: true }), act]);
+    assert.strictEqual(env.q('a[data-exp-receipt-activities]').getAttribute('href'), `/app/activities/${DAY}?facet=work${hash}`);
+  }
+});
+
 test('the message leads to the activities that still show', async () => {
   const one = await hidden([inside('a', { hidden: true }), inside('b')]);
   says(one, '[data-exp-receipt]', 'hide.activities.shown', [quantity(one, 1), ['count', '1']]);
-  assert.strictEqual(one.q('a[data-exp-receipt-activities]').getAttribute('href'), `/app/activities/${DAY}?facet=work#work/b`);
+  assert.strictEqual(one.q('a[data-exp-receipt-activities]').getAttribute('href'), `/app/activities/${DAY}?facet=work#work/b/room`);
 
   const several = await hidden([inside('a'), inside('b')]);
   await several.click('[data-exp-card-id="chores"]');

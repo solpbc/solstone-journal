@@ -1903,7 +1903,12 @@ button[data-exp-open-photo] {
 
   function activityHref(act, exp) {
     const facet = act.facet || exp.primary_facet;
-    return `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(facet)}#${encodeURIComponent(facet)}/${encodeURIComponent(act.ref?.id || '')}`;
+    const day = `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(facet)}`;
+    // By now another stream's activity can have this one's id, so the link says which
+    // stream it means. One that wasn't found is left to its day.
+    if (act.missing) return day;
+    const one = [facet, act.ref?.id || '', act.stream || act.ref?.stream].filter((part) => part !== undefined && part !== '');
+    return `${day}#${one.map(encodeURIComponent).join('/')}`;
   }
 
   function cardMetaSummary(exp) {

@@ -184,9 +184,10 @@ async fn replay_record(router: Router, root: &Path, expected: &Value) {
             }
             check_identity(&mut value, root);
             // Edits record their values, the day view says what a correction
-            // is doing, and an update says whether it asked the journal to
-            // think again: the frozen corpus predates all three. Assert their
-            // shape, then drop them before comparing.
+            // is doing, an update says whether it asked the journal to think
+            // again, and an activity says which stream it is in: the frozen
+            // corpus predates them all. Assert their shape, then drop them
+            // before comparing.
             fn strip_corrections(value: &mut Value) {
                 match value {
                     Value::Object(object) => {
@@ -202,6 +203,9 @@ async fn replay_record(router: Router, root: &Path, expected: &Value) {
                                     assert!(object.remove(key).is_some_and(|v| v.is_boolean()));
                                 }
                             }
+                        }
+                        if let Some(stream) = object.remove("effective_stream") {
+                            assert!(stream.is_string());
                         }
                         if object.contains_key("activity_label") {
                             for key in ["corrected", "updating", "playback"] {

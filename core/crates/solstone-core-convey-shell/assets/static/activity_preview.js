@@ -16,12 +16,17 @@
     return node;
   }
 
-  // `/app/activities/20260309?facet=work#work/standup`
+  // `/app/activities/20260309?facet=work#work/standup`, and from an experience with the
+  // stream it means: `#work/standup/desk`
   function targetOf(href) {
     const url = new URL(href, global.location.href);
     const [, view, day] = /^\/app\/(activities|experiences)\/(\d{8})\/?$/.exec(url.pathname) || [];
-    const [facet, id] = url.hash.slice(1).split('/', 2).map(decodeURIComponent);
-    return { view, day, facet: facet || url.searchParams.get('facet') || '', id };
+    const [facet, id, stream] = url.hash.slice(1).split('/', 3).map(decodeURIComponent);
+    const asked = url.searchParams.get('facet');
+    const of = facet || asked || '';
+    // Its day, with the facet it is in when the link asks for one.
+    const dayHref = `/app/${view}/${day}${asked ? `?facet=${encodeURIComponent(of)}` : ''}`;
+    return { view, day, facet: of, id, stream, dayHref };
   }
 
   const clockText = (clock) => (/^\d{6}$/.test(clock || '')
@@ -89,31 +94,38 @@
     activities: {
       kind: 'journal.window.year.source.or.date.unit.label.activity',
       full: 'journal.window.facets.experiences.action.open.in.activities',
+      missing: 'journal.window.facets.activities.linked.missing',
       read: ({ day, facet, id }) => `/app/activities/api/day/${day}/record/${encodeURIComponent(id)}?facet=${encodeURIComponent(facet)}`,
+      // One with its id in another stream is another activity, and so is one the journal
+      // can't tell the stream of.
+      isIt: ({ stream }, answer) => !stream || answer.effective_stream === stream,
       draw: drawActivity
     },
     experiences: {
       kind: 'journal.window.year.source.or.date.unit.label.experience',
       full: 'journal.window.facets.activities.experiences.open',
+      missing: 'journal.window.facets.experiences.error.find.experience',
       read: ({ day, facet, id }) => `/app/activities/api/day/${day}/experience/${encodeURIComponent(id)}?facet=${encodeURIComponent(facet)}`,
       draw: drawExperience
     }
   };
 
   async function load(target, read) {
-    const { read: address, draw } = KINDS[target.view];
+    const { read: address, isIt = () => true, draw, missing } = KINDS[target.view];
     try {
-      return draw(target, await read(address(target)));
+      const answer = await read(address(target));
+      if (isIt(target, answer)) return draw(target, answer);
     } catch (error) {
       if (error?.status !== 404) throw error;
-      // The link would lead nowhere, so its day takes its place.
-      return {
-        title: global.JournalFormat.day(target.day),
-        source: '',
-        node: element('p', '', words('journal.window.facets.activities.window.explanation.no.longer.in.your.journal')),
-        full: { label: words('journal.window.search.link.day'), href: `/app/${target.view}/${target.day}` }
-      };
     }
+    // It can be gone, or written on a line that can't be read. The link would lead
+    // nowhere, so its day takes its place.
+    return {
+      title: global.JournalFormat.day(target.day),
+      source: '',
+      node: element('p', '', words(missing)),
+      full: { label: words('journal.window.search.link.day'), href: target.dayHref }
+    };
   }
 
   function open({ href, opener, signal }) {
