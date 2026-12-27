@@ -3,7 +3,7 @@
 
 //! Advisory JSON Schema validation with supported response annotations.
 
-use jsonschema::{Draft, ValidationError, options};
+use jsonschema::{Draft, ValidationError, error::ValidationErrorKind, options};
 use serde_json::{Value, json};
 
 const SCHEMA_TRUNCATE_KEY: &str = "x-truncate";
@@ -85,7 +85,14 @@ fn validation_error_entry(error: ValidationError<'_>) -> Value {
         .filter(|segment| !segment.is_empty())
         .map(unescape_json_pointer_segment)
         .unwrap_or_else(|| "schema_validation".to_owned());
-    error_entry(&path, &constraint, error.to_string())
+    // Masked errors still quote unexpected keys, which can contain screen text.
+    let message = match error.kind() {
+        ValidationErrorKind::AdditionalProperties { .. } => {
+            "Additional properties are not allowed".to_owned()
+        }
+        _ => error.masked().to_string(),
+    };
+    error_entry(&path, &constraint, message)
 }
 
 fn error_entry(path: &str, constraint: &str, message: String) -> Value {

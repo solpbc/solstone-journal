@@ -2677,6 +2677,34 @@ mod tests {
     }
 
     #[test]
+    fn schema_diagnostics_keep_constraints_without_quoting_chat() {
+        let schema = json!({
+            "type": "object",
+            "properties": {"chat_transcript": {"type": "string", "maxLength": 4}},
+            "additionalProperties": false
+        });
+        let mut text = json!({"chat_transcript": "private-line", "private-key": null}).to_string();
+        let mut lines = Vec::new();
+        let report = apply_schema_validation_with_sink(
+            "observe.describe.gaming",
+            &mut text,
+            Some(&schema),
+            &mut |line| lines.push(line.to_owned()),
+        )
+        .expect("validation report");
+        assert_eq!(report["valid"], false);
+        assert!(!report.to_string().contains("private-"));
+        assert_eq!(lines.len(), 2);
+        assert!(lines.iter().any(|line| line.contains("maxLength")));
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.contains("additionalProperties"))
+        );
+        assert!(lines.iter().all(|line| !line.contains("private-")));
+    }
+
+    #[test]
     fn private_glow_words_suppresses_schema_validation_stderr_logging() {
         let schema = json!({
             "type": "object",

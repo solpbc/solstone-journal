@@ -468,6 +468,59 @@ fn synthetic_decode_never_reads_an_ignored_category_in_detail() {
 }
 
 #[test]
+fn opted_in_gaming_validates_and_preserves_screen_details() {
+    let details = json!({
+        "title": "Lantern", "game_type": "puzzle", "view": "paused",
+        "score": "0", "health": "3/5", "lives": null, "multiplayer": false,
+        "progress": "Level 02", "scene": "Tiles surround a tower.",
+        "chat_transcript": "- **Fox:** Hello\n- **Owl:** Hi"
+    });
+    let mut blank = details.clone();
+    for value in blank.as_object_mut().unwrap().values_mut() {
+        *value = Value::Null;
+    }
+    let mut invalid = details.clone();
+    invalid["chat_transcript"] = json!("private-line".repeat(1024));
+    for (answer, valid) in [(details, true), (blank, true), (invalid, false)] {
+        let test = TestRun::new("gaming-details");
+        let body = answer.to_string();
+        let factory = ScriptedFactory::new(move |request| match request.context.as_str() {
+            "observe.describe.frame" => generated(request, category("code", "gaming", false)),
+            "observe.describe.gaming" => {
+                assert!(request.json_output);
+                let schema = request.json_schema.as_ref().expect("gaming schema");
+                let checked =
+                    solstone_core_generate_wire::validate_schema_with_annotations(&body, schema);
+                assert_eq!(checked.validation["valid"], valid);
+                generated_with_finish(request, checked.text, "stop", Some(checked.validation))
+            }
+            _ => default_response(request),
+        });
+        let mut options = test.options(false, Vec::new());
+        options.category_overrides.insert(
+            "gaming".to_owned(),
+            CategoryOverride {
+                importance: Some(Importance::Normal),
+                extraction: None,
+            },
+        );
+        run_decoded(options, &factory, decoded(&[1])).expect("gaming frame");
+        let rows = test.rows();
+        let frame = &rows[1];
+        assert_eq!(frame["content"]["code"], "# extracted markdown");
+        if valid {
+            assert_eq!(frame["content"]["gaming"], answer);
+            assert!(frame.get("error").is_none());
+        } else {
+            assert!(frame["content"].get("gaming").is_none());
+            let error = frame["error"].as_str().expect("schema failure");
+            assert!(error.contains("/chat_transcript") && error.contains("maxLength"));
+            assert!(!error.contains("private-line"));
+        }
+    }
+}
+
+#[test]
 fn synthetic_screen_detection_failure_is_recorded_for_each_eligible_frame() {
     let test = TestRun::new("screen-detection-failure");
     let factory = ScriptedFactory::new(|request| {

@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- if you turn on detailed reading for games, your journal can now describe the scene and include the score and chat you see on screen. detailed reading for games stays off by default.
 - people's names with Japanese or Korean polite honorifics (such as さん, 様, 님 and 씨) now match the same person automatically across notes, entities and speakers, while names with Japanese role titles (such as 部長) or Korean titles with 님 (such as 과장님) are suggested for your review instead of matched automatically.
 
 ### Fixed

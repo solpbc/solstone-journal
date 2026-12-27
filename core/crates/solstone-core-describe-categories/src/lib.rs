@@ -67,7 +67,7 @@ const SOURCES: [CategorySource; 12] = [
     CategorySource {
         name: "gaming",
         markdown: include_str!("../assets/categories/gaming.md"),
-        schema: None,
+        schema: Some(include_str!("../assets/categories/gaming.schema.json")),
     },
     CategorySource {
         name: "media",
@@ -209,7 +209,7 @@ mod tests {
             .iter()
             .find(|category| category.name == "gaming")
             .expect("gaming category");
-        assert_eq!(gaming.output, OutputKind::Markdown);
+        assert_eq!(gaming.output, OutputKind::Json);
         assert!(
             CATEGORIES_META
                 .iter()
