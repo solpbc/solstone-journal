@@ -289,7 +289,21 @@ pub fn list_records(journal_root: &Path) -> Result<Vec<SuggestionRecord>, StoreE
     let dir = records_dir(journal_root);
     let read_dir = match fs::read_dir(&dir) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(source) if source.kind() == io::ErrorKind::NotFound => {
+            // Windows also reports a missing path when a file blocks a parent
+            // directory. Only a missing store means there are no suggestions.
+            for parent in dir.ancestors().skip(1) {
+                if parent == journal_root {
+                    break;
+                }
+                match fs::metadata(parent) {
+                    Ok(meta) if meta.is_dir() => break,
+                    Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+                    _ => return Err(StoreError::Io { path: dir, source }),
+                }
+            }
+            return Ok(Vec::new());
+        }
         Err(source) => return Err(StoreError::Io { path: dir, source }),
     };
     let mut records = Vec::new();
