@@ -3694,6 +3694,19 @@ async function continueFromDrop(idx) {
   }
 }
 
+function showPickReply(id, reply, dropToken) {
+  if (ctx.disposed || reply.id !== id) return;
+  for (const item of reply.items || []) {
+    handoffStatus(item.item, '', null, item.name, { state: 'waiting' });
+  }
+  for (const item of reply.refused || []) {
+    handoffStatus(crypto.randomUUID(), item.reason || handoffText('refused'), null, item.name, { state: 'attention', retryable: false });
+  }
+  if (reply.outcome === 'queued' || (!dropToken && reply.outcome === 'cancelled')) return;
+  const reason = ({ busy: 'busy', cancelled: 'cancelled' })[reply.outcome] || 'refused';
+  handoffStatus(id, reply.reason || handoffText(reason), null, null, { state: 'attention', retryable: false });
+}
+
 async function handleHostDropPick(dropToken) {
   const host = importHost();
   if (!host) return;
@@ -3709,16 +3722,7 @@ async function handleHostDropPick(dropToken) {
       context: {},
       ...(dropToken ? { drop: dropToken } : {}),
     });
-    if (ctx.disposed || reply.id !== id) return;
-    for (const item of reply.items || []) {
-      handoffStatus(item.item, '', null, item.name, { state: 'waiting' });
-    }
-    for (const item of reply.refused || []) {
-      handoffStatus(crypto.randomUUID(), item.reason || handoffText('refused'), null, item.name, { state: 'attention', retryable: false });
-    }
-    if (reply.outcome !== 'queued') {
-      handoffStatus(id, reply.reason || handoffText(({ busy: 'busy', cancelled: 'cancelled' })[reply.outcome] || 'refused'), null, null, { state: 'attention', retryable: false });
-    }
+    showPickReply(id, reply, dropToken);
   } catch (error) {
     handoffStatus(id, error?.message || handoffText('refused'), null, null, { state: 'attention', retryable: false });
   }
@@ -7296,16 +7300,7 @@ function enableHandoff(area, input, control) {
       if (notebook) context.notebook = notebook;
       const reply = await host.send({type:c.pick,id,area,accept,multiple:area === 'quick',context,
         ...(dropToken ? {drop:dropToken} : {})});
-      if (ctx.disposed || reply.id !== id) return;
-      for (const item of reply.items || []) {
-        handoffStatus(item.item, '', null, item.name, { state: 'waiting' });
-      }
-      for (const item of reply.refused || []) {
-        handoffStatus(crypto.randomUUID(), item.reason || handoffText('refused'), null, item.name, { state: 'attention', retryable: false });
-      }
-      if (reply.outcome !== 'queued') {
-        handoffStatus(id, reply.reason || handoffText(({busy:'busy',cancelled:'cancelled'})[reply.outcome] || 'refused'), null, null, { state: 'attention', retryable: false });
-      }
+      showPickReply(id, reply, dropToken);
     } catch (error) {
       handoffStatus(id, error?.message || handoffText('refused'), null, null, { state: 'attention', retryable: false });
     }
