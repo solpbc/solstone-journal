@@ -5115,6 +5115,19 @@ cat "${0%/*}/review-response.json"
             let clean = json!({"prepared":{"name":name,"config":{"prompt":"ordinary"}}});
             let mut old = clean.clone();
             old["prepared"]["config"]["_daily_location_text"] = json!("yesterday's visit");
+            old["prepared"]["config"]["_daily_location_fingerprint"] = briefing_packet(root.path())
+                ["prepared"]["config"]["_daily_location_fingerprint"]
+                .clone();
+            assert!(old["prepared"]["config"]["_daily_location_fingerprint"].is_string());
+            assert_eq!(
+                solstone_core_talent_runtime::daily_location::daily_location_freshness(
+                    root.path(),
+                    name,
+                    &identity.day,
+                    Some(&old),
+                ),
+                Ok(solstone_core_talent_runtime::daily_location::DailyLocationFreshness::Stale)
+            );
             assert_eq!(
                 solstone_core_talent_runtime::daily_location::publication_location_freshness(
                     root.path(),
