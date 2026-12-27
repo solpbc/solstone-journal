@@ -2864,6 +2864,8 @@ journal.window.backup.status.last.attempt.completed.next.due = { $state ->
    *[ahead] 最後のバックアップ完了: { $completed_at }。次のバックアップ予定: { $due_at }。
 }
 
+journal.window.backup.status.last.attempt.completed.running = 最後のバックアップ完了: { $completed_at }。現在、バックアップを実行中です。
+
 journal.window.backup.status.link.failing.guide = バックアップがうまくいかないとき
 
 journal.window.backup.status.no.message = これにはエラーメッセージが保存されていません。
@@ -2884,6 +2886,10 @@ journal.window.backup.status.schedule.next.due = { $state ->
     [passed] 次のバックアップ予定は{ $due_at }でしたが、まだ完了していません。
    *[ahead] 次のバックアップ予定: { $due_at }。
 }
+
+journal.window.backup.status.schedule.running = 現在、バックアップを実行中です。
+
+journal.window.backup.offload.counting.again = 集計日時: { $counted_at }。もう一度数えています。
 
 journal.window.backup.status.step.check.cannot.finish = チェックを完了できていません。バックアップが破損しているという意味ではありませんが、この問題についてヘルプを見てください。
 

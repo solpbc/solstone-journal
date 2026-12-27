@@ -541,6 +541,18 @@ journal.cli.doctor.journal.caught.up.units.unavailable = 完全には判定で�
 
 journal.cli.doctor.journal.dir.writable.move = { $path }を移動または削除してから、再実行してください
 
+journal.cli.doctor.journal.disk.space.available = ジャーナルがある場所の空き容量は{ $free }です ({ $path }; { $floor }未満で警告)
+
+journal.cli.doctor.journal.disk.space.low = ジャーナルがある場所の空き容量が{ $free }しかありません ({ $path }; { $used }%使用済み; { $floor }未満で警告)
+
+journal.cli.doctor.journal.disk.space.low.fix = ジャーナルがあるドライブの空き容量を増やしてください
+
+journal.cli.doctor.journal.disk.space.unknown = ジャーナルがある場所の空き容量を確認できませんでした ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = ジャーナルがある場所の空き容量を確認できませんでした ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = { $path }にアクセスできることを確認し、そのドライブの空き容量を直接確認してください
+
 journal.cli.doctor.journal.dir.writable.not.directory = ジャーナルのパスは存在しますが、ディレクトリではありません: { $path }
 
 journal.cli.doctor.journal.dir.writable.parent.unwritable = ジャーナルのディレクトリがありません; 最も近い上位のディレクトリに書き込めません: { $path }
@@ -2323,7 +2335,7 @@ journal.cli.setup.clean.config.not.string = 構成のjournal値が文字列で�
 
 journal.cli.setup.clean.confirm.keep.header = 削除しないもの:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- ジャーナルディレクトリ: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- ジャーナル: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
@@ -2334,6 +2346,106 @@ journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Appl
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 残っているpip、uv、またはpipxによるジャーナルのインストール
 
 journal.cli.setup.clean.confirm.marker.absent = なし
+
+journal.cli.setup.clean.confirm.header.remove = { $command }は、以下の[{ $remove_marker }]の項目を削除し、[{ $keep_marker }]の項目を保持する予定です。
+
+journal.cli.setup.clean.confirm.note.remove = ジャーナル自体には触れません。いずれかのステップが失敗すると、クリーンアップは停止し、以降のステップはスキップされます。
+
+journal.cli.setup.clean.confirm.header.none = { $command }で確認したところ、このインストールについて削除する項目は見つかりませんでした。以下の項目はすべて、すでに存在しないか、[{ $keep_marker }]と表示されています。
+
+journal.cli.setup.clean.confirm.note.none = ジャーナル自体には触れません。いずれかのステップが失敗すると、クリーンアップは停止し、以降のステップはスキップされます。すべてのステップが成功すると、このインストールにはアンインストール済みの印が付きます。
+
+journal.cli.setup.clean.confirm.marker.remove = 削除
+
+journal.cli.setup.clean.confirm.marker.keep = 保持
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.label.service = バックグラウンドサービス
+
+journal.cli.setup.clean.confirm.label.update.timer = 自動アップデートのタイマー
+
+journal.cli.setup.clean.confirm.label.update.service = 自動アップデートのサービス
+
+journal.cli.setup.clean.confirm.label.windows.task = スケジュールされたタスク
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = サインイン再開の登録項目
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = バックグラウンドタスクの定義
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = アップデートの控え
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = サインイン再開のスクリプト
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = journalアプリの設定
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = journalアプリの一時的な設定
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = journalアプリのアイコン
+
+journal.cli.setup.clean.confirm.label.windows.app.window = journalアプリのウィンドウのデータ
+
+journal.cli.setup.clean.confirm.label.launcher = コマンドランチャー
+
+journal.cli.setup.clean.confirm.label.launcher.older = 以前のコマンドランチャー
+
+journal.cli.setup.clean.confirm.label.config = 構成
+
+journal.cli.setup.clean.confirm.label.skills.state = skillの状態
+
+journal.cli.setup.clean.confirm.label.skills.lock = skillのロック
+
+journal.cli.setup.clean.confirm.label.setup.state = ジャーナルのセットアップ状態
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool }のキャッシュ
+
+journal.cli.setup.clean.confirm.label.package.receipt = パッケージのインストールの控え
+
+journal.cli.setup.clean.confirm.label.setup.backups = セットアップが作成したランチャーのバックアップ
+
+journal.cli.setup.clean.confirm.label.agent.skill = エージェントのskill
+
+journal.cli.setup.clean.confirm.target.windows.task = Windowsのバックグラウンドタスク
+
+journal.cli.setup.clean.confirm.detail.service.linux = サービスを停止して無効にします
+
+journal.cli.setup.clean.confirm.detail.service.macos = サービスの読み込みを解除します
+
+journal.cli.setup.clean.confirm.detail.service.check = 実行中のサービスがないか確認し、あれば停止します
+
+journal.cli.setup.clean.confirm.detail.updates.off = 自動アップデートをオフにします
+
+journal.cli.setup.clean.confirm.detail.windows.task = タスクを停止して削除します
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = ある場合は消去します
+
+journal.cli.setup.clean.confirm.reason.journal = ジャーナルの一部です
+
+journal.cli.setup.clean.confirm.reason.other.install = 別のインストールがまだ使用しています
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = ほかのインストールを確認できませんでした
+
+journal.cli.setup.clean.confirm.reason.mismatch = インストールの確認で一致しませんでした
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = バックグラウンドサービスとあわせてスキップします
+
+journal.cli.setup.clean.confirm.reason.launcher.other = このインストールのランチャーではありません
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = コマンドランチャーとあわせてスキップします
+
+journal.cli.setup.clean.confirm.reason.worktree = gitワークツリー内のためスキップします
+
+journal.cli.setup.clean.confirm.reason.skill.modified = このインストールのskillと内容が異なります
+
+journal.cli.setup.clean.confirm.reason.skill.other = このインストールのskillではありません
+
+journal.cli.setup.clean.confirm.reason.unverified = この項目を確認できませんでした; ステップが失敗する可能性があります
+
+journal.cli.setup.clean.confirm.reason.not.folder = 通常のフォルダではありません
+
+journal.cli.setup.clean.confirm.reason.not.file = ファイルがあるはずの場所です
 
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }サービスの場所は利用できません: { $error }
 

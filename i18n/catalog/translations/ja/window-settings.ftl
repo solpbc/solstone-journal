@@ -3460,6 +3460,14 @@ journal.window.settings.storage.warning.no.automatic.removal = ジャーナル�
 
 journal.window.settings.storage.whole.counting = ジャーナルの残りの容量を計算しています…
 
+journal.window.settings.logs.response.saved = 変更は保存されましたが、操作ログに載っていない可能性があります。
+
+journal.window.settings.logs.response.beforemute = ほかの変更は保存されましたが、操作ログに載っていない可能性があります。一時停止の設定は変わっていません。
+
+journal.window.settings.logs.response.mute = ほかの変更は保存されました。一時停止の設定は確認できませんでした。
+
+journal.window.settings.logs.response.earlier = ここで以前に行った変更は保存されましたが、操作ログに載っていない可能性があります。
+
 journal.window.settings.storage.whole.only = ゴミ箱を除いて合計{ $total }です。完全エクスポートのおおよそのサイズです。
 
 journal.window.settings.storage.whole.total = ゴミ箱を除き、ジャーナルの残りとして{ $rest }が加わります。合計は{ $total }で、完全エクスポートのおおよそのサイズです。

@@ -94,7 +94,7 @@ journal.window.export.breakdown.counting = 数えています…
 
 journal.window.export.breakdown.external.note = 元のファイルを残さないことにしたソースには、ジャーナルが抽出した内容と参照が含まれます。
 
-journal.window.export.breakdown.intro = この内訳は、メディアのバックアップへの移動と同じ処理チェックを使っています。処理中、失敗、または確定した処理結果（文字起こし、説明、または空と確定した録音）がない項目はどれも除外されません。
+journal.window.export.breakdown.intro = 音声と動画を除外できるのは、その文字起こしか説明がジャーナルにある場合、または中身が空であることをジャーナルが確認済みの場合だけです。
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -102,13 +102,13 @@ journal.window.export.breakdown.offloaded.note = このジャーナルには保�
 
 journal.window.export.breakdown.offloaded.title = すでにバックアップにのみあるデータ
 
-journal.window.export.breakdown.processed.note = { $files } · 文字起こしと説明は常に残ります
+journal.window.export.breakdown.processed.note = { $files }（インポートした音声を含む） · 文字起こしと説明は残ります
 
-journal.window.export.breakdown.processed.title = 処理済みの音声と動画（インポートした音声を含む）
+journal.window.export.breakdown.processed.title = 処理済みの音声と動画
 
-journal.window.export.breakdown.rest.note = { $files } · 除外されることはありません
+journal.window.export.breakdown.rest.note = { $files } · 文字起こし、要約、写真、残したインポートの元のファイル、設定、認証情報
 
-journal.window.export.breakdown.rest.title = それ以外すべて: 文字起こし、要約、写真、残したインポートの元のファイル、設定、認証情報
+journal.window.export.breakdown.rest.title = それ以外すべて
 
 journal.window.export.breakdown.status.backup = バックアップのみ
 
@@ -124,9 +124,9 @@ journal.window.export.breakdown.summary = 含まれるものと含まれない�
 
 journal.window.export.breakdown.unknown = 不明
 
-journal.window.export.breakdown.unprocessed.note = { $files } · 処理中、失敗、またはジャーナルのチェックで保留中
+journal.window.export.breakdown.unprocessed.note = { $files } · まだ処理されていないもの、失敗したもの、またはジャーナルのチェックで残したもの
 
-journal.window.export.breakdown.unprocessed.title = 未処理、失敗、または保留中のメディア
+journal.window.export.breakdown.unprocessed.title = ほかの音声と動画
 
 journal.window.export.browser.hint = このコピーを保存する場所には、約{ $size }の空き容量が必要です。
 
@@ -248,7 +248,7 @@ journal.window.export.mode.light.label = 処理済みメディアなし
 
 journal.window.export.mode.light.restore = バックアップにもない限り、除外した音声と動画は再生や再処理ができません。
 
-journal.window.export.mode.light.summary = すべての文字起こし、要約、エンティティ、分野、写真、残したインポートの元のファイル、メディア以外のインポート、未処理または失敗した録音、設定、認証情報を残します。
+journal.window.export.mode.light.summary = ジャーナルがすでに処理した音声と動画を除外します。設定と認証情報を含め、それ以外はすべて残ります。
 
 journal.window.export.mode.needs.space = 空き容量が足りません
 

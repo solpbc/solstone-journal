@@ -1212,7 +1212,11 @@ journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $lin
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = ローカルのフィンガープリントの振り分けにtarget_fingerprint_sha256がありません
 
+journal.cli.host.install.provider.observe.existing.with.different.target = { $provider }のインストールは、対象が異なる別のインストールに置き換えられました。元のインストールの結果は不明です。ステータスの出力は、置き換え後のインストールのものです。
+
 journal.cli.host.install.provider.observe.existing.with.provider.install.already.running.for = { $provider }のインストールは別の対象に対してすでに実行中です
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = 現在のステータスに対象がないため、{ $provider }のインストールの進行状況を確認できなくなりました。このインストールの結果は不明です。
 
 journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install = { $provider }のインストールの確認がタイムアウトしました
 

@@ -2256,9 +2256,9 @@ journal.window.facets.experiences.review.headings = { $quantity ->
    *[other] アクティビティの見出し{ $count }件
 }
 
-journal.window.facets.experiences.review.summary = 新しい要約
+journal.window.facets.experiences.review.summary = 要約
 
-journal.window.facets.experiences.review.title = 新しいタイトル
+journal.window.facets.experiences.review.title = タイトル
 
 journal.window.facets.experiences.scope.activities = { $quantity ->
    *[other] 時刻付きのアクティビティの見出し{ $count }件
@@ -2302,7 +2302,13 @@ journal.window.facets.experiences.shared.state.ok = 最新の状態です
 
 journal.window.facets.experiences.shared.state.review = 確認待ち
 
-journal.window.facets.experiences.shared.state.review.body = ジャーナルがこの体験に{ $parts }を追加しました。確認するまで、その内容は{ $name }に送られません。
+journal.window.facets.experiences.shared.state.review.body = この体験の一部が確認待ちです: { $parts }。確認するまで、その部分から{ $name }に送られるものはありません。
+
+journal.window.facets.experiences.shared.state.review.body.more = この体験の一部が確認待ちです: { $parts }。確認するまで、その部分からこれ以上{ $name }に送られるものはありません。
+
+journal.window.facets.experiences.shared.state.review.deleted = この体験の一部は、削除されたものが元になっている可能性があります: { $parts }。ジャーナルは現在、{ $name }に届く内容からその部分を除外しています。削除されたものを使わずにジャーナルが体験を書き直すまで、またはその部分を確認するまで、除外は続きます。
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = この体験の一部は、削除されたものが元になっている可能性があります: { $parts }。ジャーナルが再び送信できるようになるまで、{ $name }が持っているコピーには、その部分が引き続き含まれている可能性があります。
 
 journal.window.facets.experiences.shared.state.review.sent = 以前のバージョンのジャーナルが、この内容の一部をすでに{ $name }に送っている可能性があります。
 
@@ -2398,13 +2404,21 @@ journal.window.facets.experiences.sheet.preview.none = 相手に表示される�
 
 journal.window.facets.experiences.sheet.preview.record = 項目そのものを見る
 
-journal.window.facets.experiences.sheet.review.heading = 共有後に追加されたもの
+journal.window.facets.experiences.sheet.review.heading = 確認待ち
 
 journal.window.facets.experiences.sheet.review.headings = アクティビティの見出しは、保存すると{ $name }に送られます。先に変更するには、アクティビティのタイトルを編集してください。送らないようにするには、そのアクティビティを外してください。
 
-journal.window.facets.experiences.sheet.review.help = ジャーナルがこれらを追加しました。{ $name }に送るものにチェックを入れてください。チェックしないものは送られません。
+journal.window.facets.experiences.sheet.review.help = { $name }に送るものにチェックを入れてください。チェックしないものは送られません。
 
 journal.window.facets.experiences.sheet.review.words = この文面は、保存すると{ $name }に送られます。先に変更するには、体験を編集してください。
+
+journal.window.facets.experiences.sheet.deleted.heading = 削除されたものが元になっている可能性があるもの
+
+journal.window.facets.experiences.sheet.deleted.why = この体験の元になったものの中に、削除されたものがあります。
+
+journal.window.facets.experiences.sheet.deleted.title = 保存すると、タイトルは常に{ $name }に送られます。このタイトルを送らないようにするには、先に体験のタイトルを編集するか、保存せずに閉じてください。
+
+journal.window.facets.experiences.sheet.scope.deleted = タイトルは、削除されたものが元になっている可能性があります。
 
 journal.window.facets.experiences.sheet.scope = { $name }に送られるもの: タイトル、要約、日時、さらに{ $parts }。
 

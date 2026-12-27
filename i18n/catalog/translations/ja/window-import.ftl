@@ -3453,7 +3453,7 @@ journal.window.notifications.loading = 通知を読み込んでいます…
 journal.window.notifications.locked = このジャーナルはロック中です
 
 journal.window.notifications.mark.all = { $count ->
-   *[other] { $count }件すべてを既読にする
+   *[other] 未読の{ $count }件を既読にする
 }
 
 journal.window.notifications.mark.read = 既読にする
@@ -3488,7 +3488,7 @@ journal.window.notifications.open.storage = ストレージ設定を開く
 
 journal.window.notifications.open.thinking = 思考ページを開く
 
-journal.window.notifications.page.lede = ジャーナルに保存されます。ここで通知を読むと、アラートをオンにしているブラウザのアラートも閉じます。
+journal.window.notifications.page.lede = ジャーナルに保存されます。ここで通知を読むと、お使いのブラウザでもその通知のアラートが閉じます。
 
 journal.window.notifications.page.title = 通知
 

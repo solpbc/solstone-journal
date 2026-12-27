@@ -1710,6 +1710,8 @@ journal.cli.journal.facet.retire.name = 「{ $name }」は分野名ではあり�
 
 journal.cli.journal.facet.retire.target = 「{ $target }」は固定IDを持つ分野ではありません。先に「{ $backfill_command }」を実行してください
 
+journal.cli.journal.facet.retire.trashed = 「{ $name }」はゴミ箱にあります。設定で復元するか、名前を廃止する場合は先に消去してください
+
 journal.cli.journal.facet.transaction.exists = トランザクションパスはすでに存在します: { $path }
 
 journal.cli.journal.facet.transaction.rollback = トランザクションに失敗したためロールバックしました: { $primary }

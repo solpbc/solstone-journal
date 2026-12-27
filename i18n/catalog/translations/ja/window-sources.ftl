@@ -3078,7 +3078,9 @@ journal.window.tiles.add.error.heading = このタイルを追加できません
 
 journal.window.tiles.add.file.button = .tileファイルを選択
 
-journal.window.tiles.add.file.drop = またはここに.tileファイルをドロップ（内容最大4 MB、アップロード最大6 MB）。
+journal.window.tiles.add.file.drop = またはここに.tileファイルをドロップしてください。
+
+journal.window.tiles.add.file.limits = 内容は最大4 MB、アップロードは最大6 MBです。
 
 journal.window.tiles.add.file.missing = 先に.tileファイルを選んでください。
 
@@ -3264,9 +3266,15 @@ journal.window.tiles.starter.prompt.sleep = 「過去14日間の睡眠と歩数�
 
 journal.window.tiles.suggested.action.add = 追加
 
+journal.window.tiles.suggested.action.add.named = { $name }を追加
+
 journal.window.tiles.suggested.action.add.pin = 追加して固定
 
+journal.window.tiles.suggested.action.add.pin.named = { $name }を追加して固定
+
 journal.window.tiles.suggested.action.dismiss = 無視
+
+journal.window.tiles.suggested.action.dismiss.named = { $name }を無視
 
 journal.window.tiles.suggested.count = { $quantity ->
    *[other] 待機中{ $count }個

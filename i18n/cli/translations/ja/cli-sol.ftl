@@ -3203,7 +3203,7 @@ journal.cli.sol.update.argument.lane.missing = { $lane_flag }には値が必要�
 
 journal.cli.sol.update.argument.lane.utf8 = { $lane_flag }は有効な{ $encoding }である必要があります
 
-journal.cli.sol.update.argument.lane.value = リリースオプション'{ $lane }'は無効です。{ $lane_values }を選んでください
+journal.cli.sol.update.argument.lane.value = リリースチャンネル'{ $lane }'は無効です。{ $lane_values }を選んでください
 
 journal.cli.sol.update.argument.mode.conflict = { $check_flag }、{ $hold_flag }、{ $unhold_flag }、{ $rollback_flag }のうち1つだけを選んでください
 
@@ -3398,7 +3398,7 @@ journal.cli.sol.update.catalogue.download = リリースカタログを取得で
 
 journal.cli.sol.update.catalogue.key = このビルドのリリースキーを読み取れません。
 
-journal.cli.sol.update.catalogue.lane = 不明なリリースオプションです: { $lane }
+journal.cli.sol.update.catalogue.lane = 不明なリリースチャンネルです: { $lane }
 
 journal.cli.sol.update.catalogue.latest = 最新リリースマーカーの形式が正しくありません。
 
@@ -3432,7 +3432,7 @@ journal.cli.sol.update.catalogue.signature = リリースカタログの署名�
 
 journal.cli.sol.update.catalogue.version = 指定されたプラットフォームバージョンが無効です。
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }インストール済みの{ $brand }ジャーナルとアプリをアップデートします。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }何も変更せずにアップデートがあるか確認する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }出力をJSON形式にする{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }追従するリリースオプション ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }インストールする特定のバージョン{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }以降のアップデートをインストールしないよう保留する{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }アップデートの保留を解除する{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }残されている以前のインストールへ戻す{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }無人アップデートの確認を承諾する{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ジャーナルを1日1回自動アップデートするかどうか{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }このヘルプメッセージを表示する
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }インストール済みの{ $brand }ジャーナルとアプリをアップデートします。{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }何も変更せずにアップデートがあるか確認する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }出力をJSON形式にする{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }追従するリリースチャンネル ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }インストールする特定のバージョン{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }以降のアップデートをインストールしないよう保留する{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }アップデートの保留を解除する{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }残されている以前のインストールへ戻す{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }無人アップデートの確認を承諾する{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ジャーナルを1日1回自動アップデートするかどうか{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }このヘルプメッセージを表示する
 
 journal.cli.sol.update.receipt.claimed.twice = コンポーネント{ $component }がディレクトリ形式とパッケージの両方の控えに記載されています
 
@@ -3600,7 +3600,7 @@ journal.cli.top.error.width.unavailable = ターミナル幅は利用できま�
 
 journal.cli.top.footer.empty = q: 終了
 
-journal.cli.top.footer.multi = ↑/↓: 移動  r: 再起動  q: 終了
+journal.cli.top.footer.multi = ↑/↓: 移動  q: 終了
 
 
 journal.cli.top.header.last.log = 最終ログ

@@ -116,7 +116,7 @@ journal.window.chrome.day.zones.part = この日の時刻の一部は{ $zones }�
 
 journal.window.chrome.log.read.failed = そのログを読み取れませんでした。再読み込みして、もう一度お試しください。
 
-journal.window.chrome.portal.english.notice = サービスポータルの契約手続きは英語です。質問がある場合は、support.solstone.appにお問い合わせください。
+journal.window.chrome.portal.english.notice = サービスポータルでの契約に関する手続きは、英語です。質問がある場合は、support.solstone.appにお問い合わせください。
 
 journal.window.chrome.reload.hint = 再読み込みして、もう一度お試しください。
 
@@ -132,11 +132,11 @@ journal.window.chrome.report.default.subject = ダッシュボードのエラー
 
 journal.window.chrome.report.error.code.label = エラーコード
 
-journal.window.chrome.report.privacy.note = サポートウェブサイトでフォームを送信するまで、このジャーナルから外に出るものはありません。
+journal.window.chrome.report.privacy.note = 問題の内容は、サポートウェブサイトで入力します。サポートウェブサイトでフォームを送信するまで、このジャーナルから外に出るものはありません。
 
 journal.window.chrome.report.recent.label = 最近のエラー行
 
-journal.window.chrome.report.route.label = 経路
+journal.window.chrome.report.route.label = ページ
 
 journal.window.chrome.report.title = このレポートを確認
 
@@ -1136,6 +1136,10 @@ journal.window.entities.folder.all = すべて
 journal.window.entities.folder.companies = 会社
 
 journal.window.entities.folder.duplicates = 重複の可能性
+
+journal.window.entities.folder.filter = フィルター: { $folder }
+
+journal.window.entities.folder.filter.count = フィルター: { $folder }（{ $count }）
 
 journal.window.entities.folder.hidden = 非表示
 

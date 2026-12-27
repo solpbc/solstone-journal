@@ -1672,7 +1672,7 @@ journal.window.stats.totals.days = 合計日数
 
 journal.window.stats.totals.days.unit = 日
 
-journal.window.stats.totals.disk = ディスク使用量
+journal.window.stats.totals.disk = 日ごとのデータのサイズ
 
 journal.window.stats.totals.disk.unit = ディスク上
 
