@@ -229,6 +229,7 @@ pub struct RenewalStatusSnapshot {
 #[derive(Clone, Default)]
 pub struct RenewalStatusStore {
     inner: Arc<Mutex<RenewalStatusSnapshot>>,
+    enable: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl RenewalStatusStore {
@@ -245,6 +246,12 @@ impl RenewalStatusStore {
     pub fn update(&self, f: impl FnOnce(&mut RenewalStatusSnapshot)) {
         let mut guard = self.inner.lock().unwrap_or_else(|p| p.into_inner());
         f(&mut guard);
+    }
+
+    /// Serialize the owner's enable request with retries of the persisted intent.
+    /// Status reads and cancellation must remain available during network calls.
+    pub fn enable_lock(&self) -> &tokio::sync::Mutex<()> {
+        &self.enable
     }
 
     pub fn clear_on_disable(&self) {
@@ -1643,6 +1650,11 @@ fn evaluate_once_unless_cancelled(
     let now_mono = (config.clock.now_mono)();
     let now_unix = (config.clock.now_unix)();
 
+    // Read the intent under the same lock the foreground holds from before
+    // publication through commit. A retry must never consume an in-flight intent.
+    let Ok(enable_guard) = config.free.status_store.enable_lock().try_lock() else {
+        return RenewalStep::Blocked;
+    };
     // 1. Posture & persisted pending intent check
     let intent = read_link_intent(&config.journal_root);
     if state
@@ -1681,6 +1693,7 @@ fn evaluate_once_unless_cancelled(
         });
         return record_skip(state, SkipClass::Posture);
     }
+    drop(enable_guard);
 
     let token = match load_link_service_token(&config.journal_root) {
         LinkServiceTokenRead::Present(t) => t,
@@ -5262,8 +5275,12 @@ mod tests {
         let mut state = RenewalState::default();
 
         // 1. Background 503 new_homes_paused persists canonical reason_code "enrollments_paused".
+        let foreground = cfg.free.status_store.clone();
+        let guard = foreground.enable_lock().try_lock().unwrap();
         let _g1 =
             crate::begin_pending_enable_at_root(&root, t0, None, None, false, || true).unwrap();
+        assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Blocked);
+        drop(guard);
         assert_eq!(
             evaluate_once(&cfg, &mut state),
             RenewalStep::Attempted {

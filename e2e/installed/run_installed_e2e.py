@@ -1295,9 +1295,24 @@ def _bind_isolated_installation(
     return errors, details
 
 
+def _extract_processes(extract: pathlib.Path) -> list[str]:
+    result = []
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            exe = pathlib.Path(os.readlink(f"/proc/{pid}/exe"))
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
+            continue
+        if exe.is_relative_to(extract):
+            result.append(f"{pid} {exe.name}")
+    return result
+
+
 def _run_supervisor_cycle(
     *,
     core_bin: pathlib.Path,
+    extract: Optional[pathlib.Path] = None,
     home_dir: pathlib.Path,
     journal_dir: pathlib.Path,
     port: int,
@@ -1383,6 +1398,23 @@ def _run_supervisor_cycle(
                     )
         finally:
             _kill_process_group(proc)
+            # The parent-loss coordinator has its own process group and may
+            # still be writing to the journal after the supervisor is gone.
+            if extract is not None and sys.platform == "linux":
+                start = time.monotonic()
+                try:
+                    while live := _extract_processes(extract):
+                        if time.monotonic() - start >= 30:
+                            errors.append("still running after 30s: " + ", ".join(live))
+                            print(errors[-1], file=sys.stderr, flush=True)
+                            break
+                        time.sleep(0.05)
+                    details["post_kill_exit"] = {
+                        "waited_s": round(time.monotonic() - start, 3),
+                        "still_running": live,
+                    }
+                except OSError as exc:
+                    errors.append(f"cannot check extracted processes: {exc}")
     if errors and stderr_log.is_file():
         tail_text = stderr_log.read_text(encoding="utf-8", errors="replace")[-1000:]
         if tail_text.strip():
@@ -1392,6 +1424,7 @@ def _run_supervisor_cycle(
 
 def check_daemon_health(
     *,
+    extract: Optional[pathlib.Path] = None,
     repo_root: pathlib.Path,
     bin_dir: Optional[pathlib.Path],
     port: Optional[int],
@@ -1427,6 +1460,7 @@ def check_daemon_health(
             return "FAIL", {"setup": setup_details, "errors": setup_errors}
         errors, details = _run_supervisor_cycle(
             core_bin=core,
+            extract=extract,
             home_dir=home_dir,
             journal_dir=journal_dir,
             port=p1,
@@ -1443,6 +1477,7 @@ def check_daemon_health(
 
 def check_upgrade_safety(
     *,
+    extract: Optional[pathlib.Path] = None,
     platform: str,
     manifest: dict[str, Any],
     served_dist_dir: Optional[pathlib.Path],
@@ -1498,6 +1533,7 @@ def check_upgrade_safety(
                 else:
                     errs1, d1 = _run_supervisor_cycle(
                         core_bin=core,
+                        extract=extract,
                         home_dir=home_dir,
                         journal_dir=journal_dir,
                         port=p1,
@@ -1520,6 +1556,7 @@ def check_upgrade_safety(
                         else:
                             errs2, d2 = _run_supervisor_cycle(
                                 core_bin=core,
+                                extract=extract,
                                 home_dir=home_dir,
                                 journal_dir=journal_dir,
                                 port=p1,
@@ -1791,6 +1828,7 @@ def _run(args: argparse.Namespace) -> int:
             "daemon-health": lambda: check_daemon_health(
                 repo_root=repo_root,
                 bin_dir=live_bin_dir,
+                extract=pathlib.Path(extracted_tmp.name).resolve() if extracted_tmp else None,
                 port=args.port,
                 direct_port=args.direct_port,
                 require_live=args.require_live,
@@ -1802,6 +1840,7 @@ def _run(args: argparse.Namespace) -> int:
                     args.served_dist_dir.resolve() if args.served_dist_dir else None
                 ),
                 bin_dir=live_bin_dir,
+                extract=pathlib.Path(extracted_tmp.name).resolve() if extracted_tmp else None,
                 port=args.port,
                 direct_port=args.direct_port,
                 require_live=args.require_live,
@@ -1810,7 +1849,10 @@ def _run(args: argparse.Namespace) -> int:
 
         for name in selected_checks:
             t0 = time.monotonic()
-            verdict, details = runners[name]()
+            try:
+                verdict, details = runners[name]()
+            except OSError as exc:
+                verdict, details = "FAIL", {"errors": [str(exc)]}
             dur = round(time.monotonic() - t0, 3)
             if commit_seen is None and isinstance(details.get("commit"), str):
                 commit_seen = details["commit"]

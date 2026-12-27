@@ -177,6 +177,7 @@ async fn release_default_fresh_journal_enable_disable_and_proactive_outage_proje
     let rt_now = Arc::clone(&now);
     let issuance_count = Arc::new(AtomicUsize::new(0));
     let issued = Arc::clone(&issuance_count);
+    let renewal = status_store.clone();
     let app = router(journal.path().to_path_buf())
         .layer(Extension(NetworkOperationsOverride(Arc::clone(
             &operations,
@@ -186,6 +187,7 @@ async fn release_default_fresh_journal_enable_disable_and_proactive_outage_proje
         .layer(Extension(FreeSplRuntimeOverride {
             issuer: SERVICES_CREDENTIAL_ISSUER.to_owned(),
             request_credential: Arc::new(move |committed, _relay, prior, now_s| {
+                assert!(renewal.enable_lock().try_lock().is_err());
                 issued.fetch_add(1, Ordering::SeqCst);
                 assert!(prior.is_none());
                 Ok(make_free_credential(
@@ -221,6 +223,8 @@ async fn release_default_fresh_journal_enable_disable_and_proactive_outage_proje
     assert_eq!(code, StatusCode::OK, "unexpected reply: {enabled:?}");
     assert_eq!(issuance_count.load(Ordering::SeqCst), 1);
     assert_eq!(enabled["state"], "enabled");
+    let intent = read_link_intent(journal.path());
+    assert!(intent.posture_spl && intent.pending_enable.is_none());
     assert_eq!(enabled["status"]["credential_mode"], "free");
     assert_eq!(enabled["status"]["actions"]["disable"], true);
     assert_eq!(enabled["status"]["actions"]["cancel"], false);
