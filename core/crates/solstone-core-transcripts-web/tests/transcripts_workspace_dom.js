@@ -854,8 +854,14 @@ async function createEnvironment(
     if (mql) mql.dispatchEvent({ type: 'change', matches: darkMode, media: mql.media });
   };
 
+  const surfaceStateErrors = [];
+  const reportErrorCalls = [];
   const windowListeners = {};
   const windowObj = { createViewReady: () => () => {}, crypto,
+    CONVEY_SETTINGS: options.conveySettings !== undefined ? options.conveySettings : { reportingEnabled: true },
+    convey: options.convey !== undefined ? options.convey : {
+      reportError: (payload) => { reportErrorCalls.push(payload); },
+    },
     addEventListener(type, listener) { (windowListeners[type] ||= []).push(listener); },
     removeEventListener(type, listener) {
       if (windowListeners[type]) {
@@ -884,7 +890,37 @@ async function createEnvironment(
       serverMessageFrom: (error) => error?.serverMessage || '',
       loading: () => '<div class="surface-state surface-state--loading"></div>',
       empty: (opts = {}) => `<div class="surface-state surface-state--empty"><h2 class="surface-state-heading">${opts.heading || ''}</h2><p class="surface-state-desc">${opts.desc || ''}</p>${opts.action ? `<div class="surface-state-action">${opts.action}</div>` : ''}</div>`,
-      error: ({ retry } = {}) => `<div class="surface-state surface-state--error" role="alert">${retry ? '<button class="surface-state-retry"></button>' : ''}</div>`,
+      error: (opts = {}) => {
+        surfaceStateErrors.push(opts);
+        const esc = (s) => windowObj.AppServices.escapeHtml(s);
+        const {
+          heading = '',
+          desc = '',
+          retry = false,
+          retryLabel = '',
+          secondary = null,
+          detail = null,
+          reportable = true,
+          serverMessage = '',
+        } = opts;
+        const reporting = windowObj.CONVEY_SETTINGS?.reportingEnabled !== false;
+        const actions = [];
+        if (retry) actions.push(`<button type="button" class="surface-state-retry">${esc(retryLabel)}</button>`);
+        if (secondary && secondary.label) {
+          if (secondary.href) actions.push(`<a class="surface-state-secondary" href="${esc(secondary.href)}">${esc(secondary.label)}</a>`);
+          else actions.push(`<button type="button" class="surface-state-secondary">${esc(secondary.label)}</button>`);
+        }
+        if (reportable && reporting) actions.push('<button type="button" class="surface-state-report">report</button>');
+        const reason = detail?.rawDetail || detail?.serverMessage || serverMessage;
+        const detailHtml = detail && reason
+          ? `<details class="surface-state-detail"><summary>details</summary><div>${esc(reason)}</div></details>`
+          : '';
+        return `<div class="surface-state surface-state--error" role="alert">`
+          + `${heading ? `<h2 class="surface-state-heading">${esc(heading)}</h2>` : ''}`
+          + `${desc ? `<p class="surface-state-desc">${esc(desc)}</p>` : ''}`
+          + `${actions.length ? `<div class="surface-state-action-row">${actions.join('')}</div>` : ''}`
+          + `${detailHtml}</div>`;
+      },
     },
     JournalFormat: options.journalFormat || {
       stream: (s) => String(s ?? ''),
@@ -936,6 +972,7 @@ async function createEnvironment(
     screen: options.screenRanges || [],
     photo_groups: options.photoGroups || [],
     segments: daySegments,
+    ...(options.unreadable ? { unreadable: options.unreadable } : {}),
   };
   const deletedSegmentKeys = new Set();
   const trashIdToSegKeys = new Map();
@@ -1358,6 +1395,8 @@ async function createEnvironment(
     posts,
     originalsAsked,
     deletes,
+    surfaceStateErrors,
+    reportErrorCalls,
     solQuestions,
     view: mounted,
     context,
@@ -11416,4 +11455,746 @@ test('/app/body/api/window rejection degrades cleanly, day-load error retries, a
   await settle();
   assert.strictEqual(retryEnv.doc.getElementById('trPanel').innerHTML, '', 'closing entry leaves #trPanel empty');
   assert.strictEqual(retryEnv.doc.querySelector('#trPanel [role="status"]'), null, 'no lingering loading spinner');
+});
+
+test('partial day renders warning first, technical details, get help, polite live region, split-pane retry, and suppresses emptiness', async () => {
+  const waitLive = () => new Promise((r) => setTimeout(r, 80));
+  const segA = { key: '180000_300', stream: 'sample', start: '18:00', end: '18:05', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const segB = { key: '170000_300', stream: 'sample', start: '17:00', end: '17:05', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const unreadableEntry = {
+    stream: 'sample',
+    key: '170000_300',
+    path: 'chronicle/20200115/sample/170000_300',
+    error: 'Permission denied (os error 13)',
+  };
+
+  let phase = 'partial';
+  let bodyResolve;
+  const env = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=1020&span=120',
+    'analyzed',
+    false,
+    [segA],
+    {
+      dayAnswer: () => {
+        if (phase === 'error') {
+          return Promise.resolve({
+            ok: false,
+            status: 500,
+            statusText: 'Internal Server Error',
+            url: '/app/transcripts/api/browser/day/20200115',
+            json: async () => ({ error: 'server error', detail: 'chronicle/20200115: denied', reason_code: 'internal_error' }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => (phase === 'partial'
+            ? { revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }
+            : { revision: 'v1:complete', audio: [], screen: [], photo_groups: [], segments: [segB, segA] }),
+        });
+      },
+      bodyWindow: new Promise((resolve) => { bodyResolve = resolve; }),
+    },
+  );
+  env.doc.dropsFocus = true;
+  await waitLive();
+
+  const browse = env.doc.getElementById('trBrowse');
+  const partial = browse.children[0];
+  assert.ok(partial && partial.classList.contains('tr-b-partial'), 'incomplete-day warning is first child of #trBrowse');
+  assert.strictEqual(partial.tagName, 'SECTION');
+  assert.strictEqual(
+    partial.getAttribute('aria-label'),
+    env.window.JournalI18n.render('journal.window.transcripts.browse.partial.region'),
+  );
+  const details = partial.querySelector('details.tr-b-partial-details');
+  assert.ok(details, 'technical details fold exists');
+  assert.strictEqual(Boolean(details.open), false, 'technical details closed by default');
+  const summary = details.querySelector('summary.tr-b-partial-summary');
+  assert.ok(summary, 'summary carries tr-b-partial-summary class for focus preservation');
+  assert.strictEqual(
+    summary.textContent,
+    env.window.JournalI18n.render('journal.window.shell.technical.details'),
+  );
+  const pre = details.querySelector('pre.tr-b-partial-pre');
+  assert.strictEqual(pre.getAttribute('dir'), 'ltr');
+  assert.strictEqual(pre.getAttribute('lang'), 'en');
+  assert.strictEqual(pre.textContent, `${unreadableEntry.path}: ${unreadableEntry.error}`);
+
+  // Live region announced once on initial partial load.
+  const live = env.doc.querySelector('.tr-b-partial-live');
+  assert.ok(live && live.getAttribute('role') === 'status' && live.getAttribute('aria-live') === 'polite');
+  const expectedPartialCopy = env.window.JournalI18n.render('journal.window.transcripts.browse.partial', [
+    ['quantity', env.window.JournalI18n.cardinalQuantity(1)],
+    ['count', '1'],
+  ]);
+  assert.strictEqual(live.textContent, expectedPartialCopy);
+
+  // Open <details>, focus <summary>, trigger async body redraw -> both open state and focus persist, no re-announcement.
+  details.open = true;
+  details.dispatchEvent({ type: 'toggle' });
+  summary.focus();
+  live.textContent = 'sentinel';
+  bodyResolve({ events: [] });
+  await waitLive();
+  assert.strictEqual(env.doc.querySelector('details.tr-b-partial-details').open, true, 'details open state survives redraw');
+  assert.ok(env.doc.activeElement.classList.contains('tr-b-partial-summary'), 'focus stays on technical details summary across async body redraw');
+  assert.strictEqual(live.textContent, 'sentinel', 'redraw does not re-announce unchanged partial state');
+
+  // Help action invokes window.convey.reportError when reporting is enabled.
+  click(env.doc.querySelector('.tr-b-partial-help'));
+  assert.strictEqual(env.reportErrorCalls.length, 1);
+  assert.strictEqual(env.reportErrorCalls[0].app, 'memories');
+  assert.strictEqual(env.reportErrorCalls[0].apiError.reasonCode, 'partial_day_unreadable');
+  assert.strictEqual(env.reportErrorCalls[0].apiError.message, `${unreadableEntry.path}: ${unreadableEntry.error}`);
+
+  // Split-pane retry while open entry stays selected and day remains partial (same dayShape):
+  // re-announces in polite live region and focuses .tr-b-partial-retry without disturbing open entry.
+  click(getBrowseRows(env.doc)[0]);
+  await env.releasePendingSegmentGets('analyzed', {
+    chunks: [{ type: 'audio', time: '18:00:01', timestamp: 1000, markdown: 'open sibling words' }],
+  });
+  live.textContent = 'before-split-retry';
+  click(env.doc.querySelector('.tr-b-partial-retry'));
+  await waitLive();
+  assert.ok(env.doc.getElementById('trPanel').innerHTML.includes('open sibling words'), 'split-pane retry keeps open readable sibling intact');
+  assert.strictEqual(live.textContent, expectedPartialCopy, 'split-pane retry while still partial re-announces once');
+  assert.ok(env.doc.activeElement.classList.contains('tr-b-partial-retry'), 'split-pane retry restores focus to retry button');
+
+  // Split-pane retry returning HTTP 500 clears selectedSegment, #trBrowseNav, #trTabs, #trDeleteBtn cleanly.
+  phase = 'error';
+  click(env.doc.querySelector('.tr-b-partial-retry'));
+  await settle();
+  assert.strictEqual(env.doc.getElementById('trBrowseNav').hidden, true, 'split-pane hard error hides #trBrowseNav');
+  assert.strictEqual(env.doc.getElementById('trTabs').classList.contains('visible'), false, 'split-pane hard error clears #trTabs');
+  assert.strictEqual(env.doc.getElementById('trDeleteBtn').classList.contains('visible'), false, 'split-pane hard error hides delete button');
+  assert.ok(env.doc.activeElement.classList.contains('surface-state-retry'), 'hard error focuses .surface-state-retry');
+
+  // Recover to partial then to complete: announces partial.resolved and drops banner.
+  phase = 'partial';
+  click(env.doc.querySelector('.surface-state-retry'));
+  await waitLive();
+  assert.ok(env.doc.querySelector('.tr-b-partial'), 'recovered to partial warning');
+  phase = 'complete';
+  click(env.doc.querySelector('.tr-b-partial-retry'));
+  await waitLive();
+  assert.strictEqual(env.doc.querySelector('.tr-b-partial'), null, 'resolved day removes partial warning');
+  assert.strictEqual(
+    live.textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.browse.partial.resolved'),
+    'resolution announces partial.resolved',
+  );
+  assert.strictEqual(getBrowseRows(env.doc).length, 2, 'restored entry appears in list');
+
+  // Reporting disabled renders external support link with data-solstone-outside and suppresses readEmptiness on partial 0-row edge.
+  const noReportEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=1020&span=120',
+    'analyzed',
+    false,
+    [],
+    {
+      unreadable: [unreadableEntry],
+      conveySettings: { reportingEnabled: false },
+      convey: null,
+    },
+  );
+  await settle();
+  const helpAnchor = noReportEnv.doc.querySelector('a.tr-b-partial-help');
+  assert.ok(helpAnchor, 'fallback external support link rendered when reporting is disabled');
+  assert.strictEqual(helpAnchor.getAttribute('href'), 'https://support.solstone.app/');
+  assert.strictEqual(helpAnchor.getAttribute('target'), '_blank');
+  assert.strictEqual(helpAnchor.getAttribute('rel'), 'noopener noreferrer');
+  assert.strictEqual(helpAnchor.hasAttribute('data-solstone-outside'), true);
+  assert.ok(!noReportEnv.requested.some((u) => u.includes('/api/open-day')), 'readEmptiness suppressed on partial day');
+});
+
+test('partial-day link resolution preserves unresolved targets, blocks same-key collisions (ordinary and location), recovers on retry and Back, and refreshes onReturn', async () => {
+  const unreadableEntry = {
+    stream: 'sample',
+    key: '170000_300',
+    path: 'chronicle/20200115/sample/170000_300',
+    error: 'Permission denied (os error 13)',
+  };
+  const segSample = { key: '170000_300', stream: 'sample', start: '17:00', end: '17:05', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const segOther = { key: '170000_300', stream: 'other', start: '17:00', end: '17:05', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const segSibling = { key: '173000_300', stream: 'sample', start: '17:30', end: '17:35', types: ['audio'], data_state: { audio: 'analyzed' } };
+
+  // 1. Explicit link WITH stream matching unreadable entry: never hits /api/segment, preserves URL + tab + moment, opens on retry after restore.
+  let restored = false;
+  const withStream = await createEnvironment(
+    'https://journal.example/app/memories/20200115?stream=sample#170000_300/transcript/170100',
+    'analyzed',
+    false,
+    [segSibling],
+    {
+      dayAnswer: () => Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => (restored
+          ? { revision: 'v1:restored', audio: [], screen: [], photo_groups: [], segments: [segSample, segSibling] }
+          : { revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segSibling], unreadable: [unreadableEntry] }),
+      }),
+    },
+  );
+  withStream.doc.dropsFocus = true;
+  await settle();
+  assert.strictEqual(withStream.segmentGetRequests.length, 0, 'unreadable link never queries /api/segment or implies trash');
+  const notice = withStream.doc.querySelector('.tr-b-notice');
+  assert.ok(notice, 'unresolved link notice rendered');
+  assert.ok(
+    notice.textContent.includes(withStream.window.JournalI18n.render('journal.window.transcripts.browse.entry.unreadable')),
+    'shows entry.unreadable copy',
+  );
+  assert.strictEqual(withStream.window.location.hash, '#170000_300/transcript/170100', 'hash + tab + moment preserved');
+  assert.strictEqual(new URL(withStream.window.location.href).searchParams.get('stream'), 'sample', 'stream preserved');
+
+  // Retry while still unreadable focuses .tr-b-notice-retry and keeps URL.
+  click(withStream.doc.querySelector('.tr-b-notice-retry'));
+  await settle();
+  assert.ok(withStream.doc.activeElement.classList.contains('tr-b-notice-retry'), 'still-unreadable retry focuses link retry button');
+  assert.strictEqual(withStream.window.location.hash, '#170000_300/transcript/170100');
+
+  // Click readable sibling then Back -> restores unresolved link notice without querying /api/segment for unreadable target.
+  click(getBrowseRows(withStream.doc)[0]);
+  await withStream.releasePendingSegmentGets('analyzed', { chunks: [] });
+  const beforeBackSegReqs = withStream.segmentGetRequests.length;
+  withStream.history.back();
+  await settle();
+  assert.strictEqual(withStream.segmentGetRequests.length, beforeBackSegReqs, 'Back to unreadable link does not hit /api/segment');
+  assert.ok(withStream.doc.querySelector('.tr-b-notice-retry'), 'Back restores unreadable link notice');
+
+  // Restore permissions and click retry -> resolves and opens sample/170000_300 with moment.
+  restored = true;
+  click(withStream.doc.querySelector('.tr-b-notice-retry'));
+  await settle();
+  assert.strictEqual(withStream.segmentGetRequests.length, beforeBackSegReqs + 1, 'resolved retry fetches target segment');
+  assert.ok(withStream.segmentGetRequests.at(-1).url.includes('/sample/170000_300'));
+  await withStream.releasePendingSegmentGets('analyzed', { chunks: [] });
+  assert.strictEqual(withStream.doc.querySelector('.tr-b-notice'), null, 'resolved link clears notice');
+
+  // 2. Link WITHOUT stream when readable same-key sibling exists (both ordinary and location_only):
+  //    never opens wrong sibling, shows entry.ambiguous, and explicit ?stream=other opens readable sibling.
+  for (const kind of ['ordinary', 'location']) {
+    const locSib = { key: '170000_300', stream: 'other', start: '17:00', end: '17:00', timing: 'moment', types: [], location_only: true };
+    const noStream = await createEnvironment(
+      'https://journal.example/app/memories/20200115#170000_300',
+      'analyzed',
+      false,
+      kind === 'ordinary' ? [segOther] : [],
+      {
+        locationSegments: kind === 'location' ? [locSib] : [],
+        unreadable: [unreadableEntry],
+      },
+    );
+    await settle();
+    assert.strictEqual(noStream.segmentGetRequests.length, 0, `${kind}: streamless link never opens wrong same-key sibling`);
+    assert.ok(
+      noStream.doc.querySelector('.tr-b-notice').textContent.includes(
+        noStream.window.JournalI18n.render('journal.window.transcripts.browse.entry.ambiguous'),
+      ),
+      `${kind}: shows entry.ambiguous copy`,
+    );
+    // Open readable sibling, then Back -> restores ambiguous notice even for locationRow.
+    click(getBrowseRows(noStream.doc)[0]);
+    await settle();
+    noStream.history.back();
+    await settle();
+    assert.ok(noStream.doc.querySelector('.tr-b-notice'), `${kind}: Back restores ambiguous notice`);
+    // Clicking close button clears hash and stream.
+    click(noStream.doc.querySelector('.tr-b-notice .tr-b-arrow'));
+    await settle();
+    assert.strictEqual(noStream.window.location.hash, '', `${kind}: close clears hash`);
+
+    // Explicit ?stream=other unambiguously opens readable other/170000_300.
+    const explicitOther = await createEnvironment(
+      'https://journal.example/app/memories/20200115?stream=other#170000_300',
+      'analyzed',
+      false,
+      kind === 'ordinary' ? [segOther] : [],
+      {
+        locationSegments: kind === 'location' ? [locSib] : [],
+        unreadable: [unreadableEntry],
+      },
+    );
+    await settle();
+    assert.strictEqual(explicitOther.doc.querySelector('.tr-b-notice'), null, `${kind}: explicit readable stream opens without error notice`);
+    if (kind === 'ordinary') {
+      assert.strictEqual(explicitOther.segmentGetRequests.length, 1);
+      assert.ok(explicitOther.segmentGetRequests[0].url.includes('/other/170000_300'));
+    } else {
+      assert.strictEqual(explicitOther.doc.getElementById('trBrowseNav').hidden, false);
+    }
+  }
+
+  // 3. ctx.onReturn triggers day refresh when partial.
+  let dayCalls = 0;
+  const returnEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=1020&span=120',
+    'analyzed',
+    false,
+    [segSibling],
+    {
+      dayAnswer: () => {
+        dayCalls += 1;
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => (dayCalls === 1
+            ? { revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segSibling], unreadable: [unreadableEntry] }
+            : { revision: 'v1:complete', audio: [], screen: [], photo_groups: [], segments: [segSample, segSibling] }),
+        });
+      },
+    },
+  );
+  await settle();
+  assert.strictEqual(dayCalls, 1);
+  await returnEnv.returned();
+  await settle();
+  assert.strictEqual(dayCalls, 2, 'ctx.onReturn refreshes partial day');
+  assert.strictEqual(returnEnv.doc.querySelector('.tr-b-partial'), null, 'onReturn resolution removes partial banner');
+});
+
+test('partial-inventory deletion guards omit Select all and stretch, discard restored picks, and close invalid open dialogs on complete->partial transition', async () => {
+  const segA = { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const segB = { key: '115500_300', stream: 'room', start: '11:55', end: '12:00', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const unreadableB = { stream: 'room', key: '115500_300', path: 'chronicle/20200115/room/115500_300', error: 'Permission denied' };
+  const unreadableC = { stream: 'desk', key: '120500_300', path: 'chronicle/20200115/desk/120500_300', error: 'Permission denied' };
+
+  // 1. On a partial day: Select all and stretch are omitted; restored leftPicks are discarded; manual row selection works.
+  const partialEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=660&span=120',
+    'analyzed',
+    false,
+    [segA, segB],
+    {
+      unreadable: [unreadableC],
+      place: { picks: [JSON.stringify(['room', '114500_300'])] },
+    },
+  );
+  await settle();
+  assert.strictEqual(partialEnv.doc.querySelector('.tr-b-picks'), null, 'restored leftPicks are discarded on partial day');
+  // Open time window dialog -> stretch option is omitted.
+  click(partialEnv.doc.querySelector('.tr-b-time'));
+  assert.strictEqual(partialEnv.doc.querySelector('.tr-b-stretch'), null, 'stretch deletion option omitted on partial day');
+  partialEnv.doc.querySelector('.tr-b-dialog').close();
+  // Enter manual select mode -> Select all button is omitted, individual checkbox still works.
+  click(partialEnv.doc.querySelector('.tr-b-select'));
+  assert.strictEqual(partialEnv.doc.querySelector('.tr-b-picks .tr-b-all'), null, 'Select all button omitted on partial day');
+  click(getBrowseRows(partialEnv.doc)[0]);
+  assert.ok(partialEnv.doc.querySelector('.tr-b-picks .tr-b-remove'), 'manual selection of visible row enables delete');
+
+  // 2. Live refresh transitioning complete -> partial:
+  //    (a) closes open stretch dialog immediately (never held by ownerMidAction)
+  //    (b) closes open single-segment modal when target vanishes into unreadable
+  //    (c) keeps open single-segment modal when an unrelated sibling becomes unreadable.
+  for (const mode of ['stretch', 'vanishing_single', 'unrelated_single', 'pick_mode']) {
+    let becomePartial = false;
+    const env = await createEnvironment(
+      'https://journal.example/app/memories/20200115?view=list&from=660&span=120',
+      'analyzed',
+      false,
+      [segA, segB],
+      {
+        journalClock: clockAt(),
+        postResponse: (record) => (record.url.endsWith('/stretch/preview')
+          ? { status: 200, body: { from: '2020-01-15T11:00', to: '2020-01-15T13:00', kinds: ['audio'], empty: false, left_out: [], imports: [] } }
+          : { status: 200, body: { imports: [] } }),
+        dayAnswer: () => Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => {
+            if (!becomePartial) {
+              return { revision: 'v1:complete', audio: [], screen: [], photo_groups: [], segments: [segA, segB] };
+            }
+            if (mode === 'vanishing_single') {
+              return { revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableB] };
+            }
+            return { revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA, segB], unreadable: [unreadableC] };
+          },
+        }),
+      },
+    );
+    await settle();
+    const modal = env.doc.getElementById('trDeleteSegmentModal');
+    if (mode === 'stretch') {
+      click(env.doc.querySelector('.tr-b-time'));
+      click(env.doc.querySelector('.tr-b-stretch'));
+      await settle();
+      assert.strictEqual(modal.style.display, 'flex', 'stretch modal opened on complete day');
+    } else if (mode === 'pick_mode') {
+      click(env.doc.querySelector('.tr-b-select'));
+      assert.ok(env.doc.querySelector('.tr-b-picks .tr-b-all'), 'Select all present on complete day');
+      click(env.doc.querySelector('.tr-b-picks .tr-b-all'));
+    } else {
+      click(getBrowseRows(env.doc)[mode === 'vanishing_single' ? 1 : 0]);
+      await env.releasePendingSegmentGets('analyzed', { chunks: [] });
+      click(env.doc.getElementById('trDeleteBtn'));
+      await settle();
+      assert.strictEqual(modal.style.display, 'flex', `${mode}: single-segment modal opened`);
+    }
+
+    becomePartial = true;
+    for (const fn of env.intervals.values()) fn();
+    await settle();
+
+    if (mode === 'stretch') {
+      assert.strictEqual(modal.style.display, 'none', 'complete->partial immediately closes open stretch dialog');
+    } else if (mode === 'pick_mode') {
+      assert.strictEqual(env.doc.querySelector('.tr-b-picks'), null, 'complete->partial exits pick mode');
+    } else if (mode === 'vanishing_single') {
+      assert.strictEqual(modal.style.display, 'none', 'complete->partial closes single-segment modal whose target vanished');
+    } else {
+      assert.strictEqual(modal.style.display, 'flex', 'complete->partial keeps single-segment modal for unchanged readable target');
+    }
+  }
+});
+
+test('hard day-load error shows actual details and help across reporting-enabled, reporting-disabled, missing reportError, and non-HTTP failures', async () => {
+  // 1. HTTP 500 with reporting disabled: remedy key, browse.retry key, detail fold, post-patched external support link, zero Report button.
+  const disabledEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=660',
+    'analyzed',
+    false,
+    [],
+    {
+      conveySettings: { reportingEnabled: false },
+      convey: null,
+      dayAnswer: () => Promise.resolve({
+        ok: false,
+        status: 500,
+        statusText: 'Internal Server Error',
+        url: '/app/transcripts/api/browser/day/20200115',
+        json: async () => ({ error: 'server error', detail: 'chronicle/20200115: Permission denied', reason_code: 'internal_error' }),
+      }),
+    },
+  );
+  await settle();
+  const call1 = disabledEnv.surfaceStateErrors.at(-1);
+  assert.strictEqual(call1.desc, disabledEnv.window.JournalI18n.render('journal.window.transcripts.browse.dayerror.remedy'));
+  assert.strictEqual(call1.retryLabel, disabledEnv.window.JournalI18n.render('journal.window.transcripts.browse.retry'));
+  assert.strictEqual(call1.reportable, false);
+  assert.strictEqual(disabledEnv.doc.querySelector('#trPanel .surface-state-report'), null, 'no broken Report button');
+  const secLink = disabledEnv.doc.querySelector('#trPanel a.surface-state-secondary');
+  assert.ok(secLink, 'fallback external support link rendered');
+  assert.strictEqual(secLink.getAttribute('href'), 'https://support.solstone.app/');
+  assert.strictEqual(secLink.getAttribute('target'), '_blank');
+  assert.strictEqual(secLink.getAttribute('rel'), 'noopener noreferrer');
+  assert.strictEqual(secLink.hasAttribute('data-solstone-outside'), true);
+  assert.ok(disabledEnv.doc.querySelector('#trPanel details.surface-state-detail').textContent.includes('Permission denied'));
+
+  // 2. reportingEnabled === true BUT window.convey.reportError absent -> still passes reportable: false (no broken Report button beside fallback link).
+  const missingHandlerEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=660',
+    'analyzed',
+    false,
+    [],
+    {
+      conveySettings: { reportingEnabled: true },
+      convey: {},
+      dayAnswer: () => Promise.reject(new TypeError('Failed to fetch')),
+    },
+  );
+  await settle();
+  const call2 = missingHandlerEnv.surfaceStateErrors.at(-1);
+  assert.strictEqual(call2.reportable, false, 'reportable false when reportError handler is absent');
+  assert.strictEqual(missingHandlerEnv.doc.querySelector('#trPanel .surface-state-report'), null);
+  assert.ok(missingHandlerEnv.doc.querySelector('#trPanel a.surface-state-secondary').hasAttribute('data-solstone-outside'));
+  assert.strictEqual(call2.detail.message, 'Failed to fetch', 'non-HTTP error preserves detail.message for report-error.js');
+  assert.strictEqual(call2.detail.rawDetail, 'Failed to fetch', 'non-HTTP error preserves detail.rawDetail for <details>');
+  assert.ok(missingHandlerEnv.doc.querySelector('#trPanel details.surface-state-detail').textContent.includes('Failed to fetch'));
+});
+
+test('split-pane retry serializes with concurrent readDayAgain and clears stale unreadable notice on multi-location recovery', async () => {
+  const segA = { key: '180000_300', stream: 'sample', start: '18:00', end: '18:05', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const segB = { key: '170000_300', stream: 'sample', start: '17:00', end: '17:05', types: ['audio'], data_state: { audio: 'analyzed' } };
+  const unreadableEntry = { stream: 'sample', key: '170000_300', path: 'chronicle/20200115/sample/170000_300', error: 'Permission denied' };
+
+  // 1. Slower in-flight onReturn readDayAgain returning partial must NOT overwrite a newer split-pane retry that resolved complete.
+  const resolvers = [];
+  const raceEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=1020&span=120',
+    'analyzed',
+    false,
+    [segA],
+    {
+      dayAnswer: () => {
+        if (resolvers.length === 0) {
+          resolvers.push('initial');
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: async () => ({ revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }),
+          });
+        }
+        return new Promise((resolve) => { resolvers.push(resolve); });
+      },
+    },
+  );
+  await settle();
+  click(getBrowseRows(raceEnv.doc)[0]);
+  await raceEnv.releasePendingSegmentGets('analyzed', { chunks: [] });
+
+  // Kick off slower onReturn readDayAgain (resolvers[1]), then newer split-pane retry (resolvers[2]).
+  const returnPromise = raceEnv.returned();
+  click(raceEnv.doc.querySelector('.tr-b-partial-retry'));
+  assert.strictEqual(resolvers.length, 3, 'both onReturn and split-pane retry issued day reads');
+  // Newer split-pane retry resolves COMPLETE first.
+  resolvers[2]({
+    ok: true,
+    status: 200,
+    json: async () => ({ revision: 'v1:complete', audio: [], screen: [], photo_groups: [], segments: [segB, segA] }),
+  });
+  await settle();
+  assert.strictEqual(raceEnv.doc.querySelector('.tr-b-partial'), null, 'newer retry resolved partial warning');
+  // Slower onReturn readDayAgain arrives late with stale PARTIAL -> MUST be ignored!
+  resolvers[1]({
+    ok: true,
+    status: 200,
+    json: async () => ({ revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }),
+  });
+  await returnPromise;
+  await settle();
+  assert.strictEqual(raceEnv.doc.querySelector('.tr-b-partial'), null, 'stale onReturn read must not revert resolved retry');
+  assert.strictEqual(getBrowseRows(raceEnv.doc).length, 2, 'resolved inventory preserved');
+
+  // 1b. Reverse order: split-pane retry starts first and is in flight -> onReturn fires -> MUST NOT preempt retry or leave button disabled!
+  const revResolvers = [];
+  const revEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=1020&span=120',
+    'analyzed',
+    false,
+    [segA],
+    {
+      dayAnswer: () => {
+        if (revResolvers.length === 0) {
+          revResolvers.push('initial');
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: async () => ({ revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }),
+          });
+        }
+        return new Promise((resolve) => { revResolvers.push(resolve); });
+      },
+    },
+  );
+  await settle();
+  click(getBrowseRows(revEnv.doc)[0]);
+  await revEnv.releasePendingSegmentGets('analyzed', { chunks: [] });
+
+  click(revEnv.doc.querySelector('.tr-b-partial-retry'));
+  assert.strictEqual(revResolvers.length, 2, 'split-pane retry started day read');
+  assert.strictEqual(revEnv.doc.querySelector('.tr-b-partial-retry').disabled, true, 'retry button busy while in flight');
+  assert.strictEqual(revEnv.doc.querySelector('.tr-b-partial-retry').getAttribute('aria-busy'), 'true');
+  // onReturn fires while split-pane retry is in flight -> todayRead blocks preemption.
+  const revReturn = revEnv.returned();
+  assert.strictEqual(revResolvers.length, 2, 'onReturn must not preempt in-flight split-pane retry');
+  const revLive = revEnv.doc.querySelector('.tr-b-partial-live');
+  revLive.textContent = '';
+  // Split-pane retry settles with unchanged partial payload -> button re-enables, focus and live announcement restore.
+  revResolvers[1]({
+    ok: true,
+    status: 200,
+    json: async () => ({ revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }),
+  });
+  await revReturn;
+  await new Promise((r) => setTimeout(r, 80));
+  await settle();
+  const revBtn = revEnv.doc.querySelector('.tr-b-partial-retry');
+  assert.ok(revBtn && !revBtn.disabled, 'retry button re-enabled after unchanged partial response');
+  assert.strictEqual(revBtn.getAttribute('aria-busy'), null, 'aria-busy cleared after retry settles');
+  assert.ok(revEnv.doc.activeElement.classList.contains('tr-b-partial-retry'), 'focus restored to retry button');
+  const expectedRevLive = revEnv.window.JournalI18n.render('journal.window.transcripts.browse.partial', [
+    ['quantity', revEnv.window.JournalI18n.cardinalQuantity(1)],
+    ['count', '1'],
+  ]);
+  assert.strictEqual(revLive.textContent, expectedRevLive, 'polite live region re-announced unchanged partial status');
+  // Subsequent onReturn after retry finished can issue a fresh day read (todayRead cleared in finally).
+  const revReturn2 = revEnv.returned();
+  assert.strictEqual(revResolvers.length, 3, 'todayRead cleared after split-pane retry settled');
+  revResolvers[2]({
+    ok: true,
+    status: 200,
+    json: async () => ({ revision: 'v1:complete', audio: [], screen: [], photo_groups: [], segments: [segB, segA] }),
+  });
+  await revReturn2;
+  await settle();
+  assert.strictEqual(revEnv.doc.querySelector('.tr-b-partial'), null, 'subsequent onReturn resolved partial banner');
+
+  // 1c. AbortError during in-flight split-pane retry clears busy state & re-enables retry button (never stuck disabled).
+  let abortReject = null;
+  const abortEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?view=list&from=1020&span=120',
+    'analyzed',
+    false,
+    [segA],
+    {
+      dayAnswer: () => {
+        if (!abortReject) {
+          abortReject = 'seeded';
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: async () => ({ revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }),
+          });
+        }
+        return new Promise((_, reject) => { abortReject = reject; });
+      },
+    },
+  );
+  await settle();
+  click(getBrowseRows(abortEnv.doc)[0]);
+  await abortEnv.releasePendingSegmentGets('analyzed', { chunks: [] });
+  click(abortEnv.doc.querySelector('.tr-b-partial-retry'));
+  assert.strictEqual(abortEnv.doc.querySelector('.tr-b-partial-retry').disabled, true, 'retry disabled while in flight');
+  const abortErr = new Error('aborted');
+  abortErr.name = 'AbortError';
+  abortReject(abortErr);
+  await settle();
+  const afterAbortBtn = abortEnv.doc.querySelector('.tr-b-partial-retry');
+  assert.ok(afterAbortBtn && !afterAbortBtn.disabled, 'AbortError re-enables retry button');
+  assert.strictEqual(afterAbortBtn.getAttribute('aria-busy'), null, 'AbortError clears aria-busy');
+
+  // 2. Recovering permissions on a streamless link that now matches 2+ readable location_only rows clears stale unreadable notice.
+  const loc1 = { key: '170000_300', stream: 'phone', start: '17:00', end: '17:00', timing: 'moment', types: [], location_only: true };
+  const loc2 = { key: '170000_300', stream: 'watch', start: '17:00', end: '17:00', timing: 'moment', types: [], location_only: true };
+  let recovered = false;
+  const multiLocEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115#170000_300',
+    'analyzed',
+    false,
+    [],
+    {
+      dayAnswer: () => Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => (recovered
+          ? { revision: 'v1:complete', audio: [], screen: [], photo_groups: [], segments: [loc1, loc2] }
+          : { revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [loc1], unreadable: [unreadableEntry] }),
+      }),
+    },
+  );
+  await settle();
+  assert.ok(multiLocEnv.doc.querySelector('.tr-b-notice'), 'ambiguous unreadable notice initially shown');
+  recovered = true;
+  await multiLocEnv.returned();
+  await settle();
+  assert.strictEqual(multiLocEnv.doc.querySelector('.tr-b-partial'), null, 'day is now complete');
+  assert.strictEqual(multiLocEnv.doc.querySelector('.tr-b-notice'), null, 'stale unreadable link notice cleared on multi-location recovery');
+
+  // 3. Hard day-load error retry on a deep-linked URL into a partial day opens target without stealing focus to #trBrowse, while still announcing partial status.
+  let hardErrPhase = 'error';
+  const deepErrEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?stream=sample#180000_300/transcript',
+    'analyzed',
+    false,
+    [],
+    {
+      dayAnswer: () => {
+        if (hardErrPhase === 'error') {
+          hardErrPhase = 'partial';
+          return Promise.resolve({
+            ok: false,
+            status: 500,
+            statusText: 'Internal Server Error',
+            json: async () => ({ error: 'day unavailable', detail: 'health log failed' }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }),
+        });
+      },
+    },
+  );
+  await settle();
+  const hardRetry = deepErrEnv.doc.querySelector('#trPanel .surface-state-retry');
+  assert.ok(hardRetry, 'hard error shows retry button');
+  click(hardRetry);
+  await deepErrEnv.releasePendingSegmentGets('analyzed', { chunks: [] });
+  await new Promise((r) => setTimeout(r, 80));
+  await settle();
+  assert.ok(
+    !deepErrEnv.doc.activeElement
+      || (!deepErrEnv.doc.activeElement.classList.contains('tr-b-time')
+        && !deepErrEnv.doc.activeElement.classList.contains('tr-b-partial-retry')),
+    'deep-link recovery from hard error into partial day must not steal focus into #trBrowse',
+  );
+  const deepErrLive = deepErrEnv.doc.querySelector('.tr-b-partial-live');
+  assert.strictEqual(
+    deepErrLive.textContent,
+    deepErrEnv.window.JournalI18n.render('journal.window.transcripts.browse.partial', [
+      ['quantity', deepErrEnv.window.JournalI18n.cardinalQuantity(1)],
+      ['count', '1'],
+    ]),
+    'deep-link recovery into partial day still announces partial status',
+  );
+
+  // 4. Banner retry on an unresolved deep link that becomes readable opens the entry without stealing focus into #trBrowse.
+  let bannerRecovered = false;
+  const bannerDeepEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?stream=sample#170000_300/transcript',
+    'analyzed',
+    false,
+    [],
+    {
+      dayAnswer: () => Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => (bannerRecovered
+          ? { revision: 'v1:complete', audio: [], screen: [], photo_groups: [], segments: [segB, segA] }
+          : { revision: 'v1:partial', audio: [], screen: [], photo_groups: [], segments: [segA], unreadable: [unreadableEntry] }),
+      }),
+    },
+  );
+  await settle();
+  assert.ok(bannerDeepEnv.doc.querySelector('.tr-b-partial-retry'), 'partial banner retry present');
+  bannerRecovered = true;
+  click(bannerDeepEnv.doc.querySelector('.tr-b-partial-retry'));
+  await bannerDeepEnv.releasePendingSegmentGets('analyzed', { chunks: [] });
+  await settle();
+  assert.strictEqual(bannerDeepEnv.doc.querySelector('.tr-b-partial'), null, 'banner cleared on complete recovery');
+  assert.ok(
+    !bannerDeepEnv.doc.activeElement
+      || (!bannerDeepEnv.doc.activeElement.classList.contains('tr-b-time')
+        && !bannerDeepEnv.doc.activeElement.classList.contains('tr-b-partial-retry')),
+    'banner retry opening a recovered deep link must not steal focus to .tr-b-time',
+  );
+
+  // 5. Unrelated live refresh while sitting on an unchanged unreadable deep link preserves focus (no reset sync('receipt')).
+  const segC = { key: '190000_300', stream: 'sample', start: '19:00', end: '19:05', types: ['audio'], data_state: { audio: 'analyzed' } };
+  let liveTick = 0;
+  const liveUnreadableEnv = await createEnvironment(
+    'https://journal.example/app/memories/20200115?stream=sample#170000_300/transcript',
+    'analyzed',
+    false,
+    [],
+    {
+      dayAnswer: () => Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          revision: liveTick++ === 0 ? 'v1:partial' : 'v2:partial-extra',
+          audio: [],
+          screen: [],
+          photo_groups: [],
+          segments: liveTick === 1 ? [segA] : [segA, segC],
+          unreadable: [unreadableEntry],
+        }),
+      }),
+    },
+  );
+  liveUnreadableEnv.doc.dropsFocus = true;
+  await settle();
+  const sumEl = liveUnreadableEnv.doc.querySelector('summary.tr-b-partial-summary');
+  sumEl.focus();
+  await liveUnreadableEnv.returned();
+  await settle();
+  assert.ok(liveUnreadableEnv.doc.querySelector('.tr-b-notice .tr-b-notice-retry'), 'unchanged unreadable notice remains visible');
+  assert.ok(
+    liveUnreadableEnv.doc.activeElement && liveUnreadableEnv.doc.activeElement.classList.contains('tr-b-partial-summary'),
+    'unrelated live refresh must not wipe focus via reset sync(receipt) when unreadable notice is unchanged',
+  );
 });

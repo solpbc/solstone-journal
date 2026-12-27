@@ -33517,11 +33517,28 @@ journal.window.loading.memories = loading memories…
 
 journal.window.transcripts.browse.dayerror = couldn't load this day.
 
+journal.window.transcripts.browse.dayerror.remedy = try again. if this stays, get help.
+
+journal.window.transcripts.browse.partial = { $quantity ->
+        [one] { $count } entry from this day couldn't be read, so this day isn't complete. check folder permissions or disk access on your journal's computer, then try again. if this stays, get help.
+       *[other] { $count } entries from this day couldn't be read, so this day isn't complete. check folder permissions or disk access on your journal's computer, then try again. if this stays, get help.
+    }
+
+journal.window.transcripts.browse.partial.heading = couldn't read part of this day.
+
+journal.window.transcripts.browse.partial.region = incomplete day warning
+
+journal.window.transcripts.browse.partial.resolved = all entries for this day loaded.
+
 journal.window.transcripts.browse.entry.loading = loading entry…
 
 journal.window.transcripts.browse.entry.error = couldn't load this entry.
 
 journal.window.transcripts.browse.entry.absent = the entry this link points to isn't in your journal.
+
+journal.window.transcripts.browse.entry.unreadable = the entry this link points to couldn't be read.
+
+journal.window.transcripts.browse.entry.ambiguous = this link could point to an entry that couldn't be read, so it wasn't opened.
 
 journal.window.transcripts.browse.start.heading = nothing here yet.
 

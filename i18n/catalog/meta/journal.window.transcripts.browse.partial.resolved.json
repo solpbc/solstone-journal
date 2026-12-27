@@ -1,0 +1,16 @@
+{
+  "description": "Polite screen-reader status announcement when a previously incomplete day in Memories finishes loading completely.",
+  "context": "Journal window. Memories view. Screen-reader status live region.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8ba8f57ceb7d164f8e136a8323eed31dc2df39aaca77ae2fed3b8d9e7bb1487",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

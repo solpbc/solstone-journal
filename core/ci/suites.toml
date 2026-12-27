@@ -5561,6 +5561,22 @@ required_features = ["test-hooks"]
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-transcripts-web::partial_day_windows_acl"
+package = "solstone-core-transcripts-web"
+target = "partial_day_windows_acl"
+set = "component"
+areas = ["audio"]
+platforms = ["windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[suites.windows]
+satisfaction = "cargo"
+
+[[suites]]
 id = "solstone-core-sol::skill_install_permissions"
 package = "solstone-core-sol"
 target = "skill_install_permissions"

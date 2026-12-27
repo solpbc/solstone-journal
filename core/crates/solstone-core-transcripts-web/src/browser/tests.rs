@@ -5986,17 +5986,35 @@ async fn cold_compare_skips_day_only_health_and_prefilters_unreadable_dirs() {
     drop(guard);
     let mut dir_guard = ModeGuard::new();
 
-    // 2. Unreadable segment dir OUTSIDE Compare window -> Day fails 500, cold Compare succeeds 200.
+    // 2. Unreadable segment dir OUTSIDE Compare window -> Day returns 200 partial
+    //    with the readable sibling and localized unreadable record (never cached);
+    //    cold Compare still succeeds 200.
     let outside_dir = base.join("talk/140000_60");
     write_file(&outside_dir.join("audio.jsonl"), "{}\n");
     dir_guard.set_mode(&outside_dir, 0o000, 0o755);
 
-    let (s_day_out, _, _) = get_json(
+    let (s_day_out, b_day_out, raw_day_out) = get_json(
         test_router(root, now),
         &format!("/app/transcripts/api/browser/day/{day}"),
     )
     .await;
-    assert_eq!(s_day_out, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(s_day_out, StatusCode::OK, "{raw_day_out}");
+    let day_segs = b_day_out["segments"].as_array().unwrap();
+    assert_eq!(day_segs.len(), 1);
+    assert_eq!(day_segs[0]["stream"], "talk");
+    assert_eq!(day_segs[0]["key"], "101000_60");
+    let unreadable = b_day_out["unreadable"].as_array().unwrap();
+    assert_eq!(unreadable.len(), 1);
+    assert_eq!(unreadable[0]["stream"], "talk");
+    assert_eq!(unreadable[0]["key"], "140000_60");
+    assert_eq!(
+        unreadable[0]["path"],
+        format!("chronicle/{day}/talk/140000_60")
+    );
+    assert!(!unreadable[0]["error"].as_str().unwrap_or("").is_empty());
+    assert!(!raw_day_out.contains(root.to_str().unwrap()));
+    assert!(get_cached_day(root, day).is_none());
+
     let (s_cmp_out, b_cmp_out, raw_cmp_out) = get_json(
         test_router(root, now),
         &format!("/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}"),
@@ -6027,4 +6045,602 @@ async fn cold_compare_skips_day_only_health_and_prefilters_unreadable_dirs() {
     )
     .await;
     assert_eq!(s_cmp_all, StatusCode::INTERNAL_SERVER_ERROR);
+}
+
+#[test]
+fn sanitize_journal_error_strips_posix_windows_and_canonical_roots_and_bounds_text() {
+    let root = Path::new("/home/owner/my-journal");
+    assert_eq!(
+        super::day::sanitize_journal_error(
+            root,
+            "failed to read /home/owner/my-journal/chronicle/20260917/sample/170000_300:\n\tPermission denied\x07"
+        ),
+        "failed to read chronicle/20260917/sample/170000_300: Permission denied"
+    );
+
+    let win_root = Path::new(r"C:\Users\owner\journal");
+    assert_eq!(
+        super::day::sanitize_journal_error(
+            win_root,
+            r"failed to read \\?\C:\Users\owner\journal\chronicle\20260917\sample\170000_300: Access is denied. (os error 5)"
+        ),
+        r"failed to read chronicle\20260917\sample\170000_300: Access is denied. (os error 5)"
+    );
+    assert_eq!(
+        super::day::sanitize_journal_error(
+            win_root,
+            r"failed to read C:\Users\owner\journal\chronicle\20260917\sample\170000_300: denied"
+        ),
+        r"failed to read chronicle\20260917\sample\170000_300: denied"
+    );
+
+    let tmp = TempDir::new().unwrap();
+    let canon = fs::canonicalize(tmp.path()).unwrap();
+    let raw = format!(
+        "failed to read {}/chronicle/20260917/sample/170000_300: Permission denied",
+        canon.display()
+    );
+    let cleaned = super::day::sanitize_journal_error(tmp.path(), &raw);
+    assert!(!cleaned.contains(&canon.to_string_lossy().to_string()));
+    assert!(!cleaned.contains(&tmp.path().to_string_lossy().to_string()));
+    assert!(cleaned.contains("chronicle/20260917/sample/170000_300"));
+
+    // UTF-8 multi-byte characters stay valid at the 512-byte bound.
+    let long_utf8 = "é".repeat(400);
+    let bounded = super::day::sanitize_journal_error(root, &long_utf8);
+    assert!(bounded.len() <= 512);
+    assert!(bounded.chars().all(|c| c == 'é'));
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn partial_day_lifecycle_before_while_and_after_restoring_permissions() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let day = "20260917";
+    let now: Timestamp = "2026-09-17T23:00:00Z".parse().unwrap();
+    write_journal_config(root, "UTC");
+    let identity = JournalRoot::open(root).unwrap().identity();
+    let _retire = RetireGuard(Some(identity));
+
+    let base = root.join("chronicle").join(day);
+    let seg_bad = base.join("sample/170000_300");
+    let seg_ok = base.join("sample/180000_300");
+    write_file(
+        &seg_bad.join("audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"17:00:01\",\"text\":\"first recording\"}\n",
+    );
+    write_file(
+        &seg_ok.join("audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"second recording\"}\n",
+    );
+
+    // 1. Before: complete day returns both entries, omits `unreadable`, fills cache.
+    let (s_before, b_before, raw_before) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_before, StatusCode::OK, "{raw_before}");
+    assert_eq!(b_before["segments"].as_array().unwrap().len(), 2);
+    assert!(b_before.get("unreadable").is_none());
+    assert!(get_cached_day(root, day).is_some());
+
+    // 2. While mode 000: stale complete cache invalidates; Day returns 200 partial;
+    //    partial day is never cached; open-day and compare remain strict; previews succeed.
+    let mut guard = ModeGuard::new();
+    guard.set_mode(&seg_bad, 0o000, 0o755);
+    if fs::read_dir(&seg_bad).is_ok() {
+        return;
+    }
+
+    let (s_while, b_while, raw_while) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_while, StatusCode::OK, "{raw_while}");
+    assert_ne!(b_while["revision"], b_before["revision"]);
+    let segs = b_while["segments"].as_array().unwrap();
+    assert_eq!(segs.len(), 1);
+    assert_eq!(segs[0]["key"], "180000_300");
+    let unreadable = b_while["unreadable"].as_array().unwrap();
+    assert_eq!(unreadable.len(), 1);
+    assert_eq!(unreadable[0]["stream"], "sample");
+    assert_eq!(unreadable[0]["key"], "170000_300");
+    assert_eq!(
+        unreadable[0]["path"],
+        format!("chronicle/{day}/sample/170000_300")
+    );
+    assert!(!unreadable[0]["error"].as_str().unwrap_or("").is_empty());
+    assert!(!raw_while.contains(root.to_str().unwrap()));
+    assert!(get_cached_day(root, day).is_none());
+
+    // Previews work across modes on a partial day with matching revision and omit unreadable.
+    let rev = b_while["revision"].as_str().unwrap();
+    for query in [
+        "mode=picks&picks=%5B%5B%22sample%22%2C%22180000_300%22%5D%2C%5B%22sample%22%2C%22170000_300%22%5D%5D",
+        "mode=window&from_min=1020&to_min=1140",
+        "mode=hours",
+        "mode=date_only",
+    ] {
+        let (s_win, b_win, raw_win) = get_json(
+            test_router(root, now),
+            &format!("/app/transcripts/api/browser/window/{day}?{query}"),
+        )
+        .await;
+        assert_eq!(s_win, StatusCode::OK, "{query}: {raw_win}");
+        assert_eq!(b_win["revision"], rev, "{query}");
+        assert!(get_cached_day(root, day).is_none(), "{query}");
+    }
+    let (_, b_picks, _) = get_json(
+        test_router(root, now),
+        &format!(
+            "/app/transcripts/api/browser/window/{day}?mode=picks&picks=%5B%5B%22sample%22%2C%22180000_300%22%5D%2C%5B%22sample%22%2C%22170000_300%22%5D%5D"
+        ),
+    )
+    .await;
+    assert_eq!(b_picks["items"].as_array().unwrap().len(), 1);
+    assert_eq!(b_picks["items"][0]["key"], "180000_300");
+    assert_eq!(b_picks["items"][0]["lines"][0]["text"], "second recording");
+
+    // open_day_from_journal stays strict: never skips a partial newest day to an older day.
+    write_file(
+        &root.join("chronicle/20260916/sample/100000_60/audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"10:00:01\",\"text\":\"older day\"}\n",
+    );
+    assert!(
+        crate::shell::open_day_from_journal(root, now, true).is_err(),
+        "open_day_from_journal must stay strict when newest day is partial"
+    );
+    // Compare overlapping the unreadable folder fails 500 (never hits cached partial).
+    let (s_cmp_hit, _, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/compare/{day}?from_min=1020&to_min=1080&days={day}"),
+    )
+    .await;
+    assert_eq!(s_cmp_hit, StatusCode::INTERNAL_SERVER_ERROR);
+
+    // 3. After restoring permissions: complete day returns both entries, omits `unreadable`, caches again.
+    drop(guard);
+    let (s_after, b_after, raw_after) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_after, StatusCode::OK, "{raw_after}");
+    assert_eq!(b_after["segments"].as_array().unwrap().len(), 2);
+    assert!(b_after.get("unreadable").is_none());
+    assert_ne!(b_after["revision"], b_while["revision"]);
+    assert!(get_cached_day(root, day).is_some());
+    assert_eq!(
+        crate::shell::open_day_from_journal(root, now, true).unwrap(),
+        day
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn partial_day_hard_fails_on_enumeration_privacy_deletion_and_zero_visible_siblings() {
+    let day = "20260917";
+    let now: Timestamp = "2026-09-17T23:00:00Z".parse().unwrap();
+
+    // Helper: assert Day returns 500 without leaking journal_root.
+    async fn assert_day_500(root: &Path, day: &str, now: Timestamp, case: &str) {
+        let (status, _, raw) = get_json(
+            test_router(root, now),
+            &format!("/app/transcripts/api/browser/day/{day}"),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "{case}: expected 500, got {status}: {raw}"
+        );
+        assert!(
+            !raw.contains(root.to_str().unwrap()),
+            "{case}: response leaked journal root: {raw}"
+        );
+    }
+
+    // Check privileged-user skip once.
+    {
+        let probe = TempDir::new().unwrap();
+        let dir = probe.path().join("probe");
+        fs::create_dir_all(&dir).unwrap();
+        let mut g = ModeGuard::new();
+        g.set_mode(&dir, 0o000, 0o755);
+        if fs::read_dir(&dir).is_ok() {
+            return;
+        }
+    }
+
+    // A. Unreadable day directory and unreadable stream directory.
+    {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        write_file(
+            &root.join("chronicle/20260917/sample/180000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        );
+        write_file(
+            &root.join("chronicle/20260917/other/190000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"19:00:01\",\"text\":\"ok2\"}\n",
+        );
+        let mut g = ModeGuard::new();
+        g.set_mode(&root.join("chronicle/20260917/sample"), 0o000, 0o755);
+        assert_day_500(root, day, now, "unreadable stream dir").await;
+        drop(g);
+        let mut g2 = ModeGuard::new();
+        g2.set_mode(&root.join("chronicle/20260917"), 0o000, 0o755);
+        assert_day_500(root, day, now, "unreadable day dir").await;
+    }
+
+    // B. Ambiguous `_default` directory alongside readable segments.
+    {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        write_file(
+            &root.join("chronicle/20260917/sample/180000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        );
+        let ambig = root.join("chronicle/20260917/_default/170000_300");
+        write_file(&ambig.join("audio.jsonl"), "{}\n");
+        let mut g = ModeGuard::new();
+        g.set_mode(&ambig, 0o000, 0o755);
+        assert_day_500(root, day, now, "ambiguous _default").await;
+    }
+
+    // C. Unreadable recording dir inside literal `photos` stream and bound `photos` stream.
+    for (stream, write_binding) in [("photos", false), ("phone_photos", true)] {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        if write_binding {
+            write_file(
+                &root.join(format!("streams/{stream}.json")),
+                r#"{"name":"phone_photos","kind":"device","source":"photos"}"#,
+            );
+        }
+        write_file(
+            &root.join("chronicle/20260917/sample/180000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        );
+        let locked_photo = root.join(format!("chronicle/20260917/{stream}/170000_0"));
+        write_file(
+            &locked_photo.join("original.jpg"),
+            make_image_bytes(4, 4, ImageFormat::Jpeg),
+        );
+        let mut g = ModeGuard::new();
+        g.set_mode(&locked_photo, 0o000, 0o755);
+        assert_day_500(root, day, now, &format!("unreadable {stream} dir")).await;
+    }
+
+    // D. Malformed `streams/<stream>.json` on unreadable stream, readable ordinary stream,
+    //    and readable location_only stream during a partial day.
+    for case in [
+        "unreadable_stream",
+        "readable_ordinary",
+        "readable_location",
+    ] {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        let locked = root.join("chronicle/20260917/sample/170000_300");
+        write_file(&locked.join("audio.jsonl"), "{}\n");
+        write_file(
+            &root.join("chronicle/20260917/other/180000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        );
+        write_file(
+            &root.join("chronicle/20260917/loc/190000_60/location.jsonl"),
+            "{\"ts\":\"2026-09-17T19:00:00Z\",\"lat\":40.0,\"lon\":-105.0}\n",
+        );
+        let bad_stream = match case {
+            "unreadable_stream" => "sample",
+            "readable_ordinary" => "other",
+            _ => "loc",
+        };
+        write_file(&root.join(format!("streams/{bad_stream}.json")), "{");
+        let mut g = ModeGuard::new();
+        g.set_mode(&locked, 0o000, 0o755);
+        assert_day_500(root, day, now, &format!("malformed stream record: {case}")).await;
+    }
+
+    // E. Photo-only readable sibling (NO audio or location) with unreadable `library_photo_result.json`
+    //    in both literal `photos` and bound `photos` stream during a partial day.
+    for (stream, write_binding) in [("photos", false), ("phone_photos", true)] {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        if write_binding {
+            write_file(
+                &root.join(format!("streams/{stream}.json")),
+                r#"{"name":"phone_photos","kind":"device","source":"photos"}"#,
+            );
+        }
+        let locked = root.join("chronicle/20260917/sample/170000_300");
+        write_file(&locked.join("audio.jsonl"), "{}\n");
+        write_file(
+            &root.join("chronicle/20260917/sample/180000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        );
+        let photo_dir = root.join(format!("chronicle/20260917/{stream}/120000_0"));
+        write_file(
+            &photo_dir.join("original.jpg"),
+            make_image_bytes(4, 4, ImageFormat::Jpeg),
+        );
+        let receipt = photo_dir.join("library_photo_result.json");
+        write_file(&receipt, r#"{"status":"kept"}"#);
+        let mut g = ModeGuard::new();
+        g.set_mode(&locked, 0o000, 0o755);
+        g.set_mode(&receipt, 0o000, 0o644);
+        assert_day_500(root, day, now, &format!("unreadable receipt in {stream}")).await;
+    }
+
+    // F. Non-searchable 0o444 sibling directory during a partial day.
+    {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        let locked = root.join("chronicle/20260917/sample/170000_300");
+        write_file(&locked.join("audio.jsonl"), "{}\n");
+        write_file(
+            &root.join("chronicle/20260917/sample/180000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        );
+        let no_exec = root.join("chronicle/20260917/sample/190000_300");
+        write_file(&no_exec.join("audio.jsonl"), "{}\n");
+        let mut g = ModeGuard::new();
+        g.set_mode(&locked, 0o000, 0o755);
+        g.set_mode(&no_exec, 0o444, 0o755);
+        assert_day_500(root, day, now, "non-searchable 0o444 sibling").await;
+    }
+
+    // G. Zero independently verified visible rows: sole folder, tombstone sibling,
+    //    staged-removal sibling, or private-only photo sibling.
+    for sibling_kind in ["none", "tombstone", "staged", "private_photo"] {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        let locked = root.join("chronicle/20260917/sample/170000_300");
+        write_file(&locked.join("audio.jsonl"), "{}\n");
+        match sibling_kind {
+            "tombstone" => {
+                let sib = root.join("chronicle/20260917/sample/180000_300");
+                write_file(
+                    &sib.join("audio.jsonl"),
+                    "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"gone\"}\n",
+                );
+                write_file(
+                    &sib.join("tombstone.json"),
+                    r#"{"deleted_at":"2026-09-17T20:00:00Z"}"#,
+                );
+            }
+            "staged" => {
+                let sib = root.join("chronicle/20260917/sample/180000_300");
+                write_file(
+                    &sib.join("audio.jsonl"),
+                    "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"staged\"}\n",
+                );
+                fs::create_dir_all(root.join(format!(
+                    "chronicle/20260917/sample/{}180000_300",
+                    solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+                )))
+                .unwrap();
+            }
+            "private_photo" => {
+                let sib = root.join("chronicle/20260917/photos/180000_0");
+                write_file(
+                    &sib.join("original.jpg"),
+                    make_image_bytes(4, 4, ImageFormat::Jpeg),
+                );
+                write_file(
+                    &sib.join("library_photo_result.json"),
+                    r#"{"status":"left_out"}"#,
+                );
+            }
+            _ => {}
+        }
+        let mut g = ModeGuard::new();
+        g.set_mode(&locked, 0o000, 0o755);
+        assert_day_500(
+            root,
+            day,
+            now,
+            &format!("zero visible siblings ({sibling_kind})"),
+        )
+        .await;
+    }
+
+    // H. Unreadable health/events.jsonl alongside a locked segment dir and readable sibling.
+    {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        write_journal_config(root, "UTC");
+        let locked = root.join("chronicle/20260917/sample/170000_300");
+        write_file(&locked.join("audio.jsonl"), "{}\n");
+        write_file(
+            &root.join("chronicle/20260917/sample/180000_300/audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        );
+        let health_log = root.join("chronicle/20260917/health/events.jsonl");
+        write_file(&health_log, "{\"event\":\"ok\"}\n");
+        let mut g = ModeGuard::new();
+        g.set_mode(&locked, 0o000, 0o755);
+        g.set_mode(&health_log, 0o000, 0o644);
+        assert_day_500(
+            root,
+            day,
+            now,
+            "unreadable health/events.jsonl on partial day",
+        )
+        .await;
+    }
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn partial_day_preserves_suppression_alignment_mixed_media_tombstones_and_location_only() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let day = "20260917";
+    let now: Timestamp = "2026-09-17T23:00:00Z".parse().unwrap();
+    write_journal_config(root, "UTC");
+    let base = root.join("chronicle").join(day);
+
+    let locked = base.join("sample/170000_300");
+    write_file(&locked.join("audio.jsonl"), "{}\n");
+
+    // 1. Readable private photo composite with independent audio (late timestamp to exercise sorting).
+    let priv_comp = base.join("photos/190000_60");
+    write_file(
+        &priv_comp.join("original.jpg"),
+        make_image_bytes(6, 6, ImageFormat::Jpeg),
+    );
+    write_file(
+        &priv_comp.join("library_photo_result.json"),
+        r#"{"status":"left_out"}"#,
+    );
+    write_file(
+        &priv_comp.join("audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"19:00:01\",\"text\":\"private composite speech\"}\n",
+    );
+
+    // 2. Readable kept photo (earlier timestamp -> sorts before private composite).
+    let kept_photo = base.join("photos/120000_0");
+    write_file(
+        &kept_photo.join("original.jpg"),
+        make_image_bytes(6, 6, ImageFormat::Jpeg),
+    );
+    write_file(
+        &kept_photo.join("library_photo_result.json"),
+        r#"{"status":"kept"}"#,
+    );
+    write_file(
+        &kept_photo.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+        json!({
+            "schema": 1,
+            "observation_revision": 1,
+            "source": {
+                "day": day,
+                "stream": "photos",
+                "segment": "120000_0",
+                "artifact_selector": "original.jpg",
+                "source_sha256": "abc123"
+            },
+            "time": {
+                "placed_at": "2026-09-17T12:00:00",
+                "precision": "second",
+                "provenance": "library_metadata",
+                "time_source": "capture"
+            },
+            "state": "analyzed",
+            "retry_count": 0,
+            "updated_at": "2026-09-17T12:00:05Z"
+        })
+        .to_string(),
+    );
+
+    // 3. Readable tombstoned segment (must be omitted).
+    let tomb = base.join("sample/110000_60");
+    write_file(
+        &tomb.join("audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"11:00:01\",\"text\":\"deleted\"}\n",
+    );
+    write_file(
+        &tomb.join("tombstone.json"),
+        r#"{"deleted_at":"2026-09-17T15:00:00Z"}"#,
+    );
+
+    // 4. Readable location-only segment (earliest timestamp).
+    write_file(
+        &base.join("loc/090000_60/location.jsonl"),
+        "{\"ts\":\"2026-09-17T09:00:00Z\",\"lat\":40.0,\"lon\":-105.0}\n",
+    );
+
+    // 5. Readable mixed audio + screen segment.
+    let mixed = base.join("sample/180000_300");
+    write_file(
+        &mixed.join("audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"mixed speech\"}\n",
+    );
+    write_file(
+        &mixed.join("screen.jsonl"),
+        "{\"raw\":\"screen.webm\"}\n{\"start\":\"18:00:02\",\"text\":\"mixed screen\"}\n",
+    );
+
+    let mut g = ModeGuard::new();
+    g.set_mode(&locked, 0o000, 0o755);
+    if fs::read_dir(&locked).is_ok() {
+        return;
+    }
+
+    let (status, body, raw) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let segs = body["segments"].as_array().unwrap();
+    let keys: Vec<(&str, &str)> = segs
+        .iter()
+        .map(|s| (s["stream"].as_str().unwrap(), s["key"].as_str().unwrap()))
+        .collect();
+    assert_eq!(
+        keys,
+        vec![
+            ("loc", "090000_60"),
+            ("photos", "120000_0"),
+            ("sample", "180000_300"),
+            ("photos", "190000_60"),
+        ]
+    );
+    assert_eq!(segs[0]["location_only"], true);
+    assert!(segs[1]["visual"].is_object());
+    assert_eq!(segs[2]["types"], json!(["audio", "screen"]));
+    assert_eq!(segs[3]["types"], json!(["audio"]));
+    assert!(segs[3]["data_state"].get("image").is_none());
+    assert!(segs[3].get("visual").is_none());
+    assert_eq!(body["unreadable"].as_array().unwrap().len(), 1);
+
+    // Previews for all visible rows succeed without leaking the private composite's image.
+    let (s_win, b_win, raw_win) = get_json(
+        test_router(root, now),
+        &format!(
+            "/app/transcripts/api/browser/window/{day}?mode=picks&picks=%5B%5B%22photos%22%2C%22190000_60%22%5D%2C%5B%22photos%22%2C%22120000_0%22%5D%2C%5B%22sample%22%2C%22180000_300%22%5D%5D"
+        ),
+    )
+    .await;
+    assert_eq!(s_win, StatusCode::OK, "{raw_win}");
+    let items = b_win["items"].as_array().unwrap();
+    assert_eq!(items.len(), 3);
+    assert!(items[0]["visual"].is_null());
+    assert_eq!(items[0]["lines"][0]["text"], "private composite speech");
+    assert!(items[1]["visual"].is_object());
+    assert_eq!(items[2]["lines"][0]["text"], "mixed speech");
+
+    // Partial day whose sole visible sibling is a live location-only segment still returns 200 partial.
+    let loc_tmp = TempDir::new().unwrap();
+    let loc_root = loc_tmp.path();
+    write_journal_config(loc_root, "UTC");
+    let loc_locked = loc_root.join("chronicle/20260917/sample/170000_300");
+    write_file(&loc_locked.join("audio.jsonl"), "{}\n");
+    write_file(
+        &loc_root.join("chronicle/20260917/loc/090000_60/location.jsonl"),
+        "{\"ts\":\"2026-09-17T09:00:00Z\",\"lat\":40.0,\"lon\":-105.0}\n",
+    );
+    let mut g2 = ModeGuard::new();
+    g2.set_mode(&loc_locked, 0o000, 0o755);
+    let (s_loc, b_loc, raw_loc) = get_json(
+        test_router(loc_root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_loc, StatusCode::OK, "{raw_loc}");
+    assert_eq!(b_loc["segments"].as_array().unwrap().len(), 1);
+    assert_eq!(b_loc["segments"][0]["location_only"], true);
+    assert_eq!(b_loc["unreadable"].as_array().unwrap().len(), 1);
 }
