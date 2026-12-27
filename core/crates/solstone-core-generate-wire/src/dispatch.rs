@@ -2678,8 +2678,12 @@ mod tests {
 
     #[test]
     fn schema_diagnostics_keep_constraints_without_quoting_chat() {
-        let schema = json!({"type":"object", "properties":{"chat_transcript":{"type":"string","maxLength":4}}});
-        let mut text = json!({"chat_transcript":"private-line"}).to_string();
+        let schema = json!({
+            "type": "object",
+            "properties": {"chat_transcript": {"type": "string", "maxLength": 4}},
+            "additionalProperties": false
+        });
+        let mut text = json!({"chat_transcript": "private-line", "private-key": null}).to_string();
         let mut lines = Vec::new();
         let report = apply_schema_validation_with_sink(
             "observe.describe.gaming",
@@ -2689,10 +2693,15 @@ mod tests {
         )
         .expect("validation report");
         assert_eq!(report["valid"], false);
-        assert!(!report.to_string().contains("private-line"));
-        assert_eq!(lines.len(), 1);
-        assert!(lines[0].contains("maxLength"));
-        assert!(!lines[0].contains("private-line"));
+        assert!(!report.to_string().contains("private-"));
+        assert_eq!(lines.len(), 2);
+        assert!(lines.iter().any(|line| line.contains("maxLength")));
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.contains("additionalProperties"))
+        );
+        assert!(lines.iter().all(|line| !line.contains("private-")));
     }
 
     #[test]
