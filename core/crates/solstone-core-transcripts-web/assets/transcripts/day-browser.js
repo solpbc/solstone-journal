@@ -68,6 +68,8 @@
   const batchLimit = 24;
   // The most the journal deletes under one confirmation.
   const pickLimit = 500;
+  const SUPPORT_URL = 'https://support.solstone.app/';
+  const PARTIAL_REPORT_MAX_CHARS = 4000;
   function provenance(cue) {
     // A folder's file that came in without its contents. A place or a meeting
     // title is metadata too, and has nothing missing to name.
@@ -138,6 +140,12 @@
     const { clock, clockLabel, shortClock, identity, minutes } = host;
     const dialog = element('dialog', 'dialog');
     wrap.append(dialog);
+    const liveRegion = element('div', 'partial-live');
+    liveRegion.className = 'visually-hidden tr-b-partial-live';
+    liveRegion.setAttribute('role', 'status');
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.setAttribute('aria-atomic', 'true');
+    wrap.append(liveRegion);
     const detail = element('div', 'dialog-content');
     const heading = element('h2');
     heading.id = 'trBrowseHeading';
@@ -234,6 +242,75 @@
     let picking = false, listed = [];
     // An empty journal's own words, for the day they were read for.
     let blank = null;
+    // Incomplete-day warning disclosure & polite announcement state.
+    let partialDetailsOpen = false;
+    let announcedPartialSig = '';
+    let hadPartialForDay = false;
+    let liveTimer = null;
+    let drawAnnouncedPartial = false;
+    const partialSummaryText = count => window.JournalI18n.render('journal.window.transcripts.browse.partial', [
+      ['quantity', window.JournalI18n.cardinalQuantity(count)],
+      ['count', String(count)],
+    ]);
+    const partialDetailLines = unreadable => unreadable
+      .map(item => (item?.error ? `${item.path}: ${item.error}` : String(item?.path || '')))
+      .filter(Boolean)
+      .join('\n');
+    function announceLive(message) {
+      ctx.clearTimeout(liveTimer);
+      liveRegion.textContent = '';
+      if (!message) return;
+      liveTimer = ctx.setTimeout(() => {
+        liveRegion.textContent = message;
+      }, 50);
+    }
+    function partialBanner(unreadable) {
+      const section = element('section', 'partial');
+      section.setAttribute('aria-label', render('partial.region'));
+      const text = element('p', 'partial-text', partialSummaryText(unreadable.length));
+      const detailText = partialDetailLines(unreadable);
+      const retry = button(render('retry'), () => host.retryPartial?.(), 'partial-retry');
+      if (host.state().retryingPartial) {
+        retry.disabled = true;
+        retry.setAttribute('aria-busy', 'true');
+      }
+      const canReport = window.CONVEY_SETTINGS?.reportingEnabled !== false
+        && typeof window.convey?.reportError === 'function';
+      const helpLabel = window.JournalI18n.render('journal.window.health.link.label.get.help');
+      const help = canReport
+        ? button(helpLabel, () => window.convey.reportError({
+          app: 'memories',
+          heading: render('partial.heading'),
+          apiError: {
+            reasonCode: 'partial_day_unreadable',
+            message: (detailText || render('partial.heading')).slice(0, PARTIAL_REPORT_MAX_CHARS),
+          },
+        }), 'partial-help')
+        : (() => {
+          const link = element('a', 'partial-help', helpLabel);
+          link.setAttribute('href', SUPPORT_URL);
+          link.setAttribute('target', '_blank');
+          link.setAttribute('rel', 'noopener noreferrer');
+          link.setAttribute('data-solstone-outside', '');
+          return link;
+        })();
+      section.append(text, box('partial-actions', retry, help));
+      if (detailText) {
+        const details = element('details', 'partial-details');
+        details.open = partialDetailsOpen;
+        details.addEventListener('toggle', () => {
+          partialDetailsOpen = Boolean(details.open);
+        });
+        const summary = element('summary', 'partial-summary',
+          window.JournalI18n.render('journal.window.shell.technical.details'));
+        const pre = element('pre', 'partial-pre', detailText);
+        pre.setAttribute('dir', 'ltr');
+        pre.setAttribute('lang', 'en');
+        details.append(summary, pre);
+        section.append(details);
+      }
+      return section;
+    }
     const pool = () => rows.filter(r => !lane || r.source === lane);
     const timed = () => pool().filter(r => r.start !== null);
     const counted = list => list.some(r => r.seg) ? list.filter(r => r.seg) : list;
@@ -424,12 +501,12 @@
     function focusRow(id) {
       const row = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
       row?.scrollIntoView({ block: 'nearest' });
-      (row || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
+      (row || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources') || root.querySelector('.tr-b-partial-retry'))?.focus({ preventScroll: true });
     }
 
     function focusFirst(...selectors) {
       const target = selectors.map(selector => root.querySelector(selector)).find(Boolean);
-      (target || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
+      (target || root.querySelector('.tr-b-sources') || root.querySelector('.tr-b-partial-retry'))?.focus({ preventScroll: true });
     }
     const focusTime = () => focusFirst('.tr-b-time');
     const focusFoot = () => focusFirst('.tr-b-select', '.tr-b-time');
@@ -532,7 +609,7 @@
         pressed(button(render(['quarter', 'half', 'hour', 'four', 'day'][i]), () => {
           dialog.close();
           move(cursor, length);
-        }, 'option'), length === span)), ...(rows.length ? [stretchRow()] : []));
+        }, 'option'), length === span)), ...(rows.length && !host.state().partial ? [stretchRow()] : []));
     }
     function stretchRow() {
       const row = button(host.stretch.label(), () => {
@@ -770,13 +847,15 @@
         host.pick.stop();
         focusFoot();
       }, 'done');
+      const partial = Boolean(host.state().partial);
       const all = button(words.selectAll, () => {
+        if (host.state().partial) return;
         const more = listed.filter(r => !host.pick.has(r.seg)).slice(0, pickLimit - host.pick.size());
         host.pick.set(more.map(r => r.seg), true);
         paintPicks();
       }, 'all');
       const remove = button(words.delete, () => host.pick.remove(), 'remove');
-      const most = count >= Math.min(listed.length, pickLimit);
+      const most = partial || count >= Math.min(listed.length, pickLimit);
       bar.replaceChildren(...(most ? [] : [all]), ...(count ? [element('span', '', host.pick.count(count)), remove] : []), done);
       // A press swaps the buttons under it.
       if (on) (count ? remove : bar).focus({ preventScroll: true });
@@ -1112,7 +1191,7 @@
 
     // Only a day that lists nothing asks, and only once.
     function readEmptiness() {
-      if (rows.length || blank?.day === displayDay) return;
+      if (rows.length || host.state().partial || blank?.day === displayDay) return;
       const asked = blank = { day: displayDay, is: null };
       host.emptiness().then(is => {
         if (blank !== asked || !is || rows.length || host.state().dayLoad !== 'ready') return;
@@ -1193,17 +1272,49 @@
       overview.replaceChildren();
       const ready = state.dayLoad === 'ready';
       wrap.classList.toggle('tr-b-ready', ready);
+      drawAnnouncedPartial = false;
       if (!ready) {
         nav.hidden = nearby.hidden = true;
         return;
       }
-      const invited = !rows.length && blank?.day === displayDay && blank.is;
+      const unreadable = Array.isArray(state.unreadable) ? state.unreadable : [];
+      const partial = unreadable.length > 0;
+      if (!partial) {
+        partialDetailsOpen = false;
+        if (hadPartialForDay) {
+          hadPartialForDay = false;
+          announcedPartialSig = '';
+          announceLive(render('partial.resolved'));
+          drawAnnouncedPartial = true;
+        }
+      } else {
+        hadPartialForDay = true;
+        const sig = displayDay + '|' + unreadable.length;
+        if (sig !== announcedPartialSig) {
+          announcedPartialSig = sig;
+          announceLive(partialSummaryText(unreadable.length));
+          drawAnnouncedPartial = true;
+        }
+      }
+      const invited = !rows.length && !partial && blank?.day === displayDay && blank.is;
       wrap.classList.toggle('tr-b-empty', Boolean(invited));
       if (invited) {
         nav.hidden = nearby.hidden = true;
         wrap.classList.remove('tr-b-map', 'tr-has-entry', 'tr-reading');
         root.append(firstEntryInvite(invited));
         return;
+      }
+      if (partial) {
+        root.append(partialBanner(unreadable));
+        if (!rows.length) {
+          const notice = host.linkNotice();
+          if (notice) root.append(box('notice', notice, button(render('close'), back, 'arrow', '×')));
+          root.dataset.mode = mode;
+          wrap.classList.remove('tr-b-map');
+          readerControls();
+          if (refocus) refocus();
+          return;
+        }
       }
       const data = timed();
       const untimed = pool().filter(r => r.start === null);
@@ -1367,6 +1478,9 @@
           retriedRevision = '';
           scroll = stripLeft = 0;
           reading = false;
+          partialDetailsOpen = false;
+          announcedPartialSig = '';
+          hadPartialForDay = false;
         }
         restore();
       }
@@ -1411,13 +1525,24 @@
       if (leaves && (!on || on === document.body || reader.contains(on))) focusRow(was);
       if (data.dayLoad === 'ready') readEmptiness();
     }
+    function announcePartial() {
+      const unreadable = Array.isArray(host.state().unreadable) ? host.state().unreadable : [];
+      if (!unreadable.length || drawAnnouncedPartial) return;
+      announceLive(partialSummaryText(unreadable.length));
+    }
+    const focusPartialRetry = () => focusFirst('.tr-b-partial-retry', '.tr-b-time');
+    const focusNoticeRetry = () => focusFirst('.tr-b-notice-retry', '.tr-b-notice .tr-b-arrow', '.tr-b-time');
+    const focusNoticeClose = () => focusFirst('.tr-b-notice .tr-b-arrow', '.tr-b-time');
     ctx.onDispose(() => {
       cancelPreviews();
       weekRead?.abort();
+      ctx.clearTimeout(liveTimer);
+      liveRegion.remove();
       dialog.close();
     });
     return { sync, again, place, resetFilm, placeFilm, back, gone, indexMinutes, revealMoment, scrollToEntry, burst, step,
-      placeNow, focusTime, focusFoot, busy: () => dialog.open };
+      placeNow, focusTime, focusFoot, focusPartialRetry, focusNoticeRetry, focusNoticeClose, announcePartial,
+      busy: () => dialog.open };
   }
 
   window.TranscriptBrowser = { mount };

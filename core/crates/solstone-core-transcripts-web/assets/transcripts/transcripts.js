@@ -2669,9 +2669,14 @@
     }
 
     // Entries chosen to delete are chosen again, once all the day lists is here
-    // to find them in. What is no longer listed isn't.
+    // to find them in. What is no longer listed isn't. Never restore picks onto
+    // a partial inventory.
     function putPicksBack() {
       if (!leftPicks || dayLoad !== 'ready' || locationLoad === 'pending') return;
+      if (isPartialDay()) {
+        leftPicks = null;
+        return;
+      }
       const kept = new Set(leftPicks);
       leftPicks = null;
       segPick.on = true;
@@ -2718,8 +2723,25 @@
       return url.pathname + url.search + url.hash;
     }
 
+    function unreadableLinkMatches(segKey, stream = new URLSearchParams(window.location.search).get('stream')) {
+      if (!segKey || !unreadableSegments.length) return [];
+      return unreadableSegments.filter(u => u.key === segKey && (!stream || u.stream === stream));
+    }
+
+    function hasReadableKeyMatch(segKey) {
+      return allSegments.some(segment => segment.key === segKey)
+        || locationSegments.some(segment => segment.key === segKey);
+    }
+
+    function showUnreadableLink(stream, key) {
+      const ambiguous = Boolean(!stream && hasReadableKeyMatch(key));
+      trashLink = { stream, key, pending: false, unreadable: true, ambiguous };
+      browser.sync('receipt');
+    }
+
     function linkedSegment(key) {
       const stream = new URLSearchParams(window.location.search).get('stream');
+      if (unreadableLinkMatches(key, stream).length) return null;
       return allSegments.find(segment => segment.key === key && (!stream || segment.stream === stream));
     }
 
@@ -9499,7 +9521,7 @@
 
     // What a read of the day drew from, to tell a changed day from the same one.
     function dayShape(data) {
-      return JSON.stringify([data.revision, data.photo_groups || [], data.audio || [], data.screen || [], data.segments || []]);
+      return JSON.stringify([data.revision, data.unreadable || [], data.photo_groups || [], data.audio || [], data.screen || [], data.segments || []]);
     }
 
     // The owner is in the middle of something a redraw would disturb.
@@ -9525,6 +9547,11 @@
       const epoch = dayEpoch;
       const asked = ++dayAsked;
       const newest = () => epoch === dayEpoch && asked === dayAsked;
+      if (retryingPartialDay) {
+        retryingPartialDay = false;
+        if (pendingRetryFocus === 'partial-split') pendingRetryFocus = null;
+        if (dayLoad === 'ready') browser.sync('refresh');
+      }
       todayRead = dayFetch(dayURL())
         .then(r => {
           if (!r.ok) throw new Error(`day read answered ${r.status}`);
@@ -9551,9 +9578,15 @@
     }
 
     function openEntryChanged(data) {
+      const nextUnreadable = Array.isArray(data.unreadable) ? data.unreadable : [];
+      if (!isPartialDay() && nextUnreadable.length > 0) return true;
       const pictured = new Set(data.segments.filter(seg => seg.visual).map(segmentChoiceId));
       if (allSegments.some(seg => seg.visual && !pictured.has(segmentChoiceId(seg)))) return true;
-      return [selectedSegment, ...(viewerSegments?.() || [])].filter(Boolean).some(seg => {
+      const openTargets = [selectedSegment, ...(viewerSegments?.() || [])];
+      if (deleteSegmentModal.style.display !== 'none' && !stretchDialog && deleteDialogSegs?.length === 1) {
+        openTargets.push(deleteDialogSegs[0]);
+      }
+      return openTargets.filter(Boolean).some(seg => {
         const row = data.segments.find(other => sameSegmentId(other, seg));
         return !row || (!seg.locationRow && JSON.stringify(row) !== JSON.stringify(seg));
       });
@@ -9568,11 +9601,33 @@
 
     function applyTodayAgain(data) {
       const shape = dayShape(data);
-      if (shape === drawnDayShape) return;
+      if (shape === drawnDayShape) return false;
+      const wasPartial = isPartialDay();
+      const nextUnreadable = Array.isArray(data.unreadable) ? data.unreadable : [];
+      const becamePartial = !wasPartial && nextUnreadable.length > 0;
+      const becameComplete = wasPartial && nextUnreadable.length === 0;
       drawnDayShape = shape;
       // The viewer can be displaying a neighbour of the selected entry.
       closeOpenImageModal?.();
       useBrowserInventory(data);
+      if (becamePartial) {
+        if (deleteSegmentModal.style.display !== 'none'
+            && (stretchDialog || segPick.on || (deleteDialogSegs && deleteDialogSegs.length > 1))) {
+          closeDeleteSegmentModal(false);
+        }
+        if (segPick.on) {
+          segPick.on = false;
+          segPick.chosen.clear();
+          segPick.notes.clear();
+        }
+      }
+      if (deleteSegmentModal.style.display !== 'none' && !stretchDialog && deleteDialogSegs?.length === 1) {
+        const target = deleteDialogSegs[0];
+        const stillLive = data.segments.find(seg => sameSegmentId(seg, target));
+        if (!stillLive || (!target.locationRow && JSON.stringify(stillLive) !== JSON.stringify(target))) {
+          closeDeleteSegmentModal(false);
+        }
+      }
       renderDayZones(data.zones);
       renderDayWaitingSpeech(data.waiting_speech);
       renderLatest();
@@ -9590,41 +9645,133 @@
         if (replacement.location_only) selectLocationSegment(replacement, false);
         else selectSegment(replacement, false);
         ctx.history.replace(segmentLocation(replacement, defaultTabForSegment(replacement)));
+      } else if (!selectedSegment && (becameComplete || trashLink?.unreadable)) {
+        const hadUnreadableLink = Boolean(trashLink?.unreadable);
+        const { segKey, tab: tabIdFromHash, moment } = hashLocation();
+        const urlStream = new URLSearchParams(window.location.search).get('stream') || null;
+        const keepUnreadableNotice = Boolean(
+          hadUnreadableLink
+          && segKey
+          && trashLink.key === segKey
+          && (trashLink.stream || null) === urlStream
+          && unreadableLinkMatches(segKey, urlStream).length > 0
+          && Boolean(trashLink.ambiguous) === Boolean(!urlStream && hasReadableKeyMatch(segKey))
+        );
+        if (!keepUnreadableNotice) {
+          if (hadUnreadableLink) trashLink = null;
+          if (segKey) {
+            const seg = linkedSegment(segKey);
+            if (seg) {
+              linkMoment(seg, moment);
+              linkedMessage = moment ? null : 'new';
+              selectSegment(seg, false, tabIdFromHash);
+            } else {
+              restoreLocationLink();
+              if (hadUnreadableLink && !selectedSegment && !trashLink) browser.sync('receipt');
+            }
+          } else if (hadUnreadableLink) {
+            browser.sync('receipt');
+          }
+        }
       }
+      return true;
     }
 
     let browserRevision, browserGroups = [];
+    let unreadableSegments = [];
+    let pendingRetryFocus = null;
+    let retryingPartialDay = false;
+    const isPartialDay = () => unreadableSegments.length > 0;
     function useBrowserInventory(data) {
       browserRevision = data.revision;
       browserGroups = data.photo_groups || [];
+      unreadableSegments = Array.isArray(data.unreadable) ? data.unreadable : [];
       allSegments = data.segments.filter(seg => !seg.location_only);
       locationSegments = data.segments.filter(seg => seg.location_only);
       locationLoad = 'ready';
     }
 
-    function nowMinute() {
-      if (!window.JournalClock) {
-        const now = new Date();
-        return now.getHours() * 60 + now.getMinutes();
+    function settlePendingRetryFocus(explicitRetry = false) {
+      const focusKind = pendingRetryFocus;
+      if (!focusKind) return;
+      if (explicitRetry && isPartialDay() && focusKind !== 'link') {
+        browser.announcePartial();
       }
-      const parts = window.JournalClock.parts(window.JournalClock.now());
-      return parseInt(parts.hour, 10) * 60 + parseInt(parts.minute, 10);
+      if (trashLink?.pending && focusKind !== 'partial-split') return;
+      pendingRetryFocus = null;
+      if (focusKind === 'partial-split') {
+        if (isPartialDay()) {
+          browser.focusPartialRetry();
+        } else {
+          browser.focusTime();
+        }
+      } else if (focusKind === 'partial' || focusKind === 'day-error') {
+        if (isPartialDay()) {
+          if (!selectedSegment) browser.focusPartialRetry();
+        } else if (!selectedSegment) {
+          if (trashLink?.unreadable || trashLink?.failed) browser.focusNoticeRetry();
+          else if (trashLink) browser.focusNoticeClose();
+          else browser.focusTime();
+        }
+      } else if (focusKind === 'link') {
+        if (selectedSegment) return;
+        if (trashLink?.unreadable || trashLink?.failed) browser.focusNoticeRetry();
+        else if (trashLink) browser.focusNoticeClose();
+        else browser.focusTime();
+      }
     }
 
-    // Load combined day data. A day step has read its day already.
-    function loadDayData(given = null) {
-      const epoch = dayEpoch;
-      trashLink = null;
-      dayLoad = 'pending';
-      dayAsked++;
-      todayRead = null;
-      dayWaits = false;
-      browser.sync('pending');
-      if (!selectedSegment) {
-        panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.this.day'), busy: false });
+    function renderDayLoadError(err, focusRetry = false) {
+      console.error('transcripts: day data load did not complete:', err);
+      dayLoad = 'error';
+      retryingPartialDay = false;
+      unreadableSegments = [];
+      if (selectedSegment) {
+        currentSegmentAbort?.abort();
+        resetSegmentSelection();
       }
-      (given ? Promise.resolve(given) : dayFetch(dayURL())
-      .then(async r => {
+      browser.sync('error');
+      const canReport = window.CONVEY_SETTINGS?.reportingEnabled !== false
+        && typeof window.convey?.reportError === 'function';
+      const detail = err && (err.serverMessage !== undefined || err.status !== undefined)
+        ? err
+        : {
+          message: err?.message || String(err || ''),
+          rawDetail: err?.message || String(err || ''),
+          timestamp: Date.now(),
+        };
+      panel.innerHTML = window.SurfaceState.error({
+        heading: window.JournalI18n.render('journal.window.transcripts.browse.dayerror'),
+        desc: window.JournalI18n.render('journal.window.transcripts.browse.dayerror.remedy'),
+        retry: true,
+        retryLabel: window.CONVEY_COPY?.ACTION_TRY_AGAIN || window.JournalI18n.render('journal.window.transcripts.browse.retry'),
+        serverMessage: err?.serverMessage,
+        detail,
+        reportable: canReport,
+        secondary: canReport ? null : {
+          label: window.JournalI18n.render('journal.window.health.link.label.get.help'),
+          href: 'https://support.solstone.app/',
+        },
+      });
+      const helpLink = panel.querySelector('a.surface-state-secondary');
+      if (helpLink) {
+        helpLink.setAttribute('target', '_blank');
+        helpLink.setAttribute('rel', 'noopener noreferrer');
+        helpLink.setAttribute('data-solstone-outside', '');
+      }
+      const retry = panel.querySelector('.surface-state-retry');
+      if (retry) {
+        retry.addEventListener('click', () => {
+          pendingRetryFocus = 'day-error';
+          loadDayData();
+        });
+        if (focusRetry) retry.focus({ preventScroll: true });
+      }
+      reportTranscriptsReady('error');
+    }
+
+    function fetchDayJson() {
+      return dayFetch(dayURL()).then(async r => {
         if (!r.ok) {
           let payload = {};
           try {
@@ -9642,7 +9789,76 @@
           });
         }
         return r.json();
-      }))
+      });
+    }
+
+    function retryPartialDay() {
+      if (retryingPartialDay) return;
+      if (!selectedSegment) {
+        pendingRetryFocus = 'partial';
+        loadDayData();
+        return;
+      }
+      pendingRetryFocus = 'partial-split';
+      const epoch = dayEpoch;
+      const asked = ++dayAsked;
+      const newest = () => epoch === dayEpoch && asked === dayAsked;
+      const clearSupersededRetry = () => {
+        if (epoch !== dayEpoch || !retryingPartialDay) return;
+        retryingPartialDay = false;
+        if (pendingRetryFocus === 'partial-split') pendingRetryFocus = null;
+        if (dayLoad === 'ready') browser.sync('refresh');
+      };
+      dayWaits = false;
+      retryingPartialDay = true;
+      browser.sync('refresh');
+      todayRead = fetchDayJson()
+        .then(data => {
+          if (!newest()) {
+            clearSupersededRetry();
+            return;
+          }
+          retryingPartialDay = false;
+          const redrew = applyTodayAgain(data);
+          if (!redrew) browser.sync('refresh');
+          settlePendingRetryFocus(true);
+        })
+        .catch(err => {
+          if (!newest() || err?.name === 'AbortError') {
+            clearSupersededRetry();
+            return;
+          }
+          retryingPartialDay = false;
+          const focusRetry = pendingRetryFocus === 'partial-split';
+          pendingRetryFocus = null;
+          renderDayLoadError(err, focusRetry);
+        })
+        .finally(() => { if (newest()) todayRead = null; });
+    }
+
+    function nowMinute() {
+      if (!window.JournalClock) {
+        const now = new Date();
+        return now.getHours() * 60 + now.getMinutes();
+      }
+      const parts = window.JournalClock.parts(window.JournalClock.now());
+      return parseInt(parts.hour, 10) * 60 + parseInt(parts.minute, 10);
+    }
+
+    // Load combined day data. A day step has read its day already.
+    function loadDayData(given = null) {
+      const epoch = dayEpoch;
+      trashLink = null;
+      dayLoad = 'pending';
+      retryingPartialDay = false;
+      dayAsked++;
+      todayRead = null;
+      dayWaits = false;
+      browser.sync('pending');
+      if (!selectedSegment) {
+        panel.innerHTML = window.SurfaceState.loading({ text: window.JournalI18n.render('journal.window.transcripts.text.loading.this.day'), busy: false });
+      }
+      (given ? Promise.resolve(given) : fetchDayJson())
       .then(data => {
         if (epoch !== dayEpoch) return;
         renderDayZones(data.zones);
@@ -9692,23 +9908,13 @@
             restoreLocationLink();
           }
         }
+        settlePendingRetryFocus(true);
       })
       .catch(err => {
         if (epoch !== dayEpoch) return;
-        console.error('transcripts: day data load did not complete:', err);
-        dayLoad = 'error';
-        browser.sync('error');
-        panel.innerHTML = window.SurfaceState.error({
-          heading: window.JournalI18n.render('journal.window.transcripts.browse.dayerror'),
-          desc: window.CONVEY_COPY?.RELOAD_HINT || window.JournalI18n.render('journal.window.transcripts.owner.desc.reload.to.try.again'),
-          retry: true,
-          retryLabel: window.CONVEY_COPY?.ACTION_TRY_AGAIN || window.JournalI18n.render('journal.window.transcripts.day.load.retry'),
-          serverMessage: err.serverMessage,
-          detail: err,
-        });
-        const retry = panel.querySelector('.surface-state-retry');
-        if (retry) retry.addEventListener('click', () => loadDayData());
-        reportTranscriptsReady('error');
+        const focusRetry = Boolean(pendingRetryFocus);
+        pendingRetryFocus = null;
+        renderDayLoadError(err, focusRetry);
       });
     }
 
@@ -9724,6 +9930,10 @@
       const { segKey } = hashLocation();
       if (!segKey || linkedSegment(segKey)) return;
       const stream = new URLSearchParams(window.location.search).get('stream');
+      if (unreadableLinkMatches(segKey, stream).length) {
+        showUnreadableLink(stream, segKey);
+        return;
+      }
       const matches = locationSegments.filter(s => s.key === segKey && (!stream || s.stream === stream));
       if (matches.length === 1) {
         selectLocationSegment(matches[0], false);
@@ -9758,6 +9968,7 @@
       state: () => ({
         day, dayLoad, locationLoad, range, today: day === journalToday(), revision: browserRevision, selected: selectedSegment, picking: segPick.on,
         groups: browserGroups, segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
+        unreadable: unreadableSegments, partial: isPartialDay(), retryingPartial: retryingPartialDay,
       }),
       clock: (m, second) => readerClock(hhmm(m) + (second === undefined ? '' : ':' + String(second).padStart(2, '0'))), clockLabel, shortClock, clockValue: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
       whenNamed: (draw) => (named ? draw() : onceNamed(draw).catch(() => {})),
@@ -9776,16 +9987,37 @@
         notice.setAttribute('role', 'status');
         if (trashLink.pending) {
           notice.textContent = window.JournalI18n.render('journal.window.transcripts.browse.entry.loading');
-        } else if (trashLink.failed) {
+        } else if (trashLink.unreadable) {
           const link = trashLink;
-          notice.textContent = window.JournalI18n.render('journal.window.transcripts.browse.entry.error');
+          const msg = document.createElement('span');
+          msg.textContent = window.JournalI18n.render(
+            link.ambiguous
+              ? 'journal.window.transcripts.browse.entry.ambiguous'
+              : 'journal.window.transcripts.browse.entry.unreadable'
+          );
           const retry = document.createElement('button');
           retry.type = 'button';
+          retry.className = 'tr-b-notice-retry';
+          retry.textContent = window.JournalI18n.render('journal.window.transcripts.browse.retry');
+          retry.addEventListener('click', () => {
+            if (link === trashLink) {
+              pendingRetryFocus = 'link';
+              loadDayData();
+            }
+          });
+          notice.append(msg, retry);
+        } else if (trashLink.failed) {
+          const link = trashLink;
+          const msg = document.createElement('span');
+          msg.textContent = window.JournalI18n.render('journal.window.transcripts.browse.entry.error');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'tr-b-notice-retry';
           retry.textContent = window.JournalI18n.render('journal.window.transcripts.browse.retry');
           retry.addEventListener('click', () => {
             if (link === trashLink) showSegmentInTrash(link.stream, link.key);
           });
-          notice.append(retry);
+          notice.append(msg, retry);
         } else if (trashLink.trash) {
           notice.innerHTML = segmentInTrashHtml(trashLink.trash);
           notice.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
@@ -9807,6 +10039,7 @@
       retryLocation() {
         loadDayData();
       },
+      retryPartial: retryPartialDay,
       openBody(event, pressed) {
         openBodyWindowFromIso(event.start, event.end,
           window.JournalI18n.render('journal.window.transcripts.body.context'), event.label, pressed);
@@ -9890,6 +10123,7 @@
       if (refused) return;
       browser.again();
       return Promise.all([
+        (isPartialDay() || trashLink?.unreadable) && !todayRead && dayLoad === 'ready' && readDayAgain(),
         trashLink?.failed && showSegmentInTrash(trashLink.stream, trashLink.key),
         named && selectedSegment && segmentAgain?.(),
       ]);
@@ -9924,8 +10158,10 @@
         if (!seg) {
           // Both popstate and hashchange can restore the same location.
           const stream = new URLSearchParams(window.location.search).get('stream');
-          if (trashLink && trashLink.key === segKey && trashLink.stream === stream) return;
-          if (selectedSegment?.locationRow && selectedSegment.key === segKey &&
+          const matchesUnreadable = unreadableLinkMatches(segKey, stream).length > 0;
+          if (trashLink && trashLink.key === segKey && trashLink.stream === stream
+              && Boolean(trashLink.unreadable) === matchesUnreadable) return;
+          if (!matchesUnreadable && selectedSegment?.locationRow && selectedSegment.key === segKey &&
               (!stream || selectedSegment.stream === stream)) return;
           resetSegmentSelection();
           restoreLocationLink();
@@ -9999,6 +10235,9 @@
       drawnDayShape = '';
       day = next;
       browserGroups = [];
+      unreadableSegments = [];
+      pendingRetryFocus = null;
+      retryingPartialDay = false;
       allSegments = [];
       locationSegments = [];
       locationLoad = 'pending';
@@ -10570,6 +10809,10 @@
     async function confirmDeleteSegment(erase = false) {
       if (erase && !eraseOriginals?.ready) return;
       if (stretchDialog) {
+        if (isPartialDay()) {
+          closeDeleteSegmentModal(false);
+          return;
+        }
         // Only what the dialog shows now is ever sent: the bounds its answer
         // was read for, and only while the fields still say them.
         const dialog = stretchDialog;
@@ -10750,6 +10993,7 @@
     }
 
     function showStretchDialog(over = range) {
+      if (isPartialDay()) return;
       stretchDialog = {
         from: minutesWall(day, over.start),
         to: over.end === 1440 ? minutesWall(dayAfter(day), 0) : minutesWall(day, over.end),
@@ -11078,6 +11322,7 @@
       if (link !== trashLink || selectedSegment) return;
       link.pending = false;
       browser.sync('receipt');
+      settlePendingRetryFocus(false);
     }
 
     // A segment the page was opened at that waits in the trash.

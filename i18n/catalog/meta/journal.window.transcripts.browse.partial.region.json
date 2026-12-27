@@ -1,0 +1,16 @@
+{
+  "description": "Accessible region name for the incomplete-day warning banner in Memories.",
+  "context": "Journal window. Memories view. Landmark aria-label for incomplete-day warning section.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7d9d29756b2fa0ccf69998082f3b9fbdd9d6be103eccf7266aeee6cfd33e6e1e",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

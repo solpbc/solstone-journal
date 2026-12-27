@@ -150,6 +150,14 @@ pub(crate) struct BrowserSegment {
     pub(crate) private_photo_suppressed: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub(crate) struct UnreadableRecording {
+    pub(crate) stream: String,
+    pub(crate) key: String,
+    pub(crate) path: String,
+    pub(crate) error: String,
+}
+
 #[derive(Clone, Serialize)]
 pub(crate) struct DayOverview {
     pub(crate) day: String,
@@ -165,6 +173,8 @@ pub(crate) struct DayOverview {
     pub(crate) hours: Vec<HourBucket>,
     pub(crate) photo_groups: Vec<PhotoGroup>,
     pub(crate) segments: Vec<BrowserSegment>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) unreadable: Vec<UnreadableRecording>,
     #[serde(skip)]
     pub(crate) has_analyzing: bool,
 }

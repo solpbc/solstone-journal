@@ -1,0 +1,30 @@
+{
+  "description": "Memories incomplete-day warning shown when one or more individual entry folders on the day cannot be read, while other readable entries are still shown.",
+  "context": "Journal window. Memories view. Warning banner at top of day overview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "e8904541f909e91f5d828164e27fcb57e7cc28ba738d581e8fd6e6ab8c922347",
+  "max_length": 480,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

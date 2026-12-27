@@ -1,0 +1,16 @@
+{
+  "description": "Remedy line shown under the heading when a day fails to load in Memories.",
+  "context": "Journal window. Memories view. Day load error card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a4b0f9e3ddc2be347731f78d26bed01755a99b6a834593b8f763b51a907a19ee",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

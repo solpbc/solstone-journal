@@ -1,0 +1,16 @@
+{
+  "description": "Memories, opened from a link targeting an entry whose folder cannot be read.",
+  "context": "Journal window, the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "95587c9fa1bee9a4f8afe91080d0e261467a7c5bfabbc6c6922a5e37ab94de26",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

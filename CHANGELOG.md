@@ -14,6 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when you open a specific day on the memories view and a non-photo entry folder can't be read, any other readable entries from that day now stay visible instead of the whole day failing to load. the day shows a warning, technical details, and ways to try again or get help. a link that may point to an unreadable entry waits so you can try again instead of opening another entry or saying it isn't in your journal, and "select all" and deleting a stretch of time aren't available while the day is incomplete.
 - search now finds Japanese words written without spaces and Korean words with attached particles, whether you search for a bare word or one with a particle.
 - if your journal can't read part of a day's activities, deleting something from that day can now clear the summary and some moments of any experience from that day, shared or not. your journal can't tell whether they came from what you deleted, so some that didn't can go too. what you wrote yourself stays.
 - on the experiences view, the list you review on a share is now headed "waiting for your review", not "new since you shared", since some of it was there before. after you delete something a shared experience was made from, the title, places and people that could have come from what you deleted are listed apart, with the reason.

@@ -114,17 +114,39 @@ fn feed_stat(hasher: &mut Sha256, tag: &str, path: &Path) {
     hasher.update([0xff]);
 }
 
-fn read_dir_sorted(dir: &Path) -> Vec<(String, std::path::PathBuf)> {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return Vec::new();
+fn read_dir_sorted_hashed(
+    hasher: &mut Sha256,
+    tag: &str,
+    dir: &Path,
+) -> Vec<(String, std::path::PathBuf)> {
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(err) => {
+            hasher.update(b"rd-err:");
+            hasher.update(tag.as_bytes());
+            hasher.update([0]);
+            hasher.update(format!("{:?}", err.kind()).as_bytes());
+            hasher.update([0xff]);
+            return Vec::new();
+        }
     };
-    let mut items = entries
-        .flatten()
-        .map(|entry| {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            (name, entry.path())
-        })
-        .collect::<Vec<_>>();
+    let mut items = Vec::new();
+    for entry in entries {
+        match entry {
+            Ok(entry) => {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                items.push((name, entry.path()));
+            }
+            Err(err) => {
+                hasher.update(b"rd-err:");
+                hasher.update(tag.as_bytes());
+                hasher.update([0]);
+                hasher.update(format!("{:?}", err.kind()).as_bytes());
+                hasher.update([0xff]);
+                return Vec::new();
+            }
+        }
+    }
     items.sort_by(|a, b| a.0.cmp(&b.0));
     items
 }
@@ -159,13 +181,13 @@ pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFing
     let mut has_bluesky = false;
 
     if day_dir.is_dir() {
-        for (name, path) in read_dir_sorted(&day_dir) {
+        for (name, path) in read_dir_sorted_hashed(&mut hasher, "day", &day_dir) {
             feed_stat(&mut hasher, &format!("d/{name}"), &path);
             if !fs::symlink_metadata(&path).is_ok_and(|m| m.is_dir()) {
                 continue;
             }
             if name == "health" {
-                for (hname, hpath) in read_dir_sorted(&path) {
+                for (hname, hpath) in read_dir_sorted_hashed(&mut hasher, "health", &path) {
                     feed_stat(&mut hasher, &format!("h/{hname}"), &hpath);
                 }
                 continue;
@@ -185,7 +207,9 @@ pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFing
                 if name.starts_with("import.bluesky.") {
                     has_bluesky = true;
                 }
-                for (seg_name, seg_path) in read_dir_sorted(&path) {
+                for (seg_name, seg_path) in
+                    read_dir_sorted_hashed(&mut hasher, &format!("stream/{name}"), &path)
+                {
                     feed_stat(&mut hasher, &format!("s/{name}/{seg_name}"), &seg_path);
                     if fs::symlink_metadata(&seg_path).is_ok_and(|m| m.is_dir()) {
                         feed_segment_files(
@@ -355,7 +379,8 @@ fn feed_segment_files(
     glow_ids: &mut BTreeSet<String>,
     raw_facets: &mut BTreeSet<String>,
 ) {
-    for (fname, fpath) in read_dir_sorted(seg_dir) {
+    let entries = read_dir_sorted_hashed(hasher, prefix, seg_dir);
+    for (fname, fpath) in entries {
         feed_stat(hasher, &format!("{prefix}/{fname}"), &fpath);
         feed_waited_for(hasher, journal_root, &fpath);
         if fname.eq_ignore_ascii_case(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
@@ -393,10 +418,16 @@ fn feed_segment_files(
             }
         }
         if fname == "items" && fs::symlink_metadata(&fpath).is_ok_and(|m| m.is_dir()) {
-            for (item_id, item_dir) in read_dir_sorted(&fpath) {
+            for (item_id, item_dir) in
+                read_dir_sorted_hashed(hasher, &format!("{prefix}/items"), &fpath)
+            {
                 feed_stat(hasher, &format!("{prefix}/items/{item_id}"), &item_dir);
                 if fs::symlink_metadata(&item_dir).is_ok_and(|m| m.is_dir()) {
-                    for (cname, cpath) in read_dir_sorted(&item_dir) {
+                    for (cname, cpath) in read_dir_sorted_hashed(
+                        hasher,
+                        &format!("{prefix}/items/{item_id}"),
+                        &item_dir,
+                    ) {
                         feed_stat(hasher, &format!("{prefix}/items/{item_id}/{cname}"), &cpath);
                         feed_waited_for(hasher, journal_root, &cpath);
                         if cname == "state.json"
@@ -426,7 +457,7 @@ pub(crate) fn get_cached_day(journal_root: &Path, day: &str) -> Option<Arc<DayOv
             .find(|entry| entry.key.0 == identity && entry.key.1 == day)
             .cloned()
     }?;
-    if candidate.overview.has_analyzing {
+    if candidate.overview.has_analyzing || !candidate.overview.unreadable.is_empty() {
         return None;
     }
     let live = compute_day_fingerprint(journal_root, day);
@@ -452,6 +483,9 @@ pub(crate) fn put_cached_day(
     fingerprint: DayFingerprint,
     overview: Arc<DayOverview>,
 ) {
+    if overview.has_analyzing || !overview.unreadable.is_empty() {
+        return;
+    }
     let Some(identity) = journal_identity(journal_root) else {
         return;
     };
@@ -567,5 +601,99 @@ mod tests {
             .unwrap();
             assert_ne!(mark(), unmarked, "{name}");
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn empty_unreadable_segment_dir_changes_day_fingerprint() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = tempfile::tempdir().unwrap();
+        let empty_seg = root.path().join("chronicle/20260917/sample/170000_300");
+        std::fs::create_dir_all(&empty_seg).unwrap();
+
+        let hash_segment_files = || {
+            let mut hasher = Sha256::new();
+            let mut glow_ids = BTreeSet::new();
+            let mut raw_facets = BTreeSet::new();
+            feed_segment_files(
+                &mut hasher,
+                root.path(),
+                "s/sample/170000_300",
+                &empty_seg,
+                &mut glow_ids,
+                &mut raw_facets,
+            );
+            hasher.finalize()
+        };
+
+        let readable_hash = hash_segment_files();
+        std::fs::set_permissions(&empty_seg, std::fs::Permissions::from_mode(0o000)).unwrap();
+        if std::fs::read_dir(&empty_seg).is_ok() {
+            let _ = std::fs::set_permissions(&empty_seg, std::fs::Permissions::from_mode(0o755));
+            return;
+        }
+        let unreadable_hash = hash_segment_files();
+        std::fs::set_permissions(&empty_seg, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let restored_hash = hash_segment_files();
+
+        assert_ne!(readable_hash, unreadable_hash);
+        assert_eq!(readable_hash, restored_hash);
+
+        for (tag, sub) in [
+            ("stream/empty", "chronicle/20260917/empty"),
+            ("health", "chronicle/20260917/health"),
+        ] {
+            let dir = root.path().join(sub);
+            std::fs::create_dir_all(&dir).unwrap();
+            let hash_dir = || {
+                let mut hasher = Sha256::new();
+                let _ = read_dir_sorted_hashed(&mut hasher, tag, &dir);
+                hasher.finalize()
+            };
+            let before = hash_dir();
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o000)).unwrap();
+            let while_denied = hash_dir();
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let after = hash_dir();
+            assert_ne!(
+                before, while_denied,
+                "{tag} read_dir error must perturb hash"
+            );
+            assert_eq!(before, after, "{tag} hash must restore");
+        }
+    }
+
+    #[test]
+    fn read_dir_sorted_hashed_perturbs_hash_on_enumeration_error() {
+        let root = tempfile::tempdir().unwrap();
+        let target = root.path().join("target");
+        std::fs::create_dir(&target).unwrap();
+
+        let hash_target = || {
+            let mut hasher = Sha256::new();
+            let entries = read_dir_sorted_hashed(&mut hasher, "stream/target", &target);
+            (entries.len(), hasher.finalize())
+        };
+
+        let (before_len, before_hash) = hash_target();
+        assert_eq!(before_len, 0);
+
+        // Replace empty dir with a regular file so fs::read_dir reliably fails across all OSes.
+        std::fs::remove_dir(&target).unwrap();
+        std::fs::write(&target, b"").unwrap();
+        assert!(std::fs::read_dir(&target).is_err());
+        let (err_len, err_hash) = hash_target();
+        assert_eq!(err_len, 0);
+        assert_ne!(
+            before_hash, err_hash,
+            "enumeration error must not collide with empty readable directory"
+        );
+
+        std::fs::remove_file(&target).unwrap();
+        std::fs::create_dir(&target).unwrap();
+        let (after_len, after_hash) = hash_target();
+        assert_eq!(after_len, 0);
+        assert_eq!(before_hash, after_hash);
     }
 }

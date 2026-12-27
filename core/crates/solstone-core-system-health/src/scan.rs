@@ -59,6 +59,36 @@ pub struct BrowserDayScan {
     pub holds_location: BTreeSet<(String, String)>,
 }
 
+/// Segment directory that could not be listed during a partial-tolerant day scan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnreadableSegmentDir {
+    pub key: String,
+    pub stream: String,
+    pub stream_layout: SegmentLayout,
+    pub path: PathBuf,
+    pub message: String,
+}
+
+/// Segment directory successfully listed during a partial-tolerant day scan,
+/// recorded before empty-modality filtering so callers can verify deletion and
+/// privacy state across every enumerated directory.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EnumeratedSegmentDir {
+    pub key: String,
+    pub stream: String,
+    pub stream_layout: SegmentLayout,
+    pub path: PathBuf,
+}
+
+/// Result of [`scan_day_with_location_partial`]: the normal day scan plus any
+/// localized segment-directory read failures and every listed segment directory.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartialBrowserDayScan {
+    pub scan: BrowserDayScan,
+    pub unreadable: Vec<UnreadableSegmentDir>,
+    pub readable_enumerated: Vec<EnumeratedSegmentDir>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DaySegment {
     pub key: String,
@@ -403,12 +433,56 @@ pub fn scan_day_with_location<S: SegmentSource>(
     day: &str,
     now: Timestamp,
 ) -> Result<BrowserDayScan, HealthError> {
+    scan_day_with_location_inner(source, journal, day, now, false).map(|partial| partial.scan)
+}
+
+/// Narrow variant of [`scan_day_with_location`] for the Memories day browser.
+///
+/// Day and stream enumeration, segment identity validation, and every non-directory
+/// failure remain strict. Only a [`HealthError::Directory`] matching a specific
+/// enumerated segment directory is recorded in `unreadable` so the caller can
+/// decide whether independently verified visible siblings may still be shown.
+pub fn scan_day_with_location_partial<S: SegmentSource>(
+    source: &S,
+    journal: &Path,
+    day: &str,
+    now: Timestamp,
+) -> Result<PartialBrowserDayScan, HealthError> {
+    scan_day_with_location_inner(source, journal, day, now, true)
+}
+
+fn resolve_segment_stream(
+    segment: &solstone_core_journal_io::Segment,
+) -> Result<String, HealthError> {
+    match segment.record_identity() {
+        Ok(identity) => Ok(identity.stream.to_owned()),
+        Err(SegmentIdentityError::NotUtf8 { path }) => {
+            Err(HealthError::UnrepresentableSegment { path })
+        }
+        Err(SegmentIdentityError::AmbiguousNamedDefault { path }) => {
+            Err(HealthError::AmbiguousNamedDefault { path })
+        }
+        Err(error) => Err(HealthError::Identity(error)),
+    }
+}
+
+fn scan_day_with_location_inner<S: SegmentSource>(
+    source: &S,
+    journal: &Path,
+    day: &str,
+    now: Timestamp,
+    allow_unreadable_segment_dirs: bool,
+) -> Result<PartialBrowserDayScan, HealthError> {
     let day_path = solstone_core_journal_io::day_path(journal, day, false)?;
     if !day_path.is_dir() {
-        return Ok(BrowserDayScan {
-            segments: Vec::new(),
-            location_only: Vec::new(),
-            holds_location: BTreeSet::new(),
+        return Ok(PartialBrowserDayScan {
+            scan: BrowserDayScan {
+                segments: Vec::new(),
+                location_only: Vec::new(),
+                holds_location: BTreeSet::new(),
+            },
+            unreadable: Vec::new(),
+            readable_enumerated: Vec::new(),
         });
     }
     let _day_date = solstone_core_time::parse_day(day)
@@ -416,6 +490,8 @@ pub fn scan_day_with_location<S: SegmentSource>(
     let mut segments = Vec::new();
     let mut location_only = Vec::new();
     let mut holds_location = BTreeSet::new();
+    let mut unreadable = Vec::new();
+    let mut readable_enumerated = Vec::new();
     let mut photos_cache = PhotosStreamCache::new(journal);
 
     for segment in source.segments(journal, day)? {
@@ -434,31 +510,54 @@ pub fn scan_day_with_location<S: SegmentSource>(
             .and_then(Path::file_name)
             .and_then(|name| name.to_str())
             .unwrap_or_default();
-        let (data_state, modality_input_mtime_ms) = detect_data_state_inner(
+        let stream_layout = match segment.stream() {
+            StreamLocation::Direct => SegmentLayout::Direct,
+            StreamLocation::Named(_) => SegmentLayout::Named,
+        };
+        let resolved_stream = if allow_unreadable_segment_dirs {
+            Some(resolve_segment_stream(&segment)?)
+        } else {
+            None
+        };
+        let (data_state, modality_input_mtime_ms) = match detect_data_state_inner(
             segment.path(),
             parent_name,
             now,
             true,
             Some(&mut photos_cache),
-        )?;
+        ) {
+            Ok(result) => result,
+            Err(HealthError::Directory { path, message })
+                if allow_unreadable_segment_dirs && path == segment.path() =>
+            {
+                let stream = resolved_stream.expect("stream resolved in partial mode");
+                unreadable.push(UnreadableSegmentDir {
+                    key: raw_name.to_owned(),
+                    stream,
+                    stream_layout,
+                    path,
+                    message,
+                });
+                continue;
+            }
+            Err(error) => return Err(error),
+        };
+        if let Some(ref stream) = resolved_stream {
+            readable_enumerated.push(EnumeratedSegmentDir {
+                key: raw_name.to_owned(),
+                stream: stream.clone(),
+                stream_layout,
+                path: segment.path().to_path_buf(),
+            });
+        }
         let types = timeline_types(&data_state);
         let has_location = holds_location_file(segment.path());
         if types.is_empty() && !has_location {
             continue;
         }
-        let stream = match segment.record_identity() {
-            Ok(identity) => identity.stream.to_owned(),
-            Err(SegmentIdentityError::NotUtf8 { path }) => {
-                return Err(HealthError::UnrepresentableSegment { path });
-            }
-            Err(SegmentIdentityError::AmbiguousNamedDefault { path }) => {
-                return Err(HealthError::AmbiguousNamedDefault { path });
-            }
-            Err(error) => return Err(HealthError::Identity(error)),
-        };
-        let stream_layout = match segment.stream() {
-            StreamLocation::Direct => SegmentLayout::Direct,
-            StreamLocation::Named(_) => SegmentLayout::Named,
+        let stream = match resolved_stream {
+            Some(stream) => stream,
+            None => resolve_segment_stream(&segment)?,
         };
         if has_location {
             holds_location.insert((stream.clone(), raw_name.to_owned()));
@@ -497,10 +596,19 @@ pub fn scan_day_with_location<S: SegmentSource>(
             .then(left.stream.cmp(&right.stream))
             .then(left.key.cmp(&right.key))
     });
-    Ok(BrowserDayScan {
-        segments,
-        location_only,
-        holds_location,
+    unreadable.sort_by(|left, right| {
+        left.stream
+            .cmp(&right.stream)
+            .then(left.key.cmp(&right.key))
+    });
+    Ok(PartialBrowserDayScan {
+        scan: BrowserDayScan {
+            segments,
+            location_only,
+            holds_location,
+        },
+        unreadable,
+        readable_enumerated,
     })
 }
 
@@ -4772,5 +4880,196 @@ mod multi_file_tests {
             corrupt_state.0.get("image").map(String::as_str),
             Some("analyzed")
         );
+    }
+
+    #[test]
+    fn scan_day_with_location_stays_strict_while_partial_records_unreadable_segment_dirs() {
+        use crate::{
+            HealthError, SegmentSource, scan_day_with_location, scan_day_with_location_partial,
+        };
+        struct MixedSource {
+            segments: Vec<solstone_core_journal_io::Segment>,
+        }
+        impl SegmentSource for MixedSource {
+            fn segments(
+                &self,
+                _journal: &Path,
+                _day: &str,
+            ) -> Result<Vec<solstone_core_journal_io::Segment>, HealthError> {
+                Ok(self.segments.clone())
+            }
+        }
+
+        let root = tempfile::tempdir().unwrap();
+        let day = "20260917";
+        let now: Timestamp = "2026-09-17T23:00:00Z".parse().unwrap();
+        let readable = root.path().join("chronicle/20260917/sample/180000_300");
+        fs::create_dir_all(&readable).unwrap();
+        fs::write(
+            readable.join("audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"readable\"}\n",
+        )
+        .unwrap();
+        // Create a real segment dir, resolve it, then replace it with a regular file so
+        // `SegmentDirListing::read` fails with `HealthError::Directory` cross-platform.
+        let broken = root.path().join("chronicle/20260917/sample/170000_300");
+        fs::create_dir_all(&broken).unwrap();
+        let enumerated = FilesystemSegmentSource.segments(root.path(), day).unwrap();
+        assert_eq!(enumerated.len(), 2);
+        fs::remove_dir(&broken).unwrap();
+        fs::write(&broken, b"not a directory").unwrap();
+
+        let source = MixedSource {
+            segments: enumerated,
+        };
+        let strict_err = scan_day_with_location(&source, root.path(), day, now).unwrap_err();
+        assert!(
+            matches!(strict_err, HealthError::Directory { ref path, .. } if path == &broken),
+            "unexpected strict error: {strict_err:?}"
+        );
+
+        let partial = scan_day_with_location_partial(&source, root.path(), day, now).unwrap();
+        assert_eq!(partial.scan.segments.len(), 1);
+        assert_eq!(partial.scan.segments[0].key, "180000_300");
+        assert_eq!(partial.readable_enumerated.len(), 1);
+        assert_eq!(partial.readable_enumerated[0].key, "180000_300");
+        assert_eq!(partial.unreadable.len(), 1);
+        assert_eq!(partial.unreadable[0].stream, "sample");
+        assert_eq!(partial.unreadable[0].key, "170000_300");
+        assert_eq!(partial.unreadable[0].path, broken);
+        assert!(!partial.unreadable[0].message.is_empty());
+
+        // Ambiguous `_default` directory must still hard-fail even when its segment folder cannot be read.
+        let ambig_root = tempfile::tempdir().unwrap();
+        let ambig_ok = ambig_root
+            .path()
+            .join("chronicle/20260917/sample/180000_300");
+        fs::create_dir_all(&ambig_ok).unwrap();
+        fs::write(
+            ambig_ok.join("audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"ok\"}\n",
+        )
+        .unwrap();
+        let ambig_bad = ambig_root
+            .path()
+            .join("chronicle/20260917/_default/170000_300");
+        fs::create_dir_all(&ambig_bad).unwrap();
+        let ambig_segments = FilesystemSegmentSource
+            .segments(ambig_root.path(), day)
+            .unwrap();
+        fs::remove_dir(&ambig_bad).unwrap();
+        fs::write(&ambig_bad, b"not a directory").unwrap();
+        let ambig_source = MixedSource {
+            segments: ambig_segments,
+        };
+        let ambig_err =
+            scan_day_with_location_partial(&ambig_source, ambig_root.path(), day, now).unwrap_err();
+        assert!(
+            matches!(ambig_err, HealthError::AmbiguousNamedDefault { .. }),
+            "expected AmbiguousNamedDefault, got {ambig_err:?}"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn scan_day_with_location_partial_unix_permissions_and_enumeration_boundaries() {
+        use std::os::unix::ffi::OsStrExt;
+        use std::os::unix::fs::PermissionsExt;
+
+        use crate::{HealthError, scan_day_with_location, scan_day_with_location_partial};
+
+        let root = tempfile::tempdir().unwrap();
+        let day = "20260917";
+        let now: Timestamp = "2026-09-17T23:00:00Z".parse().unwrap();
+        let day_dir = root.path().join("chronicle").join(day);
+        let ok_dir = day_dir.join("sample/180000_300");
+        let bad_dir = day_dir.join("sample/170000_300");
+        fs::create_dir_all(&ok_dir).unwrap();
+        fs::create_dir_all(&bad_dir).unwrap();
+        fs::write(
+            ok_dir.join("audio.jsonl"),
+            "{\"raw\":\"audio.wav\"}\n{\"start\":\"18:00:01\",\"text\":\"readable\"}\n",
+        )
+        .unwrap();
+        fs::write(bad_dir.join("audio.jsonl"), "{}\n").unwrap();
+
+        fs::set_permissions(&bad_dir, fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::read_dir(&bad_dir).is_ok() {
+            let _ = fs::set_permissions(&bad_dir, fs::Permissions::from_mode(0o755));
+            return;
+        }
+
+        // Strict scan fails; partial scan returns readable sibling + unreadable record.
+        let strict = scan_day_with_location(&FilesystemSegmentSource, root.path(), day, now);
+        assert!(matches!(strict, Err(HealthError::Directory { .. })));
+
+        let partial =
+            scan_day_with_location_partial(&FilesystemSegmentSource, root.path(), day, now)
+                .unwrap();
+        assert_eq!(partial.scan.segments.len(), 1);
+        assert_eq!(partial.scan.segments[0].key, "180000_300");
+        assert_eq!(partial.unreadable.len(), 1);
+        assert_eq!(partial.unreadable[0].key, "170000_300");
+        assert_eq!(partial.unreadable[0].stream, "sample");
+        assert!(!partial.unreadable[0].message.is_empty());
+
+        fs::set_permissions(&bad_dir, fs::Permissions::from_mode(0o755)).unwrap();
+
+        // Stream directory unreadable -> hard fail even in partial mode.
+        let stream_dir = day_dir.join("sample");
+        fs::set_permissions(&stream_dir, fs::Permissions::from_mode(0o000)).unwrap();
+        let stream_err =
+            scan_day_with_location_partial(&FilesystemSegmentSource, root.path(), day, now);
+        fs::set_permissions(&stream_dir, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(stream_err.is_err());
+
+        // Day directory unreadable -> hard fail even in partial mode.
+        fs::set_permissions(&day_dir, fs::Permissions::from_mode(0o000)).unwrap();
+        let day_err =
+            scan_day_with_location_partial(&FilesystemSegmentSource, root.path(), day, now);
+        fs::set_permissions(&day_dir, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(day_err.is_err());
+
+        // Non-UTF8 segment name -> hard fail with UnrepresentableSegment.
+        let bad_name = std::ffi::OsStr::from_bytes(b"170000_300_\xff");
+        let non_utf8_dir = stream_dir.join(bad_name);
+        if fs::create_dir(&non_utf8_dir).is_ok() {
+            let utf8_err =
+                scan_day_with_location_partial(&FilesystemSegmentSource, root.path(), day, now)
+                    .unwrap_err();
+            let _ = fs::remove_dir(&non_utf8_dir);
+            assert!(
+                matches!(utf8_err, HealthError::UnrepresentableSegment { .. }),
+                "expected UnrepresentableSegment, got {utf8_err:?}"
+            );
+        }
+
+        // Non-UTF8 stream directory -> hard fail with UnrepresentableSegment both when readable
+        // and when its segment child is mode 000 (identity check runs before tolerant directory read).
+        let bad_stream_dir = day_dir.join(std::ffi::OsStr::from_bytes(b"bad_\xff"));
+        let bad_stream_seg = bad_stream_dir.join("170000_300");
+        if fs::create_dir_all(&bad_stream_seg).is_ok() {
+            let stream_utf8_err =
+                scan_day_with_location_partial(&FilesystemSegmentSource, root.path(), day, now)
+                    .unwrap_err();
+            assert!(
+                matches!(stream_utf8_err, HealthError::UnrepresentableSegment { .. }),
+                "expected UnrepresentableSegment for non-UTF8 stream, got {stream_utf8_err:?}"
+            );
+
+            fs::set_permissions(&bad_stream_seg, fs::Permissions::from_mode(0o000)).unwrap();
+            let stream_utf8_mode0_err =
+                scan_day_with_location_partial(&FilesystemSegmentSource, root.path(), day, now)
+                    .unwrap_err();
+            fs::set_permissions(&bad_stream_seg, fs::Permissions::from_mode(0o755)).unwrap();
+            let _ = fs::remove_dir_all(&bad_stream_dir);
+            assert!(
+                matches!(
+                    stream_utf8_mode0_err,
+                    HealthError::UnrepresentableSegment { .. }
+                ),
+                "expected UnrepresentableSegment for mode-000 child under non-UTF8 stream, got {stream_utf8_mode0_err:?}"
+            );
+        }
     }
 }

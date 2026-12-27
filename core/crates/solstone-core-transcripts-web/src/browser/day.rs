@@ -21,7 +21,8 @@ use solstone_core_format::segment::segment_start_and_end_seconds;
 use solstone_core_location::DayBeside;
 use solstone_core_processing_record::{MediaKind, media_kind};
 use solstone_core_system_health::{
-    DaySegment, FilesystemSegmentSource, LocationOnlySegment, scan_day_with_location,
+    DaySegment, EnumeratedSegmentDir, FilesystemSegmentSource, LocationOnlySegment,
+    UnreadableSegmentDir, scan_day_with_location, scan_day_with_location_partial,
 };
 
 use crate::attach::{
@@ -32,9 +33,9 @@ use crate::browser::cache::{compute_day_fingerprint, get_cached_day, put_cached_
 use crate::browser::preview::location_words;
 use crate::browser::{
     BrowserSegment, DayOverview, HourBucket, HourVisual, PHOTO_GROUP_GAP_SECS, PhotoGroup,
-    PhotoGroupMember, SegmentCaptureZone, SourceSummary, VisualRef, format_hhmm,
-    has_ambiguous_named_default, is_library_photos_stream, overlaps_interval, raw_url_for,
-    thumb_url_for, valid_calendar_day,
+    PhotoGroupMember, SegmentCaptureZone, SourceSummary, UnreadableRecording, VisualRef,
+    format_hhmm, has_ambiguous_named_default, is_library_photos_stream, overlaps_interval,
+    raw_url_for, thumb_url_for, valid_calendar_day,
 };
 use crate::day::{from_native, invalid_day};
 use crate::{AppState, TranscriptError};
@@ -52,7 +53,7 @@ pub(crate) async fn day(
     let journal_root = state.journal_root.clone();
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsBrowserDay,
-        move || match build_or_get_day_overview(&journal_root, &day, now) {
+        move || match build_or_get_day_overview_for_memories(&journal_root, &day, now) {
             Ok(overview) => {
                 Json(with_places(&journal_root, &day, locale, overview).as_ref()).into_response()
             }
@@ -67,7 +68,26 @@ pub(crate) fn build_or_get_day_overview(
     day: &str,
     now: Timestamp,
 ) -> Result<Arc<DayOverview>, TranscriptError> {
-    if has_ambiguous_named_default(journal_root, day).map_err(TranscriptError::display)? {
+    build_or_get_day_overview_with_policy(journal_root, day, now, false)
+}
+
+pub(crate) fn build_or_get_day_overview_for_memories(
+    journal_root: &Path,
+    day: &str,
+    now: Timestamp,
+) -> Result<Arc<DayOverview>, TranscriptError> {
+    build_or_get_day_overview_with_policy(journal_root, day, now, true)
+}
+
+fn build_or_get_day_overview_with_policy(
+    journal_root: &Path,
+    day: &str,
+    now: Timestamp,
+    allow_partial: bool,
+) -> Result<Arc<DayOverview>, TranscriptError> {
+    if has_ambiguous_named_default(journal_root, day).map_err(|err| {
+        TranscriptError::display(sanitize_journal_error(journal_root, &err.to_string()))
+    })? {
         return Err(TranscriptError::display(format!(
             "ambiguous _default directory under chronicle/{day}"
         )));
@@ -78,11 +98,11 @@ pub(crate) fn build_or_get_day_overview(
     // Snapshot the full day + external-dependency fingerprint before scanning so a
     // concurrent mutation mid-scan can never pin a stale overview under a post-mutation fingerprint.
     let pre_fp = compute_day_fingerprint(journal_root, day);
-    let mut overview = build_day_overview(journal_root, day, now)?;
+    let mut overview = build_day_overview(journal_root, day, now, allow_partial)?;
     let post_fp = compute_day_fingerprint(journal_root, day);
     overview.revision = post_fp.revision.clone();
     let arc = Arc::new(overview);
-    if !arc.has_analyzing && pre_fp == post_fp {
+    if !arc.has_analyzing && arc.unreadable.is_empty() && pre_fp == post_fp {
         put_cached_day(journal_root, day, post_fp, Arc::clone(&arc));
     }
     Ok(arc)
@@ -248,13 +268,213 @@ pub(crate) fn build_location_only_browser_segment(
     }
 }
 
+pub(crate) fn sanitize_journal_error(journal_root: &Path, raw: &str) -> String {
+    const MAX_LEN: usize = 512;
+    let mut roots = Vec::<String>::new();
+    let mut push_root = |path: &Path| {
+        let raw_s = path.to_string_lossy();
+        if raw_s.is_empty() {
+            return;
+        }
+        for variant in [
+            raw_s.as_ref().to_owned(),
+            raw_s.replace('\\', "/"),
+            raw_s.replace('/', "\\"),
+        ] {
+            let trimmed = variant.trim_end_matches(['/', '\\']).to_owned();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if !roots.contains(&trimmed) {
+                roots.push(trimmed.clone());
+            }
+            if let Some(stripped) = trimmed
+                .strip_prefix(r"\\?\")
+                .or_else(|| trimmed.strip_prefix("//?/"))
+            {
+                let stripped = stripped.to_owned();
+                if !stripped.is_empty() && !roots.contains(&stripped) {
+                    roots.push(stripped);
+                }
+            } else {
+                let ext_win = format!(r"\\?\{trimmed}");
+                if !roots.contains(&ext_win) {
+                    roots.push(ext_win);
+                }
+                let ext_fwd = format!("//?/{}", trimmed.replace('\\', "/"));
+                if !roots.contains(&ext_fwd) {
+                    roots.push(ext_fwd);
+                }
+            }
+        }
+    };
+    push_root(journal_root);
+    if let Ok(canon) = fs::canonicalize(journal_root) {
+        push_root(&canon);
+    }
+    roots.sort_by_key(|r| std::cmp::Reverse(r.len()));
+
+    let mut text = raw.to_owned();
+    for root in &roots {
+        for sep in ['/', '\\'] {
+            let with_sep = format!("{root}{sep}");
+            if text.contains(&with_sep) {
+                text = text.replace(&with_sep, "");
+            }
+        }
+        if text.contains(root.as_str()) {
+            text = text.replace(root.as_str(), "");
+        }
+    }
+
+    let mut cleaned = String::with_capacity(text.len().min(MAX_LEN));
+    let mut last_was_space = false;
+    for ch in text.chars() {
+        let mapped = if matches!(ch, '\r' | '\n' | '\t') {
+            Some(' ')
+        } else if ch.is_control() {
+            None
+        } else {
+            Some(ch)
+        };
+        let Some(c) = mapped else {
+            continue;
+        };
+        if c == ' ' {
+            if cleaned.is_empty() || last_was_space {
+                continue;
+            }
+            last_was_space = true;
+        } else {
+            last_was_space = false;
+        }
+        if cleaned.len() + c.len_utf8() > MAX_LEN {
+            break;
+        }
+        cleaned.push(c);
+    }
+    cleaned.trim_end().to_owned()
+}
+
+fn journal_relative_segment_path(
+    day: &str,
+    stream: &str,
+    stream_layout: solstone_core_journal_io::SegmentLayout,
+    key: &str,
+) -> String {
+    match stream_layout {
+        solstone_core_journal_io::SegmentLayout::Direct => format!("chronicle/{day}/{key}"),
+        solstone_core_journal_io::SegmentLayout::Named => {
+            format!("chronicle/{day}/{stream}/{key}")
+        }
+    }
+}
+
+fn format_unreadable_hard_error(entry: &UnreadableRecording) -> TranscriptError {
+    if entry.error.is_empty() {
+        TranscriptError::health(format!("failed to read directory {}", entry.path))
+    } else {
+        TranscriptError::health(format!(
+            "failed to read directory {}: {}",
+            entry.path, entry.error
+        ))
+    }
+}
+
+/// Fail closed whenever a partial day has ambiguous privacy, stream binding,
+/// or deletion state across any enumerated directory (unreadable or readable).
+fn verify_partial_day_boundaries(
+    journal_root: &Path,
+    day: &str,
+    unreadable: &[UnreadableSegmentDir],
+    readable_enumerated: &[EnumeratedSegmentDir],
+) -> Result<Vec<UnreadableRecording>, TranscriptError> {
+    let mut stream_is_photos = BTreeMap::<String, bool>::new();
+    let mut check_stream_photos = |stream: &str,
+                                   layout: solstone_core_journal_io::SegmentLayout|
+     -> Result<bool, TranscriptError> {
+        if stream.eq_ignore_ascii_case(solstone_core_segment::PHOTOS_SOURCE) {
+            return Ok(true);
+        }
+        if layout == solstone_core_journal_io::SegmentLayout::Direct {
+            return Ok(false);
+        }
+        if let Some(&cached) = stream_is_photos.get(stream) {
+            return Ok(cached);
+        }
+        let is_photos = solstone_core_segment::bound_stream_source(journal_root, stream)
+            .map_err(|err| {
+                TranscriptError::display(sanitize_journal_error(journal_root, &err.to_string()))
+            })?
+            .is_some_and(|src| src.eq_ignore_ascii_case(solstone_core_segment::PHOTOS_SOURCE));
+        stream_is_photos.insert(stream.to_owned(), is_photos);
+        Ok(is_photos)
+    };
+
+    let mut records = Vec::with_capacity(unreadable.len());
+    for entry in unreadable {
+        let rel_path =
+            journal_relative_segment_path(day, &entry.stream, entry.stream_layout, &entry.key);
+        let record = UnreadableRecording {
+            stream: entry.stream.clone(),
+            key: entry.key.clone(),
+            path: rel_path,
+            error: sanitize_journal_error(journal_root, &entry.message),
+        };
+        if check_stream_photos(&entry.stream, entry.stream_layout)? {
+            return Err(format_unreadable_hard_error(&record));
+        }
+        records.push(record);
+    }
+
+    for entry in readable_enumerated {
+        let deletion_state =
+            solstone_core_segment::owner_deletion_state(&entry.path).map_err(|err| {
+                TranscriptError::display(sanitize_journal_error(journal_root, &err.to_string()))
+            })?;
+        let is_photos = check_stream_photos(&entry.stream, entry.stream_layout)?;
+        if deletion_state == solstone_core_segment::OwnerDeletionState::Live && is_photos {
+            solstone_core_segment::photo_observation::library_photo_privacy(&entry.path).map_err(
+                |err| {
+                    TranscriptError::display(sanitize_journal_error(journal_root, &err.to_string()))
+                },
+            )?;
+        }
+    }
+
+    Ok(records)
+}
+
 fn build_day_overview(
     journal_root: &Path,
     day: &str,
     now: Timestamp,
+    allow_partial: bool,
 ) -> Result<DayOverview, TranscriptError> {
-    let scan = scan_day_with_location(&FilesystemSegmentSource, journal_root, day, now)
-        .map_err(TranscriptError::health)?;
+    let (scan, unreadable) = if allow_partial {
+        let partial =
+            scan_day_with_location_partial(&FilesystemSegmentSource, journal_root, day, now)
+                .map_err(|err| {
+                    TranscriptError::health(sanitize_journal_error(journal_root, &err.to_string()))
+                })?;
+        let unreadable = if partial.unreadable.is_empty() {
+            Vec::new()
+        } else {
+            verify_partial_day_boundaries(
+                journal_root,
+                day,
+                &partial.unreadable,
+                &partial.readable_enumerated,
+            )?
+        };
+        (partial.scan, unreadable)
+    } else {
+        let scan = scan_day_with_location(&FilesystemSegmentSource, journal_root, day, now)
+            .map_err(|err| {
+                TranscriptError::health(sanitize_journal_error(journal_root, &err.to_string()))
+            })?;
+        (scan, Vec::new())
+    };
     let owner_tz = solstone_core_journal_config::owner_zone(journal_root);
     let owner_timezone = owner_tz
         .iana_name()
@@ -263,7 +483,9 @@ fn build_day_overview(
 
     let (mut visible, private_photo_suppressed) =
         prepare_visible_browser_segments(journal_root, day, scan.segments);
-    attach_think_to_segments(journal_root, day, &mut visible)?;
+    attach_think_to_segments(journal_root, day, &mut visible).map_err(|err| {
+        TranscriptError::display(sanitize_journal_error(journal_root, &err.to_string()))
+    })?;
     attach_processing_reason_codes(journal_root, day, now, &mut visible);
 
     let day_date = solstone_core_time::parse_day(day)
@@ -326,6 +548,9 @@ fn build_day_overview(
     });
 
     let total_segments = segments_with_zones.len();
+    if !unreadable.is_empty() && total_segments == 0 {
+        return Err(format_unreadable_hard_error(&unreadable[0]));
+    }
     let mut segments = Vec::with_capacity(total_segments);
     let mut zone_views = Vec::with_capacity(total_segments);
     for (seg, zv) in segments_with_zones {
@@ -371,6 +596,7 @@ fn build_day_overview(
         hours,
         photo_groups,
         segments,
+        unreadable,
         has_analyzing,
     })
 }

@@ -35,7 +35,7 @@ use solstone_core_format::content::{Family, produce_chunks_for_locale};
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
 use solstone_core_location::DayBeside;
 
-use crate::browser::day::build_or_get_day_overview;
+use crate::browser::day::build_or_get_day_overview_for_memories;
 use crate::browser::{
     BrowserSegment, MAX_PREVIEW_LINE_CHARS, MAX_PREVIEW_READ_BYTES, VisualRef, format_hhmmss,
     invalid_request_value, is_library_photos_stream, overlaps_interval, parse_bool_flag,
@@ -284,7 +284,7 @@ fn build_window_response(
     now: Timestamp,
     query: ParsedWindowQuery,
 ) -> Result<WindowResponse, TranscriptError> {
-    let overview = build_or_get_day_overview(journal_root, day, now)?;
+    let overview = build_or_get_day_overview_for_memories(journal_root, day, now)?;
     let owner_tz = solstone_core_journal_config::owner_zone(journal_root);
     let day_date = solstone_core_time::parse_day(day)
         .ok_or_else(|| TranscriptError::display(format!("invalid day {day}")))?;

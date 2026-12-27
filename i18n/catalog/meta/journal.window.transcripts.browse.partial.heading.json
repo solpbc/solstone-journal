@@ -1,0 +1,16 @@
+{
+  "description": "Heading used when reporting an incomplete-day unreadable-entry issue via the Get help dialog in Memories.",
+  "context": "Journal window. Memories view. Support report subject.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9c404bcb5d5c80c51ddf59527a471dd3821bc274267145c68f6ebd05e8fcfdea",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
