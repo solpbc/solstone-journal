@@ -34258,7 +34258,7 @@ journal.window.facets.experiences.activities.alike = some of these activities lo
 
 journal.window.transcripts.preview.unavailable = couldn't open this memory. check the day to see what's there.
 
-journal.window.entities.response.type.choices = choose Person, Company, Project or Tool.
+journal.window.entities.response.type.choices = choose { $choices } or { $last }.
 
 journal.window.facets.experiences.meta.about = about { $names }
 

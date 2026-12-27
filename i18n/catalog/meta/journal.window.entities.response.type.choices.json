@@ -1,12 +1,21 @@
 {
-  "description": "Entity type refusal. Keep the four case-sensitive type tokens unchanged.",
-  "context": "Journal window. Entity type refusal. Keep the four case-sensitive type tokens unchanged.",
+  "description": "The available case-sensitive entity types. The first argument lists all but the last option.",
+  "context": "Journal window. Refusal when choosing an unsupported type. The English option names are literal API inputs.",
   "bundles": [
     "journal-window"
   ],
-  "arguments": [],
+  "arguments": [
+    {
+      "name": "choices",
+      "type": "string"
+    },
+    {
+      "name": "last",
+      "type": "string"
+    }
+  ],
   "format_intent": "text",
-  "source_revision": "8897b678b08e663c5e77218ee143a5c672cac92e71a78accc4e9fb55de7dbc61",
+  "source_revision": "a33264a1e09c9e3bbd437b41343f4355f443039b3637d3bb9c35feb0a87d1d8d",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

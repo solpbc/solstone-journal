@@ -1101,11 +1101,12 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     entity("project", "Atlas Project", "Project", "Atlas");
     entity("screen", "Mail", "Tool", "");
     entity("legacy", "Guide", "Book", "");
+    entity("place", "Lisbon", "Place", "");
     entity("shop", "Cedar", "Company", "");
     entity("duplicate", "Other", "Tool", "Ｃedar");
     entity("part", "Atl", "Tool", "");
     entity("split", "visit Sam", "Project", "");
-    let patch = json!({"description":"Sam read the Guide on Atlas at Cedar.", "active_entities":["Sam","Mail","Guide","ATLAS","Cedar","Atl","visit Sam"],
+    let patch = json!({"description":"Sam read the Guide to Lisbon on Atlas at Cedar.", "active_entities":["Lisbon","Sam","Mail","Guide","ATLAS","Cedar","Atl","visit Sam"],
         "participation":[{"entity_id":"sam","name":"Sam","role":"attendee","source":"audio"}]});
     let update = |id: &str, value: &Value| {
         solstone_core_facets::update_activity_record(
@@ -1171,9 +1172,11 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     assert_eq!(sent["people"], json!([{"name":"Sam"}]));
     assert_eq!(
         sent["about"],
-        json!([{"name":"Guide"},{"name":"Atlas Project"}])
+        json!([{"name":"Guide"},{"name":"Lisbon"},{"name":"Atlas Project"}])
     );
     assert_eq!(preview["about"], sent["about"]);
+    assert!(sent.get("locations").is_none());
+    assert!(h.experience.locations.is_empty());
     assert!(crate::received::is_valid_experience_record(&sent));
     let mut over = sent.clone();
     over["about"][0]["name"] = json!("a".repeat(120));
@@ -1187,7 +1190,10 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     entity("project", "Renamed", "Project", "Atlas");
     assert_eq!(Some(shared.row().revision), rev);
     let changed = shared.sync_again().unwrap();
-    assert_eq!(changed["about"], json!([{"name":"Guide"}]));
+    assert_eq!(
+        changed["about"],
+        json!([{"name":"Guide"},{"name":"Lisbon"}])
+    );
     assert_eq!(changed["people"], sent["people"]);
     assert_eq!(shared.pending()["people"][0]["name"], "Renamed");
     let stale = current(root, &shared.addr, &shared.link.id, choice.clone());
@@ -1198,6 +1204,8 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
         409
     );
     choice.names.get_mut("project").unwrap().1 = "Renamed".into();
+    choice.names.remove("place");
+    choice.mask.people.insert("place".into());
     choice.names.remove("legacy");
     choice.mask.people.insert("legacy".into());
     let fresh = current(root, &shared.addr, &shared.link.id, choice);

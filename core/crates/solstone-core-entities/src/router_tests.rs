@@ -5203,7 +5203,7 @@ async fn create_entity_refuses_invalid_type() {
     let (_, response) = post(
         j.path(),
         "/app/entities/api/work",
-        json!({"type":"Place","name":"Alice"}),
+        json!({"type":"Vehicle","name":"Alice"}),
     )
     .await;
     assert_eq!(response["reason_code"], "invalid_entity_type");
@@ -6417,6 +6417,9 @@ async fn detect_refuses_invalid_type() {
     .await;
     assert_eq!(status, 400);
     assert_eq!(response["reason_code"], "invalid_entity_type");
+    for kind in solstone_core_entity::ENTITY_TYPES {
+        assert!(response["detail"].as_str().unwrap().contains(kind));
+    }
 }
 
 fn seed_linked(root: &Path, id: &str, name: &str) {

@@ -32344,7 +32344,7 @@ static MESSAGES: &[MessageDesc] = &[
     text_msg("k3074", &[arg_s("parameter_name")]),
     text_msg("k3075", &[]),
     text_msg("k3076", &[arg_s("maximum")]),
-    text_msg("k3077", &[]),
+    text_msg("k3077", &[arg_s("choices"), arg_s("last")]),
     text_msg("k3078", &[arg_s("facet_name")]),
     text_msg("k3079", &[arg_s("query")]),
     text_msg("k3080", &[arg_s("entity_type")]),

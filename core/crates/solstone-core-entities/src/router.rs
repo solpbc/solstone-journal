@@ -968,10 +968,7 @@ async fn resolve_facet_entity_route(
 }
 
 fn invalid_entity_type() -> Response {
-    refusal(
-        ReasonCode::InvalidEntityType,
-        RefusalDetail::Catalog("journal.window.entities.response.type.choices"),
-    )
+    refusal(ReasonCode::InvalidEntityType, RefusalDetail::EntityTypes)
 }
 
 async fn detect_entity_route(

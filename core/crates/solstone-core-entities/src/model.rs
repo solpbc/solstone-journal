@@ -187,6 +187,7 @@ pub(crate) fn refusal_label(locale: &str) -> String {
 pub(crate) enum RefusalDetail {
     Raw(String),
     Merge(solstone_core_entity::EntityMergeRefusal),
+    EntityTypes,
     Catalog(&'static str),
     Formatted(&'static str, Vec<(&'static str, String)>),
 }
@@ -208,6 +209,18 @@ impl RefusalDetail {
         match self {
             Self::Raw(reason) => reason.clone(),
             Self::Merge(reason) => reason.render(locale),
+            Self::EntityTypes => {
+                let [others @ .., last] = solstone_core_entity::ENTITY_TYPES;
+                let choices = solstone_core_convey_http::window_catalog::list(locale, &others);
+                render(
+                    locale,
+                    "journal.window.entities.response.type.choices",
+                    &[
+                        ("choices", CatalogValue::String(&choices)),
+                        ("last", CatalogValue::String(last)),
+                    ],
+                )
+            }
             Self::Catalog(id) => text(locale, id),
             Self::Formatted(id, arguments) => render(
                 locale,
