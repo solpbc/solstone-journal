@@ -1203,7 +1203,7 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     shared.hides(&shared.clinic, true, "2026-11-20T14:03:00Z");
     assert_eq!(
         hydrated().hydrated.name_sources["project"],
-        [shared.pharmacy.clone()]
+        std::slice::from_ref(&shared.pharmacy)
     );
     shared.change_activities(
         &[&shared.coffee],
