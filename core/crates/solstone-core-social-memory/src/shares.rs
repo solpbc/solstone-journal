@@ -489,7 +489,7 @@ fn stage(
     s.tier = policy.tier_token().into();
     s.mask = mask;
     s.approved = ApprovedWords::selected(&s.mask, &s.reviewed().split(root, h).0)
-        .with_names(names)
+        .with_names(names, h)
         .with_photo_text(&photo_text, h)
         .with_headings(&headings, h);
     s.state = "updating".into();

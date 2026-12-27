@@ -1109,7 +1109,9 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
         let Some((entity_type, type_day_count)) = dominant_type(&type_days) else {
             continue;
         };
-        if type_day_count < threshold(entity_type) {
+        if !solstone_core_entity::ENTITY_TYPES.contains(&entity_type)
+            || type_day_count < threshold(entity_type)
+        {
             continue;
         }
         contexts.sort_by_key(|context| {
@@ -1991,6 +1993,7 @@ pub fn prepare_publication(
         let candidate_type = candidate
             .get("type")
             .and_then(Value::as_str)
+            .filter(|kind| solstone_core_entity::ENTITY_TYPES.contains(kind))
             .ok_or_else(|| MessageDetail::message("journal.cli.talent.daily.review.type", []))?;
         let aliases = row
             .get("aliases")
@@ -2365,6 +2368,10 @@ pub(crate) fn apply_result_cancellable(
             }
             let canonical_slug = candidate["slug"].as_str().unwrap_or_default();
             let candidate_type = candidate["type"].as_str().unwrap_or_default();
+            if !solstone_core_entity::ENTITY_TYPES.contains(&candidate_type) {
+                *counts.get_mut("skipped").unwrap() += 1;
+                continue;
+            }
             crate::writers::check_cancellation(cancellation)?;
             let entity_id = {
                 let _facet_guard = solstone_core_facets::hold_facet_trust_lock(journal)
@@ -5298,6 +5305,28 @@ mod tests {
             .unwrap();
         assert_eq!(s1.value()["name"], "杉本");
         assert_eq!(s2.value()["name"], "山本");
+    }
+
+    #[test]
+    fn older_detections_are_readable_but_not_promoted() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        for day in 4..=9 {
+            detect_typed(
+                root.path(),
+                &format!("202601{day:02}"),
+                &[("Atlas", "Organization"), ("Cedar", "Company")],
+            );
+        }
+        let inputs = build_review_inputs(root.path(), "work", "20260110").unwrap();
+        assert_eq!(inputs.eligible.len(), 1);
+        assert_eq!(inputs.eligible[0]["name"], "Cedar");
+        assert_eq!(
+            solstone_core_facets::read_detected_entities(root.path(), "work", "20260109")
+                .unwrap()
+                .len(),
+            2
+        );
     }
 
     #[test]

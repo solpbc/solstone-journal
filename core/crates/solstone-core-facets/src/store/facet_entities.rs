@@ -1085,12 +1085,23 @@ pub fn attach_chosen_entity(
     facet_dir: &str,
     entity: ChosenEntity<'_>,
     name: &str,
+    kind: &str,
     description: &str,
 ) -> Result<FacetEntityAttachResult, FacetEntityWriteError> {
     let _facet_trust = hold_facet_trust_lock(journal_root)?;
     let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)?;
     let entity_dir =
         resolve_entity_dir(journal_root, entity).map_err(FacetEntityWriteError::EntityLifecycle)?;
+    // The page echoes the stored type when attaching an existing identity.
+    // An older type is valid only on that same identity.
+    if !solstone_core_entity::ENTITY_TYPES.contains(&kind)
+        && !read_entity_identity(journal_root, &entity_dir)?
+            .is_some_and(|identity| identity.value()["type"] == kind)
+    {
+        return Err(FacetEntityWriteError::EntityLifecycle(
+            solstone_core_entity::EntityLifecycleError::InvalidEntityType,
+        ));
+    }
     attach_existing_identity(
         journal_root,
         facet_dir,

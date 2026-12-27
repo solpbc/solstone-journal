@@ -829,24 +829,6 @@ impl PersonIndex {
     }
 }
 
-fn is_speaker_or_unknown_name(name: &str) -> bool {
-    let low = name.trim().to_lowercase();
-    if low.is_empty()
-        || low.starts_with("unidentified")
-        || low.starts_with("unknown")
-        || low == "your agent"
-    {
-        return true;
-    }
-    if let Some(rest) = low.strip_prefix("speaker") {
-        let rest = rest.trim();
-        if !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()) {
-            return true;
-        }
-    }
-    false
-}
-
 /// Extract corroborated `Person` entities from a set of activity rows (owner excluded).
 pub fn extract_corroborated_people(
     journal: &Path,
@@ -900,7 +882,7 @@ pub fn extract_corroborated_people(
             if raw_eid.is_empty() || raw_name.is_empty() {
                 continue;
             }
-            if owner.is_owner(raw_eid, raw_name) || is_speaker_or_unknown_name(raw_name) {
+            if owner.is_owner(raw_eid, raw_name) {
                 continue;
             }
             let Some((resolved_eid, canonical_name)) = persons.resolve_person(journal, raw_eid)
@@ -910,27 +892,15 @@ pub fn extract_corroborated_people(
             if owner.is_owner(&resolved_eid, &canonical_name) {
                 continue;
             }
-            if !matches!(role.as_str(), "attendee" | "corresponded" | "heard") {
+            if !solstone_core_facets::corroborates_participation(
+                raw_name,
+                &role,
+                &src,
+                &act_type,
+                &stream,
+                &story_text,
+            ) {
                 continue;
-            }
-            if src == "screen" {
-                if !matches!(
-                    act_type.as_str(),
-                    "meeting" | "social" | "call" | "conversation"
-                ) {
-                    continue;
-                }
-                if stream.contains("tmux") || stream == "desk" {
-                    continue;
-                }
-                let low_name = raw_name.to_lowercase();
-                let last_tok = low_name.split_whitespace().last().unwrap_or("");
-                if !story_text.contains(&low_name)
-                    && (last_tok.is_empty() || !story_text.contains(last_tok))
-                    && !stream.contains("mobile")
-                {
-                    continue;
-                }
             }
             let display_name = if canonical_name.is_empty() {
                 raw_name.to_owned()
@@ -1389,7 +1359,7 @@ pub fn load_day_multi_facet_pool(
                 if matches!(identity, ParticipantIdentity::Excluded) {
                     continue;
                 }
-                if is_speaker_or_unknown_name(nm) {
+                if solstone_core_facets::is_speaker_or_unknown_name(nm) {
                     if role == "attendee" {
                         has_unnamed_voice_attendees = true;
                     }

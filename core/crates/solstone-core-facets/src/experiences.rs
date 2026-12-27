@@ -9,10 +9,12 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use solstone_core_entity::hidden_names::{HiddenKeys, facet_hidden_keys};
 use solstone_core_entity::{
     EntityIdentityMap, hidden_participation_ids_for_live,
     live_journal_entities_with_malformed_check, live_merge_successor_in, read_identity_map,
 };
+use solstone_core_entity_matching::normalize_resolution_query;
 use solstone_core_format::content::activity_field_own;
 use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ShareDetailPolicy,
@@ -237,7 +239,7 @@ impl ExperienceHydrationContext {
                     .chain(aliases)
                     .filter_map(Value::as_str)
                 {
-                    let key = label.trim().to_lowercase();
+                    let key = normalize_resolution_query(label);
                     if key.is_empty() {
                         continue;
                     }
@@ -316,6 +318,7 @@ struct HydrationBatchCache {
     day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>>,
     media_cache: HashMap<String, Option<HydratedMedia>>,
     merge_cache: HashMap<String, String>,
+    hidden_names: HashMap<String, Option<HiddenKeys>>,
     #[cfg(test)]
     stats: HydrationStats,
 }
@@ -364,6 +367,59 @@ pub fn hydrate_experience_with(
     )
 }
 
+pub fn is_speaker_or_unknown_name(name: &str) -> bool {
+    let low = name.trim().to_lowercase();
+    if low.is_empty()
+        || low.starts_with("unidentified")
+        || low.starts_with("unknown")
+        || low == "your agent"
+    {
+        return true;
+    }
+    if let Some(rest) = low.strip_prefix("speaker") {
+        let rest = rest.trim();
+        if !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()) {
+            return true;
+        }
+    }
+    false
+}
+
+/// The same evidence must qualify at composition and when attributing a
+/// name to activities in a share. The activity fields are already lowercase.
+pub fn corroborates_participation(
+    raw_name: &str,
+    role: &str,
+    src: &str,
+    act_type: &str,
+    stream: &str,
+    story_text: &str,
+) -> bool {
+    if is_speaker_or_unknown_name(raw_name) {
+        return false;
+    }
+    if !matches!(role, "attendee" | "corresponded" | "heard") {
+        return false;
+    }
+    if src == "screen" {
+        if !matches!(act_type, "meeting" | "social" | "call" | "conversation") {
+            return false;
+        }
+        if stream.contains("tmux") || stream == "desk" {
+            return false;
+        }
+        let low_name = raw_name.to_lowercase();
+        let last_tok = low_name.split_whitespace().last().unwrap_or("");
+        if !story_text.contains(&low_name)
+            && (last_tok.is_empty() || !story_text.contains(last_tok))
+            && !stream.contains("mobile")
+        {
+            return false;
+        }
+    }
+    true
+}
+
 fn mentions(text: &str, label: &str) -> bool {
     text.match_indices(label).any(|(start, _)| {
         !text[..start]
@@ -387,27 +443,26 @@ fn hydrate_experience_cached(
     let hidden_ids = &context.hidden_ids;
     let entities_by_id = &context.entities_by_id;
 
+    let resolve = |raw_eid: &str, cache: &mut HashMap<String, String>| match cache.get(raw_eid) {
+        Some(cached) => cached.clone(),
+        None => {
+            let resolved = context
+                .identity_map
+                .as_ref()
+                .and_then(|map| live_merge_successor_in(journal_root, map, raw_eid))
+                .unwrap_or_else(|| raw_eid.to_owned());
+            cache.insert(raw_eid.to_owned(), resolved.clone());
+            resolved
+        }
+    };
     let mut seen_people = BTreeSet::new();
     let mut people = Vec::new();
     for raw_eid in &experience.entity_refs {
-        let resolved_id = match cache.merge_cache.get(raw_eid) {
-            Some(cached) => cached.clone(),
-            None => {
-                let resolved = context
-                    .identity_map
-                    .as_ref()
-                    .and_then(|map| {
-                        #[cfg(test)]
-                        {
-                            cache.stats.merge_lookups += 1;
-                        }
-                        live_merge_successor_in(journal_root, map, raw_eid)
-                    })
-                    .unwrap_or_else(|| raw_eid.clone());
-                cache.merge_cache.insert(raw_eid.clone(), resolved.clone());
-                resolved
-            }
-        };
+        #[cfg(test)]
+        if !cache.merge_cache.contains_key(raw_eid) && context.identity_map.is_some() {
+            cache.stats.merge_lookups += 1;
+        }
+        let resolved_id = resolve(raw_eid, &mut cache.merge_cache);
         if hidden_ids.contains(&resolved_id) || hidden_ids.contains(raw_eid) {
             continue;
         }
@@ -482,38 +537,61 @@ fn hydrate_experience_cached(
                     #[cfg(test)]
                     &mut cache.stats,
                 );
-                for part in row
-                    .get("participation")
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                {
-                    if let Some(id) = part["entity_id"].as_str()
-                        && matches!(
-                            part["role"].as_str(),
-                            Some("attendee" | "corresponded" | "heard")
-                        )
-                    {
-                        let id = cache.merge_cache.get(id).map_or(id, String::as_str);
-                        if seen_people.contains(id) {
-                            name_sources
-                                .entry(id.to_owned())
-                                .or_default()
-                                .push(act_ref.clone());
+                let story = row
+                    .get("story")
+                    .and_then(|v| v["body"].as_str())
+                    .unwrap_or_default();
+                if let Some(parts) = row.get("participation").and_then(Value::as_array) {
+                    let text = format!("{story} {}", activity.description).to_lowercase();
+                    let kind = row
+                        .get("activity")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_lowercase();
+                    let stream = activity.stream.to_lowercase();
+                    for part in parts {
+                        let field = |k: &str| part[k].as_str().unwrap_or_default();
+                        let raw = field("entity_id").trim();
+                        if raw.is_empty() || hidden_ids.contains(raw) {
+                            continue;
+                        }
+                        let id = resolve(raw, &mut cache.merge_cache);
+                        if !seen_people.contains(&id)
+                            || !entities_by_id
+                                .get(&id)
+                                .is_some_and(|p| p.entity_type.eq_ignore_ascii_case("person"))
+                        {
+                            continue;
+                        }
+                        let sources = name_sources.entry(id).or_default();
+                        if corroborates_participation(
+                            field("name").trim(),
+                            &field("role").to_lowercase(),
+                            &field("source").to_lowercase(),
+                            &kind,
+                            &stream,
+                            &text,
+                        ) && sources.last() != Some(act_ref)
+                        {
+                            sources.push(act_ref.clone());
                         }
                     }
                 }
                 if !activity.hidden
+                    && !context.subjects.is_empty()
                     && let Some(labels) = row.get("active_entities").and_then(Value::as_array)
+                    && !labels.is_empty()
+                    && let Some(hidden) = cache
+                        .hidden_names
+                        .entry(facet.clone())
+                        .or_insert_with(|| facet_hidden_keys(journal_root, &facet).ok())
                 {
-                    let story = row
-                        .get("story")
-                        .and_then(|v| v["body"].as_str())
-                        .unwrap_or_default();
-                    let text = format!("{}\n{}\n{story}", activity.title, activity.description)
-                        .to_lowercase();
+                    let text = normalize_resolution_query(&format!(
+                        "{}\n{}\n{story}",
+                        activity.title, activity.description
+                    ));
                     for label in labels.iter().filter_map(Value::as_str) {
-                        let key = label.trim().to_lowercase();
+                        let key = normalize_resolution_query(label);
                         let Some(id) = context.subjects.get(&key).filter(|id| !id.is_empty())
                         else {
                             continue;
@@ -524,6 +602,8 @@ fn hydrate_experience_cached(
                         if subject.entity_type.eq_ignore_ascii_case("person")
                             || subject.name.is_empty()
                             || subject.name == *id
+                            || hidden.hidden_by_without_polite(label).is_some()
+                            || hidden.hidden_by_without_polite(&subject.name).is_some()
                             || !mentions(&text, &key)
                         {
                             continue;

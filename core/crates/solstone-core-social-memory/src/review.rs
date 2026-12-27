@@ -290,7 +290,7 @@ impl Reviewed<'_> {
             (&h.hydrated.about, &mut ready.hydrated.about),
         ] {
             send.retain(|p| {
-                self.approved.showed(p)
+                self.approved.showed(p, h)
                     && now.iter().any(|n| {
                         n.entity_id == p.entity_id
                             && n.name == p.name

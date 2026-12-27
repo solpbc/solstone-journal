@@ -4612,13 +4612,12 @@ async fn update_journal_entity_route(
             .and_then(serde_json::Value::as_str)
             .map(str::trim)
             .filter(|kind| !kind.is_empty())
+            && existing.get("type").and_then(serde_json::Value::as_str) != Some(kind)
         {
-            if existing.get("type").and_then(serde_json::Value::as_str) != Some(kind) {
-                if !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
-                    return invalid_entity_type();
-                }
-                object.insert("type".to_owned(), json!(kind));
+            if !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
+                return invalid_entity_type();
             }
+            object.insert("type".to_owned(), json!(kind));
         }
         if let Some(aka) = body.get("aka") {
             let new_akas: Vec<String> = match aka {
@@ -6155,6 +6154,9 @@ pub(crate) fn create_entity_write_error_response(
     }
     match error {
         solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
+            EntityLifecycleError::InvalidEntityType,
+        ) => invalid_entity_type(),
+        solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
             EntityLifecycleError::EntityChanged { .. },
         ) => entity_changed(),
         solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
@@ -6324,7 +6326,7 @@ async fn create_entity_route(
             ),
         );
     }
-    if !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
+    if body.get("entity_id").is_none() && !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
         return invalid_entity_type();
     }
     let description = body
@@ -6356,7 +6358,14 @@ async fn create_entity_route(
                 id,
                 folder: folder.as_deref(),
             };
-            solstone_core_facets::attach_chosen_entity(&root, &facet, shown, &name, &description)
+            solstone_core_facets::attach_chosen_entity(
+                &root,
+                &facet,
+                shown,
+                &name,
+                &kind,
+                &description,
+            )
         }
         None => solstone_core_facets::attach_or_reactivate_entity_for_owner(
             &root,

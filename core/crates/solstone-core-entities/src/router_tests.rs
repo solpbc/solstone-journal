@@ -2006,7 +2006,15 @@ async fn legacy_type_survives_edits_but_cannot_be_assigned_or_restored() {
     .event
     .unwrap()["version_id"]
         .clone();
-    seed_facet_entity(root, "work", "a");
+    let link = |kind: &str| json!({"entity_id":"a","folder":"a","name":"Alice","type":kind});
+    assert_eq!(
+        post(root, "/app/entities/api/work", link("Animal")).await.1["reason_code"],
+        "invalid_entity_type"
+    );
+    assert_eq!(
+        post(root, "/app/entities/api/work", link("Book")).await.0,
+        201
+    );
     let (status, entity) = put(root, url, json!({"aka":"Al"})).await;
     assert_eq!(status, 200);
     assert_eq!(entity["entity"]["type"], "Book");

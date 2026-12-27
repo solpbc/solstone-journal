@@ -156,18 +156,27 @@ pub(crate) fn supported(h: &HydratedExperience, mask: &Mask, id: &str) -> bool {
 }
 
 impl ApprovedWords {
-    pub fn with_names(mut self, names: BTreeMap<String, (String, String)>) -> Self {
+    pub fn with_names(
+        mut self,
+        names: BTreeMap<String, (String, String)>,
+        h: &HydratedExperience,
+    ) -> Self {
         self.names = names
             .into_iter()
-            .map(|(id, (kind, name))| (id, digest(&format!("{kind}\0{name}"))))
+            .map(|(id, (kind, name))| {
+                let sourced = h.hydrated.name_sources.contains_key(&id);
+                (id, digest(&format!("{sourced}\0{kind}\0{name}")))
+            })
             .collect();
         self
     }
 
-    pub fn showed(&self, p: &solstone_core_facets::HydratedPerson) -> bool {
+    pub fn showed(&self, p: &solstone_core_facets::HydratedPerson, h: &HydratedExperience) -> bool {
+        // A name that lost its last source is not an older unsourced list.
+        let sourced = h.hydrated.name_sources.contains_key(&p.entity_id);
         self.names
             .get(&p.entity_id)
-            .is_some_and(|d| *d == digest(&format!("{}\0{}", p.entity_type, p.name)))
+            .is_some_and(|d| *d == digest(&format!("{sourced}\0{}\0{}", p.entity_type, p.name)))
     }
 
     pub fn selected(mask: &Mask, h: &HydratedExperience) -> Self {

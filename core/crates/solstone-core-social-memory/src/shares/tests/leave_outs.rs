@@ -1086,7 +1086,7 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     entity("screen", "Mail", "Tool", "");
     entity("legacy", "Guide", "Book", "");
     entity("shop", "Cedar", "Company", "");
-    entity("duplicate", "Other", "Tool", "Cedar");
+    entity("duplicate", "Other", "Tool", "Ｃedar");
     entity("part", "Atl", "Tool", "");
     let patch = json!({"description":"Sam read the Guide on Atlas at Cedar.", "active_entities":["Sam","Mail","Guide","ATLAS","Cedar","Atl"],
         "participation":[{"entity_id":"sam","name":"Sam","role":"attendee","source":"audio"}]});
@@ -1105,6 +1105,17 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
         .unwrap();
     };
     update(&shared.clinic.id, &patch);
+    solstone_core_facets::hide_detected_name(root, "personal", "Atlas").unwrap();
+    assert!(
+        !hydrate(root, &shared.addr)
+            .unwrap()
+            .unwrap()
+            .hydrated
+            .about
+            .iter()
+            .any(|p| p.entity_id == "project")
+    );
+    solstone_core_facets::unhide_detected_name(root, "personal", "Atlas").unwrap();
     let mut words = overview("Errands", "Out.", &[]);
     words.entity_refs = vec!["sam".into()];
     shared.compose(words, vec![], "2026-11-20T14:01:00Z");
@@ -1145,6 +1156,11 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     );
     assert_eq!(preview["about"], sent["about"]);
     assert!(crate::received::is_valid_experience_record(&sent));
+    let mut over = sent.clone();
+    over["about"][0]["name"] = json!("a".repeat(120));
+    assert!(crate::received::is_valid_experience_record(&over));
+    over["about"][0]["name"] = json!("a".repeat(121));
+    assert!(!crate::received::is_valid_experience_record(&over));
     // A different recipient, with no name evidence from an older sheet.
     let other = record(root, shared.addr.clone(), None, full(Mask::default(), rev)).unwrap();
     assert!(other.get("people").is_none() && other.get("about").is_none());
@@ -1174,6 +1190,12 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     )
     .unwrap();
     assert_eq!(shared.sent().unwrap()["about"], json!([{"name":"Renamed"}]));
+    let mut screen = patch.clone();
+    screen["participation"][0]["source"] = json!("screen");
+    screen["participation"][0]["name"] = json!("Someone Else");
+    screen["description"] = json!("Reading.");
+    update(&shared.pharmacy.id, &screen);
+    assert!(!crate::experience::supported(&hydrated(), &mask, "sam"));
     update(&shared.pharmacy.id, &patch);
     assert!(crate::experience::supported(&hydrated(), &mask, "project"));
     shared.hides(&shared.clinic, true, "2026-11-20T14:03:00Z");
@@ -1187,7 +1209,77 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
         "2026-11-20T14:04:00Z",
     );
     assert!(hydrated().hydrated.about.is_empty());
-    assert!(shared.sync_again().unwrap().get("about").is_none());
+    let removed = shared.sync_again().unwrap();
+    assert!(removed.get("about").is_none() && removed.get("people").is_none());
+}
+
+#[test]
+fn one_recipients_review_never_authorizes_another() {
+    let shared = Shared::unwritten();
+    let root = shared.root();
+    let dir = root.join("entities/sam");
+    std::fs::create_dir_all(&dir).unwrap();
+    let write = |name: &str| {
+        std::fs::write(
+            dir.join("entity.json"),
+            json!({"id":"sam","type":"Person","name":name}).to_string(),
+        )
+        .unwrap()
+    };
+    write("Sam");
+    let mut words = overview("Errands", "Out.", &[]);
+    words.entity_refs = vec!["sam".into()];
+    shared.compose(words, vec![], "2026-11-20T14:01:00Z");
+    let send = |id: &str, name: Option<&str>| {
+        let mut choice = full(Mask::default(), Some(shared.row().revision));
+        choice.headings = headings_now(root, &shared.addr);
+        if let Some(name) = name {
+            choice
+                .names
+                .insert("sam".into(), ("Person".into(), name.into()));
+        }
+        let choice = current(root, &shared.addr, id, choice);
+        put_with(
+            root,
+            shared.addr.clone(),
+            id,
+            choice,
+            deliver_for(&shared.session()),
+        )
+        .unwrap();
+        shared.sent().unwrap()
+    };
+    assert_eq!(send("link-a", Some("Sam"))["people"][0]["name"], "Sam");
+    assert!(send("link-b", None).get("people").is_none());
+    write("Sam Green");
+    assert_eq!(
+        send("link-b", Some("Sam Green"))["people"][0]["name"],
+        "Sam Green"
+    );
+    let mut all = list(root).unwrap();
+    for s in &mut all {
+        s.put_pending = true;
+    }
+    save(root, &all).unwrap();
+    sync_all_with(root, &shared.session());
+    let writes = shared.server.take_writes();
+    assert_eq!(writes.len(), 2);
+    let h = hydrate(root, &shared.addr).unwrap().unwrap();
+    for s in list(root).unwrap() {
+        let pending = &s.view_with(root, Some(&h))["pending"];
+        let record = &writes
+            .iter()
+            .find(|(key, _)| (key == &shared.link.space) == (s.link_id == shared.link.id))
+            .unwrap()
+            .1;
+        if s.link_id == "link-a" {
+            assert!(record.get("people").is_none());
+            assert_eq!(pending["people"][0]["name"], "Sam Green");
+        } else {
+            assert_eq!(record["people"][0]["name"], "Sam Green");
+            assert!(pending.is_null());
+        }
+    }
 }
 
 #[test]
