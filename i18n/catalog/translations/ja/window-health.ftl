@@ -246,7 +246,7 @@ journal.window.export.mode.group.label = コピーの形式
 
 journal.window.export.mode.light.label = 処理済みメディアなし
 
-journal.window.export.mode.light.restore = バックアップにもない限り、除外した音声と動画は再生や再処理ができません。
+journal.window.export.mode.light.restore = バックアップにもない限り、除外した音声と動画は再生も再処理もできません。
 
 journal.window.export.mode.light.summary = ジャーナルがすでに処理した音声と動画を除外します。設定と認証情報を含め、それ以外はすべて残ります。
 

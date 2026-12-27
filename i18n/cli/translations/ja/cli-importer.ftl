@@ -2339,7 +2339,7 @@ journal.cli.setup.clean.confirm.keep.journal = { $indent }- ジャーナル: { $
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOSのマイクまたは画面収録の権限
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macosのマイクまたは画面収録の権限
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
@@ -2407,7 +2407,7 @@ journal.cli.setup.clean.confirm.label.setup.backups = セットアップが作�
 
 journal.cli.setup.clean.confirm.label.agent.skill = エージェントのskill
 
-journal.cli.setup.clean.confirm.target.windows.task = Windowsのバックグラウンドタスク
+journal.cli.setup.clean.confirm.target.windows.task = windowsのバックグラウンドタスク
 
 journal.cli.setup.clean.confirm.detail.service.linux = サービスを停止して無効にします
 
