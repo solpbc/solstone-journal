@@ -618,7 +618,7 @@ journal.cli.backup.step.find.storage = バケットとフォルダがまだそ�
 
 journal.cli.backup.step.guide = バックアップがうまくいかないとき: { $guide_link }
 
-journal.cli.backup.step.if.this.stays = この状態が続く場合は、サポートにお問い合わせください。
+journal.cli.backup.step.if.this.stays = この状態が続く場合は、ヘルプを見てください。
 
 journal.cli.backup.step.link.again = ジャーナルで「バックアップをセットアップ」を選んで、もう一度リンクしてください。sol pbcが以前のコピーをもう保持していない場合、新しいバックアップが始まります。再びリンクが拒否される場合は、サポートにお問い合わせください。
 
@@ -3120,7 +3120,7 @@ journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
 }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-   *[other] そのまま残しました: 使用できないファイルや、名前が誰を指すかについての使用できない以前の選択を含む区間{ $count }個
+   *[other] そのまま残しました: 使用できないファイル、または名前が誰を指すかについての使用できない以前の選択を含む区間{ $count }個
 }
 
 journal.cli.sol.speakers.repair.status.left.rerun = もう一度修復を実行してもこれらは変わりません。ジャーナルのログにそれぞれの項目と理由が残っています。
