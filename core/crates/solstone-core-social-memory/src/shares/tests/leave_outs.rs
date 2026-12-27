@@ -1135,6 +1135,7 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
             (p.entity_type.clone(), p.name.clone(), true),
         );
     }
+    let choice = current(root, &shared.addr, &shared.link.id, choice);
     let preview = record(
         root,
         shared.addr.clone(),
@@ -1164,7 +1165,8 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     over["about"][0]["name"] = json!("a".repeat(121));
     assert!(!crate::received::is_valid_experience_record(&over));
     // A different recipient, with no name evidence from an older sheet.
-    let other = record(root, shared.addr.clone(), None, full(Mask::default(), rev)).unwrap();
+    let older = current(root, &shared.addr, "", full(Mask::default(), rev));
+    let other = record(root, shared.addr.clone(), None, older).unwrap();
     assert!(other.get("people").is_none() && other.get("about").is_none());
     entity("project", "Renamed", "Project", "Atlas");
     assert_eq!(Some(shared.row().revision), rev);
