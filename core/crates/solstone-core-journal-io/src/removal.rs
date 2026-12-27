@@ -302,7 +302,8 @@ mod tests {
         assert!(!root.join("done").exists());
     }
 
-    #[cfg(unix)]
+    // APFS refuses a file name that is not valid UTF-8, so a Mac cannot make these fixtures.
+    #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn cleanup_preserves_native_names_in_the_root_and_contents() {
         use std::ffi::OsStr;
