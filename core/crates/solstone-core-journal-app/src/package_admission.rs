@@ -838,18 +838,39 @@ fn write_sidecar(
     Ok(result?)
 }
 
-/// Download an HTTP package with strict length cap, SHA-256 verification,
-/// prehashed minisign `package <FileName>` trusted-comment check, `.nuspec`
-/// verification, and unique `Squirrel.exe` check.
-pub fn download_http_package(
-    feed: &FirstPartyFeed,
-    asset: &VelopackAsset,
-    expected_sha256: &[u8; 32],
-    local_file: &Path,
-    progress_sender: Option<Sender<i16>>,
-    is_allowed: impl Fn() -> bool,
+#[derive(Clone, Copy)]
+enum TransferSource {
+    Http,
+    Dir,
+}
+
+impl TransferSource {
+    fn verb(self) -> &'static str {
+        match self {
+            Self::Http => "download",
+            Self::Dir => "copy",
+        }
+    }
+
+    fn past(self) -> &'static str {
+        match self {
+            Self::Http => "downloaded",
+            Self::Dir => "copied",
+        }
+    }
+}
+
+struct TransferRequest<'a> {
+    source: TransferSource,
+    asset: &'a VelopackAsset,
+    sidecar_name: &'a str,
+    sidecar_bytes: &'a [u8],
+    expected_sha256: &'a [u8; 32],
+    local_file: &'a Path,
     promote_sidecar: bool,
-) -> Result<(), velopack::Error> {
+}
+
+fn validate_transfer_asset(asset: &VelopackAsset) -> Result<String, velopack::Error> {
     if !asset.Type.eq_ignore_ascii_case("Full") {
         log::warn!("asset type {} is not Full", asset.Type);
         return Err(velopack::Error::Other(
@@ -865,6 +886,133 @@ pub fn download_http_package(
         log::warn!("asset size is zero");
         return Err(velopack::Error::Other("asset size is zero".into()));
     }
+    Ok(sidecar_name)
+}
+
+fn transfer_and_admit_package(
+    req: TransferRequest<'_>,
+    mut reader: impl Read,
+    progress_sender: Option<Sender<i16>>,
+    is_allowed: impl Fn() -> bool,
+) -> Result<(), velopack::Error> {
+    if req.asset.Size == 0 {
+        log::warn!("asset size is zero");
+        return Err(velopack::Error::Other("asset size is zero".into()));
+    }
+    let total = req.asset.Size;
+    let mut received = 0_u64;
+    let parent = req
+        .local_file
+        .parent()
+        .ok_or_else(|| velopack::Error::Other("local_file has no parent".into()))?;
+    let sidecar_partial = parent.join(format!("{}.minisig.partial", req.asset.FileName));
+    let sidecar_final = parent.join(req.sidecar_name);
+
+    // Exclusive create happens outside cleanup so a collision never removes a preexisting file.
+    let file = std::fs::File::create_new(req.local_file)?;
+    let transfer_result = (move || -> Result<(), velopack::Error> {
+        use std::io::Write;
+        let mut file = file;
+        let mut buffer = [0_u8; 64 * 1024];
+        loop {
+            if !is_allowed() {
+                return Err(velopack::Error::Other("download deferred".into()));
+            }
+            let size = reader.read(&mut buffer)?;
+            if size == 0 {
+                break;
+            }
+            received = received.saturating_add(size as u64);
+            if received > total {
+                let verb = req.source.verb();
+                log::warn!("{verb} exceeded authorized size {total}");
+                return Err(velopack::Error::Other(format!("{verb} size exceeded")));
+            }
+            file.write_all(&buffer[..size])?;
+            let percent = ((u128::from(received) * 100 / u128::from(total)).min(100)) as i16;
+            if let Some(sender) = &progress_sender {
+                let _ = sender.send(percent);
+            }
+        }
+        drop(reader);
+        if received != total {
+            let verb = req.source.verb();
+            log::warn!("{verb} size mismatch: received {received}, expected {total}");
+            return Err(velopack::Error::Other(format!("{verb} size mismatch")));
+        }
+        if let Some(sender) = &progress_sender {
+            let _ = sender.send(100);
+        }
+
+        // Windows admission opens with FILE_SHARE_READ, so close the writer first.
+        file.sync_all()?;
+        drop(file);
+
+        let mut regular_file = open_regular_file(req.local_file)?;
+        let (actual_len, actual_sha) =
+            solstone_core_update::auth::stream_open_file_sha256(&mut regular_file, Some(total))
+                .map_err(|e| velopack::Error::Other(format!("package digest check failed: {e}")))?;
+        if actual_len != total || &actual_sha != req.expected_sha256 {
+            let past = req.source.past();
+            log::warn!("{past} package digest or length disagrees with authorized offer");
+            return Err(velopack::Error::Other(format!(
+                "{past} package digest mismatch"
+            )));
+        }
+        regular_file
+            .rewind()
+            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
+        solstone_core_installed_payload::verify_pinned_signature_reader(
+            &mut regular_file,
+            &sidecar_final,
+            req.sidecar_bytes,
+        )
+        .map_err(|e| {
+            log::warn!("pinned signature verification failed: {e}");
+            velopack::Error::Other(format!("signature verification failed: {e}"))
+        })?;
+
+        regular_file
+            .rewind()
+            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
+        parse_and_validate_nuspec(&mut regular_file, &req.asset.Version)?;
+
+        regular_file
+            .rewind()
+            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
+        let _ = single_squirrel_exe_sha256(&mut regular_file)?;
+        // Drop the FILE_SHARE_READ handle before sidecar write so failure cleanup can unlink on Windows.
+        drop(regular_file);
+
+        write_sidecar(
+            &sidecar_partial,
+            req.sidecar_bytes,
+            req.promote_sidecar.then_some(sidecar_final.as_path()),
+        )
+    })();
+
+    if transfer_result.is_err() {
+        let _ = std::fs::remove_file(req.local_file);
+    }
+    transfer_result
+}
+
+/// Download an HTTP package with strict length cap, SHA-256 verification,
+/// prehashed minisign `package <FileName>` trusted-comment check, `.nuspec`
+/// verification, and unique `Squirrel.exe` check.
+pub fn download_http_package(
+    feed: &FirstPartyFeed,
+    asset: &VelopackAsset,
+    expected_sha256: &[u8; 32],
+    local_file: &Path,
+    progress_sender: Option<Sender<i16>>,
+    is_allowed: impl Fn() -> bool,
+    promote_sidecar: bool,
+) -> Result<(), velopack::Error> {
+    let sidecar_name = validate_transfer_asset(asset)?;
 
     let sidecar_url = feed.asset_url(&sidecar_name)?;
     let mut sidecar_response = request_without_redirects(&sidecar_url)?;
@@ -887,98 +1035,22 @@ pub fn download_http_package(
 
     let package_url = feed.asset_url(&asset.FileName)?;
     let package_response = request_without_redirects(&package_url)?;
-    let total = asset.Size;
-    let mut received = 0_u64;
-    let mut reader = package_response.into_body().into_reader();
+    let reader = package_response.into_body().into_reader();
 
-    let parent = local_file
-        .parent()
-        .ok_or_else(|| velopack::Error::Other("local_file has no parent".into()))?;
-    let sidecar_partial = parent.join(format!("{}.minisig.partial", asset.FileName));
-    let sidecar_final = parent.join(&sidecar_name);
-
-    let mut file = std::fs::File::create_new(local_file)?;
-    let stream_result = (|| -> Result<(), velopack::Error> {
-        let mut buffer = [0_u8; 64 * 1024];
-        loop {
-            if !is_allowed() {
-                return Err(velopack::Error::Other("download deferred".into()));
-            }
-            use std::io::Write;
-            let size = reader.read(&mut buffer)?;
-            if size == 0 {
-                break;
-            }
-            received = received.saturating_add(size as u64);
-            if received > total {
-                log::warn!("download exceeded authorized size {total}");
-                return Err(velopack::Error::Other("download size exceeded".into()));
-            }
-            file.write_all(&buffer[..size])?;
-            let percent = ((u128::from(received) * 100 / u128::from(total)).min(100)) as i16;
-            if let Some(sender) = &progress_sender {
-                let _ = sender.send(percent);
-            }
-        }
-        if received != total {
-            log::warn!("download size mismatch: received {received}, expected {total}");
-            return Err(velopack::Error::Other("download size mismatch".into()));
-        }
-        if let Some(sender) = &progress_sender {
-            let _ = sender.send(100);
-        }
-
-        // Windows admission opens with FILE_SHARE_READ, so close the writer first.
-        file.sync_all()?;
-        drop(file);
-
-        let mut regular_file = open_regular_file(local_file)?;
-        let (actual_len, actual_sha) =
-            solstone_core_update::auth::stream_open_file_sha256(&mut regular_file, Some(total))
-                .map_err(|e| velopack::Error::Other(format!("package digest check failed: {e}")))?;
-        if actual_len != total || &actual_sha != expected_sha256 {
-            log::warn!("downloaded package digest or length disagrees with authorized offer");
-            return Err(velopack::Error::Other(
-                "downloaded package digest mismatch".into(),
-            ));
-        }
-        regular_file
-            .rewind()
-            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
-
-        solstone_core_installed_payload::verify_pinned_signature_reader(
-            &mut regular_file,
-            &sidecar_final,
-            &sidecar_bytes,
-        )
-        .map_err(|e| {
-            log::warn!("pinned signature verification failed: {e}");
-            velopack::Error::Other(format!("signature verification failed: {e}"))
-        })?;
-
-        regular_file
-            .rewind()
-            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
-
-        parse_and_validate_nuspec(&mut regular_file, &asset.Version)?;
-
-        regular_file
-            .rewind()
-            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
-
-        let _ = single_squirrel_exe_sha256(&mut regular_file)?;
-
-        write_sidecar(
-            &sidecar_partial,
-            &sidecar_bytes,
-            promote_sidecar.then_some(sidecar_final.as_path()),
-        )
-    })();
-
-    if stream_result.is_err() {
-        let _ = std::fs::remove_file(local_file);
-    }
-    stream_result
+    transfer_and_admit_package(
+        TransferRequest {
+            source: TransferSource::Http,
+            asset,
+            sidecar_name: &sidecar_name,
+            sidecar_bytes: &sidecar_bytes,
+            expected_sha256,
+            local_file,
+            promote_sidecar,
+        },
+        reader,
+        progress_sender,
+        is_allowed,
+    )
 }
 
 /// Download a directory-fed package with strict length cap, SHA-256 verification,
@@ -993,28 +1065,14 @@ pub fn download_dir_package(
     is_allowed: impl Fn() -> bool,
     promote_sidecar: bool,
 ) -> Result<(), velopack::Error> {
-    if !asset.Type.eq_ignore_ascii_case("Full") {
-        log::warn!("asset type {} is not Full", asset.Type);
-        return Err(velopack::Error::Other(
-            "only full updates are supported".into(),
-        ));
-    }
-    let sidecar_name = format!("{}.minisig", asset.FileName);
-    if !asset_name_is_plain(&asset.FileName) || !asset_name_is_plain(&sidecar_name) {
-        log::warn!("asset filename is not plain: {}", asset.FileName);
-        return Err(velopack::Error::Other("asset filename is not plain".into()));
-    }
-    if asset.Size == 0 {
-        log::warn!("asset size is zero");
-        return Err(velopack::Error::Other("asset size is zero".into()));
-    }
+    let sidecar_name = validate_transfer_asset(asset)?;
 
     let source_sidecar = dir.join(&sidecar_name);
     let sidecar_bytes = read_sidecar_bounded(&source_sidecar)?;
     check_sidecar_trusted_comment(&source_sidecar, &sidecar_bytes, &asset.FileName)?;
 
     let source_package = dir.join(&asset.FileName);
-    let mut source_file = open_regular_file(&source_package)?;
+    let source_file = open_regular_file(&source_package)?;
     let source_meta = source_file.metadata().map_err(|e| {
         velopack::Error::Other(format!("could not read source package metadata: {e}"))
     })?;
@@ -1029,96 +1087,20 @@ pub fn download_dir_package(
         ));
     }
 
-    let total = asset.Size;
-    let mut received = 0_u64;
-    let parent = local_file
-        .parent()
-        .ok_or_else(|| velopack::Error::Other("local_file has no parent".into()))?;
-    let sidecar_partial = parent.join(format!("{}.minisig.partial", asset.FileName));
-    let sidecar_final = parent.join(&sidecar_name);
-
-    let mut dest_file = std::fs::File::create_new(local_file)?;
-    let copy_result = (|| -> Result<(), velopack::Error> {
-        let mut buffer = [0_u8; 64 * 1024];
-        loop {
-            if !is_allowed() {
-                return Err(velopack::Error::Other("download deferred".into()));
-            }
-            use std::io::Write;
-            let size = source_file.read(&mut buffer)?;
-            if size == 0 {
-                break;
-            }
-            received = received.saturating_add(size as u64);
-            if received > total {
-                log::warn!("copy exceeded authorized size {total}");
-                return Err(velopack::Error::Other("copy size exceeded".into()));
-            }
-            dest_file.write_all(&buffer[..size])?;
-            let percent = ((u128::from(received) * 100 / u128::from(total)).min(100)) as i16;
-            if let Some(sender) = &progress_sender {
-                let _ = sender.send(percent);
-            }
-        }
-        if received != total {
-            log::warn!("copy size mismatch: received {received}, expected {total}");
-            return Err(velopack::Error::Other("copy size mismatch".into()));
-        }
-        if let Some(sender) = &progress_sender {
-            let _ = sender.send(100);
-        }
-
-        // Windows admission opens with FILE_SHARE_READ, so close the writer first.
-        dest_file.sync_all()?;
-        drop(dest_file);
-
-        let mut regular_dest = open_regular_file(local_file)?;
-        let (actual_len, actual_sha) =
-            solstone_core_update::auth::stream_open_file_sha256(&mut regular_dest, Some(total))
-                .map_err(|e| velopack::Error::Other(format!("package digest check failed: {e}")))?;
-        if actual_len != total || &actual_sha != expected_sha256 {
-            log::warn!("copied package digest or length disagrees with authorized offer");
-            return Err(velopack::Error::Other(
-                "copied package digest mismatch".into(),
-            ));
-        }
-        regular_dest
-            .rewind()
-            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
-
-        solstone_core_installed_payload::verify_pinned_signature_reader(
-            &mut regular_dest,
-            &sidecar_final,
-            &sidecar_bytes,
-        )
-        .map_err(|e| {
-            log::warn!("pinned signature verification failed: {e}");
-            velopack::Error::Other(format!("signature verification failed: {e}"))
-        })?;
-
-        regular_dest
-            .rewind()
-            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
-
-        parse_and_validate_nuspec(&mut regular_dest, &asset.Version)?;
-
-        regular_dest
-            .rewind()
-            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
-
-        let _ = single_squirrel_exe_sha256(&mut regular_dest)?;
-
-        write_sidecar(
-            &sidecar_partial,
-            &sidecar_bytes,
-            promote_sidecar.then_some(sidecar_final.as_path()),
-        )
-    })();
-
-    if copy_result.is_err() {
-        let _ = std::fs::remove_file(local_file);
-    }
-    copy_result
+    transfer_and_admit_package(
+        TransferRequest {
+            source: TransferSource::Dir,
+            asset,
+            sidecar_name: &sidecar_name,
+            sidecar_bytes: &sidecar_bytes,
+            expected_sha256,
+            local_file,
+            promote_sidecar,
+        },
+        source_file,
+        progress_sender,
+        is_allowed,
+    )
 }
 
 #[cfg(test)]
@@ -1515,6 +1497,749 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
             std::fs::write(&real, b"good-helper").unwrap();
             std::os::unix::fs::symlink(&real, &link).unwrap();
             assert!(super::open_and_verify_helper(&link, &expected).is_err());
+        }
+    }
+
+    #[test]
+    fn validate_transfer_asset_and_zero_size_guard_reject_invalid_assets() {
+        let mut asset = velopack::VelopackAsset {
+            PackageId: "SolstoneJournal".into(),
+            Version: "2.0.28".into(),
+            Type: "Delta".into(),
+            FileName: "SolstoneJournal-2.0.28-full.nupkg".into(),
+            Size: 128,
+            ..Default::default()
+        };
+        assert!(
+            super::validate_transfer_asset(&asset)
+                .unwrap_err()
+                .to_string()
+                .contains("only full updates are supported")
+        );
+
+        asset.Type = "Full".into();
+        for bad_name in ["../bad.nupkg", "sub/file.nupkg", ".hidden.nupkg", ""] {
+            asset.FileName = bad_name.into();
+            assert!(
+                super::validate_transfer_asset(&asset)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("asset filename is not plain"),
+                "must reject {bad_name:?}"
+            );
+        }
+
+        asset.FileName = "SolstoneJournal-2.0.28-full.nupkg".into();
+        asset.Size = 0;
+        assert!(
+            super::validate_transfer_asset(&asset)
+                .unwrap_err()
+                .to_string()
+                .contains("asset size is zero")
+        );
+
+        let dir = tempfile::tempdir().unwrap();
+        let local_file = dir.path().join("SolstoneJournal-2.0.28-full.partial");
+        let err = super::transfer_and_admit_package(
+            super::TransferRequest {
+                source: super::TransferSource::Http,
+                asset: &asset,
+                sidecar_name: "SolstoneJournal-2.0.28-full.nupkg.minisig",
+                sidecar_bytes: b"",
+                expected_sha256: &[0_u8; 32],
+                local_file: &local_file,
+                promote_sidecar: false,
+            },
+            Cursor::new(Vec::<u8>::new()),
+            None,
+            || true,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("asset size is zero"), "got: {err}");
+        assert!(!local_file.exists());
+
+        asset.Size = 128;
+        assert_eq!(
+            super::validate_transfer_asset(&asset).unwrap(),
+            "SolstoneJournal-2.0.28-full.nupkg.minisig"
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    mod transfer_tests {
+        use std::io::{Cursor, Read, Write};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::{Arc, OnceLock};
+
+        use zip::ZipWriter;
+        use zip::write::SimpleFileOptions;
+
+        use super::super::{
+            TransferRequest, TransferSource, is_deferral_error, transfer_and_admit_package,
+        };
+
+        fn shared_fixture_keypair() -> &'static minisign::KeyPair {
+            static INSTALLED: OnceLock<()> = OnceLock::new();
+            let kp = solstone_core_installed_payload::pin::test_fixture_keypair();
+            INSTALLED.get_or_init(|| {
+                let dir = tempfile::tempdir().unwrap();
+                let path = dir.path().join("fixture.pub");
+                std::fs::write(&path, kp.pk.to_box().unwrap().to_string()).unwrap();
+                solstone_core_installed_payload::install_test_fixture_pin(&path).unwrap();
+            });
+            kp
+        }
+
+        fn canonical_name(version: &str) -> String {
+            let id = super::super::super::package_identity(
+                solstone_core_installed_payload::compiled_windows_architecture(),
+            );
+            format!("SolstoneJournal-{version}{}", id.package_suffix)
+        }
+
+        fn make_compiled_nupkg(
+            version: &str,
+            main_exe: &str,
+            squirrel_entries: &[&str],
+            extra_stored_bytes: usize,
+        ) -> Vec<u8> {
+            let id = super::super::super::package_identity(
+                solstone_core_installed_payload::compiled_windows_architecture(),
+            );
+            let nuspec = format!(
+                r#"<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+<metadata>
+  <id>SolstoneJournal</id>
+  <version>{version}</version>
+  <channel>{}</channel>
+  <os>win</os>
+  <rid>{}</rid>
+  <machineArchitecture>{}</machineArchitecture>
+  <mainExe>{main_exe}</mainExe>
+</metadata>
+</package>"#,
+                id.channel, id.rid, id.machine_architecture
+            );
+            let mut buf = Vec::new();
+            let mut zip = ZipWriter::new(Cursor::new(&mut buf));
+            zip.start_file("SolstoneJournal.nuspec", SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(nuspec.as_bytes()).unwrap();
+            for entry in squirrel_entries {
+                zip.start_file(*entry, SimpleFileOptions::default())
+                    .unwrap();
+                zip.write_all(b"synthetic-update-helper-bytes").unwrap();
+            }
+            if extra_stored_bytes > 0 {
+                zip.start_file(
+                    "lib/net45/payload.bin",
+                    SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored),
+                )
+                .unwrap();
+                zip.write_all(&vec![0x5A_u8; extra_stored_bytes]).unwrap();
+            }
+            zip.finish().unwrap();
+            buf
+        }
+
+        fn sign_package(sk: &minisign::SecretKey, file_name: &str, data: &[u8]) -> Vec<u8> {
+            minisign::sign(
+                None,
+                sk,
+                Cursor::new(data),
+                Some(&format!("package {file_name}")),
+                None,
+            )
+            .unwrap()
+            .to_string()
+            .into_bytes()
+        }
+
+        fn make_asset(file_name: &str, version: &str, size: u64) -> velopack::VelopackAsset {
+            velopack::VelopackAsset {
+                PackageId: "SolstoneJournal".into(),
+                Version: version.into(),
+                Type: "Full".into(),
+                FileName: file_name.into(),
+                Size: size,
+                ..Default::default()
+            }
+        }
+
+        struct FailingReader {
+            prefix: Vec<u8>,
+            pos: usize,
+            kind: std::io::ErrorKind,
+        }
+
+        impl Read for FailingReader {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if self.pos < self.prefix.len() {
+                    let take = (self.prefix.len() - self.pos).min(buf.len());
+                    buf[..take].copy_from_slice(&self.prefix[self.pos..self.pos + take]);
+                    self.pos += take;
+                    return Ok(take);
+                }
+                Err(std::io::Error::new(
+                    self.kind,
+                    "simulated mid-stream interruption",
+                ))
+            }
+        }
+
+        struct TrackingOverlongReader {
+            total_to_serve: usize,
+            bytes_read: Arc<AtomicUsize>,
+            max_allowed_read: usize,
+        }
+
+        impl Read for TrackingOverlongReader {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                let served = self.bytes_read.load(Ordering::SeqCst);
+                if served >= self.total_to_serve {
+                    return Ok(0);
+                }
+                let take = (self.total_to_serve - served).min(buf.len());
+                buf[..take].fill(0x3C);
+                let next = served + take;
+                self.bytes_read.store(next, Ordering::SeqCst);
+                assert!(
+                    next <= self.max_allowed_read,
+                    "reader drained past cap: read {next} > max {}",
+                    self.max_allowed_read
+                );
+                Ok(take)
+            }
+        }
+
+        #[test]
+        fn shared_transfer_succeeds_for_http_and_dir_with_and_without_sidecar_promotion() {
+            let kp = shared_fixture_keypair();
+            let file_name = canonical_name("2.0.28");
+            let sidecar_name = format!("{file_name}.minisig");
+            let pkg = make_compiled_nupkg(
+                "2.0.28",
+                "bin/journal-app.exe",
+                &["lib/net45/Squirrel.exe"],
+                128 * 1024,
+            );
+            assert!(pkg.len() > 128 * 1024);
+            let sha = solstone_core_update::auth::sha256(&pkg);
+            let sig = sign_package(&kp.sk, &file_name, &pkg);
+            let asset = make_asset(&file_name, "2.0.28", pkg.len() as u64);
+
+            for source in [TransferSource::Http, TransferSource::Dir] {
+                for promote_sidecar in [false, true] {
+                    let dir = tempfile::tempdir().unwrap();
+                    let local_file = dir.path().join(&file_name).with_extension("partial");
+                    let sidecar_partial = dir.path().join(format!("{file_name}.minisig.partial"));
+                    let sidecar_final = dir.path().join(&sidecar_name);
+                    let (tx, rx) = std::sync::mpsc::channel();
+
+                    transfer_and_admit_package(
+                        TransferRequest {
+                            source,
+                            asset: &asset,
+                            sidecar_name: &sidecar_name,
+                            sidecar_bytes: &sig,
+                            expected_sha256: &sha,
+                            local_file: &local_file,
+                            promote_sidecar,
+                        },
+                        Cursor::new(pkg.as_slice()),
+                        Some(tx),
+                        || true,
+                    )
+                    .unwrap();
+
+                    let percents: Vec<i16> = rx.iter().collect();
+                    assert!(
+                        percents.len() >= 3,
+                        "expected multi-chunk progress, got {percents:?}"
+                    );
+                    assert!(percents.windows(2).all(|w| w[0] <= w[1]));
+                    assert!(percents.iter().any(|&p| p > 0 && p < 100));
+                    assert_eq!(percents.last().copied(), Some(100));
+                    assert_eq!(std::fs::read(&local_file).unwrap(), pkg);
+
+                    if promote_sidecar {
+                        assert!(!sidecar_partial.exists());
+                        assert_eq!(std::fs::read(&sidecar_final).unwrap(), sig);
+                    } else {
+                        assert_eq!(std::fs::read(&sidecar_partial).unwrap(), sig);
+                        assert!(!sidecar_final.exists());
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn shared_transfer_preserves_source_wording_and_cleans_owned_partial_on_stream_errors() {
+            let kp = shared_fixture_keypair();
+            let file_name = canonical_name("2.0.28");
+            let sidecar_name = format!("{file_name}.minisig");
+            let pkg = make_compiled_nupkg(
+                "2.0.28",
+                "bin/journal-app.exe",
+                &["lib/net45/Squirrel.exe"],
+                128 * 1024,
+            );
+            let sha = solstone_core_update::auth::sha256(&pkg);
+            let sig = sign_package(&kp.sk, &file_name, &pkg);
+            let asset = make_asset(&file_name, "2.0.28", pkg.len() as u64);
+
+            for (source, verb, err_kind) in [
+                (
+                    TransferSource::Http,
+                    "download",
+                    std::io::ErrorKind::ConnectionReset,
+                ),
+                (TransferSource::Dir, "copy", std::io::ErrorKind::BrokenPipe),
+            ] {
+                // 1. Mid-stream I/O error after >64 KiB written.
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let sidecar_partial = dir.path().join(format!("{file_name}.minisig.partial"));
+                let sidecar_final = dir.path().join(&sidecar_name);
+                let err = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &sig,
+                        expected_sha256: &sha,
+                        local_file: &local_file,
+                        promote_sidecar: true,
+                    },
+                    FailingReader {
+                        prefix: pkg[..80 * 1024].to_vec(),
+                        pos: 0,
+                        kind: err_kind,
+                    },
+                    None,
+                    || true,
+                )
+                .unwrap_err();
+                assert!(!is_deferral_error(&err));
+                assert!(!local_file.exists());
+                assert!(!sidecar_partial.exists());
+                assert!(!sidecar_final.exists());
+
+                // 2. Short stream (received < total).
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let err = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &sig,
+                        expected_sha256: &sha,
+                        local_file: &local_file,
+                        promote_sidecar: false,
+                    },
+                    Cursor::new(&pkg[..pkg.len() - 7]),
+                    None,
+                    || true,
+                )
+                .unwrap_err()
+                .to_string();
+                assert!(
+                    err.contains(&format!("{verb} size mismatch")),
+                    "expected {verb} size mismatch, got: {err}"
+                );
+                assert!(!local_file.exists());
+                assert!(
+                    !dir.path()
+                        .join(format!("{file_name}.minisig.partial"))
+                        .exists()
+                );
+
+                // 3. Overlong stream aborts early without draining tail.
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let bytes_read = Arc::new(AtomicUsize::new(0));
+                let err = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &sig,
+                        expected_sha256: &sha,
+                        local_file: &local_file,
+                        promote_sidecar: false,
+                    },
+                    TrackingOverlongReader {
+                        total_to_serve: pkg.len() + 1024 * 1024,
+                        bytes_read: bytes_read.clone(),
+                        max_allowed_read: pkg.len() + 256 * 1024,
+                    },
+                    None,
+                    || true,
+                )
+                .unwrap_err()
+                .to_string();
+                assert!(
+                    err.contains(&format!("{verb} size exceeded")),
+                    "expected {verb} size exceeded, got: {err}"
+                );
+                assert!(
+                    bytes_read.load(Ordering::SeqCst) < pkg.len() + 256 * 1024,
+                    "overlong stream must abort before draining tail"
+                );
+                assert!(!local_file.exists());
+                assert!(
+                    !dir.path()
+                        .join(format!("{file_name}.minisig.partial"))
+                        .exists()
+                );
+            }
+        }
+
+        #[test]
+        fn shared_transfer_defers_mid_stream_for_both_sources_and_cleans_owned_partial() {
+            let kp = shared_fixture_keypair();
+            let file_name = canonical_name("2.0.28");
+            let sidecar_name = format!("{file_name}.minisig");
+            let pkg = make_compiled_nupkg(
+                "2.0.28",
+                "bin/journal-app.exe",
+                &["lib/net45/Squirrel.exe"],
+                128 * 1024,
+            );
+            let sha = solstone_core_update::auth::sha256(&pkg);
+            let sig = sign_package(&kp.sk, &file_name, &pkg);
+            let asset = make_asset(&file_name, "2.0.28", pkg.len() as u64);
+
+            for source in [TransferSource::Http, TransferSource::Dir] {
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let sidecar_partial = dir.path().join(format!("{file_name}.minisig.partial"));
+                let sidecar_final = dir.path().join(&sidecar_name);
+                let (tx, rx) = std::sync::mpsc::channel();
+                let checks = Arc::new(AtomicUsize::new(0));
+                let checks_c = checks.clone();
+
+                let err = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &sig,
+                        expected_sha256: &sha,
+                        local_file: &local_file,
+                        promote_sidecar: false,
+                    },
+                    Cursor::new(pkg.as_slice()),
+                    Some(tx),
+                    move || checks_c.fetch_add(1, Ordering::SeqCst) == 0,
+                )
+                .unwrap_err();
+
+                assert!(is_deferral_error(&err), "got: {err}");
+                assert!(err.to_string().contains("download deferred"), "got: {err}");
+                assert_eq!(checks.load(Ordering::SeqCst), 2);
+                let percents: Vec<i16> = rx.iter().collect();
+                assert_eq!(percents.len(), 1);
+                assert!(percents[0] > 0 && percents[0] < 100, "got: {percents:?}");
+                assert!(!local_file.exists());
+                assert!(!sidecar_partial.exists());
+                assert!(!sidecar_final.exists());
+            }
+        }
+
+        #[test]
+        fn shared_transfer_enforces_verification_order_and_drops_handles_before_cleanup() {
+            let kp = shared_fixture_keypair();
+            let wrong = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+            let file_name = canonical_name("2.0.28");
+            let sidecar_name = format!("{file_name}.minisig");
+            let good_pkg = make_compiled_nupkg(
+                "2.0.28",
+                "bin/journal-app.exe",
+                &["lib/net45/Squirrel.exe"],
+                0,
+            );
+            let good_sha = solstone_core_update::auth::sha256(&good_pkg);
+
+            for (source, past) in [
+                (TransferSource::Http, "downloaded"),
+                (TransferSource::Dir, "copied"),
+            ] {
+                // Witness 1: digest runs before signature (1-byte flip + valid-format wrong-key sidecar).
+                let mut flipped = good_pkg.clone();
+                flipped[0] ^= 0xFF;
+                let wrong_sig = sign_package(&wrong.sk, &file_name, b"different-bytes");
+                let asset = make_asset(&file_name, "2.0.28", flipped.len() as u64);
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let err = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &wrong_sig,
+                        expected_sha256: &good_sha,
+                        local_file: &local_file,
+                        promote_sidecar: false,
+                    },
+                    Cursor::new(flipped.as_slice()),
+                    None,
+                    || true,
+                )
+                .unwrap_err()
+                .to_string();
+                assert!(
+                    err.contains(&format!("{past} package digest mismatch")),
+                    "expected {past} package digest mismatch, got: {err}"
+                );
+                assert!(
+                    !local_file.exists(),
+                    "post-digest failure must unlink local_file"
+                );
+
+                // Witness 2: signature runs before .nuspec (non-ZIP payload matching expected_sha256,
+                // paired with valid-format wrong-key sidecar).
+                let non_zip = b"not-a-zip-archive-so-nuspec-would-also-fail".to_vec();
+                let non_zip_sha = solstone_core_update::auth::sha256(&non_zip);
+                let wrong_key_sig = sign_package(&wrong.sk, &file_name, &non_zip);
+                let asset = make_asset(&file_name, "2.0.28", non_zip.len() as u64);
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let err = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &wrong_key_sig,
+                        expected_sha256: &non_zip_sha,
+                        local_file: &local_file,
+                        promote_sidecar: false,
+                    },
+                    Cursor::new(non_zip.as_slice()),
+                    None,
+                    || true,
+                )
+                .unwrap_err()
+                .to_string();
+                assert!(
+                    err.contains("signature verification failed"),
+                    "expected signature verification failed, got: {err}"
+                );
+                assert!(
+                    !local_file.exists(),
+                    "post-signature failure must unlink local_file"
+                );
+
+                // Witness 3: .nuspec runs before Squirrel.exe (bad mainExe AND missing Squirrel.exe).
+                let bad_nuspec = make_compiled_nupkg("2.0.28", "solstone.exe", &[], 0);
+                let bad_nuspec_sha = solstone_core_update::auth::sha256(&bad_nuspec);
+                let bad_nuspec_sig = sign_package(&kp.sk, &file_name, &bad_nuspec);
+                let asset = make_asset(&file_name, "2.0.28", bad_nuspec.len() as u64);
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let err = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &bad_nuspec_sig,
+                        expected_sha256: &bad_nuspec_sha,
+                        local_file: &local_file,
+                        promote_sidecar: false,
+                    },
+                    Cursor::new(bad_nuspec.as_slice()),
+                    None,
+                    || true,
+                )
+                .unwrap_err()
+                .to_string();
+                assert!(
+                    err.contains("invalid or duplicate mainExe"),
+                    "expected nuspec mainExe error before Squirrel.exe check, got: {err}"
+                );
+                assert!(
+                    !local_file.exists(),
+                    "post-nuspec failure must unlink local_file"
+                );
+
+                // Witness 4a & 4b: Squirrel.exe uniqueness runs before write_sidecar (missing and duplicate).
+                for (entries, expected_err) in [
+                    (&[][..], "no Squirrel.exe entry found in package zip"),
+                    (
+                        &["Squirrel.exe", "lib/net45/Squirrel.exe"][..],
+                        "multiple Squirrel.exe entries found in package zip",
+                    ),
+                ] {
+                    let bad_helper =
+                        make_compiled_nupkg("2.0.28", "bin/journal-app.exe", entries, 0);
+                    let bad_helper_sha = solstone_core_update::auth::sha256(&bad_helper);
+                    let bad_helper_sig = sign_package(&kp.sk, &file_name, &bad_helper);
+                    let asset = make_asset(&file_name, "2.0.28", bad_helper.len() as u64);
+                    let dir = tempfile::tempdir().unwrap();
+                    let local_file = dir.path().join(&file_name).with_extension("partial");
+                    let err = transfer_and_admit_package(
+                        TransferRequest {
+                            source,
+                            asset: &asset,
+                            sidecar_name: &sidecar_name,
+                            sidecar_bytes: &bad_helper_sig,
+                            expected_sha256: &bad_helper_sha,
+                            local_file: &local_file,
+                            promote_sidecar: true,
+                        },
+                        Cursor::new(bad_helper.as_slice()),
+                        None,
+                        || true,
+                    )
+                    .unwrap_err()
+                    .to_string();
+                    assert!(err.contains(expected_err), "got: {err}");
+                    assert!(
+                        !local_file.exists(),
+                        "post-helper failure must unlink local_file"
+                    );
+                    assert!(
+                        !dir.path()
+                            .join(format!("{file_name}.minisig.partial"))
+                            .exists()
+                    );
+                    assert!(!dir.path().join(&sidecar_name).exists());
+                }
+            }
+        }
+
+        #[test]
+        fn shared_transfer_preserves_preexisting_files_and_hard_links_on_exclusive_create_and_blocked_promote()
+         {
+            let kp = shared_fixture_keypair();
+            let file_name = canonical_name("2.0.28");
+            let sidecar_name = format!("{file_name}.minisig");
+            let pkg = make_compiled_nupkg(
+                "2.0.28",
+                "bin/journal-app.exe",
+                &["lib/net45/Squirrel.exe"],
+                0,
+            );
+            let sha = solstone_core_update::auth::sha256(&pkg);
+            let sig = sign_package(&kp.sk, &file_name, &pkg);
+            let asset = make_asset(&file_name, "2.0.28", pkg.len() as u64);
+
+            for source in [TransferSource::Http, TransferSource::Dir] {
+                // 1. Preexisting local_file (regular file and hard link): untouched on collision.
+                for use_hard_link in [false, true] {
+                    let dir = tempfile::tempdir().unwrap();
+                    let local_file = dir.path().join(&file_name).with_extension("partial");
+                    let target = dir.path().join("owner-file.dat");
+                    if use_hard_link {
+                        std::fs::write(&target, b"owner-bytes-local").unwrap();
+                        std::fs::hard_link(&target, &local_file).unwrap();
+                    } else {
+                        std::fs::write(&local_file, b"owner-bytes-local").unwrap();
+                    }
+
+                    let res = transfer_and_admit_package(
+                        TransferRequest {
+                            source,
+                            asset: &asset,
+                            sidecar_name: &sidecar_name,
+                            sidecar_bytes: &sig,
+                            expected_sha256: &sha,
+                            local_file: &local_file,
+                            promote_sidecar: true,
+                        },
+                        Cursor::new(pkg.as_slice()),
+                        None,
+                        || true,
+                    );
+                    assert!(res.is_err());
+                    assert_eq!(std::fs::read(&local_file).unwrap(), b"owner-bytes-local");
+                    if use_hard_link {
+                        assert_eq!(std::fs::read(&target).unwrap(), b"owner-bytes-local");
+                    }
+                    assert!(
+                        !dir.path()
+                            .join(format!("{file_name}.minisig.partial"))
+                            .exists()
+                    );
+                    assert!(!dir.path().join(&sidecar_name).exists());
+                }
+
+                // 2. Preexisting sidecar_partial (regular file and hard link): sidecar_partial
+                // survives untouched while newly created local_file IS deleted.
+                for promote_sidecar in [false, true] {
+                    for use_hard_link in [false, true] {
+                        let dir = tempfile::tempdir().unwrap();
+                        let local_file = dir.path().join(&file_name).with_extension("partial");
+                        let sidecar_partial =
+                            dir.path().join(format!("{file_name}.minisig.partial"));
+                        let target = dir.path().join("owner-sidecar.dat");
+                        if use_hard_link {
+                            std::fs::write(&target, b"owner-bytes-sidecar").unwrap();
+                            std::fs::hard_link(&target, &sidecar_partial).unwrap();
+                        } else {
+                            std::fs::write(&sidecar_partial, b"owner-bytes-sidecar").unwrap();
+                        }
+
+                        let res = transfer_and_admit_package(
+                            TransferRequest {
+                                source,
+                                asset: &asset,
+                                sidecar_name: &sidecar_name,
+                                sidecar_bytes: &sig,
+                                expected_sha256: &sha,
+                                local_file: &local_file,
+                                promote_sidecar,
+                            },
+                            Cursor::new(pkg.as_slice()),
+                            None,
+                            || true,
+                        );
+                        assert!(res.is_err());
+                        assert!(
+                            !local_file.exists(),
+                            "owned local_file must be deleted when sidecar_partial collides"
+                        );
+                        assert_eq!(
+                            std::fs::read(&sidecar_partial).unwrap(),
+                            b"owner-bytes-sidecar"
+                        );
+                        if use_hard_link {
+                            assert_eq!(std::fs::read(&target).unwrap(), b"owner-bytes-sidecar");
+                        }
+                        assert!(!dir.path().join(&sidecar_name).exists());
+                    }
+                }
+
+                // 3. Blocked sidecar_final (directory at sidecar_final with promote_sidecar=true):
+                // rename fails, BOTH newly created sidecar_partial and local_file are deleted.
+                let dir = tempfile::tempdir().unwrap();
+                let local_file = dir.path().join(&file_name).with_extension("partial");
+                let sidecar_partial = dir.path().join(format!("{file_name}.minisig.partial"));
+                let sidecar_final = dir.path().join(&sidecar_name);
+                std::fs::create_dir(&sidecar_final).unwrap();
+
+                let res = transfer_and_admit_package(
+                    TransferRequest {
+                        source,
+                        asset: &asset,
+                        sidecar_name: &sidecar_name,
+                        sidecar_bytes: &sig,
+                        expected_sha256: &sha,
+                        local_file: &local_file,
+                        promote_sidecar: true,
+                    },
+                    Cursor::new(pkg.as_slice()),
+                    None,
+                    || true,
+                );
+                assert!(res.is_err());
+                assert!(!local_file.exists());
+                assert!(!sidecar_partial.exists());
+                assert!(sidecar_final.is_dir());
+            }
         }
     }
 }

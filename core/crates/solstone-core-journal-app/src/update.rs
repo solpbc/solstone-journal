@@ -3612,7 +3612,7 @@ mod tests {
         fn get_test_keys() -> &'static TestKeys {
             TEST_KEYS.get_or_init(|| {
                 let pin_dir = tempfile::tempdir().unwrap();
-                let primary = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+                let primary = solstone_core_installed_payload::pin::test_fixture_keypair();
                 let public_file = pin_dir.path().join("fixture.pub");
                 std::fs::write(&public_file, primary.pk.to_box().unwrap().to_string()).unwrap();
                 solstone_core_installed_payload::install_test_fixture_pin(&public_file).unwrap();
@@ -3637,7 +3637,7 @@ mod tests {
                 );
                 TestKeys {
                     _pin_dir: pin_dir,
-                    primary_sec: primary.sk,
+                    primary_sec: primary.sk.clone(),
                     wrong_sec: wrong.sk,
                     pq_root1,
                     pq_root2,
@@ -7579,6 +7579,1180 @@ fn main() {
                 );
                 assert!(read_pending_record().is_none());
             });
+        }
+
+        fn make_large_valid_nupkg(version: &str, stored_bytes: usize) -> Vec<u8> {
+            let base = make_valid_nupkg("SolstoneJournal", version, "bin/journal-app.exe");
+            let mut archive = ZipWriter::new_append(Cursor::new(base)).unwrap();
+            archive
+                .start_file(
+                    "lib/net45/transfer-fixture.bin",
+                    SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored),
+                )
+                .unwrap();
+            archive.write_all(&vec![0x4B_u8; stored_bytes]).unwrap();
+            archive.finish().unwrap().into_inner()
+        }
+
+        fn make_missing_helper_nupkg(version: &str) -> Vec<u8> {
+            let id = compiled_identity();
+            let nuspec = format!(
+                r#"<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+<metadata>
+  <id>SolstoneJournal</id>
+  <version>{version}</version>
+  <channel>{}</channel>
+  <os>win</os>
+  <rid>{}</rid>
+  <machineArchitecture>{}</machineArchitecture>
+  <mainExe>bin/journal-app.exe</mainExe>
+</metadata>
+</package>"#,
+                id.channel, id.rid, id.machine_architecture
+            );
+            let mut buf = Vec::new();
+            let mut zip = ZipWriter::new(Cursor::new(&mut buf));
+            zip.start_file("SolstoneJournal.nuspec", SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(nuspec.as_bytes()).unwrap();
+            zip.finish().unwrap();
+            buf
+        }
+
+        struct PriorPendingSnapshot {
+            state_dir: PathBuf,
+            pkg_name: String,
+            pkg_path: PathBuf,
+            pkg_bytes: Vec<u8>,
+            sig_path: PathBuf,
+            sig_bytes: Vec<u8>,
+            offer_bytes: Vec<u8>,
+            helper_path: PathBuf,
+            helper_bytes: Vec<u8>,
+        }
+
+        impl PriorPendingSnapshot {
+            fn seed(
+                state_dir: &Path,
+                locator: &velopack::locator::VelopackLocatorConfig,
+                keys: &TestKeys,
+            ) -> Self {
+                let pkg_name = canon_name("2.0.27");
+                let pkg_bytes =
+                    make_valid_nupkg("SolstoneJournal", "2.0.27", "bin/journal-app.exe");
+                let sig_bytes = sign_package(&keys.primary_sec, &pkg_name, &pkg_bytes);
+                let trust_bytes = default_trust_bundle(keys);
+                let offer_bytes = make_default_offer(keys, 1, "2.0.27", &pkg_bytes);
+                let pkg_path = locator.PackagesDir.join(&pkg_name);
+                let sig_path = locator.PackagesDir.join(format!("{pkg_name}.minisig"));
+                std::fs::write(&pkg_path, &pkg_bytes).unwrap();
+                std::fs::write(&sig_path, &sig_bytes).unwrap();
+                commit_pq_state(
+                    state_dir,
+                    &keys.pq_pin1,
+                    BASE_NOW,
+                    &trust_bytes,
+                    &offer_bytes,
+                    Some(&pkg_name),
+                );
+                write_pending_record(&PendingRecord {
+                    file: pkg_name.clone(),
+                })
+                .unwrap();
+                let helper_bytes = std::fs::read(&locator.UpdateExePath).unwrap();
+                Self {
+                    state_dir: state_dir.to_path_buf(),
+                    pkg_name,
+                    pkg_path,
+                    pkg_bytes,
+                    sig_path,
+                    sig_bytes,
+                    offer_bytes,
+                    helper_path: locator.UpdateExePath.clone(),
+                    helper_bytes,
+                }
+            }
+
+            fn assert_unchanged(&self) {
+                assert_eq!(std::fs::read(&self.pkg_path).unwrap(), self.pkg_bytes);
+                assert_eq!(std::fs::read(&self.sig_path).unwrap(), self.sig_bytes);
+                assert_eq!(
+                    auth::read_staged_offer(&self.state_dir, &self.pkg_name)
+                        .unwrap()
+                        .as_deref(),
+                    Some(self.offer_bytes.as_slice())
+                );
+                assert_eq!(
+                    read_pending_record().map(|r| r.file),
+                    Some(self.pkg_name.clone())
+                );
+                assert_eq!(std::fs::read(&self.helper_path).unwrap(), self.helper_bytes);
+            }
+        }
+
+        struct RawStreamServer {
+            base_url: String,
+            sent_bytes: Arc<std::sync::atomic::AtomicUsize>,
+            stop: Arc<std::sync::atomic::AtomicBool>,
+            handle: Option<std::thread::JoinHandle<()>>,
+        }
+
+        impl RawStreamServer {
+            fn start(sig: Vec<u8>, pkg_mode: &'static str, pkg_bytes: Vec<u8>) -> Self {
+                let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+                let addr = listener.local_addr().unwrap();
+                listener.set_nonblocking(true).unwrap();
+                let sent_bytes = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+                let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+                let sent_c = sent_bytes.clone();
+                let stop_c = stop.clone();
+                let handle = std::thread::spawn(move || {
+                    let deadline = Instant::now() + Duration::from_secs(30);
+                    let mut served = 0usize;
+                    while served < 2
+                        && !stop_c.load(std::sync::atomic::Ordering::SeqCst)
+                        && Instant::now() < deadline
+                    {
+                        let Ok((mut stream, _)) = listener.accept() else {
+                            std::thread::sleep(Duration::from_millis(5));
+                            continue;
+                        };
+                        served += 1;
+                        stream.set_nonblocking(false).unwrap();
+                        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                        let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+                        let mut req = [0u8; 4096];
+                        let n = stream.read(&mut req).unwrap_or(0);
+                        let line = String::from_utf8_lossy(&req[..n]);
+                        if line.contains(".minisig") {
+                            let _ = write!(
+                                stream,
+                                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                sig.len()
+                            );
+                            let _ = stream.write_all(&sig);
+                        } else if pkg_mode == "short" {
+                            let cut = pkg_bytes.len() / 2;
+                            let _ =
+                                stream.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
+                            let _ = stream.write_all(&pkg_bytes[..cut]);
+                            sent_c.store(cut, std::sync::atomic::Ordering::SeqCst);
+                        } else if pkg_mode == "overlong" {
+                            let _ =
+                                stream.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
+                            let chunk = vec![0x42_u8; 64 * 1024];
+                            let max_stream = 8 * 1024 * 1024;
+                            let mut written = 0usize;
+                            while written < max_stream
+                                && !stop_c.load(std::sync::atomic::Ordering::SeqCst)
+                            {
+                                match stream.write(&chunk) {
+                                    Ok(0) | Err(_) => break,
+                                    Ok(k) => {
+                                        written += k;
+                                        sent_c.store(written, std::sync::atomic::Ordering::SeqCst);
+                                        std::thread::sleep(Duration::from_millis(2));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                Self {
+                    base_url: format!("http://{addr}"),
+                    sent_bytes,
+                    stop,
+                    handle: Some(handle),
+                }
+            }
+
+            fn finish(mut self) -> usize {
+                self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+                if let Some(h) = self.handle.take() {
+                    h.join().unwrap();
+                }
+                self.sent_bytes.load(std::sync::atomic::Ordering::SeqCst)
+            }
+        }
+
+        impl Drop for RawStreamServer {
+            fn drop(&mut self) {
+                self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+                if let Some(h) = self.handle.take() {
+                    let _ = h.join();
+                }
+            }
+        }
+
+        #[test]
+        fn http_package_transfer_refuses_redirects_and_oversized_sidecar() {
+            let keys = get_test_keys();
+            let name = canon_name("2.0.28");
+            let pkg = make_valid_nupkg("SolstoneJournal", "2.0.28", "bin/journal-app.exe");
+            let sig = sign_package(&keys.primary_sec, &name, &pkg);
+            let asset = make_asset("2.0.28", &pkg);
+            let trust = default_trust_bundle(keys);
+            let offer = make_default_offer(keys, 1, "2.0.28", &pkg);
+            let sig_rel = format!("/feed/{name}.minisig");
+            let pkg_rel = format!("/feed/{name}");
+
+            for mode in ["redirect-sidecar", "redirect-package", "oversized-sidecar"] {
+                let temp = tempfile::tempdir().unwrap();
+                with_test_env(temp.path(), || {
+                    commit_pq_state(temp.path(), &keys.pq_pin1, BASE_NOW, &trust, &offer, None);
+                    let sig_c = sig.clone();
+                    let pkg_c = pkg.clone();
+                    let sig_rel_c = sig_rel.clone();
+                    let pkg_rel_c = pkg_rel.clone();
+                    let srv = MockHttpServer::start("feed", move |path, _| {
+                        if path == sig_rel_c {
+                            match mode {
+                                "redirect-sidecar" => {
+                                    (302, vec![("Location".into(), "/redirected".into())], vec![])
+                                }
+                                "oversized-sidecar" => (200, vec![], vec![b'A'; 5000]),
+                                _ => (200, vec![], sig_c.clone()),
+                            }
+                        } else if path == pkg_rel_c {
+                            if mode == "redirect-package" {
+                                (302, vec![("Location".into(), "/redirected".into())], vec![])
+                            } else {
+                                (200, vec![], pkg_c.clone())
+                            }
+                        } else {
+                            (404, vec![], vec![])
+                        }
+                    });
+
+                    let feed = SignedFeed::new(
+                        FeedStore::Http(FirstPartyFeed {
+                            base: srv.base_url.clone(),
+                        }),
+                        temp.path().to_path_buf(),
+                    );
+                    let dest = temp.path().join(&name).with_extension("partial");
+                    let err = feed
+                        .download_release_entry(&asset, &dest, None)
+                        .unwrap_err()
+                        .to_string();
+                    match mode {
+                        "oversized-sidecar" => {
+                            assert!(err.contains("sidecar exceeds size limit"), "got: {err}");
+                        }
+                        "redirect-sidecar" | "redirect-package" => {
+                            assert!(
+                                err.contains("302"),
+                                "expected HTTP 302 refusal in mode {mode}, got: {err}"
+                            );
+                        }
+                        _ => unreachable!(),
+                    }
+                    assert!(!dest.exists());
+                    assert!(!temp.path().join(format!("{name}.minisig")).exists());
+                    assert!(!temp.path().join(format!("{name}.minisig.partial")).exists());
+
+                    let reqs = srv.requests();
+                    assert!(
+                        reqs.iter().any(|r| r.contains(&format!(" {sig_rel} "))),
+                        "expected sidecar request in mode {mode}: {reqs:?}"
+                    );
+                    assert!(
+                        !reqs.iter().any(|r| r.contains("/redirected")),
+                        "must never follow redirect in mode {mode}: {reqs:?}"
+                    );
+                    if mode == "redirect-package" {
+                        assert!(
+                            reqs.iter().any(|r| r.contains(&format!(" {pkg_rel} "))),
+                            "expected package request in mode {mode}: {reqs:?}"
+                        );
+                    } else {
+                        assert!(
+                            !reqs.iter().any(|r| r.contains(&format!(" {pkg_rel} "))),
+                            "must not fetch package after sidecar refusal in mode {mode}: {reqs:?}"
+                        );
+                    }
+                });
+            }
+        }
+
+        #[test]
+        fn signed_feed_download_release_entry_both_sources_cover_success_damage_and_collisions() {
+            let keys = get_test_keys();
+            let name = canon_name("2.0.28");
+            let pkg = make_large_valid_nupkg("2.0.28", 128 * 1024);
+            let sig = sign_package(&keys.primary_sec, &name, &pkg);
+            let asset = make_asset("2.0.28", &pkg);
+            let trust = default_trust_bundle(keys);
+            let offer = make_default_offer(keys, 2, "2.0.28", &pkg);
+
+            for is_http in [true, false] {
+                let expected_past = if is_http { "downloaded" } else { "copied" };
+
+                // 1. Success path for both Http and Dir.
+                {
+                    let temp = tempfile::tempdir().unwrap();
+                    with_test_env(temp.path(), || {
+                        commit_pq_state(temp.path(), &keys.pq_pin1, BASE_NOW, &trust, &offer, None);
+                        let (store, _srv_guard) = if is_http {
+                            let sig_c = sig.clone();
+                            let pkg_c = pkg.clone();
+                            let sig_rel = format!("/feed/{name}.minisig");
+                            let pkg_rel = format!("/feed/{name}");
+                            let srv = MockHttpServer::start("feed", move |path, _| {
+                                if path == sig_rel {
+                                    (200, vec![], sig_c.clone())
+                                } else if path == pkg_rel {
+                                    (200, vec![], pkg_c.clone())
+                                } else {
+                                    (404, vec![], vec![])
+                                }
+                            });
+                            (
+                                FeedStore::Http(FirstPartyFeed {
+                                    base: srv.base_url.clone(),
+                                }),
+                                Some(srv),
+                            )
+                        } else {
+                            let feed_dir = temp.path().join("feed");
+                            std::fs::create_dir_all(&feed_dir).unwrap();
+                            std::fs::write(feed_dir.join(&name), &pkg).unwrap();
+                            std::fs::write(feed_dir.join(format!("{name}.minisig")), &sig).unwrap();
+                            (FeedStore::Dir(feed_dir), None)
+                        };
+
+                        let feed = SignedFeed::new(store, temp.path().to_path_buf());
+                        let dest_dir = temp.path().join("dest");
+                        std::fs::create_dir_all(&dest_dir).unwrap();
+                        let dest = dest_dir.join(&name).with_extension("partial");
+                        let (tx, rx) = std::sync::mpsc::channel();
+                        feed.download_release_entry(&asset, &dest, Some(tx))
+                            .unwrap();
+                        let percents: Vec<i16> = rx.iter().collect();
+                        assert!(percents.iter().any(|&p| p > 0 && p < 100));
+                        assert_eq!(percents.last().copied(), Some(100));
+                        assert_eq!(std::fs::read(&dest).unwrap(), pkg);
+                        assert_eq!(
+                            std::fs::read(dest_dir.join(format!("{name}.minisig"))).unwrap(),
+                            sig
+                        );
+                        assert!(!dest_dir.join(format!("{name}.minisig.partial")).exists());
+                        assert_eq!(
+                            auth::read_staged_offer(temp.path(), &name)
+                                .unwrap()
+                                .as_deref(),
+                            Some(offer.as_slice())
+                        );
+                    });
+                }
+
+                // 2. Size/stream failures (Http short/overlong stream; Dir static short/overlong).
+                for size_mode in ["short", "overlong"] {
+                    let temp = tempfile::tempdir().unwrap();
+                    with_test_env(temp.path(), || {
+                        let locator = create_test_locator(temp.path());
+                        let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                        commit_pq_state(temp.path(), &keys.pq_pin1, BASE_NOW, &trust, &offer, None);
+                        let dest = locator.PackagesDir.join(&name).with_extension("partial");
+
+                        if is_http {
+                            let srv = RawStreamServer::start(sig.clone(), size_mode, pkg.clone());
+                            let feed = SignedFeed::new(
+                                FeedStore::Http(FirstPartyFeed {
+                                    base: srv.base_url.clone(),
+                                }),
+                                temp.path().to_path_buf(),
+                            );
+                            let err = feed
+                                .download_release_entry(&asset, &dest, None)
+                                .unwrap_err()
+                                .to_string();
+                            let sent = srv.finish();
+                            if size_mode == "short" {
+                                assert!(err.contains("download size mismatch"), "got: {err}");
+                                assert_eq!(sent, pkg.len() / 2);
+                            } else {
+                                assert!(err.contains("download size exceeded"), "got: {err}");
+                                assert!(
+                                    sent > pkg.len() && sent < 8 * 1024 * 1024,
+                                    "expected overlong HTTP stream to cross declared size and abort early, sent={sent}"
+                                );
+                            }
+                        } else {
+                            let feed_dir = temp.path().join("feed");
+                            std::fs::create_dir_all(&feed_dir).unwrap();
+                            let mutated = if size_mode == "short" {
+                                pkg[..pkg.len() - 13].to_vec()
+                            } else {
+                                let mut v = pkg.clone();
+                                v.extend_from_slice(&[0xEE; 128]);
+                                v
+                            };
+                            std::fs::write(feed_dir.join(&name), &mutated).unwrap();
+                            std::fs::write(feed_dir.join(format!("{name}.minisig")), &sig).unwrap();
+                            let feed = SignedFeed::new(
+                                FeedStore::Dir(feed_dir),
+                                temp.path().to_path_buf(),
+                            );
+                            let err = feed
+                                .download_release_entry(&asset, &dest, None)
+                                .unwrap_err()
+                                .to_string();
+                            assert!(err.contains("source package size mismatch"), "got: {err}");
+                        }
+
+                        assert!(!dest.exists());
+                        assert!(!locator.PackagesDir.join(format!("{name}.minisig")).exists());
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(format!("{name}.minisig.partial"))
+                                .exists()
+                        );
+                        prior.assert_unchanged();
+                    });
+                }
+
+                // 3. Damaged fixtures (1-byte flip, bad minisig, bad nuspec, missing Squirrel.exe).
+                let bad_nuspec_pkg = make_valid_nupkg("SolstoneJournal", "2.0.28", "solstone.exe");
+                let missing_helper_pkg = make_missing_helper_nupkg("2.0.28");
+                let mut flipped_pkg = pkg.clone();
+                flipped_pkg[0] ^= 0xFF;
+
+                struct FeedDamageCase {
+                    label: &'static str,
+                    served_pkg: Vec<u8>,
+                    served_sig: Vec<u8>,
+                    offer: Vec<u8>,
+                    asset_pkg: Vec<u8>,
+                    expected_err: String,
+                }
+                let cases = [
+                    FeedDamageCase {
+                        label: "flip",
+                        served_pkg: flipped_pkg,
+                        served_sig: sig.clone(),
+                        offer: offer.clone(),
+                        asset_pkg: pkg.clone(),
+                        expected_err: format!("{expected_past} package digest mismatch"),
+                    },
+                    FeedDamageCase {
+                        label: "badsig",
+                        served_pkg: pkg.clone(),
+                        served_sig: sign_package(&keys.wrong_sec, &name, &pkg),
+                        offer: offer.clone(),
+                        asset_pkg: pkg.clone(),
+                        expected_err: "signature verification failed".into(),
+                    },
+                    FeedDamageCase {
+                        label: "badnuspec",
+                        served_pkg: bad_nuspec_pkg.clone(),
+                        served_sig: sign_package(&keys.primary_sec, &name, &bad_nuspec_pkg),
+                        offer: make_default_offer(keys, 2, "2.0.28", &bad_nuspec_pkg),
+                        asset_pkg: bad_nuspec_pkg,
+                        expected_err: "invalid or duplicate mainExe".into(),
+                    },
+                    FeedDamageCase {
+                        label: "missing-helper",
+                        served_pkg: missing_helper_pkg.clone(),
+                        served_sig: sign_package(&keys.primary_sec, &name, &missing_helper_pkg),
+                        offer: make_default_offer(keys, 2, "2.0.28", &missing_helper_pkg),
+                        asset_pkg: missing_helper_pkg,
+                        expected_err: "no Squirrel.exe entry found in package zip".into(),
+                    },
+                ];
+
+                for case in cases {
+                    let FeedDamageCase {
+                        label,
+                        served_pkg: case_pkg,
+                        served_sig: case_sig,
+                        offer: case_offer,
+                        asset_pkg,
+                        expected_err,
+                    } = case;
+                    let temp = tempfile::tempdir().unwrap();
+                    with_test_env(temp.path(), || {
+                        let locator = create_test_locator(temp.path());
+                        let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                        commit_pq_state(
+                            temp.path(),
+                            &keys.pq_pin1,
+                            BASE_NOW,
+                            &trust,
+                            &case_offer,
+                            None,
+                        );
+                        let case_asset = make_asset("2.0.28", &asset_pkg);
+                        let (store, _srv_guard) = if is_http {
+                            let s = case_sig.clone();
+                            let p = case_pkg.clone();
+                            let sig_rel = format!("/feed/{name}.minisig");
+                            let pkg_rel = format!("/feed/{name}");
+                            let srv = MockHttpServer::start("feed", move |path, _| {
+                                if path == sig_rel {
+                                    (200, vec![], s.clone())
+                                } else if path == pkg_rel {
+                                    (200, vec![], p.clone())
+                                } else {
+                                    (404, vec![], vec![])
+                                }
+                            });
+                            (
+                                FeedStore::Http(FirstPartyFeed {
+                                    base: srv.base_url.clone(),
+                                }),
+                                Some(srv),
+                            )
+                        } else {
+                            let feed_dir = temp.path().join("feed");
+                            std::fs::create_dir_all(&feed_dir).unwrap();
+                            std::fs::write(feed_dir.join(&name), &case_pkg).unwrap();
+                            std::fs::write(feed_dir.join(format!("{name}.minisig")), &case_sig)
+                                .unwrap();
+                            (FeedStore::Dir(feed_dir), None)
+                        };
+
+                        let feed = SignedFeed::new(store, temp.path().to_path_buf());
+                        let dest = locator.PackagesDir.join(&name).with_extension("partial");
+                        let err = feed
+                            .download_release_entry(&case_asset, &dest, None)
+                            .unwrap_err()
+                            .to_string();
+                        assert!(
+                            err.contains(&expected_err),
+                            "case {label} (http={is_http}) expected {expected_err:?}, got: {err}"
+                        );
+                        assert!(!dest.exists());
+                        assert!(!locator.PackagesDir.join(format!("{name}.minisig")).exists());
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(format!("{name}.minisig.partial"))
+                                .exists()
+                        );
+                        prior.assert_unchanged();
+                    });
+                }
+
+                // 4. Collisions: preexisting local_file, preexisting sidecar_partial (regular + hard link),
+                //    and blocked sidecar_final directory.
+                for collision in [
+                    "local-regular",
+                    "local-hardlink",
+                    "sidecar-partial-regular",
+                    "sidecar-partial-hardlink",
+                    "sidecar-final-dir",
+                ] {
+                    let temp = tempfile::tempdir().unwrap();
+                    with_test_env(temp.path(), || {
+                        let locator = create_test_locator(temp.path());
+                        let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                        commit_pq_state(temp.path(), &keys.pq_pin1, BASE_NOW, &trust, &offer, None);
+                        let (store, _srv_guard) = if is_http {
+                            let s = sig.clone();
+                            let p = pkg.clone();
+                            let sig_rel = format!("/feed/{name}.minisig");
+                            let pkg_rel = format!("/feed/{name}");
+                            let srv = MockHttpServer::start("feed", move |path, _| {
+                                if path == sig_rel {
+                                    (200, vec![], s.clone())
+                                } else if path == pkg_rel {
+                                    (200, vec![], p.clone())
+                                } else {
+                                    (404, vec![], vec![])
+                                }
+                            });
+                            (
+                                FeedStore::Http(FirstPartyFeed {
+                                    base: srv.base_url.clone(),
+                                }),
+                                Some(srv),
+                            )
+                        } else {
+                            let feed_dir = temp.path().join("feed");
+                            std::fs::create_dir_all(&feed_dir).unwrap();
+                            std::fs::write(feed_dir.join(&name), &pkg).unwrap();
+                            std::fs::write(feed_dir.join(format!("{name}.minisig")), &sig).unwrap();
+                            (FeedStore::Dir(feed_dir), None)
+                        };
+
+                        let dest = locator.PackagesDir.join(&name).with_extension("partial");
+                        let sidecar_partial =
+                            locator.PackagesDir.join(format!("{name}.minisig.partial"));
+                        let sidecar_final = locator.PackagesDir.join(format!("{name}.minisig"));
+                        let sentinel = temp.path().join("sentinel.dat");
+
+                        match collision {
+                            "local-regular" => std::fs::write(&dest, b"keep-local").unwrap(),
+                            "local-hardlink" => {
+                                std::fs::write(&sentinel, b"keep-local").unwrap();
+                                std::fs::hard_link(&sentinel, &dest).unwrap();
+                            }
+                            "sidecar-partial-regular" => {
+                                std::fs::write(&sidecar_partial, b"keep-sidecar").unwrap();
+                            }
+                            "sidecar-partial-hardlink" => {
+                                std::fs::write(&sentinel, b"keep-sidecar").unwrap();
+                                std::fs::hard_link(&sentinel, &sidecar_partial).unwrap();
+                            }
+                            "sidecar-final-dir" => std::fs::create_dir(&sidecar_final).unwrap(),
+                            _ => unreachable!(),
+                        }
+
+                        let feed = SignedFeed::new(store, temp.path().to_path_buf());
+                        assert!(feed.download_release_entry(&asset, &dest, None).is_err());
+
+                        match collision {
+                            "local-regular" | "local-hardlink" => {
+                                assert_eq!(std::fs::read(&dest).unwrap(), b"keep-local");
+                                assert!(!sidecar_partial.exists());
+                                assert!(!sidecar_final.exists());
+                            }
+                            "sidecar-partial-regular" | "sidecar-partial-hardlink" => {
+                                assert!(!dest.exists());
+                                assert_eq!(
+                                    std::fs::read(&sidecar_partial).unwrap(),
+                                    b"keep-sidecar"
+                                );
+                                assert!(!sidecar_final.exists());
+                            }
+                            "sidecar-final-dir" => {
+                                assert!(!dest.exists());
+                                assert!(!sidecar_partial.exists());
+                                assert!(sidecar_final.is_dir());
+                            }
+                            _ => unreachable!(),
+                        }
+                        prior.assert_unchanged();
+                    });
+                }
+            }
+        }
+
+        #[test]
+        fn updater_download_impl_both_sources_cover_success_damage_and_post_cleanup_collisions() {
+            let keys = get_test_keys();
+            let id = compiled_identity();
+            let name = canon_name("2.0.28");
+            let pkg = make_large_valid_nupkg("2.0.28", 128 * 1024);
+            let sig = sign_package(&keys.primary_sec, &name, &pkg);
+            let asset = make_asset("2.0.28", &pkg);
+            let trust = default_trust_bundle(keys);
+            let offer = make_default_offer(keys, 2, "2.0.28", &pkg);
+            let offer_path = auth::offer_origin_path_for(id.product, LANE_RELEASE);
+            let feed_rel = format!("/feed/releases.{CHANNEL}.json");
+            let sig_rel = format!("/feed/{name}.minisig");
+            let pkg_rel = format!("/feed/{name}");
+
+            for is_http in [true, false] {
+                // 1. Success path for both Http and Dir through Updater::download_impl.
+                {
+                    let temp = tempfile::tempdir().unwrap();
+                    with_test_env(temp.path(), || {
+                        let locator = create_test_locator(temp.path());
+                        let (feed_arg, expected_sig, _srv_guard) = if is_http {
+                            let fj = serde_json::to_vec(&serde_json::json!({"Assets": [asset]}))
+                                .unwrap();
+                            let t = trust.clone();
+                            let o = offer.clone();
+                            let s = sig.clone();
+                            let p = pkg.clone();
+                            let op = offer_path.clone();
+                            let fr = feed_rel.clone();
+                            let sr = sig_rel.clone();
+                            let pr = pkg_rel.clone();
+                            let srv = MockHttpServer::start("feed", move |path, _| {
+                                if path == auth::TRUST_BUNDLE_PATH {
+                                    (200, vec![], t.clone())
+                                } else if path == op {
+                                    (200, vec![], o.clone())
+                                } else if path == fr {
+                                    (200, vec![], fj.clone())
+                                } else if path == sr {
+                                    (200, vec![], s.clone())
+                                } else if path == pr {
+                                    (200, vec![], p.clone())
+                                } else {
+                                    (404, vec![], vec![])
+                                }
+                            });
+                            (srv.base_url.clone(), sig.clone(), Some(srv))
+                        } else {
+                            let feed_dir = temp.path().join("feed");
+                            std::fs::create_dir_all(&feed_dir).unwrap();
+                            write_dir_release(&feed_dir, keys, 2, "2.0.28", &pkg);
+                            let dir_sig =
+                                std::fs::read(feed_dir.join(format!("{name}.minisig"))).unwrap();
+                            (feed_dir.to_string_lossy().into_owned(), dir_sig, None)
+                        };
+
+                        let observed_percents = Arc::new(std::sync::Mutex::new(Vec::<i64>::new()));
+                        let obs_c = observed_percents.clone();
+                        let updater =
+                            Updater::new_with_locator(Some(&feed_arg), locator.clone(), move |v| {
+                                if v["phase"] == "downloading"
+                                    && let Some(p) = v["percent"].as_i64()
+                                {
+                                    obs_c.lock().unwrap().push(p);
+                                }
+                            });
+                        updater.set_prefs(true, false, CheckInterval::Day);
+                        updater.check();
+                        assert_eq!(updater.view()["phase"], "available");
+
+                        updater.download();
+                        assert_eq!(updater.view()["phase"], "ready");
+                        assert_eq!(updater.view()["downloaded_version"], "2.0.28");
+                        assert!(observed_percents.lock().unwrap().iter().any(|&p| p > 0));
+                        assert_eq!(std::fs::read(locator.PackagesDir.join(&name)).unwrap(), pkg);
+                        assert_eq!(
+                            std::fs::read(locator.PackagesDir.join(format!("{name}.minisig")))
+                                .unwrap(),
+                            expected_sig
+                        );
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(&name)
+                                .with_extension("partial")
+                                .exists()
+                        );
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(format!("{name}.minisig.partial"))
+                                .exists()
+                        );
+                        assert_eq!(read_pending_record().map(|r| r.file), Some(name.clone()));
+                    });
+                }
+
+                // 2. Damaged fixtures & size mismatches through Updater::download_impl preserve prior pending.
+                let mut flipped = pkg.clone();
+                flipped[0] ^= 0xFF;
+                let bad_nuspec_pkg = make_valid_nupkg("SolstoneJournal", "2.0.28", "solstone.exe");
+                let missing_helper_pkg = make_missing_helper_nupkg("2.0.28");
+                let dir_short_pkg = pkg[..pkg.len() - 17].to_vec();
+                let mut dir_long_pkg = pkg.clone();
+                dir_long_pkg.extend_from_slice(&[0xCC; 64]);
+
+                struct UpdaterDamageCase {
+                    label: &'static str,
+                    served_pkg: Vec<u8>,
+                    served_sig: Vec<u8>,
+                    offer: Vec<u8>,
+                    asset_pkg: Vec<u8>,
+                }
+                let damage_cases = [
+                    UpdaterDamageCase {
+                        label: "flip",
+                        served_pkg: flipped,
+                        served_sig: sig.clone(),
+                        offer: offer.clone(),
+                        asset_pkg: pkg.clone(),
+                    },
+                    UpdaterDamageCase {
+                        label: "badsig",
+                        served_pkg: pkg.clone(),
+                        served_sig: sign_package(&keys.wrong_sec, &name, &pkg),
+                        offer: offer.clone(),
+                        asset_pkg: pkg.clone(),
+                    },
+                    UpdaterDamageCase {
+                        label: "badnuspec",
+                        served_pkg: bad_nuspec_pkg.clone(),
+                        served_sig: sign_package(&keys.primary_sec, &name, &bad_nuspec_pkg),
+                        offer: make_default_offer(keys, 2, "2.0.28", &bad_nuspec_pkg),
+                        asset_pkg: bad_nuspec_pkg,
+                    },
+                    UpdaterDamageCase {
+                        label: "missing-helper",
+                        served_pkg: missing_helper_pkg.clone(),
+                        served_sig: sign_package(&keys.primary_sec, &name, &missing_helper_pkg),
+                        offer: make_default_offer(keys, 2, "2.0.28", &missing_helper_pkg),
+                        asset_pkg: missing_helper_pkg,
+                    },
+                ];
+
+                for case in damage_cases {
+                    let UpdaterDamageCase {
+                        label,
+                        served_pkg,
+                        served_sig,
+                        offer: case_offer,
+                        asset_pkg,
+                    } = case;
+                    let temp = tempfile::tempdir().unwrap();
+                    with_test_env(temp.path(), || {
+                        let locator = create_test_locator(temp.path());
+                        let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                        let case_asset = make_asset("2.0.28", &asset_pkg);
+                        let fj = serde_json::to_vec(&serde_json::json!({"Assets": [case_asset]}))
+                            .unwrap();
+                        let (feed_arg, _srv_guard) = if is_http {
+                            let t = trust.clone();
+                            let o = case_offer.clone();
+                            let s = served_sig.clone();
+                            let p = served_pkg.clone();
+                            let op = offer_path.clone();
+                            let fr = feed_rel.clone();
+                            let sr = sig_rel.clone();
+                            let pr = pkg_rel.clone();
+                            let srv = MockHttpServer::start("feed", move |path, _| {
+                                if path == auth::TRUST_BUNDLE_PATH {
+                                    (200, vec![], t.clone())
+                                } else if path == op {
+                                    (200, vec![], o.clone())
+                                } else if path == fr {
+                                    (200, vec![], fj.clone())
+                                } else if path == sr {
+                                    (200, vec![], s.clone())
+                                } else if path == pr {
+                                    (200, vec![], p.clone())
+                                } else {
+                                    (404, vec![], vec![])
+                                }
+                            });
+                            (srv.base_url.clone(), Some(srv))
+                        } else {
+                            let feed_dir = temp.path().join("feed");
+                            std::fs::create_dir_all(&feed_dir).unwrap();
+                            std::fs::write(feed_dir.join(&name), &served_pkg).unwrap();
+                            std::fs::write(feed_dir.join(format!("{name}.minisig")), &served_sig)
+                                .unwrap();
+                            write_dir_pq(&feed_dir, &trust, &case_offer);
+                            std::fs::write(feed_dir.join(format!("releases.{CHANNEL}.json")), &fj)
+                                .unwrap();
+                            (feed_dir.to_string_lossy().into_owned(), None)
+                        };
+
+                        let updater =
+                            Updater::new_with_locator(Some(&feed_arg), locator.clone(), |_| {});
+                        updater.set_prefs(true, false, CheckInterval::Day);
+                        updater.check();
+                        assert_eq!(updater.view()["phase"], "available", "case {label}");
+                        updater.download();
+                        assert_eq!(updater.view()["phase"], "failed", "case {label}");
+                        assert_eq!(updater.view()["failure"], "download", "case {label}");
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(&name)
+                                .with_extension("partial")
+                                .exists()
+                        );
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(format!("{name}.minisig.partial"))
+                                .exists()
+                        );
+                        assert!(!locator.PackagesDir.join(&name).exists());
+                        assert!(!locator.PackagesDir.join(format!("{name}.minisig")).exists());
+                        prior.assert_unchanged();
+                    });
+                }
+
+                // 3. Size/stream mismatches through Updater::download_impl.
+                for size_mode in ["short", "overlong"] {
+                    let temp = tempfile::tempdir().unwrap();
+                    with_test_env(temp.path(), || {
+                        let locator = create_test_locator(temp.path());
+                        let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                        commit_pq_state(temp.path(), &keys.pq_pin1, BASE_NOW, &trust, &offer, None);
+
+                        let (feed_arg, srv_opt) = if is_http {
+                            let srv = RawStreamServer::start(sig.clone(), size_mode, pkg.clone());
+                            (srv.base_url.clone(), Some(srv))
+                        } else {
+                            let feed_dir = temp.path().join("feed");
+                            std::fs::create_dir_all(&feed_dir).unwrap();
+                            let mutated = if size_mode == "short" {
+                                &dir_short_pkg
+                            } else {
+                                &dir_long_pkg
+                            };
+                            std::fs::write(feed_dir.join(&name), mutated).unwrap();
+                            std::fs::write(feed_dir.join(format!("{name}.minisig")), &sig).unwrap();
+                            (feed_dir.to_string_lossy().into_owned(), None)
+                        };
+
+                        let updater =
+                            Updater::new_with_locator(Some(&feed_arg), locator.clone(), |_| {});
+                        {
+                            let mut inner = updater.inner.lock().unwrap();
+                            inner.info = Some(UpdateInfo {
+                                TargetFullRelease: asset.clone(),
+                                BaseRelease: None,
+                                DeltasToTarget: Vec::new(),
+                                IsDowngrade: false,
+                            });
+                            inner.phase = Phase::Available;
+                        }
+                        updater.download();
+                        if let Some(srv) = srv_opt {
+                            let sent = srv.finish();
+                            if size_mode == "short" {
+                                assert_eq!(sent, pkg.len() / 2);
+                            } else {
+                                assert!(
+                                    sent > pkg.len() && sent < 8 * 1024 * 1024,
+                                    "expected overlong HTTP stream to cross declared size and abort early, sent={sent}"
+                                );
+                            }
+                        }
+                        assert_eq!(updater.view()["phase"], "failed");
+                        assert_eq!(updater.view()["failure"], "download");
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(&name)
+                                .with_extension("partial")
+                                .exists()
+                        );
+                        assert!(
+                            !locator
+                                .PackagesDir
+                                .join(format!("{name}.minisig.partial"))
+                                .exists()
+                        );
+                        prior.assert_unchanged();
+                    });
+                }
+            }
+
+            // 4. HTTP Updater::download_impl post-cleanup AlreadyExists collisions:
+            // inject colliding temp_nupkg or temp_sidecar inside the mock HTTP server
+            // AFTER Windows remove_abandoned_file has already completed.
+            for (target_kind, use_hard_link) in [
+                ("temp-nupkg", false),
+                ("temp-nupkg", true),
+                ("temp-sidecar", false),
+                ("temp-sidecar", true),
+            ] {
+                let temp = tempfile::tempdir().unwrap();
+                with_test_env(temp.path(), || {
+                    let locator = create_test_locator(temp.path());
+                    let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                    let temp_nupkg = locator.PackagesDir.join(&name).with_extension("partial");
+                    let temp_sidecar = locator.PackagesDir.join(format!("{name}.minisig.partial"));
+                    let sentinel = temp.path().join("collision-sentinel.dat");
+                    std::fs::write(&sentinel, b"do-not-delete-me").unwrap();
+
+                    let fj = serde_json::to_vec(&serde_json::json!({"Assets": [asset]})).unwrap();
+                    let t = trust.clone();
+                    let o = offer.clone();
+                    let s = sig.clone();
+                    let p = pkg.clone();
+                    let op = offer_path.clone();
+                    let fr = feed_rel.clone();
+                    let sr = sig_rel.clone();
+                    let pr = pkg_rel.clone();
+                    let temp_nupkg_c = temp_nupkg.clone();
+                    let temp_sidecar_c = temp_sidecar.clone();
+                    let sentinel_c = sentinel.clone();
+
+                    let srv = MockHttpServer::start("feed", move |path, _| {
+                        if path == auth::TRUST_BUNDLE_PATH {
+                            (200, vec![], t.clone())
+                        } else if path == op {
+                            (200, vec![], o.clone())
+                        } else if path == fr {
+                            (200, vec![], fj.clone())
+                        } else if path == sr {
+                            if target_kind == "temp-nupkg" {
+                                if use_hard_link {
+                                    std::fs::hard_link(&sentinel_c, &temp_nupkg_c).unwrap();
+                                } else {
+                                    std::fs::write(&temp_nupkg_c, b"do-not-delete-me").unwrap();
+                                }
+                            }
+                            (200, vec![], s.clone())
+                        } else if path == pr {
+                            if target_kind == "temp-sidecar" {
+                                if use_hard_link {
+                                    std::fs::hard_link(&sentinel_c, &temp_sidecar_c).unwrap();
+                                } else {
+                                    std::fs::write(&temp_sidecar_c, b"do-not-delete-me").unwrap();
+                                }
+                            }
+                            (200, vec![], p.clone())
+                        } else {
+                            (404, vec![], vec![])
+                        }
+                    });
+
+                    let updater =
+                        Updater::new_with_locator(Some(&srv.base_url), locator.clone(), |_| {});
+                    updater.set_prefs(true, false, CheckInterval::Day);
+                    updater.check();
+                    assert_eq!(updater.view()["phase"], "available");
+                    updater.download();
+                    assert_eq!(updater.view()["phase"], "failed");
+                    assert_eq!(updater.view()["failure"], "download");
+
+                    if target_kind == "temp-nupkg" {
+                        assert_eq!(std::fs::read(&temp_nupkg).unwrap(), b"do-not-delete-me");
+                        assert!(!temp_sidecar.exists());
+                    } else {
+                        assert!(
+                            !temp_nupkg.exists(),
+                            "owned temp_nupkg must be deleted when temp_sidecar collides"
+                        );
+                        assert_eq!(std::fs::read(&temp_sidecar).unwrap(), b"do-not-delete-me");
+                    }
+                    assert_eq!(std::fs::read(&sentinel).unwrap(), b"do-not-delete-me");
+                    prior.assert_unchanged();
+                });
+            }
+        }
+
+        #[test]
+        fn updater_background_download_defers_mid_stream_for_http_and_dir_then_explicit_succeeds() {
+            let keys = get_test_keys();
+            let id = compiled_identity();
+            let name = canon_name("2.0.28");
+            let pkg = make_large_valid_nupkg("2.0.28", 192 * 1024);
+            assert!(pkg.len() > 192 * 1024);
+            let sig = sign_package(&keys.primary_sec, &name, &pkg);
+            let asset = make_asset("2.0.28", &pkg);
+            let trust = default_trust_bundle(keys);
+            let offer = make_default_offer(keys, 2, "2.0.28", &pkg);
+            let offer_path = auth::offer_origin_path_for(id.product, LANE_RELEASE);
+            let feed_rel = format!("/feed/releases.{CHANNEL}.json");
+            let sig_rel = format!("/feed/{name}.minisig");
+            let pkg_rel = format!("/feed/{name}");
+
+            for is_http in [true, false] {
+                let temp = tempfile::tempdir().unwrap();
+                with_test_env(temp.path(), || {
+                    let locator = create_test_locator(temp.path());
+                    let prior = PriorPendingSnapshot::seed(temp.path(), &locator, keys);
+                    let pkg_hits = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+                    let (feed_arg, expected_sig, _srv_guard) = if is_http {
+                        let fj =
+                            serde_json::to_vec(&serde_json::json!({"Assets": [asset]})).unwrap();
+                        let t = trust.clone();
+                        let o = offer.clone();
+                        let s = sig.clone();
+                        let p = pkg.clone();
+                        let op = offer_path.clone();
+                        let fr = feed_rel.clone();
+                        let sr = sig_rel.clone();
+                        let pr = pkg_rel.clone();
+                        let hits_c = pkg_hits.clone();
+                        let srv = MockHttpServer::start("feed", move |path, _| {
+                            if path == auth::TRUST_BUNDLE_PATH {
+                                (200, vec![], t.clone())
+                            } else if path == op {
+                                (200, vec![], o.clone())
+                            } else if path == fr {
+                                (200, vec![], fj.clone())
+                            } else if path == sr {
+                                (200, vec![], s.clone())
+                            } else if path == pr {
+                                hits_c.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                                (200, vec![], p.clone())
+                            } else {
+                                (404, vec![], vec![])
+                            }
+                        });
+                        (srv.base_url.clone(), sig.clone(), Some(srv))
+                    } else {
+                        let feed_dir = temp.path().join("feed");
+                        std::fs::create_dir_all(&feed_dir).unwrap();
+                        write_dir_release(&feed_dir, keys, 2, "2.0.28", &pkg);
+                        let dir_sig =
+                            std::fs::read(feed_dir.join(format!("{name}.minisig"))).unwrap();
+                        (feed_dir.to_string_lossy().into_owned(), dir_sig, None)
+                    };
+
+                    let downloading_percents = Arc::new(std::sync::Mutex::new(Vec::<i64>::new()));
+                    let dp_c = downloading_percents.clone();
+                    let updater =
+                        Updater::new_with_locator(Some(&feed_arg), locator.clone(), move |v| {
+                            if v["phase"] == "downloading"
+                                && let Some(p) = v["percent"].as_i64()
+                            {
+                                dp_c.lock().unwrap().push(p);
+                            }
+                        });
+                    updater.set_prefs(true, false, CheckInterval::Day);
+                    updater.check();
+                    assert_eq!(updater.view()["phase"], "available");
+
+                    // Now enable background downloads and flip the cost probe mid-stream:
+                    // calls 0 (pre-check) and 1 (before chunk 1) are allowed; calls 2+ are metered.
+                    updater.set_prefs(true, true, CheckInterval::Day);
+                    let probe_calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+                    let pc_c = probe_calls.clone();
+                    updater.set_probe(Arc::new(move || {
+                        let n = pc_c.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                        ConnectionReport {
+                            known: true,
+                            unrestricted: n < 2,
+                            roaming: false,
+                            over_data_limit: false,
+                            background_restricted: false,
+                        }
+                    }));
+                    downloading_percents.lock().unwrap().clear();
+
+                    updater.download_background();
+
+                    assert!(
+                        probe_calls.load(std::sync::atomic::Ordering::SeqCst) >= 4,
+                        "must probe pre-check, chunk 1, chunk 2 (flip), and deferral_reason (http={is_http})"
+                    );
+                    let percents = downloading_percents.lock().unwrap().clone();
+                    assert!(
+                        percents.len() >= 2,
+                        "expected initial 0% plus at least one transferred chunk before deferral (http={is_http}), got {percents:?}"
+                    );
+                    assert!(
+                        percents.iter().all(|&p| p < 100),
+                        "must defer before 100% (http={is_http}), got {percents:?}"
+                    );
+                    if is_http {
+                        assert_eq!(pkg_hits.load(std::sync::atomic::Ordering::SeqCst), 1);
+                    }
+
+                    let view = updater.view();
+                    assert_eq!(view["phase"], "available");
+                    assert!(
+                        !view["deferral"].is_null(),
+                        "expected non-null deferral reason, got {view}"
+                    );
+                    assert!(view["failure"].is_null());
+                    assert!(
+                        !locator
+                            .PackagesDir
+                            .join(&name)
+                            .with_extension("partial")
+                            .exists()
+                    );
+                    assert!(
+                        !locator
+                            .PackagesDir
+                            .join(format!("{name}.minisig.partial"))
+                            .exists()
+                    );
+                    assert!(!locator.PackagesDir.join(&name).exists());
+                    prior.assert_unchanged();
+
+                    // Explicit download succeeds while probe remains disallowed.
+                    updater.download();
+                    assert_eq!(updater.view()["phase"], "ready");
+                    assert_eq!(updater.view()["downloaded_version"], "2.0.28");
+                    assert_eq!(std::fs::read(locator.PackagesDir.join(&name)).unwrap(), pkg);
+                    assert_eq!(
+                        std::fs::read(locator.PackagesDir.join(format!("{name}.minisig"))).unwrap(),
+                        expected_sig
+                    );
+                });
+            }
         }
     }
 }
