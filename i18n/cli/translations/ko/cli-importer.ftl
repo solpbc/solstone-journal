@@ -1711,7 +1711,7 @@ journal.cli.importer.instagram.chats = 제외한 Instagram 채팅: { $value }
 
 journal.cli.importer.instagram.comment = Instagram 댓글
 
-journal.cli.importer.instagram.left = 열지 않은 이 내보내기의 다른 파일: { $value }
+journal.cli.importer.instagram.left = 이 내보내기에서 열지 않은 기타 파일: { $value }
 
 journal.cli.importer.instagram.mediaonly = JSON 형식의 Instagram 활동이 있는 ZIP을 선택하세요.
 
@@ -1843,7 +1843,7 @@ journal.cli.importer.linkedin.jobs = 지원하거나 저장한 채용공고 포�
 
 journal.cli.importer.linkedin.jobsfound = 제외한 채용공고(지원하거나 저장함): { $value }
 
-journal.cli.importer.linkedin.left = 열지 않은 이 내보내기의 다른 파일: { $value }
+journal.cli.importer.linkedin.left = 이 내보내기에서 열지 않은 기타 파일: { $value }
 
 journal.cli.importer.linkedin.listedthen = { $day } 기준 LinkedIn에 나온 정보: { $value }
 
@@ -1977,7 +1977,7 @@ journal.cli.importer.mem.collections = 컬렉션: { $value }
 
 journal.cli.importer.mem.description = Mem 내보내기 파일에서 메모와 사진 가져오기
 
-journal.cli.importer.mem.files = 제외한 다른 파일: { $value }
+journal.cli.importer.mem.files = 제외한 기타 파일: { $value }
 
 journal.cli.importer.mem.incomplete = Mem이 이 내보내기 파일에 모든 것을 포함하지 못했습니다. ZIP에 export-report.md 파일이 있으면 빠진 항목이 거기에 나와 있습니다.
 
