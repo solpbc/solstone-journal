@@ -1656,6 +1656,22 @@ test('sharing: a removal in progress can be tried again and has to finish before
   assert.deepStrictEqual(sentShare(env).mask.media, ['p1']);
 });
 
+test('sharing: a late refusal of a collapsed preview belongs to the previous person', async () => {
+  const env = await pictured({ [LINKS]: { links: [FRIEND, OTHER] } });
+  const reply = env.hold(RECORD_FOR);
+  for (const open of [true, false]) {
+    env.q('[data-share-record]').open = open;
+    await env.fire('[data-share-record]', 'toggle');
+  }
+  await env.fire('[data-share-pick][value="l2"]', 'change');
+  await setKept(env, 'media', 'p1', false);
+  await reply(answered(412, 'old'));
+  assert.ok(env.q('[data-share-pick][value="l2"]').checked);
+  assert.ok(!maskBox(env, 'media', 'p1').checked);
+  assert.ok(env.q('[data-share-send]'));
+  assert.strictEqual(env.posts.length, 1);
+});
+
 test('sharing: more choices during a save follow the version the journal just returned', async () => {
   const env = await pictured();
   const put = `PUT ${shareUrl('l1')}`;

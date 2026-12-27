@@ -2709,6 +2709,7 @@
     const sheet = S.sheet;
     if (!sheet || !(target instanceof Element)) return;
     if (target.hasAttribute('data-share-pick')) {
+      sheet.record = null; // A collapsed preview may still be waiting on the previous recipient.
       sheet.link = target.value;
       sheet.validation = false;
       sheet.error = null;
