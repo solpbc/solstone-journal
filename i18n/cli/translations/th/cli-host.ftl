@@ -3425,7 +3425,6 @@ journal.cli.doctor.backup.status.taken.over = ปิดการสำรอง�
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = ตรวจสอบ { $literal_1 } ไม่สำเร็จ: หลักฐานการติดตั้งของโมเดลเสียงพูดหายไป อ่านไม่ได้ หรือไม่ตรงกับไฟล์ที่ { $path } รัน `{ $install_command }` เพื่อซ่อมแซม
 
-journal.cli.doctor.durability.action.restored = ขอความช่วยเหลือเรื่องไฟล์ที่การกู้คืนจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ เพื่อนำกลับเข้าที่หรือนำออก
 
 journal.cli.doctor.durability.heading.restored = ไฟล์ที่การกู้คืนจับคู่กับไฟล์ที่บันทึกไว้ไม่ได้ ({ $count }):
 

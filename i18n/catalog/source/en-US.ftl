@@ -5470,10 +5470,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [settings-erasing] removed from your backups in settings, erasing what was in the way
         [settings-except] removed from your backups in settings, except notes in facets no longer in your journal
         [settings-both] removed from your backups in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups on the today page
-        [home-erasing] removed from your backups on the today page, erasing what was in the way
-        [home-except] removed from your backups on the today page, except notes in facets no longer in your journal
-        [home-both] removed from your backups on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed from your backups in the today view
+        [home-erasing] removed from your backups in the today view, erasing what was in the way
+        [home-except] removed from your backups in the today view, except notes in facets no longer in your journal
+        [home-both] removed from your backups in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed from your backups
         [backup-erasing] removed from your backups, erasing what was in the way
         [backup-except] removed from your backups, except notes in facets no longer in your journal
@@ -5521,10 +5521,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [settings-erasing] removed from your backups, except some older ones that still hold it in settings, erasing what was in the way
         [settings-except] removed from your backups, except some older ones that still hold it in settings, except notes in facets no longer in your journal
         [settings-both] removed from your backups, except some older ones that still hold it in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups on the today page, except some older ones that still hold it
-        [home-erasing] removed from your backups on the today page, except some older ones that still hold it, erasing what was in the way
-        [home-except] removed from your backups on the today page, except some older ones that still hold it, except notes in facets no longer in your journal
-        [home-both] removed from your backups on the today page, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed from your backups in the today view, except some older ones that still hold it
+        [home-erasing] removed from your backups in the today view, except some older ones that still hold it, erasing what was in the way
+        [home-except] removed from your backups in the today view, except some older ones that still hold it, except notes in facets no longer in your journal
+        [home-both] removed from your backups in the today view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed from your backups, except some older ones that still hold it
         [backup-erasing] removed from your backups, except some older ones that still hold it, erasing what was in the way
         [backup-except] removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
@@ -5572,10 +5572,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [settings-erasing] removed from your backups in settings, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [settings-except] removed from your backups in settings, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [settings-both] removed from your backups in settings, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [home-plain] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept
-        [home-erasing] removed from your backups on the today page, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [home-except] removed from your backups on the today page, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [home-both] removed from your backups on the today page, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [home-plain] removed from your backups in the today view · a part identical to something you kept stays, as part of what you kept
+        [home-erasing] removed from your backups in the today view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [home-except] removed from your backups in the today view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [home-both] removed from your backups in the today view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [backup-plain] removed from your backups · a part identical to something you kept stays, as part of what you kept
         [backup-erasing] removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [backup-except] removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
@@ -5623,10 +5623,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [settings-erasing] removed from your backups, but copies may stay in storage in settings, erasing what was in the way
         [settings-except] removed from your backups, but copies may stay in storage in settings, except notes in facets no longer in your journal
         [settings-both] removed from your backups, but copies may stay in storage in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups on the today page, but copies may stay in storage
-        [home-erasing] removed from your backups on the today page, but copies may stay in storage, erasing what was in the way
-        [home-except] removed from your backups on the today page, but copies may stay in storage, except notes in facets no longer in your journal
-        [home-both] removed from your backups on the today page, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed from your backups in the today view, but copies may stay in storage
+        [home-erasing] removed from your backups in the today view, but copies may stay in storage, erasing what was in the way
+        [home-except] removed from your backups in the today view, but copies may stay in storage, except notes in facets no longer in your journal
+        [home-both] removed from your backups in the today view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed from your backups, but copies may stay in storage
         [backup-erasing] removed from your backups, but copies may stay in storage, erasing what was in the way
         [backup-except] removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
@@ -5674,10 +5674,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [settings-erasing] deleted when you turned off backup in settings, erasing what was in the way
         [settings-except] deleted when you turned off backup in settings, except notes in facets no longer in your journal
         [settings-both] deleted when you turned off backup in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] deleted when you turned off backup on the today page
-        [home-erasing] deleted when you turned off backup on the today page, erasing what was in the way
-        [home-except] deleted when you turned off backup on the today page, except notes in facets no longer in your journal
-        [home-both] deleted when you turned off backup on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] deleted when you turned off backup in the today view
+        [home-erasing] deleted when you turned off backup in the today view, erasing what was in the way
+        [home-except] deleted when you turned off backup in the today view, except notes in facets no longer in your journal
+        [home-both] deleted when you turned off backup in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] deleted when you turned off backup
         [backup-erasing] deleted when you turned off backup, erasing what was in the way
         [backup-except] deleted when you turned off backup, except notes in facets no longer in your journal
@@ -5725,10 +5725,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [settings-erasing] merged into another facet in settings, erasing what was in the way
         [settings-except] merged into another facet in settings, except notes in facets no longer in your journal
         [settings-both] merged into another facet in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] merged into another facet on the today page
-        [home-erasing] merged into another facet on the today page, erasing what was in the way
-        [home-except] merged into another facet on the today page, except notes in facets no longer in your journal
-        [home-both] merged into another facet on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] merged into another facet in the today view
+        [home-erasing] merged into another facet in the today view, erasing what was in the way
+        [home-except] merged into another facet in the today view, except notes in facets no longer in your journal
+        [home-both] merged into another facet in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] merged into another facet in the backup view
         [backup-erasing] merged into another facet in the backup view, erasing what was in the way
         [backup-except] merged into another facet in the backup view, except notes in facets no longer in your journal
@@ -5776,10 +5776,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [settings-erasing] finished deleting in settings, erasing what was in the way
         [settings-except] finished deleting in settings, except notes in facets no longer in your journal
         [settings-both] finished deleting in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] finished deleting on the originals page
-        [home-erasing] finished deleting on the originals page, erasing what was in the way
-        [home-except] finished deleting on the originals page, except notes in facets no longer in your journal
-        [home-both] finished deleting on the originals page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] finished deleting in the originals view
+        [home-erasing] finished deleting in the originals view, erasing what was in the way
+        [home-except] finished deleting in the originals view, except notes in facets no longer in your journal
+        [home-both] finished deleting in the originals view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] finished deleting in the backup view
         [backup-erasing] finished deleting in the backup view, erasing what was in the way
         [backup-except] finished deleting in the backup view, except notes in facets no longer in your journal
@@ -5827,10 +5827,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [settings-erasing] removed after you approved it in settings, erasing what was in the way
         [settings-except] removed after you approved it in settings, except notes in facets no longer in your journal
         [settings-both] removed after you approved it in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed after you approved it on the originals page
-        [home-erasing] removed after you approved it on the originals page, erasing what was in the way
-        [home-except] removed after you approved it on the originals page, except notes in facets no longer in your journal
-        [home-both] removed after you approved it on the originals page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed after you approved it in the originals view
+        [home-erasing] removed after you approved it in the originals view, erasing what was in the way
+        [home-except] removed after you approved it in the originals view, except notes in facets no longer in your journal
+        [home-both] removed after you approved it in the originals view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed after you approved it in the backup view
         [backup-erasing] removed after you approved it in the backup view, erasing what was in the way
         [backup-except] removed after you approved it in the backup view, except notes in facets no longer in your journal
@@ -5878,10 +5878,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [settings-erasing] removed in settings, erasing what was in the way
         [settings-except] removed in settings, except notes in facets no longer in your journal
         [settings-both] removed in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed on the today page
-        [home-erasing] removed on the today page, erasing what was in the way
-        [home-except] removed on the today page, except notes in facets no longer in your journal
-        [home-both] removed on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed in the today view
+        [home-erasing] removed in the today view, erasing what was in the way
+        [home-except] removed in the today view, except notes in facets no longer in your journal
+        [home-both] removed in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed in the backup view
         [backup-erasing] removed in the backup view, erasing what was in the way
         [backup-except] removed in the backup view, except notes in facets no longer in your journal
@@ -5929,10 +5929,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [settings-erasing] deleted in settings, erasing what was in the way
         [settings-except] deleted in settings, except notes in facets no longer in your journal
         [settings-both] deleted in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] deleted on the today page
-        [home-erasing] deleted on the today page, erasing what was in the way
-        [home-except] deleted on the today page, except notes in facets no longer in your journal
-        [home-both] deleted on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] deleted in the today view
+        [home-erasing] deleted in the today view, erasing what was in the way
+        [home-except] deleted in the today view, except notes in facets no longer in your journal
+        [home-both] deleted in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] deleted in the backup view
         [backup-erasing] deleted in the backup view, erasing what was in the way
         [backup-except] deleted in the backup view, except notes in facets no longer in your journal
@@ -5980,10 +5980,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [settings-erasing] cleared in settings, erasing what was in the way
         [settings-except] cleared in settings, except notes in facets no longer in your journal
         [settings-both] cleared in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] cleared on the today page
-        [home-erasing] cleared on the today page, erasing what was in the way
-        [home-except] cleared on the today page, except notes in facets no longer in your journal
-        [home-both] cleared on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] cleared in the today view
+        [home-erasing] cleared in the today view, erasing what was in the way
+        [home-except] cleared in the today view, except notes in facets no longer in your journal
+        [home-both] cleared in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] cleared in the backup view
         [backup-erasing] cleared in the backup view, erasing what was in the way
         [backup-except] cleared in the backup view, except notes in facets no longer in your journal
@@ -6031,10 +6031,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [settings-erasing] removed because "leave out other voices" was on in settings, erasing what was in the way
         [settings-except] removed because "leave out other voices" was on in settings, except notes in facets no longer in your journal
         [settings-both] removed because "leave out other voices" was on in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed on the today page because "leave out other voices" was on
-        [home-erasing] removed on the today page because "leave out other voices" was on, erasing what was in the way
-        [home-except] removed on the today page because "leave out other voices" was on, except notes in facets no longer in your journal
-        [home-both] removed on the today page because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed in the today view because "leave out other voices" was on
+        [home-erasing] removed in the today view because "leave out other voices" was on, erasing what was in the way
+        [home-except] removed in the today view because "leave out other voices" was on, except notes in facets no longer in your journal
+        [home-both] removed in the today view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed because "leave out other voices" was on in the backup view
         [backup-erasing] removed because "leave out other voices" was on in the backup view, erasing what was in the way
         [backup-except] removed because "leave out other voices" was on in the backup view, except notes in facets no longer in your journal
@@ -6082,10 +6082,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [settings-erasing] erased in settings, erasing what was in the way
         [settings-except] erased in settings, except notes in facets no longer in your journal
         [settings-both] erased in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] erased on the today page
-        [home-erasing] erased on the today page, erasing what was in the way
-        [home-except] erased on the today page, except notes in facets no longer in your journal
-        [home-both] erased on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] erased in the today view
+        [home-erasing] erased in the today view, erasing what was in the way
+        [home-except] erased in the today view, except notes in facets no longer in your journal
+        [home-both] erased in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] erased in the backup view
         [backup-erasing] erased in the backup view, erasing what was in the way
         [backup-except] erased in the backup view, except notes in facets no longer in your journal
@@ -6133,10 +6133,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [settings-erasing] erased on its date in settings, erasing what was in the way
         [settings-except] erased on its date in settings, except notes in facets no longer in your journal
         [settings-both] erased on its date in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] erased on its date on the today page
-        [home-erasing] erased on its date on the today page, erasing what was in the way
-        [home-except] erased on its date on the today page, except notes in facets no longer in your journal
-        [home-both] erased on its date on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] erased on its date in the today view
+        [home-erasing] erased on its date in the today view, erasing what was in the way
+        [home-except] erased on its date in the today view, except notes in facets no longer in your journal
+        [home-both] erased on its date in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] erased on its date in the backup view
         [backup-erasing] erased on its date in the backup view, erasing what was in the way
         [backup-except] erased on its date in the backup view, except notes in facets no longer in your journal
@@ -6184,10 +6184,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [settings-erasing] recovered in settings, erasing what was in the way
         [settings-except] recovered in settings, except notes in facets no longer in your journal
         [settings-both] recovered in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] recovered on the today page
-        [home-erasing] recovered on the today page, erasing what was in the way
-        [home-except] recovered on the today page, except notes in facets no longer in your journal
-        [home-both] recovered on the today page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] recovered in the today view
+        [home-erasing] recovered in the today view, erasing what was in the way
+        [home-except] recovered in the today view, except notes in facets no longer in your journal
+        [home-both] recovered in the today view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] recovered in the backup view
         [backup-erasing] recovered in the backup view, erasing what was in the way
         [backup-except] recovered in the backup view, except notes in facets no longer in your journal
@@ -6235,10 +6235,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [settings-erasing] moved to the trash in settings, erasing what was in the way
         [settings-except] moved to the trash in settings, except notes in facets no longer in your journal
         [settings-both] moved to the trash in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] moved to the trash on the originals page
-        [home-erasing] moved to the trash on the originals page, erasing what was in the way
-        [home-except] moved to the trash on the originals page, except notes in facets no longer in your journal
-        [home-both] moved to the trash on the originals page, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] moved to the trash in the originals view
+        [home-erasing] moved to the trash in the originals view, erasing what was in the way
+        [home-except] moved to the trash in the originals view, except notes in facets no longer in your journal
+        [home-both] moved to the trash in the originals view, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] moved to the trash in the backup view
         [backup-erasing] moved to the trash in the backup view, erasing what was in the way
         [backup-except] moved to the trash in the backup view, except notes in facets no longer in your journal
@@ -8922,7 +8922,7 @@ journal.window.backup.response.tool.package.mismatch = your journal's install do
 
 journal.window.backup.response.tool.restart.update = restart your journal to finish the update.
 
-journal.window.backup.response.tool.screen.ocr.unavailable = screen OCR is unavailable on this target.
+journal.window.backup.response.tool.screen.ocr.unavailable = screen text reading isn't available on this computer.
 
 journal.window.backup.response.tool.unsafe.path = part of your journal's install isn't what it should be; reinstall your journal.
 
@@ -9044,7 +9044,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = the backup tool stopped for a reason it didn't give.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = it stopped with an error.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = the backup tool stopped with an error.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = the last recorded backup spot-check failed.
 
@@ -9519,9 +9519,9 @@ journal.window.entities.copy.conn.with.you.failed = couldn't check your own hist
 
 journal.window.entities.copy.conn.with.you.toggle = see the entries ›
 
-journal.window.entities.copy.detach.confirm = detach { $slot1 } from { $slot2 }? stays in your journal and you can re-attach it anytime.
+journal.window.entities.copy.detach.confirm = keep { $slot1 } out of { $slot2 }? it stays in your journal and you can add it back anytime.
 
-journal.window.entities.copy.detach.done = detached from { $slot1 }. { $slot2 } is still in your journal.
+journal.window.entities.copy.detach.done = kept out of { $slot1 }. { $slot2 } is still in your journal.
 
 journal.window.entities.copy.detach.find.action = find in your journal →
 
@@ -9682,7 +9682,7 @@ journal.window.entities.copy.grid.unit.other = notes
 
 journal.window.entities.copy.hide.pane.help = moves this entity to hidden, where you can unhide it. saved notes, and detections of the name in facets, leave search, and connected agents can't reach them.
 
-journal.window.entities.copy.obs.disclosure = showing the { $slot1 } most recent of { $slot2 } moments
+journal.window.entities.copy.obs.disclosure = showing the { $slot1 } most recent of { $slot2 } notes
 
 journal.window.entities.copy.obs.empty = nothing with { $slot1 } yet.
 
@@ -10186,7 +10186,7 @@ journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be 
 
 journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = this entity is hidden, so its names can't change until it is unhidden
 
-journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = This entity is hidden. Unhide it in the entities view first.
+journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = this entity is hidden. unhide it in the entities view first.
 
 journal.window.entities.response.detail.to.facet.is.required = { $slot1 } is required
 
@@ -14917,9 +14917,9 @@ journal.window.stats.progress.count.processed = { $quantity ->
 
 journal.window.stats.read.failure.retry = couldn't load statistics. try again to refresh this view. { $retry_start }try again{ $retry_end }
 
-journal.window.stats.schema.regeneration.admin = These stats were generated with an older format. Open the admin terminal from the journal app's journal menu on the mac your journal runs on and run { $command } to regenerate.
+journal.window.stats.schema.regeneration.admin = these stats were generated with an older format. open the admin terminal from the journal app's journal menu on the mac your journal runs on and run { $command } to regenerate.
 
-journal.window.stats.schema.regeneration.terminal = These stats were generated with an older format. Run { $command } to regenerate.
+journal.window.stats.schema.regeneration.terminal = these stats were generated with an older format. run { $command } to regenerate.
 
 journal.window.stats.tokens.cached.count = { $quantity ->
         [one] { $count } cached
@@ -21711,7 +21711,7 @@ journal.setup.welcome.title = welcome to { $platform_name }.
 
 journal.setup.recovery.check = check restore status
 
-journal.setup.recovery.checking = checking restore status...
+journal.setup.recovery.checking = checking restore status…
 
 journal.setup.recovery.continue = continue restore
 
@@ -29969,7 +29969,7 @@ journal.window.import.guide.mem.choose = choose "{ $slot1 }" and start the expor
 journal.window.import.guide.mem.download = when it's ready, download the { $slot1 } and bring it in as it is. don't unzip it.
 journal.window.import.guide.mem.also = each note goes on the day you created it in { $slot1 }, with its collection names. its pictures go on the same day. a meeting transcript comes in when it's in the note, or in a text file the note links to.
 journal.window.import.guide.mem.left = recordings, PDFs and other files don't come in yet. to keep your recordings, make a second export with audio recordings selected, and keep that { $slot1 }.
-journal.window.import.guide.mem.discard = your journal deletes its copy of the { $slot1 } after the import. keep the one you downloaded. { $slot2 } closes on January 15, 2027, and you can't export again after that.
+journal.window.import.guide.mem.discard = your journal deletes its copy of the { $slot1 } after the import. keep the one you downloaded. { $slot2 } closes on january 15, 2027, and you can't export again after that.
 journal.window.sources.facebook.activity.reaction = reacted to something on { $slot1 }.
 journal.window.sources.linkedin.activity.reaction = reacted to something on { $slot1 }.
 journal.window.import.source.blog.name = old blogs
@@ -32143,7 +32143,7 @@ journal.window.speakers.known.samples.empty = no saved voice samples found.
 journal.window.speakers.known.samples.error = couldn't load voice samples.
 journal.window.network.free.selector.hint = your choice, switch anytime. either way, the connection between your devices and your journal is end-to-end encrypted; nothing in between can read it.
 journal.window.network.free.mode.hosted.desc = reach your journal from anywhere, through a free relay { $slot1 } runs for you.
-journal.window.network.free.relay.sees = { $company } sees that there was a connection.
+journal.window.network.free.relay.sees = { $company } sees that there was an encrypted connection.
 journal.window.network.free.detail.summary = how this is protected
 journal.window.network.free.detail.p1 = { $slot1 } operates this relay on { $slot2 } and is responsible for it. the relay passes along encrypted bytes it can't read. { $slot3 } and { $slot4 } can see network addresses, timing, and how much encrypted data moved, and nothing inside. private network doesn't ask for a sign-in.
 journal.window.network.free.detail.p2 = the computer running your journal still needs to be awake for devices to reach it when you're away.

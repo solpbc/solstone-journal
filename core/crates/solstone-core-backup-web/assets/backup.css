@@ -103,6 +103,26 @@
   padding: 0.7rem 0;
   box-sizing: border-box;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.backup-restore-report summary::-webkit-details-marker {
+  display: none;
+}
+
+.backup-restore-report summary::before {
+  content: '\25B8';
+  font-size: 0.85em;
+  line-height: 1;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.backup-restore-report details[open] > summary::before {
+  transform: rotate(90deg);
 }
 
 .backup-restore-report ol {

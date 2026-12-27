@@ -1,0 +1,23 @@
+{
+  "description": "What to do about files a restore kept apart, with a support link.",
+  "context": "Output of \"solstone journal doctor\", what to do about the files listed under journal.cli.doctor.durability.heading.restored. $support_link is a web address.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b2c8695e98dfd1427cbd28e742b22ef543058dd28a46a24c0161ac7de82973e6",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "support_link",
+      "kind": "url",
+      "value": "https://support.solstone.app/"
+    }
+  ]
+}

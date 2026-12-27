@@ -1100,7 +1100,7 @@ m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e6e657874 = Em
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e726573756d65 = Isso será removido dos seus backups quando você retomar o backup.
 
-m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = Erro: seu diário não consegue remover itens dos seus backups. Passe { "--not-from-backups" } para apagar apenas do seu diário.
+m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = error: your journal can't remove things from your backups. pass { "--not-from-backups" } to erase from your journal only.
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564 = Erro: seu diário não conseguiu verificar seus backups agora. Tente novamente ou passe { "--not-from-backups" } para apagar sem remover isto dos seus backups.
 
@@ -2426,7 +2426,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656675736564 = o diário não vai iniciar até isso se resolver; cada linha acima diz se o problema se resolve depois que o computador reiniciar ou se precisa de ajuda
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f726564 = procure ajuda para colocar de volta ou remover os arquivos que uma restauração não conseguiu associar a uma gravação
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = get help to put back or remove the files a restore couldn't match to a recording: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e756e7265616461626c65 = verifique os caminhos em 'não foi possível examinar'; os registros recuperados ficam ao lado dos originais e estão listados aqui
 
@@ -4530,7 +4530,7 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "sols
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }processar os arquivos que chegam ou os de um dia específico{ "\u000a" }{ "\u000a" }opções:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }exibir esta mensagem de ajuda e sair{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Processar os arquivos de um dia específico (formato { "YYYYMMDD" }) em vez de aguardar novos arquivos{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Máximo de tarefas simultâneas de descrição da tela ao usar { "--day" } (padrão: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Excluir as saídas existentes de tela ou áudio cujos originais ainda estão aqui e processar de novo (exige { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filtrar por um segmento específico (formato { "HHMMSS_LEN" }, exige { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filtrar por um fluxo específico (exige { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Mostrar o que seria processado (ou excluído com { "--reprocess" }), sem fazer alterações{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Ativar saída detalhada{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Ativar registros de depuração{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }Com { "--reprocess" } { "{screen,audio}" }, concluir o que ainda não tem palavras nem descrições e manter o resto
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }with { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = o lote do sense falhou: { $error }
 
@@ -6514,27 +6514,27 @@ m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = falha na imp
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = a importação de texto foi salva no seu diário, mas não foi possível confirmar que as entradas estão prontas para busca; execute novamente
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comentários e links a adicionar ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comments and links to add: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = conversas do TikTok deixadas de fora ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = TikTok chats left out: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = seu comentário
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = importar links para os seus favoritos ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = bring in links to your favorites: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = campos que o seu diário deixou de fora ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = fields your journal left out: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = outros arquivos deixados de fora, incluindo eventuais imagens e vídeos ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = other files left out, including any pictures and videos: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = escolha o arquivo JSON do TikTok ou o ZIP que o contém. se você tiver arquivos de texto, peça os seus dados ao TikTok novamente e escolha JSON.
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = vídeo que você curtiu
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = importar links para vídeos que você curtiu ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = bring in links to videos you liked: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = conversas do TikTok com mensagens a adicionar ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = TikTok chats with messages to add: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entradas depois de hoje, deixadas de fora ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entries after today, left out: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = vídeo que você publicou
 
@@ -6542,13 +6542,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = desde quan
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = favorito
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = seções que o seu diário deixou de fora ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sections your journal left out: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = este ZIP contém mais de uma exportação do TikTok. escolha um arquivo JSON por vez.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entradas que o seu diário não conseguiu ler ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entries your journal couldn't read: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = importar o seu histórico de vídeos assistidos ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = bring in your watch history: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = vídeo que você assistiu
 
@@ -9122,9 +9122,9 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e746f6f6
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e756e7265736f6c7665642e6163746976697479 = liberação de espaço interrompida: seu diário ainda tem trabalhos de backup ou restauração não concluídos.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = a liberação de espaço parou: as configurações de backup do seu diário não são mais válidas.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = offload stopped: your journal's link to encrypted backup was refused.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = a liberação de espaço parou: configurações de backup mais recentes substituíram estas.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = offload stopped: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72 = a liberação de espaço parou: o serviço de backup operado por { "sol pbc" } não conseguiu concluir a solicitação.
 
@@ -9132,7 +9132,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e72656
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e6372656174696f6e = liberação de espaço interrompida: a criação das propostas não terminou.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e616374697665 = a liberação de espaço parou: { "sol pbc" } não está operando backup para você.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e6163746976652e7632 = offload stopped: encrypted backup isn't turned on in the services portal.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e696e707574732e696f = liberação de espaço interrompida: não foi possível abrir ou ler um arquivo no seu diário.
 
@@ -12634,7 +12634,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e6472792e72756e2
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e696e2e70726f67726573732e7374617475732e616476696365 = { "\u000a" }O reparo ainda pode estar em execução no diário. Não inicie outro.{ "\u000a" }Para verificar o estado:{ "\u000a" }{ "  " }{ "solstone call speakers repair-status" } { $operation_id }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = Depois que isso for corrigido, execute o reparo novamente.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = once that's fixed, run the repair again.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617274696e672e737065616b65722e636f6e74616d696e6174696f6e2e726570616972 = Iniciando o reparo da contaminação de falantes...
 
@@ -12643,23 +12643,20 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6173742e6661696c757265 = Última falha: { $stage } ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e6f6c6465722e7472616e736372697074 = { $i18nCategory ->
-    [one] Deixado como estava: { $count } segmento em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
-    [many] Deixados como estavam: { $count } de segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
-   *[other] Deixados como estavam: { $count } segmentos em que as suas respostas sobre quem falou pertencem a uma transcrição anterior
+    [one] left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
+   *[other] left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e7265636f7264696e672e756e757361626c65 = { $i18nCategory ->
-    [one] Deixado como estava: { $count } segmento com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
-    [many] Deixados como estavam: { $count } de segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
-   *[other] Deixados como estavam: { $count } segmentos com algo que não pode ser usado: um arquivo ou uma escolha anterior sobre a quem um nome se refere
+    [one] left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
+   *[other] left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
 }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = Executar o reparo novamente não vai alterar esses itens. Os registros do seu diário identificam cada um e dizem por quê.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = running the repair again won't change these. your journal's logs name each one and say why.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e73616d706c65732e756e757361626c65 = { $i18nCategory ->
-    [one] Deixado como estava: { $count } arquivo de impressão de voz que o reparo não consegue editar
-    [many] Deixados como estavam: { $count } de arquivos de impressão de voz que o reparo não consegue editar
-   *[other] Deixados como estavam: { $count } arquivos de impressão de voz que o reparo não consegue editar
+    [one] left as it was: { $count } voiceprint file the repair can't edit
+   *[other] left as they were: { $count } voiceprint files the repair can't edit
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e7365676d656e74732e7265706169726564 = Segmentos reparados: { $count }
@@ -12678,7 +12675,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e686967682e73696d696c61726974792e7061697273 = Pares muito semelhantes: { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }Pulados porque você escolheu mantê-los separados ({ $count }):
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }skipped because you chose to keep them separate ({ $count }):
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = A mesclagem de variantes de nome não pode ser desfeita. Revise o relatório sem { "--commit" } e, depois que o titular aprovar, execute novamente com { "--commit" } { "--yes" }.
 
@@ -14352,11 +14349,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v6e6577 = { 
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — obrigatório
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (existe) — se houver representações vetoriais de áudio
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (exists), if audio embeddings
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (novo) — se houver representações vetoriais de áudio
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (new), if audio embeddings
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — se houver representações vetoriais de áudio
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }), if audio embeddings
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e7461626c652e6661636574_v67656e657261746f725f6578697374696e67 = gen  { $name }/{ $facet } (existe)
 

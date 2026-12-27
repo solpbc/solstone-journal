@@ -3673,7 +3673,6 @@ journal.cli.doctor.backup.status.taken.over = backup disattivato; un'altra copia
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = controllo { $literal_1 } non riuscito: il registro di installazione del modello vocale manca, non può essere letto o non corrisponde al file in { $path }. esegui `{ $install_command }` per ripararlo.
 
-journal.cli.doctor.durability.action.restored = chiedi aiuto per rimettere a posto o rimuovere i file che un ripristino non ha potuto far corrispondere a una registrazione
 
 journal.cli.doctor.durability.heading.restored = file che un ripristino non ha potuto far corrispondere a una registrazione ({ $count }):
 

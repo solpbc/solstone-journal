@@ -3454,7 +3454,6 @@ journal.cli.doctor.backup.status.taken.over = 备份已关闭；你的 journal �
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } 检查失败：语音模型的安装记录缺失、无法读取，或与 { $path } 处的文件不匹配。运行 `{ $install_command }` 即可修复。
 
-journal.cli.doctor.durability.action.restored = 获取帮助以放回或移除恢复时无法匹配到录制文件的文件
 
 journal.cli.doctor.durability.heading.restored = 恢复时无法匹配到录制文件的文件（{ $count }）：
 

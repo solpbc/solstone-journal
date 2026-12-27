@@ -365,7 +365,6 @@ journal.cli.doctor.durability.action.recovered = 조치가 필요하지 않습�
 
 journal.cli.doctor.durability.action.refused = 이 문제가 해결될 때까지 저널이 시작되지 않습니다. 컴퓨터를 다시 시작하면 해결되는지, 도움이 필요한지는 위의 각 줄에 나와 있습니다
 
-journal.cli.doctor.durability.action.restored = 복원 과정에서 녹음·녹화 파일과 짝을 맞추지 못한 파일을 되돌려 놓거나 제거하려면 도움을 받으세요
 
 journal.cli.doctor.durability.action.unreadable = '확인하지 못함' 아래의 경로를 확인하세요. 복구된 레코드가 있으면 원본 옆에 그대로 있으며 여기에 표시됩니다
 

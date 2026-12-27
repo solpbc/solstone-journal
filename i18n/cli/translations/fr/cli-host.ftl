@@ -3673,7 +3673,6 @@ journal.cli.doctor.backup.status.taken.over = sauvegarde désactivée ; une au
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = échec de la vérification de { $literal_1 } : le reçu d’installation du modèle vocal est manquant, illisible ou ne correspond pas au fichier { $path }. exécute `{ $install_command }` pour le réparer.
 
-journal.cli.doctor.durability.action.restored = demande de l’aide pour remettre ou retirer les fichiers qu’une restauration n’a pas pu rattacher à un enregistrement
 
 journal.cli.doctor.durability.heading.restored = fichiers qu’une restauration n’a pas pu rattacher à un enregistrement ({ $count }) :
 

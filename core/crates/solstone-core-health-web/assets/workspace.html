@@ -740,7 +740,10 @@ h2.card-title {
 
 .registered-client-meta { color: var(--ink-faint); font-size: 0.78em; min-width: 0; overflow-wrap: anywhere; }
 .registered-client-tech { flex-basis: 100%; font-size: 0.78em; color: var(--ink-soft); }
-.registered-client-tech > summary { cursor: pointer; user-select: none; min-height: 44px; display: flex; align-items: center; }
+.registered-client-tech > summary { cursor: pointer; user-select: none; min-height: 44px; display: flex; align-items: center; gap: 0.4rem; list-style: none; }
+.registered-client-tech > summary::-webkit-details-marker { display: none; }
+.registered-client-tech > summary::before { content: '\25B8'; display: inline-block; font-size: 0.85em; line-height: 1; flex: none; color: var(--ink-faint); transition: transform 0.15s ease; }
+.registered-client-tech[open] > summary::before { transform: rotate(90deg); }
 .registered-clients-manage {
   display: inline-flex;
   align-items: center;
@@ -2161,8 +2164,27 @@ h2.card-title {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
+  list-style: none;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+.integrity-older-details summary::-webkit-details-marker,
+.integrity-maintenance-more summary::-webkit-details-marker {
+  display: none;
+}
+.integrity-older-details summary::before,
+.integrity-maintenance-more summary::before {
+  content: '\25B8';
+  display: inline-block;
+  font-size: 0.85em;
+  line-height: 1;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+.integrity-older-details[open] > summary::before,
+.integrity-maintenance-more[open] > summary::before {
+  transform: rotate(90deg);
 }
 .integrity-maintenance-more-list {
   display: flex;
@@ -2266,7 +2288,8 @@ h2.card-title {
   opacity: 0.48;
   cursor: not-allowed;
 }
-[data-held-work-support] a {
+[data-held-work-support] a,
+[data-held-work-support] button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

@@ -3292,9 +3292,27 @@ button:focus:not(:focus-visible) {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
+  list-style: none;
   font-size: 0.9em;
   color: var(--ink-soft);
   font-weight: 500;
+}
+
+.speech-pack-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.speech-pack-fold summary::before {
+  content: '\25B8';
+  font-size: 0.85em;
+  line-height: 1;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.speech-pack-fold[open] > summary::before {
+  transform: rotate(90deg);
 }
 
 .ocr-pack-strip {

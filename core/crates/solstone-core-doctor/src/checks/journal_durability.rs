@@ -493,7 +493,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     let action = if !report.refusals.is_empty() {
         copy::text("journal.cli.doctor.durability.action.refused")
     } else if report.unreadable.is_empty() && !restored.is_empty() {
-        copy::text("journal.cli.doctor.durability.action.restored")
+        copy::text("journal.cli.doctor.durability.action.restored.v2")
     } else if report.unreadable.is_empty() {
         copy::text("journal.cli.doctor.durability.action.recovered")
     } else {
@@ -631,7 +631,7 @@ mod tests {
         assert!(!second.contains(&place) && !first.contains(empty));
         assert_eq!(
             result.fix.as_deref(),
-            Some(copy::text("journal.cli.doctor.durability.action.restored").as_str())
+            Some(copy::text("journal.cli.doctor.durability.action.restored.v2").as_str())
         );
     }
 

@@ -3047,7 +3047,6 @@ journal.cli.offload.stopped.broker.error = หยุดการย้ายอ�
 
 journal.cli.offload.stopped.broker.unreachable = หยุดการย้ายออกจากเครื่อง: เชื่อมต่อกับบริการสำรองข้อมูลที่ดำเนินการโดย { $company } ไม่ได้
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = หยุดการย้ายออกจากเครื่อง: { $company } ไม่ได้สำรองข้อมูลให้คุณอยู่
 
 journal.cli.depict.input.kind = ไม่ใช่รูปภาพ: { $path } ไม่มีการเปลี่ยนแปลง เลือกไฟล์รูปภาพแทน
 

@@ -3047,7 +3047,6 @@ journal.cli.offload.stopped.broker.error = 移出本机已停止：{ $company } 
 
 journal.cli.offload.stopped.broker.unreachable = 移出本机已停止：连不上 { $company } 运营的备份服务。
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = 移出本机已停止：{ $company } 目前未为你运行备份。
 
 journal.cli.depict.input.kind = 不是图像：{ $path }。未做更改。改选图像文件。
 

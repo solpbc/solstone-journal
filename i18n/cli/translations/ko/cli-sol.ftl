@@ -994,7 +994,6 @@ journal.cli.offload.stopped.broker.unreachable = 공간 비우기 중지됨: { $
 
 journal.cli.offload.stopped.creation = 공간 비우기 중지됨: 제안을 만드는 작업이 끝나지 않았습니다.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = 공간 비우기 중지됨: { $company }가 내 백업을 운영하고 있지 않습니다.
 
 journal.cli.offload.stopped.inputs.io = 공간 비우기 중지됨: 내 저널의 파일을 열거나 읽지 못했습니다.
 

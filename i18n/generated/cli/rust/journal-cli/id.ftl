@@ -1090,7 +1090,7 @@ m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e6e657874 = Se
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e726573756d65 = Item akan dikeluarkan dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
-m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = Kesalahan: jurnal Anda tidak dapat menghapus item dari cadangan Anda. Sertakan { "--not-from-backups" } untuk menghapus permanen hanya dari jurnal Anda.
+m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = error: your journal can't remove things from your backups. pass { "--not-from-backups" } to erase from your journal only.
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564 = Kesalahan: jurnal Anda tidak dapat memeriksa cadangan Anda saat ini. Coba lagi, atau berikan { "--not-from-backups" } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
 
@@ -2282,7 +2282,7 @@ m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e72656675736564 = jurnal tidak akan mulai sampai kondisi ini teratasi; setiap baris di atas menjelaskan apakah kondisi ini teratasi setelah komputer dimulai ulang atau memerlukan bantuan
 
-m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f726564 = minta bantuan untuk mengembalikan atau menghapus file yang tidak dapat dicocokkan dengan rekaman saat pemulihan
+m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632 = get help to put back or remove the files a restore couldn't match to a recording: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e756e7265616461626c65 = periksa jalur di bawah 'tidak dapat diperiksa'; item yang dipulihkan tetap berada di samping file asli dan tercantum di sini
 
@@ -4266,7 +4266,7 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "sols
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }proses file yang masuk atau file dari hari tertentu{ "\u000a" }{ "\u000a" }opsi:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }tampilkan pesan bantuan ini lalu keluar{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Proses file dari tanggal tertentu (format { "YYYYMMDD" }) alih-alih menunggu file baru{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Maksimal tugas deskripsi layar bersamaan saat menggunakan { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Hapus output layar atau audio yang file aslinya masih ada di sini, lalu proses ulang (memerlukan { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter ke segmen tertentu (format { "HHMMSS_LEN" }, memerlukan { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter ke aliran tertentu (memerlukan { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Tampilkan apa yang akan diproses (atau dihapus dengan { "--reprocess" }) tanpa membuat perubahan{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Aktifkan output mendetail{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Aktifkan log debug{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }Dengan { "--reprocess" } { "{screen,audio}" }, selesaikan yang belum memiliki teks atau deskripsi dan pertahankan sisanya
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }with { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = batch sense gagal: { $error }
 
@@ -6186,27 +6186,27 @@ m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = impor teks g
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = impor teks disimpan ke jurnal Anda, tetapi tidak dapat memastikan item sudah siap dicari; jalankan lagi
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = komentar dan tautan untuk ditambahkan ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comments and links to add: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = obrolan TikTok yang tidak disertakan ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = TikTok chats left out: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = komentar Anda
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = impor tautan ke favorit Anda ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = bring in links to your favorites: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = kolom yang tidak disertakan jurnal Anda ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = fields your journal left out: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = file lain yang tidak disertakan, termasuk gambar dan video, jika ada ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = other files left out, including any pictures and videos: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = pilih file JSON dari TikTok atau ZIP yang memuatnya. jika Anda memiliki file teks, minta data Anda lagi dari TikTok lalu pilih JSON.
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = video yang Anda sukai
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = impor tautan ke video yang Anda sukai ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = bring in links to videos you liked: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = obrolan TikTok dengan pesan untuk ditambahkan ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = TikTok chats with messages to add: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entri setelah hari ini, tidak disertakan ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entries after today, left out: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = video yang Anda posting
 
@@ -6214,13 +6214,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = seberapa j
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = favorit
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = bagian yang tidak disertakan jurnal Anda ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sections your journal left out: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = ZIP ini berisi lebih dari satu ekspor TikTok. pilih satu file JSON setiap kali mengimpor.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entri yang tidak dapat dibaca jurnal Anda ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entries your journal couldn't read: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = impor riwayat tontonan Anda ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = bring in your watch history: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = video yang Anda tonton
 
@@ -8672,9 +8672,9 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e746f6f6
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e756e7265736f6c7665642e6163746976697479 = pemindahan ke cadangan berhenti: jurnal Anda masih memiliki pekerjaan pencadangan atau pemulihan yang belum terselesaikan.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = pemindahan ke cadangan berhenti: pengaturan cadangan jurnal Anda sudah tidak valid.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e696e76616c6964 = offload stopped: your journal's link to encrypted backup was refused.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = pemindahan ke cadangan berhenti: pengaturan cadangan yang lebih baru menggantikan ini.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62696e64696e672e73757065727365646564 = offload stopped: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e6572726f72 = pemindahan ke cadangan berhenti: layanan cadangan yang dijalankan { "sol pbc" } tidak dapat menyelesaikan permintaan.
 
@@ -8682,7 +8682,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e62726f6b65722e756e72656
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e6372656174696f6e = pemindahan ke cadangan berhenti: pembuatan usulan tidak selesai.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e616374697665 = pemindahan ke cadangan berhenti: { "sol pbc" } tidak menjalankan pencadangan untuk Anda.
+m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e6163746976652e7632 = offload stopped: encrypted backup isn't turned on in the services portal.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e696e707574732e696f = pemindahan ke cadangan berhenti: ada file di jurnal Anda yang tidak dapat dibuka atau dibaca.
 
@@ -11674,7 +11674,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e6472792e72756e2
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e696e2e70726f67726573732e7374617475732e616476696365 = { "\u000a" }Perbaikan mungkin masih berjalan di jurnal. Jangan mulai perbaikan lain.{ "\u000a" }Untuk memeriksa status:{ "\u000a" }{ "  " }{ "solstone call speakers repair-status" } { $operation_id }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = Setelah itu diperbaiki, jalankan perbaikan lagi.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e726566757365642e72756e2e616761696e = once that's fixed, run the repair again.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617274696e672e737065616b65722e636f6e74616d696e6174696f6e2e726570616972 = Memulai perbaikan kontaminasi suara pembicara...
 
@@ -11683,17 +11683,20 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6173742e6661696c757265 = Kegagalan terakhir: { $stage } ({ $code })
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e6f6c6465722e7472616e736372697074 = { $i18nCategory ->
-   *[other] Dibiarkan apa adanya: { $count } segmen yang di dalamnya jawaban Anda tentang siapa yang berbicara berasal dari transkrip sebelumnya
+    [one] left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
+   *[other] left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e7265636f7264696e672e756e757361626c65 = { $i18nCategory ->
-   *[other] Dibiarkan apa adanya: { $count } segmen dengan file, atau pilihan sebelumnya tentang siapa yang dimaksud oleh suatu nama, yang tidak dapat digunakan
+    [one] left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
+   *[other] left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
 }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = Menjalankan perbaikan lagi tidak akan mengubah ini. Log jurnal Anda menyebutkan masing-masing beserta alasannya.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e726572756e = running the repair again won't change these. your journal's logs name each one and say why.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e6c6566742e73616d706c65732e756e757361626c65 = { $i18nCategory ->
-   *[other] Dibiarkan apa adanya: { $count } file sidik suara yang tidak dapat diubah oleh perbaikan
+    [one] left as it was: { $count } voiceprint file the repair can't edit
+   *[other] left as they were: { $count } voiceprint files the repair can't edit
 }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265706169722e7374617475732e7365676d656e74732e7265706169726564 = Segmen diperbaiki: { $count }
@@ -11712,7 +11715,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e686967682e73696d696c61726974792e7061697273 = Pasangan kemiripan tinggi: { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }Dilewati karena Anda memilih untuk memisahkannya ({ $count }):
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }skipped because you chose to keep them separate ({ $count }):
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = Menggabungkan varian nama tidak dapat diurungkan. Tinjau laporan tanpa { "--commit" }, lalu, setelah pemilik menyetujui, jalankan lagi dengan { "--commit" } { "--yes" }.
 
@@ -13282,11 +13285,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v6e6577 = { 
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e73656e7365_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — wajib
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (ada) — jika ada representasi vektor audio
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6578697374696e67 = { $step }. { $name } ({ $kind }/{ $format }) (exists), if audio embeddings
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (baru) — jika ada representasi vektor audio
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v6e6577 = { $step }. { $name } ({ $kind }/{ $format }) (new), if audio embeddings
 
-m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }) — jika ada representasi vektor audio
+m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e737465702e737065616b65722e766f69636573_v706c61696e = { $step }. { $name } ({ $kind }/{ $format }), if audio embeddings
 
 m6a6f75726e616c2e636c692e7468696e6b2e706c616e2e7461626c652e6661636574_v67656e657261746f725f6578697374696e67 = gen  { $name }/{ $facet } (ada)
 

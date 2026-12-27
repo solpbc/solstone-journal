@@ -1,0 +1,16 @@
+{
+  "description": "Terminal message when media offload stops because encrypted backup isn't turned on in the services portal.",
+  "context": "Terminal message when media offload stops because encrypted backup isn't turned on in the services portal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a4bc43753fb5ae8d1c2832d601aa35ee2a55c6ef7c05d95e8aeed375bbddb5d5",
+  "max_length": 110,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

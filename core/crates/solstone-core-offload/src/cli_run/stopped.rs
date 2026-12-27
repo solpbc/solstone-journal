@@ -51,7 +51,7 @@ pub(super) fn stopped_archive(locale: &str, error: ArchiveError) -> String {
             }
             HostedCredsReason::BrokerError => "journal.cli.offload.stopped.broker.error",
             HostedCredsReason::EntitlementInactive => {
-                "journal.cli.offload.stopped.hosted.entitlement.inactive"
+                "journal.cli.offload.stopped.hosted.entitlement.inactive.v2"
             }
             HostedCredsReason::BindingSuperseded => {
                 "journal.cli.offload.stopped.binding.superseded"

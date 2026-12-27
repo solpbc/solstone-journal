@@ -3139,7 +3139,6 @@ journal.cli.offload.stopped.broker.error = Auslagerung gestoppt: der von { $comp
 
 journal.cli.offload.stopped.broker.unreachable = Auslagerung gestoppt: der von { $company } betriebene Sicherungsdienst war nicht erreichbar.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = Auslagerung gestoppt: { $company } führt keine Sicherung für dich aus.
 
 journal.cli.depict.input.kind = kein Bild: { $path }. nichts wurde geändert. wähle stattdessen eine Bilddatei.
 

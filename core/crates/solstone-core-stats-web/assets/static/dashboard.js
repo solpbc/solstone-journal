@@ -1028,7 +1028,7 @@
       const id = data.admin_terminal ? 'journal.window.stats.schema.regeneration.admin'
         : 'journal.window.stats.schema.regeneration.terminal';
       const message = window.JournalI18n.renderMarkup(id, [], {
-        fixed: {command: el('code', {}, ['journal journal-stats'])}
+        fixed: {command: el('code', {}, ['solstone journal journal-stats'])}
       });
       document.getElementById('notice').appendChild(el('div', {className: 'alert alert-warning'}, message));
     }

@@ -3277,7 +3277,6 @@ journal.cli.offload.stopped.broker.error = trasferimento fermato: il servizio di
 
 journal.cli.offload.stopped.broker.unreachable = trasferimento fermato: non è stato possibile connettersi al servizio di backup di { $company }.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = trasferimento fermato: { $company } non gestisce il backup per te.
 
 journal.cli.depict.input.kind = non è un'immagine: { $path }. non è stato modificato nulla. scegli un file immagine.
 

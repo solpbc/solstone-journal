@@ -405,7 +405,6 @@ journal.cli.doctor.durability.action.recovered = tidak perlu tindakan: item yang
 
 journal.cli.doctor.durability.action.refused = jurnal tidak akan mulai sampai kondisi ini teratasi; setiap baris di atas menjelaskan apakah kondisi ini teratasi setelah komputer dimulai ulang atau memerlukan bantuan
 
-journal.cli.doctor.durability.action.restored = minta bantuan untuk mengembalikan atau menghapus file yang tidak dapat dicocokkan dengan rekaman saat pemulihan
 
 journal.cli.doctor.durability.action.unreadable = periksa jalur di bawah 'tidak dapat diperiksa'; item yang dipulihkan tetap berada di samping file asli dan tercantum di sini
 

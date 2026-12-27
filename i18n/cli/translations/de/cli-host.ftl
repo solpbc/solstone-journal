@@ -3536,7 +3536,6 @@ journal.cli.doctor.backup.status.taken.over = Sicherung aus; eine andere Kopie d
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = Prüfung von { $literal_1 } fehlgeschlagen: der Installationsbeleg des Spracherkennungsmodells fehlt, ist nicht lesbar oder passt nicht zur Datei unter { $path }. führe `{ $install_command }` aus, um ihn zu reparieren.
 
-journal.cli.doctor.durability.action.restored = hol dir Hilfe, um die Dateien zurückzulegen oder zu entfernen, die eine Wiederherstellung keiner Aufnahme zuordnen konnte
 
 journal.cli.doctor.durability.heading.restored = Dateien, die eine Wiederherstellung keiner Aufnahme zuordnen konnte ({ $count }):
 

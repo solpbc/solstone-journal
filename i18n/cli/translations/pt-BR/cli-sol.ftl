@@ -3998,7 +3998,6 @@ journal.cli.offload.stopped.broker.error = a liberação de espaço parou: o ser
 
 journal.cli.offload.stopped.broker.unreachable = a liberação de espaço parou: não foi possível conectar ao serviço de backup operado por { $company }.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = a liberação de espaço parou: { $company } não está operando backup para você.
 
 journal.cli.backup.destination.refused.access = seu armazenamento recusou o acesso. verifique o nome do bucket e se estas credenciais podem ler, gravar e excluir arquivos lá. nada foi salvo.
 

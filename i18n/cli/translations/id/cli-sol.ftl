@@ -992,7 +992,6 @@ journal.cli.offload.stopped.broker.unreachable = pemindahan ke cadangan berhenti
 
 journal.cli.offload.stopped.creation = pemindahan ke cadangan berhenti: pembuatan usulan tidak selesai.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = pemindahan ke cadangan berhenti: { $company } tidak menjalankan pencadangan untuk Anda.
 
 journal.cli.offload.stopped.inputs.io = pemindahan ke cadangan berhenti: ada file di jurnal Anda yang tidak dapat dibuka atau dibaca.
 

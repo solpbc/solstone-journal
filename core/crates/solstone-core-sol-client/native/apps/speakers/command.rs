@@ -4755,19 +4755,42 @@ mod tests {
             json!({"clean": false, "left_alone": {"older_transcript": 1, "recording_unusable": 3}}),
         );
         for line in [
-            "Left as it was: 1 segment where your answers about who spoke belong to an earlier transcript",
-            "Left as they were: 3 segments with a file, or an earlier choice of who a name means, that can't be used",
-            "Running the repair again won't change these.",
+            render_for(
+                "en-US",
+                "journal.cli.sol.speakers.repair.status.left.older.transcript",
+                &[
+                    ("count", CopyValue::String("1")),
+                    ("quantity", crate::command::count_selector(1)),
+                ],
+            ),
+            render_for(
+                "en-US",
+                "journal.cli.sol.speakers.repair.status.left.recording.unusable",
+                &[
+                    ("count", CopyValue::String("3")),
+                    ("quantity", crate::command::count_selector(3)),
+                ],
+            ),
+            render_for(
+                "en-US",
+                "journal.cli.sol.speakers.repair.status.left.rerun",
+                &[],
+            ),
         ] {
-            assert!(left.contains(line), "{left}");
+            assert!(left.contains(&line), "{left}");
         }
         assert!(!left.contains("voiceprint"), "{left}");
+        let rerun = render_for(
+            "en-US",
+            "journal.cli.sol.speakers.repair.status.left.rerun",
+            &[],
+        );
         for nothing_left in [
             json!({"clean": false, "left_alone": {}}),
             // Saved before a repair counted what it left.
             json!({"clean": true}),
         ] {
-            assert!(!shown(nothing_left).contains("again"));
+            assert!(!shown(nothing_left).contains(&rerun));
         }
     }
 
@@ -4849,13 +4872,18 @@ mod tests {
     /// A repair that can't tell who the owner is says what to do, and then what to run.
     #[test]
     fn repair_refused_until_the_owner_acts_says_what_to_run_after() {
+        let run_again = render_for(
+            "en-US",
+            "journal.cli.sol.speakers.repair.refused.run.again",
+            &[],
+        );
         for (command, args, path, json, then) in [
             (
                 repair as fn(CommandContext<'_>) -> CommandOutput,
                 "--commit",
                 "/app/speakers/api/repair",
                 Some(json!({"commit": true, "operation_id": "repair_0"})),
-                "Once that's fixed, run the repair again.",
+                run_again.as_str(),
             ),
             (
                 repair_resume,

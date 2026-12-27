@@ -562,6 +562,8 @@ function runLiveJsProbes() {
   scenarios.add('vm.api.error_fallback');
   const apiCtx = createCatalogContext({
     location: { pathname: '/app/home/', search: '', hash: '', assign() {}, replace() {} },
+    addEventListener() {},
+    removeEventListener() {},
     fetch: async () => ({
       ok: false,
       status: 500,

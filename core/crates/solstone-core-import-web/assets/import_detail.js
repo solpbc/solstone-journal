@@ -644,8 +644,34 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     const said = window.JournalI18n.render('journal.window.import.detail.audio.gap.said', quantityArgs(new Set(gaps.map((gap) => gap.recording)).size));
     return `<div data-import-gap><p class="import-leads-notice">${escapeHtml(said)}</p>`
       + `<ul class="import-gap-parts">${gaps.map((gap) => `<li>${escapeHtml(part(gap))}</li>`).join('')}</ul>`
-      + `<p class="import-leads-notice">${escapeHtml(step)} <a href="https://support.solstone.app/" target="_blank" rel="noopener noreferrer" data-solstone-outside>${window.JournalI18n.renderHtml('journal.window.health.link.label.get.help')}</a></p>`
+      + `<p class="import-leads-notice">${escapeHtml(step)} <span data-import-audio-help><a href="https://support.solstone.app/" target="_blank" rel="noopener noreferrer" data-solstone-outside>${window.JournalI18n.renderHtml('journal.window.health.link.label.get.help')}</a></span></p>`
       + `<details class="drawer-raw"><summary>${window.JournalI18n.renderHtml('journal.window.shell.technical.details')}</summary><pre lang="en" dir="ltr">${escapeHtml(gaps.map((gap) => `${part(gap)}: ${gap.reason}`).join('\n'))}</pre></details></div>`;
+  }
+
+  function mountGapHelp(root, data) {
+    const slot = root?.querySelector?.('[data-import-audio-help]');
+    const gaps = asArray(data?.audio_gaps);
+    if (!slot || !gaps.length) return;
+    const heading = window.JournalI18n.render('journal.window.import.detail.audio.gap.said', quantityArgs(new Set(gaps.map((gap) => gap.recording)).size));
+    const message = gaps.map((gap) => `${gap.recorded_at || gap.start_offset_seconds}: ${gap.reason}`).join('\n');
+    if (window.BackupStatus?.helpAction) {
+      const help = window.BackupStatus.helpAction({ app: 'import', code: 'audio_gap', message }, heading);
+      help.classList.add('import-gap-help');
+      slot.replaceChildren(help);
+      return;
+    }
+    if (window.CONVEY_SETTINGS?.reportingEnabled !== false && typeof window.convey?.reportError === 'function') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'import-gap-help';
+      button.textContent = window.JournalI18n.render('journal.window.health.link.label.get.help');
+      button.addEventListener('click', () => window.convey.reportError({
+        app: 'import',
+        heading,
+        apiError: { reasonCode: 'audio_gap', message },
+      }));
+      slot.replaceChildren(button);
+    }
   }
 
   // What came in, and what to know about it. Only an import that finished says so.
@@ -2092,6 +2118,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     renderRunningProgress,
     renderExpiredRecovery,
     mountSavedStart,
+    mountGapHelp,
     mountBodyPinOffer,
     bodyPinOfferMessage,
     forgetSavedStarts,

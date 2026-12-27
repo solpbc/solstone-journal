@@ -3170,7 +3170,6 @@ journal.cli.offload.stopped.broker.error = मीडिया दूसरी �
 
 journal.cli.offload.stopped.broker.unreachable = मीडिया दूसरी जगह ले जाना रुका: { $company } की बैकअप सेवा तक नहीं पहुँचा जा सका।
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = मीडिया दूसरी जगह ले जाना रुका: { $company } आपका बैकअप नहीं चला रहा।
 
 journal.cli.depict.input.kind = यह तस्वीर नहीं है: { $path }। कोई बदलाव नहीं हुआ। इसके बजाय कोई तस्वीर फ़ाइल चुनें।
 

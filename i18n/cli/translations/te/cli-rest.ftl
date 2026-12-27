@@ -3139,7 +3139,6 @@ journal.cli.offload.stopped.broker.error = బయటికి తరలించ
 
 journal.cli.offload.stopped.broker.unreachable = బయటికి తరలించడం ఆగింది: { $company } నడిపే బ్యాకప్ సేవతో కనెక్ట్ కాలేకపోయింది.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = బయటికి తరలించడం ఆగింది: { $company } మీకు బ్యాకప్ నడపడం లేదు.
 
 journal.cli.depict.input.kind = ఇది చిత్రం కాదు: { $path }. ఏదీ మారలేదు. బదులుగా చిత్రం ఫైల్‌ను ఎంచుకోండి.
 

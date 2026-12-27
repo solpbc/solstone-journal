@@ -1679,10 +1679,28 @@
 .act-media-removed-summary {
   display: flex;
   align-items: center;
+  gap: 0.4rem;
+  list-style: none;
   min-height: var(--touch-min, 44px);
   font-size: 0.8rem;
   color: var(--ink-soft);
   cursor: pointer;
+}
+
+.act-media-removed-summary::-webkit-details-marker {
+  display: none;
+}
+
+.act-media-removed-summary::before {
+  content: '\25B8';
+  font-size: 0.85em;
+  line-height: 1;
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.act-media-removed[open] > .act-media-removed-summary::before {
+  transform: rotate(90deg);
 }
 
 .act-media-removed-note {

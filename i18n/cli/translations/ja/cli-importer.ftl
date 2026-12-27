@@ -365,7 +365,6 @@ journal.cli.doctor.durability.action.recovered = 操作は不要です: 復旧�
 
 journal.cli.doctor.durability.action.refused = この問題が解消されるまでジャーナルは起動しません; 上の各行に、コンピューターの再起動で解消するか、サポートが必要かが示されています
 
-journal.cli.doctor.durability.action.restored = 復元時に録音や画面収録と照合できなかったファイルを元に戻すか削除するには、サポートに相談してください
 
 journal.cli.doctor.durability.action.unreadable = '調べられませんでした'という見出しの下にあるパスを確認してください; 復旧したレコードは元のファイルと同じ場所に残っており、ここに一覧表示されます
 

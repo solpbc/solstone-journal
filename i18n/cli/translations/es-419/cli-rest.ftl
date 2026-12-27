@@ -3277,7 +3277,6 @@ journal.cli.offload.stopped.broker.error = el traslado se detuvo: el servicio de
 
 journal.cli.offload.stopped.broker.unreachable = el traslado se detuvo: no se pudo conectar con el servicio de copia de seguridad que opera { $company }.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = el traslado se detuvo: { $company } no está operando tu copia de seguridad.
 
 journal.cli.depict.input.kind = no es una imagen: { $path }. no se cambió nada. elige un archivo de imagen.
 

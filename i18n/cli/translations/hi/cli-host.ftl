@@ -3536,7 +3536,6 @@ journal.cli.doctor.backup.status.taken.over = बैकअप बंद है; 
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } जाँच विफल: बोली मॉडल का इंस्टॉलेशन रिकॉर्ड गायब है, पढ़ा नहीं जा सकता या { $path } पर मौजूद फ़ाइल से मेल नहीं खाता। इसे ठीक करने के लिए `{ $install_command }` चलाएँ।
 
-journal.cli.doctor.durability.action.restored = जिन फ़ाइलों का मिलान रीस्टोर के दौरान किसी रिकॉर्डिंग से नहीं हो सका, उन्हें वापस रखने या हटाने के लिए मदद लें
 
 journal.cli.doctor.durability.heading.restored = रीस्टोर के दौरान जो फ़ाइलें किसी रिकॉर्डिंग से मेल नहीं खा सकीं ({ $count }):
 

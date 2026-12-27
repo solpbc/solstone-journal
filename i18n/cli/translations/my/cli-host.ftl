@@ -3425,7 +3425,6 @@ journal.cli.doctor.backup.status.taken.over = အရန်သိမ်းမှ�
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } စစ်ဆေးမှု မအောင်မြင်ပါ: စကားသံ မော်ဒယ်၏ ထည့်သွင်းမှု အချက်အလက် ပျောက်နေသည်၊ ဖတ်မရပါ သို့မဟုတ် { $path } ရှိ ဖိုင်နှင့် မကိုက်ညီပါ။ ပြုပြင်ရန် `{ $install_command }` ကို လုပ်ဆောင်ပါ။
 
-journal.cli.doctor.durability.action.restored = ပြန်ယူမှုက အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုခုနှင့် ကိုက်ညီအောင် တွဲ၍ မရခဲ့သည့် ဖိုင်များကို ပြန်ထည့်ရန် သို့မဟုတ် ဖယ်ရှားရန် အကူအညီ ရယူပါ
 
 journal.cli.doctor.durability.heading.restored = ပြန်ယူမှုက အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုခုနှင့် ကိုက်ညီအောင် တွဲ၍ မရခဲ့သည့် ဖိုင်များ ({ $count }):
 

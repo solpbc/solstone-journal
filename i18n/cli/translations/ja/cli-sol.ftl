@@ -994,7 +994,6 @@ journal.cli.offload.stopped.broker.unreachable = バックアップへの移動�
 
 journal.cli.offload.stopped.creation = バックアップへの移動が停止しました: 提案の作成が完了しませんでした。
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = バックアップへの移動が停止しました: { $company }はこのジャーナルのバックアップを運営していません。
 
 journal.cli.offload.stopped.inputs.io = バックアップへの移動が停止しました: ジャーナル内のファイルを開いたり読み取ったりできませんでした。
 

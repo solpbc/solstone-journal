@@ -3393,8 +3393,15 @@ window.SolViews.register('health', {
   }
 
   // What went wrong, then a way to get help, then the actual error.
-  function appendLeftoverHelp(host, errors) {
-    host.appendChild(makeIntegrityLink('https://support.solstone.app/', window.JournalI18n.render('journal.window.health.link.label.get.help')));
+  function appendLeftoverHelp(host, errors, heading = '') {
+    const message = errors.join('\n');
+    const help = window.BackupStatus?.helpAction
+      ? window.BackupStatus.helpAction({ app: 'health', code: 'undeclared_facet', message }, heading)
+      : makeIntegrityLink('https://support.solstone.app/', window.JournalI18n.render('journal.window.health.link.label.get.help'));
+    if (window.BackupStatus?.helpAction) {
+      help.classList.add('integrity-link');
+    }
+    host.appendChild(help);
     if (!errors.length) return;
     const details = document.createElement('details');
     details.className = 'integrity-finding-details';
@@ -3422,7 +3429,7 @@ window.SolViews.register('health', {
       result.dataset.leftoverResult = '';
       result.setAttribute('role', 'status');
       for (const line of move.result.lines) result.appendChild(leftoverParagraph(line, move.result.tone));
-      if (move.result.help) appendLeftoverHelp(result, move.result.errors);
+      if (move.result.help) appendLeftoverHelp(result, move.result.errors, move.result.lines[0] || '');
       row.tabIndex = -1;
       row.appendChild(result);
     }
@@ -3484,12 +3491,12 @@ window.SolViews.register('health', {
         fillLeftoverPanel(panel, folder);
       });
       panel.appendChild(again);
-      appendLeftoverHelp(panel, errorLines(error));
+      appendLeftoverHelp(panel, errorLines(error), leftoverText('load.failed'));
       return;
     }
     if (unread) {
       panel.appendChild(leftoverParagraph(leftoverCount('unread', unread)));
-      appendLeftoverHelp(panel, []);
+      appendLeftoverHelp(panel, [], leftoverCount('unread', unread));
     }
     if (!activities.length) {
       if (!unread) panel.appendChild(leftoverParagraph(leftoverText('none.left')));
@@ -3620,7 +3627,8 @@ window.SolViews.register('health', {
     if (unfinished.length) lines.push(leftoverText('unfinished', ['facet', facet]));
     if (conflicts) lines.push(leftoverCount('conflicts', conflicts, facet));
     if (!lines.length) lines.push(leftoverText('gone'));
-    const errors = unfinished.map(([day, { detail }]) => `${day}: ${detail || ''}`);
+    const noMessage = window.JournalI18n.render('journal.window.backup.status.no.message');
+    const errors = unfinished.map(([day, { detail }]) => `${day}: ${detail || noMessage}`);
     return { lines, ...(unfinished.length && { tone: 'error', help: true, again: true, errors }) };
   }
 
@@ -3638,7 +3646,8 @@ window.SolViews.register('health', {
       if (end === 'saved' && !('value' in outcome)) result = { lines: [leftoverCount('done', chosen.length, facet.title)] };
       else if (end === 'saved' && value?.days && typeof value.days === 'object') result = leftoverResult(value.days, facet.title);
       else if (end === 'refused') {
-        result = failure({ invalid_destination: leftoverText('changed', ['facet', facet.title]), invalid_source: leftoverText('gone') }[error.reasonCode] || failed);
+        const known = { invalid_destination: leftoverText('changed', ['facet', facet.title]), invalid_source: leftoverText('gone') }[error.reasonCode];
+        result = failure(known || failed, known ? {} : { help: true });
       } else if (end === 'denied' || end === 'not_sent') result = failure(unsavedText(outcome, failed), { again: true });
       else result = failure(leftoverText('unfinished', ['facet', facet.title]), { again: true, help: true });
       if (error) logHealthError(error, 'leftover move');
@@ -5219,7 +5228,25 @@ window.SolViews.register('health', {
       }
     }
     renderRetryAll(section, holds);
-    section.querySelector('[data-held-work-support]').hidden = holds.length === 0;
+    const supportEl = section.querySelector('[data-held-work-support]');
+    supportEl.hidden = holds.length === 0;
+    if (holds.length > 0 && window.BackupStatus?.helpAction) {
+      const heading = window.JournalI18n.render('journal.window.health.section.heading.set.aside.work');
+      const details = holds
+        .map(hold => [hold.day, hold.reason, hold.detail || hold.error || ''].filter(Boolean).join(': '))
+        .filter(Boolean);
+      const message = details.join('\n') || heading;
+      const sig = `${heading}\0${message}`;
+      if (supportEl.dataset.helpSignature !== sig || !supportEl.querySelector('.backup-way-out-help')) {
+        const help = window.BackupStatus.helpAction(
+          { app: 'health', code: 'processing_holds', message },
+          heading,
+        );
+        help.classList.add('integrity-link');
+        supportEl.replaceChildren(help);
+        supportEl.dataset.helpSignature = sig;
+      }
+    }
     restoreHeldPlace(section);
     if (!section.hidden && !heldWorkDeepLinkScrolled && window.location.hash === '#processingHolds') {
       openHeldWork();

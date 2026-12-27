@@ -3673,7 +3673,6 @@ journal.cli.doctor.backup.status.taken.over = copia de seguridad desactivada; ot
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = falló la revisión de { $literal_1 }: falta el registro de instalación del modelo de habla, no se puede leer o no coincide con el archivo en { $path }. ejecuta `{ $install_command }` para repararlo.
 
-journal.cli.doctor.durability.action.restored = pide ayuda para devolver o quitar los archivos que una restauración no pudo asociar con una grabación
 
 journal.cli.doctor.durability.heading.restored = archivos que una restauración no pudo asociar con una grabación ({ $count }):
 

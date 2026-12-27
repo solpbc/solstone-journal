@@ -887,7 +887,7 @@ journal.cli.doctor.durability.action.recovered = no action is needed: recovered 
 
 journal.cli.doctor.durability.action.refused = the journal will not start until this clears; each line above says whether it clears after the computer restarts or needs help
 
-journal.cli.doctor.durability.action.restored = get help to put back or remove the files a restore couldn't match to a recording
+journal.cli.doctor.durability.action.restored.v2 = get help to put back or remove the files a restore couldn't match to a recording: { $support_link }
 
 journal.cli.doctor.durability.action.unreadable = check the paths under 'could not inspect'; any recovered records stay beside the originals and are listed here
 
@@ -2488,9 +2488,9 @@ journal.cli.offload.stopped.archive.tool.unavailable = offload stopped: an archi
 
 journal.cli.offload.stopped.archive.unresolved.activity = offload stopped: your journal still has unfinished backup or restore work.
 
-journal.cli.offload.stopped.binding.invalid = offload stopped: your journal's backup settings are no longer valid.
+journal.cli.offload.stopped.binding.invalid = offload stopped: your journal's link to encrypted backup was refused.
 
-journal.cli.offload.stopped.binding.superseded = offload stopped: newer backup settings replaced these.
+journal.cli.offload.stopped.binding.superseded = offload stopped: another copy of your journal took over encrypted backup.
 
 journal.cli.offload.stopped.broker.error = offload stopped: the backup service { $company } runs couldn't complete the request.
 
@@ -2498,7 +2498,7 @@ journal.cli.offload.stopped.broker.unreachable = offload stopped: the backup ser
 
 journal.cli.offload.stopped.creation = offload stopped: making proposals did not finish.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = offload stopped: { $company } isn't running backup for you.
+journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = offload stopped: encrypted backup isn't turned on in the services portal.
 
 journal.cli.offload.stopped.inputs.io = offload stopped: a file in your journal couldn't be opened or read.
 
@@ -3404,9 +3404,9 @@ journal.cli.think.plan.step.sense = { $presence ->
     }
 
 journal.cli.think.plan.step.speaker.voices = { $presence ->
-    [existing] { $step }. { $name } ({ $kind }/{ $format }) (exists) — if audio embeddings
-    [new] { $step }. { $name } ({ $kind }/{ $format }) (new) — if audio embeddings
-    *[plain] { $step }. { $name } ({ $kind }/{ $format }) — if audio embeddings
+    [existing] { $step }. { $name } ({ $kind }/{ $format }) (exists), if audio embeddings
+    [new] { $step }. { $name } ({ $kind }/{ $format }) (new), if audio embeddings
+    *[plain] { $step }. { $name } ({ $kind }/{ $format }), if audio embeddings
     }
 
 journal.cli.think.plan.table.facet = { $row ->
@@ -8257,7 +8257,7 @@ journal.cli.client.erase.backups.next = Removing it from your backups next.
 
 journal.cli.client.erase.backups.resume = Removing it from your backups once you resume backup.
 
-journal.cli.client.erase.backups.unavailable.here = Error: your journal can't remove things from your backups. Pass { $skip_backups } to erase from your journal only.
+journal.cli.client.erase.backups.unavailable.here = error: your journal can't remove things from your backups. pass { $skip_backups } to erase from your journal only.
 
 journal.cli.client.erase.backups.unchecked = Error: your journal couldn't check your backups just now. Try again, or pass { $skip_backups } to erase without removing it from your backups.
 
@@ -9711,7 +9711,7 @@ journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }Segm
 
 journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }The repair may still be running in the journal. Don't start another one.{ $line_break }To check status:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.refused.run.again = Once that's fixed, run the repair again.
+journal.cli.sol.speakers.repair.refused.run.again = once that's fixed, run the repair again.
 
 journal.cli.sol.speakers.repair.starting.speaker.contamination.repair = Starting speaker contamination repair...
 
@@ -9720,20 +9720,20 @@ journal.cli.sol.speakers.repair.status.clean = Clean:{ $spacing_5 }{ $clean }
 journal.cli.sol.speakers.repair.status.last.failure = Last failure: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-    [one] Left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
-   *[other] Left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
+    [one] left as it was: { $count } segment where your answers about who spoke belong to an earlier transcript
+   *[other] left as they were: { $count } segments where your answers about who spoke belong to an earlier transcript
     }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
-    [one] Left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
-   *[other] Left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
+    [one] left as it was: { $count } segment with a file, or an earlier choice of who a name means, that can't be used
+   *[other] left as they were: { $count } segments with a file, or an earlier choice of who a name means, that can't be used
     }
 
-journal.cli.sol.speakers.repair.status.left.rerun = Running the repair again won't change these. Your journal's logs name each one and say why.
+journal.cli.sol.speakers.repair.status.left.rerun = running the repair again won't change these. your journal's logs name each one and say why.
 
 journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
-    [one] Left as it was: { $count } voiceprint file the repair can't edit
-   *[other] Left as they were: { $count } voiceprint files the repair can't edit
+    [one] left as it was: { $count } voiceprint file the repair can't edit
+   *[other] left as they were: { $count } voiceprint files the repair can't edit
     }
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segments repaired: { $count }
@@ -9752,7 +9752,7 @@ journal.cli.sol.speakers.resolve.names.entities.with.voiceprints = Entities with
 
 journal.cli.sol.speakers.resolve.names.high.similarity.pairs = High-similarity pairs: { $count }
 
-journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Skipped because you chose to keep them separate ({ $count }):
+journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }skipped because you chose to keep them separate ({ $count }):
 
 journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Merging name variants can't be undone. Review the report without { $option_commit }, then, once the owner approves, run it again with { $option_commit } { $option_yes }.
 
@@ -10920,7 +10920,7 @@ journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }process incoming files or files from a specific day{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Process files from specific day ({ $argument } format) instead of watching{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Max concurrent screen-describe jobs when using { $flag } (default: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filter to specific segment ({ $argument_19 } format, requires { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filter to specific stream (requires { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Show what would be processed (or deleted with { $flag_14 }) without making changes{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Enable verbose output{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Enable debug logging{ $line_break }
 
-journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }With { $flag } { $kinds }, finish what has no words or descriptions yet and keep the rest
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }with { $flag } { $kinds }, finish what has no words or descriptions yet and keep the rest
 
 journal.cli.host.sense.sense.batch.failed = sense batch failed: { $error }
 
@@ -14504,22 +14504,22 @@ journal.cli.importer.tiktok.json = choose the JSON file from TikTok or the ZIP t
 journal.cli.importer.tiktok.several = this ZIP holds more than one TikTok export. choose one JSON file at a time.
 journal.cli.importer.tiktok.zone = some times have no time zone. your journal treats those times as UTC, so some entries may fall on a different day.
 journal.cli.importer.tiktok.reach = how far back to bring in TikTok chats
-journal.cli.importer.tiktok.newchats = TikTok chats with messages to add ({ $value })
-journal.cli.importer.tiktok.chats = TikTok chats left out ({ $value })
-journal.cli.importer.tiktok.watch = bring in your watch history ({ $value })
-journal.cli.importer.tiktok.likes = bring in links to videos you liked ({ $value })
-journal.cli.importer.tiktok.favorites = bring in links to your favorites ({ $value })
+journal.cli.importer.tiktok.newchats = TikTok chats with messages to add: { $value }
+journal.cli.importer.tiktok.chats = TikTok chats left out: { $value }
+journal.cli.importer.tiktok.watch = bring in your watch history: { $value }
+journal.cli.importer.tiktok.likes = bring in links to videos you liked: { $value }
+journal.cli.importer.tiktok.favorites = bring in links to your favorites: { $value }
 journal.cli.importer.tiktok.comment = your comment
 journal.cli.importer.tiktok.post = video you posted
 journal.cli.importer.tiktok.watched = video you watched
 journal.cli.importer.tiktok.liked = video you liked
 journal.cli.importer.tiktok.saved = favorite
-journal.cli.importer.tiktok.unreadable = entries your journal couldn't read ({ $value })
-journal.cli.importer.tiktok.outside = entries after today, left out ({ $value })
-journal.cli.importer.tiktok.sections = sections your journal left out ({ $value })
-journal.cli.importer.tiktok.fields = fields your journal left out ({ $value })
-journal.cli.importer.tiktok.files = other files left out, including any pictures and videos ({ $value })
-journal.cli.importer.tiktok.activity = comments and links to add ({ $value })
+journal.cli.importer.tiktok.unreadable = entries your journal couldn't read: { $value }
+journal.cli.importer.tiktok.outside = entries after today, left out: { $value }
+journal.cli.importer.tiktok.sections = sections your journal left out: { $value }
+journal.cli.importer.tiktok.fields = fields your journal left out: { $value }
+journal.cli.importer.tiktok.files = other files left out, including any pictures and videos: { $value }
+journal.cli.importer.tiktok.activity = comments and links to add: { $value }
 
 journal.cli.importer.whatsapp.who = which name is yours in this chat?
 journal.cli.importer.whatsapp.held = have you brought this chat into your journal before? { $value }

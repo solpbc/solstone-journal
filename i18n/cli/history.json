@@ -20780,11 +20780,29 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f726564",
       "namespace": "journal.cli.doctor.durability.action",
       "owner": "journal",
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.durability.action.restored.v2",
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.durability.action.restored.v2",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e6475726162696c6974792e616374696f6e2e726573746f7265642e7632",
+      "namespace": "journal.cli.doctor.durability.action.restored",
+      "owner": "journal",
       "tombstone": false,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
-      "protected_slots": [],
+      "protected_slots": [
+        {
+          "name": "support_link",
+          "kind": "url",
+          "value": "https://support.solstone.app/"
+        }
+      ],
       "selector": null
     },
     {
@@ -90310,8 +90328,8 @@
       "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e616374697665",
       "namespace": "journal.cli.offload.stopped.hosted.entitlement",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.offload.stopped.hosted.entitlement.inactive.v2",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -90321,6 +90339,18 @@
           "value": "sol pbc"
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.offload.stopped.hosted.entitlement.inactive.v2",
+      "resource": "m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e686f737465642e656e7469746c656d656e742e696e6163746976652e7632",
+      "namespace": "journal.cli.offload.stopped.hosted.entitlement.inactive",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {

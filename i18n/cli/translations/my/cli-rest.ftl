@@ -3047,7 +3047,6 @@ journal.cli.offload.stopped.broker.error = ရွှေ့သိမ်းမှ�
 
 journal.cli.offload.stopped.broker.unreachable = ရွှေ့သိမ်းမှု ရပ်သွားသည်: { $company } လည်ပတ်ပေးသော အရန်သိမ်း ဝန်ဆောင်မှုကို ချိတ်ဆက်မရခဲ့ပါ။
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = ရွှေ့သိမ်းမှု ရပ်သွားသည်: { $company } သည် သင့်အတွက် အရန်သိမ်းမှုကို မလည်ပတ်ပေးနေပါ။
 
 journal.cli.depict.input.kind = ပုံဖိုင် မဟုတ်ပါ: { $path }။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ယင်းအစား ပုံဖိုင်ကို ရွေးပါ။
 

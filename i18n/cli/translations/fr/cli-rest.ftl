@@ -3277,7 +3277,6 @@ journal.cli.offload.stopped.broker.error = libération d’espace interrompue :
 
 journal.cli.offload.stopped.broker.unreachable = libération d’espace interrompue : impossible de joindre le service de sauvegarde exploité par { $company }.
 
-journal.cli.offload.stopped.hosted.entitlement.inactive = libération d’espace interrompue : { $company } n’exploite pas de sauvegarde pour toi.
 
 journal.cli.depict.input.kind = pas une image : { $path }. rien n’a été modifié. choisis plutôt un fichier image.
 
