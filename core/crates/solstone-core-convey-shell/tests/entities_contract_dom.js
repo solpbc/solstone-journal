@@ -1142,6 +1142,16 @@ module.exports = async function entitiesContractCases(manifestDir) {
 
   await test('an entity opened from the list opens at its top, and its back link puts the list back where it was', async () => {
     const p = await boot(env);
+    // What the view tells the router of its own entries: a phone's Back goes by it.
+    const told = [];
+    const { viewEntry } = p.window.solRouter;
+    p.window.solRouter = {
+      ...p.window.solRouter,
+      viewEntry(kind, url, options) {
+        told.push([kind, Boolean(options?.link), Boolean(options?.back)].join());
+        viewEntry(kind, url, options);
+      }
+    };
     p.window.scrollTo(0, 820);
     listRows(p)[20].click();
     await settle();
@@ -1149,6 +1159,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     p.window.scrollTo(0, 300);
     p.q('#journal-entity-detail-view [data-entities-action="list"]').click();
     await settle();
+    assert.deepStrictEqual(told.filter((one) => one.startsWith('push')), ['push,true,false', 'push,false,true']);
     assert.strictEqual(p.window.scrollY, 820, 'the list where it was');
     assert.strictEqual(p.doc.activeElement.getAttribute('data-entity-id'), 'p20', 'on the row just left');
   });

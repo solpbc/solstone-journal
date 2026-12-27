@@ -930,7 +930,7 @@
       viewedOpen = null;
       pageWin.__solstoneNoticeSelection = null;
       if (locationPath() === '/app/notifications/' + id && typeof history.replace === 'function') {
-        history.replace('/app/notifications/');
+        history.replace('/app/notifications/', { back: true });
       }
     }
 
@@ -1709,7 +1709,7 @@
       detailNeedsFocus = null;
       viewedOpen = null;
       pageWin.__solstoneNoticeSelection = null;
-      if (!fromPop && rowId && history.push) history.push('/app/notifications/');
+      if (!fromPop && rowId && history.push) history.push('/app/notifications/', { back: true });
       paint();
     }
 

@@ -8328,7 +8328,7 @@ function navigateToList({ skipFetch = false } = {}) {
   const params = new URLSearchParams(location.search);
   params.delete('tab');
   const query = params.toString();
-  if (!ownEntry('push', `${ENTITIES_PATH}${query ? `?${query}` : ''}`)) return;
+  if (!ownEntry('push', `${ENTITIES_PATH}${query ? `?${query}` : ''}`, { back: true })) return;
   showListView({ skipFetch });
   window.scrollTo(0, listScroll);
   reportEntitiesReady(journalSummary || entitiesData ? 'content' : 'empty');

@@ -215,7 +215,7 @@
   function stand(entry, at, place = null) {
     const record = trail.get(entry);
     if (!onlyIn(origin) || origin.place === place) origin = showing(record?.origin);
-    if (entry) trail.set(entry, { at, via: record?.via ?? null, origin: record?.origin ?? null });
+    if (entry) trail.set(entry, { ...record, at, via: record?.via ?? null, origin: record?.origin ?? null });
   }
 
   // The page has changed hands. `left` is the place of the view that went, and
@@ -249,7 +249,7 @@
       else if (intent === 'link' && left && !sameView && !origin) {
         origin = { view: left.view, label: labelOf(left.view), place: left, ended: false };
       }
-      trail.set(entry, { at, via: mode === 'push' ? intent : trail.get(entry)?.via ?? null, origin });
+      trail.set(entry, { ...(mode === 'push' ? { via: intent } : { via: null, ...trail.get(entry) }), at, origin });
     }
     if (left && !sameView && left.own) stored.set(left.view, left);
     // A second one stays only as the way back that its link has just made. Left any other
@@ -287,7 +287,10 @@
       stand(entry, at);
     } else {
       if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
-      trail.set(entry, { at, via: mode === 'push' ? intent : trail.get(entry)?.via ?? null, origin });
+      // The list can also take the place of the item itself, as after a delete.
+      const list = intent === 'back' ? listBehind(mode === 'push' ? at - 1 : at) : null;
+      const record = mode === 'push' ? { via: intent, own: true } : { via: null, ...trail.get(entry) };
+      trail.set(entry, { ...record, at, origin, ...(list && { via: 'back', list }) });
     }
     arm();
     showReturn();
@@ -317,18 +320,31 @@
       .find((place) => place?.href === address) || null;
   }
 
-  // Where the last link the owner followed was pressed, as a step in the history,
-  // or null when there is none since they last used the menu or the way back. Days,
-  // tabs and filters they went through on the way don't count.
-  function linkFrom(at) {
-    const byStep = new Map([...trail.values()].map((record) => [record.at, record.via]));
+  // The last link the owner followed, and the entry it was pressed on, or null when there
+  // is none since they last used the menu or the way back. Days, tabs and filters they went
+  // through on the way don't count, and neither does an item they left for its list.
+  function lastLink(at) {
+    const byStep = new Map([...trail].map(([entry, record]) => [record.at, { entry, ...record }]));
     for (let step = at; byStep.has(step); step -= 1) {
-      const via = byStep.get(step);
-      if (via === 'link') return byStep.has(step - 1) ? step - 1 : null;
-      if (via !== 'view' && via !== 'step') return null;
+      const { via, own, list } = byStep.get(step);
+      if (via === 'link') return byStep.has(step - 1) ? { own, pressed: byStep.get(step - 1) } : null;
+      const back = via === 'back' && trail.get(list)?.at;
+      if (Number.isInteger(back) && back < step) step = back + 1;
+      else if (via !== 'view' && via !== 'step' && via !== 'back') return null;
     }
     return null;
   }
+
+  // The entry a view's list was on when the owner opened an item from it, however many
+  // of its items they went through since. A link from another view is not the list's.
+  function listBehind(at) {
+    let list = null;
+    for (let link = lastLink(at); link?.own; link = lastLink(link.pressed.at)) list = link.pressed.entry;
+    return list;
+  }
+
+  // Where that last link was pressed, as a step in the history, or null.
+  const linkFrom = (at) => lastLink(at)?.pressed.at ?? null;
 
   // The browser went to an entry that isn't counted from this page's: how far it is to
   // any of those before isn't known.
@@ -594,12 +610,24 @@
     const place = on?.place;
     if (!place) return false;
     let due = place.control;
-    const apply = () => {
+    let frame = null;
+    const position = () => {
       put(place);
       if (due && focusIsFree() && focusControl(due)) due = null;
       // Its row can be longer now: on a page of another width, where it can scroll in
       // another box too, or with a line that the journal has added.
       if (place.seen && !due && !focusIsFree()) showControl(document.activeElement, place.whole);
+    };
+    // WebKit can adjust both the pane and the page as the newly drawn rows
+    // settle, after the observer ran. Check the two together on the next paint.
+    const apply = () => {
+      position();
+      if (place.boxes.length && frame === null && window.requestAnimationFrame) {
+        frame = window.requestAnimationFrame(() => {
+          frame = null;
+          position();
+        });
+      }
     };
     apply();
     const watching = [];
@@ -616,6 +644,7 @@
     const timer = window.setTimeout(release, FOLLOW_MS);
     OWNER_INPUT.forEach((type) => window.addEventListener(type, release, { capture: true, passive: true }));
     follow = () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
       watching.forEach((observer) => observer.disconnect());
       window.clearTimeout(timer);
       OWNER_INPUT.forEach((type) => window.removeEventListener(type, release, true));

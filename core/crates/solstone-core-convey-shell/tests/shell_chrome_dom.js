@@ -1863,6 +1863,41 @@ asyncCase('a pin nothing has answered yet doesn\'t hold the page back, and is sh
   assert.deepStrictEqual(drawnPins(harness, root), ['map']);
 });
 
+asyncCase('the queue is fresh on entry and a newer read wins on return', async () => {
+  const h = createHarness({ pinned: [] });
+  let back, release, started;
+  const second = new Promise((resolve) => { started = resolve; });
+  let reads = 0;
+  h.window.solContinuity.onReturn = (fn) => { back = fn; return () => {}; };
+  h.window.readOutcome = () => 'transient';
+  h.window.apiJson = async (url) => {
+    if (url !== '/app/curation/api/summary') return {};
+    reads += 1;
+    if (reads === 2) return new Promise((resolve) => { release = resolve; started(); });
+    if (reads === 4) throw new Error('no reply');
+    return { to_review: reads === 1 ? 2 : 1 };
+  };
+  const root = addStaticElement(h.document, 'div', { id: 'more-root' });
+  h.window.appEvents = { linkLost: () => false, onLink: () => () => {}, verify: () => Promise.resolve(true) };
+  await h.window.SolViews.mount('more');
+  await h.window.__morePainted;
+  leave(h, root);
+  await h.window.SolViews.mount('more');
+  await Promise.race([second, h.window.__morePainted]);
+  assert.strictEqual(reads, 2);
+  back();
+  await settle();
+  const slot = root.querySelector('.more-card[data-app-name="curation"] .more-state');
+  assert.strictEqual(slot.hidden, false);
+  const fresh = slot.textContent;
+  release({ to_review: 2 });
+  await h.window.__morePainted;
+  assert.strictEqual(slot.textContent, fresh);
+  back();
+  await settle();
+  assert.strictEqual(slot.hidden, true);
+});
+
 asyncCase('coming back reads each card again, and a missed read keeps what it said', async () => {
   const harness = createHarness({ pinned: [] });
   let reads = 0;

@@ -47,6 +47,19 @@ pub struct SetSuggestionsBody {
     pub enabled: bool,
 }
 
+/// The whole pending queue, without projecting cards or reconciling receipts
+/// on a read of the menu. A broken store cannot say the queue is empty.
+pub fn pending_suggestion_count(root: &Path) -> Option<usize> {
+    let records = list_records(root).ok()?;
+    let context = same_person::StalenessContext::from_records(root, &records);
+    Some(
+        records
+            .iter()
+            .filter(|record| effective_status_with(root, record, Some(&context)) == "pending")
+            .count(),
+    )
+}
+
 pub async fn list_suggestions(
     Extension(journal): Extension<Arc<PathBuf>>,
     Query(params): Query<ListQuery>,

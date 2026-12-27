@@ -470,7 +470,7 @@ async fn every_view_as_the_server_sends_it_names_only_messages_its_page_has() {
     let router = crate::router_with_hosted_parent(
         journal.path().to_path_buf(),
         None,
-        Some(axum::Router::new()),
+        Some(crate::test_agent_views()),
     );
     let messages = |path: &str| -> BTreeSet<String> {
         if assets::record(path).is_none() {

@@ -308,7 +308,7 @@
 
   // A view's own history entry (`ctx.history`). A new entry gets an id of its
   // own; a replaced one keeps the entry's id.
-  function viewEntry(kind, url, { link = false } = {}) {
+  function viewEntry(kind, url, { link = false, back = false } = {}) {
     // The browser is on the entry of a back that is still held.
     if (heldPop()) return;
     let next = null;
@@ -323,7 +323,7 @@
     // The address is put right there (`correctAddress`).
     if (restoring && next) {
       if (kind === 'push') {
-        restoring.over.then(() => viewEntry(kind, next.href, { link }));
+        restoring.over.then(() => viewEntry(kind, next.href, { link, back }));
         return;
       }
       drawnHref = next.href;
@@ -333,12 +333,13 @@
     if (kind === 'push') {
       rememberScroll();
       addEntry('view', url);
-      window.solPlaces?.step({ mode: 'push', intent: link ? 'link' : 'view', entry: entryId, at: position });
+      window.solPlaces?.step({ mode: 'push', intent: link ? 'link' : back ? 'back' : 'view', entry: entryId, at: position });
     } else {
       // The first entry gets its id here when the view writes before `start`.
       if (!entryId) entryId = newEntryId();
       const owner = window.history.state?.solRoute?.owner || 'view';
       window.history.replaceState(onSpare() ? spareState(owner) : stateWith(entryId, owner), '', url);
+      if (back) window.solPlaces?.step({ mode: 'replace', intent: 'back', entry: entryId, at: position });
     }
     // A view may replace an undated address with that day's address before
     // it draws. The path is still this view's, so later entries on it stay

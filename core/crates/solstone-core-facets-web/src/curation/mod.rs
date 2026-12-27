@@ -178,13 +178,31 @@ async fn state(
     }
 }
 
-async fn summary(State(root): State<PathBuf>, State(clock): State<Clock>) -> Response {
+/// Installed only when the journal serves suggestions from agents.
+#[derive(Clone, Copy)]
+pub struct AgentReviewCount(pub fn(&Path) -> Option<usize>);
+
+pub fn review_total(root: &Path, today: Date, agents: Option<AgentReviewCount>) -> Option<usize> {
+    let pending = match agents {
+        Some(read) => read.0(root)?,
+        None => 0,
+    };
+    Some(to_review_count(root, today) + pending)
+}
+
+async fn summary(
+    State(root): State<PathBuf>,
+    State(clock): State<Clock>,
+    agents: Option<Extension<AgentReviewCount>>,
+) -> Response {
     if let Some(response) = corrupt_config(&root) {
         return response;
     }
     // The count alone: building the whole review state to count it read every
     // speaker pair's recordings.
-    match tokio::task::spawn_blocking(move || to_review_count(&root, clock.now().date())).await {
+    let agents = agents.map(|Extension(read)| read);
+    match tokio::task::spawn_blocking(move || review_total(&root, clock.now().date(), agents)).await
+    {
         Ok(to_review) => Json(json!({ "to_review": to_review })).into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }

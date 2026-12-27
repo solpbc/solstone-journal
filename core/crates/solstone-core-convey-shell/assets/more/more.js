@@ -34,6 +34,7 @@ const MORE_STATE_FIELDS = [
   const STATE_CACHE_TTL_MS = 30000;
   const STATE_CONCURRENCY = 3;
   const stateCache = new Map();
+  const latestRead = new WeakMap();
 
   const GROUPS = [
     ['keeps', window.JournalI18n.render('journal.window.more.window.explanation.what.your.journal.keeps'), window.JournalI18n.render('journal.window.more.window.explanation.your.days.as.your.journal.holds')],
@@ -477,19 +478,23 @@ const MORE_STATE_FIELDS = [
       fields.push({ view: 'tiles', url: '/app/tiles/api/list' });
     }
     const pending = [];
+    const read = {};
     const now = Date.now();
     for (const field of fields) {
       const card = root.querySelector('.more-card[data-app-name="' + field.view + '"]');
       const slot = card && card.querySelector('.more-state');
       if (!slot) continue;
-      if (useCache) {
+      // An answer can change the queue while More is away.
+      const cacheable = useCache && field.view !== 'curation';
+      if (cacheable) {
         const cached = stateCache.get(field.url);
         if (cached && now - cached.at < STATE_CACHE_TTL_MS) {
           paintSlot(slot, cached.state);
           continue;
         }
       }
-      pending.push({ field, slot });
+      latestRead.set(slot, read);
+      pending.push({ field, slot, cacheable });
     }
     if (!pending.length) return Promise.resolve();
 
@@ -498,7 +503,8 @@ const MORE_STATE_FIELDS = [
     const workers = Array.from({ length: workerCount }, async () => {
       while (cursor < pending.length) {
         if (!here(ctx, root)) return;
-        const { field, slot } = pending[cursor++];
+        const { field, slot, cacheable } = pending[cursor++];
+        if (latestRead.get(slot) !== read) continue;
         const controller = new AbortController();
         if (ctx.signal.aborted) controller.abort();
         else ctx.on(ctx.signal, 'abort', () => controller.abort());
@@ -506,9 +512,10 @@ const MORE_STATE_FIELDS = [
         try {
           const body = await window.apiJson(field.url, { noAuthRedirect: true, signal: controller.signal });
           if (!here(ctx, root)) return;
+          if (latestRead.get(slot) !== read) continue;
           const state = stateFor(field.view, body);
           if (state) {
-            if (useCache) stateCache.set(field.url, { at: Date.now(), state });
+            if (cacheable) stateCache.set(field.url, { at: Date.now(), state });
             paintSlot(slot, state);
           } else {
             slot.hidden = true;
@@ -516,7 +523,7 @@ const MORE_STATE_FIELDS = [
         } catch (error) {
           // One that took too long is stopped here: it says nothing either.
           const missed = controller.signal.aborted || window.readOutcome(error) === 'transient';
-          if (here(ctx, root) && !missed) slot.hidden = true;
+          if (here(ctx, root) && latestRead.get(slot) === read && (!missed || field.view === 'curation')) slot.hidden = true;
         } finally {
           ctx.clearTimeout(timer);
         }

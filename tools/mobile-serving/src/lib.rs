@@ -488,7 +488,11 @@ impl MobileServing {
                 Arc::clone(&root),
                 address,
                 payload_root,
-                owner_routes,
+                solstone_core_convey_shell::AgentViews {
+                    routes: owner_routes,
+                    pending:
+                        solstone_core_mcp_endpoint::suggestions::owner::pending_suggestion_count,
+                },
                 startup,
                 Some(Arc::clone(&route_for_bind)),
             );

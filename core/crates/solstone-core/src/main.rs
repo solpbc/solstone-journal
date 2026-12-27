@@ -2595,9 +2595,10 @@ fn run_convey(
                 solstone_core_import_host::strava_convert::sweep_strava_conversions(&sweep_journal);
             });
             #[cfg(feature = "journal-mcp-endpoint")]
-            let agents_routes = Some(solstone_core_mcp_endpoint::owner_routes(
-                service_journal.clone(),
-            ));
+            let agents_routes = Some(solstone_core_convey_shell::AgentViews {
+                routes: solstone_core_mcp_endpoint::owner_routes(service_journal.clone()),
+                pending: solstone_core_mcp_endpoint::suggestions::owner::pending_suggestion_count,
+            });
             #[cfg(not(feature = "journal-mcp-endpoint"))]
             let agents_routes = None;
             match solstone_core_convey_shell::run_convey_with_hosted_parent_and_routes(

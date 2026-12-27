@@ -287,13 +287,25 @@ pub fn save_record(journal_root: &Path, record: &SuggestionRecord) -> Result<(),
 
 pub fn list_records(journal_root: &Path) -> Result<Vec<SuggestionRecord>, StoreError> {
     let dir = records_dir(journal_root);
-    if !dir.exists() {
-        return Ok(Vec::new());
-    }
-    let read_dir = fs::read_dir(&dir).map_err(|source| StoreError::Io {
-        path: dir.clone(),
-        source,
-    })?;
+    let read_dir = match fs::read_dir(&dir) {
+        Ok(entries) => entries,
+        Err(source) if source.kind() == io::ErrorKind::NotFound => {
+            // Windows also reports a missing path when a file blocks a parent
+            // directory. Only a missing store means there are no suggestions.
+            for parent in dir.ancestors().skip(1) {
+                if parent == journal_root {
+                    break;
+                }
+                match fs::metadata(parent) {
+                    Ok(meta) if meta.is_dir() => break,
+                    Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+                    _ => return Err(StoreError::Io { path: dir, source }),
+                }
+            }
+            return Ok(Vec::new());
+        }
+        Err(source) => return Err(StoreError::Io { path: dir, source }),
+    };
     let mut records = Vec::new();
     for entry in read_dir {
         let entry = entry.map_err(|source| StoreError::Io {
