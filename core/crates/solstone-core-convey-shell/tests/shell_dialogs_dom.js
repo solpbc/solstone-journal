@@ -1807,7 +1807,12 @@ async function main() {
     assert.ok(p.part('body').querySelector('.surface-state--error'));
     const heard = [];
     p.doc.addEventListener('click', () => heard.push('click'));
-    p.part('body').querySelector('.surface-state-retry').click();
+    const retry = p.part('body').querySelector('.surface-state-retry');
+    const scrolled = [];
+    retry.scrollIntoView = ({ block }) => scrolled.push(block);
+    retry.focus();
+    assert.deepStrictEqual(scrolled, ['center'], 'keyboard focus clears the sticky ends of the card');
+    retry.click();
     assert.strictEqual(asked.length, 2, 'the read runs again');
     assert.ok(asked[0].signal.aborted && !asked[1].signal.aborted, 'as an attempt of its own');
     assert.ok(p.doc.activeElement === p.part('close'));

@@ -64,6 +64,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if a quick look fails to load on a small screen, "try again" and "report this" now scroll into view as you tab to them.
 - when you scroll in "share this experience" or "connect an agent", the page behind it now stays in place.
 - on linux, if you installed the journal in your home folder and the solstone app as a system package, checking automatic updates in the terminal now tells you to run `solstone update` to update both.
 - on the body view, calendar day labels listing Garmin alongside other sources now join them in your language. before, they used English "and" in every language.

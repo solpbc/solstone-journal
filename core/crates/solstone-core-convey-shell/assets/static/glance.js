@@ -160,6 +160,11 @@
           detail: error,
           headingLevel: 'h3'
         }));
+        // Tab comes back up from the full link. The sticky heading or footer
+        // can cover an action even when the browser considers it in view.
+        body.querySelector('.surface-state--error').addEventListener('focusin', ({ target }) => {
+          if (target.matches(':focus-visible')) target.scrollIntoView({ block: 'center', inline: 'nearest' });
+        });
         body.querySelector('.surface-state-retry').addEventListener('click', (event) => {
           event.stopPropagation();
           run();
