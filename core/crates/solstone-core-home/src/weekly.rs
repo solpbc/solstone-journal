@@ -756,7 +756,7 @@ fn format_days_conjunction(days: &[impl AsRef<str>], locale: &str) -> String {
             let leading = list(locale, rest);
             strings(
                 locale,
-                "journal.window.home.week.days.conjunction",
+                "journal.window.shared.list.and",
                 [("leading", &leading), ("last", last.as_ref())],
             )
         }

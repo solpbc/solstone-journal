@@ -1662,8 +1662,6 @@ journal.window.home.body.activity.line = { $arrangement ->
         [range-distance-recorded-part-removed] { $activity }, { $started_at } నుండి { $ended_at } వరకు, { $distance }, { $source_names } నుండి, దానిలో కొంత తీసివేయబడింది.
     }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }మరియు{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $day }{ $slot1 }నాడు{ $slot2 }{ $time }
 
 journal.window.home.briefing.expected.time = నిన్నటి సారాంశం సాధారణంగా ఉదయం 10 గంటల్లోపు సిద్ధమవుతుంది.
@@ -2692,8 +2690,6 @@ journal.window.home.week.day.short.wed = బుధ
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }మరియు{ $slot2 }{ $last }
-
 journal.window.home.week.days.heading = రోజు వారీగా
 
 journal.window.home.week.days.unreadable = { $days }{ $slot1 }{ $slot2 }నాటి కొంత సమాచారాన్ని చదవలేకపోయాం.
@@ -3021,7 +3017,7 @@ journal.window.more.agents.count = { $quantity ->
     *[other] { $count } కనెక్ట్ అయి ఉన్నాయి
 }
 
-journal.window.more.coverage.since = { $date }{ $slot1 }నుంచి
+journal.window.more.coverage.start = { $date } నుంచి
 
 journal.window.more.entities.count = { $quantity ->
     [one] { $count } ఎంటిటీని ఉంచింది
@@ -5071,6 +5067,8 @@ journal.window.items.reader.imported = దిగుమతి అయింది:
 journal.window.items.screenshot.untitled = స్క్రీన్‌షాట్
 
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.list.and = { $leading } మరియు { $last }
 
 journal.window.year.thread.group.seen.once = ఒకసారి కనబడింది
 

@@ -3052,6 +3052,8 @@ journal.window.shared.import.item.text.unavailable = nenhum texto disponível
 
 journal.window.shared.list.next = { $items }, { $next }
 
+journal.window.shared.list.and = { $leading } e { $last }
+
 journal.window.shared.mount.workspace.button.label.try.again = tentar novamente
 
 journal.window.shared.mount.workspace.section.heading.couldn.t.load.this.section = não foi possível carregar esta seção

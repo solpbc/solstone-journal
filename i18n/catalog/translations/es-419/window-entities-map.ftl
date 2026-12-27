@@ -4007,8 +4007,6 @@ journal.window.map.link.label.this.month = este mes
 
 journal.window.map.link.label.this.week = esta semana
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }y{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = alrededor de{ $slot1 }{ $name }
 
 journal.window.map.month.day.location.none = tu diario no tiene datos de ubicación del{ $slot1 }{ $date }. la ubicación pudo estar en pausa o desactivada, o el teléfono pudo no conectarse con tu diario. tu diario no sabe la causa.

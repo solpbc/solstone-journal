@@ -1,0 +1,25 @@
+{
+  "description": "The last join in a list of names, places or days, such as \"Home, Work and Gym\".",
+  "context": "Used wherever the journal ends a list with \"and\": places on a map, days of the week, body data sources, Oura permissions. $leading is the list so far, already joined; $last is the last item. The result often goes into the middle of a longer sentence. Write only the spaces your language puts around its word for \"and\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "leading",
+      "type": "string"
+    },
+    {
+      "name": "last",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "483b9e6bad21d1c1aa81d6e34ea0cdb154cf2ae04ba9caec39d1c1d05b700cd5",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

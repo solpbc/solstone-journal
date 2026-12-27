@@ -162,7 +162,7 @@
     // YYYYMMDD or MM/DD.
     const month = raw.length === 8 ? raw.slice(4, 6) : raw.slice(0, 2);
     const day = raw.length === 8 ? raw.slice(6, 8) : raw.slice(3, 5);
-    return window.JournalI18n.render('journal.window.stats.chart.day', [
+    return window.JournalI18n.render('journal.window.stats.chart.date', [
       ['month', String(SHORT_MONTHS[parseInt(month, 10) - 1])],
       ['day', String(parseInt(day, 10))]
     ]);

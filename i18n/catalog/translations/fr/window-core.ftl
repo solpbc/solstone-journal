@@ -1687,8 +1687,6 @@ journal.window.home.body.activity.line = { $arrangement ->
         [range-distance-recorded-part-removed] { $activity }, de { $started_at } à { $ended_at }, { $distance }, données de { $source_names }, avec une partie en moins.
     }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }et{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }le{ $slot2 }{ $day }
 
 journal.window.home.briefing.expected.time = le résumé d’hier est généralement rédigé d’ici 10 h.
@@ -2817,8 +2815,6 @@ journal.window.home.week.day.short.wed = mer.
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }et{ $slot2 }{ $last }
-
 journal.window.home.week.days.heading = jour par jour
 
 journal.window.home.week.days.unreadable = impossible de lire quelque chose{ $slot1 }de{ $slot2 }{ $days }.
@@ -3005,7 +3001,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count } agents connectés
 }
 
-journal.window.more.coverage.since = depuis le{ $slot1 }{ $date }
+journal.window.more.coverage.start = depuis le { $date }
 
 journal.window.more.entities.count = { $quantity ->
     [one] { $count } entité conservée
@@ -5387,6 +5383,8 @@ journal.window.home.week.days.no.memory = aucun souvenir ici pour { $days }.
 journal.window.home.week.days.nothing.shared = rien dans ton journal pour { $days }.
 
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.list.and = { $leading } et { $last }
 
 journal.window.tiles.lede.browser = les tuiles s’ouvrent dans l’app solstone. tu peux les ajouter, les épingler et les retirer ici.
 

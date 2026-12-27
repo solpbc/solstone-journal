@@ -604,8 +604,6 @@ journal.window.map.link.label.this.month = 그달
 
 journal.window.map.link.label.this.week = 그 주
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }및{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = { $name }{ $slot1 }주변
 
 journal.window.map.month.area.clipped = { $month } 안의 시간만 계산합니다.

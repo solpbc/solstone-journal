@@ -2369,8 +2369,6 @@ journal.window.home.body.activity.line = { $arrangement ->
     [range-distance-recorded-part-removed] { $activity }, { $started_at } sampai { $ended_at }, { $distance }, dari { $source_names }, sebagian telah dikeluarkan.
 }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }dan{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }pada{ $slot2 }{ $day }
 
 journal.window.home.briefing.expected.time = kemarin biasanya selesai ditulis paling lambat pukul 10.00.
@@ -3436,8 +3434,6 @@ journal.window.home.week.day.short.tue = Sel
 journal.window.home.week.day.short.wed = Rab
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
-
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }dan{ $slot2 }{ $last }
 
 journal.window.home.week.days.heading = hari demi hari
 

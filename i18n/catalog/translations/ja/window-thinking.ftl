@@ -210,7 +210,7 @@ journal.window.more.agents.count = { $quantity ->
        *[other] { $count }件接続済み
     }
 
-journal.window.more.coverage.since = { $slot1 }{ $date }から
+journal.window.more.coverage.start = { $date }から
 
 journal.window.more.dock.pins = 下部のバーには、最初に固定した2つの画面が表示されます。
 
@@ -1492,7 +1492,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total }（{ $catego
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }日
+journal.window.stats.chart.date = { $month }{ $day }日
 
 journal.window.stats.chart.empty = データがありません
 

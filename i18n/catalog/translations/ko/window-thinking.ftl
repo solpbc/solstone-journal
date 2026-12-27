@@ -210,7 +210,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count }개 연결됨
 }
 
-journal.window.more.coverage.since = { $date }부터{ $slot1 }있음
+journal.window.more.coverage.start = { $date }부터 있음
 
 journal.window.more.dock.pins = 하단 막대에는 가장 먼저 고정한 화면 2개가 표시됩니다.
 
@@ -1491,7 +1491,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categor
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }일
+journal.window.stats.chart.date = { $month } { $day }일
 
 journal.window.stats.chart.empty = 사용할 수 있는 데이터가 없습니다
 

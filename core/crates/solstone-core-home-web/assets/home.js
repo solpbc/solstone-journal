@@ -3241,7 +3241,7 @@
 
     function listed(names) {
       if (names.length < 2) return names.join('');
-      return window.JournalI18n.render('journal.window.home.body.sources.and', [['start', window.JournalI18n.list(names.slice(0,-1))], ['last', String(names[names.length - 1])]]);
+      return window.JournalI18n.render('journal.window.shared.list.and', [['leading', window.JournalI18n.list(names.slice(0,-1))], ['last', String(names[names.length - 1])]]);
     }
 
     // One workout, night or session, in plain words: what, when, how far, and

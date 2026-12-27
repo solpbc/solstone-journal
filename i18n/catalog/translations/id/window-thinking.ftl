@@ -208,7 +208,7 @@ journal.window.more.agents.count = { $quantity ->
        *[other] { $count } terhubung
     }
 
-journal.window.more.coverage.since = sejak{ $slot1 }{ $date }
+journal.window.more.coverage.start = sejak { $date }
 
 journal.window.more.dock.pins = bilah bawah menampilkan dua tampilan yang pertama disematkan.
 
@@ -1490,7 +1490,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categor
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $day }{ $slot1 }{ $month }
+journal.window.stats.chart.date = { $day } { $month }
 
 journal.window.stats.chart.empty = Tidak ada data yang tersedia
 

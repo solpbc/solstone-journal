@@ -3085,6 +3085,8 @@ journal.window.shared.leave.question = 지금 나가면 완료하지 않은 내�
 
 journal.window.shared.list.next = { $items }, { $next }
 
+journal.window.shared.list.and = { $leading } 및 { $last }
+
 journal.window.shared.look.person.empty = 내 저널에 { $person_name }에 대한 세부 정보가 없거나, 그 이름이 합쳐졌거나 삭제되었습니다.
 
 journal.window.shared.mount.workspace.button.label.try.again = 다시 시도

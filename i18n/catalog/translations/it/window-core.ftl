@@ -1545,8 +1545,6 @@ journal.window.home.body.activity.line = { $arrangement ->
         [range-distance-recorded-part-removed] { $activity }, dalle { $started_at } alle { $ended_at }, { $distance }, da { $source_names }, una parte è stata rimossa.
     }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }e{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }del{ $slot2 }{ $day }
 
 journal.window.home.briefing.expected.time = di solito il riepilogo di ieri è pronto entro le 10 del mattino.
@@ -2527,8 +2525,6 @@ journal.window.home.week.day.short.wed = mer
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }e{ $slot2 }{ $last }
-
 journal.window.home.week.days.unreadable = qualcosa di{ $slot1 }{ $days },{ $slot2 }non è stato possibile leggerlo.
 
 journal.window.home.week.days.unready = { $quantity ->
@@ -2713,7 +2709,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count } connessi
 }
 
-journal.window.more.coverage.since = dal{ $slot1 }{ $date }
+journal.window.more.coverage.start = dal { $date }
 
 journal.window.more.entities.count = { $quantity ->
     [one] { $count } conservata
@@ -5570,6 +5566,8 @@ journal.window.items.reader.imported = importato { $day }
 journal.window.items.screenshot.untitled = screenshot
 
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.list.and = { $leading } e { $last }
 
 journal.window.tiles.lede.browser = i riquadri si aprono nell'app di solstone. qui puoi aggiungerli, fissarli e rimuoverli.
 

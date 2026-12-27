@@ -597,8 +597,6 @@ journal.window.map.link.label.this.month = bulan tersebut
 
 journal.window.map.link.label.this.week = minggu tersebut
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }dan{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = di sekitar{ $slot1 }{ $name }
 
 journal.window.map.month.area.clipped = hanya bagian di dalam { $month } yang dihitung.

@@ -1,0 +1,21 @@
+{
+  "description": "The day a journal starts, under the days view's name on the \"more\" page, such as \"since Dec 31, 2026\".",
+  "context": "Journal window, \"more\" page. $date is a whole date, already written in the reader's language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7d3c206a58e6b7bca46efd1e927d832df5c451840e623043f9b2f7d03319d6da",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

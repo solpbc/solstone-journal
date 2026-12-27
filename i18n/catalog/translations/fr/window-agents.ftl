@@ -2361,7 +2361,7 @@ journal.window.stats.chart.categories.caption = { $day } : { $total } ({ $categ
 
 journal.window.stats.chart.category.value = { $name } : { $count }
 
-journal.window.stats.chart.day = { $day }{ $slot1 }{ $month }
+journal.window.stats.chart.date = { $day } { $month }
 
 journal.window.stats.chart.empty = Aucune donnée disponible
 

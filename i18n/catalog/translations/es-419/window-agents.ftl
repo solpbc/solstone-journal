@@ -2959,7 +2959,7 @@ journal.window.stats.button.label.token.share = proporción de tokens
 
 journal.window.stats.button.label.tokens = tokens
 
-journal.window.stats.chart.day = { $day }{ $slot1 }de { $month }
+journal.window.stats.chart.date = { $day } de { $month }
 
 journal.window.stats.chart.empty = No hay datos disponibles
 

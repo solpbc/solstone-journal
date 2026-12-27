@@ -1811,8 +1811,6 @@ journal.window.home.body.account.mindfulness = atención plena
 
 journal.window.home.body.account.sleep = sueño
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }y{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }el{ $slot2 }{ $day }
 
 journal.window.home.button.label.show.all = mostrar todo →
@@ -2163,8 +2161,6 @@ journal.window.home.week.day.short.wed = mié
 
 journal.window.home.week.day.short.with.number = { $weekday}{ $slot1}{ $day}
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }y{ $slot2 }{ $last }
-
 journal.window.home.week.days.unreadable = algo del{ $slot1 }{ $days }{ $slot2 }no se pudo leer.
 
 journal.window.home.week.end = así fue tu semana.
@@ -2271,7 +2267,7 @@ journal.window.home.window.explanation.your.first.day.shows.here.by = tu primer 
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = la computadora donde está tu diario no puede ejecutar el razonamiento local
 
-journal.window.more.coverage.since = desde el{ $slot1 }{ $date }
+journal.window.more.coverage.start = desde el { $date }
 
 journal.window.more.field.label.filter.views = filtrar vistas
 
@@ -5332,6 +5328,8 @@ journal.window.items.reader.imported = importado { $day }
 journal.window.items.screenshot.untitled = captura de pantalla
 
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.list.and = { $leading } y { $last }
 
 journal.window.year.thread.group.seen.once = visto una vez
 

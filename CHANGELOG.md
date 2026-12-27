@@ -66,6 +66,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in Japanese, lists joined with "and", such as the places near a spot on the map, no longer have extra spaces or English commas in them. in Japanese and Simplified Chinese, the dates on charts in the stats view don't have an extra space either.
 - on a small screen, when you return to the stats view after sorting by model, the column heading you used stays in view.
 - if you leave the backup view while you're turning on backup with your own storage and come back before it finishes, you can now see that setup is still in progress without being asked to turn it on again.
 - when you open sources from a device on the network view and return to that device, keyboard focus now goes back to the "open sources" link.

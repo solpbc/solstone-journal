@@ -4357,8 +4357,6 @@ journal.window.map.link.label.this.month = ఈ నెల
 
 journal.window.map.link.label.this.week = ఈ వారం
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }మరియు{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = { $name }{ $slot1 }చుట్టూ
 
 journal.window.map.month.area.clipped = { $month } లోపలి భాగం మాత్రమే లెక్క.

@@ -1568,8 +1568,6 @@ journal.window.home.body.activity.line = { $arrangement ->
     [range-distance-recorded-part-removed] { $activity }၊ { $started_at } မှ { $ended_at } အထိ၊ { $distance }၊ { $source_names } မှ၊ တစ်စိတ်တစ်ပိုင်း ဖယ်ရှားထားသည်။
 }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }နှင့်{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $day }{ $slot1 }ရက်၊{ $slot2 }{ $time }
 
 journal.window.home.briefing.expected.time = မနေ့က အကြောင်းကို ပုံမှန်အားဖြင့် မနက် 10 နာရီမတိုင်မီ ရေးပြီးသည်။
@@ -2481,8 +2479,6 @@ journal.window.home.week.day.short.wed = ဟူး
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }နှင့်{ $slot2 }{ $last }
-
 journal.window.home.week.days.heading = ရက်အလိုက်
 
 journal.window.home.week.days.unreadable = { $days }{ $slot1 }မှ အချက်အလက်အချို့ကို{ $slot2 }ဖတ်မရပါ။
@@ -2806,7 +2802,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count } ခု ချိတ်ဆက်ထားသည်
 }
 
-journal.window.more.coverage.since = { $date }{ $slot1 }ကတည်းက
+journal.window.more.coverage.start = { $date } ကတည်းက
 
 journal.window.more.entities.count = { $quantity ->
    *[other] { $count } ခု သိမ်းထားသည်
@@ -4754,6 +4750,8 @@ journal.window.items.reader.imported = ထည့်သွင်းခဲ့သ�
 journal.window.items.screenshot.untitled = မျက်နှာပြင်ပုံ
 
 journal.window.shared.list.next = { $items }၊ { $next }
+
+journal.window.shared.list.and = { $leading } နှင့် { $last }
 
 journal.window.year.thread.group.seen.once = တစ်ကြိမ်သာ တွေ့ရှိ
 

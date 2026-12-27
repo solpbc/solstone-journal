@@ -2375,8 +2375,6 @@ journal.window.home.body.activity.line = { $arrangement ->
     [range-distance-recorded-part-removed] { $activity }、{ $started_at }～{ $ended_at }、{ $distance }（{ $source_names }から、一部は外されています）。
 }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }と{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $day }{ $slot1 }{ $time }{ $slot2 }
 
 journal.window.home.briefing.expected.time = 昨日のまとめは、通常10:00までに作成されます。
@@ -3446,8 +3444,6 @@ journal.window.home.week.day.short.tue = 火
 journal.window.home.week.day.short.wed = 水
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
-
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }と{ $slot2 }{ $last }
 
 journal.window.home.week.days.heading = 日ごと
 

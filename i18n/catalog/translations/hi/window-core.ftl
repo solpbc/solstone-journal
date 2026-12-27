@@ -1642,8 +1642,6 @@ journal.window.home.body.activity.line = { $arrangement ->
     [range-distance-recorded-part-removed] { $activity }, { $started_at } से { $ended_at } तक, { $distance }। स्रोत: { $source_names }। कुछ हिस्सा हटाया गया।
 }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }और{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $day }{ $slot1 }को{ $slot2 }{ $time }
 
 journal.window.home.briefing.expected.time = बीते कल का सार आम तौर पर सुबह 10 बजे तक लिखा जाता है।
@@ -2664,8 +2662,6 @@ journal.window.home.week.day.short.wed = बुध
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }और{ $slot2 }{ $last }
-
 journal.window.home.week.days.heading = दिन-ब-दिन
 
 journal.window.home.week.days.unreadable = { $days }{ $slot1 }की कुछ सामग्री{ $slot2 }पढ़ी नहीं जा सकी।
@@ -2993,7 +2989,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count } कनेक्टेड
 }
 
-journal.window.more.coverage.since = { $date }{ $slot1 }से
+journal.window.more.coverage.start = { $date } से
 
 journal.window.more.entities.count = { $quantity ->
     [one] { $count } रखी गई
@@ -5038,6 +5034,8 @@ journal.window.items.reader.imported = इंपोर्ट: { $day }
 journal.window.items.screenshot.untitled = स्क्रीनशॉट
 
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.list.and = { $leading } और { $last }
 
 journal.window.year.thread.group.seen.once = एक बार दिखा
 

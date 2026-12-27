@@ -4032,8 +4032,6 @@ journal.window.map.link.label.this.month = เดือนนี้
 
 journal.window.map.link.label.this.week = สัปดาห์นี้
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }และ{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = รอบ{ $slot1 }{ $name }
 
 journal.window.map.month.area.clipped = นับเฉพาะส่วนที่อยู่ในเดือน { $month }

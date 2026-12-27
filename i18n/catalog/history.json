@@ -100332,8 +100332,8 @@
       "resource": "m6a6f75726e616c2e77696e646f772e686f6d652e626f64792e736f75726365732e616e64",
       "namespace": "journal.window.home.body.sources",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.window.shared.list.and",
       "format_intent": "text",
       "arguments": [
         {
@@ -111338,8 +111338,8 @@
       "resource": "m6a6f75726e616c2e77696e646f772e686f6d652e7765656b2e646179732e636f6e6a756e6374696f6e",
       "namespace": "journal.window.home.week.days",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.window.shared.list.and",
       "format_intent": "text",
       "arguments": [
         {
@@ -144837,8 +144837,8 @@
       "resource": "m6a6f75726e616c2e77696e646f772e6d61702e6c6973742e636f6e6a756e6374696f6e",
       "namespace": "journal.window.map.list",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.window.shared.list.and",
       "format_intent": "text",
       "arguments": [
         {
@@ -151709,8 +151709,8 @@
       "resource": "m6a6f75726e616c2e77696e646f772e6d6f72652e636f7665726167652e73696e6365",
       "namespace": "journal.window.more.coverage",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.window.more.coverage.start",
       "format_intent": "text",
       "arguments": [
         {
@@ -151728,6 +151728,26 @@
           "value": " "
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.more.coverage.start",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d6f72652e636f7665726167652e7374617274",
+      "namespace": "journal.window.more.coverage",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "date",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
       "selector": null
     },
     {
@@ -198563,6 +198583,33 @@
       "selector": null
     },
     {
+      "id": "journal.window.shared.list.and",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e6c6973742e616e64",
+      "namespace": "journal.window.shared.list",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "leading",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "last",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.shared.list.next",
       "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e6c6973742e6e657874",
       "namespace": "journal.window.shared.list",
@@ -232935,12 +232982,39 @@
       "selector": null
     },
     {
-      "id": "journal.window.stats.chart.day",
-      "resource": "m6a6f75726e616c2e77696e646f772e73746174732e63686172742e646179",
+      "id": "journal.window.stats.chart.date",
+      "resource": "m6a6f75726e616c2e77696e646f772e73746174732e63686172742e64617465",
       "namespace": "journal.window.stats.chart",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "month",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.stats.chart.day",
+      "resource": "m6a6f75726e616c2e77696e646f772e73746174732e63686172742e646179",
+      "namespace": "journal.window.stats.chart",
+      "owner": "journal",
+      "tombstone": true,
+      "replacement": "journal.window.stats.chart.date",
       "format_intent": "text",
       "arguments": [
         {

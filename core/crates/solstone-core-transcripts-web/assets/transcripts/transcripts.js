@@ -9434,7 +9434,7 @@
 
     function listWithAnd(items) {
       if (items.length < 2) return items.join('');
-      return window.JournalI18n.render('journal.window.map.list.conjunction', [
+      return window.JournalI18n.render('journal.window.shared.list.and', [
         ['leading', window.JournalI18n.list(items.slice(0, -1))], ['last', items[items.length - 1]],
       ]);
     }

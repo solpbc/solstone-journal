@@ -2290,7 +2290,7 @@ journal.window.stats.chart.categories.caption = { $day }၊ { $total } ({ $categ
 
 journal.window.stats.chart.category.value = { $name }၊ { $count }
 
-journal.window.stats.chart.day = { $month }{ $slot1 }{ $day } ရက်
+journal.window.stats.chart.date = { $month } { $day } ရက်
 
 journal.window.stats.chart.empty = ဒေတာ မရနိုင်ပါ
 

@@ -4356,8 +4356,6 @@ journal.window.map.link.label.this.month = dieser Monat
 
 journal.window.map.link.label.this.week = diese Woche
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }und{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = rund um{ $slot1 }{ $name }
 
 journal.window.map.month.area.clipped = nur der Teil im { $month } zählt.

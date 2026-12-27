@@ -2325,7 +2325,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categor
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $day }{ $slot1 }{ $month }
+journal.window.stats.chart.date = { $day } { $month }
 
 journal.window.stats.chart.empty = कोई डेटा उपलब्ध नहीं है
 

@@ -1,0 +1,25 @@
+{
+  "description": "A date on a chart in the stats view, such as \"Dec 31\".",
+  "context": "Journal window, stats view. $month is a short month name in the reader's language, such as \"Dec\" or \"12月\". $day is the day of the month as a number. Write only the spaces your language puts in a short date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "month",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "350ced691ef1e92291a8f533f6cb307e135fa7814e5cc167f13165c4417d391f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

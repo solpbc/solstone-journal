@@ -3010,6 +3010,8 @@ journal.window.shared.leave.question = 今ここを離れると、作業途中�
 
 journal.window.shared.list.next = { $items }、{ $next }
 
+journal.window.shared.list.and = { $leading }と{ $last }
+
 journal.window.shared.look.person.empty = ジャーナルに{ $person_name }の詳細がないか、その名前が統合または削除されています。
 
 journal.window.shared.mount.workspace.button.label.try.again = 再試行

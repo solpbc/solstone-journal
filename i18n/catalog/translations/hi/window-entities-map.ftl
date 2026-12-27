@@ -4319,8 +4319,6 @@ journal.window.map.link.label.this.month = यह महीना
 
 journal.window.map.link.label.this.week = यह हफ़्ता
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }और{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = { $name }{ $slot1 }के आस-पास
 
 journal.window.map.month.area.clipped = सिर्फ़ { $month } में आने वाला हिस्सा गिना जाता है।

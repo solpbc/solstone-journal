@@ -2996,6 +2996,8 @@ journal.window.shared.leave.question = jika Anda meninggalkan halaman ini sekara
 
 journal.window.shared.list.next = { $items }, { $next }
 
+journal.window.shared.list.and = { $leading } dan { $last }
+
 journal.window.shared.look.person.empty = jurnal Anda tidak memiliki detail tentang { $person_name }, atau nama itu sudah digabungkan atau dihapus.
 
 journal.window.shared.mount.workspace.button.label.try.again = coba lagi

@@ -218,7 +218,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] { $count } conectados
 }
 
-journal.window.more.coverage.since = desde{ $slot1 }{ $date }
+journal.window.more.coverage.start = desde { $date }
 
 journal.window.more.entities.count = { $quantity ->
     [one] { $count } mantida
@@ -1627,7 +1627,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categor
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $day }{ $slot1 }de { $month }
+journal.window.stats.chart.date = { $day } de { $month }
 
 journal.window.stats.chart.empty = Nenhum dado disponível
 

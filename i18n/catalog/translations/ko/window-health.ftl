@@ -2375,8 +2375,6 @@ journal.window.home.body.activity.line = { $arrangement ->
     [range-distance-recorded-part-removed] { $source_names }에서 가져온 { $activity }, { $started_at }부터 { $ended_at }까지, { $distance }, 일부 제거됨.
 }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }및{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $day }{ $slot1 }·{ $slot2 }{ $time }
 
 journal.window.home.briefing.expected.time = 어제 내용은 보통 오전 10시까지 정리됩니다.
@@ -3446,8 +3444,6 @@ journal.window.home.week.day.short.tue = 화
 journal.window.home.week.day.short.wed = 수
 
 journal.window.home.week.day.short.with.number = { $day }일{ $slot1 }({ $weekday })
-
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }및{ $slot2 }{ $last }
 
 journal.window.home.week.days.heading = 날짜별
 

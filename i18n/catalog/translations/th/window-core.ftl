@@ -1568,8 +1568,6 @@ journal.window.home.body.activity.line = { $arrangement ->
     [range-distance-recorded-part-removed] { $activity } เวลา { $started_at } ถึง { $ended_at } ระยะทาง { $distance } จาก { $source_names } (นำบางส่วนออกแล้ว)
 }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }และ{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }วันที่{ $slot2 }{ $day }
 
 journal.window.home.briefing.expected.time = ปกติสรุปของเมื่อวานจะเขียนเสร็จภายใน 10 โมงเช้า
@@ -2480,8 +2478,6 @@ journal.window.home.week.day.short.wed = พ.
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }และ{ $slot2 }{ $last }
-
 journal.window.home.week.days.heading = แต่ละวัน
 
 journal.window.home.week.days.unreadable = ข้อมูลบางส่วนจาก{ $slot1 }{ $days }{ $slot2 }อ่านไม่ได้
@@ -2804,7 +2800,7 @@ journal.window.more.agents.count = { $quantity ->
    *[other] เชื่อมต่อแล้ว { $count } รายการ
 }
 
-journal.window.more.coverage.since = ตั้งแต่{ $slot1 }{ $date }
+journal.window.more.coverage.start = ตั้งแต่ { $date }
 
 journal.window.more.entities.count = { $quantity ->
    *[other] เก็บไว้ { $count } รายการ
@@ -4751,6 +4747,8 @@ journal.window.items.reader.imported = นำเข้า { $day }
 journal.window.items.screenshot.untitled = ภาพหน้าจอ
 
 journal.window.shared.list.next = { $items } { $next }
+
+journal.window.shared.list.and = { $leading } และ { $last }
 
 journal.window.year.thread.group.seen.once = พบครั้งเดียว
 

@@ -4031,8 +4031,6 @@ journal.window.map.link.label.this.month = 这个月
 
 journal.window.map.link.label.this.week = 本周
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }和{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = 在{ $slot1 }{ $name }周边
 
 journal.window.map.month.area.clipped = 只有 { $month } 内的部分计入。

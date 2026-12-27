@@ -6902,6 +6902,8 @@ journal.window.shared.date.nav.cell.date.and.count = { $day_label }, { $quantity
 
 journal.window.shared.list.next = { $items }, { $next }
 
+journal.window.shared.list.and = { $leading } and { $last }
+
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
         [one] couldn't count 1 day. still trying.
        *[other] couldn't count { $count } days. still trying.
@@ -11852,8 +11854,6 @@ journal.window.home.body.account.mindfulness = mindfulness
 
 journal.window.home.body.account.sleep = sleep
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }and{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }on{ $slot2 }{ $day }
 
 journal.window.home.button.label.show.all = show all →
@@ -12208,8 +12208,6 @@ journal.window.home.week.day.short.wed = wed
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }and{ $slot2 }{ $last }
-
 journal.window.home.week.days.unreadable = something from{ $slot1 }{ $days }{ $slot2 }couldn't be read.
 
 journal.window.home.week.end = that's the week.
@@ -12514,8 +12512,6 @@ journal.window.map.link.label.this.month = this month
 
 journal.window.map.link.label.this.week = this week
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }and{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = around{ $slot1 }{ $name }
 
 journal.window.map.month.choice.trip.dates = on the { $date } trip
@@ -12812,7 +12808,7 @@ journal.window.map.window.explanation.your.journal.couldn.t.read.part = your jou
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = your watch gives only approximate location, so its readings name the town, not the building.
 
-journal.window.more.coverage.since = since{ $slot1 }{ $date }
+journal.window.more.coverage.start = since { $date }
 
 journal.window.more.field.label.filter.views = filter views
 
@@ -17583,7 +17579,7 @@ journal.window.stats.button.label.token.share = token share
 
 journal.window.stats.button.label.tokens = tokens
 
-journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }
+journal.window.stats.chart.date = { $month } { $day }
 
 journal.window.stats.chart.empty = No data available
 

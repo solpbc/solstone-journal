@@ -2289,7 +2289,7 @@ journal.window.stats.chart.categories.caption = { $day }：{ $total }（{ $categ
 
 journal.window.stats.chart.category.value = { $name }：{ $count }
 
-journal.window.stats.chart.day = { $month }{ $slot1 }{ $day }日
+journal.window.stats.chart.date = { $month }{ $day }日
 
 journal.window.stats.chart.empty = 暂无数据
 

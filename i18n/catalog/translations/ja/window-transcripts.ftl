@@ -582,8 +582,6 @@ journal.window.map.link.label.this.month = この月
 
 journal.window.map.link.label.this.week = この週
 
-journal.window.map.list.conjunction = { $slot1 }{ $slot2 }{ $leading }と{ $last }
-
 journal.window.map.month.area.around = { $slot1 }{ $name }周辺
 
 journal.window.map.month.area.clipped = { $month }に含まれる部分のみを集計します。

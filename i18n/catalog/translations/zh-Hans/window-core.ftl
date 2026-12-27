@@ -1630,8 +1630,6 @@ journal.window.home.body.activity.line = { $arrangement ->
         [range-distance-recorded-part-removed] { $activity }，{ $started_at } 到 { $ended_at }，{ $distance }，来自 { $source_names }，其中一部分已移除。
     }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }和{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $day }{ $slot1 }{ $time }{ $slot2 }
 
 journal.window.home.briefing.expected.time = 昨天的内容通常在上午 10 点前写好。
@@ -2616,8 +2614,6 @@ journal.window.home.week.day.short.wed = 周三
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }和{ $slot2 }{ $last }
-
 journal.window.home.week.days.heading = 逐日
 
 journal.window.home.week.days.unreadable = 有些来自{ $slot1 }{ $days }{ $slot2 }的内容无法读取。
@@ -2942,7 +2938,7 @@ journal.window.more.agents.count = { $quantity ->
        *[other] { $count } 个已连接
     }
 
-journal.window.more.coverage.since = 自{ $slot1 }{ $date } 起
+journal.window.more.coverage.start = 自 { $date } 起
 
 journal.window.more.entities.count = { $quantity ->
        *[other] { $count } 个已保存
@@ -4928,6 +4924,8 @@ journal.window.items.reader.imported = 导入于{ $day }
 journal.window.items.screenshot.untitled = 截图
 
 journal.window.shared.list.next = { $items }、{ $next }
+
+journal.window.shared.list.and = { $leading } 和 { $last }
 
 journal.window.year.thread.group.seen.once = 仅出现一次
 

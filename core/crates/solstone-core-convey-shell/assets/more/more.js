@@ -83,7 +83,7 @@ const MORE_STATE_FIELDS = [
         ? window.JournalFormat.sinceDay(body.coverage.start)
         : '';
       if (!since) return null;
-      return { text: window.JournalI18n.render('journal.window.more.coverage.since', [['date', String(since)]]), action: false };
+      return { text: window.JournalI18n.render('journal.window.more.coverage.start', [['date', String(since)]]), action: false };
     }
     if (view === 'entities') {
       const count = leaf(body, ['folder_counts', 'all']);

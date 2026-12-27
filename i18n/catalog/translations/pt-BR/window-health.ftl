@@ -2760,8 +2760,6 @@ journal.window.home.body.activity.line =
         [range-distance-recorded-part-removed] { $activity }, de { $started_at } a { $ended_at }, { $distance }, via { $source_names }, com parte removida.
     }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }e{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }em{ $slot2 }{ $day }
 
 journal.window.home.briefing.expected.time = o texto gerado de ontem costuma ficar pronto até as 10:00.
@@ -4151,8 +4149,6 @@ journal.window.home.week.day.short.tue = ter
 journal.window.home.week.day.short.wed = qua
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
-
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }e{ $slot2 }{ $last }
 
 journal.window.home.week.days.heading = dia a dia
 

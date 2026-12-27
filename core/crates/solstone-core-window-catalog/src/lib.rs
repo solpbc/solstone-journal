@@ -383,7 +383,7 @@ pub fn list_and<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
         [] | [_] => list(locale, items),
         [leading @ .., last] => strings(
             locale,
-            "journal.window.map.list.conjunction",
+            "journal.window.shared.list.and",
             [("leading", &list(locale, leading)), ("last", last.as_ref())],
         ),
     }

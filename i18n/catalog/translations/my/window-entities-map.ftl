@@ -4035,8 +4035,6 @@ journal.window.map.link.label.this.month = ဤလ
 
 journal.window.map.link.label.this.week = ဤအပတ်
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }နှင့်{ $slot2 }{ $last }
-
 journal.window.map.month.area.around = { $name }{ $slot1 }ပတ်ဝန်းကျင်
 
 journal.window.map.month.area.clipped = { $month } အတွင်း ကျရောက်သည့်အပိုင်းကိုသာ ထည့်တွက်သည်။

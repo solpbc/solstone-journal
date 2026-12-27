@@ -1660,8 +1660,6 @@ journal.window.home.body.activity.line = { $arrangement ->
         [range-distance-recorded-part-removed] { $activity }, { $started_at } bis { $ended_at }, { $distance }, von { $source_names }, ein Teil davon entfernt.
     }
 
-journal.window.home.body.sources.and = { $start }{ $slot1 }und{ $slot2 }{ $last }
-
 journal.window.home.body.time.with.day = { $time }{ $slot1 }am{ $slot2 }{ $day }
 
 journal.window.home.briefing.expected.time = die Zusammenfassung von gestern ist normalerweise bis 10 Uhr fertig.
@@ -2690,8 +2688,6 @@ journal.window.home.week.day.short.wed = Mi
 
 journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 
-journal.window.home.week.days.conjunction = { $leading }{ $slot1 }und{ $slot2 }{ $last }
-
 journal.window.home.week.days.heading = Tag für Tag
 
 journal.window.home.week.days.unreadable = etwas von{ $slot1 }{ $days }{ $slot2 }konnte nicht gelesen werden.
@@ -3019,7 +3015,7 @@ journal.window.more.agents.count = { $quantity ->
        *[other] { $count } verbunden
     }
 
-journal.window.more.coverage.since = seit{ $slot1 }{ $date }
+journal.window.more.coverage.start = seit { $date }
 
 journal.window.more.entities.count = { $quantity ->
         [one] { $count } behalten
@@ -5067,6 +5063,8 @@ journal.window.items.reader.imported = importiert: { $day }
 journal.window.items.screenshot.untitled = Bildschirmfoto
 
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.list.and = { $leading } und { $last }
 
 journal.window.year.thread.group.seen.once = einmal gesehen
 
