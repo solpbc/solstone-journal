@@ -1999,6 +1999,26 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(!other.q('#network-device-detail [data-device-sources-recent]'));
   });
 
+  await test('the Sources link keeps its device identity and focus through a redraw, never through removal', async () => {
+    const p = await openDevice(SECOND);
+    const link = () => p.q('[data-device-sources-card] a');
+    const before = link();
+    const part = before.dataset.placePart;
+    assert.ok(part && part.includes(SECOND.cid), 'the return identifies the full device');
+    before.focus();
+    await nextRead(p, { ...SECOND, failing: true });
+    const after = link();
+    assert.ok(after !== before && !before.isConnected, 'the detail was redrawn');
+    assert.strictEqual(after.dataset.placePart, part);
+    assert.ok(p.doc.activeElement === after, 'focus stays on the replacement link');
+
+    p.state.clients = [DELIVERED, NEVER];
+    await nextRead(p);
+    assert.ok(p.q('[data-device-not-found]') && !link());
+    assert.ok(!p.doc.activeElement.closest('a, button'), 'no other action inherits focus');
+    assert.strictEqual(p.writes().length, 0);
+  });
+
   await test('a clients poll that changes a card draws the list again and keeps focus on that card', async () => {
     const p = await listPage([DELIVERED, SECOND, NEVER]);
     const head = p.q(`.client-card[data-cid="${SECOND.cid}"] .sol-device-card-head`);

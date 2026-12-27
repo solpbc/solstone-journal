@@ -64,6 +64,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you open sources from a device on the network view and return to that device, keyboard focus now goes back to the "open sources" link.
 - security fix: if you left something out of a shared experience in one window, saving a change in another could send it again. your journal can't tell whether this happened to you. now, if the share has changed, you'll be asked to review it before saving. if you had the page open during the update, reload it before sharing. a copy someone already has can stay with them.
 - in activities, if you select words while editing and come back through the menu, typing now replaces the words you selected.
 - if a quick look fails to load on a small screen, "try again" and "report this" now scroll into view as you tab to them.
