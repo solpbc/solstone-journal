@@ -391,6 +391,9 @@ pub struct ComposePacket {
     /// or `None` for English journals and English-only builds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_language: Option<String>,
+    /// Evidence from the activity read, for the store at commit time.
+    #[serde(default)]
+    pub rewrite: solstone_core_facets::ExperienceRewrite,
 }
 
 /// Pre-state for `experience_compose` hook stage.
@@ -431,10 +434,11 @@ pub fn build_composer_packet(
     let owner = OwnerIdentity::load(journal);
     let persons = PersonIndex::load(journal);
 
-    let by_day_facet =
+    let inputs =
         experience_composition_inputs(journal, experience).map_err(|error| error.to_string())?;
+    let rewrite = inputs.rewrite;
     let mut deduped: Vec<(String, String, Map<String, Value>)> = Vec::new();
-    for ((d, f), rows) in by_day_facet {
+    for ((d, f), rows) in inputs.rows {
         for row in collapse_m5_subsets(journal, &d, rows) {
             deduped.push((d.clone(), f.clone(), row));
         }
@@ -742,6 +746,7 @@ pub fn build_composer_packet(
         prompt_text,
         output_language: solstone_core_journal_config::read_output_language(journal)
             .map(str::to_owned),
+        rewrite,
     })
 }
 
@@ -2048,6 +2053,7 @@ pub fn commit_compose(
     }
     Ok(CommitPlan::Write(WriteIntent::ExperienceCompose {
         loaded: Box::new(st.loaded.clone()),
+        rewrite: st.packet.rewrite.clone(),
         composed: Box::new(composed),
     }))
 }
@@ -2230,6 +2236,7 @@ mod tests {
             grounding_corpus: "Alex met Maya at Riverside Cafe.".to_owned(),
             prompt_text: String::new(),
             output_language: None,
+            rewrite: Default::default(),
         };
 
         let raw = json!({
@@ -2324,6 +2331,7 @@ mod tests {
             grounding_corpus: String::new(),
             prompt_text: String::new(),
             output_language: None,
+            rewrite: Default::default(),
         };
         let raw = |first: &str| {
             json!({
@@ -2627,6 +2635,7 @@ mod tests {
                     .to_owned(),
             prompt_text: prompt,
             output_language: None,
+            rewrite: Default::default(),
         };
         // Composer omitted media_refs from both moments; postprocess must anchor the photo onto m2.
         let raw = json!({
@@ -2793,6 +2802,7 @@ mod tests {
                 .join("\n"),
             prompt_text: String::new(),
             output_language: None,
+            rewrite: Default::default(),
         };
 
         for (input, expected) in positives {
@@ -3024,6 +3034,7 @@ mod tests {
             grounding_corpus: String::new(),
             prompt_text: packet_text,
             output_language: None,
+            rewrite: Default::default(),
         };
         let raw = json!({
             "title": "Evening walk",
@@ -3144,6 +3155,7 @@ mod tests {
             grounding_corpus: String::new(),
             prompt_text: String::new(),
             output_language: None,
+            rewrite: Default::default(),
         };
         let raw_dup = json!({
             "title": "Afternoon errands",

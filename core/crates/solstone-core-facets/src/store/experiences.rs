@@ -694,11 +694,28 @@ pub fn experience_needs_composition(
     {
         return Ok(false);
     }
-    Ok(!experience_composition_inputs(root, &record)?.is_empty())
+    Ok(!experience_composition_inputs(root, &record)?
+        .rows
+        .is_empty())
 }
 
-/// Constituent activities with usable segment times, grouped for composition.
-pub type ExperienceCompositionInputs = BTreeMap<(String, String), Vec<Map<String, Value>>>;
+/// What there is to compose an Experience from.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ExperienceCompositionInputs {
+    /// Constituent activities with usable segment times, by day and facet.
+    pub rows: BTreeMap<(String, String), Vec<Map<String, Value>>>,
+    pub rewrite: ExperienceRewrite,
+}
+
+/// What the writer must remember from the input read, even if the day is
+/// repaired during generation. A known deletion matters to waiting copies
+/// even when no current moment is eligible to stay.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ExperienceRewrite {
+    pub untold_moments: BTreeSet<String>,
+    unread: Vec<ActivityRef>,
+    removed: Vec<ActivityRef>,
+}
 
 pub fn experience_composition_inputs(
     root: &Path,
@@ -713,18 +730,45 @@ pub fn experience_composition_inputs(
         .or_default()
         .push(member);
     }
-    let mut inputs = BTreeMap::new();
+    let mut inputs = ExperienceCompositionInputs::default();
     let mut unreadable = None;
+    let mut told = BTreeMap::new();
     for ((facet, day), members) in days {
         match super::activity_records::composer_inputs_for_day(root, facet, day, &members) {
-            Ok(rows) if !rows.is_empty() => {
-                inputs.insert((day.to_owned(), facet.to_owned()), rows);
+            Ok(found) => {
+                inputs.rewrite.removed.extend(found.removed);
+                inputs.rewrite.unread.extend(
+                    found
+                        .told
+                        .iter()
+                        .filter(|(_, usable)| !usable)
+                        .map(|(act, _)| act.clone()),
+                );
+                let members = found.told.iter();
+                told.extend(
+                    members.map(|(act, is)| (touched_key(&record.primary_facet, act), *is)),
+                );
+                if let Some(error) = found.damaged {
+                    unreadable = Some(ExperienceStoreError::Activity(error));
+                }
+                if !found.rows.is_empty() {
+                    let of = (day.to_owned(), facet.to_owned());
+                    inputs.rows.insert(of, found.rows);
+                }
             }
-            Ok(_) => {}
-            Err(error) => unreadable = Some(ExperienceStoreError::Activity(error)),
+            Err(error) => {
+                inputs
+                    .rewrite
+                    .unread
+                    .extend(members.iter().copied().cloned());
+                let members = members.iter();
+                told.extend(members.map(|act| (touched_key(&record.primary_facet, act), false)));
+                unreadable = Some(ExperienceStoreError::Activity(error));
+            }
         }
     }
-    if inputs.is_empty()
+    inputs.rewrite.untold_moments = untold_moments(record, &told);
+    if inputs.rows.is_empty()
         && let Some(error) = unreadable
     {
         return Err(error);
@@ -1562,6 +1606,238 @@ fn span_hours(started_at: &str, ended_at: &str) -> Option<i64> {
     )
 }
 
+/// Include staged names even when the normal folder no longer exists.
+/// Ordinary segment discovery omits them. A failed removal can leave only
+/// the staging folder, including after the recording has been erased.
+fn removed_on_day(root: &Path, day: &str) -> Option<Vec<(String, String, String)>> {
+    use solstone_core_format::segment::{STAGED_REMOVAL_PREFIX, segment_key};
+    use solstone_core_journal_io::{DEFAULT_STREAM, day_path};
+    use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
+
+    let path = day_path(root, day, false).ok()?;
+    let entries = match std::fs::read_dir(path) {
+        Ok(entries) => entries,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Some(vec![]),
+        Err(_) => return None,
+    };
+    let mut removed = Vec::new();
+    let mut inspect = |entry: &std::fs::DirEntry, stream: &str| {
+        let name = entry.file_name();
+        let name = name.to_str()?;
+        let staged = name.strip_prefix(STAGED_REMOVAL_PREFIX);
+        let Some(key) = segment_key(staged.unwrap_or(name)) else {
+            return Some(false);
+        };
+        if staged.is_some()
+            || !matches!(
+                owner_deletion_state(&entry.path()),
+                Ok(OwnerDeletionState::Live)
+            )
+        {
+            removed.push((day.to_owned(), stream.to_owned(), key));
+        }
+        Some(true)
+    };
+    for entry in entries {
+        let entry = entry.ok()?;
+        if inspect(&entry, DEFAULT_STREAM)?
+            || entry.file_name() == "health"
+            || !entry.path().metadata().ok()?.is_dir()
+        {
+            continue;
+        }
+        let stream = entry.file_name();
+        for segment in std::fs::read_dir(entry.path()).ok()? {
+            inspect(&segment.ok()?, stream.to_str()?)?;
+        }
+    }
+    Some(removed)
+}
+
+/// A delete on an older journal could skip a damaged day. Check under the
+/// Experience lock. The unread row could have used any part of its stream.
+/// Each waiting copy can also cite recordings independently of its activities.
+fn settle_rewrite(
+    root: &Path,
+    record: &mut ExperienceRecord,
+    prior: &mut solstone_core_format::content::experiences::ExperienceWordsSnapshot,
+    rewrite: &ExperienceRewrite,
+) -> (BTreeSet<String>, bool) {
+    use solstone_core_removals::Unit;
+
+    let mut stay = rewrite.untold_moments.clone();
+    if rewrite.unread.is_empty() && rewrite.removed.is_empty() {
+        return (stay, false);
+    }
+    let mut days = BTreeSet::new();
+    let mut check_mail = false;
+    // A mixed moment can still tell what a different constituent lost,
+    // even if its surviving recordings were readable this time.
+    let backing = record
+        .moments
+        .iter()
+        .filter(|m| stay.contains(&m.id))
+        .flat_map(|m| &m.activity_refs)
+        .chain(&rewrite.unread);
+    for act in backing.clone().chain(&rewrite.removed) {
+        days.insert(act.day.as_str());
+        check_mail |= act.stream.is_empty() || act.stream == "import.email";
+    }
+    let earlier = record
+        .journal_additions
+        .iter()
+        .filter_map(|add| add.prior.as_ref());
+    for m in record
+        .moments
+        .iter()
+        .chain(earlier.flat_map(|said| &said.moments))
+    {
+        for name in m.segment_refs.iter().chain(&m.media_refs) {
+            let mut parts = name.split('/');
+            if let (Some(day), Some(stream)) = (parts.next(), parts.next()) {
+                days.insert(day);
+                check_mail |= matches!(stream, "import.email" | STREAMLESS_REF_STREAM);
+            }
+        }
+    }
+    let mut removed = Vec::new();
+    let mut unknown = BTreeSet::new();
+    for &day in &days {
+        if let Some(found) = removed_on_day(root, day) {
+            removed.extend(found);
+        } else {
+            unknown.insert(day);
+        }
+    }
+    // Mailbox deletions can leave the rest of the segment in place.
+    if check_mail {
+        match solstone_core_removals::history(root, usize::MAX) {
+            Ok(history) if history.entries.len() == history.total => {
+                for entry in history.entries {
+                    if let Unit::Email { day, segment } | Unit::EmailAttachment { day, segment } =
+                        entry.unit
+                        && days.contains(day.as_str())
+                    {
+                        removed.push((day, "import.email".to_owned(), segment));
+                    }
+                }
+            }
+            _ => unknown.extend(days.iter().copied()),
+        }
+    }
+    let names = cited_as(root, &removed);
+    let facet = &record.primary_facet;
+    let at_risk = backing.filter(|act| {
+        unknown.contains(act.day.as_str())
+            || removed.iter().any(|(day, stream, _)| {
+                *day == act.day && (act.stream.is_empty() || act.stream == *stream)
+            })
+    });
+    let affected: BTreeSet<_> = at_risk
+        .chain(&rewrite.removed)
+        .map(|a| touched_key(facet, a))
+        .collect();
+    let uncertain: BTreeSet<String> = unknown.into_iter().map(str::to_owned).collect();
+    let cites = |m: &ExperienceMoment| {
+        m.segment_refs.iter().chain(&m.media_refs).any(|name| {
+            names.contains(name)
+                || name
+                    .split('/')
+                    .next()
+                    .is_some_and(|d| uncertain.contains(d))
+        }) || m
+            .activity_refs
+            .iter()
+            .any(|a| affected.contains(&touched_key(facet, a)))
+    };
+    let held = &record.owner_holds;
+    let dropped: Vec<_> = record
+        .moments
+        .iter()
+        .filter(|m| !held.moment_ids.contains(&m.id) && cites(m))
+        .collect();
+    for m in &dropped {
+        stay.remove(&m.id);
+    }
+    let old = |m: &ExperienceMoment| {
+        !held.moment_ids.contains(&m.id)
+            && (cites(m)
+                || dropped
+                    .iter()
+                    .any(|lost| lost.id == m.id || moments::says_the_same(lost, m)))
+    };
+    let missed = !affected.is_empty()
+        || !dropped.is_empty()
+        || record
+            .journal_additions
+            .iter()
+            .filter_map(|add| add.prior.as_ref())
+            .any(|said| said.moments.iter().any(old));
+    if missed {
+        for said in record
+            .journal_additions
+            .iter_mut()
+            .filter_map(|add| add.prior.as_mut())
+            .chain([prior])
+        {
+            said.moments.retain(|m| !old(m));
+            if !held.title {
+                said.title.clear();
+            }
+            if !held.summary {
+                said.summary.clear();
+            }
+        }
+    }
+    (stay, missed)
+}
+
+/// The moments of `record` the composer can't write again, though none of what they
+/// rest on is gone. `told` has the activities that are there, and whether it gets them.
+///
+/// None after a delete: they could tell what the deleted recording said, and nothing
+/// would write over that. And not one that rests on an activity that's gone, or that
+/// lost one to the owner since the last compose: it could tell of that. Nor one the owner
+/// let go of since: held, it was never written again, and what it lost before that
+/// compose isn't known here. What the owner holds stays anyway.
+fn untold_moments(
+    record: &ExperienceRecord,
+    told: &BTreeMap<(String, String, String), bool>,
+) -> BTreeSet<String> {
+    if restore::cut_since_composed(record) {
+        return BTreeSet::new();
+    }
+    let mut lost = BTreeSet::new();
+    let since = record.edits.iter().rev();
+    for edit in
+        since.take_while(|edit| edit.get("actor").and_then(Value::as_str) != Some(COMPOSE_ACTOR))
+    {
+        let texts = |key: &str| {
+            let list = edit.get(key).and_then(Value::as_array);
+            list.into_iter().flatten().filter_map(Value::as_str)
+        };
+        lost.extend(texts(EDIT_TRIMMED));
+        for field in texts("fields") {
+            // An older edit of the activities doesn't say which moments lost one.
+            let unsaid = field == "activities" && edit.get(EDIT_TRIMMED).is_none();
+            if unsaid || field == "release_hold:moments" {
+                return BTreeSet::new();
+            }
+            lost.extend(field.strip_prefix("release_hold:moment:"));
+        }
+    }
+    let moments = record.moments.iter().filter(|moment| {
+        let refs = moment.activity_refs.iter();
+        let rests_on: Option<Vec<bool>> = refs
+            .map(|act| told.get(&touched_key(&record.primary_facet, act)).copied())
+            .collect();
+        !record.owner_holds.moment_ids.contains(&moment.id)
+            && !lost.contains(moment.id.as_str())
+            && rests_on.is_some_and(|told| told.contains(&false))
+    });
+    moments.map(|moment| moment.id.clone()).collect()
+}
+
 /// Apply Talent 2 (`experience_compose`) output onto a stored Experience while preserving
 /// every owner-held field and every owner-held moment whose backing activities still live.
 ///
@@ -1572,6 +1848,25 @@ fn span_hours(started_at: &str, ended_at: &str) -> Option<i64> {
 pub fn apply_composed_experience(
     root: &Path,
     loaded: &ExperienceRecord,
+    composed: ComposedExperienceUpdate,
+    now_iso: &str,
+) -> Result<Option<ExperienceRecord>, ExperienceStoreError> {
+    apply_partly_composed_experience(
+        root,
+        loaded,
+        &ExperienceRewrite::default(),
+        composed,
+        now_iso,
+    )
+}
+
+/// [`apply_composed_experience`], for words composed from
+/// [`ExperienceCompositionInputs`] with this input evidence. Untold moments stay,
+/// even if the composer could be told of them by now, unless a deletion could have affected them.
+pub fn apply_partly_composed_experience(
+    root: &Path,
+    loaded: &ExperienceRecord,
+    rewrite: &ExperienceRewrite,
     composed: ComposedExperienceUpdate,
     now_iso: &str,
 ) -> Result<Option<ExperienceRecord>, ExperienceStoreError> {
@@ -1598,6 +1893,7 @@ pub fn apply_composed_experience(
             activities.any(|act| activity_may_be_hidden(root, facet, act))
         };
         let owner_started = written_before && !existing.detect_recompose_pending && !hides_one;
+        let (stay, missed_delete) = settle_rewrite(root, existing, &mut prior, rewrite);
         let live_keys: BTreeSet<(String, String, String, String)> = existing
             .activities
             .iter()
@@ -1610,13 +1906,16 @@ pub fn apply_composed_experience(
         if !existing.owner_holds.title && !composed.title.trim().is_empty() {
             existing.title = composed.title.trim().to_owned();
             fields.push("title");
-        } else if !existing.owner_holds.title && existing.cut_revision.is_some() {
+        } else if !existing.owner_holds.title && (existing.cut_revision.is_some() || missed_delete)
+        {
             // Nothing else would write over what a deleted recording may have given.
             existing.title.clear();
         }
         if !existing.owner_holds.summary && !composed.summary.trim().is_empty() {
             existing.summary = composed.summary.trim().to_owned();
             fields.push("summary");
+        } else if !existing.owner_holds.summary && missed_delete {
+            existing.summary.clear();
         }
         if !restore::owner_set_places(existing) {
             existing.locations = composed.locations;
@@ -1640,8 +1939,13 @@ pub fn apply_composed_experience(
             .cloned()
             .collect();
         existing.revision = existing.revision.saturating_add(1);
-        existing.moments =
-            moments::settled(existing, held_moments, composed.moments, existing.revision);
+        existing.moments = moments::settled(
+            existing,
+            held_moments,
+            &stay,
+            composed.moments,
+            existing.revision,
+        );
 
         if let Some(started) = composed.started_at
             && !started.is_empty()
@@ -1654,7 +1958,7 @@ pub fn apply_composed_experience(
             existing.ended_at = ended;
         }
         existing.detect_recompose_pending = false;
-        if cut {
+        if cut || missed_delete {
             moments::drop_gone(&mut prior, existing);
         }
         let wrote = moments::addition(prior, existing, now_iso, owner_started);
@@ -1931,11 +2235,17 @@ pub fn mutate_experience_activities(
 
             // Drop unheld moments whose backing activity_refs were ALL removed; prune removed refs.
             let held_moment_ids = existing.owner_holds.moment_ids.clone();
+            // One that keeps others can still tell of what was removed, so it is named.
+            let mut trimmed = Vec::new();
             existing.moments.retain_mut(|moment| {
-                let had_refs = !moment.activity_refs.is_empty();
+                let refs = moment.activity_refs.len();
+                let had_refs = refs > 0;
                 moment
                     .activity_refs
                     .retain(|act| live_keys.contains(&owned_key(&pfacet, act)));
+                if moment.activity_refs.len() < refs {
+                    trimmed.push(moment.id.clone());
+                }
                 if had_refs
                     && moment.activity_refs.is_empty()
                     && !held_moment_ids.contains(&moment.id)
@@ -1965,6 +2275,7 @@ pub fn mutate_experience_activities(
                 EDIT_SET.to_owned(),
                 json!({"activities": existing.activities}),
             );
+            edit.insert(EDIT_TRIMMED.to_owned(), json!(trimmed));
             if let Some(note) = mutation.note.filter(|v| !v.trim().is_empty()) {
                 edit.insert("note".to_owned(), Value::String(note));
             }
@@ -2018,6 +2329,10 @@ pub fn set_experience_hidden(
 
 /// The actor an Experience's history names for what its composer wrote.
 pub const COMPOSE_ACTOR: &str = "experience_compose";
+
+/// In an edit of the activities: the moments that lost one of theirs by it, if any. An
+/// edit without it is from before this was kept.
+const EDIT_TRIMMED: &str = "trimmed_moments";
 
 /// The stream the Experience composer writes into `segment_refs`/`media_refs`
 /// for an activity that names no stream.
@@ -3920,5 +4235,779 @@ mod tests {
             15,
             12
         ));
+    }
+
+    const REWRITTEN_AT: &str = "2026-03-04T23:30:00Z";
+
+    /// Walks at 8, 9 and 10 o'clock, each its own activity.
+    fn write_walks(dir: &TempDir) {
+        let walks = [
+            ("a", "080000_900"),
+            ("b", "090000_900"),
+            ("c", "100000_900"),
+        ];
+        write_activities(dir, &walks);
+    }
+
+    fn walk(id: &str, hour: u32, words: &str, by: &[&str]) -> ExperienceMoment {
+        ExperienceMoment {
+            id: id.to_owned(),
+            started_at: format!("2026-03-04 {hour:02}:00"),
+            ended_at: format!("2026-03-04 {hour:02}:15"),
+            summary: words.to_owned(),
+            activity_refs: by.iter().map(|id| act(id)).collect(),
+            segment_refs: vec![],
+            media_refs: vec![],
+        }
+    }
+
+    /// Writes the Experience again, as the composer would, with these `untold` moments.
+    fn rewrite(
+        dir: &TempDir,
+        id: &str,
+        untold: &ExperienceRewrite,
+        moments: Vec<ExperienceMoment>,
+    ) -> ExperienceRecord {
+        let words = ComposedExperienceUpdate {
+            title: "Three walks".to_owned(),
+            summary: "Alex walked.".to_owned(),
+            locations: vec![],
+            entity_refs: vec![],
+            moments,
+            started_at: None,
+            ended_at: None,
+        };
+        let row = read_row(dir, id);
+        apply_partly_composed_experience(dir.path(), &row, untold, words, REWRITTEN_AT)
+            .unwrap()
+            .unwrap()
+    }
+
+    fn read_row(dir: &TempDir, id: &str) -> ExperienceRecord {
+        get_experience(dir.path(), "personal", "20260304", id)
+            .unwrap()
+            .unwrap()
+    }
+
+    /// The three walks with a moment each, `m1` to `m3`.
+    fn three_walks() -> (TempDir, String) {
+        let dir = test_journal();
+        write_walks(&dir);
+        let (from, to) = ("2026-03-04T08:00:00", "2026-03-04T10:15:00");
+        let id = detect(&dir, &["a", "b", "c"], from, to).id;
+        let moments = vec![
+            walk("m1", 8, "first", &["a"]),
+            walk("m2", 9, "second", &["b"]),
+            walk("m3", 10, "third", &["c"]),
+        ];
+        rewrite(&dir, &id, &ExperienceRewrite::default(), moments);
+        (dir, id)
+    }
+
+    /// What the composer writes when it was given the first and the last walk.
+    fn without_the_second() -> Vec<ExperienceMoment> {
+        vec![
+            walk("m1", 8, "first again", &["a"]),
+            walk("m2", 10, "third again", &["c"]),
+        ]
+    }
+
+    fn told(row: &ExperienceRecord) -> Vec<(&str, &str)> {
+        let moments = row.moments.iter();
+        moments
+            .map(|m| (m.id.as_str(), m.summary.as_str()))
+            .collect()
+    }
+
+    const ONLY_TWO: [(&str, &str); 2] = [("m1", "first again"), ("m3", "third again")];
+
+    /// What is on disk of the walk at `hour`.
+    fn line(id: &str, hour: u32) -> Value {
+        json!({"id": id, "stream": "watch", "activity": "social",
+            "segments": [format!("{hour:02}0000_900")]})
+    }
+
+    /// The moments the composer isn't told all of, with these lines in the day file.
+    /// It can all be read again after that.
+    fn untold_with(dir: &TempDir, id: &str, lines: &[Vec<u8>]) -> ExperienceRewrite {
+        let path = dir.path().join("facets/personal/activities/20260304.jsonl");
+        let whole = std::fs::read(&path).unwrap();
+        std::fs::write(&path, lines.join(&b'\n')).unwrap();
+        let inputs = experience_composition_inputs(dir.path(), &read_row(dir, id)).unwrap();
+        std::fs::write(&path, whole).unwrap();
+        inputs.rewrite
+    }
+
+    /// As [`untold_with`], with only the second walk's line cut short.
+    fn untold_of_the_second(dir: &TempDir, id: &str) -> ExperienceRewrite {
+        let [a, c] = [line("a", 8), line("c", 10)].map(|row| row.to_string().into_bytes());
+        untold_with(dir, id, &[a, br#"{"id": "b", "stre"#.to_vec(), c])
+    }
+
+    #[test]
+    fn a_moment_stays_when_the_composer_is_not_told_of_an_activity_still_there() {
+        let bytes = |row: Value| row.to_string().into_bytes();
+        let short = br#"{"id": "b", "stre"#.to_vec();
+        let mut hidden = line("b", 9);
+        hidden["hidden"] = json!(true);
+        let mut no_time = line("b", 9);
+        no_time["segments"] = json!(["morning"]);
+        let mut no_list = line("b", 9);
+        no_list["segments"] = json!("090000_900");
+        let mut no_recording = line("b", 9);
+        no_recording["segments"] = json!([]);
+        let mut plan = line("b", 9);
+        plan["source"] = json!("anticipated");
+        for (case, second, stays) in [
+            ("a line cut short", vec![short.clone()], true),
+            ("a line that isn't text", vec![b"\xff\xfe".to_vec()], true),
+            ("no time the composer can use", vec![bytes(no_time)], true),
+            (
+                "nothing that is a list of times",
+                vec![bytes(no_list)],
+                true,
+            ),
+            ("gone from a day read whole", vec![], false),
+            (
+                "no recording left behind it",
+                vec![bytes(no_recording)],
+                false,
+            ),
+            (
+                "hidden, and the composer reads it",
+                vec![bytes(hidden)],
+                false,
+            ),
+            (
+                "a plan, beside a line cut short",
+                vec![bytes(plan), br#"{"id": "#.to_vec()],
+                false,
+            ),
+        ] {
+            let (dir, id) = three_walks();
+            let mut day = vec![bytes(line("a", 8))];
+            day.extend(second);
+            day.push(bytes(line("c", 10)));
+            let untold = untold_with(&dir, &id, &day);
+            let expected: &[&str] = if stays { &["m2"] } else { &[] };
+            assert!(
+                untold.untold_moments.iter().eq(expected),
+                "{case}: {untold:?}"
+            );
+
+            // The day is as it was by the time the words are there.
+            let after = rewrite(&dir, &id, &untold, without_the_second());
+            let mut words = ONLY_TWO.to_vec();
+            if stays {
+                words.insert(1, ("m2", "second"));
+            }
+            assert_eq!(told(&after), words, "{case}");
+            // Nothing new was said in it, for a share that waits for what is.
+            let new = &after.journal_additions.last().unwrap().moment_ids;
+            assert_eq!(new, &["m1", "m3"], "{case}");
+
+            // With all of it read, the composer has the word again.
+            let mut all = without_the_second();
+            all.push(walk("m3", 9, "second again", &["b"]));
+            let whole = rewrite(&dir, &id, &ExperienceRewrite::default(), all);
+            assert_eq!(whole.moments[1].summary, "second again", "{case}");
+            assert_eq!(whole.moments[1].id == "m2", stays, "{case}");
+        }
+    }
+
+    /// Each activity counts by itself, also where a day gives the composer nothing.
+    #[test]
+    fn a_moment_stays_only_when_nothing_it_rests_on_is_gone() {
+        for (deleted, how) in [(false, "as it was"), (true, "after a delete")] {
+            let dir = test_journal();
+            write_activities(&dir, &[("a", "080000_900"), ("z", "110000_900")]);
+            let of = |day: &str, id: &str| ActivityRef {
+                day: day.to_owned(),
+                ..act(id)
+            };
+            let days = dir.path().join("facets/personal/activities");
+            let next = |ids: &[&str], more: &str| {
+                let rows: String = ids.iter().map(|id| format!("{}\n", line(id, 9))).collect();
+                std::fs::write(days.join("20260305.jsonl"), rows + more).unwrap();
+            };
+            next(&["b", "plan"], "");
+            std::fs::write(days.join("20260306.jsonl"), line("gone", 9).to_string()).unwrap();
+            let [a, z] = ["a", "z"].map(|id| of("20260304", id));
+            let [b, plan] = ["b", "plan"].map(|id| of("20260305", id));
+            let gone = of("20260306", "gone");
+            let all = [&a, &z, &b, &plan, &gone].map(ActivityRef::clone).to_vec();
+            let at = "2026-03-06T21:00:00Z";
+            let row = create_owner_experience(
+                dir.path(),
+                "personal",
+                all,
+                None,
+                None,
+                "owner:create",
+                at,
+            )
+            .unwrap();
+            let rests_on = |id: &str, acts: &[&ActivityRef]| ExperienceMoment {
+                activity_refs: acts.iter().map(|act| (*act).clone()).collect(),
+                ..walk(id, 9, id, &[])
+            };
+            let moments = vec![
+                rests_on("m1", &[&a]),
+                rests_on("m2", &[&b]),
+                rests_on("m3", &[&plan]),
+                rests_on("m4", &[&gone]),
+                rests_on("m5", &[&a, &b]),
+                rests_on("m6", &[&b, &gone]),
+                rests_on("m7", &[&b, &plan]),
+            ];
+            rewrite(&dir, &row.id, &ExperienceRewrite::default(), moments);
+            if deleted {
+                let segment = ("20260304".into(), "watch".into(), "110000_900".into());
+                let of = (
+                    "20260304".into(),
+                    "personal".into(),
+                    "watch".into(),
+                    "z".into(),
+                );
+                let removed = &[segment];
+                cascade_experiences_for_removed_segments(
+                    dir.path(),
+                    removed,
+                    &[of],
+                    &[],
+                    CutBy::Trash("deleted"),
+                    &mut ExperienceDays::default(),
+                    at,
+                )
+                .unwrap();
+            }
+
+            // The next day has no row the composer can use: one line can't be read, and
+            // one is a plan by now. The day after has lost its only one.
+            let mut other = line("plan", 9);
+            other["source"] = json!("anticipated");
+            next(&[], &format!("{other}\n{{\"id\": \"b\""));
+            std::fs::write(days.join("20260306.jsonl"), "").unwrap();
+            let row = read_row(&dir, &row.id);
+            let inputs = experience_composition_inputs(dir.path(), &row).unwrap();
+            assert_eq!(inputs.rows.len(), 1, "{how}");
+            let expected: &[&str] = if deleted { &[] } else { &["m2", "m5"] };
+            assert!(
+                inputs.rewrite.untold_moments.iter().eq(expected),
+                "{how}: {inputs:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_whole_day_that_could_not_be_opened_keeps_its_moments() {
+        let dir = test_journal();
+        write_walks(&dir);
+        let next = ActivityRef {
+            day: "20260305".to_owned(),
+            ..act("d")
+        };
+        let days = dir.path().join("facets/personal/activities");
+        std::fs::create_dir_all(days.join("20260305.jsonl")).unwrap();
+        let both = vec![act("a"), next.clone()];
+        let row = create_owner_experience(
+            dir.path(),
+            "personal",
+            both,
+            None,
+            None,
+            "owner:create",
+            "2026-03-05T21:00:00Z",
+        )
+        .unwrap();
+        let mut late = walk("m2", 9, "the day after", &[]);
+        late.activity_refs = vec![next];
+        let first = vec![walk("m1", 8, "first", &["a"]), late];
+        rewrite(&dir, &row.id, &ExperienceRewrite::default(), first);
+
+        let inputs = experience_composition_inputs(dir.path(), &read_row(&dir, &row.id)).unwrap();
+        let again = vec![walk("m1", 8, "first again", &["a"])];
+        let after = rewrite(&dir, &row.id, &inputs.rewrite, again);
+        assert_eq!(
+            told(&after),
+            [("m1", "first again"), ("m2", "the day after")]
+        );
+    }
+
+    /// Its words are of both, and the owner took one of them out.
+    #[test]
+    fn a_moment_that_lost_an_activity_to_the_owner_does_not_stay() {
+        let (dir, id) = three_walks();
+        let mut moments = without_the_second();
+        moments.push(walk("m2", 9, "second", &["b"]));
+        moments.push(walk("m4", 11, "second and third", &["b", "c"]));
+        let row = rewrite(&dir, &id, &ExperienceRewrite::default(), moments);
+        let ids = |at: usize| row.moments[at].id.clone();
+        let (second, both) = (ids(1), ids(3));
+        assert!(
+            untold_of_the_second(&dir, &id)
+                .untold_moments
+                .iter()
+                .eq([&second, &both])
+        );
+        let change = ExperienceActivitiesMutation {
+            remove: vec![act("c")],
+            ..Default::default()
+        };
+        let (day, at) = ("20260304", "2026-03-04T23:40:00Z");
+        mutate_experience_activities(dir.path(), "personal", day, &id, change, "owner", at)
+            .unwrap();
+        assert!(read_row(&dir, &id).moments.iter().any(|m| m.id == both));
+        let untold = untold_of_the_second(&dir, &id);
+        assert!(untold.untold_moments.iter().eq([&second]));
+        let after = rewrite(&dir, &id, &untold, vec![walk("m1", 8, "first", &["a"])]);
+        assert_eq!(after.moments.len(), 2);
+        // Written since, so what is there now tells nothing of it.
+        assert!(
+            untold_of_the_second(&dir, &id)
+                .untold_moments
+                .iter()
+                .eq([&second])
+        );
+    }
+
+    #[test]
+    fn what_was_put_in_takes_no_moment_with_it() {
+        let (dir, id) = three_walks();
+        let walks = [
+            ("a", "080000_900"),
+            ("b", "090000_900"),
+            ("c", "100000_900"),
+            ("d", "110000_900"),
+        ];
+        write_activities(&dir, &walks);
+        let change = ExperienceActivitiesMutation {
+            add: vec![act("d")],
+            ..Default::default()
+        };
+        let (day, at) = ("20260304", "2026-03-04T23:20:00Z");
+        mutate_experience_activities(dir.path(), "personal", day, &id, change, "owner", at)
+            .unwrap();
+        let untold = untold_of_the_second(&dir, &id);
+        assert!(untold.untold_moments.iter().eq(["m2"]), "{untold:?}");
+    }
+
+    #[test]
+    fn an_older_edit_of_the_activities_leaves_nothing_to_stay() {
+        let (dir, id) = three_walks();
+        let moments = vec![
+            walk("m1", 8, "first", &["a"]),
+            walk("m2", 9, "second and third", &["b", "c"]),
+        ];
+        rewrite(&dir, &id, &ExperienceRewrite::default(), moments);
+        let change = ExperienceActivitiesMutation {
+            remove: vec![act("c")],
+            ..Default::default()
+        };
+        let (day, at) = ("20260304", "2026-03-04T23:20:00Z");
+        mutate_experience_activities(dir.path(), "personal", day, &id, change, "owner", at)
+            .unwrap();
+        // As an older journal wrote it, which said nothing of the moment.
+        let file = dir
+            .path()
+            .join("facets/personal/experiences/20260304.jsonl");
+        let mut row: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        let edit = row["edits"].as_array_mut().unwrap().last_mut().unwrap();
+        let named = edit.as_object_mut().unwrap().remove("trimmed_moments");
+        assert_eq!(named.unwrap().as_array().unwrap().len(), 1);
+        std::fs::write(&file, format!("{row}\n")).unwrap();
+
+        let untold = untold_of_the_second(&dir, &id);
+        assert!(untold.untold_moments.is_empty(), "{untold:?}");
+    }
+
+    #[test]
+    fn what_was_let_go_of_does_not_stay_because_its_activity_could_not_be_read() {
+        let edit = |dir: &TempDir, id: &str, patch| {
+            let (day, at) = ("20260304", "2026-03-04T23:20:00Z");
+            update_experience_direct(dir.path(), "personal", day, id, patch, "owner", at).unwrap()
+        };
+        let remove = |dir: &TempDir, id: &str| {
+            let change = ExperienceActivitiesMutation {
+                remove: vec![act("b")],
+                ..Default::default()
+            };
+            let (day, at) = ("20260304", "2026-03-04T23:21:00Z");
+            mutate_experience_activities(dir.path(), "personal", day, id, change, "owner", at)
+                .unwrap()
+        };
+        let hold_the_second = |dir: &TempDir, id: &str| {
+            let mut moments = read_row(dir, id).moments;
+            moments[1].summary = "second, in my words".to_owned();
+            let patch = ExperienceDirectPatch {
+                moments: Some(moments),
+                ..Default::default()
+            };
+            assert!(edit(dir, id, patch).owner_holds.moment_ids.contains("m2"));
+        };
+        let let_go_of_it = |dir: &TempDir, id: &str| {
+            let patch = ExperienceDirectPatch {
+                release_holds: vec!["moment:m2".to_owned()],
+                ..Default::default()
+            };
+            assert!(edit(dir, id, patch).owner_holds.moment_ids.is_empty());
+        };
+
+        // The owner took the activity out.
+        let (dir, id) = three_walks();
+        remove(&dir, &id);
+        let after = rewrite(
+            &dir,
+            &id,
+            &untold_of_the_second(&dir, &id),
+            without_the_second(),
+        );
+        assert_eq!(told(&after), ONLY_TWO);
+        assert_eq!(after.owner_holds.excluded_activities, [act("b")]);
+
+        // The owner took the moment out.
+        let (dir, id) = three_walks();
+        let mut moments = read_row(&dir, &id).moments;
+        moments.remove(1);
+        let patch = ExperienceDirectPatch {
+            moments: Some(moments),
+            release_holds: vec!["moments".to_owned()],
+            ..Default::default()
+        };
+        edit(&dir, &id, patch);
+        let after = rewrite(
+            &dir,
+            &id,
+            &untold_of_the_second(&dir, &id),
+            without_the_second(),
+        );
+        assert!(!told(&after).iter().any(|(_, words)| *words == "second"));
+
+        // The owner's own words, let go of after the activity was taken out.
+        let (dir, id) = three_walks();
+        hold_the_second(&dir, &id);
+        remove(&dir, &id);
+        let_go_of_it(&dir, &id);
+        let after = rewrite(
+            &dir,
+            &id,
+            &untold_of_the_second(&dir, &id),
+            without_the_second(),
+        );
+        assert_eq!(told(&after), ONLY_TWO);
+
+        // Let go of while the activity is still in it. The composer can't write its own.
+        let (dir, id) = three_walks();
+        hold_the_second(&dir, &id);
+        let_go_of_it(&dir, &id);
+        let after = rewrite(
+            &dir,
+            &id,
+            &untold_of_the_second(&dir, &id),
+            without_the_second(),
+        );
+        assert_eq!(told(&after), ONLY_TWO);
+    }
+
+    /// The owner's words aren't written again, so a rewrite doesn't take what they tell
+    /// of something that was taken out before it.
+    #[test]
+    fn what_the_owner_let_go_of_does_not_stay_for_what_it_lost_before_the_last_rewrite() {
+        let (day, at) = ("20260304", "2026-03-04T23:20:00Z");
+        for how in ["taken out", "deleted"] {
+            for release in ["moment:m2", "moments"] {
+                let (dir, id) = three_walks();
+                let first = || walk("m1", 8, "first", &["a"]);
+                let both = walk("m2", 9, "second and third", &["b", "c"]);
+                rewrite(
+                    &dir,
+                    &id,
+                    &ExperienceRewrite::default(),
+                    vec![first(), both],
+                );
+                let mut moments = read_row(&dir, &id).moments;
+                let both = moments[1].id.clone();
+                moments[1].summary = "second and third, in my words".to_owned();
+                let edit = |patch| {
+                    update_experience_direct(dir.path(), "personal", day, &id, patch, "owner", at)
+                        .unwrap()
+                };
+                edit(ExperienceDirectPatch {
+                    moments: Some(moments),
+                    ..Default::default()
+                });
+                if how == "taken out" {
+                    let change = ExperienceActivitiesMutation {
+                        remove: vec![act("c")],
+                        ..Default::default()
+                    };
+                    let root = dir.path();
+                    mutate_experience_activities(root, "personal", day, &id, change, "owner", at)
+                        .unwrap();
+                } else {
+                    let [day, stream, of] = [day, "watch", "c"].map(str::to_owned);
+                    let segment = (day.clone(), stream.clone(), "100000_900".to_owned());
+                    let of = (day, "personal".to_owned(), stream, of);
+                    cascade_experiences_for_removed_segments(
+                        dir.path(),
+                        &[segment],
+                        &[of],
+                        &[],
+                        CutBy::Trash("deleted"),
+                        &mut ExperienceDays::default(),
+                        at,
+                    )
+                    .unwrap();
+                }
+                let row = rewrite(&dir, &id, &ExperienceRewrite::default(), vec![first()]);
+                assert_eq!(row.moments[1].activity_refs, [act("b")], "{how}");
+                edit(ExperienceDirectPatch {
+                    release_holds: vec![release.replace("m2", &both)],
+                    ..Default::default()
+                });
+                assert!(
+                    untold_of_the_second(&dir, &id).untold_moments.is_empty(),
+                    "{how}, {release}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_moment_written_again_since_it_lost_an_activity_stays() {
+        let (dir, id) = three_walks();
+        let first = || walk("m1", 8, "first", &["a"]);
+        let both = walk("m2", 9, "second and third", &["b", "c"]);
+        let row = rewrite(
+            &dir,
+            &id,
+            &ExperienceRewrite::default(),
+            vec![first(), both],
+        );
+        let both = row.moments[1].id.clone();
+        let change = ExperienceActivitiesMutation {
+            remove: vec![act("c")],
+            ..Default::default()
+        };
+        let (day, at) = ("20260304", "2026-03-04T23:20:00Z");
+        mutate_experience_activities(dir.path(), "personal", day, &id, change, "owner", at)
+            .unwrap();
+        assert!(untold_of_the_second(&dir, &id).untold_moments.is_empty());
+        let again = vec![first(), walk("m2", 9, "second again", &["b"])];
+        let row = rewrite(&dir, &id, &ExperienceRewrite::default(), again);
+        assert_eq!(told(&row)[1], (both.as_str(), "second again"));
+        assert!(
+            untold_of_the_second(&dir, &id)
+                .untold_moments
+                .iter()
+                .eq([&both])
+        );
+    }
+
+    #[test]
+    fn what_the_owner_holds_stays_once_when_its_activity_could_not_be_read() {
+        let (dir, id) = three_walks();
+        let mut moments = read_row(&dir, &id).moments;
+        moments[1].summary = "second, in my words".to_owned();
+        let patch = ExperienceDirectPatch {
+            moments: Some(moments),
+            ..Default::default()
+        };
+        let (day, at) = ("20260304", "2026-03-04T23:20:00Z");
+        update_experience_direct(dir.path(), "personal", day, &id, patch, "owner", at).unwrap();
+        let after = rewrite(
+            &dir,
+            &id,
+            &untold_of_the_second(&dir, &id),
+            without_the_second(),
+        );
+        let [first, third] = ONLY_TWO;
+        assert_eq!(told(&after), [first, ("m2", "second, in my words"), third]);
+        assert!(after.owner_holds.moment_ids.contains("m2"));
+    }
+
+    #[test]
+    fn only_a_delete_that_could_affect_the_moment_prevents_carrying_it_forward() {
+        use solstone_core_removals::{Action, Removal, Surface, Unit};
+        let tombstone = |dir: &TempDir, day: &str| {
+            let place = dir.path().join(format!("chronicle/{day}/watch/110000_900"));
+            std::fs::create_dir_all(&place).unwrap();
+            std::fs::write(place.join("tombstone.json"), "{}").unwrap();
+        };
+        let email = |dir: &TempDir, day: &str| {
+            Removal::begin(dir.path(), Action::MailboxDelete, Surface::Cli).record(Unit::Email {
+                day: day.to_owned(),
+                segment: "110000_900".to_owned(),
+            });
+        };
+        // One that can't be read could be of any day.
+        let unreadable = |dir: &TempDir, _: &str| {
+            let record = dir.path().join(solstone_core_removals::RECORD_DIR);
+            std::fs::create_dir_all(&record).unwrap();
+            std::fs::write(record.join("0.json"), "not an entry").unwrap();
+        };
+        let (day, next) = ("20260304", "20260305");
+        for (what, delete, of, stays) in [
+            (
+                "a recording",
+                &tombstone as &dyn Fn(&TempDir, &str),
+                day,
+                false,
+            ),
+            ("a recording", &tombstone, next, true),
+            ("an unrelated email", &email, day, true),
+            ("an email", &email, next, true),
+            ("no mail involved", &unreadable, next, true),
+        ] {
+            for while_it_is_written in [false, true] {
+                let (dir, id) = three_walks();
+                if !while_it_is_written {
+                    delete(&dir, of);
+                }
+                let untold = untold_of_the_second(&dir, &id);
+                if while_it_is_written {
+                    delete(&dir, of);
+                }
+                let after = rewrite(&dir, &id, &untold, without_the_second());
+                let mut words = ONLY_TWO.to_vec();
+                if stays {
+                    words.insert(1, ("m2", "second"));
+                }
+                assert_eq!(told(&after), words, "{what}, {of}, {while_it_is_written}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_staged_removal_without_the_original_directory_counts_in_its_stream() {
+        for stream in ["watch", "phone"] {
+            let (dir, id) = three_walks();
+            let untold = untold_of_the_second(&dir, &id);
+            let staged = dir
+                .path()
+                .join(format!("chronicle/20260304/{stream}/.removing_110000_900"));
+            std::fs::create_dir_all(&staged).unwrap();
+            std::fs::write(staged.join("tombstone.json"), "{}").unwrap();
+            let row = rewrite(&dir, &id, &untold, without_the_second());
+            assert_eq!(told(&row).contains(&("m2", "second")), stream == "phone");
+        }
+    }
+
+    #[test]
+    fn a_photo_from_another_stream_and_an_email_that_shared_a_segment() {
+        use solstone_core_removals::{Action, Removal, Surface, Unit};
+        for (stream, cited, stays) in [
+            ("phone", None, true),
+            ("phone", Some("phone"), false),
+            ("phone", Some("audio"), false),
+            ("import.email", Some("import.email"), false),
+        ] {
+            let (dir, id) = three_walks();
+            let mut second = walk("m2", 9, "second", &["b"]);
+            if let Some(source) = cited {
+                second
+                    .media_refs
+                    .push(format!("20260304/{source}/090000_900"));
+            }
+            rewrite(&dir, &id, &ExperienceRewrite::default(), vec![second]);
+            let untold = untold_of_the_second(&dir, &id);
+            assert_eq!(untold.untold_moments.len(), 1);
+            let place = dir
+                .path()
+                .join(format!("chronicle/20260304/{stream}/090000_900"));
+            std::fs::create_dir_all(&place).unwrap();
+            if stream == "import.email" {
+                Removal::begin(dir.path(), Action::MailboxDelete, Surface::Cli).record(
+                    Unit::Email {
+                        day: "20260304".into(),
+                        segment: "090000_900".into(),
+                    },
+                );
+            } else {
+                std::fs::write(place.join("tombstone.json"), "{}").unwrap();
+            }
+            let after = rewrite(&dir, &id, &untold, vec![]);
+            assert_eq!(!after.moments.is_empty(), stays, "{stream} {cited:?}");
+        }
+    }
+
+    #[test]
+    fn a_moment_across_midnight_stays_only_if_nothing_was_deleted_from_either_day() {
+        for (deleted, stays) in [
+            ("20260303", true),
+            ("20260304", false),
+            ("20260305", false),
+            ("20260306", true),
+        ] {
+            let (dir, id) = three_walks();
+            let next = dir.path().join("facets/personal/activities/20260305.jsonl");
+            std::fs::write(&next, line("d", 0).to_string()).unwrap();
+            let late = ActivityRef {
+                day: "20260305".to_owned(),
+                ..act("d")
+            };
+            let add = ExperienceActivitiesMutation {
+                add: vec![late.clone()],
+                ..Default::default()
+            };
+            let (day, at) = ("20260304", "2026-03-05T08:00:00Z");
+            mutate_experience_activities(dir.path(), "personal", day, &id, add, "owner", at)
+                .unwrap();
+            let mut home = walk("m2", 23, "home past midnight", &["c"]);
+            home.activity_refs.push(late);
+            let first = || walk("m1", 8, "first", &["a"]);
+            rewrite(
+                &dir,
+                &id,
+                &ExperienceRewrite::default(),
+                vec![first(), home],
+            );
+
+            std::fs::write(&next, br#"{"id": "d", "stre"#).unwrap();
+            let read = experience_composition_inputs(dir.path(), &read_row(&dir, &id)).unwrap();
+            let place = format!("chronicle/{deleted}/watch/110000_900");
+            std::fs::create_dir_all(dir.path().join(&place)).unwrap();
+            std::fs::write(dir.path().join(place).join("tombstone.json"), "{}").unwrap();
+            let after = rewrite(&dir, &id, &read.rewrite, vec![first()]);
+            let summaries: Vec<_> = after.moments.iter().map(|m| m.summary.as_str()).collect();
+            let expected: &[&str] = if stays {
+                &["first", "home past midnight"]
+            } else {
+                &["first"]
+            };
+            assert_eq!(summaries, expected, "{deleted}");
+        }
+    }
+
+    #[test]
+    fn after_a_delete_only_what_could_be_read_is_told() {
+        let (dir, id) = three_walks();
+        let third = ("20260304", "watch", "100000_900");
+        let segment = (third.0.into(), third.1.into(), third.2.into());
+        let of = (
+            third.0.into(),
+            "personal".into(),
+            third.1.into(),
+            "c".into(),
+        );
+        let at = "2026-03-04T23:20:00Z";
+        cascade_experiences_for_removed_segments(
+            dir.path(),
+            &[segment],
+            &[of],
+            &[],
+            CutBy::Trash("deleted"),
+            &mut ExperienceDays::default(),
+            at,
+        )
+        .unwrap();
+        assert_eq!(
+            told(&read_row(&dir, &id)),
+            [("m1", "first"), ("m2", "second")]
+        );
+        // Nothing shows that the second one has no word of the deleted recording.
+        let first = vec![walk("m1", 8, "first again", &["a"])];
+        let after = rewrite(&dir, &id, &untold_of_the_second(&dir, &id), first);
+        assert_eq!(told(&after), [("m1", "first again")]);
     }
 }

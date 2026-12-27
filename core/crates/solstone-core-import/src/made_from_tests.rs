@@ -5156,9 +5156,16 @@ fn a_delete_on_a_damaged_day_takes_what_its_recording_gave() {
                 &experience(rp, &seeded.id).unwrap(),
             )
             .unwrap();
-            let given = format!("{given:?}");
-            assert!(given.contains("alpha"), "{what}: {given}");
-            assert!(!given.contains("bravo"), "{what}: {given}");
+            // The writer remembers removed IDs so it can clean up waiting
+            // shares. Only the activity rows go to the composer.
+            let ids: Vec<_> = given
+                .rows
+                .values()
+                .flatten()
+                .map(|row| row["id"].as_str())
+                .collect();
+            assert_eq!(ids, [Some("alpha")], "{what}: {given:?}");
+            assert!(!format!("{:?}", given.rows).contains("bravo"), "{what}");
 
             recover(rp, &gone);
             assert_as_it_was(rp, &seeded, &what);
