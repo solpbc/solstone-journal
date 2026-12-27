@@ -561,7 +561,7 @@ pub fn turn_on_at_in(
 ) -> Result<(), SwitchRefusal> {
     enable_service(
         locale,
-        &prefix.join("current/bin/solstone"),
+        service_unit(&prefix.join("current/bin/solstone")),
         home,
         systemctl,
     )?;
@@ -575,11 +575,11 @@ pub fn turn_on_at_in(
 
 fn enable_service(
     locale: &str,
-    executable: &Path,
+    unit: Option<String>,
     home: &Path,
     systemctl: &dyn Systemctl,
 ) -> Result<(), SwitchRefusal> {
-    let service = service_unit(executable).ok_or_else(|| {
+    let service = unit.ok_or_else(|| {
         SwitchRefusal::new(
             "prefix-unsupported",
             solstone_core_cli_copy::render_for(
@@ -662,11 +662,15 @@ pub fn remove_all(data_dir: &Path, home: &Path, systemctl: &dyn Systemctl) -> io
 }
 
 fn remove_units(home: &Path, systemctl: &dyn Systemctl) {
+    remove_update_files(home, systemctl, &[TIMER_UNIT, SERVICE_UNIT]);
+}
+
+fn remove_update_files(home: &Path, systemctl: &dyn Systemctl, units: &[&str]) {
     let dir = unit_dir(home);
     if dir.join(TIMER_UNIT).exists() {
         let _ = systemctl.user(&["disable", "--now", TIMER_UNIT]);
     }
-    let removed = [TIMER_UNIT, SERVICE_UNIT]
+    let removed = units
         .iter()
         .filter(|unit| fs::remove_file(dir.join(unit)).is_ok())
         .count();
@@ -768,6 +772,33 @@ fn desktop_state(data_dir: &Path) -> io::Result<State> {
     }
 }
 
+/// Restoring the timer after a component change must not resume a paused
+/// installation or turn a previous refusal into consent.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum DesktopActivation {
+    Fresh,
+    Restore,
+    Manual,
+}
+
+/// Bind this service to the same receipt even if the user manager inherited
+/// a different XDG_DATA_HOME. Environment= expands specifiers but not dollars.
+pub fn desktop_service_unit(public: &Path, data_dir: &Path) -> Option<String> {
+    if !data_dir.is_absolute() || !data_dir.ends_with("solstone") {
+        return None;
+    }
+    crate::delegate::validate_safe_arg(public.to_str()?).ok()?;
+    crate::delegate::validate_safe_arg(data_dir.to_str()?).ok()?;
+    let root = data_dir.parent()?.to_str()?;
+    if root.contains(['"', '\\', '\n', '\r']) {
+        return None;
+    }
+    let root = root.replace('%', "%%");
+    let mut unit = service_unit(public)?;
+    unit.push_str(&format!("Environment=\"XDG_DATA_HOME={root}\"\n"));
+    Some(unit)
+}
+
 impl DesktopUpdater<'_> {
     fn owned(&self) -> Option<DesktopInstall> {
         DesktopInstall::running(self.executable, self.data_dir, self.etc_dir, self.version)
@@ -787,6 +818,65 @@ impl DesktopUpdater<'_> {
         })
     }
 
+    // All desktop switches for this user share a timer, even if two
+    // commands inherited different data directories. Lock across rollback.
+    fn switch_lock(&self, home: &Path, create: bool) -> Result<fs::File, SwitchRefusal> {
+        let dir = unit_dir(home);
+        if create {
+            fs::create_dir_all(&dir)
+                .map_err(|e| SwitchRefusal::new("lock-failed", e.to_string()))?;
+        }
+        let file =
+            fs::File::open(dir).map_err(|e| SwitchRefusal::new("lock-failed", e.to_string()))?;
+        file.try_lock()
+            .map_err(|e| SwitchRefusal::new("busy", e.to_string()))?;
+        Ok(file)
+    }
+
+    pub fn disable(&self, home: &Path, systemctl: &dyn Systemctl) -> Result<(), SwitchRefusal> {
+        let app = self
+            .owned()
+            .ok_or_else(|| SwitchRefusal::new("not-eligible", "not-eligible"))?;
+        let _lock = self.switch_lock(home, true)?;
+        self.check_units(home, &app)?;
+        turn_off(self.data_dir, home, systemctl)
+    }
+
+    /// Only the exact service and timer together can run an unattended check.
+    pub fn timer_installed(&self, home: &Path) -> bool {
+        let Ok(_lock) = self.switch_lock(home, false) else {
+            return false;
+        };
+        self.owned()
+            .is_some_and(|app| self.check_units(home, &app).unwrap_or(false))
+    }
+
+    // A switch can repair a missing timer. An unattended run requires both files.
+    fn check_units(&self, home: &Path, app: &DesktopInstall) -> Result<bool, SwitchRefusal> {
+        let dir = unit_dir(home);
+        let service = dir.join(SERVICE_UNIT);
+        let timer = dir.join(TIMER_UNIT);
+        let absent =
+            |p: &Path| fs::symlink_metadata(p).is_err_and(|e| e.kind() == io::ErrorKind::NotFound);
+        if absent(&service) && absent(&timer) {
+            return Ok(false);
+        }
+        if fs::symlink_metadata(&service).is_ok_and(|m| m.is_file())
+            && desktop_service_unit(&app.public(), self.data_dir)
+                .is_some_and(|unit| fs::read_to_string(&service).as_deref().ok() == Some(&unit))
+        {
+            if absent(&timer) {
+                return Ok(false);
+            }
+            if fs::symlink_metadata(&timer).is_ok_and(|m| m.is_file())
+                && fs::read_to_string(&timer).as_deref().ok() == Some(TIMER)
+            {
+                return Ok(true);
+            }
+        }
+        Err(SwitchRefusal::new("ownership-changed", "ownership-changed"))
+    }
+
     /// Only the installer may offer the fresh-install default. An explicit
     /// action by the owner may also resume updates after a pause or opt-out.
     pub fn enable(
@@ -794,7 +884,7 @@ impl DesktopUpdater<'_> {
         locale: &str,
         home: &Path,
         systemctl: &dyn Systemctl,
-        fresh: bool,
+        activation: DesktopActivation,
     ) -> Result<(), SwitchRefusal> {
         let Some(app) = self.owned() else {
             return Err(SwitchRefusal::new(
@@ -806,29 +896,65 @@ impl DesktopUpdater<'_> {
                 ),
             ));
         };
+        let _lock = self.switch_lock(home, true)?;
+        let had_timer = self.check_units(home, &app)?;
         let state = desktop_state(self.data_dir)
             .map_err(|e| SwitchRefusal::new("state-invalid", e.to_string()))?;
         let choice = read_choice(self.data_dir);
-        if fresh
-            && (state.paused
-                || choice != Choice::Unasked
-                || app.component.policy != crate::ownership::ServicePolicy::Start)
-        {
+        let allowed = match activation {
+            DesktopActivation::Fresh => {
+                !state.paused
+                    && choice == Choice::Unasked
+                    && app.component.policy == crate::ownership::ServicePolicy::Start
+            }
+            DesktopActivation::Restore => choice == Choice::On,
+            DesktopActivation::Manual => true,
+        };
+        if !allowed {
             return Err(SwitchRefusal::new(
                 "already-configured",
                 "already-configured",
             ));
         }
-        enable_service(locale, &app.public(), home, systemctl)?;
+        let service = desktop_service_unit(&app.public(), self.data_dir);
+        let dir = unit_dir(home);
+        let had_service = dir.join(SERVICE_UNIT).try_exists().unwrap_or(true);
+        enable_service(locale, service.clone(), home, systemctl)?;
+        let result = self.finish_activation(locale, &app, state, choice, activation);
+        if result.is_err()
+            && !had_timer
+            && fs::read_to_string(dir.join(SERVICE_UNIT)).ok() == service
+            && fs::read_to_string(dir.join(TIMER_UNIT)).as_deref().ok() == Some(TIMER)
+        {
+            if had_service {
+                remove_update_files(home, systemctl, &[TIMER_UNIT]);
+            } else {
+                remove_units(home, systemctl);
+            }
+        }
+        result
+    }
+
+    fn finish_activation(
+        &self,
+        locale: &str,
+        app: &DesktopInstall,
+        state: State,
+        choice: Choice,
+        activation: DesktopActivation,
+    ) -> Result<(), SwitchRefusal> {
         let mut current = desktop_state(self.data_dir)
             .map_err(|e| SwitchRefusal::new("state-invalid", e.to_string()))?;
         if current != state
-            || self.owned().as_ref() != Some(&app)
+            || self.owned().as_ref() != Some(app)
             || read_choice(self.data_dir) != choice
         {
             return Err(SwitchRefusal::new("ownership-changed", "ownership-changed"));
         }
-        if !fresh {
+        if activation == DesktopActivation::Restore {
+            return Ok(());
+        }
+        if activation == DesktopActivation::Manual {
             current.paused = false;
             current.consecutive_failures = 0;
             write_state(self.data_dir, &current)
@@ -1885,7 +2011,7 @@ mod run_tests {
         fs::write(prefix.join("install-receipt"), "schema_version=1\norigin=https://updates.solstone.app\nroute=tree\njournal_version=2.0.80\nlane=release\nrole=journal\nservice_policy=start\njournal_state=present\nsignature_verification=verified\n").unwrap();
         #[cfg(unix)]
         std::os::unix::fs::symlink(format!("versions/{entry}"), prefix.join("current")).unwrap();
-        let data = dir.path().join("data");
+        let data = dir.path().join("data/solstone");
         fs::create_dir_all(&data).unwrap();
         fs::write(data.join("install.conf"), format!("[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.80-r1\n[component:journal]\nroute=tree\nstatus=installed\n", prefix.display())).unwrap();
         let home = dir.path().join("home");
@@ -1978,7 +2104,7 @@ mod run_tests {
             "origin=https://updates.solstone.app\nlane=release\narch={arch}\nprefix={}\nplatform_version={platform}\nverification={verification}\ninstaller_revision=37\nroute=tree\n",
             prefix.display()
         );
-        fs::write(f.data.join("install.conf"),format!("[solstone]\nschema_version=1\nphase=complete\n{common}[component:desktop]\n{common}role=desktop\nstatus=installed\nversion={version}\nno_start=0\nno_path=0\ncurrent={}/current\ncurrent_target={target}\nexecutable_relpath=bin/solstone-linux\nexecutable_sha256={sha}\npublic_path={}\n",root.display(),public.display())).unwrap();
+        fs::write(f.data.join("install.conf"),format!("[solstone]\nschema_version=1\nphase=complete\n{common}[component:desktop]\n{common}role=desktop\nstatus=installed\nversion={version}\nno_start=0\nno_path=0\ncurrent={}/current\ncurrent_target={target}\narchive_sha256=012345abcdefaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nexecutable_relpath=bin/solstone-linux\nexecutable_sha256={sha}\npublic_path={}\n",root.display(),public.display())).unwrap();
         exe
     }
 
@@ -2088,14 +2214,48 @@ mod run_tests {
             original.replace("release", "staging"),
             original.replace("2.0.50", "2.0.49"),
             original.replace("no_start=0", "no_start=2"),
+            original.replacen("installer_revision=37", "installer_revision=36", 1),
+            original.replace("archive_sha256=0", "archive_sha256=1"),
+            original.replace("012345abcdefa", "012345abcdefZ"),
+            original.replace("012345abcdefa", "012345abcdefA"),
+            original.replace("installer_revision=37", "installer_revision=+37"),
+            original.replace("installer_revision=37", "installer_revision=037"),
+            original.replace("archive_sha256=", "other="),
             original.replacen("2.0.80-r1", "2.0.79", 1),
             format!("{original}[component:journal]\nrole=journal\n"),
         ] {
             assert_ne!(changed, original);
             fs::write(&receipt, changed).unwrap();
             assert_eq!(check().result, "not-eligible");
+            let updater = DesktopUpdater {
+                executable: &f.exe,
+                version: "2.0.50",
+                data_dir: &f.data,
+                etc_dir: &f.etc,
+            };
+            assert_eq!(
+                updater
+                    .enable(
+                        "en-US",
+                        &f.home,
+                        &Recording::default(),
+                        DesktopActivation::Manual
+                    )
+                    .unwrap_err()
+                    .code,
+                "not-eligible"
+            );
         }
         fs::write(&receipt, original).unwrap();
+        for name in ["current", "install-receipt"] {
+            let path = f.home.join(".local").join(name);
+            std::os::unix::fs::symlink("missing", &path).unwrap();
+            assert_eq!(check().result, "not-eligible");
+            fs::remove_file(path).unwrap();
+        }
+        let alias = f.home.join("other");
+        std::os::unix::fs::symlink(&f.data, &alias).unwrap();
+        assert!(DesktopInstall::read(&alias, &f.etc, "2.0.50").is_none());
         let pkg = f.etc.join("solstone/install.conf");
         fs::create_dir_all(pkg.parent().unwrap()).unwrap();
         fs::write(&pkg, "").unwrap();
@@ -2112,6 +2272,83 @@ mod run_tests {
     }
 
     #[test]
+    fn desktop_unit_sets_the_receipts_data_root() {
+        let public = Path::new("/home/me/bin/solstone-linux");
+        for root in ["/home/me/.local/share", "/home/me/My % data"] {
+            let unit = desktop_service_unit(public, &Path::new(root).join("solstone")).unwrap();
+            assert!(unit.contains(&format!(
+                "Environment=\"XDG_DATA_HOME={}\"\n",
+                root.replace('%', "%%")
+            )));
+        }
+        for root in [
+            "relative",
+            "/bad$root",
+            "/bad\nfield",
+            "/bad\"field",
+            "/bad\\field",
+        ] {
+            assert!(desktop_service_unit(public, &Path::new(root).join("solstone")).is_none());
+        }
+    }
+
+    #[test]
+    fn competing_switches_cannot_succeed_during_desktop_activation() {
+        struct Competing<'a>(&'a DesktopUpdater<'a>, &'a Path, std::cell::Cell<bool>);
+        impl Systemctl for Competing<'_> {
+            fn user(&self, args: &[&str]) -> std::io::Result<bool> {
+                if args.first() == Some(&"enable") {
+                    let ctl = Recording::default();
+                    assert_eq!(
+                        self.0
+                            .enable("en-US", self.1, &ctl, DesktopActivation::Manual)
+                            .unwrap_err()
+                            .code,
+                        "busy"
+                    );
+                    assert_eq!(self.0.disable(self.1, &ctl).unwrap_err().code, "busy");
+                    self.2.set(true);
+                }
+                Ok(true)
+            }
+        }
+        let mut f = fixture();
+        f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign");
+        let updater = DesktopUpdater {
+            executable: &f.exe,
+            version: "2.0.50",
+            data_dir: &f.data,
+            etc_dir: &f.etc,
+        };
+        assert!(!updater.timer_installed(&f.home));
+        assert!(!unit_dir(&f.home).exists());
+        let ctl = Competing(&updater, &f.home, std::cell::Cell::new(false));
+        updater
+            .enable("en-US", &f.home, &ctl, DesktopActivation::Fresh)
+            .unwrap();
+        assert!(ctl.2.get());
+        assert!(updater.timer_installed(&f.home));
+        {
+            let _detach = updater.switch_lock(&f.home, false).unwrap();
+            assert!(!updater.timer_installed(&f.home));
+        }
+        let timer = unit_dir(&f.home).join(TIMER_UNIT);
+        fs::write(
+            &timer,
+            TIMER.replace("[Timer]", "[Timer]\nUnit=other.service"),
+        )
+        .unwrap();
+        assert!(!updater.timer_installed(&f.home));
+        assert!(updater.disable(&f.home, &Recording::default()).is_err());
+        fs::write(&timer, TIMER).unwrap();
+        fs::write(f.data.join(STATE_FILENAME), "{").unwrap();
+        assert_eq!(read_choice(&f.data), Choice::On);
+        assert!(unit_dir(&f.home).join(TIMER_UNIT).is_file());
+        updater.disable(&f.home, &Recording::default()).unwrap();
+        assert_eq!(read_choice(&f.data), Choice::Off);
+    }
+
+    #[test]
     fn desktop_activation_preserves_choice_and_pause_until_explicit_opt_in() {
         let mut f = fixture();
         f.exe = desktop(&f, "2.0.50", "2.0.80-r1", "minisign");
@@ -2122,8 +2359,10 @@ mod run_tests {
             etc_dir: &f.etc,
         };
         let ctl = Recording::default();
-        let enable = |fresh| updater.enable("en-US", &f.home, &ctl, fresh);
-        enable(true).unwrap();
+        use DesktopActivation::{Fresh, Manual, Restore};
+        let enable = |mode| updater.enable("en-US", &f.home, &ctl, mode);
+        assert!(enable(Restore).is_err());
+        enable(Fresh).unwrap();
         assert!(updater.status().unwrap().eligible);
         let unit = fs::read_to_string(unit_dir(&f.home).join(SERVICE_UNIT)).unwrap();
         assert!(unit.contains("/.local/bin/solstone-linux\" update --unattended"));
@@ -2133,24 +2372,36 @@ mod run_tests {
             ..Default::default()
         };
         write_state(&f.data, &state).unwrap();
-        assert!(enable(true).is_err());
+        assert!(enable(Fresh).is_err());
+        remove_units(&f.home, &ctl);
+        enable(Restore).unwrap();
+        assert!(updater.status().unwrap().paused);
         assert_eq!(read_state(&f.data), state);
         turn_off(&f.data, &f.home, &ctl).unwrap();
-        assert!(enable(true).is_err());
+        assert!(enable(Fresh).is_err());
+        assert!(enable(Restore).is_err());
         assert_eq!(read_choice(&f.data), Choice::Off);
         let blocker = f
             .data
             .join(format!(".{STATE_FILENAME}.{}", std::process::id()));
         fs::create_dir(&blocker).unwrap();
-        assert_eq!(enable(false).unwrap_err().code, "state-write-failed");
+        assert_eq!(enable(Manual).unwrap_err().code, "state-write-failed");
+        assert!(!unit_dir(&f.home).join(SERVICE_UNIT).exists());
+        assert!(!unit_dir(&f.home).join(TIMER_UNIT).exists());
         assert_eq!(read_choice(&f.data), Choice::Off);
         assert!(read_state(&f.data).paused);
+        let service = unit_dir(&f.home).join(SERVICE_UNIT);
+        fs::write(&service, &unit).unwrap();
+        assert!(!updater.timer_installed(&f.home));
+        assert_eq!(enable(Manual).unwrap_err().code, "state-write-failed");
+        assert_eq!(fs::read_to_string(&service).unwrap(), unit);
+        assert!(!unit_dir(&f.home).join(TIMER_UNIT).exists());
         fs::remove_dir(blocker).unwrap();
-        enable(false).unwrap();
+        enable(Manual).unwrap();
         assert!(!read_state(&f.data).paused);
         fs::write(f.data.join(STATE_FILENAME), "{").unwrap();
         assert!(updater.status().is_err());
-        assert!(enable(true).is_err());
+        assert!(enable(Fresh).is_err());
         let s = seams_for(&f, vec![]);
         assert_eq!(run_app(&f, &s, &s.runner).result, "state-invalid");
     }

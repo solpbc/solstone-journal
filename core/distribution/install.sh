@@ -3984,6 +3984,93 @@ pq_select_default_verifier() {
 	fi
 }
 
+# Return the installed desktop verifier only for a complete release tree.
+# During a first journal or cli addition, permit precisely the extra pending
+# section written by the platform installer before the bootstrap runs.
+pq_desktop_verifier() (
+    pdv_data=$1 pdv_prefix=$2 pdv_arch=$3 pdv_origin=$4 pdv_pending=$5 pdv_version=$6
+    pdv_receipt="$pdv_data/install.conf"
+    pdv_uid=$(PATH=/usr/sbin:/usr/bin:/sbin:/bin id -u) || exit 1
+    [ "$pdv_uid" -gt 0 ] || exit 1
+    [ -d "$pdv_data" ] && [ ! -L "$pdv_data" ] && [ -f "$pdv_receipt" ] && [ ! -L "$pdv_receipt" ] || exit 1
+    for pdv_other in /etc/solstone/install.conf "$HOME/.local/solstone-journal/install-receipt" "$pdv_prefix/install-receipt" "$pdv_prefix/current"; do
+        [ ! -e "$pdv_other" ] && [ ! -L "$pdv_other" ] || exit 1
+    done
+    [ "$pdv_prefix" != / ] && [ "$(readlink -f -- "$pdv_prefix")" = "$pdv_prefix" ] || exit 1
+    pdv_values=$(LC_ALL=C awk -v prefix="$pdv_prefix" -v arch="$pdv_arch" -v origin="$pdv_origin" -v pending="$pdv_pending" -v version="$pdv_version" '
+        function uint(v) {
+            return v ~ /^(0|[1-9][0-9]*)$/ && (length(v)<20 || (length(v)==20 && ("x" v)<="x18446744073709551615"))
+        }
+        function semver(v, p) {return split(v,p,/[.]/)==3 && uint(p[1]) && uint(p[2]) && uint(p[3])}
+        function coord(v, p,n) {
+            n=split(v,p,/-r/)
+            return semver(p[1]) && (n==1 || (n==2 && uint(p[2]) && p[2]!="0"))
+        }
+        function newer(v,w, p,q,i) {
+            if (split(v,p,/[.]|-r/)==3) p[4]="0"
+            if (split(w,q,/[.]|-r/)==3) q[4]="0"
+            for (i=1; i<=4; i++) {
+                if (length(p[i])!=length(q[i])) return length(p[i])>length(q[i])
+                if (("x" p[i])!=("x" q[i])) return ("x" p[i])>("x" q[i])
+            }
+            return 0
+        }
+        function common(s) {
+            return a[s,"prefix"]==prefix && a[s,"origin"]==origin && a[s,"arch"]==arch &&
+                a[s,"lane"]=="release" && a[s,"route"]=="tree" && coord(a[s,"platform_version"]) &&
+                uint(a[s,"installer_revision"]) && a[s,"installer_revision"]+0>=37
+        }
+        function signed_tree(s) {
+            return common(s) && (a[s,"verification"]=="minisign" || a[s,"verification"]=="minisign+ml-dsa-65")
+        }
+        /^$/ {next}
+        /^\[/ {if (seen[$0]++) bad=1; s=$0; n++; next}
+        {
+            split_at=index($0,"=")
+            key=substr($0,1,split_at-1)
+            if (s=="" || split_at<2 || key !~ /^[a-z0-9_]+$/ || ((s,key) in a)) bad=1
+            a[s,key]=substr($0,split_at+1)
+        }
+        END {
+            h="[solstone]"; d="[component:desktop]"; j="[component:" pending "]"
+            if (bad || n!=(pending=="" ? 2 : 3) || !signed_tree(h) || !signed_tree(d) ||
+                a[h,"schema_version"]!="1" || a[h,"phase"]!="complete" ||
+                a[d,"role"]!="desktop" || a[d,"status"]!="installed" ||
+                a[d,"no_start"] !~ /^[01]$/ || a[d,"no_path"] !~ /^[01]$/) exit 1
+            if (pending!="" && (pending !~ /^(journal|cli)$/ || !common(j) || a[j,"role"]!=pending ||
+                a[j,"status"]!="pending" || !((j,"prior_version") in a) || a[j,"prior_version"]!="" ||
+                !semver(a[j,"version"]) || (version!="" && a[j,"version"]!=version))) exit 1
+            v=a[d,"version"]; t=a[d,"current_target"]; r=a[d,"executable_relpath"]; sha=a[d,"executable_sha256"]
+            archive=a[d,"archive_sha256"]
+            if (newer(a[d,"platform_version"],a[h,"platform_version"]) ||
+                length(archive)!=64 || archive !~ /^[0-9a-f]+$/ || t!=v "-" substr(archive,1,12)) exit 1
+            if (!semver(v) || index(t,v "-")!=1 || length(t)!=length(v)+13 || substr(t,length(v)+2) !~ /^[0-9a-f]+$/ ||
+                length(sha)!=64 || sha !~ /^[0-9a-f]+$/ ||
+                a[d,"current"]!=prefix "/opt/solstone/desktop/current" ||
+                a[d,"public_path"]!=prefix "/bin/solstone-linux" ||
+                (r!="solstone-linux" && r!="bin/solstone-linux" && r!="usr/bin/solstone-linux" &&
+                 r!="solstone-linux-" v "-linux-" arch "/bin/solstone-linux")) exit 1
+            print t, r, sha
+        }
+    ' "$pdv_receipt") || exit 1
+    # All three words have passed an ASCII allowlist.
+    pdv_target=${pdv_values%% *}
+    pdv_rel=${pdv_values#* }
+    pdv_rel=${pdv_rel% *}
+    pdv_sha=${pdv_values##* }
+    pdv_root="$pdv_prefix/opt/solstone/desktop"
+    pdv_public="$pdv_prefix/bin/solstone-linux"
+    pdv_bin="$pdv_root/$pdv_target/$pdv_rel"
+    [ "$(readlink -- "$pdv_root/current")" = "$pdv_target" ] &&
+        [ "$(readlink -- "$pdv_public")" = "$pdv_root/current/$pdv_rel" ] &&
+        [ "$(readlink -f -- "$pdv_prefix/bin")" = "$pdv_prefix/bin" ] &&
+        [ "$(readlink -f -- "$pdv_public")" = "$pdv_bin" ] &&
+        [ -f "$pdv_bin" ] && [ -x "$pdv_bin" ] && [ ! -L "$pdv_bin" ] || exit 1
+    pdv_sum=$(sha256sum < "$pdv_bin") || exit 1
+    [ "${pdv_sum%% *}" = "$pdv_sha" ] || exit 1
+    printf '%s\n' "$pdv_bin"
+)
+
 prepare_pq_context() {
 	_data_dir=$(owner_auth_data_dir)
 	_is_root=0
@@ -4077,17 +4164,29 @@ prepare_pq_context() {
 			;;
 		esac
 	fi
-	if [ "$ROUTE" != tree ]; then
+	_desktop_add=0
+	if [ "$ROUTE" = fresh ] && [ "$_is_root" -eq 0 ] && [ "$PREFIX_EXPLICIT" -eq 1 ] \
+		&& [ "$PQ_EXPLICIT_SEEN" -eq 1 ] && [ -n "$PQ_STATE_DIR" ] && [ -z "$ARCHIVE" ] \
+		&& [ "$LANE" = release ] && [ "$ORIGIN" = "https://${ORIGIN_HOST}" ] && [ -n "$VERSION" ]; then
+		_desktop_add=1
+	elif [ "$ROUTE" != tree ]; then
 		refuse pq-verifier-missing "explicit ML-DSA-65 flags require an existing verified installation at ${PREFIX}"
 	fi
 	if [ "$INSTALLED_SIGNATURE" = skipped ]; then
 		refuse pq-verifier-missing "cannot execute verifier from an unverified installation"
 	fi
+	if [ "$_desktop_add" -eq 1 ]; then
+		_desktop_verifier=$(pq_desktop_verifier "$_data_dir" "$PREFIX" "$_real_arch" "$ORIGIN" "$ROLE" "$VERSION") \
+			|| refuse pq-verifier-missing "cannot execute verifier from an unverified installation"
+		[ "$_desktop_verifier" = "$PQ_VERIFIER" ] || refuse pq-verifier-missing "cannot execute verifier from an unverified installation"
+	fi
 	if [ "$_is_root" -eq 1 ]; then
 		pq_check_root_dir_provenance "$PREFIX" 0 \
 			|| refuse pq-verification-failed "prefix failed root provenance check: ${PREFIX}"
 	fi
-	if [ -n "$PQ_VERIFIER" ]; then
+	if [ "$_desktop_add" -eq 1 ]; then
+		PQ_VERIFIER=$_desktop_verifier
+	elif [ -n "$PQ_VERIFIER" ]; then
 		_canon_verifier=$(pq_validate_tree_verifier "$PQ_VERIFIER" "$INSTALLED_DEST") \
 			|| refuse pq-verifier-missing "verifier is missing, invalid, or outside the active installation at ${INSTALLED_DEST}"
 		PQ_VERIFIER=$_canon_verifier

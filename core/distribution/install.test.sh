@@ -359,13 +359,15 @@ BASE=$(mktemp -d "$TMP_ROOT/solstone-install-test-XXXXXX") || {
 trap 'rm -rf "$BASE"' 0 1 2 15
 
 # Exercise the release path with a fresh test key and real signatures.
+# Isolate the machine-wide package receipt from the build host too.
 TEST_SECRET=$BASE/fixture.key
 TEST_PUBLIC=$BASE/fixture.pub
 TEST_BOOTSTRAP=$BASE/install-test-pins.sh
 minisign -G -W -p "$TEST_PUBLIC" -s "$TEST_SECRET" >/dev/null
 test_key=$(sed -n '2p' "$TEST_PUBLIC")
 test_key_id=$(sed -n '1s/.* //p' "$TEST_PUBLIC")
-sed -e "s|^MINISIGN_PUBLIC_KEY=.*|MINISIGN_PUBLIC_KEY=$test_key|" \
+sed -e 's|/etc/solstone/install.conf|"$HOME/etc/solstone/install.conf"|g' \
+	-e "s|^MINISIGN_PUBLIC_KEY=.*|MINISIGN_PUBLIC_KEY=$test_key|" \
 	-e "s|^MINISIGN_KEY_ID=.*|MINISIGN_KEY_ID=$test_key_id|" "$INSTALL_SOURCE" >"$TEST_BOOTSTRAP"
 chmod 755 "$TEST_BOOTSTRAP"
 
@@ -490,6 +492,80 @@ else
 fi
 
 # unsupported-platform
+# First native installation after a desktop-only automatic update.
+if [ "$(id -u)" -ne 0 ]; then
+	da_home="$BASE/desktop-owner"
+	da_prefix="$da_home/.local"
+	da_data="$da_prefix/share/solstone"
+	da_root="$da_prefix/opt/solstone/desktop"
+	da_target=2.0.90-0123456789ab
+	da_app="$da_root/$da_target/bin/solstone-linux"
+	mkdir -p "$da_data" "$da_root/$da_target/bin" "$da_prefix/bin"
+	ln -s "$da_target" "$da_root/current"
+	ln -s "$da_root/current/bin/solstone-linux" "$da_prefix/bin/solstone-linux"
+	cat >"$da_app" <<'EOF_DA_APP'
+#!/bin/sh
+printf '%s\n' "$2" >> "$HOME/calls"
+exit 1
+EOF_DA_APP
+	chmod +x "$da_app"
+	da_digest=$(sha256sum <"$da_app")
+	da_digest=${da_digest%% *}
+	printf 'test\n' >"$da_home/trust"
+	printf 'test\n' >"$da_home/offer"
+	for da_role in journal cli; do
+		da_receipt="$da_data/install.conf"
+		{
+			for da_section in solstone component:desktop "component:$da_role"; do
+				da_coordinate=2.0.120-r2
+				if [ "$da_section" = component:desktop ]; then da_coordinate=2.0.120-r1; fi
+				printf '[%s]\nprefix=%s\narch=%s\nroute=tree\norigin=https://updates.solstone.app\nlane=release\nplatform_version=%s\ninstaller_revision=37\n' "$da_section" "$da_prefix" "${TARGET#linux-}" "$da_coordinate"
+				case $da_section in
+				solstone) printf 'schema_version=1\nphase=complete\nverification=minisign+ml-dsa-65\n' ;;
+				component:desktop)
+					printf 'role=desktop\nstatus=installed\nversion=2.0.90\nno_start=0\nno_path=1\nverification=minisign\n'
+					printf 'archive_sha256=0123456789abaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\npublic_path=%s/bin/solstone-linux\ncurrent=%s/current\ncurrent_target=%s\nexecutable_relpath=bin/solstone-linux\nexecutable_sha256=%s\n' "$da_prefix" "$da_root" "$da_target" "$da_digest"
+					;;
+				*) printf 'role=%s\nprior_version=\nversion=2.0.120\nstatus=pending\n' "$da_role" ;;
+				esac
+			done
+		} >"$da_receipt"
+		da_run() {
+			expect_refuse "$1" "$da_role desktop admission $2" env HOME="$da_home" "$TEST_BOOTSTRAP" \
+				--role "$da_role" --prefix "$da_prefix" --version 2.0.120 --lane release \
+				--pq-verifier "$da_app" --pq-state-dir "$da_data" --pq-trust "$da_home/trust" --pq-offer "$da_home/offer"
+		}
+		rm -f "$da_home/calls"
+		da_run pq-verification-failed bound
+		if [ "$(cat "$da_home/calls" 2>/dev/null || true)" = --verify-trust ]; then
+			pass "$da_role desktop trust refusal stops before fetch"
+		else
+			fail "$da_role desktop verifier did not receive exactly one trust request"
+		fi
+		rm -f "$da_home/calls"
+		cp "$da_receipt" "$da_home/good"
+		for da_change in 's/archive_sha256=0/archive_sha256=9/' '/^archive_sha256=/d' 's/installer_revision=37/installer_revision=36/' 's/2.0.120-r1/2.0.120-r3/' 's/prior_version=$/prior_version=2.0.119/' 's/status=pending/status=installed/' 's/2.0.120$/2.0.121/' 's/executable_sha256=./executable_sha256=zz/'; do
+			sed "$da_change" "$da_home/good" >"$da_receipt"
+			da_run pq-verifier-missing bad-record
+		done
+		cp "$da_home/good" "$da_receipt"
+		printf 'status=pending\n' >>"$da_receipt"
+		da_run pq-verifier-missing duplicate
+		cp "$da_home/good" "$da_receipt"
+		mkdir -p "$da_home/etc/solstone"
+		: >"$da_home/etc/solstone/install.conf"
+		da_run pq-verifier-missing package
+		rm "$da_home/etc/solstone/install.conf"
+		cp "$da_home/good" "$da_receipt"
+		rm "$da_prefix/bin/solstone-linux"
+		ln -s "$da_app" "$da_prefix/bin/solstone-linux"
+		da_run pq-verifier-missing wrong-link
+		rm "$da_prefix/bin/solstone-linux"
+		ln -s "$da_root/current/bin/solstone-linux" "$da_prefix/bin/solstone-linux"
+		[ ! -e "$da_home/calls" ] || fail "$da_role executed an unbound verifier"
+	done
+fi
+
 expect_refuse unsupported-platform platform-os \
 	env SOLSTONE_UNAME_S=Darwin SOLSTONE_UNAME_M=x86_64 HOME="$BASE/home" \
 	"$INSTALL" --prefix "$BASE/p" --version 1.0.22 --archive /nope --sha256 /nope --release /nope
@@ -4344,6 +4420,42 @@ env PATH="$PQH_ON_BIN:$PATH" HOME="$PQH_H1" XDG_DATA_HOME="$PQH_ON_X" \
 grep -Fqx 'seq=12' "$PQH_ON_X/solstone/update-auth/offline-offer-floor.json" \
 	&& pass "Option C delegated online install.sh persisted offline offer floor" \
 	|| fail "Option C delegated online install.sh skipped commit-offer"
+
+# An app can be the only installed verifier for a first journal or CLI.
+# Exercise the complete online path with the signed archive and fixture curl.
+if [ "$(id -u)" -ne 0 ]; then
+	for role in journal cli; do
+		ad_home="$PQH_ROOT/add-$role"
+		ad_prefix="$ad_home/.local"
+		ad_data="$ad_prefix/share/solstone"
+		ad_app="$ad_prefix/opt/solstone/desktop/$da_target/bin/solstone-linux"
+		ad_log="$ad_home/checks"
+		mkdir -p "$ad_data" "$ad_prefix/bin" "${ad_app%/*}"
+		ln -s "$da_target" "$ad_prefix/opt/solstone/desktop/current"
+		ln -s "$ad_prefix/opt/solstone/desktop/current/bin/solstone-linux" "$ad_prefix/bin/solstone-linux"
+		write_pqh_mock_core "$ad_app" "$ad_log" desktop
+		ad_digest=$(sha256sum <"$ad_app")
+		sed "s|$da_home|$ad_home|g;s/component:cli/component:$role/;s/role=cli/role=$role/;s/2.0.120/2.0.104/g;s/^executable_sha256=.*/executable_sha256=${ad_digest%% *}/" "$da_home/good" >"$ad_data/install.conf"
+		set -- env PATH="$PQH_ON_BIN:$PATH" HOME="$ad_home" XDG_DATA_HOME="$ad_prefix/share" \
+			"$TEST_BOOTSTRAP" --prefix "$ad_prefix" --version 2.0.104 --lane release --role "$role" --no-path --no-start \
+			--pq-verifier "$ad_app" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-12.cose" --pq-state-dir "$ad_data"
+		expect_refuse_exit2 pq-verification-failed "$role first desktop commit refusal" env PQH_COMMIT_MODE=fail1 "$@"
+		if [ ! -L "$ad_prefix/current" ] && [ ! -e "$ad_prefix/install-receipt" ] \
+			&& [ ! -e "$ad_data/update-auth/offline-offer-floor.json" ] && grep -Fq 'tag=desktop sub=--commit-offer' "$ad_log"; then
+			pass "$role desktop commit refusal left no installation"
+		else
+			fail "$role commit refusal activated or used another verifier"
+		fi
+		: >"$ad_log"
+		if "$@" >/dev/null && grep -Fq 'tag=desktop sub=--commit-offer' "$ad_log" \
+			&& grep -Fqx 'seq=12' "$ad_data/update-auth/offline-offer-floor.json" \
+			&& grep -Fqx "role=$role" "$ad_prefix/install-receipt" && [ -L "$ad_prefix/current" ]; then
+			pass "$role first desktop commit and activation"
+		else
+			fail "$role desktop commit did not finish"
+		fi
+	done
+fi
 
 # Rev-5 -> Rev-6 transition contract:
 # 1. A rev-5 installer refuses a min_bootstrap_revision=6 archive with installer-outdated
