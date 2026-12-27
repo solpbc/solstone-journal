@@ -1932,7 +1932,12 @@ test('a quiet read leaves a panel it has nothing new for, and keeps the owner\'s
   removed.dispatchEvent({ type: 'toggle' });
   const filter = before.querySelector('#act-media-move-filter');
   filter.focus();
-  filter.selectionStart = 3;
+  filter.value = 'garden plan';
+  filter.setSelectionRange(7, 11, 'backward');
+  filter.dispatchEvent({ type: 'input', bubbles: true });
+  const populated = env.panel().querySelector('#act-media-move-filter');
+  populated.focus();
+  populated.setSelectionRange(7, 11, 'backward');
   env.view = view(items({ title: 'thought again' }));
   await env.poll();
   const after = env.panel().querySelector('.act-panel-scroll');
@@ -1940,7 +1945,9 @@ test('a quiet read leaves a panel it has nothing new for, and keeps the owner\'s
   assert.strictEqual(after.scrollTop, 120);
   assert.ok(after.querySelector('[data-media-removed]').open);
   same(env.doc.activeElement, after.querySelector('#act-media-move-filter'));
-  assert.strictEqual(env.doc.activeElement.selectionStart, 3);
+  const active = env.doc.activeElement;
+  assert.deepStrictEqual([active.value, active.selectionStart, active.selectionEnd, active.selectionDirection],
+    ['garden plan', 7, 11, 'backward']);
 });
 
 test('back to another activity closes a correction of the last one', async () => {
@@ -2244,6 +2251,23 @@ async function typeIn(env, name, value) {
   await settle();
 }
 const typedNow = (env, name) => env.panel().querySelector(`[name="${name}"]`)?.value;
+
+test('returning to an edit keeps the selection only over the same words', async () => {
+  const env = await createPage({ items: [activity()] });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  const field = page => page.panel().querySelector('[name="description"]');
+  const box = field(env);
+  box.focus();
+  box.dispatchEvent({ type: 'focusin', bubbles: true });
+  for (const range of [[1, 1, 'none'], [1, 5, 'backward']]) {
+    box.setSelectionRange(...range);
+    const restored = field(await createPage({ items: [activity()], place: env.place() }));
+    assert.deepStrictEqual([restored.selectionStart, restored.selectionEnd, restored.selectionDirection], range);
+  }
+  const fresh = field(await createPage({ items: [activity({ description: 'other words' })], place: env.place() }));
+  assert.strictEqual(fresh.value, 'other words');
+  assert.strictEqual(fresh.selectionStart, fresh.selectionEnd);
+});
 
 test('an edit left open comes back with what was typed, over what the journal has now', async () => {
   const env = await createPage({ items: [activity()] });

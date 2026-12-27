@@ -115,7 +115,11 @@ class Element {
     this.currentTime = 0;
   }
   getAttributeNames() { return Object.keys(this.attributes); }
-  setSelectionRange(start) { this.selectionStart = start; }
+  setSelectionRange(start, end, direction = 'none') {
+    this.selectionStart = start;
+    this.selectionEnd = end;
+    this.selectionDirection = direction;
+  }
   get id() { return this.getAttribute('id') || ''; }
   get name() { return this.getAttribute('name') || ''; }
   get defaultValue() { return this.getAttribute('value') ?? ''; }

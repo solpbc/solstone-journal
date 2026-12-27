@@ -2538,7 +2538,8 @@
   function keepingPlace(area, draw) {
     const scrolled = area.querySelector('.act-panel-scroll')?.scrollTop;
     const at = area.contains(document.activeElement) ? document.activeElement : null;
-    const caret = at?.selectionStart;
+    const range = at?.selectionStart == null ? null : [at.selectionStart, at.selectionEnd, at.selectionDirection];
+    const value = at?.value;
     draw();
     const box = area.querySelector('.act-panel-scroll');
     if (box && scrolled) box.scrollTop = scrolled;
@@ -2549,7 +2550,7 @@
       .find(el => names.every(name => el.getAttribute(name) === at.getAttribute(name)));
     // Without it, focus stays in the panel.
     (same || area).focus({ preventScroll: true });
-    if (same && caret != null) same.setSelectionRange(caret, caret);
+    if (same && range && same.value === value) same.setSelectionRange(...range);
   }
 
   // Focus goes on from a control in the panel, or one a redraw took away. It is
@@ -3041,7 +3042,9 @@
       words[name] = field(name) ?? draft?.[name] ?? known[name];
     });
     const kept = { kind, known, words, sent: Boolean(form.sent), journalNow: form.journalNow };
-    if (formField?.isConnected && formField.selectionStart != null) kept.caret = [formField.name, formField.selectionStart];
+    if (formField?.isConnected && formField.selectionStart != null) {
+      kept.caret = [formField.name, formField.selectionStart, formField.selectionEnd, formField.selectionDirection];
+    }
     if (kind === 'edit') return kept;
     const among = whereAmong(form);
     return { ...kept, ...among, step: among.step === 'playback' ? 'choose' : among.step };
@@ -3100,8 +3103,9 @@
     renderForm();
     renderPanel();
     if (!kept.caret) return;
-    formField = document.querySelector(`[data-panel-area] form [name="${kept.caret[0]}"]`);
-    formField?.setSelectionRange?.(kept.caret[1], kept.caret[1]);
+    const [name, start, end = start, direction] = kept.caret;
+    formField = document.querySelector(`[data-panel-area] form [name="${name}"]`);
+    if (formField && formField.value === kept.words[name]) formField.setSelectionRange?.(start, end, direction);
   }
 
   // Asks before unsaved work goes. `agreed` is what the owner has already said

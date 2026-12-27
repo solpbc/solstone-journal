@@ -98,6 +98,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the suggestions view, an entry listed under a suggestion now opens the recording it came from. before, when you had recordings from two devices at the same time, it could open the other one.
 - on the suggestions view, if you leave while one answer is still being saved for several names, a notice now says a change wasn't saved.
 - security fix: if you left something out while sharing an experience, then went to add a person, it was ticked again when you came back, so it could go with the share unless you noticed. now it stays left out, and so does any person, place, moment, photo or activity your journal added or reworded meanwhile. the title and summary always go, so read those again. if you shared that way before this update, choose "change" beside the person and check what's ticked.
+- in activities, if you select words while editing and come back through the menu, typing now replaces the words you selected.
 - a link in the dashboard to an activity the list leaves out, such as one you hid, now opens it and says why. before, nothing opened.
 - on a phone, save and cancel now stay in sight while you edit an experience. before, the bottom bar covered them until you scrolled to the end.
 - on the memories view in a short window, such as on a phone held sideways, swiping past the end of the list or the hours now scrolls the page down to the "same time all week" button. before, you had to swipe somewhere else on the page to reach it.
