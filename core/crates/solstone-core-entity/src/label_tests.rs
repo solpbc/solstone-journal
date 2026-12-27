@@ -80,6 +80,7 @@ fn the_journal_never_stores_a_label_that_says_nothing() {
         assert_eq!(journal_label_text(&entry, nothing), None, "{nothing:?}");
     }
     assert_eq!(journal_label_text(&entry, &"x".repeat(41)), None);
+    assert_eq!(journal_label_text(&entry, "captain of the club"), None);
     assert_eq!(
         journal_label_text(&entry, " rowing  club "),
         Some("rowing club".into())

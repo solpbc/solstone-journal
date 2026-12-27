@@ -23,6 +23,9 @@ use crate::hold_entity_trust_lock;
 /// and Thai don't put spaces between them.
 pub const LABEL_MAX_CHARS: usize = 40;
 
+/// The most words in a label the journal writes. An owner may type more.
+const JOURNAL_LABEL_MAX_WORDS: usize = 2;
+
 const FIELD: &str = "label";
 const OWNER: &str = "owner";
 const JOURNAL: &str = "journal";
@@ -80,11 +83,14 @@ pub fn set_owner_label(
     Ok(())
 }
 
-/// A label the journal proposes, as it may be stored. `None` when it says
-/// nothing: empty, too long to be a label, the entity's type, or its own name.
+/// A label the journal proposes, as it may be stored. `None` when it's empty,
+/// longer than a word or two, or only repeats the entity's type or name.
 pub fn journal_label_text(identity: &Value, text: &str) -> Option<String> {
     let text = one_line(text);
-    if text.is_empty() || text.chars().count() > LABEL_MAX_CHARS {
+    if text.is_empty()
+        || text.chars().count() > LABEL_MAX_CHARS
+        || text.split(' ').count() > JOURNAL_LABEL_MAX_WORDS
+    {
         return None;
     }
     let query = normalize_resolution_query(&text);
