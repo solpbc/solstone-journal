@@ -1650,10 +1650,14 @@ async function main() {
 
   await test('Escape with a question stacked above report-error closes only the question, not the report dialog', async () => {
     const p = makePage({ notices: true });
+    const held = () => p.doc.body.classList.contains('has-managed-dialog');
+    assert.ok(!held());
     const reportModal = await p.openReport();
     p.frame();
+    assert.ok(held());
     const pending = p.win.SolQuestion.ask({ message: 'confirm?', action: 'yes' });
     p.frame();
+    assert.ok(held());
     const question = p.doc.querySelector('.convey-question');
     assert.ok(question && question.hasAttribute('data-convey-active-dialog'), 'question is active top dialog');
 
@@ -1664,6 +1668,10 @@ async function main() {
     assert.strictEqual(await pending, null, 'question cancelled by Escape');
     assert.ok(p.doc.querySelector('.report-error-modal'), 'underlying report dialog stayed open');
     assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog regains active marker');
+    assert.ok(held(), 'the page is still held under the report');
+    p.key('Escape');
+    p.frame();
+    assert.ok(!held(), 'the last dialog released the page');
   });
 
   // ---- a glance (glance.js) and the way back to a task (return.js)
@@ -1799,7 +1807,12 @@ async function main() {
     assert.ok(p.part('body').querySelector('.surface-state--error'));
     const heard = [];
     p.doc.addEventListener('click', () => heard.push('click'));
-    p.part('body').querySelector('.surface-state-retry').click();
+    const retry = p.part('body').querySelector('.surface-state-retry');
+    const scrolled = [];
+    retry.scrollIntoView = ({ block }) => scrolled.push(block);
+    retry.focus();
+    assert.deepStrictEqual(scrolled, ['center'], 'keyboard focus clears the sticky ends of the card');
+    retry.click();
     assert.strictEqual(asked.length, 2, 'the read runs again');
     assert.ok(asked[0].signal.aborted && !asked[1].signal.aborted, 'as an attempt of its own');
     assert.ok(p.doc.activeElement === p.part('close'));
@@ -3599,6 +3612,39 @@ async function main() {
   });
 
   // ---- a person, in a glance (person_preview.js)
+
+  await test('a late reply moves focus to close only when it removes the focused link', async () => {
+    for (const scenario of ['gone', 'renamed', 'moved']) {
+      const p = glancePage();
+      const href = '/app/entities/#mia';
+      p.win.location = { href: 'http://journal.test/app/curation/' };
+      let reply;
+      const pending = new Promise((resolve, reject) => {
+        reply = () => scenario === 'renamed'
+          ? resolve({ entity: { name: 'Mia Torres' } })
+          : reject(Object.assign(new Error('gone'), { status: 404 }));
+      });
+      p.win.SolStore = { ...p.win.SolStore, scope: () => ({ read: () => pending }) };
+      p.win.SolPersonPreview.open({ href, name: 'Mia' });
+      const link = p.part('full');
+      assert.ok(!link.hidden);
+      link.focus();
+      assert.ok(p.doc.activeElement === link);
+      if (scenario === 'moved') p.part('card').focus();
+      reply();
+      await settle();
+      if (scenario === 'renamed') {
+        assert.strictEqual(p.part('title').textContent, 'Mia Torres');
+        assert.ok(!link.hidden && p.doc.activeElement === link);
+        assert.strictEqual(link.getAttribute('href'), href);
+      } else {
+        assert.ok(link.hidden);
+        assert.ok(p.doc.activeElement === p.part(scenario === 'moved' ? 'card' : 'close'), scenario);
+      }
+      p.part('close').click();
+      focusIs(p, 'unpair', 'closed');
+    }
+  });
 
   await test('a person is shown as the journal has them written down, and only read', async () => {
     const p = glancePage();

@@ -19,8 +19,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your journal can't read part of a day's activities, deleting something from that day can now clear the summary and some moments of any experience from that day, shared or not. your journal can't tell whether they came from what you deleted, so some that didn't can go too. what you wrote yourself stays.
 - on the experiences view, the list you review on a share is now headed "waiting for your review", not "new since you shared", since some of it was there before. after you delete something a shared experience was made from, the title, places and people that could have come from what you deleted are listed apart, with the reason.
 - moving between the suggestions view and most other views no longer loads the whole page again. the same goes for "show every agent" when you're looking at one agent's suggestions. if the full list can't be read, the one you had stays.
-- on the suggestions view, a recording listed under a suggestion, or a person a suggestion asks about, now opens on top of the list, as a quick look. before, a recording took you to another view.
-- on the suggestions view, when you leave and come back, the card you were on is where you left it. what you had open, ticked or typed is still there too, while the dashboard stays open. if a suggestion is no longer waiting, its card says so.
+- on the suggestions view, a recording listed under a suggestion, or a person a suggestion asks about, now opens on top of the list, as a quick look. before, a recording took you to another view. if the link to a person disappears while it has keyboard focus, focus moves to "close".
+- while the dashboard stays open, you can leave the suggestions view and come back to the same card. what you opened, checked or typed is still there, including your place in the text you were editing. if a suggestion is no longer waiting, its card says so.
 - on the entities view, when you leave and come back, the entity you had open is as you left it: its tab, how many of its notes were shown, and anything you'd typed and not saved. this lasts while the dashboard stays open. if what you were changing has changed since, what you typed is shown at the top of its page.
 - on the entities view, going to another entity now asks first when you've typed something you haven't saved. before, it was lost without a word.
 - on the entities view, a recording behind a connection now opens on top of the page, as a quick look. before, it took you to another view.
@@ -66,6 +66,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - security fix: if you left something out of a shared experience in one window, saving a change in another could send it again. your journal can't tell whether this happened to you. now, if the share has changed, you'll be asked to review it before saving. if you had the page open during the update, reload it before sharing. a copy someone already has can stay with them.
 - in activities, if you select words while editing and come back through the menu, typing now replaces the words you selected.
+- if a quick look fails to load on a small screen, "try again" and "report this" now scroll into view as you tab to them.
+- when you scroll in "share this experience" or "connect an agent", the page behind it now stays in place.
 - on linux, if you installed the journal in your home folder and the solstone app as a system package, checking automatic updates in the terminal now tells you to run `solstone update` to update both.
 - on the body view, calendar day labels listing Garmin alongside other sources now join them in your language. before, they used English "and" in every language.
 - in the terminal, `solstone update --help` now shows its usage line again, and the error for conflicting flags like `--check` and `--hold` no longer suggests `--rollback`.

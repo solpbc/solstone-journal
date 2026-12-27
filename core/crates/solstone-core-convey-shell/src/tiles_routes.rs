@@ -33,14 +33,14 @@ use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_convey_http::owner_read::join_failed;
 use solstone_core_journal_link::Place;
-use solstone_core_tiles::atproto::fetch_public_tile;
+use solstone_core_tiles::atproto::{FetchedAtprotoTile, fetch_public_tile};
 use solstone_core_tiles::envelope::{
     EnvelopeErrorCode, RecordOpenResolver, TileOpContext, dispatch_raw_message, ready_payload,
 };
 use solstone_core_tiles::handles::{TileHandleCodec, TileRecordTarget};
 use solstone_core_tiles::kv::{KvError, TileKvStore};
 use solstone_core_tiles::manifest::validate_car_package;
-use solstone_core_tiles::model::{TileOrigin, sanitize_filename_hint};
+use solstone_core_tiles::model::{TileOrigin, TileRecord, sanitize_filename_hint};
 use solstone_core_tiles::pins::PinRevisionCache;
 use solstone_core_tiles::session::TileSessionTable;
 use solstone_core_tiles::store::{OwnerChange, OwnerUpdateOutcome, RegistryStore};
@@ -76,6 +76,8 @@ pub(crate) struct TilesAppState {
     sessions: Arc<tokio::sync::Mutex<TileSessionTable>>,
     codec: Arc<TileHandleCodec>,
     read_only: bool,
+    #[cfg(test)]
+    pin_invalidations: Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl TilesAppState {
@@ -87,10 +89,15 @@ impl TilesAppState {
             sessions: Arc::new(tokio::sync::Mutex::new(TileSessionTable::new())),
             codec: Arc::new(codec),
             read_only: false,
+            #[cfg(test)]
+            pin_invalidations: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
         }
     }
 
     fn invalidate_pins(&self) {
+        #[cfg(test)]
+        self.pin_invalidations
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         if let Ok(mut guard) = self.pins_cache.lock() {
             guard.invalidate();
         }
@@ -735,12 +742,54 @@ async fn set_pin(
     .await
 }
 
+fn owner_update_response(
+    state: &TilesAppState,
+    locale: &str,
+    include_updated: bool,
+    outcome: Result<OwnerChange<OwnerUpdateOutcome>, TileError>,
+    unchanged: impl FnOnce(TileRecord) -> Value,
+) -> Response {
+    let change = match outcome {
+        Ok(change) => change,
+        Err(err) => return tile_error_response(locale, err),
+    };
+    let (status, record) = match change.value {
+        OwnerUpdateOutcome::Unchanged { record } => {
+            return axum::Json(unchanged(record)).into_response();
+        }
+        OwnerUpdateOutcome::Staged { record } => ("pending", record),
+        OwnerUpdateOutcome::ReplacedSuggested { record } => ("suggested", record),
+    };
+    state.invalidate_pins();
+    let mut body = serde_json::Map::new();
+    if include_updated {
+        body.insert("updated".into(), json!(true));
+    }
+    body.insert("status".into(), json!(status));
+    body.insert("tile".into(), json!(record));
+    body.insert("cleanup_pending".into(), json!(change.cleanup_pending));
+    axum::Json(Value::Object(body)).into_response()
+}
+
 async fn update_check(
     State(state): State<TilesAppState>,
     basis: Option<Extension<AccessBasis>>,
     locale: Option<Extension<ResponseLocale>>,
     RoutePath(id): RoutePath<String>,
 ) -> Response {
+    update_check_with(state, basis, locale, id, fetch_public_tile).await
+}
+
+async fn update_check_with<F>(
+    state: TilesAppState,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    id: String,
+    fetch: F,
+) -> Response
+where
+    F: FnOnce(&str) -> Result<FetchedAtprotoTile, TileError> + Send + 'static,
+{
     if let Err(resp) = check_basis(basis) {
         return *resp;
     }
@@ -766,56 +815,25 @@ async fn update_check(
             }
         };
         // Fetch strictly outside tiles/registry.json.lock.
-        let fetched = match fetch_public_tile(&uri) {
+        let fetched = match fetch(&uri) {
             Ok(f) => f,
             Err(err) => return tile_error_response(&locale, err),
         };
-        let now_ms = Timestamp::now().as_millisecond();
-        match store.stage_owner_update(
+        let outcome = store.stage_owner_update(
             &id,
             fetched.package,
             Some(fetched.record_cid),
             fetched.handle_hint,
-            now_ms,
-        ) {
-            Ok(OwnerChange {
-                value: OwnerUpdateOutcome::Unchanged { record },
-                ..
-            }) => axum::Json(json!({
+            Timestamp::now().as_millisecond(),
+        );
+        owner_update_response(&state, &locale, true, outcome, |record| {
+            json!({
                 "updated": false,
                 "already_current": true,
                 "active_manifest_cid": record.active.manifest_cid,
                 "tile": record,
-            }))
-            .into_response(),
-            Ok(OwnerChange {
-                value: OwnerUpdateOutcome::Staged { record },
-                cleanup_pending,
-            }) => {
-                state.invalidate_pins();
-                axum::Json(json!({
-                    "updated": true,
-                    "status": "pending",
-                    "tile": record,
-                    "cleanup_pending":cleanup_pending,
-                }))
-                .into_response()
-            }
-            Ok(OwnerChange {
-                value: OwnerUpdateOutcome::ReplacedSuggested { record },
-                cleanup_pending,
-            }) => {
-                state.invalidate_pins();
-                axum::Json(json!({
-                    "updated": true,
-                    "status": "suggested",
-                    "tile": record,
-                    "cleanup_pending":cleanup_pending,
-                }))
-                .into_response()
-            }
-            Err(err) => tile_error_response(&locale, err),
-        }
+            })
+        })
     })
     .await
 }
@@ -837,43 +855,16 @@ async fn update_file(
             Err(err) => return tile_error_response(&locale, err),
         };
         let store = RegistryStore::new(&state.journal_root);
-        match store.stage_owner_update(&id, pkg, None, None, Timestamp::now().as_millisecond()) {
-            Ok(OwnerChange {
-                value: OwnerUpdateOutcome::Unchanged { record },
-                ..
-            }) => axum::Json(json!({
+        let outcome =
+            store.stage_owner_update(&id, pkg, None, None, Timestamp::now().as_millisecond());
+        owner_update_response(&state, &locale, false, outcome, |record| {
+            json!({
                 "status": "unchanged",
                 "tile_id": record.tile_id,
                 "manifest_cid": record.active.manifest_cid,
                 "tile": record,
-            }))
-            .into_response(),
-            Ok(OwnerChange {
-                value: OwnerUpdateOutcome::Staged { record },
-                cleanup_pending,
-            }) => {
-                state.invalidate_pins();
-                axum::Json(json!({
-                    "status": "pending",
-                    "tile": record,
-                    "cleanup_pending":cleanup_pending,
-                }))
-                .into_response()
-            }
-            Ok(OwnerChange {
-                value: OwnerUpdateOutcome::ReplacedSuggested { record },
-                cleanup_pending,
-            }) => {
-                state.invalidate_pins();
-                axum::Json(json!({
-                    "status": "suggested",
-                    "tile": record,
-                    "cleanup_pending":cleanup_pending,
-                }))
-                .into_response()
-            }
-            Err(err) => tile_error_response(&locale, err),
-        }
+            })
+        })
     })
     .await
 }
@@ -2946,5 +2937,578 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(ok_update.status(), StatusCode::OK);
+    }
+
+    async fn response_json(resp: axum::response::Response, expected: StatusCode) -> Value {
+        assert_eq!(resp.status(), expected);
+        serde_json::from_slice(&to_bytes(resp.into_body(), 1024 * 1024).await.unwrap()).unwrap()
+    }
+
+    fn json_keys(value: &Value) -> std::collections::BTreeSet<&str> {
+        value
+            .as_object()
+            .expect("JSON object")
+            .keys()
+            .map(String::as_str)
+            .collect()
+    }
+
+    fn synthetic_fetched(
+        did: &str,
+        rkey: &str,
+        handle: &str,
+        name: &str,
+        html: &[u8],
+    ) -> solstone_core_tiles::atproto::FetchedAtprotoTile {
+        let (car, _) = make_car(name, html);
+        let pkg = solstone_core_tiles::manifest::validate_car_package(&car, 1024 * 1024).unwrap();
+        let record_cid = pkg.meta.manifest_cid.clone();
+        solstone_core_tiles::atproto::FetchedAtprotoTile {
+            canonical_uri: format!("at://{did}/ing.dasl.masl/{rkey}"),
+            did: did.to_owned(),
+            handle_hint: Some(handle.to_owned()),
+            rkey: rkey.to_owned(),
+            record_cid,
+            package: pkg,
+        }
+    }
+
+    #[tokio::test]
+    async fn owner_update_check_and_file_share_changed_results_and_keep_unchanged_separate() {
+        use std::collections::BTreeSet;
+        use std::sync::atomic::Ordering;
+
+        let tmp = setup_journal();
+        let store = solstone_core_tiles::RegistryStore::new(tmp.path());
+        let state = super::TilesAppState::new(
+            tmp.path().to_owned(),
+            Arc::new(Mutex::new(PinRevisionCache::new())),
+        );
+        let invalidations = || state.pin_invalidations.load(Ordering::SeqCst);
+        let did = "did:plc:abcdefghijklmnopqrstuvwx";
+        let localhost = || Some(axum::Extension(AccessBasis::Localhost));
+
+        let seed_online = |rkey: &str, name: &str, html: &[u8], stage: bool| {
+            let f = synthetic_fetched(did, rkey, "old.example", name, html);
+            let cid = f.package.meta.manifest_cid.clone();
+            let origin = solstone_core_tiles::TileOrigin::AtprotoRecord {
+                uri: f.canonical_uri,
+                did: f.did,
+                handle_hint: f.handle_hint,
+                rkey: f.rkey,
+                record_cid: f.record_cid,
+                fetched_at_ms: 1,
+            };
+            let id = store
+                .import_owner_package(f.package, origin, stage, !stage, 1)
+                .unwrap()
+                .record
+                .tile_id;
+            (id, cid)
+        };
+        let seed_file = |name: &str, html: &[u8], stage: bool| {
+            let (car, _) = make_car(name, html);
+            let pkg =
+                solstone_core_tiles::manifest::validate_car_package(&car, 1024 * 1024).unwrap();
+            let cid = pkg.meta.manifest_cid.clone();
+            let id = store
+                .import_owner_package(
+                    pkg,
+                    solstone_core_tiles::TileOrigin::OwnerFile {
+                        filename_hint: Some("f.tile".into()),
+                    },
+                    stage,
+                    !stage,
+                    2,
+                )
+                .unwrap()
+                .record
+                .tile_id;
+            (id, cid, car)
+        };
+
+        let (at_installed, at_v1_cid) = seed_online("r1", "Online v1", b"<p>o1</p>", false);
+        let (at_suggested, mut at_sug_cid) =
+            seed_online("r2", "Sug Online v1", b"<p>os1</p>", true);
+        let (file_installed, file_v1_cid, file_v1_car) = seed_file("File v1", b"<p>f1</p>", false);
+        let (file_suggested, mut file_sug_cid, _) = seed_file("Sug File v1", b"<p>fs1</p>", true);
+
+        // Access checks (403), read-only guard (405), and non-ATProto guard (409) on real routes.
+        let app = crate::router(tmp.path().to_path_buf());
+        let ro = crate::read_only_router(tmp.path().to_path_buf(), None, Vec::new());
+        for path in [
+            format!("/app/tiles/api/tiles/{at_installed}/update/check"),
+            format!("/app/tiles/api/tiles/{file_installed}/update/file"),
+        ] {
+            let no_basis = response_json(
+                app.clone()
+                    .oneshot(Request::post(&path).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap(),
+                StatusCode::FORBIDDEN,
+            )
+            .await;
+            assert_eq!(no_basis["reason_code"], "forbidden");
+            let mut peer = Request::post(&path).body(Body::empty()).unwrap();
+            peer.extensions_mut().insert(AccessBasis::PairingPeer {
+                carrier: solstone_core_convey_http::identity::Carrier::Direct,
+            });
+            let peer_resp = response_json(
+                app.clone().oneshot(peer).await.unwrap(),
+                StatusCode::FORBIDDEN,
+            )
+            .await;
+            assert_eq!(peer_resp["reason_code"], "forbidden");
+            let ro_resp = response_json(
+                ro.clone()
+                    .oneshot(with_localhost(
+                        Request::post(&path)
+                            .header(header::HOST, "localhost")
+                            .body(Body::empty())
+                            .unwrap(),
+                    ))
+                    .await
+                    .unwrap(),
+                StatusCode::METHOD_NOT_ALLOWED,
+            )
+            .await;
+            assert_eq!(ro_resp["reason_code"], "read_only");
+        }
+        let wrong_origin = response_json(
+            app.oneshot(with_localhost(
+                Request::post(format!(
+                    "/app/tiles/api/tiles/{file_installed}/update/check"
+                ))
+                .body(Body::empty())
+                .unwrap(),
+            ))
+            .await
+            .unwrap(),
+            StatusCode::CONFLICT,
+        )
+        .await;
+        assert_eq!(wrong_origin["reason_code"], "invalid_state");
+
+        type OnlineFetch = Box<
+            dyn FnOnce(
+                    &str,
+                ) -> Result<
+                    solstone_core_tiles::atproto::FetchedAtprotoTile,
+                    solstone_core_tiles::TileError,
+                > + Send,
+        >;
+        let check_online = |id: &str, status: StatusCode, fetch: OnlineFetch| {
+            let state = state.clone();
+            let id = id.to_owned();
+            async move {
+                response_json(
+                    super::update_check_with(state, localhost(), None, id, fetch).await,
+                    status,
+                )
+                .await
+            }
+        };
+        let check_file = |id: &str, status: StatusCode, car: Vec<u8>| {
+            let state = state.clone();
+            let id = id.to_owned();
+            async move {
+                response_json(
+                    super::update_file(
+                        axum::extract::State(state),
+                        localhost(),
+                        None,
+                        axum::extract::Path(id),
+                        axum::body::Bytes::from(car),
+                    )
+                    .await,
+                    status,
+                )
+                .await
+            }
+        };
+
+        // Online unchanged with metadata update: exact URI, pre-lock fetch, no pin invalidation.
+        let root_for_lock = tmp.path().to_path_buf();
+        let tile_for_lock = at_installed.clone();
+        let unchanged_online = check_online(
+            &at_installed,
+            StatusCode::OK,
+            Box::new(move |uri| {
+                assert_eq!(uri, format!("at://{did}/ing.dasl.masl/r1"));
+                solstone_core_tiles::RegistryStore::new(&root_for_lock)
+                    .set_pinned(&tile_for_lock, true, 10)
+                    .expect("registry lock must not be held during fetch");
+                Ok(synthetic_fetched(
+                    did,
+                    "r1",
+                    "new.example",
+                    "Online v1",
+                    b"<p>o1</p>",
+                ))
+            }),
+        )
+        .await;
+        assert_eq!(
+            json_keys(&unchanged_online),
+            BTreeSet::from(["updated", "already_current", "active_manifest_cid", "tile"])
+        );
+        assert_eq!(unchanged_online["updated"], false);
+        assert_eq!(unchanged_online["already_current"], true);
+        assert_eq!(unchanged_online["active_manifest_cid"], at_v1_cid);
+        assert_eq!(
+            unchanged_online["tile"]["origin"]["handle_hint"],
+            "new.example"
+        );
+        assert_eq!(invalidations(), 0);
+
+        // File unchanged: distinct envelope, no pin invalidation.
+        let unchanged_file = check_file(&file_installed, StatusCode::OK, file_v1_car).await;
+        assert_eq!(
+            json_keys(&unchanged_file),
+            BTreeSet::from(["status", "tile_id", "manifest_cid", "tile"])
+        );
+        assert_eq!(unchanged_file["status"], "unchanged");
+        assert_eq!(unchanged_file["tile_id"], file_installed);
+        assert_eq!(unchanged_file["manifest_cid"], file_v1_cid);
+        assert_eq!(invalidations(), 0);
+
+        // Changed outcomes (Staged + ReplacedSuggested) with cleanup_pending false and true.
+        let online_keys = BTreeSet::from(["updated", "status", "tile", "cleanup_pending"]);
+        let file_keys = BTreeSet::from(["status", "tile", "cleanup_pending"]);
+        let stores_path = tmp.path().join("tiles/stores");
+        let mut expected_inv = 0;
+
+        for (block_cleanup, label) in [(false, "v2"), (true, "v3")] {
+            if block_cleanup {
+                std::fs::write(&stores_path, b"blocked").unwrap();
+            }
+            for (tile_id, rkey, expected_status, name, html) in [
+                (
+                    &at_installed,
+                    "r1",
+                    "pending",
+                    format!("Online {label}"),
+                    format!("<p>o-{label}</p>"),
+                ),
+                (
+                    &at_suggested,
+                    "r2",
+                    "suggested",
+                    format!("Sug Online {label}"),
+                    format!("<p>os-{label}</p>"),
+                ),
+            ] {
+                let next_fetched =
+                    synthetic_fetched(did, rkey, "new.example", &name, html.as_bytes());
+                let next_cid = next_fetched.package.meta.manifest_cid.clone();
+                let body =
+                    check_online(tile_id, StatusCode::OK, Box::new(move |_| Ok(next_fetched)))
+                        .await;
+                expected_inv += 1;
+                assert_eq!(json_keys(&body), online_keys);
+                assert_eq!(body["updated"], true);
+                assert_eq!(body["status"], expected_status);
+                assert_eq!(body["cleanup_pending"], block_cleanup);
+                if expected_status == "pending" {
+                    assert_eq!(body["tile"]["pending"]["package"]["manifest_cid"], next_cid);
+                } else {
+                    assert!(body["tile"].get("pending").is_none());
+                    assert_ne!(next_cid, at_sug_cid);
+                    assert_eq!(body["tile"]["active"]["manifest_cid"], next_cid);
+                    at_sug_cid = next_cid;
+                }
+                assert_eq!(invalidations(), expected_inv);
+            }
+            for (tile_id, expected_status, name, html) in [
+                (
+                    &file_installed,
+                    "pending",
+                    format!("File {label}"),
+                    format!("<p>f-{label}</p>"),
+                ),
+                (
+                    &file_suggested,
+                    "suggested",
+                    format!("Sug File {label}"),
+                    format!("<p>fs-{label}</p>"),
+                ),
+            ] {
+                let (car, _) = make_car(&name, html.as_bytes());
+                let next_cid =
+                    solstone_core_tiles::manifest::validate_car_package(&car, 1024 * 1024)
+                        .unwrap()
+                        .meta
+                        .manifest_cid;
+                let body = check_file(tile_id, StatusCode::OK, car).await;
+                expected_inv += 1;
+                assert_eq!(json_keys(&body), file_keys);
+                assert_eq!(body["status"], expected_status);
+                assert_eq!(body["cleanup_pending"], block_cleanup);
+                if expected_status == "pending" {
+                    assert_eq!(body["tile"]["pending"]["package"]["manifest_cid"], next_cid);
+                } else {
+                    assert!(body["tile"].get("pending").is_none());
+                    assert_ne!(next_cid, file_sug_cid);
+                    assert_eq!(body["tile"]["active"]["manifest_cid"], next_cid);
+                    file_sug_cid = next_cid;
+                }
+                assert_eq!(invalidations(), expected_inv);
+            }
+            if block_cleanup {
+                std::fs::remove_file(&stores_path).unwrap();
+            }
+        }
+
+        // Error mapping and registry lock refusal leave pin invalidation untouched.
+        let fetch_err = check_online(
+            &at_installed,
+            StatusCode::BAD_GATEWAY,
+            Box::new(|_| {
+                Err(solstone_core_tiles::TileError::new(
+                    solstone_core_tiles::TileReasonCode::PdsFetchFailed,
+                    "upstream offline",
+                ))
+            }),
+        )
+        .await;
+        assert_eq!(fetch_err["reason_code"], "pds_fetch_failed");
+
+        let dup_online = check_online(
+            &at_installed,
+            StatusCode::CONFLICT,
+            Box::new(move |_| {
+                Ok(synthetic_fetched(
+                    did,
+                    "r1",
+                    "new.example",
+                    "File v1",
+                    b"<p>f1</p>",
+                ))
+            }),
+        )
+        .await;
+        assert_eq!(dup_online["reason_code"], "duplicate_tile");
+        assert_eq!(dup_online["meta"]["existing_tile_id"], file_installed);
+
+        let bad_car = check_file(&file_installed, StatusCode::BAD_REQUEST, b"bad".to_vec()).await;
+        assert_eq!(bad_car["reason_code"], "invalid_car");
+
+        let (dup_car, _) = make_car("Online v1", b"<p>o1</p>");
+        let dup_file = check_file(&file_installed, StatusCode::CONFLICT, dup_car).await;
+        assert_eq!(dup_file["reason_code"], "duplicate_tile");
+        assert_eq!(dup_file["meta"]["existing_tile_id"], at_installed);
+
+        let lock_path = tmp.path().join("tiles/registry.json.lock");
+        let _ = std::fs::remove_file(&lock_path);
+        std::fs::create_dir(&lock_path).unwrap();
+        let locked_online = check_online(
+            &at_installed,
+            StatusCode::SERVICE_UNAVAILABLE,
+            Box::new(move |_| {
+                Ok(synthetic_fetched(
+                    did,
+                    "r1",
+                    "new.example",
+                    "Lock",
+                    b"<p>l1</p>",
+                ))
+            }),
+        )
+        .await;
+        assert_eq!(locked_online["reason_code"], "store_unavailable");
+        let (lock_car, _) = make_car("Lock File", b"<p>l2</p>");
+        let locked_file =
+            check_file(&file_installed, StatusCode::SERVICE_UNAVAILABLE, lock_car).await;
+        assert_eq!(locked_file["reason_code"], "store_unavailable");
+        std::fs::remove_dir(&lock_path).unwrap();
+        assert_eq!(invalidations(), expected_inv);
+    }
+
+    #[tokio::test]
+    async fn owner_update_session_survives_staging_and_dismissal_until_matching_approval() {
+        let did = "did:plc:abcdefghijklmnopqrstuvwx";
+        let localhost = || Some(axum::Extension(AccessBasis::Localhost));
+        for is_online in [true, false] {
+            let tmp = setup_journal();
+            let store = solstone_core_tiles::RegistryStore::new(tmp.path());
+            let state = super::TilesAppState::new(
+                tmp.path().to_owned(),
+                Arc::new(Mutex::new(PinRevisionCache::new())),
+            );
+            let (v1_car, _) = make_car("Sess v1", b"<p>s1</p>");
+            let v1_pkg =
+                solstone_core_tiles::manifest::validate_car_package(&v1_car, 1024 * 1024).unwrap();
+            let v1_cid = v1_pkg.meta.manifest_cid.clone();
+            let origin = if is_online {
+                solstone_core_tiles::TileOrigin::AtprotoRecord {
+                    uri: format!("at://{did}/ing.dasl.masl/s1"),
+                    did: did.to_owned(),
+                    handle_hint: Some("sess.example".into()),
+                    rkey: "s1".into(),
+                    record_cid: v1_cid.clone(),
+                    fetched_at_ms: 1,
+                }
+            } else {
+                solstone_core_tiles::TileOrigin::OwnerFile {
+                    filename_hint: None,
+                }
+            };
+            let tile_id = store
+                .import_owner_package(v1_pkg, origin, false, true, 1)
+                .unwrap()
+                .record
+                .tile_id;
+
+            let open_session = || {
+                let state = state.clone();
+                let tile_id = tile_id.clone();
+                async move {
+                    response_json(
+                        super::session_open(
+                            axum::extract::State(state),
+                            localhost(),
+                            None,
+                            axum::body::Bytes::from(json!({ "tile_id": tile_id }).to_string()),
+                        )
+                        .await,
+                        StatusCode::OK,
+                    )
+                    .await["session_id"]
+                        .as_str()
+                        .unwrap()
+                        .to_owned()
+                }
+            };
+            let read_key = |sid: String, expected: StatusCode| {
+                let state = state.clone();
+                async move {
+                    response_json(
+                        super::store_get_or_list(
+                            axum::extract::State(state),
+                            localhost(),
+                            None,
+                            axum::extract::Path(sid),
+                            axum::extract::Query(super::StoreQuery {
+                                key: Some("prefs/k".into()),
+                                prefix: None,
+                            }),
+                        )
+                        .await,
+                        expected,
+                    )
+                    .await
+                }
+            };
+            let stage_v2 = || {
+                let state = state.clone();
+                let tile_id = tile_id.clone();
+                async move {
+                    let resp = if is_online {
+                        super::update_check_with(state, localhost(), None, tile_id, move |_| {
+                            Ok(synthetic_fetched(
+                                did,
+                                "s1",
+                                "sess.example",
+                                "Sess v2",
+                                b"<p>s2</p>",
+                            ))
+                        })
+                        .await
+                    } else {
+                        let (v2_car, _) = make_car("Sess v2", b"<p>s2</p>");
+                        super::update_file(
+                            axum::extract::State(state),
+                            localhost(),
+                            None,
+                            axum::extract::Path(tile_id),
+                            axum::body::Bytes::from(v2_car),
+                        )
+                        .await
+                    };
+                    response_json(resp, StatusCode::OK).await
+                }
+            };
+
+            let sid = open_session().await;
+            let _ = response_json(
+                super::store_put_query(
+                    axum::extract::State(state.clone()),
+                    localhost(),
+                    None,
+                    axum::extract::Path(sid.clone()),
+                    axum::extract::Query(super::StoreQuery {
+                        key: Some("prefs/k".into()),
+                        prefix: None,
+                    }),
+                    axum::body::Bytes::from(json!({ "value": "kept" }).to_string()),
+                )
+                .await,
+                StatusCode::OK,
+            )
+            .await;
+
+            // Stage v2 -> active session survives.
+            let v2_cid = stage_v2().await["tile"]["pending"]["package"]["manifest_cid"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            assert_eq!(read_key(sid.clone(), StatusCode::OK).await["value"], "kept");
+
+            // Dismiss v2 -> active session still survives.
+            let _ = response_json(
+                super::update_dismiss(
+                    axum::extract::State(state.clone()),
+                    localhost(),
+                    None,
+                    axum::extract::Path(tile_id.clone()),
+                    axum::body::Bytes::from(json!({ "manifest_cid": v2_cid }).to_string()),
+                )
+                .await,
+                StatusCode::OK,
+            )
+            .await;
+            assert!(store.get_tile(&tile_id).unwrap().pending.is_none());
+            assert_eq!(read_key(sid.clone(), StatusCode::OK).await["value"], "kept");
+
+            // Re-stage v2 -> stale approval fails and active session survives.
+            let _ = stage_v2().await;
+            let stale = response_json(
+                super::update_approve(
+                    axum::extract::State(state.clone()),
+                    localhost(),
+                    None,
+                    axum::extract::Path(tile_id.clone()),
+                    axum::body::Bytes::from(json!({ "manifest_cid": v1_cid }).to_string()),
+                )
+                .await,
+                StatusCode::CONFLICT,
+            )
+            .await;
+            assert_eq!(stale["reason_code"], "invalid_state");
+            assert_eq!(read_key(sid.clone(), StatusCode::OK).await["value"], "kept");
+
+            // Matching approval activates v2, revokes old session, and preserves KV.
+            let approved = response_json(
+                super::update_approve(
+                    axum::extract::State(state.clone()),
+                    localhost(),
+                    None,
+                    axum::extract::Path(tile_id.clone()),
+                    axum::body::Bytes::from(json!({ "manifest_cid": v2_cid }).to_string()),
+                )
+                .await,
+                StatusCode::OK,
+            )
+            .await;
+            assert_eq!(approved["tile"]["active"]["manifest_cid"], v2_cid);
+            assert_eq!(
+                read_key(sid, StatusCode::NOT_FOUND).await["reason_code"],
+                "session_not_found"
+            );
+            assert_eq!(
+                read_key(open_session().await, StatusCode::OK).await["value"],
+                "kept"
+            );
+        }
     }
 }

@@ -171,7 +171,11 @@ class Element {
   get defaultValue() { return this.tagName === 'TEXTAREA' ? this.ownText : this.getAttribute('value') || ''; }
   get checked() { return this.picked ?? this.hasAttribute('checked'); }
   set checked(value) { this.picked = Boolean(value); }
-  setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }
+  setSelectionRange(start, end, direction = 'none') {
+    this.selectionStart = start;
+    this.selectionEnd = end;
+    this.selectionDirection = direction;
+  }
   get isConnected() { return this.closest('body') !== null; }
   contains(node) {
     let current = node;
@@ -1880,6 +1884,28 @@ const typeOn = async (root, id, text) => {
   await root.click(field);
 };
 const fieldOf = (root, id) => cardOf(root, id)?.querySelector('[data-agent-edit-value]') || null;
+
+asyncTest('each suggestion keeps its own selection when the list changes order', async () => {
+  const root = await ofAgents({ cards: [ACCOUNT, { ...A_NAME, id: 's2' }] });
+  await typeOn(root, 's1', 'garden plan');
+  const first = fieldOf(root, 's1');
+  first.setSelectionRange(0, 6, 'backward');
+  await typeOn(root, 's2', 'Anna Lee');
+  fieldOf(root, 's2').setSelectionRange(4, 4);
+  await root.away((kept) => { kept.cards.reverse(); });
+  const read = (id) => {
+    const field = fieldOf(root, id);
+    return [field.value, field.selectionStart, field.selectionEnd, field.selectionDirection];
+  };
+  assert.notStrictEqual(fieldOf(root, 's1'), first);
+  assert.deepStrictEqual(read('s1'), ['garden plan', 0, 6, 'backward']);
+  assert.deepStrictEqual(read('s2'), ['Anna Lee', 4, 4, 'none']);
+  await press(root, act(cardOf(root, 's2'), 'agent-edit-cancel'));
+  await root.away();
+  assert.strictEqual(fieldOf(root, 's2'), null);
+  assert.deepStrictEqual(read('s1'), ['garden plan', 0, 6, 'backward']);
+  assert.strictEqual(root.journal.sent.length, 0);
+});
 
 asyncTest("what is typed on an agent's card is there again, or shown when the card is gone, and is never sent", async () => {
   const root = await ofAgents();
