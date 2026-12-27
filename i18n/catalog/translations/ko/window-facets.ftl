@@ -2308,9 +2308,9 @@ journal.window.facets.experiences.review.headings =
        *[other] 활동 제목 { $count }개
     }
 
-journal.window.facets.experiences.review.summary = 새 요약
+journal.window.facets.experiences.review.summary = 요약
 
-journal.window.facets.experiences.review.title = 새 제목
+journal.window.facets.experiences.review.title = 제목
 
 journal.window.facets.experiences.scope.activities =
     { $quantity ->
@@ -2360,7 +2360,13 @@ journal.window.facets.experiences.shared.state.ok = 최신 상태
 
 journal.window.facets.experiences.shared.state.review = 검토 대기 중
 
-journal.window.facets.experiences.shared.state.review.body = 내 저널이 이 경험에 추가한 항목: { $parts }. 검토할 때까지 이 중 아무것도 { $name }에게 전달되지 않습니다.
+journal.window.facets.experiences.shared.state.review.body = 이 경험의 일부가 대기 중입니다: { $parts }. 검토할 때까지 이 부분은 { $name }에게 전혀 전달되지 않습니다.
+
+journal.window.facets.experiences.shared.state.review.body.more = 이 경험의 일부가 대기 중입니다: { $parts }. 검토할 때까지 이 부분에서 { $name }에게 더 전달되는 내용은 없습니다.
+
+journal.window.facets.experiences.shared.state.review.deleted = 이 경험의 일부가 삭제된 내용에서 나왔을 수 있습니다: { $parts }. 이제 내 저널은 삭제된 내용 없이 이 경험을 다시 쓰거나 내가 이를 검토할 때까지, { $name }에게 전달되는 내용에서 그 부분을 제외합니다.
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = 이 경험의 일부가 삭제된 내용에서 나왔을 수 있습니다: { $parts }. 내 저널이 다시 보낼 수 있을 때까지 { $name }에게 있는 사본에는 그 부분이 여전히 들어 있을 수 있습니다.
 
 journal.window.facets.experiences.shared.state.review.sent = 내 저널의 이전 버전이 이 중 일부를 이미 { $name }에게 보냈을 수 있습니다.
 
@@ -2458,13 +2464,21 @@ journal.window.facets.experiences.sheet.preview.none = 상대방에게 보이는
 
 journal.window.facets.experiences.sheet.preview.record = 레코드 자체 보기
 
-journal.window.facets.experiences.sheet.review.heading = 공유한 뒤 새로 추가됨
+journal.window.facets.experiences.sheet.review.heading = 검토 대기 중
 
 journal.window.facets.experiences.sheet.review.headings = 저장하면 활동의 제목이 { $name }에게 전달됩니다. 먼저 바꾸려면 활동에서 제목을 편집하세요. 전달하지 않으려면 그 활동을 제외하세요.
 
-journal.window.facets.experiences.sheet.review.help = 내 저널이 추가한 항목입니다. { $name }에게 전달할 항목을 선택하세요. 선택하지 않은 항목은 전달되지 않습니다.
+journal.window.facets.experiences.sheet.review.help = { $name }에게 전달할 항목을 선택하세요. 선택하지 않은 항목은 전달되지 않습니다.
 
 journal.window.facets.experiences.sheet.review.words = 저장하면 이 문구가 { $name }에게 전달됩니다. 먼저 바꾸려면 경험을 편집하세요.
+
+journal.window.facets.experiences.sheet.deleted.heading = 삭제된 내용에서 나왔을 수 있음
+
+journal.window.facets.experiences.sheet.deleted.why = 이 경험의 바탕이 된 내용 중 삭제된 것이 있습니다.
+
+journal.window.facets.experiences.sheet.deleted.title = 저장하면 제목은 항상 { $name }에게 전달됩니다. 이 제목을 전달하지 않으려면 먼저 경험의 제목을 편집하거나, 저장하지 않고 닫으세요.
+
+journal.window.facets.experiences.sheet.scope.deleted = 제목은 삭제된 내용에서 나왔을 수 있습니다.
 
 journal.window.facets.experiences.sheet.scope = { $name }에게 전달될 내용: 제목, 요약, 일어난 시각, 그리고 { $parts }.
 

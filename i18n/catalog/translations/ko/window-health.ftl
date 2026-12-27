@@ -94,7 +94,7 @@ journal.window.export.breakdown.counting = 계산 중…
 
 journal.window.export.breakdown.external.note = 원본을 보관하지 않기로 선택한 소스에는 내 저널이 추출한 내용과 참조가 포함됩니다.
 
-journal.window.export.breakdown.intro = 이 내역은 미디어 공간 비우기와 같은 처리 검사를 사용합니다. 아직 처리 중이거나 실패했거나 확인된 처리 결과(전사문, 설명 또는 비어 있음이 확인된 녹음·녹화 파일)가 없는 항목은 제외되지 않습니다.
+journal.window.export.breakdown.intro = 녹음·녹화 파일은 내 저널에 그 파일의 전사문이나 설명이 있거나, 파일이 비어 있음을 내 저널이 확인한 뒤에만 제외될 수 있습니다.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -102,13 +102,13 @@ journal.window.export.breakdown.offloaded.note = 이 저널에 저장되지 않�
 
 journal.window.export.breakdown.offloaded.title = 이미 백업에만 있음
 
-journal.window.export.breakdown.processed.note = { $files } · 전사문과 설명은 항상 남습니다
+journal.window.export.breakdown.processed.note = { $files }, 가져온 오디오 포함 · 전사문과 설명은 남습니다
 
-journal.window.export.breakdown.processed.title = 처리된 오디오·동영상(가져온 오디오 포함)
+journal.window.export.breakdown.processed.title = 처리된 오디오·동영상
 
-journal.window.export.breakdown.rest.note = { $files } · 결코 제외되지 않음
+journal.window.export.breakdown.rest.note = { $files } · 전사문, 요약, 사진, 내가 보관한 가져오기 원본, 설정 및 자격 증명
 
-journal.window.export.breakdown.rest.title = 그 외 모든 항목: 전사문, 요약, 사진, 보관된 가져오기 원본, 설정 및 자격 증명
+journal.window.export.breakdown.rest.title = 그 외 모든 항목
 
 journal.window.export.breakdown.status.backup = 백업에만 있음
 
@@ -124,9 +124,9 @@ journal.window.export.breakdown.summary = 포함 항목 및 제외 항목
 
 journal.window.export.breakdown.unknown = 알 수 없음
 
-journal.window.export.breakdown.unprocessed.note = { $files } · 처리 중이거나 실패했거나 내 저널의 검사에 따라 보관됨
+journal.window.export.breakdown.unprocessed.note = { $files } · 아직 처리되지 않았거나 실패했거나 내 저널의 검사에 따라 보관됨
 
-journal.window.export.breakdown.unprocessed.title = 처리되지 않았거나 실패했거나 보류 중인 미디어
+journal.window.export.breakdown.unprocessed.title = 그 밖의 오디오·동영상
 
 journal.window.export.browser.hint = 이 사본을 저장하는 곳에 약 { $size }의 남은 공간이 필요합니다.
 
@@ -248,7 +248,7 @@ journal.window.export.mode.light.label = 처리된 미디어 제외
 
 journal.window.export.mode.light.restore = 백업에도 해당 파일이 없으면 제외된 오디오·동영상은 재생하거나 다시 처리할 수 없습니다.
 
-journal.window.export.mode.light.summary = 모든 전사문, 요약, 개체, 패싯, 사진, 보관된 가져오기 원본, 미디어가 아닌 가져오기 항목, 처리되지 않았거나 실패한 녹음·녹화 파일, 설정 및 자격 증명을 유지합니다.
+journal.window.export.mode.light.summary = 내 저널이 이미 처리한 오디오·동영상을 제외합니다. 설정 및 자격 증명을 포함해 나머지는 모두 남습니다.
 
 journal.window.export.mode.needs.space = 공간 부족
 

@@ -2866,6 +2866,8 @@ journal.window.backup.status.last.attempt.completed.next.due = { $state ->
    *[ahead] 마지막 백업이 끝난 때: { $completed_at }. 다음 백업 예정: { $due_at }.
 }
 
+journal.window.backup.status.last.attempt.completed.running = 마지막 백업이 끝난 때: { $completed_at }. 지금 백업이 실행 중입니다.
+
 journal.window.backup.status.no.message = 이 항목에는 저장된 오류 메시지가 없습니다.
 
 journal.window.backup.status.outcome.unknown = 알 수 없음
@@ -2884,6 +2886,10 @@ journal.window.backup.status.schedule.next.due = { $state ->
     [passed] 다음 백업 예정 시각({ $due_at })이 지났으며 아직 끝나지 않았습니다.
    *[ahead] 다음 백업 예정: { $due_at }.
 }
+
+journal.window.backup.status.schedule.running = 지금 백업이 실행 중입니다.
+
+journal.window.backup.offload.counting.again = { $counted_at } 계산됨. 지금 다시 계산 중입니다.
 
 journal.window.backup.status.step.check.cannot.finish = 검사가 끝나지 못하고 있습니다. 백업이 손상되었다는 뜻은 아니지만, 이 문제는 도움을 받으세요.
 

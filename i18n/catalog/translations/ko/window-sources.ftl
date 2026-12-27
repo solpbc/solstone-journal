@@ -3081,7 +3081,9 @@ journal.window.tiles.add.error.heading = 이 타일을 추가하지 못했습니
 
 journal.window.tiles.add.file.button = .tile 파일 선택
 
-journal.window.tiles.add.file.drop = 또는 여기에 .tile 파일을 놓으세요(내용 최대 4 MB, 업로드 최대 6 MB).
+journal.window.tiles.add.file.drop = 또는 여기에 .tile 파일을 놓으세요.
+
+journal.window.tiles.add.file.limits = 내용 최대 4 MB, 업로드 최대 6 MB.
 
 journal.window.tiles.add.file.missing = 먼저 .tile 파일을 선택하세요.
 
@@ -3267,9 +3269,15 @@ journal.window.tiles.starter.prompt.sleep = "지난 14일의 수면과 걸음 �
 
 journal.window.tiles.suggested.action.add = 추가
 
+journal.window.tiles.suggested.action.add.named = { $name } 타일 추가
+
 journal.window.tiles.suggested.action.add.pin = 추가하고 고정
 
+journal.window.tiles.suggested.action.add.pin.named = { $name } 타일 추가하고 고정
+
 journal.window.tiles.suggested.action.dismiss = 닫기
+
+journal.window.tiles.suggested.action.dismiss.named = { $name } 타일 닫기
 
 journal.window.tiles.suggested.count = { $quantity ->
        *[other] { $count }개 대기 중

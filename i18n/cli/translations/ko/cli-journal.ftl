@@ -1710,6 +1710,8 @@ journal.cli.journal.facet.retire.name = '{ $name }' 값은 패싯 이름이 아�
 
 journal.cli.journal.facet.retire.target = '{ $target }' 항목은 고정 ID가 있는 패싯이 아닙니다. 먼저 '{ $backfill_command }' 명령을 실행하세요
 
+journal.cli.journal.facet.retire.trashed = '{ $name }' 항목은 휴지통에 있습니다. 설정에서 복원하거나, 쓰지 않는 이름으로 기록하려면 먼저 영구 삭제하세요
+
 journal.cli.journal.facet.transaction.exists = 트랜잭션 경로가 이미 존재합니다: { $path }
 
 journal.cli.journal.facet.transaction.rollback = 트랜잭션이 실패하여 이전 상태로 되돌렸습니다: { $primary }

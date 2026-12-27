@@ -3460,6 +3460,14 @@ journal.window.settings.storage.warning.no.automatic.removal = 내 저널이 항
 
 journal.window.settings.storage.whole.counting = 내 저널의 나머지 용량 계산 중…
 
+journal.window.settings.logs.response.saved = 변경 사항을 저장했습니다. 활동 로그에는 없을 수 있습니다.
+
+journal.window.settings.logs.response.beforemute = 다른 변경 사항은 저장했습니다. 활동 로그에는 없을 수 있습니다. 일시 중지 설정은 바뀌지 않았습니다.
+
+journal.window.settings.logs.response.mute = 다른 변경 사항은 저장했습니다. 일시 중지 설정은 확인하지 못했습니다.
+
+journal.window.settings.logs.response.earlier = 이전에 여기에서 변경한 내용은 저장되었습니다. 활동 로그에는 없을 수 있습니다.
+
 journal.window.settings.storage.whole.only = 휴지통을 제외하고 총 { $total }입니다. 전체 내보내기 파일과 비슷한 크기입니다.
 
 journal.window.settings.storage.whole.total = 휴지통을 제외하고 내 저널의 나머지 용량이 { $rest } 더해집니다. 합계는 { $total }입니다. 전체 내보내기 파일과 비슷한 크기입니다.

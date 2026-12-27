@@ -1671,7 +1671,7 @@ journal.window.stats.totals.days = 총 일수
 
 journal.window.stats.totals.days.unit = 일
 
-journal.window.stats.totals.disk = 디스크 사용량
+journal.window.stats.totals.disk = 날짜 데이터 크기
 
 journal.window.stats.totals.disk.unit = 디스크 사용
 

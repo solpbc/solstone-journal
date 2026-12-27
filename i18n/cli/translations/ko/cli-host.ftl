@@ -1212,7 +1212,11 @@ journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $lin
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = 로컬 지문 전달에 target_fingerprint_sha256 값이 없습니다
 
+journal.cli.host.install.provider.observe.existing.with.different.target = { $provider } 설치가 대상이 다른 설치로 대체되었습니다. 원래 설치의 결과는 알 수 없으며, 상태 출력은 이를 대체한 설치에 관한 것입니다.
+
 journal.cli.host.install.provider.observe.existing.with.provider.install.already.running.for = { $provider } 설치가 다른 대상을 위해 이미 실행 중입니다
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = 현재 상태에 대상이 없어 { $provider } 설치를 더 이상 추적할 수 없습니다. 그 설치의 결과는 알 수 없습니다.
 
 journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install = { $provider } 설치를 확인하는 중 시간이 초과되었습니다
 

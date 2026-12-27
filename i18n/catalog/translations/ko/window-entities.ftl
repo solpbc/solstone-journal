@@ -138,11 +138,11 @@ journal.window.chrome.report.default.subject = 대시보드 오류
 
 journal.window.chrome.report.error.code.label = 오류 코드
 
-journal.window.chrome.report.privacy.note = 지원 웹사이트에서 양식을 보낼 때까지는 아무것도 이 저널 밖으로 나가지 않습니다.
+journal.window.chrome.report.privacy.note = 문제에 대한 설명은 지원 웹사이트에서 적습니다. 그곳에서 양식을 보낼 때까지는 아무것도 이 저널 밖으로 나가지 않습니다.
 
 journal.window.chrome.report.recent.label = 최근 오류 줄
 
-journal.window.chrome.report.route.label = 경로
+journal.window.chrome.report.route.label = 페이지
 
 journal.window.chrome.report.title = 이 보고서 검토
 
@@ -1192,6 +1192,10 @@ journal.window.entities.folder.all = 전체
 journal.window.entities.folder.companies = 회사
 
 journal.window.entities.folder.duplicates = 중복 가능성
+
+journal.window.entities.folder.filter = 필터: { $folder }
+
+journal.window.entities.folder.filter.count = 필터: { $folder } ({ $count })
 
 journal.window.entities.folder.hidden = 숨겨짐
 

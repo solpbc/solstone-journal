@@ -541,6 +541,18 @@ journal.cli.doctor.journal.caught.up.units.unavailable = 완전히 확인하지 
 
 journal.cli.doctor.journal.dir.writable.move = { $path } 경로를 옮기거나 제거한 다음 다시 실행하세요
 
+journal.cli.doctor.journal.disk.space.available = 내 저널이 있는 드라이브의 남은 공간: { $free } ({ $path }, { $floor } 미만이면 경고)
+
+journal.cli.doctor.journal.disk.space.low = 내 저널이 있는 드라이브의 남은 공간이 { $free }뿐입니다({ $path }, { $used }% 사용 중, { $floor } 미만이면 경고)
+
+journal.cli.doctor.journal.disk.space.low.fix = 내 저널이 있는 드라이브의 공간을 확보하세요
+
+journal.cli.doctor.journal.disk.space.unknown = 내 저널이 있는 드라이브의 남은 공간을 확인하지 못했습니다({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = 내 저널이 있는 드라이브의 남은 공간을 확인하지 못했습니다({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = { $path } 경로에 접근할 수 있는지 확인하고, 그 드라이브에서 남은 공간을 직접 확인하세요
+
 journal.cli.doctor.journal.dir.writable.not.directory = 저널 경로가 있지만 디렉터리가 아닙니다: { $path }
 
 journal.cli.doctor.journal.dir.writable.parent.unwritable = 저널 디렉터리가 없습니다. 존재하는 가장 가까운 상위 디렉터리에 쓸 수 없습니다: { $path }
@@ -2323,17 +2335,117 @@ journal.cli.setup.clean.config.not.string = 구성의 journal 값이 문자열�
 
 journal.cli.setup.clean.confirm.keep.header = 제거하지 않는 항목:
 
-journal.cli.setup.clean.confirm.keep.journal = { $indent }- 저널 디렉터리: { $path }
+journal.cli.setup.clean.confirm.keep.journal = { $indent }- 내 저널: { $path }
 
 journal.cli.setup.clean.confirm.keep.macos.app = { $indent }- /Applications/solstone.app
 
-journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macOS 마이크 또는 화면 기록 권한
+journal.cli.setup.clean.confirm.keep.macos.permissions = { $indent }- macos 마이크 또는 화면 기록 권한
 
 journal.cli.setup.clean.confirm.keep.macos.support = { $indent }- ~/Library/Application Support/solstone/
 
 journal.cli.setup.clean.confirm.keep.python = { $indent }- 남아 있는 pip, uv 또는 pipx 저널 설치
 
 journal.cli.setup.clean.confirm.marker.absent = 없음
+
+journal.cli.setup.clean.confirm.header.remove = { $command } 명령은 아래에서 [{ $remove_marker }] 표시가 있는 항목을 제거하고 [{ $keep_marker }] 표시가 있는 항목은 유지할 예정입니다.
+
+journal.cli.setup.clean.confirm.note.remove = 내 저널 자체는 그대로 유지됩니다. 한 단계라도 실패하면 정리가 중지되고 이후 단계는 건너뜁니다.
+
+journal.cli.setup.clean.confirm.header.none = { $command } 명령이 이 설치에서 제거할 항목을 찾지 못했습니다. 아래 항목은 모두 이미 없거나 [{ $keep_marker }] 표시가 있습니다.
+
+journal.cli.setup.clean.confirm.note.none = 내 저널 자체는 그대로 유지됩니다. 한 단계라도 실패하면 정리가 중지되고 이후 단계는 건너뜁니다. 모든 단계가 성공하면 이 설치는 제거된 것으로 표시됩니다.
+
+journal.cli.setup.clean.confirm.marker.remove = 제거
+
+journal.cli.setup.clean.confirm.marker.keep = 유지
+
+journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $target }
+
+journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
+
+journal.cli.setup.clean.confirm.label.service = 백그라운드 서비스
+
+journal.cli.setup.clean.confirm.label.update.timer = 자동 업데이트 타이머
+
+journal.cli.setup.clean.confirm.label.update.service = 자동 업데이트 서비스
+
+journal.cli.setup.clean.confirm.label.windows.task = 예약된 작업
+
+journal.cli.setup.clean.confirm.label.windows.resume.entry = 로그인 후 재개 항목
+
+journal.cli.setup.clean.confirm.label.windows.task.xml = 백그라운드 작업 정의
+
+journal.cli.setup.clean.confirm.label.windows.update.receipt = 업데이트 확인 기록
+
+journal.cli.setup.clean.confirm.label.windows.resume.script = 로그인 후 재개 스크립트
+
+journal.cli.setup.clean.confirm.label.windows.app.settings = 저널 앱 설정
+
+journal.cli.setup.clean.confirm.label.windows.app.settings.temp = 저널 앱 임시 설정
+
+journal.cli.setup.clean.confirm.label.windows.app.icon = 저널 앱 아이콘
+
+journal.cli.setup.clean.confirm.label.windows.app.window = 저널 앱 창 데이터
+
+journal.cli.setup.clean.confirm.label.launcher = 명령 실행 프로그램
+
+journal.cli.setup.clean.confirm.label.launcher.older = 이전 명령 실행 프로그램
+
+journal.cli.setup.clean.confirm.label.config = 구성
+
+journal.cli.setup.clean.confirm.label.skills.state = 스킬 상태
+
+journal.cli.setup.clean.confirm.label.skills.lock = 스킬 잠금 파일
+
+journal.cli.setup.clean.confirm.label.setup.state = 저널 초기 설정 상태
+
+journal.cli.setup.clean.confirm.label.rclone.cache = { $tool } 캐시
+
+journal.cli.setup.clean.confirm.label.package.receipt = 패키지 설치 확인 기록
+
+journal.cli.setup.clean.confirm.label.setup.backups = 초기 설정의 실행 프로그램 백업
+
+journal.cli.setup.clean.confirm.label.agent.skill = 에이전트 스킬
+
+journal.cli.setup.clean.confirm.target.windows.task = windows 백그라운드 작업
+
+journal.cli.setup.clean.confirm.detail.service.linux = 서비스 중지 및 비활성화
+
+journal.cli.setup.clean.confirm.detail.service.macos = 서비스 내리기
+
+journal.cli.setup.clean.confirm.detail.service.check = 실행 중인 서비스가 있는지 확인하고 중지
+
+journal.cli.setup.clean.confirm.detail.updates.off = 자동 업데이트 끄기
+
+journal.cli.setup.clean.confirm.detail.windows.task = 작업 중지 및 삭제
+
+journal.cli.setup.clean.confirm.detail.clear.if.present = 있으면 지우기
+
+journal.cli.setup.clean.confirm.reason.journal = 내 저널의 일부
+
+journal.cli.setup.clean.confirm.reason.other.install = 다른 설치에서 아직 사용 중
+
+journal.cli.setup.clean.confirm.reason.other.install.unknown = 다른 설치를 확인하지 못함
+
+journal.cli.setup.clean.confirm.reason.mismatch = 설치 확인 결과가 일치하지 않음
+
+journal.cli.setup.clean.confirm.reason.service.step.skipped = 백그라운드 서비스와 함께 건너뜀
+
+journal.cli.setup.clean.confirm.reason.launcher.other = 이 설치의 실행 프로그램이 아님
+
+journal.cli.setup.clean.confirm.reason.launcher.step.skipped = 명령 실행 프로그램과 함께 건너뜀
+
+journal.cli.setup.clean.confirm.reason.worktree = git 작업 트리에서는 건너뜀
+
+journal.cli.setup.clean.confirm.reason.skill.modified = 이 설치의 스킬과 다름
+
+journal.cli.setup.clean.confirm.reason.skill.other = 이 설치의 스킬이 아님
+
+journal.cli.setup.clean.confirm.reason.unverified = 이 항목을 확인하지 못함. 단계가 실패할 수 있음
+
+journal.cli.setup.clean.confirm.reason.not.folder = 일반 폴더가 아님
+
+journal.cli.setup.clean.confirm.reason.not.file = 여기에는 파일이 있어야 함
 
 journal.cli.setup.clean.confirm.service.unavailable = { $indent }서비스 위치를 사용할 수 없음: { $error }
 

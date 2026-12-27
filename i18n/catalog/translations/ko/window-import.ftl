@@ -3488,7 +3488,7 @@ journal.window.notifications.open.storage = 저장 공간 설정 열기
 
 journal.window.notifications.open.thinking = 생각 페이지 열기
 
-journal.window.notifications.page.lede = 내 저널에 저장됩니다. 여기서 알림을 읽으면 알림을 켠 브라우저에서도 그 알림이 닫힙니다.
+journal.window.notifications.page.lede = 내 저널에 저장됩니다. 여기서 알림을 읽으면 내 브라우저에서도 그 알림이 닫힙니다.
 
 journal.window.notifications.page.title = 알림
 
