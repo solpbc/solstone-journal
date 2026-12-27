@@ -3951,13 +3951,11 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     const params = new URLSearchParams(search);
     const folder = (params.get('folder') || params.get('type') || '').trim().toLowerCase();
     const isGroup = folder === 'ids' || folder === 'duplicates';
-    const label = folder.startsWith('label:') ? folder.slice('label:'.length).trim() : '';
     const page = Number.parseInt(params.get('page') || '', 10);
     return {
       folder,
       isGroup,
-      label,
-      type: folder === 'hidden' || isGroup || label ? '' : folder,
+      type: folder === 'hidden' || isGroup || folder.startsWith('label:') ? '' : folder,
       search: isGroup ? '' : (params.get('q') || '').trim(),
       sort: params.get('sort') === 'name' ? 'name' : '',
       page: Number.isFinite(page) && page > 1 ? page - 1 : 0,
@@ -3969,7 +3967,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     params.set('offset', String(list.page * JOURNAL_ENTITY_PAGE_SIZE));
     params.set('limit', String(JOURNAL_ENTITY_PAGE_SIZE));
     if (list.type) params.set('type', list.type);
-    if (list.label) params.set('label', list.label);
+    if (list.folder.startsWith('label:')) params.set('label', list.folder.slice('label:'.length));
     if (list.search) params.set('q', list.search);
     params.set('hidden', list.folder === 'hidden' ? 'only' : 'exclude');
     if (list.sort) params.set('sort', list.sort);
@@ -12400,7 +12398,7 @@ async function loadEntitiesState() {
 async function fetchJournalSummary({allowTypeReset = true} = {}) {
   try {
     return await apiJson(journalSummaryUrl({
-      folder: journalFolder, label: journalLabelOf(journalFolder), type: journalEntityType, search: journalEntitySearch, sort: journalEntitySort, page: journalEntityPage,
+      folder: journalFolder, type: journalEntityType, search: journalEntitySearch, sort: journalEntitySort, page: journalEntityPage,
     }));
   } catch (err) {
     if (allowTypeReset && journalEntityType && err?.reasonCode === 'invalid_entity_type') {

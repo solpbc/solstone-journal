@@ -509,7 +509,8 @@ fn exclusion_candidates(
     Ok(candidates)
 }
 
-pub(crate) fn detected_days(
+/// The days one facet has detected entities for, oldest first.
+pub fn detected_days(
     journal_root: &Path,
     facet_dir: &str,
 ) -> Result<Vec<String>, FacetEntityWriteError> {

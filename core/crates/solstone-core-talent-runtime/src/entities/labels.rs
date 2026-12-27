@@ -1,0 +1,568 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Labels the journal writes, after an ordinary completed day.
+//!
+//! An entity never tried before is asked about once: one saved that day, one
+//! made any other way, and, the first time this runs, every entity the journal
+//! already has. After that an entity is asked about again on a day it comes up,
+//! and a different label waits until a second day gives the same one. A label
+//! the owner wrote is never asked about or replaced.
+//!
+//! One small call runs at a time, behind every other kind of work, and no lock
+//! is held during it. Nothing from a day the owner hid is sent, and when the
+//! hidden days can't be read nothing is sent at all.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+use std::sync::Arc;
+
+use jiff::{Span, Timestamp, civil::Date};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use solstone_core_entity::{entity_is_hidden, entity_label, identity_is_principal};
+use solstone_core_entity_matching::normalize_resolution_query;
+use solstone_core_format::content::body_hidden_days::read_hidden_days;
+use solstone_core_generate::{
+    ContentPart, GenerateRequest, GenerateResponse, GenerateSessionAdapter,
+};
+use solstone_core_journal_config::work_priority::{WORK_PRIORITY_ENV, WorkBand, WorkPriority};
+use solstone_core_system::processing::processing_allowed;
+use solstone_core_system::work_policy::WorkPolicy;
+
+use crate::facet_description::{Checkpoint, HostedGenerate};
+
+const CONTEXT: &str = "entity_label";
+const PROMPT: &str = "You are given one entry from a private journal: someone or something in the journal owner's life, with what the journal has saved about it. Give it a label: the everyday word its owner would say when someone asks who or what it is.
+
+For a person, the label is what they do or what they are known for, or what they are to the owner when the notes say it outright.
+
+For an animal, a character or an AI agent, the label is which kind of being it is. For a group, it is what kind of group it is. For anything else, it is what kind of thing it is.
+
+Write one word, lowercase and singular, that people say out loud.
+
+The entry's type is already known, so the label always says something more exact than the type does.
+
+An empty label is a good answer, and the right one whenever the notes only show the entry taking part in something without saying who or what it is.
+
+First write `shown`: the words in the notes that say who or what it is, copied, or empty when no words do. Then `relation_to`: `owner` when those words name a relationship to the journal's owner (family, friendship, romance, work), `someone else` when the relationship they name is to anyone else, and `none` when they name no relationship. Then write `label` from those words: when `relation_to` is `someone else`, leave the relationship out, and leave the label empty if nothing else says who they are.";
+
+/// Added when the journal writes in another language, whose own instruction
+/// covers prose and leaves a label copied from English notes in English.
+const LANGUAGE: &str = "Write `label` in the language you are told to write prose in, even when the notes are in another language.";
+
+/// How many of an entity's latest days one call reads, one note from each.
+const NOTE_DAYS: usize = 5;
+const NOTE_CHARS: usize = 300;
+const DESCRIPTIONS: usize = 2;
+const DESCRIPTION_CHARS: usize = 400;
+const OTHER_NAMES: usize = 4;
+/// Calls between saves of what was tried. A run stopped before a save asks
+/// about at most this many entities again.
+const SAVE_EVERY: usize = 25;
+/// Failed calls in a row that end a run, for the next day's to pick up.
+const FAILURES_IN_A_ROW: usize = 5;
+
+/// What was tried, by entity. Losing it costs at most one more call for each
+/// entity that has no label.
+const TRIED_FILE: &str = "health/entity-labels.json";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Tried {
+    /// The last day whose notes were read.
+    day: String,
+    /// A label that day gave in place of the entity's own, waiting for a
+    /// second day to give it too.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    waiting: Option<String>,
+}
+
+type TriedEntities = BTreeMap<String, Tried>;
+
+struct Entry {
+    id: String,
+    identity: Value,
+    descriptions: Vec<String>,
+    /// `(day, note)`, latest first, at most one a day.
+    notes: Vec<(String, String)>,
+}
+
+#[derive(Deserialize)]
+struct Answer {
+    label: String,
+}
+
+/// What one run did.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct Outcome {
+    calls: usize,
+    written: usize,
+    failed: usize,
+}
+
+/// The parts of a run the journal decides while it goes.
+struct Run<'a> {
+    now_ms: &'a dyn Fn() -> i64,
+    stop: &'a dyn Fn() -> bool,
+    /// Whether work of this kind may call a model now.
+    admits: &'a dyn Fn(WorkBand) -> bool,
+    ask: &'a dyn Fn(&GenerateRequest) -> Option<String>,
+}
+
+/// Label what `day` left without one, once it is complete and was yesterday.
+pub fn after_daily(
+    root: &Path,
+    day: &str,
+    now_ms: Arc<dyn Fn() -> i64 + Send + Sync>,
+    cancelled: Checkpoint,
+    executor: Option<&HostedGenerate>,
+) {
+    let zone = solstone_core_journal_config::owner_zone(root);
+    let clock = now_ms.clone();
+    let today = move || {
+        Timestamp::from_millisecond(clock())
+            .ok()
+            .map(|now| now.to_zoned_datetime(zone.clone()).date())
+    };
+    let Some(started) = today().filter(|today| is_yesterday(day, *today)) else {
+        return;
+    };
+    let stop: Checkpoint = Arc::new(move || cancelled() || today() != Some(started));
+    // Behind every other kind of work, whatever this process runs at.
+    let session = GenerateSessionAdapter::sibling().with_env(
+        WORK_PRIORITY_ENV,
+        WorkPriority {
+            band: WorkBand::Remake,
+            source_time: 0,
+        }
+        .to_string(),
+    );
+    let ask = |request: &GenerateRequest| {
+        let response = match executor {
+            Some(host) => host(request, stop.clone()),
+            None => session.execute(request),
+        };
+        match response {
+            Ok(GenerateResponse::Generated(generated))
+                if generated
+                    .schema_validation
+                    .as_ref()
+                    .is_none_or(|checked| checked["valid"] != false) =>
+            {
+                Some(generated.text)
+            }
+            _ => None,
+        }
+    };
+    let outcome = tend(
+        root,
+        day,
+        &Run {
+            now_ms: now_ms.as_ref(),
+            stop: stop.as_ref(),
+            admits: &|band| may_run(root, band),
+            ask: &ask,
+        },
+    );
+    session.finish();
+    if outcome.calls > 0 {
+        log::info!(
+            "entity labels: {} asked, {} written, {} failed",
+            outcome.calls,
+            outcome.written,
+            outcome.failed
+        );
+    }
+}
+
+fn is_yesterday(day: &str, today: Date) -> bool {
+    today
+        .checked_sub(Span::new().days(1))
+        .is_ok_and(|date| solstone_core_time::day_key(date) == day)
+}
+
+fn may_run(root: &Path, band: WorkBand) -> bool {
+    processing_allowed(root) && WorkPolicy::read(root).is_ok_and(|policy| policy.permits(band))
+}
+
+fn tend(root: &Path, day: &str, run: &Run<'_>) -> Outcome {
+    let mut outcome = Outcome::default();
+    let mut tried = read_tried(root);
+    let (due, came_up) = match due_entries(root, day, &mut tried) {
+        Ok(found) => found,
+        Err(error) => {
+            log::warn!("entity labels: nothing asked: {error}");
+            return outcome;
+        }
+    };
+    let in_english = solstone_core_journal_config::read_output_language(root).is_none();
+    let mut unsaved = 0;
+    let mut failures = 0;
+    for mut entry in due {
+        // An entity that didn't come up that day is older history, which an
+        // owner paying for each call has to agree to first.
+        let band = if came_up.contains(&entry.id) {
+            WorkBand::Recent
+        } else {
+            WorkBand::Remake
+        };
+        if (run.stop)() || !(run.admits)(band) {
+            break;
+        }
+        // A day hidden since the run began isn't sent either.
+        let hidden = read_hidden_days(root);
+        if hidden.days().is_none() {
+            log::warn!("entity labels: hidden days can't be read, nothing more asked");
+            break;
+        }
+        entry
+            .notes
+            .retain(|(day, _)| hidden.hides(day) == Some(false));
+        if entry.notes.is_empty() && entry.descriptions.is_empty() {
+            continue;
+        }
+        outcome.calls += 1;
+        let Some(answer) = (run.ask)(&request(&entry, in_english))
+            .and_then(|text| serde_json::from_str::<Answer>(&text).ok())
+        else {
+            outcome.failed += 1;
+            failures += 1;
+            if failures == FAILURES_IN_A_ROW {
+                break;
+            }
+            continue;
+        };
+        failures = 0;
+        let current = entity_label(&entry.identity).map(|label| label.text);
+        let new = solstone_core_entity::journal_label_text(&entry.identity, &answer.label);
+        let (next, write) = settle(
+            tried.get(&entry.id),
+            current.as_deref(),
+            new.as_deref(),
+            day,
+        );
+        if let Some(text) = new.filter(|_| write) {
+            match solstone_core_entity::write_journal_label(
+                root,
+                &entry.id,
+                &entry.identity,
+                &text,
+                (run.now_ms)(),
+            ) {
+                Ok(written) => outcome.written += usize::from(written),
+                Err(error) => {
+                    log::warn!("entity labels: a label wasn't saved: {error}");
+                    outcome.failed += 1;
+                    continue;
+                }
+            }
+        }
+        tried.insert(entry.id, next);
+        unsaved += 1;
+        if unsaved == SAVE_EVERY {
+            save_tried(root, &tried);
+            unsaved = 0;
+        }
+    }
+    if unsaved > 0 {
+        save_tried(root, &tried);
+    }
+    outcome
+}
+
+/// Whether to write `new`, and what to remember. The first answer for an
+/// entity without a label is written at once. Any later one that differs waits
+/// for a second day, and an empty answer changes nothing.
+fn settle(
+    before: Option<&Tried>,
+    current: Option<&str>,
+    new: Option<&str>,
+    day: &str,
+) -> (Tried, bool) {
+    let mut next = Tried {
+        day: day.to_owned(),
+        waiting: None,
+    };
+    let Some(new) = new.filter(|new| Some(*new) != current) else {
+        return (next, false);
+    };
+    let first = before.is_none() && current.is_none();
+    let again = before.and_then(|tried| tried.waiting.as_deref()) == Some(new);
+    if first || again {
+        return (next, true);
+    }
+    next.waiting = Some(new.to_owned());
+    (next, false)
+}
+
+/// The entities to ask about, those that came up on `day` first, with their
+/// saved descriptions and latest notes, and the ids that came up. Drops from
+/// `tried` the entities the journal no longer has.
+fn due_entries(
+    root: &Path,
+    day: &str,
+    tried: &mut TriedEntities,
+) -> Result<(Vec<Entry>, BTreeSet<String>), String> {
+    let mut entries: Vec<Entry> = solstone_core_entity::load_all_journal_entities(root)
+        .map_err(|error| error.to_string())?
+        .into_iter()
+        .map(|entity| Entry {
+            id: entity.id,
+            identity: entity.value,
+            descriptions: Vec::new(),
+            notes: Vec::new(),
+        })
+        .collect();
+    let live: BTreeSet<&str> = entries.iter().map(|entry| entry.id.as_str()).collect();
+    tried.retain(|id, _| live.contains(id.as_str()));
+    let names = Names::of(&entries);
+
+    // A facet the owner muted is set aside, and so is what it says.
+    let facets = solstone_core_facets::observe_declared_facet_inventory(root)
+        .map_err(|error| error.to_string())?
+        .enabled;
+    let mut came_up = BTreeSet::new();
+    for facet in &facets {
+        for row in detections(root, facet, day)? {
+            if let Some(at) = names.holder(&entries, &row) {
+                came_up.insert(at);
+            }
+        }
+    }
+    let due: BTreeSet<usize> = (0..entries.len())
+        .filter(|at| {
+            let entry = &entries[*at];
+            let label = entity_label(&entry.identity);
+            if entity_is_hidden(&entry.identity)
+                || identity_is_principal(&entry.identity)
+                || label.as_ref().is_some_and(|label| label.set_by_owner)
+            {
+                return false;
+            }
+            match tried.get(&entry.id) {
+                None if label.is_none() => true,
+                before => {
+                    came_up.contains(at) && before.is_none_or(|tried| tried.day.as_str() < day)
+                }
+            }
+        })
+        .collect();
+    if due.is_empty() {
+        return Ok((Vec::new(), BTreeSet::new()));
+    }
+
+    let by_id: BTreeMap<String, usize> = due
+        .iter()
+        .map(|at| (entries[*at].id.clone(), *at))
+        .collect();
+    let mut days: Vec<(String, &String)> = Vec::new();
+    for facet in &facets {
+        for link in
+            solstone_core_facets::list_scoped_facet_entities_tolerant(root, facet, false, false)
+                .map_err(|error| error.to_string())?
+        {
+            let Some(at) = by_id.get(&link.entity_id) else {
+                continue;
+            };
+            let text = one_line(&link.relationship, "description", DESCRIPTION_CHARS);
+            let descriptions = &mut entries[*at].descriptions;
+            if descriptions.len() < DESCRIPTIONS
+                && let Some(text) = text.filter(|text| !descriptions.contains(text))
+            {
+                descriptions.push(text);
+            }
+        }
+        for found in solstone_core_facets::detected_days(root, facet).map_err(|e| e.to_string())? {
+            if found.as_str() <= day {
+                days.push((found, facet));
+            }
+        }
+    }
+    days.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(b.1)));
+    let hidden = read_hidden_days(root);
+    let mut short: BTreeSet<usize> = due.clone();
+    for (found, facet) in days {
+        if short.is_empty() {
+            break;
+        }
+        if hidden.hides(&found) != Some(false) {
+            continue;
+        }
+        for row in detections(root, facet, &found)? {
+            let Some(at) = names.holder(&entries, &row).filter(|at| short.contains(at)) else {
+                continue;
+            };
+            let Some(text) = one_line(&row, "description", NOTE_CHARS) else {
+                continue;
+            };
+            let notes = &mut entries[at].notes;
+            if notes.last().is_none_or(|(last, _)| *last != found) {
+                notes.push((found.clone(), text));
+            }
+            if notes.len() == NOTE_DAYS {
+                short.remove(&at);
+            }
+        }
+    }
+    let ids: BTreeSet<String> = came_up.iter().map(|at| entries[*at].id.clone()).collect();
+    let mut picked: Vec<Entry> = entries
+        .into_iter()
+        .enumerate()
+        .filter(|(at, _)| due.contains(at))
+        .map(|(_, entry)| entry)
+        .collect();
+    picked.sort_by_key(|entry| !ids.contains(&entry.id));
+    Ok((picked, ids))
+}
+
+/// Which entity a name belongs to.
+struct Names(BTreeMap<String, Vec<usize>>);
+
+impl Names {
+    fn of(entries: &[Entry]) -> Self {
+        let mut names: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        for (at, entry) in entries.iter().enumerate() {
+            let aka = entry.identity.get("aka").and_then(Value::as_array);
+            let written = entry
+                .identity
+                .get("name")
+                .into_iter()
+                .chain(aka.into_iter().flatten());
+            for name in written.filter_map(Value::as_str) {
+                let holders = names.entry(normalize_resolution_query(name)).or_default();
+                if holders.last() != Some(&at) {
+                    holders.push(at);
+                }
+            }
+        }
+        Self(names)
+    }
+
+    /// The one entity `row` names. When several share the name, the one of the
+    /// row's type, and none when that still leaves more than one.
+    fn holder(&self, entries: &[Entry], row: &Value) -> Option<usize> {
+        let name = row.get("name").and_then(Value::as_str)?;
+        let holders = self.0.get(&normalize_resolution_query(name))?;
+        if let [only] = holders.as_slice() {
+            return Some(*only);
+        }
+        let mut same_type = holders
+            .iter()
+            .filter(|at| entries[**at].identity.get("type") == row.get("type"));
+        let first = same_type.next()?;
+        same_type.next().is_none().then_some(*first)
+    }
+}
+
+fn detections(root: &Path, facet: &str, day: &str) -> Result<Vec<Value>, String> {
+    solstone_core_facets::read_detected_entities(root, facet, day)
+        .map_err(|error| error.to_string())
+}
+
+fn one_line(value: &Value, field: &str, max_chars: usize) -> Option<String> {
+    let text = value.get(field)?.as_str()?;
+    let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!line.is_empty()).then(|| line.chars().take(max_chars).collect())
+}
+
+fn packet(entry: &Entry) -> String {
+    let field = |name: &str| {
+        entry
+            .identity
+            .get(name)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+    };
+    let mut lines = vec![
+        format!("### {}", field("name")),
+        format!("Type: {}", field("type")),
+    ];
+    lines.extend(
+        entry
+            .descriptions
+            .iter()
+            .map(|text| format!("Saved description: {text}")),
+    );
+    let others: Vec<&str> = entry
+        .identity
+        .get("aka")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .take(OTHER_NAMES)
+        .collect();
+    if !others.is_empty() {
+        lines.push(format!("Also written: {}", others.join(", ")));
+    }
+    if !entry.notes.is_empty() {
+        lines.push("What happened:".to_owned());
+        lines.extend(
+            entry
+                .notes
+                .iter()
+                .rev()
+                .map(|(day, text)| format!("- {day}: {text}")),
+        );
+    }
+    lines.join("\n")
+}
+
+fn request(entry: &Entry, in_english: bool) -> GenerateRequest {
+    let language = if in_english {
+        String::new()
+    } else {
+        format!("\n\n{LANGUAGE}")
+    };
+    GenerateRequest {
+        id: None,
+        context: CONTEXT.to_owned(),
+        contents: vec![ContentPart::Text {
+            text: format!("{PROMPT}{language}\n\n## Entry\n\n{}", packet(entry)),
+        }],
+        overflow_text: None,
+        system_instruction: None,
+        temperature: 0.3,
+        max_output_tokens: 200,
+        timeout_s: Some(90.0),
+        json_output: true,
+        json_schema: Some(json!({
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["shown", "relation_to", "label"],
+            "properties": {
+                "shown": {"type": "string", "maxLength": 160},
+                "relation_to": {"type": "string", "enum": ["owner", "someone else", "none"]},
+                "label": {"type": "string", "maxLength": solstone_core_entity::LABEL_MAX_CHARS},
+            },
+        })),
+        attempt_index: 0,
+        exclusive_admission: false,
+        transport_retries: Some(0),
+    }
+}
+
+fn read_tried(root: &Path) -> TriedEntities {
+    match fs::read(root.join(TRIED_FILE)) {
+        Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|error| {
+            log::warn!("{TRIED_FILE} can't be read, starting it again: {error}");
+            TriedEntities::new()
+        }),
+        Err(_) => TriedEntities::new(),
+    }
+}
+
+fn save_tried(root: &Path, tried: &TriedEntities) {
+    if let Err(error) = solstone_core_journal_io::write_json(
+        root.join(TRIED_FILE),
+        tried,
+        solstone_core_journal_io::JsonWriteOptions::default(),
+    ) {
+        log::warn!("{TRIED_FILE} wasn't saved: {error}");
+    }
+}
+
+#[cfg(test)]
+#[path = "labels_tests.rs"]
+mod tests;

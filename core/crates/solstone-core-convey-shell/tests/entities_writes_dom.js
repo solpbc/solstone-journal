@@ -1860,7 +1860,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       await settle();
       return p.calls.filter((call) => call.method === 'PUT').at(-1).body;
     };
-    assert.deepStrictEqual([shown(), field.value, field.maxLength], ['dog', 'dog', 40]);
+    assert.deepStrictEqual([shown(), field.value, field.getAttribute('maxlength')], ['dog', 'dog', '40']);
 
     p.byId('journal-detail-edit-name').value = 'Pepper';
     assert.strictEqual('label' in await save(), false, 'a save for the name leaves the journal\'s label alone');

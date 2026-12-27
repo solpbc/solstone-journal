@@ -10,7 +10,7 @@ use solstone_core_journal_io::durability::{ArtifactId, DurabilityClass, artifact
 /// Journal files read under their owning module's policy instead of the
 /// shared durable readers. Other crates may observe these paths without
 /// performing a durable read or repair.
-const OWNER_MANAGED_PATHS: [&str; 9] = [
+const OWNER_MANAGED_PATHS: [&str; 10] = [
     // Provider install status: the installer reads it strictly and leaves a
     // damaged record in place; the thinking status reads it only to tell
     // whether a local model download is under way, and an unreadable record
@@ -54,6 +54,11 @@ const OWNER_MANAGED_PATHS: [&str; 9] = [
     // can't be read or belongs to another setup is no evidence, and then the
     // turn-off refuses; no owner intent or journal content is lost.
     "health/hosted-turn-off.json",
+    // Which entities the journal has tried to label, and any new label waiting
+    // for a second day. The label itself is on the entity. One that can't be
+    // read is started again, at most one more call for each unlabeled entity;
+    // no owner intent or journal content is lost.
+    "health/entity-labels.json",
 ];
 
 const NO_SEMANTIC_VARIANTS: [ArtifactId; 13] = [

@@ -98,9 +98,10 @@ pub use detected_entities::{
     update_detected_entity, upsert_detection_segment,
 };
 pub use detected_entity_activity::{
-    DetectedLinkRef, DetectedRecent, iter_detected_entity_names_and_types_since_strict,
-    iter_detected_entity_names_since, iter_detected_entity_names_since_strict,
-    load_detected_entities_recent, load_detected_entities_recent_at, load_detected_link_days,
+    DetectedLinkRef, DetectedRecent, detected_days,
+    iter_detected_entity_names_and_types_since_strict, iter_detected_entity_names_since,
+    iter_detected_entity_names_since_strict, load_detected_entities_recent,
+    load_detected_entities_recent_at, load_detected_link_days,
     read_detected_entity_names_and_types_strict, read_detected_entity_names_strict,
 };
 #[cfg(all(test, feature = "full-tests"))]

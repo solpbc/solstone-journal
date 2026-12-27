@@ -617,11 +617,11 @@ fn run_with_phase_process(
     );
     #[cfg(feature = "glow-dev")]
     maybe_refresh_glow_words_after_daily(context, day_completed);
-    maybe_tend_descriptions(context, args, day_completed);
+    maybe_tend_words(context, args, day_completed);
     Ok(total)
 }
 
-fn maybe_tend_descriptions(context: &ThinkContext, args: &ThinkArgs, completed: bool) {
+fn maybe_tend_words(context: &ThinkContext, args: &ThinkArgs, completed: bool) {
     if !completed
         || args.from_scratch
         || args.work_intent.is_some()
@@ -649,6 +649,13 @@ fn maybe_tend_descriptions(context: &ThinkContext, args: &ThinkArgs, completed: 
                 )
             })
         },
+    );
+    solstone_core_talent_runtime::entities::labels::after_daily(
+        &context.journal,
+        &context.day,
+        context.event_clock.clone(),
+        context.cancel_checkpoint.clone(),
+        context.generator.as_deref(),
     );
 }
 
@@ -4590,7 +4597,7 @@ mod tests {
                 })))
             }));
             let ordinary = ThinkArgs::default();
-            maybe_tend_descriptions(&context, &ordinary, false);
+            maybe_tend_words(&context, &ordinary, false);
             for args in [
                 ThinkArgs {
                     from_scratch: true,
@@ -4606,10 +4613,10 @@ mod tests {
                     ..Default::default()
                 },
             ] {
-                maybe_tend_descriptions(&context, &args, true);
+                maybe_tend_words(&context, &args, true);
             }
             assert_eq!(calls.load(Ordering::SeqCst), 0);
-            maybe_tend_descriptions(&context, &ordinary, true);
+            maybe_tend_words(&context, &ordinary, true);
             assert_eq!(
                 calls.load(Ordering::SeqCst),
                 if cancel || midnight { 1 } else { 2 }
