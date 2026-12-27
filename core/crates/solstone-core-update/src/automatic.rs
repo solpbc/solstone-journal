@@ -559,18 +559,43 @@ pub fn turn_on_at_in(
     home: &Path,
     systemctl: &dyn Systemctl,
 ) -> Result<(), SwitchRefusal> {
-    enable_service(
-        locale,
-        service_unit(&prefix.join("current/bin/solstone")),
-        home,
-        systemctl,
-    )?;
-    save_enabled_choice(locale, data_dir)?;
-    let mut state = read_state(data_dir);
-    state.paused = false;
-    state.consecutive_failures = 0;
-    let _ = write_state(data_dir, &state);
-    Ok(())
+    let unit = service_unit_for_receipt(&prefix.join("current/bin/solstone"), data_dir);
+    let dir = unit_dir(home);
+    let had_timer = dir.join(TIMER_UNIT).try_exists().unwrap_or(true);
+    activate_service(locale, unit, home, systemctl, had_timer, || {
+        let mut state = read_state(data_dir);
+        state.paused = false;
+        state.consecutive_failures = 0;
+        write_state(data_dir, &state)
+            .map_err(|e| SwitchRefusal::new("state-write-failed", e.to_string()))?;
+        save_enabled_choice(locale, data_dir)
+    })
+}
+
+fn activate_service(
+    locale: &str,
+    unit: Option<String>,
+    home: &Path,
+    systemctl: &dyn Systemctl,
+    had_timer: bool,
+    finish: impl FnOnce() -> Result<(), SwitchRefusal>,
+) -> Result<(), SwitchRefusal> {
+    let dir = unit_dir(home);
+    let had_service = dir.join(SERVICE_UNIT).try_exists().unwrap_or(true);
+    enable_service(locale, unit.clone(), home, systemctl)?;
+    let result = finish();
+    if result.is_err()
+        && !had_timer
+        && fs::read_to_string(dir.join(SERVICE_UNIT)).ok() == unit
+        && fs::read_to_string(dir.join(TIMER_UNIT)).as_deref().ok() == Some(TIMER)
+    {
+        if had_service {
+            remove_update_files(home, systemctl, &[TIMER_UNIT]);
+        } else {
+            remove_units(home, systemctl);
+        }
+    }
+    result
 }
 
 fn enable_service(
@@ -613,6 +638,11 @@ fn enable_service(
 }
 
 fn save_enabled_choice(locale: &str, data_dir: &Path) -> Result<(), SwitchRefusal> {
+    // A resume has already committed the cleared pause. Don't report a
+    // failed activation because a second, redundant write failed.
+    if read_choice(data_dir) == Choice::On {
+        return Ok(());
+    }
     write_choice(data_dir, Choice::On).map_err(|_| {
         SwitchRefusal::new(
             "write-failed",
@@ -784,11 +814,15 @@ pub enum DesktopActivation {
 /// Bind this service to the same receipt even if the user manager inherited
 /// a different XDG_DATA_HOME. Environment= expands specifiers but not dollars.
 pub fn desktop_service_unit(public: &Path, data_dir: &Path) -> Option<String> {
+    crate::delegate::validate_safe_arg(public.to_str()?).ok()?;
+    crate::delegate::validate_safe_arg(data_dir.to_str()?).ok()?;
+    service_unit_for_receipt(public, data_dir)
+}
+
+fn service_unit_for_receipt(public: &Path, data_dir: &Path) -> Option<String> {
     if !data_dir.is_absolute() || !data_dir.ends_with("solstone") {
         return None;
     }
-    crate::delegate::validate_safe_arg(public.to_str()?).ok()?;
-    crate::delegate::validate_safe_arg(data_dir.to_str()?).ok()?;
     let root = data_dir.parent()?.to_str()?;
     if root.contains(['"', '\\', '\n', '\r']) {
         return None;
@@ -917,22 +951,9 @@ impl DesktopUpdater<'_> {
             ));
         }
         let service = desktop_service_unit(&app.public(), self.data_dir);
-        let dir = unit_dir(home);
-        let had_service = dir.join(SERVICE_UNIT).try_exists().unwrap_or(true);
-        enable_service(locale, service.clone(), home, systemctl)?;
-        let result = self.finish_activation(locale, &app, state, choice, activation);
-        if result.is_err()
-            && !had_timer
-            && fs::read_to_string(dir.join(SERVICE_UNIT)).ok() == service
-            && fs::read_to_string(dir.join(TIMER_UNIT)).as_deref().ok() == Some(TIMER)
-        {
-            if had_service {
-                remove_update_files(home, systemctl, &[TIMER_UNIT]);
-            } else {
-                remove_units(home, systemctl);
-            }
-        }
-        result
+        activate_service(locale, service, home, systemctl, had_timer, || {
+            self.finish_activation(locale, &app, state, choice, activation)
+        })
     }
 
     fn finish_activation(
@@ -2377,6 +2398,14 @@ mod run_tests {
         enable(Restore).unwrap();
         assert!(updater.status().unwrap().paused);
         assert_eq!(read_state(&f.data), state);
+        let choice_blocker = f
+            .data
+            .join(format!(".{CHOICE_FILENAME}.{}", std::process::id()));
+        fs::create_dir(&choice_blocker).unwrap();
+        enable(Manual).unwrap();
+        assert!(!updater.status().unwrap().paused);
+        fs::remove_dir(choice_blocker).unwrap();
+        write_state(&f.data, &state).unwrap();
         turn_off(&f.data, &f.home, &ctl).unwrap();
         assert!(enable(Fresh).is_err());
         assert!(enable(Restore).is_err());
@@ -2771,6 +2800,92 @@ mod run_tests {
         assert_eq!(run(&f, &s).result, "held");
         assert_eq!(*s.copy.1.lock().unwrap(), 0);
         assert_eq!(read_state(&f.data).consecutive_failures, 0);
+    }
+
+    #[test]
+    fn a_failed_journal_resume_keeps_off_or_paused() {
+        let f = fixture();
+        let ctl = Recording::default();
+        let dir = unit_dir(&f.home);
+        let resume = || turn_on_at(&f.home, &f.data, &f.home, &ctl);
+        let blocker = f
+            .data
+            .join(format!(".{STATE_FILENAME}.{}", std::process::id()));
+        write_choice(&f.data, Choice::Off).unwrap();
+        fs::create_dir(&blocker).unwrap();
+        assert_eq!(resume().unwrap_err().code, "state-write-failed");
+        assert_eq!(read_choice(&f.data), Choice::Off);
+        assert!(!dir.join(SERVICE_UNIT).exists());
+        assert!(!dir.join(TIMER_UNIT).exists());
+        fs::remove_dir(&blocker).unwrap();
+        resume().unwrap();
+        let unit = fs::read(dir.join(SERVICE_UNIT)).unwrap();
+        let paused = State {
+            paused: true,
+            consecutive_failures: 2,
+            ..Default::default()
+        };
+        write_state(&f.data, &paused).unwrap();
+        fs::create_dir(&blocker).unwrap();
+        assert_eq!(resume().unwrap_err().code, "state-write-failed");
+        assert_eq!(read_choice(&f.data), Choice::On);
+        assert_eq!(read_state(&f.data), paused);
+        assert_eq!(fs::read(dir.join(SERVICE_UNIT)).unwrap(), unit);
+        assert_eq!(fs::read_to_string(dir.join(TIMER_UNIT)).unwrap(), TIMER);
+
+        // Resuming an enabled timer only needs to commit the cleared pause.
+        fs::remove_dir(blocker).unwrap();
+        let choice_blocker = f
+            .data
+            .join(format!(".{CHOICE_FILENAME}.{}", std::process::id()));
+        fs::create_dir(&choice_blocker).unwrap();
+        resume().unwrap();
+        assert_eq!(read_choice(&f.data), Choice::On);
+        assert!(!read_state(&f.data).paused);
+        assert_eq!(fs::read(dir.join(SERVICE_UNIT)).unwrap(), unit);
+    }
+
+    #[test]
+    fn journal_resume_keeps_the_receipt_root_even_if_the_manager_uses_another() {
+        let f = fixture();
+        let root = f.home.join("My %h data");
+        let data = root.join("solstone");
+        fs::create_dir_all(&data).unwrap();
+        let paused = State {
+            paused: true,
+            consecutive_failures: 2,
+            ..Default::default()
+        };
+        write_state(&data, &paused).unwrap();
+        let prefix = f.home.join(".local");
+        let units = unit_dir(&f.home);
+        let systemctl = Recording::default();
+        turn_on_at(&prefix, &data, &f.home, &systemctl).unwrap();
+        let unit = fs::read_to_string(units.join(SERVICE_UNIT)).unwrap();
+        assert_eq!(
+            unit,
+            format!(
+                "{}Environment=\"XDG_DATA_HOME={}/My %%h data\"\n",
+                service_unit(&prefix.join("current/bin/solstone")).unwrap(),
+                f.home.display()
+            )
+        );
+        assert_eq!(fs::read_to_string(units.join(TIMER_UNIT)).unwrap(), TIMER);
+        assert_eq!(read_choice(&data), Choice::On);
+        assert!(!read_state(&data).paused);
+        assert_eq!(read_state(&data).consecutive_failures, 0);
+
+        let bad = f.home.join("bad\"root/solstone");
+        fs::create_dir_all(&bad).unwrap();
+        write_state(&bad, &paused).unwrap();
+        write_choice(&bad, Choice::Off).unwrap();
+        let refused = Recording::default();
+        assert!(turn_on_at(&prefix, &bad, &f.home, &refused).is_err());
+        assert!(refused.0.borrow().is_empty());
+        assert_eq!(read_choice(&bad), Choice::Off);
+        assert!(read_state(&bad).paused);
+        assert_eq!(fs::read_to_string(units.join(SERVICE_UNIT)).unwrap(), unit);
+        assert_eq!(fs::read_to_string(units.join(TIMER_UNIT)).unwrap(), TIMER);
     }
 
     #[test]
