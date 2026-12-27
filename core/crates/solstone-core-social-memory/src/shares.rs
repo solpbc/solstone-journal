@@ -98,6 +98,8 @@ pub struct Selection {
     /// when the share leaves something out.
     #[serde(default)]
     pub headings: Vec<ShownHeading>,
+    /// Activities available to review in the sheet. An empty list is evidence too.
+    pub listed: Option<BTreeSet<ActivityRef>>,
     #[serde(default)]
     pub reviewed_revision: Option<u64>,
 }
@@ -142,7 +144,29 @@ impl Share {
     }
 
     pub fn view_with(&self, root: &Path, hydrated: Option<&HydratedExperience>) -> Value {
-        let pending = hydrated.and_then(|h| self.reviewed().split(root, h).1);
+        // A share saved before row evidence was stored may be opened before its first sync.
+        let before = hydrated
+            .filter(|_| self.unlisted.is_none())
+            .and_then(|h| review::unlisted_before(root, h, &self.approved));
+        let mut review = self.reviewed();
+        if let Some(ref rows) = before {
+            review.unlisted = rows;
+        }
+        let pending = hydrated.and_then(|h| review.split(root, h).1);
+        let unfound: Vec<_> = hydrated
+            .into_iter()
+            .flat_map(|h| &h.hydrated.activities)
+            .filter(|a| a.missing || a.hidden)
+            .map(|a| &a.ref_item)
+            .filter(|item| {
+                crate::experience::has_activity(review.unlisted, item, &self.address.facet)
+                    && !crate::experience::has_activity(
+                        &self.mask.activities,
+                        item,
+                        &self.address.facet,
+                    )
+            })
+            .collect();
         let revision = hydrated.map_or(self.reviewed_revision, |h| h.experience.revision);
         json!({
             "link_id": self.link_id,
@@ -155,6 +179,7 @@ impl Share {
             "left_out": self.mask.left_out(),
             "updated_at": self.updated_at,
             "pending": pending,
+            "unfound": unfound,
             "revision": revision,
         })
     }
@@ -372,6 +397,10 @@ fn stage(
             ));
         }
     }
+    let listed = choice.listed.as_ref().ok_or(Error(
+        428,
+        "journal.window.facets.experiences.error.share.updated.page",
+    ))?;
     let policy = ShareDetailPolicy::parse_tier(&choice.tier).ok_or(Error(
         400,
         "journal.window.facets.experiences.error.choose.much.experience.share",
@@ -455,13 +484,13 @@ fn stage(
         } else {
             looked = false;
         }
-        s.unfinished &= composing;
+        s.unfinished &= composing || s.reviewed_revision < current;
     }
     if s.reviewed_revision == current {
         s.unseen = Some(false);
         s.hid_one = false;
     }
-    let mut unlisted = review::unlisted(h);
+    let mut unlisted = review::unlisted(h, listed);
     if looked && s.reviewed_revision == current {
         s.came_back = None;
         s.synced_revision = Some(current);
@@ -471,7 +500,21 @@ fn stage(
     s.unlisted = Some(unlisted);
     s.tier = policy.tier_token().into();
     s.mask = mask;
-    s.approved = ApprovedWords::selected(&s.mask, &s.reviewed().split(root, h).0)
+    // The last visible row on the sheet can disappear just as another
+    // returns. Saving an empty review would withdraw the previous share.
+    let (ready, _) = s.reviewed().split(root, h);
+    if !ready
+        .hydrated
+        .activities
+        .iter()
+        .any(|a| !a.hidden && !a.missing)
+    {
+        return Err(Error(
+            412,
+            "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
+        ));
+    }
+    s.approved = ApprovedWords::selected(&s.mask, &ready)
         .with_photo_text(&photo_text, h)
         .with_headings(&headings, h);
     s.state = "updating".into();
@@ -1049,6 +1092,17 @@ mod tests {
             .unwrap()
             .into_iter()
             .find(|s| &s.address == address && s.link_id == id);
+        choice.listed.get_or_insert_with(|| {
+            hydrate(root, address)
+                .unwrap()
+                .unwrap()
+                .hydrated
+                .activities
+                .into_iter()
+                .filter(|a| !a.hidden && !a.missing)
+                .map(|a| a.ref_item)
+                .collect()
+        });
         choice.share_version = Some(share.map_or_else(|| "new".into(), |s| s.version()));
         choice
     }
@@ -1149,7 +1203,7 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            full(Mask::default(), None),
+            current(root, &addr, &link_a.id, full(Mask::default(), None)),
             deliver_for(&session),
         )
         .unwrap();
@@ -1157,7 +1211,7 @@ mod tests {
             root,
             addr.clone(),
             &link_b.id,
-            full(Mask::default(), None),
+            current(root, &addr, &link_b.id, full(Mask::default(), None)),
             deliver_for(&session),
         )
         .unwrap();
@@ -1716,9 +1770,9 @@ mod tests {
             .store(true, std::sync::atomic::Ordering::Relaxed);
         let first = put_with(
             root,
-            address,
+            address.clone(),
             &link.id,
-            full(Mask::default(), None),
+            current(root, &address, &link.id, full(Mask::default(), None)),
             deliver_for(&session),
         );
         assert!(first.is_err());
@@ -1837,7 +1891,7 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            full(Mask::default(), None),
+            current(root, &addr, &link_a.id, full(Mask::default(), None)),
             deliver_for(&session),
         )
         .unwrap();

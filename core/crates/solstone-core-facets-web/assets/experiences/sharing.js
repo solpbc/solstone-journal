@@ -513,7 +513,13 @@
     sheet.version = share.share_version;
     sheet.mask = maskFromShare(share, sheet.exp);
     sheet.leftOut = (share.mask && share.mask.activities) || [];
-    sheet.pending = share.pending || null;
+    // The two reads can straddle an activity becoming available again.
+    const primary = sheet.exp.primary_facet;
+    const waiting = new Set((share.unfound || []).map((ref) => refKey(ref, primary)));
+    const { activities = [] } = share.pending || {};
+    activities.forEach((a) => waiting.delete(refKey(a.ref, primary)));
+    const back = liveActivities(sheet.exp).filter((a) => waiting.has(refKey(a.ref, primary)));
+    sheet.pending = back.length ? { ...share.pending, activities: [...activities, ...back] } : share.pending || null;
     sheet.revision = share.revision;
     const p = sheet.pending;
     if (!p) return;
@@ -538,11 +544,9 @@
 
   function maskForWire(sheet) {
     const exp = sheet.exp;
-    const refs = new Map();
+    const refs = listedIn(sheet);
     // One it already leaves out stays out, whether or not it's here to be seen.
     sheet.leftOut.forEach((ref) => refs.set(refKey(ref, exp.primary_facet), ref));
-    liveActivities(exp).forEach((a) => refs.set(refKey(a.ref, exp.primary_facet), a.ref));
-    ((sheet.pending && sheet.pending.activities) || []).forEach((a) => a && a.ref && refs.set(refKey(a.ref, exp.primary_facet), a.ref));
     return {
       people: [...sheet.mask.people],
       places: [...sheet.mask.places],
@@ -765,9 +769,11 @@
     if (places.length) record.locations = places;
     const mediaByRef = new Map((preview.media || []).filter((m) => m.image_url).map((m) => [m.media_ref, m]));
     const keptActs = new Set();
+    const listed = listedIn(sheet);
     if (Array.isArray(preview.activities)) {
       preview.activities.forEach((a) => {
-        if (!sheet.mask.activities.has(refKey(a.ref, exp.primary_facet))) keptActs.add(refKey(a.ref, exp.primary_facet));
+        const key = refKey(a.ref, exp.primary_facet);
+        if (listed.has(key) && !sheet.mask.activities.has(key)) keptActs.add(key);
       });
     }
     if (Array.isArray(preview.moments)) {
@@ -834,11 +840,20 @@
     return act.title && act.title !== act.description ? act.title : '';
   }
 
+  // The activities the sheet is made from, whether or not it has rows for them at how
+  // much is shared. One the journal can read again since then isn't among them, so it
+  // isn't shown as one that goes, and the journal keeps it back.
+  function listedIn(sheet) {
+    const all = [...liveActivities(sheet.exp), ...((sheet.pending && sheet.pending.activities) || [])];
+    return new Map(all.filter((a) => a && a.ref).map((a) => [refKey(a.ref, sheet.exp.primary_facet), a.ref]));
+  }
+
   // Each heading the preview shows as one that goes.
   function headingsThatGo(sheet) {
+    const listed = listedIn(sheet);
     const entry = sheet.tier === 'full' ? sheet.previews.full : null;
     return ((entry && entry.data && entry.data.activities) || [])
-      .filter((a) => a && a.ref && headingOf(a) && !sheet.mask.activities.has(refKey(a.ref, sheet.exp.primary_facet)))
+      .filter((a) => a && a.ref && headingOf(a) && listed.has(refKey(a.ref, sheet.exp.primary_facet)) && !sheet.mask.activities.has(refKey(a.ref, sheet.exp.primary_facet)))
       .map((a) => ({ ref: a.ref, title: a.title }));
   }
 
@@ -854,6 +869,7 @@
       photo_text: Object.fromEntries(photosThatGo(sheet).map((p) => [p.ref, p.alt])),
       headings: headingsThatGo(sheet),
       share_version: sheet.version,
+      listed: [...listedIn(sheet).values()],
       reviewed_revision: Math.min(shown, sheet.revision ?? shown),
     };
   }
@@ -1286,6 +1302,15 @@
         if (!r.seen && share?.share_version) sheet.version = share.share_version;
         // What was chosen since is still to be sent.
         if (chosen() === sent) S.sheet = null;
+        else if (share) {
+          // A row can have disappeared at save time. A second save from this
+          // sheet must not count that old row as a fresh review.
+          const waiting = [...(share.unfound || []), ...(share.pending?.activities || []).map((a) => a.ref)];
+          const shown = listedIn(sheet);
+          if (waiting.some((ref) => shown.has(refKey(ref, exp.primary_facet)))) {
+            return stopReview(sheet, t('error.share.changed.review'));
+          }
+        }
       }
       if (here) renderOverlay();
       app.renderDetail();

@@ -1575,13 +1575,13 @@ test('sharing: a changed share stops a linked preview or save until a new review
   const put = `PUT ${shareUrl('l1')}`;
   const older = { ...SHARED, share_version: 'first' };
   const newer = { ...SHARED, share_version: 'second', mask: { ...SHARED.mask, media: ['p2'] } };
-  for (const preview of [true, false]) {
+  for (const [preview, status] of [[true, 412], [false, 412], [true, 428], [false, 428]]) {
     const env = await pictured({ [SHARES]: { shares: [older] } });
     await env.click('[data-share-close]');
     await env.click('[data-share-change]');
     // The same choice elsewhere must not turn a refusal into success by readback.
     env.answers[SHARES] = { shares: [newer] };
-    env.answers[preview ? RECORD_FOR : put] = () => answered(412, 'changed');
+    env.answers[preview ? RECORD_FOR : put] = () => answered(status, 'changed');
     await setKept(env, 'media', 'p2', false);
     if (preview) {
       env.q('[data-share-record]').open = true;
@@ -1670,6 +1670,35 @@ test('sharing: a late refusal of a collapsed preview belongs to the previous per
   assert.ok(!maskBox(env, 'media', 'p1').checked);
   assert.ok(env.q('[data-share-send]'));
   assert.strictEqual(env.posts.length, 1);
+});
+
+test('sharing: another choice during a save cannot approve a row that just went missing', async () => {
+  const part = (id, title) => ({ ref: { day: DAY, stream: 'room', id }, title });
+  const walk = part('a', 'the walk');
+  const clinic = part('b', 'the clinic');
+  const exp = { ...PICTURED, hydrated: { ...PICTURED.hydrated, activities: [walk, clinic] } };
+  const share = { ...SHARED, tier: 'full', share_version: 'first' };
+  const env = await createPage({
+    list: listOf([exp]),
+    sharing: social({
+      [SHARES]: { shares: [share] },
+      [previewAt('full')]: { preview: { title: exp.title, moments: exp.moments, activities: [walk, clinic] } },
+    }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-change]');
+  const reply = env.hold(`PUT ${shareUrl('l1')}`);
+  await env.click('[data-share-send]');
+  await setKept(env, 'media', 'p2', false);
+  const saved = { ...share, share_version: 'second', unfound: [clinic.ref] };
+  await reply({ share: saved });
+  assert.ok(!env.q('[data-share-send]'));
+  await env.click('[data-share-cancel]');
+  env.answers[SHARES] = { shares: [saved] };
+  await env.click('[data-share-change]');
+  const boxes = env.doc.querySelectorAll('[data-share-mask="activities"]');
+  assert.deepStrictEqual(boxes.map((b) => b.checked).sort(), [false, true]);
+  assert.ok(!env.q('.exp-share-preview').textContent.includes(clinic.title));
 });
 
 test('sharing: more choices during a save follow the version the journal just returned', async () => {
@@ -1875,6 +1904,77 @@ test('sharing: an activity whose heading is only its description is previewed wi
   assert.ok(env.q('.exp-share-stays').textContent.includes('met Tybalt'));
   await env.click('[data-share-send]');
   assert.deepStrictEqual(sentShare(env).headings, []);
+});
+
+test('sharing: an activity waiting in either read starts unchecked, including after a refusal', async () => {
+  const part = (id, title) => ({ ref: { day: DAY, stream: 'room', id }, title });
+  const walk = part('a', 'the walk');
+  const clinic = part('b', 'the clinic');
+  const share = { ...SHARED, tier: 'full', share_version: 'first' };
+  const put = `PUT ${shareUrl('l1')}`;
+  for (const first of ['detail', 'shares']) {
+    for (const foundIn of ['detail', 'shares', 'neither', 'both']) {
+      const listed = foundIn === 'detail' || foundIn === 'both';
+      const waiting = foundIn === 'shares' || foundIn === 'both';
+      const exp = { ...PICTURED, hydrated: { ...PICTURED.hydrated, activities: [walk, listed ? clinic : { ref: clinic.ref, missing: true }] } };
+      const now = { ...share, ...(waiting ? { pending: { activities: [clinic] } } : { unfound: [clinic.ref] }) };
+      const env = await createPage({
+        list: listOf([exp]),
+        sharing: social({
+          [SHARES]: { shares: [share] },
+          [previewAt('full')]: { preview: { title: exp.title, moments: exp.moments, activities: [walk, clinic] } },
+          [put]: () => answered(412, 'changed'),
+        }),
+      });
+      await env.click('[data-exp-card-id="standup"]');
+      const open = async () => {
+        const reply = { detail: env.hold(DETAIL), shares: env.hold(SHARES) };
+        await env.click('[data-share-change]');
+        const data = { detail: { experience: exp }, shares: { shares: [now] } };
+        for (const key of [first, first === 'shares' ? 'detail' : 'shares']) await reply[key](data[key]);
+        const boxes = env.doc.querySelectorAll('[data-share-mask="activities"]');
+        assert.deepStrictEqual(boxes.map((b) => b.checked).sort(), listed || waiting ? [false, true] : [true]);
+        assert.ok(!env.q('.exp-share-preview').textContent.includes(clinic.title));
+      };
+      await open();
+      await env.click('[data-share-send]');
+      assert.ok(!env.q('[data-share-send]'));
+      await env.click('[data-share-cancel]');
+      await open();
+      env.answers[put] = { share: now };
+      await env.click('[data-share-send]');
+      const { listed: refs, mask, headings } = sentShare(env);
+      assert.deepStrictEqual(refs, listed || waiting ? [walk.ref, clinic.ref] : [walk.ref]);
+      assert.deepStrictEqual(mask.activities, listed || waiting ? [clinic.ref] : []);
+      assert.deepStrictEqual(headings.map((a) => a.title), [walk.title]);
+    }
+  }
+});
+
+test('sharing: an activity that can be read again after the sheet opened is not said to go', async () => {
+  const part = (id, title) => ({ ref: { day: DAY, stream: 'room', id }, title, started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00' });
+  const parts = [part('a', 'the walk'), part('b', 'the clinic'), part('c', 'the call')];
+  for (const pending of [null, { activities: [parts[2]] }]) {
+    const env = await createPage({
+      list: listOf([{ ...PICTURED, revision: 1, hydrated: { ...PICTURED.hydrated, activities: [parts[0], { ...parts[1], missing: true }] } }]),
+      sharing: social({
+        [SHARES]: { shares: [{ ...SHARED, revision: 1, tier: 'full', pending }] },
+        [previewAt('full')]: { preview: { title: PICTURED.title, moments: [], activities: parts } },
+        [`PUT ${shareUrl('l1')}`]: { share: SHARED },
+      }),
+    });
+    await env.click('[data-exp-card-id="standup"]');
+    await env.click('[data-share-change]');
+    const shown = pending ? [parts[0], parts[2]] : [parts[0]];
+    const sheet = plain(env.q('[data-share-dialog]').textContent);
+    assert.deepStrictEqual(parts.filter((a) => sheet.includes(a.title)), shown);
+    await env.click('[data-share-send]');
+    const { listed, headings, mask } = sentShare(env);
+    assert.deepStrictEqual(listed, shown.map((a) => a.ref));
+    // One that waits doesn't go until it is checked.
+    assert.deepStrictEqual(headings, [{ ref: parts[0].ref, title: 'the walk' }]);
+    assert.deepStrictEqual(mask.activities, pending ? [parts[2].ref] : []);
+  }
 });
 
 test('sharing: the heading shown for each activity that goes is sent, and only when activities go', async () => {

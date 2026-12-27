@@ -658,7 +658,8 @@ fn sharing_again_during_a_rewrite_waits_too() {
     shared.change_activities(&[&shared.coffee], &[], "2026-11-20T15:00:00Z");
     shared.asks_to_be_written("owner");
     save(shared.root(), &[]).unwrap();
-    shared.save(Mask::default(), Some(shared.row().revision));
+    let shown = shared.row().revision;
+    shared.save(Mask::default(), Some(shown));
     shared.sent();
     shared.compose(
         overview("Rewritten", "Rewritten.", &[]),
@@ -670,6 +671,21 @@ fn sharing_again_during_a_rewrite_waits_too() {
     assert_eq!(sent["title"], "Errands");
     assert_eq!(summaries(&sent), [PRIVATE, "Pharmacy stop"]);
     assert_eq!(shared.pending()["title"], "Rewritten");
+
+    // A sheet that was open all along didn't show it either.
+    shared.save(Mask::default(), Some(shown));
+    assert!(shared.sent().is_none_or(|sent| sent["title"] == "Errands"));
+    assert!(shared.sync().is_none());
+    assert_eq!(shared.pending()["title"], "Rewritten");
+    // One that did lets it go, and so the next one the owner asks for.
+    shared.save(Mask::default(), Some(shared.row().revision));
+    assert_eq!(shared.sent().unwrap()["title"], "Rewritten");
+    shared.compose(
+        overview("Again", "Again.", &[]),
+        vec![],
+        "2026-11-20T15:05:00Z",
+    );
+    assert_eq!(shared.sync().unwrap()["title"], "Again");
 }
 
 #[test]
@@ -3491,7 +3507,7 @@ fn a_review_ends_with_the_share_even_if_shared_again() {
     assert!(list(root).unwrap().is_empty());
     assert_eq!(put(stale.clone()).unwrap_err().0, 412);
     assert!(s.sent().is_none());
-    let mut fresh = choice;
+    let mut fresh = current(root, &s.addr, id, choice);
     fresh.mask.moments.insert(s.id_of(PRIVATE));
     put(fresh).unwrap();
     let sent = s.sent().unwrap();
@@ -3815,4 +3831,174 @@ fn recovery_restores_the_unread_moment_but_a_late_partial_write_cannot() {
     assert_eq!(shared.id_of(PRIVATE), loaded.moments[0].id);
     let sent = shared.sync_again().unwrap();
     assert!(sent.to_string().contains(PRIVATE));
+}
+
+impl Shared {
+    /// Save from a sheet that listed only the pharmacy.
+    fn save_without_a_row_for_the_clinic(&self, tier: &str, mask: Mask) -> Value {
+        self.save_from(tier, mask, [self.pharmacy.clone()].into())
+    }
+
+    fn save_from(&self, tier: &str, mask: Mask, listed: BTreeSet<ActivityRef>) -> Value {
+        let session = self.session();
+        let mut headings = headings_now(self.root(), &self.addr);
+        headings.retain(|shown| tier == "full" && listed.contains(&shown.activity));
+        let choice = Selection {
+            tier: tier.into(),
+            headings,
+            listed: Some(listed),
+            ..full(mask, Some(self.row().revision))
+        };
+        let (root, addr) = (self.root(), self.addr.clone());
+        let choice = current(root, &addr, &self.link.id, choice);
+        put_with(root, addr, &self.link.id, choice, deliver_for(&session)).unwrap()
+    }
+}
+
+#[test]
+fn the_only_row_on_the_sheet_disappeared_as_another_came_back() {
+    let s = Shared::with_the_clinic_in_health();
+    s.loses_the_clinic(Gone::Hidden);
+    let rev = Some(s.row().revision);
+    s.save(Mask::default(), rev);
+    assert_eq!(headings(&s.sent().unwrap()), ["Pharmacy stop"]);
+    let (root, id) = (s.root(), &s.link.id);
+    let choice = current(root, &s.addr, id, full(Mask::default(), rev));
+    let file = root.join("social/sent/experience-shares.json");
+    let kept = std::fs::read(&file).unwrap();
+    s.finds_the_clinic(Gone::Hidden);
+    s.hides(&s.pharmacy, true, "2026-11-20T21:00:00Z");
+    for link in [None, Some(id.as_str())] {
+        assert_eq!(
+            record(root, s.addr.clone(), link, choice.clone())
+                .unwrap_err()
+                .0,
+            412
+        );
+    }
+    let result = put_with(root, s.addr.clone(), id, choice, deliver_for(&s.session()));
+    assert_eq!(result.unwrap_err().0, 412);
+    assert_eq!(std::fs::read(&file).unwrap(), kept);
+    assert!(s.server.take_deletes().is_empty());
+    assert!(s.sent().is_none());
+}
+
+#[test]
+fn an_activity_that_can_be_read_again_while_the_sheet_is_open_waits() {
+    for gone in [Gone::Unread, Gone::Damaged, Gone::Hidden] {
+        for mask in [Mask::default(), without_a_place()] {
+            for shared_before in [false, true] {
+                let at = format!("{gone:?} {shared_before} {}", mask.left_out());
+                let shared = if shared_before {
+                    Shared::without_a_row_for_the_clinic(gone, mask.clone())
+                } else {
+                    let shared = Shared::with_the_clinic_in_health();
+                    shared.loses_the_clinic(gone);
+                    shared
+                };
+                let opened_at = shared.row().revision;
+                shared.finds_the_clinic(gone);
+                assert_eq!(shared.row().revision, opened_at, "{at}");
+
+                let choice = Selection {
+                    listed: Some([shared.pharmacy.clone()].into()),
+                    headings: headings_now(shared.root(), &shared.addr)
+                        .into_iter()
+                        .filter(|a| a.activity == shared.pharmacy)
+                        .collect(),
+                    ..full(mask.clone(), Some(opened_at))
+                };
+                let id = &shared.link.id;
+                let choice = current(shared.root(), &shared.addr, id, choice);
+                let preview = record(shared.root(), shared.addr.clone(), Some(id), choice).unwrap();
+                assert_eq!(headings(&preview), ["Pharmacy stop"], "{at}");
+                shared.save_without_a_row_for_the_clinic("full", mask.clone());
+                let sent = shared.sent();
+                assert_eq!(sent.is_none(), shared_before, "{at}: {sent:?}");
+                if let Some(sent) = sent {
+                    assert_eq!(headings(&sent), ["Pharmacy stop"], "{at}");
+                }
+                shared.asks_about_the_clinic();
+                assert!(shared.sync().is_none(), "{at}");
+                shared.asks_about_the_clinic();
+
+                assert_eq!(
+                    headings(&shared.sync_again().unwrap()),
+                    ["Pharmacy stop"],
+                    "{at}"
+                );
+                shared.asks_about_the_clinic();
+
+                // Opened again it has a row, and goes.
+                shared.save(mask.clone(), Some(opened_at));
+                let sent = shared.sent().expect("the clinic goes");
+                assert_eq!(headings(&sent), ["Doctor visit", "Pharmacy stop"], "{at}");
+                assert!(shared.pending().is_null(), "{at}");
+            }
+        }
+    }
+}
+
+#[test]
+fn an_activity_left_out_before_stays_out_when_it_can_be_read_again_while_the_sheet_is_open() {
+    let shared = Shared::with_the_clinic_in_health();
+    let mut mask = Mask::default();
+    mask.activities.insert(shared.clinic.clone());
+    shared.save(mask.clone(), Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap()), ["Pharmacy stop"]);
+    shared.loses_the_clinic(Gone::Unread);
+    shared.sync();
+    shared.finds_the_clinic(Gone::Unread);
+    // They leave out a place too, on a sheet with no row for the clinic.
+    mask.places = without_a_place().places;
+    shared.save_without_a_row_for_the_clinic("full", mask.clone());
+    let sent = shared.sent().or_else(|| shared.sync()).unwrap();
+    assert_eq!(headings(&sent), ["Pharmacy stop"]);
+    assert!(shared.sync().is_none());
+    // Nor does it go once they leave out nothing, on another such sheet.
+    shared.save_without_a_row_for_the_clinic("full", Mask::default());
+    let sent = shared.sent().or_else(|| shared.sync());
+    assert!(sent.is_none_or(|sent| headings(&sent) == ["Pharmacy stop"]));
+    shared.asks_about_the_clinic();
+}
+
+#[test]
+fn sharing_more_later_goes_by_what_that_sheet_was_made_from() {
+    // Where activities don't go, a sheet has no rows for them.
+    for tier in ["overview", "moments"] {
+        for (gone, knew_of_it) in [
+            (Gone::Hidden, true),
+            (Gone::Hidden, false),
+            (Gone::Unread, true),
+            (Gone::Unread, false),
+        ] {
+            let at = format!("{tier} {gone:?} {knew_of_it}");
+            let shared = Shared::with_the_clinic_in_health();
+            if knew_of_it {
+                let all = [&shared.clinic, &shared.pharmacy].map(Clone::clone);
+                shared.save_from(tier, Mask::default(), all.into());
+            }
+            shared.loses_the_clinic(gone);
+            if !knew_of_it {
+                shared.save_without_a_row_for_the_clinic(tier, Mask::default());
+            }
+            let sent = shared.sent().unwrap();
+            assert!(
+                sent.get("activities").is_none_or(|all| *all == json!([])),
+                "{at}"
+            );
+            shared.finds_the_clinic(gone);
+
+            // The sheet that shares it all was opened before that.
+            shared.save_without_a_row_for_the_clinic("full", Mask::default());
+            let sent = shared.sent().unwrap();
+            assert_eq!(headings(&sent), ["Pharmacy stop"], "{at}");
+            shared.asks_about_the_clinic();
+            // Opened again it has a row for it.
+            shared.save(Mask::default(), Some(shared.row().revision));
+            let sent = shared.sent().unwrap();
+            assert_eq!(headings(&sent), ["Doctor visit", "Pharmacy stop"], "{at}");
+            assert!(shared.pending().is_null(), "{at}");
+        }
+    }
 }

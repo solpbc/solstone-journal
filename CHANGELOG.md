@@ -18,6 +18,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- security fix: if an activity came back while you had the share sheet open, it could go to someone you shared an experience with even though it wasn't listed. now it waits for you to review it. if you shared an experience before this update, choose "change" under "shared with" and check what's ticked. someone who already got a copy can keep it.
+- security fix: if you shared an experience during a rewrite and saved again afterward from the same sheet, the new words could go before you saw them. now they wait for your review. your journal can't tell whether either happened to you.
 - when writing new notes about you or other people, your journal no longer uses your phone's daily location summary. a place you visited could show up as your home or as somewhere another person had been. existing notes stay as they are.
 - if another journal took over the same address, you could see the same PIN prompt. now, when the dashboard can tell the journal has changed, it says so before you enter a PIN. a screen reader can also read the mark's two words or the address at the PIN field.
 - on the support view, "make a report" could do nothing if you pressed it right after opening the dashboard. now the report opens when it's ready. if it takes too long, you can try again. other views can also open sooner on a slow connection.
