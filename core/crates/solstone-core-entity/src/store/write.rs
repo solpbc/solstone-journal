@@ -835,6 +835,22 @@ pub fn publish_identity_change(
             ),
         ));
     }
+    // A retained review plan can predate the type choices. Reject it
+    // before starting publication, while allowing receipts for past writes.
+    if current.as_ref().and_then(|v| v.get("type")) != after.get("type")
+        && !after
+            .get("type")
+            .and_then(Value::as_str)
+            .is_some_and(|kind| crate::ENTITY_TYPES.contains(&kind))
+    {
+        return Err(ReviewOwnerError::conflict_message(
+            ReviewOwnerConflictKind::IdentityChanged,
+            solstone_core_cli_copy::MessageDetail::message(
+                "journal.cli.talent.daily.review.type",
+                [],
+            ),
+        ));
+    }
     let needs_identity_write = current.as_ref() != Some(&after);
     if needs_identity_write && (!allow_before || current != change.before) {
         return Err(ReviewOwnerError::conflict_message(
@@ -1857,6 +1873,28 @@ mod tests {
     use jiff::Timestamp;
 
     use super::{format_ambiguity_ts, format_history_ts};
+
+    #[test]
+    fn an_old_review_cannot_publish_an_unsupported_type() {
+        let dir = tempfile::tempdir().unwrap();
+        let plan = super::PreparedIdentityChange {
+            entity_id: "sage".into(),
+            entity_dir: "sage".into(),
+            before: None,
+            after: serde_json::json!({"id":"sage","type":"Organization","name":"Sage"}),
+        };
+        assert!(
+            super::publish_identity_change(
+                dir.path(),
+                &plan,
+                true,
+                || panic!("started"),
+                || panic!("published")
+            )
+            .is_err()
+        );
+        assert!(!dir.path().join("entities/sage/entity.json").exists());
+    }
 
     #[test]
     fn timestamp_formatters_match_the_entity_store_oracle() {

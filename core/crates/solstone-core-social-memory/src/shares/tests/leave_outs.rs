@@ -1088,7 +1088,8 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     entity("shop", "Cedar", "Company", "");
     entity("duplicate", "Other", "Tool", "Ｃedar");
     entity("part", "Atl", "Tool", "");
-    let patch = json!({"description":"Sam read the Guide on Atlas at Cedar.", "active_entities":["Sam","Mail","Guide","ATLAS","Cedar","Atl"],
+    entity("split", "visit Sam", "Project", "");
+    let patch = json!({"description":"Sam read the Guide on Atlas at Cedar.", "active_entities":["Sam","Mail","Guide","ATLAS","Cedar","Atl","visit Sam"],
         "participation":[{"entity_id":"sam","name":"Sam","role":"attendee","source":"audio"}]});
     let update = |id: &str, value: &Value| {
         solstone_core_facets::update_activity_record(
@@ -1129,9 +1130,10 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
     let mut choice = full(Mask::default(), rev);
     choice.headings = headings_now(root, &shared.addr);
     for p in h.hydrated.people.iter().chain(&h.hydrated.about) {
-        choice
-            .names
-            .insert(p.entity_id.clone(), (p.entity_type.clone(), p.name.clone()));
+        choice.names.insert(
+            p.entity_id.clone(),
+            (p.entity_type.clone(), p.name.clone(), true),
+        );
     }
     let preview = record(
         root,
@@ -1214,6 +1216,73 @@ fn names_wait_for_each_recipient_even_without_an_experience_edit() {
 }
 
 #[test]
+fn a_person_cannot_lose_their_evidence_while_the_sheet_is_open_or_an_addition_waits() {
+    let shared = Shared::unwritten();
+    let root = shared.root();
+    let dir = root.join("entities/sam");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("entity.json"),
+        json!({"id":"sam","type":"Person","name":"Sam"}).to_string(),
+    )
+    .unwrap();
+    let support = |a: &ActivityRef| {
+        let patch = json!({"participation":[{"entity_id":"sam","name":"Sam","role":"attendee","source":"audio"}]});
+        solstone_core_facets::update_activity_record(
+            root,
+            "personal",
+            "20261120",
+            &a.id,
+            patch.as_object().unwrap(),
+            "owner",
+            "",
+            "2026-11-20T14:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+    };
+    support(&shared.clinic);
+    let mut words = overview("Errands", "Out.", &[]);
+    words.entity_refs = vec!["sam".into()];
+    shared.compose(words, vec![], "2026-11-20T14:01:00Z");
+    let mut choice = full(Mask::default(), Some(shared.row().revision));
+    choice.headings = headings_now(root, &shared.addr);
+    choice
+        .names
+        .insert("sam".into(), ("Person".into(), "Sam".into(), true));
+    let save = |choice| {
+        put_with(
+            root,
+            shared.addr.clone(),
+            &shared.link.id,
+            choice,
+            deliver_for(&shared.session()),
+        )
+    };
+    save(current(root, &shared.addr, &shared.link.id, choice.clone())).unwrap();
+    assert_eq!(shared.sent().unwrap()["people"][0]["name"], "Sam");
+    let stale = current(root, &shared.addr, &shared.link.id, choice);
+    shared.change_activities(&[], &[&shared.clinic], "2026-11-20T14:02:00Z");
+    assert_eq!(
+        record(
+            root,
+            shared.addr.clone(),
+            Some(&shared.link.id),
+            stale.clone()
+        )
+        .unwrap_err()
+        .0,
+        409
+    );
+    assert_eq!(save(stale).unwrap_err().0, 409);
+    assert!(shared.sync_again().unwrap().get("people").is_none());
+    support(&shared.coffee);
+    shared.detects_the_coffee("2026-11-20T14:03:00Z");
+    assert!(shared.pending().is_object());
+    assert!(shared.sync_again().unwrap().get("people").is_none());
+}
+
+#[test]
 fn one_recipients_review_never_authorizes_another() {
     let shared = Shared::unwritten();
     let root = shared.root();
@@ -1236,7 +1305,7 @@ fn one_recipients_review_never_authorizes_another() {
         if let Some(name) = name {
             choice
                 .names
-                .insert("sam".into(), ("Person".into(), name.into()));
+                .insert("sam".into(), ("Person".into(), name.into(), false));
         }
         let choice = current(root, &shared.addr, id, choice);
         put_with(

@@ -285,12 +285,15 @@ impl Reviewed<'_> {
         // experience revision. Check even the fast path and older snapshots.
         let (mut ready, mut pending) = self.split_content(root, h);
         let mut waiting = Vec::new();
+        let sources = &ready.hydrated.name_sources;
         for (now, send) in [
             (&h.hydrated.people, &mut ready.hydrated.people),
             (&h.hydrated.about, &mut ready.hydrated.about),
         ] {
             send.retain(|p| {
                 self.approved.showed(p, h)
+                    && sources.contains_key(&p.entity_id)
+                        == h.hydrated.name_sources.contains_key(&p.entity_id)
                     && now.iter().any(|n| {
                         n.entity_id == p.entity_id
                             && n.name == p.name

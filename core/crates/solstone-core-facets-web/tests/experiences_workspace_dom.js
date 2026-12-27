@@ -1592,7 +1592,7 @@ test('sharing: a person and a project with the same name have independent choice
   const preview = env.q('.exp-share-rcard').textContent;
   assert.ok(preview.includes('Rosaline Capulet') && preview.includes('Cedar Press'));
   await env.click('[data-share-send]');
-  assert.deepStrictEqual(sentShare(env).names, { rosaline: ['Person', 'Rosaline Capulet'], tool: ['Tool', 'Cedar Press'] });
+  assert.deepStrictEqual(sentShare(env).names, { rosaline: ['Person', 'Rosaline Capulet', false], tool: ['Tool', 'Cedar Press', false] });
   assert.deepStrictEqual(sentShare(env).mask.people, ['book']);
 });
 

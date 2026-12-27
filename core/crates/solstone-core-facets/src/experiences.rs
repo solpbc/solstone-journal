@@ -586,10 +586,12 @@ fn hydrate_experience_cached(
                         .entry(facet.clone())
                         .or_insert_with(|| facet_hidden_keys(journal_root, &facet).ok())
                 {
-                    let text = normalize_resolution_query(&format!(
-                        "{}\n{}\n{story}",
-                        activity.title, activity.description
-                    ));
+                    let fields = [
+                        activity.title.as_str(),
+                        activity.description.as_str(),
+                        story,
+                    ]
+                    .map(normalize_resolution_query);
                     for label in labels.iter().filter_map(Value::as_str) {
                         let key = normalize_resolution_query(label);
                         let Some(id) = context.subjects.get(&key).filter(|id| !id.is_empty())
@@ -604,7 +606,7 @@ fn hydrate_experience_cached(
                             || subject.name == *id
                             || hidden.hidden_by_without_polite(label).is_some()
                             || hidden.hidden_by_without_polite(&subject.name).is_some()
-                            || !mentions(&text, &key)
+                            || !fields.iter().any(|text| mentions(text, &key))
                         {
                             continue;
                         }

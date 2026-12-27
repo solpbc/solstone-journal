@@ -626,7 +626,7 @@
     const captions = new Map((exp.hydrated?.media || []).map((m) => [m.media_ref, m.caption || '']));
     const homes = (ref) => moments.filter((m) => (m.media_refs || []).includes(ref)).map((m) => m.id);
     return {
-      people: new Map(allNames(exp).map((one) => [one.entity_id, JSON.stringify([one.type, one.name])])),
+      people: new Map(allNames(exp).map((one) => [one.entity_id, JSON.stringify(shownName(exp, one))])),
       places: new Map((Array.isArray(exp.locations) ? exp.locations : []).map((name) => [name, ''])),
       moments: new Map(moments.map((m) => [m.id, m.summary || ''])),
       media: new Map(moments.flatMap((m) => m.media_refs || []).map((ref) => [ref, JSON.stringify([captions.get(ref) || '', homes(ref)])])),
@@ -752,6 +752,10 @@
     return [...(exp.hydrated?.people || []), ...(exp.hydrated?.about || [])];
   }
 
+  function shownName(exp, p) {
+    return [p.type || 'Person', p.name, Object.hasOwn(exp.hydrated?.name_sources || {}, p.entity_id)];
+  }
+
   function namesThatGo(sheet, group) {
     const exp = sheet.exp;
     const live = new Set(liveActivities(exp).map((a) => refKey(a.ref, exp.primary_facet)));
@@ -777,7 +781,7 @@
       ended_at: preview.ended_at,
     };
     for (const group of ['people', 'about']) {
-      const names = namesThatGo(sheet, group).map((p) => [...p.name].slice(0, 120).join(''));
+      const names = namesThatGo(sheet, group).map((p) => [...p.name].slice(0, 120).join('').trim());
       if (names.length) record[group] = names;
     }
     const places = (preview.locations || []).filter((name) => !sheet.mask.places.has(name));
@@ -871,7 +875,7 @@
       tier: sheet.tier,
       mask: maskForWire(sheet),
       names: Object.fromEntries(['people', 'about'].flatMap((group) => namesThatGo(sheet, group)
-        .map((p) => [p.entity_id, [p.type || 'Person', p.name]]))),
+        .map((p) => [p.entity_id, shownName(sheet.exp, p)]))),
       photo_text: Object.fromEntries(photosThatGo(sheet).map((p) => [p.ref, p.alt])),
       headings: headingsThatGo(sheet),
       share_version: sheet.version,

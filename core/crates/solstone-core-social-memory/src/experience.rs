@@ -156,17 +156,10 @@ pub(crate) fn supported(h: &HydratedExperience, mask: &Mask, id: &str) -> bool {
 }
 
 impl ApprovedWords {
-    pub fn with_names(
-        mut self,
-        names: BTreeMap<String, (String, String)>,
-        h: &HydratedExperience,
-    ) -> Self {
+    pub fn with_names(mut self, names: BTreeMap<String, (String, String, bool)>) -> Self {
         self.names = names
             .into_iter()
-            .map(|(id, (kind, name))| {
-                let sourced = h.hydrated.name_sources.contains_key(&id);
-                (id, digest(&format!("{sourced}\0{kind}\0{name}")))
-            })
+            .map(|(id, (kind, name, sourced))| (id, digest(&format!("{sourced}\0{kind}\0{name}"))))
             .collect();
         self
     }
