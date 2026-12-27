@@ -41,6 +41,7 @@ impl DesktopInstall {
         let target = app.get("current_target")?;
         let suffix = target.strip_prefix(version)?.strip_prefix('-')?;
         let digest = app.get("executable_sha256")?;
+        let archive = app.get("archive_sha256")?;
         let relative = app.get("executable_relpath")?;
         let wrapped = format!("solstone-linux-{version}-linux-{arch}/bin/solstone-linux");
         parse_semver_tuple(version)?;
@@ -59,7 +60,11 @@ impl DesktopInstall {
             || parse_coordinate_tuple(app.get("platform_version")?)?
                 > parse_coordinate_tuple(coordinate)?
             || suffix.len() != 12
-            || !suffix.bytes().all(|c| c.is_ascii_hexdigit())
+            || archive.len() != 64
+            || !archive.starts_with(suffix)
+            || !archive
+                .bytes()
+                .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
             || digest.len() != 64
             || !digest.bytes().all(|c| c.is_ascii_hexdigit())
             || !(matches!(
@@ -70,6 +75,10 @@ impl DesktopInstall {
             return None;
         }
         for section in [header, app] {
+            let revision = section.get("installer_revision")?;
+            if revision.starts_with('0') || !revision.bytes().all(|c| c.is_ascii_digit()) {
+                return None;
+            }
             if section.get("origin")? != &origin
                 || section.get("lane")? != "release"
                 || section.get("arch")? != arch
@@ -78,7 +87,7 @@ impl DesktopInstall {
                     section.get("verification")?.as_str(),
                     "minisign" | "minisign+ml-dsa-65"
                 )
-                || section.get("installer_revision")?.parse::<u64>().ok()? == 0
+                || revision.parse::<u64>().ok()? < 37
             {
                 return None;
             }
@@ -111,6 +120,7 @@ impl DesktopInstall {
         let receipt = data.join("install.conf");
         let package = fs::symlink_metadata(etc.join("solstone/install.conf"));
         if !matches!(package, Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+            || !fs::symlink_metadata(data).ok()?.is_dir()
             || !fs::symlink_metadata(&receipt).ok()?.is_file()
         {
             return None;
@@ -120,6 +130,13 @@ impl DesktopInstall {
             version,
             compiled_linux_arch()?,
         )?;
+        for conflict in ["install-receipt", "current"] {
+            if !fs::symlink_metadata(install.prefix.join(conflict))
+                .is_err_and(|err| err.kind() == std::io::ErrorKind::NotFound)
+            {
+                return None;
+            }
+        }
         let current = install.prefix.join("opt/solstone/desktop/current");
         let public = install.public();
         if fs::read_link(&current).ok()?.as_os_str() != install.current_target.as_str()
@@ -186,6 +203,7 @@ mod tests {
             ("public_path", public.to_str().unwrap()),
             ("current_target", "2.0.50-123456abcdef"),
             ("executable_sha256", &"a".repeat(64)),
+            ("archive_sha256", &format!("123456abcdef{}", "a".repeat(52))),
             (
                 "executable_relpath",
                 "solstone-linux-2.0.50-linux-aarch64/bin/solstone-linux",
@@ -196,7 +214,12 @@ mod tests {
         let parse = |i: &IniFile| DesktopInstall::parse(i, "2.0.50", "aarch64");
         ini.sections.insert("component:desktop".into(), app);
         assert!(parse(&ini).unwrap().dual_verified);
-        for flag in ["no_path", "no_start"] {
+        for flag in [
+            "no_path",
+            "no_start",
+            "archive_sha256",
+            "installer_revision",
+        ] {
             let old = ini
                 .sections
                 .get_mut("component:desktop")
