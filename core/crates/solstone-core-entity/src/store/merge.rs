@@ -1837,6 +1837,8 @@ fn plan_merge(
     super::label::apply_merged_label(object, &target, &source);
     if principal_transferred {
         object.insert("is_principal".to_owned(), Value::Bool(true));
+        // The owner's own entity has no label, and has no field to clear one in.
+        object.remove("label");
     }
     // The survivor has been known since the earlier of the two.
     if let Some(created) = earlier_created(object.get("created_at"), source.get("created_at")) {

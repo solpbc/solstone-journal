@@ -145,6 +145,23 @@ fn the_journal_leaves_an_entity_that_changed_hidden_or_gone() {
     }
 }
 
+fn merge(root: &std::path::Path, source: &str, survivor: &str) {
+    commit_entity_merge(
+        root,
+        source,
+        survivor,
+        EntityMergeOptions {
+            keep_source_as_aka: true,
+        },
+        &EncoderIdentity {
+            id: "test-encoder".to_owned(),
+            sha256: "0".repeat(64),
+            width: 256,
+        },
+    )
+    .unwrap();
+}
+
 #[test]
 fn the_owners_label_survives_a_merge_from_either_side() {
     let of = |text: &str, set_by: &str| json!({"label":{"text":text,"set_by":set_by,"at":1}});
@@ -199,21 +216,19 @@ fn the_owners_label_survives_a_merge_from_either_side() {
     fold["name"] = json!("Peppercorn");
     fold["type"] = json!("Person");
     save(root, "peppercorn", fold);
-    commit_entity_merge(
-        root,
-        "peppercorn",
-        "pepper",
-        EntityMergeOptions {
-            keep_source_as_aka: true,
-        },
-        &EncoderIdentity {
-            id: "test-encoder".to_owned(),
-            sha256: "0".repeat(64),
-            width: 256,
-        },
-    )
-    .unwrap();
+    merge(root, "peppercorn", "pepper");
     assert_eq!(label(&read(root, "pepper")), Some(("old cat".into(), true)));
+
+    // An entity that becomes the owner's own drops the label it had.
+    save(
+        root,
+        "ines",
+        json!({"name":"Ines","type":"Person","is_principal":true}),
+    );
+    merge(root, "ines", "pepper");
+    let owner = read(root, "pepper");
+    assert_eq!(owner["is_principal"], true);
+    assert_eq!(owner.get("label"), None);
 }
 
 #[test]

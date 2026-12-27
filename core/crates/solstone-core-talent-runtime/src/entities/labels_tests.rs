@@ -360,6 +360,24 @@ fn a_run_ends_at_its_time_limit_and_the_next_one_goes_on() {
 }
 
 #[test]
+fn a_first_label_goes_before_a_second_look() {
+    let journal = Journal::new();
+    for (id, name) in [("a", "Ada"), ("b", "Bo"), ("c", "Cy")] {
+        journal.entity(id, json!({"name": name, "type": "Person"}));
+    }
+    journal.day("home", "20260101", &[("Person", "Ada", "Came by")]);
+    run(&journal, "20260101", |_| answer("friend"));
+    journal.entity("d", json!({"name": "Di", "type": "Person"}));
+    journal.day(
+        "home",
+        "20260102",
+        &[("Person", "Ada", "Came by"), ("Person", "Di", "Came by")],
+    );
+    let (_, sent) = run(&journal, "20260102", |_| answer("friend"));
+    assert!(sent[0].starts_with("### Di") && sent[1].starts_with("### Ada"));
+}
+
+#[test]
 fn what_the_owner_changes_during_a_run_holds_at_once() {
     let new_journal = || {
         let journal = Journal::new();
@@ -407,6 +425,22 @@ fn what_the_owner_changes_during_a_run_holds_at_once() {
     assert_eq!((outcome.calls, outcome.written), (1, 1));
     assert!(sent[0].starts_with("### Ada Lark"));
 
+    // The same when the answer was empty, and for one renamed before its turn:
+    // its notes were found by the old name.
+    let journal = new_journal();
+    let (outcome, _) = run(&journal, "20260101", |entry| {
+        if entry.starts_with("### Ada") {
+            change(&journal, "a", "name", json!("Ada Lark"));
+            change(&journal, "b", "aka", json!(["Bobo"]));
+            return answer("");
+        }
+        answer("friend")
+    });
+    assert_eq!((outcome.calls, outcome.written), (2, 1));
+    let (outcome, sent) = run(&journal, "20260102", |_| answer("singer"));
+    assert_eq!((outcome.calls, outcome.written), (2, 2));
+    assert!(sent[0].starts_with("### Ada Lark") && sent[1].starts_with("### Bo"));
+
     // A facet muted during the run ends it.
     let journal = new_journal();
     let (outcome, _) = run(&journal, "20260101", |_| {
@@ -426,6 +460,7 @@ fn what_the_owner_changes_during_a_run_holds_at_once() {
 fn a_journal_in_another_language_asks_for_labels_in_it() {
     let entry = Entry {
         id: "pepper".to_owned(),
+        folder: String::new(),
         identity: json!({"name": "Pepper", "type": "Person"}),
         descriptions: Vec::new(),
         notes: Vec::new(),
