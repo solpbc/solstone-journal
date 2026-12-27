@@ -174,6 +174,7 @@
         entry,
         at,
         state: stateText(saved.state),
+        returnLabel: saved.returnLabel,
         position: positionOf(saved.position),
         unfinished: !!saved.unfinished,
         out: saved.out || null,
@@ -247,7 +248,7 @@
       if (intent === 'menu' && onlyIn(origin)) letGo(origin.place);
       if (intent === 'menu' || (intent === 'return' && !(onlyIn(origin) && origin.place !== place))) endOrigin();
       else if (intent === 'link' && left && !sameView && !origin) {
-        origin = { view: left.view, label: labelOf(left.view), place: left, ended: false };
+        origin = { view: left.view, place: left, ended: false };
       }
       trail.set(entry, { ...(mode === 'push' ? { via: intent } : { via: null, ...trail.get(entry) }), at, origin });
     }
@@ -360,7 +361,7 @@
     window.solBackHost?.changed();
     const detour = origin ? {
       view: origin.view,
-      label: origin.label,
+      label: origin.place.returnLabel || labelOf(origin.view),
       position: origin.place.position,
       onReturn: () => window.solRouter.returnTo(origin?.place)
     } : null;

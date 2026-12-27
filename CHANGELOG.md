@@ -25,6 +25,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the items view, the lines of some imported transcripts showed the wrong time. they now show when each line was said. if a text transcript had no title and just said "import", you'll see its first words instead.
+- when you open an activity or experience from a past week, the way back now names that week. it used to say "return to today".
+- on a phone, the hint about leaving the title of a new experience blank could get cut off. the hints for the title and summary now stay visible as you type.
 - the speakers view could count the same line twice for one person. the sample count now matches that person's voice tab.
 - the settings view now explains when leaving out other voices deletes the original audio and why storage can warn about empty files that the latest integrity check doesn't show.
 - security fix: if an activity came back while you had the share sheet open, it could go to someone you shared an experience with even though it wasn't listed. now it waits for you to review it. if you shared an experience before this update, choose "change" under "shared with" and check what's ticked. someone who already got a copy can keep it.

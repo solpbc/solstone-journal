@@ -3804,22 +3804,20 @@ impl LineClock<'_> {
         {
             return Ok(Some(zoned(instant)));
         }
-        // A recording made live writes the clock on each line, and an import
-        // counts from the start of its segment. A value can't tell them apart.
-        Ok(if counted {
-            self.counted(written)
+        let start = if counted {
+            self.segment_start()
         } else {
-            clock_seconds(written.trim()).map(clock_text)
-        })
+            Some(0)
+        };
+        Ok(start
+            .zip(clock_seconds(written.trim()))
+            .map(|(base, seconds)| clock_text(base + seconds)))
     }
 
-    /// The clock that many seconds into the segment.
-    fn counted(&self, written: &str) -> Option<String> {
-        let into = clock_seconds(written.trim())?;
+    fn segment_start(&self) -> Option<i64> {
         let key = self.segment.split_once('_')?.0;
         let key = key.is_ascii().then(|| key.get(..6))??;
-        let begins = clock_seconds(&format!("{}:{}:{}", &key[..2], &key[2..4], &key[4..]))?;
-        Some(clock_text(begins + into))
+        clock_seconds(&format!("{}:{}:{}", &key[..2], &key[2..4], &key[4..]))
     }
 }
 
@@ -3892,6 +3890,21 @@ fn parse_jsonl_turns(
                 })
             })
             .unwrap_or_default();
+        // Early text imports wrote wall times, starting at the segment clock.
+        // Later versions of that writer started at zero. Conversation files
+        // count offsets even when the first happens to match the clock.
+        if counted
+            && turns.is_empty()
+            && path
+                .file_name()
+                .is_some_and(|n| n == "imported_audio.jsonl")
+            && let Some(clock) = clock
+            && clock.stream == "import.text"
+            && let Some(start) = clock_seconds(time.trim())
+            && Some(start) == clock.segment_start()
+        {
+            counted = false;
+        }
         // An untimed file's lines all start at zero, which is no time at all.
         let said = match (clock, val.as_object()) {
             _ if untimed => Err(()),
@@ -4859,7 +4872,17 @@ fn extract_import_segment_items(
             } else if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
                 && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024, None)
             {
-                let title = topic.unwrap_or_else(|| import_label.clone());
+                let title = topic
+                    .or_else(|| {
+                        if import_id.is_none() && import_stream_name(stream).is_none() {
+                            turns
+                                .first()
+                                .map(|t| truncate_word_boundary(&t.text, 72, 24))
+                        } else {
+                            None
+                        }
+                    })
+                    .unwrap_or_else(|| import_label.clone());
                 let snippet = transcript_snippet(&title, &turns);
                 (title, snippet)
             } else if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE))
@@ -4925,41 +4948,49 @@ fn extract_import_segment_items(
 }
 
 fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
+    import_stream_name(stream)
+        .map(str::to_owned)
+        .unwrap_or_else(|| {
+            crate::window_catalog::text(locale, "journal.window.items.source.import")
+        })
+}
+
+fn import_stream_name(stream: &str) -> Option<&'static str> {
     if stream == "import.granola" || stream.starts_with("import.granola.") {
-        return "Granola".to_owned();
+        return Some("Granola");
     }
     if solstone_core_format::content::segment_items::messenger_stream(stream) {
-        return "Messenger".to_owned();
+        return Some("Messenger");
     }
     if segment_items::telegram_stream(stream) {
-        return "Telegram".to_owned();
+        return Some("Telegram");
     }
     if segment_items::whatsapp_stream(stream) {
-        return "WhatsApp".to_owned();
+        return Some("WhatsApp");
     }
     if solstone_core_format::content::segment_items::linkedin_chat_stream(stream) {
-        return "LinkedIn".to_owned();
+        return Some("LinkedIn");
     }
-    match stream {
-        "import.chatgpt" => "ChatGPT".to_owned(),
-        "import.claude" => "Claude".to_owned(),
-        "import.gemini" => "Gemini".to_owned(),
-        "import.obsidian" => "Obsidian".to_owned(),
-        "import.evernote" => "Evernote".to_owned(),
-        "import.apple_notes" => "Apple Notes".to_owned(),
-        "import.old_blogs" => "old blogs".to_owned(),
-        "import.facebook" => "Facebook".to_owned(),
-        "import.linkedin" => "LinkedIn".to_owned(),
-        "import.mem" => "Mem".to_owned(),
-        "import.apple_journal" => "Apple Journal".to_owned(),
-        "import.day_one" => "Day One".to_owned(),
-        "import.daylio" => "Daylio".to_owned(),
-        "import.google_keep" => "Google Keep".to_owned(),
-        "import.kindle" => "Kindle".to_owned(),
-        "import.plaud" => "Plaud".to_owned(),
-        "import.limitless" => "Limitless".to_owned(),
-        _ => crate::window_catalog::text(locale, "journal.window.items.source.import"),
-    }
+    Some(match stream {
+        "import.chatgpt" => "ChatGPT",
+        "import.claude" => "Claude",
+        "import.gemini" => "Gemini",
+        "import.obsidian" => "Obsidian",
+        "import.evernote" => "Evernote",
+        "import.apple_notes" => "Apple Notes",
+        "import.old_blogs" => "old blogs",
+        "import.facebook" => "Facebook",
+        "import.linkedin" => "LinkedIn",
+        "import.mem" => "Mem",
+        "import.apple_journal" => "Apple Journal",
+        "import.day_one" => "Day One",
+        "import.daylio" => "Daylio",
+        "import.google_keep" => "Google Keep",
+        "import.kindle" => "Kindle",
+        "import.plaud" => "Plaud",
+        "import.limitless" => "Limitless",
+        _ => return None,
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -6724,6 +6755,62 @@ mod tests {
         let context =
             ScanContext::load(tmp.path(), true, crate::window_catalog::ENGLISH, "20261202");
         assert_eq!(context.import_by_segment.len(), 1);
+    }
+
+    #[tokio::test]
+    async fn imported_text_keeps_its_clock_and_opens_with_the_words_from_the_list() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let now = Some("2026-12-02T12:00:00Z".parse().unwrap());
+        let dir = root.join("chronicle/20261201/import.text/000100_300");
+        fs::create_dir_all(&dir).unwrap();
+        let original = concat!(
+            "{\"imported\":{\"id\":\"20261201_120000\"},\"raw\":\"notes.txt\"}\n",
+            "{\"start\":\"00:01:00\",\"text\":\"Open the kiln.\"}\n",
+            "{\"start\":\"00:01:35\",\"text\":\"It has cooled.\"}\n"
+        );
+        let audio = dir.join("imported_audio.jsonl");
+        fs::write(&audio, original).unwrap();
+        let list = "/app/items/api/list?kind=transcripts";
+        let (status, rows) = get_json(root, list, None, now).await;
+        assert_eq!(status, StatusCode::OK);
+        let row = &rows["items"][0];
+        assert_eq!(row["title"], "Open the kiln.");
+        assert_eq!(row["snippet"], "It has cooled.");
+        assert_eq!(row["source_kind"], "import");
+        let item = format!(
+            "/app/items/api/item?id={}",
+            percent_encode_query_value(row["id"].as_str().unwrap())
+        );
+        let (status, detail) = get_json(root, &item, None, now).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(detail["title"], row["title"]);
+        assert_eq!(detail["turns"][0]["clock"], "00:01:00");
+        assert_eq!(detail["turns"][1]["clock"], "00:01:35");
+        assert_eq!(fs::read_to_string(&audio).unwrap(), original);
+
+        let receipt = root.join("imports/20261201_120000");
+        fs::create_dir_all(&receipt).unwrap();
+        fs::write(
+            receipt.join("import.json"),
+            r#"{"source_type":"text","original_filename":"notes.txt"}"#,
+        )
+        .unwrap();
+        fs::write(
+            receipt.join("content_manifest.jsonl"),
+            r#"{"segments":[{"day":"20261201","stream":"import.text","key":"000100_300"}]}"#,
+        )
+        .unwrap();
+        let (_, rows) = get_json(root, list, None, now).await;
+        assert_eq!(rows["items"][0]["title"], "notes.txt");
+
+        fs::write(&audio, original.replace("00:01:00", "00:00:00")).unwrap();
+        let (_, detail) = get_json(root, &item, None, now).await;
+        assert_eq!(detail["turns"][1]["clock"], "00:02:35");
+
+        fs::write(dir.join("conversation_transcript.jsonl"), original).unwrap();
+        let (_, detail) = get_json(root, &item, None, now).await;
+        assert_eq!(detail["turns"][0]["clock"], "00:02:00");
     }
 
     #[tokio::test]
@@ -8917,6 +9004,7 @@ mod tests {
             Some(&cache),
         );
         assert_eq!(degraded_list["degraded"], true);
+        assert_eq!(degraded_list["items"][0]["title"], "hello");
         assert!(
             degraded_list["scopes"]["imports"]
                 .as_array()
