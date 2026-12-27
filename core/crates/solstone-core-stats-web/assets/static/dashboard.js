@@ -33,15 +33,49 @@
 
   const EXPECTED_SCHEMA_VERSION = 10;
 
+  // Canonical activity slugs localized via the journal-window catalog; kept in
+  // parity with solstone_core_window_catalog::KNOWN_ACTIVITY_SLUGS.
+  const KNOWN_ACTIVITY_KEYS = Object.freeze({
+    meeting: 'journal.window.activity.type.meeting',
+    coding: 'journal.window.activity.type.coding',
+    browsing: 'journal.window.activity.type.browsing',
+    email: 'journal.window.activity.type.email',
+    messaging: 'journal.window.activity.type.messaging',
+    ai_conversation: 'journal.window.activity.type.ai.conversation',
+    writing: 'journal.window.activity.type.writing',
+    reading: 'journal.window.activity.type.reading',
+    video: 'journal.window.activity.type.video',
+    media: 'journal.window.activity.type.media',
+    gaming: 'journal.window.activity.type.gaming',
+    social: 'journal.window.activity.type.social',
+    planning: 'journal.window.activity.type.planning',
+    productivity: 'journal.window.activity.type.productivity',
+    terminal: 'journal.window.activity.type.terminal',
+    design: 'journal.window.activity.type.design',
+    music: 'journal.window.activity.type.music',
+    idle: 'journal.window.activity.type.idle',
+    workout: 'journal.window.activity.type.workout',
+    sleep: 'journal.window.activity.type.sleep',
+    mindfulness: 'journal.window.activity.type.mindfulness',
+    nap: 'journal.window.activity.type.nap',
+  });
+
   // Activity slugs are lowercase storage words, but 'ai' is an initialism the
-  // owner reads as AI, not as a word. Only tokens listed here are re-cased;
-  // everything else stays lowercase sentence case.
+  // owner reads as AI, not as a word. Only tokens listed here are re-cased on
+  // unknown custom slugs; known slugs render through KNOWN_ACTIVITY_KEYS above.
   const ACTIVITY_WORD_LABELS = { ai: 'AI' };
 
   function activityTitle(activityId) {
-    return String(activityId)
+    const slug = String(activityId);
+    if (slug === 'health_snapshot' || slug === 'health snapshot') {
+      return 'Health Snapshot';
+    }
+    if (Object.hasOwn(KNOWN_ACTIVITY_KEYS, slug)) {
+      return window.JournalI18n.render(KNOWN_ACTIVITY_KEYS[slug]);
+    }
+    return slug
       .split('_')
-      .map(word => ACTIVITY_WORD_LABELS[word] || word)
+      .map(word => (Object.hasOwn(ACTIVITY_WORD_LABELS, word) ? ACTIVITY_WORD_LABELS[word] : word))
       .join(' ');
   }
 

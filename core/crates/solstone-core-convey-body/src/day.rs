@@ -12,7 +12,8 @@
 //! says which hidden day took it.
 
 use solstone_core_convey_http::window_catalog::{
-    date_in_sentence, figure, response_locale, strings, text,
+    body_display_label, body_experience_kind_label, body_stage_label, date_in_sentence, figure,
+    response_locale, strings, text,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -126,10 +127,20 @@ struct Tally {
     count: u64,
     first: Option<ZonedDateTime>,
     last: Option<ZonedDateTime>,
+    is_stage: bool,
+    record_type: String,
+    stage_value: Option<String>,
+    raw_label: String,
 }
 
 impl Tally {
     fn add(&mut self, row: &BodyRow) {
+        if self.count == 0 {
+            self.is_stage = row.kind == RowKind::Stage;
+            self.record_type.clone_from(&row.record_type);
+            self.stage_value.clone_from(&row.value);
+            self.raw_label.clone_from(&row.label);
+        }
         self.count += 1;
         if let Some(time) = row.begins().and_then(parse_source_time) {
             self.first = Some(match self.first.take() {
@@ -164,6 +175,7 @@ struct CountSum {
 }
 
 fn experience_item(
+    source: &str,
     row: &BodyRow,
     day: Date,
     zone: Option<&TimeZone>,
@@ -171,10 +183,21 @@ fn experience_item(
     continuing: bool,
     locale: &str,
 ) -> Value {
-    let kind = row
-        .experience
-        .clone()
-        .unwrap_or_else(|| text(locale, "journal.window.body.experience.fallback"));
+    let kind = row.experience.as_deref().map_or_else(
+        || text(locale, "journal.window.body.experience.fallback"),
+        |kind| body_experience_kind_label(locale, kind),
+    );
+    let display_name = title.cloned().unwrap_or_else(|| {
+        body_display_label(
+            locale,
+            source,
+            false,
+            true,
+            &row.record_type,
+            row.value.as_deref(),
+            &row.label,
+        )
+    });
     let distance = row
         .values
         .get(LINE_VALUE)
@@ -182,7 +205,7 @@ fn experience_item(
         .map(|distance| figure(locale, &distance));
     let mut item = json!({
         "kind": kind,
-        "name": title.cloned().unwrap_or_else(|| row.label.clone()),
+        "name": display_name,
         "start": time_words(row.start.as_deref(), day, zone, locale),
         "end": time_words(row.end.as_deref(), day, zone, locale),
         "by": row.by,
@@ -192,11 +215,14 @@ fn experience_item(
     if continuing {
         item["continuing_label"] = json!(row.experience.as_deref().map_or_else(
             || text(locale, "journal.window.body.experience.continuing.generic"),
-            |kind| strings(
-                locale,
-                "journal.window.body.experience.continuing.named",
-                [("experience_kind", kind)],
-            ),
+            |raw_kind| {
+                let localized_kind = body_experience_kind_label(locale, raw_kind);
+                strings(
+                    locale,
+                    "journal.window.body.experience.continuing.named",
+                    [("experience_kind", localized_kind.as_str())],
+                )
+            },
         ));
     }
     item
@@ -244,7 +270,7 @@ fn source_section(
                 let title = titles.get(&(stream.to_owned(), row.id.clone()));
                 experiences.push((
                     row.begins().and_then(parse_source_time),
-                    experience_item(row, day, zone, title, false, locale),
+                    experience_item(source, row, day, zone, title, false, locale),
                 ));
             }
             RowKind::ExperienceTile => {
@@ -253,7 +279,7 @@ fn source_section(
                     let title = titles.get(&(stream.to_owned(), of.to_owned()));
                     continuing.push((
                         row.begins().and_then(parse_source_time),
-                        experience_item(row, day, zone, title, true, locale),
+                        experience_item(source, row, day, zone, title, true, locale),
                     ));
                 }
             }
@@ -264,15 +290,10 @@ fn source_section(
                     .add(row);
             }
             RowKind::Stage => {
+                // Group by the stable source stage key so grouping and sort order
+                // never depend on the active display language.
                 readings
-                    .entry((
-                        strings(
-                            locale,
-                            "journal.window.body.sleep.stage",
-                            [("stage", &row.label)],
-                        ),
-                        row.by.clone(),
-                    ))
+                    .entry((format!("sleep stage {}", row.label), row.by.clone()))
                     .or_default()
                     .add(row);
             }
@@ -299,7 +320,18 @@ fn source_section(
                     .or_default()
                     .add(row);
             }
-            RowKind::Dated => documents.push(json!({"name": row.label, "value": row.value})),
+            RowKind::Dated => {
+                let name = body_display_label(
+                    locale,
+                    source,
+                    false,
+                    false,
+                    &row.record_type,
+                    row.value.as_deref(),
+                    &row.label,
+                );
+                documents.push(json!({"name": name, "value": row.value}));
+            }
             RowKind::Event | RowKind::Moved => {}
         }
     }
@@ -314,8 +346,27 @@ fn source_section(
     documents.sort_by_key(|item| item["name"].as_str().unwrap_or_default().to_lowercase());
     let readings = readings
         .iter()
-        .map(|((name, by), tally)| {
+        .map(|((_, by), tally)| {
             let (first, last) = tally.time_labels(zone, locale);
+            let name = if tally.is_stage {
+                let stage = body_stage_label(
+                    locale,
+                    tally.stage_value.as_deref(),
+                    &tally.record_type,
+                    &tally.raw_label,
+                );
+                strings(locale, "journal.window.body.sleep.stage", [("stage", stage.as_str())])
+            } else {
+                body_display_label(
+                    locale,
+                    source,
+                    false,
+                    false,
+                    &tally.record_type,
+                    tally.stage_value.as_deref(),
+                    &tally.raw_label,
+                )
+            };
             json!({
                 "name": name,
                 "count": tally.count,
@@ -329,8 +380,17 @@ fn source_section(
     let counts = counts
         .values()
         .map(|sum| {
+            let name = body_display_label(
+                locale,
+                source,
+                false,
+                false,
+                &sum.record_type,
+                None,
+                &sum.label,
+            );
             json!({
-                "name": sum.label,
+                "name": name,
                 "total": sum
                     .total
                     .map(|total| display_value(&sum.record_type, total, sum.unit.as_deref(), locale)),
@@ -342,8 +402,17 @@ fn source_section(
         .collect::<Vec<_>>();
     let logged = logged
         .iter()
-        .map(|((name, who), tally)| {
+        .map(|((_, who), tally)| {
             let (first, last) = tally.time_labels(zone, locale);
+            let name = body_display_label(
+                locale,
+                source,
+                false,
+                false,
+                &tally.record_type,
+                tally.stage_value.as_deref(),
+                &tally.raw_label,
+            );
             json!({
                 "name": name,
                 "count": tally.count,

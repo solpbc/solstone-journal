@@ -1787,5 +1787,47 @@ module.exports = async function statsContractCases(crateDir) {
     assert.strictEqual(await older({ days_awaiting_their_night: [TODAY] }), 0);
   });
 
+  await test('known activity names localize across locales while custom slugs and model names stay raw', async () => {
+    const answer = statsAnswer({
+      talents: {
+        counts_by_day: {
+          [TODAY]: { ai_conversation: 2, custom_ritual: 1 },
+        },
+      },
+      tokens: {
+        by_day: { [TODAY]: { 'gpt-6-mini': { total_tokens: 140 } } },
+        by_model: { 'gpt-6-mini': { total_tokens: 140 } },
+      },
+    });
+    const answers = journal({
+      'GET /app/stats/api/stats': answer,
+      'GET /app/stats/api/usage': (u) => ({
+        day: u.searchParams.get('day'),
+        total: { requests: 3, tokens: 140 },
+        by_provider: [{ provider: 'google', requests: 3, tokens: 140, cached_tokens: 0, percent: 100 }],
+        by_model: [
+          { model: 'gpt-6-mini', provider: 'google', requests: 3, tokens: 140, cached_tokens: 0, percent: 100 },
+        ],
+        by_type: { generate: { requests: 3, tokens: 140 } },
+      }),
+    });
+    const en = await boot(env, '/app/stats/', { answers });
+    const id = await boot(env, '/app/stats/', { language: 'id', answers });
+    assert.strictEqual(en.errors.length, 0);
+    assert.strictEqual(id.errors.length, 0);
+
+    const legendTexts = (p) =>
+      p.qa('#activitiesChart .legend-item').map((node) => node.textContent.trim());
+    const enLegend = legendTexts(en);
+    const idLegend = legendTexts(id);
+    assert.ok(enLegend.some((t) => t.includes('AI conversation')), `en legend: ${enLegend}`);
+    assert.ok(!idLegend.some((t) => t.includes('AI conversation')), `id legend should localize ai_conversation: ${idLegend}`);
+    assert.ok(enLegend.some((t) => t.includes('custom ritual')), `en custom: ${enLegend}`);
+    assert.ok(idLegend.some((t) => t.includes('custom ritual')), `id custom stays humanized: ${idLegend}`);
+
+    const idModelText = id.byId('tokens').textContent;
+    assert.ok(idModelText.includes('gpt-6-mini'), `model name must stay unlocalized: ${idModelText}`);
+  });
+
   return cases;
 };

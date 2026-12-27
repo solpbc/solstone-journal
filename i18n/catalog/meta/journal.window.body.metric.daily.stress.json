@@ -1,0 +1,16 @@
+{
+  "description": "Display label: daily stress",
+  "context": "Body dated document label for Oura daily_stress.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "552285cad423768c525da0f2d8cad7d29926ce2d68351de3ab73544b4642fe80",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Display label: planning",
+  "context": "Activity type label on Activities and Stats views.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01299a1ffd2b3b9dd1aaadf53e92c00453bcdee39bd557eeb58100bac064169b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

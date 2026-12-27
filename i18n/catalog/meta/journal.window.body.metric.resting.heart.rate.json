@@ -1,0 +1,16 @@
+{
+  "description": "Display label: resting heart rate",
+  "context": "Body measurement label for resting heart rate.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c601c0733b7a64b7fbe680d8a8d9d1714b3d82abdb75d001d7507485a2ae90a",
+  "max_length": 54,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

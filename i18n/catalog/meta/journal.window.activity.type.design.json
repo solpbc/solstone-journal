@@ -1,0 +1,16 @@
+{
+  "description": "Display label: design",
+  "context": "Activity type label on Activities and Stats views.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "02c75f12658c2a9451c5a37024c2b73c22d11b08096e5d7867aef955c63552fb",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

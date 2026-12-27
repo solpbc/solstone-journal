@@ -1,0 +1,16 @@
+{
+  "description": "Display label: menstrual cycle day",
+  "context": "Body dated document label for Garmin menstrual_cycle_dayview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "737b3312a6fce79442b4e5cc9767c8d794c32588cbf72d90a564f54987185af2",
+  "max_length": 57,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

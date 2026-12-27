@@ -898,7 +898,6 @@ journal.cli.journal.help.desc.up = 启动你的 journal 并等待就绪
 
 journal.cli.journal.help.overview = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }用法：{ $syntax }{ $line_break }{ $line_break }{ $old_command } 已移到 '{ $invocation }'；本机 journal 操作使用该命令。{ $line_break }{ $line_break }本机命令：{ $line_break }{ $commands }{ $line_break }{ $line_break }进程命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }journal 内命令：{ $line_break }{ $local }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }常用命令：{ $line_break }{ $common }{ $line_break }{ $line_break }本机与维护命令：{ $line_break }{ $local }{ $line_break }{ $line_break }服务与流水线命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }打印解析后的 journal 路径。
 
@@ -3817,3 +3816,5 @@ journal.cli.journal.recovery.retry.storage.needed = 这次恢复会从你自己�
 journal.cli.journal.archive.stopped.try.again = 重试；如果再次停止，获取帮助。
 
 journal.cli.sol.call.thinking.key.set = 已设置密钥
+
+journal.cli.journal.help.overview.v3 = { $invocation } - 这台电脑上的 journal{ $line_break }{ $line_break }用法：{ $syntax }{ $line_break }{ $line_break }常用命令：{ $line_break }{ $common }{ $line_break }{ $line_break }本机与维护命令：{ $line_break }{ $local }{ $line_break }{ $line_break }服务与流水线命令：{ $line_break }{ $processes }{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }显示此帮助{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }显示版本{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }启用详细模式

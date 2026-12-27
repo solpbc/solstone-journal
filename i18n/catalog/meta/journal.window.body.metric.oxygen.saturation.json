@@ -1,0 +1,16 @@
+{
+  "description": "Display label: oxygen saturation",
+  "context": "Body measurement label for oxygen saturation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3d43032b7d0bcf54f01df73544003d9cd041247376d5b67fb520d77db73b4287",
+  "max_length": 51,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

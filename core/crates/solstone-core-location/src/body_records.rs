@@ -1315,7 +1315,8 @@ pub fn face_line(face: &Face, zone: &TimeZone, day: &str) -> Option<Value> {
     face_line_in(face, zone, day, ENGLISH)
 }
 
-fn face_line_in(face: &Face, zone: &TimeZone, day: &str, locale: &str) -> Option<Value> {
+#[must_use]
+pub fn face_line_in(face: &Face, zone: &TimeZone, day: &str, locale: &str) -> Option<Value> {
     let there = face
         .members
         .iter()
@@ -1340,7 +1341,22 @@ fn face_line_in(face: &Face, zone: &TimeZone, day: &str, locale: &str) -> Option
         (None, "mindfulness") => {
             catalog_text(locale, "journal.window.home.body.account.mindfulness")
         }
-        (None, _) => first.label.to_lowercase(),
+        (None, _) => {
+            let resolved = solstone_core_window_catalog::body_display_label(
+                locale,
+                &first.source,
+                first.kind == RowKind::Stage,
+                matches!(first.kind, RowKind::Experience | RowKind::ExperienceTile),
+                &first.record_type,
+                first.value.as_deref(),
+                &first.label,
+            );
+            if resolved == first.label {
+                first.label.to_lowercase()
+            } else {
+                resolved
+            }
+        }
     };
     let logged = there.iter().all(|(row, _)| user_entered(row));
     let mut from = Vec::new();
@@ -1398,7 +1414,7 @@ pub fn day_lines_in(journal: &Path, day: &str, locale: &str) -> Result<Vec<Value
         .collect())
 }
 
-fn account_json(member: &ComposedBody) -> Value {
+fn account_json_in(member: &ComposedBody, locale: Option<&str>) -> Value {
     let state = match &member.account {
         Account::Live(_) => "live",
         Account::PartRemoved(_) => "part_removed",
@@ -1417,7 +1433,19 @@ fn account_json(member: &ComposedBody) -> Value {
     );
     match member.row() {
         Some(row) => {
-            account.insert("label".to_owned(), Value::String(row.label.clone()));
+            let label = match locale {
+                Some(loc) => solstone_core_window_catalog::body_display_label(
+                    loc,
+                    &row.source,
+                    row.kind == RowKind::Stage,
+                    matches!(row.kind, RowKind::Experience | RowKind::ExperienceTile),
+                    &row.record_type,
+                    row.value.as_deref(),
+                    &row.label,
+                ),
+                None => row.label.clone(),
+            };
+            account.insert("label".to_owned(), Value::String(label));
             account.insert("start".to_owned(), json_text(row.start.as_deref()));
             account.insert("end".to_owned(), json_text(row.end.as_deref()));
             account.insert("by".to_owned(), json_text(row.by.as_deref()));
@@ -1458,6 +1486,16 @@ fn json_text(text: Option<&str>) -> Value {
 /// summed or chosen across accounts.
 #[must_use]
 pub fn face_json(face: &Face) -> Value {
+    face_json_with_locale(face, None)
+}
+
+/// Same shape as [`face_json`], with account labels localized for UI display.
+#[must_use]
+pub fn face_json_in(face: &Face, locale: &str) -> Value {
+    face_json_with_locale(face, Some(locale))
+}
+
+fn face_json_with_locale(face: &Face, locale: Option<&str>) -> Value {
     let mut item = Map::new();
     item.insert("id".to_owned(), Value::String(face.anchor.id.clone()));
     item.insert("facet".to_owned(), Value::String(face.anchor.facet.clone()));
@@ -1475,7 +1513,12 @@ pub fn face_json(face: &Face) -> Value {
     }
     item.insert(
         "accounts".to_owned(),
-        Value::Array(face.members.iter().map(account_json).collect()),
+        Value::Array(
+            face.members
+                .iter()
+                .map(|member| account_json_in(member, locale))
+                .collect(),
+        ),
     );
     Value::Object(item)
 }

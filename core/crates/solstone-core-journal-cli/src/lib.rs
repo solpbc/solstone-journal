@@ -1062,6 +1062,41 @@ mod tests {
     }
 
     #[test]
+    fn render_help_localizes_option_descriptions_and_preserves_column_16_alignment() {
+        let en = help::render_help_for("en-US");
+        assert!(
+            en.lines()
+                .any(|line| line == "  -V, --version show version"),
+            "expected column-16 aligned -V line in en-US help:\n{en}"
+        );
+        assert!(
+            en.lines()
+                .any(|line| line == "  -v, --verbose enable verbose mode"),
+            "expected column-16 aligned -v line in en-US help:\n{en}"
+        );
+
+        let id = help::render_help_for("id");
+        let id_version = id
+            .lines()
+            .find(|line| line.starts_with("  -V, --version "))
+            .unwrap_or_else(|| panic!("missing -V line in id help:\n{id}"));
+        let id_verbose = id
+            .lines()
+            .find(|line| line.starts_with("  -v, --verbose "))
+            .unwrap_or_else(|| panic!("missing -v line in id help:\n{id}"));
+        let version_desc = &id_version["  -V, --version ".len()..];
+        let verbose_desc = &id_verbose["  -v, --verbose ".len()..];
+        assert!(
+            !version_desc.is_empty() && version_desc != "show version",
+            "{id_version}"
+        );
+        assert!(
+            !verbose_desc.is_empty() && verbose_desc != "enable verbose mode",
+            "{id_verbose}"
+        );
+    }
+
+    #[test]
     fn version_line_matches_the_native_product_format() {
         assert_eq!(
             help::version_line(),

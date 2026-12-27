@@ -1,0 +1,16 @@
+{
+  "description": "Display label: walking and running distance",
+  "context": "Body count label for Apple Health DistanceWalkingRunning.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2d88e3d7177aefb98c9da732619b13a2809e1dc36a67919250c2413e6fe9e429",
+  "max_length": 84,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

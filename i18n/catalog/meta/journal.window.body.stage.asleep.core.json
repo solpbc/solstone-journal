@@ -1,0 +1,16 @@
+{
+  "description": "Display label: asleep core",
+  "context": "Sleep stage name (Apple Health AsleepCore) shown on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7a077afbaaa07b6e1a660f1d5f99124fa29f213cea8517f766451d7e590169d4",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

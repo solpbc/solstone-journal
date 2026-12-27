@@ -1,0 +1,16 @@
+{
+  "description": "Display label: AI conversation",
+  "context": "Activity type label on Activities and Stats views for an AI assistant chat.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3089e363d8522d1b70de878a061bedcd2b56780d218a99e14402a56c06ab5f79",
+  "max_length": 45,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

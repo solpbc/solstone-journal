@@ -939,7 +939,6 @@ journal.cli.journal.help.desc.up = अपना जर्नल शुरू क
 
 journal.cli.journal.help.overview = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }{ $old_command } अब '{ $invocation }' है। इसी कंप्यूटर पर जर्नल के साथ काम करने के लिए यह कमांड चलाएँ।{ $line_break }{ $line_break }लोकल कमांड:{ $line_break }{ $commands }{ $line_break }{ $line_break }प्रक्रियाओं के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }इस जर्नल के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सामान्य कमांड:{ $line_break }{ $common }{ $line_break }{ $line_break }स्थानीय और रखरखाव के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }सेवा और पाइपलाइन के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }जर्नल के लिए मिला पाथ दिखाएँ।
 
@@ -4084,3 +4083,5 @@ journal.cli.journal.recovery.retry.storage.needed = यह रीस्टोर
 journal.cli.journal.archive.stopped.try.again = फिर कोशिश करें, और अगर यह फिर रुक जाए, तो मदद लें।
 
 journal.cli.sol.call.thinking.key.set = कुंजी सेट है
+
+journal.cli.journal.help.overview.v3 = { $invocation } - इस कंप्यूटर पर जर्नल{ $line_break }{ $line_break }इस्तेमाल: { $syntax }{ $line_break }{ $line_break }सामान्य कमांड:{ $line_break }{ $common }{ $line_break }{ $line_break }स्थानीय और रखरखाव के कमांड:{ $line_break }{ $local }{ $line_break }{ $line_break }सेवा और पाइपलाइन के कमांड:{ $line_break }{ $processes }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }यह मदद दिखाएँ{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }वर्ज़न दिखाएँ{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }विस्तृत मोड चालू करें

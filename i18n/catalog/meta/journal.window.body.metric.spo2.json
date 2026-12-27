@@ -1,0 +1,16 @@
+{
+  "description": "Display label: SpO2",
+  "context": "Body document label for Garmin SpO2.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "92ef53fbd29fbf18d002d1db7d23ba4927dfb4127ad311c3e41cea600a00430b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

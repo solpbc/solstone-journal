@@ -1,0 +1,16 @@
+{
+  "description": "Display label: dietary water",
+  "context": "Body logged entry label for Apple Health DietaryWater.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d32dfe0ef6c6e874e861a659c176a0af26799184074b988e84f1212ade61d57e",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

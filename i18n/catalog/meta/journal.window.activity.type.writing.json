@@ -1,0 +1,16 @@
+{
+  "description": "Display label: writing",
+  "context": "Activity type label on Activities and Stats views.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "03a63adf0473d13f7f6aae6e75ef36ad24c7b8cf9a7e5e3de403cf1d0b5316f3",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Display label: swimming distance",
+  "context": "Body count label for Apple Health DistanceSwimming.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c0ea4e6344581b0a2a6af4d5853206f2e5f26ffa49d3902c4384f97ba35a5464",
+  "max_length": 51,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

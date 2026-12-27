@@ -1,0 +1,16 @@
+{
+  "description": "Display label: flights climbed",
+  "context": "Body count label for flights climbed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dd4ef322f0690723efa650a6ddce00f0b31c06c76c17b4e41618950ee6286bed",
+  "max_length": 45,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Display label: body mass",
+  "context": "Body measurement label for Apple Health BodyMass.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71dc119800bf352807474307ffcb378b72861aaa4f86d71faebb7b84241bbf2d",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

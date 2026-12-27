@@ -92,6 +92,264 @@ pub fn screen_category_label(locale: &str, name: &str) -> Option<String> {
     Some(text(locale, id))
 }
 
+/// Canonical stored activity slugs mapped to their journal-window catalog ids.
+/// Shared by Activities (Rust) and Stats (`dashboard.js`, checked by drift test).
+pub const KNOWN_ACTIVITY_SLUGS: &[(&str, &str)] = &[
+    ("meeting", "journal.window.activity.type.meeting"),
+    ("coding", "journal.window.activity.type.coding"),
+    ("browsing", "journal.window.activity.type.browsing"),
+    ("email", "journal.window.activity.type.email"),
+    ("messaging", "journal.window.activity.type.messaging"),
+    (
+        "ai_conversation",
+        "journal.window.activity.type.ai.conversation",
+    ),
+    ("writing", "journal.window.activity.type.writing"),
+    ("reading", "journal.window.activity.type.reading"),
+    ("video", "journal.window.activity.type.video"),
+    ("media", "journal.window.activity.type.media"),
+    ("gaming", "journal.window.activity.type.gaming"),
+    ("social", "journal.window.activity.type.social"),
+    ("planning", "journal.window.activity.type.planning"),
+    ("productivity", "journal.window.activity.type.productivity"),
+    ("terminal", "journal.window.activity.type.terminal"),
+    ("design", "journal.window.activity.type.design"),
+    ("music", "journal.window.activity.type.music"),
+    ("idle", "journal.window.activity.type.idle"),
+    ("workout", "journal.window.activity.type.workout"),
+    ("sleep", "journal.window.activity.type.sleep"),
+    ("mindfulness", "journal.window.activity.type.mindfulness"),
+    ("nap", "journal.window.activity.type.nap"),
+];
+
+/// Display label for a known stored activity slug, or `None` for custom/unknown slugs.
+#[must_use]
+pub fn activity_type_label(locale: &str, kind: &str) -> Option<String> {
+    if matches!(kind, "health_snapshot" | "health snapshot") {
+        return Some("Health Snapshot".to_owned());
+    }
+    KNOWN_ACTIVITY_SLUGS
+        .iter()
+        .find(|(slug, _)| *slug == kind)
+        .map(|(_, id)| text(locale, id))
+}
+
+/// Display label for a Body experience kind (`day.rs` `kind` and `continuing_label`).
+/// Never used for `window.rs` `events[i].kind`, which UI code inspects as a machine key.
+#[must_use]
+pub fn body_experience_kind_label(locale: &str, kind: &str) -> String {
+    match kind {
+        "workout" => text(locale, "journal.window.body.label.workout"),
+        "sleep" => text(locale, "journal.window.home.body.account.sleep"),
+        "mindfulness" => text(locale, "journal.window.home.body.account.mindfulness"),
+        "nap" => text(locale, "journal.window.body.label.nap"),
+        "health snapshot" | "health_snapshot" => "Health Snapshot".to_owned(),
+        "experience" => text(locale, "journal.window.body.experience.fallback"),
+        _ => kind.to_owned(),
+    }
+}
+
+/// Display label for a sleep stage row, keyed by stable stage value/type first and
+/// canonical stage token second; unrecognized stage labels pass through untouched.
+#[must_use]
+pub fn body_stage_label(
+    locale: &str,
+    value: Option<&str>,
+    record_type: &str,
+    raw_label: &str,
+) -> String {
+    let from_apple = |token: &str| -> Option<&'static str> {
+        match token {
+            "HKCategoryValueSleepAnalysisAsleepCore" => {
+                Some("journal.window.body.stage.asleep.core")
+            }
+            "HKCategoryValueSleepAnalysisAsleepDeep" => {
+                Some("journal.window.body.stage.asleep.deep")
+            }
+            "HKCategoryValueSleepAnalysisAsleepREM" => Some("journal.window.body.stage.asleep.rem"),
+            "HKCategoryValueSleepAnalysisAsleepUnspecified" => {
+                Some("journal.window.body.stage.asleep.unspecified")
+            }
+            "HKCategoryValueSleepAnalysisAsleep" => Some("journal.window.body.stage.asleep"),
+            "HKCategoryValueSleepAnalysisAwake" => Some("journal.window.body.stage.awake"),
+            "HKCategoryValueSleepAnalysisInBed" => Some("journal.window.body.stage.in.bed"),
+            _ => None,
+        }
+    };
+    if let Some(id) = value
+        .and_then(from_apple)
+        .or_else(|| from_apple(record_type))
+    {
+        return text(locale, id);
+    }
+    if matches!(
+        record_type,
+        "sleep_stage" | "HKCategoryTypeIdentifierSleepAnalysis"
+    ) {
+        let normalized = raw_label.trim().to_ascii_lowercase();
+        let id = match normalized.as_str() {
+            "asleep core" => Some("journal.window.body.stage.asleep.core"),
+            "asleep deep" => Some("journal.window.body.stage.asleep.deep"),
+            "asleep light" => Some("journal.window.body.stage.asleep.light"),
+            "asleep rem" => Some("journal.window.body.stage.asleep.rem"),
+            "asleep unspecified" => Some("journal.window.body.stage.asleep.unspecified"),
+            "asleep" => Some("journal.window.body.stage.asleep"),
+            "awake" => Some("journal.window.body.stage.awake"),
+            "in bed" => Some("journal.window.body.stage.in.bed"),
+            _ => None,
+        };
+        if let Some(id) = id {
+            return text(locale, id);
+        }
+    }
+    raw_label.to_owned()
+}
+
+/// Display label for a body row (experience, sleep stage, reading, count, logged, dated).
+/// Keyed off stable `(source, record_type)` and stage value; unknown source labels,
+/// custom workouts, and third-party trademarks stay intact.
+#[must_use]
+pub fn body_display_label(
+    locale: &str,
+    source: &str,
+    is_stage: bool,
+    is_experience: bool,
+    record_type: &str,
+    value: Option<&str>,
+    raw_label: &str,
+) -> String {
+    if is_stage {
+        return body_stage_label(locale, value, record_type, raw_label);
+    }
+    let src = source.trim().to_ascii_lowercase();
+    if src == "garmin" {
+        match record_type {
+            "body_battery" => return "Body Battery".to_owned(),
+            "health_snapshot" => return "Health Snapshot".to_owned(),
+            _ => {}
+        }
+    }
+    if is_experience {
+        let exp_id = match (src.as_str(), record_type, raw_label) {
+            ("apple_health", "HKCategoryTypeIdentifierSleepAnalysis", "night")
+            | (_, "sleep", "night") => Some("journal.window.body.label.night"),
+            ("apple_health", "HKCategoryTypeIdentifierMindfulSession", "session")
+            | ("oura", "session", "session") => Some("journal.window.body.label.session"),
+            ("oura", "long_sleep", _) => Some("journal.window.body.label.long.sleep"),
+            ("oura", "late_nap", _) => Some("journal.window.body.label.late.nap"),
+            ("oura" | "garmin", "nap", _) => Some("journal.window.body.label.nap"),
+            ("oura" | "garmin", "sleep", _) => Some("journal.window.home.body.account.sleep"),
+            _ => None,
+        };
+        if let Some(id) = exp_id {
+            return text(locale, id);
+        }
+        return raw_label.to_owned();
+    }
+    let metric_id = match (src.as_str(), record_type) {
+        ("apple_health", "HKQuantityTypeIdentifierHeartRate") => {
+            Some("journal.window.body.metric.heart.rate")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierRestingHeartRate") => {
+            Some("journal.window.body.metric.resting.heart.rate")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierWalkingHeartRateAverage") => {
+            Some("journal.window.body.metric.walking.heart.rate.average")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierHeartRateVariabilitySDNN") => {
+            Some("journal.window.body.metric.hrv.sdnn")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierBloodGlucose") => {
+            Some("journal.window.body.metric.blood.glucose")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierOxygenSaturation") => {
+            Some("journal.window.body.metric.oxygen.saturation")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierRespiratoryRate") => {
+            Some("journal.window.body.metric.respiratory.rate")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierBloodPressureSystolic") => {
+            Some("journal.window.body.metric.blood.pressure.systolic")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierBloodPressureDiastolic") => {
+            Some("journal.window.body.metric.blood.pressure.diastolic")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierBodyTemperature") => {
+            Some("journal.window.body.metric.body.temperature")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierBasalBodyTemperature") => {
+            Some("journal.window.body.metric.basal.body.temperature")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierBodyMass") => {
+            Some("journal.window.body.metric.body.mass")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierBodyFatPercentage") => {
+            Some("journal.window.body.metric.body.fat.percentage")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierVO2Max") => {
+            Some("journal.window.body.metric.vo2.max")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierStepCount") => {
+            Some("journal.window.body.metric.step.count")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierDistanceWalkingRunning") => {
+            Some("journal.window.body.metric.distance.walking.running")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierDistanceCycling") => {
+            Some("journal.window.body.metric.distance.cycling")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierDistanceSwimming") => {
+            Some("journal.window.body.metric.distance.swimming")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierFlightsClimbed") => {
+            Some("journal.window.body.metric.flights.climbed")
+        }
+        ("apple_health", "HKCategoryTypeIdentifierHeadache") => {
+            Some("journal.window.body.metric.headache")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierDietaryWater") => {
+            Some("journal.window.body.metric.dietary.water")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierDietaryCaffeine") => {
+            Some("journal.window.body.metric.dietary.caffeine")
+        }
+        ("apple_health", "HKQuantityTypeIdentifierDietaryEnergyConsumed") => {
+            Some("journal.window.body.metric.dietary.energy.consumed")
+        }
+        ("oura", "heartrate") => Some("journal.window.body.metric.heart.rate"),
+        ("oura", "daily_readiness") => Some("journal.window.body.metric.daily.readiness"),
+        ("oura", "daily_sleep") => Some("journal.window.body.metric.daily.sleep"),
+        ("oura", "daily_activity") => Some("journal.window.body.metric.daily.movement"),
+        ("oura", "daily_stress") => Some("journal.window.body.metric.daily.stress"),
+        ("oura", "daily_resilience") => Some("journal.window.body.metric.daily.resilience"),
+        ("oura", "daily_spo2") => Some("journal.window.body.metric.daily.spo2"),
+        ("oura", "daily_cardiovascular_age") => {
+            Some("journal.window.body.metric.cardiovascular.age")
+        }
+        ("oura", "vO2_max") => Some("journal.window.body.metric.vo2.max"),
+        ("garmin", "heart_rate") => Some("journal.window.body.metric.heart.rate"),
+        ("garmin", "resting_heart_rate") => Some("journal.window.body.metric.resting.heart.rate"),
+        ("garmin", "hrv_reading") => Some("journal.window.body.metric.hrv"),
+        ("garmin", "hrv") => Some("journal.window.body.metric.overnight.hrv"),
+        ("garmin", "spo2") => Some("journal.window.body.metric.spo2"),
+        ("garmin", "body_mass") => Some("journal.window.body.metric.weight"),
+        ("garmin", "hydration") => Some("journal.window.body.metric.hydration"),
+        ("garmin", "vo2_max") => Some("journal.window.body.metric.vo2.max"),
+        ("garmin", "fitness_age") => Some("journal.window.body.metric.fitness.age"),
+        ("garmin", "sleep_scores") => Some("journal.window.body.metric.sleep.scores"),
+        ("garmin", "daily_activity") => Some("journal.window.body.metric.daily.summary"),
+        ("garmin", "menstrual_cycle_summary") => {
+            Some("journal.window.body.metric.menstrual.cycle.summary")
+        }
+        ("garmin", "menstrual_cycle_dayview") => {
+            Some("journal.window.body.metric.menstrual.cycle.day")
+        }
+        ("garmin", "nutrition") => Some("journal.window.body.metric.nutrition"),
+        _ => None,
+    };
+    metric_id.map_or_else(|| raw_label.to_owned(), |id| text(locale, id))
+}
+
 pub fn strings<const N: usize>(locale: &str, id: &str, args: [(&str, &str); N]) -> String {
     render(
         locale,

@@ -5169,3 +5169,157 @@ journal.window.shared.date.format.source.obsidian.notes = Obsidian नोट
 journal.window.shared.date.format.source.tablet = आपका टैबलेट
 
 journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
+
+journal.window.activity.type.meeting = मीटिंग
+
+journal.window.activity.type.coding = कोडिंग
+
+journal.window.activity.type.browsing = ब्राउज़िंग
+
+journal.window.activity.type.email = ईमेल
+
+journal.window.activity.type.messaging = मैसेज भेजना
+
+journal.window.activity.type.ai.conversation = AI बातचीत
+
+journal.window.activity.type.writing = लेखन
+
+journal.window.activity.type.reading = पढ़ना
+
+journal.window.activity.type.video = वीडियो
+
+journal.window.activity.type.media = मीडिया
+
+journal.window.activity.type.gaming = गेम खेलना
+
+journal.window.activity.type.social = सोशल मीडिया
+
+journal.window.activity.type.planning = योजना बनाना
+
+journal.window.activity.type.productivity = उत्पादकता
+
+journal.window.activity.type.terminal = टर्मिनल
+
+journal.window.activity.type.design = डिज़ाइन
+
+journal.window.activity.type.music = संगीत
+
+journal.window.activity.type.idle = निष्क्रिय
+
+journal.window.activity.type.workout = कसरत
+
+journal.window.activity.type.sleep = नींद
+
+journal.window.activity.type.mindfulness = ध्यान का अभ्यास
+
+journal.window.activity.type.nap = झपकी
+
+journal.window.body.label.night = रात की नींद
+
+journal.window.body.label.nap = झपकी
+
+journal.window.body.label.session = सत्र
+
+journal.window.body.label.long.sleep = लंबी नींद
+
+journal.window.body.label.late.nap = देर से ली गई झपकी
+
+journal.window.body.label.workout = कसरत
+
+journal.window.body.stage.asleep.core = कोर नींद
+
+journal.window.body.stage.asleep.deep = गहरी नींद
+
+journal.window.body.stage.asleep.light = हल्की नींद
+
+journal.window.body.stage.asleep.rem = REM नींद
+
+journal.window.body.stage.asleep.unspecified = नींद (अनिर्दिष्ट)
+
+journal.window.body.stage.asleep = सोया हुआ
+
+journal.window.body.stage.awake = जागा हुआ
+
+journal.window.body.stage.in.bed = बिस्तर पर
+
+journal.window.body.metric.heart.rate = हृदय गति
+
+journal.window.body.metric.resting.heart.rate = विश्राम हृदय गति
+
+journal.window.body.metric.walking.heart.rate.average = चलते समय औसत हृदय गति
+
+journal.window.body.metric.hrv.sdnn = हृदय गति परिवर्तनशीलता SDNN
+
+journal.window.body.metric.hrv = HRV
+
+journal.window.body.metric.overnight.hrv = रात भर की HRV
+
+journal.window.body.metric.blood.glucose = रक्त शर्करा
+
+journal.window.body.metric.oxygen.saturation = ऑक्सीजन संतृप्ति
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = दैनिक SpO2
+
+journal.window.body.metric.respiratory.rate = श्वसन दर
+
+journal.window.body.metric.blood.pressure.systolic = सिस्टोलिक रक्तचाप
+
+journal.window.body.metric.blood.pressure.diastolic = डायस्टोलिक रक्तचाप
+
+journal.window.body.metric.body.temperature = शरीर का तापमान
+
+journal.window.body.metric.basal.body.temperature = शरीर का बेसल तापमान
+
+journal.window.body.metric.body.mass = शरीर का वज़न
+
+journal.window.body.metric.weight = वज़न
+
+journal.window.body.metric.body.fat.percentage = शरीर में वसा का प्रतिशत
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.step.count = कदमों की गिनती
+
+journal.window.body.metric.distance.walking.running = चलने और दौड़ने की दूरी
+
+journal.window.body.metric.distance.cycling = साइकिल से तय की गई दूरी
+
+journal.window.body.metric.distance.swimming = तैरकर तय की गई दूरी
+
+journal.window.body.metric.flights.climbed = चढ़ी गई मंज़िलें
+
+journal.window.body.metric.headache = सिरदर्द
+
+journal.window.body.metric.dietary.water = पानी का सेवन
+
+journal.window.body.metric.dietary.caffeine = कैफ़ीन का सेवन
+
+journal.window.body.metric.dietary.energy.consumed = भोजन से ली गई ऊर्जा
+
+journal.window.body.metric.daily.readiness = दैनिक तत्परता
+
+journal.window.body.metric.daily.sleep = दैनिक नींद
+
+journal.window.body.metric.daily.movement = दैनिक शारीरिक गतिविधि
+
+journal.window.body.metric.daily.stress = दैनिक तनाव
+
+journal.window.body.metric.daily.resilience = तनाव सहने और उससे उबरने की दैनिक क्षमता
+
+journal.window.body.metric.cardiovascular.age = हृदय-वाहिनी आयु
+
+journal.window.body.metric.daily.summary = दैनिक सारांश
+
+journal.window.body.metric.sleep.scores = नींद के स्कोर
+
+journal.window.body.metric.hydration = जलयोजन
+
+journal.window.body.metric.fitness.age = फ़िटनेस आयु
+
+journal.window.body.metric.menstrual.cycle.summary = मासिक धर्म चक्र का सारांश
+
+journal.window.body.metric.menstrual.cycle.day = मासिक धर्म चक्र का दिन
+
+journal.window.body.metric.nutrition = पोषण

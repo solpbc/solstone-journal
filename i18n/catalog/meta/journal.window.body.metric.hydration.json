@@ -1,0 +1,16 @@
+{
+  "description": "Display label: hydration",
+  "context": "Body dated document label for Garmin hydration.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b3e3cf93bbae0249d45b13673bff5a5fc22b7f9407d4409c9a61c42d62138b6",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

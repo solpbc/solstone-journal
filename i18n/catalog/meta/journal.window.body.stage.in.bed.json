@@ -1,0 +1,16 @@
+{
+  "description": "Display label: in bed",
+  "context": "Sleep stage name (Apple Health InBed) shown on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9eeb2d010db98f2a563c05be1cf3df254e7f30d860125e1a553bfa4245978abf",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

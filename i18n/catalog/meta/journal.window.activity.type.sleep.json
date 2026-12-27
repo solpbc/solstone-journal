@@ -1,0 +1,16 @@
+{
+  "description": "Display label: sleep",
+  "context": "Activity type label on Activities and Stats views for sleep.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8ebc8057f8f98adcdc875c4d96ea2dc92e7d5a966f09642b42b060d44b1a0b15",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

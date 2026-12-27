@@ -898,7 +898,6 @@ journal.cli.journal.help.desc.up = เริ่มการทำงานขอ
 
 journal.cli.journal.help.overview = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } ย้ายไปที่ "{ $invocation }" แล้ว ใช้คำสั่งนั้นเพื่อทำงานกับ journal บนเครื่อง{ $line_break }{ $line_break }คำสั่งภายในเครื่อง:{ $line_break }{ $commands }{ $line_break }{ $line_break }คำสั่งสำหรับโปรเซส:{ $line_break }{ $processes }{ $line_break }{ $line_break }คำสั่งสำหรับ journal บนเครื่อง:{ $line_break }{ $local }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }คำสั่งที่ใช้บ่อย:{ $line_break }{ $common }{ $line_break }{ $line_break }คำสั่งภายในเครื่องและการบำรุงรักษา:{ $line_break }{ $local }{ $line_break }{ $line_break }คำสั่งบริการและไปป์ไลน์:{ $line_break }{ $processes }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }แสดงพาธ journal ที่ระบบระบุได้
 
@@ -3816,3 +3815,5 @@ journal.cli.journal.recovery.retry.storage.needed = การกู้คืน�
 journal.cli.journal.archive.stopped.try.again = ลองอีกครั้ง หากหยุดอีกครั้ง ให้ขอความช่วยเหลือ
 
 journal.cli.sol.call.thinking.key.set = ตั้งค่าคีย์แล้ว
+
+journal.cli.journal.help.overview.v3 = { $invocation } - journal บนเครื่องนี้{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }คำสั่งที่ใช้บ่อย:{ $line_break }{ $common }{ $line_break }{ $line_break }คำสั่งภายในเครื่องและการบำรุงรักษา:{ $line_break }{ $local }{ $line_break }{ $line_break }คำสั่งบริการและไปป์ไลน์:{ $line_break }{ $processes }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }แสดงวิธีใช้นี้{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }แสดงเวอร์ชัน{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }เปิดโหมดแสดงรายละเอียด

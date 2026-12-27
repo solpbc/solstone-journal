@@ -3755,3 +3755,47 @@ journal.window.shared.date.format.source.obsidian.notes = notas do Obsidian
 journal.window.shared.date.format.source.tablet = seu tablet
 
 journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
+
+journal.window.activity.type.meeting = reunião
+
+journal.window.activity.type.coding = programação
+
+journal.window.activity.type.browsing = navegação
+
+journal.window.activity.type.email = e-mail
+
+journal.window.activity.type.messaging = mensagens
+
+journal.window.activity.type.ai.conversation = conversa com IA
+
+journal.window.activity.type.writing = escrita
+
+journal.window.activity.type.reading = leitura
+
+journal.window.activity.type.video = vídeo
+
+journal.window.activity.type.media = mídia
+
+journal.window.activity.type.gaming = jogos
+
+journal.window.activity.type.social = redes sociais
+
+journal.window.activity.type.planning = planejamento
+
+journal.window.activity.type.productivity = produtividade
+
+journal.window.activity.type.terminal = terminal
+
+journal.window.activity.type.design = design
+
+journal.window.activity.type.music = música
+
+journal.window.activity.type.idle = inativo
+
+journal.window.activity.type.workout = treino
+
+journal.window.activity.type.sleep = sono
+
+journal.window.activity.type.mindfulness = atenção plena
+
+journal.window.activity.type.nap = cochilo

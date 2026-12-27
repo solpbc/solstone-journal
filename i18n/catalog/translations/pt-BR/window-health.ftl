@@ -4801,3 +4801,113 @@ journal.window.health.capture.audio.quiet = sem atividade
 journal.window.home.today.nothing.written.yet = nenhum texto gerado de hoje ainda. seu diário vai acrescentando a isso conforme o dia avança.
 
 journal.window.home.today.summary.not.written.yet = o resumo de hoje ainda não foi escrito.
+
+journal.window.body.label.night = noite
+
+journal.window.body.label.nap = cochilo
+
+journal.window.body.label.session = sessão
+
+journal.window.body.label.long.sleep = sono longo
+
+journal.window.body.label.late.nap = cochilo tardio
+
+journal.window.body.label.workout = treino
+
+journal.window.body.stage.asleep.core = sono essencial
+
+journal.window.body.stage.asleep.deep = sono profundo
+
+journal.window.body.stage.asleep.light = sono leve
+
+journal.window.body.stage.asleep.rem = sono REM
+
+journal.window.body.stage.asleep.unspecified = sono não especificado
+
+journal.window.body.stage.asleep = dormindo
+
+journal.window.body.stage.awake = acordado
+
+journal.window.body.stage.in.bed = na cama
+
+journal.window.body.metric.heart.rate = frequência cardíaca
+
+journal.window.body.metric.resting.heart.rate = frequência cardíaca em repouso
+
+journal.window.body.metric.walking.heart.rate.average = média de frequência cardíaca ao caminhar
+
+journal.window.body.metric.hrv.sdnn = variabilidade da frequência cardíaca SDNN
+
+journal.window.body.metric.hrv = VFC
+
+journal.window.body.metric.overnight.hrv = VFC noturna
+
+journal.window.body.metric.blood.glucose = glicemia
+
+journal.window.body.metric.oxygen.saturation = saturação de oxigênio
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = SpO2 diária
+
+journal.window.body.metric.respiratory.rate = frequência respiratória
+
+journal.window.body.metric.blood.pressure.systolic = pressão arterial sistólica
+
+journal.window.body.metric.blood.pressure.diastolic = pressão arterial diastólica
+
+journal.window.body.metric.body.temperature = temperatura corporal
+
+journal.window.body.metric.basal.body.temperature = temperatura corporal basal
+
+journal.window.body.metric.body.mass = massa corporal
+
+journal.window.body.metric.weight = peso
+
+journal.window.body.metric.body.fat.percentage = percentual de gordura corporal
+
+journal.window.body.metric.vo2.max = VO2 máx
+
+journal.window.body.metric.step.count = contagem de passos
+
+journal.window.body.metric.distance.walking.running = distância caminhando e correndo
+
+journal.window.body.metric.distance.cycling = distância pedalando
+
+journal.window.body.metric.distance.swimming = distância nadando
+
+journal.window.body.metric.flights.climbed = andares subidos
+
+journal.window.body.metric.headache = dor de cabeça
+
+journal.window.body.metric.dietary.water = ingestão de água
+
+journal.window.body.metric.dietary.caffeine = ingestão de cafeína
+
+journal.window.body.metric.dietary.energy.consumed = energia alimentar consumida
+
+journal.window.body.metric.daily.readiness = prontidão diária
+
+journal.window.body.metric.daily.sleep = sono diário
+
+journal.window.body.metric.daily.movement = movimento diário
+
+journal.window.body.metric.daily.stress = estresse diário
+
+journal.window.body.metric.daily.resilience = resiliência diária
+
+journal.window.body.metric.cardiovascular.age = idade cardiovascular
+
+journal.window.body.metric.daily.summary = resumo diário
+
+journal.window.body.metric.sleep.scores = pontuações de sono
+
+journal.window.body.metric.hydration = hidratação
+
+journal.window.body.metric.fitness.age = idade de condicionamento físico
+
+journal.window.body.metric.menstrual.cycle.summary = resumo do ciclo menstrual
+
+journal.window.body.metric.menstrual.cycle.day = dia do ciclo menstrual
+
+journal.window.body.metric.nutrition = nutrição

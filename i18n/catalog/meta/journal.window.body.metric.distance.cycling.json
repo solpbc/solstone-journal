@@ -1,0 +1,16 @@
+{
+  "description": "Display label: cycling distance",
+  "context": "Body count label for Apple Health DistanceCycling.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da0101dffe433f629b28959233f64f550f5f4e5d57058c61cc7a946cec1e7a55",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

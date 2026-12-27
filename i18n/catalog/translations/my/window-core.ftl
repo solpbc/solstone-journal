@@ -4885,3 +4885,157 @@ journal.window.shared.date.format.source.obsidian.notes = Obsidian မှတ်�
 journal.window.shared.date.format.source.tablet = တက်ဘလက်
 
 journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
+
+journal.window.activity.type.meeting = အစည်းအဝေး
+
+journal.window.activity.type.coding = ကုဒ်ရေးခြင်း
+
+journal.window.activity.type.browsing = ဝဘ်ကြည့်ရှုခြင်း
+
+journal.window.activity.type.email = အီးမေးလ်
+
+journal.window.activity.type.messaging = မက်ဆေ့ချ်ပို့ခြင်း
+
+journal.window.activity.type.ai.conversation = AI စကားပြောဆိုမှု
+
+journal.window.activity.type.writing = စာရေးခြင်း
+
+journal.window.activity.type.reading = စာဖတ်ခြင်း
+
+journal.window.activity.type.video = ဗီဒီယို
+
+journal.window.activity.type.media = မီဒီယာ
+
+journal.window.activity.type.gaming = ဂိမ်းကစားခြင်း
+
+journal.window.activity.type.social = လူမှုကွန်ရက်
+
+journal.window.activity.type.planning = အစီအစဉ်ဆွဲခြင်း
+
+journal.window.activity.type.productivity = အလုပ်စွမ်းဆောင်မှု
+
+journal.window.activity.type.terminal = တာမီနယ်
+
+journal.window.activity.type.design = ဒီဇိုင်း
+
+journal.window.activity.type.music = ဂီတ
+
+journal.window.activity.type.idle = အသုံးမပြု
+
+journal.window.activity.type.workout = လေ့ကျင့်ခန်း
+
+journal.window.activity.type.sleep = အိပ်စက်ခြင်း
+
+journal.window.activity.type.mindfulness = သတိပဋ္ဌာန်
+
+journal.window.activity.type.nap = တစ်ရေးတစ်မောအိပ်ခြင်း
+
+journal.window.body.label.night = ညအိပ်ချိန်
+
+journal.window.body.label.nap = တစ်ရေးတစ်မောအိပ်ခြင်း
+
+journal.window.body.label.session = သတိပဋ္ဌာန် လေ့ကျင့်ချိန်
+
+journal.window.body.label.long.sleep = ရှည်ကြာသောအိပ်စက်ခြင်း
+
+journal.window.body.label.late.nap = ညနေပိုင်းတစ်ရေးအိပ်ခြင်း
+
+journal.window.body.label.workout = လေ့ကျင့်ခန်း
+
+journal.window.body.stage.asleep.core = အခြေခံအိပ်စက်မှုအဆင့်
+
+journal.window.body.stage.asleep.deep = နှစ်နှစ်ခြိုက်ခြိုက်အိပ်စက်ခြင်း
+
+journal.window.body.stage.asleep.light = ပေါ့ပါးစွာအိပ်စက်ခြင်း
+
+journal.window.body.stage.asleep.rem = REM အိပ်စက်ခြင်း
+
+journal.window.body.stage.asleep.unspecified = အိပ်စက်ခြင်း (အမျိုးအစားမသတ်မှတ်)
+
+journal.window.body.stage.asleep = အိပ်ပျော်နေ
+
+journal.window.body.stage.awake = နိုးနေ
+
+journal.window.body.stage.in.bed = အိပ်ရာပေါ်တွင်
+
+journal.window.body.metric.heart.rate = နှလုံးခုန်နှုန်း
+
+journal.window.body.metric.resting.heart.rate = အနားယူချိန် နှလုံးခုန်နှုန်း
+
+journal.window.body.metric.walking.heart.rate.average = လမ်းလျှောက်ချိန် ပျမ်းမျှနှလုံးခုန်နှုန်း
+
+journal.window.body.metric.hrv.sdnn = နှလုံးခုန်နှုန်းပြောင်းလဲမှု SDNN
+
+journal.window.body.metric.hrv = HRV
+
+journal.window.body.metric.overnight.hrv = ညပိုင်း HRV
+
+journal.window.body.metric.blood.glucose = သွေးတွင်းသကြားဓာတ်
+
+journal.window.body.metric.oxygen.saturation = သွေးတွင်း အောက်ဆီဂျင်ပြည့်ဝမှု
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = နေ့စဉ် SpO2
+
+journal.window.body.metric.respiratory.rate = အသက်ရှူနှုန်း
+
+journal.window.body.metric.blood.pressure.systolic = အပေါ်သွေးပေါင်ချိန်
+
+journal.window.body.metric.blood.pressure.diastolic = အောက်သွေးပေါင်ချိန်
+
+journal.window.body.metric.body.temperature = ကိုယ်အပူချိန်
+
+journal.window.body.metric.basal.body.temperature = အခြေခံကိုယ်အပူချိန်
+
+journal.window.body.metric.body.mass = ကိုယ်အလေးချိန်
+
+journal.window.body.metric.weight = ကိုယ်အလေးချိန်
+
+journal.window.body.metric.body.fat.percentage = ကိုယ်တွင်းအဆီရာခိုင်နှုန်း
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.step.count = ခြေလှမ်းအရေအတွက်
+
+journal.window.body.metric.distance.walking.running = လမ်းလျှောက်ခြင်းနှင့် ပြေးခြင်းတို့၏ စုစုပေါင်းအကွာအဝေး
+
+journal.window.body.metric.distance.cycling = စက်ဘီးစီးအကွာအဝေး
+
+journal.window.body.metric.distance.swimming = ရေကူးအကွာအဝေး
+
+journal.window.body.metric.flights.climbed = တက်ခဲ့သည့်အထပ်များ
+
+journal.window.body.metric.headache = ခေါင်းကိုက်ခြင်း
+
+journal.window.body.metric.dietary.water = ရေသောက်သုံးမှု
+
+journal.window.body.metric.dietary.caffeine = ကဖင်းသောက်သုံးမှု
+
+journal.window.body.metric.dietary.energy.consumed = အစားအစာမှ ရရှိသည့် စွမ်းအင်
+
+journal.window.body.metric.daily.readiness = နေ့စဉ်အဆင်သင့်ဖြစ်မှု
+
+journal.window.body.metric.daily.sleep = နေ့စဉ်အိပ်စက်ခြင်း
+
+journal.window.body.metric.daily.movement = နေ့စဉ် ကိုယ်လက်လှုပ်ရှားမှု
+
+journal.window.body.metric.daily.stress = နေ့စဉ်စိတ်ဖိစီးမှု
+
+journal.window.body.metric.daily.resilience = နေ့စဉ်ခံနိုင်ရည်
+
+journal.window.body.metric.cardiovascular.age = နှလုံးသွေးကြောအသက်
+
+journal.window.body.metric.daily.summary = နေ့စဉ်အကျဉ်းချုပ်
+
+journal.window.body.metric.sleep.scores = အိပ်စက်မှုရမှတ်များ
+
+journal.window.body.metric.hydration = ရေဓာတ်ဖြည့်တင်းမှု
+
+journal.window.body.metric.fitness.age = ကြံ့ခိုင်မှုအသက်
+
+journal.window.body.metric.menstrual.cycle.summary = ရာသီစက်ဝန်းအကျဉ်းချုပ်
+
+journal.window.body.metric.menstrual.cycle.day = ရာသီစက်ဝန်းနေ့
+
+journal.window.body.metric.nutrition = အာဟာရ

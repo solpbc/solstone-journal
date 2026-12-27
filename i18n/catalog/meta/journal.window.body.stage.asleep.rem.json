@@ -1,0 +1,16 @@
+{
+  "description": "Display label: asleep REM",
+  "context": "Sleep stage name (AsleepREM / Garmin REM) shown on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2a0fdeaad3df602033f398445f07551c0974e947cca78a3fb72330e23d0b33df",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

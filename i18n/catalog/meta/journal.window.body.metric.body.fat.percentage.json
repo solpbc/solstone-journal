@@ -1,0 +1,16 @@
+{
+  "description": "Display label: body fat percentage",
+  "context": "Body measurement label for body fat percentage.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "affa19edfad04820d6cb1ab324bb72231cad1cebf9ef2cd2ac0be5283d9b2680",
+  "max_length": 57,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -10,7 +10,7 @@
 //! from empty.
 
 use solstone_core_convey_http::window_catalog::{
-    Value as CatalogValue, render, response_locale, strings, text,
+    Value as CatalogValue, body_display_label, render, response_locale, strings, text,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -35,6 +35,7 @@ use solstone_core_format::content::body_records::{
 };
 use solstone_core_format::content::strava_body::{STRAVA_STREAM, STRAVA_TILE_FILE, strava_rows};
 use solstone_core_format::segment::segment_key;
+use solstone_core_location::body_records::day_faces;
 use solstone_core_time::{Precision, at_offset, from_local, zoned_rfc3339};
 
 use crate::fmt::{cardinal_quantity, clock, count_label, days_through, grouped};
@@ -224,6 +225,7 @@ fn overlaps(
 }
 
 struct Found {
+    stream: String,
     source: String,
     row: BodyRow,
     start: ZonedDateTime,
@@ -300,6 +302,7 @@ fn collect_rows(
                     .filter(|(start, end)| overlaps((start, end), from, to))
                 {
                     found.push(Found {
+                        stream: stream.to_owned(),
                         source: source.to_owned(),
                         start,
                         end,
@@ -344,9 +347,18 @@ fn iso(time: &ZonedDateTime) -> String {
     zoned_rfc3339(time, Precision::AutoSi, false)
 }
 
+struct SignalBucket {
+    count: u64,
+    source: String,
+    is_stage: bool,
+    record_type: String,
+    value: Option<String>,
+    raw_label: String,
+}
+
 /// Counts of what the span holds, kind by kind: the only thing the panel states.
 fn signals(rows: &[Found], locale: &str) -> Vec<Value> {
-    let mut counts = BTreeMap::<(String, &'static str), u64>::new();
+    let mut counts = BTreeMap::<(String, &'static str), SignalBucket>::new();
     for item in rows {
         let id = match item.row.kind {
             RowKind::Reading => "journal.window.body.count.reading",
@@ -356,24 +368,75 @@ fn signals(rows: &[Found], locale: &str) -> Vec<Value> {
                 continue;
             }
         };
-        *counts.entry((item.row.label.clone(), id)).or_default() += 1;
+        let entry = counts
+            .entry((item.row.label.clone(), id))
+            .or_insert_with(|| SignalBucket {
+                count: 0,
+                source: item.source.clone(),
+                is_stage: item.row.kind == RowKind::Stage,
+                record_type: item.row.record_type.clone(),
+                value: item.row.value.clone(),
+                raw_label: item.row.label.clone(),
+            });
+        entry.count += 1;
     }
     let mut items = counts.into_iter().collect::<Vec<_>>();
     items.sort_by(|((left, ..), a), ((right, ..), b)| {
-        b.cmp(a)
+        b.count
+            .cmp(&a.count)
             .then_with(|| left.to_lowercase().cmp(&right.to_lowercase()))
     });
     items
         .into_iter()
-        .map(|((label, id), count)| {
-            json!({"label": label, "count": count, "count_label": count_label(count, id, locale)})
+        .map(|((_, id), bucket)| {
+            let label = body_display_label(
+                locale,
+                &bucket.source,
+                bucket.is_stage,
+                false,
+                &bucket.record_type,
+                bucket.value.as_deref(),
+                &bucket.raw_label,
+            );
+            json!({"label": label, "count": bucket.count, "count_label": count_label(bucket.count, id, locale)})
         })
         .collect()
 }
 
+fn span_owner_titles(
+    root: &Path,
+    from: &ZonedDateTime,
+    to: &ZonedDateTime,
+) -> BTreeMap<(String, String), String> {
+    let mut titles = BTreeMap::new();
+    for day in candidate_days(from, to) {
+        let Ok(faces) = day_faces(root, &day) else {
+            continue;
+        };
+        for face in &faces {
+            let Some(title) = face
+                .anchor
+                .owner
+                .get("title")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|title| !title.is_empty())
+            else {
+                continue;
+            };
+            for member in &face.members {
+                if let Some((stream, row_id)) = member.key.split_once('\u{1f}') {
+                    titles.insert((stream.to_owned(), row_id.to_owned()), title.to_owned());
+                }
+            }
+        }
+    }
+    titles
+}
+
 /// What happened in the span: each experience (or the part of one that runs
 /// into it) once, with its source's own times.
-fn events(rows: &[Found], locale: &str) -> Vec<Value> {
+fn events(rows: &[Found], titles: &BTreeMap<(String, String), String>, locale: &str) -> Vec<Value> {
     let mut seen = BTreeSet::new();
     let mut events = Vec::new();
     for item in rows {
@@ -382,16 +445,30 @@ fn events(rows: &[Found], locale: &str) -> Vec<Value> {
             continue;
         }
         let key = row.of.clone().unwrap_or_else(|| row.id.clone());
-        if !seen.insert((item.source.clone(), key)) {
+        if !seen.insert((item.source.clone(), key.clone())) {
             continue;
         }
         let kind = row
             .experience
             .clone()
             .unwrap_or_else(|| text(locale, "journal.window.body.experience.fallback"));
+        let label = titles
+            .get(&(item.stream.clone(), key))
+            .cloned()
+            .unwrap_or_else(|| {
+                body_display_label(
+                    locale,
+                    &item.source,
+                    false,
+                    true,
+                    &row.record_type,
+                    row.value.as_deref(),
+                    &row.label,
+                )
+            });
         events.push(json!({
             "kind": kind,
-            "label": row.label,
+            "label": label,
             "source": source_words(&item.source),
             "start": iso(&item.start),
             "end": iso(&item.end),
@@ -492,6 +569,14 @@ pub(crate) fn build_window(
     let entry_total = rows.iter().filter(|item| is_entry(item)).count() as u64;
     let span_minutes =
         ((to.timestamp() - from.timestamp()).as_secs() as f64 / 60.0 * 10.0).round() / 10.0;
+    let has_experiences = rows
+        .iter()
+        .any(|item| matches!(item.row.kind, RowKind::Experience | RowKind::ExperienceTile));
+    let titles = if has_experiences {
+        span_owner_titles(root, from, to)
+    } else {
+        BTreeMap::new()
+    };
     json!({
         "from": iso(from),
         "to": iso(to),
@@ -501,7 +586,7 @@ pub(crate) fn build_window(
         "entry_total": entry_total,
         "entry_total_label": grouped(entry_total, locale),
         "signals": signals(&rows, locale),
-        "events": events(&rows, locale),
+        "events": events(&rows, &titles, locale),
         "sources": sources(&rows, locale),
         "hourly": hourly(&rows, from, to, locale),
         "rows": rows_listing(&rows),

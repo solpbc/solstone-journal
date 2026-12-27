@@ -1,0 +1,16 @@
+{
+  "description": "Display label: daily summary",
+  "context": "Body dated document label for Garmin daily_activity summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c621c38cea2ed4df079597d85fd8857526a159152aafc09d049c80cd218836c6",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

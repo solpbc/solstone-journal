@@ -354,7 +354,10 @@ pub fn build_view_in(
                 .filter(|face| solstone_core_location::body_records::face_still_there(face))
             {
                 if let Some(span) = solstone_core_location::body_records::shown_span(face) {
-                    near_faces.push((span, solstone_core_location::body_records::face_json(face)));
+                    near_faces.push((
+                        span,
+                        solstone_core_location::body_records::face_json_in(face, locale),
+                    ));
                 }
             }
         }
@@ -428,6 +431,7 @@ pub fn build_view_in(
             &definitions_by_facet,
             &hidden_entities,
             (day, &calendar, &location),
+            locale,
         );
         if spans_needed
             && let Some(span) =
@@ -536,8 +540,8 @@ pub fn build_view_in(
                     continue;
                 }
             }
-            let mut item = solstone_core_location::body_records::face_json(&face);
-            place_body_item(&mut item, &face, &zone, day);
+            let mut item = solstone_core_location::body_records::face_json_in(&face, locale);
+            place_body_item(&mut item, &face, &zone, day, locale);
             if let Some(span) = solstone_core_location::body_records::shown_span(&face) {
                 // A record with nothing still there sits beside nothing, either way.
                 let there = solstone_core_location::body_records::face_still_there(&face);
@@ -716,6 +720,7 @@ fn project_item(
     definitions_by_facet: &BTreeMap<String, BTreeMap<String, String>>,
     hidden_entities: &std::collections::BTreeSet<String>,
     (day, calendar, location): (&str, &[ScheduledEvent], &solstone_core_location::DayBeside),
+    locale: &str,
 ) -> Value {
     let mut item = Map::new();
 
@@ -772,6 +777,10 @@ fn project_item(
         Some(act) => {
             if let Some(name) = definitions_by_facet.get(facet).and_then(|m| m.get(act)) {
                 Value::String(name.clone())
+            } else if let Some(label) =
+                solstone_core_convey_http::window_catalog::activity_type_label(locale, act)
+            {
+                Value::String(label)
             } else {
                 Value::String(act.replace('_', " "))
             }
@@ -1055,10 +1064,16 @@ fn place_body_item(
     face: &solstone_core_location::body_records::Face,
     zone: &jiff::tz::TimeZone,
     day: &str,
+    locale: &str,
 ) {
     // What kind it is, where an activity says its type.
-    item["activity_label"] = Value::String(face.anchor.activity.clone());
-    if let Some(name) = solstone_core_location::body_records::face_line(face, zone, day)
+    let activity_label = solstone_core_convey_http::window_catalog::activity_type_label(
+        locale,
+        &face.anchor.activity,
+    )
+    .unwrap_or_else(|| face.anchor.activity.clone());
+    item["activity_label"] = Value::String(activity_label);
+    if let Some(name) = solstone_core_location::body_records::face_line_in(face, zone, day, locale)
         .and_then(|line| line.get("name").and_then(Value::as_str).map(str::to_owned))
     {
         item["title"] = Value::String(name);
@@ -1267,6 +1282,7 @@ mod wall_minute_tests {
             &defs,
             &hidden,
             ("20261112", &[], &beside),
+            "en-US",
         );
         let names = item["people"]
             .as_array()
@@ -1291,6 +1307,7 @@ mod wall_minute_tests {
             &defs,
             &restored,
             ("20261112", &[], &beside),
+            "en-US",
         );
         let names2 = item2["people"]
             .as_array()
@@ -1299,5 +1316,167 @@ mod wall_minute_tests {
             .map(|p| p.as_str().unwrap())
             .collect::<Vec<_>>();
         assert_eq!(names2, vec!["Ada Lovelace", "Trashed Person", "Anne"]);
+    }
+
+    #[test]
+    fn activities_and_body_faces_localize_in_ui_while_face_json_stays_english() {
+        let root = tempfile::tempdir().unwrap();
+        let make_rec = |act: &str| -> serde_json::Map<String, serde_json::Value> {
+            serde_json::from_value(serde_json::json!({
+                "id": "a1",
+                "title": "Sync",
+                "activity": act,
+                "segments": ["090000_300"],
+            }))
+            .unwrap()
+        };
+        let beside = solstone_core_location::DayBeside::read(root.path(), "20261112");
+        let hidden = std::collections::BTreeSet::new();
+
+        // Known slug localizes when no custom facet definition overrides it.
+        let rec_known = make_rec("ai_conversation");
+        let courses = solstone_core_facets::place_activity_records(
+            root.path(),
+            "20261112",
+            &[solstone_core_facets::PlacedRecord {
+                facet: "work",
+                record: &rec_known,
+            }],
+        );
+        let empty_defs = std::collections::BTreeMap::new();
+        let en_known = super::project_item(
+            "work",
+            &rec_known,
+            &courses[0],
+            &empty_defs,
+            &hidden,
+            ("20261112", &[], &beside),
+            "en-US",
+        );
+        let id_known = super::project_item(
+            "work",
+            &rec_known,
+            &courses[0],
+            &empty_defs,
+            &hidden,
+            ("20261112", &[], &beside),
+            "id",
+        );
+        assert_eq!(en_known["activity_label"], "AI conversation");
+        assert_ne!(id_known["activity_label"], en_known["activity_label"]);
+
+        // Custom facet definition wins over catalog in every locale.
+        let mut custom_defs = std::collections::BTreeMap::new();
+        let mut work_defs = std::collections::BTreeMap::new();
+        work_defs.insert("ai_conversation".to_owned(), "My Custom Name".to_owned());
+        custom_defs.insert("work".to_owned(), work_defs);
+        let id_custom = super::project_item(
+            "work",
+            &rec_known,
+            &courses[0],
+            &custom_defs,
+            &hidden,
+            ("20261112", &[], &beside),
+            "id",
+        );
+        assert_eq!(id_custom["activity_label"], "My Custom Name");
+
+        // Unknown custom slug keeps humanized fallback in both locales.
+        let rec_unknown = make_rec("custom_ritual");
+        let courses_u = solstone_core_facets::place_activity_records(
+            root.path(),
+            "20261112",
+            &[solstone_core_facets::PlacedRecord {
+                facet: "work",
+                record: &rec_unknown,
+            }],
+        );
+        let id_unknown = super::project_item(
+            "work",
+            &rec_unknown,
+            &courses_u[0],
+            &empty_defs,
+            &hidden,
+            ("20261112", &[], &beside),
+            "id",
+        );
+        assert_eq!(id_unknown["activity_label"], "custom ritual");
+
+        // Body face: face_json() (MCP) stays raw English while face_json_in() and
+        // face_line_in() localize known labels and preserve canonical Health Snapshot.
+        use solstone_core_format::content::body_records::{BodyRow, RowKind};
+        use solstone_core_location::body_records::{
+            Account, ComposedBody, Face, face_json, face_json_in, face_line_in,
+        };
+        let make_face = |activity: &str, record_type: &str, label: &str| {
+            let mut row = BodyRow::new(
+                RowKind::Experience,
+                "row1".to_owned(),
+                "garmin",
+                record_type,
+                label.to_owned(),
+            );
+            row.experience = Some(activity.to_owned());
+            row.start = Some("2026-11-12 13:00:00 -0700".to_owned());
+            row.end = Some("2026-11-12 13:30:00 -0700".to_owned());
+            let body = ComposedBody {
+                id: "body_1".to_owned(),
+                facet: "body".to_owned(),
+                day: "20261112".to_owned(),
+                activity: activity.to_owned(),
+                key: "import.garmin\u{1f}row1".to_owned(),
+                stream: "import.garmin".to_owned(),
+                stored_start: "2026-11-12 13:00:00 -0700".to_owned(),
+                stored_end: "2026-11-12 13:30:00 -0700".to_owned(),
+                window: Some("130000_3600".to_owned()),
+                account: Account::Live(Box::new(row)),
+                owner: std::collections::BTreeMap::new(),
+                hidden: false,
+                apart: Vec::new(),
+            };
+            Face {
+                anchor: body.clone(),
+                members: vec![body],
+                hidden: false,
+                hidden_day: false,
+                hidden_self: false,
+            }
+        };
+        let zone = solstone_core_time::zone("America/Denver").unwrap();
+
+        let nap_face = make_face("nap", "nap", "nap");
+        assert_eq!(face_json(&nap_face)["accounts"][0]["label"], "nap");
+        let id_nap_json = face_json_in(&nap_face, "id");
+        assert_ne!(id_nap_json["accounts"][0]["label"], "nap");
+        let en_nap_line = face_line_in(&nap_face, &zone, "20261112", "en-US").unwrap();
+        let id_nap_line = face_line_in(&nap_face, &zone, "20261112", "id").unwrap();
+        assert_eq!(en_nap_line["name"], "nap");
+        assert_ne!(id_nap_line["name"], "nap");
+
+        let mut en_nap_item = face_json_in(&nap_face, "en-US");
+        super::place_body_item(&mut en_nap_item, &nap_face, &zone, "20261112", "en-US");
+        let mut id_nap_item = face_json_in(&nap_face, "id");
+        super::place_body_item(&mut id_nap_item, &nap_face, &zone, "20261112", "id");
+        assert_eq!(en_nap_item["activity_label"], "nap");
+        assert_eq!(en_nap_item["title"], "nap");
+        assert_eq!(en_nap_item["accounts"][0]["label"], "nap");
+        assert_ne!(id_nap_item["activity_label"], "nap");
+        assert_ne!(id_nap_item["title"], "nap");
+        assert_ne!(id_nap_item["accounts"][0]["label"], "nap");
+
+        let snap_face = make_face("health snapshot", "health_snapshot", "health snapshot");
+        assert_eq!(
+            face_json_in(&snap_face, "id")["accounts"][0]["label"],
+            "Health Snapshot"
+        );
+        assert_eq!(
+            face_line_in(&snap_face, &zone, "20261112", "id").unwrap()["name"],
+            "Health Snapshot"
+        );
+        let mut id_snap_item = face_json_in(&snap_face, "id");
+        super::place_body_item(&mut id_snap_item, &snap_face, &zone, "20261112", "id");
+        assert_eq!(id_snap_item["activity_label"], "Health Snapshot");
+        assert_eq!(id_snap_item["title"], "Health Snapshot");
+        assert_eq!(id_snap_item["accounts"][0]["label"], "Health Snapshot");
     }
 }

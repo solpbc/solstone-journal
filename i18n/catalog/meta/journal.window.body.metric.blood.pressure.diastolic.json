@@ -1,0 +1,16 @@
+{
+  "description": "Display label: diastolic blood pressure",
+  "context": "Body measurement label for diastolic blood pressure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0846f886ac487fb454557118b47aedf9d528af57e0f27ca13230f6e14689cf89",
+  "max_length": 72,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

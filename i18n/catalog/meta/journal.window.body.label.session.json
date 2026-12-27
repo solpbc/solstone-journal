@@ -1,0 +1,16 @@
+{
+  "description": "Display label: session",
+  "context": "Display label for a mindfulness session on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df001244b8e16de176f27a4680e0b9db118bc822c50cc9fd4f20fce55552fc26",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

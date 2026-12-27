@@ -1,0 +1,16 @@
+{
+  "description": "Display label: body temperature",
+  "context": "Body measurement label for body temperature.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cf7f0990b9cf890418933831b19d6e75cbe677760481bddb65c2cdaf5db43823",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

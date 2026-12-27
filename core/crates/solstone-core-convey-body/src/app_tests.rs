@@ -447,7 +447,7 @@ async fn a_day_lists_experiences_readings_counts_logged_and_documents_and_comput
     assert_eq!(apple["logged"][0]["who"], "you, in Synthetic Watch");
     assert_eq!(
         day["sources"][1]["documents"],
-        json!([{"name": "readiness", "value": null}])
+        json!([{"name": "daily readiness", "value": null}])
     );
     assert_eq!(day["strava"][0]["strava_activity_id"], "9001");
 
@@ -1011,4 +1011,267 @@ fn finished_import_summary_projects_verified_receipt_for_non_english_locale() {
         assert_ne!(shown, &*doc);
         assert!(shown.contains("Health"));
     }
+}
+
+async fn get_in(root: &Path, path: &str, locale: &'static str) -> (StatusCode, Value) {
+    let response = api_router(root)
+        .oneshot(
+            Request::get(path)
+                .extension(solstone_core_convey_http::coalesce::ResponseLocale(locale))
+                .body(Body::empty())
+                .expect("request builds"),
+        )
+        .await
+        .expect("router responds");
+    let status = response.status();
+    let body = to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("response body reads");
+    (
+        status,
+        serde_json::from_slice(&body).expect("response JSON parses"),
+    )
+}
+
+#[tokio::test]
+async fn day_and_window_localize_known_labels_without_altering_unknowns_titles_units_or_grouping() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path();
+    zone(root, "apple_health");
+    zone(root, "garmin");
+    zone(root, "oura");
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+    let facet = root.join("facets/body");
+    fs::create_dir_all(facet.join("activities")).unwrap();
+    fs::write(facet.join("facet.json"), r#"{"title":"Body"}"#).unwrap();
+
+    // Known readings/counts/stage/workout/owner-titled workout + unknown sensor/stage.
+    let mut rem_stage = base_row(
+        RowKind::Stage,
+        "st1",
+        "apple_health",
+        "HKCategoryValueSleepAnalysisAsleepREM",
+        "REM",
+    );
+    rem_stage.start = Some("2026-01-10 06:00:00 -0700".to_owned());
+    rem_stage.end = Some("2026-01-10 06:20:00 -0700".to_owned());
+
+    let mut unknown_stage = base_row(
+        RowKind::Stage,
+        "st2",
+        "apple_health",
+        "HKCategoryValueSleepAnalysisUnknownFuture",
+        "deep",
+    );
+    unknown_stage.start = Some("2026-01-10 06:20:00 -0700".to_owned());
+    unknown_stage.end = Some("2026-01-10 06:30:00 -0700".to_owned());
+
+    let mut unknown_reading = base_row(
+        RowKind::Reading,
+        "ru1",
+        "apple_health",
+        "HKQuantityTypeIdentifierFutureSensor",
+        "future sensor",
+    );
+    unknown_reading.at = Some("2026-01-10 06:40:00 -0700".to_owned());
+    unknown_reading.value = Some("7".to_owned());
+    unknown_reading.unit = Some("units".to_owned());
+
+    let mut sleep_exp = base_row(RowKind::Experience, "sl1", "apple_health", "sleep", "night");
+    sleep_exp.experience = Some("sleep".to_owned());
+    sleep_exp.start = Some("2026-01-10 06:00:00 -0700".to_owned());
+    sleep_exp.end = Some("2026-01-10 06:30:00 -0700".to_owned());
+
+    let mut titled_w = workout(
+        "w_titled",
+        "2026-01-10 06:31:00 -0700",
+        "2026-01-10 07:20:00 -0700",
+    );
+    titled_w
+        .values
+        .insert("distance".to_owned(), "8123.4 m".to_owned());
+
+    window(
+        root,
+        DAY,
+        "import.apple_health",
+        "060000_3600",
+        &[
+            reading("r1", "2026-01-10 06:35:00 -0700"),
+            steps(
+                "s1",
+                "2026-01-10 06:00:00 -0700",
+                "2026-01-10 07:00:00 -0700",
+                "1200",
+            ),
+            rem_stage,
+            unknown_stage,
+            unknown_reading,
+            sleep_exp,
+            titled_w,
+        ],
+    );
+
+    // Owner title for w_titled.
+    let record = json!({
+        "id": "body_0123456789abcdef",
+        "source": "body",
+        "activity": "workout",
+        "account": {"key": "import.apple_health\u{1f}w_titled", "start": "2026-01-10 06:31:00 -0700", "end": "2026-01-10 07:20:00 -0700"},
+        "title": "Hill repeats",
+        "edits": [{"actor": "owner:update", "fields": ["title"], "note": "", "timestamp": "2026-01-11T00:00:00Z"}],
+    });
+    fs::write(
+        facet.join("activities/20260110.jsonl"),
+        format!("{record}\n"),
+    )
+    .unwrap();
+
+    // Garmin Body Battery (canonical) + Health Snapshot (canonical) + nap (localized).
+    let mut bb = base_row(
+        RowKind::Reading,
+        "g_bb",
+        "garmin",
+        "body_battery",
+        "body battery",
+    );
+    bb.at = Some("2026-01-10 07:05:00 -0700".to_owned());
+    bb.value = Some("75".to_owned());
+    let mut hs = base_row(
+        RowKind::Dated,
+        "g_hs",
+        "garmin",
+        "health_snapshot",
+        "health snapshot",
+    );
+    hs.date = Some("2026-01-10".to_owned());
+    let mut nap = base_row(RowKind::Experience, "g_nap", "garmin", "nap", "nap");
+    nap.experience = Some("nap".to_owned());
+    nap.start = Some("2026-01-10 07:30:00 -0700".to_owned());
+    nap.end = Some("2026-01-10 07:50:00 -0700".to_owned());
+    window(root, DAY, "import.garmin", "070000_3600", &[bb, hs, nap]);
+
+    // Oura daily_readiness.
+    window(
+        root,
+        DAY,
+        "import.oura",
+        "000000_86400",
+        &[dated("d1", DAY)],
+    );
+
+    let (st_en, day_en) = get_in(root, &format!("/app/body/api/day/{DAY}"), "en-US").await;
+    let (st_id, day_id) = get_in(root, &format!("/app/body/api/day/{DAY}"), "id").await;
+    assert_eq!(st_en, StatusCode::OK);
+    assert_eq!(st_id, StatusCode::OK);
+
+    // Source grouping & entry counts remain identical across locales.
+    assert_eq!(day_en["entry_total"], day_id["entry_total"]);
+    assert_eq!(
+        day_en["sources"].as_array().unwrap().len(),
+        day_id["sources"].as_array().unwrap().len()
+    );
+
+    let find_source = |day: &Value, name: &str| {
+        day["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == name)
+            .cloned()
+            .unwrap_or_else(|| panic!("missing source {name}: {day}"))
+    };
+    let apple_en = find_source(&day_en, "Apple Health");
+    let apple_id = find_source(&day_id, "Apple Health");
+
+    // Known readings/counts localize while unknown reading stays intact and counts/units match.
+    let reading_names = |src: &Value| -> Vec<String> {
+        src["readings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let r_en = reading_names(&apple_en);
+    let r_id = reading_names(&apple_id);
+    assert_eq!(r_en.len(), r_id.len(), "reading grouping must stay stable");
+    assert!(r_en.contains(&"heart rate".to_owned()));
+    assert!(!r_id.contains(&"heart rate".to_owned()));
+    assert!(r_en.contains(&"future sensor".to_owned()));
+    assert!(r_id.contains(&"future sensor".to_owned()));
+    assert!(r_en.iter().any(|n| n.contains("asleep REM")));
+    assert!(!r_id.iter().any(|n| n.contains("asleep REM")));
+    assert!(r_en.iter().any(|n| n.contains("deep")));
+    assert!(r_id.iter().any(|n| n.contains("deep")));
+    assert_ne!(apple_en["counts"][0]["name"], apple_id["counts"][0]["name"]);
+
+    // Owner title stays intact; sleep experience ("night") localizes; distance unit stays km.
+    let exp_en = apple_en["experiences"].as_array().unwrap();
+    let exp_id = apple_id["experiences"].as_array().unwrap();
+    assert_eq!(exp_en.len(), exp_id.len());
+    assert!(exp_en.iter().any(|e| e["distance"] == "8.1 km"));
+    assert!(exp_id.iter().any(|e| e["name"] == "Hill repeats"));
+    assert!(exp_id.iter().any(|e| e["distance"] == "8,1 km"));
+    assert!(exp_en.iter().any(|e| e["name"] == "night"));
+    assert!(!exp_id.iter().any(|e| e["name"] == "night"));
+
+    // Garmin Body Battery & Health Snapshot stay canonical; Garmin nap localizes.
+    let garmin_id = find_source(&day_id, "Garmin");
+    assert_eq!(garmin_id["readings"][0]["name"], "Body Battery");
+    assert_eq!(garmin_id["documents"][0]["name"], "Health Snapshot");
+    assert_ne!(garmin_id["experiences"][0]["name"], "nap");
+
+    // Oura daily_readiness localizes.
+    let oura_en = find_source(&day_en, "Oura");
+    let oura_id = find_source(&day_id, "Oura");
+    assert_eq!(oura_en["documents"][0]["name"], "daily readiness");
+    assert_ne!(oura_id["documents"][0]["name"], "daily readiness");
+
+    // Window API: events[i].kind stays raw machine key ("sleep"/"workout"), labels localize,
+    // owner title stays intact, signals localize while unknown stays intact.
+    let win_path =
+        "/app/body/api/window?from=2026-01-10T06:00:00-07:00&to=2026-01-10T08:00:00-07:00";
+    let (wst_en, win_en) = get_in(root, win_path, "en-US").await;
+    let (wst_id, win_id) = get_in(root, win_path, "id").await;
+    assert_eq!(wst_en, StatusCode::OK);
+    assert_eq!(wst_id, StatusCode::OK);
+    assert_eq!(win_en["entry_total"], win_id["entry_total"]);
+
+    let ev_en = win_en["events"].as_array().unwrap();
+    let ev_id = win_id["events"].as_array().unwrap();
+    assert_eq!(ev_en.len(), ev_id.len());
+    assert!(ev_id.iter().any(|e| e["kind"] == "sleep"));
+    assert!(
+        ev_id
+            .iter()
+            .any(|e| e["kind"] == "workout" && e["label"] == "Hill repeats")
+    );
+    let sleep_ev_id = ev_id.iter().find(|e| e["kind"] == "sleep").unwrap();
+    assert_ne!(sleep_ev_id["label"], "night");
+
+    let sig_en: Vec<&str> = win_en["signals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["label"].as_str().unwrap())
+        .collect();
+    let sig_id: Vec<&str> = win_id["signals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["label"].as_str().unwrap())
+        .collect();
+    assert!(sig_en.contains(&"asleep REM"));
+    assert!(!sig_id.contains(&"asleep REM"));
+    assert!(sig_en.contains(&"deep"));
+    assert!(sig_id.contains(&"deep"));
+    assert!(!sig_id.contains(&"heart rate"));
+    assert!(sig_id.contains(&"future sensor"));
+    assert!(sig_id.contains(&"Body Battery"));
 }

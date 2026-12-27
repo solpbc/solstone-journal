@@ -1,0 +1,16 @@
+{
+  "description": "Display label: overnight HRV",
+  "context": "Body document label for Garmin overnight HRV summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dfdce4d9db46c98e03df44990d8c46fab1d6c29b24ed44e415886f5a9b5a2c86",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

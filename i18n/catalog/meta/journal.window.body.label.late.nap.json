@@ -1,0 +1,16 @@
+{
+  "description": "Display label: late nap",
+  "context": "Display label for an Oura late_nap period on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3349f556968c462c793efe0c7658a882c9a7265368668fb5fca18389c6cbcdaf",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

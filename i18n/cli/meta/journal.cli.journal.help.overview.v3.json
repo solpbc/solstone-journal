@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line help overview with common commands described first.",
-  "context": "Journal command-line help overview with common commands described first.",
+  "context": "Journal command-line help overview (`solstone journal --help`). Flags and column spacing are protected; translate the descriptions after -h/--help, -V/--version, and -v/--verbose.",
   "bundles": [
     "journal-cli"
   ],
@@ -19,7 +19,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "2532a0c58f7d13c0248d948d565f0a514696e7968bc59ea24166e4121078b6cb",
+  "source_revision": "419805f24bb02d16513a2c86627b143a22ca1f9c2a388d497a90887b2d1aa919",
   "max_length": 957,
   "risk": "routine",
   "auto_merge": true,
@@ -53,14 +53,19 @@
       "kind": "whitespace"
     },
     {
-      "name": "syntax_continuation_17",
-      "value": "  -V, --version show version",
+      "name": "version_option",
+      "value": "-V, --version",
       "kind": "accepted-input"
     },
     {
-      "name": "syntax_continuation_18",
-      "value": "  -v, --verbose enable verbose mode",
+      "name": "verbose_option",
+      "value": "-v, --verbose",
       "kind": "accepted-input"
+    },
+    {
+      "name": "gap_1",
+      "value": " ",
+      "kind": "whitespace"
     },
     {
       "name": "line_break",

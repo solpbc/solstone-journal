@@ -1,0 +1,16 @@
+{
+  "description": "Display label: nutrition",
+  "context": "Body logged/dated document label for Garmin nutrition.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "135fa9114423685e988c72ae48adda667a0d06656b7f46fbad88e7185d5c0383",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

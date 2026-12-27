@@ -3499,3 +3499,47 @@ journal.window.year.view.empty = { $year }年には、ここに表示する項�
 journal.window.year.year.invalid = その年は使えませんでした。
 
 journal.window.year.year.invalid.detail = 年が無効です。YYYYの形式で指定してください
+
+journal.window.activity.type.meeting = 会議
+
+journal.window.activity.type.coding = コーディング
+
+journal.window.activity.type.browsing = ブラウジング
+
+journal.window.activity.type.email = メール
+
+journal.window.activity.type.messaging = メッセージ
+
+journal.window.activity.type.ai.conversation = AIとの会話
+
+journal.window.activity.type.writing = 執筆
+
+journal.window.activity.type.reading = 読書・閲覧
+
+journal.window.activity.type.video = 動画
+
+journal.window.activity.type.media = メディア
+
+journal.window.activity.type.gaming = ゲーム
+
+journal.window.activity.type.social = ソーシャル
+
+journal.window.activity.type.planning = 計画
+
+journal.window.activity.type.productivity = 仕事効率化
+
+journal.window.activity.type.terminal = ターミナル
+
+journal.window.activity.type.design = デザイン
+
+journal.window.activity.type.music = 音楽
+
+journal.window.activity.type.idle = 操作なし
+
+journal.window.activity.type.workout = ワークアウト
+
+journal.window.activity.type.sleep = 睡眠
+
+journal.window.activity.type.mindfulness = マインドフルネス
+
+journal.window.activity.type.nap = 昼寝

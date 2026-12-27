@@ -1,0 +1,16 @@
+{
+  "description": "Display label: media",
+  "context": "Activity type label on Activities and Stats views.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "053632120ed298bd92d4c15e6d956ea62c57f838257b4cbeebeab2cc1b5278d1",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

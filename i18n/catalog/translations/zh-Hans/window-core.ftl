@@ -5059,3 +5059,157 @@ journal.window.shared.date.format.source.obsidian.notes = Obsidian 笔记
 journal.window.shared.date.format.source.tablet = 你的平板电脑
 
 journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
+
+journal.window.activity.type.meeting = 会议
+
+journal.window.activity.type.coding = 编程
+
+journal.window.activity.type.browsing = 浏览
+
+journal.window.activity.type.email = 邮件
+
+journal.window.activity.type.messaging = 即时通讯
+
+journal.window.activity.type.ai.conversation = AI 对话
+
+journal.window.activity.type.writing = 写作
+
+journal.window.activity.type.reading = 阅读
+
+journal.window.activity.type.video = 视频
+
+journal.window.activity.type.media = 媒体
+
+journal.window.activity.type.gaming = 游戏
+
+journal.window.activity.type.social = 社交
+
+journal.window.activity.type.planning = 规划
+
+journal.window.activity.type.productivity = 效率
+
+journal.window.activity.type.terminal = 终端
+
+journal.window.activity.type.design = 设计
+
+journal.window.activity.type.music = 音乐
+
+journal.window.activity.type.idle = 空闲
+
+journal.window.activity.type.workout = 体能训练
+
+journal.window.activity.type.sleep = 睡眠
+
+journal.window.activity.type.mindfulness = 正念
+
+journal.window.activity.type.nap = 小睡
+
+journal.window.body.label.night = 夜间睡眠
+
+journal.window.body.label.nap = 小睡
+
+journal.window.body.label.session = 正念练习时段
+
+journal.window.body.label.long.sleep = 长睡眠
+
+journal.window.body.label.late.nap = 傍晚小睡
+
+journal.window.body.label.workout = 体能训练
+
+journal.window.body.stage.asleep.core = 核心睡眠
+
+journal.window.body.stage.asleep.deep = 深度睡眠
+
+journal.window.body.stage.asleep.light = 浅度睡眠
+
+journal.window.body.stage.asleep.rem = 快速眼动睡眠
+
+journal.window.body.stage.asleep.unspecified = 睡眠（阶段未注明）
+
+journal.window.body.stage.asleep = 睡眠中
+
+journal.window.body.stage.awake = 清醒
+
+journal.window.body.stage.in.bed = 卧床
+
+journal.window.body.metric.heart.rate = 心率
+
+journal.window.body.metric.resting.heart.rate = 静息心率
+
+journal.window.body.metric.walking.heart.rate.average = 步行平均心率
+
+journal.window.body.metric.hrv.sdnn = 心率变异性 SDNN
+
+journal.window.body.metric.hrv = 心率变异性
+
+journal.window.body.metric.overnight.hrv = 夜间心率变异性
+
+journal.window.body.metric.blood.glucose = 血糖
+
+journal.window.body.metric.oxygen.saturation = 血氧饱和度
+
+journal.window.body.metric.spo2 = 血氧 SpO2
+
+journal.window.body.metric.daily.spo2 = 每日血氧 SpO2
+
+journal.window.body.metric.respiratory.rate = 呼吸频率
+
+journal.window.body.metric.blood.pressure.systolic = 收缩压
+
+journal.window.body.metric.blood.pressure.diastolic = 舒张压
+
+journal.window.body.metric.body.temperature = 体温
+
+journal.window.body.metric.basal.body.temperature = 基础体温
+
+journal.window.body.metric.body.mass = 体重
+
+journal.window.body.metric.weight = 体重
+
+journal.window.body.metric.body.fat.percentage = 体脂率
+
+journal.window.body.metric.vo2.max = 最大摄氧量
+
+journal.window.body.metric.step.count = 步数
+
+journal.window.body.metric.distance.walking.running = 步行与跑步距离
+
+journal.window.body.metric.distance.cycling = 骑行距离
+
+journal.window.body.metric.distance.swimming = 游泳距离
+
+journal.window.body.metric.flights.climbed = 已爬楼层
+
+journal.window.body.metric.headache = 头痛
+
+journal.window.body.metric.dietary.water = 饮水量
+
+journal.window.body.metric.dietary.caffeine = 咖啡因摄入
+
+journal.window.body.metric.dietary.energy.consumed = 膳食能量摄入
+
+journal.window.body.metric.daily.readiness = 每日准备度
+
+journal.window.body.metric.daily.sleep = 每日睡眠
+
+journal.window.body.metric.daily.movement = 每日身体活动
+
+journal.window.body.metric.daily.stress = 每日压力
+
+journal.window.body.metric.daily.resilience = 每日恢复力
+
+journal.window.body.metric.cardiovascular.age = 心血管年龄
+
+journal.window.body.metric.daily.summary = 每日摘要
+
+journal.window.body.metric.sleep.scores = 睡眠评分
+
+journal.window.body.metric.hydration = 补水
+
+journal.window.body.metric.fitness.age = 体能年龄
+
+journal.window.body.metric.menstrual.cycle.summary = 月经周期摘要
+
+journal.window.body.metric.menstrual.cycle.day = 月经周期单日记录
+
+journal.window.body.metric.nutrition = 营养

@@ -925,7 +925,6 @@ journal.cli.journal.help.desc.up = starte dein Journal und warte, bis es bereit 
 
 journal.cli.journal.help.overview = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }{ $old_command } ist zu '{ $invocation }' umgezogen; nutze diesen Befehl für lokale Journal-Vorgänge.{ $line_break }{ $line_break }Lokale Befehle:{ $line_break }{ $commands }{ $line_break }{ $line_break }Prozessbefehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Lokale Journal-Befehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Diese Hilfe anzeigen{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }häufig verwendete Befehle:{ $line_break }{ $common }{ $line_break }{ $line_break }lokale Befehle und Wartungsbefehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Dienst- und Pipeline-Befehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }diese Hilfe anzeigen{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = Verwendung: { $syntax }{ $line_break }{ $line_break }Gibt den aufgelösten Journal-Pfad aus.
 
@@ -3999,3 +3998,5 @@ journal.cli.journal.recovery.retry.storage.needed = diese Wiederherstellung kopi
 journal.cli.journal.archive.stopped.try.again = versuch es noch einmal, und falls es wieder stoppt, hol dir Hilfe.
 
 journal.cli.sol.call.thinking.key.set = Schlüssel gesetzt
+
+journal.cli.journal.help.overview.v3 = { $invocation } - das Journal auf diesem Computer{ $line_break }{ $line_break }Verwendung: { $syntax }{ $line_break }{ $line_break }häufig verwendete Befehle:{ $line_break }{ $common }{ $line_break }{ $line_break }lokale Befehle und Wartungsbefehle:{ $line_break }{ $local }{ $line_break }{ $line_break }Dienst- und Pipeline-Befehle:{ $line_break }{ $processes }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }diese Hilfe anzeigen{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }Version anzeigen{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }ausführliche Ausgabe aktivieren

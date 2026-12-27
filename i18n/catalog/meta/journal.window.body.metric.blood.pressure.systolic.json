@@ -1,0 +1,16 @@
+{
+  "description": "Display label: systolic blood pressure",
+  "context": "Body measurement label for systolic blood pressure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "662cfa6bd0c71c480125681f5e377ff78c9139150f386834ac8565099036b051",
+  "max_length": 69,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

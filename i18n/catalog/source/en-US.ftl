@@ -34068,3 +34068,157 @@ journal.window.settings.logs.response.beforemute = your other changes were saved
 journal.window.settings.logs.response.mute = your other changes were saved. the mute setting couldn't be confirmed.
 
 journal.window.settings.logs.response.earlier = an earlier change here was saved. it may be missing from the activity log.
+
+journal.window.activity.type.meeting = meeting
+
+journal.window.activity.type.coding = coding
+
+journal.window.activity.type.browsing = browsing
+
+journal.window.activity.type.email = email
+
+journal.window.activity.type.messaging = messaging
+
+journal.window.activity.type.ai.conversation = AI conversation
+
+journal.window.activity.type.writing = writing
+
+journal.window.activity.type.reading = reading
+
+journal.window.activity.type.video = video
+
+journal.window.activity.type.media = media
+
+journal.window.activity.type.gaming = gaming
+
+journal.window.activity.type.social = social
+
+journal.window.activity.type.planning = planning
+
+journal.window.activity.type.productivity = productivity
+
+journal.window.activity.type.terminal = terminal
+
+journal.window.activity.type.design = design
+
+journal.window.activity.type.music = music
+
+journal.window.activity.type.idle = idle
+
+journal.window.activity.type.workout = workout
+
+journal.window.activity.type.sleep = sleep
+
+journal.window.activity.type.mindfulness = mindfulness
+
+journal.window.activity.type.nap = nap
+
+journal.window.body.label.night = night
+
+journal.window.body.label.nap = nap
+
+journal.window.body.label.session = session
+
+journal.window.body.label.long.sleep = long sleep
+
+journal.window.body.label.late.nap = late nap
+
+journal.window.body.label.workout = workout
+
+journal.window.body.stage.asleep.core = asleep core
+
+journal.window.body.stage.asleep.deep = asleep deep
+
+journal.window.body.stage.asleep.light = asleep light
+
+journal.window.body.stage.asleep.rem = asleep REM
+
+journal.window.body.stage.asleep.unspecified = asleep unspecified
+
+journal.window.body.stage.asleep = asleep
+
+journal.window.body.stage.awake = awake
+
+journal.window.body.stage.in.bed = in bed
+
+journal.window.body.metric.heart.rate = heart rate
+
+journal.window.body.metric.resting.heart.rate = resting heart rate
+
+journal.window.body.metric.walking.heart.rate.average = walking heart rate average
+
+journal.window.body.metric.hrv.sdnn = heart rate variability SDNN
+
+journal.window.body.metric.hrv = HRV
+
+journal.window.body.metric.overnight.hrv = overnight HRV
+
+journal.window.body.metric.blood.glucose = blood glucose
+
+journal.window.body.metric.oxygen.saturation = oxygen saturation
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = daily SpO2
+
+journal.window.body.metric.respiratory.rate = respiratory rate
+
+journal.window.body.metric.blood.pressure.systolic = systolic blood pressure
+
+journal.window.body.metric.blood.pressure.diastolic = diastolic blood pressure
+
+journal.window.body.metric.body.temperature = body temperature
+
+journal.window.body.metric.basal.body.temperature = basal body temperature
+
+journal.window.body.metric.body.mass = body mass
+
+journal.window.body.metric.weight = weight
+
+journal.window.body.metric.body.fat.percentage = body fat percentage
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.step.count = step count
+
+journal.window.body.metric.distance.walking.running = walking and running distance
+
+journal.window.body.metric.distance.cycling = cycling distance
+
+journal.window.body.metric.distance.swimming = swimming distance
+
+journal.window.body.metric.flights.climbed = flights climbed
+
+journal.window.body.metric.headache = headache
+
+journal.window.body.metric.dietary.water = dietary water
+
+journal.window.body.metric.dietary.caffeine = dietary caffeine
+
+journal.window.body.metric.dietary.energy.consumed = dietary energy consumed
+
+journal.window.body.metric.daily.readiness = daily readiness
+
+journal.window.body.metric.daily.sleep = daily sleep
+
+journal.window.body.metric.daily.movement = daily movement
+
+journal.window.body.metric.daily.stress = daily stress
+
+journal.window.body.metric.daily.resilience = daily resilience
+
+journal.window.body.metric.cardiovascular.age = cardiovascular age
+
+journal.window.body.metric.daily.summary = daily summary
+
+journal.window.body.metric.sleep.scores = sleep scores
+
+journal.window.body.metric.hydration = hydration
+
+journal.window.body.metric.fitness.age = fitness age
+
+journal.window.body.metric.menstrual.cycle.summary = menstrual cycle summary
+
+journal.window.body.metric.menstrual.cycle.day = menstrual cycle day
+
+journal.window.body.metric.nutrition = nutrition

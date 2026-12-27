@@ -1,0 +1,16 @@
+{
+  "description": "Display label: dietary energy consumed",
+  "context": "Body logged entry label for Apple Health DietaryEnergyConsumed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a99c2fe910dbee647e9eb6e1bd62346d09c747eab74774fe04feb1a7d3bfa2a8",
+  "max_length": 69,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

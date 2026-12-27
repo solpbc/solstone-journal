@@ -78561,8 +78561,8 @@
       "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7632",
       "namespace": "journal.cli.journal.help.overview",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.journal.help.overview.v3",
       "format_intent": "text",
       "arguments": [
         {
@@ -78622,6 +78622,86 @@
           "name": "syntax_continuation_18",
           "kind": "accepted-input",
           "value": "  -v, --verbose enable verbose mode"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.help.overview.v3",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e68656c702e6f766572766965772e7633",
+      "namespace": "journal.cli.journal.help.overview",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "common",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "local",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "processes",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "invocation",
+          "kind": "command",
+          "value": "solstone journal"
+        },
+        {
+          "name": "syntax",
+          "kind": "command",
+          "value": "solstone journal <command> [args...]"
+        },
+        {
+          "name": "indent_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "help_option",
+          "kind": "accepted-input",
+          "value": "-h, --help"
+        },
+        {
+          "name": "gap_4",
+          "kind": "whitespace",
+          "value": "    "
+        },
+        {
+          "name": "version_option",
+          "kind": "accepted-input",
+          "value": "-V, --version"
+        },
+        {
+          "name": "verbose_option",
+          "kind": "accepted-input",
+          "value": "-v, --verbose"
+        },
+        {
+          "name": "gap_1",
+          "kind": "whitespace",
+          "value": " "
         },
         {
           "name": "line_break",

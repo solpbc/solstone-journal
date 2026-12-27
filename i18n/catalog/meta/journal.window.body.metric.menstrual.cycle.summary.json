@@ -1,0 +1,16 @@
+{
+  "description": "Display label: menstrual cycle summary",
+  "context": "Body dated document label for Garmin menstrual_cycle_summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3779e9bbb6532d0bab7d8f8a10e06c2ec1a215a1993bd78729b2186be22dcecd",
+  "max_length": 69,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1807,7 +1807,6 @@ journal.cli.journal.help.desc.up = iniciar seu diário e esperar até que esteja
 
 journal.cli.journal.help.overview = { $invocation } - o diário neste computador{ $line_break }{ $line_break }Uso: { $syntax }{ $line_break }{ $line_break }{ $old_command } agora é '{ $invocation }'; use esse comando para as operações locais do diário.{ $line_break }{ $line_break }Comandos locais:{ $line_break }{ $commands }{ $line_break }{ $line_break }Comandos de processo:{ $line_break }{ $processes }{ $line_break }{ $line_break }Comandos locais do diário:{ $line_break }{ $local }{ $line_break }{ $line_break }Opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Exibir esta ajuda{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - o diário neste computador{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }comandos comuns:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locais e de manutenção:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de serviço e de pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }exibir esta ajuda{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }Exibir o caminho resolvido do diário.
 
@@ -3506,3 +3505,5 @@ journal.cli.transcribe.sound.probe.helper.exit.stopped = o auxiliar de sondagem 
 journal.cli.client.erase.backups.unavailable.here = Erro: seu diário não consegue remover itens dos seus backups. Passe { $skip_backups } para apagar apenas do seu diário.
 
 journal.cli.journal.archive.stopped.try.again = tente novamente e, se parar de novo, procure ajuda.
+
+journal.cli.journal.help.overview.v3 = { $invocation } - o diário neste computador{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }comandos comuns:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locais e de manutenção:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de serviço e de pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }exibir esta ajuda{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }exibir a versão{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }ativar modo detalhado

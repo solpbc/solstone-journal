@@ -1,0 +1,16 @@
+{
+  "description": "Display label: mindfulness",
+  "context": "Activity type label on Activities and Stats views for mindfulness.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eefff432ca9f51e7e08eca0f02007132ff9259294d2e7dcb6e9fa61c698e0ae5",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

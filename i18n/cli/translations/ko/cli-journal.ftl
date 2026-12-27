@@ -1746,7 +1746,6 @@ journal.cli.journal.help.desc.up = 내 저널을 시작하고 준비될 때까�
 
 journal.cli.journal.help.overview = { $invocation } - 이 컴퓨터에 있는 저널{ $line_break }{ $line_break }사용법: { $syntax }{ $line_break }{ $line_break }{ $old_command } 명령이 '{ $invocation }' 명령으로 바뀌었습니다. 로컬 저널 작업에는 새 명령을 사용하세요.{ $line_break }{ $line_break }로컬 명령:{ $line_break }{ $commands }{ $line_break }{ $line_break }프로세스 명령:{ $line_break }{ $processes }{ $line_break }{ $line_break }저널 전용 명령:{ $line_break }{ $local }{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }이 도움말 표시{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - 이 컴퓨터에 있는 저널{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }자주 쓰는 명령:{ $line_break }{ $common }{ $line_break }{ $line_break }로컬 및 유지 관리 명령:{ $line_break }{ $local }{ $line_break }{ $line_break }서비스 및 파이프라인 명령:{ $line_break }{ $processes }{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }이 도움말 표시{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }확인된 저널 경로를 출력합니다.
 
@@ -3379,3 +3378,5 @@ journal.cli.transcribe.summary.deferred.failed = { $processed }개 처리됨, { 
 journal.cli.transcribe.summary.failed = { $processed }개 처리됨, { $skipped }개 건너뜀(이미 전사됨), { $failed }개 실패
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: 오류: { $message }
+
+journal.cli.journal.help.overview.v3 = { $invocation } - 이 컴퓨터에 있는 저널{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }자주 쓰는 명령:{ $line_break }{ $common }{ $line_break }{ $line_break }로컬 및 유지 관리 명령:{ $line_break }{ $local }{ $line_break }{ $line_break }서비스 및 파이프라인 명령:{ $line_break }{ $processes }{ $line_break }{ $line_break }옵션:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }이 도움말 표시{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }버전 표시{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }자세한 출력 활성화

@@ -1744,7 +1744,6 @@ journal.cli.journal.help.desc.up = mulai jurnal Anda dan tunggu sampai siap
 
 journal.cli.journal.help.overview = { $invocation } - jurnal di komputer ini{ $line_break }{ $line_break }Penggunaan: { $syntax }{ $line_break }{ $line_break }{ $old_command } sudah dipindahkan ke '{ $invocation }'; gunakan perintah itu untuk operasi jurnal lokal.{ $line_break }{ $line_break }Perintah lokal:{ $line_break }{ $commands }{ $line_break }{ $line_break }Perintah proses:{ $line_break }{ $processes }{ $line_break }{ $line_break }Perintah lokal jurnal:{ $line_break }{ $local }{ $line_break }{ $line_break }Opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Tampilkan bantuan ini{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - jurnal di komputer ini{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }perintah umum:{ $line_break }{ $common }{ $line_break }{ $line_break }perintah lokal dan pemeliharaan:{ $line_break }{ $local }{ $line_break }{ $line_break }perintah layanan dan alur:{ $line_break }{ $processes }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }tampilkan bantuan ini{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }Cetak jalur jurnal yang di-resolve.
 
@@ -3377,3 +3376,5 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } diproses, { $ski
 journal.cli.transcribe.summary.failed = { $processed } diproses, { $skipped } dilewati (sudah ditranskripsikan), { $failed } gagal
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: kesalahan: { $message }
+
+journal.cli.journal.help.overview.v3 = { $invocation } - jurnal di komputer ini{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }perintah umum:{ $line_break }{ $common }{ $line_break }{ $line_break }perintah lokal dan pemeliharaan:{ $line_break }{ $local }{ $line_break }{ $line_break }perintah layanan dan alur:{ $line_break }{ $processes }{ $line_break }{ $line_break }opsi:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }tampilkan bantuan ini{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }tampilkan versi{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }aktifkan mode terperinci

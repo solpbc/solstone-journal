@@ -1,0 +1,16 @@
+{
+  "description": "Display label: coding",
+  "context": "Activity type label on Activities and Stats views.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f6508c009cad1b876926cedd9c425a08a8e3d449425931f0c0fc72e53661c20f",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

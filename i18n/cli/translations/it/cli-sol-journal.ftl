@@ -950,7 +950,6 @@ journal.cli.journal.help.desc.up = avvia il tuo diario e attendi che sia pronto
 
 journal.cli.journal.help.overview = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }Uso: { $syntax }{ $line_break }{ $line_break }{ $old_command } è passato a '{ $invocation }'; usa quel comando per le operazioni del diario in locale.{ $line_break }{ $line_break }Comandi in locale:{ $line_break }{ $commands }{ $line_break }{ $line_break }Comandi dei processi:{ $line_break }{ $processes }{ $line_break }{ $line_break }Comandi locali del diario:{ $line_break }{ $local }{ $line_break }{ $line_break }Opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Mostra questo aiuto{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandi comuni:{ $line_break }{ $common }{ $line_break }{ $line_break }comandi locali e di manutenzione:{ $line_break }{ $local }{ $line_break }{ $line_break }comandi dei servizi e della pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostra questo aiuto{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = uso: { $syntax }{ $line_break }{ $line_break }Stampa il percorso risolto del diario.
 
@@ -4268,3 +4267,5 @@ journal.cli.journal.recovery.retry.storage.needed = questo ripristino copia dal 
 journal.cli.journal.archive.stopped.try.again = riprova e, se si ferma ancora, chiedi aiuto.
 
 journal.cli.sol.call.thinking.key.set = chiave impostata
+
+journal.cli.journal.help.overview.v3 = { $invocation } - il diario su questo computer{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandi comuni:{ $line_break }{ $common }{ $line_break }{ $line_break }comandi locali e di manutenzione:{ $line_break }{ $local }{ $line_break }{ $line_break }comandi dei servizi e della pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostra questo aiuto{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }mostra la versione{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }attiva la modalità dettagliata

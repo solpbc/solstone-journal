@@ -1,0 +1,16 @@
+{
+  "description": "Display label: respiratory rate",
+  "context": "Body measurement label for respiratory rate.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "099597ecd1b040f1e734e24deebbbd6c20128f189d397ecfefba48691e40a819",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

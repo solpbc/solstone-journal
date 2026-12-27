@@ -1,0 +1,16 @@
+{
+  "description": "Display label: asleep",
+  "context": "Sleep stage name (Apple Health Asleep) shown on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "05225197e190da46c6d86443aa01f750a82f74e6b07faa9e3f8e50b5fad54341",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

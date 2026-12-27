@@ -12,7 +12,6 @@ journal.cli.journal.help.desc.status = mostrar si tu diario existe y cuántos d�
 
 journal.cli.journal.help.desc.up = iniciar tu diario y esperar hasta que esté listo
 
-journal.cli.journal.help.overview.v2 = { $invocation } - el diario en esta computadora{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandos comunes:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locales y de mantenimiento:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de servicio y canalización:{ $line_break }{ $processes }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostrar esta ayuda{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.sol.help.apps = Aplicaciones ({ $invocation }):
 
@@ -4268,3 +4267,5 @@ journal.cli.journal.recovery.retry.storage.needed = esta restauración copia des
 journal.cli.journal.archive.stopped.try.again = vuelve a intentarlo y, si vuelve a detenerse, pide ayuda.
 
 journal.cli.sol.call.thinking.key.set = clave configurada
+
+journal.cli.journal.help.overview.v3 = { $invocation } - el diario en esta computadora{ $line_break }{ $line_break }uso: { $syntax }{ $line_break }{ $line_break }comandos comunes:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locales y de mantenimiento:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de servicio y canalización:{ $line_break }{ $processes }{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }mostrar esta ayuda{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }mostrar la versión{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }activar el modo detallado

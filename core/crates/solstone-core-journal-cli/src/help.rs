@@ -61,7 +61,7 @@ pub(crate) fn render_help_for(locale: &str) -> String {
         "{}\n",
         solstone_core_cli_copy::display_for(
             locale,
-            "journal.cli.journal.help.overview.v2",
+            "journal.cli.journal.help.overview.v3",
             [
                 ("common", &common),
                 ("local", &local),

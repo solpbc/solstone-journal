@@ -1,0 +1,16 @@
+{
+  "description": "Display label: asleep light",
+  "context": "Sleep stage name (Garmin light sleep) shown on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e39e04d32d8cd525fb7122e6663d1475f6f4b0aac7188d21d6b5d68dd40874b5",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -3868,3 +3868,113 @@ journal.window.view.year.keywords = tahun, kalender, tempat, orang, nama, minggu
 journal.window.view.year.label = tahun
 
 journal.window.view.year.source = dihitung dari yang disimpan jurnal Anda
+
+journal.window.body.label.night = tidur malam
+
+journal.window.body.label.nap = tidur siang
+
+journal.window.body.label.session = sesi
+
+journal.window.body.label.long.sleep = tidur panjang
+
+journal.window.body.label.late.nap = tidur singkat di penghujung hari
+
+journal.window.body.label.workout = olahraga
+
+journal.window.body.stage.asleep.core = tidur inti
+
+journal.window.body.stage.asleep.deep = tidur lelap
+
+journal.window.body.stage.asleep.light = tidur ringan
+
+journal.window.body.stage.asleep.rem = tidur REM
+
+journal.window.body.stage.asleep.unspecified = tidur tidak ditentukan
+
+journal.window.body.stage.asleep = tertidur
+
+journal.window.body.stage.awake = terjaga
+
+journal.window.body.stage.in.bed = di tempat tidur
+
+journal.window.body.metric.heart.rate = detak jantung
+
+journal.window.body.metric.resting.heart.rate = detak jantung istirahat
+
+journal.window.body.metric.walking.heart.rate.average = rata-rata detak jantung saat berjalan
+
+journal.window.body.metric.hrv.sdnn = variabilitas detak jantung SDNN
+
+journal.window.body.metric.hrv = HRV
+
+journal.window.body.metric.overnight.hrv = HRV semalaman
+
+journal.window.body.metric.blood.glucose = glukosa darah
+
+journal.window.body.metric.oxygen.saturation = saturasi oksigen
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = SpO2 harian
+
+journal.window.body.metric.respiratory.rate = laju pernapasan
+
+journal.window.body.metric.blood.pressure.systolic = tekanan darah sistolik
+
+journal.window.body.metric.blood.pressure.diastolic = tekanan darah diastolik
+
+journal.window.body.metric.body.temperature = suhu tubuh
+
+journal.window.body.metric.basal.body.temperature = suhu tubuh basal
+
+journal.window.body.metric.body.mass = massa tubuh
+
+journal.window.body.metric.weight = berat badan
+
+journal.window.body.metric.body.fat.percentage = persentase lemak tubuh
+
+journal.window.body.metric.vo2.max = VO2 maks
+
+journal.window.body.metric.step.count = jumlah langkah
+
+journal.window.body.metric.distance.walking.running = jarak berjalan dan berlari
+
+journal.window.body.metric.distance.cycling = jarak bersepeda
+
+journal.window.body.metric.distance.swimming = jarak berenang
+
+journal.window.body.metric.flights.climbed = lantai dinaiki
+
+journal.window.body.metric.headache = sakit kepala
+
+journal.window.body.metric.dietary.water = asupan air
+
+journal.window.body.metric.dietary.caffeine = asupan kafein
+
+journal.window.body.metric.dietary.energy.consumed = asupan energi makanan
+
+journal.window.body.metric.daily.readiness = kesiapan harian
+
+journal.window.body.metric.daily.sleep = tidur harian
+
+journal.window.body.metric.daily.movement = gerak harian
+
+journal.window.body.metric.daily.stress = stres harian
+
+journal.window.body.metric.daily.resilience = ketahanan harian
+
+journal.window.body.metric.cardiovascular.age = usia kardiovaskular
+
+journal.window.body.metric.daily.summary = ringkasan harian
+
+journal.window.body.metric.sleep.scores = skor tidur
+
+journal.window.body.metric.hydration = hidrasi
+
+journal.window.body.metric.fitness.age = usia kebugaran
+
+journal.window.body.metric.menstrual.cycle.summary = ringkasan siklus menstruasi
+
+journal.window.body.metric.menstrual.cycle.day = hari siklus menstruasi
+
+journal.window.body.metric.nutrition = nutrisi

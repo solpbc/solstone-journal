@@ -1,0 +1,16 @@
+{
+  "description": "Display label: asleep deep",
+  "context": "Sleep stage name (AsleepDeep / Garmin deep) shown on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9254775f95e3f8797070ea231785b63f5a0593e1c8245e5647b088af2cf2a2b9",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

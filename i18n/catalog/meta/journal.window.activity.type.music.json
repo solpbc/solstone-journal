@@ -1,0 +1,16 @@
+{
+  "description": "Display label: music",
+  "context": "Activity type label on Activities and Stats views.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "46e9091c0fd30c815aae1cdbe9f8f5069143737419118a93ebce3e969ad44f16",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

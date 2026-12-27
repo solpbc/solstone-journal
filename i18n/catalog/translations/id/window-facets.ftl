@@ -3485,3 +3485,47 @@ journal.window.year.view.empty = tidak ada yang ditampilkan di sini untuk { $yea
 journal.window.year.year.invalid = tahun itu tidak dapat dipakai.
 
 journal.window.year.year.invalid.detail = Tahun tidak valid, format yang diharapkan adalah YYYY
+
+journal.window.activity.type.meeting = rapat
+
+journal.window.activity.type.coding = pemrograman
+
+journal.window.activity.type.browsing = penjelajahan
+
+journal.window.activity.type.email = email
+
+journal.window.activity.type.messaging = pesan
+
+journal.window.activity.type.ai.conversation = percakapan AI
+
+journal.window.activity.type.writing = menulis
+
+journal.window.activity.type.reading = membaca
+
+journal.window.activity.type.video = video
+
+journal.window.activity.type.media = media
+
+journal.window.activity.type.gaming = bermain gim
+
+journal.window.activity.type.social = sosial
+
+journal.window.activity.type.planning = perencanaan
+
+journal.window.activity.type.productivity = produktivitas
+
+journal.window.activity.type.terminal = terminal
+
+journal.window.activity.type.design = desain
+
+journal.window.activity.type.music = musik
+
+journal.window.activity.type.idle = tidak aktif
+
+journal.window.activity.type.workout = olahraga
+
+journal.window.activity.type.sleep = tidur
+
+journal.window.activity.type.mindfulness = kesadaran penuh
+
+journal.window.activity.type.nap = tidur siang

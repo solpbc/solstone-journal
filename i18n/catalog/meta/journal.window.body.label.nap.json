@@ -1,0 +1,16 @@
+{
+  "description": "Display label: nap",
+  "context": "Display label for a nap experience on Body, Memories, and Activities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e75c23fa04670a9f7c5a048ad65eb074a99e013aa893ca47d2bc8cc33148a36d",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

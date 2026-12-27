@@ -1,0 +1,16 @@
+{
+  "description": "Display label: headache",
+  "context": "Body logged entry label for Apple Health Headache.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "227c325dcd1bb8a1f127bf8173bd9c6bdf2550ef9e983e062a633ad556918011",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

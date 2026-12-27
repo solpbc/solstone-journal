@@ -1,0 +1,16 @@
+{
+  "description": "Display label: idle",
+  "context": "Activity type label on Activities and Stats views when no active work was detected.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0f1baef5c1f3d2a5958ff391c0968059daa9ba8ac460fd12df9981807ac0ae82",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

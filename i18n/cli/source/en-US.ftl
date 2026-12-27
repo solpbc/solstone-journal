@@ -14437,7 +14437,6 @@ journal.cli.sol.help.desc.skills = manage local coding-agent skill files
 
 journal.cli.sol.help.desc.link = pair this computer as a device with a journal on another computer
 
-journal.cli.journal.help.overview.v2 = { $invocation } - the journal on this computer{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }common commands:{ $line_break }{ $common }{ $line_break }{ $line_break }local and maintenance commands:{ $line_break }{ $local }{ $line_break }{ $line_break }service and pipeline commands:{ $line_break }{ $processes }{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }show this help{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.desc.open = open your journal in your browser (for example: { $example_cmd })
 
@@ -14557,3 +14556,5 @@ journal.cli.importer.whatsapp.mixed = some dates put the day first, others the m
 journal.cli.importer.whatsapp.zone = this file has no time zone. your journal will use { $value }.
 journal.cli.importer.whatsapp.invalid = choose one chat exported from WhatsApp as a text file or a ZIP with one chat.
 journal.cli.importer.whatsapp.partial = only messages in this file can come in. earlier messages may be missing.
+
+journal.cli.journal.help.overview.v3 = { $invocation } - the journal on this computer{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }common commands:{ $line_break }{ $common }{ $line_break }{ $line_break }local and maintenance commands:{ $line_break }{ $local }{ $line_break }{ $line_break }service and pipeline commands:{ $line_break }{ $processes }{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }show this help{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }show version{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }enable verbose mode

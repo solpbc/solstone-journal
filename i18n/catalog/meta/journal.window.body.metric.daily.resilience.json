@@ -1,0 +1,16 @@
+{
+  "description": "Display label: daily resilience",
+  "context": "Body dated document label for Oura daily_resilience.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f32d62682c39bac84987bc2608d041d932e29b253a1a73c94c02a015ecf055c5",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

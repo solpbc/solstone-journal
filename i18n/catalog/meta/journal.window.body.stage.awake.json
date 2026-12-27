@@ -1,0 +1,16 @@
+{
+  "description": "Display label: awake",
+  "context": "Sleep stage name (Awake) shown on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36d6067afabae2fce19cc0c1e4278adbdc780452bec7ad15f87c88cfa3ffc42a",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Display label: video",
+  "context": "Activity type label on Activities and Stats views.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "73164790f07c98845250d64478a5932860f8e54e30af0d1d29482d42afbdb112",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

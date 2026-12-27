@@ -5202,3 +5202,157 @@ journal.window.shared.date.format.source.obsidian.notes = Obsidian నోట్�
 journal.window.shared.date.format.source.tablet = మీ టాబ్లెట్
 
 journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
+
+journal.window.activity.type.meeting = సమావేశం
+
+journal.window.activity.type.coding = కోడింగ్
+
+journal.window.activity.type.browsing = బ్రౌజింగ్
+
+journal.window.activity.type.email = ఇమెయిల్
+
+journal.window.activity.type.messaging = మెసేజింగ్
+
+journal.window.activity.type.ai.conversation = AI సంభాషణ
+
+journal.window.activity.type.writing = రాయడం
+
+journal.window.activity.type.reading = చదవడం
+
+journal.window.activity.type.video = వీడియో
+
+journal.window.activity.type.media = మీడియా
+
+journal.window.activity.type.gaming = గేమింగ్
+
+journal.window.activity.type.social = సోషల్
+
+journal.window.activity.type.planning = ప్రణాళిక
+
+journal.window.activity.type.productivity = ప్రొడక్టివిటీ
+
+journal.window.activity.type.terminal = టర్మినల్
+
+journal.window.activity.type.design = డిజైన్
+
+journal.window.activity.type.music = సంగీతం
+
+journal.window.activity.type.idle = నిష్క్రియ
+
+journal.window.activity.type.workout = వ్యాయామం
+
+journal.window.activity.type.sleep = నిద్ర
+
+journal.window.activity.type.mindfulness = మైండ్‌ఫుల్‌నెస్
+
+journal.window.activity.type.nap = చిన్న నిద్ర
+
+journal.window.body.label.night = రాత్రి నిద్ర
+
+journal.window.body.label.nap = చిన్న నిద్ర
+
+journal.window.body.label.session = సెషన్
+
+journal.window.body.label.long.sleep = దీర్ఘ నిద్ర
+
+journal.window.body.label.late.nap = ఆలస్యంగా తీసిన కునుకు
+
+journal.window.body.label.workout = వ్యాయామం
+
+journal.window.body.stage.asleep.core = కోర్ నిద్ర
+
+journal.window.body.stage.asleep.deep = గాఢ నిద్ర
+
+journal.window.body.stage.asleep.light = తేలికపాటి నిద్ర
+
+journal.window.body.stage.asleep.rem = REM నిద్ర
+
+journal.window.body.stage.asleep.unspecified = నిద్ర (పేర్కొనబడనిది)
+
+journal.window.body.stage.asleep = నిద్రలో
+
+journal.window.body.stage.awake = మెలకువగా
+
+journal.window.body.stage.in.bed = మంచం మీద
+
+journal.window.body.metric.heart.rate = హృదయ స్పందన రేటు
+
+journal.window.body.metric.resting.heart.rate = విశ్రాంతి హృదయ స్పందన రేటు
+
+journal.window.body.metric.walking.heart.rate.average = నడిచేటప్పుడు సగటు హృదయ స్పందన రేటు
+
+journal.window.body.metric.hrv.sdnn = హృదయ స్పందన రేటులో వైవిధ్యం (SDNN)
+
+journal.window.body.metric.hrv = HRV
+
+journal.window.body.metric.overnight.hrv = రాత్రి HRV
+
+journal.window.body.metric.blood.glucose = రక్తంలో గ్లూకోజ్
+
+journal.window.body.metric.oxygen.saturation = ఆక్సిజన్ సంతృప్తత
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = రోజువారీ SpO2
+
+journal.window.body.metric.respiratory.rate = శ్వాస రేటు
+
+journal.window.body.metric.blood.pressure.systolic = సిస్టోలిక్ రక్తపోటు
+
+journal.window.body.metric.blood.pressure.diastolic = డయాస్టోలిక్ రక్తపోటు
+
+journal.window.body.metric.body.temperature = శరీర ఉష్ణోగ్రత
+
+journal.window.body.metric.basal.body.temperature = బేసల్ శరీర ఉష్ణోగ్రత
+
+journal.window.body.metric.body.mass = శరీర బరువు
+
+journal.window.body.metric.weight = బరువు
+
+journal.window.body.metric.body.fat.percentage = శరీర కొవ్వు శాతం
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.step.count = అడుగుల సంఖ్య
+
+journal.window.body.metric.distance.walking.running = నడక మరియు పరుగు దూరం
+
+journal.window.body.metric.distance.cycling = సైక్లింగ్ దూరం
+
+journal.window.body.metric.distance.swimming = ఈత దూరం
+
+journal.window.body.metric.flights.climbed = ఎక్కిన అంతస్తులు
+
+journal.window.body.metric.headache = తలనొప్పి
+
+journal.window.body.metric.dietary.water = తాగిన నీటి పరిమాణం
+
+journal.window.body.metric.dietary.caffeine = కెఫిన్ వినియోగం
+
+journal.window.body.metric.dietary.energy.consumed = ఆహారం ద్వారా తీసుకున్న శక్తి
+
+journal.window.body.metric.daily.readiness = రోజువారీ సిద్ధత
+
+journal.window.body.metric.daily.sleep = రోజువారీ నిద్ర
+
+journal.window.body.metric.daily.movement = రోజువారీ కదలిక
+
+journal.window.body.metric.daily.stress = రోజువారీ ఒత్తిడి
+
+journal.window.body.metric.daily.resilience = ఒత్తిడిని తట్టుకుని కోలుకునే రోజువారీ సామర్థ్యం
+
+journal.window.body.metric.cardiovascular.age = హృదయనాళ వయస్సు
+
+journal.window.body.metric.daily.summary = రోజువారీ సారాంశం
+
+journal.window.body.metric.sleep.scores = నిద్ర స్కోర్‌లు
+
+journal.window.body.metric.hydration = హైడ్రేషన్
+
+journal.window.body.metric.fitness.age = ఫిట్‌నెస్ వయస్సు
+
+journal.window.body.metric.menstrual.cycle.summary = రుతుచక్ర సారాంశం
+
+journal.window.body.metric.menstrual.cycle.day = రుతుచక్ర రోజు
+
+journal.window.body.metric.nutrition = పోషకాహారం

@@ -1,0 +1,16 @@
+{
+  "description": "Display label: heart rate variability SDNN",
+  "context": "Body measurement label for Apple Health HeartRateVariabilitySDNN.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "623596e62891f9859b688963cd7d0fd81cfa872fb5cc98bc2c15a00ed3fdc351",
+  "max_length": 81,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

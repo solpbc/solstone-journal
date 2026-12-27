@@ -553,4 +553,39 @@ mod tests {
             .text()
         );
     }
+
+    #[test]
+    fn dashboard_known_activity_keys_match_window_catalog() {
+        let js = include_str!("../assets/static/dashboard.js");
+        let start = js
+            .find("const KNOWN_ACTIVITY_KEYS = Object.freeze({")
+            .expect("KNOWN_ACTIVITY_KEYS declaration");
+        let after = &js[start..];
+        let end = after
+            .find("});")
+            .expect("KNOWN_ACTIVITY_KEYS closing brace");
+        let block = &after[..end];
+        let mut js_pairs: Vec<(String, String)> = Vec::new();
+        for line in block.lines().skip(1) {
+            let trimmed = line.trim().trim_end_matches(',');
+            if trimmed.is_empty() || trimmed.starts_with("//") {
+                continue;
+            }
+            let (k, v) = trimmed
+                .split_once(':')
+                .unwrap_or_else(|| panic!("malformed KNOWN_ACTIVITY_KEYS line: {trimmed}"));
+            let slug = k.trim().trim_matches('\'').trim_matches('"').to_owned();
+            let id = v.trim().trim_matches('\'').trim_matches('"').to_owned();
+            js_pairs.push((slug, id));
+        }
+        let rust_pairs: Vec<(String, String)> =
+            solstone_core_convey_http::window_catalog::KNOWN_ACTIVITY_SLUGS
+                .iter()
+                .map(|(slug, id)| ((*slug).to_owned(), (*id).to_owned()))
+                .collect();
+        assert_eq!(
+            js_pairs, rust_pairs,
+            "dashboard.js KNOWN_ACTIVITY_KEYS drifted from window_catalog::KNOWN_ACTIVITY_SLUGS"
+        );
+    }
 }

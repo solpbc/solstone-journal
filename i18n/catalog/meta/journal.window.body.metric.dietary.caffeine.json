@@ -1,0 +1,16 @@
+{
+  "description": "Display label: dietary caffeine",
+  "context": "Body logged entry label for Apple Health DietaryCaffeine.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0ddbb59a86912271caf005eea575400b7be4ff27e86a01123a282e48a27a8de4",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

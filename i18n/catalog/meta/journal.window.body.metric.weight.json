@@ -1,0 +1,16 @@
+{
+  "description": "Display label: weight",
+  "context": "Body measurement label for Garmin weight.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71ad72ad3546c8dc9334392b750a7ac5c789b0055c6dd426f8037fdc5fbdcb89",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

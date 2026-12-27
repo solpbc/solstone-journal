@@ -1,0 +1,16 @@
+{
+  "description": "Display label: fitness age",
+  "context": "Body dated document label for Garmin fitness_age.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "905dc42339a6b8e0340a42ace407e17638f98c0823987f170d3f89c2b917dec6",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -5518,3 +5518,157 @@ journal.window.shared.date.format.source.obsidian.notes = notes Obsidian
 journal.window.shared.date.format.source.tablet = ta tablette
 
 journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
+
+journal.window.activity.type.meeting = réunion
+
+journal.window.activity.type.coding = programmation
+
+journal.window.activity.type.browsing = navigation web
+
+journal.window.activity.type.email = e-mail
+
+journal.window.activity.type.messaging = messagerie
+
+journal.window.activity.type.ai.conversation = conversation IA
+
+journal.window.activity.type.writing = écriture
+
+journal.window.activity.type.reading = lecture
+
+journal.window.activity.type.video = vidéo
+
+journal.window.activity.type.media = médias
+
+journal.window.activity.type.gaming = jeux
+
+journal.window.activity.type.social = réseaux sociaux
+
+journal.window.activity.type.planning = planification
+
+journal.window.activity.type.productivity = productivité
+
+journal.window.activity.type.terminal = terminal
+
+journal.window.activity.type.design = design
+
+journal.window.activity.type.music = musique
+
+journal.window.activity.type.idle = inactif
+
+journal.window.activity.type.workout = entraînement
+
+journal.window.activity.type.sleep = sommeil
+
+journal.window.activity.type.mindfulness = pleine conscience
+
+journal.window.activity.type.nap = sieste
+
+journal.window.body.label.night = nuit
+
+journal.window.body.label.nap = sieste
+
+journal.window.body.label.session = séance
+
+journal.window.body.label.long.sleep = long sommeil
+
+journal.window.body.label.late.nap = sieste tardive
+
+journal.window.body.label.workout = entraînement
+
+journal.window.body.stage.asleep.core = sommeil léger (Core)
+
+journal.window.body.stage.asleep.deep = sommeil profond
+
+journal.window.body.stage.asleep.light = sommeil léger
+
+journal.window.body.stage.asleep.rem = sommeil paradoxal (REM)
+
+journal.window.body.stage.asleep.unspecified = sommeil non précisé
+
+journal.window.body.stage.asleep = endormi
+
+journal.window.body.stage.awake = éveillé
+
+journal.window.body.stage.in.bed = au lit
+
+journal.window.body.metric.heart.rate = fréquence cardiaque
+
+journal.window.body.metric.resting.heart.rate = fréquence cardiaque au repos
+
+journal.window.body.metric.walking.heart.rate.average = fréquence cardiaque moyenne en marchant
+
+journal.window.body.metric.hrv.sdnn = variabilité de la fréquence cardiaque SDNN
+
+journal.window.body.metric.hrv = VFC
+
+journal.window.body.metric.overnight.hrv = VFC nocturne
+
+journal.window.body.metric.blood.glucose = glycémie
+
+journal.window.body.metric.oxygen.saturation = saturation en oxygène
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = SpO2 quotidienne
+
+journal.window.body.metric.respiratory.rate = fréquence respiratoire
+
+journal.window.body.metric.blood.pressure.systolic = pression artérielle systolique
+
+journal.window.body.metric.blood.pressure.diastolic = pression artérielle diastolique
+
+journal.window.body.metric.body.temperature = température corporelle
+
+journal.window.body.metric.basal.body.temperature = température basale
+
+journal.window.body.metric.body.mass = masse corporelle
+
+journal.window.body.metric.weight = poids
+
+journal.window.body.metric.body.fat.percentage = taux de masse grasse
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.step.count = nombre de pas
+
+journal.window.body.metric.distance.walking.running = distance marche et course
+
+journal.window.body.metric.distance.cycling = distance à vélo
+
+journal.window.body.metric.distance.swimming = distance à la nage
+
+journal.window.body.metric.flights.climbed = étages montés
+
+journal.window.body.metric.headache = mal de tête
+
+journal.window.body.metric.dietary.water = eau consommée
+
+journal.window.body.metric.dietary.caffeine = caféine consommée
+
+journal.window.body.metric.dietary.energy.consumed = énergie alimentaire consommée
+
+journal.window.body.metric.daily.readiness = préparation quotidienne
+
+journal.window.body.metric.daily.sleep = sommeil quotidien
+
+journal.window.body.metric.daily.movement = mouvement quotidien
+
+journal.window.body.metric.daily.stress = stress quotidien
+
+journal.window.body.metric.daily.resilience = résilience quotidienne
+
+journal.window.body.metric.cardiovascular.age = âge cardiovasculaire
+
+journal.window.body.metric.daily.summary = résumé quotidien
+
+journal.window.body.metric.sleep.scores = scores de sommeil
+
+journal.window.body.metric.hydration = hydratation
+
+journal.window.body.metric.fitness.age = âge physique
+
+journal.window.body.metric.menstrual.cycle.summary = résumé du cycle menstruel
+
+journal.window.body.metric.menstrual.cycle.day = jour du cycle menstruel
+
+journal.window.body.metric.nutrition = nutrition

@@ -950,7 +950,6 @@ journal.cli.journal.help.desc.up = démarrer ton journal et attendre qu’il soi
 
 journal.cli.journal.help.overview = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } est devenu "{ $invocation }". Utilise cette commande pour les opérations sur le journal local.{ $line_break }{ $line_break }Commandes locales :{ $line_break }{ $commands }{ $line_break }{ $line_break }Commandes de gestion des processus :{ $line_break }{ $processes }{ $line_break }{ $line_break }Commandes propres au journal :{ $line_break }{ $local }{ $line_break }{ $line_break }Options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Afficher cette aide{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }commandes courantes :{ $line_break }{ $common }{ $line_break }{ $line_break }commandes locales et de maintenance :{ $line_break }{ $local }{ $line_break }{ $line_break }commandes de service et de pipeline :{ $line_break }{ $processes }{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }afficher cette aide{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }Afficher le chemin résolu du journal.
 
@@ -4268,3 +4267,5 @@ journal.cli.journal.recovery.retry.storage.needed = cette restauration copie dep
 journal.cli.journal.archive.stopped.try.again = réessaie, et si cela s’arrête encore, demande de l’aide.
 
 journal.cli.sol.call.thinking.key.set = clé définie
+
+journal.cli.journal.help.overview.v3 = { $invocation } - le journal sur cet ordinateur{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }commandes courantes :{ $line_break }{ $common }{ $line_break }{ $line_break }commandes locales et de maintenance :{ $line_break }{ $local }{ $line_break }{ $line_break }commandes de service et de pipeline :{ $line_break }{ $processes }{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }afficher cette aide{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }afficher la version{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }activer le mode détaillé

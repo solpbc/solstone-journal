@@ -4882,3 +4882,157 @@ journal.window.shared.date.format.source.obsidian.notes = โน้ต Obsidian
 journal.window.shared.date.format.source.tablet = แท็บเล็ตของคุณ
 
 journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
+
+journal.window.activity.type.meeting = การประชุม
+
+journal.window.activity.type.coding = เขียนโค้ด
+
+journal.window.activity.type.browsing = ท่องเว็บ
+
+journal.window.activity.type.email = อีเมล
+
+journal.window.activity.type.messaging = ส่งข้อความ
+
+journal.window.activity.type.ai.conversation = การสนทนากับ AI
+
+journal.window.activity.type.writing = การเขียน
+
+journal.window.activity.type.reading = อ่าน
+
+journal.window.activity.type.video = วิดีโอ
+
+journal.window.activity.type.media = สื่อ
+
+journal.window.activity.type.gaming = เล่นเกม
+
+journal.window.activity.type.social = โซเชียลมีเดีย
+
+journal.window.activity.type.planning = การวางแผน
+
+journal.window.activity.type.productivity = ประสิทธิภาพการทำงาน
+
+journal.window.activity.type.terminal = เทอร์มินัล
+
+journal.window.activity.type.design = การออกแบบ
+
+journal.window.activity.type.music = เพลง
+
+journal.window.activity.type.idle = ไม่ได้ใช้งาน
+
+journal.window.activity.type.workout = ออกกำลังกาย
+
+journal.window.activity.type.sleep = การนอนหลับ
+
+journal.window.activity.type.mindfulness = การฝึกสติ
+
+journal.window.activity.type.nap = งีบหลับ
+
+journal.window.body.label.night = การนอนกลางคืน
+
+journal.window.body.label.nap = งีบหลับ
+
+journal.window.body.label.session = เซสชัน
+
+journal.window.body.label.long.sleep = การนอนหลับยาว
+
+journal.window.body.label.late.nap = งีบหลับช่วงท้ายวัน
+
+journal.window.body.label.workout = ออกกำลังกาย
+
+journal.window.body.stage.asleep.core = หลับจริง
+
+journal.window.body.stage.asleep.deep = หลับลึก
+
+journal.window.body.stage.asleep.light = หลับตื้น
+
+journal.window.body.stage.asleep.rem = หลับฝัน (REM)
+
+journal.window.body.stage.asleep.unspecified = หลับ (ไม่ระบุระยะ)
+
+journal.window.body.stage.asleep = หลับ
+
+journal.window.body.stage.awake = ตื่น
+
+journal.window.body.stage.in.bed = อยู่บนเตียง
+
+journal.window.body.metric.heart.rate = อัตราการเต้นของหัวใจ
+
+journal.window.body.metric.resting.heart.rate = อัตราการเต้นของหัวใจขณะพัก
+
+journal.window.body.metric.walking.heart.rate.average = อัตราการเต้นของหัวใจเฉลี่ยขณะเดิน
+
+journal.window.body.metric.hrv.sdnn = ความแปรปรวนของอัตราการเต้นหัวใจ SDNN
+
+journal.window.body.metric.hrv = HRV
+
+journal.window.body.metric.overnight.hrv = HRV ช่วงกลางคืน
+
+journal.window.body.metric.blood.glucose = ระดับน้ำตาลในเลือด
+
+journal.window.body.metric.oxygen.saturation = ความอิ่มตัวของออกซิเจน
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = SpO2 รายวัน
+
+journal.window.body.metric.respiratory.rate = อัตราการหายใจ
+
+journal.window.body.metric.blood.pressure.systolic = ความดันโลหิตตัวบน
+
+journal.window.body.metric.blood.pressure.diastolic = ความดันโลหิตตัวล่าง
+
+journal.window.body.metric.body.temperature = อุณหภูมิร่างกาย
+
+journal.window.body.metric.basal.body.temperature = อุณหภูมิร่างกายพื้นฐาน
+
+journal.window.body.metric.body.mass = มวลร่างกาย
+
+journal.window.body.metric.weight = น้ำหนัก
+
+journal.window.body.metric.body.fat.percentage = เปอร์เซ็นต์ไขมันในร่างกาย
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.step.count = จำนวนก้าว
+
+journal.window.body.metric.distance.walking.running = ระยะทางการเดินและวิ่ง
+
+journal.window.body.metric.distance.cycling = ระยะทางปั่นจักรยาน
+
+journal.window.body.metric.distance.swimming = ระยะทางว่ายน้ำ
+
+journal.window.body.metric.flights.climbed = ชั้นที่เดินขึ้น
+
+journal.window.body.metric.headache = ปวดศีรษะ
+
+journal.window.body.metric.dietary.water = การดื่มน้ำ
+
+journal.window.body.metric.dietary.caffeine = การบริโภคคาเฟอีน
+
+journal.window.body.metric.dietary.energy.consumed = พลังงานจากอาหารที่บริโภค
+
+journal.window.body.metric.daily.readiness = ความพร้อมรายวัน
+
+journal.window.body.metric.daily.sleep = การนอนหลับรายวัน
+
+journal.window.body.metric.daily.movement = การเคลื่อนไหวรายวัน
+
+journal.window.body.metric.daily.stress = ความเครียดรายวัน
+
+journal.window.body.metric.daily.resilience = ความยืดหยุ่นต่อความเครียดรายวัน
+
+journal.window.body.metric.cardiovascular.age = อายุของระบบหัวใจและหลอดเลือด
+
+journal.window.body.metric.daily.summary = สรุปรายวัน
+
+journal.window.body.metric.sleep.scores = คะแนนการนอนหลับ
+
+journal.window.body.metric.hydration = การเติมน้ำให้ร่างกาย
+
+journal.window.body.metric.fitness.age = อายุความฟิต
+
+journal.window.body.metric.menstrual.cycle.summary = สรุปรอบเดือน
+
+journal.window.body.metric.menstrual.cycle.day = วันของรอบเดือน
+
+journal.window.body.metric.nutrition = โภชนาการ

@@ -1746,7 +1746,6 @@ journal.cli.journal.help.desc.up = ジャーナルを起動して準備が整う
 
 journal.cli.journal.help.overview = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }使い方: { $syntax }{ $line_break }{ $line_break }{ $old_command }は「{ $invocation }」へ移動しました。ローカルのジャーナル操作にはそのコマンドを使ってください。{ $line_break }{ $line_break }ローカルコマンド:{ $line_break }{ $commands }{ $line_break }{ $line_break }プロセスコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }ジャーナル固有のローカルコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
-journal.cli.journal.help.overview.v2 = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }よく使うコマンド:{ $line_break }{ $common }{ $line_break }{ $line_break }ローカルとメンテナンスのコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }サービスとパイプラインのコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }解決したジャーナルのパスを表示します。
 
@@ -3379,3 +3378,5 @@ journal.cli.transcribe.summary.deferred.failed = 処理済み{ $processed }件�
 journal.cli.transcribe.summary.failed = 処理済み{ $processed }件、スキップ{ $skipped }件 (文字起こし済み)、失敗{ $failed }件
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: エラー: { $message }
+
+journal.cli.journal.help.overview.v3 = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }よく使うコマンド:{ $line_break }{ $common }{ $line_break }{ $line_break }ローカルとメンテナンスのコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }サービスとパイプラインのコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }バージョンを表示{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }詳細出力をオンにする

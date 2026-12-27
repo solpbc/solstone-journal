@@ -1,0 +1,16 @@
+{
+  "description": "Display label: daily SpO2",
+  "context": "Body document label for Oura daily SpO2.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6e05e33d5b8471a42420d2ae4ee4f00512629f7a9746ccb475c5bfa176516985",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -12,7 +12,6 @@ journal.cli.journal.help.desc.status = మీ జర్నల్ ఉందో �
 
 journal.cli.journal.help.desc.up = మీ జర్నల్‌ను స్టార్ట్ చేసి, అది సిద్ధమయ్యే వరకు వేచి ఉండండి
 
-journal.cli.journal.help.overview.v2 = { $invocation } - ఈ కంప్యూటర్‌లోని జర్నల్{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }సాధారణ కమాండ్‌లు:{ $line_break }{ $common }{ $line_break }{ $line_break }లోకల్, మెయింటెనెన్స్ కమాండ్‌లు:{ $line_break }{ $local }{ $line_break }{ $line_break }సర్వీస్, పైప్‌లైన్ కమాండ్‌లు:{ $line_break }{ $processes }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ఈ సహాయాన్ని చూపండి{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.sol.help.apps = యాప్‌లు ({ $invocation }):
 
@@ -4000,3 +3999,5 @@ journal.cli.journal.recovery.retry.storage.needed = ఈ రీస్టోర్
 journal.cli.journal.archive.stopped.try.again = మళ్ళీ ప్రయత్నించండి, మళ్ళీ ఆగిపోతే సహాయం పొందండి.
 
 journal.cli.sol.call.thinking.key.set = కీ సెట్ అయింది
+
+journal.cli.journal.help.overview.v3 = { $invocation } - ఈ కంప్యూటర్‌లోని జర్నల్{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }సాధారణ కమాండ్‌లు:{ $line_break }{ $common }{ $line_break }{ $line_break }లోకల్, మెయింటెనెన్స్ కమాండ్‌లు:{ $line_break }{ $local }{ $line_break }{ $line_break }సర్వీస్, పైప్‌లైన్ కమాండ్‌లు:{ $line_break }{ $processes }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }ఈ సహాయాన్ని చూపండి{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }వెర్షన్ చూపండి{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }వివరమైన మోడ్‌ను ప్రారంభించండి

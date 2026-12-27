@@ -3878,3 +3878,113 @@ journal.window.view.year.keywords = 年, カレンダー, 場所, 人, 名前, �
 journal.window.view.year.label = 年
 
 journal.window.view.year.source = ジャーナルが保管しているものから集計
+
+journal.window.body.label.night = 夜間
+
+journal.window.body.label.nap = 昼寝
+
+journal.window.body.label.session = セッション
+
+journal.window.body.label.long.sleep = 長時間睡眠
+
+journal.window.body.label.late.nap = 遅い昼寝
+
+journal.window.body.label.workout = ワークアウト
+
+journal.window.body.stage.asleep.core = コア睡眠
+
+journal.window.body.stage.asleep.deep = 深い睡眠
+
+journal.window.body.stage.asleep.light = 浅い睡眠
+
+journal.window.body.stage.asleep.rem = レム睡眠
+
+journal.window.body.stage.asleep.unspecified = 睡眠（区分なし）
+
+journal.window.body.stage.asleep = 睡眠
+
+journal.window.body.stage.awake = 覚醒
+
+journal.window.body.stage.in.bed = 就床中
+
+journal.window.body.metric.heart.rate = 心拍数
+
+journal.window.body.metric.resting.heart.rate = 安静時心拍数
+
+journal.window.body.metric.walking.heart.rate.average = 歩行時平均心拍数
+
+journal.window.body.metric.hrv.sdnn = 心拍変動（SDNN）
+
+journal.window.body.metric.hrv = HRV
+
+journal.window.body.metric.overnight.hrv = 夜間HRV
+
+journal.window.body.metric.blood.glucose = 血糖値
+
+journal.window.body.metric.oxygen.saturation = 血中酸素濃度
+
+journal.window.body.metric.spo2 = SpO2
+
+journal.window.body.metric.daily.spo2 = 1日のSpO2
+
+journal.window.body.metric.respiratory.rate = 呼吸数
+
+journal.window.body.metric.blood.pressure.systolic = 収縮期血圧
+
+journal.window.body.metric.blood.pressure.diastolic = 拡張期血圧
+
+journal.window.body.metric.body.temperature = 体温
+
+journal.window.body.metric.basal.body.temperature = 基礎体温
+
+journal.window.body.metric.body.mass = 体重
+
+journal.window.body.metric.weight = 体重
+
+journal.window.body.metric.body.fat.percentage = 体脂肪率
+
+journal.window.body.metric.vo2.max = VO2 max
+
+journal.window.body.metric.step.count = 歩数
+
+journal.window.body.metric.distance.walking.running = ウォーキング+ランニングの距離
+
+journal.window.body.metric.distance.cycling = 自転車の走行距離
+
+journal.window.body.metric.distance.swimming = 水泳の距離
+
+journal.window.body.metric.flights.climbed = 上った階数
+
+journal.window.body.metric.headache = 頭痛
+
+journal.window.body.metric.dietary.water = 水分摂取量
+
+journal.window.body.metric.dietary.caffeine = カフェイン摂取量
+
+journal.window.body.metric.dietary.energy.consumed = 摂取エネルギー
+
+journal.window.body.metric.daily.readiness = 1日のコンディション
+
+journal.window.body.metric.daily.sleep = 1日の睡眠
+
+journal.window.body.metric.daily.movement = 1日の運動量
+
+journal.window.body.metric.daily.stress = 1日のストレス
+
+journal.window.body.metric.daily.resilience = 1日のレジリエンス
+
+journal.window.body.metric.cardiovascular.age = 心血管年齢
+
+journal.window.body.metric.daily.summary = 1日のまとめ
+
+journal.window.body.metric.sleep.scores = 睡眠スコア
+
+journal.window.body.metric.hydration = 水分補給
+
+journal.window.body.metric.fitness.age = フィットネス年齢
+
+journal.window.body.metric.menstrual.cycle.summary = 月経周期の概要
+
+journal.window.body.metric.menstrual.cycle.day = 月経周期（何日目）
+
+journal.window.body.metric.nutrition = 栄養

@@ -1,0 +1,16 @@
+{
+  "description": "Display label: HRV",
+  "context": "Body measurement label for Garmin HRV reading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6af8408db02a84e9cc31b1b254d3b7016ebb7de2b8b241c63dbb8627fba36f7c",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Display label: walking heart rate average",
+  "context": "Body measurement label for Apple Health WalkingHeartRateAverage.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "addbc46524a99639fcb540d622ff6f690b484354582a991c220a515e959e86d6",
+  "max_length": 78,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

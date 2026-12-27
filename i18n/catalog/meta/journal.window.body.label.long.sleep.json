@@ -1,0 +1,16 @@
+{
+  "description": "Display label: long sleep",
+  "context": "Display label for an Oura long_sleep period on Body and Memories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ecc3ece60cd91a4860d002936146bc887d3553164672eb9c808461ed8598c721",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

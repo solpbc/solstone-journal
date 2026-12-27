@@ -1,0 +1,16 @@
+{
+  "description": "Display label: daily movement",
+  "context": "Body dated document label for Oura daily_activity (physical movement, distinct from journal Activities).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "56de226944051d72ce340f88e1eb1a2e706b21d34661b57619cac508f2e43921",
+  "max_length": 42,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
