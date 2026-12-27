@@ -391,7 +391,7 @@
 
     function backControl(wide) {
       if (wide) return '';
-      return '<button type="button" class="notices-action notices-back" data-action="back">'
+      return '<button type="button" class="notices-action notices-back" data-action="back" data-notice-focus="detail-back">'
         + esc(text('journal.window.notifications.back')) + '</button>';
     }
 
@@ -519,8 +519,8 @@
         actions = removeConfirmHtml(open, true);
       } else {
         actions = '<div class="notices-actions">'
-          + (dest ? '<a class="notices-action" data-action="open" data-place-part="open" href="' + esc(open.target) + '">' + esc(openLabel(dest)) + '</a>' : '')
-          + (open.settled ? '' : '<button type="button" class="notices-action" data-action="read">' + esc(text(open.read ? 'journal.window.notifications.mark.unread' : 'journal.window.notifications.mark.read')) + '</button>')
+          + (dest ? '<a class="notices-action" data-action="open" data-place-part="open" data-notice-focus="detail-open" href="' + esc(open.target) + '">' + esc(openLabel(dest)) + '</a>' : '')
+          + (open.settled ? '' : '<button type="button" class="notices-action" data-action="read" data-notice-focus="detail-' + (open.read ? 'unread' : 'read') + '">' + esc(text(open.read ? 'journal.window.notifications.mark.unread' : 'journal.window.notifications.mark.read')) + '</button>')
           + '<button type="button" class="notices-action" data-action="remove-ask">' + esc(text('journal.window.notifications.remove.short')) + '</button>'
           + '</div>'
           + (open.state === 'active' ? '<p class="notices-remove-note">' + esc(text('journal.window.notifications.remove.note')) + '</p>' : '');
@@ -542,7 +542,10 @@
     function paint() {
       forgetShown();
       const active = doc.activeElement;
-      const keep = active && active.getAttribute && active.getAttribute('data-notice-focus');
+      const keep = active && root.contains(active) && active.getAttribute('data-notice-focus');
+      // The model may already have changed. Match the action the owner actually saw.
+      const detail = keep && keep.startsWith('detail-');
+      const previousId = detail && root.querySelector('.notices-message')?.getAttribute('data-id');
       const keptWeek = detachLiveWeek();
       const keptFocus = keptWeek && active && keptWeek.contains(active) ? active : null;
       const wide = (root.clientWidth || 0) >= 720;
@@ -652,7 +655,13 @@
       else if (keptFocus && typeof keptFocus.focus === 'function') keptFocus.focus();
       else if (keep) {
         const again = root.querySelector('[data-notice-focus="' + cssEscape(keep) + '"]');
-        if (again && typeof again.focus === 'function') again.focus();
+        if (detail) {
+          const message = root.querySelector('.notices-message');
+          if (message && previousId === message.getAttribute('data-id')) {
+            if (again && again.getAttribute('href') === active.getAttribute('href')) again.focus();
+            else message.focus();
+          }
+        } else if (again && typeof again.focus === 'function') again.focus();
       }
     }
 

@@ -724,7 +724,14 @@ async function main() {
       await flush();
       assert.strictEqual(env.root.querySelector('.notices-message').getAttribute('data-id')[0], '2');
       assert.strictEqual(journal.all[1].read, true, 'control: opening it read it');
-      env.root.querySelector('[data-action="back"]').click();
+      const back = env.root.querySelector('[data-action="back"]');
+      back.focus();
+      env.appEvents.emit('notifications', { tract: 'notifications', event: 'changed' });
+      await flush();
+      const again = env.root.querySelector('[data-action="back"]');
+      assert.notStrictEqual(again, back);
+      assert.ok(env.document.activeElement === again, 'Back stays focused');
+      again.click();
       await flush();
       assert.strictEqual(env.ctx.history.told?.back, true, 'a phone\'s Back has no link left here');
       assert.strictEqual(on(), focused);
@@ -774,6 +781,40 @@ async function main() {
     await flush();
   };
   const manual = (journal) => journal.posts.filter((post) => post.op !== 'view');
+
+  await runner.test('a refresh keeps only the same action on the same notice', async () => {
+    const journal = noticeJournal([makeItem(ID1, { read: true }), makeItem(ID2, { target: '/app/thinking' })]);
+    const env = await openFirst(journal);
+    const action = (name) => env.root.querySelector(`[data-action="${name}"]`);
+    const refresh = async () => {
+      env.appEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision: ++journal.revision });
+      await flush();
+    };
+    const link = action('open');
+    link.focus();
+    await refresh();
+    assert.notStrictEqual(action('open'), link);
+    assert.ok(env.document.activeElement === action('open'), 'follow the replacement link');
+    journal.rows[0].target = '/app/thinking';
+    await refresh();
+    assert.strictEqual(action('open').getAttribute('href'), '/app/thinking');
+    assert.ok(env.document.activeElement === env.root.querySelector('.notices-message'), 'the destination changed');
+    action('read').focus();
+    journal.rows[0].read = false;
+    await refresh();
+    assert.ok(env.document.activeElement === env.root.querySelector('.notices-message'), 'the read action reversed');
+    const outside = env.document.createElement('button');
+    env.document.body.appendChild(outside);
+    outside.focus();
+    await refresh();
+    assert.ok(env.document.activeElement === outside);
+    action('open').focus();
+    env.root.querySelector(`.notices-row[data-id="${ID2}"]`).click();
+    await flush();
+    assert.strictEqual(env.root.querySelector('.notices-message').getAttribute('data-id'), ID2);
+    assert.ok(env.document.activeElement === env.root.querySelector('.notices-message'));
+    assert.strictEqual(manual(journal).length, 0);
+  });
 
   for (const mode of ['kept500', 'lost']) {
     await runner.test(`a read change the journal kept and answered ${mode} is shown as kept`, async () => {
@@ -2064,11 +2105,14 @@ async function main() {
     detailGate3.resolve();
     detailGate3 = null;
     await flush();
-    assert.strictEqual(env.document.activeElement, readBtn, 'background refresh after settle does not hijack focus back to .notices-message');
+    const refreshed = env.root.querySelector('[data-action="read"]');
+    assert.notStrictEqual(refreshed, readBtn);
+    assert.ok(env.document.activeElement === refreshed, 'background refresh keeps focus on the live toggle');
 
     // Marking unread sets skipAutoViewId so a subsequent onChanged refresh does NOT auto-view again.
-    readBtn.click();
+    refreshed.click();
     await flush();
+    assert.deepStrictEqual(env.calls.filter((call) => call.url === `/api/notifications/${ID1}/read`).map((call) => call.body.read), [false]);
     appEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision: 4 });
     await flush();
     assert.strictEqual(viewCalls.length, 1, 'mark-unread suppresses auto-view across later onChanged refresh');

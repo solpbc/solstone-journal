@@ -167,6 +167,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, choosing "show all →" on today's or yesterday's activities now moves keyboard focus to the first activity in the list instead of jumping to the day tab or losing focus, so pressing an arrow key scrolls the list instead of switching days.
 - on the entities view, under "possible duplicates", when a slow merge comes back with an error, the view now checks whether your journal merged the pair and says if it didn't, keeping it ticked so you can try again. before, a late error could show the pair as merged and untick it even when nothing was merged.
 - on the entities view, under "look like an ID", switching to another list from page 2 or later and coming back now shows the first page's rows to match the page range, and a slow page load or list refresh no longer overwrites the rows you've moved on to. before, coming back from a later page could show its rows under a page 1 range, and an older load could overwrite newer rows.
+- when you follow a link in a notification and come back, keyboard focus now stays on that link.
 
 ## [2.0.122] - 2026-12-26
 
