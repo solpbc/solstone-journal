@@ -14,7 +14,6 @@ use solstone_core_convey_http::window_catalog::{
 use solstone_core_entity::ChosenEntity;
 use std::sync::LazyLock;
 
-pub const ENTITY_TYPES: [&str; 4] = ["Person", "Company", "Project", "Tool"];
 pub const ATTENDANCE_KINDS: [&str; 3] = ["attended-with", "co-present", "scheduled-with"];
 static ENTITIES_COPY_IDS: LazyLock<Value> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/entities_copy.json"))

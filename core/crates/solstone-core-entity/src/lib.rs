@@ -188,3 +188,6 @@ pub fn commit_entity_merge_with_injector_for_test(
         injector,
     )
 }
+
+/// Choices for a new type. Historical records can contain other labels.
+pub const ENTITY_TYPES: [&str; 4] = ["Person", "Company", "Project", "Tool"];

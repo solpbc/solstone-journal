@@ -474,7 +474,7 @@ pub(crate) fn is_valid_experience_record(value: &Value) -> bool {
                 "endedAt" => valid_datetime(v),
                 "timezone" => valid_str(v, 64),
                 "timePrecision" => valid_str(v, 32),
-                "people" => valid_array(v, 100, valid_participant),
+                "people" | "about" => valid_array(v, 100, valid_participant),
                 "locations" => valid_array(v, 10, valid_location_union),
                 "moments" => valid_array(v, 100, valid_moment),
                 "media" => valid_array(v, 24, valid_media_union),

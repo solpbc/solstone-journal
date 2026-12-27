@@ -17,6 +17,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- security fix. someone you shared an experience with could see a new or changed name before you reviewed it. your journal can't tell whether that happened on an older share. names in the list now wait for your review, including on older shares. leaving a name out of the list doesn't change the story or photo descriptions. a copy someone already has can stay with them.
+- your journal can now recognize a person you paid by name. it still treats a payee as a company when the name is unclear.
+- when you choose an entity type, the command line and journal now accept only Person, Company, Project or Tool. you can still edit older entries with other types.
+- experiences now show what they were about separately from who was there. you can leave out individual names when you share.
+
 - on the speakers and entities views, names and details now grow when you choose larger text in your browser. on a phone, long names in the full list of entities wrap onto another line.
 - on the sources view, the search hint now sits above the field so it can wrap. on a phone, it used to get cut off in some languages.
 - in Burmese at large text sizes, the bottom bar could cut off part of the word for "today", and the line above "more" could cover part of the word. both labels now show in full.

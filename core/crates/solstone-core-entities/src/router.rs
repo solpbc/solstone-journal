@@ -37,8 +37,8 @@ use solstone_core_indexer_query::{
 };
 
 use crate::model::{
-    ATTENDANCE_KINDS, ENTITY_TYPES, ReasonCode, RefusalDetail, Shown, connections_horizon_note,
-    entities_copy, entity_changed, refusal, refusal_label, refusal_with_status,
+    ATTENDANCE_KINDS, ReasonCode, RefusalDetail, Shown, connections_horizon_note, entities_copy,
+    entity_changed, refusal, refusal_label, refusal_with_status,
 };
 
 #[derive(Clone)]
@@ -967,6 +967,13 @@ async fn resolve_facet_entity_route(
     .into_response()
 }
 
+fn invalid_entity_type() -> Response {
+    refusal(
+        ReasonCode::InvalidEntityType,
+        RefusalDetail::Catalog("journal.window.entities.response.type.choices"),
+    )
+}
+
 async fn detect_entity_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
@@ -1020,14 +1027,8 @@ async fn detect_entity_route(
             ),
         );
     };
-    if !solstone_core_entity::is_valid_entity_type(entity_type) {
-        return refusal(
-            ReasonCode::InvalidEntityType,
-            RefusalDetail::Formatted(
-                "journal.window.entities.response.entity.type.invalid",
-                vec![("entity_type", format!("{entity_type:?}"))],
-            ),
-        );
+    if !solstone_core_entity::ENTITY_TYPES.contains(&entity_type) {
+        return invalid_entity_type();
     }
 
     let day = day.to_owned();
@@ -1220,7 +1221,8 @@ async fn types_route(Extension(b): Extension<AccessBasis>) -> Response {
     if let Some(r) = admitted(&b) {
         return r;
     }
-    Json(json!({"types":ENTITY_TYPES.map(|name|json!({"name":name}))})).into_response()
+    Json(json!({"types":solstone_core_entity::ENTITY_TYPES.map(|name|json!({"name":name}))}))
+        .into_response()
 }
 async fn facet_route(
     Extension(b): Extension<AccessBasis>,
@@ -4611,16 +4613,10 @@ async fn update_journal_entity_route(
             .map(str::trim)
             .filter(|kind| !kind.is_empty())
         {
-            if !solstone_core_entity::is_valid_entity_type(kind) {
-                return refusal(
-                    ReasonCode::InvalidEntityType,
-                    RefusalDetail::Formatted(
-                        "journal.window.entities.response.entity.type.invalid.query",
-                        vec![("entity_type", kind.to_string())],
-                    ),
-                );
-            }
             if existing.get("type").and_then(serde_json::Value::as_str) != Some(kind) {
+                if !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
+                    return invalid_entity_type();
+                }
                 object.insert("type".to_owned(), json!(kind));
             }
         }
@@ -4760,6 +4756,9 @@ async fn restore_journal_entity_version_route(
     })
     .await
     {
+        Ok(Err(solstone_core_entity::EntityLifecycleError::InvalidEntityType)) => {
+            invalid_entity_type()
+        }
         Ok(Ok((event, entity))) => {
             Json(json!({"restored":true,"entity":entity,"event":event})).into_response()
         }
@@ -6241,14 +6240,8 @@ async fn attach_route(
             RefusalDetail::Catalog("journal.window.entities.response.detail.name.is.required"),
         );
     };
-    if !solstone_core_entity::is_valid_entity_type(kind) {
-        return refusal(
-            ReasonCode::InvalidEntityType,
-            RefusalDetail::Formatted(
-                "journal.window.entities.response.entity.type.invalid.write",
-                vec![("entity_type", kind.to_string())],
-            ),
-        );
+    if !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
+        return invalid_entity_type();
     }
     let description = body
         .get("description")
@@ -6331,14 +6324,8 @@ async fn create_entity_route(
             ),
         );
     }
-    if !solstone_core_entity::is_valid_entity_type(kind) {
-        return refusal(
-            ReasonCode::InvalidEntityType,
-            RefusalDetail::Formatted(
-                "journal.window.entities.response.entity.type.invalid.write",
-                vec![("entity_type", kind.to_string())],
-            ),
-        );
+    if !solstone_core_entity::ENTITY_TYPES.contains(&kind) {
+        return invalid_entity_type();
     }
     let description = body
         .get("description")
@@ -7326,6 +7313,9 @@ async fn update_entity_route(
     })
     .await
     {
+        Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityLifecycle(
+            solstone_core_entity::EntityLifecycleError::InvalidEntityType,
+        ))) => invalid_entity_type(),
         Ok(Ok(entity)) => Json(json!({"success":true,"entity":entity})).into_response(),
         Ok(Err(solstone_core_facets::FacetEntityWriteError::EntityNotFound { .. })) => refusal(
             ReasonCode::EntityNotFound,

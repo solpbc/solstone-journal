@@ -1,0 +1,16 @@
+{
+  "description": "Entity type refusal. Keep the four case-sensitive type tokens unchanged.",
+  "context": "Journal window. Entity type refusal. Keep the four case-sensitive type tokens unchanged.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8897b678b08e663c5e77218ee143a5c672cac92e71a78accc4e9fb55de7dbc61",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

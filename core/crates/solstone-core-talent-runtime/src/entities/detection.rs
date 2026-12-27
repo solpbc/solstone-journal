@@ -1412,9 +1412,17 @@ mod tests {
         solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
         let path = journal.join("chronicle/20260101/lunchmoney.123/120000_300");
         fs::create_dir_all(path.join("talents")).unwrap();
-        fs::write(path.join("transaction_rows.jsonl"), r#"{"payee":"FOX"}"#).unwrap();
-        fs::write(path.join("transaction_summary.md"), "Fox").unwrap();
-        let sense = serde_json::json!({"facets":[{"facet":"work"}],"entities":[{"type":"Company","name":"Fox","facet":"work","context":"Listed as a transaction payee."}]});
+        fs::write(
+            path.join("transaction_rows.jsonl"),
+            r#"{"payee":"FOX"}
+{"payee":"Maya Reed"}"#,
+        )
+        .unwrap();
+        fs::write(path.join("transaction_summary.md"), "Fox, Maya Reed").unwrap();
+        let sense = serde_json::json!({"facets":[{"facet":"work"}],"entities":[
+            {"type":"Company","name":"Fox","role":"mentioned","level":"medium","facet":"work","context":"Listed as a transaction payee."},
+            {"type":"Person","name":"Maya Reed","role":"mentioned","level":"medium","facet":"work","context":"Listed as a transaction payee."}
+        ]});
         fs::write(path.join("talents/sense.json"), sense.to_string()).unwrap();
         let inline =
             build_inline_detection_output(&segment_facets(&sense), &candidate_rows(&sense))
@@ -1432,7 +1440,12 @@ mod tests {
         let outcome: Value =
             serde_json::from_slice(&fs::read(path.join("talents/detection_outcome.json")).unwrap())
                 .unwrap();
-        assert_eq!(outcome["wrote"], 1);
+        assert_eq!(outcome["wrote"], 2);
+        let rows =
+            solstone_core_facets::read_detected_entities(journal, "work", "20260101").unwrap();
+        for (name, kind) in [("Fox", "Company"), ("Maya Reed", "Person")] {
+            assert!(rows.iter().any(|r| r["name"] == name && r["type"] == kind));
+        }
         fs::remove_file(path.join("transaction_summary.md")).unwrap();
         assert!(apply().is_err());
     }

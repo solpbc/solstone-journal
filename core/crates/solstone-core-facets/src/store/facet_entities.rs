@@ -1886,6 +1886,12 @@ pub fn update_facet_entity_identity(
             entity_id: expected.to_owned(),
         });
     }
+    if !entity_type.is_empty()
+        && target.identity.get("type").and_then(Value::as_str) != Some(entity_type)
+        && !solstone_core_entity::ENTITY_TYPES.contains(&entity_type)
+    {
+        return Err(solstone_core_entity::EntityLifecycleError::InvalidEntityType.into());
+    }
     checkpoint(&target.identity)?;
     let new_query = normalize_resolution_query(new_name);
     for entity in &entities {

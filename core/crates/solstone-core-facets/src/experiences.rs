@@ -10,8 +10,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_entity::{
-    EntityIdentityMap, hidden_participation_ids_for_live, live_journal_entities,
-    live_merge_successor_in, read_identity_map,
+    EntityIdentityMap, hidden_participation_ids_for_live,
+    live_journal_entities_with_malformed_check, live_merge_successor_in, read_identity_map,
 };
 use solstone_core_format::content::activity_field_own;
 use solstone_core_format::content::experiences::{
@@ -131,6 +131,11 @@ pub struct HydratedExperience {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HydratedRefs {
     pub people: Vec<HydratedPerson>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub about: Vec<HydratedPerson>,
+    /// Activities that support a name, for the owner's leave-out controls.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub name_sources: BTreeMap<String, Vec<ActivityRef>>,
     pub activities: Vec<HydratedActivity>,
     pub media: Vec<HydratedMedia>,
 }
@@ -163,6 +168,8 @@ pub struct ShareProjectedExperience {
     pub title: String,
     pub summary: String,
     pub people: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub about: Vec<String>,
     pub locations: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moments: Option<Vec<ShareProjectedMoment>>,
@@ -209,6 +216,7 @@ pub fn merge_survivors(journal_root: &Path, people: &BTreeSet<String>) -> BTreeS
 pub struct ExperienceHydrationContext {
     hidden_ids: BTreeSet<String>,
     entities_by_id: BTreeMap<String, HydratedPerson>,
+    subjects: HashMap<String, String>,
     identity_map: Option<EntityIdentityMap>,
 }
 
@@ -217,12 +225,34 @@ impl ExperienceHydrationContext {
     pub fn load(journal_root: &Path) -> Self {
         // One listing of the journal's entities serves both the hidden set and
         // the names, as each read it before.
-        let live = live_journal_entities(journal_root).unwrap_or_default();
+        let (live, malformed) = live_journal_entities_with_malformed_check(journal_root)
+            .unwrap_or_else(|_| (Vec::new(), true));
+        // Count every claim before filtering. A blocked namesake cannot turn
+        // an ambiguous mention into a unique match.
+        let mut subjects = HashMap::new();
+        if !malformed {
+            for (_, e) in &live {
+                let aliases = e.value["aka"].as_array().into_iter().flatten();
+                for label in std::iter::once(&e.value["name"])
+                    .chain(aliases)
+                    .filter_map(Value::as_str)
+                {
+                    let key = label.trim().to_lowercase();
+                    if key.is_empty() {
+                        continue;
+                    }
+                    let id = subjects.entry(key).or_insert_with(|| e.id.clone());
+                    if *id != e.id {
+                        id.clear();
+                    }
+                }
+            }
+        }
         let hidden_ids = hidden_participation_ids_for_live(journal_root, &live);
         let entities_by_id = live
             .into_iter()
             .map(|(_, e)| e)
-            .filter(|e| !e.is_blocked())
+            .filter(|e| !e.is_blocked() && !e.is_principal())
             .map(|e| {
                 let name = e
                     .value
@@ -256,6 +286,7 @@ impl ExperienceHydrationContext {
             .collect();
         Self {
             hidden_ids,
+            subjects,
             entities_by_id,
             identity_map: read_identity_map(journal_root).ok(),
         }
@@ -333,6 +364,19 @@ pub fn hydrate_experience_with(
     )
 }
 
+fn mentions(text: &str, label: &str) -> bool {
+    text.match_indices(label).any(|(start, _)| {
+        !text[..start]
+            .chars()
+            .next_back()
+            .is_some_and(char::is_alphanumeric)
+            && !text[start + label.len()..]
+                .chars()
+                .next()
+                .is_some_and(char::is_alphanumeric)
+    })
+}
+
 fn hydrate_experience_cached(
     journal_root: &Path,
     experience: ExperienceRecord,
@@ -388,6 +432,8 @@ fn hydrate_experience_cached(
         people.push(person);
     }
 
+    let mut about = BTreeMap::new();
+    let mut name_sources: BTreeMap<String, Vec<ActivityRef>> = BTreeMap::new();
     let mut activities = Vec::with_capacity(experience.activities.len());
     for act_ref in &experience.activities {
         let facet = act_ref
@@ -427,7 +473,7 @@ fn hydrate_experience_cached(
         }
         match found {
             Some((row, resolved_stream)) => {
-                activities.push(hydrate_activity_row_with(
+                let activity = hydrate_activity_row_with(
                     journal_root,
                     act_ref,
                     &facet,
@@ -435,7 +481,61 @@ fn hydrate_experience_cached(
                     resolved_stream,
                     #[cfg(test)]
                     &mut cache.stats,
-                ));
+                );
+                for part in row
+                    .get("participation")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                {
+                    if let Some(id) = part["entity_id"].as_str()
+                        && matches!(
+                            part["role"].as_str(),
+                            Some("attendee" | "corresponded" | "heard")
+                        )
+                    {
+                        let id = cache.merge_cache.get(id).map_or(id, String::as_str);
+                        if seen_people.contains(id) {
+                            name_sources
+                                .entry(id.to_owned())
+                                .or_default()
+                                .push(act_ref.clone());
+                        }
+                    }
+                }
+                if !activity.hidden
+                    && let Some(labels) = row.get("active_entities").and_then(Value::as_array)
+                {
+                    let story = row
+                        .get("story")
+                        .and_then(|v| v["body"].as_str())
+                        .unwrap_or_default();
+                    let text = format!("{}\n{}\n{story}", activity.title, activity.description)
+                        .to_lowercase();
+                    for label in labels.iter().filter_map(Value::as_str) {
+                        let key = label.trim().to_lowercase();
+                        let Some(id) = context.subjects.get(&key).filter(|id| !id.is_empty())
+                        else {
+                            continue;
+                        };
+                        let Some(subject) = entities_by_id.get(id) else {
+                            continue;
+                        };
+                        if subject.entity_type.eq_ignore_ascii_case("person")
+                            || subject.name.is_empty()
+                            || subject.name == *id
+                            || !mentions(&text, &key)
+                        {
+                            continue;
+                        }
+                        about.entry(id.clone()).or_insert_with(|| subject.clone());
+                        let sources = name_sources.entry(id.clone()).or_default();
+                        if sources.last() != Some(act_ref) {
+                            sources.push(act_ref.clone());
+                        }
+                    }
+                }
+                activities.push(activity);
             }
             None => {
                 activities.push(HydratedActivity {
@@ -504,6 +604,8 @@ fn hydrate_experience_cached(
         experience,
         hydrated: HydratedRefs {
             people,
+            about: about.into_values().collect(),
+            name_sources,
             activities,
             media,
         },
@@ -589,6 +691,12 @@ pub fn project_experience_for_share(
         title: exp.title.clone(),
         summary: exp.summary.clone(),
         people,
+        about: hydrated
+            .hydrated
+            .about
+            .iter()
+            .map(|p| p.name.clone())
+            .collect(),
         locations: exp.locations.clone(),
         moments,
         media,

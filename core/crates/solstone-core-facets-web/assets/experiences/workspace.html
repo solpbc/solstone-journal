@@ -1913,6 +1913,11 @@ button[data-exp-open-photo] {
       const shown = people.slice(0, 3).join(', ');
       parts.push(t('meta.with', [['people', people.length > 3 ? `${shown} +${people.length - 3}` : shown]]));
     }
+    const about = (exp.hydrated?.about || []).map((p) => p.name).filter(Boolean);
+    if (about.length) {
+      const shown = about.slice(0, 3).join(', ');
+      parts.push(t('meta.about', [['names', about.length > 3 ? `${shown} +${about.length - 3}` : shown]]));
+    }
     const locs = Array.isArray(exp.locations) ? exp.locations.filter(Boolean) : [];
     if (locs.length) parts.push(locs.slice(0, 2).join(' · '));
     const momentsCount = Array.isArray(exp.moments) ? exp.moments.length : 0;
@@ -2154,10 +2159,12 @@ button[data-exp-open-photo] {
       + `</div>`
       + `<h2 class="exp-detail-title">${esc(exp.title || facetTitle(exp.primary_facet))}</h2>`;
 
-    if (locs.length || people.length) {
+    const about = (exp.hydrated?.about || []).map((p) => p.name).filter(Boolean);
+    if (locs.length || people.length || about.length) {
       html += '<div class="exp-detail-context">';
       if (locs.length) html += `<span>${esc(locs.join(' · '))}</span>`;
       if (people.length) html += `<span>${esc(t('meta.with', [['people', people.join(', ')]]))}</span>`;
+      if (about.length) html += `<span>${esc(t('meta.about', [['names', about.join(', ')]]))}</span>`;
       html += '</div>';
     }
 

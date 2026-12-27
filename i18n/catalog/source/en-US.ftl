@@ -34241,3 +34241,9 @@ journal.window.facets.experiences.error.share.changed.review = this share has ch
 journal.setup.request.unanswered = no answer
 
 journal.setup.request.failed = couldn't finish that step. try again.
+
+journal.window.entities.response.type.choices = choose Person, Company, Project or Tool.
+
+journal.window.facets.experiences.meta.about = about { $names }
+
+journal.window.facets.experiences.sheet.group.about = about

@@ -1571,6 +1571,31 @@ const setKept = async (env, group, value, kept) => {
 };
 const copyOf = (env, id, args) => plain(env.win.JournalI18n.render(`journal.window.facets.experiences.${id}`, args));
 
+test('sharing: a person and a project with the same name have independent choices', async () => {
+  const mixed = { ...PICTURED, hydrated: { ...PICTURED.hydrated,
+    about: [{ entity_id: 'book', type: 'Project', name: 'Rosaline Capulet' },
+      { entity_id: 'tool', type: 'Tool', name: 'Cedar Press' }] } };
+  const env = await createPage({
+    list: listOf([mixed]),
+    sharing: social({ [PREVIEW]: { preview: { title: mixed.title, moments: [], media: PHOTOS } },
+      [`PUT ${shareUrl('l1')}`]: { share: SHARED } }),
+  });
+  assert.ok(env.q('[data-exp-card-id="standup"]').textContent.includes('Cedar Press'));
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  await env.fire('[data-share-pick]', 'change');
+  const book = maskBox(env, 'people', 'book');
+  assert.ok(book.closest('label').textContent.includes('Project'));
+  assert.ok(book.closest('.exp-share-group').textContent.includes(copyOf(env, 'sheet.group.about')));
+  await setKept(env, 'people', 'book', false);
+  assert.ok(maskBox(env, 'people', 'rosaline').checked);
+  const preview = env.q('.exp-share-rcard').textContent;
+  assert.ok(preview.includes('Rosaline Capulet') && preview.includes('Cedar Press'));
+  await env.click('[data-share-send]');
+  assert.deepStrictEqual(sentShare(env).names, { rosaline: ['Person', 'Rosaline Capulet'], tool: ['Tool', 'Cedar Press'] });
+  assert.deepStrictEqual(sentShare(env).mask.people, ['book']);
+});
+
 test('sharing: a changed share stops a linked preview or save until a new review', async () => {
   const put = `PUT ${shareUrl('l1')}`;
   const older = { ...SHARED, share_version: 'first' };

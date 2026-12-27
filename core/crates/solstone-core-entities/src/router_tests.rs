@@ -1832,7 +1832,7 @@ async fn update_journal_entity_refuses_invalid_type() {
     let (_, response) = put(
         j.path(),
         "/app/entities/api/journal/entity/a",
-        json!({"type":"No!"}),
+        json!({"type":"Organization"}),
     )
     .await;
     assert_eq!(response["reason_code"], "invalid_entity_type");
@@ -1989,6 +1989,45 @@ fn an_edit_is_refused_when_its_folder_changed_after_it_was_read() {
     seed_person_in(j.path(), "a", "a", "Alice");
     assert!(save("a", &before).unwrap().changed);
     assert_eq!(person(j.path(), "a")["name"], "New");
+}
+
+#[tokio::test]
+async fn legacy_type_survives_edits_but_cannot_be_assigned_or_restored() {
+    let j = Journal::new();
+    let root = j.path();
+    let url = "/app/entities/api/journal/entity/a";
+    let version = solstone_core_entity::save_entity_identity(
+        root,
+        "a",
+        &json!({"id":"a","name":"Alice","type":"Book"}),
+        None,
+    )
+    .unwrap()
+    .event
+    .unwrap()["version_id"]
+        .clone();
+    seed_facet_entity(root, "work", "a");
+    let (status, entity) = put(root, url, json!({"aka":"Al"})).await;
+    assert_eq!(status, 200);
+    assert_eq!(entity["entity"]["type"], "Book");
+    let (_, bad) = put(
+        root,
+        "/app/entities/api/work/update",
+        json!({"old_name":"Alice","new_name":"Bob","type":"Vehicle"}),
+    )
+    .await;
+    assert_eq!(bad["reason_code"], "invalid_entity_type");
+    assert_eq!(put(root, url, json!({"type":"Company"})).await.0, 200);
+    let (_, bad) = post(
+        root,
+        &format!("{url}/restore"),
+        json!({"version_id":version}),
+    )
+    .await;
+    assert_eq!(bad["reason_code"], "invalid_entity_type");
+    let (_, saved) = call(root, url).await;
+    assert_eq!(saved["entity"]["type"], "Company");
+    assert_eq!(saved["entity"]["name"], "Alice");
 }
 
 #[tokio::test]
@@ -3593,7 +3632,7 @@ async fn attach_refuses_invalid_and_missing() {
     let (_, bad) = post(
         j.path(),
         "/app/entities/api/work/attach",
-        json!({"type":"!","name":"Alice"}),
+        json!({"type":"Animal","name":"Alice"}),
     )
     .await;
     assert_eq!(bad["reason_code"], "invalid_entity_type");
@@ -5157,7 +5196,7 @@ async fn create_entity_refuses_invalid_type() {
     let (_, response) = post(
         j.path(),
         "/app/entities/api/work",
-        json!({"type":"AI","name":"Alice"}),
+        json!({"type":"Place","name":"Alice"}),
     )
     .await;
     assert_eq!(response["reason_code"], "invalid_entity_type");
@@ -6363,7 +6402,7 @@ async fn detect_refuses_invalid_type() {
         "/app/entities/api/work/detected",
         json!({
             "day":"20260101",
-            "type":"No!",
+            "type":"Organization",
             "entity":"Alice",
             "description":"invalid type",
         }),

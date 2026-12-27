@@ -68,7 +68,11 @@ impl Mask {
         let primary = &h.experience.primary_facet;
         self.people.iter().all(|id| {
             existing.is_some_and(|e| e.people.contains(id))
-                || h.hydrated.people.iter().any(|p| &p.entity_id == id)
+                || h.hydrated
+                    .people
+                    .iter()
+                    .chain(&h.hydrated.about)
+                    .any(|p| &p.entity_id == id)
         }) && self.places.iter().all(|name| {
             existing.is_some_and(|e| e.places.contains(name))
                 || h.experience.locations.contains(name)
@@ -100,6 +104,8 @@ impl Mask {
 /// references stay in the sending journal alongside the mask.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ApprovedWords {
+    #[serde(default)]
+    names: BTreeMap<String, String>,
     activities: Vec<(ActivityRef, String)>,
     segments: BTreeMap<String, String>,
     #[serde(default)]
@@ -134,7 +140,36 @@ fn digest(text: &str) -> String {
     crate::record::hex(&Sha256::digest(text.as_bytes()))
 }
 
+/// Only a visible, included activity can support a name. Older people
+/// lists can predate participation rows.
+pub(crate) fn supported(h: &HydratedExperience, mask: &Mask, id: &str) -> bool {
+    let primary = &h.experience.primary_facet;
+    !mask.people.contains(id)
+        && h.hydrated.name_sources.get(id).is_none_or(|sources| {
+            live(h).any(|a| {
+                sources
+                    .iter()
+                    .any(|s| s.key(primary) == a.ref_item.key(primary))
+                    && !has_activity(&mask.activities, &a.ref_item, primary)
+            })
+        })
+}
+
 impl ApprovedWords {
+    pub fn with_names(mut self, names: BTreeMap<String, (String, String)>) -> Self {
+        self.names = names
+            .into_iter()
+            .map(|(id, (kind, name))| (id, digest(&format!("{kind}\0{name}"))))
+            .collect();
+        self
+    }
+
+    pub fn showed(&self, p: &solstone_core_facets::HydratedPerson) -> bool {
+        self.names
+            .get(&p.entity_id)
+            .is_some_and(|d| *d == digest(&format!("{}\0{}", p.entity_type, p.name)))
+    }
+
     pub fn selected(mask: &Mask, h: &HydratedExperience) -> Self {
         let primary = &h.experience.primary_facet;
         let mut words = Self::default();
@@ -409,17 +444,18 @@ where
     }
     words(&mut record, "title", &view.title, 300, 3000);
     words(&mut record, "summary", &view.summary, 2000, 20_000);
-    items(
-        &mut record,
-        "people",
-        h.hydrated
-            .people
-            .iter()
-            .filter(|p| !mask.people.contains(&p.entity_id) && p.name != p.entity_id)
-            .filter_map(|p| truncate_text(&p.name, 120, 1200).map(|name| json!({"name": name})))
-            .take(100)
-            .collect(),
-    );
+    for (group, names) in [("people", &h.hydrated.people), ("about", &h.hydrated.about)] {
+        items(
+            &mut record,
+            group,
+            names
+                .iter()
+                .filter(|p| supported(h, mask, &p.entity_id) && p.name != p.entity_id)
+                .filter_map(|p| truncate_text(&p.name, 120, 1200).map(|name| json!({"name": name})))
+                .take(100)
+                .collect(),
+        );
+    }
     items(
         &mut record,
         "locations",

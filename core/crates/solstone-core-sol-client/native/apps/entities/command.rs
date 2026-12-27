@@ -2414,7 +2414,10 @@ fn entity_error(
                 &[],
             ))
         }
-        _ if error.reason_code() == Some("invalid_entity_type") && type_.is_some() => {
+        _ if error.reason_code() == Some("invalid_entity_type")
+            && type_.is_some()
+            && error.detail().is_none() =>
+        {
             stderr(display_for(
                 locale,
                 "journal.cli.sol.entities.entity.error.error.invalid.entity.type",
@@ -2463,7 +2466,12 @@ fn entity_error(
         }
         _ if matches!(
             error.reason_code(),
-            Some("invalid_request_value" | "entity_operation_failed" | "entity_already_exists")
+            Some(
+                "invalid_request_value"
+                    | "invalid_entity_type"
+                    | "entity_operation_failed"
+                    | "entity_already_exists"
+            )
         ) && error.detail().is_some() =>
         {
             stderr(display_for(

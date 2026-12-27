@@ -235,6 +235,10 @@ impl Input {
                 facets.insert(slug);
                 Some(slug)
             };
+            let kind = row["type"]
+                .as_str()
+                .filter(|t| matches!(*t, "Person" | "Company"))
+                .ok_or("Invalid payee type.")?;
             let name = row["merchant"]
                 .as_str()
                 .ok_or("Missing merchant label.")?
@@ -247,7 +251,7 @@ impl Input {
             }
             if !name.is_empty() {
                 names.push(name);
-                entities.push(json!({"type":"Company","name":name,"level":"medium","role":"mentioned","context":"Listed as a transaction payee.","facet":facet}));
+                entities.push(json!({"type":kind,"name":name,"level":"medium","role":"mentioned","context":"Listed as a transaction payee.","facet":facet}));
             }
         }
         let mut summary = if names.is_empty() {
@@ -454,11 +458,21 @@ mod tests {
             crate::writers::write_output_if_configured(
                 &prepared,
                 &context,
-                &json!({"entries":[{"merchant":name,"facet":"home"}]}).to_string(),
+                &json!({"entries":[{"type":"Company","merchant":name,"facet":"home"}]}).to_string(),
             )
         };
         let summary = segment.join(SUMMARY);
         let sense = segment.join("talents/sense.json");
+        assert!(
+            crate::writers::write_output_if_configured(
+                &prepared,
+                &context,
+                &json!({"entries":[{"type":"Tool","merchant":"Cedar Cafe","facet":"home"}]})
+                    .to_string(),
+            )
+            .is_err()
+        );
+        assert!(!sense.exists());
         for invented in [
             "Cedar Cafe $456",
             "Cedar Cafe in Rome",
@@ -501,7 +515,7 @@ mod tests {
         let entries = input
             .merchants
             .iter()
-            .map(|name| json!({"merchant":name,"facet":""}))
+            .map(|name| json!({"type":"Company","merchant":name,"facet":""}))
             .collect::<Vec<_>>();
         let (summary, sense) = input
             .ground(&json!({"entries":entries}).to_string(), &[])
@@ -537,7 +551,8 @@ mod tests {
 {"payee":"Cedar Cafe CARDVIOLET"}
 {"payee":"Cedar Cafe TXVIOLET"}
 {"payee":"Cedar Cafe Ten Pounds"}
-{"payee":"Cedar Cafe 十万円"}"#,
+{"payee":"Cedar Cafe 十万円"}
+{"payee":"Maya Reed"}"#,
         )
         .unwrap();
         let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
@@ -563,7 +578,7 @@ mod tests {
                 assert!(!prompt.contains(raw), "{raw} in {prompt}");
             }
             let checked = solstone_core_generate_wire::validate_schema_with_annotations(
-                r#"{"entries":[{"merchant":"Fox","facet":""},{"merchant":"Cedar Cafe","facet":""},{"merchant":"","facet":""}]}"#,
+                r#"{"entries":[{"type":"Company","merchant":"Fox","facet":""},{"type":"Company","merchant":"Cedar Cafe","facet":""},{"type":"Company","merchant":"","facet":""},{"type":"Person","merchant":"Maya Reed","facet":""}]}"#,
                 request.json_schema.as_ref().unwrap(),
             );
             assert_eq!(
@@ -594,7 +609,11 @@ mod tests {
         let sense: Value =
             serde_json::from_slice(&fs::read(segment.join("talents/sense.json")).unwrap()).unwrap();
         assert_eq!(sense["facets"], json!([]));
-        assert_eq!(sense["entities"].as_array().unwrap().len(), 2);
+        assert_eq!(sense["entities"].as_array().unwrap().len(), 3);
+        assert_eq!(sense["entities"][1]["type"], "Company");
+        assert_eq!(sense["entities"][2]["type"], "Person");
+        assert_eq!(sense["entities"][2]["name"], "Maya Reed");
+        assert_eq!(sense["entities"][2]["role"], "mentioned");
         for private in [
             "154.99",
             "PIN",
@@ -624,7 +643,7 @@ mod tests {
 {"payee":"CEDAR","time":"12:00:11"}"#;
         let input = Input::parse(&segment, rows.as_bytes()).unwrap();
         fs::write(segment.join(ROWS), rows).unwrap();
-        let (summary,sense)=input.ground(r#"{"entries":[{"merchant":"Fox","facet":"home"},{"merchant":"Maple","facet":"home"},{"merchant":"Cloud","facet":"home"},{"merchant":"Cedar","facet":"work"}]}"#,&["home".into(),"work".into()]).unwrap();
+        let (summary,sense)=input.ground(r#"{"entries":[{"type":"Company","merchant":"Fox","facet":"home"},{"type":"Company","merchant":"Maple","facet":"home"},{"type":"Company","merchant":"Cloud","facet":"home"},{"type":"Company","merchant":"Cedar","facet":"work"}]}"#,&["home".into(),"work".into()]).unwrap();
         fs::write(segment.join(SUMMARY), summary).unwrap();
         fs::write(segment.join("talents/sense.json"), sense.to_string()).unwrap();
         let context = || {
@@ -692,7 +711,8 @@ mod tests {
             let publish = |merchant: &str| {
                 input.publish(
                     root.path(),
-                    &json!({"entries":[{"merchant":merchant,"facet":"home"}]}).to_string(),
+                    &json!({"entries":[{"type":"Company","merchant":merchant,"facet":"home"}]})
+                        .to_string(),
                     &Cancellation::never(),
                 )
             };

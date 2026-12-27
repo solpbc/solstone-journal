@@ -1,0 +1,21 @@
+{
+  "description": "Names of subjects of the experience, separate from participants.",
+  "context": "Journal window. Names of subjects of the experience, separate from participants.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "names",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8ecc4baa2d0905b3e5983b8a473b1011bdf83f5ba81bca2f29abcedb9a32ebf3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

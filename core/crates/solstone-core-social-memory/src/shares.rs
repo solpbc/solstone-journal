@@ -91,6 +91,9 @@ pub struct Selection {
     pub share_version: Option<String>,
     pub tier: String,
     pub mask: Mask,
+    /// Names the sheet showed and kept, keyed by local identity.
+    #[serde(default)]
+    pub names: BTreeMap<String, (String, String)>,
     /// The description the sheet showed with each photo that goes, by media ref.
     #[serde(default)]
     pub photo_text: BTreeMap<String, String>,
@@ -378,6 +381,7 @@ fn stage(
     ))?;
     let Selection {
         mask,
+        names,
         photo_text,
         headings,
         reviewed_revision,
@@ -394,7 +398,20 @@ fn stage(
         let mut shown = headings.iter();
         shown.any(|shown| shown.is(a, primary) && shown.title != a.title)
     });
-    if rewritten || retitled || reviewed_revision.is_some_and(|rev| rev > h.experience.revision) {
+    let renamed = names.iter().any(|(id, (kind, name))| {
+        !h.hydrated.people.iter().chain(&h.hydrated.about).any(|p| {
+            p.entity_id == *id
+                && p.entity_type == *kind
+                && p.name == *name
+                && p.name != *id
+                && crate::experience::supported(h, &mask, id)
+        })
+    });
+    if renamed
+        || rewritten
+        || retitled
+        || reviewed_revision.is_some_and(|rev| rev > h.experience.revision)
+    {
         return Err(Error(
             409,
             "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
@@ -472,6 +489,7 @@ fn stage(
     s.tier = policy.tier_token().into();
     s.mask = mask;
     s.approved = ApprovedWords::selected(&s.mask, &s.reviewed().split(root, h).0)
+        .with_names(names)
         .with_photo_text(&photo_text, h)
         .with_headings(&headings, h);
     s.state = "updating".into();

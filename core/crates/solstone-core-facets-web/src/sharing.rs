@@ -448,6 +448,16 @@ fn received_view(root: &FsPath, item: &ReceivedExperience, link: &Link) -> Value
         out["group"] = link.name.clone().into();
     }
     out["timezone"] = v["timezone"].clone();
+    for group in ["people", "about"] {
+        out[group] = json!(
+            v[group]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|p| p["name"].as_str())
+                .collect::<Vec<_>>()
+        );
+    }
     out["moments"] = json!(
         v["moments"]
             .as_array()

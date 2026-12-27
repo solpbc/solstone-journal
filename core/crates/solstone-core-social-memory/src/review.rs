@@ -281,6 +281,47 @@ impl Reviewed<'_> {
         root: &Path,
         h: &HydratedExperience,
     ) -> (Box<HydratedExperience>, Option<Value>) {
+        // The identity and the activity can change independently of the
+        // experience revision. Check even the fast path and older snapshots.
+        let (mut ready, mut pending) = self.split_content(root, h);
+        let mut waiting = Vec::new();
+        for (now, send) in [
+            (&h.hydrated.people, &mut ready.hydrated.people),
+            (&h.hydrated.about, &mut ready.hydrated.about),
+        ] {
+            send.retain(|p| {
+                self.approved.showed(p)
+                    && now.iter().any(|n| {
+                        n.entity_id == p.entity_id
+                            && n.name == p.name
+                            && n.entity_type == p.entity_type
+                    })
+                    && crate::experience::supported(h, self.mask, &p.entity_id)
+            });
+            waiting.extend(
+                now.iter()
+                    .filter(|p| {
+                        p.name != p.entity_id
+                            && crate::experience::supported(h, self.mask, &p.entity_id)
+                            && !send.iter().any(|n| n.entity_id == p.entity_id)
+                    })
+                    .map(|p| json!({"entity_id":p.entity_id,"name":p.name,"type":p.entity_type})),
+            );
+        }
+        if !waiting.is_empty() {
+            let details = pending.get_or_insert_with(
+                || json!({"since_revision":self.revision,"may_have_gone":false}),
+            );
+            details["people"] = json!(waiting);
+        }
+        (ready, pending)
+    }
+
+    fn split_content(
+        self,
+        root: &Path,
+        h: &HydratedExperience,
+    ) -> (Box<HydratedExperience>, Option<Value>) {
         let exp = &h.experience;
         let waiting = self.waiting(h);
         let unseen = self.sent_unseen(exp);

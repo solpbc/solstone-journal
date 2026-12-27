@@ -499,7 +499,10 @@
     if (n(pending.headings)) parts.push(t('review.headings', count(n(pending.headings))));
     if (n(pending.moments)) parts.push(t('scope.moments', count(n(pending.moments))));
     if (n(pending.media)) parts.push(t('scope.photos', count(n(pending.media))));
-    if (n(pending.people)) parts.push(t('scope.people', count(n(pending.people))));
+    const subjects = (pending.people || []).filter((p) => p.type && p.type !== 'Person');
+    const people = n(pending.people) - subjects.length;
+    if (people) parts.push(t('scope.people', count(people)));
+    if (subjects.length) parts.push(t('meta.about', [['names', window.JournalI18n.list(subjects.map((p) => p.name))]]));
     if (n(pending.places)) parts.push(t('scope.places', count(n(pending.places))));
     if (pending.title) parts.push(t('review.title'));
     if (pending.summary) parts.push(t('review.summary'));
@@ -623,7 +626,7 @@
     const captions = new Map((exp.hydrated?.media || []).map((m) => [m.media_ref, m.caption || '']));
     const homes = (ref) => moments.filter((m) => (m.media_refs || []).includes(ref)).map((m) => m.id);
     return {
-      people: new Map((exp.hydrated?.people || []).map((one) => [one.entity_id, ''])),
+      people: new Map(allNames(exp).map((one) => [one.entity_id, JSON.stringify([one.type, one.name])])),
       places: new Map((Array.isArray(exp.locations) ? exp.locations : []).map((name) => [name, ''])),
       moments: new Map(moments.map((m) => [m.id, m.summary || ''])),
       media: new Map(moments.flatMap((m) => m.media_refs || []).map((ref) => [ref, JSON.stringify([captions.get(ref) || '', homes(ref)])])),
@@ -745,22 +748,38 @@
 
   // What the recipient gets: the share preview for the tier, with this
   // sheet's leave-outs applied, and activities as headings and times only.
+  function allNames(exp) {
+    return [...(exp.hydrated?.people || []), ...(exp.hydrated?.about || [])];
+  }
+
+  function namesThatGo(sheet, group) {
+    const exp = sheet.exp;
+    const live = new Set(liveActivities(exp).map((a) => refKey(a.ref, exp.primary_facet)));
+    return (exp.hydrated?.[group] || []).filter((p) => {
+      if (!p.name || p.name === p.entity_id || sheet.mask.people.has(p.entity_id)) return false;
+      const sources = exp.hydrated?.name_sources?.[p.entity_id];
+      return !sources || sources.some((a) => {
+        const key = refKey(a, exp.primary_facet);
+        return live.has(key) && !sheet.mask.activities.has(key);
+      });
+    }).slice(0, 100);
+  }
+
   function maskedRecord(sheet) {
     const entry = sheet.previews[sheet.tier];
     const preview = entry && entry.data;
     if (!preview) return null;
     const exp = sheet.exp;
-    const leftOutNames = new Set([...(exp.hydrated?.people || []), ...((sheet.pending && sheet.pending.people) || [])]
-      .filter((p) => sheet.mask.people.has(p.entity_id))
-      .map((p) => p.name));
     const record = {
       title: preview.title,
       summary: preview.summary,
       started_at: preview.started_at,
       ended_at: preview.ended_at,
     };
-    const people = (preview.people || []).filter((name) => !leftOutNames.has(name));
-    if (people.length) record.people = people;
+    for (const group of ['people', 'about']) {
+      const names = namesThatGo(sheet, group).map((p) => [...p.name].slice(0, 120).join(''));
+      if (names.length) record[group] = names;
+    }
     const places = (preview.locations || []).filter((name) => !sheet.mask.places.has(name));
     if (places.length) record.locations = places;
     const mediaByRef = new Map((preview.media || []).filter((m) => m.image_url).map((m) => [m.media_ref, m]));
@@ -851,6 +870,8 @@
     return {
       tier: sheet.tier,
       mask: maskForWire(sheet),
+      names: Object.fromEntries(['people', 'about'].flatMap((group) => namesThatGo(sheet, group)
+        .map((p) => [p.entity_id, [p.type || 'Person', p.name]]))),
       photo_text: Object.fromEntries(photosThatGo(sheet).map((p) => [p.ref, p.alt])),
       headings: headingsThatGo(sheet),
       share_version: sheet.version,
@@ -1004,12 +1025,14 @@
         + `<input type="radio" name="exp-share-tier" value="${id}" data-share-tier data-share-focus="tier-${id}"${sheet.tier === id ? ' checked' : ''}>`
         + `<span class="exp-share-inc-main"><span class="exp-share-tier-name">${te(`sheet.tier.${id}`)}</span><span class="exp-share-muted">${te(help)}</span></span></label>`;
     };
-    const people = exp.hydrated?.people || [];
+    const people = allNames(exp);
     const personRow = (p) => {
       const kept = !sheet.mask.people.has(p.entity_id);
       const first = String(p.name || '').split(/\s+/)[0];
       const note = kept ? '' : namedNoteHtml(sheet, first, [p.name, first, ...(p.aliases || [])]);
-      return checkRow('people', p.entity_id, app.esc(p.name), note, kept);
+      const same = people.filter((other) => other.name === p.name);
+      const label = same.length > 1 ? `${p.name} (${p.type || 'Person'} ${same.indexOf(p) + 1})` : p.name;
+      return checkRow('people', p.entity_id, app.esc(label), note, kept);
     };
     const placeRow = (name) => {
       const kept = !sheet.mask.places.has(name);
@@ -1040,7 +1063,9 @@
         });
         (p.people || []).forEach((one) => {
           if (!one || !one.entity_id) return;
-          rows.push(personRow(people.find((known) => known.entity_id === one.entity_id) || one));
+          const match = people.find((known) => known.entity_id === one.entity_id) || one;
+          if (match.type && match.type !== 'Person') rows.push(`<span class="exp-share-inc-h">${te('sheet.group.about')}</span>`);
+          rows.push(personRow(match));
         });
         (p.places || []).filter(Boolean).forEach((name) => rows.push(placeRow(name)));
         if (rows.length) rows.unshift(note(t('sheet.review.help', whom)));
@@ -1067,9 +1092,9 @@
       if (could.length) group('deleted', 'sheet.deleted.heading', could);
       if (sent) group('sent', '', []);
     }
-    const seen = people.filter((p) => !waiting.people.has(p.entity_id));
-    if (seen.length) {
-      groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.people')}</span>${seen.map(personRow).join('')}</div>`);
+    for (const group of ['people', 'about']) {
+      const seen = (exp.hydrated?.[group] || []).filter((p) => !waiting.people.has(p.entity_id));
+      if (seen.length) groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te(`sheet.group.${group}`)}</span>${seen.map(personRow).join('')}</div>`);
     }
     const places = (Array.isArray(exp.locations) ? exp.locations : []).filter((name) => name && !waiting.places.has(name));
     if (places.length) {
@@ -1118,9 +1143,10 @@
     }
     const { record, mediaByRef } = masked;
     const exp = sheet.exp;
-    const firsts = (record.people || []).map((n) => String(n).split(/\s+/)[0]);
+    const names = record.people || [];
     const meta = [app.formatDayHeading(exp.anchor_day), app.formatTimeRange(record.started_at, record.ended_at)];
-    if (firsts.length) meta.push(t('preview.with', [['names', window.JournalI18n.list(firsts)]]));
+    if (names.length) meta.push(t('preview.with', [['names', window.JournalI18n.list(names)]]));
+    if (record.about) meta.push(t('meta.about', [['names', window.JournalI18n.list(record.about)]]));
     if (record.locations) meta.push(window.JournalI18n.list(record.locations));
     let html = `<div class="exp-share-rcard">`
       + `<h4 class="exp-share-rcard-title">${app.esc(record.title || '')}</h4>`
@@ -1142,6 +1168,7 @@
     if (!masked) return '';
     const r = masked.record;
     const parts = [];
+    if (r.about) parts.push(t('meta.about', [['names', window.JournalI18n.list(r.about)]]));
     if (r.people) parts.push(t('scope.people', count(r.people.length)));
     if (r.locations) parts.push(t('scope.places', count(r.locations.length)));
     if (r.moments) parts.push(t('scope.moments', count(r.moments.length)));
@@ -1580,6 +1607,8 @@
       + (lost ? `<div class="exp-status-banner exp-status-banner--hidden" role="status">${app.esc(t('received.lost', [['name', name]]))}</div>` : '')
       + `<p class="exp-detail-meta">${app.esc([dayOf(it.started_at), rangeOf(it.started_at, it.ended_at)].filter(Boolean).join(' · '))}</p>`
       + `<h2 class="exp-detail-title" id="exp-share-recv-h">${app.esc(it.title || dayOf(it.started_at))}</h2>`
+      + (it.people?.length ? `<p class="exp-detail-meta">${app.esc(t('meta.with', [['people', window.JournalI18n.list(it.people)]]))}</p>` : '')
+      + (it.about?.length ? `<p class="exp-detail-meta">${app.esc(t('meta.about', [['names', window.JournalI18n.list(it.about)]]))}</p>` : '')
       + (it.summary ? `<p class="exp-summary">${app.esc(it.summary)}</p>` : '');
     if (moments.length) {
       html += `<section class="exp-section"><h3 class="exp-section-heading">${te('heading.moments')}</h3><ol class="exp-moments-list">${moments.map((m) => `<li class="exp-moment">`

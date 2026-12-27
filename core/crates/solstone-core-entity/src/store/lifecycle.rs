@@ -101,6 +101,7 @@ pub enum EntityLifecycleError {
     RestoreTargetsRecordedMerge,
     RestoreNameChanged,
     RestoreCrossesRecordedMerge,
+    InvalidEntityType,
     RestoreSnapshotNotObject {
         entity_id: String,
         version_id: String,
@@ -151,6 +152,7 @@ impl fmt::Display for EntityLifecycleError {
                 .write_str("that version is a merge, and a merge can't be restored or undone"),
             Self::RestoreCrossesRecordedMerge => formatter
                 .write_str("that version is from before a merge, and a merge can't be undone"),
+            Self::InvalidEntityType => formatter.write_str("unsupported entity type"),
             Self::RestoreSnapshotNotObject {
                 entity_id,
                 version_id,
@@ -193,6 +195,7 @@ impl Error for EntityLifecycleError {
             | Self::RestoreNameChanged
             | Self::RestoreTargetsRecordedMerge
             | Self::RestoreCrossesRecordedMerge
+            | Self::InvalidEntityType
             | Self::RestoreSnapshotNotObject { .. }
             | Self::RestoreSnapshotIdentityMismatch { .. }
             | Self::RestoreWouldCreateSecondPrincipal { .. } => None,
@@ -448,6 +451,14 @@ pub fn restore_journal_entity_version<'a>(
             version_id: version_id.to_owned(),
             snapshot_id,
         });
+    }
+    if snapshot.get("type") != current.value().get("type")
+        && !snapshot
+            .get("type")
+            .and_then(Value::as_str)
+            .is_some_and(|t| crate::ENTITY_TYPES.contains(&t))
+    {
+        return Err(EntityLifecycleError::InvalidEntityType);
     }
     if identity_is_principal(&snapshot) {
         guard_restore_principal(journal_root, entity_id)?;

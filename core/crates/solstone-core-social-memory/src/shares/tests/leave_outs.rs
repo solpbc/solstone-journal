@@ -1072,6 +1072,125 @@ fn one_made_again_after_its_share_starts_after_what_was_reviewed() {
 }
 
 #[test]
+fn names_wait_for_each_recipient_even_without_an_experience_edit() {
+    let shared = Shared::unwritten();
+    let root = shared.root();
+    let entity = |id: &str, name: &str, kind: &str, alias: &str| {
+        let dir = root.join("entities").join(id);
+        std::fs::create_dir_all(&dir).unwrap();
+        let row = json!({"id":id,"name":name,"type":kind,"aka":[alias]});
+        std::fs::write(dir.join("entity.json"), row.to_string()).unwrap();
+    };
+    entity("sam", "Sam", "Person", "");
+    entity("project", "Atlas Project", "Project", "Atlas");
+    entity("screen", "Mail", "Tool", "");
+    entity("legacy", "Guide", "Book", "");
+    entity("shop", "Cedar", "Company", "");
+    entity("duplicate", "Other", "Tool", "Cedar");
+    entity("part", "Atl", "Tool", "");
+    let patch = json!({"description":"Sam read the Guide on Atlas at Cedar.", "active_entities":["Sam","Mail","Guide","ATLAS","Cedar","Atl"],
+        "participation":[{"entity_id":"sam","name":"Sam","role":"attendee","source":"audio"}]});
+    let update = |id: &str, value: &Value| {
+        solstone_core_facets::update_activity_record(
+            root,
+            "personal",
+            "20261120",
+            id,
+            value.as_object().unwrap(),
+            "owner",
+            "",
+            "2026-11-20T14:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+    };
+    update(&shared.clinic.id, &patch);
+    let mut words = overview("Errands", "Out.", &[]);
+    words.entity_refs = vec!["sam".into()];
+    shared.compose(words, vec![], "2026-11-20T14:01:00Z");
+    let rev = Some(shared.row().revision);
+    let hydrated = || hydrate(root, &shared.addr).unwrap().unwrap();
+    let h = hydrated();
+    let mut mask = Mask::default();
+    mask.activities.insert(shared.clinic.clone());
+    assert!(!crate::experience::supported(&h, &mask, "sam"));
+    assert!(!crate::experience::supported(&h, &mask, "project"));
+    let mut choice = full(Mask::default(), rev);
+    choice.headings = headings_now(root, &shared.addr);
+    for p in h.hydrated.people.iter().chain(&h.hydrated.about) {
+        choice
+            .names
+            .insert(p.entity_id.clone(), (p.entity_type.clone(), p.name.clone()));
+    }
+    let preview = record(
+        root,
+        shared.addr.clone(),
+        Some(&shared.link.id),
+        choice.clone(),
+    )
+    .unwrap();
+    put_with(
+        root,
+        shared.addr.clone(),
+        &shared.link.id,
+        choice.clone(),
+        deliver_for(&shared.session()),
+    )
+    .unwrap();
+    let sent = shared.sent().unwrap();
+    assert_eq!(sent["people"], json!([{"name":"Sam"}]));
+    assert_eq!(
+        sent["about"],
+        json!([{"name":"Guide"},{"name":"Atlas Project"}])
+    );
+    assert_eq!(preview["about"], sent["about"]);
+    assert!(crate::received::is_valid_experience_record(&sent));
+    // A different recipient, with no name evidence from an older sheet.
+    let other = record(root, shared.addr.clone(), None, full(Mask::default(), rev)).unwrap();
+    assert!(other.get("people").is_none() && other.get("about").is_none());
+    entity("project", "Renamed", "Project", "Atlas");
+    assert_eq!(Some(shared.row().revision), rev);
+    let changed = shared.sync_again().unwrap();
+    assert_eq!(changed["about"], json!([{"name":"Guide"}]));
+    assert_eq!(changed["people"], sent["people"]);
+    assert_eq!(shared.pending()["people"][0]["name"], "Renamed");
+    let stale = current(root, &shared.addr, &shared.link.id, choice.clone());
+    assert_eq!(
+        record(root, shared.addr.clone(), Some(&shared.link.id), stale)
+            .unwrap_err()
+            .0,
+        409
+    );
+    choice.names.get_mut("project").unwrap().1 = "Renamed".into();
+    choice.names.remove("legacy");
+    choice.mask.people.insert("legacy".into());
+    let fresh = current(root, &shared.addr, &shared.link.id, choice);
+    put_with(
+        root,
+        shared.addr.clone(),
+        &shared.link.id,
+        fresh,
+        deliver_for(&shared.session()),
+    )
+    .unwrap();
+    assert_eq!(shared.sent().unwrap()["about"], json!([{"name":"Renamed"}]));
+    update(&shared.pharmacy.id, &patch);
+    assert!(crate::experience::supported(&hydrated(), &mask, "project"));
+    shared.hides(&shared.clinic, true, "2026-11-20T14:03:00Z");
+    assert_eq!(
+        hydrated().hydrated.name_sources["project"],
+        [shared.pharmacy.clone()]
+    );
+    shared.change_activities(
+        &[&shared.coffee],
+        &[&shared.pharmacy],
+        "2026-11-20T14:04:00Z",
+    );
+    assert!(hydrated().hydrated.about.is_empty());
+    assert!(shared.sync_again().unwrap().get("about").is_none());
+}
+
+#[test]
 fn a_left_out_person_stays_out_under_the_name_they_are_merged_into() {
     let shared = Shared::unwritten();
     let person = |id: &str, name: &str| {

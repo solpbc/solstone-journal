@@ -10,9 +10,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["merchant", "facet"],
+        "required": ["merchant", "type", "facet"],
         "properties": {
           "merchant": {"type": "string"},
+          "type": {"type": "string", "enum": ["Person", "Company"]},
           "facet": {"type": "string", "enum": ["__RUNTIME_FACETS__"]}
         }
       }
