@@ -454,8 +454,8 @@ window.startAgentSuggestions = (ctx, kept) => {
     const parts = card.change_parts || {};
     const id = `sg-edit-${String(card.id).replace(/[^A-Za-z0-9_-]/g, '')}`;
     const field = card.kind === 'name'
-      ? `<label for="${id}">${escapeHtml(S.editNameLabel)}</label><input id="${id}" data-agent-edit-value value="${escapeHtml(parts.to || '')}" maxlength="200">`
-      : `<label for="${id}">${escapeHtml(S.editAccountLabel)}</label><textarea id="${id}" data-agent-edit-value maxlength="600">${escapeHtml(parts.text || '')}</textarea><p class="sg-hint">${escapeHtml(S.editAccountHint)}</p>`;
+      ? `<label for="${id}">${escapeHtml(S.editNameLabel)}</label><input id="${id}" data-agent-edit-value data-place-part="edit" value="${escapeHtml(parts.to || '')}" maxlength="200">`
+      : `<label for="${id}">${escapeHtml(S.editAccountLabel)}</label><textarea id="${id}" data-agent-edit-value data-place-part="edit" maxlength="600">${escapeHtml(parts.text || '')}</textarea><p class="sg-hint">${escapeHtml(S.editAccountHint)}</p>`;
     return `<article class="sg-card sg-edit" ${rowAttrs(card)}>
       ${headHtml(card)}
       <form data-agent-edit-form>
@@ -1067,6 +1067,7 @@ window.startAgentSuggestions = (ctx, kept) => {
       if (!field && !shown) return [];
       return [{
         id: ids[index], agent: row.dataset.agent || '', words: row.querySelector('.sg-place, p').textContent.trim(),
+        selection: field ? [field.selectionStart, field.selectionEnd, field.selectionDirection] : null,
         text: field ? field.value : shown.dataset.keptWords, sent: field?.dataset.sent, changed: !field || field.value !== field.defaultValue,
         before: ids.slice(0, index), after: ids.slice(index + 1)
       }];
@@ -1119,6 +1120,24 @@ window.startAgentSuggestions = (ctx, kept) => {
       if (node && takesWords(card)) {
         const field = replace(node, editHtml(card)).querySelector('[data-agent-edit-value]');
         field.value = one.text;
+        if (one.selection) {
+          const selection = one.selection;
+          field.setSelectionRange(...selection);
+          // WebKit resets the range when Tab first reaches a rebuilt editor.
+          // A click or tap chooses a new position instead.
+          const resume = () => {
+            if (field.selectionStart === selection[0] && field.selectionEnd === selection[1]) return;
+            const {value, selectionStart, selectionEnd} = field;
+            setTimeout(() => {
+              if (document.activeElement === field && field.value === value
+                  && field.selectionStart === selectionStart && field.selectionEnd === selectionEnd) {
+                field.setSelectionRange(...selection);
+              }
+            }, 0);
+          };
+          field.addEventListener('focus', resume, {once: true});
+          field.addEventListener('pointerdown', () => field.removeEventListener('focus', resume), {once: true});
+        }
         if (one.sent !== undefined) field.dataset.sent = one.sent;
       } else if (node && one.changed) {
         withWords(node, wordsBox(one.text));
