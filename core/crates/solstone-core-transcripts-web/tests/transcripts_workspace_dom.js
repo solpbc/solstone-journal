@@ -6138,6 +6138,21 @@ test('both dashboard routes read the browser inventory only, including a locatio
   assert.strictEqual(env.window.location.pathname, '/app/memories/20200115');
 });
 
+test('closing an entry is the way back to the day, for a phone\'s Back', async () => {
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
+  const told = [];
+  env.window.solRouter = {
+    viewEntry(kind, url, { link = false, back = false } = {}) {
+      told.push([kind, link, back]);
+      env.window.history[kind === 'push' ? 'pushState' : 'replaceState'](null, '', url);
+    }
+  };
+  env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+  assert.ok(told.length && told.every(([, , back]) => !back), `opening it is no way back (${told.join(' | ')})`);
+  env.doc.querySelector('.tr-b-back').dispatchEvent({ type: 'click' });
+  assert.deepStrictEqual(told.at(-1), ['push', false, true]);
+});
+
 test('Memories offers the trash on a failed recording, even after reopening that same recording while loading', async () => {
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
   const open = () => env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });

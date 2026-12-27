@@ -52,7 +52,11 @@ function makeCtx(win, opts = {}) {
   const ctx = {
     disposed: false,
     fetch: opts.fetch || win.fetch,
-    history: opts.history || { pushed: [], replaced: [], push(p) { this.pushed.push(p); }, replace(p) { this.replaced.push(p); } },
+    history: opts.history || {
+      pushed: [], replaced: [], told: null,
+      push(p, options) { this.pushed.push(p); this.told = options; },
+      replace(p, options) { this.replaced.push(p); this.told = options; }
+    },
     storage: opts.storage,
     ready(state) { readyStates.push(state); },
     on(target, type, fn, o) {
@@ -722,6 +726,7 @@ async function main() {
       assert.strictEqual(journal.all[1].read, true, 'control: opening it read it');
       env.root.querySelector('[data-action="back"]').click();
       await flush();
+      assert.strictEqual(env.ctx.history.told?.back, true, 'a phone\'s Back has no link left here');
       assert.strictEqual(on(), focused);
     }
   });
@@ -783,11 +788,14 @@ async function main() {
     await runner.test(`a notice removed and answered ${mode} is gone from the page`, async () => {
       const journal = noticeJournal([makeItem(ID1), makeItem(ID2)], mode);
       const env = await openFirst(journal);
+      env.window.location.pathname = `/app/notifications/${ID1}`;
       await press(env, 'remove-ask');
       await press(env, 'remove');
       assert.ok(!env.root.querySelector('[data-notice-write]'));
       assert.ok(!env.root.querySelector(`.notices-row[data-id="${ID1}"]`));
       assert.ok(env.root.querySelector(`.notices-row[data-id="${ID2}"]`));
+      assert.deepStrictEqual([env.ctx.history.replaced.at(-1), env.ctx.history.told?.back], ['/app/notifications/', true],
+        'the list takes the place of the notice');
       assert.strictEqual(manual(journal).length, 1);
     });
   }

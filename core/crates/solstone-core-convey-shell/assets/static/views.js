@@ -290,16 +290,17 @@
       // entry's place in the page's history, so going back and forward and
       // the scroll restore still know whose entry it is. A view that is gone
       // writes none. `{ link: true }` is for one the owner sees as another page,
-      // such as a person opened from a list: a phone's Back undoes it.
+      // such as a person opened from a list: a phone's Back undoes it. `{ back: true }` is for
+      // the view's own way back to that list, and leaves nothing for Back to undo.
       history: {
         push(url, options) {
           if (disposed) return;
           if (window.solRouter?.viewEntry) window.solRouter.viewEntry('push', url, options);
           else window.history.pushState(null, '', url);
         },
-        replace(url) {
+        replace(url, options) {
           if (disposed) return;
-          if (window.solRouter?.viewEntry) window.solRouter.viewEntry('replace', url);
+          if (window.solRouter?.viewEntry) window.solRouter.viewEntry('replace', url, options);
           else window.history.replaceState(window.history.state, '', url);
         }
       },

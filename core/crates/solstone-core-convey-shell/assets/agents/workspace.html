@@ -1890,8 +1890,9 @@
       if (currentHash === hash) return;
       const base = `${window.location?.pathname || ownPath}${window.location?.search || ''}`;
       const targetUrl = hash ? `${base}${hash}` : base;
-      if (mode === 'replace') ctx.history.replace(targetUrl);
-      else ctx.history.push(targetUrl, {link: nextRoute.name !== 'home'});
+      const options = nextRoute.name === 'home' ? {back: true} : {link: true};
+      if (mode === 'replace') ctx.history.replace(targetUrl, options);
+      else ctx.history.push(targetUrl, options);
     }
     async function openMemories(source, target = null, {history = 'push'} = {}) {
       route = {name: 'memories', source, target};

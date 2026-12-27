@@ -2486,6 +2486,23 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.strictEqual(p.byId('network-list-shell').hidden, false);
     assert.strictEqual(p.byId('network-device-detail').hidden, true);
 
+    // What the view tells the router of its own entries: a phone's Back goes by it.
+    const told = [];
+    const { viewEntry } = p.window.solRouter;
+    p.window.solRouter = {
+      ...p.window.solRouter,
+      viewEntry(kind, url, options) {
+        told.push([kind, Boolean(options?.link), Boolean(options?.back)].join());
+        viewEntry(kind, url, options);
+      }
+    };
+    p.press(p.q(`.client-card[data-cid="${cidHex}"] .sol-device-card-head`));
+    await settle();
+    p.press(p.byId('device-detail-back'));
+    await settle();
+    assert.strictEqual(p.window.location.pathname, '/app/network/');
+    assert.deepStrictEqual(told, ['push,true,false', 'push,false,true']);
+
     // Unknown slug renders calm not-found state without error
     const missing = await boot(env, '/app/network/devices/deadbeefdeadbeef', { answers });
     assert.ok(missing.q('[data-device-not-found="true"]'), 'unknown slug renders calm not-found state');

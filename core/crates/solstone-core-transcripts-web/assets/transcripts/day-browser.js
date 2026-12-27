@@ -407,7 +407,7 @@
         u.hash = '';
       }
       const href = u.pathname + u.search + u.hash;
-      if (u.href !== window.location.href) ctx.history[push ? 'push' : 'replace'](href);
+      if (u.href !== window.location.href) ctx.history[push ? 'push' : 'replace'](href, { back: clear });
     }
 
     function restore() {

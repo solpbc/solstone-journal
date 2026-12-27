@@ -209,7 +209,9 @@ document, the window or any other target that outlives the markup;
 `ctx.global(name, value)`; `ctx.bodyClass(name, on)`; `ctx.title(text)`;
 `ctx.history.push/replace(url)` for the view's own entries, with
 `push(url, { link: true })` for one the owner sees as another page (a person
-opened from a list), which a phone's Back then undoes;
+opened from a list), which a phone's Back then undoes, and
+`{ back: true }` on a push or a replace for the view's own way back to that
+list, which leaves nothing of it for Back to undo;
 `ctx.onDispose(fn)`. `ctx.signal` aborts when the view goes. A mount that
 throws part-way takes back what it had added, so "try again" mounts the view
 again in place. A view's stylesheets stay in the page, switched off while

@@ -2903,9 +2903,9 @@ solstone-linux setup &lt; pairing-link.txt
       noteShown();
     }
 
-    function replaceSubpath(url) {
+    function replaceSubpath(url, options) {
       if (ctx.history && typeof ctx.history.replace === 'function') {
-        ctx.history.replace(url);
+        ctx.history.replace(url, options);
       } else if (window.history && typeof window.history.replaceState === 'function') {
         window.history.replaceState(null, '', url);
       }
@@ -3511,7 +3511,7 @@ solstone-linux setup &lt; pairing-link.txt
       if (isDetailLink && !activeDeviceSlug()) {
         listAt = { y: window.scrollY || 0, cid: anchor.closest('.client-card')?.dataset.cid || null };
       }
-      pushSubpath(rawHref, { link: isDetailLink });
+      pushSubpath(rawHref, isDetailLink ? { link: true } : { back: true });
       accessHighlight?.sync?.();
       syncSubpathView();
       if (isDetailLink) {
@@ -3939,7 +3939,7 @@ solstone-linux setup &lt; pairing-link.txt
         if (here && from) {
           activeDetailHighlight = null;
           listAt = null;
-          replaceSubpath('/app/network/');
+          replaceSubpath('/app/network/', { back: true });
           accessHighlight?.sync?.();
           syncSubpathView();
         }

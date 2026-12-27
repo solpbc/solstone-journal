@@ -2510,6 +2510,23 @@ module.exports = async function agentsContractCases(manifestDir) {
     p.context.history.back();
     await settle();
     assert.ok(p.q('[data-connection="oauth:g-media"]'), 'back from activity returns to agents home');
+
+    // What the view tells the router of its own entries: a phone's Back goes by it.
+    const told = [];
+    const { viewEntry } = p.window.solRouter;
+    p.window.solRouter = {
+      ...p.window.solRouter,
+      viewEntry(kind, url, options) {
+        told.push([kind, Boolean(options?.link), Boolean(options?.back)].join());
+        viewEntry(kind, url, options);
+      }
+    };
+    for (const opens of ['[data-connection="oauth:g-media"]', '[data-route="activity"]']) {
+      await keyPress(p, p.q(opens));
+      await keyPress(p, p.q('[data-route="home"]'));
+      assert.strictEqual(p.context.location.hash, '', opens);
+      assert.deepStrictEqual(told.splice(0), ['push,true,false', 'push,false,true'], opens);
+    }
   });
 
   await test('tiles is a single separate permission checkbox, presets check it, tiles-only never widens, and unreadable omits tiles on save', async () => {

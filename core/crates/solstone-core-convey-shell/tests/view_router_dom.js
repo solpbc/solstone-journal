@@ -10488,6 +10488,94 @@ asyncCase('a phone\'s Back: the sheet a link opened goes back along the link, an
   assert.strictEqual(router.backState(), 'layer');
 });
 
+historyCase('a phone\'s Back: the page\'s own way back to a list undoes the links to its items, and none from another view', async () => {
+  const state = (page) => [page.window.solRouter.backState(), page.history.index(), page.address() + (page.location.hash || '')];
+  const undo = async (page) => {
+    assert.strictEqual(page.window.solRouter.back(), true);
+    await page.clock.advance(50);
+  };
+  const open = async (page, id) => {
+    page.kept.sources.ctx.history.push(`/app/sources/#${id}`, { link: true });
+    await page.clock.advance(50);
+  };
+  const toList = async (page) => {
+    page.kept.sources.ctx.history.push('/app/sources/', { back: true });
+    await page.clock.advance(50);
+  };
+  // One item, and then three, each left for the list.
+  let page = await keeperPage();
+  await page.menu('sources');
+  const list = page.history.index();
+  for (const id of ['one', 'two', 'three']) {
+    await open(page, id);
+    assert.strictEqual(state(page)[0], 'link');
+    await toList(page);
+    assert.deepStrictEqual([state(page)[0], page.window.solRouter.back()], ['none', false], id);
+  }
+  // The next one is a link again, and Back is at the list it was opened from.
+  await open(page, 'four');
+  await undo(page);
+  assert.deepStrictEqual(state(page), ['none', list + 6, '/app/sources/']);
+  // An item opened from an item: the list is still where they both began. A tab on the way counts for nothing.
+  await open(page, 'five');
+  page.kept.sources.ctx.history.push('/app/sources/?tab=2#five');
+  await open(page, 'six');
+  await toList(page);
+  assert.strictEqual(state(page)[0], 'none');
+  // A search in the list, and the address put right in place, change nothing.
+  page.kept.sources.ctx.history.push('/app/sources/?q=a');
+  page.kept.sources.ctx.history.replace('/app/sources/?q=ab');
+  assert.strictEqual(state(page)[0], 'none');
+  // The item is reached by a link in another view: Back is at that view, from the list too.
+  page = await keeperPage();
+  await page.press('/app/sources/?item=7');
+  await toList(page);
+  assert.strictEqual(state(page)[0], 'link');
+  await undo(page);
+  assert.deepStrictEqual([page.address(), state(page)[0]], ['/app/support/', 'none']);
+  await page.press('/app/sources/?item=7');
+  await open(page, 'eight');
+  await toList(page);
+  await undo(page);
+  assert.deepStrictEqual([page.address(), state(page)[0]], ['/app/support/', 'none'], 'past the item in between');
+  // Come back to by the browser, the list and the item are what they were.
+  page = await keeperPage();
+  await page.menu('sources');
+  await open(page, 'one');
+  await toList(page);
+  await open(page, 'two');
+  await page.back();
+  assert.deepStrictEqual([state(page)[0], page.window.solRouter.back()], ['none', false]);
+  await open(page, 'two');
+  await page.press('/app/agents/?about=3');
+  await page.back();
+  assert.strictEqual(state(page)[2], '/app/sources/#two');
+  await toList(page);
+  assert.strictEqual(state(page)[0], 'none');
+  // The list in the item's own place, as after a delete.
+  const inPlace = async (page) => {
+    page.kept.sources.ctx.history.replace('/app/sources/', { back: true });
+    await page.clock.advance(50);
+  };
+  await open(page, 'three');
+  await inPlace(page);
+  assert.deepStrictEqual([state(page)[0], page.window.solRouter.back()], ['none', false]);
+  await open(page, 'four');
+  await undo(page);
+  assert.deepStrictEqual([state(page)[0], state(page)[2]], ['none', '/app/sources/']);
+  // With no item behind it, that changes nothing: not after the menu, and not after a link from another view.
+  page = await keeperPage();
+  await page.press('/app/agents/?about=3');
+  await page.menu('sources');
+  await inPlace(page);
+  assert.strictEqual(state(page)[0], 'none');
+  page = await keeperPage();
+  await page.press('/app/sources/?item=7');
+  await inPlace(page);
+  await undo(page);
+  assert.strictEqual(page.address(), '/app/support/');
+});
+
 asyncCase('a phone\'s Back: a second press before the first has settled does nothing more', async () => {
   const page = await keeperPage();
   const { support, sources } = page.kept;
