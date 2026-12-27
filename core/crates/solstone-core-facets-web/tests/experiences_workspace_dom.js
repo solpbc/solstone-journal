@@ -1628,7 +1628,7 @@ test('sharing: the version read on return cannot take the place of the one revie
   assert.strictEqual(env.posts.length, 0);
 });
 
-test('sharing: a removal in progress can be tried again, but only a new Share can reverse it', async () => {
+test('sharing: a removal in progress can be tried again and has to finish before a new Share', async () => {
   const removing = { ...SHARED, removing: true, share_version: 'removing', state: 'signin',
     mask: { ...SHARED.mask, media: ['p2'] } };
   const env = await pictured({ [SHARES]: { shares: [SHARED] } });
@@ -1640,14 +1640,20 @@ test('sharing: a removal in progress can be tried again, but only a new Share ca
   assert.ok(!env.q('[data-share-change]') && !env.q('[data-share-review]'));
   assert.ok(env.q('[data-share-unshare]') && env.q('[data-share-goto-signin]'));
   await env.click('[data-share-open]');
-  assert.ok(!env.q('[data-share-pick]').disabled);
+  assert.ok(env.q('[data-share-pick]').disabled);
+  await env.click('[data-share-cancel]');
+  assert.strictEqual(env.posts.length, 0);
+  env.answers[SHARES] = { shares: [] };
+  await env.returned();
+  await env.click('[data-share-open]');
+  await setKept(env, 'media', 'p1', false);
   await env.fire('[data-share-pick]', 'change');
-  assert.ok(!maskBox(env, 'media', 'p2').checked);
+  assert.ok(!maskBox(env, 'media', 'p1').checked);
   assert.strictEqual(env.posts.length, 0);
   env.answers[`PUT ${shareUrl('l1')}`] = { share: SHARED };
   await env.click('[data-share-send]');
-  assert.strictEqual(sentShare(env).share_version, 'removing');
-  assert.deepStrictEqual(sentShare(env).mask.media, ['p2']);
+  assert.strictEqual(sentShare(env).share_version, 'new');
+  assert.deepStrictEqual(sentShare(env).mask.media, ['p1']);
 });
 
 test('sharing: more choices during a save follow the version the journal just returned', async () => {

@@ -982,7 +982,7 @@
     }
     const shared = sharesFor(sheet.exp);
     return `<div class="exp-share-picks">${links.data.map((l) => {
-      const already = shared.some((s) => s.link_id === l.id && !s.removing) && !(sheet.editing && sheet.link === l.id);
+      const already = shared.some((s) => s.link_id === l.id) && !(sheet.editing && sheet.link === l.id);
       const isGroup = l.kind === 'group';
       const meta = [isGroup ? t('sheet.group.members', count((l.members || []).length + 1)) : (l.handle || '')];
       const disabled = already || l.role === 'reader';
@@ -2713,7 +2713,8 @@
       sheet.validation = false;
       sheet.error = null;
       const existing = sharesFor(sheet.exp).find((s) => s.link_id === target.value);
-      sheet.editing = Boolean(existing && !existing.removing);
+      if (existing?.removing) return stopReview(sheet, t('error.share.changed.review'));
+      sheet.editing = Boolean(existing);
       if (existing) {
         applyShare(sheet, existing);
         sheet.opened = chosenIn(sheet);

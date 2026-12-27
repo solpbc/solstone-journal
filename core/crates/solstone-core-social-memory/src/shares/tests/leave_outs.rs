@@ -1339,13 +1339,15 @@ fn the_first_words_wait_on_a_share_made_before_them() {
 }
 
 #[test]
-fn sharing_again_before_an_unshare_got_through_is_a_new_share() {
+fn sharing_again_after_an_unshare_gets_through_is_a_new_share() {
     let shared = Shared::written();
     shared.save(Mask::default(), Some(shared.row().revision));
     shared.sent();
     let mut all = list(shared.root()).unwrap();
     all[0].remove = true;
     save(shared.root(), &all).unwrap();
+    assert!(shared.sync().is_none());
+    assert!(list(shared.root()).unwrap().is_empty());
     shared.asks_to_be_written("owner_release_hold");
     shared.save(Mask::default(), Some(shared.row().revision));
     shared.sent();
@@ -3465,20 +3467,36 @@ fn a_review_ends_with_the_share_even_if_shared_again() {
     let mut rows = list(root).unwrap();
     rows[0].remove = true;
     save(root, &rows).unwrap();
+    s.server
+        .lose_delete_reply
+        .store(true, std::sync::atomic::Ordering::Relaxed);
+    let lost = deliver_for(&s.session())(root, &s.link, &mut rows[0]);
+    assert_eq!(lost.unwrap_err().0, 502);
+    assert!(s.sent().is_none());
     assert_eq!(put(stale.clone()).unwrap_err().0, 412);
     assert!(list(root).unwrap()[0].remove);
     let pending = views(root, &s.addr).unwrap();
     assert_eq!(pending[0]["removing"], true);
     let mut resume = choice.clone();
     resume.share_version = Some(pending[0]["share_version"].as_str().unwrap().to_owned());
-    put(resume).unwrap();
-    assert!(s.sent().is_some());
-    assert!(!list(root).unwrap()[0].remove);
-    save(root, &[]).unwrap();
+    assert_eq!(
+        record(root, s.addr.clone(), Some(id), resume.clone())
+            .unwrap_err()
+            .0,
+        412
+    );
+    assert_eq!(put(resume).unwrap_err().0, 412);
+    assert!(s.sync().is_none());
+    assert_eq!(s.server.take_deletes().len(), 2);
+    assert!(list(root).unwrap().is_empty());
     assert_eq!(put(stale.clone()).unwrap_err().0, 412);
     assert!(s.sent().is_none());
-    put(choice).unwrap();
-    assert!(s.sent().is_some());
+    let mut fresh = choice;
+    fresh.mask.moments.insert(s.id_of(PRIVATE));
+    put(fresh).unwrap();
+    let sent = s.sent().unwrap();
+    assert_eq!(summaries(&sent), ["Pharmacy stop"]);
+    assert!(!sent.to_string().contains(PRIVATE));
     assert_eq!(put(stale).unwrap_err().0, 412);
     assert!(s.sent().is_none());
 }

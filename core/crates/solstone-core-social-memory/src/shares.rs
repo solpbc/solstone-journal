@@ -363,7 +363,9 @@ fn stage(
             "journal.window.facets.experiences.error.share.updated.page",
         ))?;
         let current = existing_pos.map(|i| all[i].version());
-        if seen != current.as_deref().unwrap_or("new") {
+        if existing_pos.is_some_and(|i| all[i].remove)
+            || seen != current.as_deref().unwrap_or("new")
+        {
             return Err(Error(
                 412,
                 "journal.window.facets.experiences.error.share.changed.review",
@@ -440,7 +442,7 @@ fn stage(
     s.work_out_unlisted(root, h);
     let current = h.experience.revision;
     let mut looked = true;
-    if is_new || s.remove {
+    if is_new {
         s.reviewed_revision = reviewed_revision.unwrap_or(current);
         s.unfinished = composing || s.reviewed_revision < current;
     } else {
@@ -473,7 +475,6 @@ fn stage(
         .with_photo_text(&photo_text, h)
         .with_headings(&headings, h);
     s.state = "updating".into();
-    s.remove = false;
     Ok((idx, is_new))
 }
 
@@ -827,6 +828,7 @@ mod tests {
 
     struct MockSpaceServer {
         lose_put_reply: std::sync::atomic::AtomicBool,
+        lose_delete_reply: std::sync::atomic::AtomicBool,
         writes: Mutex<Vec<(String, Value)>>,
         deletes: Mutex<Vec<String>>,
     }
@@ -835,6 +837,7 @@ mod tests {
         fn new() -> Self {
             Self {
                 lose_put_reply: Default::default(),
+                lose_delete_reply: Default::default(),
                 writes: Mutex::new(Vec::new()),
                 deletes: Mutex::new(Vec::new()),
             }
@@ -885,6 +888,19 @@ mod tests {
                     serde_json::from_slice(request.body.as_deref().unwrap_or_default()).unwrap();
                 let space = body["space"].as_str().unwrap().to_owned();
                 self.deletes.lock().unwrap().push(space);
+                if self
+                    .lose_delete_reply
+                    .load(std::sync::atomic::Ordering::Relaxed)
+                {
+                    if self.deletes.lock().unwrap().len() == 1 {
+                        return Err(SsrfFetchError::Connect);
+                    }
+                    return Ok(HttpResponse {
+                        status: 400,
+                        headers: Vec::new(),
+                        body: br#"{"error":"RecordNotFound"}"#.to_vec(),
+                    });
+                }
                 return Ok(HttpResponse {
                     status: 200,
                     headers: Vec::new(),
@@ -1059,6 +1075,7 @@ mod tests {
             let state = share.state.as_str();
             assert!(matches!(state, "up_to_date" | "updating"), "{state}");
         }
+        all.retain(|share| !(share.remove && share.state == "up_to_date"));
         save(root, &all).unwrap();
     }
 
