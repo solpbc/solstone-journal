@@ -879,7 +879,7 @@ test('readings between two stops are one line that opens in place, below the map
   assert.ok(view.querySelector('.map-fold-rows').hidden);
 });
 
-test('a run with a rough reading among good ones never says that every one is inside its area', async () => {
+test('a run with a rough reading never says that every one is inside its area', async () => {
   const good = [39.75, -105.0, 10];
   const rough = [39.6, -105.2, 2519];
   const reasons = async (points) => {
@@ -887,12 +887,12 @@ test('a run with a rough reading among good ones never says that every one is in
       area: { label: 'in Denver, Colorado', town: 'Denver', town_km: 2, within: { locality: 'Denver' } } };
     const data = { ...stayDay, entries: [entry] };
     const { workspace } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': data } });
-    return workspace.entryWhy(entry, data);
+    return [...workspace.entryWhy(entry, data)];
   };
   const inside = 'every reading here, with its margin of error, is inside Denver.';
   assert.deepStrictEqual(await reasons([good, good]), [inside]);
-  assert.deepStrictEqual(await reasons([rough, rough]), [inside]);
   assert.deepStrictEqual(await reasons([good, rough, good]), []);
+  assert.deepStrictEqual(await reasons([rough, rough]), []);
 });
 
 // What a page keeps as the owner leaves, as the shell holds it.

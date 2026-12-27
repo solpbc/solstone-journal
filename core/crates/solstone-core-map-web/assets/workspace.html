@@ -1588,11 +1588,8 @@ button.map-month-row:hover { background: var(--cream); }
       reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.within.near.place${category}`, args));
     });
     const within = withinName(entry.area?.within);
-    // The area is where the good readings are. A rough one among them may reach
-    // past it.
-    const rough = roughReadings(entry);
-    const allInside = !rough || rough === asArray(entry.points).length;
-    if (within && allInside) {
+    // The area is where the good readings are. A rough one may reach past it.
+    if (within && !roughReadings(entry)) {
       reasons.push(margin
         ? window.JournalI18n.render('journal.window.map.entry.margin.within', [['area', String(within)]])
         : entry.kind === "readings"

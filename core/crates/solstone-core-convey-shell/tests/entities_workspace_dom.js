@@ -1542,7 +1542,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
       option.children[0].textContent,
       option.querySelector('.entities-scope-option-count')?.textContent || '',
     ]))
-      === JSON.stringify([['your whole journal', ''], ['Work', '1'], ['Personal', '0']]),
+      === JSON.stringify([['all facets', ''], ['Work', '1'], ['Personal', '0']]),
     'scope control shows counts from the journal summary and includes zero-entity facets',
   );
   check(

@@ -15,13 +15,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - if you turn on detailed reading for games, your journal can now describe the scene and include the score and chat you see on screen. detailed reading for games stays off by default.
 - people's names with Japanese or Korean polite honorifics (such as さん, 様, 님 and 씨) now match the same person automatically across notes, entities and speakers, while names with Japanese role titles (such as 部長) or Korean titles with 님 (such as 과장님) are suggested for your review instead of matched automatically.
-- on the year view, threads now has one row for each entity, under its own name and kind. the days found under anything it's also known as count there. less common kinds with only a few names are now together at the end, under "other names".
+- on the year view, threads now has one row for each entity, under its own name and type. days found under a name it's also known as count there too. less common types with only a few names are now together at the end, under "other names".
 - on the year view, the line above the calendar now says what the colors count: experiences, activities or location records.
-- on the map view, places that share a name are now one row. it says how many spots it holds and opens to list each one, with when you were there and what's nearby.
+- on the map view, places that share a name are now one row in the places list. it says how many spots it holds and opens to list each one, with when you were there and what's nearby.
 - on the map view, distances are now in miles and feet when your browser's language is set for the US or the UK. otherwise they stay in kilometers and meters.
-- on the map view, a stop near several places now has a shorter heading. its details still have every name in full.
+- on the map view, a stop near places with long names now has a shorter heading. its details still have every name in full.
 - on the entities and activities views, the button that chooses a facet now says "all facets" until you pick one, as it does on the experiences view.
-- on the today view, devices with nothing added yet now share the last line of the devices section with its links. the note about how far back connections go is now only on an entity's connections tab.
+- the note about how far back connections go is now only on an entity's connections tab, not on the today view.
 
 ### Fixed
 
@@ -52,10 +52,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you follow a link in a notification and come back, keyboard focus now stays on that link.
 - when you come back to the year view, the calendar no longer jumps to january if its layout takes a moment to settle.
 - on the memories view, an entry that held only one location reading could say "location" and nothing else. now it shows the place, unless you've hidden it.
-- on the map view, a night in one spot could be split into dozens of rows when some of its readings were rough. a rough reading between two good ones at the same spot now counts with them, and the row's details say how many were rough.
+- on the map view, a night in one spot could be split into dozens of rows when some of its readings were rough. a rough reading between two good ones at the same spot now counts with them, and the row says how many were rough.
 - on the memories view by hours, an entry that ran a few minutes into the next hour also showed there, where it wasn't counted. it now shows only in the hour it started. one that runs five minutes or more into an hour still shows in both.
 - opening an experience your journal couldn't find asked you to reload. it now says the experience couldn't be found, and you can pick another from the list.
-- in an activity's details, each source is now one link, its time. there used to be two that led to the same place, and an unknown source was mentioned twice.
+- in an activity's details, each source is now one link, its time, which opens a quick look. "open in memories" is now in that look instead of beside each time. an unknown source used to be mentioned twice.
 
 ## [2.0.123] - 2026-12-27
 
