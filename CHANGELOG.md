@@ -66,6 +66,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - security fix: if you left something out of a shared experience in one window, saving a change in another could send it again. your journal can't tell whether this happened to you. now, if the share has changed, you'll be asked to review it before saving. if you had the page open during the update, reload it before sharing. a copy someone already has can stay with them.
 - in activities, if you select words while editing and come back through the menu, typing now replaces the words you selected.
+- on a small screen, tapping the middle of an experience card could do nothing while the introduction was showing. the card now opens when you tap there.
 - if a quick look fails to load on a small screen, "try again" and "report this" now scroll into view as you tab to them.
 - when you scroll in "share this experience" or "connect an agent", the page behind it now stays in place.
 - on linux, closing the file chooser without picking a file in the import view no longer shows an error.

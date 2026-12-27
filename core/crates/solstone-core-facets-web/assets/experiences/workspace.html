@@ -1387,6 +1387,8 @@ button[data-exp-open-photo] {
   }
 
   .exp-tip-arrow {
+    /* The rotated grid cell can reach over the cards below the tip. */
+    pointer-events: none;
     transform: rotate(90deg);
   }
 }
