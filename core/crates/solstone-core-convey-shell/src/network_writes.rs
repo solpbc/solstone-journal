@@ -714,6 +714,10 @@ async fn execute_free_enable(
         return (FreeEnableReply::Cancelled, interrupted());
     }
 
+    let _enable_guard = match renewal_status.as_ref() {
+        Some(store) => Some(store.enable_lock().lock().await),
+        None => None,
+    };
     let started_at = (now_unix_fn)();
     let effect = Arc::clone(&run);
     let generation = match run
