@@ -805,11 +805,38 @@ fn is_person_type_conflict(candidate_type: &str, stored_type: Option<&str>) -> b
     candidate.eq_ignore_ascii_case("Person") != stored.eq_ignore_ascii_case("Person")
 }
 
+/// Whether `stored` is the thing `candidate_type` names, saved as another type.
+/// An agent, a pet or a character is often read as a project or a tool on some
+/// days and as a person on others, so one name is one entity across those
+/// types. A company is left out: people do share a name with one.
+fn is_same_name_read_as_another_type(
+    candidate_type: &str,
+    canonical_key: &str,
+    stored: &solstone_core_entity::JournalEntity,
+) -> bool {
+    let read_both_ways = |kind: &str| matches!(kind.trim(), "Person" | "Project" | "Tool");
+    read_both_ways(candidate_type)
+        && stored.entity_type().is_some_and(read_both_ways)
+        && holds_name(stored, canonical_key)
+}
+
+fn holds_name(entity: &solstone_core_entity::JournalEntity, canonical_key: &str) -> bool {
+    entity
+        .value
+        .get("name")
+        .and_then(Value::as_str)
+        .is_some_and(|name| {
+            solstone_core_entity_matching::normalize_resolution_query(name) == canonical_key
+        })
+}
+
 /// Entity IDs that must be reserved away from `canonical_name` when promoting:
 /// 1. Any ID already claimed earlier in this batch (`batch_reserved_ids`).
 /// 2. Any existing entity ID whose stored `type` conflicts with `candidate_type`
 ///    on the `Person` vs non-`Person` boundary (so promoting `Person("田中")` in
-///    `work` never attaches or targets cross-facet `Company("田中")` in `home`).
+///    `work` never attaches or targets cross-facet `Company("田中")` in `home`),
+///    except one of the same name that [`is_same_name_read_as_another_type`]
+///    accepts, when no entity of the candidate's own kind holds the name.
 /// 3. Any existing entity ID whose exact normalized `name` matches a *different*
 ///    candidate in this batch (`batch_canonical_keys`), for order-independent
 ///    same-slug promotion.
@@ -829,8 +856,15 @@ fn reserved_ids_for_promotion(
 ) -> BTreeSet<String> {
     let mut effective_reserved = batch_reserved_ids.clone();
     let slug = solstone_core_entity_matching::entity_slug(canonical_name);
+    let own_kind_holds_name = existing_entities.iter().any(|entity| {
+        !is_person_type_conflict(candidate_type, entity.entity_type())
+            && holds_name(entity, canonical_key)
+    });
     for entity in existing_entities {
-        if is_person_type_conflict(candidate_type, entity.entity_type()) {
+        if is_person_type_conflict(candidate_type, entity.entity_type())
+            && (own_kind_holds_name
+                || !is_same_name_read_as_another_type(candidate_type, canonical_key, entity))
+        {
             effective_reserved.insert(entity.id.clone());
             continue;
         }
@@ -5848,6 +5882,99 @@ mod tests {
             assert_eq!(a1.value()["name"], "杉本", "apply order={order:?}");
             assert_eq!(a2.value()["name"], "山本", "apply order={order:?}");
         }
+    }
+
+    /// What one name in `work` becomes when `home` already holds it as another
+    /// type: the entities the journal has afterwards, and the one `work` uses.
+    fn promoted_beside(
+        saved: &[(&str, &str, &str)],
+        name: &str,
+        read_as: &str,
+    ) -> (Vec<String>, Vec<String>) {
+        let root = tempfile::tempdir().unwrap();
+        for facet in ["home", "work"] {
+            solstone_core_facets::create_facet(root.path(), facet, facet, "", "", "", None)
+                .unwrap();
+        }
+        for (id, name, kind) in saved {
+            solstone_core_entity::save_entity_identity(
+                root.path(),
+                id,
+                &serde_json::json!({"id": id, "name": name, "type": kind}),
+                None,
+            )
+            .unwrap();
+            let link = root.path().join(format!("facets/home/entities/{id}"));
+            fs::create_dir_all(&link).unwrap();
+            fs::write(
+                link.join("entity.json"),
+                serde_json::json!({"entity_id": id}).to_string(),
+            )
+            .unwrap();
+        }
+        for day in ["20260105", "20260106", "20260107", "20260108", "20260109"] {
+            detect_typed(root.path(), day, &[(name, read_as)]);
+        }
+        let output = serde_json::json!({
+            "promotions": [{"name": name, "promote": true, "description": "Helps with the garden plans", "aliases": []}],
+            "merges": []
+        })
+        .to_string();
+        apply_result(root.path(), &output, "work", "20260110").unwrap();
+        let folders = |path: &str| {
+            let mut names: Vec<String> = fs::read_dir(root.path().join(path))
+                .map(|entries| {
+                    entries
+                        .filter_map(Result::ok)
+                        .filter(|entry| entry.path().join("entity.json").is_file())
+                        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+                        .collect()
+                })
+                .unwrap_or_default();
+            names.sort();
+            names
+        };
+        (folders("entities"), folders("facets/work/entities"))
+    }
+
+    #[test]
+    fn one_name_read_as_a_person_and_as_a_tool_or_project_stays_one_entity() {
+        for (stored, read_as) in [
+            ("Project", "Person"),
+            ("Tool", "Person"),
+            ("Person", "Project"),
+            ("Person", "Tool"),
+        ] {
+            assert_eq!(
+                promoted_beside(&[("tucker", "Tucker", stored)], "tucker", read_as),
+                (vec!["tucker".to_owned()], vec!["tucker".to_owned()]),
+                "{stored} read as {read_as}"
+            );
+        }
+        // A person and a company can share a name.
+        for (stored, read_as) in [("Company", "Person"), ("Person", "Company")] {
+            assert_eq!(
+                promoted_beside(&[("cooley", "Cooley", stored)], "Cooley", read_as),
+                (
+                    vec!["cooley".to_owned(), "cooley_2".to_owned()],
+                    vec!["cooley_2".to_owned()]
+                ),
+                "{stored} read as {read_as}"
+            );
+        }
+        // An entity already saved as the type the days name comes first.
+        assert_eq!(
+            promoted_beside(
+                &[
+                    ("tucker", "Tucker", "Project"),
+                    ("tucker_2", "Tucker", "Person")
+                ],
+                "Tucker",
+                "Person"
+            )
+            .1,
+            ["tucker_2"]
+        );
     }
 
     #[test]

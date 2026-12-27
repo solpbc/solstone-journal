@@ -12400,7 +12400,7 @@ async function loadEntitiesState() {
 async function fetchJournalSummary({allowTypeReset = true} = {}) {
   try {
     return await apiJson(journalSummaryUrl({
-      folder: journalFolder, type: journalEntityType, search: journalEntitySearch, sort: journalEntitySort, page: journalEntityPage,
+      folder: journalFolder, label: journalLabelOf(journalFolder), type: journalEntityType, search: journalEntitySearch, sort: journalEntitySort, page: journalEntityPage,
     }));
   } catch (err) {
     if (allowTypeReset && journalEntityType && err?.reasonCode === 'invalid_entity_type') {
