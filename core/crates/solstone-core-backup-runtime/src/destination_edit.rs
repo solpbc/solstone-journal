@@ -136,24 +136,26 @@ pub fn edit_destination<'invocation>(
         .status(),
     };
     set_destination(journal, next).map_err(DestinationEditRefusal::Config)?;
-    // A newly initialized repository only has an identity after init.
-    // A failed look leaves the edit intact and the location unknown.
-    let read = crate::destination::open_repository(
-        runner,
-        next,
-        &keys.daily_key,
-        restic,
-        Some(LOOK_LIMIT),
-    )
-    .ok()
-    .and_then(Result::ok)
-    .filter(|r| r.returncode == 0)
-    .and_then(|r| serde_json::from_str::<serde_json::Value>(&r.stdout).ok());
-    solstone_core_backup::remember_repository(
-        journal,
-        &solstone_core_backup::own_storage(&next.repository),
-        read.as_ref().and_then(|v| v["id"].as_str()),
-    );
+    if change == DestinationChange::Repository {
+        // A newly initialized repository only has an identity after init.
+        // A failed look leaves the edit intact and the location unknown.
+        let read = crate::destination::open_repository(
+            runner,
+            next,
+            &keys.daily_key,
+            restic,
+            Some(LOOK_LIMIT),
+        )
+        .ok()
+        .and_then(Result::ok)
+        .filter(|r| r.returncode == 0)
+        .and_then(|r| serde_json::from_str::<serde_json::Value>(&r.stdout).ok());
+        solstone_core_backup::remember_repository(
+            journal,
+            &solstone_core_backup::own_storage(&next.repository),
+            read.as_ref().and_then(|v| v["id"].as_str()),
+        );
+    }
     Ok((change, status))
 }
 
