@@ -846,7 +846,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = 输入名称�
 
 journal.window.entities.folder.all = 全部
 
-journal.window.entities.folder.companies = 公司
+journal.window.entities.folder.companies = 组织
 
 journal.window.entities.folder.duplicates = 可能的重复项
 
@@ -1409,6 +1409,8 @@ journal.window.entities.response.facet.entity.missing = “{ $entity_name }”�
 journal.window.entities.response.ids.count.invalid = ids 数量无效：{ $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = 无法合并这两项：两者都被标为你。
+
+journal.window.entities.response.merge.refusal.person.place = 无法合并人和地点。
 
 journal.window.entities.response.merge.refusal.person.type = 无法把一个人合并到不是人的对象中。
 

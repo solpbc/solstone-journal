@@ -1486,7 +1486,7 @@ fn merge_candidate_ids(
         .zip(type_of(&target))
         .is_some_and(|(source, target)| solstone_core_entity::types_apart(source, target));
     if apart {
-        return Err("journal.window.entities.response.merge.refusal.person.type");
+        return Err("journal.window.entities.response.merge.refusal.person.place");
     }
     Ok((source, target))
 }
@@ -3348,8 +3348,13 @@ const JOURNAL_OTHER_BUCKET: &str = "other";
 /// How many entities share a label before it is offered as a filter.
 const JOURNAL_LABEL_FILTER_MINIMUM: usize = 3;
 
+/// An older entry can say "Organization", the word a company is shown as, so
+/// it's in that folder.
 pub(crate) fn journal_type_bucket(stored: &str) -> &'static str {
     let normalized = stored.trim().to_lowercase();
+    if normalized == "organization" {
+        return "company";
+    }
     JOURNAL_TYPE_BUCKETS
         .into_iter()
         .find(|bucket| *bucket == normalized)

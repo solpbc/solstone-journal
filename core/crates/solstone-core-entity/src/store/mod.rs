@@ -121,7 +121,7 @@ pub use retired::{
     ConfirmedMerges, EntityEdgeAlias, MergeLogRow, MergedEntity, RETIRED_ENTITIES_FILE,
     RetiredEntities, RetiredState, damaged_record_detail, entity_edge_aliases, fresh_entity_id,
     fresh_entity_id_excluding, hidden_participation_entity_ids, hidden_participation_ids_for_live,
-    live_merge_successor, live_merge_successor_in, merged_away, merged_successor,
+    live_merge_successor, live_merge_successor_in, merged_away, merged_successor, own_entity_id,
     parse_retired_entities, read_merge_log, read_retired_entities, record_deleted_entity,
     retired_record_damage, retired_state,
 };

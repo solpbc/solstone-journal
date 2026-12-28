@@ -3029,7 +3029,7 @@ journal.window.shared.import.item.dated.label = { $label } · { $date }
 
 journal.window.shared.entity.type.person = 사람
 
-journal.window.shared.entity.type.company = 회사
+journal.window.shared.entity.type.company = 조직
 
 journal.window.shared.entity.type.project = 프로젝트
 
@@ -3612,8 +3612,6 @@ journal.window.year.thread.week.day.links =
 journal.window.year.thread.week.range = { $start_day }~{ $end_day } 주간
 
 journal.window.year.threads.show.more = 더 보기({ $remaining }개 남음)
-
-journal.window.year.type.labels.company.companies = 회사
 
 journal.window.year.type.labels.organization.organizations = 조직
 

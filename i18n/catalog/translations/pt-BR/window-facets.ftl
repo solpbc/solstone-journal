@@ -2998,7 +2998,7 @@ journal.window.shared.import.item.dated.label = { $label } · { $date }
 
 journal.window.shared.entity.type.person = pessoa
 
-journal.window.shared.entity.type.company = empresa
+journal.window.shared.entity.type.company = organização
 
 journal.window.shared.entity.type.project = projeto
 
@@ -3591,8 +3591,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 journal.window.year.thread.week.range = semana de { $start_day } a { $end_day }
 
 journal.window.year.threads.show.more = mostrar mais (restantes: { $remaining })
-
-journal.window.year.type.labels.company.companies = empresas
 
 journal.window.year.type.labels.organization.organizations = organizações
 

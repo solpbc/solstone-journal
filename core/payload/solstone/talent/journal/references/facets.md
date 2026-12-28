@@ -74,7 +74,7 @@ Journal entities represent the canonical identity record:
 ```
 
 **Standard fields:**
-- `id` (string) – Stable slug identifier derived from name via `entity_slug()` (lowercase, underscores, e.g., "Alice Johnson" → "alice_johnson"). A place's ends in `__place` ("Austin" → "austin__place"), so a person of the same name can have the plain one. Read the type from `type`, never from the id. Used for folder paths, URLs, and tool references.
+- `id` (string) – Stable slug identifier derived from name via `entity_slug()` (lowercase, underscores, e.g., "Alice Johnson" → "alice_johnson"). A place's ends in `__place` ("Austin" → "austin__place"), so a person of the same name can have the plain one. When a place already has the plain one, a new person's ends in `__person`. Read the type from `type`, never from the id. Used for folder paths, URLs, and tool references.
 - `name` (string) – Display name for the entity.
 - `type` (string) – Entity type (e.g., "Person", "Company", "Project", "Tool", "Place"). Types are flexible and owner-defined; must be alphanumeric with spaces, minimum 3 characters.
 - `aka` (array of strings) – Alternative names, nicknames, or acronyms. Used in speaker resolution and fuzzy matching.

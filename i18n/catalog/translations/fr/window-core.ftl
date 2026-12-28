@@ -3844,7 +3844,7 @@ journal.window.shared.import.item.dated.label = { $label } · { $date }
 
 journal.window.shared.entity.type.person = personne
 
-journal.window.shared.entity.type.company = entreprise
+journal.window.shared.entity.type.company = organisation
 
 journal.window.shared.entity.type.project = projet
 
@@ -4497,7 +4497,7 @@ journal.window.view.curation.label = suggestions
 
 journal.window.view.curation.source = proposées par ton journal pendant son traitement
 
-journal.window.view.entities.description = les personnes, entreprises, projets, outils et lieux que ton journal garde, à modifier, fusionner ou masquer
+journal.window.view.entities.description = les personnes, organisations, projets, outils et lieux que ton journal garde, à modifier, fusionner ou masquer
 
 journal.window.view.entities.label = entités
 
@@ -4794,8 +4794,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 journal.window.year.thread.week.range = semaine du { $start_day } au { $end_day }
 
 journal.window.year.threads.show.more = afficher plus (encore { $remaining })
-
-journal.window.year.type.labels.company.companies = entreprises
 
 journal.window.year.type.labels.organization.organizations = organisations
 
@@ -5459,7 +5457,7 @@ journal.window.view.body.keywords = corps, santé, sommeil, entraînement, sport
 
 journal.window.view.curation.keywords = suggestions, tri, examen, vérifier, doublons, fusion, fusionner, sélection
 
-journal.window.view.entities.keywords = entités, personnes, gens, noms, entreprises, sociétés, projets, outils, contacts, lieux
+journal.window.view.entities.keywords = entités, personnes, gens, noms, organisations, entreprises, sociétés, projets, outils, contacts, lieux
 
 journal.window.view.experiences.keywords = expériences, épisodes, histoires, temps forts, moments, jours, journées, activités
 

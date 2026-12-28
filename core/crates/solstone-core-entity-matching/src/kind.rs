@@ -21,6 +21,10 @@ pub const PLACE_TYPE: &str = "Place";
 /// its words with one underscore, and one cut to length ends in a digest.
 const PLACE_ID_ENDING: &str = "__place";
 
+/// How the id of a new person ends when a place already has the plain slug,
+/// as one the owner made a place does.
+const PERSON_ID_ENDING: &str = "__person";
+
 /// The id a new entity of this name and type is saved under: the name's slug,
 /// marked when it's a place. A friend called Austin and the city then never
 /// want the same id, and nothing written about one under the plain slug, saved
@@ -37,9 +41,20 @@ pub fn entity_id_for(name: &str, entity_type: Option<&str>) -> String {
     }
 }
 
+/// The id a new entity takes when one it can't be already has `own`: a person's
+/// then says it's a person's, as a place's always says it's a place's. An `own`
+/// that already says so stays as it is.
+pub fn id_beside(own: &str, entity_type: Option<&str>) -> String {
+    if !own.is_empty() && entity_type_is_person(entity_type) && typed_id_slug(own).is_none() {
+        format!("{own}{PERSON_ID_ENDING}")
+    } else {
+        own.to_owned()
+    }
+}
+
 /// The ids an entity of this name and type may be saved under, its own first. A
 /// company and a place of one name are the same kind of thing and find each
-/// other. A person has only the plain slug. None when the name has no slug.
+/// other. None when the name has no slug.
 pub fn ids_for_name(name: &str, entity_type: Option<&str>) -> Vec<String> {
     let slug = entity_slug(name);
     if slug.is_empty() {
@@ -47,7 +62,8 @@ pub fn ids_for_name(name: &str, entity_type: Option<&str>) -> Vec<String> {
     }
     let place = format!("{slug}{PLACE_ID_ENDING}");
     if entity_type_is_person(entity_type) {
-        vec![slug]
+        let beside_a_place = format!("{slug}{PERSON_ID_ENDING}");
+        vec![slug, beside_a_place]
     } else if entity_type_is_place(entity_type) {
         vec![place, slug]
     } else {
@@ -58,12 +74,16 @@ pub fn ids_for_name(name: &str, entity_type: Option<&str>) -> Vec<String> {
 /// Whether `id` is one a new place was given, the next free one included. Says
 /// nothing about what the entity is now: its type does.
 pub fn is_place_id(id: &str) -> bool {
-    place_id_slug(id).is_some()
+    slug_before(id, PLACE_ID_ENDING).is_some()
 }
 
-/// The slug of the name a new place's `id` was made from.
-pub fn place_id_slug(id: &str) -> Option<&str> {
-    let (slug, rest) = id.split_once(PLACE_ID_ENDING)?;
+/// The slug of the name an `id` that says its entity's type was made from.
+pub fn typed_id_slug(id: &str) -> Option<&str> {
+    slug_before(id, PLACE_ID_ENDING).or_else(|| slug_before(id, PERSON_ID_ENDING))
+}
+
+fn slug_before<'a>(id: &'a str, ending: &str) -> Option<&'a str> {
+    let (slug, rest) = id.split_once(ending)?;
     let numbered = rest.strip_prefix('_').is_some_and(|number| {
         !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit())
     });
@@ -71,20 +91,22 @@ pub fn place_id_slug(id: &str) -> Option<&str> {
 }
 
 /// The entity id that `text`, an id or a name, is written as: its slug, unless
-/// it's already a place's id, which a slug would flatten into another.
+/// it's already an id that says its type, which a slug would flatten into
+/// another.
 pub fn written_entity_id(text: &str) -> String {
-    if is_place_id(text) {
+    if typed_id_slug(text).is_some() {
         text.to_owned()
     } else {
         entity_slug(text)
     }
 }
 
-/// The slug an entity's id answers to: the id itself, or for a place the slug
-/// of its name.
+/// The slug an entity's id answers to: the id itself, or for one that says its
+/// type the slug of the name.
 pub fn id_name_slug(entity_id: &str) -> &str {
     entity_id
         .strip_suffix(PLACE_ID_ENDING)
+        .or_else(|| entity_id.strip_suffix(PERSON_ID_ENDING))
         .filter(|slug| !slug.is_empty())
         .unwrap_or(entity_id)
 }
@@ -289,9 +311,16 @@ mod tests {
                 assert_eq!(entity_id_for(name, other_type), entity_slug(name));
             }
         }
-        for id in ["austin__place", "austin__place_2"] {
-            assert!(is_place_id(id));
+        for (id, place) in [
+            ("austin__place", true),
+            ("austin__place_2", true),
+            ("austin__person", false),
+            ("austin__person_2", false),
+        ] {
+            assert_eq!(is_place_id(id), place, "{id}");
+            assert_eq!(typed_id_slug(id), Some("austin"), "{id}");
             assert_eq!(written_entity_id(id), id);
+            assert_eq!(id_beside(id, Some("Person")), id);
         }
         for id in [
             "austin",
@@ -299,13 +328,32 @@ mod tests {
             "__place",
             "austin__place_x",
             "Austin__place",
+            "austin_person",
+            "__person",
         ] {
-            assert!(!is_place_id(id), "{id}");
+            assert_eq!(typed_id_slug(id), None, "{id}");
             assert_eq!(written_entity_id(id), entity_slug(id));
         }
         assert_eq!(entity_id_for("🙂", Some("Place")), "");
         assert_eq!(id_name_slug("__place"), "__place");
         assert_eq!(id_name_slug("austin_place"), "austin_place");
+    }
+
+    #[test]
+    fn a_person_beside_a_place_has_an_id_that_says_so() {
+        let beside = id_beside("austin", Some("Person"));
+        assert_eq!(beside, "austin__person");
+        assert_eq!(id_name_slug(&beside), "austin");
+        assert_eq!(ids_for_name("Austin", Some("Person")), ["austin", &*beside]);
+        for name in ["Austin Person", "austin__person"] {
+            assert_ne!(entity_slug(name), beside);
+        }
+        // Nothing else is kept apart by its type, so nothing else says it here.
+        for other in ["Company", "Tool", "Place"] {
+            assert_eq!(id_beside("austin", Some(other)), "austin");
+            assert!(!ids_for_name("Austin", Some(other)).contains(&beside));
+        }
+        assert_eq!(id_beside("", Some("Person")), "");
     }
 
     #[test]

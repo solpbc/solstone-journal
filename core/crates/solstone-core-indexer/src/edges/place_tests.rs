@@ -103,13 +103,13 @@ fn an_attendee_written_down_with_a_places_id_is_connected_to_no_one() {
     fs::remove_dir_all(root).unwrap();
     let root = journal(
         "attendee-second-id",
-        &[city, ("austin_2", "Person", "Austin")],
+        &[city, ("austin__person", "Person", "Austin")],
     );
     assert_eq!(
         connected(&root, named),
         [
-            edge("austin_2", "attended-with", "priya"),
-            edge("austin_2", "attended-with", "sam"),
+            edge("austin__person", "attended-with", "priya"),
+            edge("austin__person", "attended-with", "sam"),
             priya_and_sam
         ]
     );

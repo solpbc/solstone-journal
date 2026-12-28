@@ -58000,6 +58000,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.entities.response.merge.refusal.person.place",
+      "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6d657267652e7265667573616c2e706572736f6e2e706c616365",
+      "namespace": "journal.window.entities.response.merge.refusal.person",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.entities.response.merge.refusal.person.type",
       "resource": "m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6d657267652e7265667573616c2e706572736f6e2e74797065",
       "namespace": "journal.window.entities.response.merge.refusal.person",
@@ -279202,7 +279214,7 @@
       "resource": "m6a6f75726e616c2e77696e646f772e796561722e747970652e6c6162656c732e636f6d70616e792e636f6d70616e696573",
       "namespace": "journal.window.year.type.labels.company",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],

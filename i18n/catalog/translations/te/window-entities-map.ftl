@@ -1578,6 +1578,8 @@ journal.window.entities.response.ids.count.invalid = IDల సంఖ్య చ�
 
 journal.window.entities.response.merge.refusal.both.principal = రెండూ మిమ్మల్ని సూచిస్తున్నాయి. వాటిని జత చేయలేరు.
 
+journal.window.entities.response.merge.refusal.person.place = ఒక వ్యక్తిని ప్రదేశంతో జత చేయలేరు.
+
 journal.window.entities.response.merge.refusal.person.type = ఒక వ్యక్తిని మరో వ్యక్తితో మాత్రమే జత చేయగలరు.
 
 journal.window.entities.response.merge.refusal.principal.type = మీ ఎంటిటీని ఒక వ్యక్తితో మాత్రమే జత చేయగలరు.

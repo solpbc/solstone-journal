@@ -3555,7 +3555,7 @@ journal.window.shared.import.item.dated.label = { $label } · { $date }
 
 journal.window.shared.entity.type.person = บุคคล
 
-journal.window.shared.entity.type.company = บริษัท
+journal.window.shared.entity.type.company = องค์กร
 
 journal.window.shared.entity.type.project = โครงการ
 
@@ -4150,7 +4150,7 @@ journal.window.view.curation.label = ข้อเสนอแนะ
 
 journal.window.view.curation.source = journal ของคุณเสนอขณะทำงาน
 
-journal.window.view.entities.description = ผู้คน บริษัท โครงการ เครื่องมือ และสถานที่ที่ journal เก็บไว้ ให้แก้ไข รวม หรือซ่อนได้
+journal.window.view.entities.description = ผู้คน องค์กร โครงการ เครื่องมือ และสถานที่ที่ journal เก็บไว้ ให้แก้ไข รวม หรือซ่อนได้
 
 journal.window.view.entities.label = เอนทิตี
 
@@ -4423,8 +4423,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 journal.window.year.thread.week.range = สัปดาห์ตั้งแต่ { $start_day } ถึง { $end_day }
 
 journal.window.year.threads.show.more = แสดงเพิ่มเติม (เหลือ { $remaining } รายการ)
-
-journal.window.year.type.labels.company.companies = บริษัท
 
 journal.window.year.type.labels.organization.organizations = องค์กร
 
@@ -4827,7 +4825,7 @@ journal.window.view.body.keywords = ร่างกาย, สุขภาพ, �
 
 journal.window.view.curation.keywords = ข้อเสนอแนะ, การคัดสรร, ตรวจทาน, แนะนำ, รายการซ้ำ, ซ้ำ, รวม, รวมรายการ
 
-journal.window.view.entities.keywords = เอนทิตี, ผู้คน, คน, ชื่อ, บริษัท, โครงการ, เครื่องมือ, รายชื่อติดต่อ, สถานที่
+journal.window.view.entities.keywords = เอนทิตี, ผู้คน, คน, ชื่อ, องค์กร, บริษัท, โครงการ, เครื่องมือ, รายชื่อติดต่อ, สถานที่
 
 journal.window.view.experiences.keywords = ประสบการณ์, ตอน, เรื่องราว, ไฮไลต์, ช่วงเวลา, วัน, กิจกรรม
 

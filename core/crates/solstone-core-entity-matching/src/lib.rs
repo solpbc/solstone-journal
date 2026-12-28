@@ -13,8 +13,8 @@ mod slug;
 pub use batch::{build_name_resolution_map, find_entity_by_email, is_name_variant_match};
 pub use exclusion::{ExclusionKeys, KindKeys, NameProbe};
 pub use kind::{
-    NameOf, PLACE_TYPE, entity_id_for, entity_type_is_person, entity_type_is_place, id_name_slug,
-    ids_for_name, is_place_id, place_id_slug, same_kind, type_distance, types_apart,
+    NameOf, PLACE_TYPE, entity_id_for, entity_type_is_person, entity_type_is_place, id_beside,
+    id_name_slug, ids_for_name, is_place_id, same_kind, type_distance, typed_id_slug, types_apart,
     written_entity_id,
 };
 pub use matcher::{

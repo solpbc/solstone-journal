@@ -195,7 +195,7 @@ fn a_friend_who_took_part_never_counts_for_the_city_of_that_name() {
         "a friend",
     )
     .unwrap();
-    assert_eq!(friend.relationship["entity_id"], "austin_2");
+    assert_eq!(friend.relationship["entity_id"], "austin__person");
     solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
     assert_eq!(listed(&journal, "Person")["mentioned_days"], 0);
     let friend_has_the_day = |when: &str| {

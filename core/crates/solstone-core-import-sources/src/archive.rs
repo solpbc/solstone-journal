@@ -8398,7 +8398,7 @@ mod tests {
         // reverse is a friend here and an old-id city arriving.
         let friend = ("austin", "Person", "Austin");
         let city = ("austin", "Place", "Austin");
-        let second = ("austin_2", "Person", "Austin");
+        let second = ("austin__person", "Person", "Austin");
         let third = ("austin_3", "Person", "Austin");
         for (here, arriving) in [
             (vec![city], friend),

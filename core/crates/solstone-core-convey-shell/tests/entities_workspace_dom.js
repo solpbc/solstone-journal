@@ -302,7 +302,7 @@ function pickHarness() {
     window: { crypto: webcrypto,
       AppServices: { notifications: { show: (notice) => { log.receipts.push(notice); return log.receipts.length; } } },
       JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, '') },
-      JournalFormat: { day: (key) => `day:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day:${key}`]], entityType: (type) => String(type || '').toLowerCase(), isPlace: (entity) => String(entity?.type || '').toLowerCase() === 'place' },
+      JournalFormat: { day: (key) => `day:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day:${key}`]], entityType: (type) => String(type || '').toLowerCase().replace('company', 'organization'), isPlace: (entity) => String(entity?.type || '').toLowerCase() === 'place' },
       location: { href: '' },
       SurfaceState: { loading: () => '' },
     },
@@ -1137,11 +1137,11 @@ async function detectedHideCases(workspace, copy) {
 
   // A hidden name says every type it came up as, so a person caught by a place's name shows.
   {
-    const h = setup({ attached: [], detected: [], hidden: [{ name: 'Paris', type: 'Place', types: ['Place', 'Person'], count: 3, last_seen: '20261101' }, { name: 'Bob', type: null, types: [], count: null, last_seen: null }] });
+    const h = setup({ attached: [], detected: [], hidden: [{ name: 'Paris', type: 'Place', types: ['Place', 'Person'], count: 3, last_seen: '20261101' }, { name: 'Bob', type: null, types: [], count: null, last_seen: null }, { name: 'Chess Club', type: 'Company', types: ['Company', 'Organization'], count: 2, last_seen: '20261101' }] });
     h.context.api.renderDetectedTable('');
     el(h, 'detected-hidden-toggle').onclick();
     const said = el(h, 'detected-hidden-tbody').children.map((one) => one.all('ent-hidden-type').map((kind) => kind.textContent));
-    check(JSON.stringify(said) === JSON.stringify([['place', 'person'], []]), 'each hidden name lists the types it came up as');
+    check(JSON.stringify(said) === JSON.stringify([['place', 'person'], [], ['organization']]), 'each hidden name lists the types it came up as, each word once');
   }
 
   // Unhide while a hidden entity still matches: the card names it and opens it.

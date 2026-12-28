@@ -1130,7 +1130,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = ketik nama un
 
 journal.window.entities.folder.all = semua
 
-journal.window.entities.folder.companies = perusahaan
+journal.window.entities.folder.companies = organisasi
 
 journal.window.entities.folder.duplicates = kemungkinan duplikat
 
@@ -1723,6 +1723,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }' tidak
 journal.window.entities.response.ids.count.invalid = jumlah ID tidak valid: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = tidak dapat menggabungkan keduanya: keduanya ditandai sebagai Anda.
+
+journal.window.entities.response.merge.refusal.person.place = tidak dapat menggabungkan orang dengan tempat.
 
 journal.window.entities.response.merge.refusal.person.type = tidak dapat menggabungkan orang ke sesuatu yang bukan orang.
 

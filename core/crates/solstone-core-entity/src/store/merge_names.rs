@@ -63,8 +63,8 @@ fn fold_name(name: &str) -> String {
 
 /// Whether `id` is `slug`, or `slug_2` and on, as a second entity of a name gets.
 fn is_slug_or_numbered(id: &str, slug: &str) -> bool {
-    // A place's id is its name's slug and an ending of its own.
-    if let Some(made_from) = solstone_core_entity_matching::place_id_slug(id) {
+    // An id that says its entity's type is the name's slug and an ending.
+    if let Some(made_from) = solstone_core_entity_matching::typed_id_slug(id) {
         return made_from == slug;
     }
     id.strip_prefix(slug).is_some_and(|rest| {

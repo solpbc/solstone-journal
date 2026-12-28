@@ -582,7 +582,7 @@ function makePage(env, address = '/app/entities/', { answers, storage, place, lo
     replaceLoading(id, html) { const node = doc.getElementById(id); if (node) node.innerHTML = html; },
     serverMessageFrom: (err) => err?.serverMessage || '',
   };
-  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (raw) => raw, knownStream: (raw) => raw, segmentTimeOfDay: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts), entityType: (type) => String(type || '').toLowerCase(), isPlace: (entity) => String(entity?.type || '').toLowerCase() === 'place' };
+  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (raw) => raw, knownStream: (raw) => raw, segmentTimeOfDay: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts), entityType: (type) => String(type || '').toLowerCase().replace('company', 'organization'), isPlace: (entity) => String(entity?.type || '').toLowerCase() === 'place' };
   window.AppServices = { notifications: { show: (notice) => notices.push(notice) && notice, dismiss: (notice) => { if (notices.includes(notice)) notices.splice(notices.indexOf(notice), 1); } }, escapeHtml: (s) => String(s) };
   window.logError = (error, context) => { errors.push({ error, context }); };
   // The modal layer reconciles a frame after a dialog opens or closes; the
@@ -3572,6 +3572,38 @@ module.exports = async function entitiesContractCases(manifestDir) {
     await settle();
     assert.deepStrictEqual(p.byId('entity-cards-content').querySelectorAll('.entity-type-header').map((head) => head.textContent), ['translated person']);
     p.leave();
+  });
+
+  await test('an older organization shares one word with a company, and keeps what is stored', async () => {
+    for (const stored of ['Organization', 'Company', 'Book']) {
+      const serve = journal(env.copy);
+      const p = await boot(env, '/app/entities/?tab=manage#p3', {
+        answers: (url, opts) => {
+          const u = new URL(url, ORIGIN);
+          if (u.pathname === '/app/entities/api/types') return { types: ['Person', 'Company', 'Project', 'Tool', 'Place'].map((name) => ({ name })) };
+          const answer = serve(url, opts);
+          if (u.pathname === '/app/entities/api/journal/entity/p3' && answer) answer.entity.type = stored;
+          if (u.pathname === '/app/entities/api/journal/entity/p4' && answer) answer.entity.type = '';
+          return answer;
+        },
+      });
+      const type = p.byId('journal-detail-edit-type');
+      const offered = () => type.querySelectorAll('option').map((option) => [option.value, option.textContent]);
+      assert.strictEqual(type.value, stored);
+      const words = offered().map(([, word]) => word);
+      assert.strictEqual(new Set(words).size, words.length, JSON.stringify(offered()));
+      assert.strictEqual(words.filter((word) => word === 'organization').length, 1, stored);
+      // The next entity opened here gets the offered type back, whether or not it has a type.
+      for (const [id, next] of [['p4', ''], ['p3', stored], ['p5', 'Person']]) {
+        p.context.window.solRouter.viewEntry('push', `/app/entities/?tab=manage#${id}`);
+        p.window.fire({ type: 'popstate' });
+        await settle();
+        assert.strictEqual(type.value, next, `${stored}: ${id}`);
+        const company = offered().filter(([, word]) => word === 'organization').map(([value]) => value);
+        assert.deepStrictEqual(company, [id === 'p3' && stored === 'Organization' ? 'Organization' : 'Company'], `${stored}: ${id}`);
+      }
+      p.leave();
+    }
   });
 
   await test('switching something to or from a place reads its connections again', async () => {

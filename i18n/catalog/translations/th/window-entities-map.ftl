@@ -847,7 +847,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = พิมพ�
 
 journal.window.entities.folder.all = ทั้งหมด
 
-journal.window.entities.folder.companies = บริษัท
+journal.window.entities.folder.companies = องค์กร
 
 journal.window.entities.folder.duplicates = รายการที่อาจซ้ำกัน
 
@@ -1410,6 +1410,8 @@ journal.window.entities.response.facet.entity.missing = "{ $entity_name }" ย�
 journal.window.entities.response.ids.count.invalid = จำนวน ids ไม่ถูกต้อง: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = รวมรายการเหล่านี้ไม่ได้ เพราะทั้งคู่ถูกระบุว่าเป็นคุณ
+
+journal.window.entities.response.merge.refusal.person.place = รวมบุคคลกับสถานที่ไม่ได้
 
 journal.window.entities.response.merge.refusal.person.type = รวมบุคคลเข้าในรายการที่ไม่ใช่บุคคลไม่ได้
 

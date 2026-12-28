@@ -911,7 +911,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = ढूँढ�
 
 journal.window.entities.folder.all = सभी
 
-journal.window.entities.folder.companies = कंपनियाँ
+journal.window.entities.folder.companies = संगठन
 
 journal.window.entities.folder.duplicates = संभावित डुप्लिकेट
 
@@ -1575,6 +1575,8 @@ journal.window.entities.response.facet.entity.missing = "{ $entity_name }" इ�
 journal.window.entities.response.ids.count.invalid = ids की संख्या अमान्य है: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = इन्हें नहीं मिला सकते: दोनों पर आपकी अपनी प्रविष्टि का निशान है।
+
+journal.window.entities.response.merge.refusal.person.place = व्यक्ति और जगह की प्रविष्टियों को आपस में नहीं मिला सकते।
 
 journal.window.entities.response.merge.refusal.person.type = किसी व्यक्ति की प्रविष्टि को ऐसी प्रविष्टि में नहीं मिला सकते जो व्यक्ति की न हो।
 

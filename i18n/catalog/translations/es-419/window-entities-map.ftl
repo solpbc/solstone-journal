@@ -2657,7 +2657,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = escribe un no
 
 journal.window.entities.folder.all = todas
 
-journal.window.entities.folder.companies = empresas
+journal.window.entities.folder.companies = organizaciones
 
 journal.window.entities.folder.duplicates = posibles duplicados
 
@@ -2994,6 +2994,8 @@ journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.
 journal.window.entities.response.detail.version.id.is.required = { $slot1 } es obligatorio
 
 journal.window.entities.response.merge.refusal.both.principal = no se pueden fusionar: ambas están marcadas como "tú".
+
+journal.window.entities.response.merge.refusal.person.place = no se puede fusionar una persona con un lugar.
 
 journal.window.entities.response.merge.refusal.person.type = solo se puede fusionar una persona con otra persona.
 

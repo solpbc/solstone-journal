@@ -90,7 +90,7 @@ pub use store::{
     load_resolved_ambiguity_choice, merged_away, merged_successor, normalize_embedding,
     normalize_observation_content, notify_entity_change, observation_day_counts,
     observation_protected, observation_summary, observe_contained_entity_identity,
-    observe_entity_identity, owner_name_configured, parse_observation_content,
+    observe_entity_identity, own_entity_id, owner_name_configured, parse_observation_content,
     parse_observation_file, parse_retired_entities, polite_guards_from_entities,
     polite_guards_from_identities, polite_guards_from_resolved, prepare_identity_changes,
     prepare_merge_proposals, preview_entity_merge, principal_from_live_entities,

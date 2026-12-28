@@ -1424,10 +1424,10 @@ fn a_days_row_stands_for_the_entity_of_its_own_kind() {
         (
             &[
                 ("austin", "Austin", "Place"),
-                ("austin_2", "Austin", "Person"),
+                ("austin__person", "Austin", "Person"),
             ],
             "Person",
-            Some("austin_2"),
+            Some("austin__person"),
         ),
     ];
     for (entities, kind, expected) in cases {

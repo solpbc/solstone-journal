@@ -1248,7 +1248,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = digite um nom
 
 journal.window.entities.folder.all = todas
 
-journal.window.entities.folder.companies = empresas
+journal.window.entities.folder.companies = organizações
 
 journal.window.entities.folder.duplicates = possíveis duplicatas
 
@@ -2081,6 +2081,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }' não 
 journal.window.entities.response.ids.count.invalid = número de ids inválido: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = não é possível mesclar: as duas estão marcadas como você.
+
+journal.window.entities.response.merge.refusal.person.place = não é possível mesclar uma pessoa com um lugar.
 
 journal.window.entities.response.merge.refusal.person.type = não é possível mesclar uma pessoa em algo que não é uma pessoa.
 

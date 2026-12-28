@@ -372,8 +372,8 @@ fn a_voice_named_like_a_place_is_a_person_of_its_own() {
     // name leads to.
     for (id, merged, expected) in [
         ("austin__place", None, "austin"),
-        ("austin", None, "austin_2"),
-        ("atx", Some("austin"), "austin_2"),
+        ("austin", None, "austin__person"),
+        ("atx", Some("austin"), "austin__person"),
     ] {
         let temporary = Temp::new();
         entity(temporary.path(), id, "Austin", "Place");
@@ -401,6 +401,17 @@ fn a_voice_named_like_a_place_is_a_person_of_its_own() {
             (target.entity_id.as_str(), target.will_create),
             (expected, true)
         );
+
+        // The owner made the one beside the place a company of another name, so
+        // this voice still gets an entity of its own.
+        if expected == "austin__person" {
+            entity(temporary.path(), expected, "Rivera Foundry", "Company");
+            let IdentifyTargetOutcome::Ready(next) = resolve_identify_target(&named).unwrap()
+            else {
+                panic!("no id is left beside {id}");
+            };
+            assert_eq!(next.entity_id, "austin__person_2");
+        }
 
         // Once the friend is saved, the name is theirs without a question.
         entity(temporary.path(), expected, "Austin", "Person");

@@ -257,15 +257,47 @@ fn a_person_never_takes_over_a_city_that_holds_the_plain_id() {
         &json!({"id": "austin", "name": "Austin", "type": "Place"}),
     );
     let city = journal.identity("austin");
-    assert_eq!(journal.add("work", "Person", "Austin"), "austin_2");
+    assert_eq!(journal.add("work", "Person", "Austin"), "austin__person");
     assert_eq!(journal.identity("austin"), city);
     // The place is still found, by its own type and by a company's.
     assert_eq!(journal.add("work", "Place", "Austin"), "austin");
     assert_eq!(journal.save("home", "Company", "Austin"), None);
     assert_eq!(
         journal.ids(),
-        BTreeSet::from(["austin".to_owned(), "austin_2".to_owned()])
+        BTreeSet::from(["austin".to_owned(), "austin__person".to_owned()])
     );
+    // The friend is found again, by either way of adding, after a rename too.
+    assert_eq!(journal.add("home", "Person", "Austin"), "austin__person");
+    journal.write(
+        "entities/austin__person/entity.json",
+        &json!({"id": "austin__person", "name": "Austin Rivera", "type": "Person"}),
+    );
+    assert_eq!(journal.save("home", "Person", "Austin"), None);
+    assert_eq!(journal.ids().len(), 2);
+}
+
+#[test]
+fn a_person_merged_away_beside_a_place_is_not_made_again() {
+    let journal = Journal::new();
+    for (id, name, kind) in [
+        ("austin", "Austin", "Place"),
+        ("austin_rivera", "Austin Rivera", "Person"),
+    ] {
+        let entity = json!({"id": id, "name": name, "type": kind});
+        journal.write(&format!("entities/{id}/entity.json"), &entity);
+    }
+    journal.write(
+        "entities/retired.json",
+        &json!({"ids": {"austin__person": {
+            "state": "merged", "dir": "austin__person", "successor": "austin_rivera"
+        }}}),
+    );
+    let before = journal.ids();
+    assert_eq!(journal.save("work", "Person", "Austin"), None);
+    assert!(
+        attach_or_reactivate_entity_for_owner(&journal.0, "work", "Person", "Austin", "").is_err()
+    );
+    assert_eq!(journal.ids(), before);
 }
 
 #[test]
@@ -364,10 +396,10 @@ fn each_saved_one_has_the_days_of_its_own_rows() {
         BTreeMap::from([day("austin__place", "20260107")])
     );
     // The owner made each of the first two the other, so the ones saved since
-    // have numbered ids. "Austin 2" always had its own.
+    // have other ids. "Austin 2" always had its own.
     for (id, name, kind) in [
         ("austin", "Austin", "Place"),
-        ("austin_2", "Austin", "Person"),
+        ("austin__person", "Austin", "Person"),
         ("austin__place", "Austin", "Person"),
         ("austin__place_2", "Austin", "Place"),
     ] {
@@ -375,8 +407,8 @@ fn each_saved_one_has_the_days_of_its_own_rows() {
         journal.write(&format!("entities/{id}/entity.json"), &entity);
     }
     assert_eq!(
-        days(&[("austin", "Place"), ("austin_2", "Person")]),
-        BTreeMap::from([day("austin", "20260107"), day("austin_2", "20260105")])
+        days(&[("austin", "Place"), ("austin__person", "Person")]),
+        BTreeMap::from([day("austin", "20260107"), day("austin__person", "20260105")])
     );
     assert_eq!(
         days(&[("austin__place", "Person"), ("austin__place_2", "Place")]),

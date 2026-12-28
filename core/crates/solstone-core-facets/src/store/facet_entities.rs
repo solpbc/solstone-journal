@@ -407,8 +407,10 @@ fn owner_entity_id(
             },
         )
     };
-    let suffix = match solstone_core_entity::retired_state(journal_root, slug).map_err(invalid)? {
-        None => is_live(journal_root, slug).map_err(invalid)?,
+    let own = &solstone_core_entity::own_entity_id(journal_root, slug, Some(entity_type))
+        .map_err(invalid)?;
+    let suffix = match solstone_core_entity::retired_state(journal_root, own).map_err(invalid)? {
+        None => is_live(journal_root, own).map_err(invalid)?,
         Some(solstone_core_entity::RetiredState::Deleted) => true,
         Some(solstone_core_entity::RetiredState::Merged { successor }) => {
             solstone_core_entity::live_merge_successor(journal_root, &successor).is_none()
@@ -416,9 +418,9 @@ fn owner_entity_id(
         }
     };
     if suffix {
-        solstone_core_entity::fresh_entity_id(journal_root, slug).map_err(invalid)
+        solstone_core_entity::fresh_entity_id(journal_root, own).map_err(invalid)
     } else {
-        Ok(slug.to_owned())
+        Ok(own.clone())
     }
 }
 
@@ -437,6 +439,7 @@ pub(crate) fn new_entity_id_excluding(
     if own.is_empty() {
         return Ok(own);
     }
+    let own = solstone_core_entity::own_entity_id(journal_root, &own, Some(entity_type))?;
     if !reserved.contains(&own) {
         if let Some(merged) = merged_away_id(journal_root, entity_type, name)? {
             return Ok(merged);

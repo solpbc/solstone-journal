@@ -2952,7 +2952,7 @@ journal.window.shared.import.item.dated.label = { $label } · { $date }
 
 journal.window.shared.entity.type.person = 人
 
-journal.window.shared.entity.type.company = 会社
+journal.window.shared.entity.type.company = 組織
 
 journal.window.shared.entity.type.project = プロジェクト
 
@@ -3503,8 +3503,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 journal.window.year.thread.week.range = { $start_day }～{ $end_day }の週
 
 journal.window.year.threads.show.more = さらに表示（残り{ $remaining }件）
-
-journal.window.year.type.labels.company.companies = 会社
 
 journal.window.year.type.labels.organization.organizations = 組織
 

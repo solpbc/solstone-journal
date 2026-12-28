@@ -1,0 +1,16 @@
+{
+  "description": "Refusal of a suggestion to merge a person with a place, either way round.",
+  "context": "Journal window, entities view. Shown to an agent or a script that suggests merging the two. Name neither as the one merged into the other.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0677130db7d97c47cc5e1a58d2e6318891f8995a442a8c482c2e35f57904d01e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

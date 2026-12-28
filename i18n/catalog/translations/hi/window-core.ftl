@@ -3791,7 +3791,7 @@ journal.window.shared.import.item.dated.label = { $label } · { $date }
 
 journal.window.shared.entity.type.person = व्यक्ति
 
-journal.window.shared.entity.type.company = कंपनी
+journal.window.shared.entity.type.company = संगठन
 
 journal.window.shared.entity.type.project = प्रोजेक्ट
 
@@ -4353,7 +4353,7 @@ journal.window.view.curation.label = सुझाव
 
 journal.window.view.curation.source = आपका जर्नल काम करते हुए ये सुझाव देता है
 
-journal.window.view.entities.description = आपके जर्नल में रखे लोग, कंपनियाँ, प्रोजेक्ट, टूल और जगहें, जिन्हें आप बदल, मिला या छिपा सकते हैं
+journal.window.view.entities.description = आपके जर्नल में रखे लोग, संगठन, प्रोजेक्ट, टूल और जगहें, जिन्हें आप बदल, मिला या छिपा सकते हैं
 
 journal.window.view.entities.label = पहचानी गई इकाइयाँ
 
@@ -4636,8 +4636,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 journal.window.year.thread.week.range = { $start_day } से { $end_day } तक का हफ़्ता
 
 journal.window.year.threads.show.more = और दिखाएँ ({ $remaining } बाकी)
-
-journal.window.year.type.labels.company.companies = कंपनियाँ
 
 journal.window.year.type.labels.organization.organizations = संगठन
 
@@ -5115,7 +5113,7 @@ journal.window.view.body.keywords = शरीर, स्वास्थ्य, �
 
 journal.window.view.curation.keywords = सुझाव, समीक्षा, डुप्लिकेट, मिलाएँ, मर्ज
 
-journal.window.view.entities.keywords = पहचानी गई इकाइयाँ, लोग, नाम, कंपनियाँ, प्रोजेक्ट, टूल, संपर्क, जगहें
+journal.window.view.entities.keywords = पहचानी गई इकाइयाँ, लोग, नाम, संगठन, कंपनियाँ, प्रोजेक्ट, टूल, संपर्क, जगहें
 
 journal.window.view.experiences.keywords = अनुभव, कड़ियाँ, कहानियाँ, खास पल, पल, दिन, गतिविधियाँ
 

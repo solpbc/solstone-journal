@@ -560,6 +560,29 @@ pub fn retired_state(
     Ok(Some(state))
 }
 
+/// The id a new entity of `entity_type` wants, given the one its name makes:
+/// that one, unless it's a person's and a place has it or it was merged into a
+/// place, when it says it's a person's. It can still be taken.
+pub fn own_entity_id(
+    journal_root: &Path,
+    id: &str,
+    entity_type: Option<&str>,
+) -> Result<String, String> {
+    let beside = solstone_core_entity_matching::id_beside(id, entity_type);
+    if beside == id {
+        return Ok(beside);
+    }
+    let map = super::map::read_identity_map(journal_root).map_err(|e| e.to_string())?;
+    let holder = if map.resolved.contains_key(id) {
+        Some(id.to_owned())
+    } else {
+        merged_successor(journal_root, id)?
+            .and_then(|successor| live_merge_successor_in(journal_root, &map, &successor))
+    };
+    let place = holder.is_some_and(|holder| map.places.contains(&holder));
+    Ok(if place { beside } else { id.to_owned() })
+}
+
 /// A new entity id for `base`: `base` itself when it is free, else the first
 /// free `base_2`, `base_3`, … An id is free when no entity directory holds it
 /// (live, lost to a collision, malformed or half removed), no identity claims

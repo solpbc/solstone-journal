@@ -3884,15 +3884,20 @@ async fn a_recorded_suggestion_points_to_the_saved_place_or_is_refused() {
     // With only the city saved, its name still can't be merged into a friend.
     seed_search_entity(j.path(), "boulder__place", "Boulder", "Place", &[]);
     seed_search_entity(j.path(), "boulder_reyes", "Boulder Reyes", "Person", &[]);
-    for (source, target) in [
-        ("Austin Inc", "Austin"),
-        ("Austin", "Austin Inc"),
-        ("Boulder", "Boulder Reyes"),
-        ("Boulder Reyes", "Boulder"),
+    for (source, target, apart) in [
+        ("Austin Inc", "Austin", false),
+        ("Austin", "Austin Inc", false),
+        ("Boulder", "Boulder Reyes", true),
+        ("Boulder Reyes", "Boulder", true),
     ] {
         let (status, refused) = suggest(source, target).await;
         assert_eq!(status, 400, "{source} {target} {refused}");
         assert_eq!(refused["reason_code"], "invalid_request_value");
+        // Said the same way whichever of the two would be merged into the other.
+        let said = refused
+            .to_string()
+            .contains("can't merge a person with a place.");
+        assert_eq!(said, apart, "{source} {target} {refused}");
     }
 }
 
@@ -10234,6 +10239,7 @@ async fn journal_summary_lists_places_apart_from_everything_else() {
         ("ada", "Person"),
         ("solder", "Tool"),
         ("moby_dick", "Book"),
+        ("chess_club", "Organization"),
     ] {
         write(
             j.path(),
@@ -10253,7 +10259,15 @@ async fn journal_summary_lists_places_apart_from_everything_else() {
             .map(|item| item["id"].as_str().unwrap().to_owned())
             .collect::<Vec<_>>()
     };
-    assert_eq!(ids(&all), ["ada", "solder", "rome", "moby_dick"]);
+    assert_eq!(
+        ids(&all),
+        ["ada", "chess_club", "solder", "rome", "moby_dick"]
+    );
+    // A company shows as "organization", so an older entry stored as one is there too.
+    assert_eq!(all["folder_counts"]["companies"], 1);
+    let (_, companies) = call(j.path(), "/app/entities/api/journal/summary?type=company").await;
+    assert_eq!(ids(&companies), ["chess_club"]);
+    assert_eq!(companies["items"][0]["type"], "Organization");
     let (status, places) = call(j.path(), "/app/entities/api/journal/summary?type=place").await;
     assert_eq!(status, 200);
     assert_eq!(ids(&places), ["rome"]);

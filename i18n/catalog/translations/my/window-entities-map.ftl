@@ -847,7 +847,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = ရှာရ�
 
 journal.window.entities.folder.all = အားလုံး
 
-journal.window.entities.folder.companies = ကုမ္ပဏီများ
+journal.window.entities.folder.companies = အဖွဲ့အစည်းများ
 
 journal.window.entities.folder.duplicates = ထပ်နေသည့်အရာ ဖြစ်နိုင်ခြေများ
 
@@ -1412,6 +1412,8 @@ journal.window.entities.response.facet.entity.missing = "{ $entity_name }" က �
 journal.window.entities.response.ids.count.invalid = ID အရေအတွက် မမှန်ပါ — { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = နှစ်ခုလုံးကို သင်ဖြစ်ကြောင်း မှတ်ထားသဖြင့် ပေါင်းစည်းမရပါ။
+
+journal.window.entities.response.merge.refusal.person.place = လူတစ်ဦးနှင့် နေရာတစ်ခုကို ပေါင်းစည်းမရပါ။
 
 journal.window.entities.response.merge.refusal.person.type = လူတစ်ဦးကို လူမဟုတ်သည့်အရာထဲ ပေါင်းစည်းမရပါ။
 

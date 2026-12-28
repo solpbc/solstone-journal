@@ -551,8 +551,8 @@ pub struct DetectedLinkRef<'a> {
 }
 
 /// The slug a numbered id's rows are written under, when it's numbered because
-/// something it's apart from holds the id it would have had: the friend saved
-/// as `austin_2` after the owner made `austin` a place.
+/// something it's apart from holds the id it would have had: the city saved as
+/// `austin__place_2` after the owner made `austin__place` a person.
 fn slug_behind_number(journal_root: &Path, link: &DetectedLinkRef<'_>) -> Option<String> {
     let (first_id, number) = link.entity_id.rsplit_once('_')?;
     if number.is_empty() || !number.bytes().all(|byte| byte.is_ascii_digit()) {

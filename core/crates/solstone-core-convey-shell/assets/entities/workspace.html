@@ -5087,7 +5087,10 @@ function getTypeOrder() {
 }
 
 function groupEntitiesByType(entities) {
-  const norm = t => (t || 'Other').trim().toLowerCase() || 'other';
+  const norm = t => {
+    const type = (t || 'Other').trim().toLowerCase() || 'other';
+    return type === 'organization' ? 'company' : type;
+  };
   const groups = new Map();
   entities.forEach(entity => {
     const key = norm(entity.type);
@@ -8547,6 +8550,12 @@ function setJournalEditType(type) {
   const select = document.getElementById('journal-detail-edit-type');
   if (!select) return;
   const value = String(type || '').trim();
+  // Whatever stood in for an offered type for the entity before gives it back.
+  const stoodIn = select.querySelector('option[data-offered]');
+  if (stoodIn) {
+    stoodIn.value = stoodIn.dataset.offered;
+    delete stoodIn.dataset.offered;
+  }
   if (!value) {
     // A record that carries no type of its own. Saying so is the honest read;
     // selecting the first option would offer to write that type back.
@@ -8554,12 +8563,17 @@ function setJournalEditType(type) {
     return;
   }
   // A type the server offers no option for still belongs to this entity. Show
-  // it rather than silently re-typing the record as whatever sorts first.
+  // it rather than silently re-typing the record as whatever sorts first. When
+  // it shows as the same word as one that's offered, it stands in for that one
+  // while this entity is open, so the word is there once.
   if (![...select.options].some(option => option.value === value)) {
-    const option = document.createElement('option');
+    const word = window.JournalFormat.entityType(value);
+    const same = [...select.options].find(option => option.textContent === word && !option.dataset.placeholder);
+    const option = same || document.createElement('option');
+    if (same) same.dataset.offered = same.value;
     option.value = value;
-    option.textContent = window.JournalFormat.entityType(value);
-    select.appendChild(option);
+    option.textContent = word;
+    if (!same) select.appendChild(option);
   }
   const placeholder = select.querySelector('option[data-placeholder]');
   if (placeholder) placeholder.remove();
@@ -13217,7 +13231,8 @@ function createJournalEntityRow(entity) {
 }
 
 function appendTypeIndicator(card, type) {
-  const label = (type || 'other').toLowerCase();
+  const stored = (type || 'other').toLowerCase();
+  const label = stored === 'organization' ? 'company' : stored;
   card.classList.add('entity-card-type-' + label.replace(/\s+/g, '-'));
   const dot = document.createElement('span');
   dot.className = 'entity-card-type-indicator';
@@ -13616,10 +13631,11 @@ function createHiddenRow(entry) {
   badge.textContent = detectedCopy('ENT_DETECTED_HIDDEN_BADGE');
   nameCell.appendChild(badge);
   // A hidden name covers everyone and everything called it, so say what it came up as.
-  (entry.types || []).forEach(type => {
+  // Two stored types can read as one word, so each word is there once.
+  new Set((entry.types || []).map(type => window.JournalFormat.entityType(type))).forEach(word => {
     const kind = document.createElement('span');
     kind.className = 'journal-row-badge ent-hidden-type';
-    kind.textContent = window.JournalFormat.entityType(type);
+    kind.textContent = word;
     nameCell.appendChild(kind);
   });
   if (entry.count && entry.count > 0) {

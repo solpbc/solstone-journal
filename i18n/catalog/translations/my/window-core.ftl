@@ -3558,7 +3558,7 @@ journal.window.shared.import.item.dated.label = { $label } · { $date }
 
 journal.window.shared.entity.type.person = လူ
 
-journal.window.shared.entity.type.company = ကုမ္ပဏီ
+journal.window.shared.entity.type.company = အဖွဲ့အစည်း
 
 journal.window.shared.entity.type.project = ပရောဂျက်
 
@@ -4153,7 +4153,7 @@ journal.window.view.curation.label = အကြံပြုချက်မျာ�
 
 journal.window.view.curation.source = လုပ်ဆောင်နေစဉ် ဂျာနယ်က အကြံပြုထားသည်
 
-journal.window.view.entities.description = ဂျာနယ်တွင် သိမ်းထားပြီး ပြင်နိုင်၊ ပေါင်းစည်းနိုင်၊ ဖျောက်နိုင်သည့် လူ၊ ကုမ္ပဏီ၊ ပရောဂျက်၊ ကိရိယာနှင့် နေရာများ
+journal.window.view.entities.description = ဂျာနယ်တွင် သိမ်းထားပြီး ပြင်နိုင်၊ ပေါင်းစည်းနိုင်၊ ဖျောက်နိုင်သည့် လူ၊ အဖွဲ့အစည်း၊ ပရောဂျက်၊ ကိရိယာနှင့် နေရာများ
 
 journal.window.view.entities.label = မှတ်သားထားသည့် အရာများ
 
@@ -4426,8 +4426,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 journal.window.year.thread.week.range = { $start_day } မှ { $end_day } အထိ အပတ်
 
 journal.window.year.threads.show.more = နောက်ထပ် ပြ ({ $remaining } ခု ကျန်သည်)
-
-journal.window.year.type.labels.company.companies = ကုမ္ပဏီများ
 
 journal.window.year.type.labels.organization.organizations = အဖွဲ့အစည်းများ
 
@@ -4831,7 +4829,7 @@ journal.window.view.body.keywords = ခန္ဓာကိုယ်, ကျန်
 
 journal.window.view.curation.keywords = အကြံပြုချက်များ, ရွေးချယ်စီစဉ်မှု, ပြန်စစ်, ထပ်နေသည့်အရာ, ပေါင်းစည်း, အမည်
 
-journal.window.view.entities.keywords = မှတ်သားထားသည့် အရာများ, လူများ, အမည်, ကုမ္ပဏီများ, ပရောဂျက်များ, ကိရိယာများ, အဆက်အသွယ်များ, ဆက်သွယ်ရန်, နေရာများ
+journal.window.view.entities.keywords = မှတ်သားထားသည့် အရာများ, လူများ, အမည်, အဖွဲ့အစည်းများ, ကုမ္ပဏီများ, ပရောဂျက်များ, ကိရိယာများ, အဆက်အသွယ်များ, ဆက်သွယ်ရန်, နေရာများ
 
 journal.window.view.experiences.keywords = အတွေ့အကြုံများ, အဖြစ်အပျက်, ဇာတ်လမ်း, အထူးမှတ်ချက်, အခိုက်အတန့်, ရက်, လုပ်ဆောင်ချက်များ
 

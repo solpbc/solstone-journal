@@ -808,7 +808,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = scrivi un nom
 
 journal.window.entities.folder.all = tutte
 
-journal.window.entities.folder.companies = aziende
+journal.window.entities.folder.companies = organizzazioni
 
 journal.window.entities.folder.duplicates = possibili duplicati
 
@@ -1599,6 +1599,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }' non Ã
 journal.window.entities.response.ids.count.invalid = numero di ID non valido: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = non puoi unirle: entrambe sono contrassegnate come "tu".
+
+journal.window.entities.response.merge.refusal.person.place = impossibile unire una persona e un luogo.
 
 journal.window.entities.response.merge.refusal.person.type = impossibile unire una persona a qualcosa che non Ã¨ una persona.
 

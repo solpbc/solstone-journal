@@ -1211,7 +1211,7 @@ journal.window.shared.gate.drawer.threshold = necesita { $threshold }
 
 journal.window.shared.entity.type.person = persona
 
-journal.window.shared.entity.type.company = empresa
+journal.window.shared.entity.type.company = organización
 
 journal.window.shared.entity.type.project = proyecto
 
@@ -2938,7 +2938,7 @@ journal.window.view.curation.label = sugerencias
 
 journal.window.view.curation.source = sugerido por tu diario mientras trabaja
 
-journal.window.view.entities.description = las personas, empresas, proyectos, herramientas y lugares que tu diario guarda, para editar, fusionar u ocultar
+journal.window.view.entities.description = las personas, organizaciones, proyectos, herramientas y lugares que tu diario guarda, para editar, fusionar u ocultar
 
 journal.window.view.entities.label = entidades
 
@@ -3197,8 +3197,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 journal.window.year.thread.week.range = semana del { $start_day } al { $end_day }
 
 journal.window.year.threads.show.more = mostrar más ({ $remaining } por mostrar)
-
-journal.window.year.type.labels.company.companies = empresas
 
 journal.window.year.type.labels.organization.organizations = organizaciones
 
@@ -5408,7 +5406,7 @@ journal.window.view.body.keywords = cuerpo, salud, sueño, entrenamiento, strava
 
 journal.window.view.curation.keywords = sugerencias, curación, revisar, revisión, duplicados, fusionar
 
-journal.window.view.entities.keywords = entidades, personas, nombres, empresas, proyectos, herramientas, contactos, lugares
+journal.window.view.entities.keywords = entidades, personas, nombres, organizaciones, empresas, proyectos, herramientas, contactos, lugares
 
 journal.window.view.experiences.keywords = experiencias, episodios, historias, destacados, momentos, días, actividades
 

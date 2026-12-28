@@ -211,6 +211,13 @@ mod tests {
                 );
             }
         }
+        // A company is any organized group, and an older entry can be stored as
+        // an organization. Both read the same.
+        assert_eq!(words["organization"], words["company"]);
+        assert_eq!(
+            text(ENGLISH, "journal.window.shared.entity.type.company"),
+            "organization"
+        );
     }
 
     #[test]

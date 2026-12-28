@@ -913,7 +913,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = einen Namen t
 
 journal.window.entities.folder.all = alle
 
-journal.window.entities.folder.companies = Firmen
+journal.window.entities.folder.companies = Organisationen
 
 journal.window.entities.folder.duplicates = mögliche Duplikate
 
@@ -1577,6 +1577,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }' ist n
 journal.window.entities.response.ids.count.invalid = ungültige Anzahl von IDs: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = Zusammenführung nicht möglich: beide sind als "du" markiert.
+
+journal.window.entities.response.merge.refusal.person.place = eine Person und ein Ort lassen sich nicht zusammenführen.
 
 journal.window.entities.response.merge.refusal.person.type = eine Person kann nicht in etwas zusammengeführt werden, das keine Person ist.
 

@@ -282,7 +282,12 @@ pub fn seed_entities(
             }
             (entity_id, SeedEntityBaseOutcome::Resolved)
         } else {
-            let mut entity_id = entity_id_for(name, Some(entity_type));
+            let mut entity_id = solstone_core_entity::own_entity_id(
+                journal_root,
+                &entity_id_for(name, Some(entity_type)),
+                Some(entity_type),
+            )
+            .map_err(SeedEntitiesError::NoFreeEntityId)?;
             let held_by_one_apart =
                 resolution_entities
                     .iter()
@@ -753,7 +758,7 @@ mod tests {
         // the friend's address already on it.
         for (id, address, friend) in [
             ("austin__place", None, "austin"),
-            ("austin", None, "austin_2"),
+            ("austin", None, "austin__person"),
             ("austin__place", Some("austin@example.com"), "austin"),
         ] {
             let temporary = TempDir::new();

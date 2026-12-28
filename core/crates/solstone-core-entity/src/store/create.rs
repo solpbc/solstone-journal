@@ -186,10 +186,12 @@ pub fn ensure_configured_principal(journal_root: &Path) -> Result<Option<String>
             Ok(None)
         };
     }
-    let id = super::retired::fresh_entity_id(
+    let own = super::retired::own_entity_id(
         journal_root,
         &solstone_core_entity_matching::entity_slug(name),
+        Some("Person"),
     )?;
+    let id = super::retired::fresh_entity_id(journal_root, &own)?;
     let emails = journal_identity_emails(journal_root).map_err(|error| error.to_string())?;
     create_journal_entity(
         journal_root,

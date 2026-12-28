@@ -5822,8 +5822,8 @@ mod tests {
             ),
             // The owner made the entity a place, so it holds the plain id.
             (
-                vec![("austin", "Place"), ("austin_2", "Person")],
-                "austin_2",
+                vec![("austin", "Place"), ("austin__person", "Person")],
+                "austin__person",
             ),
             (vec![("austin", "Place")], ""),
         ] {

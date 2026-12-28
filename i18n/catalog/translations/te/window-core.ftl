@@ -4669,9 +4669,7 @@ journal.window.year.thread.week.range = { $start_day } నుంచి { $end_da
 
 journal.window.year.threads.show.more = మరిన్ని చూపండి ({ $remaining } మిగిలినవి)
 
-journal.window.year.type.labels.company.companies = సంస్థలు
-
-journal.window.year.type.labels.organization.organizations = ఆర్గనైజేషన్‌లు
+journal.window.year.type.labels.organization.organizations = సంస్థలు
 
 journal.window.year.type.labels.person.people = వ్యక్తులు
 
@@ -5148,7 +5146,7 @@ journal.window.view.body.keywords = శరీరం, ఆరోగ్యం, న�
 
 journal.window.view.curation.keywords = సూచనలు, క్యూరేషన్, సమీక్ష, నకలు, జత, విలీనం
 
-journal.window.view.entities.keywords = ఎంటిటీలు, వ్యక్తులు, పేర్లు, సంస్థలు, ప్రాజెక్ట్‌లు, టూల్స్, పరిచయాలు, ప్రదేశాలు
+journal.window.view.entities.keywords = ఎంటిటీలు, వ్యక్తులు, పేర్లు, సంస్థలు, కంపెనీలు, ప్రాజెక్ట్‌లు, టూల్స్, పరిచయాలు, ప్రదేశాలు
 
 journal.window.view.experiences.keywords = అనుభవాలు, సంఘటనలు, కథలు, ముఖ్యమైనవి, క్షణాలు, రోజులు, కార్యకలాపాలు
 

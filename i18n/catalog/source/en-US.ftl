@@ -6989,7 +6989,7 @@ journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
 
 journal.window.shared.gate.drawer.threshold = needs { $threshold }
 
-journal.window.shared.entity.type.company = company
+journal.window.shared.entity.type.company = organization
 
 journal.window.shared.entity.type.other = other
 
@@ -9906,7 +9906,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = type a name t
 
 journal.window.entities.folder.all = all
 
-journal.window.entities.folder.companies = companies
+journal.window.entities.folder.companies = organizations
 
 journal.window.entities.folder.duplicates = possible duplicates
 
@@ -10235,6 +10235,8 @@ journal.window.entities.response.detail.type.must.be.a.canonical.entity.type.or.
 journal.window.entities.response.detail.version.id.is.required = { $slot1 } is required
 
 journal.window.entities.response.merge.refusal.both.principal = can't merge these: both are marked as you.
+
+journal.window.entities.response.merge.refusal.person.place = can't merge a person with a place.
 
 journal.window.entities.response.merge.refusal.person.type = can't merge a person into something that isn't a person.
 
@@ -17258,9 +17260,9 @@ journal.window.view.curation.label = suggestions
 
 journal.window.view.curation.source = suggested by your journal as it works
 
-journal.window.view.entities.description = the people, companies, projects, tools and places your journal keeps, to edit, merge or hide
+journal.window.view.entities.description = the people, organizations, projects, tools and places your journal keeps, to edit, merge or hide
 
-journal.window.view.entities.keywords = people, names, companies, projects, tools, contacts, places
+journal.window.view.entities.keywords = people, names, organizations, companies, projects, tools, contacts, places
 
 journal.window.view.entities.label = entities
 
@@ -17528,8 +17530,6 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
     }
 
 journal.window.year.thread.week.range = week of { $start_day } to { $end_day }
-
-journal.window.year.type.labels.company.companies = companies
 
 journal.window.year.type.labels.organization.organizations = organizations
 

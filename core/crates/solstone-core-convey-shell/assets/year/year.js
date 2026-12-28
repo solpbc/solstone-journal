@@ -67,8 +67,7 @@
 
   const TYPE_LABELS = {
     person: global.JournalI18n.render('journal.window.year.type.labels.person.people'),
-    company: global.JournalI18n.render('journal.window.year.type.labels.company.companies'),
-    organization: global.JournalI18n.render('journal.window.year.type.labels.organization.organizations'),
+    company: global.JournalI18n.render('journal.window.year.type.labels.organization.organizations'),
     project: global.JournalI18n.render('journal.window.year.type.labels.project.projects'),
     tool: global.JournalI18n.render('journal.window.year.type.labels.tool.tools'),
     place: global.JournalI18n.render('journal.window.year.type.labels.place.named.places'),
@@ -193,7 +192,9 @@
     if (places.length) out.push({ key: 'places', title: COPY.places, rows: places });
     const byType = {};
     (payload.names || []).forEach((name) => {
-      const key = String(name.type || '').toLowerCase();
+      const type = String(name.type || '').toLowerCase();
+      // An older entry stored as "Organization" is with the companies, which show as organizations.
+      const key = type === 'organization' ? 'company' : type;
       (byType[key] = byType[key] || []).push(thread('name', `name:${key}:${name.name}`, name.name, name.days, year));
     });
     // A kind this view has no word for needs a few names to be worth a heading.

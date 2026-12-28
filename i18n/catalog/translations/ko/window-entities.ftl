@@ -1186,7 +1186,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = 찾을 이름
 
 journal.window.entities.folder.all = 전체
 
-journal.window.entities.folder.companies = 회사
+journal.window.entities.folder.companies = 조직
 
 journal.window.entities.folder.duplicates = 중복 가능성
 
@@ -1834,6 +1834,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }' 항�
 journal.window.entities.response.ids.count.invalid = 잘못된 ids 개수: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = 이 둘은 합칠 수 없습니다: 둘 다 나로 표시되어 있습니다.
+
+journal.window.entities.response.merge.refusal.person.place = 사람과 장소는 합칠 수 없습니다.
 
 journal.window.entities.response.merge.refusal.person.type = 사람은 사람이 아닌 항목에 합칠 수 없습니다.
 

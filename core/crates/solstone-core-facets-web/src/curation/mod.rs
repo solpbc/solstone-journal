@@ -934,12 +934,14 @@ fn set_aside_ambiguity_item(row: Value) -> Value {
 
 struct SpeakerVisibilityState {
     merges: solstone_core_entity::ConfirmedMerges,
+    identities: solstone_core_entity::EntityIdentityMap,
     dismissed: std::collections::BTreeSet<(String, String)>,
     watermarks: std::collections::BTreeMap<(String, String), i64>,
 }
 
 fn load_speaker_visibility(root: &Path, rows: &[Value]) -> Result<SpeakerVisibilityState, String> {
     let merges = solstone_core_entity::ConfirmedMerges::load(root)?;
+    let identities = read_identity_map(root).map_err(|error| error.to_string())?;
     let assertions = keep_separate::fold_assertions(root).map_err(|error| error.to_string())?;
     let mut dismissed = std::collections::BTreeSet::new();
     for row in rows {
@@ -981,6 +983,7 @@ fn load_speaker_visibility(root: &Path, rows: &[Value]) -> Result<SpeakerVisibil
     }
     Ok(SpeakerVisibilityState {
         merges,
+        identities,
         dismissed,
         watermarks,
     })
@@ -1029,7 +1032,29 @@ fn visible_speakers(root: &Path, rows: Vec<Value>) -> impl Iterator<Item = Value
             .watermarks
             .get(&canonical)
             .is_none_or(|&max_count| count > max_count)
+            && [&canonical.0, &canonical.1]
+                .into_iter()
+                .all(|id| can_have_a_voice(root, &state.identities, id))
     })
+}
+
+/// Whether the entity `id` is a person as far as anyone knows. One the owner
+/// has made something else has no voice to match, and a person can't be merged
+/// into it.
+fn can_have_a_voice(
+    root: &Path,
+    identities: &solstone_core_entity::EntityIdentityMap,
+    id: &str,
+) -> bool {
+    let Some(dir) = identities.resolved.get(id) else {
+        return true;
+    };
+    !matches!(
+        read_entity_identity(root, dir),
+        Ok(Some(identity)) if !solstone_core_entity::entity_type_is_person(
+            identity.value().get("type").and_then(Value::as_str),
+        )
+    )
 }
 
 fn speaker_item(row: Value) -> Value {
@@ -3127,6 +3152,25 @@ mod tests {
         .await;
         assert_eq!(answer["status"], "error", "{answer}");
         assert_eq!(read_identity_map(root.path()).unwrap(), map);
+
+        // So it isn't offered, whichever of the two isn't a person any more.
+        let offered = |id: &str, name: &str, kind: &str| {
+            solstone_core_entity::save_entity_identity(
+                root.path(),
+                id,
+                &json!({"id":id,"name":name,"type":kind}),
+                None,
+            )
+            .expect("identity");
+            let rows = speaker_store::load_candidates(root.path()).unwrap();
+            visible_speakers(root.path(), rows).count()
+        };
+        for kind in ["Place", "Company", "Tool"] {
+            assert_eq!(offered("austin", "Austin", kind), 0, "{kind}");
+        }
+        assert_eq!(offered("austin", "Austin", "Person"), 1);
+        assert_eq!(offered("austin_rivera", "Austin Rivera", "Company"), 0);
+        assert_eq!(offered("austin_rivera", "Austin Rivera", "Person"), 1);
     }
 
     /// A suggestion for a pair already merged elsewhere is accepted against

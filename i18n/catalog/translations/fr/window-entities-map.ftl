@@ -986,7 +986,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = saisis un nom
 
 journal.window.entities.folder.all = tout
 
-journal.window.entities.folder.companies = entreprises
+journal.window.entities.folder.companies = organisations
 
 journal.window.entities.folder.duplicates = doublons possibles
 
@@ -1785,6 +1785,8 @@ journal.window.entities.response.facet.entity.missing = "{ $entity_name }" ne fi
 journal.window.entities.response.ids.count.invalid = nombre d’identifiants invalide : { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = fusion impossible : les deux entités te représentent.
+
+journal.window.entities.response.merge.refusal.person.place = impossible de fusionner une personne avec un lieu.
 
 journal.window.entities.response.merge.refusal.person.type = impossible de fusionner une personne dans une entité qui n’est pas une personne.
 

@@ -663,9 +663,12 @@
     ]);
   }
 
+  // A company is any organized group, and shows as "organization". So does an
+  // older entry stored as one.
   const ENTITY_TYPE_WORDS = {
     person: 'person',
     company: 'company',
+    organization: 'company',
     project: 'project',
     tool: 'tool',
     place: 'place',

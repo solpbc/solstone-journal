@@ -326,6 +326,21 @@ test('threads keeps the order the read gave, places first then kinds by name', (
   assert.deepStrictEqual(bakery.querySelectorAll('.year-th-cell').map((cell) => cell.getAttribute('data-week')), ['1', '8']);
 });
 
+test('a name stored as an organization is with the companies, under one heading', () => {
+  const names = [
+    { type: 'Company', name: 'Acme', days: ['20250210', '20250301'] },
+    { type: 'Organization', name: 'Chess Club', days: ['20250105', '20250302'] },
+  ];
+  const view = draw(ok({ names, places: [] }), '?view=threads');
+  const heads = view.root.querySelectorAll('.year-th-section').map((head) => head.textContent.trim());
+  assert.strictEqual(heads.length, 1);
+  assert.ok(heads[0].startsWith('organizations'), heads[0]);
+  assert.deepStrictEqual(
+    view.root.querySelectorAll('.year-th-row').map((row) => row.getAttribute('data-thread')),
+    ['name:company:Acme', 'name:company:Chess Club'],
+  );
+});
+
 test('a week opens its days under its row, and steps along the row', () => {
   const view = draw(ok(), '?view=threads');
   const bakery = view.root.querySelector('[data-thread="place:aa"]');

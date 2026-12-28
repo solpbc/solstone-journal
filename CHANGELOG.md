@@ -8,7 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- you can now choose place as an entity's type, beside person, company, project and tool. choose it for somewhere that came up in your journal, whether or not you were there.
+- you can now choose place as an entity's type, beside person, organization, project and tool. choose it for somewhere that came up in your journal, whether or not you were there.
 - when your journal's language is set to Japanese, your journal's computer now downloads local screen and PDF text files in the background (about 21.2 MB from updates.solstone.app) so new Japanese screen text and scanned PDFs are searchable offline, while keeping Chinese and English text readable too. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - when your journal's language is set to Korean, your journal's computer now downloads local screen and PDF text files in the background (about 13.5 MB from updates.solstone.app) so new Korean screen text and scanned PDFs are searchable offline. Chinese and English lines on the same screen stay readable through the built-in files. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - an entity can now have a label: a word or two for who or what it is, like friend, cat or bank. after a day is finished, your journal may write labels for entities that don't have one. you can write or change a label when you edit an entity, and your journal never changes one you typed. on the entities view, search finds labels as well as names. with all facets showing, once three entities share a label you can choose it to see just those. when you share an experience, labels aren't sent.
@@ -16,9 +16,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- on the year view, two lists in threads have new names: "places" is now "places on your map", and "named places" is now "places that came up".
-- an entity's type, such as person or company, now shows in your language in menus, in search, on the entities view and in the trash. before, it was always in English.
-- on the entities view, each name you've hidden in a facet now shows what it came up as in the last 30 days, such as person or company. if it came up as more than one, it shows each.
+- on the entities and year views, companies are now called organizations, and the type company now shows as organization. it's for any organized group, such as a business, a school or a club. there's nothing for you to change.
+- on the year view, two lists of places in threads have new names: "places" is now "places on your map", and "named places" is now "places that came up".
+- an entity's type, such as person or organization, now shows in your language in menus, in search, on the entities view and in the trash. before, it was always in English.
+- on the entities view, each name you've hidden in a facet now shows what it came up as in the last 30 days, such as person or organization. if it came up as more than one, it shows each.
 - your journal can now keep a named pet or a character in a show among your people. it still misses many characters. activities are meant to list only humans as taking part, but a character from a show playing nearby can still turn up there.
 - if you turn on detailed reading for games, your journal can now describe the scene and include the score and chat you see on screen. detailed reading for games stays off by default.
 - people's names with Japanese or Korean polite honorifics (such as さん, 様, 님 and 씨) now match the same person automatically across notes, entities and speakers, while names with Japanese role titles (such as 部長) or Korean titles with 님 (such as 과장님) are suggested for your review instead of matched automatically.
@@ -37,8 +38,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - after you switch backup storage, the backup and export views now show which days have recordings your journal backed up to earlier storage and when your journal can't tell. restoring everything brings back what it can from the backup you use now and lists the days with recordings it skipped.
 - your journal could make a second entity for a name it treated as a person on one day and as a project or a tool on another. it no longer does. any it already kept apart stay as they are.
 - when someone shares an experience with you, you now see where it happened, if they included it. before, their journal sent the place's name but yours didn't show it.
-- your journal can now recognize a person you paid by name. it still treats a payee as a company when the name is unclear.
-- when you choose an entity type, the command line and journal now accept only Person, Company, Project, Tool or Place. you can still edit older entries with other types.
+- your journal can now recognize a person you paid by name. it still treats a payee as an organization when the name is unclear.
+- after you changed a person to another type, the suggestions view could still say their voice matched someone else's, and accepting that could give an error. it no longer shows that suggestion.
+- when you choose an entity type, your journal now accepts only person, organization, project, tool or place. on the command line, they're Person, Company (for organization), Project, Tool and Place. you can still edit older entries with other types.
 - experiences now show what they were about separately from who was there. you can leave out individual names when you share.
 - in the items view, the lines of some imported transcripts showed the wrong time. they now show when each line was said. if a text transcript had no title and just said "import", you'll see its first words instead.
 - when you open an activity or experience from a past week, the way back now names that week. it used to say "return to today".

@@ -1130,7 +1130,7 @@ journal.window.entities.field.placeholder.type.a.name.to.find.it = 名前を入�
 
 journal.window.entities.folder.all = すべて
 
-journal.window.entities.folder.companies = 会社
+journal.window.entities.folder.companies = 組織
 
 journal.window.entities.folder.duplicates = 重複の可能性
 
@@ -1727,6 +1727,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }'はこ
 journal.window.entities.response.ids.count.invalid = 無効なidsの件数: { $id_count }
 
 journal.window.entities.response.merge.refusal.both.principal = 両方とも自分として印が付いているため、統合できません。
+
+journal.window.entities.response.merge.refusal.person.place = 人と場所を統合することはできません。
 
 journal.window.entities.response.merge.refusal.person.type = 人を人以外のものに統合することはできません。
 

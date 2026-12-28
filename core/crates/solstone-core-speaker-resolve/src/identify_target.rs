@@ -209,12 +209,17 @@ pub fn resolve_identify_target(
             entity_type: request.entity_type.clone(),
         });
     }
-    let mut proposed_id = entity_slug(name);
     let _trust = hold_entity_trust_lock(&request.journal_root)?;
+    // The city isn't who spoke, so beside a place the id says it's a person's.
+    let slug = entity_slug(name);
+    let mut proposed_id =
+        solstone_core_entity::own_entity_id(&request.journal_root, &slug, Some("Person"))
+            .unwrap_or_else(|_| slug.clone());
+    let beside_a_place = proposed_id != slug;
     // A name merged into a live entity names that entity. A name that was
     // deleted, or merged into an entity that is gone, is the owner making a
     // new entity: it gets a suffixed id and keeps the name.
-    // So does one whose id a place has: the city isn't who spoke.
+    // So does one whose id a place has.
     let is_place = |id: &str| {
         entities.iter().any(|entity| {
             entity.id == id && solstone_core_entity::entity_type_is_place(entity.entity_type())
@@ -235,7 +240,11 @@ pub fn resolve_identify_target(
             }
         }
         Ok(Some(solstone_core_entity::RetiredState::Deleted)) => true,
-        Ok(None) | Err(_) => is_place(&proposed_id),
+        // The id beside a place can be held by one that isn't who spoke either.
+        Ok(None) | Err(_) => {
+            is_place(&proposed_id)
+                || (beside_a_place && entities.iter().any(|entity| entity.id == proposed_id))
+        }
     };
     if suffix
         && let Ok(fresh) =

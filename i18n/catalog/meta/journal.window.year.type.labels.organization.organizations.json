@@ -1,6 +1,6 @@
 {
-  "description": "Type labels organization in the journal's year view.",
-  "context": "Journal window, year view. Type labels organization.",
+  "description": "Heading of the organizations in the year view's threads, one word.",
+  "context": "Journal window, year view. Heading beside people, projects and tools. It covers any organized group: a business, agency, school, charity, club, team or band. Use the word the entities folder uses.",
   "bundles": [
     "journal-window"
   ],
