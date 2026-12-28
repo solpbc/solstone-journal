@@ -67,7 +67,8 @@ pub use archive_readback::SUPPORTED_RESTIC_VERSION;
 pub use check::{
     Check, CheckedStorage, SetupInUse, VERIFICATION_INTEGRITY_REASONS,
     VERIFICATION_MAX_AGE_SECONDS, WeeklyCheck, check_offload_reads, check_shown, hosted_storage,
-    own_storage, part_to_read_again, read_setup_in_use, setup_in_use,
+    observed_repository, own_storage, part_to_read_again, read_setup_in_use, recording_storage,
+    remember_repository, setup_in_use,
 };
 pub use defaults::backup_defaults;
 pub use destination::{assemble_backend_env, repository_names_backend};

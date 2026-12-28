@@ -371,6 +371,7 @@ impl LegacyRestoreReview {
         report.files_expected = files.len() as u64;
         report.bytes_expected = bytes;
         report.details.push(super::super::RestoreSegmentResult {
+            skipped_elsewhere: false,
             status: "refused".into(),
             reason: Some("restore_held".into()),
             day: self.selection.target.day.clone(),

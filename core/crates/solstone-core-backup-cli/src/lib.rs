@@ -1129,6 +1129,43 @@ fn destination_reason_text(reason: &str) -> String {
     }
 }
 
+fn storage_notices(value: &Value) -> String {
+    let mut text = String::new();
+
+    if let Some(days) = value["days"].as_array() {
+        for (place, key) in [
+            (
+                "elsewhere",
+                "journal.cli.backup.offload.restore.storage.elsewhere",
+            ),
+            (
+                "unknown",
+                "journal.cli.backup.offload.restore.storage.unknown",
+            ),
+        ] {
+            let dates = days
+                .iter()
+                .filter(|day| {
+                    day["recording_storage"]
+                        .as_array()
+                        .is_some_and(|locations| locations.iter().any(|v| v == place))
+                })
+                .filter_map(|day| day["day"].as_str())
+                .collect::<Vec<_>>()
+                .join(", ");
+            if !dates.is_empty() {
+                text.push(' ');
+                text.push_str(&copy::render(
+                    key,
+                    &[("dates", copy::Value::String(&dates))],
+                ));
+            }
+        }
+    }
+
+    text
+}
+
 /// The different-repository warning, with the days kept only in the current
 /// backup when media offload is on (the same totals turn off & delete shows).
 fn new_repository_warning(journal: &Path, config: &Map<String, Value>) -> String {
@@ -1139,18 +1176,24 @@ fn new_repository_warning(journal: &Path, config: &Map<String, Value>) -> String
     if listed || solstone_core_offload::teardown::offload_recorded(config) {
         // A list that was lost reads as one with nothing in it.
         let known = listed || !solstone_core_backup::offload_marked(config);
-        let totals = known
+        let status = known
             .then(|| build_checked_offload_status(journal).ok())
-            .flatten()
-            .and_then(|status| {
-                let backup_only = status.value.get("backup_only")?.clone();
-                (backup_only.get("degraded") == Some(&Value::Bool(false))).then_some(())?;
-                Some((
-                    backup_only.get("total_days")?.as_u64()?,
-                    backup_only.get("total_bytes")?.as_u64()?,
-                ))
-            });
+            .flatten();
+        let notices = status
+            .as_ref()
+            .map(|s| storage_notices(&s.value))
+            .unwrap_or_default();
+        text.push_str(&notices);
+        let totals = status.and_then(|status| {
+            let backup_only = status.value.get("backup_only")?.clone();
+            (backup_only.get("degraded") == Some(&Value::Bool(false))).then_some(())?;
+            Some((
+                backup_only.get("total_days")?.as_u64()?,
+                backup_only.get("total_bytes")?.as_u64()?,
+            ))
+        });
         let caution = match totals {
+            Some(_) if !notices.is_empty() => None,
             Some((0, 0)) => None,
             Some((days, bytes)) => Some(window::render(
                 copy::cli_locale(),
@@ -1556,7 +1599,14 @@ fn offload_status(args: &[String], journal: &Path) -> CliRun {
         return render_json(Ok::<_, String>(value));
     }
     offload_status_line(&value)
-        .map(success)
+        .map(|mut line| {
+            let notices = storage_notices(&value);
+            if !notices.is_empty() {
+                line.push_str(notices.trim_start());
+                line.push('\n');
+            }
+            success(line)
+        })
         .unwrap_or_else(runtime_error)
 }
 
@@ -1740,6 +1790,30 @@ fn what_a_restore_adds(result: &OffloadRestoreResult) -> Vec<String> {
         Some("file_unreadable" | "legacy_read_failed" | "legacy_verification_failed")
     );
     let mut lines = Vec::new();
+    for (why, id) in [
+        (
+            "repository_mismatch",
+            "journal.cli.backup.offload.restore.storage.elsewhere",
+        ),
+        (
+            "archive_unbound",
+            "journal.cli.backup.offload.restore.storage.unknown",
+        ),
+    ] {
+        let dates = result
+            .details
+            .iter()
+            .filter(|d| {
+                d.reason.as_deref() == Some(why)
+                    || (why == "repository_mismatch" && d.skipped_elsewhere)
+            })
+            .map(|d| d.day.as_str())
+            .collect::<std::collections::BTreeSet<_>>();
+        if !dates.is_empty() {
+            let dates = dates.into_iter().collect::<Vec<_>>().join(", ");
+            lines.push(copy::render(id, &[("dates", copy::Value::String(&dates))]));
+        }
+    }
     if count > 0 && !said_so {
         lines.push(files_unreadable(count));
     }
@@ -2158,6 +2232,7 @@ fn restore_failure(reason: &str, context: RestoreFailure, counters: &str) -> Str
 /// would still miss codes unique to this operation, so each has its own arm.
 fn offload_restore_failure_reason(reason: &str, unreadable: u64) -> String {
     match reason {
+        "repository_mismatch" => copy::text("journal.cli.backup.offload.restore.storage.skipped"),
         "archive_unbound" => {
             copy::text("journal.cli.backup.offload.restore.reason.archive.unbound")
         }
@@ -2915,7 +2990,17 @@ mod tests {
         fs::write(&ledger, format!("{row}\n")).unwrap();
         let some = warning();
         assert_ne!(some, none);
-        assert!(some.contains(&human_bytes(3)), "{some}");
+        assert!(some.contains("20260101"), "{some}");
+        let config = get_backup_config(journal.path()).unwrap();
+        let storage = solstone_core_backup::read_setup_in_use(journal.path(), &config)
+            .storage
+            .unwrap();
+        solstone_core_backup::remember_repository(journal.path(), &storage, Some(&"c".repeat(64)));
+        assert!(warning().contains(&human_bytes(3)));
+        solstone_core_backup::remember_repository(journal.path(), &storage, Some(&"d".repeat(64)));
+        assert!(warning().contains("20260101"));
+        let checked = build_checked_offload_status(journal.path()).unwrap();
+        assert!(storage_notices(&checked.value).contains("20260101"));
 
         // Once the list is lost, only the record is left to say there were any.
         solstone_core_offload::run_record::record_earlier_runs(journal.path());
@@ -3130,6 +3215,7 @@ mod tests {
     fn no_offload_restore_reason_code_reaches_the_owner_as_an_identifier() {
         const EVERY_REASON: &[&str] = &[
             "archive_unbound",
+            "repository_mismatch",
             "auth_failed",
             "backup_not_ready",
             "destination_admission_failed",

@@ -244,7 +244,7 @@ fn a_restore_refused_at_the_start_says_why() {
                 OwnedPreparedArchiveOperation::prepare(Arc::clone(&fixture.root), budget, clock)
                     .unwrap_or_else(|failure| panic!("preparation: {:?}", failure.reason()));
             let admitted = if repository_known {
-                admit_prepared_archive_owned_read_installed(
+                solstone_core_backup_runtime::admit_prepared_archive_owned_read_installed(
                     prepared,
                     CURRENT_REPO.into(),
                     restic.program(),

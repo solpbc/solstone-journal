@@ -143,7 +143,12 @@ pub fn checked_offload_status(journal: &Path) -> Result<OffloadStatus, OffloadSt
     apply_segment_states(journal, &mut observed);
     // A line cut from the record may have named something the totals leave out.
     observed.catalog_degraded |= had_a_line_cut(journal);
-    let mut value = checked_media_value_with_observed(&catalog, &local, observed)?;
+    let mut value = checked_media_value_with_observed(
+        &catalog,
+        &local,
+        observed,
+        solstone_core_backup::observed_repository(journal).as_deref(),
+    )?;
     for key in ["offload", "last_offload", "last_restore"] {
         value[key] = config.get(key).cloned().unwrap_or(Value::Null);
     }
@@ -155,6 +160,7 @@ pub fn checked_offload_status(journal: &Path) -> Result<OffloadStatus, OffloadSt
 
 #[derive(Default)]
 struct CheckedDay {
+    storage: BTreeSet<&'static str>,
     local_bytes: u64,
     local_files: u64,
     backup_bytes: u64,
@@ -234,13 +240,14 @@ fn checked_media_value(
     local: &RawMediaPopulation,
 ) -> Result<Value, OffloadStatusError> {
     let observed = observe_catalog_media(catalog, local);
-    checked_media_value_with_observed(catalog, local, observed)
+    checked_media_value_with_observed(catalog, local, observed, None)
 }
 
 fn checked_media_value_with_observed(
     catalog: &JournalCatalog,
     local: &RawMediaPopulation,
     observed: CatalogMediaStatus,
+    current: Option<&str>,
 ) -> Result<Value, OffloadStatusError> {
     let usage = local
         .checked_known_usage()
@@ -260,6 +267,10 @@ fn checked_media_value_with_observed(
         let row = days.entry(observation.day).or_default();
         match observation.presence {
             CatalogLocalPresence::Absent => {
+                row.storage.insert(solstone_core_backup::recording_storage(
+                    current,
+                    observation.witness.repository_id.as_deref(),
+                ));
                 add_count(&mut row.backup_bytes, observation.witness.file.bytes)?;
                 add_count(&mut row.backup_files, 1)?;
                 if let (Some(layout), Some(dir)) =
@@ -271,7 +282,10 @@ fn checked_media_value_with_observed(
             }
             CatalogLocalPresence::Present { .. } => add_count(&mut row.present_files, 1)?,
             CatalogLocalPresence::Unknown { .. } => add_count(&mut row.unknown_files, 1)?,
-            CatalogLocalPresence::Unbound => add_count(&mut row.unbound_files, 1)?,
+            CatalogLocalPresence::Unbound => {
+                row.storage.insert("unknown");
+                add_count(&mut row.unbound_files, 1)?;
+            }
         }
     }
     let mut backup_bytes = 0;
@@ -301,6 +315,7 @@ fn checked_media_value_with_observed(
             "raw_media_files":observed.local_complete.then_some(row.local_files),
             "raw_media_known_bytes":row.local_bytes,"raw_media_known_files":row.local_files,
             "raw_media_complete":observed.local_complete,
+            "recording_storage":row.storage,
             "backup_only_bytes":complete.then_some(row.backup_bytes),
             "backup_only_files":complete.then_some(row.backup_files),
             "backup_only_segments":complete.then_some(segments),

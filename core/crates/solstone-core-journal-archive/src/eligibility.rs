@@ -86,8 +86,12 @@ impl PopulationBucket {
 }
 
 /// Backup-only offloaded media counts read from the offload ledger catalog.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub struct OffloadCatalogCounts {
+    /// Capture with the walk so a prepared copy keeps its own omissions.
+    #[serde(default)]
+    pub repositories:
+        std::collections::BTreeMap<String, std::collections::BTreeSet<Option<String>>>,
     pub days: u64,
     pub files: u64,
     pub bytes: u64,
@@ -96,7 +100,7 @@ pub struct OffloadCatalogCounts {
 }
 
 /// Four-population accounting for a journal export.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub struct ExportBreakdown {
     pub full_bytes: u64,
     pub full_files: u64,
@@ -339,6 +343,11 @@ pub fn summarize_offload_catalog(
                 {
                     continue;
                 }
+                counts
+                    .repositories
+                    .entry(day.day.clone())
+                    .or_default()
+                    .insert(witness.repository_id.clone());
                 day_has_offloaded = true;
                 counts.files = counts.files.saturating_add(1);
                 counts.bytes = counts.bytes.saturating_add(witness.file.bytes);
@@ -1174,6 +1183,7 @@ mod tests {
                 unprocessed_or_failed_media: bucket(12_900, 6),
                 kept_non_media: total(&[Kept]),
                 already_offloaded: OffloadCatalogCounts {
+                    repositories: [("20261120".into(), [None].into())].into(),
                     days: 1,
                     files: 1,
                     bytes: 50_000,

@@ -50,7 +50,7 @@ use {
     solstone_core_backup::archive_admission::AdmissionError,
     solstone_core_backup_runtime::ClosedToolError,
     solstone_core_journal_io::JournalRoot,
-    solstone_core_offload::restore::selected_repository as repository,
+    solstone_core_offload::restore::check_restore_selection,
     std::{path::PathBuf, thread::JoinHandle},
 };
 
@@ -63,7 +63,6 @@ use {
 ))]
 struct Input {
     begin: OwnedArchiveBegin,
-    repository: Option<String>,
     day: Option<String>,
     time: u64,
     executable: PathBuf,
@@ -302,7 +301,7 @@ pub(crate) fn start(
     let root: Arc<JournalRoot> =
         super::retained_archive_root(deps).map_err(|_| refuse("restore_held"))?;
     solstone_core_offload::ledger::settle_unfinished_lines(&root);
-    let repository = repository(&root, day.as_deref()).map_err(refuse)?;
+    check_restore_selection(&root, day.as_deref()).map_err(refuse)?;
     let time = u64::try_from(deps.clock.now_unix()).map_err(|_| refuse("failed"))?;
     let mut state =
         operation::lock_for_begin(&deps.operations).map_err(|()| operation::busy_response())?;
@@ -319,7 +318,6 @@ pub(crate) fn start(
         ticket: Some(ArchiveTicket(Arc::clone(&ticket.0))),
         input: Some(Input {
             begin,
-            repository,
             day,
             time,
             executable: deps.executable.clone(),
@@ -449,14 +447,11 @@ fn run_pending(slot: &SharedOperationSlot, ticket: &ArchiveTicket) {
     };
     let Input {
         begin,
-        repository,
         day: selection,
         time,
         ..
     } = input;
-    if let Some(worker) =
-        prepare_read_in(slot, begin, repository, restic.invocation(), why_unopened)
-    {
+    if let Some(worker) = prepare_read_in(slot, begin, None, restic.invocation(), why_unopened) {
         match selection {
             Some(selection) => day(slot, worker, &selection, time),
             None => all(slot, worker, time),

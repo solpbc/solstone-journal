@@ -752,6 +752,7 @@ async fn serves_real_byte_ranges_beyond_4_gib_offset_over_sparse_staged_file() {
         files_count: 2,
         omitted_media_files: 0,
         omitted_media_bytes: 0,
+        repositories: Default::default(),
         offloaded_days: 0,
         offloaded_bytes: 0,
         offload_degraded: false,
@@ -2155,4 +2156,71 @@ async fn probe_measures_volume_without_creating_and_fallback_recovers_and_cleans
         StatusCode::OK
     );
     assert!(!fallback.exists());
+}
+
+#[tokio::test]
+async fn export_keeps_the_days_in_the_copy_and_checks_the_storage_in_use_now() {
+    let work = TempDir::new().unwrap();
+    let journal = work.path().join("journal");
+    seed_journal(&journal);
+    fs::create_dir_all(journal.join("chronicle/20260101/010000_001")).unwrap();
+    let ledger = journal.join("health/offload/20260101.jsonl");
+    fs::create_dir_all(ledger.parent().unwrap()).unwrap();
+    let row = serde_json::json!({
+        "event_kind":"offload_archive_v2", "schema_version":2, "time":7,
+        "day":"20260101", "stream":"_default", "segment":"010000_001",
+        "segment_dir":"010000_001", "layout":"direct",
+        "journal_id":"native-root-v1:unix:0000000000000001:0000000000000002",
+        "repository_id":"c".repeat(64), "snapshot_id":"b".repeat(64),
+        "manifest_id":"manifest", "files":[{
+            "witness_id":"witness", "name":"clip.webm", "bytes":3,
+            "sha256":"a".repeat(64), "archive_path":"/stage/clip.webm",
+            "processing":{"record":null,"has_analysis_row":true}
+        }]
+    });
+    fs::write(&ledger, format!("{row}\n")).unwrap();
+
+    let switch = |name: &str| {
+        let repository = format!("s3:host/bucket/{name}");
+        let destination = solstone_core_backup::Destination {
+            repository: repository.clone(),
+            backend: "s3".into(),
+            credentials: Default::default(),
+        };
+        solstone_core_backup::set_destination(&journal, &destination).unwrap();
+        solstone_core_backup::set_mode(&journal, "byo").unwrap();
+        solstone_core_backup::remember_repository(
+            &journal,
+            &solstone_core_backup::own_storage(&repository),
+            Some(&name.repeat(64)),
+        );
+    };
+    switch("c");
+    let service = sizing_service(&journal, 1_764_150_000);
+    service.run_estimate();
+    service
+        .start_job(RequesterScope::Local, ExportMode::Full, false)
+        .unwrap();
+    let ready = wait_until_not_preparing(&service, &RequesterScope::Local).await;
+    assert_eq!(ready["ready"]["offloaded_days"], 1, "{ready}");
+    fs::remove_file(ledger).unwrap();
+    for name in ["d", "c"] {
+        switch(name);
+        let estimate = service.estimate_payload();
+        let copy = service.state_payload(&RequesterScope::Local);
+        for view in [&estimate, &copy["ready"]] {
+            let expected = if name == "d" {
+                serde_json::json!(["20260101"])
+            } else {
+                serde_json::json!([])
+            };
+            assert_eq!(view["backup"]["elsewhere"], expected, "{view}");
+            assert!(!view.to_string().contains(&"c".repeat(64)));
+            if name == "d" {
+                assert_eq!(view["backup"]["state"], "unconfirmed");
+            }
+        }
+    }
+    let old = super::export_backup(&journal, 0, Some((&Default::default(), 1)));
+    assert_eq!(old["state"], "unconfirmed");
 }

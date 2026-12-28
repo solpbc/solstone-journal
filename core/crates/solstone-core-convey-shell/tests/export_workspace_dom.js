@@ -411,7 +411,7 @@ async function run(name, fn) {
     const off = { days: 42, files: 100, bytes: 118400000000, degraded: false };
     for (const [backupState, form] of [
       ['healthy', 'healthy'],
-      ['not_configured', 'healthy'],
+      ['not_configured', 'unconfirmed'],
       ['paused', 'paused'],
       ['unreachable', 'unreachable'],
       ['unconfirmed', 'unconfirmed'],
@@ -420,12 +420,12 @@ async function run(name, fn) {
       [undefined, null],
     ]) {
       const est = sampleEstimate({
-        backup: { state: backupState },
+        backup: { state: backupState, elsewhere: ['20261103'], unknown: ['20261105'] },
         breakdown: Object.assign({}, sampleEstimate().breakdown, { already_offloaded: off }),
       });
       const ready = { export_id: 'exp_off', mode: 'full', filename: 'x.zip', size_bytes: 1000, sha256: 'ab', etag: '"ab"',
         created_at: '2026-11-26T17:14:00Z', contents_changed_since: false, days_count: 1, files_count: 1,
-        offloaded_days: off.days, offloaded_bytes: off.bytes, backup_state: backupState,
+        backup: est.backup, offloaded_days: off.days, offloaded_bytes: off.bytes, backup_state: backupState,
         download_path: '/d', legacy_download_path: '/l' };
       for (const status of ['idle', 'ready']) {
         const h = createHarness({
@@ -436,6 +436,10 @@ async function run(name, fn) {
         await flush();
         const said = h.root.querySelectorAll('p').map(messageIn).filter((message) => message?.id.startsWith('offload.'));
         assert.deepStrictEqual(said.map((message) => message.id), form ? [`offload.${form}.body`] : [], `${backupState}, ${status}`);
+        if (form) {
+          const dates = h.root.querySelectorAll('p').map(messageIn).filter(m => m?.dates).map(m => m.dates);
+          assert.deepStrictEqual(dates, ['2026-11-03','2026-11-05']);
+        }
         if (status === 'idle') {
           assert.strictEqual(Boolean(h.root.querySelector(`[data-export-notice="offload-${form}"]`)), Boolean(form), backupState);
         }

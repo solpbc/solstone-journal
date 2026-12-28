@@ -8516,7 +8516,7 @@ journal.window.backup.copy.offload.actions.save = save limits
 
 journal.window.backup.copy.offload.backup.only.label = kept only in backup
 
-journal.window.backup.copy.offload.disable.note = stops listing older originals for removal. older originals already kept only in your backup stay there, encrypted and ready to restore anytime.
+journal.window.backup.copy.offload.disable.note = stops listing older originals for removal. older originals already in backup stay where they are.
 
 journal.window.backup.copy.offload.enable.hint = choose how much older media can leave your journal's computer once a backup spot-check has passed.
 
@@ -34302,3 +34302,11 @@ journal.window.entities.response.type.choices = choose { $choices } or { $last }
 journal.window.facets.experiences.meta.about = about { $names }
 
 journal.window.facets.experiences.sheet.group.about = about
+
+journal.window.backup.offload.storage.elsewhere = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+
+journal.window.backup.offload.storage.unknown = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+
+journal.window.backup.offload.storage.skipped = some recordings your journal backed up to earlier storage didn't come back.
+
+journal.window.backup.offload.storage.restore = your journal will try to restore the recordings in the backup it uses now.

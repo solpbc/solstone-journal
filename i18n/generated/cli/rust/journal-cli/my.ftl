@@ -262,6 +262,12 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702e756e7265616461626c65 = တူညီသည့် ပြန်ယူမှုကို ထပ်မံ လုပ်ဆောင်ပါ။ ထိုသို့ လုပ်သော်လည်း အားလုံး ပြန်မရပါက အကူအညီ ရယူပါ။ အားလုံး ပြန်မရမချင်း သင့်အရန်မိတ္တူကို မူလအတိုင်း ထားပါ: ပိတ်ခြင်း သို့မဟုတ် သိမ်းရာနေရာ ပြောင်းခြင်း မပြုပါနှင့်။ ၎င်းတွင် ပြန်မရသေးသည့် အရာများ၏ တစ်ခုတည်းသော မိတ္တူ ရှိနေနိုင်သည်။
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = some recordings your journal backed up to earlier storage didn't come back.
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = ပြန်ယူခြင်း ကောင်းစွာ မပြီးပါ။ နောက်မှ ထပ်စမ်းပါ။
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e7374617475732e68656164696e67 = အရန်သိမ်း ရွှေ့သိမ်းမှု:

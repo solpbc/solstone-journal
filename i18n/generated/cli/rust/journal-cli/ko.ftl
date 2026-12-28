@@ -262,6 +262,12 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702e756e7265616461626c65 = 같은 복원을 다시 실행하세요. 그래도 모두 돌아오지 않으면 도움을 받으세요. 모두 돌아올 때까지 백업을 지금 그대로 두세요. 백업을 끄거나 백업 위치를 변경하지 마세요. 돌아오지 않은 항목의 유일한 사본이 백업에 있을 수 있습니다.
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = some recordings your journal backed up to earlier storage didn't come back.
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = 복원이 깔끔하게 끝나지 않았습니다. 나중에 다시 시도하세요.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e7374617475732e68656164696e67 = 미디어 공간 비우기:

@@ -3024,7 +3024,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6261636b75702e6f6e6c792e6c6162656c = conservato solo nel backup
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = gli originali meno recenti non compaiono più nell’elenco dei file da rimuovere. quelli già conservati solo nel backup restano lì, cifrati e pronti per il ripristino in qualsiasi momento.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = stops listing older originals for removal. older originals already in backup stay where they are.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = scegli quanti contenuti multimediali meno recenti possono lasciare il computer del tuo diario dopo il superamento di un controllo a campione del backup.
 
@@ -3457,6 +3457,14 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. ci riprova ogni giorno. se persiste, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = non rimuoverà un originale finché la sua copia nel backup non è stata controllata. chiedi aiuto se succede di nuovo.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = your journal will try to restore the recordings in the backup it uses now.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = some recordings your journal backed up to earlier storage didn't come back.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = un backup non può avviarsi perché il servizio in secondo piano del tuo diario non è in esecuzione. riavvia il computer del diario e riprova. se persiste, chiedi aiuto.
 

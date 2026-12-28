@@ -1176,6 +1176,7 @@ impl OwnedReadOperation {
     pub fn journal_root(&self) -> &Arc<JournalRoot> {
         self.read.journal_root()
     }
+
     pub fn repository_id(&self) -> &str {
         self.read.repository_id()
     }
@@ -1669,6 +1670,7 @@ impl ReadOperation {
                 .borrow_mut()
                 .accept_windows(DirectInvocation::Version, version_output.successful());
             admitted.confirm_repository()?;
+            admitted.remember_storage();
             Ok(())
         })();
         match qualification {
@@ -1763,6 +1765,7 @@ impl ReadOperation {
                 .borrow_mut()
                 .accept(DirectInvocation::Version, version_child);
             admitted.confirm_repository()?;
+            admitted.remember_storage();
             Ok(())
         })();
         match qualification {
@@ -1785,6 +1788,24 @@ impl ReadOperation {
     pub fn journal_root(&self) -> &Arc<JournalRoot> {
         &self.root
     }
+
+    fn remember_storage(&self) {
+        let config = self.operation.configuration();
+        let storage = match config.mode() {
+            Some("operated") => config.binding().map(crate::hosted_storage),
+            _ => config
+                .destination()
+                .map(|d| crate::own_storage(&d.repository)),
+        };
+        if let Some(storage) = storage {
+            crate::remember_repository(
+                self.journal_root().canonical_path(),
+                &storage,
+                Some(self.repository_id()),
+            );
+        }
+    }
+
     pub fn repository_id(&self) -> &str {
         match &self.repository {
             RepositoryBinding::Confirmed(id) => id,

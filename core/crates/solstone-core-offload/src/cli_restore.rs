@@ -20,8 +20,7 @@ use solstone_core_backup::archive_admission::{
 use solstone_core_backup_runtime::{
     ArchiveError, ClosedToolError, DirectReadFinishOwner, DirectReadFinishState,
     OwnedArchiveAdmissionFailure, OwnedDirectReadFinish, UreqHttpTransport,
-    admit_prepared_archive_owned_current_read_installed,
-    admit_prepared_archive_owned_read_installed, resolve_restic_member,
+    admit_prepared_archive_owned_current_read_installed, resolve_restic_member,
 };
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease};
@@ -41,7 +40,9 @@ use crate::restore::owned::{
     OwnedRestoreFinishHold, RestoreFinishRefusal, SettledRestoreReport, restore_owned_all,
     restore_owned_day,
 };
-use crate::restore::{OFFLOAD_RESTORE_REASONS, RestoreResult, selected_repository, why_unopened};
+use crate::restore::{
+    OFFLOAD_RESTORE_REASONS, RestoreResult, check_restore_selection, why_unopened,
+};
 
 /// How far the owning restore got, independent of the restore's own status.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -459,8 +460,8 @@ fn run_read(
             result,
         )
     };
-    let repository = match selected_repository(&root, day) {
-        Ok(repository) => repository,
+    match check_restore_selection(&root, day) {
+        Ok(()) => (),
         Err("nothing_to_restore") => {
             return not_started(Some(root), base("no_op", "nothing_to_restore", day));
         }
@@ -537,20 +538,13 @@ fn run_read(
             );
         }
     };
-    let admitted = catch_unwind(AssertUnwindSafe(|| match repository {
-        Some(repository) => admit_prepared_archive_owned_read_installed(
-            prepared,
-            repository,
-            &restic,
-            env!("CARGO_PKG_VERSION"),
-            &UreqHttpTransport,
-        ),
-        None => admit_prepared_archive_owned_current_read_installed(
+    let admitted = catch_unwind(AssertUnwindSafe(|| {
+        admit_prepared_archive_owned_current_read_installed(
             prepared,
             &restic,
             env!("CARGO_PKG_VERSION"),
             &UreqHttpTransport,
-        ),
+        )
     }));
     let installed = match admitted {
         Ok(Ok(installed)) => installed,

@@ -931,3 +931,37 @@ fn a_recording_that_cannot_be_settled_stops_the_run_and_is_not_done() {
         }
     }
 }
+
+#[test]
+fn restores_the_part_of_a_day_in_the_open_backup_in_either_order() {
+    for skipped in [1, 2, 3] {
+        let b = OnlyInBackup::new(2, 0);
+        let ledger = &b.fixture.ledger;
+        let lines = std::fs::read_to_string(ledger).unwrap();
+        let changed: String = lines
+            .lines()
+            .enumerate()
+            .map(|(i, line)| {
+                let mut value: serde_json::Value = serde_json::from_str(line).unwrap();
+                if skipped & (1 << i) != 0 {
+                    value["repository_id"] = "d".repeat(64).into();
+                }
+                format!("{value}\n")
+            })
+            .collect();
+        std::fs::write(ledger, changed).unwrap();
+        let (outcome, outside) = b.bring_back();
+        let (read, report) = outcome
+            .settle_direct()
+            .unwrap_or_else(|h| panic!("{:?}", h.report()));
+        drop(outside.finish_owned(read));
+        let told = report.report();
+        let expected: Vec<_> = (1..=2).filter(|i| skipped & (1 << (i - 1)) == 0).collect();
+        assert_eq!(b.here(), expected);
+        assert_eq!(told.files_restored, expected.len() as u64);
+        assert_eq!(told.files_unreadable, 0);
+        assert_ne!(told.status, "ok");
+        assert!(told.details.iter().any(|s| s.skipped_elsewhere));
+        assert!(b.another_may_start());
+    }
+}

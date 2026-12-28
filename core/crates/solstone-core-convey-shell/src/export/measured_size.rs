@@ -19,7 +19,7 @@ use solstone_core_journal_io::{
 pub(super) const SAVED_SIZE_PATH: &str = "cache/export-size.json";
 const SCHEMA: u32 = 1;
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub(super) struct MeasuredSize {
     schema: u32,
     pub(super) measured_at_epoch_secs: i64,

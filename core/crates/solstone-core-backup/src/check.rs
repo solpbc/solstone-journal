@@ -26,6 +26,42 @@ const STORAGE: &str = "storage";
 const UNFINISHED: &str = "unfinished";
 const DAMAGED_PART: &str = "damaged_part";
 
+// Display evidence only. Never authorizes a read, offload or deletion.
+// A missing observation (including a journal from before this cache)
+// says nothing about which repository holds any recording.
+const OBSERVED: &str = "cache/backup-repository.json";
+
+pub fn remember_repository(journal: &Path, storage: &str, id: Option<&str>) {
+    use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
+    let bytes = json!({"storage":storage,"id":id}).to_string();
+    if let Err(error) = atomic_replace(
+        journal.join(OBSERVED),
+        bytes.as_bytes(),
+        AtomicWriteOptions { mode: Some(0o600) },
+    ) {
+        log::warn!("could not save backup observation: {error}");
+        let _ = std::fs::remove_file(journal.join(OBSERVED));
+    }
+}
+
+pub fn observed_repository(journal: &Path) -> Option<String> {
+    let config = crate::get_backup_config(journal).ok()?;
+    let storage = read_setup_in_use(journal, &config).storage?;
+    let read: Value = serde_json::from_slice(&std::fs::read(journal.join(OBSERVED)).ok()?).ok()?;
+    let id = read["id"].as_str()?;
+    (read["storage"] == storage && id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| id.to_owned())
+}
+
+/// Only compare the archive's own identity, never a bucket name or a check result.
+pub fn recording_storage(current: Option<&str>, recorded: Option<&str>) -> &'static str {
+    match (current, recorded) {
+        (Some(a), Some(b)) if a == b => "current",
+        (Some(_), Some(_)) => "elsewhere",
+        _ => "unknown",
+    }
+}
+
 /// Own storage, named by where it is. A new key or new credentials keep it.
 pub fn own_storage(repository: &str) -> String {
     storage_name(&json!(["byo", repository]))

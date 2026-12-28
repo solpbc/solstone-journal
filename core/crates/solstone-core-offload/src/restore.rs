@@ -21,8 +21,9 @@ use solstone_core_retention::archive_catalog::{SegmentCatalog, read_complete_cat
 pub const RESTORE_RESERVE_BYTES: u64 = 1_000_000_000;
 pub const OFFLOAD_RESTORE_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
 pub const OFFLOAD_RESTORE_STATUSES: [&str; 5] = ["ok", "no_op", "refused", "degraded", "error"];
-pub const OFFLOAD_RESTORE_REASONS: [&str; 26] = [
+pub const OFFLOAD_RESTORE_REASONS: [&str; 27] = [
     "archive_unbound",
+    "repository_mismatch",
     "auth_failed",
     "backup_not_ready",
     "destination_admission_failed",
@@ -67,7 +68,9 @@ pub enum RestoreStep {
 /// None where the reason says all there is to do.
 pub fn restore_step(reason: &str) -> Option<RestoreStep> {
     Some(match reason {
-        "locked" | "nothing_to_restore" | "restore_not_published" => return None,
+        "repository_mismatch" | "locked" | "nothing_to_restore" | "restore_not_published" => {
+            return None;
+        }
         "hosted_entitlement_inactive" => RestoreStep::Portal,
         "archive_unbound"
         | "auth_failed"
@@ -127,6 +130,7 @@ fn known_reason(reason: &str) -> Option<&'static str> {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RestoreSegmentResult {
+    pub skipped_elsewhere: bool,
     pub status: String,
     pub reason: Option<String>,
     pub day: String,
@@ -229,6 +233,7 @@ fn refused_selection(
             result.reason = Some(reason.into());
         }
         result.details.push(RestoreSegmentResult {
+            skipped_elsewhere: false,
             status: "refused".into(),
             reason: Some(reason.into()),
             day: segment.day,
@@ -310,16 +315,14 @@ fn run(journal: &Path, scope: &str, day: Option<&str>) -> RestoreResult {
     result
 }
 
-/// The repository the selected bound files name, or `None` when only historical
-/// files without one are selected; those are reviewed against the configured
-/// repository at admission.
-pub fn selected_repository(
+/// Only check selection and completeness here. Admission opens the configured
+/// storage and each file is checked against its observed identity before staging.
+pub fn check_restore_selection(
     root: &Arc<JournalRoot>,
     day: Option<&str>,
-) -> Result<Option<String>, &'static str> {
+) -> Result<(), &'static str> {
     let catalog = read_complete_catalog(root).map_err(|_| "ledger_degraded")?;
-    let mut selected = None;
-    let mut unbound = false;
+    let mut any = false;
     for witness in catalog
         .days
         .iter()
@@ -327,23 +330,12 @@ pub fn selected_repository(
         .flat_map(|entry| &entry.segments)
         .flat_map(|segment| &segment.active)
     {
-        let Some(candidate) = witness.repository_id.as_deref() else {
-            unbound = true;
-            continue;
-        };
-        if candidate.is_empty() {
+        if witness.repository_id.as_deref() == Some("") {
             return Err("archive_unbound");
         }
-        if selected.is_some_and(|id| id != candidate) {
-            return Err("repository_mismatch");
-        }
-        selected = Some(candidate);
+        any = true;
     }
-    match selected {
-        Some(id) => Ok(Some(id.to_owned())),
-        None if unbound => Ok(None),
-        None => Err("nothing_to_restore"),
-    }
+    any.then_some(()).ok_or("nothing_to_restore")
 }
 
 pub fn restore_offload_day(

@@ -639,16 +639,13 @@ fn what_the_tool_said_reaches_the_page_and_the_last_restore() {
 }
 
 #[test]
-fn public_restore_preselection_uses_complete_unique_bound_catalog() {
+fn public_restore_preselection_accepts_mixed_storage_but_requires_a_complete_catalog() {
     let (journal, deps, _, _) = local_restore();
     let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+    assert_eq!(check_restore_selection(&root, Some("20261009")), Ok(()));
+    assert_eq!(check_restore_selection(&root, None), Ok(()));
     assert_eq!(
-        repository(&root, Some("20261009")),
-        Ok(Some("a".repeat(64)))
-    );
-    assert_eq!(repository(&root, None), Ok(Some("a".repeat(64))));
-    assert_eq!(
-        repository(&root, Some("20261008")),
+        check_restore_selection(&root, Some("20261008")),
         Err("nothing_to_restore")
     );
     let ledger = journal.path().join("health/offload/20261009.jsonl");
@@ -663,12 +660,11 @@ fn public_restore_preselection_uses_complete_unique_bound_catalog() {
     mixed.extend(serde_json::to_vec(&extra).unwrap());
     mixed.push(b'\n');
     fs::write(&ledger, mixed).unwrap();
-    assert_eq!(repository(&root, None), Err("repository_mismatch"));
-    assert!(start(&deps, None).is_err());
+    assert_eq!(check_restore_selection(&root, None), Ok(()));
     assert!(!operation::is_busy(&deps.operations));
     assert!(!journal.path().join("backup-activity.lock").exists());
     fs::write(&ledger, b"not-json\n").unwrap();
-    assert_eq!(repository(&root, None), Err("ledger_degraded"));
+    assert_eq!(check_restore_selection(&root, None), Err("ledger_degraded"));
     assert!(start(&deps, None).is_err());
     assert!(!operation::is_busy(&deps.operations));
 }
@@ -683,7 +679,7 @@ fn a_cut_line_in_the_record_does_not_refuse_a_restore() {
         let finished = fs::read(&ledger).unwrap();
         fs::write(&ledger, [&finished[..], tail].concat()).unwrap();
         if !tail.is_empty() {
-            assert_eq!(repository(&root, None), Err("ledger_degraded"));
+            assert_eq!(check_restore_selection(&root, None), Err("ledger_degraded"));
         }
         start(&deps, None).unwrap_or_else(|_| panic!("refused with {} bytes left", tail.len()));
         join_pending(&deps.operations);
@@ -723,23 +719,23 @@ fn historical(journal: &std::path::Path, dir: &str) {
 
 #[test]
 fn historical_files_without_a_repository_never_refuse_the_whole_request() {
-    // Mixed: bound files name the repository; historical files ride the same read.
+    // With no prior observation, both kinds use the configured storage.
     let (journal, deps, _, _) = local_restore();
     historical(journal.path(), "130000_60_fixture");
     let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
-    assert_eq!(repository(&root, None), Ok(Some("a".repeat(64))));
-    assert_eq!(
-        repository(&root, Some("20261009")),
-        Ok(Some("a".repeat(64)))
-    );
+    assert_eq!(check_restore_selection(&root, None), Ok(()));
+    assert_eq!(check_restore_selection(&root, Some("20261009")), Ok(()));
     // Historical only: the configured repository is observed at admission.
     let only = crate::test_support::root("healthy");
     historical(only.path(), "120000_60_fixture");
     let only_root = Arc::new(JournalRoot::open(only.path()).unwrap());
-    assert_eq!(repository(&only_root, None), Ok(None));
-    assert_eq!(repository(&only_root, Some("20261009")), Ok(None));
+    assert_eq!(check_restore_selection(&only_root, None), Ok(()));
     assert_eq!(
-        repository(&only_root, Some("20261008")),
+        check_restore_selection(&only_root, Some("20261009")),
+        Ok(())
+    );
+    assert_eq!(
+        check_restore_selection(&only_root, Some("20261008")),
         Err("nothing_to_restore")
     );
     let mut only_deps = crate::BackupWebDeps::new(only.path().to_path_buf());
@@ -806,7 +802,6 @@ fn pending_restore_preserves_original_input_and_matching_response_authority() {
             {
                 let mut state = deps.operations.lock().unwrap();
                 let input = state.archive.restore.input.as_ref().unwrap();
-                assert_eq!(input.repository, Some("a".repeat(64)));
                 assert!(input.day.is_none());
                 assert!(Arc::ptr_eq(&input.begin.ticket.0.clock, &deps.clock));
                 assert_eq!(input.begin.generation(), generation);

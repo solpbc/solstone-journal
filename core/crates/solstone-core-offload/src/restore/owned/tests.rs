@@ -210,10 +210,22 @@ fn legacy_only_refusal_precedes_capacity_and_mixed_legacy_does_not_inflate_stage
     let mut files = records(&segment);
     files[0].witness.repository_id = None;
     files[0].witness.file.bytes = u64::MAX;
-    assert_eq!(bound_maximum(&mut files), None);
+    assert_eq!(
+        bound_maximum(
+            &mut files,
+            segment.active[0].repository_id.as_deref().unwrap()
+        ),
+        None
+    );
     assert_eq!(files[0].reason, Some("archive_unbound"));
     files.extend(records(&segment));
-    assert_eq!(bound_maximum(&mut files), Some(3));
+    assert_eq!(
+        bound_maximum(
+            &mut files,
+            segment.active[0].repository_id.as_deref().unwrap()
+        ),
+        Some(3)
+    );
     assert_eq!(files[0].disposition, RestoreDisposition::Unattempted);
     assert!(matches!(files[0].owner, FileOwner::None));
 }
@@ -367,5 +379,21 @@ fn what_a_restore_lists_again_counts_and_can_be_brought_back() {
         // repeat unless its time moves.
         let moved = i64::from(file.witness.repository_id.is_none());
         assert_eq!(after.time, before.time + moved);
+    }
+}
+
+#[test]
+fn a_stop_does_not_hide_another_storage_in_the_same_segment() {
+    for stopped in [0, 1] {
+        let mut segment = selected();
+        segment.active.push(segment.active[0].clone());
+        let mut files = records(&segment);
+        files[stopped].stopped = true;
+        files[stopped].reason = Some("timeout");
+        files[1 - stopped].reason = Some("repository_mismatch");
+        let mut report = refused_selection("all", None, vec![segment]).unwrap();
+        summarize(&mut report, &files);
+        assert_eq!(report.reason.as_deref(), Some("timeout"));
+        assert!(report.details[0].skipped_elsewhere);
     }
 }

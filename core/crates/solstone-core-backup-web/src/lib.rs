@@ -2503,6 +2503,7 @@ mod offload_report_tests {
     fn summary_keeps_partial_reports_and_exact_json_integers() {
         let bytes = (1_u64 << 53) + 17;
         let first = RestoreSegmentResult {
+            skipped_elsewhere: false,
             status: "ok".into(),
             reason: None,
             day: "20260101".into(),

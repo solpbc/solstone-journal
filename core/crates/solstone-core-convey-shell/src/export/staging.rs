@@ -115,6 +115,8 @@ pub(crate) struct ReadyRecord {
     #[serde(default)]
     pub(crate) omitted_media_bytes: u64,
     #[serde(default)]
+    pub(crate) repositories: super::Repositories,
+    #[serde(default)]
     pub(crate) offloaded_days: u64,
     #[serde(default)]
     pub(crate) offloaded_bytes: u64,

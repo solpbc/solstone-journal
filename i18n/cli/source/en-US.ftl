@@ -14536,3 +14536,9 @@ journal.cli.importer.whatsapp.invalid = choose one chat exported from WhatsApp a
 journal.cli.importer.whatsapp.partial = only messages in this file can come in. earlier messages may be missing.
 
 journal.cli.journal.help.overview.v3 = { $invocation } - the journal on this computer{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }common commands:{ $line_break }{ $common }{ $line_break }{ $line_break }local and maintenance commands:{ $line_break }{ $local }{ $line_break }{ $line_break }service and pipeline commands:{ $line_break }{ $processes }{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }show this help{ $line_break }{ $indent_2 }{ $version_option }{ $gap_1 }show version{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_1 }enable verbose mode
+
+journal.cli.backup.offload.restore.storage.elsewhere = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+
+journal.cli.backup.offload.restore.storage.unknown = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+
+journal.cli.backup.offload.restore.storage.skipped = some recordings your journal backed up to earlier storage didn't come back.

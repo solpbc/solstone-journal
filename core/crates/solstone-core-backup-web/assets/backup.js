@@ -281,6 +281,7 @@
         "unexpected_error": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.unexpected.error')
       },
       "restore_reason_labels": {
+        "repository_mismatch": window.JournalI18n.render('journal.window.backup.offload.storage.skipped'),
         "archive_unbound": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.archive.unbound'),
         "auth_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.auth.failed'),
         "backup_not_ready": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready'),
@@ -1211,7 +1212,7 @@
 
   // What to do about a bring-back, by what stopped it. The words for these say
   // what it waits for, or all there is to know.
-  const RESTORE_PLAIN = ['locked', 'nothing_to_restore', 'restore_not_published'];
+  const RESTORE_PLAIN = ['repository_mismatch', 'locked', 'nothing_to_restore', 'restore_not_published'];
   // Trying again can't change these, and the backup may hold the only copy.
   const RESTORE_KEEP = ['archive_unbound', 'auth_failed', 'ledger_degraded', 'legacy_read_failed',
     'legacy_review_held', 'legacy_verification_failed', 'missing_file_after_restore', 'repo_missing', 'segment_identity',
@@ -1389,6 +1390,21 @@
       day.unbound_files > 0 || day.unknown_files > 0 || day.degraded === true));
   }
 
+  function storageNotice(days = offloadState.payload?.days) {
+    if (!Array.isArray(days)) return '';
+    return ['elsewhere', 'unknown'].map(location => {
+      const dates = days.filter(day => day?.recording_storage?.includes(location))
+        .map(day => formatDisplayDay(day.day)).filter(Boolean);
+      return dates.length ? window.JournalI18n.render('journal.window.backup.offload.storage.' + location,
+        [['dates', [...new Set(dates)].join(', ')]]) : '';
+    }).filter(Boolean).join(' ');
+  }
+
+  function restoreExpectation(bytes, days) {
+    return storageNotice(days) ? window.JournalI18n.render('journal.window.backup.offload.storage.restore')
+      : offloadRestoreExpectation(bytes);
+  }
+
   function offloadDayHasBackupOnly(day) {
     return Boolean(
       day &&
@@ -1524,10 +1540,12 @@
       }
     }
     updateTeardownConfirmState();
+    const locationNote = offloadOwed ? '' : storageNotice();
     if (totals === null) {
       stakes.textContent = hosted
         ? (managementCopy.teardown_gate_hosted_unavailable_lead || managementCopy.teardown_gate_unavailable_lead || '')
         : (managementCopy.teardown_gate_unavailable_lead || '');
+      if (locationNote) stakes.textContent += ' ' + locationNote;
       if (restoreFirst) {
         restoreFirst.hidden = false;
         restoreFirst.classList?.remove('primary');
@@ -1549,7 +1567,7 @@
     const key = hosted
       ? 'journal.window.backup.consent.teardown.hosted.backup.only.days'
       : 'journal.window.backup.consent.teardown.backup.only.days';
-    stakes.textContent = window.JournalI18n.render(key, [
+    stakes.textContent = locationNote || window.JournalI18n.render(key, [
       ...backupCount('days', totals.days, totals.days.toLocaleString()),
       ['backup_size', formatBytes(totals.bytes)],
     ]);
@@ -1704,24 +1722,26 @@
       const backupOnly = clone.querySelector('[data-offload-day-backup-only-bytes]');
       if (backupOnly) backupOnly.textContent = formatBytes(day.backup_only_bytes);
 
-      if (offloadDayUncertain(day)) {
+      const note = storageNotice([day]);
+      if (offloadDayUncertain(day) || note) {
         const degraded = document.createElement('p');
         degraded.className = 'backup-warning';
-        degraded.textContent = offloadMessages.incomplete || '';
+        degraded.textContent = [offloadDayUncertain(day) && offloadMessages.incomplete, note].filter(Boolean).join(' ');
         if (details) details.append(degraded);
       }
 
       const button = clone.querySelector('[data-offload-day-restore]');
       if (button) {
         button.setAttribute('data-offload-day-value', day.day || '');
-        button.title = offloadRestoreExpectation(day.backup_only_bytes);
+        button.title = restoreExpectation(day.backup_only_bytes, [day]);
         button.setAttribute(
           'aria-label',
           displayDay
             ? window.JournalI18n.render('journal.window.backup.offload.restore.day.accessible.name', [['day', displayDay]])
             : window.JournalI18n.render('journal.window.backup.copy.offload.actions.restore.day'),
         );
-        setButtonDisabled(button, !day.backup_only_segments);
+        const elsewhere = day.recording_storage?.length === 1 && day.recording_storage[0] === 'elsewhere';
+        setButtonDisabled(button, elsewhere || !day.backup_only_segments);
       }
       if (row) target.append(row);
     }
@@ -1852,8 +1872,9 @@
       setText('[data-offload-' + name + '-known-bytes]', showKnown ? formatBytes(population.known_bytes) : '');
     }
     const uncertain = offloadCoverageUncertain(payload.days, payload);
-    setElementHidden('[data-offload-coverage-note]', !uncertain);
-    setText('[data-offload-coverage-note]', uncertain ? offloadMessages.incomplete : '');
+    const coverage = [uncertain && offloadMessages.incomplete, storageNotice(payload.days)].filter(Boolean).join(' ');
+    setElementHidden('[data-offload-coverage-note]', !coverage);
+    setText('[data-offload-coverage-note]', coverage);
     setText('[data-offload-device-free]', formatBytes(payload.device && payload.device.free_bytes));
     setText('[data-offload-device-total]', formatBytes(payload.device && payload.device.total_bytes));
     const budgetValid = typeof budget === 'number' && Number.isFinite(budget) && budget > 0;
@@ -2007,7 +2028,12 @@
     if (operation === displayedRestoreOperation && report === displayedRestoreReport) return;
     displayedRestoreOperation = operation;
     displayedRestoreReport = report;
-    summary.textContent = restoreEffectText(report);
+    const results = Array.isArray(report.files) ? report.files : report.details;
+    const skipped = Array.isArray(results) ? results.map(file => ({
+      day: file?.day, recording_storage: file?.reason === 'repository_mismatch' ? ['elsewhere']
+        : file?.reason === 'archive_unbound' ? ['unknown'] : [],
+    })) : [];
+    summary.textContent = [restoreEffectText(report), storageNotice(skipped)].filter(Boolean).join(' ');
     rows.replaceChildren();
     details.removeAttribute('open');
     const files = Array.isArray(report.files) ? report.files : [];
@@ -3282,7 +3308,8 @@
         ['backup_size', formatBytes(totals.bytes)],
       ]);
     }
-    showMessage('[data-switch-days]', line);
+    const locationNote = offloadOwed ? '' : storageNotice();
+    showMessage('[data-switch-days]', totals === null ? [line, locationNote].filter(Boolean).join(' ') : locationNote || line);
     setElementHidden('[data-action="switch-restore-first"]', !kept);
     destinationMessage('', null);
     setElementHidden('[data-destination-actions]', true);
@@ -3318,6 +3345,9 @@
     // The check can take minutes. What was typed or opened since is left alone,
     // and a notice names the place this is about.
     const close = (savedMessage) => {
+      // The confirmation read described the previous destination.
+      offloadState = { status: 'loading', payload: null };
+      refreshOffloadStatus().catch(offloadMissed);
       if (isOpen()) destinationMessage('', null);
       if (!destinationEditing) showMessage('[data-byo-location-status]', savedMessage);
       else if (isOpen() && markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
@@ -3569,7 +3599,7 @@
     if (action === 'switch-restore-first') {
       closeDestinationEdit('');
       const totalBytes = offloadState.payload?.backup_only?.total_bytes;
-      showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
+      showMessage('[data-offload-restore-status]', restoreExpectation(totalBytes));
       await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell, name);
     }
     if (action === 'teardown-restore-first') {
@@ -3577,7 +3607,7 @@
         offloadState.payload &&
         offloadState.payload.backup_only &&
         offloadState.payload.backup_only.total_bytes;
-      showMessage('[data-offload-restore-status]', offloadRestoreExpectation(totalBytes));
+      showMessage('[data-offload-restore-status]', restoreExpectation(totalBytes));
       await startOperation('/app/backup/offload/restore', { all: true }, 'offload_restore', tell, name);
       if (root.querySelector('[data-teardown-gate]')?.hidden) return;
       resetTeardownGate();
@@ -3612,7 +3642,7 @@
         offloadState.payload.days.find((candidate) => candidate && candidate.day === day);
       showMessage(
         '[data-offload-restore-status]',
-        offloadRestoreExpectation(entry && entry.backup_only_bytes),
+        restoreExpectation(entry && entry.backup_only_bytes, [entry]),
       );
       await startOperation('/app/backup/offload/restore', { day }, 'offload_restore', tell, name);
     }

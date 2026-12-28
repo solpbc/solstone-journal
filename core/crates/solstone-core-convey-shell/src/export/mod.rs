@@ -421,7 +421,7 @@ impl ExportService {
             } else {
                 let stale = force
                     || state.estimate.status == EstimateStatus::Idle
-                    || state.estimate.measured.is_none_or(|size| {
+                    || state.estimate.measured.as_ref().is_none_or(|size| {
                         now.saturating_sub(size.measured_at_epoch_secs) >= max_age_secs
                     });
                 if stale {
@@ -462,7 +462,7 @@ impl ExportService {
             let state = self.inner.state.lock().unwrap_or_else(|e| e.into_inner());
             (
                 state.estimate.clone(),
-                state.saved_size,
+                state.saved_size.clone(),
                 state.ready.as_ref().map(|ready| ready.staging.clone()),
             )
         };
@@ -478,9 +478,16 @@ impl ExportService {
             .and_then(|s| self.inner.disk_probe.read(s).ok());
         let free_bytes = disk.map(|d| d.free_bytes);
         let total_bytes = disk.map(|d| d.total_bytes);
-        let backup = json!({
-            "state": backup_form(&self.inner.journal_root, self.inner.clock.now_epoch_secs()),
-        });
+        let backup = export_backup(
+            &self.inner.journal_root,
+            self.inner.clock.now_epoch_secs(),
+            slot.measured.as_ref().or(saved_size.as_ref()).map(|m| {
+                (
+                    &m.breakdown.already_offloaded.repositories,
+                    m.breakdown.already_offloaded.days,
+                )
+            }),
+        );
         let host_os = if cfg!(target_os = "macos") {
             "macos"
         } else if cfg!(windows) {
@@ -493,9 +500,9 @@ impl ExportService {
             EstimateStatus::Idle | EstimateStatus::Measuring => "measuring",
             EstimateStatus::Ready => "ready",
         };
-        let breakdown = slot.measured.map(|size| size.breakdown);
+        let breakdown = slot.measured.as_ref().map(|size| &size.breakdown);
         let (full_req, light_req, full_fits, light_fits) = match breakdown {
-            Some(ref b) => {
+            Some(b) => {
                 let total = total_bytes.unwrap_or(0);
                 let fr = required_staging_bytes(b.full_bytes, total);
                 let lr = required_staging_bytes(b.light_bytes, total);
@@ -515,7 +522,7 @@ impl ExportService {
 
         // A finished count keeps the days it was made with. Until this run of the
         // journal has one, the last saved size goes beside it, apart.
-        let days_counted = slot.measured.map_or_else(
+        let days_counted = slot.measured.as_ref().map_or_else(
             || ChangeFingerprint::capture(&self.inner.journal_root).chronicle_days as u64,
             |size| size.days_counted,
         );
@@ -523,17 +530,17 @@ impl ExportService {
             json!({
                 "measured_at": format_epoch_utc(size.measured_at_epoch_secs),
                 "days_counted": size.days_counted,
-                "breakdown": size.breakdown,
+                "breakdown": public_size(&size.breakdown),
             })
         });
         json!({
             "status": status,
             "is_estimate": true,
             "staging_available": staging_available,
-            "measured_at": slot.measured.and_then(|size| format_epoch_utc(size.measured_at_epoch_secs)),
+            "measured_at": slot.measured.as_ref().and_then(|size| format_epoch_utc(size.measured_at_epoch_secs)),
             "days_counted": days_counted,
             "progress": slot.progress,
-            "breakdown": breakdown,
+            "breakdown": breakdown.map(public_size),
             "saved_size": saved_size,
             "journal_disk_free_bytes": free_bytes,
             "journal_disk_total_bytes": total_bytes,
@@ -594,6 +601,11 @@ impl ExportService {
                     let remaining_secs = expires_at.saturating_sub(now).max(0);
                     let contents_changed_since = current_fp != ready.record.fingerprint;
                     let export_id = &ready.record.export_id;
+                    let backup = export_backup(
+                        &self.inner.journal_root,
+                        now,
+                        Some((&ready.record.repositories, ready.record.offloaded_days)),
+                    );
                     return json!({
                         "status": "ready",
                         "other_requester_busy": false,
@@ -619,7 +631,8 @@ impl ExportService {
                             "offloaded_days": ready.record.offloaded_days,
                             "offloaded_bytes": ready.record.offloaded_bytes,
                             "offload_degraded": ready.record.offload_degraded,
-                            "backup_state": backup_form(&self.inner.journal_root, now),
+                            "backup": backup,
+                            "backup_state": backup["state"],
                             "skipped_symlink_count": ready.record.skipped_symlink_count,
                             "skipped_symlinks": ready.record.skipped_symlinks,
                             "download_path": format!("/app/export/api/ready/{export_id}/download"),
@@ -765,7 +778,7 @@ impl ExportService {
 
             // Preflight staging disk space against cached breakdown if available.
             if let (Some(space), Some(MeasuredSize { breakdown, .. })) =
-                (disk, state.estimate.measured)
+                (disk, state.estimate.measured.clone())
             {
                 let est = match mode {
                     ExportMode::Full => breakdown.full_bytes,
@@ -1305,7 +1318,7 @@ fn run_prepare_worker(
     let measured = MeasuredSize::new(
         &inner.journal_root,
         inner.clock.now_epoch_secs(),
-        plan.breakdown,
+        plan.breakdown.clone(),
     );
     measured.save(&inner.journal_root);
     {
@@ -1628,6 +1641,7 @@ fn run_prepare_worker(
         files_count,
         omitted_media_files,
         omitted_media_bytes,
+        repositories: plan.breakdown.already_offloaded.repositories.clone(),
         offloaded_days: plan.breakdown.already_offloaded.days,
         offloaded_bytes: plan.breakdown.already_offloaded.bytes,
         offload_degraded: plan.breakdown.already_offloaded.degraded,
@@ -1766,6 +1780,43 @@ fn cli_command_for_host(host_os: &str, light: bool) -> String {
 }
 
 /// Which words Export has for the backup that holds the offloaded days.
+type Repositories = std::collections::BTreeMap<String, std::collections::BTreeSet<Option<String>>>;
+
+fn public_size(size: &solstone_core_journal_archive::ExportBreakdown) -> Value {
+    let mut value = json!(size);
+    if let Some(counts) = value["already_offloaded"].as_object_mut() {
+        counts.remove("repositories");
+    }
+    value
+}
+
+fn export_backup(journal: &Path, now: i64, omitted: Option<(&Repositories, u64)>) -> Value {
+    let mut state = backup_form(journal, now);
+    let mut elsewhere = Vec::new();
+    let mut unknown = Vec::new();
+    if let Some((days, count)) = omitted {
+        let current = solstone_core_backup::observed_repository(journal);
+        for (day, ids) in days {
+            for location in ["elsewhere", "unknown"] {
+                if ids.iter().any(|id| {
+                    solstone_core_backup::recording_storage(current.as_deref(), id.as_deref())
+                        == location
+                }) {
+                    if location == "elsewhere" {
+                        elsewhere.push(day);
+                    } else {
+                        unknown.push(day);
+                    }
+                }
+            }
+        }
+        if count > days.len() as u64 || !elsewhere.is_empty() || !unknown.is_empty() {
+            state = "unconfirmed";
+        }
+    }
+    json!({"state":state,"elsewhere":elsewhere,"unknown":unknown})
+}
+
 pub(crate) fn backup_form(journal: &Path, now: i64) -> &'static str {
     use solstone_core_backup::{BackupState, backup_answer, read_setup_in_use};
     let Ok(read) = solstone_core_journal_config::read_journal_config(journal) else {

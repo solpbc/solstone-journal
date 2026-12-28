@@ -269,7 +269,7 @@
   // The words for the backup that holds the offloaded days. A state this page
   // doesn't know gets none, rather than words that call the backup fine.
   function offloadForm(backupState) {
-    const form = { healthy: 'healthy', not_configured: 'healthy', paused: 'paused',
+    const form = { healthy: 'healthy', not_configured: 'unconfirmed', paused: 'paused',
       unreachable: 'unreachable', unconfirmed: 'unconfirmed' }[backupState];
     if (!form) return null;
     const calm = form === 'healthy';
@@ -282,6 +282,15 @@
     };
   }
 
+  function storageNotice(doc, parent, backup) {
+    for (const location of ['elsewhere', 'unknown']) {
+      const days = backup && backup[location];
+      if (!Array.isArray(days) || !days.length) continue;
+      const dates = days.map(day => day.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3')).join(', ');
+      parent.appendChild(el(doc, 'p', null, t('journal.window.backup.offload.storage.' + location, [['dates', dates]])));
+    }
+  }
+
   function renderOffloadNotice(doc, estimate) {
     const breakdown = estimate && estimate.breakdown;
     if (!breakdown || !breakdown.already_offloaded) return null;
@@ -291,6 +300,7 @@
       band.setAttribute('data-export-notice', 'offload-degraded');
       band.appendChild(el(doc, 'span', 'export-band-title', t('journal.window.export.offload.degraded.title')));
       band.appendChild(el(doc, 'p', null, t('journal.window.export.offload.degraded.body')));
+      storageNotice(doc, band, estimate.backup);
       const actions = el(doc, 'div', 'export-band-actions');
       actions.appendChild(createHelp(doc, t('journal.window.export.offload.degraded.title'), 'offload_record_unavailable'));
       band.appendChild(actions);
@@ -309,6 +319,7 @@
     band.appendChild(el(doc, 'span', 'export-band-title', t(form.titleId, [['days', daysLabel]])));
     band.appendChild(el(doc, 'p', null, t(form.bodyId, [['size', sizeLabel]])));
     const actions = el(doc, 'div', 'export-band-actions');
+    storageNotice(doc, band, estimate.backup);
     const link = el(doc, 'a', 'export-inline-link', t(form.linkId));
     link.setAttribute('href', '/app/backup/');
     actions.appendChild(link);
@@ -1211,6 +1222,7 @@
                 body.appendChild(el(doc, 'p', null, t(form.bodyId, [['size', formatBytes(ready.offloaded_bytes || 0)]])));
               }
             }
+            storageNotice(doc, body, ready.backup);
             body.appendChild(el(doc, 'p', null, t('journal.window.export.breakdown.always.excluded')));
             const copyBtn = createButton(doc, {
               id: 'exportCopyShaBtn',

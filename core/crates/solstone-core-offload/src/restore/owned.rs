@@ -353,7 +353,7 @@ fn run(
             legacy: Vec::new(),
         };
     }
-    let Some(largest) = bound_maximum(&mut files) else {
+    let Some(largest) = bound_maximum(&mut files, operation.as_read().repository_id()) else {
         summarize(&mut report, &files);
         return OwnedRestoreRunOutcome {
             report,
@@ -393,12 +393,15 @@ fn run(
     }
 }
 
-fn bound_maximum(files: &mut [FileRecord]) -> Option<u64> {
+fn bound_maximum(files: &mut [FileRecord], current: &str) -> Option<u64> {
     files
         .iter_mut()
         .filter_map(|file| {
             if file.witness.repository_id.is_none() {
                 file.reason = Some("archive_unbound");
+                None
+            } else if file.witness.repository_id.as_deref() != Some(current) {
+                file.reason = Some("repository_mismatch");
                 None
             } else {
                 Some(file.witness.file.bytes)
@@ -605,6 +608,7 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
             detail_complete &= done;
             attempted |= !matches!(file.owner, FileOwner::None);
             let reason = file.reason.unwrap_or("restore_held");
+            detail.skipped_elsewhere |= reason == "repository_mismatch";
             if !done && file.passed_over {
                 went_without(&mut passed_over, reason);
             } else if !done {
@@ -697,9 +701,8 @@ fn execute(
             file.reason.get_or_insert("restore_held");
             continue;
         }
-        // Known legacy refusal needs no destination discovery or stage.
-        if file.witness.repository_id.is_none() {
-            file.reason = Some("archive_unbound");
+        // Neither another storage's files nor old unbound uploads need a stage.
+        if file.reason.is_some() {
             continue;
         }
         let segments = discovered

@@ -1,0 +1,16 @@
+{
+  "description": "Location of older recordings when backup storage changes.",
+  "context": "Backup and restore. Dates are a list of journal dates. Some recordings from the same day may be in different backups.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "81aef148a566f6259b776eaeea2e42920c4aac290891e4f03f761106ff444df0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

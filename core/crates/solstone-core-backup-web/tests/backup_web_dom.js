@@ -975,6 +975,12 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
   assert.ok(!boundDay.querySelector('[data-offload-day-restore]').disabled);
   assert.ok(!boundDay.querySelector('.backup-warning'));
   assert.ok(get('coverage-note').hidden && get('raw-known-row').hidden);
+  for (const locations of [['elsewhere'], ['unknown'], ['current', 'elsewhere']]) {
+    payload.days[0].recording_storage = locations;
+    await refresh();
+    assert.ok(!get('coverage-note').hidden);
+    assert.strictEqual(get('days').querySelector('[data-offload-day-restore]').disabled, locations.length === 1 && locations[0] === 'elsewhere');
+  }
   payload.days = [];
   click(harness.saveOffload); await settle();
   const completeEmpty = get('days').children[0].textContent;
@@ -2586,6 +2592,34 @@ asyncCase('paused hides back up now and pause, and resume posts', async () => {
   assert.strictEqual(harness.pausedSection.hidden, true);
   assert.strictEqual(harness.backupNow.hidden, false);
   assert.strictEqual(harness.pauseSection.hidden, false);
+});
+
+asyncCase('switching storage and back updates day actions in the open page', async () => {
+  const saved = { ...status(), enabled: true, recovery_key_confirmed: true, mode: 'byo',
+    destination: { repository: 's3:host/bucket/old', backend: 's3', credentials_set: true } };
+  const h = createHarness({ respond(call) {
+    if (call.url === '/app/backup/status') return response(saved);
+    if (call.url === '/app/backup/offload/status') {
+      const storage = saved.destination.repository.endsWith('/old') ? 'current' : 'elsewhere';
+      return response({ success: true, offload: { enabled: true }, days: [{
+        day: '20260101', backup_only_segments: 1, backup_only_bytes: 12, backup_only_complete: true, recording_storage: [storage],
+      }], backup_only: { total_days: 1, total_bytes: 12, complete: true, degraded: false } });
+    }
+    if (call.url === '/app/backup/destination') {
+      saved.destination = { ...saved.destination, repository: JSON.parse(call.request.body).repository };
+      return response({ ...saved, ok: true, destination_status: { change: 'repository', reason_code: 'repo_exists' } });
+    }
+  } });
+  await ready(h);
+  for (const name of ['new','old']) {
+    click(h.destinationEdit);
+    await settle();
+    h.destinationForm.elements.repository.value = 's3:host/bucket/' + name;
+    await submit(h.destinationForm);
+    click(h.switchConfirm);
+    await settle();
+    assert.strictEqual(h.root.querySelector('[data-offload-days]').querySelector('[data-offload-day-restore]').disabled, name === 'new');
+  }
 });
 
 asyncCase('a different repository asks first, then posts the confirmation', async () => {

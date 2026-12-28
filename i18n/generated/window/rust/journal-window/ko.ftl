@@ -2922,7 +2922,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6261636b75702e6f6e6c792e6c6162656c = 백업에만 보관됨
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = 이전 원본을 제거 목록에 올리는 것을 중지합니다. 이미 백업에만 보관된 이전 원본은 암호화된 상태로 그곳에 남으며, 언제든 복원할 수 있습니다.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = stops listing older originals for removal. older originals already in backup stay where they are.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = 백업 표본 확인을 통과한 뒤, 이전 미디어를 얼마나 내 저널이 있는 컴퓨터에서 내보낼 수 있는지 선택하세요.
 
@@ -3345,6 +3345,14 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = 미디어 공간 비우기는 백업에 있는 원본의 사본을 확인하기 전까지 그 원본을 제거하지 않습니다. 매일 다시 시도합니다. 이 문제가 계속되면 도움을 받으세요.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = 미디어 공간 비우기는 백업에 있는 원본의 사본을 확인하기 전까지 그 원본을 제거하지 않습니다. 또 발생하면 도움을 받으세요.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = your journal will try to restore the recordings in the backup it uses now.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = some recordings your journal backed up to earlier storage didn't come back.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = 내 저널의 백그라운드 서비스가 실행 중이 아니어서 백업을 시작할 수 없습니다. 내 저널이 있는 컴퓨터를 다시 시작한 다음 다시 시도하세요. 이 문제가 계속되면 도움을 받으세요.
 
