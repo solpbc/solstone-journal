@@ -264,11 +264,11 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702e756e7265616461626c65 = relance la même restauration. si tout ne revient pas, demande de l’aide. tant que tout n’est pas revenu, laisse ta sauvegarde telle quelle : ne la désactive pas et ne change pas sa destination. elle contient peut-être la seule copie de ce qui n’est pas revenu.
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = ton journal a sauvegardé certains enregistrements ({ $dates }) sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = some recordings your journal backed up to earlier storage didn't come back.
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = certains enregistrements que ton journal avait sauvegardés sur un stockage précédent n’ont pas été restaurés.
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements ({ $dates }). conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = la restauration ne s’est pas terminée correctement. réessaie plus tard.
 
@@ -316,7 +316,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Échec de la purge : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = prune failed: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = échec de la purge : la liaison de ton journal à la sauvegarde chiffrée a été refusée.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Échec de la purge : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
@@ -550,7 +550,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6175746
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = la configuration de ta sauvegarde a changé avant la fin du remplacement de la clé de récupération ; remplacer la clé à nouveau ne pourra donc pas le terminer. exécute `{ "solstone journal backup recovery-key show" }` et enregistre la nouvelle clé, tout en gardant aussi l’ancienne. puis demande de l’aide.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = rotation failed: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = échec du remplacement de la clé : la liaison de ton journal à la sauvegarde chiffrée a été refusée.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Échec du remplacement de la clé : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
@@ -608,7 +608,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = É
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Échec de la sauvegarde : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = backup failed: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = échec de la sauvegarde : le lien de ton journal vers la sauvegarde chiffrée a été refusé.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Échec de la sauvegarde : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
@@ -9854,7 +9854,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e7
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6c696e7578 = arrêt et désactivation du service
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6d61636f73 = unloads the service if loaded and removes its plist file
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6d61636f73 = déchargement du service s’il est chargé et suppression de son fichier plist
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e757064617465732e6f6666 = désactivation des mises à jour automatiques
 

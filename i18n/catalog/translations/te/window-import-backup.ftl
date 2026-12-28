@@ -374,7 +374,7 @@ journal.window.backup.copy.offload.actions.save = పరిమితులు �
 
 journal.window.backup.copy.offload.backup.only.label = బ్యాకప్‌లో మాత్రమే ఉంచబడింది
 
-journal.window.backup.copy.offload.disable.note = తొలగించడానికి పాత అసలు ప్రతుల జాబితా ఇక కనిపించదు. ఇప్పటికే బ్యాకప్‌లో ఉన్న పాత అసలు ప్రతులు ఉన్నచోటే ఉంటాయి.
+journal.window.backup.copy.offload.disable.note = తీసివేయడానికి పాత అసలు ప్రతుల జాబితా ఇక కనిపించదు. ఇప్పటికే బ్యాకప్‌లో ఉన్న పాత అసలు ప్రతులు ఉన్నచోటే ఉంటాయి.
 
 journal.window.backup.copy.offload.enable.hint = బ్యాకప్ నమూనా తనిఖీ విజయవంతమయ్యాక, పాత మీడియాలో ఎంత మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
 
@@ -5337,4 +5337,4 @@ journal.window.backup.offload.storage.restore = మీ జర్నల్ ఇప
 
 journal.window.backup.offload.storage.skipped = మీ జర్నల్ పాత నిల్వలో బ్యాకప్ చేసిన కొన్ని రికార్డింగ్‌లు తిరిగి రాలేదు.
 
-journal.window.backup.offload.storage.unknown = { $dates } నాటి కొన్ని రికార్డింగ్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేదు. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.
+journal.window.backup.offload.storage.unknown = { $dates } నాటి కొన్ని రికార్డింగ్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేకపోతోంది. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.

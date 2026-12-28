@@ -264,11 +264,11 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702e756e7265616461626c65 = esegui di nuovo lo stesso ripristino. se non riporta tutto indietro, chiedi aiuto. finché non è tornato tutto, lascia il backup com'è: non disattivarlo e non cambiare la destinazione. potrebbe contenere l'unica copia di ciò che non è tornato.
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = il tuo diario ha eseguito il backup di alcune registrazioni di { $dates } in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = some recordings your journal backed up to earlier storage didn't come back.
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
 
-m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = il tuo diario non sa quale backup contenga alcune registrazioni di { $dates }. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = il ripristino non si è concluso correttamente. riprova più tardi.
 
@@ -316,7 +316,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Sfoltimento non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = prune failed: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = sfoltimento non riuscito: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Sfoltimento non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -550,7 +550,7 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6175746
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = la configurazione del backup è cambiata prima che finisse la sostituzione della chiave di ripristino, quindi sostituire di nuovo la chiave non può completare l'operazione. esegui `{ "solstone journal backup recovery-key show" }`, salva la nuova chiave e tieni anche quella vecchia. poi chiedi aiuto.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = rotation failed: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = rotazione non riuscita: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Rotazione non riuscita: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -608,7 +608,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = Ba
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Backup non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = backup failed: your journal's link to encrypted backup was refused.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = backup non riuscito: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Backup non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -9854,7 +9854,7 @@ m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e7
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6c696e7578 = ferma e disabilita il servizio
 
-m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6d61636f73 = unloads the service if loaded and removes its plist file
+m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e736572766963652e6d61636f73 = scarica il servizio se è caricato e rimuove il suo file plist
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e636f6e6669726d2e64657461696c2e757064617465732e6f6666 = disattiva gli aggiornamenti automatici
 

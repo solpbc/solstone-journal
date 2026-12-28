@@ -4074,7 +4074,7 @@ journal.cli.setup.clean.confirm.detail.service.check = revisa si hay un servicio
 
 journal.cli.setup.clean.confirm.detail.service.linux = detiene y desactiva el servicio
 
-journal.cli.setup.clean.confirm.detail.service.macos = descarga el servicio si está cargado y quita su archivo plist
+journal.cli.setup.clean.confirm.detail.service.macos = se retira el servicio si está cargado y se quita su archivo plist
 
 journal.cli.setup.clean.confirm.detail.updates.off = desactiva las actualizaciones automáticas
 

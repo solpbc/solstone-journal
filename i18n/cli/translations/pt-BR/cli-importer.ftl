@@ -4297,7 +4297,7 @@ journal.cli.setup.clean.confirm.detail.service.check = verifica e para qualquer 
 
 journal.cli.setup.clean.confirm.detail.service.linux = para e desativa o serviço
 
-journal.cli.setup.clean.confirm.detail.service.macos = descarrega o serviço se estiver carregado e remove o arquivo plist
+journal.cli.setup.clean.confirm.detail.service.macos = descarrega o serviço (se estiver carregado) e remove o arquivo plist
 
 journal.cli.setup.clean.confirm.detail.updates.off = desativa as atualizações automáticas
 

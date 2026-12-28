@@ -4113,7 +4113,7 @@ journal.window.view.activities.date.one = လုပ်ဆောင်ချက�
 
 journal.window.view.activities.date.other = လုပ်ဆောင်ချက်များ
 
-journal.window.view.activities.description = တစ်နေ့စီ လုပ်ခဲ့သမျှကို အစီအစဉ်အတိုင်း စီထားသည်
+journal.window.view.activities.description = တစ်နေ့စီ လုပ်ခဲ့သည်များ အချိန်အစဉ်အလိုက်
 
 journal.window.view.activities.label = လုပ်ဆောင်ချက်များ
 
@@ -5058,7 +5058,7 @@ journal.window.body.metric.menstrual.cycle.day = ရာသီစက်ဝန်�
 
 journal.window.body.metric.nutrition = အာဟာရ
 
-journal.setup.welcome.speech.waits = { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် အသံဖိုင်အားလုံး ထိုနေရာတွင် စောင့်နေသည်။ သင့်ဂျာနယ်အတွက် အဆင်သင့် ဖြစ်သည်နှင့် အလိုအလျောက် စာသားပြောင်းပေးမည်။
+journal.setup.welcome.speech.waits = { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် အသံဖိုင်အားလုံး သင့်ဂျာနယ်ထဲတွင် စောင့်နေသည်။ သင့်ဂျာနယ်အတွက် အဆင်သင့် ဖြစ်သည်နှင့် အလိုအလျောက် စာသားပြောင်းပေးမည်။
 
 journal.window.body.hide.copy.check = စစ်ဆေး
 

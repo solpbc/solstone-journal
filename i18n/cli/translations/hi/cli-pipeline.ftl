@@ -3928,7 +3928,7 @@ journal.cli.setup.clean.confirm.detail.service.check = चलती सेवा
 
 journal.cli.setup.clean.confirm.detail.service.linux = सेवा रोकता और बंद करता है
 
-journal.cli.setup.clean.confirm.detail.service.macos = लोड होने पर सेवा अनलोड करता है और उसकी plist फ़ाइल हटाता है
+journal.cli.setup.clean.confirm.detail.service.macos = अगर सेवा लोड है, तो उसे अनलोड किया जाता है और उसकी plist फ़ाइल हटाई जाती है
 
 journal.cli.setup.clean.confirm.detail.updates.off = अपने आप अपडेट बंद करता है
 

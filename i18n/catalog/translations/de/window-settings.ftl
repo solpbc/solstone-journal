@@ -3792,8 +3792,8 @@ journal.window.settings.storage.originals.zero.byte.link = Journalintegrität un
 
 journal.window.settings.storage.originals.zero.byte.note =
     { $quantity ->
-        [one] 1 Segment hat eine leere Originaldatei. diese Anzahl gilt für dein gesamtes Journal. die letzte Integritätsprüfung deckt möglicherweise weniger Tage ab. wenn die Datei dort nicht aufgeführt ist, öffne Support, um eine Meldung zu erstellen.
-       *[other] { $count } Segmente haben leere Originaldateien. diese Anzahl gilt für dein gesamtes Journal. die letzte Integritätsprüfung deckt möglicherweise weniger Tage ab. wenn die Dateien dort nicht aufgeführt sind, öffne Support, um eine Meldung zu erstellen.
+        [one] 1 Segment hat eine leere Originaldatei. diese Anzahl gilt für dein gesamtes Journal. die letzte Integritätsprüfung deckt möglicherweise weniger Tage ab. wenn die Datei dort nicht aufgeführt ist, öffne Support, um einen Bericht zu erstellen.
+       *[other] { $count } Segmente haben leere Originaldateien. diese Anzahl gilt für dein gesamtes Journal. die letzte Integritätsprüfung deckt möglicherweise weniger Tage ab. wenn die Dateien dort nicht aufgeführt sind, öffne Support, um einen Bericht zu erstellen.
     }
 
 journal.window.settings.storage.retention.keep.all = alles behalten

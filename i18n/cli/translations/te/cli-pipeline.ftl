@@ -4025,4 +4025,4 @@ journal.cli.backup.offload.restore.storage.elsewhere = మీ జర్నల్
 
 journal.cli.backup.offload.restore.storage.skipped = మీ జర్నల్ పాత నిల్వలో బ్యాకప్ చేసిన కొన్ని రికార్డింగ్‌లు తిరిగి రాలేదు.
 
-journal.cli.backup.offload.restore.storage.unknown = { $dates } నాటి కొన్ని రికార్డింగ్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేదు. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.
+journal.cli.backup.offload.restore.storage.unknown = { $dates } నాటి కొన్ని రికార్డింగ్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేకపోతోంది. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.

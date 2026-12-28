@@ -3086,7 +3086,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = su contenido multimedia original en la papelera se borra con eso.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = al recuperarlo, vuelve a su segmento. si la configuración de retención todavía lo marca, vuelve a la vista de originales la próxima vez que su lista se genere.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = al recuperarlo, vuelve a su segmento. si la configuración de retención todavía lo marca, vuelve a la vista de originales la próxima vez que su lista se reconstruya.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = su segmento ya no está en tu diario, así que esto no se puede recuperar.
 
@@ -4301,7 +4301,7 @@ journal.window.settings.visible.text.this.computer = computadora del diario
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = esto borra todos los rostros que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste para las personas, tus respuestas sobre los rostros y las sugerencias de fusión basadas en ellos. incluye las copias en la papelera. no se puede deshacer.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = si está activado, tu diario elimina el audio original tras procesar cada grabación que filtra, incluso las partes con tu voz. ocurre después de que el audio llega a tu diario. las grabaciones anteriores ya procesadas y las copias de seguridad existentes siguen igual. una copia anterior todavía puede guardar el audio original.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = si está activado, tu diario elimina el audio original tras procesar cada grabación filtrada, incluso las partes con tu voz. pasa tras llegar el audio a tu diario. las grabaciones ya procesadas y las copias de seguridad existentes siguen igual. una copia de seguridad previa al procesamiento todavía puede guardar el audio original.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = no se pudo leer esta configuración. vuelve a intentarlo en un momento.
 

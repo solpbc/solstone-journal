@@ -416,7 +416,7 @@ journal.window.backup.copy.offload.preparation.pending = နောက်ဆု�
 
 journal.window.backup.copy.offload.preparation.unavailable = ပြင်ဆင်မှုကို ယခု အတည်မပြုနိုင်ပါ။ နောက်တစ်ခု မစမီ ပြန်စစ်ပါ။
 
-journal.window.backup.copy.offload.prepare.hint = စစ်ဆေးရန် ကုဒ်ဝှက် မိတ္တူများကို ပြင်ဆင်ပါ။ ဖယ်ရှားမည့် မူရင်းများကို မူရင်းများ မြင်ကွင်းတွင် ရွေးပါ။
+journal.window.backup.copy.offload.prepare.hint = ပြန်စစ်ရန် ကုဒ်ဝှက် မိတ္တူများကို ပြင်ဆင်ပါ။ ဖယ်ရှားမည့် မူရင်းများကို မူရင်းများ မြင်ကွင်းတွင် ရွေးပါ။
 
 journal.window.backup.copy.offload.reason.unavailable = အကြောင်းရင်းကို ဤနေရာတွင် မကြည့်နိုင်ပါ။
 

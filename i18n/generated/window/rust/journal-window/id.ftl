@@ -330,9 +330,9 @@ m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e63686f6
 
 m6a6f75726e616c2e73657475702e7265667573616c2e796f75722e7468696e6b696e672e73657474696e67732e6368616e6765642e6f70656e2e7468696e6b696e672e746f2e63686f6f73652e776861742e746f2e757365 = pengaturan pemikiran Anda berubah; buka halaman pemikiran untuk memilih apa yang akan digunakan
 
-m6a6f75726e616c2e73657475702e726571756573742e6661696c6564 = couldn't finish that step. try again.
+m6a6f75726e616c2e73657475702e726571756573742e6661696c6564 = tidak dapat menyelesaikan langkah itu. coba lagi.
 
-m6a6f75726e616c2e73657475702e726571756573742e756e616e737765726564 = no answer
+m6a6f75726e616c2e73657475702e726571756573742e756e616e737765726564 = tidak ada respons
 
 m6a6f75726e616c2e73657475702e726573746f72652e6170706c69636174696f6e2e6b65792e6964 = ID application key
 
@@ -406,7 +406,7 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = ukuran
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = aplikasi { "solstone" } menerima apa yang Anda bagikan dengannya, dan semuanya masuk ke jurnal Anda.
 
-m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so your audio recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio Anda menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = selamat datang di { "solstone" }.
 
@@ -2922,7 +2922,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6261636b75702e6f6e6c792e6c6162656c = hanya disimpan di cadangan
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = stops listing older originals for removal. older originals already in backup stay where they are.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e64697361626c652e6e6f7465 = file asli lama tidak lagi dicantumkan untuk dikeluarkan. file asli lama yang sudah ada di cadangan tetap di tempatnya.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e656e61626c652e68696e74 = pilih berapa banyak media lama yang boleh keluar dari komputer jurnal Anda setelah pemeriksaan acak cadangan lolos.
 
@@ -2986,7 +2986,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7072657061726174696f6e2e756e617661696c61626c65 = tidak dapat mengonfirmasi penyiapan saat ini. periksa lagi sebelum memulai yang lain.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = prepare encrypted copies for review. choose which originals to remove in the originals view.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706172652e68696e74 = siapkan salinan terenkripsi untuk ditinjau. pilih file asli yang akan dikeluarkan di tampilan file asli.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = alasannya tidak tersedia di sini.
 
@@ -3346,13 +3346,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = pemindahan media ke cadangan tidak akan menghapus file asli sebelum salinannya di cadangan Anda diperiksa. minta bantuan jika ini terjadi lagi.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = jurnal Anda mencadangkan sebagian rekaman dari { $dates } ke penyimpanan sebelumnya. pertahankan penyimpanan tersebut. jika Anda dapat beralih kembali ke penyimpanan tersebut, Anda dapat mencoba memulihkan rekaman itu di sana.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = your journal will try to restore the recordings in the backup it uses now.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = jurnal Anda akan mencoba memulihkan rekaman di cadangan yang digunakan saat ini.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = some recordings your journal backed up to earlier storage didn't come back.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = sebagian rekaman yang dicadangkan jurnal Anda ke penyimpanan sebelumnya tidak kembali.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan sebagian rekaman dari { $dates }. pertahankan penyimpanan cadangan sebelumnya mana pun sampai Anda mengetahuinya.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = pencadangan tidak dapat dimulai karena layanan latar belakang jurnal Anda tidak berjalan. mulai ulang komputer jurnal Anda, lalu coba lagi. jika ini berlanjut, minta bantuan.
 
@@ -5305,8 +5305,7 @@ m6a6f75726e616c2e77696e646f772e646174652e7765656b646179732e7765646e6573646179 = 
 m6a6f75726e616c2e77696e646f772e646174652e796573746572646179 = kemarin
 
 m6a6f75726e616c2e77696e646f772e6461792e7370656563682e7761697473 = { $i18nCategory ->
-    [one] 1 entry has an audio recording waiting for { $language } transcription. what was said in it is added to the day once it's transcribed.
-   *[other] { NUMBER($count, useGrouping: 0) } entries have audio recordings waiting for { $language } transcription. what was said in them is added to the day once they're transcribed.
+   *[other] { NUMBER($count, useGrouping: 0) } entri memiliki rekaman audio yang menunggu transkripsi { $language }. ucapan di dalamnya ditambahkan ke hari tersebut setelah selesai ditranskripsi.
 }
 
 m6a6f75726e616c2e77696e646f772e64657363726962652e6e6f74696669636174696f6e2e626c6f636b65642e636861746770742e6e6f742e656c696769626c65 = akun ChatGPT ini tidak dapat digunakan untuk pemikiran. pilih penyedia lain di halaman pemikiran
@@ -6305,11 +6304,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e66696c7465722e636
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e68696464656e = tersembunyi
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e636f6d6d6f6e = common labels
+m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e636f6d6d6f6e = label umum
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e73686f772e616c6c = show all { $count }
+m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e73686f772e616c6c = tampilkan semua ({ $count })
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e73686f772e6665776572 = show fewer
+m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6c6162656c732e73686f772e6665776572 = tampilkan lebih sedikit
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e666f6c6465722e6f74686572 = lainnya
 
@@ -6887,7 +6886,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e66616365742e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6964732e636f756e742e696e76616c6964 = jumlah ID tidak valid: { $id_count }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6c6162656c2e746f6f2e6c6f6e67 = keep the label to { $maximum } characters or fewer.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6c6162656c2e746f6f2e6c6f6e67 = batasi label maksimal { $maximum } karakter.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6d657267652e7265667573616c2e626f74682e7072696e636970616c = tidak dapat menggabungkan keduanya: keduanya ditandai sebagai Anda.
 
@@ -7147,7 +7146,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e68696
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e686f772e646f65732e746869732e656e746974792e72656c6174652e746f = (bagaimana entitas ini terkait dengan faset ini?)
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6c6162656c2e68696e74 = a word or two for who or what this is, like friend, cat or bank. if it's empty, your journal may fill it in, even with a word you cleared. your journal never changes one you typed.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6c6162656c2e68696e74 = satu atau dua kata tentang siapa atau apa ini, seperti teman, kucing, atau bank. jika kosong, jurnal Anda mungkin mengisinya, bahkan dengan kata yang pernah Anda hapus. jurnal Anda tidak pernah mengubah label yang Anda ketik.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6c6f6164696e67 = memuat…
 
@@ -9031,7 +9030,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e73686172652e6368616e6765642e726576696577 = pengaturan berbagi ini telah berubah. buka lembar berbagi lagi untuk meninjaunya.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e73686172652e757064617465642e70616765 = your journal was updated. reload the page and choose what you want to share.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e73686172652e757064617465642e70616765 = jurnal Anda telah diperbarui. muat ulang halaman dan pilih apa yang ingin Anda bagikan.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e6572726f722e7369676e2e6163636f756e742e796f752e757365642e6c696e6b = masuk ke akun yang Anda gunakan untuk tautan ini.
 
@@ -9545,7 +9544,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e6773 = judul aktivitas dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit judul aktivitas itu. agar judulnya tidak dikirim, jangan sertakan aktivitas itu.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70 = choose what to share with { $name }. anything you leave unchecked stays out.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70 = pilih apa yang ingin dibagikan dengan { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e776f726473 = kata-kata ini dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit pengalaman ini.
 
@@ -10791,7 +10790,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d657465726564 = unduhan otomatis dijeda di koneksi terukur. komputer jurnal Anda akan mengunduh file ucapan { $language } di jaringan tidak terukur untuk rekaman yang menunggu atau rekaman baru yang disetel ke { $language }, atau Anda dapat memulai unduhan di pengaturan transkripsi.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6e6f742e6f6666657265642e796574 = your journal keeps the audio recordings and transcribes them automatically once { $language } transcription is ready for your journal.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6e6f742e6f6666657265642e796574 = jurnal Anda menyimpan rekaman audio tersebut dan mentranskripsinya secara otomatis setelah transkripsi { $language } siap untuk jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = komputer jurnal Anda tidak dapat menjangkau updates.solstone.app. { $saved } tersimpan sejauh ini; akan dicoba lagi secara otomatis.
 
@@ -11939,7 +11938,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f72746
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e74656c6c = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or, on linux, by running "solstone journal open". turning { $language } speech into text isn't ready yet, so new audio recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e616c6c2e636f6e6e656374696f6e73 = semua keterkaitan →
 
@@ -19273,7 +19272,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c73676f6f6e652e6974732e6f726967696e616c2e6d656469612e696e2e7468652e7472617368 = media aslinya di tong sampah ikut dihapus permanen.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = recovering puts it back in its segment. if your retention settings still mark it, it's back in the originals view the next time its list rebuilds.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c736c6976652e7265636f766572696e672e707574732e69742e6261636b2e696e2e697473 = memulihkannya mengembalikannya ke segmennya. jika pengaturan retensi Anda masih menandainya, item ini kembali di tampilan file asli saat daftar dibuat ulang berikutnya.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f726967696e616c737365676d656e74676f6e652e6974732e7365676d656e742e69732e6e6f2e6c6f6e6765722e696e = segmennya sudah tidak ada lagi di jurnal Anda, sehingga ini tidak dapat dipulihkan.
 
@@ -19989,7 +19988,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e677561676
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = disimpan. apa yang ditulis jurnal Anda selanjutnya akan menggunakan bahasa ini.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so new audio recordings wait in your journal, unless transcription is set to another spoken language.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda, kecuali transkripsi diatur ke bahasa lisan lain.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c696e6b2e6c6162656c2e636f6e666964656e7469616c2e7365747570 = penyiapan pemrosesan rahasia
 
@@ -20541,101 +20540,101 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6572617365_v636c692d626f7468 = dikeluarkan dari cadangan Anda dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d706c61696e = removed from your backups, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d706c61696e = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d65726173696e67 = removed from your backups, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d65726173696e67 = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d657863657074 = removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d657863657074 = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d626f7468 = removed from your backups, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6e6f6e652d626f7468 = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d706c61696e = removed from your backups in the memories view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d706c61696e = dikeluarkan dari cadangan Anda di tampilan kenangan, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d65726173696e67 = removed from your backups in the memories view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan kenangan, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d657863657074 = removed from your backups in the memories view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d657863657074 = dikeluarkan dari cadangan Anda di tampilan kenangan, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d626f7468 = removed from your backups in the memories view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v7472616e736372697074732d626f7468 = dikeluarkan dari cadangan Anda di tampilan kenangan, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d706c61696e = removed from your backups in the body view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d706c61696e = dikeluarkan dari cadangan Anda di tampilan data tubuh, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d65726173696e67 = removed from your backups in the body view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan data tubuh, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d657863657074 = removed from your backups in the body view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d657863657074 = dikeluarkan dari cadangan Anda di tampilan data tubuh, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d626f7468 = removed from your backups in the body view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v626f64792d626f7468 = dikeluarkan dari cadangan Anda di tampilan data tubuh, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = removed from your backups in the imports view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d706c61696e = dikeluarkan dari cadangan Anda di tampilan impor, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = removed from your backups in the imports view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan impor, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = removed from your backups in the imports view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d657863657074 = dikeluarkan dari cadangan Anda di tampilan impor, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = removed from your backups in the imports view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v696d706f72742d626f7468 = dikeluarkan dari cadangan Anda di tampilan impor, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = removed from your backups in the entities view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d706c61696e = dikeluarkan dari cadangan Anda di tampilan entitas, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = removed from your backups in the entities view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan entitas, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = removed from your backups in the entities view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d657863657074 = dikeluarkan dari cadangan Anda di tampilan entitas, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = removed from your backups in the entities view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v656e7469746965732d626f7468 = dikeluarkan dari cadangan Anda di tampilan entitas, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d706c61696e = removed from your backups in settings, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d706c61696e = dikeluarkan dari cadangan Anda di pengaturan, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d65726173696e67 = removed from your backups in settings, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d65726173696e67 = dikeluarkan dari cadangan Anda di pengaturan, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d657863657074 = removed from your backups in settings, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d657863657074 = dikeluarkan dari cadangan Anda di pengaturan, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d626f7468 = removed from your backups in settings, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v73657474696e67732d626f7468 = dikeluarkan dari cadangan Anda di pengaturan, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d706c61696e = removed from your backups in the today view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d706c61696e = dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d65726173696e67 = removed from your backups in the today view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d657863657074 = removed from your backups in the today view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d657863657074 = dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d626f7468 = removed from your backups in the today view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v686f6d652d626f7468 = dikeluarkan dari cadangan Anda di tampilan hari ini, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d706c61696e = removed from your backups, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d706c61696e = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d65726173696e67 = removed from your backups, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d65726173696e67 = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d657863657074 = removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d657863657074 = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d626f7468 = removed from your backups, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6261636b75702d626f7468 = dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = removed from your backups in the agents view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d706c61696e = dikeluarkan dari cadangan Anda di tampilan agen, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = removed from your backups in the agents view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan agen, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = removed from your backups in the agents view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d657863657074 = dikeluarkan dari cadangan Anda di tampilan agen, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = removed from your backups in the agents view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v6167656e74732d626f7468 = dikeluarkan dari cadangan Anda di tampilan agen, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = removed from your backups in the activities view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d706c61696e = dikeluarkan dari cadangan Anda di tampilan aktivitas, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = removed from your backups in the activities view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan aktivitas, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = removed from your backups in the activities view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d657863657074 = dikeluarkan dari cadangan Anda di tampilan aktivitas, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = removed from your backups in the activities view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v616374697669746965732d626f7468 = dikeluarkan dari cadangan Anda di tampilan aktivitas, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d706c61696e = removed from your backups in the speakers view, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d706c61696e = dikeluarkan dari cadangan Anda di tampilan pembicara, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d65726173696e67 = removed from your backups in the speakers view, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan pembicara, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d657863657074 = removed from your backups in the speakers view, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d657863657074 = dikeluarkan dari cadangan Anda di tampilan pembicara, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d626f7468 = removed from your backups in the speakers view, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v737065616b6572732d626f7468 = dikeluarkan dari cadangan Anda di tampilan pembicara, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d706c61696e = removed from your backups using the command line, except some older ones that still hold it
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d706c61696e = dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d65726173696e67 = removed from your backups using the command line, except some older ones that still hold it, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d65726173696e67 = dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d657863657074 = removed from your backups using the command line, except some older ones that still hold it, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d657863657074 = dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d626f7468 = removed from your backups using the command line, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e706172746c79_v636c692d626f7468 = dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v6e6f6e652d706c61696e = dikeluarkan dari cadangan Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
 
@@ -20733,101 +20732,101 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e736861726564_v636c692d626f7468 = dikeluarkan dari cadangan Anda dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d706c61696e = removed from your backups, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d706c61696e = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d65726173696e67 = removed from your backups, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d65726173696e67 = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d657863657074 = removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d657863657074 = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d626f7468 = removed from your backups, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6e6f6e652d626f7468 = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d706c61696e = removed from your backups in the memories view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d706c61696e = dikeluarkan dari cadangan Anda di tampilan kenangan, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d65726173696e67 = removed from your backups in the memories view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan kenangan, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d657863657074 = removed from your backups in the memories view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d657863657074 = dikeluarkan dari cadangan Anda di tampilan kenangan, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d626f7468 = removed from your backups in the memories view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v7472616e736372697074732d626f7468 = dikeluarkan dari cadangan Anda di tampilan kenangan, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d706c61696e = removed from your backups in the body view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d706c61696e = dikeluarkan dari cadangan Anda di tampilan data tubuh, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d65726173696e67 = removed from your backups in the body view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan data tubuh, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d657863657074 = removed from your backups in the body view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d657863657074 = dikeluarkan dari cadangan Anda di tampilan data tubuh, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d626f7468 = removed from your backups in the body view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v626f64792d626f7468 = dikeluarkan dari cadangan Anda di tampilan data tubuh, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = removed from your backups in the imports view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d706c61696e = dikeluarkan dari cadangan Anda di tampilan impor, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = removed from your backups in the imports view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan impor, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = removed from your backups in the imports view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d657863657074 = dikeluarkan dari cadangan Anda di tampilan impor, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = removed from your backups in the imports view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v696d706f72742d626f7468 = dikeluarkan dari cadangan Anda di tampilan impor, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = removed from your backups in the entities view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d706c61696e = dikeluarkan dari cadangan Anda di tampilan entitas, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = removed from your backups in the entities view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan entitas, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = removed from your backups in the entities view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d657863657074 = dikeluarkan dari cadangan Anda di tampilan entitas, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = removed from your backups in the entities view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v656e7469746965732d626f7468 = dikeluarkan dari cadangan Anda di tampilan entitas, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d706c61696e = removed from your backups in settings, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d706c61696e = dikeluarkan dari cadangan Anda di pengaturan, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d65726173696e67 = removed from your backups in settings, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d65726173696e67 = dikeluarkan dari cadangan Anda di pengaturan, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d657863657074 = removed from your backups in settings, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d657863657074 = dikeluarkan dari cadangan Anda di pengaturan, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d626f7468 = removed from your backups in settings, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v73657474696e67732d626f7468 = dikeluarkan dari cadangan Anda di pengaturan, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d706c61696e = removed from your backups in the today view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d706c61696e = dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d65726173696e67 = removed from your backups in the today view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d657863657074 = removed from your backups in the today view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d657863657074 = dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d626f7468 = removed from your backups in the today view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v686f6d652d626f7468 = dikeluarkan dari cadangan Anda di tampilan hari ini, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d706c61696e = removed from your backups, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d706c61696e = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d65726173696e67 = removed from your backups, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d65726173696e67 = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d657863657074 = removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d657863657074 = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d626f7468 = removed from your backups, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6261636b75702d626f7468 = dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = removed from your backups in the agents view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d706c61696e = dikeluarkan dari cadangan Anda di tampilan agen, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = removed from your backups in the agents view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan agen, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = removed from your backups in the agents view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d657863657074 = dikeluarkan dari cadangan Anda di tampilan agen, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = removed from your backups in the agents view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v6167656e74732d626f7468 = dikeluarkan dari cadangan Anda di tampilan agen, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = removed from your backups in the activities view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d706c61696e = dikeluarkan dari cadangan Anda di tampilan aktivitas, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = removed from your backups in the activities view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan aktivitas, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = removed from your backups in the activities view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d657863657074 = dikeluarkan dari cadangan Anda di tampilan aktivitas, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = removed from your backups in the activities view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v616374697669746965732d626f7468 = dikeluarkan dari cadangan Anda di tampilan aktivitas, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d706c61696e = removed from your backups in the speakers view, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d706c61696e = dikeluarkan dari cadangan Anda di tampilan pembicara, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d65726173696e67 = removed from your backups in the speakers view, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d65726173696e67 = dikeluarkan dari cadangan Anda di tampilan pembicara, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d657863657074 = removed from your backups in the speakers view, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d657863657074 = dikeluarkan dari cadangan Anda di tampilan pembicara, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d626f7468 = removed from your backups in the speakers view, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v737065616b6572732d626f7468 = dikeluarkan dari cadangan Anda di tampilan pembicara, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d706c61696e = removed from your backups using the command line, but copies may stay in storage
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d706c61696e = dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d65726173696e67 = removed from your backups using the command line, but copies may stay in storage, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d65726173696e67 = dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d657863657074 = removed from your backups using the command line, but copies may stay in storage, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d657863657074 = dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d626f7468 = removed from your backups using the command line, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e65726173652e7374617973_v636c692d626f7468 = dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e6261636b75702e6f6666_v6e6f6e652d706c61696e = dihapus saat Anda menonaktifkan pencadangan
 
@@ -21505,101 +21504,101 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e737065616b6572732e77697065_v636c692d626f7468 = dibersihkan dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d706c61696e = removed because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d706c61696e = dikeluarkan karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d65726173696e67 = removed because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d65726173696e67 = dikeluarkan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d657863657074 = removed because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d657863657074 = dikeluarkan karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d626f7468 = removed because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6e6f6e652d626f7468 = dikeluarkan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d706c61696e = removed in the memories view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d706c61696e = dikeluarkan di tampilan kenangan karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d65726173696e67 = removed in the memories view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d65726173696e67 = dikeluarkan di tampilan kenangan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d657863657074 = removed in the memories view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d657863657074 = dikeluarkan di tampilan kenangan karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d626f7468 = removed in the memories view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v7472616e736372697074732d626f7468 = dikeluarkan di tampilan kenangan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d706c61696e = removed in the body view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d706c61696e = dikeluarkan di tampilan data tubuh karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d65726173696e67 = removed in the body view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d65726173696e67 = dikeluarkan di tampilan data tubuh karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d657863657074 = removed in the body view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d657863657074 = dikeluarkan di tampilan data tubuh karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d626f7468 = removed in the body view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v626f64792d626f7468 = dikeluarkan di tampilan data tubuh karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d706c61696e = removed in the imports view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d706c61696e = dikeluarkan di tampilan impor karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d65726173696e67 = removed in the imports view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d65726173696e67 = dikeluarkan di tampilan impor karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d657863657074 = removed in the imports view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d657863657074 = dikeluarkan di tampilan impor karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d626f7468 = removed in the imports view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v696d706f72742d626f7468 = dikeluarkan di tampilan impor karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d706c61696e = removed in the entities view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d706c61696e = dikeluarkan di tampilan entitas karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d65726173696e67 = removed in the entities view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d65726173696e67 = dikeluarkan di tampilan entitas karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d657863657074 = removed in the entities view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d657863657074 = dikeluarkan di tampilan entitas karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d626f7468 = removed in the entities view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v656e7469746965732d626f7468 = dikeluarkan di tampilan entitas karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d706c61696e = removed in settings because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d706c61696e = dikeluarkan di pengaturan karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d65726173696e67 = removed in settings because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d65726173696e67 = dikeluarkan di pengaturan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d657863657074 = removed in settings because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d657863657074 = dikeluarkan di pengaturan karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d626f7468 = removed in settings because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v73657474696e67732d626f7468 = dikeluarkan di pengaturan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d706c61696e = removed in the today view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d706c61696e = dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d65726173696e67 = removed in the today view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d65726173696e67 = dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d657863657074 = removed in the today view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d657863657074 = dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d626f7468 = removed in the today view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v686f6d652d626f7468 = dikeluarkan di tampilan hari ini karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d706c61696e = removed in the backup view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d706c61696e = dikeluarkan di tampilan cadangan karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d65726173696e67 = removed in the backup view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d65726173696e67 = dikeluarkan di tampilan cadangan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d657863657074 = removed in the backup view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d657863657074 = dikeluarkan di tampilan cadangan karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d626f7468 = removed in the backup view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6261636b75702d626f7468 = dikeluarkan di tampilan cadangan karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d706c61696e = removed in the agents view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d706c61696e = dikeluarkan di tampilan agen karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d65726173696e67 = removed in the agents view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d65726173696e67 = dikeluarkan di tampilan agen karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d657863657074 = removed in the agents view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d657863657074 = dikeluarkan di tampilan agen karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d626f7468 = removed in the agents view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v6167656e74732d626f7468 = dikeluarkan di tampilan agen karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d706c61696e = removed in the activities view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d706c61696e = dikeluarkan di tampilan aktivitas karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d65726173696e67 = removed in the activities view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d65726173696e67 = dikeluarkan di tampilan aktivitas karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d657863657074 = removed in the activities view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d657863657074 = dikeluarkan di tampilan aktivitas karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d626f7468 = removed in the activities view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v616374697669746965732d626f7468 = dikeluarkan di tampilan aktivitas karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d706c61696e = removed in the speakers view because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d706c61696e = dikeluarkan di tampilan pembicara karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d65726173696e67 = removed in the speakers view because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d65726173696e67 = dikeluarkan di tampilan pembicara karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d657863657074 = removed in the speakers view because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d657863657074 = dikeluarkan di tampilan pembicara karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d626f7468 = removed in the speakers view because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v737065616b6572732d626f7468 = dikeluarkan di tampilan pembicara karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d706c61696e = removed from the command line because "leave out other voices" was on
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d706c61696e = dikeluarkan dari baris perintah karena "jangan sertakan suara lain" aktif
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d65726173696e67 = removed from the command line because "leave out other voices" was on, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d65726173696e67 = dikeluarkan dari baris perintah karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d657863657074 = removed from the command line because "leave out other voices" was on, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d657863657074 = dikeluarkan dari baris perintah karena "jangan sertakan suara lain" aktif, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d626f7468 = removed from the command line because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e616374696f6e2e766f6963652e6f6e6c792e72656c65617365_v636c692d626f7468 = dikeluarkan dari baris perintah karena "jangan sertakan suara lain" aktif, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v6e6f6e652d706c61696e = dihapus permanen
 
@@ -21697,101 +21696,101 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e657261736564_v636c692d626f7468 = dihapus permanen dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d706c61696e = erased automatically from the trash
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d706c61696e = dihapus permanen secara otomatis dari tong sampah
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d65726173696e67 = erased automatically from the trash, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d65726173696e67 = dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d657863657074 = erased automatically from the trash, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d657863657074 = dihapus permanen secara otomatis dari tong sampah, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d626f7468 = erased automatically from the trash, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6e6f6e652d626f7468 = dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d706c61696e = erased automatically from the trash in the memories view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan kenangan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d65726173696e67 = erased automatically from the trash in the memories view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan kenangan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d657863657074 = erased automatically from the trash in the memories view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan kenangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d626f7468 = erased automatically from the trash in the memories view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v7472616e736372697074732d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan kenangan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = erased automatically from the trash in the body view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = erased automatically from the trash in the body view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = erased automatically from the trash in the body view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = erased automatically from the trash in the body view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v626f64792d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = erased automatically from the trash in the imports view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan impor
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = erased automatically from the trash in the imports view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan impor, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = erased automatically from the trash in the imports view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan impor, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = erased automatically from the trash in the imports view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v696d706f72742d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan impor, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = erased automatically from the trash in the entities view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan entitas
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = erased automatically from the trash in the entities view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan entitas, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = erased automatically from the trash in the entities view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan entitas, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = erased automatically from the trash in the entities view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v656e7469746965732d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan entitas, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d706c61696e = erased automatically from the trash in settings
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d706c61696e = dihapus permanen secara otomatis dari tong sampah di pengaturan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d65726173696e67 = erased automatically from the trash in settings, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di pengaturan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d657863657074 = erased automatically from the trash in settings, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d657863657074 = dihapus permanen secara otomatis dari tong sampah di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d626f7468 = erased automatically from the trash in settings, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v73657474696e67732d626f7468 = dihapus permanen secara otomatis dari tong sampah di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d706c61696e = erased automatically from the trash in the today view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan hari ini
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d65726173696e67 = erased automatically from the trash in the today view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan hari ini, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d657863657074 = erased automatically from the trash in the today view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d626f7468 = erased automatically from the trash in the today view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v686f6d652d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = erased automatically from the trash in the backup view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan cadangan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = erased automatically from the trash in the backup view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan cadangan, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = erased automatically from the trash in the backup view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = erased automatically from the trash in the backup view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6261636b75702d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan cadangan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = erased automatically from the trash in the agents view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan agen
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = erased automatically from the trash in the agents view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan agen, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = erased automatically from the trash in the agents view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan agen, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = erased automatically from the trash in the agents view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v6167656e74732d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan agen, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = erased automatically from the trash in the activities view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = erased automatically from the trash in the activities view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = erased automatically from the trash in the activities view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = erased automatically from the trash in the activities view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v616374697669746965732d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = erased automatically from the trash in the speakers view
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d706c61696e = dihapus permanen secara otomatis dari tong sampah di tampilan pembicara
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = erased automatically from the trash in the speakers view, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d65726173696e67 = dihapus permanen secara otomatis dari tong sampah di tampilan pembicara, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = erased automatically from the trash in the speakers view, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d657863657074 = dihapus permanen secara otomatis dari tong sampah di tampilan pembicara, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = erased automatically from the trash in the speakers view, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v737065616b6572732d626f7468 = dihapus permanen secara otomatis dari tong sampah di tampilan pembicara, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d706c61696e = erased automatically from the trash
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d706c61696e = dihapus permanen secara otomatis dari tong sampah
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d65726173696e67 = erased automatically from the trash, erasing what was in the way
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d65726173696e67 = dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d657863657074 = erased automatically from the trash, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d657863657074 = dihapus permanen secara otomatis dari tong sampah, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d626f7468 = erased automatically from the trash, erasing what was in the way, except notes in facets no longer in your journal
+m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e6572617365642e6f6e2e64617465_v636c692d626f7468 = dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e72656d6f76616c2e686973746f72792e6576656e742e7265636f7665726564_v6e6f6e652d706c61696e = dipulihkan
 
@@ -22613,7 +22612,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = komputer jurnal Anda berada di koneksi terukur, sehingga unduhan otomatis dijeda. komputer akan mengunduh file ucapan { $language } di jaringan tidak terukur untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }, atau Anda dapat memulai unduhan di paket ucapan di bawah.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = turning { $language } speech into text isn't ready yet, so new audio recordings wait in your journal, whatever language is spoken in them. they're transcribed automatically once it's ready for your journal. if you mostly speak another language, choose it above for new audio recordings.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman audio baru.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat menjangkau updates.solstone.app ({ $saved } tersimpan). komputer akan mencoba lagi secara otomatis.
 
@@ -22696,13 +22695,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e72657
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6d61726b2e73756d6d6172792e6164646564 = { $i18nCategory ->
-    [one] added { $added } item. { $i18nCategory-total_quantity ->
-        [one] { $total } original is ready to review in the originals view.
-       *[other] { $total } originals are ready to review in the originals view.
-    }
-   *[other] added { $added } items. { $i18nCategory-total_quantity ->
-        [one] { $total } original is ready to review in the originals view.
-       *[other] { $total } originals are ready to review in the originals view.
+   *[other] { $added } item ditambahkan. { $i18nCategory-total_quantity ->
+       *[other] { $total } file asli siap ditinjau di tampilan file asli.
     }
 }
 
@@ -22726,11 +22720,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = open journal integrity in status
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = buka integritas jurnal di status
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-    [one] 1 segment has an empty original file. this count covers your whole journal. the latest integrity check may cover fewer days. if the file isn't listed there, open support to make a report.
-   *[other] { $count } segments have empty original files. this count covers your whole journal. the latest integrity check may cover fewer days. if the files aren't listed there, open support to make a report.
+   *[other] { $count } segmen memiliki file asli yang kosong. jumlah ini mencakup seluruh jurnal Anda. pemeriksaan integritas terbaru mungkin mencakup lebih sedikit hari. jika file tersebut tidak tercantum di sana, buka dukungan untuk membuat laporan.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = simpan semua
@@ -23235,7 +23228,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62726965662e6465736372697074696f6e2e6f662e796f757273656c662e757365642e696e = uraian singkat tentang diri Anda yang digunakan dalam ringkasan dan catatan
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it in the originals view.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = tindakan ini membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda. tidak ada yang dikeluarkan hingga Anda menyetujuinya di tampilan file asli.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c64696e672e7468652e6c697374 = membuat daftar file asli untuk ditinjau…
 
@@ -23545,7 +23538,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = tindakan ini menghapus permanen setiap wajah yang ditemukan jurnal Anda di rekaman rapat, foto profil yang Anda pilih untuk orang, jawaban Anda tentang wajah, serta saran penggabungan yang berasal dari wajah, termasuk salinan apa pun di tong sampah. tindakan ini tidak dapat diurungkan.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = when this is on, your journal deletes the original audio after processing each recording it filters, including the parts with your voice. this happens after the audio reaches your journal. earlier recordings already processed and existing backups stay as they are. a backup made before processing may still hold the original audio.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = jika opsi ini aktif, jurnal Anda menghapus audio asli setelah memproses setiap rekaman yang disaring, termasuk bagian dengan suara Anda. ini terjadi setelah audio masuk ke jurnal Anda. rekaman lama yang sudah diproses dan cadangan yang ada tidak berubah. cadangan yang dibuat sebelum pemrosesan mungkin masih menyimpan audio asli.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = pengaturan ini tidak dapat dibaca. coba lagi sebentar lagi.
 
@@ -33161,7 +33154,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e74726173682e68656164696e67 = audio asli berada di tong sampah
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e626f6479 = this audio recording stays in your journal. while it waits, it isn't sent out to be transcribed. once { $language } transcription is ready for your journal, it's transcribed automatically. if another language is spoken in it, choose that below.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e626f6479 = rekaman audio ini tetap berada di jurnal Anda. selama menunggu, rekaman ini tidak dikirim keluar untuk ditranskripsi. setelah transkripsi { $language } siap untuk jurnal Anda, rekaman ini akan ditranskripsi secara otomatis. jika bahasa lain diucapkan dalam rekaman ini, pilih bahasa tersebut di bawah.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e68656164696e67 = menunggu transkripsi { $language }
 
@@ -33597,7 +33590,7 @@ m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f6e65 
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f74686572 = aktivitas
 
-m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = what you did each day, in order
+m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = apa yang Anda lakukan setiap hari, secara berurutan
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6b6579776f726473 = hari, kalender, faset, dilakukan, rapat
 

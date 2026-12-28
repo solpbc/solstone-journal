@@ -2001,56 +2001,57 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [cli-both] conteúdo removido dos seus backups pela linha de comando, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
     }
 
-journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
-       *[none-plain] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam
-        [none-erasing] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [none-except] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [none-both] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-plain] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam
-        [transcripts-erasing] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [transcripts-except] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-both] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [body-plain] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam
-        [body-erasing] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [body-except] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [body-both] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [import-plain] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam
-        [import-erasing] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [import-except] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [import-both] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [entities-plain] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam
-        [entities-erasing] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [entities-except] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [entities-both] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [settings-plain] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam
-        [settings-erasing] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [settings-except] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [settings-both] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam
-        [home-erasing] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [home-except] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [home-both] conteúdo removido dos seus backups na página "hoje", exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [backup-plain] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam
-        [backup-erasing] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [backup-except] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [backup-both] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [agents-plain] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam
-        [agents-erasing] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [agents-except] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [agents-both] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [activities-plain] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam
-        [activities-erasing] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [activities-except] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [activities-both] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [speakers-plain] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam
-        [speakers-erasing] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [speakers-except] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [speakers-both] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [cli-plain] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam
-        [cli-erasing] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
-        [cli-except] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
-        [cli-both] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-    }
+journal.window.settings.removal.history.action.backup.erase.partly =
+       { $presentation ->
+              *[none-plain] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam
+               [none-erasing] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [none-except] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [none-both] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [transcripts-plain] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam
+               [transcripts-erasing] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [transcripts-except] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [transcripts-both] conteúdo removido dos seus backups na página de lembranças, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [body-plain] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam
+               [body-erasing] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [body-except] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [body-both] conteúdo removido dos seus backups na visualização do corpo, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [import-plain] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam
+               [import-erasing] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [import-except] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [import-both] conteúdo removido dos seus backups na página de importações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [entities-plain] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam
+               [entities-erasing] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [entities-except] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [entities-both] conteúdo removido dos seus backups na página de entidades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [settings-plain] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam
+               [settings-erasing] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [settings-except] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [settings-both] conteúdo removido dos seus backups em configurações, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [home-plain] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam
+               [home-erasing] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [home-except] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [home-both] conteúdo removido dos seus backups na página hoje, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [backup-plain] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam
+               [backup-erasing] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [backup-except] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [backup-both] conteúdo removido dos seus backups, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [agents-plain] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam
+               [agents-erasing] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [agents-except] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [agents-both] conteúdo removido dos seus backups na página de agentes, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [activities-plain] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam
+               [activities-erasing] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [activities-except] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [activities-both] conteúdo removido dos seus backups na página de atividades, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [speakers-plain] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam
+               [speakers-erasing] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [speakers-except] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [speakers-both] conteúdo removido dos seus backups na página de quem falou, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [cli-plain] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam
+               [cli-erasing] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho
+               [cli-except] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam, exceto notas em facetas que não estão mais no seu diário
+               [cli-both] conteúdo removido dos seus backups pela linha de comando, exceto em alguns mais antigos que ainda o guardam, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+           }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
        *[none-plain] conteúdo removido dos seus backups · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
@@ -2103,56 +2104,57 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [cli-both] conteúdo removido dos seus backups pela linha de comando, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário · uma parte idêntica a algo que você manteve permanece, como parte do que você manteve
     }
 
-journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
-       *[none-plain] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento
-        [none-erasing] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [none-except] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [none-both] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-plain] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento
-        [transcripts-erasing] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [transcripts-except] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-both] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [body-plain] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento
-        [body-erasing] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [body-except] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [body-both] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [import-plain] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento
-        [import-erasing] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [import-except] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [import-both] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [entities-plain] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento
-        [entities-erasing] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [entities-except] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [entities-both] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [settings-plain] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento
-        [settings-erasing] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [settings-except] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [settings-both] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento
-        [home-erasing] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [home-except] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [home-both] conteúdo removido dos seus backups na página "hoje", mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [backup-plain] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento
-        [backup-erasing] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [backup-except] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [backup-both] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [agents-plain] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento
-        [agents-erasing] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [agents-except] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [agents-both] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [activities-plain] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento
-        [activities-erasing] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [activities-except] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [activities-both] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [speakers-plain] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento
-        [speakers-erasing] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [speakers-except] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [speakers-both] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [cli-plain] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento
-        [cli-erasing] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
-        [cli-except] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
-        [cli-both] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-    }
+journal.window.settings.removal.history.action.backup.erase.stays =
+       { $presentation ->
+              *[none-plain] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento
+               [none-erasing] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [none-except] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [none-both] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [transcripts-plain] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento
+               [transcripts-erasing] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [transcripts-except] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [transcripts-both] conteúdo removido dos seus backups na página de lembranças, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [body-plain] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento
+               [body-erasing] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [body-except] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [body-both] conteúdo removido dos seus backups na visualização do corpo, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [import-plain] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento
+               [import-erasing] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [import-except] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [import-both] conteúdo removido dos seus backups na página de importações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [entities-plain] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento
+               [entities-erasing] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [entities-except] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [entities-both] conteúdo removido dos seus backups na página de entidades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [settings-plain] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento
+               [settings-erasing] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [settings-except] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [settings-both] conteúdo removido dos seus backups em configurações, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [home-plain] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento
+               [home-erasing] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [home-except] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [home-both] conteúdo removido dos seus backups na página hoje, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [backup-plain] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento
+               [backup-erasing] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [backup-except] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [backup-both] conteúdo removido dos seus backups, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [agents-plain] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento
+               [agents-erasing] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [agents-except] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [agents-both] conteúdo removido dos seus backups na página de agentes, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [activities-plain] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento
+               [activities-erasing] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [activities-except] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [activities-both] conteúdo removido dos seus backups na página de atividades, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [speakers-plain] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento
+               [speakers-erasing] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [speakers-except] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [speakers-both] conteúdo removido dos seus backups na página de quem falou, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [cli-plain] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento
+               [cli-erasing] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho
+               [cli-except] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento, exceto notas em facetas que não estão mais no seu diário
+               [cli-both] conteúdo removido dos seus backups pela linha de comando, mas cópias podem permanecer no armazenamento, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+           }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
        *[none-plain] exclusão quando você desativou o backup
@@ -2517,56 +2519,57 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [cli-both] limpeza pela linha de comando, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
     }
 
-journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
-       *[none-plain] remoção porque "deixar de fora as outras vozes" estava ativado
-        [none-erasing] remoção porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [none-except] remoção porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [none-both] remoção porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-plain] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado
-        [transcripts-erasing] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [transcripts-except] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-both] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [body-plain] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado
-        [body-erasing] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [body-except] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [body-both] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [import-plain] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado
-        [import-erasing] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [import-except] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [import-both] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [entities-plain] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado
-        [entities-erasing] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [entities-except] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [entities-both] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [settings-plain] remoção em configurações porque "deixar de fora as outras vozes" estava ativado
-        [settings-erasing] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [settings-except] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [settings-both] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado
-        [home-erasing] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [home-except] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [home-both] remoção na página "hoje" porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [backup-plain] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado
-        [backup-erasing] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [backup-except] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [backup-both] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [agents-plain] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado
-        [agents-erasing] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [agents-except] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [agents-both] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [activities-plain] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado
-        [activities-erasing] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [activities-except] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [activities-both] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [speakers-plain] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado
-        [speakers-erasing] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [speakers-except] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [speakers-both] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [cli-plain] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado
-        [cli-erasing] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
-        [cli-except] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
-        [cli-both] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-    }
+journal.window.settings.removal.history.action.voice.only.release =
+       { $presentation ->
+              *[none-plain] remoção porque "deixar de fora as outras vozes" estava ativado
+               [none-erasing] remoção porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [none-except] remoção porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [none-both] remoção porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [transcripts-plain] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado
+               [transcripts-erasing] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [transcripts-except] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [transcripts-both] remoção na página de lembranças porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [body-plain] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado
+               [body-erasing] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [body-except] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [body-both] remoção na visualização do corpo porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [import-plain] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado
+               [import-erasing] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [import-except] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [import-both] remoção na página de importações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [entities-plain] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado
+               [entities-erasing] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [entities-except] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [entities-both] remoção na página de entidades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [settings-plain] remoção em configurações porque "deixar de fora as outras vozes" estava ativado
+               [settings-erasing] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [settings-except] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [settings-both] remoção em configurações porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [home-plain] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado
+               [home-erasing] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [home-except] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [home-both] remoção na página hoje porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [backup-plain] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado
+               [backup-erasing] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [backup-except] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [backup-both] remoção na página de backup porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [agents-plain] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado
+               [agents-erasing] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [agents-except] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [agents-both] remoção na página de agentes porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [activities-plain] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado
+               [activities-erasing] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [activities-except] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [activities-both] remoção na página de atividades porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [speakers-plain] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado
+               [speakers-erasing] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [speakers-except] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [speakers-both] remoção na página de quem falou porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+               [cli-plain] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado
+               [cli-erasing] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho
+               [cli-except] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado, exceto notas em facetas que não estão mais no seu diário
+               [cli-both] remoção pela linha de comando porque "deixar de fora as outras vozes" estava ativado, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+           }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
        *[none-plain] apagamento
@@ -2621,54 +2624,54 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
 
 journal.window.settings.removal.history.event.erased.on.date =
     { $presentation ->
-       *[none-plain] apagamento automático da lixeira
-        [none-erasing] apagamento automático da lixeira, apagando o que estava no caminho
-        [none-except] apagamento automático da lixeira, exceto notas em facetas que não estão mais no seu diário
-        [none-both] apagamento automático da lixeira, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-plain] apagamento automático da lixeira na página de lembranças
-        [transcripts-erasing] apagamento automático da lixeira na página de lembranças, apagando o que estava no caminho
-        [transcripts-except] apagamento automático da lixeira na página de lembranças, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-both] apagamento automático da lixeira na página de lembranças, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [body-plain] apagamento automático da lixeira na visualização do corpo
-        [body-erasing] apagamento automático da lixeira na visualização do corpo, apagando o que estava no caminho
-        [body-except] apagamento automático da lixeira na visualização do corpo, exceto notas em facetas que não estão mais no seu diário
-        [body-both] apagamento automático da lixeira na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [import-plain] apagamento automático da lixeira na página de importações
-        [import-erasing] apagamento automático da lixeira na página de importações, apagando o que estava no caminho
-        [import-except] apagamento automático da lixeira na página de importações, exceto notas em facetas que não estão mais no seu diário
-        [import-both] apagamento automático da lixeira na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [entities-plain] apagamento automático da lixeira na página de entidades
-        [entities-erasing] apagamento automático da lixeira na página de entidades, apagando o que estava no caminho
-        [entities-except] apagamento automático da lixeira na página de entidades, exceto notas em facetas que não estão mais no seu diário
-        [entities-both] apagamento automático da lixeira na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [settings-plain] apagamento automático da lixeira em configurações
-        [settings-erasing] apagamento automático da lixeira em configurações, apagando o que estava no caminho
-        [settings-except] apagamento automático da lixeira em configurações, exceto notas em facetas que não estão mais no seu diário
-        [settings-both] apagamento automático da lixeira em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] apagamento automático da lixeira na página hoje
-        [home-erasing] apagamento automático da lixeira na página hoje, apagando o que estava no caminho
-        [home-except] apagamento automático da lixeira na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] apagamento automático da lixeira na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [backup-plain] apagamento automático da lixeira na página de backup
-        [backup-erasing] apagamento automático da lixeira na página de backup, apagando o que estava no caminho
-        [backup-except] apagamento automático da lixeira na página de backup, exceto notas em facetas que não estão mais no seu diário
-        [backup-both] apagamento automático da lixeira na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [agents-plain] apagamento automático da lixeira na página de agentes
-        [agents-erasing] apagamento automático da lixeira na página de agentes, apagando o que estava no caminho
-        [agents-except] apagamento automático da lixeira na página de agentes, exceto notas em facetas que não estão mais no seu diário
-        [agents-both] apagamento automático da lixeira na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [activities-plain] apagamento automático da lixeira na página de atividades
-        [activities-erasing] apagamento automático da lixeira na página de atividades, apagando o que estava no caminho
-        [activities-except] apagamento automático da lixeira na página de atividades, exceto notas em facetas que não estão mais no seu diário
-        [activities-both] apagamento automático da lixeira na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [speakers-plain] apagamento automático da lixeira na página de quem falou
-        [speakers-erasing] apagamento automático da lixeira na página de quem falou, apagando o que estava no caminho
-        [speakers-except] apagamento automático da lixeira na página de quem falou, exceto notas em facetas que não estão mais no seu diário
-        [speakers-both] apagamento automático da lixeira na página de quem falou, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [cli-plain] apagamento automático da lixeira
-        [cli-erasing] apagamento automático da lixeira, apagando o que estava no caminho
-        [cli-except] apagamento automático da lixeira, exceto notas em facetas que não estão mais no seu diário
-        [cli-both] apagamento automático da lixeira, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+       *[none-plain] apagado automaticamente da lixeira
+        [none-erasing] apagado automaticamente da lixeira, apagando o que estava no caminho
+        [none-except] apagado automaticamente da lixeira, exceto notas em facetas que não estão mais no seu diário
+        [none-both] apagado automaticamente da lixeira, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [transcripts-plain] apagado automaticamente da lixeira na página de lembranças
+        [transcripts-erasing] apagado automaticamente da lixeira na página de lembranças, apagando o que estava no caminho
+        [transcripts-except] apagado automaticamente da lixeira na página de lembranças, exceto notas em facetas que não estão mais no seu diário
+        [transcripts-both] apagado automaticamente da lixeira na página de lembranças, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [body-plain] apagado automaticamente da lixeira na visualização do corpo
+        [body-erasing] apagado automaticamente da lixeira na visualização do corpo, apagando o que estava no caminho
+        [body-except] apagado automaticamente da lixeira na visualização do corpo, exceto notas em facetas que não estão mais no seu diário
+        [body-both] apagado automaticamente da lixeira na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [import-plain] apagado automaticamente da lixeira na página de importações
+        [import-erasing] apagado automaticamente da lixeira na página de importações, apagando o que estava no caminho
+        [import-except] apagado automaticamente da lixeira na página de importações, exceto notas em facetas que não estão mais no seu diário
+        [import-both] apagado automaticamente da lixeira na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [entities-plain] apagado automaticamente da lixeira na página de entidades
+        [entities-erasing] apagado automaticamente da lixeira na página de entidades, apagando o que estava no caminho
+        [entities-except] apagado automaticamente da lixeira na página de entidades, exceto notas em facetas que não estão mais no seu diário
+        [entities-both] apagado automaticamente da lixeira na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [settings-plain] apagado automaticamente da lixeira em configurações
+        [settings-erasing] apagado automaticamente da lixeira em configurações, apagando o que estava no caminho
+        [settings-except] apagado automaticamente da lixeira em configurações, exceto notas em facetas que não estão mais no seu diário
+        [settings-both] apagado automaticamente da lixeira em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] apagado automaticamente da lixeira na página hoje
+        [home-erasing] apagado automaticamente da lixeira na página hoje, apagando o que estava no caminho
+        [home-except] apagado automaticamente da lixeira na página hoje, exceto notas em facetas que não estão mais no seu diário
+        [home-both] apagado automaticamente da lixeira na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [backup-plain] apagado automaticamente da lixeira na página de backup
+        [backup-erasing] apagado automaticamente da lixeira na página de backup, apagando o que estava no caminho
+        [backup-except] apagado automaticamente da lixeira na página de backup, exceto notas em facetas que não estão mais no seu diário
+        [backup-both] apagado automaticamente da lixeira na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [agents-plain] apagado automaticamente da lixeira na página de agentes
+        [agents-erasing] apagado automaticamente da lixeira na página de agentes, apagando o que estava no caminho
+        [agents-except] apagado automaticamente da lixeira na página de agentes, exceto notas em facetas que não estão mais no seu diário
+        [agents-both] apagado automaticamente da lixeira na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [activities-plain] apagado automaticamente da lixeira na página de atividades
+        [activities-erasing] apagado automaticamente da lixeira na página de atividades, apagando o que estava no caminho
+        [activities-except] apagado automaticamente da lixeira na página de atividades, exceto notas em facetas que não estão mais no seu diário
+        [activities-both] apagado automaticamente da lixeira na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [speakers-plain] apagado automaticamente da lixeira na página de quem falou
+        [speakers-erasing] apagado automaticamente da lixeira na página de quem falou, apagando o que estava no caminho
+        [speakers-except] apagado automaticamente da lixeira na página de quem falou, exceto notas em facetas que não estão mais no seu diário
+        [speakers-both] apagado automaticamente da lixeira na página de quem falou, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [cli-plain] apagado automaticamente da lixeira
+        [cli-erasing] apagado automaticamente da lixeira, apagando o que estava no caminho
+        [cli-except] apagado automaticamente da lixeira, exceto notas em facetas que não estão mais no seu diário
+        [cli-both] apagado automaticamente da lixeira, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->

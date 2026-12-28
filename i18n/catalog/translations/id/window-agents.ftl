@@ -2068,7 +2068,7 @@ journal.window.backup.copy.offload.actions.save = simpan batas
 
 journal.window.backup.copy.offload.backup.only.label = hanya disimpan di cadangan
 
-journal.window.backup.copy.offload.disable.note = file asli lama tidak lagi dicantumkan untuk dihapus. file asli lama yang sudah ada di cadangan tetap di tempatnya.
+journal.window.backup.copy.offload.disable.note = file asli lama tidak lagi dicantumkan untuk dikeluarkan. file asli lama yang sudah ada di cadangan tetap di tempatnya.
 
 journal.window.backup.copy.offload.enable.hint = pilih berapa banyak media lama yang boleh keluar dari komputer jurnal Anda setelah pemeriksaan acak cadangan lolos.
 
@@ -2132,7 +2132,7 @@ journal.window.backup.copy.offload.preparation.pending = hasil akhir tidak terse
 
 journal.window.backup.copy.offload.preparation.unavailable = tidak dapat mengonfirmasi penyiapan saat ini. periksa lagi sebelum memulai yang lain.
 
-journal.window.backup.copy.offload.prepare.hint = siapkan salinan terenkripsi untuk ditinjau. pilih file asli yang akan dihapus di tampilan file asli.
+journal.window.backup.copy.offload.prepare.hint = siapkan salinan terenkripsi untuk ditinjau. pilih file asli yang akan dikeluarkan di tampilan file asli.
 
 journal.window.backup.copy.offload.reason.unavailable = alasannya tidak tersedia di sini.
 

@@ -5635,7 +5635,7 @@ journal.window.body.metric.menstrual.cycle.day = día del ciclo menstrual
 
 journal.window.body.metric.nutrition = nutrición
 
-journal.setup.welcome.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que todas tus grabaciones de audio esperan ahí. se transcribirán automáticamente en cuanto esté disponible para tu diario.
+journal.setup.welcome.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que todas tus grabaciones de audio esperan en tu diario. se transcribirán automáticamente en cuanto esté disponible para tu diario.
 
 journal.window.body.hide.copy.check = revisar
 

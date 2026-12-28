@@ -970,7 +970,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ses médias d’origine qui sont dans la corbeille sont effacés avec lui.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes paramètres de conservation le marquent encore, il revient dans la vue des fichiers d’origine à sa réactualisation.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes paramètres de conservation le marquent encore, il revient à la vue des fichiers d’origine à sa prochaine reconstruction.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = son segment n’est plus dans ton journal. tu ne peux donc pas récupérer cet élément.
 

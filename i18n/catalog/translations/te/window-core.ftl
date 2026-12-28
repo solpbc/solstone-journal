@@ -5375,7 +5375,7 @@ journal.window.body.metric.menstrual.cycle.day = రుతుచక్ర రో
 
 journal.window.body.metric.nutrition = పోషకాహారం
 
-journal.setup.welcome.speech.waits = { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి మీ ఆడియో రికార్డింగ్‌లు అన్నీ అక్కడ వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
+journal.setup.welcome.speech.waits = { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి మీ ఆడియో రికార్డింగ్‌లు మీ జర్నల్‌లో వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
 
 journal.window.body.hide.copy.check = తనిఖీ చేయండి
 

@@ -5777,7 +5777,7 @@ journal.window.entities.field.label.label = etichetta
 
 journal.window.entities.folder.labels.common = etichette comuni
 
-journal.window.entities.folder.labels.show.all = mostra tutte le { $count }
+journal.window.entities.folder.labels.show.all = mostra tutte e { $count }
 
 journal.window.entities.folder.labels.show.fewer = mostra meno
 

@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = 备份失败：目的地拒绝了此次�
 
 journal.cli.backup.run.failure.auth.failed = 备份失败：备份密钥无法打开目的地。
 
-journal.cli.backup.run.failure.binding.invalid = 备份失败：你的 journal 与加密备份的连接被拒绝。
+journal.cli.backup.run.failure.binding.invalid = 备份失败：你的 journal 与加密备份的关联被拒绝。
 
 journal.cli.backup.run.failure.binding.superseded = 备份失败：你的 journal 的另一个副本接管了加密备份。
 
