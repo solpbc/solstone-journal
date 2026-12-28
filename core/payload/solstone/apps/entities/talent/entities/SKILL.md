@@ -278,7 +278,7 @@ Show one-hop recorded connections for a journal entity.
 Behavior notes:
 
 - Empty output means the edge table exists but this entity has no recorded connections under the filters.
-- Ranking counts only evidence dated up to today; each item carries an `evidence_class` of attendance, scheduled (linked by calendar entries only), semantic, mixed, or came-up (one of the two is a place that came up in the same entries, which doesn't mean anyone was there).
+- Ranking counts only evidence dated up to today; with `--json`, each item carries an `evidence_class` of attendance, scheduled (linked by calendar entries only), semantic, mixed, or came-up. The text output marks only came-up. It means one of the two is a place that came up in the same entries, which doesn't mean anyone was there.
 - If the edge index has not been built, the command tells the owner to run `solstone journal indexer --rescan`.
 
 Examples:

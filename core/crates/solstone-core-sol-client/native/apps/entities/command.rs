@@ -2876,7 +2876,7 @@ fn render_neighbor(locale: &str, lines: &mut Vec<String>, index: usize, neighbor
             [("count", &(int_value(neighbor.get("count")).unwrap_or(0)))],
         ),
     ];
-    let kinds = format_kinds(neighbor.get("kinds"));
+    let kinds = format_connection_kinds(neighbor);
     if !kinds.is_empty() {
         parts.push(display_for(
             locale,
@@ -2894,7 +2894,10 @@ fn render_neighbor(locale: &str, lines: &mut Vec<String>, index: usize, neighbor
     }
     lines.push(format!("  {index}. {}", parts.join(" ")));
     for row in array_field(neighbor, "evidence") {
-        lines.push(format!("     - {}", format_evidence(locale, &row, false)));
+        lines.push(format!(
+            "     - {}",
+            format_evidence(locale, &row, false, came_up(neighbor))
+        ));
     }
 }
 
@@ -2976,7 +2979,10 @@ fn render_history(locale: &str, body: &Value) -> CommandOutput {
         }
     }];
     for row in evidence {
-        lines.push(format!("  - {}", format_evidence(locale, &row, true)));
+        lines.push(format!(
+            "  - {}",
+            format_evidence(locale, &row, true, came_up(body))
+        ));
     }
     stdout(lines)
 }
@@ -3076,7 +3082,7 @@ fn render_overview(locale: &str, body: &Value) -> CommandOutput {
             "journal.cli.sol.entities.neighbor.count",
             [("count", &(int_value(entity.get("count")).unwrap_or(0)))],
         ));
-        let kinds = format_kinds(entity.get("kinds"));
+        let kinds = format_connection_kinds(entity);
         if !kinds.is_empty() {
             parts.push(display_for(
                 locale,
@@ -3219,6 +3225,21 @@ fn format_kinds(kinds: Option<&Value>) -> String {
     parts.join(", ")
 }
 
+/// One of the two is a place that came up in the same entries. The kind alone
+/// reads as though someone was there.
+fn came_up(connection: &Value) -> bool {
+    connection.get("evidence_class").and_then(Value::as_str) == Some("came-up")
+}
+
+fn format_connection_kinds(connection: &Value) -> String {
+    let kinds = format_kinds(connection.get("kinds"));
+    if came_up(connection) && !kinds.is_empty() {
+        format!("{kinds} (came-up)")
+    } else {
+        kinds
+    }
+}
+
 fn format_seen(locale: &str, item: &Value) -> String {
     let first_seen = item.get("first_seen").and_then(Value::as_str);
     let last_seen = item.get("last_seen").and_then(Value::as_str);
@@ -3268,7 +3289,7 @@ fn format_directed(locale: &str, item: &Value) -> String {
     }
 }
 
-fn format_evidence(locale: &str, row: &Value, include_source: bool) -> String {
+fn format_evidence(locale: &str, row: &Value, include_source: bool, came_up: bool) -> String {
     let mut text = format!(
         "{} {}",
         value_or_default(
@@ -3288,6 +3309,9 @@ fn format_evidence(locale: &str, row: &Value, include_source: bool) -> String {
             )
         )
     );
+    if came_up {
+        text.push_str(" (came-up)");
+    }
     if let Some(label) = row
         .get("label")
         .and_then(Value::as_str)

@@ -1122,3 +1122,69 @@ fn body_commands_print_what_the_body_payloads_say() {
         "window: a to b\nentries: 2\nheart rate: 2 readings\n"
     );
 }
+
+/// A place that only came up in the same entries isn't reported as company.
+#[test]
+fn connection_text_says_when_a_place_only_came_up() {
+    let evidence = json!([{"day":"20260110","kind":"co-present","label":"Trip notes"}]);
+    let neighbor = |id: &str, name: &str, class: &str| {
+        json!({"entity_id":id,"name":name,"score":1.0,"count":2,"evidence_class":class,
+            "kinds":{"co-present":{"count":2}},"evidence":evidence})
+    };
+    let network = run(
+        &["entities", "network"],
+        &["Ada"],
+        vec![(
+            "/app/entities/api/network",
+            json!({"entity_id":"ada","total_neighbors":2,"neighbors":[
+                neighbor("lisbon__place","Lisbon","came-up"),
+                neighbor("grace","Grace","attendance")]}),
+        )],
+    );
+    assert_eq!(network.exit, 0, "{}", network.stderr);
+    let lines = network.stdout.lines().skip(1).collect::<Vec<_>>();
+    assert_eq!(
+        lines,
+        [
+            "  1. Lisbon (lisbon__place) score=1.00 count=2 kinds=co-present:2 (came-up)",
+            "     - 20260110 co-present (came-up) - Trip notes",
+            "  2. Grace (grace) score=1.00 count=2 kinds=co-present:2",
+            "     - 20260110 co-present - Trip notes",
+        ]
+    );
+
+    let history = run(
+        &["entities", "history"],
+        &["Ada", "Lisbon"],
+        vec![(
+            "/app/entities/api/history",
+            json!({"entity_id":"ada","peer_id":"lisbon__place","peer_name":"Lisbon","total":1,
+                "offset":0,"evidence_class":"came-up","evidence":evidence}),
+        )],
+    );
+    assert_eq!(history.exit, 0, "{}", history.stderr);
+    assert!(
+        history
+            .stdout
+            .contains("  - 20260110 co-present (came-up) - Trip notes"),
+        "{}",
+        history.stdout
+    );
+
+    let overview = run(
+        &["entities", "overview"],
+        &[],
+        vec![(
+            "/app/entities/api/overview",
+            json!({"totals":{"edges":2,"entities":1},"entities":[{"entity_id":"lisbon__place",
+                "name":"Lisbon","type":"Place","score":1.0,"count":2,"evidence_class":"came-up",
+                "kinds":{"co-present":{"count":2}}}]}),
+        )],
+    );
+    assert_eq!(overview.exit, 0, "{}", overview.stderr);
+    assert!(
+        overview.stdout.contains("kinds=co-present:2 (came-up)"),
+        "{}",
+        overview.stdout
+    );
+}
