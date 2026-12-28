@@ -83,31 +83,61 @@ fn snapshot(
     })
 }
 
-pub fn is_current(
-    journal: &Path,
-    segment: &Path,
-    source_mtime_ms: Option<i64>,
-) -> Result<bool, String> {
+fn saved(journal: &Path, segment: &Path) -> Result<Option<Publication>, String> {
     let root = solstone_core_journal_io::JournalRoot::open(journal).map_err(|e| e.to_string())?;
     let relative: PathBuf = receipt_path(segment)
         .strip_prefix(journal)
         .map_err(|e| e.to_string())?
         .components()
         .collect();
-    let saved: Publication = match solstone_core_journal_io::read_relative_file_bounded(
-        &root,
-        &relative,
-        4 * 1024 * 1024,
-    )
-    .map_err(|e| e.to_string())?
-    {
-        Some(observed) => match serde_json::from_slice(&observed.bytes) {
-            Ok(saved) => saved,
-            Err(_) => return Ok(false),
-        },
-        None => return Ok(false),
+    let observed =
+        solstone_core_journal_io::read_relative_file_bounded(&root, &relative, 4 * 1024 * 1024)
+            .map_err(|e| e.to_string())?;
+    Ok(observed.and_then(|observed| serde_json::from_slice(&observed.bytes).ok()))
+}
+
+pub fn is_current(
+    journal: &Path,
+    segment: &Path,
+    source_mtime_ms: Option<i64>,
+) -> Result<bool, String> {
+    match saved(journal, segment)? {
+        Some(saved) => Ok(saved == snapshot(journal, segment, source_mtime_ms)?),
+        None => Ok(false),
+    }
+}
+
+/// Carry a receipt across a rewrite of one saved file, so derived text made
+/// again from the same record doesn't reopen a finished segment. The caller has
+/// already queued the new bytes for the index.
+///
+/// A receipt that didn't cover `before` is left as it is, along with whatever
+/// else it says is unpublished.
+pub fn carry_rewrite(
+    journal: &Path,
+    segment: &Path,
+    path: &Path,
+    before: &[u8],
+    after: &[u8],
+) -> Result<(), String> {
+    let Some(mut receipt) = saved(journal, segment)? else {
+        return Ok(());
     };
-    Ok(saved == snapshot(journal, segment, source_mtime_ms)?)
+    let covered = receipt
+        .files
+        .get_mut(&normalized_journal_relative(journal, path)?);
+    match covered {
+        Some(digest) if *digest == format!("{:x}", Sha256::digest(before)) => {
+            *digest = format!("{:x}", Sha256::digest(after));
+        }
+        _ => return Ok(()),
+    }
+    solstone_core_journal_io::write_json(
+        receipt_path(segment),
+        &receipt,
+        solstone_core_journal_io::JsonWriteOptions::default(),
+    )
+    .map_err(|error| error.to_string())
 }
 
 /// Publish existing outputs without calling a model or rewriting those outputs.

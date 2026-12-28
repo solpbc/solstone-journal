@@ -69,6 +69,32 @@ fn rejects_bad_folder_meta() {
 }
 
 #[test]
+fn already_there_is_kept_when_it_is_an_answer_and_never_costs_the_line() {
+    for (sent, kept) in [
+        (Some(json!(true)), Some(true)),
+        (Some(json!(false)), Some(false)),
+        (Some(Value::Null), None),
+        (Some(json!("yes")), None),
+        (None, None),
+    ] {
+        let mut line = json!({
+            "v": 1,
+            "event": "added",
+            "path": "old.zip",
+            "at": "2026-11-27T14:02:15-07:00",
+            "observed_at": "2026-11-27T14:02:18-07:00"
+        });
+        if let Some(sent) = &sent {
+            line["already_there"] = sent.clone();
+        }
+        let payload = format!("{line}\n").into_bytes();
+        let parsed =
+            validate_folder_file(&hash_name(&payload), &payload, "20261127", "140000_300").unwrap();
+        assert_eq!(parsed[0].already_there, kept, "{sent:?}");
+    }
+}
+
+#[test]
 fn golden_activity_lines_validate_and_render_deterministically() {
     let content_hash = format!("{:x}", Sha256::digest(b"hello pdf"));
     let lines = [
@@ -147,6 +173,8 @@ fn golden_activity_lines_validate_and_render_deterministically() {
                 at: line.at.to_string(),
                 at_ms: line.at_ms(),
                 offset_ms: event_offset_ms("20261127", "140000_300", &line.at),
+                observed_at_ms: Some(line.observed_at_ms()),
+                already_there: line.already_there,
                 file_type: line.file_type.clone(),
                 size: line.size,
                 modified_at_ms: line
@@ -171,7 +199,7 @@ fn golden_activity_lines_validate_and_render_deterministically() {
     assert!(md.contains("## 02:15 · Folder: Downloads\n"), "{md}");
     assert!(md.contains("## 04:01 · Folder: Downloads\n"), "{md}");
     assert!(
-        md.contains("Added invoices\\/2026\\-11\\-statement\\.pdf"),
+        md.contains("added invoices\\/2026\\-11\\-statement\\.pdf"),
         "{md}"
     );
     assert!(
@@ -180,10 +208,10 @@ fn golden_activity_lines_validate_and_render_deterministically() {
     );
     assert!(!md.contains("secret123456"), "secret leaked: {md}");
     assert!(
-        md.contains("Renamed installer\\.dmg \\-&gt; archive\\/installer\\.dmg"),
+        md.contains("moved installer\\.dmg \\-&gt; archive\\/installer\\.dmg"),
         "{md}"
     );
-    assert!(md.contains("Removed temp\\.tmp"), "{md}");
+    assert!(md.contains("removed temp\\.tmp"), "{md}");
 
     let clocked = screen_text_with_clock(&md, "140000_300");
     assert!(

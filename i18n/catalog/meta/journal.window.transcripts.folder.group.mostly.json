@@ -1,0 +1,21 @@
+{
+  "description": "Detail on a grouped folder activity row: most files have one of these one or two extensions, such as .js, .json.",
+  "context": "Journal window, transcripts view, folder segment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "extensions",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0790b0034fbbcc2f9718e08474d9abc536a1d381e6082a68079d86af99ac39dc",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

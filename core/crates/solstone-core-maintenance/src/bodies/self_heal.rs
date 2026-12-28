@@ -39,6 +39,10 @@ pub(crate) fn run_self_heal_checked(
     if checkpoint().is_err() {
         return;
     }
+    refresh_folder_text(journal, checkpoint);
+    if checkpoint().is_err() {
+        return;
+    }
     suggest_duplicates(journal, day);
 }
 
@@ -139,6 +143,24 @@ fn heal_facet_links(journal: &Path) {
             }
         }
         Err(error) => log::warn!("facet link repair skipped: {error}"),
+    }
+}
+
+fn refresh_folder_text(journal: &Path, checkpoint: &dyn Fn() -> Result<(), String>) {
+    match crate::bodies::folder_text::refresh_folder_text(journal, checkpoint) {
+        Ok(report) => {
+            if report.rewritten + report.busy > 0 {
+                log::info!(
+                    "folder text: rewrote {}, busy {}",
+                    report.rewritten,
+                    report.busy
+                );
+            }
+            if let Some(error) = &report.first_failure {
+                log::warn!("folder text: {} left as is, first: {error}", report.failed);
+            }
+        }
+        Err(error) => log::warn!("folder text refresh skipped: {error}"),
     }
 }
 

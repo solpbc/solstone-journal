@@ -22,6 +22,10 @@ use sha2::{Digest, Sha256};
 
 use crate::calendar::segment_window;
 use crate::content::screen_text::{append_screen_text_line, redact_inline, screen_text_minute};
+use crate::folder_rows::{
+    DETAILED_NAMES, FolderGroup, FolderRow, FolderVerb, SEARCHABLE_NAMES, download_app,
+    folder_rows, origin_domain, under,
+};
 
 /// The wire ingest source every watched-folder upload declares.
 pub const FOLDER_SOURCE: &str = "folder";
@@ -202,16 +206,6 @@ impl FolderEventKind {
             Self::Removed => "removed",
         }
     }
-
-    #[must_use]
-    const fn display_verb(self) -> &'static str {
-        match self {
-            Self::Added => "Added",
-            Self::Changed => "Edited",
-            Self::Renamed => "Renamed",
-            Self::Removed => "Removed",
-        }
-    }
 }
 
 /// One checked line from a `folder_<sha256>.jsonl` activity file.
@@ -222,6 +216,10 @@ pub struct FolderActivityLine {
     pub previous_path: Option<String>,
     pub at: ZonedDateTime,
     pub observed_at: ZonedDateTime,
+    /// On an `added` line, whether the app didn't see the file arrive: it was
+    /// there when the owner connected the folder, or an earlier look passed it
+    /// over. `false` is a file it saw arrive; absent when it can't tell.
+    pub already_there: Option<bool>,
     pub file_type: Option<String>,
     pub size: Option<u64>,
     pub created_at: Option<ZonedDateTime>,
@@ -466,6 +464,9 @@ fn parse_line(
     }
     let at = req_time(&record, "at")?;
     let observed_at = req_time(&record, "observed_at")?;
+    // A line that gets this wrong still tells the owner about the file, and a
+    // refused window isn't sent again, so anything but a boolean is no answer.
+    let already_there = record.get("already_there").and_then(Value::as_bool);
     let local = at.datetime();
     if local < window_start || local >= window_end {
         return Err("at falls outside the segment window".to_owned());
@@ -530,6 +531,7 @@ fn parse_line(
         previous_path,
         at,
         observed_at,
+        already_there,
         file_type,
         size,
         created_at,
@@ -683,6 +685,11 @@ pub struct StoredFolderEvent {
     pub at: String,
     pub at_ms: i64,
     pub offset_ms: i64,
+    /// When the app saw the event. Absent on records stored before it was kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at_ms: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub already_there: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file_type: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -725,18 +732,8 @@ pub fn event_offset_ms(day: &str, segment: &str, at: &ZonedDateTime) -> i64 {
     delta_ms.clamp(0, i64::from(FOLDER_WINDOW_SECONDS) * 1_000 - 1)
 }
 
-/// Deterministic `talents/screen_text.md` rendering for a folder activity record.
-///
-/// Emits column-0 timed headings (`## MM:SS · <folder_name>`) so the screen_text
-/// indexer and `screen_text_with_clock` resolve each group to wall-clock time,
-/// and escapes/redacts every bullet via `append_screen_text_line` and
-/// `redact_inline`.
-#[must_use]
-pub fn render_folder_activity_markdown(activity: &StoredFolderActivity) -> String {
-    if activity.events.is_empty() {
-        return String::new();
-    }
-    let mut events = activity.events.clone();
+/// Put events in the order they are told.
+pub fn sort_folder_events(events: &mut [StoredFolderEvent]) {
     events.sort_by(|a, b| {
         a.offset_ms
             .cmp(&b.offset_ms)
@@ -744,11 +741,24 @@ pub fn render_folder_activity_markdown(activity: &StoredFolderActivity) -> Strin
             .then_with(|| a.path.cmp(&b.path))
             .then_with(|| a.key.cmp(&b.key))
     });
+}
+
+/// Deterministic `talents/screen_text.md` rendering for a folder activity record.
+///
+/// One line per row of [`folder_rows`], under column-0 timed headings
+/// (`## MM:SS · Folder: <folder_name>`) so the screen_text indexer and
+/// `screen_text_with_clock` resolve each to wall-clock time. Everything a device
+/// sent is masked before the line is put together, and the finished line is
+/// escaped by `append_screen_text_line`.
+#[must_use]
+pub fn render_folder_activity_markdown(activity: &StoredFolderActivity) -> String {
+    let mut events = activity.events.clone();
+    sort_folder_events(&mut events);
     let safe_folder = sanitize_heading_label(&activity.folder_name);
     let mut out = String::new();
     let mut current_minute: Option<String> = None;
-    for ev in &events {
-        let minute = screen_text_minute(ev.offset_ms.max(0));
+    for row in folder_rows(&events) {
+        let minute = screen_text_minute(row.offset_ms.max(0));
         if current_minute.as_deref() != Some(minute.as_str()) {
             if !out.is_empty() {
                 out.push('\n');
@@ -760,9 +770,7 @@ pub fn render_folder_activity_markdown(activity: &StoredFolderActivity) -> Strin
             out.push('\n');
             current_minute = Some(minute);
         }
-        let line = format_event_line(ev);
-        let redacted = redact_inline(&line);
-        append_screen_text_line(&mut out, &redacted);
+        append_screen_text_line(&mut out, &format_row(&activity.folder_name, &events, &row));
     }
     out
 }
@@ -840,36 +848,210 @@ fn sanitize_heading_label(label: &str) -> String {
         .to_owned()
 }
 
-fn format_event_line(ev: &StoredFolderEvent) -> String {
-    let mut parts = Vec::new();
-    let verb = ev.event.display_verb();
-    match (ev.event, ev.previous_path.as_deref()) {
-        (FolderEventKind::Renamed, Some(prev)) => {
-            parts.push(format!("{verb} {prev} -> {}", ev.path));
+/// One row as a line of text.
+///
+/// Names are masked as whole paths, never as finished lines or bare parts. The
+/// colon after a folder called `1Password` reads as a password prompt and would
+/// blank every name that follows, and a long folder name alone reads as a token.
+fn format_row(folder_name: &str, events: &[StoredFolderEvent], row: &FolderRow) -> String {
+    let verb = row.verb.word();
+    let Some(group) = &row.group else {
+        let member = &row.members[0];
+        let event = &events[member.event];
+        return format!(
+            "{verb} {}{}",
+            changed_name(event, row.verb, "", None),
+            file_details(
+                event,
+                member.size,
+                event.kind.as_deref().or(event.file_type.as_deref())
+            )
+        );
+    };
+    let count = row.members.len();
+    let first = &events[row.members[0].event];
+    let place = masked_folder(&first.path, &group.folder);
+    let mut line = format!("{verb} {} files", grouped_digits(count));
+    match &group.from_folder {
+        Some(from) => {
+            let from = masked_folder(first.previous_path.as_deref().unwrap_or_default(), from);
+            let or_top = |place: String| {
+                if place.is_empty() {
+                    redact_inline(folder_name)
+                } else {
+                    place
+                }
+            };
+            line.push_str(&format!(" from {} to {}", or_top(from), or_top(place)));
         }
-        _ => {
-            parts.push(format!("{verb} {}", ev.path));
+        None if place.is_empty() => {}
+        None => line.push_str(&format!(" in {place}")),
+    }
+    let named = |detailed: bool, loose_only: bool| -> Vec<String> {
+        row.members
+            .iter()
+            .filter(|member| {
+                !loose_only
+                    || under(&events[member.event].path, &group.folder)
+                        .is_some_and(|rest| !rest.contains('/'))
+            })
+            .map(|member| {
+                let event = &events[member.event];
+                let name =
+                    changed_name(event, row.verb, &group.folder, group.from_folder.as_deref());
+                if detailed {
+                    return format!("{name}{}", file_details(event, member.size, None));
+                }
+                match event.origin_url.as_deref().and_then(origin_domain) {
+                    Some(domain) if group.origins.is_empty() => {
+                        format!("{name} from {}", redact_inline(&domain))
+                    }
+                    _ => name,
+                }
+            })
+            .collect()
+    };
+    if count <= DETAILED_NAMES {
+        line.push_str(": ");
+        line.push_str(&named(true, false).join(", "));
+        return line;
+    }
+    line.push_str(&group_details(group, row.size));
+    let mut names = named(false, count > SEARCHABLE_NAMES);
+    if names.len() > SEARCHABLE_NAMES {
+        names.clear();
+    }
+    let mut tail = names.join(", ");
+    let subfolders: Vec<String> = group
+        .subfolders
+        .iter()
+        .map(|sub| {
+            let folder = if group.folder.is_empty() {
+                sub.name.clone()
+            } else {
+                format!("{}/{}", group.folder, sub.name)
+            };
+            let name = row
+                .members
+                .iter()
+                .map(|member| events[member.event].path.as_str())
+                .find(|path| under(path, &folder).is_some())
+                .map_or_else(String::new, |path| masked_folder(path, &folder));
+            let name = under(&name, &group.folder).unwrap_or(&name);
+            format!("{name} ({})", grouped_digits(sub.count))
+        })
+        .collect();
+    if !subfolders.is_empty() {
+        if !tail.is_empty() {
+            tail.push_str("; ");
+        }
+        tail.push_str("in ");
+        tail.push_str(&subfolders.join(", "));
+        match group.more_subfolders {
+            0 => {}
+            1 => tail.push_str(" and 1 more folder"),
+            more => tail.push_str(&format!(" and {} more folders", grouped_digits(more))),
         }
     }
+    if !tail.is_empty() {
+        line.push_str(": ");
+        line.push_str(&tail);
+    }
+    line
+}
+
+/// A file's name as a row gives it: from inside the row's folder, with the name
+/// it had when that changed. A move inside a group is told by its folders.
+fn changed_name(
+    event: &StoredFolderEvent,
+    verb: FolderVerb,
+    folder: &str,
+    from_folder: Option<&str>,
+) -> String {
+    let name = masked_name(&event.path, folder);
+    match (verb, event.previous_path.as_deref()) {
+        (FolderVerb::Renamed | FolderVerb::Moved, Some(previous)) if from_folder.is_none() => {
+            format!("{} -> {name}", masked_name(previous, folder))
+        }
+        _ => name,
+    }
+}
+
+/// `path` from inside `folder`, masked by what the whole path shows.
+fn masked_name(path: &str, folder: &str) -> String {
+    let masked = redact_inline(path);
+    match under(&masked, folder) {
+        Some(name) => name.to_owned(),
+        None => masked,
+    }
+}
+
+/// `folder` as it reads in the masked `path` of a file inside it.
+fn masked_folder(path: &str, folder: &str) -> String {
+    if under(&redact_inline(path), folder).is_some() {
+        folder.to_owned()
+    } else {
+        redact_inline(folder)
+    }
+}
+
+fn file_details(event: &StoredFolderEvent, size: Option<u64>, kind: Option<&str>) -> String {
     let mut details = Vec::new();
-    if let Some(size) = ev.size {
+    if let Some(size) = size {
         details.push(human_size(size));
     }
-    if let Some(kind) = ev.kind.as_deref() {
-        details.push(kind.to_owned());
-    } else if let Some(ft) = ev.file_type.as_deref() {
-        details.push(ft.to_owned());
+    if let Some(kind) = kind {
+        details.push(redact_inline(kind));
     }
+    let mut out = String::new();
     if !details.is_empty() {
-        parts.push(format!("({})", details.join(", ")));
+        out.push_str(&format!(" ({})", details.join(", ")));
     }
-    if let Some(origin) = ev.origin_url.as_deref() {
-        parts.push(format!("from {origin}"));
+    if let Some(origin) = event.origin_url.as_deref() {
+        out.push_str(&format!(" from {}", redact_inline(origin)));
     }
-    if let Some(app) = ev.downloaded_by.as_deref().or(ev.source_app.as_deref()) {
-        parts.push(format!("via {app}"));
+    if let Some(app) = download_app(event) {
+        out.push_str(&format!(" via {}", redact_inline(app)));
     }
-    parts.join(" ")
+    out
+}
+
+fn group_details(group: &FolderGroup, size: Option<u64>) -> String {
+    let mut details = Vec::new();
+    if !group.extensions.is_empty() {
+        details.push(format!(
+            "{} {}",
+            if group.one_extension { "all" } else { "mostly" },
+            redact_inline(&group.extensions.join(" and "))
+        ));
+    }
+    if let Some(size) = size {
+        details.push(human_size(size));
+    }
+    let mut out = String::new();
+    if !details.is_empty() {
+        out.push_str(&format!(" ({})", details.join(", ")));
+    }
+    if !group.origins.is_empty() {
+        let origins: Vec<String> = group.origins.iter().map(|o| redact_inline(o)).collect();
+        out.push_str(&format!(" from {}", origins.join(", ")));
+    }
+    if let Some(app) = &group.app {
+        out.push_str(&format!(" via {}", redact_inline(app)));
+    }
+    out
+}
+
+fn grouped_digits(count: usize) -> String {
+    let digits = count.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out
 }
 
 fn human_size(bytes: u64) -> String {

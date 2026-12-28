@@ -7494,7 +7494,6 @@ test('folder segments render chronological activity, inline cards, hide tab stri
         {
           key: 'ev1',
           event: 'added',
-          verb: 'added',
           path: 'installer.dmg',
           previous_path: null,
           at: '2020-01-15T10:42:17+05:45',
@@ -7506,12 +7505,13 @@ test('folder segments render chronological activity, inline cards, hide tab stri
           landed_file: null,
         },
       ],
+      rows: [{ verb: 'added', offset_ms: 137000, size: 58000000, members: [{ event: 0, size: 58000000 }] }],
       inline_cards: [],
     },
   });
   assert.ok(!env.doc.querySelector('#trTabs').classList.contains('visible'), 'activity-only folder hides tab strip');
   assert.ok(env.doc.querySelector('#trPanel .tr-folder-activity-card'), 'renders folder activity card');
-  assert.ok(env.doc.querySelector('#trPanel .tr-folder-ev-details'), 'renders details-only pill');
+  assert.ok(!env.doc.querySelector('#trPanel .tr-folder-ev-details'), 'the summary says details only once for the whole card');
   const eventTimes = () => Array.from(env.doc.querySelectorAll('#trPanel .tr-folder-ev-time')).map(el => el.textContent);
   assert.deepStrictEqual(eventTimes(), ['10:42:17'], 'an event reads on the clock its segment is keyed on');
   assert.strictEqual(env.doc.querySelectorAll('#trPanel .tr-folder-inline-card').length, 0);
@@ -7540,7 +7540,6 @@ test('folder segments render chronological activity, inline cards, hide tab stri
         {
           key: 'ev2',
           event: 'changed',
-          verb: 'revised',
           path: 'report.pdf',
           previous_path: null,
           at: '2020-01-15T11:01:00Z',
@@ -7554,7 +7553,6 @@ test('folder segments render chronological activity, inline cards, hide tab stri
         {
           key: 'ev3',
           event: 'renamed',
-          verb: 'renamed',
           path: 'notes/new.txt',
           previous_path: 'notes/old.txt',
           at: '2020-01-15T11:02:00Z',
@@ -7565,6 +7563,10 @@ test('folder segments render chronological activity, inline cards, hide tab stri
           kind: null,
           landed_file: null,
         },
+      ],
+      rows: [
+        { verb: 'revised', offset_ms: 60000, size: 420000, members: [{ event: 0, size: 420000 }] },
+        { verb: 'renamed', offset_ms: 120000, size: 120, members: [{ event: 1, size: 120 }] },
       ],
       inline_cards: [
         {
@@ -7579,8 +7581,98 @@ test('folder segments render chronological activity, inline cards, hide tab stri
     },
   });
   assert.deepStrictEqual(eventTimes(), ['11:01:00', '11:02:00']);
+  assert.strictEqual(env.doc.querySelectorAll('#trPanel .tr-folder-ev-details').length, 1, 'only the file without contents says so');
   assert.strictEqual(env.doc.querySelectorAll('#trPanel .tr-folder-inline-card').length, 1);
   assert.ok(env.doc.querySelector('#trPanel .tr-folder-pill.is-revision'), 'renders revision badge');
+});
+
+test('folder rows group files, open every name on demand, and never guess a verb', async () => {
+  const env = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115?view=list&from=600&span=120',
+    'analyzed',
+    false,
+    [{
+      key: '104000_300',
+      stream: 'laptop_folder_0123456789ab',
+      start: '10:40',
+      end: '10:45',
+      types: ['folder_activity'],
+      data_state: { folder_activity: 'analyzed' },
+      folder: {
+        folder_id: 'docs', folder_name: 'Documents', file_count: 1207, content_count: 0,
+        details_only_count: 1207, activity_only: true, kinds: [], facet: null,
+      },
+    }],
+    { journalClock: seededJournalClock('America/Denver') },
+  );
+  const paths = [
+    ...Array.from({ length: 1200 }, (_, n) => ({ path: `map/lib/pkg-${n % 40}/${n}.js` })),
+    { path: 'shirts/front.svg' }, { path: 'shirts/back.svg' },
+    { path: '2025/kiosk/a.psd', previous_path: 'active/kiosk/a.psd' },
+    { path: '2025/kiosk/b.psd', previous_path: 'active/kiosk/b.psd' },
+    { path: 'archive/c.psd', previous_path: 'c.psd' },
+    { path: 'new.txt', previous_path: 'old.txt' },
+    { path: 'odd.txt' },
+  ];
+  const members = (from, count) => Array.from({ length: count }, (_, n) => ({ event: from + n, size: 1000 }));
+  const group = fields => ({
+    folder: '', extensions: [], one_extension: false, origins: [], subfolders: [], more_subfolders: 0, ...fields,
+  });
+  getBrowseRows(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { folder_activity: 'analyzed' },
+    folder_activity: {
+      folder_id: 'docs', folder_name: 'Documents', activity_only: true, facet: null,
+      file_count: 1207, content_count: 0, details_only_count: 1207, kinds: [],
+      events: paths.map((fields, n) => ({
+        key: `ev${n}`, event: 'added', previous_path: null, offset_ms: 0, size: 1000,
+        origin_domain: null, details_only: true, kind: null, landed_file: null, ...fields,
+      })),
+      rows: [
+        {
+          verb: 'last_changed', offset_ms: 0, size: 1200000, members: members(0, 1200),
+          group: group({
+            folder: 'map/lib', extensions: ['.js'], one_extension: true,
+            subfolders: [{ name: 'pkg-0', count: 30 }], more_subfolders: 39,
+          }),
+        },
+        { verb: 'added', offset_ms: 0, size: 2000, members: members(1200, 2), group: group({ folder: 'shirts' }) },
+        { verb: 'moved', offset_ms: 0, size: 2000, members: members(1202, 2), group: group({ folder: '2025/kiosk', from_folder: 'active/kiosk' }) },
+        { verb: 'moved', offset_ms: 0, size: 1000, members: members(1204, 1) },
+        { verb: 'renamed', offset_ms: 0, size: 1000, members: members(1205, 1) },
+        { verb: 'something_new', offset_ms: 0, size: 1000, members: members(1206, 1) },
+      ],
+      inline_cards: [],
+    },
+  });
+  const rows = Array.from(env.doc.querySelectorAll('#trPanel .tr-folder-event'));
+  assert.strictEqual(rows.length, 6);
+  const verb = row => row.querySelector('.tr-folder-verb');
+  assert.deepStrictEqual(
+    rows.map(row => verb(row)?.className ?? null),
+    ['is-last-changed', 'is-added', 'is-moved', 'is-moved', 'is-renamed', null]
+      .map(name => name && `tr-folder-verb ${name}`),
+    'a verb this page does not know shows no badge',
+  );
+  const title = row => row.querySelector('.tr-folder-ev-path').textContent;
+  assert.ok(title(rows[0]).includes('map/lib') && title(rows[0]).includes('1,200'));
+  assert.ok(title(rows[2]).includes('active/kiosk') && title(rows[2]).includes('2025/kiosk'));
+  assert.ok(title(rows[3]).includes('c.psd') && title(rows[3]).includes('archive/c.psd'));
+  assert.ok(title(rows[4]).includes('old.txt') && title(rows[4]).includes('new.txt'));
+
+  const names = row => Array.from(row.querySelectorAll('.tr-folder-names li')).map(li => li.textContent);
+  assert.strictEqual(names(rows[1]).length, 2, 'a small group names its files without being opened');
+  assert.ok(names(rows[1])[0].startsWith('front.svg'), 'names read from inside the group folder');
+  assert.ok(names(rows[2])[0].startsWith('a.psd'));
+
+  const files = rows[0].querySelector('details.tr-folder-files');
+  assert.strictEqual(names(rows[0]).length, 0, 'a large group builds its list when it opens');
+  files.open = true;
+  files.dispatchEvent({ type: 'toggle' });
+  files.dispatchEvent({ type: 'toggle' });
+  assert.strictEqual(names(rows[0]).length, 1200);
+  assert.ok(names(rows[0])[0].startsWith('pkg-0/0.js'));
+  assert.strictEqual(files.querySelector('.tr-folder-names').tabIndex, 0, 'the keyboard can reach the scrolling list');
 });
 
 function sampleRetargetOptions() {

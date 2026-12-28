@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 pub(crate) mod backup;
+pub(crate) mod folder_text;
 pub mod health;
 pub mod retention;
 pub(crate) mod self_heal;

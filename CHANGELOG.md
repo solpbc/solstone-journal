@@ -6,9 +6,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- on the transcripts view, files in a folder you chose now share one row when the same thing happens to them in the same place within a few minutes. delete 200 files from it and you'll see one row, which opens to list them all. files that came in with their contents still get a row each, and files you copy in still show on the date each one last changed. search still finds a file by name, except in groups of more than 64 files, where it may find only the folder.
+
 ### Fixed
 
 - when recordings from four or more days were in earlier or unknown backup storage, the backup view, the export view and the command line could read "from 12 days", and for up to three days the command line showed dates like 20261201. those notices now say how many different days are affected (for example, "from 12 different days"), and the command line formats those dates as 2026-12-01.
+- files that were already in a folder when you chose it said "added", on the date they last changed. they now say "last changed". some files you added later will say it too, and a file you changed in the day before you chose the folder can still say "added". search catches up on older days within about a day.
 - when your journal updated its notes on an entity each night, it could replace a good note with an unrelated one about the same entity. now it keeps both when they share almost no wording. notes replaced before this update stay replaced.
 - in a folder you added, your journal could describe somebody else's letter as one you wrote, or a call you weren't on as one you were. now it says who wrote the letter, if it's signed. if the call's transcript gives everyone's full name, your journal says who was talking. without those, it can still get this wrong. days already in your journal stay as they are.
 

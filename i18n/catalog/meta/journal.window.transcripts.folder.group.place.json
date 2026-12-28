@@ -1,0 +1,34 @@
+{
+  "description": "Name of a grouped folder activity row. $folder is the path of the folder the files are in.",
+  "context": "Journal window, transcripts view, folder segment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "files_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "files",
+      "type": "string"
+    },
+    {
+      "name": "folder",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a4080346c4b4e57252befc71cec437d1bfb96d02b4887a7f0dbac2171781a7fd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "files_quantity",
+    "type": "cardinal"
+  }
+}

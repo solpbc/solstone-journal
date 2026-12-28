@@ -1,0 +1,16 @@
+{
+  "description": "Badge on a folder activity row: the file or files went to another folder under the same name.",
+  "context": "Journal window, transcripts view, folder segment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "65438b21b0c430d6a4f4ae29d404d6ef0ed4840c0fe22ef00ba49272629654bd",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

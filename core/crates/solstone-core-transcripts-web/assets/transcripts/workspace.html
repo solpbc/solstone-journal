@@ -2984,6 +2984,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     border-color: var(--success);
   }
   .tr-folder-verb.is-edited,
+  .tr-folder-verb.is-last-changed,
   .tr-folder-verb.is-revised {
     background: var(--orange-wash);
     color: var(--orange-text-aa);
@@ -3022,6 +3023,35 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     font-size: 0.74rem;
     color: var(--ink-soft);
   }
+  .tr-folder-subfolders,
+  .tr-folder-files,
+  .tr-folder-names { flex-basis: 100%; min-width: 0; }
+  .tr-folder-files summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--orange-text-aa);
+    font-size: 0.84rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .tr-folder-files summary:focus-visible,
+  .tr-folder-files .tr-folder-names:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .tr-folder-names {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.82rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .tr-folder-names li { padding: 2px 0; }
+  .tr-folder-names .tr-folder-ev-meta { margin-inline-start: 8px; }
+  .tr-folder-files .tr-folder-names { max-height: 20rem; overflow-y: auto; }
   .tr-folder-inline-body {
     font-size: 0.9rem;
     color: var(--ink);

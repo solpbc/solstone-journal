@@ -28726,17 +28726,47 @@ journal.window.transcripts.folder.activity.heading = folder activity
 
 journal.window.transcripts.folder.verb.added = added
 
+journal.window.transcripts.folder.verb.lastchanged = last changed
+
 journal.window.transcripts.folder.verb.edited = edited
 
 journal.window.transcripts.folder.verb.revised = revised
 
 journal.window.transcripts.folder.verb.renamed = renamed
 
+journal.window.transcripts.folder.verb.moved = moved
+
 journal.window.transcripts.folder.verb.removed = removed
 
 journal.window.transcripts.folder.origin = from { $domain }
 
 journal.window.transcripts.folder.details.only = details only
+
+journal.window.transcripts.folder.group.files = { $files_quantity ->
+        [one] { $files } file
+       *[other] { $files } files
+    }
+
+journal.window.transcripts.folder.group.place = { $files_quantity ->
+        [one] { $files } file in { $folder }
+       *[other] { $files } files in { $folder }
+    }
+
+journal.window.transcripts.folder.group.moved = { $files_quantity ->
+        [one] { $files } file from { $from } to { $folder }
+       *[other] { $files } files from { $from } to { $folder }
+    }
+
+journal.window.transcripts.folder.group.all = all { $extensions }
+
+journal.window.transcripts.folder.group.mostly = mostly { $extensions }
+
+journal.window.transcripts.folder.group.subfolders = { $more_quantity ->
+        [one] { $folders } and { $more } more folder
+       *[other] { $folders } and { $more } more folders
+    }
+
+journal.window.transcripts.folder.group.show = show files
 
 journal.window.transcripts.folder.revision = revision
 

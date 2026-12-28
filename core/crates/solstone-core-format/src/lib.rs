@@ -10,6 +10,7 @@ pub mod calendar;
 pub mod chunker;
 pub mod content;
 pub mod folder;
+pub mod folder_rows;
 pub mod json;
 pub mod localized_chunks;
 pub mod markdown;

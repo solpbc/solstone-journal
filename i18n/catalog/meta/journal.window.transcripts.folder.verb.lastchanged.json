@@ -1,0 +1,16 @@
+{
+  "description": "Badge on a folder activity row: the file was already in the folder when the owner connected it, so its date is when it was last changed, not when it arrived.",
+  "context": "Journal window, transcripts view, folder segment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "61e8b73503fc2317676217c7782b7859d6e269267839241933c592675e4548d7",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

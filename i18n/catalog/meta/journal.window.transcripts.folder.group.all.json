@@ -1,0 +1,21 @@
+{
+  "description": "Detail on a grouped folder activity row: every file has this one extension, such as .svg.",
+  "context": "Journal window, transcripts view, folder segment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "extensions",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c68cef829dbb7fd9132af0e00ee30c2c00178d2c1d2080cf2527f0c53c492916",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

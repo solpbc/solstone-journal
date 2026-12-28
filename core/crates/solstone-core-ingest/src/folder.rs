@@ -2287,6 +2287,8 @@ fn stored_event(
         at: zoned_rfc3339(&line.at, Precision::AutoSi, false),
         at_ms: line.at_ms(),
         offset_ms: event_offset_ms(day, segment, &line.at),
+        observed_at_ms: Some(line.observed_at_ms()),
+        already_there: line.already_there,
         file_type: line.file_type.clone(),
         size: line.size,
         modified_at_ms: line

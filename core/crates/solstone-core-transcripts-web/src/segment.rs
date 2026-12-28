@@ -913,43 +913,6 @@ fn prepare_segment_localized_with(
     Ok(payload)
 }
 
-fn folder_origin_domain(url: &str) -> Option<String> {
-    let trimmed = url.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    let after_scheme = trimmed.split_once("://").map_or(trimmed, |(_, rest)| rest);
-    let authority = after_scheme.split(['/', '?', '#']).next().unwrap_or("");
-    let host_port = authority.rsplit_once('@').map_or(authority, |(_, hp)| hp);
-    let host = if host_port.starts_with('[') {
-        host_port
-            .split(']')
-            .next()
-            .unwrap_or("")
-            .trim_start_matches('[')
-    } else {
-        host_port.split(':').next().unwrap_or("")
-    };
-    let host = host.trim().trim_end_matches('.').to_ascii_lowercase();
-    (!host.is_empty()).then_some(host)
-}
-
-fn folder_event_verb(
-    event: solstone_core_format::folder::FolderEventKind,
-    kind: Option<&str>,
-) -> &'static str {
-    use solstone_core_format::folder::FolderEventKind;
-    match event {
-        FolderEventKind::Added => "added",
-        FolderEventKind::Renamed => "renamed",
-        FolderEventKind::Removed => "removed",
-        FolderEventKind::Changed => match kind {
-            Some("documents" | "transcripts") => "revised",
-            _ => "edited",
-        },
-    }
-}
-
 fn build_folder_activity_payload(root: &Path, seg_dir: &Path) -> Option<Value> {
     let activity_path = seg_dir
         .join("talents")
@@ -957,25 +920,17 @@ fn build_folder_activity_payload(root: &Path, seg_dir: &Path) -> Option<Value> {
     let raw = fs::read(&activity_path).ok()?;
     let mut activity: solstone_core_format::folder::StoredFolderActivity =
         serde_json::from_slice(&raw).ok()?;
-    activity.events.sort_by(|a, b| {
-        a.offset_ms
-            .cmp(&b.offset_ms)
-            .then_with(|| a.at_ms.cmp(&b.at_ms))
-            .then_with(|| a.path.cmp(&b.path))
-            .then_with(|| a.key.cmp(&b.key))
-    });
+    // Rows point at events by their place in this order.
+    solstone_core_format::folder::sort_folder_events(&mut activity.events);
+    let rows = solstone_core_format::folder_rows::folder_rows(&activity.events);
 
     let activity_only = solstone_core_segment::is_activity_only_folder_dir(seg_dir);
     let facet = activity
         .owner_facet
         .as_deref()
         .and_then(|slug| crate::attach::read_folder_facet_badge(root, slug));
-    let file_count = activity.events.len();
-    let content_count = activity
-        .events
-        .iter()
-        .filter(|ev| ev.landed_file.is_some())
-        .count();
+    let (file_count, content_count) =
+        solstone_core_format::folder_rows::folder_file_counts(&activity.events);
     let details_only_count = file_count.saturating_sub(content_count);
 
     let mut kind_set = std::collections::BTreeSet::new();
@@ -985,12 +940,13 @@ fn build_folder_activity_payload(root: &Path, seg_dir: &Path) -> Option<Value> {
         if !details_only && let Some(k) = ev.kind.as_deref() {
             kind_set.insert(k.to_owned());
         }
-        let verb = folder_event_verb(ev.event, ev.kind.as_deref());
-        let origin_domain = ev.origin_url.as_deref().and_then(folder_origin_domain);
+        let origin_domain = ev
+            .origin_url
+            .as_deref()
+            .and_then(solstone_core_format::folder_rows::origin_domain);
         events_json.push(json!({
             "key": ev.key,
             "event": ev.event,
-            "verb": verb,
             "path": ev.path,
             "previous_path": ev.previous_path,
             "at": ev.at,
@@ -1101,6 +1057,7 @@ fn build_folder_activity_payload(root: &Path, seg_dir: &Path) -> Option<Value> {
         "details_only_count": details_only_count,
         "kinds": kinds,
         "events": events_json,
+        "rows": rows,
         "inline_cards": inline_cards,
     }))
 }
@@ -5688,7 +5645,9 @@ mod tests {
                 .unwrap();
         let fa = &act_detail["folder_activity"];
         assert_eq!(fa["activity_only"], true);
-        assert_eq!(fa["events"][0]["verb"], "added");
+        assert_eq!(fa["rows"][0]["verb"], "added");
+        assert_eq!(fa["rows"][0]["members"][0]["event"], 0);
+        assert!(fa["rows"][0].get("group").is_none());
         assert_eq!(fa["events"][0]["origin_domain"], "mozilla.org");
         assert_eq!(fa["events"][0]["details_only"], true);
         assert_eq!(fa["inline_cards"].as_array().unwrap().len(), 0);
@@ -5698,8 +5657,9 @@ mod tests {
                 .unwrap();
         let dfa = &doc_detail["folder_activity"];
         assert_eq!(dfa["activity_only"], false);
-        assert_eq!(dfa["events"][0]["verb"], "revised");
-        assert_eq!(dfa["events"][1]["verb"], "renamed");
+        assert_eq!(dfa["rows"][0]["verb"], "revised");
+        assert_eq!(dfa["rows"][1]["verb"], "renamed");
+        assert_eq!(dfa["events"][1]["previous_path"], "notes/old.txt");
         assert_eq!(dfa["inline_cards"][0]["is_revision"], true);
     }
 }

@@ -3713,9 +3713,11 @@
 
     const FOLDER_VERB_KEYS = {
       added: 'journal.window.transcripts.folder.verb.added',
+      last_changed: 'journal.window.transcripts.folder.verb.lastchanged',
       edited: 'journal.window.transcripts.folder.verb.edited',
       revised: 'journal.window.transcripts.folder.verb.revised',
       renamed: 'journal.window.transcripts.folder.verb.renamed',
+      moved: 'journal.window.transcripts.folder.verb.moved',
       removed: 'journal.window.transcripts.folder.verb.removed',
     };
 
@@ -3726,6 +3728,13 @@
       screenshots: 'journal.window.sources.folders.kind.screenshots',
       photos: 'journal.window.sources.folders.kind.photos',
     };
+
+    // Groups up to this size name their files without being opened.
+    const FOLDER_NAMES_IN_VIEW = 8;
+
+    function fileCount(count) {
+      return new Intl.NumberFormat(window.JournalI18n.formatLocale).format(count);
+    }
 
     function formatFolderSummary(fa) {
       const total = Number(fa.file_count || 0);
@@ -3738,16 +3747,118 @@
           : window.JournalI18n.render('journal.window.transcripts.folder.summary.one.details');
       }
       if (details === 0) {
-        return window.JournalI18n.render('journal.window.transcripts.folder.summary.all.content', [['count', String(total)]]);
+        return window.JournalI18n.render('journal.window.transcripts.folder.summary.all.content', [['count', fileCount(total)]]);
       }
       if (content === 0) {
-        return window.JournalI18n.render('journal.window.transcripts.folder.summary.all.details', [['count', String(total)]]);
+        return window.JournalI18n.render('journal.window.transcripts.folder.summary.all.details', [['count', fileCount(total)]]);
       }
       return window.JournalI18n.render('journal.window.transcripts.folder.summary.mixed', [
-        ['count', String(total)],
-        ['content', String(content)],
-        ['details', String(details)],
+        ['count', fileCount(total)],
+        ['content', fileCount(content)],
+        ['details', fileCount(details)],
       ]);
+    }
+
+    // A file as its row names it: from inside the row's folder, with the name
+    // it had when that changed. A grouped move says where once, on its row.
+    function folderFileName(ev, row) {
+      const folder = row.group ? row.group.folder : '';
+      const inside = value => folder && value.startsWith(folder + '/') ? value.slice(folder.length + 1) : value;
+      const path = String(ev.path || '');
+      const changedName = row.verb === 'renamed' || (row.verb === 'moved' && !row.group);
+      return changedName && ev.previous_path
+        ? `${inside(String(ev.previous_path))} \u2192 ${inside(path)}`
+        : inside(path);
+    }
+
+    function folderMeta(text, className = 'tr-folder-ev-meta') {
+      const el = document.createElement('span');
+      el.className = className;
+      el.textContent = text;
+      return el;
+    }
+
+    function folderGroupTitle(fa, row) {
+      const { folder, from_folder: from } = row.group;
+      const count = transcriptCount('files', row.members.length, fileCount(row.members.length));
+      if (typeof from === 'string') {
+        return window.JournalI18n.render('journal.window.transcripts.folder.group.moved', [
+          ...count,
+          ['from', from || String(fa.folder_name || '')],
+          ['folder', folder || String(fa.folder_name || '')],
+        ]);
+      }
+      return folder
+        ? window.JournalI18n.render('journal.window.transcripts.folder.group.place', [...count, ['folder', folder]])
+        : window.JournalI18n.render('journal.window.transcripts.folder.group.files', count);
+    }
+
+    function folderNameList(events, row) {
+      const list = document.createElement('ul');
+      list.className = 'tr-folder-names';
+      row.members.forEach(member => {
+        const ev = events[member.event];
+        if (!ev) return;
+        const li = document.createElement('li');
+        li.appendChild(document.createTextNode(folderFileName(ev, row)));
+        if (Number.isFinite(member.size)) {
+          li.appendChild(folderMeta(formatSize(member.size)));
+        }
+        if (ev.origin_domain && !row.group.origins?.length) {
+          li.appendChild(folderMeta(window.JournalI18n.render('journal.window.transcripts.folder.origin', [['domain', String(ev.origin_domain)]])));
+        }
+        list.appendChild(li);
+      });
+      return list;
+    }
+
+    // What a group's files have in common, then the files: a few in view, and
+    // the rest behind a disclosure that builds its list when it first opens.
+    function appendFolderGroup(body, fa, events, row) {
+      const group = row.group;
+      const extensions = Array.isArray(group.extensions) ? group.extensions : [];
+      if (extensions.length) {
+        body.appendChild(folderMeta(window.JournalI18n.render(
+          group.one_extension
+            ? 'journal.window.transcripts.folder.group.all'
+            : 'journal.window.transcripts.folder.group.mostly',
+          [['extensions', window.JournalI18n.list(extensions)]],
+        )));
+      }
+      if (Number.isFinite(row.size)) body.appendChild(folderMeta(formatSize(row.size)));
+      if (Array.isArray(group.origins) && group.origins.length) {
+        body.appendChild(folderMeta(window.JournalI18n.render('journal.window.transcripts.folder.origin', [['domain', window.JournalI18n.list(group.origins)]])));
+      }
+      if (row.members.length <= FOLDER_NAMES_IN_VIEW) {
+        body.appendChild(folderNameList(events, row));
+        return;
+      }
+      if (Array.isArray(group.subfolders) && group.subfolders.length) {
+        const named = group.subfolders.map(sub => `${sub.name} (${fileCount(sub.count)})`).join(', ');
+        const more = Number(group.more_subfolders || 0);
+        body.appendChild(folderMeta(
+          more > 0
+            ? window.JournalI18n.render('journal.window.transcripts.folder.group.subfolders', [
+              ...transcriptCount('more', more, fileCount(more)), ['folders', named],
+            ])
+            : named,
+          'tr-folder-ev-meta tr-folder-subfolders',
+        ));
+      }
+      const disclosure = document.createElement('details');
+      disclosure.className = 'tr-folder-files';
+      const summary = document.createElement('summary');
+      summary.textContent = window.JournalI18n.render('journal.window.transcripts.folder.group.show');
+      disclosure.appendChild(summary);
+      disclosure.addEventListener('toggle', () => {
+        if (!disclosure.open || disclosure.querySelector('.tr-folder-names')) return;
+        const list = folderNameList(events, row);
+        // The list scrolls, so the keyboard has to be able to reach it.
+        list.tabIndex = 0;
+        list.setAttribute('aria-label', folderGroupTitle(fa, row));
+        disclosure.appendChild(list);
+      });
+      body.appendChild(disclosure);
     }
 
     function renderFolderSegment(data, target) {
@@ -3799,49 +3910,35 @@
       const list = document.createElement('ul');
       list.className = 'tr-folder-events';
       const events = Array.isArray(fa.events) ? fa.events : [];
-      events.forEach(ev => {
+      const rows = Array.isArray(fa.rows) ? fa.rows : [];
+      // The summary above already says so when no file came with its contents.
+      const mixed = Number(fa.content_count || 0) > 0;
+      rows.forEach(row => {
+        const ev = events[row.members[0].event];
+        if (!ev) return;
         const li = document.createElement('li');
         li.className = 'tr-folder-event';
+        li.appendChild(folderMeta(readerClock(glowItemClock(data, row.offset_ms)), 'tr-folder-ev-time'));
 
-        const timeEl = document.createElement('span');
-        timeEl.className = 'tr-folder-ev-time';
-        timeEl.textContent = readerClock(glowItemClock(data, ev.offset_ms));
-        li.appendChild(timeEl);
-
-        const verbKey = Object.prototype.hasOwnProperty.call(FOLDER_VERB_KEYS, ev.verb)
-          ? ev.verb
-          : 'added';
-        const verbEl = document.createElement('span');
-        verbEl.className = 'tr-folder-verb is-' + verbKey;
-        verbEl.textContent = window.JournalI18n.render(FOLDER_VERB_KEYS[verbKey]);
-        li.appendChild(verbEl);
+        // An unknown verb leaves its place empty. It never borrows another's.
+        const known = Object.prototype.hasOwnProperty.call(FOLDER_VERB_KEYS, row.verb);
+        li.appendChild(known
+          ? folderMeta(window.JournalI18n.render(FOLDER_VERB_KEYS[row.verb]), 'tr-folder-verb is-' + row.verb.replace('_', '-'))
+          : document.createElement('span'));
 
         const body = document.createElement('div');
         body.className = 'tr-folder-ev-body';
-        const pathEl = document.createElement('span');
-        pathEl.className = 'tr-folder-ev-path';
-        pathEl.textContent = ev.verb === 'renamed' && ev.previous_path
-          ? `${ev.previous_path} \u2192 ${ev.path}`
-          : String(ev.path || '');
-        body.appendChild(pathEl);
-
-        if (typeof ev.size === 'number' && Number.isFinite(ev.size)) {
-          const sizeEl = document.createElement('span');
-          sizeEl.className = 'tr-folder-ev-meta';
-          sizeEl.textContent = formatSize(ev.size);
-          body.appendChild(sizeEl);
+        body.appendChild(folderMeta(row.group ? folderGroupTitle(fa, row) : folderFileName(ev, row), 'tr-folder-ev-path'));
+        if (row.group) {
+          appendFolderGroup(body, fa, events, row);
+        } else {
+          if (Number.isFinite(row.size)) body.appendChild(folderMeta(formatSize(row.size)));
+          if (ev.origin_domain) {
+            body.appendChild(folderMeta(window.JournalI18n.render('journal.window.transcripts.folder.origin', [['domain', String(ev.origin_domain)]])));
+          }
         }
-        if (ev.origin_domain) {
-          const originEl = document.createElement('span');
-          originEl.className = 'tr-folder-ev-meta';
-          originEl.textContent = window.JournalI18n.render('journal.window.transcripts.folder.origin', [['domain', String(ev.origin_domain)]]);
-          body.appendChild(originEl);
-        }
-        if (ev.details_only === true) {
-          const detailsEl = document.createElement('span');
-          detailsEl.className = 'tr-folder-ev-details';
-          detailsEl.textContent = window.JournalI18n.render('journal.window.transcripts.folder.details.only');
-          body.appendChild(detailsEl);
+        if (mixed && ev.details_only === true) {
+          body.appendChild(folderMeta(window.JournalI18n.render('journal.window.transcripts.folder.details.only'), 'tr-folder-ev-details'));
         }
 
         li.appendChild(body);

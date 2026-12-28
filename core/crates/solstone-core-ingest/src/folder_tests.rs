@@ -286,6 +286,44 @@ fn find_segment_dir(day_dir: &Path, segment: &str) -> std::path::PathBuf {
         })
 }
 
+/// Both files carry their own date as their time, so only what the app said
+/// and when it looked can tell them apart.
+#[tokio::test]
+async fn what_the_app_saw_is_stored_and_decides_the_word() {
+    let dir = journal();
+    let app = test_app(
+        dir.path(),
+        Arc::new(RecordingNotifier::default()),
+        FakePdfReader::ok("unused"),
+    );
+    let line = |path: &str| {
+        json!({
+            "v": 1,
+            "event": "added",
+            "path": path,
+            "at": "2026-11-27T14:02:10-07:00",
+            "modified_at": "2026-11-27T14:02:10-07:00",
+            "observed_at": "2026-11-27T14:02:12-07:00"
+        })
+    };
+    let mut there = line("there.dmg");
+    there["already_there"] = json!(true);
+    let (status, body) = post_folder(
+        &app,
+        "20261127",
+        "140000_300",
+        json!({"v": 1, "id": "downloads-1", "name": "Downloads", "kinds": []}),
+        &[line("arrived.dmg"), there],
+        &[],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let seg_dir = find_segment_dir(&dir.path().join("chronicle/20261127"), "140000_300");
+    let text = fs::read_to_string(seg_dir.join("talents/screen_text.md")).unwrap();
+    assert!(text.contains("- added arrived\\.dmg"), "{text}");
+    assert!(text.contains("- last changed there\\.dmg"), "{text}");
+}
+
 #[tokio::test]
 async fn activity_only_upload_indexes_screen_text_with_zero_notifications_and_respects_owner_facet()
 {
@@ -340,7 +378,7 @@ async fn activity_only_upload_indexes_screen_text_with_zero_notifications_and_re
         "{screen_text}"
     );
     assert!(
-        screen_text.contains("Added installer\\.dmg"),
+        screen_text.contains("added installer\\.dmg"),
         "{screen_text}"
     );
     assert!(screen_text.contains("via Firefox"), "{screen_text}");

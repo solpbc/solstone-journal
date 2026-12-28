@@ -376,12 +376,8 @@ pub(crate) fn attach_folder_summaries(
         else {
             continue;
         };
-        let file_count = activity.events.len();
-        let content_count = activity
-            .events
-            .iter()
-            .filter(|ev| ev.landed_file.is_some())
-            .count();
+        let (file_count, content_count) =
+            solstone_core_format::folder_rows::folder_file_counts(&activity.events);
         let details_only_count = file_count.saturating_sub(content_count);
         let mut kind_set: BTreeSet<&str> = BTreeSet::new();
         for ev in &activity.events {

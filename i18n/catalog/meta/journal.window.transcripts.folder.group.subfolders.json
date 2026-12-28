@@ -1,0 +1,34 @@
+{
+  "description": "Detail on a large grouped row. $folders is a list of subfolder names, each with its file count in parentheses. $more counts the ones not listed.",
+  "context": "Journal window, transcripts view, folder segment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "more_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "more",
+      "type": "string"
+    },
+    {
+      "name": "folders",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "aff8a895517449cda3a0c446e1f3e77a5ab313d0d87d769a2d46f9dce9d7691f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "more_quantity",
+    "type": "cardinal"
+  }
+}

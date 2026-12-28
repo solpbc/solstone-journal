@@ -7251,6 +7251,7 @@ dependencies = [
  "solstone-core-cli-copy",
  "solstone-core-entity",
  "solstone-core-facets",
+ "solstone-core-format",
  "solstone-core-import",
  "solstone-core-indexer-store",
  "solstone-core-indexer-todo",
