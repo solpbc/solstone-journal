@@ -3451,4 +3451,16 @@ pass('location pane continuation lock explanation, aria-describedby, transitions
 }
 pass('Windows local-network bind_failed recovery, stale error clear, pairing modal, and negative twins');
 
+{
+  document.documentElement.lang = 'mr';
+  const { formatLocale } = await import('../ui/i18n.js?mr');
+  const shown = [
+    new Intl.RelativeTimeFormat(formatLocale, { numeric: 'auto' }).format(-3, 'day'),
+    new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(formatLocale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+  ];
+  if (shown.join('|') !== '3 दिवसांपूर्वी|28 डिसें, 2026') throw new Error(`Marathi digits: ${shown.join('|')}`);
+  document.documentElement.lang = 'en-US';
+}
+pass('the Marathi formatting tag writes dates and "days ago" in 0-9');
+
 console.log(`DOM CASES: ${passed} passed`);

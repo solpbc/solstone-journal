@@ -1135,6 +1135,17 @@ function sampleSelectionReady(overrides = {}) {
     cases += 1;
   }
 
+  // 19. Marathi dates and counts use the digits in our messages, not the browser's own.
+  {
+    const h = makeHarness(async () => jsonResponse(200, sampleSelectionReady()));
+    h.window.JournalI18n = { ...h.i18n, locale: 'mr', formatLocale: 'mr-u-nu-latn' };
+    h.api.mount(h.root, { hash: `takeout-photos/${VALID_REVIEW_ID}`, ctx: h.ctx });
+    await h.flush();
+    assert.match(h.root.textContent, /एप्रि 2019/);
+    assert.doesNotMatch(h.root.textContent, /[०-९]/);
+    cases += 1;
+  }
+
   console.log(`DOM CASES: ${cases} passed`);
 })().catch((err) => {
   console.error(err);

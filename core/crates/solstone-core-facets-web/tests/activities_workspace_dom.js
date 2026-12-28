@@ -2623,6 +2623,24 @@ test('a language the browser has no dates for still gets its own clock', async (
   assert.strictEqual(env.win.JournalI18n.formatLocale.join(), 'my,en-GB');
 });
 
+test('a Marathi page names the digits its messages use, and no other language does', () => {
+  const formatLocale = (lang) => {
+    const context = vm.createContext({
+      document: { documentElement: { lang } },
+      SolstoneI18nBundles: { 'journal-window': { messageIds: [], render: (_, id) => id } },
+    });
+    context.window = context;
+    vm.runInContext(copySource, context);
+    return context.JournalI18n.formatLocale;
+  };
+  const marathi = formatLocale('mr');
+  assert.strictEqual((1234567.5).toLocaleString(marathi), '12,34,567.5');
+  assert.strictEqual((0).toLocaleString(marathi), '0');
+  assert.strictEqual(new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(marathi, { dateStyle: 'long', timeZone: 'UTC' }), '28 डिसेंबर, 2026');
+  assert.strictEqual(formatLocale('hi'), 'hi');
+  assert.strictEqual(formatLocale('en'), undefined);
+});
+
 test('a Korean page says the half of the day once when both times share it', async () => {
   for (const [start, end, expected] of [['14:00', '15:00', '오후 2:00~3:00'], ['11:30', '12:15', '오전 11:30~오후 12:15']]) {
     const env = await createPage({ items: [activity({ ...AFTERNOON, start, end })], language: 'ko' });

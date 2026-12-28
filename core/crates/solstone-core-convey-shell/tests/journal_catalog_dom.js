@@ -92,13 +92,16 @@ function markupNode(tag = '') {
 }
 
 const translationsDir = path.join(__dirname, '../../../../i18n/catalog/translations');
+// A draft language has translations here before any build carries it.
+const packaged = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '../../../../tools/i18n/locales.json'), 'utf8'))
+  .locales.filter((locale) => locale.production === 'released').map((locale) => locale.tag));
 
 function portalEnglishNoticeLocales() {
   const noticeDef = /^journal\.window\.chrome\.portal\.english\.notice\s*=/m;
   const shown = [];
   const omitted = [];
   const entries = fs.readdirSync(translationsDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && packaged.has(entry.name))
     .map((entry) => entry.name)
     .sort();
   for (const locale of entries) {

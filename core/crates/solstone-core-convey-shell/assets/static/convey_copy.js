@@ -383,8 +383,10 @@
     locale: language,
     // What a view hands to the browser's own formatters. A language the browser
     // lacks falls back to a day-first date and a 24-hour clock, not to whatever
-    // language the browser itself is in.
-    formatLocale: language === sourceLocale ? undefined : hasLocalDates ? language : [language, 'en-GB'],
+    // language the browser itself is in. Browsers disagree about which digits
+    // Marathi uses, so it names the ones in our messages.
+    formatLocale: language === sourceLocale ? undefined : !hasLocalDates ? [language, 'en-GB']
+      : language === 'mr' ? 'mr-u-nu-latn' : language,
   });
   window.CONVEY_COPY = conveyCopy;
 })();

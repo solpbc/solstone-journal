@@ -78,10 +78,16 @@
       : val;
   }
 
+  // Browsers disagree about Marathi's digits, so its formatters are told which to use.
+  function formatTag() {
+    const { locale, formatLocale } = global.JournalI18n;
+    return locale === 'mr' ? formatLocale : locale || 'en-US';
+  }
+
   function formatCount(n) {
     const val = Math.max(0, Math.trunc(Number(n) || 0));
     try {
-      return new Intl.NumberFormat(global.JournalI18n.locale || 'en-US').format(val);
+      return new Intl.NumberFormat(formatTag()).format(val);
     } catch (_) {
       return String(val);
     }
@@ -125,7 +131,7 @@
     const month = Number(match[2]);
     if (month < 1 || month > 12) return raw;
     try {
-      const loc = global.JournalI18n.locale || 'en-US';
+      const loc = formatTag();
       const dt = new Date(Date.UTC(year, month - 1, 15));
       const formatted = new Intl.DateTimeFormat(loc, {
         month: 'short',

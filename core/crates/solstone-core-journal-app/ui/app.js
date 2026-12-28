@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-import { t, locale } from './i18n.js';
+import { t, locale, formatLocale } from './i18n.js';
 import { renderMarkCard, markIconImages, sameMark, validMark, displayableMark } from './mark.js';
 
 const COPY = {
@@ -2633,7 +2633,7 @@ function deviceDetail(device) {
     }
   }
   if (paired) {
-    args.date = paired.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
+    args.date = paired.toLocaleDateString(formatLocale, { month: 'short', day: 'numeric', year: 'numeric' });
     key += '.paired';
   }
   return t(key, args);
@@ -3073,7 +3073,7 @@ function formatBytes(bytes) {
 function relative(seconds) {
   const elapsed = Date.now() / 1000 - seconds;
   if (elapsed < 60) return COPY.updates.justNow;
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const format = new Intl.RelativeTimeFormat(formatLocale, { numeric: 'auto' });
   for (const [unit, size] of [['day', 86400], ['hour', 3600], ['minute', 60]]) {
     if (elapsed >= size) return format.format(-Math.floor(elapsed / size), unit);
   }
