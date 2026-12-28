@@ -513,3 +513,13 @@ journal.mac.window.model.stopped = 중지됨
 journal.mac.window.model.unknown = 알 수 없음
 
 journal.mac.window.model.updates = 업데이트
+
+journal.mac.setup.details = 기술 세부 정보
+
+journal.mac.setup.help = 도움 받기
+
+journal.mac.setup.directory.failed = 저널 앱에 필요한 폴더를 준비하지 못했습니다. 이 mac에 공간이 있는지 확인한 다음 다시 시도하세요.
+
+journal.mac.setup.location.invalid = 내 저널은 여기에서 실행할 수 없습니다. mac용으로 포맷한 드라이브에서 다른 폴더를 선택하세요.
+
+journal.mac.setup.identity.refused = 저널 앱이 이 저널을 사용할 수 있는지 확인하지 못했습니다. 다시 시도하기 전에 도움을 받으세요.
