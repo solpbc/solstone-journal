@@ -6390,6 +6390,21 @@ test('a lost link never leaves the page saying all is well', async () => {
   assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE');
 });
 
+test('work never taken stock of is unknown, except on a read-only journal, which has none', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup(),
+    [STATE_READ]: stateWith({ work: { ...PAGE_READS[STATE_READ].work, inventory: null } }) });
+  const status = { event: 'status', services: [{ name: 'cortex' }], crashed: [], queues: {} };
+  page.say('supervisor', status);
+  page.say('cortex', IDLE_THINKING);
+  await settled();
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE');
+  page.say('supervisor', { ...status, read_only: true });
+  await settled();
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
+  await page.link(false);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE', 'a lost link is still unknown');
+});
+
 test('timed reads rest while the link is lost, and the return reads everything once', async () => {
   const page = await openHealth({ [BACKUP_READ]: okBackup() });
   await page.advance(60000);

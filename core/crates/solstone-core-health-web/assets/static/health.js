@@ -100,6 +100,7 @@ window.SolViews.register('health', {
     integrityBusy: false,        // An integrity action is out, or its question is open
     heldWorkSnapshot: null,
     heldWorkCurrent: false,
+    readOnly: false,
     thinkingRetryAt: null,
     supervisorSeen: false,
     supervisorStatusAt: null,
@@ -5504,7 +5505,8 @@ window.SolViews.register('health', {
       if (saved.backlog?.degraded === true || ['stale', 'unknown'].includes(saved.backlog?.freshness?.state)) {
         return { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: saved.backlog.verdict } };
       }
-      if (saved.work?.inventory === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+      // A read-only journal never takes stock of its work: nothing is queued there.
+      if (saved.work?.inventory === null && !state.readOnly) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
     }
     // Nothing tells the page how a check of thinking ended, so it reads as one
     // for as long as a read may stay out.
@@ -7861,6 +7863,7 @@ window.SolViews.register('health', {
       state.queuedWorkAuthoritySeen = true;
       state.supervisorSeen = true;
       state.supervisorStatusAt = Date.now();
+      state.readOnly = msg.read_only === true;
       state.thinkingRetryAt = msg.thinking_retry_at_ms ?? null;
       state.heldWorkSnapshot = {
         queues: msg.queues || {}, held: msg.held || [], queueHold: msg.queue_hold || null,

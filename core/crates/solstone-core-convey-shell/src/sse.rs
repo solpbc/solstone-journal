@@ -525,6 +525,8 @@ fn read_only_supervisor_status() -> Map<String, serde_json::Value> {
     );
     status.insert("tract".into(), json!("supervisor"));
     status.insert("event".into(), json!("status"));
+    // Nothing here ever takes stock of the work, so a view must not wait for it.
+    status.insert("read_only".into(), json!(true));
     status
 }
 
@@ -686,6 +688,7 @@ mod tests {
         assert_eq!(first[2].0, None);
         assert_eq!(supervisor["tract"], "supervisor");
         assert_eq!(supervisor["event"], "status");
+        assert_eq!(supervisor["read_only"], true);
         let services = supervisor["services"].as_array().expect("services");
         assert_eq!(services.len(), 1, "{supervisor}");
         assert_eq!(services[0]["name"], "supervisor");
