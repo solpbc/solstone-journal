@@ -563,6 +563,17 @@ fn size(bytes: u64) -> String {
     }
 }
 
+fn space_message(locale: &str, available: u64, required: u64) -> String {
+    copy::display_for(
+        locale,
+        "journal.cli.offload.stopped.inputs.space",
+        [
+            ("available", &(copy::figure(locale, &size(available)))),
+            ("required", &(copy::figure(locale, &size(required)))),
+        ],
+    )
+}
+
 /// Why a plan held, in closed words. The system's own IO text goes to stdout.
 fn hold_reason(locale: &str, plan: &OwnedOffloadPlanHold) -> Option<String> {
     let text = |id| copy::render_for(locale, id, &[]);
@@ -585,14 +596,7 @@ fn hold_reason(locale: &str, plan: &OwnedOffloadPlanHold) -> Option<String> {
         OffloadCreationRefusal::Inputs(Offer::InsufficientSpace {
             available,
             required,
-        }) => copy::display_for(
-            locale,
-            "journal.cli.offload.stopped.inputs.space",
-            [
-                ("available", &(size(*available))),
-                ("required", &(size(*required))),
-            ],
-        ),
+        }) => space_message(locale, *available, *required),
         OffloadCreationRefusal::Inputs(Offer::Admission(error)) => {
             stopped_archive(locale, (*error).into())
         }
@@ -613,6 +617,17 @@ fn hold_reason(locale: &str, plan: &OwnedOffloadPlanHold) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn free_space_is_written_with_the_readers_decimal_mark() {
+        for (locale, available, required) in
+            [("en-US", "1.5 GB", "2.5 GB"), ("de", "1,5 GB", "2,5 GB")]
+        {
+            let message = space_message(locale, 1_500_000_000, 2_500_000_000);
+            assert!(message.contains(available), "{locale}: {message}");
+            assert!(message.contains(required), "{locale}: {message}");
+        }
+    }
 
     #[test]
     fn only_a_journal_change_before_proposal_reads_as_changed() {

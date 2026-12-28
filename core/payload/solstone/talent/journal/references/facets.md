@@ -76,7 +76,7 @@ Journal entities represent the canonical identity record:
 **Standard fields:**
 - `id` (string) – Stable slug identifier derived from name via `entity_slug()` (lowercase, underscores, e.g., "Alice Johnson" → "alice_johnson"). A place's ends in `__place` ("Austin" → "austin__place"), so a person of the same name can have the plain one. When a place already has the plain one, a new person's ends in `__person`. Read the type from `type`, never from the id. Used for folder paths, URLs, and tool references.
 - `name` (string) – Display name for the entity.
-- `type` (string) – Entity type (e.g., "Person", "Company", "Project", "Tool", "Place"). Types are flexible and owner-defined; must be alphanumeric with spaces, minimum 3 characters.
+- `type` (string) – Entity type: `Person`, `Company`, `Project`, `Tool`, or `Place`. New entities and detections take only these five. Older records can carry other labels.
 - `aka` (array of strings) – Alternative names, nicknames, or acronyms. Used in speaker resolution and fuzzy matching.
 - `is_principal` (boolean) – When `true`, identifies this entity as the journal owner. Auto-flagged when name/aka matches identity config.
 - `blocked` (boolean) – When `true`, the owner has hidden the entity. It is detached from all facets and excluded from normal entity context. Explicit reads can still return it with this status.
@@ -117,7 +117,7 @@ Daily detection files (`facets/<facet>/entities/YYYYMMDD.jsonl`) contain entitie
 ### Entity Lifecycle
 
 1. **Detection**: Per-segment `entities:detection` checks each entity `sense` extracted and writes the ones that took part in that moment to `facets/<facet>/entities/YYYYMMDD.jsonl` for the segment's active facets
-2. **Aggregation**: Daily `entities:entities_review` scans the prior 7 days of detections per facet and counts distinct days seen per entity with a dominant type (2 days for `Person`, 3 for `Company` or `Project`, 5 for `Tool` or other types). A `Place` needs one day of detections and to have been named on 2 of the 7 days, in any facet. `Company` and `Place` days for one name count together. A `Place` says the place came up, never that the owner was there
+2. **Aggregation**: Daily `entities:entities_review` scans the prior 7 days of detections per facet and counts distinct days seen per entity with a dominant type (2 days for `Person`, 3 for `Company` or `Project`, 5 for `Tool`). A `Place` needs one day of detections and to have been named on 2 of the 7 days, in any facet. `Company` and `Place` days for one name count together. A `Place` says the place came up, never that the owner was there
 3. **Promotion**: `entities:entities_review` reviews eligible candidates and promotes recurring, specific ones to attached status in that facet (declining generic words, placeholders, or contradictions); owners can also promote manually in the UI
 4. **Persistence**: Creates journal entity + facet relationship; remains active until detached
 5. **Detachment**: Sets `detached: true` on facet relationship, preserving all data

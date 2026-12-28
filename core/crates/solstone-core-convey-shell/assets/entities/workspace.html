@@ -9771,7 +9771,7 @@ function entityTrustIdentitySummary(identity) {
     entity_name: identity.name || identity.id || '',
     // The label changes on its own, so a change shows it beside the type.
     entity_type: [window.JournalFormat.entityType(identity.type), identity.label?.text].filter(Boolean).join(' · '),
-    aliases: (identity.aka || []).join(', ')
+    aliases: window.JournalI18n.list(identity.aka || [])
   });
 }
 
@@ -10484,7 +10484,7 @@ function saveJournalEdit(taken = null) {
     late,
   }), {
     // All of the words that are not saved then.
-    item: changed.join(', ') || name,
+    item: window.JournalI18n.list(changed) || name,
     fallback: window.JournalI18n.render('journal.window.entities.visible.text.failed.to.save.changes'),
     same,
     press,
@@ -12140,7 +12140,7 @@ function fitEntityOtherNames(state) {
   state.width = container.clientWidth;
   const show = (count) => {
     text.textContent = window.JournalI18n.render('journal.window.entities.detail.aliases.other.names', [
-      ['aliases', names.slice(0, count).join(', ')],
+      ['aliases', window.JournalI18n.list(names.slice(0, count))],
     ]);
   };
   const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
@@ -14078,7 +14078,7 @@ function renderIdsPanel() {
     const paths = damage.paths || [];
     paused.textContent = window.JournalI18n.render('journal.window.entities.hide.paused.records', [
       ...entityCountArgs('records', paths.length, String(paths.length)),
-      ['paths', paths.join(', ')],
+      ['paths', window.JournalI18n.list(paths)],
     ]);
     panel.append(paused);
     appendHiddenExplainer(panel);
@@ -14507,7 +14507,7 @@ function tidyToastContent(op) {
       let small = null;
       if (restored > 0 && skipped.length > 0) {
         const messageId = restored === 1 ? 'journal.window.entities.hide.undo.records.missing.one.entity' : 'journal.window.entities.hide.undo.records.missing.several.entities';
-        small = window.JournalI18n.render(messageId, [...entityCountArgs('records', skipped.length, String(skipped.length)), ['paths', skipped.join(', ')]]);
+        small = window.JournalI18n.render(messageId, [...entityCountArgs('records', skipped.length, String(skipped.length)), ['paths', window.JournalI18n.list(skipped)]]);
       }
       return {text, small};
     }
@@ -14582,8 +14582,7 @@ function facetDisplayTitle(slug) {
 function facetListText(facets) {
   const titles = facets.map(facetDisplayTitle);
   if (titles.length <= 1) return titles.length ? window.JournalI18n.render('journal.window.entities.facet.membership.single', [['facet_name', String(titles[0])]]) : '';
-  if (titles.length === 2) return window.JournalI18n.render('journal.window.entities.facet.membership.list', [['leading_facets', String(titles[0])], ['final_facet', String(titles[1])]]);
-  return window.JournalI18n.render('journal.window.entities.facet.membership.list', [['leading_facets', String(titles.slice(0, -1).join(', '))], ['final_facet', String(titles[titles.length - 1])]]);
+  return window.JournalI18n.render('journal.window.entities.facet.membership.list', [['leading_facets', window.JournalI18n.list(titles.slice(0, -1))], ['final_facet', String(titles[titles.length - 1])]]);
 }
 
 /// Accepting a merge closes every open suggestion naming the merged source,

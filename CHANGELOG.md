@@ -29,6 +29,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the year view, a long name in the list of threads now gets a second line before it's cut off.
 - on the memories view on a phone, each hour and its count now stay on one line.
 - on the year view, the outline around today is no longer cut off at the right edge.
+- in Japanese, Chinese, Burmese and Thai, lists of facets and other names on the entities view were joined the English way. they now use your language's own separator.
+- in the terminal, when media offload stopped because there wasn't enough free space, the sizes had a decimal point even in languages that use a decimal comma. they now use your language's decimal mark.
 - when recordings from four or more days were in earlier or unknown backup storage, the backup view, the export view and the command line could read "from 12 days", and for up to three days the command line showed dates like 20261201. those notices now say how many different days are affected (for example, "from 12 different days"), and the command line formats those dates as 2026-12-01.
 - files that were already in a folder when you chose it said "added", on the date they last changed. they now say "last changed". some files you added later will say it too, and a file you changed in the day before you chose the folder can still say "added". search catches up on older days within about a day.
 - when your journal updated its notes on an entity each night, it could replace a good note with an unrelated one about the same entity. now it keeps both when they share almost no wording. notes replaced before this update stay replaced.

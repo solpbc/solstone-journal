@@ -60,7 +60,7 @@ solstone call entities detect TYPE ENTITY DESCRIPTION [-f FACET] [-d DAY]
 
 Record a detected entity for a day.
 
-- `TYPE`: entity type (alphanumeric + spaces, minimum 3 chars).
+- `TYPE`: entity type: `Person`, `Company`, `Project`, `Tool`, or `Place`.
 - `ENTITY`: entity id, full name, or alias.
 - `DESCRIPTION`: day-scoped description.
 - `-f, --facet`: facet name (default: `SOL_FACET` env).
@@ -86,7 +86,7 @@ solstone call entities attach TYPE ENTITY DESCRIPTION [-f FACET]
 
 Attach an entity permanently to a facet.
 
-- `TYPE`: required type.
+- `TYPE`: entity type: `Person`, `Company`, `Project`, `Tool`, or `Place`.
 - `ENTITY`: id, name, or alias reference.
 - `DESCRIPTION`: persistent description.
 - `-f, --facet`: facet name (default: `SOL_FACET` env).
@@ -402,5 +402,5 @@ permanent. `restore-version` requires `--yes`.
 - **`merge` previews by default.** Default is `--no-commit`: it emits a JSON plan without mutating anything. Pass `--commit --yes` only after the owner has approved the merge; it can't be undone.
 - **`history` and `entity-history` are different.** `history` reads relationship evidence; `entity-history` reads restorable identity versions.
 - **Undo and restore require explicit confirmation.** Pass `--yes`; the commands make no request without it.
-- **`detect` requires TYPE ≥ 3 chars.** Shorter types are silently rejected.
+- **TYPE is one of five.** `detect` and `attach` refuse anything but `Person`, `Company`, `Project`, `Tool`, or `Place`.
 - **`observe` is for durable traits, `detect` is for day-scoped sightings.** Mixing them skews future entity context.

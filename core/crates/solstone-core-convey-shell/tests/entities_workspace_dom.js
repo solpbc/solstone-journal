@@ -1313,6 +1313,37 @@ async function selectLandingCases(manifestDir) {
   });
 }
 
+// Lists of names take the reader's own separator, and a comma inside one title
+// stays inside it.
+async function listSeparatorCases(workspace) {
+  const slice = (from, to) => {
+    const start = workspace.indexOf(from);
+    const end = workspace.indexOf(to, start);
+    check(start !== -1 && end > start, `workspace exposes ${from}`);
+    return workspace.slice(start, end);
+  };
+  const source = [
+    slice('function entityWindowArgs(', 'function resetJournalTrustSurface'),
+    slice('function facetDisplayTitle(', '/// Accepting a merge closes'),
+    `[facetListText(['home', 'work', 'travel']),
+      entityTrustIdentitySummary({ name: 'Ada', type: 'Person', aka: ['A', 'B, C'] })];`,
+  ].join('\n');
+  const facetRoster = [{ name: 'home', title: 'Home' }, { name: 'work', title: 'Work, personal' }, { name: 'travel', title: 'Travel' }];
+  for (const [lang, facets, aliases] of [
+    ['en', 'in Home, Work, personal and Travel', 'aka: A, B, C'],
+    ['ja', '分野: Home、Work, personal、Travel', '別名: A、B, C'],
+  ]) {
+    const [listed, identity] = runWithJournalCatalog(source, {
+      document: { documentElement: { lang } },
+      window: { JournalFormat: { entityType: (type) => type } },
+      ENT_COPY: {},
+      facetRoster,
+    }).map((said) => said.replace(/[\u2068\u2069]/g, ''));
+    check(listed === facets, `${lang} lists three facets with its own marks: ${listed}`);
+    check(identity.endsWith(aliases), `${lang} lists other names with its own marks: ${identity}`);
+  }
+}
+
 async function main() {
   const manifestDir = process.argv[2];
   if (!manifestDir) throw new Error('manifest directory required');
@@ -2321,6 +2352,7 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyS
     );
     check(mergeCalls.length === 2 && mergeCalls.every((c) => c.url === '/app/entities/api/merge'), 'live dry-run preview runs for each kept pair');
   }
+  await listSeparatorCases(workspace);
   const entitiesCopy = readCopyTable(path.join(manifestDir, '../solstone-core-entities/src/data/entities_copy.json'));
   await detectedHideCases(workspace, entitiesCopy);
   await selectLandingCases(manifestDir);
