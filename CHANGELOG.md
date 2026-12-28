@@ -33,6 +33,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the map, "this month" now takes you to the month containing the day you picked, even when the week started in the previous month.
 - the map no longer credits your phone for every filled bar in the week and month views. a photo can mark a stop too.
 - in dark mode, matched words stand out in search results, and places you stopped on just one day are easier to see on the month map.
+- when suggestions asks which name you meant, it now leaves out names it can confirm are missing from your journal.
+- in speakers, "who is this?" now tells you when voice samples are loading. it explains how naming a voice helps your journal recognize it again. the sample count takes you straight to that person's voice samples.
+- the Google Takeout guide now covers Blogger as well as Keep. you can bring either or both into your journal.
+- in settings on a phone, the tabs for a facet now wrap so you can read both "activities" and "activity log" in full.
 - on the items view, a notice could say some items couldn't be read when none were missing. it came up after a great many files in a folder changed at once. it no longer does, and when part of a day can't be read, the notice names the day.
 - on a phone, a picture opened from the memories view used to be squeezed between the arrows, with the page behind it showing through. it now fills the width, on a solid dark background. the arrows are on its edges, and the close button is easier to hit.
 - on an entity's page on a phone, the buttons in a note's menu could open under the bar at the bottom. the page now moves just enough to show them.

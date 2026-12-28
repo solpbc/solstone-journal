@@ -14762,8 +14762,8 @@ journal.window.speakers.visible.text.unknown.speaker = unnamed voice
 journal.window.speakers.voice.analysis.error = couldn't analyze voice patterns: { $detail }
 
 journal.window.speakers.who.conversations = { $count_quantity ->
-        [one] this voice has shown up in 1 conversation, kept in your journal. say who this is and they will be recognized from now on.
-       *[other] this voice has shown up in { $count } conversations, all kept in your journal. say who this is and they will be recognized from now on.
+        [one] this voice came up in 1 conversation. naming it helps your journal recognize it again.
+       *[other] this voice came up in { $count } conversations. naming it helps your journal recognize it again.
     }
 
 journal.window.speakers.who.create.named.person = add "{ $person_name }" as someone new
@@ -30022,7 +30022,7 @@ journal.window.import.day.one.version = your journal can read { $slot1 } { $slot
 journal.window.import.keep.name = Google Takeout
 journal.window.import.keep.description = bring in your Google Keep notes, checklists, attachments, and Blogger blogs from a Google Takeout export
 journal.window.import.keep.pick = choose your Google Takeout ZIP
-journal.window.import.keep.guide = in Google Takeout, select Keep and export it as a ZIP. choose the ZIP here. you can review which notes will come in and choose whether to keep copies of their attachments.
+journal.window.import.keep.guide = in Google Takeout, select Keep, Blogger, or both and export as a ZIP. choose the ZIP here to review what comes in. for Keep notes, you can also choose whether to keep copies of attachments.
 
 journal.window.import.source.facebook.name = { $slot1 }
 journal.window.import.source.facebook.description = posts, comments, events and chats from a { $slot1 } export

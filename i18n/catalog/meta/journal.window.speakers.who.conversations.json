@@ -1,6 +1,6 @@
 {
   "description": "Speakers view. who conversations.",
-  "context": "Journal window. Speakers view. who conversations.",
+  "context": "In the voice identification sheet, count conversations and explain how naming a voice helps future matches. Recognition is not guaranteed.",
   "bundles": [
     "journal-window"
   ],
@@ -16,7 +16,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "4cb86528ba7d9203f23a615a8e421e60696a361b72a4b2141046b2c17d350a91",
+  "source_revision": "e57e9590baf82fe88c2f53bfb7388952d6a4fdc3e6ddd1b183e39688e9d347ac",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

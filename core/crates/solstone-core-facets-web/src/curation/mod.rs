@@ -160,7 +160,7 @@ async fn state(
         Some(group) => match group_page(value, group, query.offset.unwrap_or(0), query.limit) {
             Some(mut page) => {
                 if group == "ambiguity" && query.owner_view {
-                    type_candidates(&root, &mut page["items"]);
+                    prepare_candidates(&root, &mut page["items"]);
                 }
                 Json(page).into_response()
             }
@@ -598,7 +598,7 @@ fn load_state(root: &Path, today: Date, locale: &str, query: &StateQuery) -> Res
         state["speaker_candidate_pair_items"] = Value::Array(items);
         if owner_view {
             title_moments(root, locale, &mut state["facet_items"]);
-            type_candidates(root, &mut state["ambiguity_groups"]);
+            prepare_candidates(root, &mut state["ambiguity_groups"]);
         }
     }
     Ok(state)
@@ -632,25 +632,45 @@ fn title_moments(root: &Path, locale: &str, items: &mut Value) {
     }
 }
 
-/// Puts on each candidate of these groups the type its entity record gives, so
-/// the page says "person" only of one. Without a readable record of its own it
-/// stays without a type. Only for the groups on a page: it reads a file each.
-fn type_candidates(root: &Path, groups: &mut Value) {
-    for candidate in groups
+/// Keep the original candidate_ids and revision for answering. A missing
+/// directory alone proves nothing (an entity's id can differ from it). Only
+/// scan beyond the page when a match needs checking, and then at most once.
+fn prepare_candidates(root: &Path, groups: &mut Value) {
+    let census = std::cell::OnceCell::new();
+    for candidates in groups
         .as_array_mut()
         .into_iter()
         .flatten()
         .filter_map(|group| group.get_mut("candidates").and_then(Value::as_array_mut))
-        .flatten()
-        .filter_map(Value::as_object_mut)
     {
-        let kind = candidate.get("id").and_then(Value::as_str).and_then(|id| {
-            let identity = read_entity_identity(root, id).ok().flatten()?;
-            (identity.entity_id() == id).then(|| identity.value().get("type").cloned())?
+        candidates.retain_mut(|candidate| {
+            let Some(id) = candidate.get("id").and_then(Value::as_str) else {
+                return true;
+            };
+            if let Ok(Some(identity)) = read_entity_identity(root, id)
+                && identity.entity_id() == id
+                && identity.value().get("blocked").is_none_or(|v| v == false)
+            {
+                if let Some(kind) = identity.value().get("type") {
+                    candidate["type"] = kind.clone();
+                }
+                return true;
+            }
+            let Some(census) = census.get_or_init(|| {
+                solstone_core_entity::scan_identity_census(root)
+                    .ok()
+                    .filter(|scan| scan.complete)
+            }) else {
+                return true;
+            };
+            let Some(entity) = census.get_entity(id) else {
+                return false;
+            };
+            if let Some(kind) = &entity.entity_type {
+                candidate["type"] = Value::String(kind.clone());
+            }
+            !entity.blocked
         });
-        if let Some(kind) = kind {
-            candidate.insert("type".to_owned(), kind);
-        }
     }
 }
 
@@ -2560,15 +2580,24 @@ mod tests {
             &root.path().join("entities/jordan-vance/entity.json"),
             r#"{"id":"jordan-vance","name":"Jordan Vance","type":"Person"}"#,
         );
-        for (record, second) in [
+        for (record, second, keep) in [
             (
                 r#"{"id":"jordan-vancey","type":"Company"}"#,
                 json!("Company"),
+                true,
             ),
-            (r#"{"id":"jordan-vancey"}"#, Value::Null),
-            // Another entity's record in a folder by that name says nothing.
-            (r#"{"id":"someone-else","type":"Person"}"#, Value::Null),
-            ("not json", Value::Null),
+            (r#"{"id":"jordan-vancey"}"#, Value::Null, true),
+            (
+                r#"{"id":"someone-else","type":"Person"}"#,
+                Value::Null,
+                false,
+            ),
+            (
+                r#"{"id":"jordan-vancey","blocked":true}"#,
+                Value::Null,
+                false,
+            ),
+            ("not json", Value::Null, true),
         ] {
             crate::test_support::write(
                 &root.path().join("entities/jordan-vancey/entity.json"),
@@ -2592,7 +2621,18 @@ mod tests {
                     .await
                     .expect("body");
                 let body: Value = serde_json::from_slice(&bytes).expect("JSON");
-                let candidates = &body.pointer(groups).expect("groups")[0]["candidates"];
+                let group = &body.pointer(groups).expect("groups")[0];
+                let candidates = &group["candidates"];
+                let ids: Vec<_> = candidates
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|candidate| candidate["id"].clone())
+                    .collect();
+                let all = json!(["jordan-vance", "jordan-vancey"]);
+                assert_eq!(group["candidate_ids"], all);
+                let expected = if keep { all } else { json!(["jordan-vance"]) };
+                assert_eq!(json!(ids), expected, "{uri} {record}");
                 assert_eq!(candidates[0]["type"], "Person", "{uri} {record}");
                 assert_eq!(candidates[1]["type"], second, "{uri} {record}");
             }

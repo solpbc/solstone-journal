@@ -1,12 +1,12 @@
 {
   "description": "Google Takeout import, guide.",
-  "context": "Google Takeout import, guide.",
+  "context": "First step for Google Takeout. Keep and Blogger are product names. The attachment choice applies to Keep notes only.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "0cc964e07113fababc28f62421fa4599df1324d8d50a911fda49216c4fb9daf5",
+  "source_revision": "9ea3b5283e60a16a387e77028fdddf9176774b897436405a7a71dc62bd421bf5",
   "max_length": 348,
   "risk": "routine",
   "auto_merge": true,

@@ -683,7 +683,10 @@
     const several = names.length > 1;
     const match = ['candidate_name', String(only?.name ?? '')];
     let question;
-    if (only && !several) {
+    if (!candidates.length) {
+      const gone = window.JournalI18n.renderHtml('journal.window.facets.curation.window.explanation.the.suggested.entity.is.no.longer');
+      question = several ? gone : `${escapeHtml(names[0]?.name ?? '')} · ${gone}`;
+    } else if (only && !several) {
       question = window.JournalI18n.renderHtml(only.type === 'Person'
         ? 'journal.window.facets.curation.ambiguity.same.person'
         : 'journal.window.facets.curation.ambiguity.same', [['ambiguous_name', names[0]?.name ?? ''], match]);
@@ -702,7 +705,9 @@
     const none = (label, off = '') => `<button class="curation-button" type="button" data-action="ambiguity-dismiss"${off}>${label}</button>`;
     const noneOfThese = escapeHtml(CUR_COPY.CUR_AMBIGUITY_DISMISS_ACTION);
     let choices;
-    if (only && !several) {
+    if (!candidates.length) {
+      choices = none(window.JournalI18n.renderHtml('journal.window.facets.curation.suggestions.dismiss'), several ? ' disabled' : '');
+    } else if (only && !several) {
       choices = choose(only, window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.yes'))
         + none(window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.no'));
     } else if (only) {
@@ -1769,7 +1774,7 @@
     const matches = Array.from(card.querySelectorAll('button[data-action="ambiguity-group-resolve"]'));
     const set = (button, off) => { if (button.dataset.busy !== 'true') button.disabled = off; };
     matches.forEach((button) => set(button, !ticked));
-    set(card.querySelector('button[data-action="ambiguity-dismiss"]'), matches.length > 1 ? !ticked : ticked);
+    set(card.querySelector('button[data-action="ambiguity-dismiss"]'), matches.length === 1 ? ticked : !ticked);
   }
 
   const cardTools = {cardAfter, saidCard, wordsBox};

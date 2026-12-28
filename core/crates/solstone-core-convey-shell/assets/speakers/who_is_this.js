@@ -361,7 +361,6 @@
       // Closing the sheet isn't an answer, so the name typed for a voice is there again.
       this.mainState.query = String(options.typed || this.names.get(this.voice().key) || '');
       this.holdBack();
-      this.renderLoading();
       this.loading = this.loadPresence();
       return this.loading;
     }
@@ -511,8 +510,10 @@
     }
 
     renderLoading() {
-      clear(this.dialog);
-      this.renderTitle();
+      const body = this.renderFrame();
+      const loading = textEl(this.doc, 'p', 'spk-who-lede', window.JournalI18n.render('journal.window.speakers.known.samples.loading'));
+      loading.setAttribute('role', 'status');
+      append(body, loading);
       this.dialog.focus();
     }
 
@@ -536,6 +537,7 @@
       const seq = this.presenceSeq;
       const here = () => visiting() && seq === this.presenceSeq;
       const drawn = options?.again ? this.presence : null;
+      if (!drawn) this.renderLoading();
       try {
         const payload = await this.apiJson(`/app/speakers/api/discovery/cluster/${encodeURIComponent(this.clusterId)}/presence`);
         if (!here()) return null;

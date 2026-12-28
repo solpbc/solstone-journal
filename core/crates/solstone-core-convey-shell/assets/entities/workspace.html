@@ -15231,6 +15231,21 @@ if (arrivedAt && keptEntity?.voices) entityVoiceRows.set(arrivedAt, keptEntity.v
 initEntities().then(() => entitiesFirstDraw).then(() => {
   // On a return the shell puts back the scroll, with the control the owner was on.
   if (!ctx.place && arrivedAt && entityScrolls.has(arrivedAt)) restoreEntityScroll(arrivedAt);
+  else if (!ctx.place && journalDetailTabState.active === 'voice' && !window.scrollY) {
+    // A fresh link to samples can have a long profile above the player. The
+    // loading panel may be too short to reach the tabs until the samples arrive.
+    const state = journalDetailTabState;
+    const reach = () => {
+      if (!ctx.disposed && entitiesEntryId() === arrivedAt && journalDetailTabState === state && state.active === 'voice') {
+        document.getElementById('journal-detail-tabs')?.scrollIntoView?.({ block: 'start' });
+      }
+    };
+    reach();
+    const landed = window.scrollY || 0;
+    Promise.resolve(state.drawn).then(() => {
+      if (Math.abs((window.scrollY || 0) - landed) < 2) reach();
+    });
+  }
   if (askedAgain) readAgain();
 });
 restoreTidyOp();

@@ -1928,6 +1928,20 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.ok(p.doc.activeElement.className.includes('spk-who-person-action') && p.doc.activeElement.textContent === picked, 'the keyboard is on the name that was picked');
   });
   const PRESENCE = `${API}/discovery/cluster/c1/presence`;
+  await test('the voice sheet reports a pending read, including on retry after incomplete evidence', async () => {
+    const p = await open('/app/speakers/');
+    p.j.get[PRESENCE] = () => ({ evidence_complete: false });
+    const status = () => sheet(p).querySelector('[role="status"]');
+    card(p, 'c1').querySelector('.spk-who-trigger').click();
+    assert.ok(status()?.textContent);
+    await settle();
+    assert.ok(p.q('.spk-who-retry'));
+    delete p.j.get[PRESENCE];
+    p.q('.spk-who-retry').click();
+    assert.ok(status()?.textContent);
+    await settle();
+    assert.ok(!status() && !p.q('.spk-who-retry') && p.q('.spk-who-person-action'));
+  });
   // What the sheet is told of a voice, changed by the case from now on.
   const tell = (p, change) => {
     const facts = p.j.answers(PRESENCE);

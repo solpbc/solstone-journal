@@ -1268,6 +1268,20 @@ const [ALEX, OTHER] = [{ id: 'alex-smith', name: 'Alex Smith', type: 'Person' },
 // The answers on a card that no fold hides.
 const inSight = (card, name) => card.querySelectorAll(`[data-action="${name}"]`).filter((button) => button.closest('.curation-origin-details') === null);
 
+asyncTest('when all matches are gone, only the ticked names are dismissed', async () => {
+  const state = clarify([ALEX, OTHER], [['a1', 'alex'], ['a2', 'al']]);
+  state.ambiguity_groups[0].candidates = [];
+  const root = await renderWorkspace(state);
+  const card = itemOf(root, 'ambiguity_group');
+  assert.strictEqual(inSight(card, 'ambiguity-group-resolve').length, 0);
+  const dismiss = act(card, 'ambiguity-dismiss');
+  assert.ok(dismiss.disabled);
+  tick(root, card.querySelector('input[data-action="ambiguity-family-select"]'));
+  assert.ok(!dismiss.disabled);
+  await press(root, dismiss);
+  assert.deepStrictEqual(root.journal.sent.map(({ url }) => url), ['/app/entities/api/ambiguities/a1/dismiss']);
+});
+
 asyncTest('a card about names asks what its matches call for, says "person" only of one, and folds only where the names came up', async () => {
   for (const [candidates, members, id, args, answers] of [
     [[ALEX], [['a1', 'alex']], 'same.person', { ambiguous_name: 'alex', candidate_name: 'Alex Smith' }, 1],
@@ -1289,7 +1303,8 @@ asyncTest('a card about names asks what its matches call for, says "person" only
 });
 
 asyncTest('a yes answers every question a name stands for at once, and a no each in turn, the rest again after one that failed', async () => {
-  const asked = clarify([ALEX], [['a1', 'alex'], ['a2', 'alex'], ['a3', 'alex']]);
+  const asked = clarify([ALEX, OTHER], [['a1', 'alex'], ['a2', 'alex'], ['a3', 'alex']]);
+  asked.ambiguity_groups[0].candidates = [ALEX];
   let root = await renderWorkspace(asked);
   await press(root, act(itemOf(root, 'ambiguity_group'), 'ambiguity-group-resolve'));
   assert.deepStrictEqual(root.journal.sent.map(({ body }) => body), [{ entity_id: 'alex-smith', member_ids: ['a1', 'a2', 'a3'], revision: 'r1' }]);
