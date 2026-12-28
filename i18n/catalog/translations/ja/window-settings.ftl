@@ -3436,10 +3436,10 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
 }
 
-journal.window.settings.storage.originals.zero.byte.link = 状態ページでジャーナルの整合性を開く
+journal.window.settings.storage.originals.zero.byte.link = 状態画面でジャーナルの整合性を開く
 
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-   *[other] 元のファイルが空の区間が{ $count }個あります。この数はジャーナル全体のものです。前回の整合性チェックの対象は、それより少ない日数の場合があります。該当するファイルがそこに表示されていない場合は、サポートを開いてレポートを作成してください。
+   *[other] 元のファイルが空の区間が{ $count }個あります。この数はジャーナル全体のものです。前回の整合性チェックの対象は、それより少ない日数の場合があります。該当するファイルがそこに表示されていない場合は、サポート画面を開いてレポートを作成してください。
 }
 
 journal.window.settings.storage.retention.keep.all = すべて残す
@@ -4260,7 +4260,7 @@ journal.window.settings.visible.text.this.computer = ジャーナルのコンピ
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = ジャーナルが会議の録音で見つけたすべての顔、人物に選んだプロフィール写真、顔についての回答、顔から作られた統合の提案を、ゴミ箱内のコピーも含めて消去します。この操作は元に戻せません。
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = これがオンのとき、ジャーナルは、ほかの人の声を除外する録音を処理するたびに、自分の声の部分も含めて元の音声を削除します。この削除は、音声がジャーナルに届いたあとに行われます。すでに処理された以前の録音と既存のバックアップは、そのまま残ります。処理前に作られたバックアップには、元の音声が残っている場合があります。
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = これがオンのとき、ジャーナルは、ほかの人の声を除外する対象の録音ごとに、処理したあとで自分の声の部分も含めて元の音声を削除します。この削除は、音声がジャーナルに届いたあとに行われます。すでに処理された以前の録音と既存のバックアップは、そのまま残ります。処理前に作られたバックアップには、元の音声が残っている場合があります。
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = この設定を読み取れませんでした。しばらくしてからもう一度お試しください。
 
