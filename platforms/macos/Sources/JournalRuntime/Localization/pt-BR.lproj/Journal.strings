@@ -380,9 +380,9 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e636f6e74696e75652e696e2e7468652e736f6c73746f6e652e617070</key>
 	<string>continuar no app solstone</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e64657461696c73</key>
-	<string>technical details</string>
+	<string>detalhes técnicos</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6469726563746f72792e6661696c6564</key>
-	<string>couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again.</string>
+	<string>não foi possível preparar as pastas de que o app do diário precisa. verifique se há espaço neste mac e tente novamente.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e646f776e6c6f61642e6279746573</key>
 	<string>⁨%1$@⁩ / ⁨%2$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e66696e6973682e696e2e62726f777365722e6c696e65</key>
@@ -414,15 +414,15 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>
 	<string>a configuração ainda não continuou no app solstone. abra-o para continuar ou tente novamente aqui.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68656c70</key>
-	<string>get help</string>
+	<string>obter ajuda</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6964656e746974792e72656675736564</key>
-	<string>the journal app couldn't confirm that it can use this journal. get help before trying again.</string>
+	<string>o app do diário não conseguiu confirmar que pode usar este diário. obtenha ajuda antes de tentar novamente.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6a6f75726e616c2e666f6c646572</key>
 	<string>pasta do diário</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e6669656c64</key>
 	<string>local</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e696e76616c6964</key>
-	<string>your journal can't run here. choose a different folder on a mac-formatted drive.</string>
+	<string>seu diário não pode ser executado aqui. escolha outra pasta em um disco formatado para mac.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e6368616e67652e6661696c6564</key>
 	<string>não foi possível alterar a opção de abrir ao entrar.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>

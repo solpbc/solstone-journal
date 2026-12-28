@@ -380,9 +380,9 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e636f6e74696e75652e696e2e7468652e736f6c73746f6e652e617070</key>
 	<string>continuer dans l’app solstone</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e64657461696c73</key>
-	<string>technical details</string>
+	<string>détails techniques</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6469726563746f72792e6661696c6564</key>
-	<string>couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again.</string>
+	<string>impossible de préparer les dossiers nécessaires à l’app journal. vérifie que tu disposes d’espace sur ce mac, puis réessaie.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e646f776e6c6f61642e6279746573</key>
 	<string>⁨%1$@⁩ / ⁨%2$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e66696e6973682e696e2e62726f777365722e6c696e65</key>
@@ -414,15 +414,15 @@
 	<key>m6a6f75726e616c2e6d61632e73657475702e68616e646f66662e70656e64696e67</key>
 	<string>la configuration n’a pas repris dans l’app solstone. ouvre l’app pour continuer ou réessaie ici.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e68656c70</key>
-	<string>get help</string>
+	<string>obtenir de l’aide</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6964656e746974792e72656675736564</key>
-	<string>the journal app couldn't confirm that it can use this journal. get help before trying again.</string>
+	<string>l’app journal n’a pas pu confirmer qu’elle peut utiliser ce journal. obtiens de l’aide avant de réessayer.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6a6f75726e616c2e666f6c646572</key>
 	<string>dossier du journal</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e6669656c64</key>
 	<string>emplacement</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f636174696f6e2e696e76616c6964</key>
-	<string>your journal can't run here. choose a different folder on a mac-formatted drive.</string>
+	<string>ton journal ne peut pas fonctionner ici. choisis un autre dossier sur un disque au format mac.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e6368616e67652e6661696c6564</key>
 	<string>impossible de modifier le démarrage à l’ouverture de session.</string>
 	<key>m6a6f75726e616c2e6d61632e73657475702e6c6f67696e2e6974656d2e756e617661696c61626c65</key>

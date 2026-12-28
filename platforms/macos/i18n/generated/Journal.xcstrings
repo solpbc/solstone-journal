@@ -16934,7 +16934,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "technische Details"
           }
         },
         "en-US": {
@@ -16946,31 +16946,31 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "detalles técnicos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "détails techniques"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "तकनीकी विवरण"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "detail teknis"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "dettagli tecnici"
           }
         },
         "ja": {
@@ -16988,31 +16988,31 @@
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "နည်းပညာ အသေးစိတ်"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "detalhes técnicos"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "సాంకేతిక వివరాలు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "รายละเอียดทางเทคนิค"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "技术详细信息"
           }
         }
       }
@@ -17022,7 +17022,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "die von der Journal-App benötigten Ordner konnten nicht vorbereitet werden. prüfe, ob auf diesem Mac Speicherplatz frei ist, und versuch es noch einmal."
           }
         },
         "en-US": {
@@ -17034,31 +17034,31 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "no se pudieron preparar las carpetas que necesita la app del diario. revisa que tengas espacio en esta mac y luego vuelve a intentarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "impossible de préparer les dossiers nécessaires à l’app journal. vérifie que tu disposes d’espace sur ce mac, puis réessaie."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "जर्नल ऐप को जिन फ़ोल्डरों की ज़रूरत है, वे तैयार नहीं हो सके। जाँचें कि इस Mac पर जगह है या नहीं, फिर कोशिश करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "tidak dapat menyiapkan folder yang diperlukan aplikasi jurnal. periksa apakah masih ada ruang kosong di mac ini, lalu coba lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "non è stato possibile preparare le cartelle di cui ha bisogno l'app del diario. controlla di avere spazio su questo mac, poi riprova."
           }
         },
         "ja": {
@@ -17076,31 +17076,31 @@
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "ဂျာနယ်အက်ပ် လိုအပ်သည့် ဖိုင်တွဲများကို ပြင်ဆင်မရပါ။ ဤ mac တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပြီး ထပ်စမ်းပါ။"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "não foi possível preparar as pastas de que o app do diário precisa. verifique se há espaço neste mac e tente novamente."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "జర్నల్ యాప్‌కు కావాల్సిన ఫోల్డర్‌లను సిద్ధం చేయడం సాధ్యం కాలేదు. ఈ mac లో చోటు ఉందో లేదో సరిచూసి, మళ్ళీ ప్రయత్నించండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "เตรียมโฟลเดอร์ที่แอป journal ต้องใช้ไม่ได้ ตรวจสอบว่ามีพื้นที่ว่างบน mac เครื่องนี้ แล้วลองอีกครั้ง"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "无法准备 journal 应用所需的文件夹。检查这台 mac 上的可用空间，然后重试。"
           }
         }
       }
@@ -18430,7 +18430,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "Hilfe holen"
           }
         },
         "en-US": {
@@ -18442,31 +18442,31 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "obtener ayuda"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "obtenir de l’aide"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "मदद लें"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "dapatkan bantuan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "ottieni aiuto"
           }
         },
         "ja": {
@@ -18484,31 +18484,31 @@
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "အကူအညီ ရယူ"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "obter ajuda"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "సహాయం పొందండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "ขอความช่วยเหลือ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "获取帮助"
           }
         }
       }
@@ -18518,7 +18518,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "die Journal-App konnte nicht bestätigen, dass sie dieses Journal verwenden kann. hole Hilfe, bevor du es noch einmal versuchst."
           }
         },
         "en-US": {
@@ -18530,31 +18530,31 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "la app del diario no pudo confirmar que puede usar este diario. obtén ayuda antes de volver a intentarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "l’app journal n’a pas pu confirmer qu’elle peut utiliser ce journal. obtiens de l’aide avant de réessayer."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "जर्नल ऐप यह पुष्टि नहीं कर सका कि वह इस जर्नल का इस्तेमाल कर सकता है। फिर कोशिश करने से पहले मदद लें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "aplikasi jurnal tidak dapat memastikan bahwa aplikasi ini dapat menggunakan jurnal ini. dapatkan bantuan sebelum mencoba lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "l'app del diario non è riuscita a confermare di poter usare questo diario. ottieni aiuto prima di riprovare."
           }
         },
         "ja": {
@@ -18572,31 +18572,31 @@
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "ဂျာနယ်အက်ပ်က ဤဂျာနယ်ကို သုံးနိုင်ကြောင်း အတည်ပြုမရပါ။ ထပ်မစမ်းမီ အကူအညီ ရယူပါ။"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "o app do diário não conseguiu confirmar que pode usar este diário. obtenha ajuda antes de tentar novamente."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "జర్నల్ యాప్ ఈ జర్నల్‌ను వాడగలదని నిర్ధారించలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు సహాయం పొందండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "แอป journal ยืนยันไม่ได้ว่าใช้ journal นี้ได้ ขอความช่วยเหลือก่อนลองอีกครั้ง"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "journal 应用无法确认自己可以使用这个 journal。重试前先获取帮助。"
           }
         }
       }
@@ -18782,7 +18782,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "dein Journal kann hier nicht ausgeführt werden. wähle einen anderen Ordner auf einem Mac-formatierten Laufwerk."
           }
         },
         "en-US": {
@@ -18794,31 +18794,31 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "tu diario no puede ejecutarse aquí. elige otra carpeta en una unidad con formato para mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "ton journal ne peut pas fonctionner ici. choisis un autre dossier sur un disque au format mac."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "आपका जर्नल यहाँ नहीं चल सकता। Mac फ़ॉर्मैट वाली ड्राइव पर कोई दूसरा फ़ोल्डर चुनें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "jurnal Anda tidak dapat berjalan di sini. pilih folder lain di drive berformat mac."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "il tuo diario non può funzionare qui. scegli un'altra cartella su un disco formattato per mac."
           }
         },
         "ja": {
@@ -18836,31 +18836,31 @@
         "my": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "သင့်ဂျာနယ်ကို ဤနေရာတွင် လည်ပတ်မရပါ။ mac ဖော်မတ် ဒရိုက်ဗ်ပေါ်ရှိ အခြားဖိုင်တွဲကို ရွေးပါ။"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "seu diário não pode ser executado aqui. escolha outra pasta em um disco formatado para mac."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "మీ జర్నల్ ఇక్కడ నడవదు. mac ఫార్మాట్ చేసిన డ్రైవ్‌లో వేరే ఫోల్డర్‌ను ఎంచుకోండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "journal ของคุณทำงานที่นี่ไม่ได้ เลือกโฟลเดอร์อื่นบนไดรฟ์ที่ฟอร์แมตสำหรับ mac"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "你的 journal 无法在这里运行。在 mac 格式的磁盘上选择其他文件夹。"
           }
         }
       }
