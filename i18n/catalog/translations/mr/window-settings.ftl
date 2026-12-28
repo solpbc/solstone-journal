@@ -255,8 +255,8 @@ journal.window.settings.clues.appearance.bridge.add = धागे जोडा
 journal.window.settings.clues.appearance.bridge.empty = या पैलूला अजून कोणतीही नावे जोडलेली नाहीत.
 
 journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
-        [one] क्षण ठेवताना तुमचे जर्नल हे वर्णन आणि या पैलूमधील 1 नाव धागा म्हणून वाचते.
-       *[other] क्षण ठेवताना तुमचे जर्नल हे वर्णन आणि या पैलूमधील { $count } नावे धागे म्हणून वाचते.
+        [one] क्षण पैलूंमध्ये ठेवताना तुमचे जर्नल हे वर्णन आणि या पैलूमधील 1 नाव धागा म्हणून वाचते.
+       *[other] क्षण पैलूंमध्ये ठेवताना तुमचे जर्नल हे वर्णन आणि या पैलूमधील { $count } नावे धागे म्हणून वाचते.
     }
 
 journal.window.settings.clues.appearance.bridge.review = धागे तपासा
@@ -315,7 +315,7 @@ journal.window.settings.clues.card.shift.added = +{ $count } आता सूच
 
 journal.window.settings.clues.detail.desc.edit = संपादित करा
 
-journal.window.settings.clues.detail.desc.empty = वर्णन सेट केलेले नाही. "{ $facet_name }" हे इतर पैलूंपासून वेगळे ओळखण्यास तुमच्या जर्नलला मदत होण्यासाठी वर्णन जोडा.
+journal.window.settings.clues.detail.desc.empty = वर्णन सेट केलेले नाही. "{ $facet_name }" हा पैलू इतर पैलूंपासून वेगळा ओळखण्यास तुमच्या जर्नलला मदत होण्यासाठी वर्णन जोडा.
 
 journal.window.settings.clues.detail.desc.label = या धाग्यांसोबत वाचले जाणारे वर्णन
 
@@ -328,8 +328,8 @@ journal.window.settings.clues.filter.placeholder = { $facet_name } मधील 
 journal.window.settings.clues.keepout.body.many.none = ती तुमच्या जर्नलमध्ये राहतात आणि तुमचे जर्नल ती { $facet_name } मध्ये स्वतःहून पुन्हा जोडणार नाही. तुम्ही कोणतेही नाव नंतर त्याच्या घटकाच्या पेजवरून पुन्हा जोडू शकता.
 
 journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
-        [one] ती तुमच्या जर्नलमध्ये राहतात आणि तुमचे जर्नल ती { $facet_name } मध्ये स्वतःहून पुन्हा जोडणार नाही. त्यांची { $facet_name } मधील 1 नोट { $facet_name } मध्ये किंवा त्याच्या धाग्यांमध्ये दिसणार नाही आणि तुम्ही ती नंतर पुन्हा जोडल्यास सेव्ह राहील.
-       *[other] ती तुमच्या जर्नलमध्ये राहतात आणि तुमचे जर्नल ती { $facet_name } मध्ये स्वतःहून पुन्हा जोडणार नाही. त्यांच्या { $facet_name } मधील { $notes } नोट्स { $facet_name } मध्ये किंवा त्याच्या धाग्यांमध्ये दिसणार नाहीत आणि तुम्ही ती नंतर पुन्हा जोडल्यास सेव्ह राहतील.
+        [one] ती तुमच्या जर्नलमध्ये राहतात आणि तुमचे जर्नल ती { $facet_name } मध्ये स्वतःहून पुन्हा जोडणार नाही. त्यांची { $facet_name } मधील 1 नोट { $facet_name } मध्ये किंवा त्याच्या धाग्यांमध्ये दिसणार नाही आणि तुम्ही ती नावे नंतर पुन्हा जोडल्यास सेव्ह राहील.
+       *[other] ती तुमच्या जर्नलमध्ये राहतात आणि तुमचे जर्नल ती { $facet_name } मध्ये स्वतःहून पुन्हा जोडणार नाही. त्यांच्या { $facet_name } मधील { $notes } नोट्स { $facet_name } मध्ये किंवा त्याच्या धाग्यांमध्ये दिसणार नाहीत आणि तुम्ही ती नावे नंतर पुन्हा जोडल्यास सेव्ह राहतील.
     }
 
 journal.window.settings.clues.keepout.body.one.none = { $entity_name } तुमच्या जर्नलमध्ये राहते आणि तुमचे जर्नल हे नाव { $facet_name } मध्ये स्वतःहून पुन्हा जोडणार नाही. तुम्ही घटकाच्या पेजवरून हे नाव कधीही पुन्हा जोडू शकता.
@@ -355,7 +355,7 @@ journal.window.settings.clues.list.heading = धागे म्हणून व
 
 journal.window.settings.clues.list.sub = दिवसादरम्यान ही नावे आल्यावर ती { $facet_name } मध्ये क्षण ठेवण्यास मदत करतात.
 
-journal.window.settings.clues.move.dest.label = { $from_facet } मधून येथे हलवा
+journal.window.settings.clues.move.dest.label = { $from_facet } मधून कोणत्या पैलूत हलवायचे
 
 journal.window.settings.clues.move.effect.many.none = { $entities } नावे { $to_facet } मध्ये हलवते आणि यापुढे { $from_facet } मधून वगळते.
 
@@ -379,7 +379,7 @@ journal.window.settings.clues.move.submit = { $to_facet } मध्ये हल
 
 journal.window.settings.clues.overview.heading = तुमचे जर्नल पैलू वेगवेगळे कसे ओळखते
 
-journal.window.settings.clues.overview.intro = तुमचे जर्नल क्षण पैलूंमध्ये ठेवताना प्रत्येक सक्रिय पैलूचे वर्णन आणि प्रामुख्याने त्या पैलूशी संबंधित असलेली जास्तीत जास्त 20 नावे वाचते. स्पष्ट घर नसलेली आणि अनेक पैलूंमध्ये विभागलेली नावे वगळली जातात, त्यामुळे शेअर केलेली साधने आणि लोक चुकीच्या पैलूमध्ये क्षण खेचत नाहीत.
+journal.window.settings.clues.overview.intro = तुमचे जर्नल क्षण पैलूंमध्ये ठेवताना प्रत्येक सक्रिय पैलूचे वर्णन आणि प्रामुख्याने त्या पैलूशी संबंधित असलेली जास्तीत जास्त 20 नावे वाचते. अनेक पैलूंमध्ये विभागलेली आणि कोणत्याही एका पैलूशी स्पष्टपणे संबंधित नसलेली नावे वगळली जातात, त्यामुळे शेअर केलेली साधने आणि लोक चुकीच्या पैलूमध्ये क्षण खेचत नाहीत.
 
 journal.window.settings.clues.owner.footnote = तुमचे स्वतःचे नाव येथे कधीही सूचीबद्ध केले जात नाही, कारण ते एक पैलू दुसऱ्या पैलूपासून वेगळा ओळखण्यात मदत करत नाही.
 
@@ -399,11 +399,11 @@ journal.window.settings.clues.ripple.moves.up = { $facet_name } च्या प
 
 journal.window.settings.clues.ripple.none = कोणत्याही पैलूच्या पहिल्या { $cap } धाग्यांमध्ये बदल नाही.
 
-journal.window.settings.clues.ripple.reason.majority = उरलेल्या सक्रिय पैलूंमधील या नावाच्या { $remaining_total } पैकी { $other_notes } नोट्स { $other_facet } कडे असतील
+journal.window.settings.clues.ripple.reason.majority = उरलेल्या सक्रिय पैलूंमधील या नावाच्या { $remaining_total } पैकी { $other_notes } नोट्स { $other_facet } मध्ये असतील
 
 journal.window.settings.clues.ripple.reason.only.facet = या नावाचा { $other_facet } हा एकमेव उरलेला सक्रिय पैलू असेल
 
-journal.window.settings.clues.ripple.reason.only.note = उरलेल्या सक्रिय पैलूंमधील या नावाची एकमेव नोट { $other_facet } कडे असेल
+journal.window.settings.clues.ripple.reason.only.note = उरलेल्या सक्रिय पैलूंमधील या नावाची एकमेव नोट { $other_facet } मध्ये असेल
 
 journal.window.settings.clues.ripple.waiting = { $other_facet } च्या प्रतीक्षा सूचीमध्ये येतात (#{ $cap } च्या मागे): { $names }
 
@@ -429,11 +429,11 @@ journal.window.settings.clues.row.see.split = विभागणी पहा
 
 journal.window.settings.clues.rules.actions = नाव हलवणे किंवा वगळणे: नाव हलवल्याने त्याच्या या पैलूमधील नोट्स तुम्ही निवडलेल्या पैलूत जातात आणि यापुढे ते या पैलूमधून वगळले जाते. नाव वगळल्याने त्याचा इतिहास न हटवता ते या पैलू आणि त्याच्या धाग्यांमधून काढून टाकले जाते आणि तुमचे जर्नल ते स्वतःहून पुन्हा येथे जोडणे थांबवते.
 
-journal.window.settings.clues.rules.excluded = कधीही सूचीबद्ध न केलेली: तुमचे स्वतःचे नाव, लपवलेली नावे, तुम्ही पैलूमधून वगळलेली नावे आणि म्यूट केलेले पैलू. म्यूट केलेले पैलू शेअर केलेल्या नोट्सच्या एकूण संख्येतही मोजले जात नाहीत.
+journal.window.settings.clues.rules.excluded = कधीही सूचीबद्ध न होणारी: तुमचे स्वतःचे नाव, लपवलेली नावे, तुम्ही पैलूमधून वगळलेली नावे आणि म्यूट केलेले पैलू. म्यूट केलेले पैलू शेअर केलेल्या नोट्सच्या एकूण संख्येतही मोजले जात नाहीत.
 
 journal.window.settings.clues.rules.multi = एकापेक्षा जास्त सक्रिय पैलूंमध्ये असल्यास: तुमच्या सक्रिय पैलूंमधील सेव्ह केलेल्या एकूण नोट्सपैकी निम्म्याहून जास्त नोट्स ज्या पैलूमध्ये आहेत, फक्त त्याच पैलूखाली सूचीबद्ध केले जाते. समान संख्या असलेली किंवा अजून नोट्स नसलेली शेअर केलेली नावे सर्व पैलूंच्या धाग्यांमधून बाहेर राहतात.
 
-journal.window.settings.clues.rules.mute = नवीन दिवसांसाठी एखाद्या पैलूचे काम पूर्ण झाले का? तो म्यूट केल्याने त्याचा इतिहास सुरक्षित राहतो, तेथे नवीन क्षण ठेवले जाणे थांबते आणि इतर सक्रिय पैलूंमधील शेअर केलेल्या नावांना त्याच्या नोट्स अडवून ठेवत नाहीत.
+journal.window.settings.clues.rules.mute = नवीन दिवसांसाठी एखादा पैलू आता नको आहे का? तो म्यूट केल्याने त्याचा इतिहास सुरक्षित राहतो, तेथे नवीन क्षण ठेवले जाणे थांबते आणि इतर सक्रिय पैलूंमधील शेअर केलेल्या नावांना त्याच्या नोट्स अडवून ठेवत नाहीत.
 
 journal.window.settings.clues.rules.order = क्रम: आधी त्या पैलूमधील सर्वाधिक सेव्ह केलेल्या नोट्स, मग सर्वात अलीकडची नोट, मग नाव. फक्त पहिली 20 नावे सूचीबद्ध होतात; उरलेली फक्त मोजली जातात.
 
@@ -456,7 +456,7 @@ journal.window.settings.clues.select.done = पूर्ण झाले
 
 journal.window.settings.clues.select.keep.out = वगळा
 
-journal.window.settings.clues.select.move = येथे हलवा…
+journal.window.settings.clues.select.move = पैलूत हलवा…
 
 journal.window.settings.clues.shared.listed.in = { $quantity ->
         [one] { $other_facet } साठी धागा (1 नोटपैकी { $other_notes } तेथे · { $here } येथे)
@@ -472,14 +472,14 @@ journal.window.settings.clues.shared.summary = { $quantity ->
        *[other] { $facet_name } मधील { $count } नावे, येथे धागे म्हणून वापरलेली नाहीत
     }
 
-journal.window.settings.clues.shared.tied = { $facets } मध्ये समान विभागले · कोठेही धागा म्हणून वापरलेले नाही
+journal.window.settings.clues.shared.tied = { $facets } मध्ये विभागलेले · कोठेही धागा म्हणून वापरलेले नाही
 
 journal.window.settings.clues.shared.waiting.in = { $quantity ->
         [one] { $other_facet } मध्ये #{ $cap } च्या मागे प्रतीक्षेत (1 नोटपैकी { $other_notes } तेथे · { $here } येथे)
        *[other] { $other_facet } मध्ये #{ $cap } च्या मागे प्रतीक्षेत ({ $total } नोट्सपैकी { $other_notes } तेथे · { $here } येथे)
     }
 
-journal.window.settings.clues.state.empty = { $facet_name } मध्ये अजून नावे नाहीत. या पैलूला लगेच मार्गदर्शन देण्यासाठी वर महत्त्वाचे लोक, प्रकल्प किंवा टूल्स जोडा, किंवा दिवसांत येतील तशी ती तुमच्या जर्नलला जोडू द्या.
+journal.window.settings.clues.state.empty = { $facet_name } मध्ये अजून नावे नाहीत. या पैलूला लगेच मार्गदर्शन देण्यासाठी वर महत्त्वाचे लोक, प्रकल्प किंवा टूल्स जोडा, किंवा तुमच्या दिवसांत ती येतील तशी तुमच्या जर्नलला जोडू द्या.
 
 journal.window.settings.clues.state.error.body = तुमच्या जर्नलमधून धाग्यांची सूची लोड करता आली नाही. पुन्हा प्रयत्न करा.
 
@@ -503,9 +503,9 @@ journal.window.settings.clues.tab.telling.apart = पैलू वेगवे�
 
 journal.window.settings.clues.tab.your.facets = तुमचे पैलू
 
-journal.window.settings.clues.waiting.next = वर जागा मोकळी केल्यास पुढील क्रमांक: { $names }
+journal.window.settings.clues.waiting.next = वर जागा मोकळी केल्यास पुढे येणारी नावे: { $names }
 
-journal.window.settings.clues.waiting.note = तुमचे जर्नल फक्त पहिली { $cap } नावे धागे म्हणून वाचते. चुकीच्या ठिकाणी गेलेली नावे येथे हलवून किंवा वगळून ठेवल्यास, तुम्ही पहिली { $cap } नावे साफ करता तेव्हा नको असलेली नावे वर येत नाहीत.
+journal.window.settings.clues.waiting.note = तुमचे जर्नल फक्त पहिली { $cap } नावे धागे म्हणून वाचते. चुकीच्या ठिकाणी आलेली नावे येथून हलवल्यास किंवा वगळल्यास, तुम्ही पहिली { $cap } नावे साफ करता तेव्हा नको असलेली नावे वर येत नाहीत.
 
 journal.window.settings.clues.waiting.summary = { $quantity ->
         [one] आणि #{ $cap } च्या मागे आणखी 1 प्रतीक्षेत
@@ -574,7 +574,7 @@ journal.window.settings.consent.facet.delete.copy.cancel.cancel = रद्द �
 
 journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = आता मिटवा
 
-journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = ते आता तुमच्या जर्नलमध्ये नाही.
+journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = तो आता तुमच्या जर्नलमध्ये नाही.
 
 journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = तुमच्या जर्नलला किमान एक अनम्यूट केलेला पैलू हवा आहे.
 
@@ -592,19 +592,19 @@ journal.window.settings.consent.facet.delete.copy.list.the.activities.it.found.a
 
 journal.window.settings.consent.facet.delete.copy.list.the.notes.it.keeps.about.its = तो स्वतःच्या घटकांबद्दल ठेवत असलेल्या नोट्स
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = ते कदाचित आधीच तुमच्या जर्नलमध्ये परत आले असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.back.in = तो कदाचित आधीच तुमच्या जर्नलमध्ये परत आला असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = ते कदाचित आधीच मिटवले गेले असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.erased.reload = तो कदाचित आधीच मिटवला गेला असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = ते कदाचित आधीच ट्रॅशमध्ये असेल. तपासण्यासाठी पुन्हा लोड करा.
+journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.the = तो कदाचित आधीच ट्रॅशमध्ये असेल. तपासण्यासाठी पुन्हा लोड करा.
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = ते तुमच्या जर्नलमध्ये परत आले आहे.
+journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = तो तुमच्या जर्नलमध्ये परत आला आहे.
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = ते ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = तो ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = ते अजूनही ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = तो अजूनही ट्रॅशमध्ये आहे. तुम्ही तेथून पुन्हा प्रयत्न करू शकता.
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = ते अजूनही तुमच्या जर्नलमध्ये आहे.
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = तो अजूनही तुमच्या जर्नलमध्ये आहे.
 
 journal.window.settings.consent.facet.delete.copy.movetotrash.move.to.trash = ट्रॅशमध्ये हलवा
 
@@ -612,19 +612,19 @@ journal.window.settings.consent.facet.delete.copy.newname.a.new.facet.you.give.t
 
 journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = ट्रॅश उघडा
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि परत मिळवता येत नाही.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि परत मिळवता येत नाही.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ते आता तुमच्या जर्नलमधून काढून टाकले जाते आणि ट्रॅशमध्ये प्रतीक्षा करते, मग ते मिटवले जाते. तोपर्यंत तुम्ही ते रिकव्हर करू शकता.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = तो आता तुमच्या जर्नलमधून काढून टाकला जातो आणि ट्रॅशमध्ये राहतो, मग तो मिटवला जातो. तोपर्यंत तुम्ही तो रिकव्हर करू शकता.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = रिकव्हर करा
 
-journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = तुम्ही ते रिकव्हर केल्यास, ते ट्रॅशमध्ये असताना तुमच्या जर्नलमध्ये आलेला डेटा त्यात विभागला जात नाही आणि त्याने दुसऱ्या पैलूसोबत शेअर केलेला भाग कदाचित परत त्यात येणार नाही.
+journal.window.settings.consent.facet.delete.copy.recovering.if.you.recover.it.what.came = तुम्ही तो रिकव्हर केल्यास, तो ट्रॅशमध्ये असताना तुमच्या जर्नलमध्ये जे काही आले ते त्यात विभागले जात नाही आणि त्याने दुसऱ्या पैलूसोबत शेअर केलेला भाग कदाचित परत त्यात येणार नाही.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the = त्यात विभागलेले भाग आणि त्याला जोडलेले घटक तुमच्या जर्नलमध्येच राहतात. तुमच्या जर्नलमध्ये इतरत्र असलेले सारांश मिटवले जात नाहीत आणि कदाचित अजूनही त्याचा उल्लेख करत असतील.
 
 journal.window.settings.consent.facet.delete.copy.stays.segments.sorted.into.it.and.the.variant2 = त्यात विभागलेले भाग आणि त्याला जोडलेले घटक तुमच्या जर्नलमध्येच राहतात. तुमच्या जर्नलमध्ये इतरत्र असलेले सारांश तिथेच राहतात आणि कदाचित अजूनही त्याचा उल्लेख करत असतील.
 
-journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = ते ट्रॅशमध्ये हलवता आले नाही
+journal.window.settings.consent.facet.delete.copy.title.couldn.t.move.that.to.the = तो ट्रॅशमध्ये हलवता आला नाही
 
 journal.window.settings.consent.facet.delete.copy.title.delete.this.facet = हा पैलू हटवायचा का?
 
@@ -716,9 +716,9 @@ journal.window.settings.consent.trash.copy.location.location = स्थान
 
 journal.window.settings.consent.trash.copy.locks.your.bucket.can.lock.files.against = तुमचे बकेट फाइल हटवण्यापासून लॉक करू शकते, त्यामुळे कोणताही लॉक संपेपर्यंत आणि तुम्ही त्या आवृत्त्या हटवेपर्यंत किंवा तुमच्या प्रदात्याचे स्वतःचे नियम त्या काढून टाकेपर्यंत त्या कॉपी तेथेच राहतात.
 
-journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = तुमच्या जर्नलमध्ये इतरत्र या गोष्टींपासून तयार केलेल्या काही भागांमध्ये त्यांचा अजूनही उल्लेख असू शकतो.
+journal.window.settings.consent.trash.copy.mademany.some.of.what.was.made.from = तुमच्या जर्नलमध्ये इतरत्र यांपासून तयार केलेल्या काही गोष्टींमध्ये त्यांचा अजूनही उल्लेख असू शकतो.
 
-journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = तुमच्या जर्नलमध्ये इतरत्र यापासून तयार केलेल्या काही भागांमध्ये याचा अजूनही उल्लेख असू शकतो.
+journal.window.settings.consent.trash.copy.madeone.some.of.what.was.made.from = तुमच्या जर्नलमध्ये इतरत्र यापासून तयार केलेल्या काही गोष्टींमध्ये याचा अजूनही उल्लेख असू शकतो.
 
 journal.window.settings.consent.trash.copy.mentionsmany.anything.elsewhere.in.your.journal.that = तुमच्या जर्नलमध्ये इतरत्र ज्यामध्ये त्यांचा उल्लेख आहे ते काहीही मिटवले जात नाही.
 
@@ -726,7 +726,7 @@ journal.window.settings.consent.trash.copy.mentionsone.anything.elsewhere.in.you
 
 journal.window.settings.consent.trash.copy.mergegone.the.facet.these.were.merged.into = हे ज्या पैलूत एकत्र केले होते तो आता तुमच्या जर्नलमध्ये नाही, त्यामुळे हे रिकव्हर करता येत नाही.
 
-journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = रिकव्हर केल्यावर हे एकत्र करण्याआधी जसे कोणत्याही पैलूबाहेर होते तिथेच परत ठेवले जाते.
+journal.window.settings.consent.trash.copy.mergenomanifest.recovering.puts.these.back.where.the = रिकव्हर केल्यावर, एकत्र करताना हे जिथे राहिले होते तिथे, म्हणजे कोणत्याही पैलूबाहेर, परत ठेवले जाते.
 
 journal.window.settings.consent.trash.copy.nametaken.this.can.t.be.recovered.while = या भागात याच्या जागी वेगळी फाइल असताना हे रिकव्हर करता येत नाही.
 
@@ -734,7 +734,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ट्रॅशमधील याचा मूळ मीडिया याच्यासोबतच मिटवला जातो.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = रिकव्हर केल्यावर हे पुन्हा याच्या भागात ठेवले जाते. तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्ज अजूनही याची खूण करत असल्यास, सूची पुढच्या वेळी पुन्हा तयार झाल्यावर ते मूळ फाइलच्या व्ह्यूमध्ये परत दिसते.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = रिकव्हर केल्यावर हे पुन्हा याच्या भागात ठेवले जाते. तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्ज अजूनही याची खूण करत असल्यास, सूची पुढच्या वेळी पुन्हा तयार झाल्यावर ते मूळ फाइल व्ह्यूमध्ये परत दिसते.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = याचा भाग आता तुमच्या जर्नलमध्ये नाही, त्यामुळे हे रिकव्हर करता येत नाही.
 
@@ -768,7 +768,7 @@ journal.window.settings.consent.trash.copy.replaceconfirm.recover.and.replace = 
 
 journal.window.settings.consent.trash.copy.replaceone.another.facet.with.this.name.is = या नावाचा दुसरा पैलू सध्या तुमच्या जर्नलमध्ये आहे. रिकव्हर केल्यावर तो पैलू आणि त्यातील सर्व काही मिटवले जाते आणि हा पैलू परत ठेवला जातो.
 
-journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = तुम्ही निवडलेल्या 1 पैलूपैकी एका नावाचा दुसरा पैलू सध्या तुमच्या जर्नलमध्ये आहे. रिकव्हर केल्यावर तो पैलू आणि त्यातील सर्व काही मिटवले जाते आणि हा पैलू परत ठेवला जातो.
+journal.window.settings.consent.trash.copy.replacesomeone.facet.you.picked.has.another.with = तुम्ही निवडलेल्या 1 पैलूचेच नाव असलेला दुसरा पैलू सध्या तुमच्या जर्नलमध्ये आहे. रिकव्हर केल्यावर तो पैलू आणि त्यातील सर्व काही मिटवले जाते आणि हा पैलू परत ठेवला जातो.
 
 journal.window.settings.consent.trash.copy.replacetitle.recover.and.replace = रिकव्हर करून बदलायचे का?
 
@@ -830,7 +830,7 @@ journal.window.settings.consent.trash.copy.stretchimportintrash.recover.the.impo
 
 journal.window.settings.consent.trash.copy.taken.this.can.t.be.recovered.because = हे रिकव्हर करता येत नाही, कारण तुमच्या जर्नलमध्ये याच्या जागी दुसरा घटक आहे.
 
-journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = कॉपी निघून गेल्या आहेत याची खात्री करण्यासाठी तुमच्या बकेटची आवृत्ती ठेवणे, लाइफसायकल आणि लॉक सेटिंग्ज तपासा.
+journal.window.settings.consent.trash.copy.unknown.check.your.bucket.s.versioning.lifecycle = कॉपी निघून गेल्या आहेत याची खात्री करण्यासाठी तुमच्या बकेटमधील आवृत्ती ठेवणे, लाइफसायकल आणि लॉक यांच्या सेटिंग्ज तपासा.
 
 journal.window.settings.consent.trash.copy.unnamed.archive.your.backup.storage.may.hold = तुमच्या बॅकअप स्टोरेजमधील एखाद्या फाइलमध्ये तुम्ही मिटवलेली गोष्ट असू शकते. तुम्ही ठेवलेल्या एखाद्या गोष्टीला किंवा तुमच्या जर्नलच्या दुसऱ्या कॉपीला तिची गरज असू शकते, त्यामुळे ती फाइल तिथेच राहते.
 
@@ -842,9 +842,9 @@ journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.
 
 journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs = त्या काढून टाकण्यासाठी जे आवश्यक आहे ते तुमच्या जर्नलला वाचता आले नाही.
 
-journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.them.that.waits = त्यांच्याकडून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला भाग त्यांच्यासोबतच मिटवला जातो.
+journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.them.that.waits = त्यांतून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला भाग त्यांच्यासोबतच मिटवला जातो.
 
-journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.that.waits = याच्याकडून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला भाग याच्यासोबतच मिटवला जातो.
+journal.window.settings.consent.trash.copy.waitingownoneone.the.segment.from.it.that.waits = यातून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला भाग याच्यासोबतच मिटवला जातो.
 
 journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your = सध्या तुमच्या जर्नलचा तुमच्या बॅकअप स्टोरेजशी संपर्क होत नाही. ते प्रयत्न करत राहते.
 
@@ -965,9 +965,9 @@ journal.window.settings.facet.mute.toast.unmute = अनम्यूट कर�
 journal.window.settings.facet.receipt.erase.failed = तो पैलू मिटवता आला नाही
 
 journal.window.settings.facet.receipt.erase.when = { $when ->
-        [today] तुम्ही रिकव्हर न केल्यास आज मिटवले जाईल.
-        [tomorrow] तुम्ही रिकव्हर न केल्यास उद्या मिटवले जाईल.
-       *[date] तुम्ही रिकव्हर न केल्यास { $erase_day } रोजी मिटवले जाईल.
+        [today] तुम्ही रिकव्हर न केल्यास आज मिटवला जाईल.
+        [tomorrow] तुम्ही रिकव्हर न केल्यास उद्या मिटवला जाईल.
+       *[date] तुम्ही रिकव्हर न केल्यास { $erase_day } रोजी मिटवला जाईल.
     }
 
 journal.window.settings.facet.receipt.erased = पैलू तुमच्या जर्नलमधून मिटवला
@@ -1135,7 +1135,7 @@ journal.window.settings.garmin.attention.kept.days = { $quantity ->
 
 journal.window.settings.garmin.attention.kept.none = तुमच्या जर्नलमध्ये काहीही बदललेले नाही.
 
-journal.window.settings.garmin.attention.key.hint = { $garmin } च्या की 30, 90 किंवा 180 दिवसांनी किंवा 1 वर्षाने संपतात. किंवा तुम्ही इतरत्र दुसरी की तयार केल्यास ही की काम करणे थांबवते, कारण { $garmin } एका खात्यासाठी एकच सक्रिय की देते.
+journal.window.settings.garmin.attention.key.hint = { $garmin } कीची मुदत 30, 90 किंवा 180 दिवसांनी किंवा 1 वर्षाने संपते, किंवा तुम्ही इतरत्र दुसरी की तयार केल्यास ती काम करणे थांबवते, कारण { $garmin } एका खात्यासाठी एकच सक्रिय की देते.
 
 journal.window.settings.garmin.description = तुमच्या स्वतःच्या Personal API कीने तुमचे { $garmin_connect } वर्कआउट, झोप, HRV, हृदयाचे ठोके, { $body_battery }, ताण, SpO2, वजन, पावले, पाणी पिणे, मासिक पाळी आणि पोषणाच्या नोंदी आपोआप तुमच्या जर्नलमध्ये येतात.
 
@@ -1152,11 +1152,11 @@ journal.window.settings.garmin.expires.label = मुदत संपण्य�
 
 journal.window.settings.garmin.expires.note = तुम्ही { $garmin_connect } वर निवडलेली तारीख येथे टाकल्यास, तुमचे जर्नल एक आठवडा आधी येथे आणि स्रोत पेजवर सूचना दाखवते. नाहीतर शेवटच्या 24 तासांत सूचना दाखवली जाते.
 
-journal.window.settings.garmin.expiring.on = तुमची { $garmin } Personal API की { $date } रोजी संपेल. सिंक पॉज होण्यापूर्वी { $link } वर नवीन की तयार करा आणि खाली "नवीन की वापरा" निवडा.
+journal.window.settings.garmin.expiring.on = तुमच्या { $garmin } Personal API कीची मुदत { $date } रोजी संपेल. सिंक पॉज होण्यापूर्वी { $link } वर नवीन की तयार करा आणि खाली "नवीन की वापरा" निवडा.
 
-journal.window.settings.garmin.expiring.soon = तुमची { $garmin } Personal API की लवकरच संपेल. सिंक पॉज होण्यापूर्वी { $link } वर नवीन की तयार करा आणि खाली "नवीन की वापरा" निवडा.
+journal.window.settings.garmin.expiring.soon = तुमच्या { $garmin } Personal API कीची मुदत लवकरच संपेल. सिंक पॉज होण्यापूर्वी { $link } वर नवीन की तयार करा आणि खाली "नवीन की वापरा" निवडा.
 
-journal.window.settings.garmin.facet.one.time.note = एकदाच करायची निवड. यामुळे भविष्यातील Garmin शरीराविषयीचा डेटा आणि इतर शरीर इंपोर्टसाठी डीफॉल्ट पैलू ठरतो आणि नंतर सेटिंग्जमध्ये तो बदलता येत नाही. पैलू न निवडल्यास नवीन शरीराविषयीचा डेटा फक्त शोध आणि शरीर ॲपमध्ये राहतो, ॲक्टिव्हिटी आणि पैलूपुरते मर्यादित असलेल्या एजंटपासून बाहेर.
+journal.window.settings.garmin.facet.one.time.note = एकदाच करायची निवड. यामुळे भविष्यातील Garmin शरीराविषयीचा डेटा आणि इतर शरीर इंपोर्टसाठी डीफॉल्ट पैलू ठरतो आणि नंतर सेटिंग्जमध्ये तो बदलता येत नाही. पैलू न निवडल्यास नवीन शरीराविषयीचा डेटा फक्त शोध आणि शरीर ॲपमध्ये राहतो; ॲक्टिव्हिटीमध्ये आणि पैलूपुरते मर्यादित असलेल्या एजंटकडे तो जात नाही.
 
 journal.window.settings.garmin.facet.use.named = "{ $facet }" पैलू वापरा
 
@@ -1180,7 +1180,7 @@ journal.window.settings.garmin.facts.workouts = { $quantity ->
        *[other] { $workouts } वर्कआउट
     }
 
-journal.window.settings.garmin.guide.intro = { $garmin } तुम्हाला एका खात्यासाठी एकच सक्रिय Personal API की तयार करू देते. इतरत्र नवीन की तयार केल्यास येथील की काम करणे थांबवते. { $garmin } ही की फक्त एकदाच दाखवते आणि की 30, 90 किंवा 180 दिवसांनी किंवा 1 वर्षाने संपतात.
+journal.window.settings.garmin.guide.intro = { $garmin } तुम्हाला एका खात्यासाठी एकच सक्रिय Personal API की तयार करू देते. इतरत्र नवीन की तयार केल्यास येथील की काम करणे थांबवते. { $garmin } ही की फक्त एकदाच दाखवते आणि कीची मुदत 30, 90 किंवा 180 दिवसांनी किंवा 1 वर्षाने संपते.
 
 journal.window.settings.garmin.guide.link.label = { $garmin_connect } Personal API सेटिंग्ज
 
@@ -1260,8 +1260,8 @@ journal.window.settings.garmin.runs.modal.recovery = ती मिटवेप�
 journal.window.settings.garmin.runs.modal.scope = यामुळे फक्त या सिंकच्या फेरीने स्वतःहून आणलेला डेटाच ट्रॅशमध्ये हलवला जातो. दुसऱ्या सिंकच्या फेरीने किंवा दुसऱ्या स्रोताने आणलेला डेटा तुमच्या जर्नलमध्येच राहतो.
 
 journal.window.settings.garmin.runs.modal.shared = { $quantity ->
-        [one] या कालावधीतील { $count } दिवसावर दुसऱ्या { $garmin } सिंकच्या फेरीचाही डेटा आहे; तो इतर डेटा राहतो.
-       *[other] या कालावधीतील { $count } दिवसांवर दुसऱ्या { $garmin } सिंकच्या फेरीचाही डेटा आहे; तो इतर डेटा राहतो.
+        [one] या कालावधीतील { $count } दिवसासाठी दुसऱ्या { $garmin } सिंकच्या फेरीचाही डेटा आहे; तो इतर डेटा राहतो.
+       *[other] या कालावधीतील { $count } दिवसांसाठी दुसऱ्या { $garmin } सिंकच्या फेरीचाही डेटा आहे; तो इतर डेटा राहतो.
     }
 
 journal.window.settings.garmin.runs.modal.title = ही सिंकची फेरी ट्रॅशमध्ये हलवायची का?
@@ -1342,7 +1342,7 @@ journal.window.settings.granola.meetings.in.journal = { $count }{ $slot1 }तु
 
 journal.window.settings.granola.meetings.none = अजून एकही नाही
 
-journal.window.settings.granola.paste.access = { $slot1 } ने ती की नाकारली. API ॲक्सेससाठी { $slot2 } किंवा Enterprise आवश्यक आहे आणि Enterprise वर ॲडमिनला त्याला अनुमती द्यावी लागू शकते.
+journal.window.settings.granola.paste.access = { $slot1 } ने ती की नाकारली. API ॲक्सेससाठी { $slot2 } किंवा Enterprise आवश्यक आहे आणि Enterprise वर ॲडमिनला त्यासाठी अनुमती द्यावी लागू शकते.
 
 journal.window.settings.granola.paste.key = { $slot1 } ने ती की स्वीकारली नाही. { $slot2 } मधून ती पुन्हा कॉपी करा किंवा नवीन तयार करा.
 
@@ -1443,7 +1443,7 @@ journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.othe
 
 journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = तुमचे जर्नल ज्या कॉम्प्युटरवर आहे तिथे `{ $slot1 }` चालवा आणि पुन्हा प्रयत्न करा
 
-journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = मागील पैलूंच्या नावांची तुमच्या जर्नलची नोंद वाचता आली नाही, त्यामुळे कोणताही पैलू जोडला गेला नाही.
+journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.record.of.past = पैलूंच्या आधीच्या नावांची तुमच्या जर्नलची नोंद वाचता आली नाही, त्यामुळे कोणताही पैलू जोडला गेला नाही.
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = त्या सेटिंग्ज सेव्ह करता आल्या नाहीत.
 
@@ -1463,7 +1463,7 @@ journal.window.settings.journal.language.help = तुमचे जर्नल 
 
 journal.window.settings.journal.language.saved = सेव्ह केले. यापुढे तुमचे जर्नल या भाषेत लिहील.
 
-journal.window.settings.journal.language.speech.waits = { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे ट्रान्सक्रिप्शनमध्ये दुसरी बोलली जाणारी भाषा सेट न केल्यास नवीन ऑडिओ रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात.
+journal.window.settings.journal.language.speech.waits = { $language } बोलणे मजकुरात बदलण्याची सोय अजून तयार नाही, त्यामुळे ट्रान्सक्रिप्शनमध्ये दुसरी बोलली जाणारी भाषा सेट न केल्यास नवीन ऑडिओ रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात.
 
 journal.window.settings.link.label.confidential.setup = गोपनीय सेटअप
 
@@ -1477,7 +1477,7 @@ journal.window.settings.link.label.settings = सेटिंग्ज
 
 journal.window.settings.local.access.bookmark.address = { $slot1 }{ $journal_address }{ $slot2 }साठीचा बुकमार्क एक पेज दाखवतो आणि तुम्हाला journal ॲपमधून किंवा solstone journal open ने तुमचे जर्नल उघडायला सांगतो. तुमचे जर्नल रीस्टार्ट होईपर्यंत या ब्राउझरकडे ॲक्सेस राहतो; इतर कोणत्याही ब्राउझरला एकदाच चालणारी नवीन लिंक लागेल.
 
-journal.window.settings.local.access.open.address = उघडे: तुमच्या जर्नलचा कॉम्प्युटर वापरणारी कोणतीही व्यक्ती आणि त्यावर चालणारा कोणताही प्रोग्राम तुमचे जर्नल{ $slot1 }{ $journal_address } येथे उघडू शकतो.
+journal.window.settings.local.access.open.address = उघडे: तुमच्या जर्नलचा कॉम्प्युटर वापरणारी कोणतीही व्यक्ती आणि त्यावर चालणारा कोणताही प्रोग्राम तुमचे जर्नल{ $slot1 }{ $journal_address } येथे उघडू शकतात.
 
 journal.window.settings.logs.class.awareness = पार्श्वभूमीतील ॲक्टिव्हिटी लॉग
 
@@ -1602,7 +1602,7 @@ journal.window.settings.ocr.packs.error.journal.changed = हा सेटिं
 
 journal.window.settings.ocr.packs.error.low.disk = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्क्रीन आणि PDF मजकूर फाइलसाठी पुरेशी मोकळी जागा नाही. तिथे जागा मोकळी करून पुन्हा प्रयत्न करा.
 
-journal.window.settings.ocr.packs.error.metered.hold = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आहे. आता हे डाउनलोड करण्यासाठी तरीही डाउनलोड करा निवडा.
+journal.window.settings.ocr.packs.error.metered.hold = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आहे. आता हे डाउनलोड करण्यासाठी "तरीही डाउनलोड करा" निवडा.
 
 journal.window.settings.ocr.packs.error.notices.unavailable = सध्या श्रेय आणि लायसन्स लोड करता आले नाहीत.
 
@@ -1622,13 +1622,13 @@ journal.window.settings.ocr.packs.meta.not.installed.auto = तुमच्य�
 
 journal.window.settings.ocr.packs.meta.not.installed.manual = या जर्नलसाठी आपोआप डाउनलोड बंद आहेत. नवीन { $language } स्क्रीनवरील मजकूर आणि स्कॅन केलेल्या PDF शोधता याव्यात म्हणून त्या डाउनलोड करा.
 
-journal.window.settings.ocr.packs.meta.removed = तुम्ही येथे डाउनलोड करेपर्यंत (सुमारे { $size }) आपोआप डाउनलोड त्या परत आणणार नाहीत. त्यांच्याशिवाय नवीन { $language } स्क्रीनवरील मजकूर आणि स्कॅन केलेल्या PDF खात्रीशीरपणे शोधता येणार नाहीत.
+journal.window.settings.ocr.packs.meta.removed = तुम्ही येथे डाउनलोड केल्याशिवाय (सुमारे { $size }) त्या आपोआप परत डाउनलोड होणार नाहीत. त्यांच्याशिवाय नवीन { $language } स्क्रीनवरील मजकूर आणि स्कॅन केलेल्या PDF खात्रीशीरपणे शोधता येणार नाहीत.
 
 journal.window.settings.ocr.packs.meta.shared.journal = या फाइल तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे जर्नलही वापरते.
 
-journal.window.settings.ocr.packs.meta.waiting.metered = ते मीटर न केलेल्या नेटवर्कशी कनेक्ट करून येथे डाउनलोड करा निवडा किंवा आता तरीही डाउनलोड करा निवडा. तोपर्यंत नवीन { $language } स्क्रीनवरील मजकूर आणि स्कॅन केलेल्या PDF खात्रीशीरपणे शोधता येणार नाहीत.
+journal.window.settings.ocr.packs.meta.waiting.metered = कॉम्प्युटर मीटर न केलेल्या नेटवर्कशी कनेक्ट करून येथे "डाउनलोड करा" निवडा किंवा आता "तरीही डाउनलोड करा" निवडा. तोपर्यंत नवीन { $language } स्क्रीनवरील मजकूर आणि स्कॅन केलेल्या PDF खात्रीशीरपणे शोधता येणार नाहीत.
 
-journal.window.settings.ocr.packs.notices.origin = या फाइल updates.solstone.app वरून डाउनलोड होतात (sol pbc चालवते); त्या विनंत्या कोणत्याही वेबसाइटला भेट दिल्याप्रमाणेच लॉग ठेवतात. कोणतीही स्क्रीन, PDF किंवा जर्नल आयडेंटिफायर पाठवले जात नाहीत.
+journal.window.settings.ocr.packs.notices.origin = या फाइल updates.solstone.app वरून डाउनलोड होतात (sol pbc चालवते); कोणत्याही वेबसाइटला भेट दिल्यावर जसे लॉग राहतात, तसेच लॉग त्या विनंत्यांचेही राहतात. कोणतीही स्क्रीन, PDF किंवा जर्नल आयडेंटिफायर पाठवले जात नाहीत.
 
 journal.window.settings.ocr.packs.notices.region.label = { $language } श्रेय आणि लायसन्स
 
@@ -1638,7 +1638,7 @@ journal.window.settings.ocr.packs.receipt.download.started = तुमच्य�
 
 journal.window.settings.ocr.packs.receipt.ready = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्क्रीन आणि PDF मजकूर फाइल तयार आहेत.
 
-journal.window.settings.ocr.packs.receipt.removed.deferred = या जर्नलसाठी { $language } स्क्रीन आणि PDF मजकूर बंद केला. तुमचे जर्नल पुढच्या वेळी रीस्टार्ट होईल तेव्हा तुमचा कॉम्प्युटर जागा मोकळी करेल.
+journal.window.settings.ocr.packs.receipt.removed.deferred = या जर्नलसाठी { $language } स्क्रीन आणि PDF मजकूर बंद केला. तुमचे जर्नल पुढच्या वेळी रीस्टार्ट होईल तेव्हा तुमच्या जर्नलचा कॉम्प्युटर जागा मोकळी करेल.
 
 journal.window.settings.ocr.packs.receipt.removed.freed = { $language } स्क्रीन आणि PDF मजकूर फाइल काढून टाकल्या आणि तुमच्या जर्नलच्या कॉम्प्युटरवर सुमारे { $reclaimable } जागा मोकळी केली.
 
@@ -1652,9 +1652,9 @@ journal.window.settings.ocr.packs.remove.confirm.frees = { $language } स्क
 
 journal.window.settings.ocr.packs.remove.confirm.keep = { $language } फाइल ठेवा
 
-journal.window.settings.ocr.packs.remove.confirm.opt.out = तुम्ही येथे डाउनलोड करा निवडेपर्यंत आपोआप डाउनलोड त्या पुन्हा इंस्टॉल करणार नाहीत. त्यांच्याशिवाय नवीन { $language } स्क्रीनवरील मजकूर आणि स्कॅन केलेल्या PDF खात्रीशीरपणे शोधता येणार नाहीत.
+journal.window.settings.ocr.packs.remove.confirm.opt.out = तुम्ही येथे "डाउनलोड करा" निवडेपर्यंत आपोआप डाउनलोड त्या पुन्हा इंस्टॉल करणार नाहीत. त्यांच्याशिवाय नवीन { $language } स्क्रीनवरील मजकूर आणि स्कॅन केलेल्या PDF खात्रीशीरपणे शोधता येणार नाहीत.
 
-journal.window.settings.ocr.packs.remove.confirm.safe = तुमच्या स्क्रीन, PDF आणि आधीचा शोधण्याजोगा मजकूर जसाच्या तसा राहतो.
+journal.window.settings.ocr.packs.remove.confirm.safe = तुमच्या स्क्रीन, PDF आणि आधीचा शोधण्याजोगा मजकूर जशीच्या तशी राहतात.
 
 journal.window.settings.ocr.packs.remove.confirm.shared.generic = या जर्नलसाठी { $language } स्क्रीन आणि PDF मजकूर बंद करते (0 MB मोकळे होतात).
 
@@ -1680,9 +1680,9 @@ journal.window.settings.ocr.packs.state.not.installed.manual = तुमच्�
 
 journal.window.settings.ocr.packs.state.offline = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही ({ $saved } सेव्ह केले). ते आपोआप पुन्हा प्रयत्न करेल.
 
-journal.window.settings.ocr.packs.state.offline.manual = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही ({ $saved } सेव्ह केले). तुमचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करा.
+journal.window.settings.ocr.packs.state.offline.manual = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही ({ $saved } सेव्ह केले). तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करा.
 
-journal.window.settings.ocr.packs.state.offline.manual.zero.saved = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही. तुमचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करा.
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही. तुमच्या जर्नलचा कॉम्प्युटर पुन्हा ऑनलाइन झाल्यावर पुन्हा प्रयत्न करा.
 
 journal.window.settings.ocr.packs.state.offline.zero.saved = पॉज केले: तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही. ते आपोआप पुन्हा प्रयत्न करेल.
 
@@ -1750,7 +1750,7 @@ journal.window.settings.option.label.transcription = ट्रान्सक्
 
 journal.window.settings.option.label.trash = ट्रॅश
 
-journal.window.settings.option.label.use.global.default = जागतिक डीफॉल्ट वापरा
+journal.window.settings.option.label.use.global.default = सर्वसाधारण डीफॉल्ट वापरा
 
 journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
@@ -1856,7 +1856,7 @@ journal.window.settings.plaud.check.failed = { $provider } तपासणी �
 
 journal.window.settings.plaud.check.started = नवीन रेकॉर्डिंगसाठी { $provider } तपासत आहे...
 
-journal.window.settings.plaud.description = तुमची { $provider } रेकॉर्डिंग ती झाली त्याच वेळेस ऑडिओ म्हणून तुमच्या जर्नलमध्ये येतात. दर तासाला सिंक चालू असल्यास नवीन रेकॉर्डिंग एका तासाच्या आत येतात.
+journal.window.settings.plaud.description = तुमची { $provider } रेकॉर्डिंग ऑडिओ म्हणून तुमच्या जर्नलमध्ये येतात आणि ती ज्या वेळी झाली त्या वेळेवर ठेवली जातात. दर तासाला सिंक चालू असल्यास नवीन रेकॉर्डिंग एका तासाच्या आत येतात.
 
 journal.window.settings.plaud.disconnect.failed = { $provider } डिस्कनेक्ट करता आले नाही. पुन्हा प्रयत्न करा.
 
@@ -1939,359 +1939,359 @@ journal.window.settings.removal.detail.the.selection.couldn.t.be.read = नि�
 
 journal.window.settings.removal.history.action.backup.erase = { $presentation ->
        *[none-plain] तुमच्या बॅकअपमधून काढून टाकले
-        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [none-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [backup-plain] तुमच्या बॅकअपमधून काढून टाकले
-        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [backup-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले
-        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
        *[none-plain] तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [none-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [transcripts-plain] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [transcripts-except] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [body-plain] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [body-except] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [import-plain] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [import-except] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [entities-plain] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [entities-except] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [settings-plain] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [settings-except] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [home-plain] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [home-except] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [backup-plain] तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [backup-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [agents-plain] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [agents-except] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [speakers-plain] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [speakers-except] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [cli-plain] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
         [cli-except] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
-        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
+        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, फक्त काही जुन्या बॅकअपमध्ये ते अजून आहे
     }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
        *[none-plain] तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [none-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [transcripts-plain] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [transcripts-except] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [body-plain] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [body-except] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [import-plain] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [import-except] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [entities-plain] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [entities-except] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [settings-plain] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [settings-except] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [home-plain] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [home-except] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [backup-plain] तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [backup-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [agents-plain] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [agents-except] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [speakers-plain] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [speakers-except] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [cli-plain] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
         [cli-except] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
-        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
+        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून · तुम्ही ठेवलेल्या एखाद्या गोष्टीसारखाच असलेला भाग तुम्ही ठेवलेल्या गोष्टीचा भाग म्हणून तिथेच राहतो
     }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
        *[none-plain] तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [none-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [none-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [none-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [transcripts-plain] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [transcripts-except] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [transcripts-both] आठवणी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [body-plain] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [body-erasing] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [body-except] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [body-both] शरीर व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [import-plain] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [import-except] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [import-both] इंपोर्ट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [entities-plain] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [entities-erasing] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [entities-except] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [entities-both] घटक व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [settings-plain] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [settings-erasing] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [settings-except] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [settings-both] सेटिंग्जमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [home-plain] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [home-erasing] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [home-except] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [home-both] आज व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [backup-plain] तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [backup-erasing] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [backup-except] तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [backup-both] तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [agents-plain] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [agents-erasing] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [agents-except] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [agents-both] एजंट व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [speakers-plain] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [speakers-erasing] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [speakers-except] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [speakers-both] वक्ते व्ह्यूमध्ये तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [cli-plain] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [cli-erasing] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून, पण कॉपी स्टोरेजमध्ये राहू शकतात
         [cli-except] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
-        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
+        [cli-both] कमांड लाइनवरून तुमच्या बॅकअपमधून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून, पण कॉपी स्टोरेजमध्ये राहू शकतात
     }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
        *[none-plain] तुम्ही बॅकअप बंद केल्यावर हटवले
-        [none-erasing] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा येणारे मिटवून
+        [none-erasing] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा ठरलेले मिटवून
         [none-except] तुम्ही बॅकअप बंद केल्यावर हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] तुम्ही बॅकअप बंद केल्यावर आठवणी व्ह्यूमध्ये हटवले
-        [transcripts-erasing] तुम्ही बॅकअप बंद केल्यावर आठवणी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [transcripts-erasing] तुम्ही बॅकअप बंद केल्यावर आठवणी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [transcripts-except] तुम्ही बॅकअप बंद केल्यावर आठवणी व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] तुम्ही बॅकअप बंद केल्यावर आठवणी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] तुम्ही बॅकअप बंद केल्यावर आठवणी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] तुम्ही बॅकअप बंद केल्यावर शरीर व्ह्यूमध्ये हटवले
-        [body-erasing] तुम्ही बॅकअप बंद केल्यावर शरीर व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [body-erasing] तुम्ही बॅकअप बंद केल्यावर शरीर व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [body-except] तुम्ही बॅकअप बंद केल्यावर शरीर व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] तुम्ही बॅकअप बंद केल्यावर शरीर व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] तुम्ही बॅकअप बंद केल्यावर शरीर व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] तुम्ही बॅकअप बंद केल्यावर इंपोर्ट व्ह्यूमध्ये हटवले
-        [import-erasing] तुम्ही बॅकअप बंद केल्यावर इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [import-erasing] तुम्ही बॅकअप बंद केल्यावर इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [import-except] तुम्ही बॅकअप बंद केल्यावर इंपोर्ट व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] तुम्ही बॅकअप बंद केल्यावर इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] तुम्ही बॅकअप बंद केल्यावर इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] तुम्ही बॅकअप बंद केल्यावर घटक व्ह्यूमध्ये हटवले
-        [entities-erasing] तुम्ही बॅकअप बंद केल्यावर घटक व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [entities-erasing] तुम्ही बॅकअप बंद केल्यावर घटक व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [entities-except] तुम्ही बॅकअप बंद केल्यावर घटक व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] तुम्ही बॅकअप बंद केल्यावर घटक व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] तुम्ही बॅकअप बंद केल्यावर घटक व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] तुम्ही बॅकअप बंद केल्यावर सेटिंग्जमध्ये हटवले
-        [settings-erasing] तुम्ही बॅकअप बंद केल्यावर सेटिंग्जमध्ये हटवले, अडथळा येणारे मिटवून
+        [settings-erasing] तुम्ही बॅकअप बंद केल्यावर सेटिंग्जमध्ये हटवले, अडथळा ठरलेले मिटवून
         [settings-except] तुम्ही बॅकअप बंद केल्यावर सेटिंग्जमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] तुम्ही बॅकअप बंद केल्यावर सेटिंग्जमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] तुम्ही बॅकअप बंद केल्यावर सेटिंग्जमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] तुम्ही बॅकअप बंद केल्यावर आज व्ह्यूमध्ये हटवले
-        [home-erasing] तुम्ही बॅकअप बंद केल्यावर आज व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [home-erasing] तुम्ही बॅकअप बंद केल्यावर आज व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [home-except] तुम्ही बॅकअप बंद केल्यावर आज व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] तुम्ही बॅकअप बंद केल्यावर आज व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] तुम्ही बॅकअप बंद केल्यावर आज व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [backup-plain] तुम्ही बॅकअप बंद केल्यावर हटवले
-        [backup-erasing] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा येणारे मिटवून
+        [backup-erasing] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा ठरलेले मिटवून
         [backup-except] तुम्ही बॅकअप बंद केल्यावर हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] तुम्ही बॅकअप बंद केल्यावर हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] तुम्ही बॅकअप बंद केल्यावर एजंट व्ह्यूमध्ये हटवले
-        [agents-erasing] तुम्ही बॅकअप बंद केल्यावर एजंट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [agents-erasing] तुम्ही बॅकअप बंद केल्यावर एजंट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [agents-except] तुम्ही बॅकअप बंद केल्यावर एजंट व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] तुम्ही बॅकअप बंद केल्यावर एजंट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] तुम्ही बॅकअप बंद केल्यावर एजंट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] तुम्ही बॅकअप बंद केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये हटवले
-        [activities-erasing] तुम्ही बॅकअप बंद केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [activities-erasing] तुम्ही बॅकअप बंद केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [activities-except] तुम्ही बॅकअप बंद केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] तुम्ही बॅकअप बंद केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] तुम्ही बॅकअप बंद केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] तुम्ही बॅकअप बंद केल्यावर वक्ते व्ह्यूमध्ये हटवले
-        [speakers-erasing] तुम्ही बॅकअप बंद केल्यावर वक्ते व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [speakers-erasing] तुम्ही बॅकअप बंद केल्यावर वक्ते व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [speakers-except] तुम्ही बॅकअप बंद केल्यावर वक्ते व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] तुम्ही बॅकअप बंद केल्यावर वक्ते व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] तुम्ही बॅकअप बंद केल्यावर वक्ते व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] तुम्ही बॅकअप बंद केल्यावर कमांड लाइनवरून हटवले
-        [cli-erasing] तुम्ही बॅकअप बंद केल्यावर कमांड लाइनवरून हटवले, अडथळा येणारे मिटवून
+        [cli-erasing] तुम्ही बॅकअप बंद केल्यावर कमांड लाइनवरून हटवले, अडथळा ठरलेले मिटवून
         [cli-except] तुम्ही बॅकअप बंद केल्यावर कमांड लाइनवरून हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] तुम्ही बॅकअप बंद केल्यावर कमांड लाइनवरून हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] तुम्ही बॅकअप बंद केल्यावर कमांड लाइनवरून हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.facet.merge = { $presentation ->
        *[none-plain] दुसऱ्या पैलूत एकत्र केले
-        [none-erasing] दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [none-erasing] दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [none-except] दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [body-erasing] शरीर व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [entities-erasing] घटक व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये दुसऱ्या पैलूत एकत्र केले
-        [settings-erasing] सेटिंग्जमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [home-erasing] आज व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] दुसऱ्या पैलूत एकत्र केले
-        [backup-erasing] दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
-        [backup-except] दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [agents-erasing] एजंट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून दुसऱ्या पैलूत एकत्र केले
-        [cli-erasing] कमांड लाइनवरून दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून दुसऱ्या पैलूत एकत्र केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून दुसऱ्या पैलूत एकत्र केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून दुसऱ्या पैलूत एकत्र केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
        *[none-plain] हटवणे पूर्ण झाले
-        [none-erasing] हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [none-erasing] हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [none-except] हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [body-erasing] शरीर व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [entities-erasing] घटक व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये हटवणे पूर्ण झाले
-        [settings-erasing] सेटिंग्जमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-plain] आज व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [home-erasing] आज व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
-        [home-except] आज व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] हटवणे पूर्ण झाले
-        [backup-erasing] हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
-        [backup-except] हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-plain] मूळ फाइल व्ह्यूमध्ये हटवणे पूर्ण झाले
+        [home-erasing] मूळ फाइल व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
+        [home-except] मूळ फाइल व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] मूळ फाइल व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये हटवणे पूर्ण झाले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [agents-erasing] एजंट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये हटवणे पूर्ण झाले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून हटवणे पूर्ण झाले
-        [cli-erasing] कमांड लाइनवरून हटवणे पूर्ण झाले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून हटवणे पूर्ण झाले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून हटवणे पूर्ण झाले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून हटवणे पूर्ण झाले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
@@ -2301,461 +2301,461 @@ journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
 
 journal.window.settings.removal.history.action.originals.release = { $presentation ->
        *[none-plain] तुम्ही मंजूर केल्यावर काढून टाकले
-        [none-erasing] तुम्ही मंजूर केल्यावर काढून टाकले, अडथळा येणारे मिटवून
+        [none-erasing] तुम्ही मंजूर केल्यावर काढून टाकले, अडथळा ठरलेले मिटवून
         [none-except] तुम्ही मंजूर केल्यावर काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] तुम्ही मंजूर केल्यावर काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] तुम्ही मंजूर केल्यावर काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] तुम्ही मंजूर केल्यावर आठवणी व्ह्यूमध्ये काढून टाकले
-        [transcripts-erasing] तुम्ही मंजूर केल्यावर आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [transcripts-erasing] तुम्ही मंजूर केल्यावर आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [transcripts-except] तुम्ही मंजूर केल्यावर आठवणी व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] तुम्ही मंजूर केल्यावर आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] तुम्ही मंजूर केल्यावर आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] तुम्ही मंजूर केल्यावर शरीर व्ह्यूमध्ये काढून टाकले
-        [body-erasing] तुम्ही मंजूर केल्यावर शरीर व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [body-erasing] तुम्ही मंजूर केल्यावर शरीर व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [body-except] तुम्ही मंजूर केल्यावर शरीर व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] तुम्ही मंजूर केल्यावर शरीर व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] तुम्ही मंजूर केल्यावर शरीर व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] तुम्ही मंजूर केल्यावर इंपोर्ट व्ह्यूमध्ये काढून टाकले
-        [import-erasing] तुम्ही मंजूर केल्यावर इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [import-erasing] तुम्ही मंजूर केल्यावर इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [import-except] तुम्ही मंजूर केल्यावर इंपोर्ट व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] तुम्ही मंजूर केल्यावर इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] तुम्ही मंजूर केल्यावर इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] तुम्ही मंजूर केल्यावर घटक व्ह्यूमध्ये काढून टाकले
-        [entities-erasing] तुम्ही मंजूर केल्यावर घटक व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [entities-erasing] तुम्ही मंजूर केल्यावर घटक व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [entities-except] तुम्ही मंजूर केल्यावर घटक व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] तुम्ही मंजूर केल्यावर घटक व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] तुम्ही मंजूर केल्यावर घटक व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] तुम्ही मंजूर केल्यावर सेटिंग्जमध्ये काढून टाकले
-        [settings-erasing] तुम्ही मंजूर केल्यावर सेटिंग्जमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [settings-erasing] तुम्ही मंजूर केल्यावर सेटिंग्जमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [settings-except] तुम्ही मंजूर केल्यावर सेटिंग्जमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] तुम्ही मंजूर केल्यावर सेटिंग्जमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-plain] तुम्ही मंजूर केल्यावर आज व्ह्यूमध्ये काढून टाकले
-        [home-erasing] तुम्ही मंजूर केल्यावर आज व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
-        [home-except] तुम्ही मंजूर केल्यावर आज व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] तुम्ही मंजूर केल्यावर आज व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] तुम्ही मंजूर केल्यावर काढून टाकले
-        [backup-erasing] तुम्ही मंजूर केल्यावर काढून टाकले, अडथळा येणारे मिटवून
-        [backup-except] तुम्ही मंजूर केल्यावर काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] तुम्ही मंजूर केल्यावर काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] तुम्ही मंजूर केल्यावर सेटिंग्जमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-plain] तुम्ही मंजूर केल्यावर मूळ फाइल व्ह्यूमध्ये काढून टाकले
+        [home-erasing] तुम्ही मंजूर केल्यावर मूळ फाइल व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
+        [home-except] तुम्ही मंजूर केल्यावर मूळ फाइल व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] तुम्ही मंजूर केल्यावर मूळ फाइल व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] तुम्ही मंजूर केल्यावर बॅकअप व्ह्यूमध्ये काढून टाकले
+        [backup-erasing] तुम्ही मंजूर केल्यावर बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
+        [backup-except] तुम्ही मंजूर केल्यावर बॅकअप व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] तुम्ही मंजूर केल्यावर बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] तुम्ही मंजूर केल्यावर एजंट व्ह्यूमध्ये काढून टाकले
-        [agents-erasing] तुम्ही मंजूर केल्यावर एजंट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [agents-erasing] तुम्ही मंजूर केल्यावर एजंट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [agents-except] तुम्ही मंजूर केल्यावर एजंट व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] तुम्ही मंजूर केल्यावर एजंट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] तुम्ही मंजूर केल्यावर एजंट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] तुम्ही मंजूर केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले
-        [activities-erasing] तुम्ही मंजूर केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [activities-erasing] तुम्ही मंजूर केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [activities-except] तुम्ही मंजूर केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] तुम्ही मंजूर केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] तुम्ही मंजूर केल्यावर ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] तुम्ही मंजूर केल्यावर वक्ते व्ह्यूमध्ये काढून टाकले
-        [speakers-erasing] तुम्ही मंजूर केल्यावर वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [speakers-erasing] तुम्ही मंजूर केल्यावर वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [speakers-except] तुम्ही मंजूर केल्यावर वक्ते व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] तुम्ही मंजूर केल्यावर वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] तुम्ही मंजूर केल्यावर वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] तुम्ही मंजूर केल्यावर कमांड लाइनवरून काढून टाकले
-        [cli-erasing] तुम्ही मंजूर केल्यावर कमांड लाइनवरून काढून टाकले, अडथळा येणारे मिटवून
+        [cli-erasing] तुम्ही मंजूर केल्यावर कमांड लाइनवरून काढून टाकले, अडथळा ठरलेले मिटवून
         [cli-except] तुम्ही मंजूर केल्यावर कमांड लाइनवरून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] तुम्ही मंजूर केल्यावर कमांड लाइनवरून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] तुम्ही मंजूर केल्यावर कमांड लाइनवरून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.other = { $presentation ->
        *[none-plain] काढून टाकले
-        [none-erasing] काढून टाकले, अडथळा येणारे मिटवून
+        [none-erasing] काढून टाकले, अडथळा ठरलेले मिटवून
         [none-except] काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये काढून टाकले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये काढून टाकले
-        [body-erasing] शरीर व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये काढून टाकले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये काढून टाकले
-        [entities-erasing] घटक व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये काढून टाकले
-        [settings-erasing] सेटिंग्जमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये काढून टाकले
-        [home-erasing] आज व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] काढून टाकले
-        [backup-erasing] काढून टाकले, अडथळा येणारे मिटवून
-        [backup-except] काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये काढून टाकले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये काढून टाकले
-        [agents-erasing] एजंट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये काढून टाकले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून काढून टाकले
-        [cli-erasing] कमांड लाइनवरून काढून टाकले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून काढून टाकले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.segment.delete = { $presentation ->
        *[none-plain] हटवले
-        [none-erasing] हटवले, अडथळा येणारे मिटवून
+        [none-erasing] हटवले, अडथळा ठरलेले मिटवून
         [none-except] हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये हटवले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये हटवले
-        [body-erasing] शरीर व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये हटवले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये हटवले
-        [entities-erasing] घटक व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये हटवले
-        [settings-erasing] सेटिंग्जमध्ये हटवले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये हटवले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये हटवले
-        [home-erasing] आज व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] हटवले
-        [backup-erasing] हटवले, अडथळा येणारे मिटवून
-        [backup-except] हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये हटवले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये हटवले
-        [agents-erasing] एजंट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये हटवले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये हटवले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून हटवले
-        [cli-erasing] कमांड लाइनवरून हटवले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून हटवले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून हटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून हटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून हटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
        *[none-plain] साफ केले
-        [none-erasing] साफ केले, अडथळा येणारे मिटवून
+        [none-erasing] साफ केले, अडथळा ठरलेले मिटवून
         [none-except] साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये साफ केले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये साफ केले
-        [body-erasing] शरीर व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये साफ केले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये साफ केले
-        [entities-erasing] घटक व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये साफ केले
-        [settings-erasing] सेटिंग्जमध्ये साफ केले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये साफ केले
-        [home-erasing] आज व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] साफ केले
-        [backup-erasing] साफ केले, अडथळा येणारे मिटवून
-        [backup-except] साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये साफ केले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये साफ केले
-        [agents-erasing] एजंट व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये साफ केले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये साफ केले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून साफ केले
-        [cli-erasing] कमांड लाइनवरून साफ केले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून साफ केले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून साफ केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून साफ केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून साफ केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
        *[none-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे काढून टाकले
-        [none-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे काढून टाकले, अडथळा येणारे मिटवून
+        [none-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे काढून टाकले, अडथळा ठरलेले मिटवून
         [none-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे आठवणी व्ह्यूमध्ये काढून टाकले
-        [transcripts-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [transcripts-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [transcripts-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे आठवणी व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे आठवणी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे शरीर व्ह्यूमध्ये काढून टाकले
-        [body-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे शरीर व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [body-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे शरीर व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [body-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे शरीर व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे शरीर व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे शरीर व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे इंपोर्ट व्ह्यूमध्ये काढून टाकले
-        [import-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [import-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [import-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे इंपोर्ट व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे इंपोर्ट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे घटक व्ह्यूमध्ये काढून टाकले
-        [entities-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे घटक व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [entities-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे घटक व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [entities-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे घटक व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे घटक व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे घटक व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे सेटिंग्जमध्ये काढून टाकले
-        [settings-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे सेटिंग्जमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [settings-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे सेटिंग्जमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [settings-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे सेटिंग्जमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे सेटिंग्जमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे सेटिंग्जमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे आज व्ह्यूमध्ये काढून टाकले
-        [home-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे आज व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [home-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे आज व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [home-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे आज व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे आज व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे आज व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [backup-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे बॅकअप व्ह्यूमध्ये काढून टाकले
-        [backup-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [backup-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [backup-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे बॅकअप व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे बॅकअप व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे एजंट व्ह्यूमध्ये काढून टाकले
-        [agents-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे एजंट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [agents-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे एजंट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [agents-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे एजंट व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे एजंट व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे एजंट व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले
-        [activities-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [activities-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [activities-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे ॲक्टिव्हिटी व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे वक्ते व्ह्यूमध्ये काढून टाकले
-        [speakers-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून
+        [speakers-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून
         [speakers-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे वक्ते व्ह्यूमध्ये काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे वक्ते व्ह्यूमध्ये काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] "इतरांचे आवाज वगळा" चालू असल्यामुळे कमांड लाइनवरून काढून टाकले
-        [cli-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे कमांड लाइनवरून काढून टाकले, अडथळा येणारे मिटवून
+        [cli-erasing] "इतरांचे आवाज वगळा" चालू असल्यामुळे कमांड लाइनवरून काढून टाकले, अडथळा ठरलेले मिटवून
         [cli-except] "इतरांचे आवाज वगळा" चालू असल्यामुळे कमांड लाइनवरून काढून टाकले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे कमांड लाइनवरून काढून टाकले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] "इतरांचे आवाज वगळा" चालू असल्यामुळे कमांड लाइनवरून काढून टाकले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
        *[none-plain] मिटवले
-        [none-erasing] मिटवले, अडथळा येणारे मिटवून
+        [none-erasing] मिटवले, अडथळा ठरलेले मिटवून
         [none-except] मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये मिटवले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये मिटवले
-        [body-erasing] शरीर व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये मिटवले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये मिटवले
-        [entities-erasing] घटक व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये मिटवले
-        [settings-erasing] सेटिंग्जमध्ये मिटवले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये मिटवले
-        [home-erasing] आज व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] मिटवले
-        [backup-erasing] मिटवले, अडथळा येणारे मिटवून
-        [backup-except] मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये मिटवले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये मिटवले
-        [agents-erasing] एजंट व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये मिटवले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये मिटवले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून मिटवले
-        [cli-erasing] कमांड लाइनवरून मिटवले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून मिटवले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
        *[none-plain] ट्रॅशमधून आपोआप मिटवले
-        [none-erasing] ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [none-erasing] ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [none-except] ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [body-erasing] शरीर व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [entities-erasing] घटक व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये ट्रॅशमधून आपोआप मिटवले
-        [settings-erasing] सेटिंग्जमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [home-erasing] आज व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] ट्रॅशमधून आपोआप मिटवले
-        [backup-erasing] ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
-        [backup-except] ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [agents-erasing] एजंट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-plain] कमांड लाइनवरून ट्रॅशमधून आपोआप मिटवले
-        [cli-erasing] कमांड लाइनवरून ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून
-        [cli-except] कमांड लाइनवरून ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून ट्रॅशमधून आपोआप मिटवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-plain] ट्रॅशमधून आपोआप मिटवले
+        [cli-erasing] ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून
+        [cli-except] ट्रॅशमधून आपोआप मिटवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] ट्रॅशमधून आपोआप मिटवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
        *[none-plain] रिकव्हर केले
-        [none-erasing] रिकव्हर केले, अडथळा येणारे मिटवून
+        [none-erasing] रिकव्हर केले, अडथळा ठरलेले मिटवून
         [none-except] रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये रिकव्हर केले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये रिकव्हर केले
-        [body-erasing] शरीर व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये रिकव्हर केले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये रिकव्हर केले
-        [entities-erasing] घटक व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये रिकव्हर केले
-        [settings-erasing] सेटिंग्जमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [home-plain] आज व्ह्यूमध्ये रिकव्हर केले
-        [home-erasing] आज व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [home-erasing] आज व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [home-except] आज व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] रिकव्हर केले
-        [backup-erasing] रिकव्हर केले, अडथळा येणारे मिटवून
-        [backup-except] रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] आज व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये रिकव्हर केले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये रिकव्हर केले
-        [agents-erasing] एजंट व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये रिकव्हर केले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये रिकव्हर केले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून रिकव्हर केले
-        [cli-erasing] कमांड लाइनवरून रिकव्हर केले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून रिकव्हर केले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून रिकव्हर केले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून रिकव्हर केले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून रिकव्हर केले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.event.trashed = { $presentation ->
        *[none-plain] ट्रॅशमध्ये हलवले
-        [none-erasing] ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [none-erasing] ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [none-except] ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [none-both] ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [none-both] ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [transcripts-plain] आठवणी व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [transcripts-erasing] आठवणी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [transcripts-erasing] आठवणी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [transcripts-except] आठवणी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [transcripts-both] आठवणी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [transcripts-both] आठवणी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [body-plain] शरीर व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [body-erasing] शरीर व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [body-erasing] शरीर व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [body-except] शरीर व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [body-both] शरीर व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [body-both] शरीर व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [import-plain] इंपोर्ट व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [import-erasing] इंपोर्ट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [import-erasing] इंपोर्ट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [import-except] इंपोर्ट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [import-both] इंपोर्ट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [import-both] इंपोर्ट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [entities-plain] घटक व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [entities-erasing] घटक व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [entities-erasing] घटक व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [entities-except] घटक व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [entities-both] घटक व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [entities-both] घटक व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [settings-plain] सेटिंग्जमध्ये ट्रॅशमध्ये हलवले
-        [settings-erasing] सेटिंग्जमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [settings-erasing] सेटिंग्जमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [settings-except] सेटिंग्जमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [settings-both] सेटिंग्जमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-plain] आज व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [home-erasing] आज व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
-        [home-except] आज व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [home-both] आज व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-plain] ट्रॅशमध्ये हलवले
-        [backup-erasing] ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
-        [backup-except] ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [backup-both] ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [settings-both] सेटिंग्जमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-plain] मूळ फाइल व्ह्यूमध्ये ट्रॅशमध्ये हलवले
+        [home-erasing] मूळ फाइल व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
+        [home-except] मूळ फाइल व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [home-both] मूळ फाइल व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-plain] बॅकअप व्ह्यूमध्ये ट्रॅशमध्ये हलवले
+        [backup-erasing] बॅकअप व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
+        [backup-except] बॅकअप व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [backup-both] बॅकअप व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [agents-plain] एजंट व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [agents-erasing] एजंट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [agents-erasing] एजंट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [agents-except] एजंट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [agents-both] एजंट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [agents-both] एजंट व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [activities-plain] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [activities-erasing] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [activities-except] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [activities-both] ॲक्टिव्हिटी व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [speakers-plain] वक्ते व्ह्यूमध्ये ट्रॅशमध्ये हलवले
-        [speakers-erasing] वक्ते व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [speakers-erasing] वक्ते व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [speakers-except] वक्ते व्ह्यूमध्ये ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [speakers-both] वक्ते व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [speakers-both] वक्ते व्ह्यूमध्ये ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
         [cli-plain] कमांड लाइनवरून ट्रॅशमध्ये हलवले
-        [cli-erasing] कमांड लाइनवरून ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून
+        [cli-erasing] कमांड लाइनवरून ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून
         [cli-except] कमांड लाइनवरून ट्रॅशमध्ये हलवले, तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
-        [cli-both] कमांड लाइनवरून ट्रॅशमध्ये हलवले, अडथळा येणारे मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
+        [cli-both] कमांड लाइनवरून ट्रॅशमध्ये हलवले, अडथळा ठरलेले मिटवून आणि तुमच्या जर्नलमध्ये आता नसलेल्या पैलूंमधील नोट्स वगळून
     }
 
 journal.window.settings.removal.history.event.trashed.by.update = अपडेटमुळे ट्रॅशमध्ये हलवले
@@ -2802,8 +2802,8 @@ journal.window.settings.removal.history.group.facet.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.facet.file.count = { $quantity ->
-        [one] पैलू एकत्र केल्यातील { $count } फाइल
-       *[other] पैलू एकत्र केल्यातील { $count } फाइल
+        [one] पैलू एकत्रीकरणातील { $count } फाइल
+       *[other] पैलू एकत्रीकरणातील { $count } फाइल
     }
 
 journal.window.settings.removal.history.group.import.count = { $quantity ->
@@ -2817,8 +2817,8 @@ journal.window.settings.removal.history.group.memory.count = { $quantity ->
     }
 
 journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
-        [one] जर्नल एकत्र केल्यातील { $count } ZIP
-       *[other] जर्नल एकत्र केल्यातील { $count } ZIP
+        [one] जर्नल एकत्रीकरणातील { $count } ZIP
+       *[other] जर्नल एकत्रीकरणातील { $count } ZIP
     }
 
 journal.window.settings.removal.history.group.mixed.count = { $quantity ->
@@ -2882,7 +2882,7 @@ journal.window.settings.removal.kind.entity.entity = घटक
 
 journal.window.settings.removal.kind.facet.facet = पैलू
 
-journal.window.settings.removal.kind.facet.file.files.from.a.facet.merge = पैलू एकत्र केल्यातील फाइल
+journal.window.settings.removal.kind.facet.file.files.from.a.facet.merge = पैलू एकत्रीकरणातील फाइल
 
 journal.window.settings.removal.kind.fallback.label.something.else = इतर काहीतरी
 
@@ -2890,7 +2890,7 @@ journal.window.settings.removal.kind.import.import = इंपोर्ट
 
 journal.window.settings.removal.kind.memory.memory.an.agent.saved = एजंटने सेव्ह केलेली आठवण
 
-journal.window.settings.removal.kind.merged.zip = जर्नल एकत्र केल्यातील ZIP
+journal.window.settings.removal.kind.merged.zip = जर्नल एकत्रीकरणातील ZIP
 
 journal.window.settings.removal.kind.original.original.media = मूळ मीडिया
 
@@ -2908,9 +2908,9 @@ journal.window.settings.removal.kind.workout.workout = वर्कआउट
 
 journal.window.settings.removal.response.action.failure = तुमच्या जर्नलला ते पूर्ण करता आले नाही. तपासण्यासाठी तुमचा ट्रॅश पुन्हा लोड करा.
 
-journal.window.settings.removal.response.busy = ते आधीच रिकव्हर किंवा मिटवले जात आहे
+journal.window.settings.removal.response.busy = ते आधीच रिकव्हर केले किंवा मिटवले जात आहे
 
-journal.window.settings.removal.response.finishing = ते ट्रॅशमध्ये आहे आणि ते पूर्णपणे ठेवण्याचे काम सुरू आहे
+journal.window.settings.removal.response.finishing = ते ट्रॅशमध्ये आहे आणि ते हलवण्याचे काम ट्रॅश पूर्ण करेल
 
 journal.window.settings.removal.response.gone = ते आता ट्रॅशमध्ये नाही
 
@@ -2966,9 +2966,9 @@ journal.window.settings.retention.executor.join.failed = ठेवण्या�
 
 journal.window.settings.retention.executor.no.stderr = { $slot1 }{ $slot2 } नाही{ $slot3 }
 
-journal.window.settings.retention.executor.override = { $variable }{ $slot1 }याचे निर्देश करते:{ $slot2 }{ $path }, जी एक्झिक्युटेबल फाइल नाही
+journal.window.settings.retention.executor.override = { $variable }{ $slot1 }याकडे निर्देश करते:{ $slot2 }{ $path }, जी एक्झिक्युटेबल फाइल नाही
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }हे { $slot2 } मध्ये नाही. जर्नलच्या मालकांचा मीडिया प्रत्येक वेळी यामधूनच काढून टाकला जातो, त्यामुळे याशिवाय काहीही हटवले जात नाही. मुख्य बायनरी फाइल इंस्टॉल करा किंवा{ $slot3 }{ $variable }{ $slot4 }अचूक पाथवर सेट करा.
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }हे { $slot2 } मध्ये नाही. जर्नलच्या मालकांचा मीडिया प्रत्येक वेळी यामधूनच काढून टाकला जातो, त्यामुळे याशिवाय काहीही हटवले जात नाही. मुख्य बायनरी फाइल इंस्टॉल करा किंवा{ $slot3 }{ $variable }{ $slot4 }पूर्ण पाथवर सेट करा.
 
 journal.window.settings.retention.executor.receipt.not.object = ठेवण्याच्या कालावधीच्या टूलची पोचपावती ऑब्जेक्ट नव्हती.
 
@@ -3191,7 +3191,7 @@ journal.window.settings.settings.feedback.use.this.key = ही की वाप
 
 journal.window.settings.settings.feedback.validation.error = प्रमाणीकरण त्रुटी
 
-journal.window.settings.settings.feedback.your.journal.will.bring.in.your = तुमचे जर्नल एका तासाच्या आत { $slot1 } मधील तुमच्या मीटिंग जर्नलमध्ये आणेल.
+journal.window.settings.settings.feedback.your.journal.will.bring.in.your = { $slot1 } मधील तुमच्या मीटिंग एका तासाच्या आत तुमच्या जर्नलमध्ये येतील.
 
 journal.window.settings.speech.left.out.recording.count = { $quantity ->
         [one] आज वगळलेले बोलणे: 1 रेकॉर्डिंगमधील { $duration }
@@ -3222,7 +3222,7 @@ journal.window.settings.speech.packs.action.rollback = मागील आवृ
 
 journal.window.settings.speech.packs.details.disk.used = तुमच्या जर्नलच्या कॉम्प्युटरवर वापरलेली डिस्क जागा: { $disk_used }
 
-journal.window.settings.speech.packs.details.origin.note = स्पीच पॅक updates.solstone.app वरून डाउनलोड होतात (sol pbc चालवते); त्या विनंत्या कोणत्याही वेबसाइटला भेट दिल्याप्रमाणेच लॉग ठेवतात. कोणतीही रेकॉर्डिंग, ट्रान्सक्रिप्ट किंवा जर्नल आयडेंटिफायर पाठवले जात नाहीत.
+journal.window.settings.speech.packs.details.origin.note = स्पीच पॅक updates.solstone.app वरून डाउनलोड होतात (sol pbc चालवते); कोणत्याही वेबसाइटला भेट दिल्यावर जसे लॉग राहतात, तसेच लॉग त्या विनंत्यांचेही राहतात. कोणतीही रेकॉर्डिंग, ट्रान्सक्रिप्ट किंवा जर्नल आयडेंटिफायर पाठवले जात नाहीत.
 
 journal.window.settings.speech.packs.details.peak = इंस्टॉल दरम्यान लागणारी कमाल जागा: { $peak }
 
@@ -3234,7 +3234,7 @@ journal.window.settings.speech.packs.error.journal.changed = हा सेटि
 
 journal.window.settings.speech.packs.error.low.disk = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच फाइल इंस्टॉल करण्यासाठी पुरेशी मोकळी डिस्क जागा नाही. तिथे जागा मोकळी करून पुन्हा प्रयत्न करा.
 
-journal.window.settings.speech.packs.error.metered.hold = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आहे. आता हे डाउनलोड करण्यासाठी तरीही डाउनलोड करा निवडा.
+journal.window.settings.speech.packs.error.metered.hold = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आहे. आता हे डाउनलोड करण्यासाठी "तरीही डाउनलोड करा" निवडा.
 
 journal.window.settings.speech.packs.error.notices.unavailable = सध्या श्रेय आणि लायसन्स लोड करता आले नाहीत.
 
@@ -3250,9 +3250,9 @@ journal.window.settings.speech.packs.heading = स्पीच पॅक
 
 journal.window.settings.speech.packs.intro = ऐच्छिक भाषेच्या फाइल तुमच्या जर्नलच्या कॉम्प्युटरवर राहतात. तुमची डाउनलोड प्राधान्ये तुमच्या जर्नलसोबत जातात.
 
-journal.window.settings.speech.packs.metered.active = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आढळले. ते मीटर न केलेल्या नेटवर्कवर येईपर्यंत आपोआप डाउनलोड पॉज केले आहेत.
+journal.window.settings.speech.packs.metered.active = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन आढळले. तो कॉम्प्युटर मीटर न केलेल्या नेटवर्कवर येईपर्यंत आपोआप डाउनलोड पॉज केले आहेत.
 
-journal.window.settings.speech.packs.metered.unknown = त्याचे कनेक्शन मीटर केलेले आहे का हे तुमच्या जर्नलच्या कॉम्प्युटरला समजत नाही. त्या कनेक्शनला डेटा मर्यादा असल्यास आपोआप डाउनलोड बंद करा.
+journal.window.settings.speech.packs.metered.unknown = तुमच्या जर्नलच्या कॉम्प्युटरला त्याचे कनेक्शन मीटर केलेले आहे का हे समजत नाही. त्या कनेक्शनला डेटा मर्यादा असल्यास आपोआप डाउनलोड बंद करा.
 
 journal.window.settings.speech.packs.policy.auto.help = चालू असताना, रेकॉर्डिंगला पहिल्यांदा गरज लागल्यावर तुमच्या जर्नलचा कॉम्प्युटर ऐच्छिक स्पीच पॅक आपोआप डाउनलोड करतो. बंद असताना, पॅक आवश्यक असलेली रेकॉर्डिंग तुम्ही तो येथे इंस्टॉल करेपर्यंत प्रतीक्षेत राहतात. इंस्टॉल केलेले पॅक ऑफलाइन काम करत राहतात.
 
@@ -3301,7 +3301,7 @@ journal.window.settings.speech.packs.remove.confirm.keep = { $language } ठे�
 
 journal.window.settings.speech.packs.remove.confirm.opt.out = तुम्ही येथे इंस्टॉल करेपर्यंत आपोआप डाउनलोड { $language } पुन्हा इंस्टॉल करणार नाहीत.
 
-journal.window.settings.speech.packs.remove.confirm.safe = तुमची रेकॉर्डिंग आणि आधीची ट्रान्सक्रिप्ट जशीच्या तशी राहतात.
+journal.window.settings.speech.packs.remove.confirm.safe = तुमची रेकॉर्डिंग आणि आधीचे ट्रान्सक्रिप्ट जशीच्या तशी राहतात.
 
 journal.window.settings.speech.packs.remove.confirm.shared.journal = या जर्नलसाठी { $language } बंद करते. शेअर केलेल्या { $family_size } मॉडेल फाइल डिस्कवर राहतात (0 MB मोकळे होतात), कारण तुमच्या जर्नलच्या कॉम्प्युटरवरील दुसरे जर्नल अजूनही त्या वापरते.
 
@@ -3376,7 +3376,7 @@ journal.window.settings.speech.packs.waiting = { $count ->
        *[other] या जर्नलमध्ये { $count } रेकॉर्डिंग प्रतीक्षेत आहेत
     }
 
-journal.window.settings.spoken.language.help = इतर डिव्हाइस किंवा इंपोर्टमधून येणाऱ्या रेकॉर्डिंगसह तुमच्या जर्नलमध्ये येणाऱ्या नवीन रेकॉर्डिंगना लागू होते. आधीच प्रतीक्षेत असलेली रेकॉर्डिंग आणि पूर्ण झालेली ट्रान्सक्रिप्ट त्यांची सध्याची भाषा ठेवतात. यामुळे ट्रान्सक्रिप्शनला कोणत्या भाषेची अपेक्षा ठेवावी हे समजते आणि भाषांतर न करता ऐकल्याप्रमाणे शब्द ठेवले जातात.
+journal.window.settings.spoken.language.help = इतर डिव्हाइस किंवा इंपोर्टमधून येणाऱ्या रेकॉर्डिंगसह तुमच्या जर्नलमध्ये येणाऱ्या नवीन रेकॉर्डिंगना लागू होते. आधीच प्रतीक्षेत असलेली रेकॉर्डिंग आणि पूर्ण झालेले ट्रान्सक्रिप्ट त्यांची सध्याची भाषा ठेवतात. यामुळे ट्रान्सक्रिप्शनला कोणत्या भाषेची अपेक्षा ठेवावी हे समजते आणि भाषांतर न करता ऐकल्याप्रमाणे शब्द ठेवले जातात.
 
 journal.window.settings.spoken.language.option.follow = तुमच्या जर्नलची भाषा वापरा ({ $language })
 
@@ -3406,7 +3406,7 @@ journal.window.settings.spoken.readiness.failed = तुमच्या जर�
 
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } बोलण्यातील इंग्रजी शब्द उच्चारानुसार देवनागरी लिपीत दिसतात.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही. { $language } वर सेट केलेली रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतील आणि बाहेर पाठवली जाणार नाहीत. लोकल { $language } प्रायोगिक आवृत्ती वापरून पाहण्यासाठी विचारप्रक्रियामध्ये ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर बदला.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही. { $language } वर सेट केलेली रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतील आणि बाहेर पाठवली जाणार नाहीत. लोकल { $language } प्रायोगिक आवृत्ती वापरून पाहण्यासाठी विचारप्रक्रियेमध्ये ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर बदला.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही. { $language } वर सेट केलेली रेकॉर्डिंग तुमच्या जर्नलमध्ये प्रतीक्षेत राहतील आणि बाहेर पाठवली जाणार नाहीत.
 
@@ -3416,9 +3416,9 @@ journal.window.settings.spoken.readiness.low.disk = { $language } स्पी�
 
 journal.window.settings.spoken.readiness.manual = तुमच्या जर्नलसाठी आपोआप स्पीच पॅक डाउनलोड बंद आहेत. तुम्ही खालील स्पीच पॅकमध्ये { $language } इंस्टॉल करेपर्यंत { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
-journal.window.settings.spoken.readiness.metered = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन असल्यामुळे आपोआप डाउनलोड पॉज केले आहेत. मीटर न केलेल्या नेटवर्कवर आल्यावर ते प्रतीक्षेतील किंवा नवीन { $language } रेकॉर्डिंगसाठी स्पीच फाइल डाउनलोड करेल किंवा तुम्ही खालील स्पीच पॅकमध्ये डाउनलोड सुरू करू शकता.
+journal.window.settings.spoken.readiness.metered = तुमच्या जर्नलच्या कॉम्प्युटरवर मीटर केलेले कनेक्शन असल्यामुळे आपोआप डाउनलोड पॉज केले आहेत. मीटर न केलेल्या नेटवर्कवर आल्यावर तो प्रतीक्षेतील किंवा नवीन { $language } रेकॉर्डिंगसाठी स्पीच फाइल डाउनलोड करेल किंवा तुम्ही खालील स्पीच पॅकमध्ये डाउनलोड सुरू करू शकता.
 
-journal.window.settings.spoken.readiness.not.offered.yet = { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे नवीन ऑडिओ रेकॉर्डिंगमध्ये कोणतीही भाषा बोलली असली तरी ती तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात. तुमच्या जर्नलसाठी हे तयार होताच ती आपोआप ट्रान्सक्राइब होतात. तुम्ही प्रामुख्याने दुसरी भाषा बोलत असल्यास नवीन ऑडिओ रेकॉर्डिंगसाठी ती वर निवडा.
+journal.window.settings.spoken.readiness.not.offered.yet = { $language } बोलणे मजकुरात बदलण्याची सोय अजून तयार नाही, त्यामुळे नवीन ऑडिओ रेकॉर्डिंग, त्यांमध्ये कोणतीही भाषा बोलली असली तरी, तुमच्या जर्नलमध्ये प्रतीक्षेत राहतात. तुमच्या जर्नलसाठी हे तयार होताच ती आपोआप ट्रान्सक्राइब होतात. तुम्ही प्रामुख्याने दुसरी भाषा बोलत असल्यास नवीन ऑडिओ रेकॉर्डिंगसाठी ती वर निवडा.
 
 journal.window.settings.spoken.readiness.offline = तुमच्या जर्नलच्या कॉम्प्युटरचा updates.solstone.app शी संपर्क होऊ शकला नाही, त्यामुळे { $language } डाउनलोड पॉज केले आहे ({ $saved } सेव्ह केले). ते आपोआप पुन्हा प्रयत्न करेल.
 
@@ -3459,7 +3459,7 @@ journal.window.settings.spoken.readiness.waiting.count = { $count ->
        *[other] { $count } रेकॉर्डिंग { $language } ट्रान्सक्रिप्शनच्या प्रतीक्षेत आहेत.
     }
 
-journal.window.settings.state.local.endpoint.disclosure = तुम्ही कॉन्फिगर केलेल्या एंडपॉइंटवर मॉडेल चालते; इमेज ओळखण्यासाठीच्या स्क्रीन मजकुरासह तुमच्या विनंत्या तेथे पाठवल्या जातात.
+journal.window.settings.state.local.endpoint.disclosure = तुम्ही कॉन्फिगर केलेल्या एंडपॉइंटवर मॉडेल चालते; इमेज ओळखण्यासाठीच्या स्क्रीनवरील कंटेंटसह तुमच्या विनंत्या तेथे पाठवल्या जातात.
 
 journal.window.settings.state.stt.detected.memory.template = तुमच्या जर्नलच्या कॉम्प्युटरवर { $slot1 } { $slot2 } मोकळी मेमरी आढळली.
 
@@ -3532,8 +3532,8 @@ journal.window.settings.storage.media.summary = { $quantity ->
     }
 
 journal.window.settings.storage.originals.missing.note = { $quantity ->
-        [one] { $count } भागाकडे त्याचा मजकूर आहे पण मूळ फाइल नाही आणि ती काढून टाकल्याची कोणतीही नोंद नाही.
-       *[other] { $count } भागांकडे त्यांचा मजकूर आहे पण मूळ फाइल नाही आणि त्या काढून टाकल्याची कोणतीही नोंद नाही.
+        [one] { $count } भागात त्याचा मजकूर आहे पण मूळ फाइल नाही आणि ती काढून टाकल्याची कोणतीही नोंद नाही.
+       *[other] { $count } भागांमध्ये त्यांचा मजकूर आहे पण मूळ फाइल नाही आणि त्या काढून टाकल्याची कोणतीही नोंद नाही.
     }
 
 journal.window.settings.storage.originals.summary = { $quantity ->
@@ -3550,8 +3550,8 @@ journal.window.settings.storage.originals.summary = { $quantity ->
 journal.window.settings.storage.originals.zero.byte.link = स्थितीमध्ये जर्नल अखंडता उघडा
 
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-        [one] 1 भागाकडे रिकामी मूळ फाइल आहे. ही संख्या तुमच्या संपूर्ण जर्नलसाठी आहे. अलीकडील अखंडता तपासणीत कमी दिवस असू शकतात. ती फाइल तिथे सूचीबद्ध नसल्यास अहवाल तयार करण्यासाठी सपोर्ट उघडा.
-       *[other] { $count } भागांकडे रिकाम्या मूळ फाइल आहेत. ही संख्या तुमच्या संपूर्ण जर्नलसाठी आहे. अलीकडील अखंडता तपासणीत कमी दिवस असू शकतात. त्या फाइल तिथे सूचीबद्ध नसल्यास अहवाल तयार करण्यासाठी सपोर्ट उघडा.
+        [one] 1 भागात रिकामी मूळ फाइल आहे. ही संख्या तुमच्या संपूर्ण जर्नलसाठी आहे. अलीकडील अखंडता तपासणीत कमी दिवस असू शकतात. ती फाइल तिथे सूचीबद्ध नसल्यास अहवाल तयार करण्यासाठी सपोर्ट उघडा.
+       *[other] { $count } भागांमध्ये रिकाम्या मूळ फाइल आहेत. ही संख्या तुमच्या संपूर्ण जर्नलसाठी आहे. अलीकडील अखंडता तपासणीत कमी दिवस असू शकतात. त्या फाइल तिथे सूचीबद्ध नसल्यास अहवाल तयार करण्यासाठी सपोर्ट उघडा.
     }
 
 journal.window.settings.storage.retention.keep.all = सर्व ठेवा
@@ -3576,7 +3576,7 @@ journal.window.settings.storage.whole.only = ट्रॅश वगळून ए
 
 journal.window.settings.storage.whole.total = आणि ट्रॅश वगळून तुमच्या जर्नलच्या उर्वरित भागासाठी { $rest }. एकत्रित { $total }, साधारणपणे पूर्ण एक्सपोर्टच्या आकाराचे.
 
-journal.window.settings.stream.override.description = प्रत्येक स्ट्रीमसाठी जागतिक ठेवण्याचा कालावधी मोड ओव्हरराइड करा.
+journal.window.settings.stream.override.description = प्रत्येक स्ट्रीमसाठी सर्वसाधारण ठेवण्याचा कालावधी मोड ओव्हरराइड करा.
 
 journal.window.settings.stream.override.label = प्रत्येक स्ट्रीमसाठी ओव्हरराइड
 
@@ -3588,9 +3588,9 @@ journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enab
 
 journal.window.settings.sync.detail.plaud.must.be.an.object = plaud हे ऑब्जेक्ट असले पाहिजे
 
-journal.window.settings.sync.email.description = स्रोतमध्ये ईमेल कनेक्ट आणि व्यवस्थापित करा.
+journal.window.settings.sync.email.description = स्रोतांमध्ये ईमेल कनेक्ट आणि व्यवस्थापित करा.
 
-journal.window.settings.sync.email.open = स्रोतमध्ये उघडा
+journal.window.settings.sync.email.open = स्रोतांमध्ये उघडा
 
 journal.window.settings.sync.email.title = ईमेल
 
@@ -3658,7 +3658,7 @@ journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pil
        *[other] ट्रान्सक्रिप्शन इंग्रजी आणि इतर 24 युरोपियन भाषांमध्ये लोकल आणि गोपनीय प्रोसेसिंगवर काम करते. { $pilot_languages } या सपोर्ट असलेल्या कॉम्प्युटरवर लोकल प्रायोगिक आवृत्ती म्हणून उपलब्ध आहेत (गोपनीय प्रोसेसिंगवर नाही). आम्ही अधिक भाषांसाठी पूर्ण सपोर्टवर काम करत आहोत. तोपर्यंत सपोर्ट नसलेल्या भाषांमधील बोलण्याचे वाचण्याजोगे ट्रान्सक्रिप्ट तयार होणार नाही.
     }
 
-journal.window.settings.transcribe.languages.detail.list = इंग्रजी, इटालियन, एस्टोनियन, क्रोएशियन, ग्रीक, जर्मन, झेक, डच, डॅनिश, पोलिश, पोर्तुगीज, फिनिश, फ्रेंच, बल्गेरियन, माल्टीज, युक्रेनियन, रशियन, रोमानियन, लाटव्हियन, लिथुआनियन, स्पॅनिश, स्लोव्हाक, स्लोव्हेनियन, स्वीडिश आणि हंगेरियन.
+journal.window.settings.transcribe.languages.detail.list = इंग्रजी, इटालियन, एस्टोनियन, क्रोएशियन, ग्रीक, जर्मन, झेक, डच, डॅनिश, पोर्तुगीज, पोलिश, फिनिश, फ्रेंच, बल्गेरियन, माल्टीज, युक्रेनियन, रशियन, रोमानियन, लाटव्हियन, लिथुआनियन, स्पॅनिश, स्लोव्हाक, स्लोव्हेनियन, स्वीडिश आणि हंगेरियन.
 
 journal.window.settings.transcribe.languages.detail.pilot = सपोर्ट असलेल्या कॉम्प्युटरवर लोकल प्रायोगिक आवृत्ती: { $pilot_languages }.
 
@@ -3702,7 +3702,7 @@ journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
     }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
-        [one] कोणताही बॅकअप 1 मिटवलेली गोष्ट रिस्टोअर करू शकत नाही, पण तुमच्या स्टोरेजने तिची कॉपी हटवली नाही.
+        [one] कोणताही बॅकअप 1 मिटवलेली गोष्ट रिस्टोअर करू शकत नाही, पण तुमच्या स्टोरेजने तिच्या कॉपी हटवल्या नाहीत.
        *[other] कोणताही बॅकअप { $remaining } मिटवलेल्या गोष्टी रिस्टोअर करू शकत नाही, पण तुमच्या स्टोरेजने त्यांच्या कॉपी हटवल्या नाहीत.
     }
 
@@ -3720,7 +3720,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
        *[other] कोणताही बॅकअप { $remaining } मिटवलेल्या गोष्टी रिस्टोअर करू शकत नाही, पण त्यांच्या कॉपी तुमच्या बकेटमध्ये राहतात.
     }
 
-journal.window.settings.trash.backup.storage.refused = तुमच्या स्टोरेजने नकार दिला, किंवा होय म्हणून त्या ठेवल्या. तुमचे जर्नल वापरत असलेली स्टोरेज की फाइल हटवू शकत नसल्यास तिला ती परवानगी द्या.
+journal.window.settings.trash.backup.storage.refused = तुमच्या स्टोरेजने नकार दिला, किंवा होकार देऊनही त्या ठेवल्या. तुमचे जर्नल वापरत असलेली स्टोरेज की फाइल हटवू शकत नसल्यास तिला ती परवानगी द्या.
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
         [one] कोणताही बॅकअप 1 मिटवलेली गोष्ट रिस्टोअर करू शकत नाही. तिच्या कॉपी तुमच्या बकेटमधून निघून गेल्या आहेत याची तुमच्या जर्नलला खात्री करता आली नाही.
@@ -3735,43 +3735,43 @@ journal.window.settings.trash.backup.waiting.count = { $quantity ->
 journal.window.settings.trash.body.span = { $first_day } ते { $last_day }
 
 journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
-        [one] यानंतर { $count } घटक रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } घटक रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } घटक रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } घटक रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
-        [one] यानंतर { $count } पैलू रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } पैलू रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } पैलू रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } पैलू रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
-        [one] यानंतर { $count } गोष्ट रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } गोष्टी रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } गोष्ट रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } गोष्टी रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
-        [one] यानंतर { $count } इंपोर्ट रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } इंपोर्ट रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } इंपोर्ट रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } इंपोर्ट रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
-        [one] यानंतर { $count } आठवण रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } आठवणी रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } आठवण रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } आठवणी रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
-        [one] यानंतर { $count } भाग रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } भाग रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } भाग रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } भाग रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
-        [one] यानंतर { $count } काळ रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } काळ रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } काळ रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } काळ रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
-        [one] यानंतर { $count } वर्कआउट रिकव्हर करता येत नाही.
-       *[other] यानंतर { $count } वर्कआउट रिकव्हर करता येत नाहीत.
+        [one] यानंतर { $count } वर्कआउट रिकव्हर करता येणार नाही.
+       *[other] यानंतर { $count } वर्कआउट रिकव्हर करता येणार नाहीत.
     }
 
 journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
@@ -3830,13 +3830,13 @@ journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quanti
     }
 
 journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
-        [one] त्यांच्याकडून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला { $segments } भाग त्यांच्यासोबतच मिटवला जातो.
-       *[other] त्यांच्याकडून आलेले आणि ट्रॅशमध्ये स्वतंत्रपणे असलेले { $segments } भाग त्यांच्यासोबतच मिटवले जातात.
+        [one] त्यांतून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला { $segments } भाग त्यांच्यासोबतच मिटवला जातो.
+       *[other] त्यांतून आलेले आणि ट्रॅशमध्ये स्वतंत्रपणे असलेले { $segments } भाग त्यांच्यासोबतच मिटवले जातात.
     }
 
 journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
-        [one] याच्याकडून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला { $segments } भाग याच्यासोबतच मिटवला जातो.
-       *[other] याच्याकडून आलेले आणि ट्रॅशमध्ये स्वतंत्रपणे असलेले { $segments } भाग याच्यासोबतच मिटवले जातात.
+        [one] यातून आलेला आणि ट्रॅशमध्ये स्वतंत्रपणे असलेला { $segments } भाग याच्यासोबतच मिटवला जातो.
+       *[other] यातून आलेले आणि ट्रॅशमध्ये स्वतंत्रपणे असलेले { $segments } भाग याच्यासोबतच मिटवले जातात.
     }
 
 journal.window.settings.trash.copy.empty.the.trash.is.empty = ट्रॅश रिकामा आहे.
@@ -3899,13 +3899,13 @@ journal.window.settings.trash.kind.label.facet.facet = पैलू
 
 journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out = पैलू एकत्र करताना वगळलेल्या फाइल
 
-journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = पूर्ण न झालेल्या पैलू एकत्र करण्यातील फाइल
+journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that = पैलूंच्या पूर्ण न झालेल्या एकत्रीकरणातील फाइल
 
 journal.window.settings.trash.kind.label.import.import = इंपोर्ट
 
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = एजंटने सेव्ह केलेली आठवण
 
-journal.window.settings.trash.kind.label.merged.zip = जर्नल एकत्र केल्यातील ZIP
+journal.window.settings.trash.kind.label.merged.zip = जर्नल एकत्रीकरणातील ZIP
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = मूळ ऑडिओ
 
@@ -4068,7 +4068,7 @@ journal.window.settings.trash.row.import.source.trashed = याचा इंप
 
 journal.window.settings.trash.row.merge.destination = { $destination } मध्ये एकत्र केले
 
-journal.window.settings.trash.row.merge.destination.live = दोन्ही पैलूंमध्ये एकाच नावाची फाइल होती तिथे एकत्र करण्याने { $destination } ची फाइल ठेवली. रिकव्हर केल्यावर { $destination } ची फाइल मिटवली जाते आणि तिच्या जागी दुसऱ्या पैलूची फाइल ठेवली जाते.
+journal.window.settings.trash.row.merge.destination.live = दोन्ही पैलूंमध्ये एकाच नावाची फाइल होती तिथे एकत्र करताना { $destination } ची फाइल ठेवली गेली. रिकव्हर केल्यावर { $destination } ची फाइल मिटवली जाते आणि तिच्या जागी दुसऱ्या पैलूची फाइल ठेवली जाते.
 
 journal.window.settings.trash.row.merge.destination.trashed = हे ज्या पैलूत एकत्र केले होते ({ $destination }) तो ट्रॅशमध्ये आहे. आधी तो रिकव्हर करा, मग हे रिकव्हर करा.
 
@@ -4103,7 +4103,7 @@ journal.window.settings.trash.unread.count = { $quantity ->
 
 journal.window.settings.validation.invalid = अवैध
 
-journal.window.settings.visible.text.a.line.when.you.remove.something = तुम्ही काहीही काढून टाकल्यावर आणि ते ट्रॅशमधून परत आल्यास किंवा मिटवल्यास एक ओळ दिसते: ते काय होते, कधी आणि कुठे. हा इतिहास त्यामध्ये काय होते हे कधीही ठेवत नाही.
+journal.window.settings.visible.text.a.line.when.you.remove.something = तुम्ही काहीही काढून टाकल्यावर एक ओळ दिसते, आणि ते ट्रॅशमधून परत आल्यास किंवा मिटवल्यास पुन्हा एक: ते काय होते, कधी आणि कुठे. हा इतिहास त्यामध्ये काय होते हे कधीही ठेवत नाही.
 
 journal.window.settings.visible.text.abort.parakeet.model.work.if.it = या टाइमआउटपेक्षा जास्त वेळ लागल्यास { $slot1 } मॉडेलचे काम थांबवा
 
@@ -4113,21 +4113,21 @@ journal.window.settings.visible.text.action.log = क्रियांचा �
 
 journal.window.settings.visible.text.add.activity = ॲक्टिव्हिटी जोडा
 
-journal.window.settings.visible.text.agents.you.connect.to.your.journal = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेले म्हणून चिन्हांकित करून येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंगमधून आला असेल.
+journal.window.settings.visible.text.agents.you.connect.to.your.journal = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेला म्हणून चिन्हांकित होऊन येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंगमधून आला असेल.
 
 journal.window.settings.visible.text.ai = AI
 
 journal.window.settings.visible.text.all.default.activities.attached = सर्व डीफॉल्ट ॲक्टिव्हिटी जोडलेल्या आहेत
 
-journal.window.settings.visible.text.anyone.using.this.computer.and.any = तुमच्या जर्नलचा कॉम्प्युटर वापरणारी कोणतीही व्यक्ती आणि त्यावर चालणारा कोणताही प्रोग्राम तुमच्या लिंकशिवाय तुमचे जर्नल उघडू, वाचू आणि बदलू शकतो.
+journal.window.settings.visible.text.anyone.using.this.computer.and.any = तुमच्या जर्नलचा कॉम्प्युटर वापरणारी कोणतीही व्यक्ती आणि त्यावर चालणारा कोणताही प्रोग्राम तुमच्या लिंकशिवाय तुमचे जर्नल उघडू, वाचू आणि बदलू शकतात.
 
 journal.window.settings.visible.text.api.access.comes.with.granola.business = API ॲक्सेस { $slot1 } आणि Enterprise सोबत येतो. { $slot2 } मध्ये तो समाविष्ट नाही.
 
-journal.window.settings.visible.text.apps.that.have.their.own.settings = ज्या ॲप्सच्या स्वतःच्या सेटिंग्ज आहेत. एखादे सेट अप करण्यासाठी किंवा कसे काम करते हे बदलण्यासाठी ते उघडा.
+journal.window.settings.visible.text.apps.that.have.their.own.settings = स्वतःच्या सेटिंग्ज असलेली ॲप्स. एखादे सेट अप करण्यासाठी किंवा कसे काम करते हे बदलण्यासाठी ते उघडा.
 
 journal.window.settings.visible.text.attached.activities = जोडलेल्या ॲक्टिव्हिटी
 
-journal.window.settings.visible.text.audio.is.waiting.set.up.your = ऑडिओ प्रतीक्षेत आहे. तुमचा आवाज पुन्हा सेट अप करा किंवा तो प्रोसेस करण्यासाठी हा मोड बंद करा.
+journal.window.settings.visible.text.audio.is.waiting.set.up.your = ऑडिओ प्रतीक्षेत आहे. तुमचा आवाज पुन्हा सेट अप करा किंवा तो ऑडिओ प्रोसेस करण्यासाठी हा मोड बंद करा.
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = दर तासाला { $slot1 } मधून तुमची रेकॉर्डिंग आपोआप सिंक करा.
 
@@ -4155,7 +4155,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = त�
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = नमूद केलेल्या दिवसांपेक्षा जुने कामकाजाचे लॉग साफ करा. याचा तुमच्या मूळ मीडियावर किंवा तुमच्या जर्नलवर परिणाम होत नाही.
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = ट्रॅश न वापरता जुने कामकाजाचे लॉग आणि इतिहास कायमचा मिटवते. तुमची रेकॉर्डिंग, ट्रान्सक्रिप्ट, ॲक्टिव्हिटी, सारांश आणि काढून टाकलेल्या गोष्टींचा इतिहास सुरक्षित राहतात.
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = ट्रॅश न वापरता जुने कामकाजाचे लॉग आणि इतिहास कायमचे मिटवते. तुमची रेकॉर्डिंग, ट्रान्सक्रिप्ट, ॲक्टिव्हिटी, सारांश आणि काढून टाकलेल्या गोष्टींचा इतिहास सुरक्षित राहतात.
 
 journal.window.settings.visible.text.click.to.change.emoji = इमोजी बदलण्यासाठी क्लिक करा
 
@@ -4171,7 +4171,7 @@ journal.window.settings.visible.text.comma.separated.alternative.names.that.may 
 
 journal.window.settings.visible.text.comma.separated.email.addresses.for.participant = सहभागी शोधण्यासाठी स्वल्पविरामाने वेगळे केलेले ईमेल पत्ते
 
-journal.window.settings.visible.text.confidential.processing.needs = गोपनीय प्रोसेसिंगची गरज
+journal.window.settings.visible.text.confidential.processing.needs = गोपनीय प्रोसेसिंगसाठी हे आवश्यक आहे:
 
 journal.window.settings.visible.text.configure.automatic.syncing.of.material.from = बाह्य डिव्हाइसवरून येणाऱ्या डेटाचे आपोआप सिंक कॉन्फिगर करा.
 
@@ -4243,13 +4243,13 @@ journal.window.settings.visible.text.errors = त्रुटी
 
 journal.window.settings.visible.text.export = एक्सपोर्ट
 
-journal.window.settings.visible.text.faces.photos.clear.body = हे तुमच्या मीटिंग रेकॉर्डिंग आणि फोटोमध्ये तुमच्या जर्नलला आढळलेला चेहऱ्याचा सर्व डेटा, तुम्ही लोकांसाठी निवडलेले प्रोफाइल फोटो, चेहऱ्यांबद्दलची तुमची उत्तरे आणि ट्रॅशमधील कोणत्याही कॉपीसह चेहऱ्यांवरून आलेले एकत्र करण्यासाठी सुचवलेले घटक मिटवते. हे पूर्ववत करता येत नाही.
+journal.window.settings.visible.text.faces.photos.clear.body = हे तुमच्या मीटिंग रेकॉर्डिंग आणि फोटोमध्ये तुमच्या जर्नलला आढळलेला चेहऱ्याचा सर्व डेटा, तुम्ही लोकांसाठी निवडलेले प्रोफाइल फोटो, चेहऱ्यांबद्दलची तुमची उत्तरे आणि चेहऱ्यांवरून सुचवलेली एकत्रीकरणे, ट्रॅशमधील कोणत्याही कॉपींसह, मिटवते. हे पूर्ववत करता येत नाही.
 
 journal.window.settings.visible.text.faces.photos.clear.stays = तुमचे लोक, त्यांची नावे, तुमची रेकॉर्डिंग आणि तुमचे फोटो राहतात. आत्तापूर्वी घेतलेल्या बॅकअपमध्ये अजूनही चेहऱ्याचा डेटा असू शकतो.
 
 journal.window.settings.visible.text.faces.photos.description = तुमचे जर्नल तुमच्या मीटिंग रेकॉर्डिंग आणि फोटोमध्ये चेहरे शोधते, मीटिंगमधून ओळखलेल्या लोकांना त्या फोटोशी जोडते आणि त्यांच्यासाठी प्रोफाइल फोटो सुचवते. तुम्ही फोटो निवडता किंवा कोणताही नाही असे ठरवता.
 
-journal.window.settings.visible.text.faces.photos.how.agents = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेले म्हणून चिन्हांकित करून येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंग किंवा फोटोमधून आला असेल.
+journal.window.settings.visible.text.faces.photos.how.agents = तुम्ही तुमच्या जर्नलशी कनेक्ट केलेल्या एजंटना एखाद्या व्यक्तीचा प्रोफाइल फोटो मिळू शकतो आणि सुचवलेला फोटो सुचवलेला म्हणून चिन्हांकित होऊन येतो. तुम्ही प्रत्येक एजंटसाठी प्रोफाइल फोटो बंद करू शकता. फक्त काही पैलू पाहू शकणाऱ्या कनेक्ट केलेल्या एजंटला तो फक्त तेव्हाच मिळतो जेव्हा तो त्यांपैकी एका पैलूमधील मीटिंग किंवा फोटोमधून आला असेल.
 
 journal.window.settings.visible.text.faces.photos.how.matching = मीटिंगमध्ये, चेहरा त्यांच्या नावाशेजारी किंवा त्यांच्या व्हिडिओ टाइलमध्ये एकटा असेल तरच तो एखाद्या व्यक्तीशी जुळवला जातो. फोटोमध्ये, तो फक्त मीटिंगमधून तुमच्या जर्नलला आधीच ओळखीच्या असलेल्या लोकांशीच जुळवला जातो. फोटो चालू असताना, इतर लोकांनी तुमच्या क्षणांजवळ काढलेले सेव्ह किंवा शेअर केलेले फोटो जर्नलमध्ये आणायचे की नाही हे ठरवण्यासाठीही हे ते तपासते. तुम्ही निवडल्यानंतरच फोटो त्या व्यक्तीचा मानला जातो.
 
@@ -4265,7 +4265,7 @@ journal.window.settings.visible.text.facet.description.hint = तुमचे �
 
 journal.window.settings.visible.text.facet.icon.hint = सेटिंग्ज, ॲक्टिव्हिटी, आज, घटक आणि एजंटमध्ये दिसते.
 
-journal.window.settings.visible.text.facet.no.description.detail.note = "{ $facet_name }" हे इतर पैलूंपासून वेगळे ओळखण्यास तुमच्या जर्नलला मदत होण्यासाठी वर्णन जोडा.
+journal.window.settings.visible.text.facet.no.description.detail.note = "{ $facet_name }" हा पैलू इतर पैलूंपासून वेगळा ओळखण्यास तुमच्या जर्नलला मदत होण्यासाठी वर्णन जोडा.
 
 journal.window.settings.visible.text.facet.no.description.list.hint = अजून वर्णन नाही. या पैलूला वेगळे ओळखण्यास तुमच्या जर्नलला मदत होण्यासाठी एक जोडा.
 
@@ -4275,7 +4275,7 @@ journal.window.settings.visible.text.facets.keep.parts.of.your.life.variant2 = �
 
 journal.window.settings.visible.text.failed.to.load.facets = पैलू लोड करता आले नाहीत.
 
-journal.window.settings.visible.text.from.now.on.after.each.recording = यापुढे, प्रत्येक रेकॉर्डिंग प्रोसेस झाल्यावर तुमचे जर्नल त्याचा मूळ ऑडिओ कायमचा हटवते. तुमचे शब्द, ते कधी बोलले आणि कोण बोलत होते हे ठेवले जाते. तुमचे काही शब्द सुटू शकतात आणि ते परत आणता येत नाहीत.
+journal.window.settings.visible.text.from.now.on.after.each.recording = यापुढे, प्रत्येक रेकॉर्डिंग प्रोसेस झाल्यावर तुमचे जर्नल त्याचा मूळ ऑडिओ कायमचा हटवते. तुमचे शब्द, ते कधी बोलले गेले आणि कोण बोलत होते हे ठेवले जाते. तुमचे काही शब्द सुटू शकतात आणि ते परत आणता येत नाहीत.
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = मिटवण्यापूर्वी गोष्टी ट्रॅशमध्ये किती काळ राहतात. ट्रॅशमध्ये आधीच असलेल्या गोष्टी त्यांची तारीख ठेवतात.
 
@@ -4385,11 +4385,11 @@ journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } या डिव्हाइसवर चालते. त्याचे स्पीच मॉडेल ॲपसोबत येते.
 
-journal.window.settings.visible.text.personal.notes.covers.the.notes.you = वैयक्तिक नोट्समध्ये तुमच्या स्वतःच्या आणि तुमच्यासोबत शेअर केलेल्या नोट्स येतात. { $slot1 } वर, ॲडमिनला आधी API ॲक्सेसला अनुमती द्यावी लागू शकते.
+journal.window.settings.visible.text.personal.notes.covers.the.notes.you = "Personal notes" मध्ये तुमच्या स्वतःच्या आणि तुमच्यासोबत शेअर केलेल्या नोट्स येतात. { $slot1 } वर, ॲडमिनला आधी API ॲक्सेसला अनुमती द्यावी लागू शकते.
 
 journal.window.settings.visible.text.platform.default = प्लॅटफॉर्म डीफॉल्ट:
 
-journal.window.settings.visible.text.preferred.name.or.nickname.to.be = तुम्हाला संबोधण्यासाठी वापरायचे पसंतीचे किंवा टोपणनाव
+journal.window.settings.visible.text.preferred.name.or.nickname.to.be = तुम्हाला संबोधण्यासाठी वापरायचे पसंतीचे नाव किंवा टोपणनाव
 
 journal.window.settings.visible.text.preview = प्रीव्ह्यू
 
@@ -4445,7 +4445,7 @@ journal.window.settings.visible.text.thinking = विचारप्रक्�
 
 journal.window.settings.visible.text.this.computer = जर्नलचा कॉम्प्युटर
 
-journal.window.settings.visible.text.this.erases.every.face.your.journal = हे तुमच्या मीटिंग रेकॉर्डिंगमध्ये तुमच्या जर्नलला आढळलेला प्रत्येक चेहरा, तुम्ही लोकांसाठी निवडलेले प्रोफाइल फोटो, चेहऱ्यांबद्दलची तुमची उत्तरे आणि ट्रॅशमधील कोणत्याही कॉपीसह चेहऱ्यांवरून आलेले एकत्र करण्यासाठी सुचवलेले घटक मिटवते. हे पूर्ववत करता येत नाही.
+journal.window.settings.visible.text.this.erases.every.face.your.journal = हे तुमच्या मीटिंग रेकॉर्डिंगमध्ये तुमच्या जर्नलला आढळलेला प्रत्येक चेहरा, तुम्ही लोकांसाठी निवडलेले प्रोफाइल फोटो, चेहऱ्यांबद्दलची तुमची उत्तरे आणि चेहऱ्यांवरून सुचवलेली एकत्रीकरणे, ट्रॅशमधील कोणत्याही कॉपींसह, मिटवते. हे पूर्ववत करता येत नाही.
 
 journal.window.settings.visible.text.this.runs.after.audio.arrives.in = हे चालू असताना, तुमचे जर्नल फिल्टर करत असलेल्या प्रत्येक रेकॉर्डिंगच्या प्रोसेसिंगनंतर तुमच्या आवाजाच्या भागांसह मूळ ऑडिओ हटवते. ऑडिओ तुमच्या जर्नलमध्ये पोहोचल्यावर हे घडते. आधी प्रोसेस झालेली रेकॉर्डिंग आणि आधीचे बॅकअप तसेच राहतात. प्रोसेसिंगपूर्वी घेतलेल्या बॅकअपमध्ये अजूनही मूळ ऑडिओ असू शकतो.
 
@@ -4489,7 +4489,7 @@ journal.window.settings.visible.text.your.choice.could.not.be.saved = तुम�
 
 journal.window.settings.visible.text.your.full.legal.or.formal.name = तुमचे पूर्ण कायदेशीर किंवा औपचारिक नाव
 
-journal.window.settings.visible.text.your.granola.meetings.come.into.your = तुमच्या { $slot1 } मीटिंग त्यांच्या ट्रान्सक्रिप्ट आणि नोट्ससह त्या झाल्या त्याच वेळेस तुमच्या जर्नलमध्ये येतात. नवीन आणि संपादित मीटिंग एका तासाच्या आत येतात.
+journal.window.settings.visible.text.your.granola.meetings.come.into.your = तुमच्या { $slot1 } मीटिंग त्यांच्या ट्रान्सक्रिप्ट आणि नोट्ससह तुमच्या जर्नलमध्ये येतात आणि त्या ज्या वेळी झाल्या त्या वेळेवर ठेवल्या जातात. नवीन आणि संपादित मीटिंग एका तासाच्या आत येतात.
 
 journal.window.settings.visible.text.your.identity.information.used.in.ai = सारांश, नोट्स आणि ट्रान्सक्रिप्शनमध्ये वापरलेला तुमचा ओळखीचा तपशील.
 
