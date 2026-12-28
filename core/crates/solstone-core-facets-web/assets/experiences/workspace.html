@@ -3051,6 +3051,16 @@ button[data-exp-open-photo] {
     }, POLL_MS);
   }
 
+  function selectFirstOnDesktop() {
+    const first = state.experiences[0];
+    if (!first || !window.matchMedia?.('(min-width: 961px)').matches) return;
+    state.selectedDay = first.anchor_day;
+    state.selectedFacet = first.primary_facet;
+    state.selectedId = first.id;
+    state.detail = first;
+    loadDetail(first.anchor_day, first.primary_facet, first.id, { silent: true });
+  }
+
   function takeList(data, append = false) {
     const stateArea = document.querySelector('[data-exp-state-area]');
     const bodyEl = document.querySelector('[data-exp-body]');
@@ -3093,13 +3103,8 @@ button[data-exp-open-photo] {
           const there = expKey(state.detail) === `${state.selectedDay}/${state.selectedFacet}/${state.selectedId}`;
           loadDetail(state.selectedDay, state.selectedFacet, state.selectedId, { silent: there });
         }
-      } else if (state.experiences.length && window.matchMedia && window.matchMedia('(min-width: 961px)').matches) {
-        const first = state.experiences[0];
-        state.selectedDay = first.anchor_day;
-        state.selectedFacet = first.primary_facet;
-        state.selectedId = first.id;
-        state.detail = first;
-        loadDetail(first.anchor_day, first.primary_facet, first.id, { silent: true });
+      } else {
+        selectFirstOnDesktop();
       }
     }
 
@@ -3137,6 +3142,13 @@ button[data-exp-open-photo] {
     }
   }
 
+  // All facets leaves out muted ones. A matching story may be on a later page.
+  function excludesSelection(facet, facets) {
+    if (!state.selectedId) return false;
+    return facet ? facet !== state.selectedFacet
+      : facets.some((f) => f.name === state.selectedFacet && f.muted);
+  }
+
   // The list another way. What is on the page, a form included, stays until
   // that has been read.
   function showList(url, change) {
@@ -3148,13 +3160,13 @@ button[data-exp-open-photo] {
       const data = await current(() => move.read(buildListUrl(null, want), { fresh: true }));
       // Another experience may have been opened since the press.
       const { hash } = window.location;
-      const excluded = change.facet && selectedId && change.facet !== selectedFacet
-        && selectedDay === state.selectedDay && selectedFacet === state.selectedFacet
-        && selectedId === state.selectedId && state.mode !== 'create';
-      if (excluded && draft !== unsavedWork()) return;
+      const excluded = 'facet' in change && excludesSelection(change.facet, data.facets || state.facets);
+      if (excluded && (selectedDay !== state.selectedDay || selectedFacet !== state.selectedFacet
+        || selectedId !== state.selectedId || (state.mode !== 'create' && draft !== unsavedWork()))) return;
       if (!move.commit()) return;
       if (excluded) {
-        leaveExperience();
+        if (state.mode !== 'create') leaveExperience();
+        state.detailError = null;
         state.detailSeq += 1;
         state.detailLoading = false;
         state.includeCrossFacet = false;
@@ -3580,7 +3592,7 @@ button[data-exp-open-photo] {
     else u.searchParams.delete('facet');
     toggleScopeListbox(false);
     const apply = () => showList(u.pathname + u.search + u.hash, { facet: facet || null });
-    if (facet && state.selectedId && facet !== state.selectedFacet && state.mode !== 'create') onceFormMayGo(apply);
+    if (state.mode !== 'create' && excludesSelection(facet, state.facets)) onceFormMayGo(apply);
     else apply();
   }
 
@@ -3913,6 +3925,10 @@ button[data-exp-open-photo] {
 
       // Create cancel
       if (target.closest('[data-exp-create-cancel]')) {
+        if (!state.selectedId) {
+          selectFirstOnDesktop();
+          renderStream();
+        }
         closeForm();
         focusInSight('[data-exp-back]', '[data-exp-new]');
         return;

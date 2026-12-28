@@ -1350,7 +1350,31 @@ test('a source found from recordings labels both the activity and the moment wit
   assert.strictEqual(env.q('.exp-ev-row a').getAttribute('href'), href);
 });
 
-test('another facet keeps the address of the experience opened while it was read', async () => {
+test('canceling creation after a facet change returns to a matching story', async () => {
+  const env = await createPage({ wide: true });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-exp-new]');
+  await env.typeInto('[data-create-title]', 'new idea');
+  env.list = listOf([experience('chores', { primary_facet: 'home' })]);
+  await env.click('.exp-scope-option[data-facet="home"]');
+  assert.strictEqual(env.q('[data-create-title]').value, 'new idea');
+  assert.strictEqual(env.win.location.hash, '');
+  await env.click('[data-exp-create-cancel]');
+  titleIs('the chores')(env);
+});
+
+test('all facets leaves behind a story from a muted facet', async () => {
+  const list = listOf([experience('standup')]);
+  list.facets[0].muted = true;
+  const env = await createPage({ wide: true, url: '/app/experiences/?facet=work', list });
+  await env.click('[data-exp-card-id="standup"]');
+  env.list = listOf([experience('chores', { primary_facet: 'home' })], { facets: list.facets });
+  await env.click('.exp-scope-option[data-facet=""]');
+  titleIs('the chores')(env);
+  assert.strictEqual(env.win.location.hash, '');
+});
+
+test('a newer choice stays with its list when a pending filter would exclude it', async () => {
   const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
   await env.click('[data-exp-card-id="standup"]');
   const reply = env.hold(env.reads[0].replace('?', '?facet=home&'));
@@ -1360,7 +1384,8 @@ test('another facet keeps the address of the experience opened while it was read
   assert.ok(hash.endsWith('chores'));
   await reply(listOf([experience('dinner', { primary_facet: 'home' })]));
   titleIs('the chores')(env);
-  assert.strictEqual(env.win.location.search, '?facet=home');
+  assert.deepStrictEqual(env.cards(), ['standup', 'chores']);
+  assert.strictEqual(env.win.location.search, '');
   assert.strictEqual(env.win.location.hash, hash);
 });
 
