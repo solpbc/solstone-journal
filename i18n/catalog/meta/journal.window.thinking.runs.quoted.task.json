@@ -1,0 +1,21 @@
+{
+  "description": "Quote a task name used as a verb phrase in a summary, for example 2 “finding experiences in a facet” runs completed. Use local quotation marks.",
+  "context": "Journal window, Thinking, runs list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "task",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "33c9ff4bd9e0c33fddc01d272f2a27a7a2c8181e6d9f61207853c1a3604c6b8f",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

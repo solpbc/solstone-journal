@@ -1,0 +1,16 @@
+{
+  "description": "Task name for proposing facts about entities already in the journal.",
+  "context": "Journal window, Thinking, runs list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4120f4bb587bfa701f4817025cd2aab8a3dd7ac9572af2fd70b8b822e9538296",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

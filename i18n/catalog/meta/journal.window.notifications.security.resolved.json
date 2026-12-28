@@ -1,0 +1,16 @@
+{
+  "description": "Heading for a security notice that no longer needs action. Does not assert installation.",
+  "context": "Journal window, Notifications list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3c476f1c6158e70158da8b59672981a87ff35ecba1e85ec170540d752eb2a134",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -355,7 +355,13 @@ window.SolViews.register('thinking', (() => {
   // payload (lowercased house style, see talentTitles); only a talent that
   // reports no title at all falls back to the humanized id, and the exact id
   // stays in the group's disclosure either way (X-04).
+  const taskPhrases = {
+    experiences_detect: window.JournalI18n.render('journal.window.thinking.runs.review.experiences'),
+    experiences_detect_facet: window.JournalI18n.render('journal.window.thinking.runs.find.experiences'),
+    'entities:entity_suggest': window.JournalI18n.render('journal.window.thinking.runs.suggest.facts'),
+  };
   const talentLabels = {
+    ...taskPhrases,
     'entities:detection': window.JournalI18n.render('journal.window.thinking.window.state.text.entity.detection'),
     'entities:entity_observer': window.JournalI18n.render('journal.window.thinking.window.state.text.entity.facts'),
     'entities:possible_names': window.JournalI18n.render('journal.window.thinking.window.state.text.possible.names'),
@@ -2104,15 +2110,21 @@ window.SolViews.register('thinking', (() => {
   }
 
   // A run opens on its own, so this is the way to the others of its day.
+  function allRunsLabel(day) {
+    if (!day) return window.JournalI18n.render('journal.window.thinking.visible.text.show.all.runs');
+    const date = window.JournalFormat.filedDay(day);
+    return date
+      ? window.JournalI18n.render('journal.window.thinking.runs.all.day', [['day', date]])
+      : window.JournalI18n.render('journal.window.thinking.visible.text.all.runs.for.this.day');
+  }
+
   function linkThinkingRunsList(route) {
     const link = $('thinkingRunsDetailAll');
     if (!link) return;
     link.setAttribute('href', route.day
       ? thinkingRunsHash(thinkingRunsRoute({...route, kind: 'runs', talent: '', useId: ''}))
       : '#runs');
-    link.textContent = window.JournalI18n.render(route.day
-      ? 'journal.window.thinking.visible.text.all.runs.for.this.day'
-      : 'journal.window.thinking.visible.text.show.all.runs');
+    link.textContent = allRunsLabel(route.day);
   }
 
   function thinkingCacheKey(kind, values = {}) {
@@ -2687,7 +2699,7 @@ window.SolViews.register('thinking', (() => {
       context.textContent = talentLabel(route.talent);
       const all = document.createElement('a');
       all.href = thinkingRunsHash(thinkingRunsRoute({...route, talent: '', useId: ''}));
-      all.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.all.runs.for.this.day');
+      all.textContent = allRunsLabel(route.day);
       controls.append(context, all);
     }
     const label = document.createElement('label');
@@ -2789,7 +2801,9 @@ window.SolViews.register('thinking', (() => {
       details.open = state.runsGroupOpen.has(name) ? state.runsGroupOpen.get(name) : expandEveryGroup;
       const summary = document.createElement('summary');
       const failedInGroup = group.filter((run) => run.failed).length;
-      const label = talentLabel(name);
+      const label = mapValue(taskPhrases, name)
+        ? window.JournalI18n.render('journal.window.thinking.runs.quoted.task', [['task', heading.textContent]])
+        : heading.textContent;
       // Computed from the whole group, not just the shown page, so the
       // note and the set of hidden columns don't change shape as more rows
       // page in (G2-46).

@@ -759,6 +759,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     removeItem: (k) => { storageMap.delete(k); },
   };
   window.JournalFormat = {
+    filedDay: (key) => `date ${key}`,
     day: (key) => `day ${key}`, duration: (s) => `${s} s`, timestamp: () => 'at a time', processingLane: (lane) => String(lane || ''),
     stream: (s) => String(s), compactTokens: (n) => String(n), segmentTime: () => 'a time',
   };

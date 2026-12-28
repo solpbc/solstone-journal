@@ -970,6 +970,32 @@ async function main() {
   assert.strictEqual(contextual.day, '20260815');
   assert.strictEqual(window.location.hash, '#runs/20260815/talent%2Fname/actual%2Fid', 'record provenance wins');
 
+  const overnight = deferred();
+  runResponses.push(overnight.promise);
+  window.location.hash = '#runs/run/overnight?facet=work';
+  thinking.routeThinkingHash('history');
+  const backToDay = nodes.get('thinkingRunsDetailAll');
+  assert.strictEqual(backToDay.getAttribute('href'), '#runs');
+  const job = {id: 'overnight', day: '20260108', name: 'experiences_detect',
+    start: Date.parse('2026-01-09T12:00:00Z'), status: 'completed', events: []};
+  dayResponses.push(Promise.resolve({uses: [job], facets: [{name: 'work'}],
+    talents: {experiences_detect: {title: 'internal title'}}}));
+  overnight.resolve(job);
+  await settle();
+  await settle();
+  assert.strictEqual(backToDay.getAttribute('href'), '#runs/20260108?facet=work');
+  assert.ok(backToDay.textContent.includes(format.filedDay(job.day)));
+  const contentForDay = nodes.get('thinkingRunsContent');
+  const allForDay = oneByTag(oneByClass(contentForDay, 'thinking-runs-filters'), 'a');
+  assert.strictEqual(allForDay.textContent, backToDay.textContent);
+  assert.strictEqual(allForDay.href, backToDay.getAttribute('href'));
+  const reviewGroup = runGroups(contentForDay)[0];
+  const taskName = window.JournalI18n.render('journal.window.thinking.runs.review.experiences');
+  assert.strictEqual(groupTitle(reviewGroup), taskName);
+  assert.ok(groupSummary(reviewGroup).includes(taskName));
+  assert.ok(groupExactId(reviewGroup).includes(job.name));
+  assert.strictEqual(nodes.get('thinkingRunsDetailHeading').textContent, taskName);
+
   const mismatchedDay = deferred();
   const correctedDay = deferred();
   dayResponses.push(mismatchedDay.promise, correctedDay.promise);

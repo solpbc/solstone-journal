@@ -37,6 +37,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in speakers, "who is this?" now tells you when voice samples are loading. it explains how naming a voice helps your journal recognize it again. the sample count takes you straight to that person's voice samples.
 - the Google Takeout guide now covers Blogger as well as Keep. you can bring either or both into your journal.
 - in settings on a phone, the tabs for a facet now wrap so you can read both "activities" and "activity log" in full.
+- in the notifications view, a resolved or withdrawn security notice now says so in the heading. open it to see the original notice title.
+- in the thinking view, the link back from a run now names the day it worked on, even if it ran the next morning. the list also says when your journal looked for experiences, checked for overlap or suggested facts about entities.
 - on the items view, a notice could say some items couldn't be read when none were missing. it came up after a great many files in a folder changed at once. it no longer does, and when part of a day can't be read, the notice names the day.
 - on a phone, a picture opened from the memories view used to be squeezed between the arrows, with the page behind it showing through. it now fills the width, on a solid dark background. the arrows are on its edges, and the close button is easier to hit.
 - on an entity's page on a phone, the buttons in a note's menu could open under the bar at the bottom. the page now moves just enough to show them.

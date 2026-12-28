@@ -1,0 +1,16 @@
+{
+  "description": "Heading for a security notice withdrawn by its issuer. The notice, not necessarily the update, was withdrawn.",
+  "context": "Journal window, Notifications list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f2c2e92eba14f02a0655e58b5c8185a9887d033186850d44056a51b16896493",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

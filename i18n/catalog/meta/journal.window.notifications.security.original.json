@@ -1,0 +1,21 @@
+{
+  "description": "Historical title of a settled security notice, shown after its current state. title is the original heading, which may include a device name.",
+  "context": "Journal window, Notifications list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "title",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5d64e8585efd869dd72ba0ffe7858007540919678581fa11c27d679f4b89fea7",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

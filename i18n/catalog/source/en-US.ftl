@@ -34335,3 +34335,19 @@ journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
 journal.window.backup.offload.storage.skipped = some recordings your journal backed up to earlier storage didn't come back.
 
 journal.window.backup.offload.storage.restore = your journal will try to restore the recordings in the backup it uses now.
+
+journal.window.notifications.security.resolved = security update notice resolved
+
+journal.window.notifications.security.withdrawn = security update notice withdrawn
+
+journal.window.notifications.security.original = original notice: { $title }
+
+journal.window.thinking.runs.all.day = runs for { $day }
+
+journal.window.thinking.runs.review.experiences = checking for overlapping experiences
+
+journal.window.thinking.runs.find.experiences = finding experiences in a facet
+
+journal.window.thinking.runs.suggest.facts = suggesting facts about entities
+
+journal.window.thinking.runs.quoted.task = "{ $task }"

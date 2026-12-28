@@ -1,0 +1,21 @@
+{
+  "description": "Link to runs for the selected journal day. day is a localized civil date, which may differ from when the work ran.",
+  "context": "Journal window, Thinking, runs list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1d6b7bdb254dc75520c863ba467cc8941ab443a8f8050b5abef2afea414de115",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

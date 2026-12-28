@@ -91,6 +91,13 @@
     return '';
   }
 
+  function settledSecurityTitle(item) {
+    if (!item.settled || item.kind !== 'security_update') return '';
+    if (item.state === 'resolved') return text('journal.window.notifications.security.resolved');
+    if (item.state === 'withdrawn') return text('journal.window.notifications.security.withdrawn');
+    return '';
+  }
+
   function dayOf(iso) {
     const date = new Date(iso || '');
     if (Number.isNaN(date.getTime())) return '';
@@ -512,6 +519,10 @@
     }
 
     function ordinaryDetail(open, wide) {
+      const settledTitle = settledSecurityTitle(open);
+      const history = settledTitle && open.title
+        ? text('journal.window.notifications.security.original', [['title', open.title]])
+        : '';
       const dest = notice.parseTarget(open.target);
       const back = backControl(wide);
       let actions;
@@ -527,9 +538,10 @@
       }
       return back
         + '<article class="notices-message" tabindex="-1" data-notice-focus="message" data-id="' + esc(open.id) + '">'
-        + '<h2>' + esc(open.title) + '</h2>'
+        + '<h2>' + esc(settledTitle || open.title) + '</h2>'
         + sourceHtml(open.kind, 'p')
         + '<p class="notices-body">' + esc(bodyText(open)) + '</p>'
+        + (history ? '<p class="notices-time">' + esc(history) + '</p>' : '')
         + '<div class="notices-meta">'
         + '<p class="notices-time" data-created-at="' + esc(open.created_at) + '">' + esc(clock(open.created_at)) + '</p>'
         + '<p class="notices-read">' + esc(readLabel(open)) + '</p>'
@@ -579,7 +591,7 @@
           group.forEach((item) => {
             listHtml += '<button type="button" class="notices-row" data-id="' + esc(item.id) + '" data-notice-focus="row-' + esc(item.id) + '" data-place="' + esc(item.id) + '" data-unread="' + (item.read ? 'false' : 'true') + '" aria-pressed="' + (item.id === openId ? 'true' : 'false') + '">'
               + sourceHtml(item.kind, 'span')
-              + '<span class="notices-title">' + esc(item.title) + '</span>'
+              + '<span class="notices-title">' + esc(settledSecurityTitle(item) || item.title) + '</span>'
               + '<span class="notices-body">' + esc(bodyText(item).slice(0, 80)) + '</span>'
               + '<span class="notices-time" data-created-at="' + esc(item.created_at) + '">' + esc(clock(item.created_at)) + '</span>'
               + '<span class="notices-read">' + esc(readLabel(item)) + '</span>'

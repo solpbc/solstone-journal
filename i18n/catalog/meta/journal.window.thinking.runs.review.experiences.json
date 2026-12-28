@@ -1,0 +1,16 @@
+{
+  "description": "Task name for reviewing candidate experiences across facets for overlap.",
+  "context": "Journal window, Thinking, runs list and detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c6b072aa0882282b08991f62e44b88e31d7d9eb9a68df98c5958d8e635f95b47",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
