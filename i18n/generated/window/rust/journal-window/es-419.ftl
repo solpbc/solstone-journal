@@ -25162,12 +25162,12 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = abrir integridad del diario en estado
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = abrir integridad del diario en la página de estado
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-    [one] 1 segmento tiene un archivo original vacío. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si el archivo no aparece ahí, abre soporte para crear un informe.
-    [many] { $count } de segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para crear un informe.
-   *[other] { $count } segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para crear un informe.
+    [one] 1 segmento tiene un archivo original vacío. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si el archivo no aparece ahí, abre soporte para hacer un reporte.
+    [many] { $count } de segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para hacer un reporte.
+   *[other] { $count } segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para hacer un reporte.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = conservar todo
@@ -26148,7 +26148,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = esto borra todos los rostros que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste para las personas, tus respuestas sobre los rostros y las sugerencias de fusión basadas en ellos. incluye las copias en la papelera. no se puede deshacer.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = si está activado, tu diario elimina el audio original tras procesar cada grabación filtrada, incluso las partes con tu voz. pasa tras llegar el audio a tu diario. las grabaciones ya procesadas y las copias de seguridad existentes siguen igual. una copia de seguridad previa al procesamiento todavía puede guardar el audio original.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = si está activado, tu diario elimina el audio original tras procesar cada grabación que filtra, incluso las partes con tu voz. ocurre después de que el audio llega a tu diario. las grabaciones ya procesadas y las copias de seguridad existentes siguen igual. una copia de seguridad previa al procesamiento todavía puede guardar el audio original.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = no se pudo leer esta configuración. vuelve a intentarlo en un momento.
 

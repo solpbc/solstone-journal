@@ -3402,13 +3402,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = sie entfernt kein Original, bevor seine Kopie in deiner Sicherung überprüft wurde. hol dir Hilfe, falls es erneut passiert.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = dein Journal hat einige Aufnahmen von { $dates } in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = dein Journal hat einige Aufnahmen ({ $dates }) in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = dein Journal wird versuchen, die Aufnahmen in der Sicherung wiederherzustellen, die es jetzt verwendet.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = einige Aufnahmen, die dein Journal in einem früheren Speicher gesichert hat, wurden nicht wiederhergestellt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $dates } enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen ({ $dates }) enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = eine Sicherung kann nicht starten, weil der Hintergrunddienst deines Journals nicht läuft. starte den Computer deines Journals neu und versuch es noch einmal. bleibt das so, hol dir Hilfe.
 
@@ -24754,7 +24754,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = das löscht endgültig jedes Gesicht, das dein Journal in deinen Besprechungsaufnahmen gefunden hat, deine gewählten Profilbilder, deine Antworten zu Gesichtern, Zusammenführungsvorschläge aus Gesichtern und Kopien im Papierkorb. das lässt sich nicht rückgängig machen.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = ist das an, löscht dein Journal nach Verarbeitung jeder gefilterten Aufnahme das Originalaudio, auch die Teile mit deiner Stimme. das passiert, nachdem das Audio dein Journal erreicht. bereits verarbeitete frühere Aufnahmen und vorhandene Sicherungen bleiben gleich. eine Sicherung von davor kann das Originalaudio noch enthalten.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = ist das an, löscht dein Journal nach Verarbeitung jeder gefilterten Aufnahme das Originalaudio, auch die Teile mit deiner Stimme. das passiert, nachdem das Audio dein Journal erreicht hat. bereits verarbeitete frühere Aufnahmen und vorhandene Sicherungen bleiben gleich. eine vor der Verarbeitung erstellte Sicherung kann das Originalaudio noch enthalten.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = diese Einstellung konnte nicht gelesen werden. versuch es in Kürze noch einmal.
 

@@ -4022,8 +4022,8 @@ journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: 
 
 journal.cli.setup.clean.confirm.target.windows.task = Windows-Hintergrundaufgabe
 
-journal.cli.backup.offload.restore.storage.elsewhere = dein Journal hat einige Aufnahmen von { $dates } in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+journal.cli.backup.offload.restore.storage.elsewhere = dein Journal hat einige Aufnahmen ({ $dates }) in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
 
 journal.cli.backup.offload.restore.storage.skipped = einige Aufnahmen, die dein Journal in einem früheren Speicher gesichert hat, wurden nicht wiederhergestellt.
 
-journal.cli.backup.offload.restore.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $dates } enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+journal.cli.backup.offload.restore.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen ({ $dates }) enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.

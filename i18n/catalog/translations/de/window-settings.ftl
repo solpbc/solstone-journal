@@ -4638,7 +4638,7 @@ journal.window.settings.visible.text.this.computer = Journal-Computer
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = das löscht endgültig jedes Gesicht, das dein Journal in deinen Besprechungsaufnahmen gefunden hat, deine gewählten Profilbilder, deine Antworten zu Gesichtern, Zusammenführungsvorschläge aus Gesichtern und Kopien im Papierkorb. das lässt sich nicht rückgängig machen.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ist das an, löscht dein Journal nach Verarbeitung jeder gefilterten Aufnahme das Originalaudio, auch die Teile mit deiner Stimme. das passiert, nachdem das Audio dein Journal erreicht. bereits verarbeitete frühere Aufnahmen und vorhandene Sicherungen bleiben gleich. eine Sicherung von davor kann das Originalaudio noch enthalten.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ist das an, löscht dein Journal nach Verarbeitung jeder gefilterten Aufnahme das Originalaudio, auch die Teile mit deiner Stimme. das passiert, nachdem das Audio dein Journal erreicht hat. bereits verarbeitete frühere Aufnahmen und vorhandene Sicherungen bleiben gleich. eine vor der Verarbeitung erstellte Sicherung kann das Originalaudio noch enthalten.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = diese Einstellung konnte nicht gelesen werden. versuch es in Kürze noch einmal.
 

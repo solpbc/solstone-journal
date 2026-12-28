@@ -4301,7 +4301,7 @@ journal.window.settings.visible.text.this.computer = computadora del diario
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = esto borra todos los rostros que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste para las personas, tus respuestas sobre los rostros y las sugerencias de fusión basadas en ellos. incluye las copias en la papelera. no se puede deshacer.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = si está activado, tu diario elimina el audio original tras procesar cada grabación filtrada, incluso las partes con tu voz. pasa tras llegar el audio a tu diario. las grabaciones ya procesadas y las copias de seguridad existentes siguen igual. una copia de seguridad previa al procesamiento todavía puede guardar el audio original.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = si está activado, tu diario elimina el audio original tras procesar cada grabación que filtra, incluso las partes con tu voz. ocurre después de que el audio llega a tu diario. las grabaciones ya procesadas y las copias de seguridad existentes siguen igual. una copia de seguridad previa al procesamiento todavía puede guardar el audio original.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = no se pudo leer esta configuración. vuelve a intentarlo en un momento.
 
@@ -4861,12 +4861,12 @@ journal.window.settings.storage.originals.summary = { $quantity ->
 
 journal.window.settings.storage.originals.zero.byte.note =
     { $quantity ->
-    [one] 1 segmento tiene un archivo original vacío. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si el archivo no aparece ahí, abre soporte para crear un informe.
-    [many] { $count } de segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para crear un informe.
-   *[other] { $count } segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para crear un informe.
+    [one] 1 segmento tiene un archivo original vacío. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si el archivo no aparece ahí, abre soporte para hacer un reporte.
+    [many] { $count } de segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para hacer un reporte.
+   *[other] { $count } segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para hacer un reporte.
     }
 
-journal.window.settings.storage.originals.zero.byte.link = abrir integridad del diario en estado
+journal.window.settings.storage.originals.zero.byte.link = abrir integridad del diario en la página de estado
 
 journal.window.settings.trash.kind.label.quarantined.ingest = archivo recibido apartado
 

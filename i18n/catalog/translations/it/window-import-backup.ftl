@@ -5419,7 +5419,7 @@ journal.window.import.leave.file.question = il file che hai scelto non è stato 
 
 journal.window.backup.offload.storage.elsewhere = il tuo diario ha eseguito il backup di alcune registrazioni di { $dates } in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
 
-journal.window.backup.offload.storage.restore = il tuo diario proverà a ripristinare le registrazioni nel backup che usa ora.
+journal.window.backup.offload.storage.restore = il tuo diario proverà a ripristinare le registrazioni presenti nel backup che usa ora.
 
 journal.window.backup.offload.storage.skipped = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
 

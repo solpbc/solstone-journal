@@ -4004,7 +4004,7 @@ journal.window.settings.visible.text.this.computer = computer del diario
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = vengono cancellati i volti trovati dal diario nelle registrazioni delle tue riunioni, le foto del profilo che hai scelto, le tue risposte sui volti e le proposte di unione basate sui volti, comprese le copie nel cestino. non si può annullare.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = se attivo, il tuo diario elimina l'audio originale dopo aver elaborato ogni registrazione filtrata, incluse le parti con la tua voce. avviene dopo che l'audio arriva nel tuo diario. le registrazioni già elaborate e i backup esistenti restano invariati. un backup fatto prima dell'elaborazione può contenere ancora l'audio originale.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = se l'opzione è attiva, il tuo diario elimina l'audio originale dopo aver elaborato ogni registrazione filtrata, incluse le parti con la tua voce. avviene dopo che l'audio arriva nel tuo diario. le registrazioni già elaborate e i backup esistenti restano invariati. un backup fatto prima dell'elaborazione può contenere ancora l'audio originale.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = non è stato possibile leggere questa impostazione. riprova tra poco.
 
@@ -4860,12 +4860,12 @@ journal.window.settings.storage.originals.summary = { $quantity ->
 
 journal.window.settings.storage.originals.zero.byte.note =
     { $quantity ->
-    [one] 1 segmento ha un file originale vuoto. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se il file non è elencato lì, apri supporto per fare una segnalazione.
-    [many] { $count } di segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri supporto per fare una segnalazione.
-   *[other] { $count } segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri supporto per fare una segnalazione.
+    [one] 1 segmento ha un file originale vuoto. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se il file non è elencato lì, apri il supporto per fare una segnalazione.
+    [many] { $count } di segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri il supporto per fare una segnalazione.
+   *[other] { $count } segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri il supporto per fare una segnalazione.
     }
 
-journal.window.settings.storage.originals.zero.byte.link = apri integrità del diario in stato
+journal.window.settings.storage.originals.zero.byte.link = apri l'integrità del diario nella pagina stato
 
 journal.window.settings.trash.kind.label.quarantined.ingest = file in arrivo messo da parte
 

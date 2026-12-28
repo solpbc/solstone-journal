@@ -3743,7 +3743,7 @@ journal.window.items.show.newer = mostrar mais recentes (restantes: { $remaining
 
 journal.window.backup.offload.storage.elsewhere = seu diário fez backup de algumas gravações de { $dates } em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
 
-journal.window.backup.offload.storage.restore = seu diário vai tentar restaurar as gravações no backup que usa agora.
+journal.window.backup.offload.storage.restore = seu diário vai tentar restaurar as gravações do backup que usa agora.
 
 journal.window.backup.offload.storage.skipped = algumas gravações das quais seu diário fez backup em um armazenamento anterior não voltaram.
 

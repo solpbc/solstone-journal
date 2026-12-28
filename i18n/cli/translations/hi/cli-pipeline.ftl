@@ -3928,7 +3928,7 @@ journal.cli.setup.clean.confirm.detail.service.check = चलती सेवा
 
 journal.cli.setup.clean.confirm.detail.service.linux = सेवा रोकता और बंद करता है
 
-journal.cli.setup.clean.confirm.detail.service.macos = अगर सेवा लोड है, तो उसे अनलोड किया जाता है और उसकी plist फ़ाइल हटाई जाती है
+journal.cli.setup.clean.confirm.detail.service.macos = अगर सेवा लोड है, तो उसे अनलोड किया जाता है; उसकी plist फ़ाइल हटाई जाती है
 
 journal.cli.setup.clean.confirm.detail.updates.off = अपने आप अपडेट बंद करता है
 
@@ -4024,6 +4024,6 @@ journal.cli.setup.clean.confirm.target.windows.task = Windows बैकग्र
 
 journal.cli.backup.offload.restore.storage.elsewhere = आपके जर्नल ने { $dates } की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
 
-journal.cli.backup.offload.restore.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो कुछ रिकॉर्डिंग बैकअप की थीं, वे वापस नहीं आईं।
+journal.cli.backup.offload.restore.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो रिकॉर्डिंग बैकअप की थीं, उनमें से कुछ वापस नहीं आईं।
 
 journal.cli.backup.offload.restore.storage.unknown = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।

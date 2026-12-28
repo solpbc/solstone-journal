@@ -25838,7 +25838,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e62726965662e6465736372697074696f6e2e6f662e796f757273656c662e757365642e696e = brève description de toi utilisée dans les résumés et les notes
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = liste les médias d’origine prêts à être retirés selon tes paramètres de conservation. rien n’est retiré sans ta confirmation dans la vue des fichiers d’origine.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c642e7468652e6c6973742e6f662e6f726967696e616c2e6d65646961 = cette action liste les médias d’origine prêts à être retirés selon tes paramètres de conservation. rien n’est retiré sans ta confirmation dans la vue des fichiers d’origine.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6275696c64696e672e7468652e6c697374 = création de la liste des fichiers d’origine à vérifier…
 
@@ -26148,7 +26148,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = cela efface tous les visages trouvés par ton journal dans tes enregistrements de réunions, les photos de profil que tu as choisies pour des personnes, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. c’est irréversible.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = quand cette option est activée, ton journal efface l’audio d’origine après traitement de chaque enregistrement filtré, y compris ta voix, après son arrivée dans ton journal. les enregistrements déjà traités et les sauvegardes existantes ne changent pas. une sauvegarde créée avant traitement peut encore contenir l’audio d’origine.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = quand cette option est activée, ton journal efface l’audio d’origine de chaque enregistrement filtré, y compris les passages avec ta voix, après l’avoir reçu et traité. les enregistrements déjà traités et les sauvegardes existantes ne changent pas. une sauvegarde créée avant traitement peut encore contenir l’audio d’origine.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = impossible de lire ce paramètre. réessaie dans un instant.
 

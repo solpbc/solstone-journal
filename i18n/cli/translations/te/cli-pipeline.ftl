@@ -3927,7 +3927,7 @@ journal.cli.setup.clean.confirm.detail.service.check = నడుస్తున�
 
 journal.cli.setup.clean.confirm.detail.service.linux = సర్వీస్‌ను ఆపి డిసేబుల్ చేస్తుంది
 
-journal.cli.setup.clean.confirm.detail.service.macos = సర్వీస్ లోడ్ అయి ఉంటే దాన్ని అన్‌లోడ్ చేసి, దాని plist ఫైల్‌ను తీసివేస్తుంది
+journal.cli.setup.clean.confirm.detail.service.macos = సర్వీస్ లోడ్ అయి ఉంటే దాన్ని అన్‌లోడ్ చేస్తుంది; దాని plist ఫైల్‌ను తీసివేస్తుంది
 
 journal.cli.setup.clean.confirm.detail.updates.off = ఆటోమేటిక్ అప్‌డేట్‌లను ఆఫ్ చేస్తుంది
 
@@ -4021,8 +4021,8 @@ journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: 
 
 journal.cli.setup.clean.confirm.target.windows.task = windows బ్యాక్‌గ్రౌండ్ టాస్క్
 
-journal.cli.backup.offload.restore.storage.elsewhere = మీ జర్నల్ { $dates } నాటి కొన్ని రికార్డింగ్‌లను పాత నిల్వలో బ్యాకప్ చేసింది. ఆ నిల్వను అలాగే ఉంచుకోండి. మీరు దానికి తిరిగి మారగలిగితే, ఆ రికార్డింగ్‌లను అక్కడ రీస్టోర్ చేయడానికి ప్రయత్నించవచ్చు.
+journal.cli.backup.offload.restore.storage.elsewhere = మీ జర్నల్ కొన్ని రికార్డింగ్‌లను ({ $dates }) పాత నిల్వలో బ్యాకప్ చేసింది. ఆ నిల్వను అలాగే ఉంచుకోండి. మీరు దానికి తిరిగి మారగలిగితే, ఆ రికార్డింగ్‌లను అక్కడ రీస్టోర్ చేయడానికి ప్రయత్నించవచ్చు.
 
 journal.cli.backup.offload.restore.storage.skipped = మీ జర్నల్ పాత నిల్వలో బ్యాకప్ చేసిన కొన్ని రికార్డింగ్‌లు తిరిగి రాలేదు.
 
-journal.cli.backup.offload.restore.storage.unknown = { $dates } నాటి కొన్ని రికార్డింగ్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేకపోతోంది. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.
+journal.cli.backup.offload.restore.storage.unknown = కొన్ని రికార్డింగ్‌లు ({ $dates }) ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేకపోతోంది. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.

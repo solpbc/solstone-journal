@@ -5163,10 +5163,10 @@ journal.window.import.import.delete.copy.shared.note = das blieb erhalten, weil 
 
 journal.window.import.leave.file.question = die gewählte Datei wurde noch nicht importiert. wenn du jetzt gehst, musst du sie erneut auswählen. trotzdem verlassen?
 
-journal.window.backup.offload.storage.elsewhere = dein Journal hat einige Aufnahmen von { $dates } in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+journal.window.backup.offload.storage.elsewhere = dein Journal hat einige Aufnahmen ({ $dates }) in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
 
 journal.window.backup.offload.storage.restore = dein Journal wird versuchen, die Aufnahmen in der Sicherung wiederherzustellen, die es jetzt verwendet.
 
 journal.window.backup.offload.storage.skipped = einige Aufnahmen, die dein Journal in einem früheren Speicher gesichert hat, wurden nicht wiederhergestellt.
 
-journal.window.backup.offload.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $dates } enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.
+journal.window.backup.offload.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen ({ $dates }) enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.

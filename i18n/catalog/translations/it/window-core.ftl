@@ -5889,7 +5889,7 @@ journal.window.body.hide.data.not.hidden = i dati del corpo di { $day } non sono
 
 journal.window.health.speech.packs.explanation.not.offered.yet = il tuo diario conserva le registrazioni audio e le trascrive automaticamente non appena la trascrizione in { $language } sarà pronta per il tuo diario.
 
-journal.window.home.languages.waits.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del tuo computer quando apri questa vista dall'app del diario o, su linux, eseguendo "solstone journal open". trasformare in testo il parlato in { $language } non è ancora pronto, quindi le nuove registrazioni audio restano in attesa nel tuo diario. vengono trascritte automaticamente non appena sarà pronto per il tuo diario.
+journal.window.home.languages.waits.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del tuo computer quando apri questa vista dall'app del diario o, su linux, eseguendo "solstone journal open". la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni audio restano in attesa nel tuo diario. vengono trascritte automaticamente non appena sarà pronta per il tuo diario.
 
 journal.window.home.originals.row.preview = vedi questo momento
 

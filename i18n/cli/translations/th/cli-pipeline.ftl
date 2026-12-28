@@ -3935,8 +3935,8 @@ journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: 
 
 journal.cli.setup.clean.confirm.target.windows.task = งานเบื้องหลังของ Windows
 
-journal.cli.backup.offload.restore.storage.elsewhere = journal ของคุณสำรองไฟล์ที่บันทึกไว้บางรายการจากวันที่ { $dates } ไว้ในพื้นที่จัดเก็บก่อนหน้านี้ เก็บพื้นที่จัดเก็บนั้นไว้ หากสลับกลับไปใช้ได้ คุณลองกู้คืนไฟล์เหล่านั้นจากที่นั่นได้
+journal.cli.backup.offload.restore.storage.elsewhere = journal ของคุณสำรองไฟล์ที่บันทึกไว้บางรายการจาก { $dates } ไว้ในพื้นที่จัดเก็บก่อนหน้านี้ เก็บพื้นที่จัดเก็บนั้นไว้ หากสลับกลับไปใช้ได้ คุณลองกู้คืนไฟล์เหล่านั้นจากที่นั่นได้
 
 journal.cli.backup.offload.restore.storage.skipped = ไฟล์ที่บันทึกไว้บางรายการที่ journal ของคุณสำรองไว้ในพื้นที่จัดเก็บก่อนหน้านี้ไม่ได้กลับมา
 
-journal.cli.backup.offload.restore.storage.unknown = journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจากวันที่ { $dates } เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ
+journal.cli.backup.offload.restore.storage.unknown = journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจาก { $dates } เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ

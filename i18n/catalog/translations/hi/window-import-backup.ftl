@@ -5175,6 +5175,6 @@ journal.window.backup.offload.storage.elsewhere = आपके जर्नल �
 
 journal.window.backup.offload.storage.restore = आपका जर्नल अभी इस्तेमाल हो रहे बैकअप में मौजूद रिकॉर्डिंग को रीस्टोर करने की कोशिश करेगा।
 
-journal.window.backup.offload.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो कुछ रिकॉर्डिंग बैकअप की थीं, वे वापस नहीं आईं।
+journal.window.backup.offload.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो रिकॉर्डिंग बैकअप की थीं, उनमें से कुछ वापस नहीं आईं।
 
 journal.window.backup.offload.storage.unknown = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।

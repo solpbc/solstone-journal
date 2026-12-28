@@ -3460,7 +3460,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = il tuo diario ha eseguito il backup di alcune registrazioni di { $dates } in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = il tuo diario proverà a ripristinare le registrazioni nel backup che usa ora.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = il tuo diario proverà a ripristinare le registrazioni presenti nel backup che usa ora.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
 
@@ -13420,7 +13420,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f72746
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e74656c6c = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del tuo computer quando apri questa vista dall'app del diario o, su linux, eseguendo "solstone journal open". trasformare in testo il parlato in { $language } non è ancora pronto, quindi le nuove registrazioni audio restano in attesa nel tuo diario. vengono trascritte automaticamente non appena sarà pronto per il tuo diario.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del tuo computer quando apri questa vista dall'app del diario o, su linux, eseguendo "solstone journal open". la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni audio restano in attesa nel tuo diario. vengono trascritte automaticamente non appena sarà pronta per il tuo diario.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e616c6c2e636f6e6e656374696f6e73 = tutti i collegamenti →
 
@@ -25162,12 +25162,12 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616
     }
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = apri integrità del diario in stato
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6c696e6b = apri l'integrità del diario nella pagina stato
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e6f726967696e616c732e7a65726f2e627974652e6e6f7465 = { $i18nCategory ->
-    [one] 1 segmento ha un file originale vuoto. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se il file non è elencato lì, apri supporto per fare una segnalazione.
-    [many] { $count } di segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri supporto per fare una segnalazione.
-   *[other] { $count } segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri supporto per fare una segnalazione.
+    [one] 1 segmento ha un file originale vuoto. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se il file non è elencato lì, apri il supporto per fare una segnalazione.
+    [many] { $count } di segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri il supporto per fare una segnalazione.
+   *[other] { $count } segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri il supporto per fare una segnalazione.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746f726167652e726574656e74696f6e2e6b6565702e616c6c = conserva tutto
@@ -26148,7 +26148,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e74686
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e6572617365732e65766572792e666163652e796f75722e6a6f75726e616c = vengono cancellati i volti trovati dal diario nelle registrazioni delle tue riunioni, le foto del profilo che hai scelto, le tue risposte sui volti e le proposte di unione basate sui volti, comprese le copie nel cestino. non si può annullare.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = se attivo, il tuo diario elimina l'audio originale dopo aver elaborato ogni registrazione filtrata, incluse le parti con la tua voce. avviene dopo che l'audio arriva nel tuo diario. le registrazioni già elaborate e i backup esistenti restano invariati. un backup fatto prima dell'elaborazione può contenere ancora l'audio originale.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e72756e732e61667465722e617564696f2e617272697665732e696e = se l'opzione è attiva, il tuo diario elimina l'audio originale dopo aver elaborato ogni registrazione filtrata, incluse le parti con la tua voce. avviene dopo che l'audio arriva nel tuo diario. le registrazioni già elaborate e i backup esistenti restano invariati. un backup fatto prima dell'elaborazione può contenere ancora l'audio originale.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e746869732e73657474696e672e636f756c642e6e6f742e62652e72656164 = non è stato possibile leggere questa impostazione. riprova tra poco.
 

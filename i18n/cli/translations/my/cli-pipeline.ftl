@@ -3843,7 +3843,7 @@ journal.cli.setup.clean.confirm.detail.service.check = လည်ပတ်နေ�
 
 journal.cli.setup.clean.confirm.detail.service.linux = ဝန်ဆောင်မှုကို ရပ်ပြီး ပိတ်ထားမည်
 
-journal.cli.setup.clean.confirm.detail.service.macos = တင်ထားပါက ဝန်ဆောင်မှုကို ဖြုတ်ပြီး ၎င်း၏ plist ဖိုင်ကို ဖယ်ရှားမည်
+journal.cli.setup.clean.confirm.detail.service.macos = ဝန်ဆောင်မှု၏ plist ဖိုင်ကို ဖယ်ရှားမည်၊ ဝန်ဆောင်မှုကို တင်ထားပါက ဖြုတ်မည်
 
 journal.cli.setup.clean.confirm.detail.updates.off = အလိုအလျောက် အပ်ဒိတ်များကို ပိတ်မည်
 

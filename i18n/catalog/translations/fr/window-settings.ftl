@@ -4021,7 +4021,7 @@ journal.window.settings.visible.text.backup = sauvegarde
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = brève description de toi utilisée dans les résumés et les notes
 
-journal.window.settings.visible.text.build.the.list.of.original.media = liste les médias d’origine prêts à être retirés selon tes paramètres de conservation. rien n’est retiré sans ta confirmation dans la vue des fichiers d’origine.
+journal.window.settings.visible.text.build.the.list.of.original.media = cette action liste les médias d’origine prêts à être retirés selon tes paramètres de conservation. rien n’est retiré sans ta confirmation dans la vue des fichiers d’origine.
 
 journal.window.settings.visible.text.building.the.list = création de la liste des fichiers d’origine à vérifier…
 
@@ -4341,7 +4341,7 @@ journal.window.settings.visible.text.this.computer = ordinateur du journal
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = cela efface tous les visages trouvés par ton journal dans tes enregistrements de réunions, les photos de profil que tu as choisies pour des personnes, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. c’est irréversible.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = quand cette option est activée, ton journal efface l’audio d’origine après traitement de chaque enregistrement filtré, y compris ta voix, après son arrivée dans ton journal. les enregistrements déjà traités et les sauvegardes existantes ne changent pas. une sauvegarde créée avant traitement peut encore contenir l’audio d’origine.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = quand cette option est activée, ton journal efface l’audio d’origine de chaque enregistrement filtré, y compris les passages avec ta voix, après l’avoir reçu et traité. les enregistrements déjà traités et les sauvegardes existantes ne changent pas. une sauvegarde créée avant traitement peut encore contenir l’audio d’origine.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = impossible de lire ce paramètre. réessaie dans un instant.
 

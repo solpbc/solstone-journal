@@ -769,7 +769,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = 它在回收站里的原始媒体会和它一起被抹掉。
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 恢复会把它放回它的段。如果保留设置仍标记着它，下次它的列表重建时，它会回到原始文件视图中。
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 恢复会把它放回它的段。如果保留设置仍标记着它，下次原始文件视图的列表重建时，它会回到该视图中。
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = 它的段已经不在你的 journal 里，所以这个无法恢复。
 
@@ -3106,7 +3106,7 @@ journal.window.settings.storage.originals.zero.byte.link = 打开“状态”中
 
 journal.window.settings.storage.originals.zero.byte.note =
     { $quantity ->
-   *[other] 有 { $count } 段含有空的原始文件。此数量涵盖你的整个 journal。最近一次完整性检查涵盖的天数可能更少。如果那里没有列出这些文件，打开“支持”提交报告。
+   *[other] 有 { $count } 段含有空的原始文件。此数量涵盖你的整个 journal。最近一次完整性检查涵盖的天数可能更少。如果那里没有列出相关文件，打开“支持”提交报告。
     }
 
 journal.window.settings.storage.retention.keep.all = 全部保留
