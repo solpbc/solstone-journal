@@ -1161,6 +1161,17 @@ pub(super) fn plan_with_options(
             .replacen(MATCH_CLAUSE, &matching::predicate(true), 1);
         let bindings = matching::bindings(&plan.params[0], true);
         plan.params.splice(..1, bindings);
+    } else if plan.has_live_match_expression {
+        // No row has word postings to search, so this is the base index's side.
+        plan.params
+            .splice(..1, matching::bindings(&plan.params[0], false));
+        if let Some(expression) = plan
+            .key
+            .as_mut()
+            .and_then(|key| key.match_expression.as_mut())
+        {
+            expression.clone_from(&plan.params[0]);
+        }
     }
     plan
 }
@@ -5420,6 +5431,38 @@ pub(crate) fn agents_with_connection_for_test(
             agents_calls: connection.agents_calls,
         },
     ))
+}
+
+#[cfg(test)]
+#[test]
+fn without_a_word_index_a_telugu_search_reads_the_base_index_for_the_typed_word_only() {
+    let boundary = ConnectionBoundary::from_category_tokens(
+        ["Transcripts"],
+        crate::ConnectionScope::WholeJournal,
+    )
+    .unwrap();
+    let compilation = compile_query("నీళ్ళు meet*", jiff::civil::date(2025, 6, 18));
+    let typed = "(\"నీళ్ళు\") AND \"meet\"*";
+    for boundary in [None, Some(&boundary)] {
+        for words_available in [false, true] {
+            let plan = plan_with_options(
+                compilation.outcome.clone(),
+                &compilation.temporal,
+                &SearchRequest::default(),
+                PlanOptions {
+                    boundary,
+                    words_available,
+                    ..PlanOptions::default()
+                },
+            );
+            // With the word index, the first binding is its own expression.
+            assert_eq!(plan.params[usize::from(words_available)], typed);
+            assert_eq!(
+                plan.key.and_then(|key| key.match_expression).as_deref(),
+                (boundary.is_some() && !words_available).then_some(typed)
+            );
+        }
+    }
 }
 
 #[cfg(test)]

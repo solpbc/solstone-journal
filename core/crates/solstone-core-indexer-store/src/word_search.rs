@@ -2,7 +2,8 @@
 // Copyright (c) 2026 sol pbc
 
 //! Additive word postings for scripts the base index can't split into words:
-//! those written without spaces, and Devanagari, whose vowel signs it drops.
+//! those written without spaces, and Devanagari and Telugu, whose vowel signs
+//! it drops.
 
 use std::fmt::Write as _;
 use std::ops::Range;
@@ -16,10 +17,17 @@ use unicode_normalization::UnicodeNormalization;
 use crate::{StoreError, db::admit_scan_journal};
 
 mod baked;
-pub mod devanagari;
+mod devanagari;
+mod telugu;
+mod whole_words;
+
+pub use devanagari::ascii_digits;
+pub use telugu::is_telugu;
+use whole_words::WholeWords;
+pub use whole_words::{Form, is_whole_word_letter, search_forms, word_spans};
 
 /// Revision of the separate word projection, independent of the base index.
-pub const REVISION: i64 = 3;
+pub const REVISION: i64 = 4;
 
 /// The base shadow-table triggers disappear when an older binary rebuilds FTS.
 pub const TRACKING_TRIGGERS: &str = "SELECT count(*)=4 FROM sqlite_schema WHERE type='trigger'
@@ -39,7 +47,7 @@ enum Script {
     Kana,
     Thai,
     Myanmar,
-    Devanagari,
+    Whole(WholeWords),
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -52,25 +60,30 @@ enum HanMode {
 enum RunKind {
     Jieba,
     Icu,
-    Devanagari,
+    Whole(WholeWords),
 }
 
 // The same ranges gate both the Rust projection and the older-writer queue.
 const SCRIPT_RANGES: &[(Script, char, char)] = &[
     (
-        Script::Devanagari,
+        Script::Whole(WholeWords::Devanagari),
         devanagari::RANGES[0].0,
         devanagari::RANGES[0].1,
     ),
     (
-        Script::Devanagari,
+        Script::Whole(WholeWords::Devanagari),
         devanagari::RANGES[1].0,
         devanagari::RANGES[1].1,
     ),
     (
-        Script::Devanagari,
+        Script::Whole(WholeWords::Devanagari),
         devanagari::RANGES[2].0,
         devanagari::RANGES[2].1,
+    ),
+    (
+        Script::Whole(WholeWords::Telugu),
+        telugu::RANGE.0,
+        telugu::RANGE.1,
     ),
     (Script::Thai, '\u{0e00}', '\u{0e7f}'),
     (Script::Myanmar, '\u{1000}', '\u{109f}'),
@@ -112,7 +125,7 @@ fn run_kind(character: char, han_mode: HanMode) -> Option<RunKind> {
             HanMode::Icu => RunKind::Icu,
         }),
         Script::Kana | Script::Thai | Script::Myanmar => Some(RunKind::Icu),
-        Script::Devanagari => Some(RunKind::Devanagari),
+        Script::Whole(script) => Some(RunKind::Whole(script)),
     }
 }
 
@@ -207,7 +220,7 @@ fn project_with_mode(text: &str, han_mode: HanMode) -> Projection {
             .char_indices()
             .find(|&(_, ch)| {
                 run_kind(ch, han_mode) != current
-                    && !(current == Some(RunKind::Devanagari) && devanagari::continues_word(ch))
+                    && !matches!(current, Some(RunKind::Whole(script)) if script.continues(ch))
             })
             .map_or(text.len(), |(offset, _)| cursor + offset);
         let run = &text[cursor..end];
@@ -220,10 +233,10 @@ fn project_with_mode(text: &str, han_mode: HanMode) -> Projection {
                     start += token.word.len();
                 }
             }
-            Some(RunKind::Devanagari) => {
+            Some(RunKind::Whole(script)) => {
                 let mut start = cursor;
-                for word in devanagari::words(run) {
-                    result.push_token(word, &devanagari::fold(word), start);
+                for (word, spelling) in script.words(run) {
+                    result.push_token(word, &spelling, start);
                     start += word.len();
                 }
             }
@@ -417,9 +430,9 @@ pub(crate) fn ensure_schema(conn: &Connection, empty_base: bool) -> rusqlite::Re
     if !empty_base && available(conn)? {
         return Ok(());
     }
-    // Revision 3 only added Devanagari. The other scripts' postings still hold,
-    // so keep them while every entry is read again.
-    if !empty_base && at_revision(conn, 2)? {
+    // Revision 3 only added Devanagari, and revision 4 Telugu. The other
+    // scripts' postings still hold, so keep them while every entry is read again.
+    if !empty_base && (at_revision(conn, 2)? || at_revision(conn, 3)?) {
         conn.execute_batch(DROP_TRIGGERS)?;
     } else {
         clear_schema(conn)?;
@@ -700,37 +713,47 @@ mod tests {
 
 #[cfg(test)]
 #[test]
-fn adding_devanagari_keeps_other_scripts_searchable_while_entries_are_read_again() {
-    let mut conn = Connection::open_in_memory().unwrap();
-    conn.execute_batch(
-        "CREATE VIRTUAL TABLE chunks USING fts5(content,path UNINDEXED,agent UNINDEXED);
-         CREATE TABLE chunk_sources(rowid INTEGER PRIMARY KEY, path TEXT, stream TEXT);
-         INSERT INTO chunks(rowid,content,path,agent) VALUES
-            (1,'ฉันไปเที่ยวกับเพื่อนเมื่อวาน','th.md','note'), (2,'पुणे में बैठक','hi.md','note');
-         INSERT INTO chunk_sources SELECT rowid,path,'notes' FROM chunks;",
-    )
-    .unwrap();
-    ensure_schema(&conn, false).unwrap();
-    advance(&mut conn, &|| Ok(()), true);
-    // As revision 2 left it: Thai has its postings and Devanagari has none.
-    conn.execute_batch(
-        "DELETE FROM word_chunks WHERE rowid=2; UPDATE word_search_state SET revision=2;",
-    )
-    .unwrap();
-    let found = |conn: &Connection, word: &str| -> i64 {
-        conn.query_row(
-            "SELECT count(*) FROM word_chunks WHERE word_chunks MATCH ?",
-            [project_expression(&format!("\"{word}\""))],
-            |row| row.get(0),
+fn adding_a_script_keeps_the_others_searchable_while_entries_are_read_again() {
+    let added = ["पुणे", "పాట"];
+    // Revision 2 had neither script, and revision 3 only Devanagari.
+    for (revision, missing) in [(2, "2,3"), (3, "3")] {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE VIRTUAL TABLE chunks USING fts5(content,path UNINDEXED,agent UNINDEXED);
+             CREATE TABLE chunk_sources(rowid INTEGER PRIMARY KEY, path TEXT, stream TEXT);
+             INSERT INTO chunks(rowid,content,path,agent) VALUES
+                (1,'ฉันไปเที่ยวกับเพื่อนเมื่อวาน','th.md','note'), (2,'पुणे में बैठक','hi.md','note'),
+                (3,'ఈ పాట బాగుంది','te.md','note');
+             INSERT INTO chunk_sources SELECT rowid,path,'notes' FROM chunks;",
         )
-        .unwrap()
-    };
-    ensure_schema(&conn, false).unwrap();
-    assert!(available(&conn).unwrap() && !complete(&conn).unwrap());
-    assert_eq!((found(&conn, "เพื่อน"), found(&conn, "पुणे")), (1, 0));
-    advance(&mut conn, &|| Ok(()), true);
-    assert!(complete(&conn).unwrap());
-    assert_eq!((found(&conn, "เพื่อน"), found(&conn, "पुणे")), (1, 1));
+        .unwrap();
+        ensure_schema(&conn, false).unwrap();
+        advance(&mut conn, &|| Ok(()), true);
+        conn.execute_batch(&format!(
+            "DELETE FROM word_chunks WHERE rowid IN ({missing});
+             UPDATE word_search_state SET revision={revision};"
+        ))
+        .unwrap();
+        let found = |conn: &Connection, word: &str| -> i64 {
+            conn.query_row(
+                "SELECT count(*) FROM word_chunks WHERE word_chunks MATCH ?",
+                [project_expression(&format!("\"{word}\""))],
+                |row| row.get(0),
+            )
+            .unwrap()
+        };
+        ensure_schema(&conn, false).unwrap();
+        assert!(available(&conn).unwrap() && !complete(&conn).unwrap());
+        assert_eq!(found(&conn, "เพื่อน"), 1);
+        assert_eq!(
+            added.map(|word| found(&conn, word)),
+            [i64::from(revision == 3), 0]
+        );
+        advance(&mut conn, &|| Ok(()), true);
+        assert!(complete(&conn).unwrap());
+        assert_eq!(found(&conn, "เพื่อน"), 1);
+        assert_eq!(added.map(|word| found(&conn, word)), [1, 1]);
+    }
 }
 
 #[cfg(test)]

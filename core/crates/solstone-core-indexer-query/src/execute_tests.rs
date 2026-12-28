@@ -7752,6 +7752,103 @@ fn marathi_and_hindi_search_finds_whole_words_with_their_endings_and_either_digi
 }
 
 #[test]
+fn telugu_search_finds_a_word_with_its_endings_and_not_one_with_another_vowel_sign() {
+    const DAY: &str = "20250618";
+    let root = temp_root("te-search");
+    for (index, text) in [
+        "ఈ పాట బాగుంది.",
+        "పాటలు వింటూ వంట చేశాను.",
+        "పేట దాటాక ఆగాం.",
+        "నియమాలు పాటించాలి.",
+        "నీటి బిల్లు కట్టాను.",
+        "నారు పోశారు.",
+        "ఫోన్‌లో మాట్లాడాం.",
+        "రవికి జ్వరం.",
+        "రవికిరణ్ చేరాడు.",
+        "పుస్తకం ఇచ్చాను.",
+        "Zoomలో మీటింగ్.",
+        "Teamsలో కాల్.",
+        "రేపు మాట్లాడాను.",
+        "ఆ రాగంలో పాటలో వీణ ఉంది.",
+        "నీళ్ళు మరిగించు.",
+        "రావి ఆకులు రాలాయి.",
+        "సీతారామ్ వచ్చాడు.",
+        "సీతకి మందు ఇచ్చాను.",
+        "రాముడికి డబ్బు పంపాను.",
+        "బస్సు ఆలస్యం.",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        write_rel(
+            &root,
+            &format!(
+                "chronicle/{DAY}/notes/{}0000_300/note_transcript.md",
+                index + 10
+            ),
+            text,
+        );
+    }
+    scan_journal(&root, false).expect("index synthetic Telugu journal");
+    let mut owner = open_owner_index(&root, OwnerBoundary).unwrap();
+    let relaxed = |owner: &mut crate::OwnerIndex, query: &str| {
+        let request = SearchRequest {
+            query: query.into(),
+            relax: true,
+            ..SearchRequest::default()
+        };
+        owner.search(&request, reference_date()).unwrap()
+    };
+    // Verb endings aren't listed, so a stem is found as the last resort.
+    let verb = relaxed(&mut owner, "మాట్లాడ");
+    assert!(verb.relaxed);
+    assert_eq!(verb.results.len(), 2);
+    assert!(verb.results.iter().all(|hit| hit.text.contains("మాట్లాడా")));
+    for (query, expected) in [
+        ("పాట", vec!["ఈ పాట", "పాటలు", "పాటలో"]),
+        ("Zoomలో", vec!["Zoomలో"]),
+        ("పేట", vec!["పేట"]),
+        ("పాటలు", vec!["ఈ పాట", "పాటలు", "పాటలో"]),
+        ("\"పాట\"", vec!["ఈ పాట"]),
+        ("పాట*", vec!["ఈ పాట", "పాటలు", "పాటించాలి", "పాటలో"]),
+        ("పాట NOT బాగుంది", vec!["పాటలు", "పాటలో"]),
+        ("పాట OR నీళ్ళు", vec!["ఈ పాట", "పాటలు", "పాటలో", "నీటి", "నీళ్ళు"]),
+        ("నీరు", vec!["నీటి", "నీళ్ళు"]),
+        ("నీళ్లు", vec!["నీటి", "నీళ్ళు"]),
+        ("రావి", vec!["రావి"]),
+        ("సీత", vec!["సీతకి"]),
+        ("రాము", vec![]),
+        ("రాముడు", vec!["రాముడికి"]),
+        ("బస్", vec!["బస్సు"]),
+        ("నారు", vec!["నారు"]),
+        ("ఫోను", vec!["ఫోన్"]),
+        ("రవి", vec!["రవికి "]),
+        ("పుస్తకాల్లో", vec!["పుస్తకం"]),
+    ] {
+        let hits = owner
+            .search(
+                &SearchRequest {
+                    query: query.into(),
+                    relax: false,
+                    ..SearchRequest::default()
+                },
+                reference_date(),
+            )
+            .unwrap()
+            .results;
+        assert_eq!(hits.len(), expected.len(), "query={query}: {hits:?}");
+        for part in expected {
+            assert!(
+                hits.iter().any(|hit| hit.text.contains(part)),
+                "query={query} missing {part}: {hits:?}"
+            );
+        }
+    }
+    drop(owner);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
     const DAY: &str = "20250618";
     let root = temp_root("ja-ko-search");

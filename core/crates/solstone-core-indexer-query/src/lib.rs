@@ -22,6 +22,7 @@ mod visual_stills;
 #[cfg(test)]
 mod test_support;
 
+pub use atomize::{QueryTerm, query_terms};
 pub use atomize::{korean_highlight_stem, korean_particle_matches};
 pub use compile::{CompileOutcome, QueryCompilation, compile_query};
 pub use edges::{
@@ -47,6 +48,7 @@ pub use execute::{
     search_connection_with_admissions, search_connection_with_possible_names, search_counts,
     search_counts_connection,
 };
+pub use ladder::retries_whole_word_prefix;
 pub use own_memory::{
     MemoryOriginalRow, OwnMemoryDateFilters, OwnMemoryOpenError, OwnMemoryQuery,
     OwnMemoryQueryMode, compile_own_memory_query, inspect_own_memory_index,
@@ -57,7 +59,9 @@ pub use own_memory::{
 pub use predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
 pub use solstone_core_indexer_store::calendar::IndexedCalendarDisplay;
 pub use solstone_core_indexer_store::screen_text_source_current;
-pub use solstone_core_indexer_store::word_search::{devanagari, uses_word_search};
+pub use solstone_core_indexer_store::word_search::{
+    is_whole_word_letter, search_forms, uses_word_search, word_spans,
+};
 pub use temporal::{TemporalExtraction, extract_temporal_references};
 pub use types::{
     AdmittedCategory, CalendarHit, CalendarVersion, ConnectionBoundary, ConnectionBoundaryError,

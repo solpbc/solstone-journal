@@ -33607,6 +33607,60 @@ fn an_experience_left_by_an_earlier_facet_merge_opens_with_its_activities() {
     assert!(probe(&journal, "fetch", json!({"reference": hit})).is_err());
 }
 
+#[test]
+fn a_telugu_search_never_confirms_a_withheld_place() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    let day = root.join("facets/alpha/experiences/20260312.jsonl");
+    fs::create_dir_all(day.parent().unwrap()).unwrap();
+    let row = |id: &str, title: &str, summary: &str, places: &[&str]| {
+        json!({
+            "id": id,
+            "primary_facet": "alpha",
+            "anchor_day": "20260312",
+            "started_at": "2026-03-12 18:00",
+            "ended_at": "2026-03-12 18:05",
+            "title": title,
+            "summary": summary,
+            "locations": places,
+        })
+    };
+    let rows = [
+        row("exp_home", "పండగ", "ఇంట్లో భోజనం చేశాం.", &["ఇల్లు"]),
+        row("exp_trip", "ప్రయాణం", "అందరితో మాట్లాడాను.", &["మైసూరు"]),
+        row("exp_work", "Planning", "A meeting about the budget.", &[]),
+    ];
+    fs::write(&day, rows.map(|row| format!("{row}\n")).concat()).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let found = |categories: &[&str], query: &str| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: categories.iter().map(|&name| name.to_owned()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+        let answer = probe(&journal, "search", json!({"query": query, "limit": 5})).unwrap();
+        answer["results"].as_array().unwrap().len()
+    };
+    // The place is written ఇల్లు and the summary says ఇంట్లో.
+    for (query, with_places, without) in [
+        ("ఇల్లు", 1, 1),
+        ("\"ఇంట్లో\"", 1, 1),
+        ("\"ఇల్లు\"", 1, 0),
+        ("ఇల్లు*", 1, 0),
+        // No entry has all three, so any one of them is enough. మాట్లాడాను isn't a
+        // form of మాట్లాడ, so only the withheld place puts that entry here.
+        ("మాట్లాడ మైసూరు meeting", 2, 1),
+    ] {
+        assert_eq!(found(&["facets", "places"], query), with_places, "{query}");
+        assert_eq!(found(&["facets"], query), without, "{query}");
+    }
+}
+
 /// The owner's log of this connection's calls, newest first.
 fn recorded_calls(root: &Path) -> Vec<crate::activity::ActivityEntry> {
     crate::activity::read_activity(

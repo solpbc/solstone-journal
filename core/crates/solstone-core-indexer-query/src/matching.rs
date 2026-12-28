@@ -57,33 +57,59 @@ pub(super) fn bindings(expression: &str, words: bool) -> Vec<String> {
 }
 
 /// The same search for entries the word index hasn't read yet. The base index
-/// splits Devanagari at its vowel signs, so a prefix there would match the
-/// start of an unrelated next word (काम, का मतलब).
+/// splits Devanagari and Telugu at their vowel signs, so a prefix there would
+/// match the start of an unrelated next word (काम, का मतलब). A Telugu word has
+/// hundreds of forms, too many to look up as loose letters, so only the first
+/// is kept: the word as typed.
 fn unread_expression(expression: &str) -> String {
     let mut kept = String::with_capacity(expression.len());
-    let mut devanagari = false;
+    let mut whole_word = false;
+    let mut telugu_forms = false;
     for (index, part) in expression.split('"').enumerate() {
-        if index > 0 {
-            kept.push('"');
+        if index % 2 == 1 {
+            if !telugu_forms {
+                telugu_forms = kept.ends_with('(') && part.contains(word_search::is_telugu);
+                kept.push('"');
+                kept.push_str(part);
+                kept.push('"');
+            }
+            whole_word = part.contains(word_search::is_whole_word_letter);
+            continue;
         }
-        let quoted = index % 2 == 1;
-        kept.push_str(if !quoted && devanagari {
+        let part = if whole_word {
             part.strip_prefix('*').unwrap_or(part)
         } else {
             part
-        });
-        devanagari = quoted && part.contains(word_search::devanagari::is_devanagari);
+        };
+        if telugu_forms && part == " OR " {
+            continue;
+        }
+        telugu_forms = false;
+        kept.push_str(part);
     }
     kept
 }
 
 #[cfg(test)]
 #[test]
-fn an_entry_not_read_yet_is_searched_without_devanagari_prefixes() {
-    assert_eq!(
-        unread_expression(r#"("काम"* OR "कामे") AND "meet"* NOT "ab""c"*"#),
-        r#"("काम" OR "कामे") AND "meet"* NOT "ab""c"*"#
-    );
+fn an_entry_not_read_yet_is_searched_without_prefixes_or_telugu_forms() {
+    for (expression, unread) in [
+        (
+            r#"("काम"* OR "कामे") AND "meet"* NOT "ab""c"*"#,
+            r#"("काम" OR "कामे") AND "meet"* NOT "ab""c"*"#,
+        ),
+        (
+            r#"("పాట" OR "పాటలు" OR "పాటలో"*) AND ("రవి" OR "రవికి") OR ("회의"* OR "회의가")"#,
+            r#"("పాట") AND ("రవి") OR ("회의"* OR "회의가")"#,
+        ),
+        (r#""పాట" OR "పేట"* NOT "a""#, r#""పాట" OR "పేట" NOT "a""#),
+        (
+            r#"("పాట" AND "5.00") OR ("పాట" AND "5.00"*)"#,
+            r#"("పాట" AND "5.00") OR ("పాట" AND "5.00"*)"#,
+        ),
+    ] {
+        assert_eq!(unread_expression(expression), unread);
+    }
 }
 
 /// Only rows covered by the new projection are matched with its vocabulary.

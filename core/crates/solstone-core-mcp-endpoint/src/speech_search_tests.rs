@@ -2117,21 +2117,14 @@ fn telugu_multivoice_speech_search_and_speaker_filter_oracle() {
     bima_times.sort();
     assert_eq!(bima_times, vec!["12:00:13", "12:00:28"]);
 
-    // Vowel-sign variant భజనలి matches the same two turns as భజనలు under unicode61.
+    // భజనలి differs from భజనలు in its last vowel sign, so it is another word.
     let vowel_variant = probe(
         journal.path(),
         "search",
         json!({"query": "భజనలి", "dedup": "none", "limit": 10}),
     )
     .unwrap();
-    let mut vowel_times: Vec<&str> = vowel_variant["results"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|h| h["time"].as_str().unwrap())
-        .collect();
-    vowel_times.sort();
-    assert_eq!(vowel_times, vec!["12:00:00", "12:00:20"]);
+    assert_eq!(vowel_variant["results"], json!([]));
 }
 
 #[test]

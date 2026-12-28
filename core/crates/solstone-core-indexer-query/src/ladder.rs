@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use jiff::civil::Date;
+use solstone_core_indexer_store::word_search;
 
 use crate::atomize::relaxation_terms;
 use crate::compile::compile_query;
@@ -19,6 +20,13 @@ const RELAX_STOPWORDS: &[&str] = &[
     "off", "and", "or", "not", "any", "some", "have", "has", "had", "will", "would", "can",
     "could", "should", "shall", "may", "might", "must", "get", "got", "gets",
 ];
+
+/// Whether the last resort also matches the start of this whole word. Telugu is
+/// the one such script it does: verbs there take endings that search doesn't
+/// list (మాట్లాడ, మాట్లాడాను).
+pub fn retries_whole_word_prefix(word: &str) -> bool {
+    word.contains(word_search::is_telugu) && word.chars().count() >= MIN_PREFIX_CHARS
+}
 
 /// Build the ordered recall-relaxation candidate plans for `compilation`
 /// without executing any of them.
@@ -66,7 +74,7 @@ pub(super) fn relaxed_candidate_plans(
         .filter(|word| {
             word.chars().count() >= MIN_PREFIX_CHARS
                 && !word.ends_with('*')
-                && !solstone_core_indexer_store::word_search::uses_word_search(word)
+                && (!word_search::uses_word_search(word) || retries_whole_word_prefix(word))
                 && crate::atomize::korean_atom_core(word).is_none()
         })
         .map(|word| format!("{word}*"))

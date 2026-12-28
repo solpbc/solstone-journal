@@ -12,7 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- searching in Hindi now reads vowel signs, so काम no longer brings up कुमार. after you update, your journal works through older entries in the background. until it's done, some of them still match the old way.
+- search now reads vowel signs in Hindi and Telugu, so काम no longer brings up कुमार, and పాట no longer brings up పేట. a word is also found with its common endings: ఇల్లు finds ఇంట్లో. after you update, your journal works through older entries in the background. until it's done, some of them still match the old way.
 - search now finds a large number when its digits are grouped the Indian way. type 1234567 and you'll also find 12,34,567.
 - in search, when the same text comes up more than once in a day from the same source, it now shows once, with the other times beside it: "1:05 PM · also 1:20 PM and 1:45 PM". each time opens its own moment. one repeated line no longer fills a day's first five results.
 - in search, "read matched entry" is now "read more", and it appears only when there's more to read than the result already shows. it and the link beside it take one line, even on a phone.

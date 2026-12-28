@@ -2951,6 +2951,7 @@ fn search(
         let batch_order = response.order;
         let batch_query = response.cleaned_query.clone();
         let batch_relaxed = response.relaxed;
+        let batch_covered = response.coverage_complete;
         let mut processed = 0;
         for hit in response.results.into_iter().take(process_limit) {
             let probing_more = !request.summary && results.len() >= request.limit;
@@ -3183,7 +3184,12 @@ fn search(
                         live_dropped |= !probing_more;
                         continue;
                     };
-                    if !filtered_text_matches_query(&filtered, &batch_query, batch_relaxed) {
+                    if !filtered_text_matches_query(
+                        &filtered,
+                        &batch_query,
+                        batch_relaxed,
+                        batch_covered,
+                    ) {
                         live_dropped |= !probing_more;
                         continue;
                     }
@@ -3197,7 +3203,12 @@ fn search(
                             &served_text,
                         );
                     if filtered.trim().is_empty()
-                        || !filtered_text_matches_query(&filtered, &batch_query, batch_relaxed)
+                        || !filtered_text_matches_query(
+                            &filtered,
+                            &batch_query,
+                            batch_relaxed,
+                            batch_covered,
+                        )
                     {
                         live_dropped |= !probing_more;
                         continue;
@@ -3515,7 +3526,12 @@ fn search(
                     };
                     if !snapshot.categories.contains(&AdmittedCategory::Places) {
                         let non_loc = crate::experiences::non_location_search_text(&found.0);
-                        if !filtered_text_matches_query(&non_loc, &batch_query, batch_relaxed) {
+                        if !filtered_text_matches_query(
+                            &non_loc,
+                            &batch_query,
+                            batch_relaxed,
+                            batch_covered,
+                        ) {
                             live_dropped |= !probing_more;
                             continue;
                         }
@@ -4570,29 +4586,93 @@ fn body_file_day(path: &str) -> Option<&str> {
 /// Check whether a live-filtered document still satisfies the query tokens,
 /// preventing an oracle when Women's Health lines are withheld from `body.md`
 /// or a body import summary.
-fn filtered_text_matches_query(text: &str, query: &str, relaxed: bool) -> bool {
-    let tokens: Vec<String> = query
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|tok| !tok.is_empty())
-        .map(str::to_lowercase)
-        .collect();
-    if tokens.is_empty() {
-        return true;
-    }
-    let words: Vec<String> = text
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
-        .map(str::to_lowercase)
-        .collect();
-    let matches_token = |tok: &str| {
-        words.iter().any(|word| {
-            word.starts_with(tok) || (word.len() >= 3 && tok.starts_with(word.as_str()))
-        })
+///
+/// A form that search itself wouldn't accept must not pass here. The hit could
+/// then rest on a withheld word alone, and showing it would confirm that word.
+/// `every_entry_read` says whether search could use its word forms on every
+/// entry; until it can, some were matched by the typed word only. `relaxed`
+/// doesn't say which retry ran, so a word found only by the prefix retry is
+/// dropped.
+fn filtered_text_matches_query(
+    text: &str,
+    query: &str,
+    relaxed: bool,
+    every_entry_read: bool,
+) -> bool {
+    use solstone_core_indexer_query::{QueryTerm, query_terms, word_spans};
+    use unicode_normalization::UnicodeNormalization as _;
+    let tokens = |text: &str| -> Vec<String> {
+        text.split(|c: char| !c.is_alphanumeric())
+            .filter(|token| !token.is_empty())
+            .map(str::to_lowercase)
+            .collect()
     };
+    // The query's terms come back composed.
+    let words = tokens(&text.nfc().collect::<String>());
+    let mut found = Vec::new();
+    for term in query_terms(query) {
+        match term {
+            QueryTerm::Word(mut forms) => {
+                if !every_entry_read {
+                    forms.truncate(1);
+                    forms[0].beginning = false;
+                }
+                found.push(!word_spans(text, &forms).is_empty());
+            }
+            QueryTerm::Text(term) => found.extend(tokens(&term).iter().map(|token| {
+                words.iter().any(|word| {
+                    word.starts_with(token) || (word.len() >= 3 && token.starts_with(word.as_str()))
+                })
+            })),
+        }
+    }
     if relaxed {
-        tokens.iter().any(|tok| matches_token(tok))
+        found.is_empty() || found.contains(&true)
     } else {
-        tokens.iter().all(|tok| matches_token(tok))
+        !found.contains(&false)
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_filtered_document_is_matched_only_by_the_forms_search_accepts() {
+    for (text, query, relaxed, matches) in [
+        ("నీటి బిల్లు", "నీరు", false, true),
+        ("పుస్తకాలు సర్దాను", "పుస్తకం", false, true),
+        ("పేట దాటాం", "పాట", false, false),
+        ("పాటించాలి", "పాట", false, false),
+        ("పాటించాలి", "పాట*", false, true),
+        ("ఇంట్లో ఉన్నాం", "\"ఇల్లు\"", false, false),
+        ("ఇంట్లో ఉన్నాం", "ఇల్లు*", false, false),
+        ("ఇంట్లో రవి", "ఇల్లు-రవి", false, false),
+        ("ఇల్లు రవికి", "ఇల్లు-రవి", false, true),
+        ("మాట్లాడాను", "మాట్లాడ", false, false),
+        ("మాట్లాడాను", "మాట్లాడ", true, false),
+        ("పాటించాలి", "పాట ఊరు", true, false),
+        ("नीले लड़के आए", "लड़का", false, true),
+        ("नीले लड़के आए", "\"लड़का\"", false, false),
+        ("तोंड धुतले", "तो घर", true, false),
+        ("పాటలు Zoom", "పాట zoom", false, true),
+        ("పాటలు", "పాట zoom", false, false),
+        ("పాటలు", "పాట zoom", true, true),
+        ("Release notes", "release-note", false, true),
+        ("Release notes", "\"release notes\"", false, true),
+        ("cafe\u{301} notes", "cafe\u{301}", false, true),
+        ("Release notes", "?!", false, true),
+    ] {
+        assert_eq!(
+            filtered_text_matches_query(text, query, relaxed, true),
+            matches,
+            "{query} in {text}"
+        );
+    }
+    // Until every entry is read again, search looks up only the typed word in some.
+    for (text, matches) in [("ఇంట్లో ఉన్నాం", false), ("ఇల్లు కొన్నాం", true)]
+    {
+        assert_eq!(
+            filtered_text_matches_query(text, "ఇల్లు", false, false),
+            matches
+        );
     }
 }
 

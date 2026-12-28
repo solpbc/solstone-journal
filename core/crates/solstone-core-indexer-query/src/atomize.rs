@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use solstone_core_indexer_store::word_search::devanagari;
+use solstone_core_indexer_store::word_search;
 use unicode_normalization::UnicodeNormalization;
 
 #[derive(Debug)]
@@ -56,7 +56,7 @@ pub(super) fn compile_expression(text: &str) -> Option<String> {
         }
         let expression = number_expression(atom)
             .or_else(|| korean_atom_expression(atom))
-            .or_else(|| devanagari_atom_expression(atom))
+            .or_else(|| whole_word_expression(atom))
             .unwrap_or_else(|| quote_atom(atom));
         output.push_str(&expression);
         previous_was_term = true;
@@ -240,7 +240,7 @@ fn number_expression(atom: &Atom) -> Option<String> {
         return None;
     }
     let typed = atom.text.trim_matches(|c: char| !c.is_alphanumeric());
-    let core = devanagari::ascii_digits(typed);
+    let core = word_search::ascii_digits(typed);
     let groups: Vec<&str> = core.split([',', '.']).collect();
     let plain = if groups.len() == 1 {
         core.clone()
@@ -283,9 +283,24 @@ fn grouped(digits: &str, size: usize) -> String {
     groups.join(" ")
 }
 
-/// A Devanagari word with the forms its endings take, or a number in both kinds
-/// of digits.
-fn devanagari_atom_expression(atom: &Atom) -> Option<String> {
+/// A Devanagari or Telugu word with the forms its endings take, or a number in
+/// both kinds of digits.
+fn whole_word_expression(atom: &Atom) -> Option<String> {
+    let (before, forms) = followed_word(atom)?;
+    let spelled: Vec<String> = forms
+        .iter()
+        .map(|form| {
+            let end = if form.beginning { "*" } else { "" };
+            format!("\"{before}{}\"{end}", form.spelling)
+        })
+        .collect();
+    Some(format!("({})", spelled.join(" OR ")))
+}
+
+/// The word of a term that search follows through its endings, after whatever
+/// is joined to its front. A quoted term or one ending in `*` is searched as
+/// typed, so it has none.
+fn followed_word(atom: &Atom) -> Option<(&str, Vec<word_search::Form>)> {
     if atom.quoted || atom.text.ends_with('*') {
         return None;
     }
@@ -296,14 +311,81 @@ fn devanagari_atom_expression(atom: &Atom) -> Option<String> {
     if before.contains('"') {
         return None;
     }
-    let spelled: Vec<String> = devanagari::search_forms(word)?
-        .iter()
-        .map(|form| {
-            let end = if form.beginning { "*" } else { "" };
-            format!("\"{before}{}\"{end}", form.spelling)
-        })
-        .collect();
-    Some(format!("({})", spelled.join(" OR ")))
+    Some((before, word_search::search_forms(word)?))
+}
+
+/// One piece of a query, for a caller that has to match an entry again after
+/// taking out what the reader may not see.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum QueryTerm {
+    /// A word search keeps whole, with exactly the forms it accepts.
+    Word(Vec<word_search::Form>),
+    Text(String),
+}
+
+pub fn query_terms(query: &str) -> Vec<QueryTerm> {
+    let mut terms = Vec::new();
+    for atom in atoms(&normalize_compile_text(query)) {
+        let (typed, followed) = match followed_word(&atom) {
+            Some((before, forms)) => (before, Some(forms)),
+            None => (atom.text.as_str(), None),
+        };
+        let prefix = !atom.quoted && typed.ends_with('*');
+        let mut pieces = typed
+            .split(|c: char| c.is_whitespace() || c == '-')
+            .filter(|piece| is_indexable(piece))
+            .peekable();
+        while let Some(piece) = pieces.next() {
+            terms.push(match word_search::search_forms(piece) {
+                Some(mut forms) => {
+                    forms.truncate(1);
+                    forms[0].beginning = prefix && pieces.peek().is_none();
+                    QueryTerm::Word(forms)
+                }
+                None => QueryTerm::Text(piece.to_owned()),
+            });
+        }
+        terms.extend(followed.map(QueryTerm::Word));
+    }
+    terms
+}
+
+#[cfg(test)]
+#[test]
+fn query_terms_accept_only_the_forms_search_does() {
+    let shown = |query: &str| -> Vec<(String, usize, bool)> {
+        query_terms(query)
+            .into_iter()
+            .map(|term| match term {
+                QueryTerm::Word(forms) => {
+                    let longer = forms[0].beginning;
+                    (forms[0].spelling.clone(), forms.len().min(2), longer)
+                }
+                QueryTerm::Text(text) => (text, 0, false),
+            })
+            .collect()
+    };
+    let word = |word: &str, forms, longer| (word.to_owned(), forms, longer);
+    assert_eq!(shown("ఇల్లు"), [word("ఇల్లు", 2, false)]);
+    assert_eq!(
+        shown("లడ్డు-ఇల్లు-"),
+        [word("లడ్డు", 1, false), word("ఇల్లు", 2, false)]
+    );
+    assert_eq!(shown("\"ఇల్లు\""), [word("ఇల్లు", 1, false)]);
+    assert_eq!(shown("ఇల్లు*"), [word("ఇల్లు", 1, true)]);
+    assert_eq!(
+        shown("\"लड़का घर\""),
+        [word("लड़का", 1, false), word("घर", 1, false)]
+    );
+    assert_eq!(shown("लड़का"), [word("लड़का", 2, true)]);
+    assert_eq!(
+        shown("Zoomలో re-do ?"),
+        [
+            word("Zoomలో", 0, false),
+            word("re", 0, false),
+            word("do", 0, false)
+        ]
+    );
 }
 
 fn quote_atom(atom: &Atom) -> String {

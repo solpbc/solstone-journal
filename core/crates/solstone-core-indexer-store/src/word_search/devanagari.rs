@@ -9,7 +9,7 @@
 
 use unicode_normalization::UnicodeNormalization;
 
-const ZERO_WIDTH: [char; 2] = ['\u{200c}', '\u{200d}'];
+use super::whole_words::Form;
 
 /// The letters, signs and digits of a word. The danda (`।`) and the
 /// abbreviation sign (`॰`) are punctuation.
@@ -19,15 +19,10 @@ pub(super) const RANGES: [(char, char); 3] = [
     ('\u{0971}', '\u{097f}'),
 ];
 
-pub fn is_devanagari(character: char) -> bool {
+pub(super) fn is_devanagari(character: char) -> bool {
     RANGES
         .iter()
         .any(|&(start, end)| (start..=end).contains(&character))
-}
-
-/// Whether a run of Devanagari continues. Joiners only shape the letters.
-pub(super) fn continues_word(character: char) -> bool {
-    is_devanagari(character) || ZERO_WIDTH.contains(&character)
 }
 
 fn ascii_digit(character: char) -> Option<char> {
@@ -78,26 +73,14 @@ pub(super) fn words(run: &str) -> impl Iterator<Item = &str> {
     })
 }
 
-/// One way a searched word may appear.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Form {
-    pub spelling: String,
-    /// Whether an entry's word may go on after the spelling.
-    pub beginning: bool,
-}
-
-/// The forms of one searched word, or `None` when it isn't one Devanagari word.
+/// The forms of one searched word, or `None` when digits and letters are joined.
 /// The first is the word as typed.
 ///
 /// Endings attach to the word (पुणे, पुण्यात; गाडी, गाड्या; लड़का, लड़कों), so a
 /// word of two or more syllables also matches at the start of a longer one.
 /// A single syllable such as तो starts too many words to do that. A word typed
 /// with an ending finds its plain form too (लड़कों, लड़का).
-pub fn search_forms(term: &str) -> Option<Vec<Form>> {
-    let word = term.trim_matches(|character| !is_devanagari(character));
-    if word.is_empty() || !word.chars().all(continues_word) {
-        return None;
-    }
+pub(super) fn search_forms(word: &str) -> Option<Vec<Form>> {
     let mut pieces = words(word);
     let digits = pieces.next()?.chars().all(|c| ascii_digit(c).is_some());
     if pieces.next().is_some() {
@@ -172,37 +155,10 @@ fn syllables(word: &str) -> usize {
     count
 }
 
-/// Where a searched word shows in `text`, as whole words.
-pub fn word_spans(text: &str, forms: &[Form]) -> Vec<(usize, usize)> {
-    let forms: Vec<(String, bool)> = forms
-        .iter()
-        .map(|form| (fold(&form.spelling), form.beginning))
-        .collect();
-    let mut spans = Vec::new();
-    let mut cursor = 0;
-    while let Some(offset) = text[cursor..].find(is_devanagari) {
-        let start = cursor + offset;
-        let end = text[start..]
-            .find(|character| !continues_word(character))
-            .map_or(text.len(), |offset| start + offset);
-        let mut at = start;
-        for word in words(&text[start..end]) {
-            let folded = fold(word);
-            if forms.iter().any(|(spelling, beginning)| {
-                folded == *spelling || *beginning && folded.starts_with(spelling)
-            }) {
-                spans.push((at, at + word.len()));
-            }
-            at += word.len();
-        }
-        cursor = end;
-    }
-    spans
-}
-
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::super::whole_words::{search_forms, word_spans};
+    use super::{fold, words};
 
     #[test]
     fn one_word_has_one_spelling_and_different_words_stay_apart() {
@@ -266,6 +222,7 @@ mod tests {
         assert_eq!(shown("१२वी, 12", "१२"), ["१२"]);
         assert_eq!(search_forms("12"), None);
         assert_eq!(search_forms("meeting"), None);
+        assert_eq!(search_forms("Zoomमें"), None);
         assert_eq!(search_forms("राम-सीता"), None);
     }
 }

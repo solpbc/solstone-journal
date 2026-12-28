@@ -2119,18 +2119,26 @@ struct HighlightTerm {
 /// no whole word shows, a term long enough for that marks the words it starts.
 /// Text that search splits into words itself, such as Chinese, Japanese, or Thai,
 /// keeps every occurrence; unquoted Korean terms match particle-bearing forms, and
-/// Devanagari terms mark the whole word search matched.
+/// Devanagari and Telugu terms mark the whole word search matched.
 fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Vec<(usize, usize)> {
     const MIN_START_CHARS: usize = 4;
     let joins = |inner: Option<char>, outer: Option<char>| {
         inner.is_some_and(char::is_alphanumeric) && outer.is_some_and(char::is_alphanumeric)
     };
-    if let Some(mut forms) = solstone_core_indexer_query::devanagari::search_forms(term) {
+    if let Some(mut forms) = solstone_core_indexer_query::search_forms(term) {
         if quoted || explicit_prefix {
             forms.truncate(1);
             forms[0].beginning = explicit_prefix;
         }
-        return solstone_core_indexer_query::devanagari::word_spans(text, &forms);
+        let whole = solstone_core_indexer_query::word_spans(text, &forms);
+        if whole.is_empty()
+            && !quoted
+            && solstone_core_indexer_query::retries_whole_word_prefix(term)
+        {
+            forms[0].beginning = true;
+            return solstone_core_indexer_query::word_spans(text, &forms[..1]);
+        }
+        return whole;
     }
     if !quoted
         && !explicit_prefix
@@ -2162,7 +2170,7 @@ fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Ve
         .match_indices(term)
         .map(|(start, _)| (start, start + term.len()));
     if solstone_core_indexer_query::uses_word_search(term)
-        && !term.contains(solstone_core_indexer_query::devanagari::is_devanagari)
+        && !term.contains(solstone_core_indexer_query::is_whole_word_letter)
     {
         return spans.collect();
     }
@@ -2795,6 +2803,27 @@ mod highlight_phrase_tests {
         assert_eq!(
             highlight("नाकाम करना, काम करना", "\"काम करना\""),
             "नाकाम करना, <strong>काम करना</strong>"
+        );
+    }
+
+    #[test]
+    fn highlight_marks_whole_telugu_words_that_search_matched() {
+        assert_eq!(
+            highlight("పాటలో వీణ, నియమాలు పాటించాలి, పేట", "పాట"),
+            "<strong>పాటలో</strong> వీణ, నియమాలు పాటించాలి, పేట"
+        );
+        assert_eq!(
+            highlight("ఫోన్\u{200c}లో మాట్లాడాం", "ఫోను"),
+            "<strong>ఫోన్\u{200c}లో</strong> మాట్లాడాం"
+        );
+        assert_eq!(highlight("పాటలు, పాట", "\"పాట\""), "పాటలు, <strong>పాట</strong>");
+        assert_eq!(
+            highlight("రేపు మాట్లాడాను", "మాట్లాడ"),
+            "రేపు <strong>మాట్లాడాను</strong>"
+        );
+        assert_eq!(
+            highlight("Teamsలో కాల్, Zoomలో మీటింగ్", "Zoomలో"),
+            "Teamsలో కాల్, <strong>Zoomలో</strong> మీటింగ్"
         );
     }
 
