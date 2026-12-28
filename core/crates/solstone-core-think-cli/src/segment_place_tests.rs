@@ -224,3 +224,25 @@ fn a_company_saved_from_older_history_takes_a_places_days_and_the_reverse() {
         assert_eq!(found(root.path()), entities(&[(id, saved)]));
     }
 }
+
+#[test]
+fn a_place_from_older_history_is_saved_without_what_happened_there() {
+    let root = span_journal();
+    let both = [("Person", "Austin"), ("Place", "Snooze")];
+    for day in &DAYS[..2] {
+        named(root.path(), day, &both);
+    }
+    people_were_central(root.path());
+    consolidate_historical_backfill_span(root.path(), SPAN_NOW).unwrap();
+    for (id, description, notes) in [
+        ("austin", "a Person on 20210511", 2),
+        ("snooze__place", "", 0),
+    ] {
+        let saved = root.path().join("facets/work/entities").join(id);
+        let entity: Value =
+            serde_json::from_slice(&std::fs::read(saved.join("entity.json")).unwrap()).unwrap();
+        assert_eq!(entity["description"], description, "{id}");
+        let kept = std::fs::read_to_string(saved.join("observations.jsonl")).unwrap_or_default();
+        assert_eq!(kept.lines().count(), notes, "{id}: {kept}");
+    }
+}

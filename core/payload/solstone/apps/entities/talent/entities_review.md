@@ -42,6 +42,6 @@ For a merge, `pair` is the pair's number and `keep` is the one of its two names 
 
 Return exactly one JSON object with `promotions` and `merges`.
 
-`promotions` holds one entry for each candidate heading, in the order given, and nothing else (an empty array when the candidates section says None): `name` is the heading exactly as written, `promote` is true or false, `description` follows the rules above, and `aliases` is an array (empty when there are none).
+`promotions` holds one entry for each candidate heading, in the order given, and nothing else (an empty array when the candidates section says None): `name` is the heading exactly as written, `promote` is true or false, `description` follows the rules above, `aliases` is an array (empty when there are none), and `kind` is what kind of thing it is in one to four words, the way a dictionary would put it, such as "wine bar", "grocery store", "city", "friend" or "design agency", with nothing about this owner.
 
 `merges` holds only the pairs that are the same thing, and is an empty array when none are.

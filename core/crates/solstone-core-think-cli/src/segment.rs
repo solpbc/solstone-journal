@@ -5025,7 +5025,7 @@ fn consolidate_span_days(
             }
         }
 
-        for cand in groups.into_values() {
+        for mut cand in groups.into_values() {
             let Some(canonical_name) = cand
                 .names
                 .iter()
@@ -5034,6 +5034,13 @@ fn consolidate_span_days(
             else {
                 continue;
             };
+            // A day's note says what happened there, and a place coming up
+            // doesn't show that anyone was there. It is saved without them, and
+            // without a description.
+            let is_place = solstone_core_entity::entity_type_is_place(Some(&cand.entity_type));
+            if is_place {
+                cand.day_notes.clear();
+            }
             let lookup = active_index.lookup(&canonical_name, &cand.entity_type);
             let meets_promotion = match cand.entity_type.as_str() {
                 "Person" => cand.days.len() >= SPAN_PERSON_MIN_DAYS,
@@ -5090,6 +5097,9 @@ fn consolidate_span_days(
                             .next_back()
                             .cloned()
                             .unwrap_or_else(|| {
+                                if is_place {
+                                    return String::new();
+                                }
                                 format!(
                                     "Recurring {} across journal history.",
                                     cand.entity_type.to_ascii_lowercase()

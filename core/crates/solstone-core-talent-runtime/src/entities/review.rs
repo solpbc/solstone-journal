@@ -393,6 +393,24 @@ fn place_days(journal: &Path, day: &str) -> BTreeMap<String, BTreeSet<String>> {
     found
 }
 
+/// What a promoted candidate is saved as being. `description` is the review's own
+/// words on why it matters, which for a place tell what happened there, who went
+/// or whose home it is. A place coming up shows none of that, so a place is only
+/// its `kind`. Empty when the answer doesn't say.
+fn saved_description(candidate: &Value, answer: &Value) -> String {
+    let text = |key: &str| answer[key].as_str().unwrap_or_default().trim();
+    if !solstone_core_entity::entity_type_is_place(candidate["type"].as_str()) {
+        return text("description").to_owned();
+    }
+    let mut letters = text("kind").trim_end_matches('.').chars();
+    letters
+        .next()
+        .into_iter()
+        .flat_map(char::to_uppercase)
+        .chain(letters)
+        .collect()
+}
+
 /// Whether it's the place's turn when a person and a place of one name could
 /// both be offered on `day`. The review's answer names a candidate by name
 /// alone, so only one of them is read at a time. The turns follow no regular
@@ -2149,15 +2167,7 @@ pub fn prepare_publication(
             .trim();
         let norm_name = solstone_core_entity_matching::normalize_resolution_query(name);
         let slug = solstone_core_entity_matching::entity_slug(name);
-        let description = row
-            .get("description")
-            .and_then(Value::as_str)
-            .unwrap_or_default()
-            .trim();
-        if row.get("promote").and_then(Value::as_bool) != Some(true)
-            || description.is_empty()
-            || norm_name.is_empty()
-        {
+        if row.get("promote").and_then(Value::as_bool) != Some(true) || norm_name.is_empty() {
             skipped += 1;
             continue;
         }
@@ -2186,6 +2196,11 @@ pub fn prepare_publication(
             skipped += 1;
             continue;
         };
+        let description = saved_description(candidate, row);
+        if description.is_empty() {
+            skipped += 1;
+            continue;
+        }
         let canonical_name = candidate
             .get("name")
             .and_then(Value::as_str)
@@ -2251,7 +2266,7 @@ pub fn prepare_publication(
             facet,
             candidate_type,
             canonical_name,
-            description,
+            &description,
             &aliases,
             batch_principal_taken,
             batch_claims.seen_by(candidate_type),
@@ -2533,12 +2548,12 @@ pub(crate) fn apply_result_cancellable(
             .filter(|key| !key.is_empty())
             .collect();
         let mut claims: Option<NameClaims> = None;
-        for row in promotions {
-            let Some(row) = row.as_object() else {
+        for answer in promotions {
+            let Some(row) = answer.as_object() else {
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
             };
-            let (Some(name), Some(description), Some(promote), Some(aliases)) = (
+            let (Some(name), Some(_), Some(promote), Some(aliases)) = (
                 row.get("name").and_then(Value::as_str),
                 row.get("description").and_then(Value::as_str),
                 row.get("promote").and_then(Value::as_bool),
@@ -2566,7 +2581,8 @@ pub(crate) fn apply_result_cancellable(
             let canonical_name = candidate["name"].as_str().unwrap_or_default();
             let canonical_key =
                 solstone_core_entity_matching::normalize_resolution_query(canonical_name);
-            if !promote || description.trim().is_empty() || !seen.insert(canonical_key.clone()) {
+            let description = saved_description(candidate, answer);
+            if !promote || description.is_empty() || !seen.insert(canonical_key.clone()) {
                 *counts.get_mut("skipped").unwrap() += 1;
                 continue;
             }
@@ -2597,7 +2613,7 @@ pub(crate) fn apply_result_cancellable(
                     facet,
                     candidate_type,
                     canonical_name,
-                    description.trim(),
+                    &description,
                     &effective_reserved,
                 ) {
                     Ok(outcome) => {

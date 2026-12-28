@@ -59,6 +59,7 @@ If either answer is no, it's not an observation — it's activity, and belongs i
 - For each selected entity, suggest at most three strictly-qualifying facts.
 - Content must be at most 600 characters per suggestion.
 - One fact per suggestion — no compound sentences.
+- For a Place, suggest only facts about the place itself, such as what it serves or when it opens. A place coming up doesn't show that anyone was there, so never suggest who goes, was or lives there, or what is planned there.
 - `relation` is `null` unless the fact asserts a relationship. `target_name` is the other entity's NAME, never an ID. `kind` must be one of `works-with`, `works-at`, `reports-to`, `family-of`, `knows`, `uses`, `created`, `other`. `note` explains the relationship.
 - `reasoning` is one short clause explaining why this fact passes the durability litmus.
 - If an entity has no qualifying durable facts in today's content, return an empty suggestions array for that entity.

@@ -8,7 +8,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "promote", "description", "aliases"],
+        "required": ["name", "promote", "description", "aliases", "kind"],
         "properties": {
           "name": {
             "type": "string"
@@ -24,6 +24,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "kind": {
+            "type": "string"
           }
         }
       }

@@ -54,4 +54,4 @@ $evidence
 - Produce a generic but useful sentence
 - Never leave the response empty
 
-Return only one plain sentence.
+Return only one plain sentence. For a Place, return only what kind of place it is, in one to four words, the way a dictionary would put it, such as "Wine bar", "Grocery store" or "City". Say nothing about this owner: not that they live there, went there or plan to.

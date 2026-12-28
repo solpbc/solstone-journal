@@ -65,6 +65,7 @@ fn night(root: &Path, facet: &str, day: &str) {
                 "promote": true,
                 "description": item["contexts"][0]["description"],
                 "aliases": [format!("{name} the {}", kind.to_lowercase())],
+                "kind": format!("kind of {kind}"),
             })
         })
         .collect();
@@ -420,7 +421,7 @@ fn a_person_and_a_place_of_one_name_are_both_saved_each_as_itself() {
             "austin__place".to_owned(),
             (
                 "Place".to_owned(),
-                "a Place".to_owned(),
+                "Kind of Place".to_owned(),
                 vec!["Austin the place".to_owned()],
             ),
         ),
@@ -691,4 +692,19 @@ fn a_suggestion_made_before_the_place_is_saved_points_to_it_afterwards() {
         BTreeSet::from(["acme__place".to_owned(), "acme_inc__place".to_owned()])
     );
     assert_eq!(ends(), expected);
+}
+
+#[test]
+fn a_place_is_saved_as_its_kind_and_never_by_what_happened_there() {
+    let saved = |entity_type: &str, kind: Value| {
+        let answer = json!({"description": " Where the owner lives. ", "kind": kind});
+        saved_description(&json!({"type": entity_type}), &answer)
+    };
+    assert_eq!(saved("Place", json!(" wine bar. ")), "Wine bar");
+    assert_eq!(saved("Place", json!("喫茶店")), "喫茶店");
+    // Without a kind there is nothing true to say, so it isn't saved that night.
+    assert_eq!(saved("Place", json!(" ")), "");
+    assert_eq!(saved("Place", Value::Null), "");
+    assert_eq!(saved("Person", json!("friend")), "Where the owner lives.");
+    assert_eq!(saved("Company", Value::Null), "Where the owner lives.");
 }
