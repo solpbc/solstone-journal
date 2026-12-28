@@ -1472,6 +1472,8 @@ journal.window.search.entry.close = नोंद बंद करा
 
 journal.window.search.entry.loading = नोंद लोड होत आहे…
 
+journal.window.search.entry.open = अधिक वाचा
+
 journal.window.search.entry.reindexed = तुमच्या शोधानंतर ही फाइल पुन्हा निर्देशिकेत जोडली गेली, त्यामुळे हे निकालाशी जुळणार नाही असे होऊ शकते
 
 journal.window.search.entry.stored.record = साठवलेली नोंद
@@ -1489,6 +1491,13 @@ journal.window.search.glow.modality.typed = टाइप केलेले
 journal.window.search.glow.open = ग्लो उघडा
 
 journal.window.search.heading = तुमच्या जर्नलमध्ये शोधा
+
+journal.window.search.hit.also = तसेच { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] आणखी { $count }
+   *[other] आणखी { $count }
+}
 
 journal.window.search.hit.names = नावे
 
@@ -1632,6 +1641,8 @@ journal.window.search.status.narrow = या जुळण्या कमी क
 
 journal.window.search.status.none = जुळण्या नाहीत. कमी शब्द किंवा मोठी तारखांची श्रेणी वापरून पहा.
 
+journal.window.search.status.none.transactions = कोणतेही व्यवहार जुळले नाहीत.
+
 journal.window.search.status.progress = अजून शोधत आहे…{ $slot1 }{ $seconds }{ $slot2 }सेकंद.
 
 journal.window.search.status.progress.all.days = अजून शोधत आहे…{ $slot1 }{ $seconds }{ $slot2 }सेकंद. एकच दिवस सहसा खूप जलद असतो.
@@ -1641,6 +1652,8 @@ journal.window.search.status.relaxed = तुमच्या अचूक शो
 journal.window.search.status.retry = पुन्हा प्रयत्न करा
 
 journal.window.search.status.search.failed.other = तुमच्या जर्नलमध्ये शोधता आले नाही.{ $slot1 }{ $detail }
+
+journal.window.search.transactions.everything = सर्वकाही शोधा
 
 journal.window.search.transactions.only = फक्त व्यवहार
 
