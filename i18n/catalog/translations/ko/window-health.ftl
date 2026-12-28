@@ -3661,7 +3661,7 @@ journal.window.view.activities.date.one = 활동
 
 journal.window.view.activities.date.other = 활동
 
-journal.window.view.activities.description = 매일 한 일, 순서대로
+journal.window.view.activities.description = 매일 한 일, 시간순
 
 journal.window.view.activities.keywords = 하루, 날짜, 캘린더, 달력, 패싯, 한 일, 회의, 일정
 
