@@ -344,3 +344,7 @@ journal.windows.error.folder.picker.failed = couldn't open the folder picker. tr
 journal.windows.error.terminal.open.failed = couldn't open a terminal. try again.
 
 journal.windows.updates.prefs.save.failed = couldn't save your update settings. check your app settings file and try again.
+
+journal.windows.page.unopened = your journal's page hasn't opened in your browser yet. if you see a blank tab, you can close it.
+
+journal.windows.open.page.again = try opening the page again

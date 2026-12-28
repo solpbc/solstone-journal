@@ -358,6 +358,9 @@ const document = {
   execCommand() {
     return false;
   },
+  hasFocus() {
+    return windowFocused;
+  },
   querySelector(selector) {
     return query(document.body, selector);
   },
@@ -418,6 +421,9 @@ globalThis.DOMParser = class {
 };
 globalThis.document = document;
 globalThis.window = globalThis;
+let windowFocused = true;
+const windowListeners = [];
+globalThis.addEventListener = (event, handler) => windowListeners.push({ event, handler });
 
 // The sun arc engine (sunarc.js) as the window loads it: a global the page mounts on its ground.
 const sunArc = { mounts: 0, teardowns: 0, live: 0, overlap: false, root: null };
@@ -440,7 +446,7 @@ globalThis.setInterval = (fn, ms, ...args) => {
   return timer;
 };
 
-const ids = ['loading', 'setup-ground', 'firstrun', 'main', 'panes', 'pane', 'admin-terminal', 'quit', 'overlay', 'overlay-text'];
+const ids = ['loading', 'setup-ground', 'firstrun', 'main', 'panes', 'pane', 'admin-terminal', 'quit', 'overlay', 'overlay-text', 'announcer'];
 for (const id of ids) {
   if (!html.includes(`id="${id}"`)) throw new Error(`index.html is missing #${id}`);
   const tag = id === 'pane' ? 'main' : id === 'panes' ? 'ul' : id === 'firstrun' ? 'section' : 'div';
@@ -1707,6 +1713,35 @@ if (!journalAction) {
   throw new Error('fresh status did not expose the existing journal-open action');
 }
 pass('fresh setup refreshes status before the home action');
+
+// 24b. a page no browser ever asked for: home says so, and offers it again
+{
+  const notice = () => $('pane').querySelector('[data-notice="page-unopened"]');
+  const spoken = () => $('announcer').textContent;
+  const ordinary = () => $('pane').querySelector('[data-intent="open-journal"]');
+  const opens = () => calls.filter(c => c.cmd === 'flow' && c.args?.intent === 'open-journal').length;
+  if (notice() || spoken()) throw new Error('home says a page never opened before anyone asked for it');
+
+  // The browser covers this window when the word arrives: shown now, spoken when the owner comes back.
+  const before = opens();
+  windowFocused = false;
+  paint(view({ phase: 'home', step: 5, page_never_opened: true }));
+  if (!notice() || !ordinary()) throw new Error('home did not add the notice beside the ordinary action');
+  if (spoken()) throw new Error('the notice was spoken to a window nobody is at');
+  windowFocused = true;
+  for (const { event, handler } of windowListeners) if (event === 'focus') handler();
+  if (!spoken()) throw new Error('the notice was not spoken when the owner came back');
+  if (opens() !== before) throw new Error('the page was opened without a press');
+
+  const again = notice().querySelector('[data-intent="open-page-again"]');
+  again.focus();
+  again.click();
+  if (opens() !== before + 1) throw new Error('the notice did not ask for the page again');
+  paint(view({ phase: 'home', step: 5, page_never_opened: false }));
+  if (notice() || spoken()) throw new Error('the notice outlived a new press');
+  if (document.activeElement !== ordinary()) throw new Error('focus was lost with the notice');
+}
+pass('home offers a page that never opened, and opens nothing by itself');
 
 // 25. registered sign-in readback is not the first status
 const lastSyncCall = [...calls].reverse().find(c => c.cmd === 'syncSignInLaunch');

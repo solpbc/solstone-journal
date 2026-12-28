@@ -320,9 +320,13 @@ m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b = buka tautan pe
 
 m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c = buka jurnal Anda
 
+m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = try opening the page again
+
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = satu jurnal berjalan di satu komputer pada satu waktu, dan akun lain di sini sedang menjalankan jurnalnya sendiri. jurnal Anda dapat mulai setelah akun itu menghentikan jurnalnya atau keluar dari sesi.
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = jurnal milik akun lain sedang berjalan di komputer ini
+
+m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = your journal's page hasn't opened in your browser yet. if you see a blank tab, you can close it.
 
 m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063 = pasangkan aplikasi solstone di PC ini
 

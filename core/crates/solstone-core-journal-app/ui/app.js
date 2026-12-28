@@ -20,6 +20,8 @@ const COPY = {
   homeTitle: t('home.title'),
   homeLine: t('home.line'),
   openJournal: t('open.journal'),
+  pageUnopened: t('page.unopened'),
+  openPageAgain: t('open.page.again'),
   start: t('start'),
   stop: t('stop'),
   restart: t('restart'),
@@ -2248,6 +2250,34 @@ function modelsBlock() {
   );
 }
 
+// The browser was handed the journal's page and never asked the journal for it.
+function pageNeverOpened() {
+  return state.flow?.page_never_opened === true && display() === 'running';
+}
+
+function pageNeverOpenedBlock() {
+  if (!pageNeverOpened()) return null;
+  return el('div', { class: 'notice', 'data-notice': 'page-unopened' },
+    el('p', {}, COPY.pageUnopened),
+    el('button', {
+      type: 'button',
+      'data-intent': 'open-page-again',
+      disabled: Boolean(state.flow?.busy),
+      on: { click: () => call('flow', { intent: 'open-journal' }) },
+    }, COPY.openPageAgain)
+  );
+}
+
+// Panes are rebuilt on every refresh, so the words are spoken from here: once,
+// and when the owner is at this window to hear them.
+function announcePageNeverOpened() {
+  const text = state.pane === 'home' && pageNeverOpened() ? COPY.pageUnopened : '';
+  if (text && !document.hasFocus()) return;
+  if ($('announcer').textContent !== text) $('announcer').textContent = text;
+}
+
+window.addEventListener('focus', announcePageNeverOpened);
+
 const panes = {
   home() {
     const markBox = el('div');
@@ -2294,6 +2324,7 @@ const panes = {
       message(),
       authRetry,
       flowError(),
+      pageNeverOpenedBlock(),
       speechBlock(),
       thinkingBlock(),
       state.init?.setup_sequence_enabled === true ? modelsBlock() :
@@ -3264,6 +3295,7 @@ async function recheckModels() {
 
 function render(force = false) {
   if ($('main').hidden) return;
+  announcePageNeverOpened();
   // An open pairing link is only redrawn by its own steps, so a status poll
   // doesn't move the owner's focus or the code they are scanning.
   if (!force && state.pane === 'devices' && pairing.phase) return;
@@ -3297,6 +3329,8 @@ function render(force = false) {
       el => el.textContent.trim() === paneFocus.text && !el.disabled
     );
     if (candidate) candidate.focus();
+    // The notice's button goes when its page does; the ordinary one stays.
+    else if (paneFocus.text === COPY.openPageAgain) pane.querySelector('[data-intent="open-journal"]')?.focus();
     if (candidate || !state.flow?.busy) paneFocus = null;
   }
   // The pairing panel replaces the list in place, so the button the owner

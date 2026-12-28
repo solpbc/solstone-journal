@@ -1,0 +1,16 @@
+{
+  "description": "Button that tries to open the journal page in the browser again.",
+  "context": "Under the notice that the page hasn't opened. The page never opened, so what happens again is the try. The ordinary button \"open your journal\" is on the same screen, so the two must read differently.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 40,
+  "source_revision": "36758fdf1c7978ca1b77cf39cbce9c3f1cf8a6598e44ba4d897c01d7473b69f1",
+  "risk": "routine",
+  "auto_merge": true
+}

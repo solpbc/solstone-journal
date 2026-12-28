@@ -33,7 +33,8 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AllowSetForegroundWindow, GetSystemMetrics, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR,
+    AllowSetForegroundWindow, FLASHW_STOP, FLASHW_TRAY, FLASHWINFO, FlashWindowEx,
+    GetForegroundWindow, GetSystemMetrics, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR,
     LR_LOADFROMFILE, LoadImageW, MB_ICONERROR, MB_OK, MessageBoxW, SM_CXICON, SM_CXSMICON,
     SW_SHOWNORMAL, SendMessageW, WM_SETICON,
 };
@@ -207,6 +208,25 @@ pub fn set_sign_in_launch(on: bool) -> Result<(), String> {
         log::warn!("updating sign-in registry entry failed with windows error {result}");
         Err(crate::i18n::text("error.signin.write.failed"))
     }
+}
+
+/// Flash this window's taskbar button a few times and leave it lit, or put it
+/// out. Never takes the keyboard or raises the window.
+pub fn mark_taskbar_button(hwnd: isize, lit: bool) {
+    // SAFETY: the query takes no pointers.
+    if lit && unsafe { GetForegroundWindow() } as isize == hwnd {
+        return;
+    }
+    let info = FLASHWINFO {
+        cbSize: std::mem::size_of::<FLASHWINFO>() as u32,
+        hwnd: hwnd as _,
+        dwFlags: if lit { FLASHW_TRAY } else { FLASHW_STOP },
+        uCount: if lit { 3 } else { 0 },
+        dwTimeout: 0,
+    };
+    // SAFETY: `info` is filled in and outlives the call; `hwnd` is this app's
+    // live window.
+    unsafe { FlashWindowEx(&info) };
 }
 
 /// Give the window `ico`, or this program's own icon when there is none yet.

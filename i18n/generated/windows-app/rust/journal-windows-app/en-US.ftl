@@ -320,9 +320,13 @@ m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b = open a fresh p
 
 m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c = open your journal
 
+m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e = try opening the page again
+
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479 = one journal runs on a computer at a time, and another account here is running its own. yours can start once that account stops its journal or logs off.
 
 m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65 = another account's journal is running on this computer
+
+m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564 = your journal's page hasn't opened in your browser yet. if you see a blank tab, you can close it.
 
 m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063 = pair the solstone app on this PC
 

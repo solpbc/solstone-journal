@@ -220,6 +220,13 @@ pub enum Event {
         generation: u64,
         message: String,
     },
+    /// What the journal says about the page this window opened. `never_opened`
+    /// is true once its one-time link ended with no browser asking for it, and
+    /// false when one did, or when the journal can no longer say.
+    JournalPageWatched {
+        watch: u64,
+        never_opened: bool,
+    },
     RejectFolder {
         message: String,
     },
@@ -254,6 +261,11 @@ pub struct Session {
     pub solstone_download: bool,
     pub creating_new_journal: bool,
     pub waiting_for_restore: bool,
+    /// Counts the journal pages opened from home; only the newest is watched.
+    pub page_watch: u64,
+    pub page_never_opened: bool,
+    /// The page the newest of them asked for.
+    pub page_asked_for: Option<String>,
 }
 
 impl Default for Session {
@@ -286,6 +298,9 @@ impl Default for Session {
             solstone_download: false,
             creating_new_journal: false,
             waiting_for_restore: false,
+            page_watch: 0,
+            page_never_opened: false,
+            page_asked_for: None,
         }
     }
 }
@@ -362,6 +377,14 @@ pub fn journal_page_opened(session: &mut Session, opened: BrowserEffect) {
     {
         session.stored_redirect = Some(APP_HOME_PATH.to_owned());
     }
+}
+
+/// A new press or another journal: what is known about the last page no longer
+/// applies, and its watcher's word no longer counts.
+fn leave_page_watch(session: &mut Session) {
+    session.page_watch += 1;
+    session.page_never_opened = false;
+    session.page_asked_for = None;
 }
 
 fn is_remote(effect: &Effect) -> bool {
@@ -916,6 +939,7 @@ pub fn view(session: &Session) -> Value {
         "solstone_download": session.solstone_download,
         "creating_new_journal": session.creating_new_journal,
         "waiting_for_restore": session.waiting_for_restore,
+        "page_never_opened": session.phase == Phase::Home && session.page_never_opened,
         "journal_path": session.journal_path.to_string_lossy(),
     })
 }
@@ -1440,7 +1464,9 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             });
         }
         Event::OpenJournalClicked => {
+            leave_page_watch(&mut next);
             if let Some(destination) = journal_destination(next.stored_redirect.as_deref()) {
+                next.page_asked_for = next.stored_redirect.clone();
                 effects.push(Effect::Browser(destination));
             } else {
                 next.error = Some(crate::i18n::text("error.redirect"));
@@ -1630,6 +1656,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
         }
         Event::BeginNewJournal { default_folder } => {
             next.generation += 1;
+            leave_page_watch(&mut next);
             next.creating_new_journal = true;
             next.waiting_for_restore = false;
             next.task_installed = true;
@@ -1662,6 +1689,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             task_installed,
         } => {
             next.generation += 1;
+            leave_page_watch(&mut next);
             next.creating_new_journal = false;
             next.waiting_for_restore = false;
             next.task_installed = *task_installed;
@@ -1750,6 +1778,21 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
                 };
             }
             next.error = Some(message.clone());
+        }
+        Event::JournalPageWatched {
+            watch,
+            never_opened,
+        } => {
+            if *watch == next.page_watch {
+                next.page_never_opened = *never_opened;
+                // What a restore set aside is still to be shown if its page
+                // never came up, so the next press asks for that page again.
+                // A late page doesn't settle it: by then the link has ended
+                // and the browser lands on home.
+                if *never_opened {
+                    next.stored_redirect = next.page_asked_for.clone();
+                }
+            }
         }
         Event::RejectFolder { message } => {
             if matches!(next.phase, Phase::Folder | Phase::Setup) && !next.setup_running {
@@ -4569,6 +4612,90 @@ mod tests {
                 );
                 assert!(opened.effects.is_empty(), "{redirect}");
             }
+        }
+    }
+
+    #[test]
+    fn the_newest_page_decides_whether_home_says_it_never_opened() {
+        let home = Session {
+            phase: Phase::Home,
+            stored_redirect: Some(APP_HOME_PATH.into()),
+            ..Session::default()
+        };
+        let shown = |session: &Session| view(session)["page_never_opened"] == json!(true);
+        let word = |session: &Session, watch: u64, never_opened: bool| {
+            let event = Event::JournalPageWatched {
+                watch,
+                never_opened,
+            };
+            let step = reduce(session, &event);
+            // Nothing opens because of what a watcher says.
+            assert!(step.effects.is_empty());
+            step.session
+        };
+
+        let first = reduce(&home, &Event::OpenJournalClicked).session;
+        assert!(!shown(&first));
+        let missed = word(&first, first.page_watch, true);
+        assert!(shown(&missed));
+        // A slow first tab arrives after all.
+        assert!(!shown(&word(&missed, missed.page_watch, false)));
+
+        // Pressing again takes the notice away, and the older watch has no say.
+        let second = reduce(&missed, &Event::OpenJournalClicked);
+        assert_eq!(second.browser_effect(), BrowserEffect::OpenHome);
+        assert!(!shown(&second.session));
+        assert!(!shown(&word(&second.session, first.page_watch, true)));
+        assert!(shown(&word(
+            &second.session,
+            second.session.page_watch,
+            true
+        )));
+
+        // What else home is doing doesn't end the watch.
+        for event in [Event::Refresh, Event::RetryState, Event::ContinueInSolstone] {
+            let busy = reduce(&first, &event).session;
+            assert!(shown(&word(&busy, first.page_watch, true)), "{event:?}");
+        }
+
+        // It is home's to say, and it doesn't follow the window to another journal.
+        let elsewhere = Session {
+            phase: Phase::Setup,
+            ..missed.clone()
+        };
+        assert!(!shown(&elsewhere));
+        let left = reduce(
+            &missed,
+            &Event::BeginNewJournal {
+                default_folder: "C:\\journal-2".into(),
+            },
+        )
+        .session;
+        assert!(!left.page_never_opened);
+        assert!(!word(&left, first.page_watch, true).page_never_opened);
+    }
+
+    #[test]
+    fn a_restores_page_that_never_opened_is_asked_for_again() {
+        for session in finished_by_launch_and_by_restore("/app/backup/") {
+            let mut opened = reduce(&session, &Event::OpenJournalClicked).session;
+            journal_page_opened(&mut opened, BrowserEffect::OpenBackup);
+            let watch = opened.page_watch;
+            let word = |session: &Session, never_opened: bool| {
+                let event = Event::JournalPageWatched {
+                    watch,
+                    never_opened,
+                };
+                reduce(session, &event).session
+            };
+            let next_page =
+                |session: &Session| reduce(session, &Event::OpenJournalClicked).browser_effect();
+            let missed = word(&opened, true);
+            assert_eq!(next_page(&missed), BrowserEffect::OpenBackup);
+            // A late browser lands on home, so this page is still to be shown.
+            let late = word(&missed, false);
+            assert!(!late.page_never_opened);
+            assert_eq!(next_page(&late), BrowserEffect::OpenBackup);
         }
     }
 

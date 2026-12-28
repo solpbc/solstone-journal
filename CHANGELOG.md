@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - files that were already in a folder when you chose it said "added", on the date they last changed. they now say "last changed". some files you added later will say it too, and a file you changed in the day before you chose the folder can still say "added". search catches up on older days within about a day.
 - when your journal updated its notes on an entity each night, it could replace a good note with an unrelated one about the same entity. now it keeps both when they share almost no wording. notes replaced before this update stay replaced.
 - in a folder you added, your journal could describe somebody else's letter as one you wrote, or a call you weren't on as one you were. now it says who wrote the letter, if it's signed. if the call's transcript gives everyone's full name, your journal says who was talking. without those, it can still get this wrong. days already in your journal stay as they are.
+- on windows, your browser could sometimes open a blank tab instead of your journal, and nothing told you. now, if the page hasn't opened after a minute, the journal app says so and gives you a button to try again.
 
 ## [2.0.124] - 2026-12-28
 

@@ -52,12 +52,16 @@ pub(crate) const LINK_HOST: &str = "localhost";
 pub(crate) const LINK_LIFETIME: Duration = Duration::from_secs(60);
 /// Socket-only: mint a one-time link for a path.
 pub(crate) const MINT_ROUTE: &str = "/_solstone/browser-link";
+/// Socket-only: whether a browser ever asked for a link this run minted.
+pub(crate) const LINK_STATE_ROUTE: &str = "/_solstone/browser-link/state";
 /// The owner's choice, read and changed over the socket or an admitted browser.
 pub(crate) const SETTING_ROUTE: &str = "/app/settings/api/local-access";
 /// The `config/journal.json` key that holds the owner's choice.
 const CONFIG_KEY: &str = "local_access";
 const AUTH_PARAM: &str = "auth";
 const MAX_OUTSTANDING_LINKS: usize = 32;
+/// How many minted links are remembered after their use or their end.
+const MAX_REMEMBERED_LINKS: usize = 64;
 const MAX_SESSIONS: usize = 64;
 const MAX_PATH_BYTES: usize = 2048;
 
@@ -77,7 +81,16 @@ pub(crate) struct BrowserAccess {
     /// Closing is honoured only while the owner socket is serving.
     socket_live: AtomicBool,
     links: Mutex<HashMap<String, PendingLink>>,
+    minted: Mutex<VecDeque<MintedLink>>,
     sessions: Mutex<Sessions>,
+}
+
+/// What the app that opened a link can ask about it later. It admits nobody:
+/// only `links` decides what a browser may spend.
+struct MintedLink {
+    token: String,
+    expires: Instant,
+    asked: bool,
 }
 
 struct PendingLink {
@@ -113,6 +126,7 @@ impl BrowserAccess {
             open: AtomicBool::new(saved_open(journal_root)),
             socket_live: AtomicBool::new(false),
             links: Mutex::new(HashMap::new()),
+            minted: Mutex::new(VecDeque::new()),
             sessions: Mutex::new(Sessions::default()),
         })
     }
@@ -152,6 +166,15 @@ impl BrowserAccess {
                 expires: now + LINK_LIFETIME,
             },
         );
+        let mut minted = self.minted.lock().unwrap_or_else(|e| e.into_inner());
+        if minted.len() >= MAX_REMEMBERED_LINKS {
+            minted.pop_front();
+        }
+        minted.push_back(MintedLink {
+            token: token.clone(),
+            expires: now + LINK_LIFETIME,
+            asked: false,
+        });
         Ok(format!(
             "http://{LINK_HOST}:{}/?{AUTH_PARAM}={token}",
             self.port
@@ -166,6 +189,23 @@ impl BrowserAccess {
             .unwrap_or_else(|e| e.into_inner())
             .remove(token)?;
         (link.expires > now).then_some(link)
+    }
+
+    /// A browser asked for this link, in time or late.
+    fn note_asked(&self, token: &str) {
+        let mut minted = self.minted.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(link) = minted.iter_mut().find(|link| link.token == token) {
+            link.asked = true;
+        }
+    }
+
+    /// Whether a browser asked for this link, and whether its life is over.
+    /// `None` when this run doesn't remember it.
+    fn link_state(&self, link: &str, now: Instant) -> Option<Value> {
+        let (_, token) = link.split_once(&format!("?{AUTH_PARAM}="))?;
+        let minted = self.minted.lock().unwrap_or_else(|e| e.into_inner());
+        let link = minted.iter().find(|link| link.token == token)?;
+        Some(json!({"asked": link.asked, "expired": link.expires <= now}))
     }
 
     /// End every browser session, e.g. one taken while the port was open.
@@ -353,6 +393,7 @@ pub(crate) async fn gate(
     let locale = request_locale(request.headers());
     let connection = connection_of(&request);
     if let Some(token) = auth_token(&request).map(str::to_owned) {
+        access.note_asked(&token);
         let admitted = session_locale.is_some() || owner_account(connection).await;
         return bootstrap(&access, admitted, &token, locale);
     }
@@ -447,28 +488,45 @@ const LANDING_DETAIL: &str = "journal.window.local.access.instruction.other";
 
 /// Routes only the owner socket serves.
 pub(crate) fn socket_routes(access: Arc<BrowserAccess>) -> Router {
-    Router::new().route(
-        MINT_ROUTE,
-        post(move |headers: HeaderMap, body: Option<Json<Value>>| {
-            let access = access.clone();
-            async move {
-                let path = body
-                    .as_ref()
-                    .and_then(|Json(body)| body.get("path")?.as_str().map(str::to_owned))
-                    .unwrap_or_else(|| "/".to_owned());
-                match access.mint(&path, Instant::now(), request_locale(&headers)) {
-                    Ok(url) => (
-                        [(CACHE_CONTROL, "no-store")],
-                        Json(json!({"url": url, "expires_in": LINK_LIFETIME.as_secs()})),
-                    )
-                        .into_response(),
-                    Err(message) => {
-                        (StatusCode::BAD_REQUEST, Json(json!({"error": message}))).into_response()
+    let state = access.clone();
+    Router::new()
+        .route(
+            MINT_ROUTE,
+            post(move |headers: HeaderMap, body: Option<Json<Value>>| {
+                let access = access.clone();
+                async move {
+                    let path = body
+                        .as_ref()
+                        .and_then(|Json(body)| body.get("path")?.as_str().map(str::to_owned))
+                        .unwrap_or_else(|| "/".to_owned());
+                    match access.mint(&path, Instant::now(), request_locale(&headers)) {
+                        Ok(url) => (
+                            [(CACHE_CONTROL, "no-store")],
+                            Json(json!({"url": url, "expires_in": LINK_LIFETIME.as_secs()})),
+                        )
+                            .into_response(),
+                        Err(message) => (StatusCode::BAD_REQUEST, Json(json!({"error": message})))
+                            .into_response(),
                     }
                 }
-            }
-        }),
-    )
+            }),
+        )
+        .route(
+            LINK_STATE_ROUTE,
+            post(move |Json(body): Json<Value>| {
+                let access = state.clone();
+                async move {
+                    match body
+                        .get("url")
+                        .and_then(Value::as_str)
+                        .and_then(|url| access.link_state(url, Instant::now()))
+                    {
+                        Some(state) => ([(CACHE_CONTROL, "no-store")], Json(state)).into_response(),
+                        None => StatusCode::NOT_FOUND.into_response(),
+                    }
+                }
+            }),
+        )
 }
 
 /// The owner's choice, served on the socket and to an admitted browser.
@@ -582,6 +640,7 @@ mod tests {
             open: AtomicBool::new(open),
             socket_live: AtomicBool::new(socket_live),
             links: Mutex::new(HashMap::new()),
+            minted: Mutex::new(VecDeque::new()),
             sessions: Mutex::new(Sessions::default()),
         })
     }
@@ -787,6 +846,73 @@ mod tests {
                 .is_none()
         );
         assert!(access.spend(token_of(&url), start).is_none());
+    }
+
+    #[tokio::test]
+    async fn the_owner_can_ask_whether_a_link_was_ever_used() {
+        for open in [false, true] {
+            link_state_follows_the_browser(open).await;
+        }
+    }
+
+    async fn link_state_follows_the_browser(open: bool) {
+        let access = access(open, true);
+        let browser = app(access.clone());
+        let owner = socket_routes(access.clone());
+        let state = async |url: &str| {
+            let request = HttpRequest::post(LINK_STATE_ROUTE)
+                .header(CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({ "url": url }).to_string()))
+                .unwrap();
+            let response = call(&owner, request).await;
+            let status = response.status();
+            let body = axum::body::to_bytes(response.into_body(), 1024).await;
+            (
+                status,
+                serde_json::from_slice(&body.unwrap()).unwrap_or(Value::Null),
+            )
+        };
+        let visit = async |path: &str| {
+            let request = HttpRequest::get(path).body(Body::empty()).unwrap();
+            call(&browser, request).await
+        };
+        let open = async |url: &str| visit(&format!("/?auth={}", token_of(url))).await;
+        let url = access.mint("/data", Instant::now(), ENGLISH).unwrap();
+        let waiting = json!({"asked": false, "expired": false});
+        // Someone else's link, or a plain visit, says nothing about this one.
+        let other = access.mint("/data", Instant::now(), ENGLISH).unwrap();
+        visit(&format!("/?auth={}", token_of(&other))).await;
+        visit("/data").await;
+        assert_eq!(state(&url).await, (StatusCode::OK, waiting));
+        open(&url).await;
+        let asked = json!({"asked": true, "expired": false});
+        assert_eq!(state(&url).await, (StatusCode::OK, asked));
+
+        // A link past its life says so, and a late browser still counts.
+        let long_ago = Instant::now() - LINK_LIFETIME - Duration::from_secs(1);
+        let late = access.mint("/data", long_ago, ENGLISH).unwrap();
+        let over = json!({"asked": false, "expired": true});
+        assert_eq!(state(&late).await, (StatusCode::OK, over));
+        open(&late).await;
+        let asked_late = json!({"asked": true, "expired": true});
+        assert_eq!(state(&late).await, (StatusCode::OK, asked_late));
+
+        let (status, _) = state("http://localhost:5015/?auth=someone-elses").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    #[test]
+    fn forgetting_an_old_link_changes_nothing_about_who_gets_in() {
+        let access = access(false, true);
+        let now = Instant::now();
+        let first = access.mint("/data", now, ENGLISH).unwrap();
+        for _ in 0..MAX_REMEMBERED_LINKS {
+            let link = access.mint("/", now, ENGLISH).unwrap();
+            assert!(access.spend(token_of(&link), now).is_some());
+        }
+        assert!(access.link_state(&first, now).is_none());
+        assert_eq!(access.minted.lock().unwrap().len(), MAX_REMEMBERED_LINKS);
+        assert!(access.spend(token_of(&first), now).is_some());
     }
 
     #[test]

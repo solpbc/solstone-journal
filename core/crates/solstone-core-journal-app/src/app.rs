@@ -15,6 +15,7 @@ use serde_json::{Value, json};
 
 use crate::convey::{Convey, InitProbe, Refusal};
 use crate::folders::{self, OpGate};
+use crate::page_watch::PageWatch;
 use crate::prefs;
 use crate::shell;
 use crate::status::{ServiceStatus, run_display};
@@ -163,6 +164,7 @@ struct Context {
     continuation_pending: std::sync::Arc<std::sync::atomic::AtomicBool>,
     op_gate: OpGate,
     left_journal: std::rc::Rc<std::cell::RefCell<Option<String>>>,
+    page_watch: PageWatch,
 }
 
 #[derive(Clone)]
@@ -532,12 +534,19 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
             let (Some(port), Some(path)) = (port, opened.journal_path()) else {
                 return;
             };
-            match open_journal_page(&format!("http://127.0.0.1:{port}"), path) {
-                Ok(()) => {
+            match open_journal_link(&format!("http://127.0.0.1:{port}"), path) {
+                Ok(link) => {
                     crate::setup_flow::journal_page_opened(
                         &mut context.session.borrow_mut(),
                         *opened,
                     );
+                    if let Some(link) = link {
+                        let watch = context.session.borrow().page_watch;
+                        let proxy = context.proxy.clone();
+                        context.page_watch.start(watch, link, move |event| {
+                            proxy.send_event(UserEvent::Flow(event));
+                        });
+                    }
                 }
                 Err(message) => {
                     let expected_gen = context.session.borrow().generation;
@@ -580,14 +589,19 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
 /// when the journal can make one, so the page opens whatever the port decides.
 /// Never surfaces the URL (which may carry `?auth=<token>`) in error text.
 fn open_journal_page(base: &str, path: &str) -> Result<(), String> {
-    let target = match crate::convey::mint_link(path) {
-        Some(url) => url,
-        None => format!("{base}{path}"),
-    };
-    shell::open(&target).map_err(|_| {
+    open_journal_link(base, path).map(drop)
+}
+
+/// As `open_journal_page`, returning the one-time link it opened, if it made
+/// one, so the window can ask the journal whether a browser ever used it.
+fn open_journal_link(base: &str, path: &str) -> Result<Option<String>, String> {
+    let link = crate::convey::mint_link(path);
+    let plain = format!("{base}{path}");
+    shell::open(link.as_deref().unwrap_or(&plain)).map_err(|_| {
         log::warn!("opening journal page {path} in browser failed");
         crate::i18n::text("browser.failed")
-    })
+    })?;
+    Ok(link)
 }
 
 fn dismissible_id(session: &crate::setup_flow::Session) -> Option<String> {
@@ -672,6 +686,9 @@ fn run_turn(context: &Context, step: crate::setup_flow::Step, reply: impl FnOnce
         context.session.borrow().generation,
         std::sync::atomic::Ordering::SeqCst,
     );
+    context
+        .page_watch
+        .follow(context.session.borrow().page_watch);
     let port = bound.ok();
     crate::setup_flow::execute_turn(rendered, &step.effects, reply, |effect| {
         dispatch_effect(context, effect, port);
@@ -1464,6 +1481,7 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
         continuation_pending: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
         op_gate: OpGate::default(),
         left_journal: std::rc::Rc::new(std::cell::RefCell::new(None)),
+        page_watch: PageWatch::default(),
     };
     let window = std::rc::Rc::new(window);
     let looped = window.clone();
@@ -1479,10 +1497,15 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
             if step.session.phase == crate::setup_flow::Phase::Home {
                 *context.left_journal.borrow_mut() = None;
             }
+            let page_never_opened = step.session.page_never_opened;
             run_turn(&context, step, |view| {
                 let message = context.flow_envelope(view);
                 page.run_script(&format!("window.journalApp.receive({message});"));
             });
+            // The blank browser tab usually covers this window.
+            if page_never_opened != session.page_never_opened {
+                shell::mark_taskbar_button(looped.hwnd(), page_never_opened);
+            }
         }
         WindowEvent::User(UserEvent::HandoffDismissed {
             id,

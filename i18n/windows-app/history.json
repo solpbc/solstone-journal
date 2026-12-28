@@ -2205,6 +2205,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.open.page.again",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6f70656e2e706167652e616761696e",
+      "namespace": "journal.windows.open.page",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.other.account.body",
       "resource": "m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479",
       "namespace": "journal.windows.other.account",
@@ -2220,6 +2232,18 @@
       "id": "journal.windows.other.account.title",
       "resource": "m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65",
       "namespace": "journal.windows.other.account",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.page.unopened",
+      "resource": "m6a6f75726e616c2e77696e646f77732e706167652e756e6f70656e6564",
+      "namespace": "journal.windows.page",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

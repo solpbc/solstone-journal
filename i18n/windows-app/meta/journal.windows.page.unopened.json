@@ -1,0 +1,16 @@
+{
+  "description": "Says the journal page the owner asked for has not come up in their browser.",
+  "context": "A notice on the Windows journal app's home, shown when the browser never asked for the page. The page may still be slow to open, so say \"yet\". Above the button \"try opening the page again\".",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 180,
+  "source_revision": "8c2bea18c8ebb0c2d045cb7ea2a25394cec2da8ada1c825cce605b5cd32d5a8b",
+  "risk": "routine",
+  "auto_merge": true
+}

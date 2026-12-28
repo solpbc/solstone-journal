@@ -101,6 +101,40 @@ fn mint_link_on_pipe(pipe: &std::path::Path, path: &str, locale: Option<&str>) -
     body.get("url")?.as_str().map(str::to_owned)
 }
 
+/// What the journal says about a link `mint_link` returned. The link goes back
+/// over the same private pipe and is never written anywhere.
+#[cfg(windows)]
+pub fn link_state(link: &str) -> crate::page_watch::LinkState {
+    use crate::page_watch::LinkState;
+    use solstone_core_local_endpoint as endpoint;
+    let Some(pipe) = endpoint::socket_path().ok().flatten() else {
+        return LinkState::NoAnswer;
+    };
+    let request = serde_json::json!({ "url": link }).to_string();
+    match endpoint::pipe_request(
+        &pipe,
+        "POST",
+        "/_solstone/browser-link/state",
+        Some(request.as_bytes()),
+        ANSWER_BOUND,
+    ) {
+        Ok(response) => read_link_state(response.status, &response.body),
+        Err(_) => LinkState::NoAnswer,
+    }
+}
+
+#[cfg(any(windows, test))]
+fn read_link_state(status: u16, body: &[u8]) -> crate::page_watch::LinkState {
+    use crate::page_watch::LinkState;
+    let body: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
+    match (status, body["asked"].as_bool(), body["expired"].as_bool()) {
+        (200, Some(true), _) => LinkState::Asked,
+        (200, Some(false), Some(true)) => LinkState::Unused,
+        (200, Some(false), Some(false)) => LinkState::Waiting,
+        _ => LinkState::Unknown,
+    }
+}
+
 #[cfg(any(windows, test))]
 fn mint_link_header(locale: Option<&str>) -> Option<(&'static str, &str)> {
     locale
@@ -462,6 +496,29 @@ mod tests {
     fn unpair_waits_past_the_writer_drain_limit() {
         assert_eq!(super::answer_bound("/app/network/unpair").as_secs(), 20);
         assert_eq!(super::answer_bound("/app/network/devices").as_secs(), 5);
+    }
+
+    #[test]
+    fn only_a_clear_answer_says_anything_about_a_link() {
+        use crate::page_watch::LinkState;
+        for (status, body, expected) in [
+            (200, r#"{"asked":true,"expired":false}"#, LinkState::Asked),
+            (200, r#"{"asked":true,"expired":true}"#, LinkState::Asked),
+            (200, r#"{"asked":false,"expired":true}"#, LinkState::Unused),
+            (
+                200,
+                r#"{"asked":false,"expired":false}"#,
+                LinkState::Waiting,
+            ),
+            // A journal that doesn't know the link, or is older than the question.
+            (404, r#"{"asked":false,"expired":true}"#, LinkState::Unknown),
+            (404, "", LinkState::Unknown),
+            (200, "<!doctype html>", LinkState::Unknown),
+            (200, r#"{"asked":false}"#, LinkState::Unknown),
+        ] {
+            let read = super::read_link_state(status, body.as_bytes());
+            assert_eq!(read, expected, "{status} {body}");
+        }
     }
 
     #[test]

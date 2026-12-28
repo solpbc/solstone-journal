@@ -18,6 +18,8 @@ compile_error!("update-test-origin is for qualification rigs and never builds op
 
 mod i18n;
 mod ico;
+#[cfg(any(windows, test))]
+mod page_watch;
 mod setup_events;
 mod setup_flow;
 mod status;
