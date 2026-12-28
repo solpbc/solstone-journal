@@ -270,6 +270,7 @@ fn note_file(journal: &Path, folder_id: &str, path: &str) -> PathBuf {
 struct FolderNotes<R> {
     changes: NoteChanges<R>,
     positions: NotePositions,
+    positions_changed: bool,
 }
 
 impl<R> FolderNotes<R>
@@ -290,8 +291,15 @@ where
             .is_none_or(|n| n.changed_at_ms <= at))
     }
 
+    fn set_position(&mut self, key: String, position: NotePosition) {
+        if self.positions.get(&key) != Some(&position) {
+            self.positions.insert(key, position);
+            self.positions_changed = true;
+        }
+    }
+
     fn retire(&mut self, path: &str, at_ms: i64) {
-        self.positions.insert(
+        self.set_position(
             sha256_hex(path.as_bytes()),
             NotePosition {
                 at_ms,
@@ -335,7 +343,7 @@ where
                     self.changes
                         .notes
                         .insert((folder.into(), path.clone()), Some(note));
-                    self.positions.insert(
+                    self.set_position(
                         sha256_hex(path.as_bytes()),
                         NotePosition {
                             at_ms: at,
@@ -373,7 +381,10 @@ where
             }
             match self.changes.renamed(folder, old, note)? {
                 Renamed::Applied(changed) => {
-                    self.positions.remove(&sha256_hex(path.as_bytes()));
+                    self.positions_changed |= self
+                        .positions
+                        .remove(&sha256_hex(path.as_bytes()))
+                        .is_some();
                     return Ok(changed);
                 }
                 Renamed::NotHeld(note) => return self.write(folder, None, note),
@@ -387,13 +398,13 @@ where
         let changed = self.changes.written(folder, note.clone())?;
         let hash = sha256_hex(path.as_bytes());
         if changed {
-            self.positions.remove(&hash);
+            self.positions_changed |= self.positions.remove(&hash).is_some();
         } else if let Some(before) = held
             && before.changed_at_ms < at
         {
             // A later identical observation still outranks an intervening deletion.
             let source = self.source(&path, before.changed_at_ms);
-            self.positions.insert(
+            self.set_position(
                 hash,
                 NotePosition {
                     at_ms: at,
@@ -427,7 +438,7 @@ where
     }
 
     fn save(&self, journal: &Path, folder: &str) -> io::Result<()> {
-        if self.changes.notes.is_empty() && self.positions.is_empty() {
+        if self.changes.notes.is_empty() && !self.positions_changed {
             return Ok(());
         }
         // A failed move can be retried with the original bytes until the
@@ -444,7 +455,9 @@ where
                 write_json_private(&note_file(journal, folder, path), note)?;
             }
         }
-        write_json_private(&journal.join(note_positions_path(folder)), &self.positions)?;
+        if self.positions_changed {
+            write_json_private(&journal.join(note_positions_path(folder)), &self.positions)?;
+        }
         for ((_, path), state) in &self.changes.notes {
             if let Some(note) = state {
                 if !moved(path) {
@@ -848,6 +861,7 @@ pub(crate) fn write_folder(
         };
     let mut notes = FolderNotes {
         positions,
+        positions_changed: false,
         changes: NoteChanges::new(|folder: &str, path: &str| {
             read_json_optional::<NoteState>(&note_file(&state.journal_root, folder, path))
         }),
