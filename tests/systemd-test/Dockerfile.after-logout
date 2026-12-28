@@ -22,6 +22,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         procps \
     && apt-get clean
 
+# Keep a privileged container's systemd and logind off the host's virtual
+# consoles and /dev/console.
+RUN systemctl mask \
+        getty.target \
+        console-getty.service \
+        getty@.service
+
 ARG TEST_USER=solstone
 RUN useradd -m -s /bin/bash ${TEST_USER} \
     && echo "${TEST_USER} ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/${TEST_USER} \
