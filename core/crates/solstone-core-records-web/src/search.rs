@@ -1995,12 +1995,20 @@ struct HighlightTerm {
 /// the entry is here. Its last resort does match the start of a word, so when
 /// no whole word shows, a term long enough for that marks the words it starts.
 /// Text that search splits into words itself, such as Chinese, Japanese, or Thai,
-/// keeps every occurrence; unquoted Korean terms match particle-bearing forms.
+/// keeps every occurrence; unquoted Korean terms match particle-bearing forms, and
+/// Devanagari terms mark the whole word search matched.
 fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Vec<(usize, usize)> {
     const MIN_START_CHARS: usize = 4;
     let joins = |inner: Option<char>, outer: Option<char>| {
         inner.is_some_and(char::is_alphanumeric) && outer.is_some_and(char::is_alphanumeric)
     };
+    if let Some(mut forms) = solstone_core_indexer_query::devanagari::search_forms(term) {
+        if quoted || explicit_prefix {
+            forms.truncate(1);
+            forms[0].beginning = explicit_prefix;
+        }
+        return solstone_core_indexer_query::devanagari::word_spans(text, &forms);
+    }
     if !quoted
         && !explicit_prefix
         && let Some(stem) = solstone_core_indexer_query::korean_highlight_stem(term)
@@ -2030,7 +2038,9 @@ fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Ve
     let spans = text
         .match_indices(term)
         .map(|(start, _)| (start, start + term.len()));
-    if solstone_core_indexer_query::uses_word_search(term) {
+    if solstone_core_indexer_query::uses_word_search(term)
+        && !term.contains(solstone_core_indexer_query::devanagari::is_devanagari)
+    {
         return spans.collect();
     }
     let starts: Vec<(usize, usize)> = spans
@@ -2644,6 +2654,24 @@ mod highlight_phrase_tests {
                     explicit_prefix: true,
                 },
             ]
+        );
+    }
+
+    #[test]
+    fn highlight_marks_whole_devanagari_words_that_search_matched() {
+        let marked = highlight("पुण्यात पाणी आले, पुणे येथे", "पुणे");
+        assert_eq!(
+            marked,
+            "<strong>पुण्यात</strong> पाणी आले, <strong>पुणे</strong> येथे"
+        );
+        assert_eq!(
+            highlight("रामने राम पाहिला", "\"राम\""),
+            "रामने <strong>राम</strong> पाहिला"
+        );
+        assert_eq!(highlight("तोंड धुतले", "तो"), "तोंड धुतले");
+        assert_eq!(
+            highlight("नाकाम करना, काम करना", "\"काम करना\""),
+            "नाकाम करना, <strong>काम करना</strong>"
         );
     }
 

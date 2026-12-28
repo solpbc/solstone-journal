@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use solstone_core_indexer_store::word_search::devanagari;
 use unicode_normalization::UnicodeNormalization;
 
 #[derive(Debug)]
@@ -53,15 +54,11 @@ pub(super) fn compile_expression(text: &str) -> Option<String> {
         } else if !output.is_empty() {
             output.push(' ');
         }
-        match number_spellings(atom) {
-            Some((plain, grouped)) => {
-                output.push_str(&format!("(\"{plain}\" OR \"{grouped}\")"));
-            }
-            None => match korean_atom_expression(atom) {
-                Some(expr) => output.push_str(&expr),
-                None => output.push_str(&quote_atom(atom)),
-            },
-        }
+        let expression = number_expression(atom)
+            .or_else(|| korean_atom_expression(atom))
+            .or_else(|| devanagari_atom_expression(atom))
+            .unwrap_or_else(|| quote_atom(atom));
+        output.push_str(&expression);
         previous_was_term = true;
         has_term = true;
     }
@@ -231,24 +228,31 @@ fn is_indexable(text: &str) -> bool {
     text.chars().any(char::is_alphanumeric)
 }
 
-/// The two spellings of a whole number of four or more digits.
+/// Every spelling of a whole number of four or more digits.
 ///
 /// The index tokenizer splits `1,200` and `1.200` into `1` and `200`, while
 /// `1200` stays one token, so a search typed one way never finds the other.
-/// Searching both spellings finds every form without reindexing. Returns the
-/// plain digits and the space-grouped phrase (`1200`, `1 200`).
-fn number_spellings(atom: &Atom) -> Option<(String, String)> {
+/// Searching each spelling finds every form without reindexing: plain
+/// (`1234567`), in thousands (`1 234 567`), in lakhs (`12 34 567`), and as typed
+/// in Devanagari digits.
+fn number_expression(atom: &Atom) -> Option<String> {
     if atom.quoted || atom.text.ends_with('*') {
         return None;
     }
-    let core = atom.text.trim_matches(|c: char| !c.is_alphanumeric());
+    let typed = atom.text.trim_matches(|c: char| !c.is_alphanumeric());
+    let core = devanagari::ascii_digits(typed);
     let groups: Vec<&str> = core.split([',', '.']).collect();
     let plain = if groups.len() == 1 {
-        core.to_string()
+        core.clone()
     } else {
-        let well_grouped =
-            (1..=3).contains(&groups[0].len()) && groups[1..].iter().all(|group| group.len() == 3);
-        if !well_grouped {
+        let sizes: Vec<usize> = groups.iter().map(|group| group.len()).collect();
+        let thousands = (1..=3).contains(&sizes[0]) && sizes[1..].iter().all(|&size| size == 3);
+        let lakhs = !core.contains('.')
+            && sizes.len() >= 3
+            && (1..=2).contains(&sizes[0])
+            && sizes[1..sizes.len() - 1].iter().all(|&size| size == 2)
+            && sizes[sizes.len() - 1] == 3;
+        if !(thousands || lakhs) {
             return None;
         }
         groups.concat()
@@ -256,16 +260,50 @@ fn number_spellings(atom: &Atom) -> Option<(String, String)> {
     if plain.len() < 4 || !plain.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
-    let lead = match plain.len() % 3 {
-        0 => 3,
-        lead => lead,
-    };
-    let mut grouped = plain[..lead].to_string();
-    for start in (lead..plain.len()).step_by(3) {
-        grouped.push(' ');
-        grouped.push_str(&plain[start..start + 3]);
+    let mut spellings = vec![plain.clone(), grouped(&plain, 3)];
+    if plain.len() > 5 {
+        spellings.push(grouped(&plain, 2));
     }
-    Some((plain, grouped))
+    if core != typed {
+        spellings.push(typed.to_owned());
+    }
+    Some(format!("(\"{}\")", spellings.join("\" OR \"")))
+}
+
+/// Digits in space-separated groups: the last three, then groups of `size`.
+fn grouped(digits: &str, size: usize) -> String {
+    let (mut rest, last) = digits.split_at(digits.len() - 3);
+    let mut groups = vec![last];
+    while !rest.is_empty() {
+        let (before, group) = rest.split_at(rest.len().saturating_sub(size));
+        groups.push(group);
+        rest = before;
+    }
+    groups.reverse();
+    groups.join(" ")
+}
+
+/// A Devanagari word with the forms its endings take, or a number in both kinds
+/// of digits.
+fn devanagari_atom_expression(atom: &Atom) -> Option<String> {
+    if atom.quoted || atom.text.ends_with('*') {
+        return None;
+    }
+    // Only the last part of a joined word (माता-पिता) takes endings.
+    let text = atom.text.trim_end_matches('-');
+    let last = text.rfind('-').map_or(0, |hyphen| hyphen + 1);
+    let (before, word) = text.split_at(last);
+    if before.contains('"') {
+        return None;
+    }
+    let spelled: Vec<String> = devanagari::search_forms(word)?
+        .iter()
+        .map(|form| {
+            let end = if form.beginning { "*" } else { "" };
+            format!("\"{before}{}\"{end}", form.spelling)
+        })
+        .collect();
+    Some(format!("({})", spelled.join(" OR ")))
 }
 
 fn quote_atom(atom: &Atom) -> String {

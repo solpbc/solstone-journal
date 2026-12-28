@@ -7588,6 +7588,105 @@ fn saved_hides_apply_before_indexing_and_before_ranking_and_counts() {
 }
 
 #[test]
+fn marathi_and_hindi_search_finds_whole_words_with_their_endings_and_either_digits() {
+    const DAY: &str = "20250618";
+    let root = temp_root("mr-hi-search");
+    for (index, text) in [
+        "पुणे येथे नवीन कार्यालय सुरू झाले.",
+        "आम्ही पुण्यात दोन दिवस राहिलो.",
+        "पाणी बिल भरायचे राहिले आहे.",
+        "आजचे काम पूर्ण झाले.",
+        "कुमार यांनी फोन केला.",
+        "तो घरी आहे.",
+        "ती घरी आहे.",
+        "१२ मार्चला भाडे भरायचे.",
+        "12 मार्च रोजी तपासणी आहे.",
+        "घर का दाम १२,३४,५६७ रुपये है।",
+        "The flat costs 12,34,567 rupees.",
+        "लड़कों ने फ़ाइल भेजी।",
+        "माता-पिताओं से बात हुई।",
+        "उमेश उद्या येणार.",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        write_rel(
+            &root,
+            &format!(
+                "chronicle/{DAY}/notes/{}0000_300/note_transcript.md",
+                index + 10
+            ),
+            text,
+        );
+    }
+    write_rel(
+        &root,
+        &format!("chronicle/{DAY}/import.claude/080000_300/conversation_transcript.jsonl"),
+        "{\"source\":\"claude\"}\n{\"start\":\"08:00:00\",\"text\":\"सातारा सोडले, साताऱ्यात थांबलो नाही.\",\"speaker\":\"You\"}\n",
+    );
+    scan_journal(&root, false).expect("index synthetic Marathi and Hindi journal");
+    let mut owner = open_owner_index(&root, OwnerBoundary).unwrap();
+    for (query, expected) in [
+        ("पुणे", vec!["पुणे येथे", "पुण्यात"]),
+        ("पाणी", vec!["पाणी बिल"]),
+        ("काम", vec!["काम पूर्ण"]),
+        ("\"पुणे\"", vec!["पुणे येथे"]),
+        ("पुणे NOT कार्यालय", vec!["पुण्यात"]),
+        ("तो", vec!["तो घरी"]),
+        ("१२ मार्च", vec!["१२ मार्चला", "12 मार्च रोजी"]),
+        ("12 मार्च", vec!["१२ मार्चला", "12 मार्च रोजी"]),
+        ("१२३४५६७", vec!["१२,३४,५६७", "12,34,567 rupees"]),
+        ("1234567", vec!["12,34,567 rupees"]),
+        ("लड़का फाइल", vec!["लड़कों ने"]),
+        ("घरों", vec!["घर का"]),
+        ("माता-पिता", vec!["माता-पिताओं"]),
+        ("लड़का-", vec!["लड़कों ने"]),
+        ("उमा", vec![]),
+    ] {
+        let hits = owner
+            .search(
+                &SearchRequest {
+                    query: query.into(),
+                    relax: false,
+                    ..SearchRequest::default()
+                },
+                reference_date(),
+            )
+            .unwrap()
+            .results;
+        assert_eq!(hits.len(), expected.len(), "query={query}: {hits:?}");
+        for part in expected {
+            assert!(
+                hits.iter().any(|hit| hit.text.contains(part)),
+                "query={query} missing {part}: {hits:?}"
+            );
+        }
+    }
+
+    let resolved = owner
+        .resolve_counts(
+            &SearchRequest {
+                query: "सातारा".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    let days = owner
+        .fetch_day_hits_with_passages(&resolved.plan, &[DAY.to_owned()], 5)
+        .unwrap();
+    let hit = &days[0].1[0];
+    let shown: Vec<&str> = hit
+        .match_spans
+        .iter()
+        .map(|span| &hit.text[span.clone()])
+        .collect();
+    assert_eq!(shown, ["सातारा", "साताऱ्यात"]);
+    drop(owner);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
     const DAY: &str = "20250618";
     let root = temp_root("ja-ko-search");

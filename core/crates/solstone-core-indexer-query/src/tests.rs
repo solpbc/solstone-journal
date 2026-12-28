@@ -447,11 +447,11 @@ const LEDGER: &[LedgerEntry] = &[
     entry!(
         "devanagari",
         Accepted,
-        "\"बैठक\"",
+        "(\"बैठक\"*)",
         "बैठक",
         None,
         None,
-        "D1 preserves a Devanagari token instead of deleting it"
+        "D1 preserves a Devanagari token and matches the endings attached to it"
     ),
     entry!(
         "emoji",
@@ -991,6 +991,16 @@ fn a_number_finds_every_way_it_was_written() {
         BTreeSet::from(["budget 1.5 percent".to_string()])
     );
     assert_eq!(found("\"1200\""), BTreeSet::from([stored[0].to_string()]));
+    let large = ["sold 1234567", "sold 1,234,567", "sold 12,34,567"];
+    for content in large {
+        connection
+            .execute("INSERT INTO chunks(content) VALUES (?)", params![content])
+            .expect("insert chunk");
+    }
+    let every_form: BTreeSet<String> = large.iter().map(|s| s.to_string()).collect();
+    for query in large {
+        assert_eq!(found(query), every_form, "{query}");
+    }
 }
 
 #[test]

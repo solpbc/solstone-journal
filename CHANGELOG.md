@@ -8,6 +8,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- searching in Hindi now reads vowel signs, so काम no longer brings up कुमार. after you update, your journal works through older entries in the background. until it's done, some of them still match the old way.
+- search now finds a large number when its digits are grouped the Indian way. type 1234567 and you'll also find 12,34,567.
 - on the transcripts view, files in a folder you chose now share one row when the same thing happens to them in the same place within a few minutes. delete 200 files from it and you'll see one row, which opens to list them all. files that came in with their contents still get a row each. search still finds a file by name, except in groups of more than 64 files, where it may find only the folder.
 
 ### Fixed

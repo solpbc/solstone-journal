@@ -49,11 +49,41 @@ pub(super) fn bindings(expression: &str, words: bool) -> Vec<String> {
     if words {
         vec![
             word_search::project_expression(expression),
-            expression.to_owned(),
+            unread_expression(expression),
         ]
     } else {
-        vec![expression.to_owned()]
+        vec![unread_expression(expression)]
     }
+}
+
+/// The same search for entries the word index hasn't read yet. The base index
+/// splits Devanagari at its vowel signs, so a prefix there would match the
+/// start of an unrelated next word (काम, का मतलब).
+fn unread_expression(expression: &str) -> String {
+    let mut kept = String::with_capacity(expression.len());
+    let mut devanagari = false;
+    for (index, part) in expression.split('"').enumerate() {
+        if index > 0 {
+            kept.push('"');
+        }
+        let quoted = index % 2 == 1;
+        kept.push_str(if !quoted && devanagari {
+            part.strip_prefix('*').unwrap_or(part)
+        } else {
+            part
+        });
+        devanagari = quoted && part.contains(word_search::devanagari::is_devanagari);
+    }
+    kept
+}
+
+#[cfg(test)]
+#[test]
+fn an_entry_not_read_yet_is_searched_without_devanagari_prefixes() {
+    assert_eq!(
+        unread_expression(r#"("काम"* OR "कामे") AND "meet"* NOT "ab""c"*"#),
+        r#"("काम" OR "कामे") AND "meet"* NOT "ab""c"*"#
+    );
 }
 
 /// Only rows covered by the new projection are matched with its vocabulary.
