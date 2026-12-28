@@ -2592,10 +2592,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [speakers-erasing] 화자 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
         [speakers-except] 화자 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [speakers-both] 화자 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-plain] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨
-        [cli-erasing] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [cli-except] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-plain] 휴지통에서 자동으로 영구 삭제됨
+        [cli-erasing] 휴지통에서 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [cli-except] 휴지통에서 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 휴지통에서 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
