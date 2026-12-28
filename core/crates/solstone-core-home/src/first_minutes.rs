@@ -2369,7 +2369,7 @@ mod tests {
                 "{language}"
             );
         }
-        for language in ["ko", "ja"] {
+        for language in ["ko", "ja", "mr"] {
             assert_eq!(card(language), (json!("none"), Value::Null), "{language}");
         }
     }

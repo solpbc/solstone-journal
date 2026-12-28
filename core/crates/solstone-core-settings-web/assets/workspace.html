@@ -11011,6 +11011,7 @@ const FIXED_SPEECH_AUTONYMS = Object.freeze({
   'id': 'Bahasa Indonesia',
   'ko': '한국어',
   'ja': '日本語',
+  'mr': 'मराठी',
 });
 
 const LOCALIZED_SPEECH_LANGUAGE_KEYS = Object.freeze({
@@ -11022,6 +11023,7 @@ const LOCALIZED_SPEECH_LANGUAGE_KEYS = Object.freeze({
   'id': 'journal.window.settings.transcribe.language.name.id',
   'ko': 'journal.window.settings.transcribe.language.name.ko',
   'ja': 'journal.window.settings.transcribe.language.name.ja',
+  'mr': 'journal.window.settings.transcribe.language.name.mr',
 });
 
 let latestSpeechLanguage = null;
@@ -13413,7 +13415,7 @@ async function loadOcrPackStatus(options = {}) {
     if (latestOcrPack && window.readOutcome(err) === 'transient') return null;
     const selectedLang = String(document.getElementById('field-journal-language')?.__lastKnownValue || configData?.identity?.language || '').trim();
     const baseLang = selectedLang.split('-')[0].toLowerCase();
-    const likelyRegional = ['hi', 'te', 'th', 'my', 'ko', 'ja'].includes(baseLang);
+    const likelyRegional = ['hi', 'te', 'th', 'my', 'ko', 'ja', 'mr'].includes(baseLang);
     if (ocrPackApplicableLatched || likelyRegional) {
       renderOcrPackStatus({
         applicable: true,

@@ -5254,12 +5254,13 @@ module.exports = async function settingsContractCases(crateDir) {
   await test('Settings speech notes and picker name every additional speech language including Korean and Japanese', async () => {
     const dup = (v) => JSON.parse(JSON.stringify(v));
     const baseAnswers = journal();
-    const additionalTags = (process.env.SOLSTONE_ADDITIONAL_SPEECH_TAGS || 'zh-Hans,hi,th,te,my,id,ko,ja')
+    const additionalTags = (process.env.SOLSTONE_ADDITIONAL_SPEECH_TAGS || 'zh-Hans,hi,th,te,my,id,ko,ja,mr')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
     assert.ok(additionalTags.includes('ko'), 'additional speech tags must include ko');
     assert.ok(additionalTags.includes('ja'), 'additional speech tags must include ja');
+    assert.ok(additionalTags.includes('mr'), 'additional speech tags must include mr');
 
     const keyFor = (tag) => `journal.window.settings.transcribe.language.name.${tag.toLowerCase().replace(/-/g, '.')}`;
     const makePayload = ({
@@ -5368,8 +5369,10 @@ module.exports = async function settingsContractCases(crateDir) {
     for (const row of [
       { raw: 'ko', autonym: null, expected: '한국어', label: 'bare ko fallback' },
       { raw: 'ja', autonym: null, expected: '日本語', label: 'bare ja fallback' },
+      { raw: 'mr', autonym: null, expected: 'मराठी', label: 'bare mr fallback' },
       { raw: 'ko-KR', autonym: '한국어', expected: '한국어', label: 'regional ko-KR from server' },
       { raw: 'ja-JP', autonym: '日本語', expected: '日本語', label: 'regional ja-JP from server' },
+      { raw: 'mr-IN', autonym: 'मराठी', expected: 'मराठी', label: 'regional mr-IN from server' },
     ]) {
       const pPick = await bootWith(makePayload({
         journalLanguageRaw: row.raw,

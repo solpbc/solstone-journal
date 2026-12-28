@@ -62,7 +62,7 @@ Until its words arrive, a waiting recording is still owed. Its segment is not th
 
 ### Waiting for a language to be offered
 
-In a journal whose language is on `WAITS_UNTIL_OFFERED_TAGS` (Korean and Japanese today), a recording is not given to any transcriber until that language is offered to that journal. It defers (`69`) with `speech_language_not_offered_yet`, on this computer and with confidential processing alike, and nothing leaves the computer. It keeps its saved language and uses up no tries.
+In a journal whose language is on `WAITS_UNTIL_OFFERED_TAGS` (Korean, Japanese and Marathi today), a recording is not given to any transcriber until that language is offered to that journal. It defers (`69`) with `speech_language_not_offered_yet`, on this computer and with confidential processing alike, and nothing leaves the computer. It keeps its saved language and uses up no tries.
 
 Discovery starts no work for a recording that is already waiting this way. Offering the language wakes it, and so does joining its pilot. The other added languages keep today's transcriber until this journal can use their own.
 

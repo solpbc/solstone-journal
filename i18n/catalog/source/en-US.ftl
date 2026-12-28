@@ -31542,6 +31542,8 @@ journal.window.settings.transcribe.language.name.ko = Korean
 
 journal.window.settings.transcribe.language.name.ja = Japanese
 
+journal.window.settings.transcribe.language.name.mr = Marathi
+
 journal.window.settings.transcribe.backend.description.local.multilingual = runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run on CPU when you choose another supported language.
 
 journal.window.settings.field.label.spoken.language = spoken language

@@ -2352,6 +2352,7 @@ mod tests {
         }
         assert_eq!(setup_speech_that_waits("ko"), Some("한국어"));
         assert_eq!(setup_speech_that_waits("ja"), Some("日本語"));
+        assert_eq!(setup_speech_that_waits("mr"), Some("मराठी"));
 
         let mut facts = current_setup_facts();
         facts.platform = "linux";

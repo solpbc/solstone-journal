@@ -5158,6 +5158,25 @@ test('ocr pack health row: hidden on 404/default/ready, calm non-urgent tone, /a
   assert.ok(!/\bja\b/.test(jaRow.getAttribute('aria-label')), 'Japanese aria-label never leaks raw tag');
   assert.ok(jaRow.querySelector('[data-role="ocr-health-state"]').textContent.includes('日本語'));
   assert.ok(jaRow.querySelector('[data-role="ocr-health-explanation"]').textContent.includes('21.2 MB'));
+
+  // 9. Hindi and Marathi share the Devanagari pack. A Marathi journal's row says मराठी.
+  env.context.getJson = async () => ({
+    applicable: true,
+    visible: true,
+    pack_id: 'devanagari',
+    language_tag: 'mr',
+    state: 'downloading',
+    downloaded_bytes: 3900000,
+    total_bytes: 7926454,
+    size_bytes: 7926454,
+    auto_download: true,
+  });
+  await vm.runInContext('loadOcrPackHealth()', env.context);
+  const mrRow = host.querySelector('.ocr-pack-health-item');
+  assert.strictEqual(mrRow.getAttribute('data-ocr-pack-tag'), 'mr');
+  assert.strictEqual(mrRow.querySelector('[lang="mr"]').textContent, 'मराठी');
+  assert.ok(mrRow.getAttribute('aria-label').includes('मराठी'));
+  assert.ok(!mrRow.getAttribute('aria-label').includes('हिन्दी'));
 });
 
 test('security advisory device (including no_capture) drives real glance attention verdict and #registeredClientsCard row with Device Detail link', async () => {

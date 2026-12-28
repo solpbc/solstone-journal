@@ -3528,6 +3528,8 @@ journal.window.settings.transcribe.language.name.hi = ヒンディー語
 
 journal.window.settings.transcribe.language.name.id = インドネシア語
 journal.window.settings.transcribe.language.name.ja = 日本語
+
+journal.window.settings.transcribe.language.name.mr = マラーティー語
 journal.window.settings.transcribe.language.name.ko = 韓国語
 
 journal.window.settings.transcribe.language.name.my = ミャンマー語

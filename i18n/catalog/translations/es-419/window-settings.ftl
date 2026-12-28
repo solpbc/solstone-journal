@@ -7025,6 +7025,8 @@ journal.window.settings.transcribe.language.name.my = birmano
 
 journal.window.settings.transcribe.language.name.id = indonesio
 journal.window.settings.transcribe.language.name.ja = japonés
+
+journal.window.settings.transcribe.language.name.mr = maratí
 journal.window.settings.transcribe.language.name.ko = coreano
 
 journal.window.settings.transcribe.backend.description.local.multilingual = se ejecuta en la computadora de tu diario: Parakeet maneja inglés y otros 24 idiomas europeos, y los paquetes de habla locales opcionales se ejecutan en la CPU cuando eliges otro idioma compatible.

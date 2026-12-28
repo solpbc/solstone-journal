@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. transcribe language name mr.",
+  "context": "Journal window, settings view. transcribe language name mr.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "84e754cc6a3f476c3f72edb2759af0940877f34d550645e23edec4c439eec0cb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

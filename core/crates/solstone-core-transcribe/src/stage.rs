@@ -7092,8 +7092,7 @@ mod tests {
         }
 
         #[test]
-        fn a_new_korean_or_japanese_journals_recording_waits_unheard_on_either_lane_until_offered()
-        {
+        fn a_waiting_languages_new_recording_waits_unheard_on_either_lane_until_offered() {
             use solstone_core_system::speech_routing::list_intents;
 
             // Records what would have been sent, for as long as the test runs.
@@ -7101,11 +7100,13 @@ mod tests {
             crate::backend::confidential::set_confidential_send_hook(true);
             let _ = crate::backend::confidential::take_confidential_sends();
 
-            // Switched off without a pack, switched off with one, and a pilot not joined.
+            // Switched off without a pack, switched off with one, a pilot not joined, and another
+            // language on beside it.
             let registered = || {
                 ReleaseCatalog::default()
                     .with_language_pack("ko", "ko-family", "ko-family-r1-ko")
                     .with_language_pack("ja", "ja-family", "ja-family-r1-ja")
+                    .with_language_pack("mr", "mr-family", "mr-family-r1-mr")
             };
             let catalogs = [
                 ("no pack", ReleaseCatalog::default()),
@@ -7114,14 +7115,30 @@ mod tests {
                     "pilot not joined",
                     registered()
                         .with_language_release_state("ko", ReleaseOfferState::LocalPilot)
-                        .with_language_release_state("ja", ReleaseOfferState::LocalPilot),
+                        .with_language_release_state("ja", ReleaseOfferState::LocalPilot)
+                        .with_language_release_state("mr", ReleaseOfferState::LocalPilot),
+                ),
+                (
+                    "another pilot joined",
+                    registered()
+                        .with_language_release_state("th", ReleaseOfferState::LocalPilot)
+                        .with_pilot_enrolled_tag("th"),
+                ),
+                (
+                    "another language on for everyone",
+                    registered().with_language_release_state("th", ReleaseOfferState::Available),
                 ),
             ];
             for (name, catalog) in &catalogs {
                 for confidential in [false, true] {
-                    for (language, bound) in
-                        [("ko", "ko"), ("ko-KR", "ko"), ("ja", "ja"), ("ja-JP", "ja")]
-                    {
+                    for (language, bound) in [
+                        ("ko", "ko"),
+                        ("ko-KR", "ko"),
+                        ("ja", "ja"),
+                        ("ja-JP", "ja"),
+                        ("mr", "mr"),
+                        ("mr-IN", "mr"),
+                    ] {
                         let label = format!("{name}, confidential {confidential}, {language}");
                         let tmp = tempfile::tempdir().unwrap();
                         let root = tmp.path();

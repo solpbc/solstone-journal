@@ -5905,6 +5905,8 @@ journal.window.settings.transcribe.language.name.my = မြန်မာ
 
 journal.window.settings.transcribe.language.name.id = အင်ဒိုနီးရှား
 journal.window.settings.transcribe.language.name.ja = ဂျပန်
+
+journal.window.settings.transcribe.language.name.mr = မာရသီ
 journal.window.settings.transcribe.language.name.ko = ကိုရီးယား
 
 journal.window.settings.transcribe.backend.description.local.multilingual = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် လည်ပတ်သည်။ Parakeet က အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးကို ကိုင်တွယ်ပြီး ပံ့ပိုးထားသည့် အခြားဘာသာစကားတစ်ခု ရွေးသည့်အခါ ရွေးချယ်သုံးနိုင်သည့် စက်တွင်း စကားသံပက်ကေ့ချ်များက CPU ပေါ်တွင် လည်ပတ်သည်။

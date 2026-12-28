@@ -2406,6 +2406,7 @@ mod tests {
         for (config, kept) in [
             (r#"{"identity":{"language":"ko"}}"#, true),
             (r#"{"identity":{"language":"ja"}}"#, true),
+            (r#"{"identity":{"language":"mr"}}"#, true),
             (r#"{"identity":{"language":"te"}}"#, false),
             ("{}", false),
             // Settings that can't be read don't say the words could be made again.

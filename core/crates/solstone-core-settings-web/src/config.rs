@@ -2437,6 +2437,7 @@ mod tests {
         for (tag, waits) in [
             ("ko", true),
             ("ja", true),
+            ("mr", true),
             ("en-US", false),
             ("de", false),
             ("te", false),

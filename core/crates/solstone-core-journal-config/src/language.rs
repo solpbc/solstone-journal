@@ -219,6 +219,7 @@ pub fn language_display_name(tag: &str) -> Option<&'static str> {
         "id" => Some("Indonesian"),
         "ja" => Some("Japanese"),
         "ko" => Some("Korean"),
+        "mr" => Some("Marathi"),
         _ => None,
     }
 }
@@ -361,6 +362,7 @@ mod tests {
         assert_eq!(format_language_label("es-419"), "Spanish (es-419)");
         assert_eq!(format_language_label("ja"), "Japanese (ja)");
         assert_eq!(format_language_label("ko"), "Korean (ko)");
+        assert_eq!(format_language_label("mr"), "Marathi (mr)");
         assert_eq!(format_language_label("vi"), "vi");
         assert_eq!(language_display_name("zz"), None);
         assert_eq!(format_language_label("zz"), "zz");

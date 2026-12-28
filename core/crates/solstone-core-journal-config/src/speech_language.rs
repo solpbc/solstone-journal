@@ -331,8 +331,8 @@ pub struct LanguageOffer {
 /// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and admits seven
 /// additional languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) strictly as per-journal
 /// opt-in [`ReleaseOfferState::LocalPilot`] ([`PilotAdmission::NotEnrolled`] by default) on the
-/// five qualified desktop targets. Japanese (`"ja"`) is known but not offered
-/// to any journal.
+/// five qualified desktop targets. Japanese (`"ja"`) and Marathi (`"mr"`) are known but not
+/// offered to any journal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReleaseCatalog {
     pub pilot_admission: PilotAdmission,
@@ -574,12 +574,12 @@ const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COU
 ];
 
 /// Additional cataloged non-European languages, in canonical display order.
-pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 8] =
-    ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja"];
+pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 9] =
+    ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja", "mr"];
 
 /// Languages whose recordings wait until their own speech is offered to the journal. The other
 /// additional languages go to the baseline recognizer until then.
-pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja"];
+pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja", "mr"];
 
 /// Freshly qualified desktop targets admitted for the scoped local Telugu pilot.
 /// Mobile and other non-qualified hosts remain excluded.
@@ -1080,6 +1080,16 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
             autonym: "日本語",
             is_baseline: false,
         },
+        "mr" => match script.as_deref() {
+            None | Some("deva") => CanonicalizeOutcome::Known {
+                canonical: "mr",
+                autonym: "मराठी",
+                is_baseline: false,
+            },
+            _ => CanonicalizeOutcome::Unsupported {
+                raw: trimmed.to_owned(),
+            },
+        },
         "my" => match script.as_deref() {
             None | Some("mymr") => CanonicalizeOutcome::Known {
                 canonical: "my",
@@ -1187,7 +1197,8 @@ impl Default for ReleaseCatalog {
     /// Compiled production release catalog: baseline European active, seven additional
     /// languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) admitted strictly as per-journal
     /// opt-in [`ReleaseOfferState::LocalPilot`] (`NotEnrolled` by default, empty
-    /// `pilot_enrolled_tags`) on the five qualified desktop targets. Japanese (`"ja"`) is [`ReleaseOfferState::Dark`].
+    /// `pilot_enrolled_tags`) on the five qualified desktop targets. Japanese (`"ja"`) and
+    /// Marathi (`"mr"`) are [`ReleaseOfferState::Dark`].
     fn default() -> Self {
         let mut catalog = Self::with_telugu_local_pilot_for_targets(
             PilotAdmission::NotEnrolled,
@@ -1310,6 +1321,17 @@ impl ReleaseCatalog {
             LanguageOffer {
                 tag: "ja",
                 autonym: "日本語",
+                release_state: ReleaseOfferState::Dark,
+                family_id: None,
+                profile_id: "",
+                model_bytes: None,
+                timing_precision: SpeechTimingPrecision::Segment,
+                supports_desktop_local: true,
+                qualified_local_targets: None,
+            },
+            LanguageOffer {
+                tag: "mr",
+                autonym: "मराठी",
                 release_state: ReleaseOfferState::Dark,
                 family_id: None,
                 profile_id: "",
@@ -2231,22 +2253,34 @@ mod tests {
     }
 
     #[test]
-    fn only_korean_and_japanese_wait_and_only_until_they_are_offered() {
+    fn only_korean_japanese_and_marathi_wait_and_only_until_they_are_offered() {
         for (tag, forms) in [
             ("ko", ["ko", "ko-KR", "ko-Kore-KR", "ko-Hang"]),
             ("ja", ["ja", "ja-JP", "ja-Jpan-JP", "ja-Jpan"]),
+            ("mr", ["mr", "mr-IN", "mr-Deva-IN", "mr-Deva"]),
         ] {
             let registered = ReleaseCatalog::dark().with_language_pack(tag, "family", "profile");
             let pilot = registered
                 .clone()
                 .with_language_release_state(tag, ReleaseOfferState::LocalPilot);
+            let other = |state| {
+                pilot
+                    .clone()
+                    .with_language_pack("th", "other", "other-profile")
+                    .with_language_release_state("th", state)
+            };
             for (name, catalog, waits) in [
                 ("default", ReleaseCatalog::default(), true),
                 ("pack switched off", registered.clone(), true),
                 ("pilot not joined", pilot.clone(), true),
                 (
                     "another pilot joined",
-                    pilot.clone().with_pilot_enrolled_tag("th"),
+                    other(ReleaseOfferState::LocalPilot).with_pilot_enrolled_tag("th"),
+                    true,
+                ),
+                (
+                    "another language on for everyone",
+                    other(ReleaseOfferState::Available),
                     true,
                 ),
                 (
@@ -2263,6 +2297,9 @@ mod tests {
                 ),
             ] {
                 assert_eq!(catalog.waits_until_offered(tag), waits, "{tag}: {name}");
+                if name.starts_with("another") {
+                    assert!(catalog.has_any_additional_offer(), "{tag}: {name}");
+                }
                 for raw in forms {
                     let follow = resolve_speech_language(SpeechSelectionInput {
                         raw_configured_journal_language: Some(raw),

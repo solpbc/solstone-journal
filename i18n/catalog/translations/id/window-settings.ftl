@@ -3519,6 +3519,8 @@ journal.window.settings.transcribe.language.name.hi = Hindi
 
 journal.window.settings.transcribe.language.name.id = Indonesia
 journal.window.settings.transcribe.language.name.ja = Jepang
+
+journal.window.settings.transcribe.language.name.mr = Marathi
 journal.window.settings.transcribe.language.name.ko = Korea
 
 journal.window.settings.transcribe.language.name.my = Burma

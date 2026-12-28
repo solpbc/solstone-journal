@@ -3380,7 +3380,7 @@ mod tests {
                     )
                 };
 
-                for tag in ["ko", "ja"] {
+                for tag in ["ko", "ja", "mr"] {
                     let waits = journal(tag);
                     let shown = settings(&waits);
                     let spoken = shown.speech_language.expect("its own line");
@@ -4066,8 +4066,12 @@ mod tests {
             ("ja", Some("日本語")),
             ("ja-JP", Some("日本語")),
             ("ja-Jpan", Some("日本語")),
+            ("mr", Some("मराठी")),
+            ("mr-IN", Some("मराठी")),
+            ("mr-Deva", Some("मराठी")),
             ("ko-Latn", None),
             ("ja-Latn", None),
+            ("mr-Latn", None),
         ] {
             let cfg = json!({
                 "identity": { "language": raw },
