@@ -6,50 +6,51 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.124] - 2026-12-28
+
 ### Added
 
 - you can now choose place as an entity's type, beside person, organization, project and tool. choose it for somewhere that came up in your journal, whether or not you were there.
 - when your journal's language is set to Japanese, your journal's computer now downloads local screen and PDF text files in the background (about 21.2 MB from updates.solstone.app) so new Japanese screen text and scanned PDFs are searchable offline, while keeping Chinese and English text readable too. you can check status, view attribution and licenses, or remove the files in settings under profile.
 - when your journal's language is set to Korean, your journal's computer now downloads local screen and PDF text files in the background (about 13.5 MB from updates.solstone.app) so new Korean screen text and scanned PDFs are searchable offline. Chinese and English lines on the same screen stay readable through the built-in files. you can check status, view attribution and licenses, or remove the files in settings under profile.
-- an entity can now have a label: a word or two for who or what it is, like friend, cat or bank. after a day is finished, your journal may write labels for entities that don't have one. you can write or change a label when you edit an entity, and your journal never changes one you typed. on the entities view, search finds labels as well as names. with all facets showing, once three entities share a label you can choose it to see just those. when you share an experience, labels aren't sent.
+- an entity can now have a label: a word or two for who or what it is, like friend, cat or bank. after a day is finished, your journal may write labels for entities that don't have one. you can write or change a label when you edit an entity, and your journal never changes one you typed. on the entities view, search finds labels as well as names. with all facets showing, once three entities share a label you can choose it to see just those. when you share an experience, labels don't go with it.
 - your journal can now save a place, such as a city you're reading about or a restaurant a friend mentions, as an entity after it comes up on two days within a week. these places aren't added to the map view.
 
 ### Changed
 
-- on the entities and year views, companies are now called organizations, and the type company now shows as organization. it's for any organized group, such as a business, a school or a club. there's nothing for you to change.
-- on the year view, two lists of places in threads have new names: "places" is now "places on your map", and "named places" is now "places that came up".
+- the company type is now called organization, including on the entities and year views. it's for any organized group, such as a business, a school or a club. there's nothing for you to change.
+- on the year view, under threads, two lists of places have new names: "places" is now "places on your map", and "named places" is now "places that came up".
 - an entity's type, such as person or organization, now shows in your language in menus, in search, on the entities view and in the trash. before, it was always in English.
-- on the entities view, each name you've hidden in a facet now shows what it came up as in the last 30 days, such as person or organization. if it came up as more than one, it shows each.
-- your journal can now keep a named pet or a character in a show among your people. it still misses many characters. activities are meant to list only humans as taking part, but a character from a show playing nearby can still turn up there.
+- on the entities view, each name you've hidden in a facet now shows what it came up as in the last 30 days, such as person or organization. if it came up as more than one type, it shows each.
+- your journal can now keep a named pet or a character in a show among your people. it still misses many characters. activities are meant to list only real people as taking part, but a character from a show playing nearby can still turn up there.
 - if you turn on detailed reading for games, your journal can now describe the scene and include the score and chat you see on screen. detailed reading for games stays off by default.
 - people's names with Japanese or Korean polite honorifics (such as さん, 様, 님 and 씨) now match the same person automatically across notes, entities and speakers, while names with Japanese role titles (such as 部長) or Korean titles with 님 (such as 과장님) are suggested for your review instead of matched automatically.
-- on the year view, threads now has one row for each entity, under its own name and type. days found under a name it's also known as count there too. less common types with only a few names are now together at the end, under "other names".
+- on the year view, under threads, an entity's row now counts days found under a name it's also known as. less common types with only a few names are now together at the end, under "other names".
 - on the year view, the line above the calendar now says what the colors count: experiences, activities or location records.
 - on the map view, places that share a name are now one row in the places list. it says how many spots it holds and opens to list each one, with when you were there and what's nearby.
 - on the map view, distances are now in miles and feet when your browser's language is set for the US or the UK. otherwise they stay in kilometers and meters.
 - on the map view, a stop near places with long names now has a shorter heading. its details still have every name in full.
 - on the entities and activities views, the button that chooses a facet now says "all facets" until you pick one, as it does on the experiences view.
-- the note about how far back connections go is now only on an entity's connections tab, not on the today view.
+- the note about how far back connections go is now only with an entity's connections, not on the today view.
+- experiences now list what they were about separately from who was there. you can leave names off that list when you share, as you already could with people.
 
 ### Fixed
 
-- security fix. someone you shared an experience with could see a new or changed name before you reviewed it. your journal can't tell whether that happened on an older share. names in the list now wait for your review, including on older shares. leaving a name out of the list doesn't change the story or photo descriptions. a copy someone already has can stay with them.
+- security fix: someone you shared an experience with could see a new or changed name before you reviewed it. your journal can't tell whether that happened on an older share. names listed with an experience now wait for your review, including on older shares. leaving a name off the list doesn't take it out of the rest of what you share. a copy someone already has can stay with them.
+- security fix: if an activity came back while you had the share sheet open, it could go to someone you shared an experience with even though it wasn't listed. now it waits for you to review it. if you shared an experience before this update, choose "change" under "shared with" and check what's ticked. someone who already got a copy can keep it.
+- security fix: if you shared an experience during a rewrite and saved again afterward from the same sheet, the new words could go before you saw them. now they wait for your review. your journal can't tell whether either happened to you.
+- security fix: your journal could rewrite a shared experience using an activity you hid or the wrong activity when it couldn't find the right one. if the hidden activity disappeared during the rewrite, or your journal used the other activity, the new words could reach someone you shared with before you saw them. now they wait for your review. your journal can't tell if this happened to you. check the experience and choose "change" under "shared with" to see what they'll get if you save. someone who already got a copy can keep it.
 - a note in a folder you chose could be missing from your journal the second time around if you used its old name again after a rename, or shortened a long document the same way twice. your journal now keeps the note in both cases.
-- after you switch backup storage, the backup and export views now show which days have recordings your journal backed up to earlier storage and when your journal can't tell. restoring everything brings back what it can from the backup you use now and lists the days with recordings it skipped.
-- your journal could make a second entity for a name it treated as a person on one day and as a project or a tool on another. it no longer does. any it already kept apart stay as they are.
+- after you switch backup storage, the backup and export views now name or count the days with recordings your journal backed up to earlier storage, and say when your journal can't tell. restoring everything brings back what it can from the backup you use now and names or counts the days with recordings it skipped.
 - when someone shares an experience with you, you now see where it happened, if they included it. before, their journal sent the place's name but yours didn't show it.
-- your journal can now recognize a person you paid by name. it still treats a payee as an organization when the name is unclear.
+- your journal can now tell from the name that someone you paid is a person. it still treats a payee as an organization when the name is unclear.
 - after you changed a person to another type, the suggestions view could still say their voice matched someone else's, and accepting that could give an error. it no longer shows that suggestion.
-- when you choose an entity type, your journal now accepts only person, organization, project, tool or place. on the command line, they're Person, Company (for organization), Project, Tool and Place. you can still edit older entries with other types.
-- experiences now show what they were about separately from who was there. you can leave out individual names when you share.
+- when you choose an entity type, your journal now accepts only person, organization, project, tool or place. on the command line, they're `Person`, `Company` (for organization), `Project`, `Tool` and `Place`. older entities that have another type can still be edited.
 - in the items view, the lines of some imported transcripts showed the wrong time. they now show when each line was said. if a text transcript had no title and just said "import", you'll see its first words instead.
 - when you open an activity or experience from a past week, the way back now names that week. it used to say "return to today".
 - on a phone, the hint about leaving the title of a new experience blank could get cut off. the hints for the title and summary now stay visible as you type.
 - the speakers view could count the same line twice for one person. the sample count now matches that person's voice tab.
 - the settings view now explains when leaving out other voices deletes the original audio and why storage can warn about empty files that the latest integrity check doesn't show.
-- security fix: if an activity came back while you had the share sheet open, it could go to someone you shared an experience with even though it wasn't listed. now it waits for you to review it. if you shared an experience before this update, choose "change" under "shared with" and check what's ticked. someone who already got a copy can keep it.
-- security fix: if you shared an experience during a rewrite and saved again afterward from the same sheet, the new words could go before you saw them. now they wait for your review. your journal can't tell whether either happened to you.
-- security fix: your journal could rewrite a shared experience using an activity you hid or the wrong activity when it couldn't find the right one. if the hidden activity disappeared during the rewrite, or your journal used the other activity, the new words could reach someone you shared with before you saw them. now they wait for your review. your journal can't tell if this happened to you. check the experience and choose "change" under "shared with" to see what they'll get if you save. someone who already got a copy can keep it.
 - if your journal can't read one activity, an experience can still show the others from that day. before, it could miss them all, and adding or removing one could set the experience's time to midnight. a link from an experience could also open a different activity. now you can open the day if your journal can't find the right one.
 - if two activities in an experience look the same, you can see their day instead of guessing which one to remove. if a preview can't open a memory, activity or experience, a screen reader now reads the explanation aloud.
 - when writing new notes about you or other people, your journal no longer uses your phone's daily location summary. a place you visited could show up as your home or as somewhere another person had been. existing notes stay as they are.
@@ -58,20 +59,20 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the speakers and entities views, names and details now grow when you choose larger text in your browser. on a phone, long names in the full list of entities wrap onto another line.
 - on the sources view, the search hint now sits above the field so it can wrap. on a phone, it used to get cut off in some languages.
 - in Burmese at large text sizes, the bottom bar could cut off part of the word for "today", and the line above "more" could cover part of the word. both labels now show in full.
-- disk space and backup sizes on the command line now use your language's decimal separator.
+- on the command line, some disk space and backup sizes now use your language's decimal separator.
 - if setup loses its connection, you can open the technical details when you need them.
 - when you turned on the private network, your journal could tell you it hadn't worked even though it was on.
 - in the items view, a screenshot could show text in the list but show none when you opened it.
 - if you choose local thinking during setup and have to wait after pressing continue, setup now tells you what it's checking.
 - when your journal rewrote an experience and couldn't read one of its activities, moments from that activity could disappear. your journal now keeps those moments when it can rule out a deletion. this doesn't bring back moments already lost or change when your journal replaces an untouched experience.
-- in Japanese, lists joined with "and", such as the places near a spot on the map, no longer have extra spaces or English commas in them. in Japanese and Simplified Chinese, the dates on charts in the stats view don't have an extra space either.
+- in Japanese, the places near a spot on the map and several other lists joined with "and" no longer have extra spaces or English commas in them. in Japanese and Simplified Chinese, the dates on charts in the stats view don't have an extra space either.
 - on a small screen, when you return to the stats view after sorting by model, the column heading you used stays in view.
 - if you leave the backup view while you're turning on backup with your own storage and come back before it finishes, you can now see that setup is still in progress without being asked to turn it on again.
 - when you open sources from a device on the network view and return to that device, keyboard focus now goes back to the "open sources" link.
 - on a small screen, tapping the middle of an experience card could do nothing while the introduction was showing. the card now opens when you tap there.
 - the more view could say there was nothing to review when agents had suggestions for you. those suggestions now count there and in the menu.
 - on a short screen, going back to the memories view could show a different message first. you now return to the same spot in the transcript.
-- when you follow a link in a notification and come back, keyboard focus now stays on that link.
+- when you follow a link such as "open status" or "open backup" in a notification and come back, keyboard focus now stays on that link.
 - when you come back to the year view, the calendar no longer jumps to january if its layout takes a moment to settle.
 - on the memories view, an entry that held only one location reading could say "location" and nothing else. now it shows the place, unless you've hidden it.
 - on the map view, a night in one spot could be split into dozens of rows when some of its readings were rough. a rough reading between two good ones at the same spot now counts with them, and the row says how many were rough.
