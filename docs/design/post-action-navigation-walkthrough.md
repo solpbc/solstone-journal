@@ -7,7 +7,7 @@ Use this recipe on a fresh or sandbox journal to verify the facet-detail and Nee
 
 ## Facet Creation Path
 
-1. Start the app with `make sandbox` or `make dev`.
+1. Start the app with `make dev`.
 2. Open `/app/settings#facets`.
 3. Create a facet with a clear title, emoji, and color.
 4. Confirm the browser lands on `/app/settings/facets/<slug>`.

@@ -16,7 +16,7 @@ Who may set `SOLSTONE_JOURNAL`:
 
 - the installed `~/.local/bin/solstone` wrapper
 - a test, explicitly
-- `make sandbox` / `make dev`, explicitly
+- `make dev` (`scripts/dev_journal.sh`), explicitly
 
 Who must not: application code, service files, agent prompts, ad hoc
 subprocesses spawned by app code.

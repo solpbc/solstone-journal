@@ -64,7 +64,7 @@ git -C ~/Field_Journal pull
 
 ## Running the pipeline
 
-field_journal provides **media only** — transcripts, descriptions, entities, facets, and indexer state are not pre-built. After populating chronicle, run the stack (`solstone journal up` / `make dev`) to have the think-side produce derived artifacts from the new media.
+field_journal provides **media only** — transcripts, descriptions, entities, facets, and indexer state are not pre-built. After populating chronicle, run the stack (`solstone journal up`) to have the think-side produce derived artifacts from the new media.
 
 
 ## Stream naming

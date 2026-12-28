@@ -122,7 +122,7 @@ preparation, baseline comparisons, receipts, and cleanup.
 
 ## Worktree Development
 
-Run the full stack (supervisor + callosum + sense + cortex + convey) against test fixture data:
+Run the full stack (supervisor + callosum + sense + cortex + convey) on a copy of the test fixtures:
 
 ```bash
 make dev                    # Start stack (Ctrl+C to stop)
@@ -131,18 +131,18 @@ make dev                    # Start stack (Ctrl+C to stop)
 In a second terminal, hit endpoints:
 
 ```bash
-export SOLSTONE_JOURNAL=tests/fixtures/journal
-curl -s http://localhost:$(cat tests/fixtures/journal/health/convey.port)/
+export SOLSTONE_JOURNAL=$PWD/tmp/dev/journal
+curl -s http://localhost:$(cat tmp/dev/journal/health/convey.port)/
 ```
 
 Notes:
 
 - Agents won't execute without API keys. This is expected in worktrees.
 - Output artifacts go in `scratch/` (git-ignored)
-- Service logs: `tests/fixtures/journal/health/<service>.log`
-- `make dev` writes runtime artifacts (stats cache, health logs, task logs) into
-  the fixtures journal. They are covered by `tests/fixtures/journal/.gitignore`
-  and should never be committed.
+- Service logs: `tmp/dev/journal/health/<service>.log`
+- `tmp/dev/` holds the journal copy and its own home folder, so your journal and
+  settings are left alone. It is git-ignored and persists between runs. Delete it
+  to start over from the fixtures.
 
 ## The mac app (Swift)
 

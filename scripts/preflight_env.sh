@@ -63,6 +63,13 @@ if [ "$os" = "Darwin" ]; then
 	fi
 fi
 
+# --- C compiler ---
+if command -v cc >/dev/null 2>&1; then
+	pass "C compiler (cc) on PATH"
+else
+	fail "C compiler (cc) on PATH" "install your system's build tools -- see CONTRIBUTING.md Prerequisites for the exact command"
+fi
+
 # --- required binaries ---
 for bin in ffmpeg rg; do
 	if command -v "$bin" >/dev/null 2>&1; then

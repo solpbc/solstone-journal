@@ -35,8 +35,6 @@ tests/fixtures/journal/chronicle/*/health/*.jsonl
 /identity.md
 .agents/
 .claude/
-.sandbox.pid
-.sandbox.journal
 build/
 core/target/
 core/target-android/

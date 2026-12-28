@@ -24,7 +24,7 @@ Read, in order, when you enter the repo for a coding task:
    - AI talent prompt or behavior → `core/payload/solstone/talent/<name>.md`.
    - Capture / observe → `solstone-core-ingest`, `solstone-core-transcribe`, `solstone-core-describe`.
 5. **Run `solstone`** (no args) — prints the static grouped command list. Orients you to the public CLI surface.
-6. **`make dev`** or **`make sandbox`** when you need a running stack to iterate against.
+6. **`make dev`** when you need a running stack to iterate against. It runs in the foreground until Ctrl-C.
 
 > If you cannot state in one sentence **which module owns the data your change touches**, stop and re-read §7 L2 (the domain ownership table). Writing to a domain from the wrong module violates that boundary.
 
@@ -42,7 +42,7 @@ Read, in order, when you enter the repo for a coding task:
 | `scripts/` | Repo maintenance scripts, mostly Python: generators, release and Windows build helpers. The native inventory generator is a manual regeneration tool; the Rust gate checks that its authority sources have not changed since regeneration | tooling that guards the codebase | `docs/SOLCLI.md` |
 | `tools/i18n/` | Build-only [catalog compiler](tools/i18n/README.md), [source extraction](tools/i18n/extract/README.md) and [test locale activation](tools/i18n/locale/README.md) | catalog preparation and source adjudication | the linked tool guides |
 | `tools/journal_device_sim/` | Dependency-free linked-device fixture simulator; native `solstone link` remains the PL/SPL and identity boundary | composed ingest, reconciliation, recovery, and field-journal validation through a disposable receiver | `tools/journal_device_sim/README.md` |
-| `tests/` | `tests/fixtures/journal/` mock journal. Rust tests live beside their crates under `core/crates/*/tests/`; there is no separate top-level Python test tree | `make dev` / `make sandbox` use the fixtures as the journal | `docs/testing.md` |
+| `tests/` | `tests/fixtures/journal/` mock journal. Rust tests live beside their crates under `core/crates/*/tests/`; there is no separate top-level Python test tree | `make dev` runs on a copy of the fixtures | `docs/testing.md` |
 | `docs/` | All longform documentation | reference lookups; never your first stop | §11 below |
 | `platforms/macos/` | The journal app for mac: a Swift package (`SolstoneJournalMac`) that installs, starts, supervises and shows the native runtime, plus its packaging, signing and release targets. Shared Mac libraries come from solstone-macos at a pinned commit | changing the mac app, its first run, updates or packaging | `platforms/macos/README.md`, `platforms/macos/AGENTS.md` |
 | `journal/` | The live journal (journal contents). Git-ignored content; checked-in template (`AGENTS.md`, skills symlinks) | **rarely as a coder** — modify `core/crates/` or `core/payload/solstone/talent/`, not journal data | `core/payload/solstone/talent/journal/SKILL.md` |
@@ -102,9 +102,7 @@ Verified against `Makefile`. Grouped by use.
 
 | Target | When to use |
 |--------|-------------|
-| `make dev` | Start the full stack (supervisor + callosum + sense + cortex + convey) against `tests/fixtures/journal/`, no observers, no daily processing. Primary inner-loop for UI work. Ctrl-C to stop. |
-| `make sandbox` | Ephemeral background sandbox: copies fixtures to a temp journal, starts supervisor in the background, waits for readiness, writes `.sandbox.pid` / `.sandbox.journal`. Always follow with `make sandbox-stop`. |
-| `make sandbox-stop` | Terminate the backgrounded sandbox and clean up state files. |
+| `make dev` | Start the full stack (supervisor + callosum + sense + cortex + convey) on a copy of `tests/fixtures/journal/` under `tmp/dev/`, with its own home folder, no observers, no daily processing. Primary inner-loop for UI work. Ctrl-C to stop. |
 
 ### Format, lint, test
 
@@ -223,7 +221,7 @@ See [`docs/PORTING.md`](docs/PORTING.md) and
 - **Test hierarchy, narrowest to broadest:** start with `cargo test --manifest-path core/Cargo.toml -p <crate> --lib` (or the affected `--test <harness>`) for the area you are touching. The default-feature `--lib`/`--bins` selection contains only routine same-crate evidence; explicit integration harnesses keep their declared validation scope, and a crate's registry package suite runs its broader `full-tests` evidence (§5 Rust test topology; for the three ONNX-linked packages, `make check-rust-onnx-test`). `make test` is selected library/binary unit evidence, not a full workspace sweep; read its source-derived omission report. `make ci` is the routine code-landing gate, adding formatting, topology validation, and Clippy to that same unit boundary. `make ci-full` is the final-tree operator gate covering the broader integration, native, platform, policy, package, release, and host evidence.
 - **There is no Python product test suite.** Rust tests live beside their crates under `core/crates/*/tests/` and in `#[cfg(test)]` modules. `tests/` holds only the fixture journal (`tests/fixtures/journal/`).
 - **After editing `solstone/convey/` or `solstone/apps/`:** these paths no longer exist — convey and app code lives under `core/crates/solstone-core-convey-shell/` and the matching `*-web` crates. Run `solstone journal down && solstone journal up` to fully restart the stack after a native change.
-- **Runtime artifacts:** `make dev` writes them into the fixtures journal, where `tests/fixtures/journal/.gitignore` covers them. `make sandbox` uses an ephemeral copy and leaves only its `.sandbox.pid` and `.sandbox.journal` state files until `make sandbox-stop` removes them.
+- **Runtime artifacts:** `make dev` writes them under `tmp/dev/`, which is git-ignored. The journal there persists between runs; delete `tmp/dev/` to start over from the fixtures.
 - **Test invariants, not snapshots.** A test asserts what must hold in *every* valid state of the system — not what happens to be true today. Never pin a test to hand-edited prose (CHANGELOG / README / docs), to a value the system is *designed* to change (a version, a date, a growing count), or to a transient state. The tell: if doing the correct next thing (cutting a release, renaming a label, graduating a shipped changelog entry) turns the test red, the test is wrong, not the system. And test the code that *produces* a fact, never the rendered text about it.
 
 Full depth: `docs/testing.md`.
@@ -558,7 +556,7 @@ Converted crates: `solstone-core`, `solstone-core-about`, `solstone-core-backfil
 - Small, focused commits with descriptive messages.
 - Validate each commit with focused checks appropriate to its diff. Use efficient `make ci` for routine validation. The full `make ci-full` gate belongs on the exact release tree, not on each landing.
 - Run `git` commands directly — not `git -C` — you're already in the repo.
-- Don't commit runtime artifacts written under `tests/fixtures/journal/` by `make dev` / `make sandbox` (`.gitignore` covers them; verify with `git status` anyway).
+- Don't commit runtime artifacts written under `tests/fixtures/journal/` (`.gitignore` covers the known ones; verify with `git status` anyway).
 
 ## 11. Where to go deeper
 

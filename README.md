@@ -215,7 +215,7 @@ The full layout and vocabulary, written for the agents that work inside it: [cor
 | `core/payload/` | everything the installed binary reads at runtime: talent prompts, the two router skills, the journal contract bundle. Laid out exactly as it installs under `share/` |
 | `core/distribution/` | `install.sh`, the release inventory, the cleanroom builder, and the [README that ships inside an installed tree](core/distribution/README.md) |
 | `core/ci/` | the registry that drives `make ci-full` |
-| `core/fixtures/`, `tests/fixtures/journal/` | test fixtures, including a complete synthetic journal (`make dev` and `make sandbox` run against it) |
+| `core/fixtures/`, `tests/fixtures/journal/` | test fixtures, including a complete synthetic journal (`make dev` runs on a copy of it) |
 | `docs/` | longform documentation, indexed below |
 | `schemas/` | JSON schemas for the release manifest and transparency records |
 | `packaging/keys/` | the minisign public key that signs every release |
@@ -226,20 +226,23 @@ The full layout and vocabulary, written for the agents that work inside it: [cor
 
 ## Building from source
 
-You'll need a Rust toolchain (installs itself via rustup from `rust-toolchain.toml`) and a few system packages. `make preflight` checks your machine and reports exactly what's missing, or see [CONTRIBUTING.md § Prerequisites](CONTRIBUTING.md#prerequisites) for the manual list.
+You'll need a Rust toolchain (installs itself via rustup from `rust-toolchain.toml`) and a few system packages, `make` and a C compiler among them. Install them with the commands in [CONTRIBUTING.md § Prerequisites](CONTRIBUTING.md#prerequisites). `make preflight` then checks for the build tools and says how to fix what's missing.
 
 ```bash
 git clone https://github.com/solpbc/solstone-journal.git
 cd solstone-journal
 make preflight             # optional: reports missing build dependencies and how to fix them
-make dev                   # builds the workspace, then runs the full stack against the fixture journal
+make dev                   # builds, then runs the full stack on a copy of the fixture journal
 ```
 
-That's the whole quickstart — `make dev` picks an auto-selected port (read it from `tests/fixtures/journal/health/convey.port`). The first build fetches the pinned ffmpeg source and compiles it into the tree, so expect it to take a while. `make sandbox` starts a disposable copy of the fixture journal in the background instead, and `make sandbox-stop` tears it down. To run a real journal from a checkout instead of the fixture, run `core/target/debug/solstone-core-sol journal setup`: it writes the `solstone` wrapper into `~/.local/bin` pointing at this build, then behaves exactly like setup on an installed tree. `make build-sandbox-processing` additionally builds the speaker-analysis/diarization helpers, which the default `build`/`dev` targets skip.
+That's the whole quickstart. `make dev` runs until you press Ctrl-C and picks a free port: read it from `tmp/dev/journal/health/convey.port` and open `http://localhost:<port>`. The journal it serves is a copy of the test fixture under `tmp/dev/`, with its own home folder, so your own journal and settings are left alone. Delete `tmp/dev/` to start over. The first run takes a while: it compiles the pinned ffmpeg source, then the journal downloads its speech model, which is large.
+
+To run your own journal from a checkout instead, run `make build build-sandbox-processing`, then `core/target/debug/solstone-core-sol journal setup`. It writes the `solstone` wrapper into `~/.local/bin` pointing at this build, then behaves like setup on an installed tree.
 
 Before contributing a change:
 
 ```bash
+make ci-full-prep-cargo    # after cloning or a dependency change: fetches dependencies; make test and make ci build offline
 make test                  # the selected unit harnesses
 make ci                    # the routine gate: fmt, topology, clippy, unit tests. Run before every commit
 make ci-full               # the full operator gate, on the exact final tree, after `make ci-full-prep`

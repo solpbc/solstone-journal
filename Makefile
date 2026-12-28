@@ -8,7 +8,7 @@
 # A full-gate entry may bring its own private tmpfs directory from the runner.
 export TMPDIR := $(if $(SOLSTONE_CI_ENTRY_TMPDIR),$(SOLSTONE_CI_ENTRY_TMPDIR),$(shell cd /var/tmp && /bin/pwd -P))
 
-.PHONY: install preflight uninstall test test-cov test-integration test-performance test-app test-only format format-check ci ci-full ci-full-windows clean clean-install coverage watch versions update pre-commit skills check-journal-device-sim check-distribution-route-protocol check-install-fast check-rust-fmt check-rust-msrv check-rust-clippy check-rust-clippy-full check-rust-unit check-rust-test check-rust-journal-mcp-endpoint check-rust-embedded-speech check-rust-classified-full-clippy-onnx check-rust-describe-cli-stubs check-rust-race check-rust-ios check-rust-macos check-rust-windows check-rust-deny check-rust-shipped-binaries build build-shipped-features build-sandbox-processing dev-package screen-ocr-rust-notices check-screen-ocr-rust-notices check-rust-sandbox-processing-build check-spl-dependency-pin audit contract check-contract build-native-sol-inventory check-native-sol-inventory check-native-sol-architecture dev all sandbox sandbox-stop install-models parakeet-helper parakeet-helper-clean check-rust-vad-analyze-test check-rust-onnx-stage check-rust-onnx-test check-rust-pdf-stage check-rust-pdf-test verify service-logs check-call-http-only check-tools-http-only require-win-remote-host sync-win-host win-host-ci win-host-ci-landing brand-sync FORCE
+.PHONY: install preflight uninstall test test-cov test-integration test-performance test-app test-only format format-check ci ci-full ci-full-windows clean clean-install coverage watch versions update pre-commit skills check-journal-device-sim check-distribution-route-protocol check-install-fast check-rust-fmt check-rust-msrv check-rust-clippy check-rust-clippy-full check-rust-unit check-rust-test check-rust-journal-mcp-endpoint check-rust-embedded-speech check-rust-classified-full-clippy-onnx check-rust-describe-cli-stubs check-rust-race check-rust-ios check-rust-macos check-rust-windows check-rust-deny check-rust-shipped-binaries build build-shipped-features build-sandbox-processing dev-package screen-ocr-rust-notices check-screen-ocr-rust-notices check-rust-sandbox-processing-build check-spl-dependency-pin audit contract check-contract build-native-sol-inventory check-native-sol-inventory check-native-sol-architecture dev all install-models parakeet-helper parakeet-helper-clean check-rust-vad-analyze-test check-rust-onnx-stage check-rust-onnx-test check-rust-pdf-stage check-rust-pdf-test verify service-logs check-call-http-only check-tools-http-only require-win-remote-host sync-win-host win-host-ci win-host-ci-landing brand-sync FORCE
 
 # Default target: build the native workspace.
 all: build
@@ -24,7 +24,7 @@ SCP ?= scp
 SSH ?= ssh
 WIN_REMOTE_HOST ?=
 
-# Native binaries for the dev and sandbox targets. The wheel used to install
+# Native binaries for the dev target. The wheel used to install
 # these into the venv; the distribution tree ships them, and a development
 # tree builds them. Run `make build` first if a target here reports one
 # missing.
@@ -1384,78 +1384,11 @@ brand-sync:
 skills:
 	@$(RUST_BIN)/solstone-core-sol skills install --project journal --agent all
 
-# Start local dev stack against fixture journal (no observers, no daily processing).
-# Recipe is native-only; `build` is cargo. Do not reattach `.installed`.
-dev: build
-	$(TEST_ENV) PATH=$(CURDIR)/$(RUST_BIN):$$PATH $(RUST_BIN)/solstone-core-sol journal supervisor 0 --no-daily
-
-# Start sandbox stack: fixture copy + background supervisor + readiness wait
-sandbox: build
-	@# Fail if sandbox already running
-	@if [ -f .sandbox.pid ] && kill -0 $$(cat .sandbox.pid) 2>/dev/null; then \
-		echo "Sandbox already running (PID $$(cat .sandbox.pid))"; \
-		echo "Run 'make sandbox-stop' first."; \
-		exit 1; \
-	fi
-	@# Clean up stale state from a previous crashed sandbox
-	@if [ -f .sandbox.journal ]; then \
-		rm -rf "$$(cat .sandbox.journal)" 2>/dev/null; \
-		rm -f .sandbox.pid .sandbox.journal; \
-	fi
-	@# Copy fixtures to temp dir
-	@SANDBOX_JOURNAL=$$(mktemp -d /tmp/solstone-sandbox-XXXXXX); \
-	cp -r tests/fixtures/journal/* "$$SANDBOX_JOURNAL/"; \
-	echo "$$SANDBOX_JOURNAL" > .sandbox.journal; \
-	echo "Sandbox journal: $$SANDBOX_JOURNAL"; \
-	: "Boot supervisor in background"; \
-	SOLSTONE_JOURNAL="$$SANDBOX_JOURNAL" SANDBOX_PATH="$(CURDIR)/$(RUST_BIN):$$PATH" SANDBOX_LOG="$$SANDBOX_JOURNAL/health/service.log" SOLSTONE_BIN="$(CURDIR)/$(RUST_BIN)/solstone-core-sol" \
-		$(SHELL) scripts/start_sandbox_supervisor.sh > .sandbox.pid; \
-	echo "Supervisor PID: $$(cat .sandbox.pid)"; \
-	: "Poll for readiness"; \
-	echo "Waiting for services..."; \
-	READY=false; \
-	for i in $$(seq 1 20); do \
-		if SOLSTONE_JOURNAL="$$SANDBOX_JOURNAL" $(RUST_BIN)/solstone-core-sol journal health > /dev/null 2>&1; then \
-			READY=true; \
-			break; \
-		fi; \
-		sleep 1; \
-	done; \
-	if [ "$$READY" = "false" ]; then \
-		echo "Readiness timeout - killing supervisor"; \
-		kill $$(cat .sandbox.pid) 2>/dev/null || true; \
-		rm -rf "$$SANDBOX_JOURNAL" .sandbox.pid .sandbox.journal; \
-		exit 1; \
-	fi; \
-	CONVEY_PORT=$$(cat "$$SANDBOX_JOURNAL/health/convey.port" 2>/dev/null); \
-	echo ""; \
-	echo "Sandbox is ready!"; \
-	echo "  Convey: http://localhost:$$CONVEY_PORT/"; \
-	echo "  Journal: $$SANDBOX_JOURNAL"; \
-	echo "  Stop:   make sandbox-stop"
-
-# Stop sandbox: terminate supervisor, clean up temp dir and state files
-sandbox-stop:
-	@if [ ! -f .sandbox.pid ]; then \
-		echo "No sandbox running."; \
-		exit 0; \
-	fi; \
-	PID=$$(cat .sandbox.pid); \
-	echo "Stopping supervisor (PID $$PID)..."; \
-	kill "$$PID" 2>/dev/null || true; \
-	: "Wait up to 5s for clean shutdown"; \
-	for i in $$(seq 1 10); do \
-		kill -0 "$$PID" 2>/dev/null || break; \
-		sleep 0.5; \
-	done; \
-	kill -9 "$$PID" 2>/dev/null || true; \
-	if [ -f .sandbox.journal ]; then \
-		SANDBOX_JOURNAL=$$(cat .sandbox.journal); \
-		rm -rf "$$SANDBOX_JOURNAL"; \
-		echo "Removed $$SANDBOX_JOURNAL"; \
-	fi; \
-		rm -f .sandbox.pid .sandbox.journal; \
-		echo "Sandbox stopped."
+# Run a journal from this checkout on a copy of the fixture journal (no
+# observers, no daily processing). scripts/dev_journal.sh runs `journal setup`
+# first, and setup's readiness check needs the VAD and speaker helpers.
+dev: build build-sandbox-processing
+	$(SHELL) scripts/dev_journal.sh "$(RUST_TARGET_DIR)/debug"
 
 .PHONY:
 
@@ -1497,8 +1430,6 @@ ifeq ($(shell uname -s)/$(shell uname -m),Darwin/arm64)
 endif
 
 # Remove the staged helper copy under _bin/
-# Test environment - use fixtures journal for all tests
-TEST_ENV = SOLSTONE_JOURNAL=tests/fixtures/journal
 
 # Venv tool shortcuts
 PYTEST := $(VENV_BIN)/pytest

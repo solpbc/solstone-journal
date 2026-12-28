@@ -187,7 +187,7 @@ Which services write where:
 ## Troubleshooting
 
 ### `solstone journal health` returns "Connection refused" or times out
-The supervisor is not running. Check if `solstone journal supervisor` is active. The owner may need to start the service with `solstone journal up` (`make dev` in a dev checkout). ⛔ Do not tell an owner to run `solstone journal start` — it runs the supervisor in the foreground, tied to their terminal, and does not touch the installed service.
+The supervisor is not running. Check if `solstone journal supervisor` is active. The owner may need to start the service with `solstone journal up`. ⛔ Do not tell an owner to run `solstone journal start` — it runs the supervisor in the foreground, tied to their terminal, and does not touch the installed service.
 
 ### Agent run shows "error" status in `solstone journal talent logs`
 Run `solstone journal talent log <ID> --full` to see the complete event timeline including the error. Common causes:
