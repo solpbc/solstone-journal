@@ -264,9 +264,19 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = journal ของคุณสำรองไฟล์ที่บันทึกไว้บางรายการจาก { $dates } ไว้ในพื้นที่จัดเก็บก่อนหน้านี้ เก็บพื้นที่จัดเก็บนั้นไว้ หากสลับกลับไปใช้ได้ คุณลองกู้คืนไฟล์เหล่านั้นจากที่นั่นได้
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = ไฟล์ที่บันทึกไว้บางรายการที่ journal ของคุณสำรองไว้ในพื้นที่จัดเก็บก่อนหน้านี้ไม่ได้กลับมา
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจาก { $dates } เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = กู้คืนไม่เสร็จสมบูรณ์ ลองอีกครั้งภายหลัง
 

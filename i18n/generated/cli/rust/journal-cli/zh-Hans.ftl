@@ -264,9 +264,19 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = 你的 journal 将 { $dates } 的部分录制内容备份到了较早的存储中。保留该存储。如果能切回该存储，你可以尝试在那里恢复这些录制内容。
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = 你的 journal 备份到较早存储中的部分录制内容未能恢复。
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = 你的 journal 无法判断 { $dates } 的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = 恢复没有顺利完成，所以稍后重试。
 

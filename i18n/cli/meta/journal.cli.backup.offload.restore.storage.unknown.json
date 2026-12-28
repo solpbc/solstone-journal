@@ -1,6 +1,6 @@
 {
   "description": "Location of older recordings when backup storage changes.",
-  "context": "Backup and restore. Dates are a list of journal dates. Some recordings from the same day may be in different backups.",
+  "context": "Backup and restore. Dates are 1 to 3 formatted journal dates, comma-separated (4 or more days use the .days message). Some recordings from the same day may be in different backups.",
   "bundles": [
     "journal-cli"
   ],

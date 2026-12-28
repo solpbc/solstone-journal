@@ -3404,11 +3404,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = आपके जर्नल ने { $dates } की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = आपका जर्नल अभी इस्तेमाल हो रहे बैकअप में मौजूद रिकॉर्डिंग को रीस्टोर करने की कोशिश करेगा।
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = आपके जर्नल ने पहले वाले स्टोरेज में जो रिकॉर्डिंग बैकअप की थीं, उनमें से कुछ वापस नहीं आईं।
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = बैकअप शुरू नहीं हो सकता क्योंकि आपके जर्नल की बैकग्राउंड सेवा नहीं चल रही है। अपने जर्नल का कंप्यूटर रीस्टार्ट करें, फिर कोशिश करें। अगर यह समस्या बनी रहे, तो मदद लें।
 

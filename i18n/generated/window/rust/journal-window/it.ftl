@@ -3460,11 +3460,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = il tuo diario ha eseguito il backup di alcune registrazioni di { $dates } in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = il tuo diario proverà a ripristinare le registrazioni presenti nel backup che usa ora.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = il tuo diario non sa quale backup contenga alcune registrazioni di { $dates }. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = un backup non può avviarsi perché il servizio in secondo piano del tuo diario non è in esecuzione. riavvia il computer del diario e riprova. se persiste, chiedi aiuto.
 

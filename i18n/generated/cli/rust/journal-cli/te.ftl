@@ -265,9 +265,19 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = మీ జర్నల్ కొన్ని రికార్డింగ్‌లను ({ $dates }) పాత నిల్వలో బ్యాకప్ చేసింది. ఆ నిల్వను అలాగే ఉంచుకోండి. మీరు దానికి తిరిగి మారగలిగితే, ఆ రికార్డింగ్‌లను అక్కడ రీస్టోర్ చేయడానికి ప్రయత్నించవచ్చు.
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = మీ జర్నల్ పాత నిల్వలో బ్యాకప్ చేసిన కొన్ని రికార్డింగ్‌లు తిరిగి రాలేదు.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = కొన్ని రికార్డింగ్‌లు ({ $dates }) ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేకపోతోంది. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = రీస్టోర్ సరిగా పూర్తి కాలేదు. తర్వాత మళ్ళీ ప్రయత్నించండి.
 

@@ -264,9 +264,19 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = jurnal Anda mencadangkan sebagian rekaman dari { $dates } ke penyimpanan sebelumnya. pertahankan penyimpanan tersebut. jika Anda dapat beralih kembali ke penyimpanan tersebut, Anda dapat mencoba memulihkan rekaman itu di sana.
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = sebagian rekaman yang dicadangkan jurnal Anda ke penyimpanan sebelumnya tidak kembali.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan sebagian rekaman dari { $dates }. pertahankan penyimpanan cadangan sebelumnya mana pun sampai Anda mengetahuinya.
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = pemulihan tidak selesai dengan baik, jadi coba lagi nanti.
 

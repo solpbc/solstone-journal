@@ -1129,19 +1129,46 @@ fn destination_reason_text(reason: &str) -> String {
     }
 }
 
-fn recording_days(dates: Vec<&str>) -> String {
-    if dates.len() <= 3 {
-        return dates.join(", ");
+fn format_display_day(day: &str) -> String {
+    solstone_core_time::parse_day(day)
+        .map(|date| date.to_string())
+        .unwrap_or_else(|| day.to_owned())
+}
+
+fn render_storage_notice(place: &str, dates: Vec<&str>) -> String {
+    let mut unique = Vec::new();
+    for day in dates {
+        if !unique.contains(&day) {
+            unique.push(day);
+        }
     }
-    window::render(
-        copy::cli_locale(),
-        "journal.window.export.days.formatted",
+    if unique.len() <= 3 {
+        let shown = unique
+            .into_iter()
+            .map(format_display_day)
+            .collect::<Vec<_>>()
+            .join(", ");
+        let key = if place == "elsewhere" {
+            "journal.cli.backup.offload.restore.storage.elsewhere"
+        } else {
+            "journal.cli.backup.offload.restore.storage.unknown"
+        };
+        return copy::render(key, &[("dates", copy::Value::String(&shown))]);
+    }
+    let key = if place == "elsewhere" {
+        "journal.cli.backup.offload.restore.storage.elsewhere.days"
+    } else {
+        "journal.cli.backup.offload.restore.storage.unknown.days"
+    };
+    let count = unique.len();
+    copy::render(
+        key,
         &[
             (
-                "quantity",
-                window::Value::Cardinal(i64::try_from(dates.len()).unwrap_or(i64::MAX)),
+                "days_quantity",
+                copy::Value::Cardinal(i64::try_from(count).unwrap_or(i64::MAX)),
             ),
-            ("count", window::Value::String(&dates.len().to_string())),
+            ("days", copy::Value::String(&count.to_string())),
         ],
     )
 }
@@ -1150,16 +1177,7 @@ fn storage_notices(value: &Value) -> String {
     let mut text = String::new();
 
     if let Some(days) = value["days"].as_array() {
-        for (place, key) in [
-            (
-                "elsewhere",
-                "journal.cli.backup.offload.restore.storage.elsewhere",
-            ),
-            (
-                "unknown",
-                "journal.cli.backup.offload.restore.storage.unknown",
-            ),
-        ] {
+        for place in ["elsewhere", "unknown"] {
             let dates = days
                 .iter()
                 .filter(|day| {
@@ -1170,12 +1188,8 @@ fn storage_notices(value: &Value) -> String {
                 .filter_map(|day| day["day"].as_str())
                 .collect::<Vec<_>>();
             if !dates.is_empty() {
-                let dates = recording_days(dates);
                 text.push(' ');
-                text.push_str(&copy::render(
-                    key,
-                    &[("dates", copy::Value::String(&dates))],
-                ));
+                text.push_str(&render_storage_notice(place, dates));
             }
         }
     }
@@ -1807,15 +1821,9 @@ fn what_a_restore_adds(result: &OffloadRestoreResult) -> Vec<String> {
         Some("file_unreadable" | "legacy_read_failed" | "legacy_verification_failed")
     );
     let mut lines = Vec::new();
-    for (why, id) in [
-        (
-            "repository_mismatch",
-            "journal.cli.backup.offload.restore.storage.elsewhere",
-        ),
-        (
-            "archive_unbound",
-            "journal.cli.backup.offload.restore.storage.unknown",
-        ),
+    for (why, place) in [
+        ("repository_mismatch", "elsewhere"),
+        ("archive_unbound", "unknown"),
     ] {
         let dates = result
             .details
@@ -1827,8 +1835,7 @@ fn what_a_restore_adds(result: &OffloadRestoreResult) -> Vec<String> {
             .map(|d| d.day.as_str())
             .collect::<std::collections::BTreeSet<_>>();
         if !dates.is_empty() {
-            let dates = recording_days(dates.into_iter().collect());
-            lines.push(copy::render(id, &[("dates", copy::Value::String(&dates))]));
+            lines.push(render_storage_notice(place, dates.into_iter().collect()));
         }
     }
     if count > 0 && !said_so {
@@ -3007,7 +3014,7 @@ mod tests {
         fs::write(&ledger, format!("{row}\n")).unwrap();
         let some = warning();
         assert_ne!(some, none);
-        assert!(some.contains("20260101"), "{some}");
+        assert!(some.contains("2026-01-01"), "{some}");
         let config = get_backup_config(journal.path()).unwrap();
         let storage = solstone_core_backup::read_setup_in_use(journal.path(), &config)
             .storage
@@ -3015,25 +3022,37 @@ mod tests {
         solstone_core_backup::remember_repository(journal.path(), &storage, Some(&"c".repeat(64)));
         assert!(warning().contains(&human_bytes(3)));
         solstone_core_backup::remember_repository(journal.path(), &storage, Some(&"d".repeat(64)));
-        assert!(warning().contains("20260101"));
+        assert!(warning().contains("2026-01-01"));
         let checked = build_checked_offload_status(journal.path()).unwrap();
-        assert!(storage_notices(&checked.value).contains("20260101"));
+        let single_notice = storage_notices(&checked.value);
+        assert!(
+            single_notice.contains("2026-01-01") && !single_notice.contains("20260101"),
+            "{single_notice}"
+        );
         let days: Vec<_> = (1..=4)
             .map(|d| json!({"day":format!("2026010{d}"),"recording_storage":["elsewhere"]}))
             .collect();
         let notice = storage_notices(&json!({"days":days}));
-        let count = window::render(
-            copy::cli_locale(),
-            "journal.window.export.days.formatted",
+        let expected_elsewhere = copy::render(
+            "journal.cli.backup.offload.restore.storage.elsewhere.days",
             &[
-                ("quantity", window::Value::Cardinal(4)),
-                ("count", window::Value::String("4")),
+                ("days_quantity", copy::Value::Cardinal(4)),
+                ("days", copy::Value::String("4")),
             ],
         );
-        assert!(
-            notice.contains(&count) && !notice.contains("20260101"),
-            "{notice}"
+        assert_eq!(notice, format!(" {expected_elsewhere}"));
+        let unknown_days: Vec<_> = (1..=4)
+            .map(|d| json!({"day":format!("2026010{d}"),"recording_storage":["unknown"]}))
+            .collect();
+        let unknown_notice = storage_notices(&json!({"days":unknown_days}));
+        let expected_unknown = copy::render(
+            "journal.cli.backup.offload.restore.storage.unknown.days",
+            &[
+                ("days_quantity", copy::Value::Cardinal(4)),
+                ("days", copy::Value::String("4")),
+            ],
         );
+        assert_eq!(unknown_notice, format!(" {expected_unknown}"));
 
         // Once the list is lost, only the record is left to say there were any.
         solstone_core_offload::run_record::record_earlier_runs(journal.path());

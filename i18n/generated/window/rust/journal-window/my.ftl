@@ -3348,11 +3348,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ကို ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည်။ ထိုသိုလှောင်ရာကို ဆက်သိမ်းထားပါ။ ယင်းသို့ ပြန်ပြောင်းနိုင်ပါက ထိုနေရာတွင် ထိုအသံနှင့် မျက်နှာပြင် ဖိုင်များကို ပြန်ယူကြည့်နိုင်သည်။
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = သင့်ဂျာနယ်သည် ယခု သုံးနေသည့် အရန်မိတ္တူထဲရှိ အသံနှင့် မျက်နှာပြင် ဖိုင်များကို ပြန်ယူရန် ကြိုးစားမည်။
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = သင့်ဂျာနယ်က ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ ပြန်မရပါ။
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = သင့်ဂျာနယ်၏ နောက်ကွယ်ဝန်ဆောင်မှု မလည်ပတ်သဖြင့် အရန်သိမ်းခြင်း မစတင်နိုင်ပါ။ သင့်ဂျာနယ်၏ ကွန်ပျူတာကို ပြန်စတင်ပြီး ထပ်စမ်းပါ။ ဆက်ဖြစ်နေပါက အကူအညီ ရယူပါ။
 

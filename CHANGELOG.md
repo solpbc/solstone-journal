@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when recordings from four or more days were in earlier or unknown backup storage, the backup view, the export view and the command line could read "from 12 days", and for up to three days the command line showed dates like 20261201. those notices now say how many different days are affected (for example, "from 12 different days"), and the command line formats those dates as 2026-12-01.
 - when your journal updated its notes on an entity each night, it could replace a good note with an unrelated one about the same entity. now it keeps both when they share almost no wording. notes replaced before this update stay replaced.
 
 ## [2.0.124] - 2026-12-28

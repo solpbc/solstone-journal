@@ -264,9 +264,19 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c73657768657265 = 내 저널이 { $dates }의 일부 녹음·녹화를 이전 저장소에 백업했습니다. 그 저장소를 그대로 두세요. 그 저장소로 다시 전환할 수 있으면 거기에서 이 녹음·녹화의 복원을 시도할 수 있습니다.
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e736b6970706564 = 내 저널이 이전 저장소에 백업한 일부 녹음·녹화가 복원되지 않았습니다.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e = { $dates }의 일부 녹음·녹화가 어느 백업에 있는지 내 저널이 알 수 없습니다. 어느 백업인지 확인할 때까지 이전 백업 저장소를 모두 그대로 두세요.
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = 복원이 깔끔하게 끝나지 않았습니다. 나중에 다시 시도하세요.
 

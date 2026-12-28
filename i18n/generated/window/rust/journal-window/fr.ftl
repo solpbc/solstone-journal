@@ -3460,11 +3460,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c73657768657265 = ton journal a sauvegardé certains enregistrements ({ $dates }) sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e656c736577686572652e64617973 = { $i18nCategory ->
+    [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+   *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+}
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e726573746f7265 = ton journal va essayer de restaurer les enregistrements présents dans la sauvegarde qu’il utilise actuellement.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e736b6970706564 = certains enregistrements que ton journal avait sauvegardés sur un stockage précédent n’ont pas été restaurés.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e = ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements ({ $dates }). conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f726167652e756e6b6e6f776e2e64617973 = { $i18nCategory ->
+    [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+   *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+}
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = la sauvegarde ne peut pas démarrer car le service en arrière-plan de ton journal ne tourne pas. redémarre l’ordinateur de ton journal, puis réessaie. si le problème persiste, demande de l’aide.
 

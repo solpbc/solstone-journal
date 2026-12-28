@@ -284,10 +284,19 @@
 
   function storageNotice(doc, parent, backup) {
     for (const location of ['elsewhere', 'unknown']) {
-      const days = backup && backup[location];
-      if (!Array.isArray(days) || !days.length) continue;
-      const dates = days.length > 3 ? formatDays(days.length) : days.map(day => day.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3')).join(', ');
-      parent.appendChild(el(doc, 'p', null, t('journal.window.backup.offload.storage.' + location, [['dates', dates]])));
+      const rawDays = backup && backup[location];
+      if (!Array.isArray(rawDays) || !rawDays.length) continue;
+      const days = [...new Set(rawDays.filter(Boolean))];
+      if (!days.length) continue;
+      const text = days.length > 3
+        ? t(`journal.window.backup.offload.storage.${location}.days`, [
+          ['days_quantity', global.JournalI18n.cardinalQuantity(days.length)],
+          ['days', formatCount(days.length)],
+        ])
+        : t(`journal.window.backup.offload.storage.${location}`, [
+          ['dates', days.map(day => day.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3')).join(', ')],
+        ]);
+      parent.appendChild(el(doc, 'p', null, text));
     }
   }
 

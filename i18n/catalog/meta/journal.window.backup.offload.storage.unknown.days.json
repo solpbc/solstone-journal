@@ -1,0 +1,30 @@
+{
+  "description": "Location of older recordings when backup storage changes and four or more days are affected.",
+  "context": "Backup and restore. Shown when 4 or more distinct journal days are affected (1 to 3 days list dates in the sibling message without .days). Some recordings from the same day may be in different backups.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "e130c122ffdefc6b94c14f12a2606dfdbbdea8b84d2073e69631797692858290",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "days_quantity",
+    "type": "cardinal"
+  }
+}

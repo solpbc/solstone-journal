@@ -1396,12 +1396,15 @@
       const dates = [...new Set(days.filter(day => day?.recording_storage?.includes(location))
         .map(day => day.day).filter(Boolean))];
       if (!dates.length) return '';
-      const shown = dates.length <= 3 ? dates.map(formatDisplayDay).join(', ')
-        : window.JournalI18n.render('journal.window.export.days.formatted', [
-          ['quantity', window.JournalI18n.cardinalQuantity(dates.length)],
-          ['count', dates.length.toLocaleString(window.JournalI18n.formatLocale)],
+      if (dates.length <= 3) {
+        return window.JournalI18n.render('journal.window.backup.offload.storage.' + location, [
+          ['dates', dates.map(formatDisplayDay).join(', ')],
         ]);
-      return window.JournalI18n.render('journal.window.backup.offload.storage.' + location, [['dates', shown]]);
+      }
+      return window.JournalI18n.render('journal.window.backup.offload.storage.' + location + '.days', [
+        ['days_quantity', window.JournalI18n.cardinalQuantity(dates.length)],
+        ['days', dates.length.toLocaleString(window.JournalI18n.formatLocale)],
+      ]);
     }).filter(Boolean).join(' ');
   }
 

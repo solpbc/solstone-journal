@@ -34305,7 +34305,17 @@ journal.window.facets.experiences.sheet.group.about = about
 
 journal.window.backup.offload.storage.elsewhere = your journal backed up some recordings from { $dates } to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
 
+journal.window.backup.offload.storage.elsewhere.days = { $days_quantity ->
+        [one] your journal backed up some recordings from { $days } day to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+       *[other] your journal backed up some recordings from { $days } different days to earlier storage. keep that storage. if you can switch back to it, you can try restoring those recordings there.
+    }
+
 journal.window.backup.offload.storage.unknown = your journal can't tell which backup holds some recordings from { $dates }. keep any earlier backup storage until you know.
+
+journal.window.backup.offload.storage.unknown.days = { $days_quantity ->
+        [one] your journal can't tell which backup holds some recordings from { $days } day. keep any earlier backup storage until you know.
+       *[other] your journal can't tell which backup holds some recordings from { $days } different days. keep any earlier backup storage until you know.
+    }
 
 journal.window.backup.offload.storage.skipped = some recordings your journal backed up to earlier storage didn't come back.
 

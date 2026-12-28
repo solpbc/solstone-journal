@@ -437,9 +437,14 @@ async function run(name, fn) {
         const said = h.root.querySelectorAll('p').map(messageIn).filter((message) => message?.id.startsWith('offload.'));
         assert.deepStrictEqual(said.map((message) => message.id), form ? [`offload.${form}.body`] : [], `${backupState}, ${status}`);
         if (form) {
-          const dates = h.root.querySelectorAll('p').map(messageIn).filter(m => m?.dates).map(m => m.dates);
-          assert.strictEqual(dates[0], '2026-11-03');
-          assert.strictEqual(messageIn({ textContent: dates[1] }).count, '4');
+          const storage = h.root.querySelectorAll('p').map(messageIn)
+            .filter(m => m?.id.startsWith('journal.window.backup.offload.storage.'));
+          assert.deepStrictEqual(storage.map(m => m.id), [
+            'journal.window.backup.offload.storage.elsewhere',
+            'journal.window.backup.offload.storage.unknown.days',
+          ]);
+          assert.strictEqual(storage[0].dates, '2026-11-03');
+          assert.strictEqual(storage[1].days, '4');
         }
         if (status === 'idle') {
           assert.strictEqual(Boolean(h.root.querySelector(`[data-export-notice="offload-${form}"]`)), Boolean(form), backupState);
