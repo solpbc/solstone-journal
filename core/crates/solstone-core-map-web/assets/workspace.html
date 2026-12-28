@@ -826,6 +826,17 @@
   --cell-edge: color-mix(in srgb, var(--orange-ink) 40%, var(--paper));
   --hatch: repeating-linear-gradient(135deg, transparent 0 5px, rgba(91, 74, 54, .2) 5px 7px);
 }
+@media (prefers-color-scheme: dark) {
+  .map-month {
+    --b1: color-mix(in srgb, var(--orange) 56%, var(--paper));
+    --b2: color-mix(in srgb, var(--orange) 78%, var(--paper));
+    --b3: var(--orange);
+    --b4: color-mix(in srgb, var(--orange-ink) 86%, var(--ink));
+    --b5: color-mix(in srgb, var(--orange-ink) 50%, var(--ink));
+    --cell-edge: var(--orange-ink);
+  }
+  .map-month .map-month-day.in-area, .map-month .map-month-sw.in-area { background: var(--orange-wash); }
+}
 .map-month-head { margin-bottom: var(--space-4); }
 .map-month-kicker { margin-bottom: 2px; color: var(--ink-soft); font-size: 13.5px; }
 .map-month-lede { margin-top: 6px; color: var(--ink-soft); max-width: 62ch; }
@@ -932,10 +943,8 @@ button.map-month-row:hover { background: var(--cream); }
 .map-month-strip span { position: absolute; top: 4px; bottom: 4px; min-width: 3px; border-radius: 3px; }
 .map-month-strip .visit { background: var(--orange); }
 .map-month-strip .stay { border: 2px solid var(--orange-ink); background: transparent; }
-.map-month-strip .open { background: linear-gradient(90deg, var(--orange), transparent); }
-.map-month-strip .open.stay { border: 0; background: linear-gradient(90deg, var(--orange-ink), transparent); }
-.map-month-strip .open.from-end { background: linear-gradient(270deg, var(--orange), transparent); }
-.map-month-strip .open.stay.from-end { background: linear-gradient(270deg, var(--orange-ink), transparent); }
+.map-month-strip .open { mask-image: linear-gradient(90deg, black, transparent); }
+.map-month-strip .open.from-end { mask-image: linear-gradient(270deg, black, transparent); }
 .map-month-strip-scale { display: flex; justify-content: space-between; margin-top: 3px; font-size: 12px; color: var(--ink-faint-paper); }
 .map-month-strip-key { margin-top: 4px; font-size: 12.5px; color: var(--ink-soft-paper); }
 
@@ -2621,7 +2630,7 @@ button.map-month-row:hover { background: var(--cream); }
       : `<a class="map-link" href="/app/map/week/${next}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>`;
     return [
       window.JournalI18n.render('journal.window.map.week.heading', [['date', dates]]),
-      mapTabsNav("week", { day: start }),
+      mapTabsNav("week", { day: start, month: day.slice(0, 6) }),
       {
         stepNav: `<a class="map-link" href="/app/map/week/${dayAfter(start, -7)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>${after}`,
         stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.other.weeks.and.this.month'),
@@ -2866,7 +2875,7 @@ button.map-month-row:hover { background: var(--cream); }
     });
   }
 
-  function renderWeek(data) {
+  function renderWeek(data, requestedDay = data.start) {
     // Days that haven't come are left out, unless something is kept on one.
     const now = data.now;
     const days = asArray(data.days).filter((day) => !now || day.day <= now.day || day.readings || asArray(day.items).length);
@@ -2921,7 +2930,7 @@ button.map-month-row:hover { background: var(--cream); }
         ${items.length ? `<div class="map-strip" role="img" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.visits.and.stays.across.the.day')}">${blocks}</div><ul class="map-week-items">${rows}</ul>` : day.unread && !day.readings ? "" : `<p class="map-muted">${escapeHtml(quiet)}</p>`}
       </section>`;
     }).join("");
-    const [title, nav, opts] = weekHead(data.start, now?.day || journalToday());
+    const [title, nav, opts] = weekHead(requestedDay, now?.day || journalToday());
     pageShell(
       title,
       `<section class="map-card">${sections || `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.calendar.location.none')}</p>`}</section>
@@ -2969,7 +2978,7 @@ button.map-month-row:hover { background: var(--cream); }
       } else {
         const data = await readJson(pageUrl(view));
         if (data === STALE || !still()) return;
-        renderWeek(data);
+        renderWeek(data, view.day);
         hasContent = asArray(data.days).some(day => day.readings || asArray(day.items).length);
         const hasStops = asArray(data.days).some(day => asArray(day.items).length > 0);
         offerMode = hasStops ? "places" : (hasContent ? "location" : null);

@@ -1734,7 +1734,7 @@ test('a page has its heading and tabs before its content, and keeps them', async
   const pages = [
     ['/app/map/month/202609', '/app/map/api/month/202609', 'September 2026', '/app/map/month/202608', '/app/map/month/202610',
       { ...makeMonth({ '20261001': { items: [] } }), month: '202609', previous: '202608', next: '202610' }],
-    ['/app/map/week/20260930', '/app/map/api/week/20260930', 'the week of Sunday, September 27', '/app/map/week/20260920', '/app/map/week/20261004',
+    ['/app/map/week/20261002', '/app/map/api/week/20261002', 'the week of Sunday, September 27', '/app/map/week/20260920', '/app/map/week/20261004',
       { start: '20260927', previous: '20260920', next: '20261004', now: { day: '20261031', clock: '12:00' }, days: [] }],
     ['/app/map/places', '/app/map/api/places', 'places', null, null, { places: [] }],
   ];
@@ -1750,6 +1750,12 @@ test('a page has its heading and tabs before its content, and keeps them', async
       const steps = root.querySelectorAll('.map-page-step a').map((link) => link.getAttribute('href'));
       assert.deepStrictEqual(steps, [before, after].filter(Boolean));
       const tab = root.querySelector('.map-page-nav a');
+      const checkMonth = () => {
+        if (pathname.includes('/week/')) {
+          assert.ok(root.innerHTML.includes('href="/app/map/month/202610"'), 'month follows the requested day across Sunday');
+        }
+      };
+      checkMonth();
       tab.focus();
       settle();
       await flush();
@@ -1758,6 +1764,7 @@ test('a page has its heading and tabs before its content, and keeps them', async
       assert.strictEqual(root.innerHTML.includes('<error>'), fails, pathname);
       assert.strictEqual(root.querySelector('.map-page-nav a'), tab, 'the tab pressed while it loads is the one still there');
       assert.strictEqual(document.activeElement, tab);
+      checkMonth();
       assert.strictEqual(root.hidden, false);
     }
   }

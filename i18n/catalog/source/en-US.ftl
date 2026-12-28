@@ -12566,7 +12566,7 @@ journal.window.map.month.live.zoomed.in = zoomed in
 
 journal.window.map.month.map.nothing.drawn = nothing drawn here
 
-journal.window.map.month.strip.visits.and.stays = filled bars are visits your phone reported; outlined bars are stays your journal worked out.
+journal.window.map.month.strip.visits.and.stays = filled bars show reported stops. outlined bars show stays your journal worked out.
 
 journal.window.map.month.time.all.day = all day
 
@@ -12696,11 +12696,11 @@ journal.window.map.visible.text.days.here = days here
 
 journal.window.map.visible.text.days.with.a.stop = days with a stop
 
-journal.window.map.visible.text.each.area.is.about.across = each area is about { $distance } across and holds the stops in it: the visits your phone reported, and any stays your journal worked out.
+journal.window.map.visible.text.each.area.is.about.across = each area is about { $distance } across. it includes reported stops and any stays your journal worked out.
 
 journal.window.map.visible.text.every.record.above.opens.in.transcripts = every record above opens in the memories view, where you delete its segments the same way as any other. a deleted segment leaves the map view and search.
 
-journal.window.map.visible.text.filled.bars.are.visits.your.phone = filled bars are visits your phone reported; outlined bars are stays your journal worked out. every reading is on each day's page.
+journal.window.map.visible.text.filled.bars.are.visits.your.phone = filled bars show reported stops. outlined bars show stays your journal worked out. choose a day to see its readings.
 
 journal.window.map.visible.text.for.readings.the.times.are.the = for readings, the times are the first and last reading in the row. they don't say how long you were anywhere.
 
@@ -12740,7 +12740,7 @@ journal.window.map.visible.text.one.stop.one.row = when more than one of your de
 
 journal.window.map.visible.text.saved = saved.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = shades run from 1 day, lightest, through 2 to 3, 4 to 7 and 8 to 14, to 15 or more days, darkest.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = the five shades show how many days you stopped here. the ranges are 1 day, 2 to 3 days, 4 to 7 days, 8 to 14 days, and 15 days or more.
 
 journal.window.map.visible.text.show.fewer = show fewer
 
@@ -12800,7 +12800,7 @@ journal.window.map.window.explanation.choose.a.day.in.the.calendar = choose a da
 
 journal.window.map.window.explanation.choose.an.area.on.the.map = choose an area on the map or in the list, or a day in the calendar.
 
-journal.window.map.window.explanation.each.bar.is.a.visit.your = each bar is a visit your phone reported.
+journal.window.map.window.explanation.each.bar.is.a.visit.your = each bar shows a reported stop.
 
 journal.window.map.window.explanation.hidden.from.the.map = hidden from the map
 

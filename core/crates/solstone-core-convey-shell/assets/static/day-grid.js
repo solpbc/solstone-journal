@@ -899,6 +899,7 @@
     }, { signal });
 
     root.addEventListener('mouseover', (event) => {
+      if (armedCell) return;
       const cell = event.target.closest(`.daygrid-cell[${DAY_ATTR}]`);
       if (cell) {
         updatePreview(cell.getAttribute(DAY_ATTR));
@@ -907,7 +908,8 @@
     }, { signal });
 
     root.addEventListener('mouseout', (event) => {
-      if (!root.contains(event.relatedTarget)) hidePeek();
+      // A tap can send a compatibility mouseout just after the click.
+      if (!armedCell && !root.contains(event.relatedTarget)) hidePeek();
     }, { signal });
 
     scroller.addEventListener('scroll', () => {

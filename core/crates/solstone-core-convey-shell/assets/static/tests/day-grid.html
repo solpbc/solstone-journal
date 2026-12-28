@@ -432,9 +432,17 @@
     root = mounted.root;
     let cell = root.querySelector('[data-daygrid-date="20260101"]');
     let secondCell = root.querySelector('[data-daygrid-date="20260102"]');
+    const leaveGrid = () => cell.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    cell.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    leaveGrid();
+    assert('leaving dismisses a hover', root.querySelector('.daygrid-peek').hidden);
     let observed = tapObserved(mounted.host, cell);
     assert('coarse first tap prevented', observed?.defaultPrevented === true);
     assert('coarse first tap peeks', root.querySelector('.daygrid-peek').hidden === false);
+    leaveGrid();
+    secondCell.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    assert('mouse events after a tap keep the date open', !root.querySelector('.daygrid-peek').hidden);
+    equal('open keeps the tapped date', root.querySelector('.daygrid-peek-open').href, cell.href);
     observed = clickObserved(mounted.host, cell, 1);
     assert('coarse second tap navigates', observed?.defaultPrevented === false);
     tapObserved(mounted.host, cell);
