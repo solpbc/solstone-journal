@@ -346,5 +346,29 @@ async function main(directory, completePath, copyRuntime, localeList) {
     await sandbox.JournalI18n.ready('settings');
   });
 
+  await check('portalEnglishNotice matches catalog presence in split parts and complete catalog across every packaged locale', async () => {
+    const { portalEnglishNoticeLocales } = require('./journal_catalog_dom.js');
+    const { shown, omitted } = portalEnglishNoticeLocales();
+    const shownSet = new Set(shown);
+    assert.deepStrictEqual([ENGLISH, ...shown, ...omitted].sort(), [...locales].sort(), 'every packaged locale is accounted for');
+    const noticeId = 'journal.window.chrome.portal.english.notice';
+    for (const locale of locales) {
+      const splitNotice = page(locale).i18n.portalEnglishNotice();
+      const sandbox = { document: { documentElement: { lang: locale === ENGLISH ? 'en' : locale } } };
+      sandbox.window = sandbox;
+      run([completePath, copyRuntime], sandbox);
+      const completeI18n = sandbox.JournalI18n;
+      const completeNotice = completeI18n.portalEnglishNotice();
+      assert.strictEqual(splitNotice, completeNotice, `${locale}: split parts and complete catalog agree`);
+      if (shownSet.has(locale)) {
+        assert.ok(splitNotice.length > 0, `${locale}: notice is shown`);
+        assert.strictEqual(splitNotice, completeI18n.render(noticeId), `${locale}: notice renders catalog translation`);
+        assert.notStrictEqual(splitNotice, completeI18n.renderEnglish(noticeId), `${locale}: notice is not English fallback`);
+      } else {
+        assert.strictEqual(splitNotice, '', `${locale}: notice is omitted`);
+      }
+    }
+  });
+
   if (!process.exitCode) console.log(`DOM CASES: ${passed} passed (${drawn} messages drawn both ways)`);
 }

@@ -11,7 +11,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { journalContext, runWithJournalCatalog, markupNode } = require('./journal_catalog_dom.js');
+const { journalContext, runWithJournalCatalog, markupNode, portalEnglishNoticeLocales } = require('./journal_catalog_dom.js');
 const {permissionKinds} = require('./agents_contract_dom.js');
 
 const root = process.argv[2] || path.join(__dirname, '..');
@@ -70,7 +70,7 @@ function connection(kind, id, name, doorName) {
 
 // `journal` is what the watch endpoint answers: the open code and the agents paired in the browser.
 // A test changes it between ticks to play out what happens at the journal while the dialog is open.
-async function boot(state, {apps = [], enable = null, pairingResponse, pairingPostError = null, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, lanDoorAnswer = null, journalClock = undefined, hash = ''} = {}) {
+async function boot(state, {apps = [], enable = null, pairingResponse, pairingPostError = null, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, lanDoorAnswer = null, journalClock = undefined, hash = '', lang = null, noticeOverride = undefined} = {}) {
   const calls = [];
   const opened = [];
   const popups = [];
@@ -241,6 +241,7 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
   window.appEvents = {buildChanged: () => false, linkLost: () => false, onLink: () => () => {}, onConnectionState: () => () => {}, verify: async () => true, listen: () => () => {}};
   const document = {
     hidden: false,
+    documentElement: lang ? { lang } : undefined,
     createElement: markupNode,
     createTextNode(text) { const node = markupNode(); node.textContent = text; return node; },
     getElementById: id => (id === 'agents-view' ? view : fields[id] || null),
@@ -248,6 +249,7 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
     addEventListener(name, listener) { (view.listeners[name] ||= []).push(listener); },
   };
   const context = journalContext({window, document, navigator, location, URL, setTimeout: callback => { timerId += 1; timers.set(timerId, callback); return timerId; }, clearTimeout(id) { timers.delete(id); }, confirm: () => { throw new Error('browser confirm is forbidden'); }, prompt: () => { throw new Error('browser prompt is forbidden'); }, URLSearchParams, console, fetch: window.fetch, Response, Headers, AbortController, AbortSignal, DOMException, ReadableStream, TextDecoder});
+  if (noticeOverride !== undefined) window.JournalI18n = {...window.JournalI18n, portalEnglishNotice: () => noticeOverride};
   for (const name of ['setTimeout', 'clearTimeout']) window[name] = context[name];
   for (const name of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'assets/static', name), 'utf8'), context, {filename: name});
@@ -326,7 +328,7 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
     await settle();
     return event;
   };
-  return {view, calls, click, opened, popups, location, tick, fields, keydown, journal: watched, notifications, copied};
+  return {view, calls, click, opened, popups, location, tick, fields, keydown, journal: watched, notifications, copied, i18n: window.JournalI18n};
 }
 async function settle() { for (let i = 0; i < 6; i += 1) await new Promise(resolve => setImmediate(resolve)); }
 
@@ -2230,6 +2232,23 @@ async function test(name, body) {
     await expAuto.click({agent: 'claude'});
     assert.strictEqual(expAuto.calls.filter(c => c.method === 'POST' && c.url === '/app/agents/api/pairing').length, 2, 'expired code is not reused across same-door agent switch');
     has(expAuto.view, 'FRES H002');
+  });
+
+  await test('the services-portal English notice renders only in locales whose catalog carries it and escapes HTML', async () => {
+    const {shown, omitted} = portalEnglishNoticeLocales();
+    for (const [lang, expected] of [[shown[0], true], [omitted[0], false], ['en', false]]) {
+      const page = await boot(baseState({...door({listening: true})}), {lang});
+      await page.click({lane: 'me'});
+      if (expected) {
+        has(page.view, `<p class="note" data-portal-english-notice>${escText(page.i18n.portalEnglishNotice())}</p>`);
+      } else {
+        lacks(page.view, 'data-portal-english-notice');
+      }
+    }
+    const escaped = await boot(baseState({...door({listening: true})}), {lang: shown[0], noticeOverride: '<img onerror=1> & "x"'});
+    await escaped.click({lane: 'me'});
+    has(escaped.view, '<p class="note" data-portal-english-notice>&lt;img onerror=1&gt; &amp; &quot;x&quot;</p>');
+    lacks(escaped.view, '<img onerror=1>');
   });
 
   await selectLandingCases();

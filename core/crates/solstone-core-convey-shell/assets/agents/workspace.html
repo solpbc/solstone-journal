@@ -1023,9 +1023,10 @@
       const about = `<details><summary>${window.JournalI18n.renderHtml('journal.window.agents.disclosure.label.about.this.address')}</summary><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.eight.random.characters.with.nothing.of')}</p></details>`;
       const relay = window.JournalI18n.render('journal.window.agents.window.explanation.your.journal.holds.its.own.private');
       const protection = `<details data-disclosure="relay-detail"><summary>${window.JournalI18n.renderHtml('journal.window.agents.disclosure.label.how.this.is.protected')}</summary><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees')}</p></details>`;
-      const portalNotice = () => (window.JournalI18n?.locale && window.JournalI18n.locale !== 'en-US'
-        ? `<p class="note" data-portal-english-notice>${window.JournalI18n.renderHtml('journal.window.chrome.portal.english.notice')}</p>`
-        : '');
+      const portalNotice = () => {
+        const notice = window.JournalI18n?.portalEnglishNotice?.();
+        return notice ? `<p class="note" data-portal-english-notice>${esc(notice)}</p>` : '';
+      };
       const portalHref = raw => {
         const base = String(raw || '');
         const resolved = window.solstoneOutside?.portalUrl ? window.solstoneOutside.portalUrl(base) : base;

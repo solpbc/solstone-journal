@@ -3811,8 +3811,8 @@
 
   async function bind() {
     applyCopy(root, copy);
-    if (window.JournalI18n && window.JournalI18n.locale && window.JournalI18n.locale !== 'en-US') {
-      const noticeText = window.JournalI18n.render('journal.window.chrome.portal.english.notice');
+    const noticeText = window.JournalI18n?.portalEnglishNotice?.();
+    if (noticeText) {
       for (const sel of ['[data-mode-panel="hosted"]', '[data-hosted-location-section]', '[data-teardown-done-banner]']) {
         const host = root.querySelector(sel);
         if (host && !host.querySelector('[data-portal-english-notice]')) {

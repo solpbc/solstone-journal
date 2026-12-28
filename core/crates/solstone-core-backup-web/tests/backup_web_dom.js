@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { loadWindowCatalog, journalContext } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { loadWindowCatalog, journalContext, portalEnglishNoticeLocales } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 const { served, standings } = require('./served_status.js');
 
 const crateDir = process.argv[2];
@@ -503,6 +503,7 @@ async function pageAnswers(recordings) {
 
 function createHarness(options = {}) {
   const document = new Document();
+  if (options.lang) document.documentElement.lang = options.lang;
   const elements = fixture(document);
   const summary = document.createElement('p');
   summary.setAttribute('data-backup-summary', '');
@@ -6395,6 +6396,21 @@ asyncCase('a state of older originals that can\'t be read, and limits that weren
   harness.root.querySelector('[data-offload-budget-input]').value = '7';
   click(harness.root.querySelector('[data-action="offload-save"]')); await settle(32);
   assert.deepStrictEqual(refusalUnder(harness.root.querySelector('[data-offload-config-status]'))?.at(-1), ['PRE the settings file wasn\'t saved']);
+});
+
+asyncCase('the services-portal English notice renders only in locales whose catalog carries it', async () => {
+  const { shown, omitted } = portalEnglishNoticeLocales();
+  for (const [lang, expected] of [[shown[0], true], [omitted[0], false], ['en', false]]) {
+    const harness = createHarness({ lang });
+    await ready(harness);
+    const notices = harness.root.querySelectorAll('[data-portal-english-notice]');
+    if (expected) {
+      assert.ok(notices.length > 0, `${lang} renders the portal notice`);
+      assert.strictEqual(notices[0].textContent, harness.window.JournalI18n.portalEnglishNotice(), `${lang} notice matches JournalI18n`);
+    } else {
+      assert.strictEqual(notices.length, 0, `${lang} omits the portal notice`);
+    }
+  }
 });
 
 testCase('every operation the journal can send is one the summary knows', () => {

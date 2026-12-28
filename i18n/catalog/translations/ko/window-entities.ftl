@@ -122,7 +122,6 @@ journal.window.chrome.day.zones.part = 이날의 시각 중 일부는 { $zones }
 
 journal.window.chrome.log.read.failed = 그 로그를 읽지 못했습니다. 다시 시도하려면 새로 고치세요.
 
-journal.window.chrome.portal.english.notice = 서비스 포털의 계약 단계는 영어로 되어 있습니다. 궁금한 점이 있으면 support.solstone.app에서 문의하세요.
 
 journal.window.chrome.reload.hint = 다시 시도하려면 새로 고치세요.
 

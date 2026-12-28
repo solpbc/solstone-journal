@@ -5674,9 +5674,8 @@ window.SolViews.register('thinking', (() => {
   // The lines on how well each built-in model writes in each language show
   // only once summaries follow the journal's own language.
   function renderPortalEnglishNotice() {
-    const i18n = window.JournalI18n;
-    if (!i18n || !i18n.locale || i18n.locale === 'en-US') return;
-    const text = i18n.render('journal.window.chrome.portal.english.notice');
+    const text = window.JournalI18n?.portalEnglishNotice?.();
+    if (!text) return;
     const appendTo = (host, cls) => {
       if (!host || host.querySelector('[data-portal-english-notice]')) return;
       const note = document.createElement('p');

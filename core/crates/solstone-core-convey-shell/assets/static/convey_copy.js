@@ -55,6 +55,16 @@
     return /[\u0590-\u08ff\ufb1d-\ufdcf\ufdf0-\ufdff\ufe70-\ufefc]/.test(message) ? message : message.replace(/[\u2068\u2069]/g, '');
   }
 
+  const portalEnglishNoticeId = 'journal.window.chrome.portal.english.notice';
+  // Show the services-portal English notice only in non-English locales that
+  // carry a translation for it (locales where every contract step in the
+  // portal is translated omit this legal message and fall back to English).
+  function portalEnglishNotice() {
+    if (language === sourceLocale) return '';
+    const text = render(portalEnglishNoticeId);
+    return text === renderEnglish(portalEnglishNoticeId) ? '' : text;
+  }
+
   function render(id, args) {
     return renderMessage(language, id, args);
   }
@@ -353,6 +363,7 @@
   window.JournalI18n = Object.freeze({
     render,
     renderEnglish,
+    portalEnglishNotice,
     list,
     formatDate,
     formatDateRange,

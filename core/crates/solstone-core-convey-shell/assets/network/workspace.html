@@ -4081,8 +4081,8 @@ solstone-linux setup &lt; pairing-link.txt
       maybeLandOnDevices();
     });
     every(() => tick(loadClients), 30000);
-    if (window.JournalI18n && window.JournalI18n.locale && window.JournalI18n.locale !== 'en-US') {
-      const noticeText = window.JournalI18n.render('journal.window.chrome.portal.english.notice');
+    const noticeText = window.JournalI18n?.portalEnglishNotice?.();
+    if (noticeText) {
       for (const id of ['link-mode-hosted-setup', 'link-mode-hosted-not-enrolled', 'link-mode-hosted-active', 'link-private-link-operation']) {
         const host = document.getElementById(id);
         if (host && !host.querySelector('[data-portal-english-notice]')) {

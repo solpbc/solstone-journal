@@ -4744,7 +4744,6 @@ journal.window.year.view.empty = hier ist für { $year } nichts zu zeigen.
 journal.window.year.year.invalid = dieses Jahr konnte nicht verwendet werden.
 
 journal.window.year.year.invalid.detail = Ungültiges Jahr, YYYY erwartet
-journal.window.chrome.portal.english.notice = die Vertragsschritte im Diensteportal sind auf Englisch. wenn du Fragen hast, frag unter support.solstone.app.
 
 
 journal.window.home.languages.pilot.local.heading = Sprachtranskription für { $language } ist auf dem Computer deines Journals zum Ausprobieren bereit

@@ -116,7 +116,6 @@ journal.window.chrome.day.zones.part = sebagian waktu tanggal ini menggunakan { 
 
 journal.window.chrome.log.read.failed = log itu tidak dapat dibaca. muat ulang untuk mencoba lagi.
 
-journal.window.chrome.portal.english.notice = langkah kontrak di portal layanan menggunakan bahasa Inggris. jika ada pertanyaan, tanyakan di support.solstone.app.
 
 journal.window.chrome.reload.hint = muat ulang untuk mencoba lagi.
 

@@ -12,7 +12,7 @@ const { answerQuestion } = require('./question_controls.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { journalContext } = require('./journal_catalog_dom.js');
+const { journalContext, portalEnglishNoticeLocales } = require('./journal_catalog_dom.js');
 const { loadMoves } = require('./moves_dom.js');
 
 const ORIGIN = 'http://journal.test';
@@ -521,7 +521,7 @@ function journal(copy, overrides = {}) {
 
 // ---- one page with network in it
 
-function makePage(env, address = '/app/network/', { answers, arrival = null, place = null } = {}) {
+function makePage(env, address = '/app/network/', { answers, arrival = null, place = null, lang = null } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -537,6 +537,7 @@ function makePage(env, address = '/app/network/', { answers, arrival = null, pla
     reload() { loads.push('reload'); },
   };
   const doc = makeDocument(location);
+  if (lang) doc.documentElement.lang = lang;
   doc.loads = loads;
   const clock = makeClock();
   // The page's own time moves only with that clock.
@@ -4650,6 +4651,20 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     p.press(detail(p, '[data-forget-action="ask"]'));
     const back = await comeBack(p);
     assert.ok(detail(back, '.client-forget-confirm').hidden && back.writes().length === 0);
+  });
+
+  await test('the services-portal English notice renders only in locales whose catalog carries it', async () => {
+    const { shown, omitted } = portalEnglishNoticeLocales();
+    for (const [lang, expected] of [[shown[0], true], [omitted[0], false], ['en', false]]) {
+      const p = await boot(env, '/app/network/', { lang });
+      const notices = p.doc.querySelectorAll('[data-portal-english-notice]');
+      if (expected) {
+        assert.ok(notices.length > 0, `${lang} renders the portal notice`);
+        assert.strictEqual(notices[0].textContent, p.window.JournalI18n.portalEnglishNotice(), `${lang} notice matches JournalI18n`);
+      } else {
+        assert.strictEqual(notices.length, 0, `${lang} omits the portal notice`);
+      }
+    }
   });
 
   return cases;

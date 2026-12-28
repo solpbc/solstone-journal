@@ -116,7 +116,6 @@ journal.window.chrome.day.zones.part = この日の時刻の一部は{ $zones }�
 
 journal.window.chrome.log.read.failed = そのログを読み取れませんでした。再読み込みして、もう一度お試しください。
 
-journal.window.chrome.portal.english.notice = サービスポータルでの契約に関する手続きは、英語です。質問がある場合は、support.solstone.appにお問い合わせください。
 
 journal.window.chrome.reload.hint = 再読み込みして、もう一度お試しください。
 

@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { loadMoves } = require('../../solstone-core-convey-shell/tests/moves_dom.js');
+const { loadWindowCatalog, portalEnglishNoticeLocales } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 
 const crateDir = path.join(__dirname, '..');
 const shellDir = path.join(crateDir, '../solstone-core-convey-shell/assets/static');
@@ -60,29 +61,34 @@ class Element extends Target {
     this.attrs = new Map();
     this.childNodes = [];
     this.parentNode = null;
+    this.style = {};
   }
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
+  get parentElement() { return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null; }
   setAttribute(k, v) { this.attrs.set(k, String(v)); }
   getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
   hasAttribute(k) { return this.attrs.has(k); }
   removeAttribute(k) { this.attrs.delete(k); }
   get textContent() { return this.childNodes.map((n) => (n.nodeType === 3 ? n.data : n.textContent)).join(''); }
+  set textContent(v) { this.replaceChildren(); if (String(v ?? '')) this.appendChild({ nodeType: 3, data: String(v) }); }
   appendChild(node) { node.parentNode = this; this.childNodes.push(node); return node; }
   replaceChildren() { this.childNodes.forEach((n) => { n.parentNode = null; }); this.childNodes = []; }
   // Walked in a loop, not a closure: while the engine compiles a closure in
   // the background it keeps the closure's matches, and through `parentNode`
   // the tree they came from.
-  querySelectorAll(tag) {
+  querySelectorAll(selector) {
+    const attr = /^\[([^\]]+)\]$/.exec(selector)?.[1];
     const out = [];
     const pending = [this];
     while (pending.length) {
       const el = pending.pop();
-      if (el !== this && el.tagName === tag.toUpperCase()) out.push(el);
+      if (el !== this && (attr ? el.hasAttribute(attr) : el.tagName === selector.toUpperCase())) out.push(el);
       const kids = el.children;
       for (let i = kids.length - 1; i >= 0; i -= 1) pending.push(kids[i]);
     }
     return out;
   }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   find(id) {
     for (const child of this.children) {
       if (child.getAttribute('id') === id) return child;
@@ -126,12 +132,14 @@ function parseInto(doc, parent, html) {
   }
 }
 
-function makePage(env) {
+function makePage(env, { lang = null } = {}) {
   const doc = new Target();
   doc.documentElement = new Element(doc, 'html');
+  if (lang) doc.documentElement.lang = lang;
   doc.body = new Element(doc, 'body');
   doc.documentElement.appendChild(doc.body);
   doc.title = 'support - journal';
+  doc.createElement = (tag) => new Element(doc, tag);
   doc.getElementById = (id) => doc.documentElement.find(id);
   const window = new Target();
   const errors = [];
@@ -147,6 +155,7 @@ function makePage(env) {
     console, Math, Number, String, Object, Array, Boolean, Date, JSON, Error, TypeError, RegExp, Symbol,
     setTimeout: env.setTimeout || setTimeout, clearTimeout,
   });
+  if (lang) loadWindowCatalog(context);
   vm.runInContext(fs.readFileSync(path.join(shellDir, 'store.js'), 'utf8'), context);
   loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shellDir, 'views.js'), 'utf8'), context);
@@ -350,6 +359,24 @@ function makePage(env) {
     await p.mount();
     p.button().click();
     assert.strictEqual(p.reports.length, 1, 'the second try works');
+  });
+
+  await test('the services-portal English notice renders only in locales whose catalog carries it', async () => {
+    const { shown, omitted } = portalEnglishNoticeLocales();
+    for (const [lang, expected] of [[shown[0], true], [omitted[0], false], ['en', false]]) {
+      const p = makePage(env, { lang });
+      p.loadReportFlow();
+      p.loadScript();
+      p.place();
+      await p.mount();
+      const notices = p.main.querySelectorAll('[data-portal-english-notice]');
+      if (expected) {
+        assert.ok(notices.length > 0, `${lang} renders the portal notice`);
+        assert.strictEqual(notices[0].textContent, p.window.JournalI18n.portalEnglishNotice(), `${lang} notice matches JournalI18n`);
+      } else {
+        assert.strictEqual(notices.length, 0, `${lang} omits the portal notice`);
+      }
+    }
   });
 
   console.log('DOM CASES: ' + cases + ' passed');

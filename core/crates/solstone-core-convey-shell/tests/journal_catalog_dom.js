@@ -5,6 +5,7 @@
 // straight from node instead of through cargo.
 require('../../../../tests/node/solstone-node-test-guard.js');
 
+const assert = require('node:assert');
 const { webcrypto } = require('crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -90,4 +91,26 @@ function markupNode(tag = '') {
   };
 }
 
-module.exports = { loadWindowCatalog, journalContext, runWithJournalCatalog, readCopyTable, markupNode };
+const translationsDir = path.join(__dirname, '../../../../i18n/catalog/translations');
+
+function portalEnglishNoticeLocales() {
+  const noticeDef = /^journal\.window\.chrome\.portal\.english\.notice\s*=/m;
+  const shown = [];
+  const omitted = [];
+  const entries = fs.readdirSync(translationsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  for (const locale of entries) {
+    const dir = path.join(translationsDir, locale);
+    const hasNotice = fs.readdirSync(dir)
+      .filter((name) => name.endsWith('.ftl'))
+      .some((name) => noticeDef.test(fs.readFileSync(path.join(dir, name), 'utf8')));
+    (hasNotice ? shown : omitted).push(locale);
+  }
+  assert.ok(shown.length > 0, 'at least one translated locale carries the portal English notice');
+  assert.ok(omitted.length > 0, 'at least one translated locale omits the portal English notice');
+  return { shown, omitted };
+}
+
+module.exports = { loadWindowCatalog, journalContext, runWithJournalCatalog, readCopyTable, markupNode, portalEnglishNoticeLocales };

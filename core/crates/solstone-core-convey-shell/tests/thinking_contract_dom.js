@@ -14,7 +14,7 @@ const { webcrypto } = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { journalContext } = require('./journal_catalog_dom.js');
+const { journalContext, portalEnglishNoticeLocales } = require('./journal_catalog_dom.js');
 const { loadMoves } = require('./moves_dom.js');
 
 const ORIGIN = 'http://journal.test';
@@ -683,7 +683,7 @@ function journal(answers, overrides = {}) {
 
 // ---- one page with thinking in it, or with the view `env` names
 
-function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', overrides = {}, storage = {}, place = null } = {}) {
+function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', overrides = {}, storage = {}, place = null, lang = null } = {}) {
   const { name = 'thinking' } = env;
   let current = new URL(address, ORIGIN);
   const loads = [];
@@ -700,6 +700,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     reload() { loads.push('reload'); },
   };
   const doc = makeDocument(location);
+  if (lang) doc.documentElement.lang = lang;
   doc.loads = loads;
   doc.visibilityState = 'visible';
   const clock = makeClock();
@@ -6266,6 +6267,20 @@ module.exports = async function thinkingContractCases(crateDir) {
       await definition.needs({ pathname: '/app/thinking/', search: '', hash }, async (url) => { named.push(url); });
       assert.deepStrictEqual(named, [at('state'), more].filter(Boolean), hash);
       for (const url of named) assert.ok(p.calls.some((call) => call.method === 'GET' && call.url === url), `${hash || 'the page'} asks for ${url}`);
+    }
+  });
+
+  await test('the services-portal English notice renders only in locales whose catalog carries it', async () => {
+    const { shown, omitted } = portalEnglishNoticeLocales();
+    for (const [lang, expected] of [[shown[0], true], [omitted[0], false], ['en', false]]) {
+      const p = await boot(env, '/app/thinking/', { lang });
+      const notices = p.qa('[data-portal-english-notice]');
+      if (expected) {
+        assert.ok(notices.length > 0, `${lang} renders the portal notice`);
+        assert.strictEqual(notices[0].textContent, p.window.JournalI18n.portalEnglishNotice(), `${lang} notice matches JournalI18n`);
+      } else {
+        assert.strictEqual(notices.length, 0, `${lang} omits the portal notice`);
+      }
     }
   });
 

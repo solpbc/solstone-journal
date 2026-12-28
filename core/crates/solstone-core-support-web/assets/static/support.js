@@ -37,16 +37,16 @@
       if (ctx.signal.aborted || window.solDashboardLock?.left) return;
       if (!loaded || !openReport()) failure.hidden = false;
     });
-    const i18n = window.JournalI18n;
+    const noticeText = window.JournalI18n?.portalEnglishNotice?.();
     const actions = button.parentElement;
-    if (i18n && i18n.locale && i18n.locale !== 'en-US' && actions && actions.parentElement
+    if (noticeText && actions && actions.parentElement
         && !actions.parentElement.querySelector('[data-portal-english-notice]')) {
       const note = document.createElement('p');
       note.setAttribute('data-portal-english-notice', '');
       note.style.marginTop = '0.75rem';
       note.style.fontSize = '0.86rem';
       note.style.color = 'var(--ink-faint)';
-      note.textContent = i18n.render('journal.window.chrome.portal.english.notice');
+      note.textContent = noticeText;
       actions.parentElement.appendChild(note);
     }
     ctx.keep({});
