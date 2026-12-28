@@ -420,7 +420,7 @@ async function run(name, fn) {
       [undefined, null],
     ]) {
       const est = sampleEstimate({
-        backup: { state: backupState, elsewhere: ['20261103'], unknown: ['20261105'] },
+        backup: { state: backupState, elsewhere: ['20261103'], unknown: ['20261105', '20261106', '20261107', '20261108'] },
         breakdown: Object.assign({}, sampleEstimate().breakdown, { already_offloaded: off }),
       });
       const ready = { export_id: 'exp_off', mode: 'full', filename: 'x.zip', size_bytes: 1000, sha256: 'ab', etag: '"ab"',
@@ -438,7 +438,8 @@ async function run(name, fn) {
         assert.deepStrictEqual(said.map((message) => message.id), form ? [`offload.${form}.body`] : [], `${backupState}, ${status}`);
         if (form) {
           const dates = h.root.querySelectorAll('p').map(messageIn).filter(m => m?.dates).map(m => m.dates);
-          assert.deepStrictEqual(dates, ['2026-11-03','2026-11-05']);
+          assert.strictEqual(dates[0], '2026-11-03');
+          assert.strictEqual(messageIn({ textContent: dates[1] }).count, '4');
         }
         if (status === 'idle') {
           assert.strictEqual(Boolean(h.root.querySelector(`[data-export-notice="offload-${form}"]`)), Boolean(form), backupState);

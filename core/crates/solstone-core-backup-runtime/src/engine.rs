@@ -471,6 +471,7 @@ pub struct AdmittedCapability {
     pub(crate) keys: BackupKeys,
     pub(crate) mode: AdmittedBackupMode,
     setup_fingerprint: Option<String>,
+    learn_storage: Option<String>,
     // Keeps a turn-off out until this backup's result is recorded.
     storage: StorageUse,
     pub(crate) _private: (),
@@ -1102,7 +1103,25 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
         };
         AdmittedBackupMode::Byo { destination }
     };
+    // Upgraded journals have offload records but no observation of the
+    // storage in use. Learn it once, under the admitted backup's own setup.
+    let learn_storage = if (solstone_core_backup::offload_marked(&config)
+        || resolved_journal.join("health/offload").is_dir())
+        && solstone_core_backup::observed_repository(&resolved_journal).is_none()
+    {
+        Some(match &mode {
+            AdmittedBackupMode::Operated { binding } => {
+                solstone_core_backup::hosted_storage(binding)
+            }
+            AdmittedBackupMode::Byo { destination } => {
+                solstone_core_backup::own_storage(&destination.repository)
+            }
+        })
+    } else {
+        None
+    };
     Ok(AdmittedCapability {
+        learn_storage,
         resolved_journal,
         timeout_seconds: backup_timeout_seconds(&config),
         setup_fingerprint: solstone_core_backup::backup_setup_fingerprint(
@@ -1646,6 +1665,7 @@ impl AdmittedCapability {
             keys,
             mode,
             setup_fingerprint,
+            learn_storage,
             storage: _storage,
             _private: (),
         } = self;
@@ -1757,6 +1777,28 @@ impl AdmittedCapability {
                                         timeout_seconds,
                                     ))
                         });
+                        // Display evidence is optional. A failed look must not
+                        // change a successful backup or its unreadable-file caveat.
+                        if id.is_some()
+                            && let Some(storage) = learn_storage
+                            && let Ok(config) = restic(
+                                services,
+                                &runtime,
+                                vec!["cat".into(), "config".into()],
+                                false,
+                                timeout_seconds.min(crate::own_repository::LOOK_LIMIT.as_secs()),
+                                None,
+                            )
+                            && config.returncode == 0
+                            && let Ok(config) = serde_json::from_str::<Value>(&config.stdout)
+                            && let Some(identity) = config["id"].as_str()
+                        {
+                            solstone_core_backup::remember_repository(
+                                &resolved_journal,
+                                &storage,
+                                Some(identity),
+                            );
+                        }
                         match (output.returncode, id) {
                             (0, Some(id)) => BackupResult {
                                 status: "ok".into(),
@@ -4633,6 +4675,43 @@ mod tests {
         assert_eq!(verification_subset_for_week(52), "52/52");
         assert_eq!(verification_subset_for_week(53), "1/52");
     }
+    #[test]
+    fn daily_backup_learns_existing_offload_storage_only_until_it_succeeds() {
+        let journal = configured_journal();
+        std::fs::create_dir_all(journal.path().join("health/offload")).unwrap();
+        for (read, known) in [
+            (Some(output(1, "")), false),
+            (
+                Some(output(
+                    0,
+                    &serde_json::json!({"id":"a".repeat(64)}).to_string(),
+                )),
+                true,
+            ),
+            (None, true),
+        ] {
+            let mut outputs = VecDeque::from([
+                output(0, ""),
+                output(0, "{\"message_type\":\"summary\",\"snapshot_id\":\"snap\"}"),
+            ]);
+            outputs.extend(read);
+            let runner = Script {
+                outputs: RefCell::new(outputs),
+                commands: RefCell::new(vec![]),
+            };
+            let result = run_backup(
+                journal.path(),
+                &services(&runner, &Http, &FixedClock, &Maintenance),
+            );
+            assert_eq!(result.status, "ok");
+            assert!(runner.outputs.borrow().is_empty());
+            assert_eq!(
+                solstone_core_backup::observed_repository(journal.path()),
+                known.then(|| "a".repeat(64))
+            );
+        }
+    }
+
     #[test]
     fn backup_unlocks_unconditionally_then_records_snapshot_success() {
         let journal = configured_journal();

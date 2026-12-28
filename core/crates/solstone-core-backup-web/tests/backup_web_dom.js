@@ -981,6 +981,10 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
     assert.ok(!get('coverage-note').hidden);
     assert.strictEqual(get('days').querySelector('[data-offload-day-restore]').disabled, locations.length === 1 && locations[0] === 'elsewhere');
   }
+  payload.days = Array.from({ length: 24 }, (_, i) => ({ ...payload.days[0], day: String(20260101 + i) }));
+  await refresh();
+  assert.ok(get('coverage-note').textContent.includes('24'));
+  assert.ok(!get('coverage-note').textContent.includes('2026'));
   payload.days = [];
   click(harness.saveOffload); await settle();
   const completeEmpty = get('days').children[0].textContent;

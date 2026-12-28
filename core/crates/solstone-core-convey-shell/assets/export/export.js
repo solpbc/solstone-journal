@@ -286,7 +286,7 @@
     for (const location of ['elsewhere', 'unknown']) {
       const days = backup && backup[location];
       if (!Array.isArray(days) || !days.length) continue;
-      const dates = days.map(day => day.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3')).join(', ');
+      const dates = days.length > 3 ? formatDays(days.length) : days.map(day => day.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3')).join(', ');
       parent.appendChild(el(doc, 'p', null, t('journal.window.backup.offload.storage.' + location, [['dates', dates]])));
     }
   }

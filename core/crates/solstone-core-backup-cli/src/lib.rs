@@ -1129,6 +1129,23 @@ fn destination_reason_text(reason: &str) -> String {
     }
 }
 
+fn recording_days(dates: Vec<&str>) -> String {
+    if dates.len() <= 3 {
+        return dates.join(", ");
+    }
+    window::render(
+        copy::cli_locale(),
+        "journal.window.export.days.formatted",
+        &[
+            (
+                "quantity",
+                window::Value::Cardinal(i64::try_from(dates.len()).unwrap_or(i64::MAX)),
+            ),
+            ("count", window::Value::String(&dates.len().to_string())),
+        ],
+    )
+}
+
 fn storage_notices(value: &Value) -> String {
     let mut text = String::new();
 
@@ -1151,9 +1168,9 @@ fn storage_notices(value: &Value) -> String {
                         .is_some_and(|locations| locations.iter().any(|v| v == place))
                 })
                 .filter_map(|day| day["day"].as_str())
-                .collect::<Vec<_>>()
-                .join(", ");
+                .collect::<Vec<_>>();
             if !dates.is_empty() {
+                let dates = recording_days(dates);
                 text.push(' ');
                 text.push_str(&copy::render(
                     key,
@@ -1810,7 +1827,7 @@ fn what_a_restore_adds(result: &OffloadRestoreResult) -> Vec<String> {
             .map(|d| d.day.as_str())
             .collect::<std::collections::BTreeSet<_>>();
         if !dates.is_empty() {
-            let dates = dates.into_iter().collect::<Vec<_>>().join(", ");
+            let dates = recording_days(dates.into_iter().collect());
             lines.push(copy::render(id, &[("dates", copy::Value::String(&dates))]));
         }
     }
@@ -3001,6 +3018,22 @@ mod tests {
         assert!(warning().contains("20260101"));
         let checked = build_checked_offload_status(journal.path()).unwrap();
         assert!(storage_notices(&checked.value).contains("20260101"));
+        let days: Vec<_> = (1..=4)
+            .map(|d| json!({"day":format!("2026010{d}"),"recording_storage":["elsewhere"]}))
+            .collect();
+        let notice = storage_notices(&json!({"days":days}));
+        let count = window::render(
+            copy::cli_locale(),
+            "journal.window.export.days.formatted",
+            &[
+                ("quantity", window::Value::Cardinal(4)),
+                ("count", window::Value::String("4")),
+            ],
+        );
+        assert!(
+            notice.contains(&count) && !notice.contains("20260101"),
+            "{notice}"
+        );
 
         // Once the list is lost, only the record is left to say there were any.
         solstone_core_offload::run_record::record_earlier_runs(journal.path());

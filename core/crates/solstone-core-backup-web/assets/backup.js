@@ -1393,10 +1393,15 @@
   function storageNotice(days = offloadState.payload?.days) {
     if (!Array.isArray(days)) return '';
     return ['elsewhere', 'unknown'].map(location => {
-      const dates = days.filter(day => day?.recording_storage?.includes(location))
-        .map(day => formatDisplayDay(day.day)).filter(Boolean);
-      return dates.length ? window.JournalI18n.render('journal.window.backup.offload.storage.' + location,
-        [['dates', [...new Set(dates)].join(', ')]]) : '';
+      const dates = [...new Set(days.filter(day => day?.recording_storage?.includes(location))
+        .map(day => day.day).filter(Boolean))];
+      if (!dates.length) return '';
+      const shown = dates.length <= 3 ? dates.map(formatDisplayDay).join(', ')
+        : window.JournalI18n.render('journal.window.export.days.formatted', [
+          ['quantity', window.JournalI18n.cardinalQuantity(dates.length)],
+          ['count', dates.length.toLocaleString(window.JournalI18n.formatLocale)],
+        ]);
+      return window.JournalI18n.render('journal.window.backup.offload.storage.' + location, [['dates', shown]]);
     }).filter(Boolean).join(' ');
   }
 
