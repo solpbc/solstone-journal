@@ -2072,7 +2072,7 @@ journal.window.backup.copy.offload.actions.save = 上限を保存
 
 journal.window.backup.copy.offload.backup.only.label = バックアップのみに残っています
 
-journal.window.backup.copy.offload.disable.note = 古い元のファイルを、外す対象として一覧に表示しなくなります。すでにバックアップのみに残っている古い元のファイルは、暗号化されたままいつでも復元できる状態で残ります。
+journal.window.backup.copy.offload.disable.note = 古い元のファイルを、外す対象として一覧に表示しなくなります。すでにバックアップにある古い元のファイルは、今ある場所にそのまま残ります。
 
 journal.window.backup.copy.offload.enable.hint = バックアップの抜き取りチェックに通ったあと、古いメディアをどれだけジャーナルが動いているコンピューターから外せるか選びます。
 
@@ -3386,6 +3386,14 @@ journal.window.items.error.item = その項目を読み込めませんでした�
 journal.window.items.error.list = 項目を読み込めませんでした。
 
 journal.window.items.error.more = 追加の項目を読み込めませんでした。もう一度お試しください。
+
+journal.window.backup.offload.storage.elsewhere = ジャーナルは{ $dates }の録音や画面収録の一部を、以前のストレージにバックアップしました。そのストレージは残しておいてください。保存先をそのストレージに戻せる場合は、そこからの復元を試せます。
+
+journal.window.backup.offload.storage.unknown = { $dates }の録音や画面収録の一部がどのバックアップにあるか、ジャーナルが判別できません。わかるまで、以前のバックアップのストレージはすべて残しておいてください。
+
+journal.window.backup.offload.storage.skipped = ジャーナルが以前のストレージにバックアップした録音や画面収録の一部が戻りませんでした。
+
+journal.window.backup.offload.storage.restore = ジャーナルは、現在使っているバックアップにある録音や画面収録の復元を試みます。
 
 journal.window.items.filter.label = 項目を絞り込む
 

@@ -1110,6 +1110,14 @@ journal.window.entities.facet.membership.list = 分野: { $leading_facets }、{ 
 
 journal.window.entities.facet.membership.single = 分野: { $facet_name }
 
+journal.window.entities.field.label.label = ラベル
+
+journal.window.entities.folder.labels.common = よく使われるラベル
+
+journal.window.entities.folder.labels.show.all = { $count }件をすべて表示
+
+journal.window.entities.folder.labels.show.fewer = 表示を減らす
+
 journal.window.entities.field.label.alternative.names.akas = 別名（AKA）
 
 journal.window.entities.field.label.description = 説明
@@ -1726,6 +1734,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }'はこ
 
 journal.window.entities.response.ids.count.invalid = 無効なidsの件数: { $id_count }
 
+journal.window.entities.response.label.too.long = ラベルは{ $maximum }文字以下にしてください。
+
 journal.window.entities.response.merge.refusal.both.principal = 両方とも自分として印が付いているため、統合できません。
 
 journal.window.entities.response.merge.refusal.person.place = 人と場所を統合することはできません。
@@ -1957,6 +1967,8 @@ journal.window.entities.visible.text.detach = 除外
 journal.window.entities.visible.text.detached = 除外済み
 
 journal.window.entities.visible.text.detected.entities = 検出されたエンティティ
+
+journal.window.entities.visible.text.label.hint = 「友人」「猫」「銀行」のように、誰なのか、または何なのかを表す短い言葉です。空の場合は、ジャーナルが入力することがあります。自分で消した言葉が入ることもあります。自分で入力したラベルをジャーナルが変更することはありません。
 
 journal.window.entities.visible.text.dots.are.the.facets.a.name = 点は、その名前が現れる分野を示します。
 

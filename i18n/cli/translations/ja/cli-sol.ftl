@@ -260,7 +260,7 @@ journal.cli.backup.prune.failure.access = 古いバックアップの削除に�
 
 journal.cli.backup.prune.failure.auth.failed = 古いバックアップの削除に失敗しました: バックアップキーで保存先を開けませんでした。
 
-journal.cli.backup.prune.failure.binding.invalid = 古いバックアップの削除に失敗しました: このコンピューターと暗号化バックアップの紐付けが拒否されました。
+journal.cli.backup.prune.failure.binding.invalid = 古いバックアップの削除に失敗しました: ジャーナルと暗号化バックアップの紐付けが拒否されました。
 
 journal.cli.backup.prune.failure.binding.superseded = 古いバックアップの削除に失敗しました: ジャーナルの別のコピーが暗号化バックアップを引き継ぎました。
 
@@ -494,7 +494,7 @@ journal.cli.backup.rotation.failure.auth.failed = ローテーションに失敗
 
 journal.cli.backup.rotation.failure.backup.setup.changed = 復旧キーの変更が終わる前にバックアップの設定が変わったため、キーをもう一度置き換えても完了できません。`{ $command_show }`を実行して新しいキーを保存し、古いキーも残してください。その後、ヘルプを見てください。
 
-journal.cli.backup.rotation.failure.binding.invalid = ローテーションに失敗しました: このコンピューターと暗号化バックアップの紐付けが拒否されました。
+journal.cli.backup.rotation.failure.binding.invalid = ローテーションに失敗しました: ジャーナルと暗号化バックアップの紐付けが拒否されました。
 
 journal.cli.backup.rotation.failure.binding.superseded = ローテーションに失敗しました: ジャーナルの別のコピーが暗号化バックアップを引き継ぎました。
 
@@ -552,7 +552,7 @@ journal.cli.backup.run.failure.access = バックアップに失敗しました:
 
 journal.cli.backup.run.failure.auth.failed = バックアップに失敗しました: バックアップキーで保存先を開けませんでした。
 
-journal.cli.backup.run.failure.binding.invalid = バックアップに失敗しました: このコンピューターと暗号化バックアップの紐付けが拒否されました。
+journal.cli.backup.run.failure.binding.invalid = バックアップに失敗しました: ジャーナルと暗号化バックアップの紐付けが拒否されました。
 
 journal.cli.backup.run.failure.binding.superseded = バックアップに失敗しました: ジャーナルの別のコピーが暗号化バックアップを引き継ぎました。
 
@@ -2448,6 +2448,12 @@ journal.cli.sol.link.join.required.code = 次の引数が必要です: { $code }
 journal.cli.sol.link.join.response.large = ペアリング応答の{ $local_endpoints }が大きすぎます。{ $line_break }
 
 journal.cli.sol.link.join.scope = { $join }と{ $confirm }が使うのは古い方式の接続だけです。ジャーナルから古いバージョンのアプリ用のペアリングリンクを取得して使ってください。
+
+journal.cli.backup.offload.restore.storage.elsewhere = ジャーナルは{ $dates }の録音や画面収録の一部を、以前のストレージにバックアップしました。そのストレージは残しておいてください。保存先をそのストレージに戻せる場合は、そこからの復元を試せます。
+
+journal.cli.backup.offload.restore.storage.unknown = { $dates }の録音や画面収録の一部がどのバックアップにあるか、ジャーナルが判別できません。わかるまで、以前のバックアップのストレージはすべて残しておいてください。
+
+journal.cli.backup.offload.restore.storage.skipped = ジャーナルが以前のストレージにバックアップした録音や画面収録の一部が戻りませんでした。
 
 journal.cli.sol.link.join.target.host = ペアリングリンクの宛先にホストがありません。
 

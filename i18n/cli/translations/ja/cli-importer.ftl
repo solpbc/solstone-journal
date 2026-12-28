@@ -2411,7 +2411,7 @@ journal.cli.setup.clean.confirm.target.windows.task = windowsのバックグラ�
 
 journal.cli.setup.clean.confirm.detail.service.linux = サービスを停止して無効にします
 
-journal.cli.setup.clean.confirm.detail.service.macos = サービスの読み込みを解除します
+journal.cli.setup.clean.confirm.detail.service.macos = サービスが読み込まれている場合は読み込みを解除し、そのplistファイルを削除します
 
 journal.cli.setup.clean.confirm.detail.service.check = 実行中のサービスがないか確認し、あれば停止します
 

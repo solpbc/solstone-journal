@@ -3448,6 +3448,10 @@ journal.window.notifications.group.yesterday = 昨日
 
 journal.window.notifications.kind.security = セキュリティ
 
+journal.setup.request.unanswered = 応答なし
+
+journal.setup.request.failed = その手順を完了できませんでした。もう一度お試しください。
+
 journal.window.notifications.loading = 通知を読み込んでいます…
 
 journal.window.notifications.locked = このジャーナルはロック中です

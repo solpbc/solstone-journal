@@ -1904,7 +1904,7 @@ journal.window.facets.experiences.error.save.received.memory = 受け取った�
 
 journal.window.facets.experiences.error.save.received.photo = 受け取った写真を保存できませんでした。
 journal.window.facets.experiences.error.share.changed.review = この共有は変更されています。確認するには、共有シートを開き直してください。
-journal.window.facets.experiences.error.share.updated.page = ジャーナルがアップデートされました。ページを再読み込みして、共有したい内容を確認してください。
+journal.window.facets.experiences.error.share.updated.page = ジャーナルがアップデートされました。ページを再読み込みして、共有したいものを選んでください。
 
 journal.window.facets.experiences.error.sign.account.you.used.link = このリンクに使ったアカウントにサインインしてください。
 
@@ -2412,7 +2412,7 @@ journal.window.facets.experiences.sheet.review.heading = 確認待ち
 
 journal.window.facets.experiences.sheet.review.headings = アクティビティの見出しは、保存すると{ $name }に送られます。先に変更するには、アクティビティのタイトルを編集してください。送らないようにするには、そのアクティビティを外してください。
 
-journal.window.facets.experiences.sheet.review.help = { $name }に送るものにチェックを入れてください。チェックしないものは送られません。
+journal.window.facets.experiences.sheet.review.help = { $name }と共有するものを選んでください。チェックしないものは共有されません。
 
 journal.window.facets.experiences.sheet.review.words = この文面は、保存すると{ $name }に送られます。先に変更するには、体験を編集してください。
 

@@ -1502,7 +1502,7 @@ journal.window.health.speech.packs.explanation.manual = このジャーナルで
 
 journal.window.health.speech.packs.explanation.metered = 従量制課金接続を使用している間、自動ダウンロードは一時停止します。ジャーナルのコンピューターが定額制のネットワークに接続すると、{ $language }に設定された待機中や新しい録音用に{ $language }の音声認識ファイルがダウンロードされます。文字起こし設定からダウンロードを開始することもできます。
 
-journal.window.health.speech.packs.explanation.not.offered.yet = 録音は残され、待機します。{ $language }の文字起こしがジャーナルで使えるようになると、自動で文字起こしされます。
+journal.window.health.speech.packs.explanation.not.offered.yet = ジャーナルは録音を残しておき、{ $language }の文字起こしがジャーナルで使えるようになると、自動で文字起こしします。
 
 journal.window.health.speech.packs.explanation.offline = ジャーナルのコンピューターからupdates.solstone.appに接続できませんでした。これまでに{ $saved }を保存しています。自動で再試行します。
 
@@ -3617,7 +3617,7 @@ journal.window.view.activities.date.one = アクティビティ
 
 journal.window.view.activities.date.other = アクティビティ
 
-journal.window.view.activities.description = 毎日したことを、分野ごとに並べたもの
+journal.window.view.activities.description = 毎日したことを、順番に並べたもの
 
 journal.window.view.activities.keywords = 日, カレンダー, 分野, したこと, 会議, アクティビティ, day, calendar, facets
 
