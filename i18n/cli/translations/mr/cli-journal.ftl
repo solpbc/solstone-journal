@@ -1,6 +1,6 @@
 journal.cli.about.os.release.unavailable = about: { $release_file } उपलब्ध नाही: { $error }
 
-journal.cli.about.resource.unavailable = जर्नलची 'about' माहिती वाचता आली नाही. तुमचे जर्नल सुरू आहे याची खात्री करा आणि पुन्हा प्रयत्न करा.
+journal.cli.about.resource.unavailable = जर्नलविषयीची माहिती वाचता आली नाही. तुमचे जर्नल सुरू आहे याची खात्री करा आणि पुन्हा प्रयत्न करा.
 
 journal.cli.about.usage.journal = वापर: { $syntax }
 
@@ -12,7 +12,7 @@ journal.cli.client.date.short.year = { $weekday } { $day } { $month } '{ $year }
 
 journal.cli.client.erase.backups.conflict = त्रुटी: { $from_backups } किंवा { $skip_backups } पैकी एक निवडा, दोन्ही नाही.
 
-journal.cli.client.erase.backups.missing = त्रुटी: बॅकअप सेट अप केलेला नाही, त्यामुळे हे काढून टाकण्यासाठी कोणताही बॅकअप नाही.
+journal.cli.client.erase.backups.missing = त्रुटी: बॅकअप सेट अप केलेला नाही, त्यामुळे ज्यातून हे काढून टाकता येईल असा कोणताही बॅकअप नाही.
 
 journal.cli.client.erase.backups.next = पुढे हे तुमच्या बॅकअपमधून काढून टाकले जाईल.
 
@@ -48,9 +48,9 @@ journal.cli.client.lock.open = लॉक फाइल उघडता आली 
 
 journal.cli.client.missing.argument = त्रुटी: { $argument } आर्ग्युमेंट दिलेले नाही
 
-journal.cli.client.network.cli.pair.join.hint = हे डिव्हाइस याने लिंक करा:
+journal.cli.client.network.cli.pair.join.hint = हे डिव्हाइस लिंक करण्यासाठी वापरा:
 
-journal.cli.client.network.cli.pair.local.network.closed = पेअरिंग सुरू करता येत नाही. तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद आहे. नेटवर्कवरील दुसरे डिव्हाइस पेअर करण्यासाठी `{ $call_open }` चालवा, किंवा रिलेवरून पेअर करण्यासाठी तुमचे खाजगी नेटवर्क चालू करा.
+journal.cli.client.network.cli.pair.local.network.closed = पेअरिंग सुरू करता येत नाही. तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद आहे. तुमच्या नेटवर्कवरून दुसरे डिव्हाइस पेअर करण्यासाठी `{ $call_open }` चालवा, किंवा रिलेवरून पेअर करण्यासाठी तुमचे खाजगी नेटवर्क चालू करा.
 
 journal.cli.client.network.cli.pair.no.lan.address = पेअरिंग सुरू करता येत नाही. तुमचे जर्नल अजून कोणत्याही नेटवर्क पत्त्यावर उपलब्ध नाही. कुठूनही पेअर करण्यासाठी तुमचे खाजगी नेटवर्क चालू करा, किंवा हे डिव्हाइस तुमच्या घराच्या नेटवर्कशी जोडा.
 
@@ -84,9 +84,9 @@ journal.cli.client.network.local.network.open = तुमचे जर्नल 
 
 journal.cli.client.network.local.network.this.pc = तुमचे जर्नल तुमच्या नेटवर्कवरील डिव्हाइससाठी बंद आहे. या कॉम्प्युटरवरील { $brand } ॲप अजूनही पेअर होते, आणि तुमचे खाजगी नेटवर्क चालू झाल्यावर इतर डिव्हाइस रिलेवरून पेअर होतात.
 
-journal.cli.client.network.local.network.windows.asks = journal ला तुमचे नेटवर्क वापरता येईल का असे Windows विचारू शकते. साध्या खात्यावर ॲडमिनिस्ट्रेटरने अनुमती देणे आवश्यक असते. Windows ने विचारले नाही आणि डिव्हाइसचा तुमच्या जर्नलशी संपर्क होत नसेल, तर Windows मधील पूर्वीच्या निवडीमुळे journal अडवले जात असू शकते. ॲडमिनिस्ट्रेटर { $security } मध्ये { $firewall } अंतर्गत त्याला अनुमती देऊ शकतात.
+journal.cli.client.network.local.network.windows.asks = journal ला तुमचे नेटवर्क वापरता येईल का असे Windows विचारू शकते. साध्या खात्यावर ॲडमिनिस्ट्रेटरने अनुमती देणे आवश्यक असते. Windows ने विचारले नाही आणि डिव्हाइसचा तुमच्या जर्नलशी संपर्क होत नसेल, तर Windows मधील पूर्वीच्या निवडीमुळे journal अडवले गेले असू शकते. ॲडमिनिस्ट्रेटर { $security } मध्ये { $firewall } अंतर्गत त्याला अनुमती देऊ शकतात.
 
-journal.cli.client.network.mark.none = सेटअप दरम्यान जर्नलची खूण निश्चित केली जाते तेव्हा तुमच्या जर्नलची ओळख तयार होते.
+journal.cli.client.network.mark.none = सेटअपदरम्यान जर्नलची खूण निश्चित केली जाते तेव्हा तुमच्या जर्नलची ओळख तयार होते.
 
 journal.cli.client.network.mark.unavailable = तुमच्या जर्नलची खूण: आत्ता उपलब्ध नाही
 
@@ -200,7 +200,7 @@ journal.cli.client.network.time.week = { $quantity ->
 
 journal.cli.client.network.timeout.integer = त्रुटी: { $flag } पर्यायासाठी पूर्णांक आवश्यक आहे.
 
-journal.cli.client.network.unpaired = पेअर केलेले नाही.
+journal.cli.client.network.unpaired = अनपेअर केले.
 
 journal.cli.client.option.required = त्रुटी: { $option } पर्याय आवश्यक आहे.
 
@@ -234,7 +234,7 @@ journal.cli.grab.alternatives.segments = { $day }/{ $stream } मधील उ�
 
 journal.cli.grab.alternatives.streams = { $day } मधील उपलब्ध स्ट्रीम:
 
-journal.cli.grab.error.captured.not.analyzed = { $segment } मधील स्क्रीन { $screen } घेतली आहे, पण प्रोसेस केलेली नाही
+journal.cli.grab.error.captured.not.analyzed = { $segment } मधील स्क्रीन { $screen } घेतली आहे, पण तपासलेली नाही
 
 journal.cli.grab.error.day.not.found = दिवस { $day } सापडला नाही
 
@@ -264,7 +264,7 @@ journal.cli.grab.error.invalid.level5a = अवैध स्तर 5a पेल�
 
 journal.cli.grab.error.invalid.render.payload = अवैध रेंडर पेलोड
 
-journal.cli.grab.error.invalid.segment.key = भाग { $segment } ही वैध { $format } की नाही
+journal.cli.grab.error.invalid.segment.key = भागाची की { $segment } वैध { $format } स्वरूपात नाही
 
 journal.cli.grab.error.io = { $path } वापरता आला नाही: { $error }
 
@@ -278,7 +278,7 @@ journal.cli.grab.error.out.extension = { $out_flag } चा शेवट { $exte
 
 journal.cli.grab.error.out.filename = आउटपुट पाथला वैध फाइलचे नाव नाही
 
-journal.cli.grab.error.out.requires.five.tokens = { $out_flag } साठी day, stream, segment, screen आणि frame-id असे पाच घटक आवश्यक आहेत
+journal.cli.grab.error.out.requires.five.tokens = { $out_flag } साठी day, stream, segment, screen आणि frame-id आवश्यक आहेत
 
 journal.cli.grab.error.save.image = इमेज सेव्ह करता आली नाही: { $error }
 
@@ -286,7 +286,7 @@ journal.cli.grab.error.screen.not.found = { $day }/{ $stream }/{ $segment } म�
 
 journal.cli.grab.error.segment.not.found = { $day }/{ $stream } मध्ये भाग { $segment } सापडला नाही
 
-journal.cli.grab.error.segment.two.folders = { $day } मध्ये { $segment } भागाची दोन फोल्डर आहेत आणि दोन्हीमध्ये स्क्रीन आहेत. grab ला कोणते हवे आहे ते समजत नाही, त्यामुळे एक थेट उघडा:
+journal.cli.grab.error.segment.two.folders = { $day } मध्ये { $segment } भागाची दोन फोल्डर आहेत आणि दोन्हीमध्ये स्क्रीन आहेत. तुम्हाला कोणते हवे आहे ते grab ला समजत नाही, त्यामुळे एक थेट उघडा:
 
 journal.cli.grab.error.stream.not.found = { $day } मध्ये स्ट्रीम { $stream } सापडली नाही
 
@@ -304,7 +304,7 @@ journal.cli.grab.error.unsupported.level.named = या आउटपुट स�
 
 journal.cli.grab.error.video.missing = { $segment } मधील स्क्रीन { $screen } साठी मूळ व्हिडिओ सापडला नाही
 
-journal.cli.grab.error.video.missing.with.reason = { $reason }; फक्त मेटाडेटा ॲक्सेस यामार्फत उपलब्ध आहे: { $command }
+journal.cli.grab.error.video.missing.with.reason = { $reason }; फक्त मेटाडेटा ॲक्सेस अजूनही यामार्फत उपलब्ध आहे: { $command }
 
 journal.cli.grab.frame.note.error = त्रुटी: { $text }
 
@@ -346,7 +346,7 @@ journal.cli.grab.header.timestamp = टाइमस्टँप
 
 journal.cli.grab.level4.empty = या स्क्रीनच्या तपासणीत कोणत्याही योग्य फ्रेम नाहीत.
 
-journal.cli.grab.level4.footer = तपासा:       { $inspect_command }{ $line_break }एक सेव्ह करा:  { $save_one_command }{ $line_break }अनेक सेव्ह:     { $save_many_command }{ $line_break }{ $line_break }फ्रेम काढून घेणे कसे चालते:{ $line_break }  डीकोडिंग फ्रेम 0 पासून क्रमाने पुढे जाते. 1 Hz घेण्याच्या दरामुळे थेट शोधणे सुरक्षित नाही.{ $line_break }  खर्च एकूण संख्येपेक्षा सर्वात मोठ्या frame_id वर ठरतो. 7, 12, 23 ID मागितल्यास{ $line_break }  फक्त 23 मागितल्याइतकाच वेळ लागतो. एकाच स्क्रीनवरून एकापेक्षा जास्त फ्रेम हव्या असल्यास{ $line_break }  बॅच मोड वापरा.
+journal.cli.grab.level4.footer = तपासा:       { $inspect_command }{ $line_break }एक सेव्ह करा:  { $save_one_command }{ $line_break }अनेक सेव्ह करा: { $save_many_command }{ $line_break }{ $line_break }फ्रेम काढून घेणे कसे चालते:{ $line_break }  डीकोडिंग फ्रेम 0 पासून क्रमाने पुढे जाते. 1 Hz घेण्याच्या दरामुळे थेट शोधणे सुरक्षित नाही.{ $line_break }  खर्च एकूण संख्येपेक्षा मागितलेल्या सर्वात मोठ्या frame_id वर ठरतो. 7, 12, 23 ID मागितल्यास{ $line_break }  फक्त 23 मागितल्याइतकाच वेळ लागतो. एकाच स्क्रीनवरून एकापेक्षा जास्त फ्रेम हव्या असल्यास{ $line_break }  बॅच मोड वापरा.
 
 journal.cli.grab.level4.legacy = 0 फ्रेम तपासल्या: फाइल frame_id आधीची स्कीमा वापरते
 
@@ -366,11 +366,11 @@ journal.cli.grab.level5a.time = वेळ: { $value }
 
 journal.cli.grab.level5a.video = व्हिडिओ: { $value }
 
-journal.cli.grab.missing.reason.offload = बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
+journal.cli.grab.missing.reason.offload = तुमच्या बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
 
 journal.cli.grab.missing.reason.owner = तुम्ही मूळ व्हिडिओ हटवला
 
-journal.cli.grab.missing.reason.policy = तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जने खूण केल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
+journal.cli.grab.missing.reason.policy = तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जनी त्यावर खूण केल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
 
 journal.cli.grab.missing.reason.trash = मूळ व्हिडिओ ट्रॅशमध्ये आहे; तुम्ही तो सेटिंग्जमधून परत मिळवू शकता
 
@@ -384,11 +384,11 @@ journal.cli.grab.status.analyzed = तपासलेले
 
 journal.cli.grab.status.captured = घेतले, पण तपासलेले नाही
 
-journal.cli.grab.status.missing.offload = तपासलेले; बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
+journal.cli.grab.status.missing.offload = तपासलेले; तुमच्या बॅकअपमध्ये कॉपी झाल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
 
 journal.cli.grab.status.missing.owner = तपासलेले; तुम्ही मूळ व्हिडिओ हटवला
 
-journal.cli.grab.status.missing.policy = तपासलेले; तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जने खूण केल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
+journal.cli.grab.status.missing.policy = तपासलेले; तुमच्या ठेवण्याच्या कालावधीच्या सेटिंग्जनी त्यावर खूण केल्यानंतर तुम्ही मूळ व्हिडिओ हटवला
 
 journal.cli.grab.status.missing.trash = तपासलेले; मूळ व्हिडिओ ट्रॅशमध्ये आहे
 
@@ -400,7 +400,7 @@ journal.cli.install.archive.digest = { $algorithm } जुळला नाही
 
 journal.cli.install.archive.download = डाउनलोड अयशस्वी: { $message }
 
-journal.cli.install.archive.host = डाउनलोड होस्टने नकार दिला: { $host }
+journal.cli.install.archive.host = डाउनलोड होस्ट नाकारला: { $host }
 
 journal.cli.install.archive.origin = { $host } येथील डाउनलोड मूळ स्रोत उपलब्ध नाही: { $message }
 
@@ -408,7 +408,7 @@ journal.cli.install.archive.path = आर्काइव्हमधील फ�
 
 journal.cli.install.archive.redirect = डाउनलोड रीडिरेक्ट टप्प्यांची मर्यादा ओलांडली: { $limit }
 
-journal.cli.install.archive.scheme = { $host } साठी डाउनलोड स्कीमला नकार दिला: { $scheme }
+journal.cli.install.archive.scheme = { $host } साठी डाउनलोड स्कीम नाकारली: { $scheme }
 
 journal.cli.install.archive.size = { $quantity ->
     [one] डाउनलोड आकार जुळला नाही: { $expected } बाइट अपेक्षित होता, { $actual } मिळाले
@@ -421,15 +421,15 @@ journal.cli.install.backend.metal = बॅकएंड दिल्यास त
 
 journal.cli.install.backend.unavailable = मागितलेले लोकल बॅकएंड या प्लॅटफॉर्मवर उपलब्ध नाही
 
-journal.cli.install.component.packaged = बिल्डमधील दोष: हा कॉम्पोनंट पॅकेजमध्येच येतो, पुन्हा प्रयत्न करून मदत होणार नाही
+journal.cli.install.component.packaged = बिल्डमधील दोष: हा कॉम्पोनंट पॅकेजमध्येच येतो, पुन्हा प्रयत्न करून काही उपयोग होणार नाही
 
-journal.cli.install.component.unfetched = बिल्डमधील दोष: हे बिल्ड हा कॉम्पोनंट डाउनलोड करत नाही, पुन्हा प्रयत्न करून मदत होणार नाही
+journal.cli.install.component.unfetched = बिल्डमधील दोष: हे बिल्ड हा कॉम्पोनंट डाउनलोड करत नाही, पुन्हा प्रयत्न करून काही उपयोग होणार नाही
 
 journal.cli.install.coreml.asset.digest = parakeet { $coreml } फाइलचा हॅश { $file } साठी जुळला नाही: अपेक्षित { $expected }, आढळले { $found }
 
 journal.cli.install.coreml.asset.incomplete = स्पीच मॉडेल फाइल अपूर्ण आहे
 
-journal.cli.install.coreml.asset.missing = parakeet { $coreml } फाइल नाही: { $file }; ती याने इंस्टॉल करा: { $install_command }
+journal.cli.install.coreml.asset.missing = parakeet { $coreml } फाइल नाही: { $file }; ती इंस्टॉल करण्यासाठी वापरा: { $install_command }
 
 journal.cli.install.coreml.asset.read = { $file } वाचता आली नाही: { $error }
 
@@ -447,11 +447,11 @@ journal.cli.install.coreml.catalog.mismatch = parakeet { $coreml } कॅटल�
 
 journal.cli.install.coreml.platform = parakeet { $coreml } ला फक्त { $host } वर सपोर्ट आहे, { $os_name }/{ $arch } वर नाही
 
-journal.cli.install.coreml.publication.lock = जागी ठेवण्याचा लॉक मिळवता आला नाही: { $error }
+journal.cli.install.coreml.publication.lock = जागी ठेवण्याचे लॉक मिळवता आले नाही: { $error }
 
 journal.cli.install.coreml.publish.restore = { $error }; रिस्टोअर करता आले नाही: { $restore }
 
-journal.cli.install.coreml.sentinel.not.ready = parakeet { $coreml } सेंटिनल तयार नाही: { $path }; ते याने इंस्टॉल करा: { $install_command }
+journal.cli.install.coreml.sentinel.not.ready = parakeet { $coreml } सेंटिनल तयार नाही: { $path }; ते इंस्टॉल करण्यासाठी वापरा: { $install_command }
 
 journal.cli.install.coreml.sentinel.removed = जागी ठेवण्यापूर्वी आधीचे सेंटिनल काढून टाकले गेले
 
@@ -704,7 +704,7 @@ journal.cli.install.registry.platform = { $key } साठी कॅटलॉग
 
 journal.cli.install.rfdetr.asset.missing = rf-detr फाइल नाही: { $label }
 
-journal.cli.install.rfdetr.binary.missing = काढलेल्या आर्काइव्हमध्ये { $binary } नव्हते
+journal.cli.install.rfdetr.binary.missing = काढून घेतलेल्या आर्काइव्हमध्ये { $binary } नव्हते
 
 journal.cli.install.rfdetr.bundled.missing = बंडल केलेली rf-detr फाइल नाही: { $filename }; जर्नल पॅकेज पुन्हा इंस्टॉल करा
 
@@ -714,7 +714,7 @@ journal.cli.install.rfdetr.contract.slot = कंपाइल केलेल्
 
 journal.cli.install.rfdetr.member.mismatch = rf-detr बायनरी फाइल { $actual } ही { $expected } शी जुळत नाही
 
-journal.cli.install.rfdetr.member.outside = rf-detr बायनरी काढण्याच्या रूटच्या बाहेर होती: { $error }
+journal.cli.install.rfdetr.member.outside = rf-detr बायनरी काढून घेण्याच्या रूटच्या बाहेर होती: { $error }
 
 journal.cli.install.rfdetr.probe.failed = rf-detr इंजिन चाचणी अयशस्वी: { $result }
 
@@ -766,7 +766,7 @@ journal.cli.install.status.conflict.install.attempt.is.no.longer.in.flight = इ
 
 journal.cli.install.status.conflict.install.progress.can.only.be.bumped.for = इंस्टॉलेशन स्थिती विसंगती: इंस्टॉलेशन प्रगती फक्त सुरू असलेल्या स्थितीसाठी वाढवता येते
 
-journal.cli.install.status.conflict.install.target.fingerprint.changed = इंस्टॉलेशन स्थिती विसंगती: इंस्टॉलेशन लक्ष्य फिंगरप्रिंट बदलले
+journal.cli.install.status.conflict.install.target.fingerprint.changed = इंस्टॉलेशन स्थिती विसंगती: इंस्टॉलेशन लक्ष्याचे फिंगरप्रिंट बदलले
 
 journal.cli.install.status.conflict.interrupted.attempt.id.does.not.match = इंस्टॉलेशन स्थिती विसंगती: मध्येच थांबलेल्या प्रयत्नाचा ID जुळत नाही
 
@@ -786,11 +786,11 @@ journal.cli.install.status.lock = स्थिती लॉक त्रुट�
 
 journal.cli.install.status.malformed.file = चुकीच्या स्वरूपातील इंस्टॉलेशन स्थिती: { $path }
 
-journal.cli.install.status.malformed.initial.install.attempt.state.must.be.in = चुकीच्या स्वरूपातील इंस्टॉलेशन स्थिती: सुरुवातीच्या प्रयत्नाची स्थिती सुरू अशी असायला हवी
+journal.cli.install.status.malformed.initial.install.attempt.state.must.be.in = चुकीच्या स्वरूपातील इंस्टॉलेशन स्थिती: सुरुवातीचा इंस्टॉलेशन प्रयत्न सुरू स्थितीत असायला हवा
 
 journal.cli.install.status.malformed.invalid.provider = चुकीच्या स्वरूपातील इंस्टॉलेशन स्थिती: { $provider } साठी अवैध स्थिती
 
-journal.cli.install.status.malformed.owner.must.be.an.object.or.null = चुकीच्या स्वरूपातील इंस्टॉलेशन स्थिती: मालक हे ऑब्जेक्ट किंवा null असायला हवे
+journal.cli.install.status.malformed.owner.must.be.an.object.or.null = चुकीच्या स्वरूपातील इंस्टॉलेशन स्थिती: owner हे ऑब्जेक्ट किंवा null असायला हवे
 
 journal.cli.install.status.malformed.providers = चुकीच्या स्वरूपातील इंस्टॉलेशन स्थिती: प्रदात्याची इंस्टॉलेशन स्थिती यापैकी एक असायला हवी: [{ $listed }]
 
@@ -858,7 +858,7 @@ journal.cli.journal.archive.day.invalid = { $token_day } ही खरी { $tok
 
 journal.cli.journal.archive.day.required = { $day_flag } साठी { $token_yyyymmdd } आवश्यक आहे
 
-journal.cli.journal.archive.encode.finish.body = आर्काइव्ह मुख्य मजकूर पूर्ण करणे: { $detail }
+journal.cli.journal.archive.encode.finish.body = आर्काइव्हमधील डेटा पूर्ण करणे: { $detail }
 
 journal.cli.journal.archive.encode.finish.finalize = आर्काइव्ह अंतिम टप्पा पूर्ण करणे: { $detail }
 
@@ -870,11 +870,11 @@ journal.cli.journal.archive.encode.source = आर्काइव्ह स्�
 
 journal.cli.journal.archive.encode.write = आर्काइव्ह लेखन: { $detail }
 
-journal.cli.journal.archive.encode.writer = अवैध आर्काइव्ह लिहिणारी प्रोसेस: { $reason }
+journal.cli.journal.archive.encode.writer = अवैध आर्काइव्ह आउटपुट फाइल: { $reason }
 
 journal.cli.journal.archive.export.help = वापर: { $syntax }{ $line_break }{ $line_break }सेटिंग्ज आणि क्रेडेंशियलसह तुमच्या जर्नलची { $token_zip } तयार करा.{ $line_break }प्रोसेसिंग लॉग, पुन्हा तयार करता येणाऱ्या निर्देशिका, कॅशे, लॉक आणि तात्पुरत्या फाइल वगळल्या जातात.{ $line_break }तारीख फिल्टर वापरल्यास फक्त निवडलेले दिवस समाविष्ट केले जातात.
 
-journal.cli.journal.archive.export.help.v2 = वापर: { $syntax }{ $line_break }{ $line_break }सेटिंग्ज आणि क्रेडेंशियलसह तुमच्या जर्नलची कुठेही नेता येणारी { $token_zip } तयार करा.{ $line_break }प्रोसेसिंग लॉग, पुन्हा तयार करता येणाऱ्या शोध निर्देशिका, कॅशे, लॉक फाइल आणि तात्पुरत्या फाइल वगळल्या जातात.{ $line_break }{ $flag_without_processed_media } वापरल्यास प्रोसेस केलेला ऑडिओ आणि व्हिडिओ (इंपोर्ट केलेल्या ऑडिओसह) वगळला जातो; ट्रान्सक्रिप्ट, सारांश, फोटो, मीडिया नसलेले इंपोर्ट, ठेवलेल्या मूळ इंपोर्ट फाइल आणि प्रोसेस न झालेला किंवा अयशस्वी मीडिया आत राहतो.{ $line_break }तारीख फिल्टर वापरल्यास फक्त निवडलेले दिवस समाविष्ट केले जातात (सेटिंग्ज, क्रेडेंशियल, घटक, पैलू किंवा इंपोर्ट नाहीत).
+journal.cli.journal.archive.export.help.v2 = वापर: { $syntax }{ $line_break }{ $line_break }सेटिंग्ज आणि क्रेडेंशियलसह तुमच्या जर्नलची कुठेही नेता येणारी { $token_zip } तयार करा.{ $line_break }प्रोसेसिंग लॉग, पुन्हा तयार करता येणाऱ्या शोध निर्देशिका, कॅशे, लॉक फाइल आणि तात्पुरत्या फाइल वगळल्या जातात.{ $line_break }{ $flag_without_processed_media } वापरल्यास प्रोसेस केलेला ऑडिओ आणि व्हिडिओ (इंपोर्ट केलेल्या ऑडिओसह) वगळला जातो; ट्रान्सक्रिप्ट, सारांश, फोटो, मीडिया नसलेले इंपोर्ट, ठेवलेल्या मूळ इंपोर्ट फाइल आणि प्रोसेस न झालेला किंवा अयशस्वी मीडिया समाविष्ट राहतो.{ $line_break }तारीख फिल्टर वापरल्यास फक्त निवडलेले दिवस समाविष्ट केले जातात (सेटिंग्ज, क्रेडेंशियल, घटक, पैलू किंवा इंपोर्ट नाहीत).
 
 journal.cli.journal.archive.exports.unsafe = असुरक्षित एक्सपोर्ट डिरेक्टरी: { $path }
 
@@ -900,11 +900,11 @@ journal.cli.journal.archive.fact.block.device = ब्लॉक डिव्ह�
 
 journal.cli.journal.archive.fact.character.device = कॅरेक्टर डिव्हाइस
 
-journal.cli.journal.archive.fact.could.not.determine.writer.position = लिहिणाऱ्या प्रोसेसची स्थिती ठरवता आली नाही
+journal.cli.journal.archive.fact.could.not.determine.writer.position = आउटपुट फाइलमधील सध्याचे स्थान ठरवता आले नाही
 
-journal.cli.journal.archive.fact.could.not.read.writer.flags = लिहिणाऱ्या प्रोसेसचे फ्लॅग वाचता आले नाहीत
+journal.cli.journal.archive.fact.could.not.read.writer.flags = आउटपुट फाइलचे फ्लॅग वाचता आले नाहीत
 
-journal.cli.journal.archive.fact.could.not.stat.writer = लिहिणाऱ्या प्रोसेसची स्थिती तपासता आली नाही
+journal.cli.journal.archive.fact.could.not.stat.writer = आउटपुट फाइलची माहिती वाचता आली नाही
 
 journal.cli.journal.archive.fact.directory = डिरेक्टरी
 
@@ -920,7 +920,7 @@ journal.cli.journal.archive.fact.must.be.empty = रिकामी असाय
 
 journal.cli.journal.archive.fact.must.be.opened.for.writing = लिहिण्यासाठी उघडलेली असायला हवी
 
-journal.cli.journal.archive.fact.must.be.positioned.at.the.start = सुरुवातीला ठेवलेली असायला हवी
+journal.cli.journal.archive.fact.must.be.positioned.at.the.start = सुरुवातीच्या स्थानावर असायला हवी
 
 journal.cli.journal.archive.fact.must.be.valid.utf8 = वैध { $token_utf_8 } असायला हवे
 
@@ -940,7 +940,7 @@ journal.cli.journal.archive.fact.socket = सॉकेट
 
 journal.cli.journal.archive.fact.symlink = सिम्बॉलिक लिंक
 
-journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = { $token_utf_8 } फाइल पाथने { $token_zip } च्या { $token_u16 } बाइट मर्यादेला ओलांडले
+journal.cli.journal.archive.fact.utf8.member.path.exceeds.zip.u16.byte.limit = { $token_utf_8 } फाइल पाथने { $token_zip } ची { $token_u16 } बाइट मर्यादा ओलांडली
 
 journal.cli.journal.archive.from.invalid = { $token_from } ही खरी { $token_yyyymmdd } तारीख असायला हवी
 
@@ -952,7 +952,7 @@ journal.cli.journal.archive.import.appeared = इंपोर्ट सुरू
 
 journal.cli.journal.archive.import.busy = { $path } येथे आर्काइव्ह एकत्र करण्याचे लॉक व्यस्त आहे: { $detail }
 
-journal.cli.journal.archive.import.cleanup = { $path } काढण्याची साफसफाई करता आली नाही: { $detail }
+journal.cli.journal.archive.import.cleanup = { $path } येथील काढून घेतलेल्या फाइलची साफसफाई करता आली नाही: { $detail }
 
 journal.cli.journal.archive.import.compressed = { $count ->
     [one] { $path } आर्काइव्ह { $bytes } बाइट आहे; कमाल मर्यादा { $maximum } आहे
@@ -963,7 +963,7 @@ journal.cli.journal.archive.import.coordinate = अवैध नियोजि�
 
 journal.cli.journal.archive.import.directory.remains = डिरेक्टरी अजून शिल्लक आहे
 
-journal.cli.journal.archive.import.encrypted.extraction = आर्काइव्ह काढताना एन्क्रिप्ट केलेली नोंद आढळली: { $entry }
+journal.cli.journal.archive.import.encrypted.extraction = आर्काइव्हमधून काढून घेताना एन्क्रिप्ट केलेली नोंद आढळली: { $entry }
 
 journal.cli.journal.archive.import.encrypted.validation = पडताळणीदरम्यान एन्क्रिप्ट केलेली आर्काइव्ह नोंद आढळली: { $entry }
 
@@ -974,7 +974,7 @@ journal.cli.journal.archive.import.expanded = { $count ->
    *[other] आर्काइव्ह विस्तारून { $bytes } बाइट होतो; कमाल मर्यादा { $maximum } आहे
     }
 
-journal.cli.journal.archive.import.extract = { $archive } हे { $dir } मध्ये काढता आले नाही: { $detail }
+journal.cli.journal.archive.import.extract = { $archive } हे { $dir } मध्ये काढून घेता आले नाही: { $detail }
 
 journal.cli.journal.archive.import.facet = { $facet } साठी पैलू एकत्र करता आले नाहीत: { $detail }
 
@@ -1051,15 +1051,15 @@ journal.cli.journal.archive.import.undo = { $detail }; पूर्ववत क
 
 journal.cli.journal.archive.import.undo.coordinate = निर्देशांक { $relative }: { $detail }
 
-journal.cli.journal.archive.import.undo.restore = { $relative } रिस्टोअर करा: { $detail }
+journal.cli.journal.archive.import.undo.restore = { $relative } रिस्टोअर करणे: { $detail }
 
-journal.cli.journal.archive.import.undo.rewrite = ओळख नकाशा पुन्हा लिहा: { $detail }
+journal.cli.journal.archive.import.undo.rewrite = ओळख नकाशा पुन्हा लिहिणे: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = { $relative } लिंक काढा: { $detail }
+journal.cli.journal.archive.import.undo.unlink = { $relative } लिंक काढणे: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: अजून तयार नाही: { $module }
 
-journal.cli.journal.archive.import.unsafe.extraction = काढताना असुरक्षित आर्काइव्ह नोंद: { $entry }: { $detail }
+journal.cli.journal.archive.import.unsafe.extraction = काढून घेताना असुरक्षित आर्काइव्ह नोंद: { $entry }: { $detail }
 
 journal.cli.journal.archive.import.unsafe.validation = पडताळणीदरम्यान असुरक्षित आर्काइव्ह नोंद: { $entry }: { $detail }
 
@@ -1093,7 +1093,7 @@ journal.cli.journal.archive.metadata.reason.second.must.be.in.seconds = से�
 
 journal.cli.journal.archive.metadata.reason.year.must.be.in.years = वर्ष 1980..=2107 मध्ये असावे
 
-journal.cli.journal.archive.negative.identity = मूळ ओळख ऋण आहे
+journal.cli.journal.archive.negative.identity = स्रोताची ओळख ऋण आहे
 
 journal.cli.journal.archive.negative.size = साध्या फाइलचा आकार ऋण आहे
 
@@ -1117,15 +1117,15 @@ journal.cli.journal.archive.output.tree = आउटपुट एक्सपो�
 
 journal.cli.journal.archive.preview = आर्काइव्ह एकत्र करणे (दिवस: { $days }): 0 कमिट केले, { $skipped } वगळले, 0 अयशस्वी.
 
-journal.cli.journal.archive.publish.cleanup = आर्काइव्ह तात्पुरती फाइल साफ करा: { $detail }
+journal.cli.journal.archive.publish.cleanup = आर्काइव्ह तात्पुरती फाइल साफ करणे: { $detail }
 
-journal.cli.journal.archive.publish.createtemp = आर्काइव्ह तात्पुरती फाइल तयार करा: { $detail }
+journal.cli.journal.archive.publish.createtemp = आर्काइव्ह तात्पुरती फाइल तयार करणे: { $detail }
 
-journal.cli.journal.archive.publish.publish = आर्काइव्ह त्याच्या लक्ष्यावर सेव्ह करा: { $detail }
+journal.cli.journal.archive.publish.publish = आर्काइव्ह त्याच्या लक्ष्यावर सेव्ह करणे: { $detail }
 
-journal.cli.journal.archive.publish.syncdirectory = आर्काइव्ह डिरेक्टरी सिंक करा: { $detail }
+journal.cli.journal.archive.publish.syncdirectory = आर्काइव्ह डिरेक्टरी सिंक करणे: { $detail }
 
-journal.cli.journal.archive.publish.synctemp = आर्काइव्ह तात्पुरती फाइल सिंक करा: { $detail }
+journal.cli.journal.archive.publish.synctemp = आर्काइव्ह तात्पुरती फाइल सिंक करणे: { $detail }
 
 journal.cli.journal.archive.range = { $from_flag } हे { $to_flag } नंतरचे नसावे
 
@@ -1151,63 +1151,63 @@ journal.cli.journal.archive.source.budget = सपोर्ट नसलेल�
 
 journal.cli.journal.archive.source.changed = { $member } येथे जर्नलचा स्रोत बदलला
 
-journal.cli.journal.archive.source.io.list.journal.directory = जर्नल डिरेक्टरीची सूची पहा: { $detail }
+journal.cli.journal.archive.source.io.list.journal.directory = जर्नल डिरेक्टरीची सूची घेणे: { $detail }
 
-journal.cli.journal.archive.source.io.list.journal.directory.member = जर्नल डिरेक्टरीची सूची पहा { $member }: { $detail }
+journal.cli.journal.archive.source.io.list.journal.directory.member = जर्नल डिरेक्टरीची सूची घेणे { $member }: { $detail }
 
 journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing = सूचीसाठी जर्नल डिरेक्टरी उघडा: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing = सूचीसाठी जर्नल डिरेक्टरी उघडणे: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = सूचीसाठी जर्नल डिरेक्टरी उघडा { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.for.listing.member = सूचीसाठी जर्नल डिरेक्टरी उघडणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.directory.member = जर्नल डिरेक्टरी उघडा { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.directory.member = जर्नल डिरेक्टरी उघडणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.file = जर्नल फाइल उघडा: { $detail }
+journal.cli.journal.archive.source.io.open.journal.file = जर्नल फाइल उघडणे: { $detail }
 
-journal.cli.journal.archive.source.io.open.journal.file.member = जर्नल फाइल उघडा { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.journal.file.member = जर्नल फाइल उघडणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root = ठेवलेले जर्नलचे रूट उघडा: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root = ठेवलेले जर्नलचे रूट उघडणे: { $detail }
 
-journal.cli.journal.archive.source.io.open.retained.journal.root.member = ठेवलेले जर्नलचे रूट उघडा { $member }: { $detail }
+journal.cli.journal.archive.source.io.open.retained.journal.root.member = ठेवलेले जर्नलचे रूट उघडणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.read.inventoried.file = सूचीत घेतलेली फाइल वाचा: { $detail }
+journal.cli.journal.archive.source.io.read.inventoried.file = सूचीत घेतलेली फाइल वाचणे: { $detail }
 
-journal.cli.journal.archive.source.io.read.inventoried.file.member = सूचीत घेतलेली फाइल वाचा { $member }: { $detail }
+journal.cli.journal.archive.source.io.read.inventoried.file.member = सूचीत घेतलेली फाइल वाचणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.read.regular.file.size = साध्या फाइलचा आकार वाचा: { $detail }
+journal.cli.journal.archive.source.io.read.regular.file.size = साध्या फाइलचा आकार वाचणे: { $detail }
 
-journal.cli.journal.archive.source.io.read.regular.file.size.member = साध्या फाइलचा आकार वाचा { $member }: { $detail }
+journal.cli.journal.archive.source.io.read.regular.file.size.member = साध्या फाइलचा आकार वाचणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.read.source.file.identity.member = मूळ फाइलची ओळख वाचा { $member }: { $detail }
+journal.cli.journal.archive.source.io.read.source.file.identity.member = मूळ फाइलची ओळख वाचणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.directory = सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासा: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.directory = सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासणे: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.directory.member = सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.directory.member = सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.file = सूचीत घेतलेल्या फाइलची स्थिती तपासा: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.file = सूचीत घेतलेल्या फाइलची स्थिती तपासणे: { $detail }
 
-journal.cli.journal.archive.source.io.stat.inventoried.file.member = सूचीत घेतलेल्या फाइलची स्थिती तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.inventoried.file.member = सूचीत घेतलेल्या फाइलची स्थिती तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry = जर्नल नोंदीची स्थिती तपासा: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry = जर्नल नोंदीची स्थिती तपासणे: { $detail }
 
-journal.cli.journal.archive.source.io.stat.journal.entry.member = जर्नल नोंदीची स्थिती तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.journal.entry.member = जर्नल नोंदीची स्थिती तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.directory = उघडलेल्या सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासा: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.directory = उघडलेल्या सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासणे: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.directory.member = उघडलेल्या सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.directory.member = उघडलेल्या सूचीत घेतलेल्या डिरेक्टरीची स्थिती तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.file = उघडलेल्या सूचीत घेतलेल्या फाइलची स्थिती तपासा: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.file = उघडलेल्या सूचीत घेतलेल्या फाइलची स्थिती तपासणे: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.inventoried.file.member = उघडलेल्या सूचीत घेतलेल्या फाइलची स्थिती तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.inventoried.file.member = उघडलेल्या सूचीत घेतलेल्या फाइलची स्थिती तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.directory = उघडलेल्या जर्नल डिरेक्टरीची स्थिती तपासा: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.directory = उघडलेल्या जर्नल डिरेक्टरीची स्थिती तपासणे: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.directory.member = उघडलेल्या जर्नल डिरेक्टरीची स्थिती तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.directory.member = उघडलेल्या जर्नल डिरेक्टरीची स्थिती तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.file = उघडलेल्या जर्नल फाइलची स्थिती तपासा: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.file = उघडलेल्या जर्नल फाइलची स्थिती तपासणे: { $detail }
 
-journal.cli.journal.archive.source.io.stat.opened.journal.file.member = उघडलेल्या जर्नल फाइलची स्थिती तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.io.stat.opened.journal.file.member = उघडलेल्या जर्नल फाइलची स्थिती तपासणे { $member }: { $detail }
 
 journal.cli.journal.archive.source.missing = { $token_source } अस्तित्वात नाही: { $path }
 
@@ -1217,91 +1217,91 @@ journal.cli.journal.archive.source.required = { $token_source } आवश्य�
 
 journal.cli.journal.archive.source.unsafe = असुरक्षित जर्नल नोंद { $member }: { $kind }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी सुरू करा: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी सुरू करणे: { $detail }
 
-journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी सुरू करा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.arm.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी सुरू करणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = स्वीकारलेले जर्नलचे रूट वापरा: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root = स्वीकारलेले जर्नलचे रूट वापरणे: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = स्वीकारलेले जर्नलचे रूट वापरा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.member = स्वीकारलेले जर्नलचे रूट वापरणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = स्वीकारलेल्या जर्नलच्या रूटची नेमस्पेस तपासणी वापरा: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch = स्वीकारलेल्या जर्नलच्या रूटची नेमस्पेस तपासणी वापरणे: { $detail }
 
-journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = स्वीकारलेल्या जर्नलच्या रूटची नेमस्पेस तपासणी वापरा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.borrow.admitted.journal.root.namespace.watch.member = स्वीकारलेल्या जर्नलच्या रूटची नेमस्पेस तपासणी वापरणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी रद्द करा: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी रद्द करणे: { $detail }
 
-journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी रद्द करा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी रद्द करणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी तपासा: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी तपासणे: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = रिकर्सिव्ह नेमस्पेस साक्षी इव्हेंट तयार करा: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = रिकर्सिव्ह नेमस्पेस साक्षी इव्हेंट तयार करणे: { $detail }
 
-journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = रिकर्सिव्ह नेमस्पेस साक्षी इव्हेंट तयार करा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event.member = रिकर्सिव्ह नेमस्पेस साक्षी इव्हेंट तयार करणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी रांग रिकामी करा: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षी रांग रिकामी करणे: { $detail }
 
-journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी रांग रिकामी करा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.drain.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षी रांग रिकामी करणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.list.retained.directory = ठेवलेल्या डिरेक्टरीची सूची पहा: { $detail }
+journal.cli.journal.archive.source.windows.list.retained.directory = ठेवलेल्या डिरेक्टरीची सूची घेणे: { $detail }
 
-journal.cli.journal.archive.source.windows.list.retained.directory.member = ठेवलेल्या डिरेक्टरीची सूची पहा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.list.retained.directory.member = ठेवलेल्या डिरेक्टरीची सूची घेणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.open.retained.relative.entry = ठेवलेली सापेक्ष नोंद उघडा: { $detail }
+journal.cli.journal.archive.source.windows.open.retained.relative.entry = ठेवलेली सापेक्ष नोंद उघडणे: { $detail }
 
-journal.cli.journal.archive.source.windows.open.retained.relative.entry.member = ठेवलेली सापेक्ष नोंद उघडा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.open.retained.relative.entry.member = ठेवलेली सापेक्ष नोंद उघडणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing = ठेवलेल्या डिरेक्टरीची सूची पार्स करा: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing = ठेवलेल्या डिरेक्टरीची सूची पार्स करणे: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = ठेवलेल्या डिरेक्टरीची सूची पार्स करा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = ठेवलेल्या डिरेक्टरीची सूची पार्स करणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.attributes = ठेवलेल्या नोंदीचे गुणधर्म तपासा: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.attributes = ठेवलेल्या नोंदीचे गुणधर्म तपासणे: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.attributes.member = ठेवलेल्या नोंदीचे गुणधर्म तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.attributes.member = ठेवलेल्या नोंदीचे गुणधर्म तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.identity = ठेवलेल्या नोंदीची ओळख तपासा: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.identity = ठेवलेल्या नोंदीची ओळख तपासणे: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.identity.member = ठेवलेल्या नोंदीची ओळख तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.identity.member = ठेवलेल्या नोंदीची ओळख तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.metadata = ठेवलेल्या नोंदीचा मेटाडेटा तपासा: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.metadata = ठेवलेल्या नोंदीचा मेटाडेटा तपासणे: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.metadata.member = ठेवलेल्या नोंदीचा मेटाडेटा तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.metadata.member = ठेवलेल्या नोंदीचा मेटाडेटा तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.type = ठेवलेल्या नोंदीचा प्रकार तपासा: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.type = ठेवलेल्या नोंदीचा प्रकार तपासणे: { $detail }
 
-journal.cli.journal.archive.source.windows.query.retained.entry.type.member = ठेवलेल्या नोंदीचा प्रकार तपासा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.query.retained.entry.type.member = ठेवलेल्या नोंदीचा प्रकार तपासणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.read.observed.file = आढळलेली फाइल वाचा: { $detail }
+journal.cli.journal.archive.source.windows.read.observed.file = आढळलेली फाइल वाचणे: { $detail }
 
-journal.cli.journal.archive.source.windows.read.observed.file.member = आढळलेली फाइल वाचा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.read.observed.file.member = आढळलेली फाइल वाचणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity = ठेवलेल्या सापेक्ष डिरेक्टरीची ओळख पुन्हा पडताळा: { $detail }
+journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity = ठेवलेल्या सापेक्ष डिरेक्टरीची ओळख पुन्हा पडताळणे: { $detail }
 
-journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = ठेवलेल्या सापेक्ष डिरेक्टरीची ओळख पुन्हा पडताळा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = ठेवलेल्या सापेक्ष डिरेक्टरीची ओळख पुन्हा पडताळणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer = तपासलेल्या वाचन बफरचा आकार ठरवा: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer = तपासलेल्या वाचन बफरचा आकार ठरवणे: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = तपासलेल्या वाचन बफरचा आकार ठरवा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = तपासलेल्या वाचन बफरचा आकार ठरवणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = ठेवलेल्या सापेक्ष डिरेक्टरी सूची उघडण्याचा क्रम नोंद करा: { $detail }
+journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = ठेवलेल्या सापेक्ष डिरेक्टरी सूची उघडण्याचा क्रम नोंदवणे: { $detail }
 
-journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = ठेवलेल्या सापेक्ष डिरेक्टरी सूची उघडण्याचा क्रम नोंद करा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open.member = ठेवलेल्या सापेक्ष डिरेक्टरी सूची उघडण्याचा क्रम नोंदवणे { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी सुरू करा
+journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी सुरू करणे
 
-journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी रद्द करा
+journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी रद्द करणे
 
-journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी तपासा
+journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी तपासणे
 
-journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी रांग रिकामी करा
+journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षी रांग रिकामी करणे
 
-journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षीची वाट पहा
+journal.cli.journal.archive.source.windows.unsupported.wait.for.recursive.namespace.witness = सपोर्ट नसलेले जर्नलचे रूट { $path }: रिकर्सिव्ह नेमस्पेस साक्षीची वाट पाहणे
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षीची वाट पहा: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness = रिकर्सिव्ह नेमस्पेस साक्षीची वाट पाहणे: { $detail }
 
-journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षीची वाट पहा { $member }: { $detail }
+journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.member = रिकर्सिव्ह नेमस्पेस साक्षीची वाट पाहणे { $member }: { $detail }
 
 journal.cli.journal.archive.space.overflow = उपलब्ध डिस्क जागेचा ओव्हरफ्लो
 
@@ -1376,7 +1376,7 @@ journal.cli.journal.facet.doctor.collision.heading = साध्या फा�
 
 journal.cli.journal.facet.doctor.empty = कळवण्यासारखे काहीही नाही.
 
-journal.cli.journal.facet.doctor.failed.heading = अयशस्वी नोंद नसलेले पैलू
+journal.cli.journal.facet.doctor.failed.heading = अयशस्वी ठरलेले नोंद नसलेले पैलू
 
 journal.cli.journal.facet.doctor.fix.ios = { $fix_flag } हे { $platform } वर उपलब्ध नाही
 
@@ -1398,13 +1398,13 @@ journal.cli.journal.facet.doctor.history.renamed = { $name } चे नाव �
 
 journal.cli.journal.facet.doctor.history.reused = हे पैलू पूर्वी नाव बदलून किंवा एकत्र करून बंद केले होते आणि त्यांची नावे नंतर नवीन पैलूला दिली गेली, त्यामुळे त्यांचा उल्लेख असलेला जुना मजकूर वेगळा ओळखता येत नाही. काहीही बदलले नाही: { $names }
 
-journal.cli.journal.facet.doctor.history.unknown = क्रियांच्या लॉगमध्ये ही नावे आहेत, पण ती कुठे गेली हे नाही: { $names }. मजकूर अजूनही एकाचा उल्लेख करत असल्यास, त्याची नोंद { $retire_arguments } किंवा { $deleted_flag } ने करा.
+journal.cli.journal.facet.doctor.history.unknown = क्रियांच्या लॉगमध्ये ही नावे आहेत, पण ती कुठे गेली याचा उल्लेख नाही: { $names }. मजकूर अजूनही एकाचा उल्लेख करत असल्यास, त्याची नोंद { $retire_arguments } किंवा { $deleted_flag } ने करा.
 
-journal.cli.journal.facet.doctor.history.unrecorded = क्रियांच्या लॉगमध्ये बंद केलेली दिसणारी पण नोंद नसलेली पैलूंची नावे (ती नोंद करण्यासाठी { $fix_flag } सह चालवा):
+journal.cli.journal.facet.doctor.history.unrecorded = क्रियांच्या लॉगमध्ये बंद केलेली दिसणारी पण नोंद नसलेली पैलूंची नावे (त्यांची नोंद करण्यासाठी { $fix_flag } सह चालवा):
 
 journal.cli.journal.facet.doctor.leftovers.failed = एकत्र केल्यानंतर उरलेल्या फाइल वाचता आल्या नाहीत: { $error }
 
-journal.cli.journal.facet.doctor.leftovers.kept = पैलू एकत्र केल्यानंतर उरलेली फोल्डर ज्यामध्ये काही फाइलची एकमेव कॉपी असू शकते. ती हटवू नका; त्यांना ट्रॅशमध्ये हलवण्यासाठी { $fix_flag } सह चालवा: { $folders }
+journal.cli.journal.facet.doctor.leftovers.kept = पैलू एकत्र केल्यानंतर उरलेली फोल्डर ज्यांमध्ये काही फाइलची एकमेव कॉपी असू शकते. ती हटवू नका; त्यांना ट्रॅशमध्ये हलवण्यासाठी { $fix_flag } सह चालवा: { $folders }
 
 journal.cli.journal.facet.doctor.leftovers.moved = पैलू एकत्र केल्यानंतर उरलेली फोल्डर जशी होती तशी ट्रॅशमध्ये हलवली: { $folders }
 
@@ -1432,7 +1432,7 @@ journal.cli.journal.facet.doctor.link.unreadable = { $facet }: { $folders } फ�
 
 journal.cli.journal.facet.doctor.link.unreadable.check = { $facet }: { $folders } फोल्डरमध्ये अशी लिंक आहे जी वाचता किंवा वापरता येत नाही; { $fix_flag } ती तशीच ठेवते
 
-journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: { $folders } फोल्डरमध्ये अशी लिंक आहे जी वाचता किंवा वापरता येत नाही ({ $fix_flag } ते कोणत्या घटकाला लिंक करते ते ओळखू शकत नाही, म्हणून ते तसे ठेवते)
+journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: { $folders } फोल्डरमध्ये अशी लिंक आहे जी वाचता किंवा वापरता येत नाही ({ $fix_flag } ती कोणत्या घटकाला लिंक करते ते ओळखू शकत नाही, म्हणून ती तशीच ठेवते)
 
 journal.cli.journal.facet.doctor.links.check = दुरुस्त करायच्या घटक लिंक (ज्या करता येतील त्या दुरुस्त करण्यासाठी { $fix_flag } सह चालवा):
 
@@ -1473,7 +1473,7 @@ journal.cli.journal.facet.doctor.orphans.held = क्रियांच्य�
 
 journal.cli.journal.facet.doctor.orphans.none = कोणताही नोंद नसलेला पैलू आढळला नाही.
 
-journal.cli.journal.facet.doctor.orphans.retired = या फोल्डरमध्ये बंद केलेल्या किंवा दुसऱ्यात एकत्र केलेल्या पैलूंच्या नावाखाली मजकूर आहे, त्यामुळे ती पैलू म्हणून नोंदणीकृत नाहीत; त्यांच्या फाइल आहेत तिथेच ठेवल्या आहेत: { $folders }
+journal.cli.journal.facet.doctor.orphans.retired = या फोल्डरमध्ये एकत्र केलेल्या किंवा नाव बदलून दुसऱ्या पैलूत गेलेल्या पैलूंच्या नावाखाली मजकूर आहे, त्यामुळे ती पैलू म्हणून नोंदणीकृत नाहीत; त्यांच्या फाइल आहेत तिथेच ठेवल्या आहेत: { $folders }
 
 journal.cli.journal.facet.doctor.queue.failed = दुरुस्ती पूर्ण झाली, पण तिचे शोध अपडेट रांगेत टाकता आले नाही: { $error }
 
@@ -1524,7 +1524,7 @@ journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
 
 journal.cli.journal.facet.doctor.retired.malformed = { $retired_path } पार्स होत नाही ({ $detail }). ती पुन्हा तयार करण्यासाठी { $fix_flag } सह चालवा; तिने राखून ठेवलेले कोणतेही नाव मोकळे केले जात नाही.
 
-journal.cli.journal.facet.doctor.retired.rebuilt = { $retired_path } पार्स झाले नाही ({ $detail }); ती { $path } येथे हलवून पुन्हा तयार केली.
+journal.cli.journal.facet.doctor.retired.rebuilt = { $retired_path } पार्स झाली नाही ({ $detail }); ती { $path } येथे हलवून पुन्हा तयार केली.
 
 journal.cli.journal.facet.doctor.retired.reserved = या नावांचा शोध लागला नाही आणि ती हटवल्याची नोंद केली आहे: { $names }.
 
@@ -1538,7 +1538,7 @@ journal.cli.journal.facet.doctor.search.skipped = { $retired_path } अजून
 
 journal.cli.journal.facet.doctor.twins.heading = तुमच्याकडे असलेल्या पैलूसारखी नावे असलेली फोल्डर:
 
-journal.cli.journal.facet.doctor.twins.merge = ही त्याच्या शेजारी नोंदणीकृत केली जात नाहीत. त्यात एकत्र करण्यासाठी { $adopt_flag } { $merge_flag } सह चालवा; एकत्र करणे कायमचे असते, आणि दोन्हीकडे असलेल्या फाइलसाठी पैलूची कॉपी ठेवली जाते.
+journal.cli.journal.facet.doctor.twins.merge = ही त्याच्यासोबत वेगळे पैलू म्हणून नोंदवली जात नाहीत. त्यात एकत्र करण्यासाठी { $adopt_flag } { $merge_flag } सह चालवा; एकत्र करणे कायमचे असते, आणि दोन्हीकडे असलेल्या फाइलसाठी पैलूची कॉपी ठेवली जाते.
 
 journal.cli.journal.facet.doctor.twins.preview = काय येईल हे आधी पाहण्यासाठी: { $merge_command } { $source } { $into_flag } { $destination } { $dry_run_flag }
 
@@ -1570,7 +1570,7 @@ journal.cli.journal.facet.hidden.row.object = ऑब्जेक्ट नाह
 
 journal.cli.journal.facet.json.object = { $path } हे { $json_format } ऑब्जेक्ट नाही
 
-journal.cli.journal.facet.link.conflict = एकत्र केलेल्या फोल्डरमध्ये { $path } चा मजकूर वेगळा आहे, त्यामुळे काहीही एकत्र केले नाही
+journal.cli.journal.facet.link.conflict = एकत्र केल्या जाणाऱ्या फोल्डरमध्ये { $path } चा मजकूर वेगळा आहे, त्यामुळे काहीही एकत्र केले नाही
 
 journal.cli.journal.facet.link.file.encoding = { $path } हा { $encoding } मजकूर नाही
 
@@ -1594,7 +1594,7 @@ journal.cli.journal.facet.link.successor.missing = ते ज्या घटक
 
 journal.cli.journal.facet.log.action.queue = क्रियांच्या लॉगचे शोध अपडेट रांगेत टाकता आले नाही: { $error }
 
-journal.cli.journal.facet.log.detections.queue = शोध facet={ $facet } साठी पैलू शोध रांगेत टाकले नाहीत cause={ $error }
+journal.cli.journal.facet.log.detections.queue = शोध निर्देशिकेसाठी पैलू शोध रांगेत टाकले नाहीत facet={ $facet } cause={ $error }
 
 journal.cli.journal.facet.log.trash.unfinished = ट्रॅश आयटम { $id }: हलवला, नंतर पूर्ण होईल: { $error }
 
@@ -1637,7 +1637,7 @@ journal.cli.journal.facet.merge.preview.entities = { $count ->
 
 journal.cli.journal.facet.merge.preview.fields = ज्या घटक फील्डसाठी '{ $destination }' स्वतःचे वेगळे मूल्य ठेवेल:
 
-journal.cli.journal.facet.merge.preview.files = दोन्ही पैलूंमधील ज्या फाइल एकत्र करता येत नाहीत. '{ $destination }' स्वतःची कॉपी ठेवेल आणि '{ $source }' मधील कॉपी ट्रॅशमध्ये जाईल:
+journal.cli.journal.facet.merge.preview.files = दोन्ही पैलूंमधील एकत्र न करता येणाऱ्या फाइल. '{ $destination }' स्वतःची कॉपी ठेवेल आणि '{ $source }' मधील कॉपी ट्रॅशमध्ये जाईल:
 
 journal.cli.journal.facet.merge.preview.heading = सराव चाचणी, काहीही बदलले नाही. '{ $source }' ला '{ $destination }' मध्ये एकत्र केल्यास हे गमवावे लागेल:
 
@@ -1708,7 +1708,7 @@ journal.cli.journal.facet.record.name.retired = '{ $name }' हे पैलू�
 
 journal.cli.journal.facet.record.not.object = { $json_format } ऑब्जेक्ट नाही
 
-journal.cli.journal.facet.record.reason.content = रिकामी नसलेली स्ट्रिंग मजकूर असलेले ऑब्जेक्ट अपेक्षित होते
+journal.cli.journal.facet.record.reason.content = रिकामी नसलेली content स्ट्रिंग असलेले ऑब्जेक्ट अपेक्षित होते
 
 journal.cli.journal.facet.record.reason.history = अवैध { $history_field } फील्ड
 
@@ -1718,7 +1718,7 @@ journal.cli.journal.facet.record.reason.json = अवैध { $json_format }
 
 journal.cli.journal.facet.record.reason.object = ऑब्जेक्ट अपेक्षित होते
 
-journal.cli.journal.facet.record.reason.relation = रिकामी नसलेली स्ट्रिंग मजकूर किंवा संबंध असलेले ऑब्जेक्ट अपेक्षित होते
+journal.cli.journal.facet.record.reason.relation = रिकामी नसलेली content स्ट्रिंग किंवा relation असलेले ऑब्जेक्ट अपेक्षित होते
 
 journal.cli.journal.facet.record.reason.retired = अवैध { $retired_field } फील्ड
 
@@ -1758,7 +1758,7 @@ journal.cli.journal.facet.trash.io = तुमचा ट्रॅश बदल�
 
 journal.cli.journal.facet.trash.missing = तुमच्या जर्नलमध्ये असा कोणताही { $item } नाही
 
-journal.cli.journal.facet.trash.unfinished = ते ट्रॅशमध्ये आहे आणि ते पूर्णपणे ठेवण्याची प्रक्रिया पुढे संपेल
+journal.cli.journal.facet.trash.unfinished = ते ट्रॅशमध्ये आहे आणि ते पूर्णपणे ठेवण्याचे काम नंतर पूर्ण होईल
 
 journal.cli.journal.facet.trash.unknown = हे बिल्ड ते परत मिळवू शकत नाही
 
@@ -1896,7 +1896,7 @@ journal.cli.journal.indexer.calendar.validation.end.is.before.start = { $end_fie
 
 journal.cli.journal.indexer.calendar.validation.end.must.be.a.string.or.null = { $end_field } ही स्ट्रिंग किंवा { $null_key } असायला हवी
 
-journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } आणि प्रसंग आधीच्या ओळीची पुनरावृत्ती करतात
+journal.cli.journal.indexer.calendar.validation.event.and.occurrence.repeat.an.earlier.line = { $event_field } आणि occurrence आधीच्या ओळीची पुनरावृत्ती करतात
 
 journal.cli.journal.indexer.calendar.validation.event.must.be.a.non.empty.string = { $event_field } ही रिकामी नसलेली स्ट्रिंग असायला हवी
 
@@ -1914,7 +1914,7 @@ journal.cli.journal.indexer.calendar.validation.file.lines = फाइलमध�
 
 journal.cli.journal.indexer.calendar.validation.file.size = फाइलचा आकार 8 { $unit } पेक्षा जास्त आहे
 
-journal.cli.journal.indexer.calendar.validation.filename = फाइलचे नाव { $prefix }, त्यानंतर 64 लहान हेक्स अंक आणि { $suffix } असे असायला हवे
+journal.cli.journal.indexer.calendar.validation.filename = फाइलचे नाव { $prefix }, त्यानंतर लहान अक्षरांतील 64 हेक्स अंक आणि { $suffix } असे असायला हवे
 
 journal.cli.journal.indexer.calendar.validation.import.must.be.a.non.empty.string = { $import_field } ही रिकामी नसलेली स्ट्रिंग असायला हवी
 
@@ -1934,7 +1934,7 @@ journal.cli.journal.indexer.calendar.validation.person.field = { $what } { $key 
 
 journal.cli.journal.indexer.calendar.validation.segment.grid = भागाने जर्नलच्या ग्रिडवरील एक 300-सेकंदाचा कालावधी दर्शवावा
 
-journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = भागाने त्याच्या दिवसावरील कालावधी दर्शवावा
+journal.cli.journal.indexer.calendar.validation.segment.must.name.a.span.on.its.day = भागाने त्याच्या दिवसातील कालावधी दर्शवावा
 
 journal.cli.journal.indexer.calendar.validation.start.and.end.must.be.dates.exactly.when.all.day.is.true = { $all_day_field } हे { $true_key } असतानाच { $start_field } आणि { $end_field } या तारखा असायला हव्यात
 
@@ -1970,7 +1970,7 @@ journal.cli.journal.indexer.classification.missing = { $missing ->
 
 journal.cli.journal.indexer.classification.progress = वर्गीकरण: कर्सर '{ $cursor }' येथे सुरू आहे (प्रोसेस केले { $processed }, बाकी { $remaining }, गहाळ { $missing }, अवर्गीकृत { $unclassified })
 
-journal.cli.journal.indexer.classification.stall = तुकडा वर्गीकरण राहिलेले काम अडकले आहे: { $err }
+journal.cli.journal.indexer.classification.stall = तुकडा वर्गीकरणाचे राहिलेले काम अडकले आहे: { $err }
 
 journal.cli.journal.indexer.classification.stalled = वर्गीकरण: '{ $path }' येथे अडकले आहे (प्रोसेस केले { $processed }, बाकी { $remaining }, गहाळ { $missing }, अवर्गीकृत { $unclassified })
 
@@ -2085,7 +2085,7 @@ journal.cli.journal.indexer.files.memory.original.insert = { $rel } साठी
 
 journal.cli.journal.indexer.files.memory.utf = { $rel } साठी आठवणीची मूळ फाइल { $utf } नाही: { $error }
 
-journal.cli.journal.indexer.files.partial = { $rel } अंशत: आत्ता शोधातून वगळले आहे: { $cause }
+journal.cli.journal.indexer.files.partial = { $rel } अंशतः आत्ता शोधातून वगळले आहे: { $cause }
 
 journal.cli.journal.indexer.files.screen.text.source.insert = { $rel } साठी स्क्रीनवरील मजकूर स्रोत जोडणे अयशस्वी: { $error }
 
@@ -2103,7 +2103,7 @@ journal.cli.journal.indexer.help.status = वापर: { $syntax }
 
 journal.cli.journal.indexer.hidden.activity = ही ॲक्टिव्हिटी लपवलेली आहे का ते सांगता येत नाही: { $rel } वाचता येत नाही: { $error }
 
-journal.cli.journal.indexer.hidden.damaged = ही ॲक्टिव्हिटी लपवलेली आहे का ते सांगता येत नाही: { $path } मध्ये एक ओळ नोंद नाही
+journal.cli.journal.indexer.hidden.damaged = ही ॲक्टिव्हिटी लपवलेली आहे का ते सांगता येत नाही: { $path } मधील एक ओळ नोंद नाही
 
 journal.cli.journal.indexer.hidden.days = शरीराच्या डेटाचे कोणते दिवस लपवले आहेत ते सांगता येत नाही: { $path } वाचता येत नाही
 
@@ -2203,13 +2203,13 @@ journal.cli.journal.indexer.query.unreadable = जर्नल निर्द�
 
 journal.cli.journal.indexer.receipt.absent = शेवटचे स्कॅन: नोंद नाही
 
-journal.cli.journal.indexer.receipt.full.finished = शेवटचे स्कॅन: { $time } रोजी पूर्ण, निर्देशिकेत { $indexed }, काढले { $removed }, अयशस्वी { $failed }
+journal.cli.journal.indexer.receipt.full.finished = शेवटचे स्कॅन: { $time } रोजी पूर्ण स्कॅन, निर्देशिकेत { $indexed }, काढले { $removed }, अयशस्वी { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = शेवटचे स्कॅन: { $time } रोजी पूर्ण थांबले: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = शेवटचे स्कॅन: { $time } रोजीचे पूर्ण स्कॅन थांबले: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = शेवटचे स्कॅन: { $time } रोजी झटपट, निर्देशिकेत { $indexed }, काढले { $removed }, अयशस्वी { $failed }
+journal.cli.journal.indexer.receipt.light.finished = शेवटचे स्कॅन: { $time } रोजी झटपट स्कॅन, निर्देशिकेत { $indexed }, काढले { $removed }, अयशस्वी { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = शेवटचे स्कॅन: { $time } रोजी झटपट थांबले: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = शेवटचे स्कॅन: { $time } रोजीचे झटपट स्कॅन थांबले: { $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } हे जर्नल-सापेक्ष ({ $rel }ative) असायला हवे
 
@@ -2223,13 +2223,13 @@ journal.cli.journal.indexer.rel.trash = { $rel } मध्ये ट्रॅश
 
 journal.cli.journal.indexer.scan.calendar.invites = कॅलेंडर आमंत्रणे अजून लिंक केलेली नाहीत: { $error }
 
-journal.cli.journal.indexer.scan.connections = या पुन्हा स्कॅनमध्ये कोणतेही नवीन संबंध जोडले गेले नाहीत. प्रतीक्षेत असलेले संबंध अद्ययावत करण्यासाठी { $rebuild_command } चालवा.
+journal.cli.journal.indexer.scan.connections = या पुन्हा स्कॅनमध्ये कोणतेही नवीन संबंध जोडले गेले नाहीत. प्रतीक्षेत असलेले संबंध आत्ताच अद्ययावत करण्यासाठी { $rebuild_command } चालवा.
 
 journal.cli.journal.indexer.scan.connections.failed = घटकांतील बदलांशी संबंध ताडून पाहिले नाहीत: { $error }
 
 journal.cli.journal.indexer.scan.deferred = संपूर्ण शोध फेरी आधीच या बदलांवर काम करत आहे, त्यामुळे या तपासणीने ते तिच्यावर सोपवले. तपशिलासाठी { $status_command } चालवा.
 
-journal.cli.journal.indexer.scan.edge.skip = { $rel } साठी जोडणाऱ्या रेषेचे काढणे वगळत आहे: { $error }
+journal.cli.journal.indexer.scan.edge.skip = { $rel } साठी जोडणाऱ्या रेषेचे काढून घेणे वगळत आहे: { $error }
 
 journal.cli.journal.indexer.scan.failed = { $indexed ->
     [one] { $indexed } फाइल निर्देशिकेत जोडली, { $removed } काढले, { $skipped } वगळले, { $failed } अयशस्वी
@@ -2241,7 +2241,7 @@ journal.cli.journal.indexer.scan.failure = { $failed ->
    *[other] { $command }: { $failed } अपडेट निर्देशिकेत जोडता आली नाहीत; वरच्या चेतावण्या पहा
     }
 
-journal.cli.journal.indexer.scan.invalid.segment = { $rel } साठी जोडणाऱ्या रेषेचे काढणे वगळत आहे: अवैध भाग की { $segment }
+journal.cli.journal.indexer.scan.invalid.segment = { $rel } साठी जोडणाऱ्या रेषेचे काढून घेणे वगळत आहे: अवैध भाग की { $segment }
 
 journal.cli.journal.indexer.scan.mtime = { $rel } साठी mtime वाचता आले नाही: { $error }
 
@@ -2267,13 +2267,13 @@ journal.cli.journal.indexer.status.check.absent = शेवटची शोध �
 
 journal.cli.journal.indexer.status.check.overdue = शेवटची शोध तपासणी: वेळ उलटली आहे, तेव्हापासून सुरू असून पूर्ण झालेली नाही
 
-journal.cli.journal.indexer.status.failure = अयशस्वी कारण: { $reason }
+journal.cli.journal.indexer.status.failure = अपयशाचे कारण: { $reason }
 
 journal.cli.journal.indexer.status.health = स्थिती: { $state } ({ $description })
 
 journal.cli.journal.indexer.status.queued = रांगेत: { $queued }
 
-journal.cli.journal.indexer.status.removals = अजून बाकी काढून टाकण्याच्या नोंदी: { $removals }
+journal.cli.journal.indexer.status.removals = अजून काढून टाकायच्या नोंदी: { $removals }
 
 journal.cli.journal.indexer.status.wait.days = सर्वात जुने रांगेतले: { $days } दि { $hours } ता प्रतीक्षेत
 
@@ -2283,7 +2283,7 @@ journal.cli.journal.indexer.status.wait.minutes = सर्वात जुन�
 
 journal.cli.journal.indexer.status.wait.seconds = सर्वात जुने रांगेतले: { $seconds } से प्रतीक्षेत
 
-journal.cli.journal.indexer.store.admission = { $operation } साठी निर्देशिका लिहिणाऱ्या प्रोसेसची स्वीकार तपासणी अयशस्वी: { $cause }
+journal.cli.journal.indexer.store.admission = { $operation } साठी निर्देशिका लिहिणारी प्रोसेस स्वीकारण्याची तपासणी अयशस्वी: { $cause }
 
 journal.cli.journal.indexer.store.busy = { $operation } साठी निर्देशिका लिहिणारी प्रोसेस व्यस्त आहे: { $cause }
 
@@ -2447,7 +2447,7 @@ journal.cli.journal.notify.sent = नोटिफिकेशन पाठवल
 
 journal.cli.journal.notify.utf8 = नेटिव्ह जर्नल नोटिफिकेशन अयशस्वी: मालकाची आर्ग्युमेंट वैध UTF-8 नाहीत
 
-journal.cli.journal.process.admission = जर्नल प्रोसेस स्वीकार तपासणी अयशस्वी: { $detail }
+journal.cli.journal.process.admission = जर्नल प्रोसेस स्वीकारण्याची तपासणी अयशस्वी: { $detail }
 
 journal.cli.journal.process.body = नेटिव्ह जर्नल प्रोसेस सुरू करणे अयशस्वी: { $token } साठी नेटिव्ह भाग नाही
 
@@ -2525,7 +2525,7 @@ journal.cli.oauth.oura.callback.allowed = तुम्ही Oura येथे �
 
 journal.cli.oauth.oura.callback.declined = Oura कनेक्ट झाले नाही. तुम्ही हा टॅब बंद करू शकता.
 
-journal.cli.oauth.oura.callback.rejected = Oura ओळख पडताळणी नाकारली.
+journal.cli.oauth.oura.callback.rejected = Oura ची अनुमती नाकारली.
 
 journal.cli.path.create = जर्नल डिरेक्टरी तयार करता आली नाही ({ $source }): { $path }: { $error }
 
@@ -2625,7 +2625,7 @@ journal.cli.stats.cause.timestamp = आकडेवारी प्रमाण�
 
 journal.cli.stats.cause.validation = आकडेवारी प्रमाणीकरण अयशस्वी: { $detail }
 
-journal.cli.stats.cause.write = जर्नल अर्धवट न राहणारे लेखन त्रुटी: { $detail }
+journal.cli.stats.cause.write = जर्नलच्या अर्धवट न राहणाऱ्या लेखनाची त्रुटी: { $detail }
 
 journal.cli.stats.configuration = जर्नलचे दैनंदिन कॉन्फिगरेशन लोड करताना त्रुटी: { $error }
 
@@ -2747,7 +2747,7 @@ journal.cli.transcribe.claim.root.unsupported = सपोर्ट नसले�
 
 journal.cli.transcribe.claim.segment.not.covered = या आउटपुट प्रयत्नांमध्ये हा भाग समाविष्ट नाही
 
-journal.cli.transcribe.claim.target.name = लॉक लक्ष्य नाव नाही
+journal.cli.transcribe.claim.target.name = लॉकच्या लक्ष्याचे नाव नाही
 
 journal.cli.transcribe.config.backend = जर्नल कॉन्फिगरेशनमध्ये अवैध { $key }; यापैकी एक निवडा: { $backends }
 
@@ -2811,11 +2811,11 @@ journal.cli.transcribe.error.confidential.confidential.lane.blocks.stt.backend.b
 
 journal.cli.transcribe.error.confidential.failure = गोपनीय ट्रान्सक्रिप्शन { $reason }: { $detail }
 
-journal.cli.transcribe.error.confidential.hosted.stt.returned.http.status = होस्ट केलेले { $code_stt } ने { $code_http } { $status } दिले
+journal.cli.transcribe.error.confidential.hosted.stt.returned.http.status = होस्ट केलेल्या { $code_stt } ने { $code_http } { $status } दिले
 
-journal.cli.transcribe.error.confidential.hosted.stt.returned.http.unauthorized = होस्ट केलेले { $code_stt } ने { $code_http } 401 दिले
+journal.cli.transcribe.error.confidential.hosted.stt.returned.http.unauthorized = होस्ट केलेल्या { $code_stt } ने { $code_http } 401 दिले
 
-journal.cli.transcribe.error.confidential.the.confidential.admission.probe.failed = गोपनीय स्वीकार तपासणी चाचणी अयशस्वी झाली
+journal.cli.transcribe.error.confidential.the.confidential.admission.probe.failed = गोपनीय स्वीकारण्याच्या तपासणीची चाचणी अयशस्वी झाली
 
 journal.cli.transcribe.error.confidential.the.confidential.attestation.channel.is.not.ready = गोपनीय ॲटेस्टेशन चॅनल तयार नाही
 
@@ -2827,7 +2827,7 @@ journal.cli.transcribe.error.confidential.the.confidential.lane.is.no.longer.act
 
 journal.cli.transcribe.error.confidential.word.a.word.entry.was.blank = शब्दाची नोंद रिकामी होती
 
-journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.a.required.key = शब्दाच्या नोंदीत आवश्यक की नव्हती
+journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.a.required.key = शब्दाच्या नोंदीत एक आवश्यक की गहाळ होती
 
 journal.cli.transcribe.error.confidential.word.a.word.entry.was.missing.end = शब्दाच्या नोंदीत `end` नव्हते
 
@@ -2879,7 +2879,7 @@ journal.cli.transcribe.error.coreml.parakeet.helper.exited.with.status = { $code
 
 journal.cli.transcribe.error.coreml.parakeet.helper.is.missing.path = { $code_parakeet } हेल्पर नाही: { $path }
 
-journal.cli.transcribe.error.coreml.parakeet.helper.is.not.a.file.path = { $code_parakeet } हेल्पर फाइल नाही: { $path }
+journal.cli.transcribe.error.coreml.parakeet.helper.is.not.a.file.path = { $code_parakeet } हेल्पर ही फाइल नाही: { $path }
 
 journal.cli.transcribe.error.coreml.parakeet.helper.is.not.executable.path = { $code_parakeet } हेल्पर एक्झिक्युटेबल नाही: { $path }
 
@@ -2889,7 +2889,7 @@ journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = 
 
 journal.cli.transcribe.error.coreml.publication.busy = { $code_parakeet } { $code_coreml } जागी ठेवण्याचे लॉक व्यस्त आहे
 
-journal.cli.transcribe.error.coreml.token.timing.must.be.an.object = टोकन वेळ ऑब्जेक्ट असायला हवे
+journal.cli.transcribe.error.coreml.token.timing.must.be.an.object = टोकन वेळ ऑब्जेक्ट असायला हवी
 
 journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = डिव्हाइस यापैकी एक असायला हवे: { $code_auto_cpu }
 
@@ -2911,7 +2911,7 @@ journal.cli.transcribe.error.orphan = नोंद नसलेली { $code_np
 
 journal.cli.transcribe.error.payload.parent = ट्रान्सक्रिप्ट लक्ष्याला वरची डिरेक्टरी नाही
 
-journal.cli.transcribe.error.process.admission = होस्ट केलेली सुरू होण्याची स्वीकार तपासणी अयशस्वी: { $reason }
+journal.cli.transcribe.error.process.admission = होस्ट केलेले लाँच स्वीकारण्याची तपासणी अयशस्वी: { $reason }
 
 journal.cli.transcribe.error.process.capability = होस्ट क्षमता उपलब्ध नाही: { $needed }
 
@@ -2941,7 +2941,7 @@ journal.cli.transcribe.error.terminal.payload = टर्मिनल पेल�
 
 journal.cli.transcribe.error.terminal.payload.path = टर्मिनल पेलोड { $path } तयार करता किंवा काढता आला नाही: { $detail }
 
-journal.cli.transcribe.error.terminal.request = टर्मिनल लिहिणाऱ्या प्रोसेसची विनंती सीरियलाइज करता आली नाही: { $detail }
+journal.cli.transcribe.error.terminal.request = अंतिम ट्रान्सक्रिप्टच्या लेखनाची विनंती सीरियलाइज करता आली नाही: { $detail }
 
 journal.cli.transcribe.error.transcript.payload = ट्रान्सक्रिप्ट पेलोड तयार करता आला नाही: { $detail }
 
@@ -3011,7 +3011,7 @@ journal.cli.transcribe.error.vad.vad.response.was.not.json.error = { $code_vad }
 
 journal.cli.transcribe.error.vad.vad.speech.entry.ends.before.it.starts = { $code_vad } बोलण्याची नोंद सुरू होण्यापूर्वी संपते
 
-journal.cli.transcribe.error.vad.vad.speech.entry.has.no.valid.field.sample.index = { $code_vad } बोलण्याची नोंद वैध { $field } नमुना निर्देशांक धरत नाही
+journal.cli.transcribe.error.vad.vad.speech.entry.has.no.valid.field.sample.index = { $code_vad } बोलण्याच्या नोंदीत वैध { $field } नमुना निर्देशांक नाही
 
 journal.cli.transcribe.error.vad.vad.speech.entry.must.be.an.object = { $code_vad } बोलण्याची नोंद ऑब्जेक्ट असायला हवी
 
@@ -3021,19 +3021,19 @@ journal.cli.transcribe.error.vad.write = { $code_vad } इनपुट लिह
 
 journal.cli.transcribe.error.voice.wait = फक्त आवाजाचे ट्रान्सक्रिप्शन प्रतीक्षेत आहे: { $detail }
 
-journal.cli.transcribe.error.windows.admission.deadline.exceeded = मर्यादित हेल्परची स्वीकार तपासणी अंतिम मुदतीपूर्वी पूर्ण झाली नाही
+journal.cli.transcribe.error.windows.admission.deadline.exceeded = मर्यादित हेल्परची स्वीकारण्याची तपासणी अंतिम मुदतीपूर्वी पूर्ण झाली नाही
 
-journal.cli.transcribe.error.windows.blocked = { $detail }; आधीच्या हेल्परची साफसफाई स्वीकार तपासणी अडवते: { $blockers }
+journal.cli.transcribe.error.windows.blocked = { $detail }; आधीच्या हेल्परची साफसफाई स्वीकारण्याची तपासणी अडवते: { $blockers }
 
 journal.cli.transcribe.error.windows.cancelled = मर्यादित हेल्पर रद्द केला
 
 journal.cli.transcribe.error.windows.cleanup = { $detail }; परत येताना साफसफाई अपूर्ण होती: { $cleanup }
 
-journal.cli.transcribe.error.windows.cleanup.blocked = { $detail }; परत येताना साफसफाई अपूर्ण होती: { $cleanup }; आधीच्या हेल्परची साफसफाई स्वीकार तपासणी अडवते: { $blockers }
+journal.cli.transcribe.error.windows.cleanup.blocked = { $detail }; परत येताना साफसफाई अपूर्ण होती: { $cleanup }; आधीच्या हेल्परची साफसफाई स्वीकारण्याची तपासणी अडवते: { $blockers }
 
-journal.cli.transcribe.error.windows.cleanup.contended = मर्यादित हेल्पर साफसफाई स्वीकार तपासणीवर स्पर्धा आहे
+journal.cli.transcribe.error.windows.cleanup.contended = मर्यादित हेल्परच्या साफसफाईच्या स्वीकारण्याच्या तपासणीसाठी स्पर्धा सुरू आहे
 
-journal.cli.transcribe.error.windows.cleanup.pending = आधीच्या मर्यादित हेल्परची साफसफाई स्वीकार तपासणी अडवते
+journal.cli.transcribe.error.windows.cleanup.pending = आधीच्या मर्यादित हेल्परची साफसफाई स्वीकारण्याची तपासणी अडवते
 
 journal.cli.transcribe.error.windows.current.directory.not.directory = मर्यादित हेल्परची सध्याची डिरेक्टरी डिरेक्टरी नाही
 
@@ -3085,7 +3085,7 @@ journal.cli.transcribe.error.writer.byte.count.does.not.match.shape = { $code_by
 
 journal.cli.transcribe.error.writer.byte.count.is.too.large = { $code_byte_count } खूप मोठे आहे
 
-journal.cli.transcribe.error.writer.cancelled = स्वीकार तपासणीपूर्वी ट्रान्सक्रिप्ट जागी ठेवणे रद्द केले
+journal.cli.transcribe.error.writer.cancelled = स्वीकारण्याच्या तपासणीपूर्वी ट्रान्सक्रिप्ट जागी ठेवणे रद्द केले
 
 journal.cli.transcribe.error.writer.destination = लक्ष्य आधीच अस्तित्वात आहे: { $path }
 
@@ -3129,11 +3129,11 @@ journal.cli.transcribe.error.writer.npz.count = { $code_npz } मध्ये �
 
 journal.cli.transcribe.error.writer.npz.members = { $code_npz } मधील फाइल ट्रान्सक्रिप्ट सोबतच्या फाइलच्या कराराशी जुळत नाहीत
 
-journal.cli.transcribe.error.writer.npz.missing = { $code_npz } फाइल { $name } नाही
+journal.cli.transcribe.error.writer.npz.missing = { $code_npz } मधील { $name } फाइल नाही
 
 journal.cli.transcribe.error.writer.npz.parent = npz लक्ष्याला वरची डिरेक्टरी नाही
 
-journal.cli.transcribe.error.writer.npz.readback = { $code_npz } फाइल { $name } परत वाचताना जुळली नाही
+journal.cli.transcribe.error.writer.npz.readback = { $code_npz } मधील { $name } फाइल परत वाचताना जुळली नाही
 
 journal.cli.transcribe.error.writer.output.path.has.no.parent = आउटपुट पाथला वरची डिरेक्टरी नाही
 
@@ -3151,7 +3151,7 @@ journal.cli.transcribe.error.writer.prior.npz.snapshot.is.missing = आधीच
 
 journal.cli.transcribe.error.writer.prior.restore.refused = आधीचे रिस्टोअर नाकारले
 
-journal.cli.transcribe.error.writer.private.stage.is.missing = अंतर्गत तयारी नाही
+journal.cli.transcribe.error.writer.private.stage.is.missing = अंतर्गत तयारीची जागा नाही
 
 journal.cli.transcribe.error.writer.private.transcript.copy.did.not.match.the.staged.file = अंतर्गत ट्रान्सक्रिप्ट कॉपी तयार ठेवलेल्या फाइलशी जुळली नाही
 
@@ -3183,7 +3183,7 @@ journal.cli.transcribe.error.writer.stage.path.is.a.symlink = तयारीच
 
 journal.cli.transcribe.error.writer.stage.path.is.not.a.private.directory = तयारीचा पाथ ही अंतर्गत डिरेक्टरी नाही
 
-journal.cli.transcribe.error.writer.stale.npz.unlink.refused = जुन्या झालेल्या npz ची लिंक काढण्यास नकार दिला
+journal.cli.transcribe.error.writer.stale.npz.unlink.refused = जुनी झालेली npz फाइल काढण्यास नकार दिला
 
 journal.cli.transcribe.error.writer.statement = विधान { $index }: { $detail }
 
@@ -3239,7 +3239,7 @@ journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.must.be.an.objec
 
 journal.cli.transcribe.error.writer.turn.version.must.be.a.string = आवृत्ती स्ट्रिंग असायला हवी
 
-journal.cli.transcribe.error.writer.zip.central.extra.at.extra.at.error = { $extra_at } येथील केंद्रीय अतिरिक्त: { $error }
+journal.cli.transcribe.error.writer.zip.central.extra.at.extra.at.error = { $extra_at } येथील केंद्रीय अतिरिक्त फील्ड: { $error }
 
 journal.cli.transcribe.error.writer.zip.central.header.at.central.header.start.error = { $central_header_start } येथील केंद्रीय हेडर: { $error }
 
@@ -3263,11 +3263,11 @@ journal.cli.transcribe.error.writer.zip.raw.central.member.was.lost.from.the.zip
 
 journal.cli.transcribe.error.writer.zip.repeated.exposed.central.coordinate = पुन्हा आलेला उघड केंद्रीय निर्देशांक
 
-journal.cli.transcribe.error.writer.zip.unicode.path.extra.crc.mismatch = युनिकोड पाथ अतिरिक्त crc जुळला नाही
+journal.cli.transcribe.error.writer.zip.unicode.path.extra.crc.mismatch = युनिकोड पाथ अतिरिक्त फील्ड crc जुळला नाही
 
-journal.cli.transcribe.error.writer.zip.unicode.path.extra.is.not.utf8 = युनिकोड पाथ अतिरिक्त { $code_utf_8 } नाही
+journal.cli.transcribe.error.writer.zip.unicode.path.extra.is.not.utf8 = युनिकोड पाथ अतिरिक्त फील्ड { $code_utf_8 } नाही
 
-journal.cli.transcribe.error.writer.zip.unicode.path.extra.too.small = युनिकोड पाथ अतिरिक्त खूप लहान आहे
+journal.cli.transcribe.error.writer.zip.unicode.path.extra.too.small = युनिकोड पाथ अतिरिक्त फील्ड खूप लहान आहे
 
 journal.cli.transcribe.error.writer.zip.unproved = zip फाइल { $index } चे नाव सिद्ध झाले नाही: { $detail }
 
@@ -3279,7 +3279,7 @@ journal.cli.transcribe.feed.failure = { $path } साठी संभाव्�
 
 journal.cli.transcribe.feed.parse = ट्रान्सक्रिप्ट पार्स करता आले नाही: { $detail }
 
-journal.cli.transcribe.feed.pool.lock = संभाव्य वक्त्यांची सूची लॉक अयशस्वी: { $detail }
+journal.cli.transcribe.feed.pool.lock = संभाव्य वक्त्यांची सूची लॉक करता आली नाही: { $detail }
 
 journal.cli.transcribe.feed.pool.read = संभाव्य वक्त्यांची सूची वाचता आली नाही: { $detail }
 
@@ -3293,7 +3293,7 @@ journal.cli.transcribe.feed.unreadable = पूर्ण झालेले ट�
 
 journal.cli.transcribe.file.failed = { $file }: ट्रान्सक्रिप्शन अयशस्वी ({ $reason }); तपशील: { $output }
 
-journal.cli.transcribe.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }बदलता येणारे { $stt } आणि नेटिव्ह वक्ता तपासणी वापरून ऑडिओ फाइल ट्रान्सक्राइब करा{ $line_break }{ $line_break }स्थितीजन्य आर्ग्युमेंट:{ $line_break }  { $input }            जर्नल भाग डिरेक्टरीमधील ऑडिओ फाइलचा पाथ, उदा.{ $line_break }                        { $sample }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत मेसेज दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }जर्नलमधील सर्व प्रोसेस न झालेले ऑडिओ भाग{ $line_break }                        बॅच-ट्रान्सक्राइब करा{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }आधीच्या आउटपुटवर लिहून फाइल पुन्हा प्रोसेस करा{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        वापरायचे { $stt } बॅकएंड (कॉन्फिगरेशन आणि उपलब्ध संसाधनांनुसार{ $line_break }                        आपोआप डीफॉल्टला ओव्हरराइड करते){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करा
+journal.cli.transcribe.help = वापर: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $line_break }बदलता येणारे { $stt } आणि नेटिव्ह वक्ता तपासणी वापरून ऑडिओ फाइल ट्रान्सक्राइब करा{ $line_break }{ $line_break }स्थितीजन्य आर्ग्युमेंट:{ $line_break }  { $input }            जर्नल भाग डिरेक्टरीमधील ऑडिओ फाइलचा पाथ, उदा.{ $line_break }                        { $sample }{ $line_break }{ $line_break }पर्याय:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }हा मदत मेसेज दाखवून बाहेर पडा{ $line_break }{ $indent_2 }{ $all_option }{ $gap_17 }जर्नलमधील सर्व प्रोसेस न झालेले ऑडिओ भाग{ $line_break }                        बॅच-ट्रान्सक्राइब करा{ $line_break }{ $indent_2 }{ $redo_option }{ $gap_16 }आधीच्या आउटपुटवर लिहून फाइल पुन्हा प्रोसेस करा{ $line_break }{ $syntax_continuation_16 }{ $line_break }                        वापरायचे { $stt } बॅकएंड (कॉन्फिगरेशन आणि संसाधनांनुसार ठरणारे{ $line_break }                        आपोआप डीफॉल्ट, दोन्हींना ओव्हरराइड करते){ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }सविस्तर आउटपुट चालू करा{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }डीबग लॉगिंग चालू करा
 
 journal.cli.transcribe.installation.capability.mismatch = पिढीची क्षमता सध्याच्या इंस्टॉलेशनशी जुळत नाही
 
@@ -3433,9 +3433,9 @@ journal.cli.transcribe.stage.owner.save.to.finish = हे फिल्टर �
 
 journal.cli.transcribe.summary = { $processed } प्रोसेस केले, { $skipped } वगळले (आधीच ट्रान्सक्राइब केले)
 
-journal.cli.transcribe.summary.deferred = { $processed } प्रोसेस केले, { $skipped } वगळले (आधीच ट्रान्सक्राइब केले), { $deferred } पुढे ढकलले (प्रदाता तयार नाही, पुन्हा प्रयत्न करेल)
+journal.cli.transcribe.summary.deferred = { $processed } प्रोसेस केले, { $skipped } वगळले (आधीच ट्रान्सक्राइब केले), { $deferred } पुढे ढकलले (प्रदाता तयार नाही, पुन्हा प्रयत्न केला जाईल)
 
-journal.cli.transcribe.summary.deferred.failed = { $processed } प्रोसेस केले, { $skipped } वगळले (आधीच ट्रान्सक्राइब केले), { $deferred } पुढे ढकलले (प्रदाता तयार नाही, पुन्हा प्रयत्न करेल), { $failed } अयशस्वी
+journal.cli.transcribe.summary.deferred.failed = { $processed } प्रोसेस केले, { $skipped } वगळले (आधीच ट्रान्सक्राइब केले), { $deferred } पुढे ढकलले (प्रदाता तयार नाही, पुन्हा प्रयत्न केला जाईल), { $failed } अयशस्वी
 
 journal.cli.transcribe.summary.failed = { $processed } प्रोसेस केले, { $skipped } वगळले (आधीच ट्रान्सक्राइब केले), { $failed } अयशस्वी
 
