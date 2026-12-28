@@ -74,7 +74,14 @@
     const scope = rawScope && rawScope !== 'all' ? rawScope : 'all';
     const q = (params.get('q') || '').trim();
     const item = (params.get('item') || '').trim() || null;
-    return { scope, kind, sub, q, item };
+    const day = (name) => (/^\d{4}-\d{2}-\d{2}$/.test(params.get(name) || '') ? params.get(name) : '');
+    const from = day('from');
+    const to = day('to');
+    return { scope, kind, sub, q, from, to: datesCross(from, to) ? '' : to, item };
+  }
+
+  function datesCross(from, to) {
+    return Boolean(from && to && from > to);
   }
 
   function urlFor(state) {
@@ -83,6 +90,8 @@
     if (state.kind) params.set('kind', state.kind);
     if (state.sub && state.sub !== 'all') params.set('sub', state.sub);
     if (state.q) params.set('q', state.q);
+    if (state.from) params.set('from', state.from);
+    if (state.to) params.set('to', state.to);
     if (state.item) params.set('item', state.item);
     const query = params.toString();
     return query ? `${PATH}?${query}` : PATH;
@@ -107,6 +116,8 @@
     if (state.kind) params.set('kind', state.kind);
     if (state.sub && state.sub !== 'all') params.set('sub', state.sub);
     if (state.q) params.set('q', state.q);
+    if (state.from) params.set('day_from', state.from.replaceAll('-', ''));
+    if (state.to) params.set('day_to', state.to.replaceAll('-', ''));
     params.set('limit', String(limit));
     if (offset > 0) params.set('offset', String(offset));
     if (holding) params.set('item', holding);
@@ -487,12 +498,12 @@
 
   function renderEmptyState(doc, payload, state, opts) {
     const box = el(doc, 'div', 'items-state items-empty');
-    if (state.q) {
+    if (state.q || state.from || state.to) {
       box.appendChild(el(doc, 'p', 'items-empty-heading', t('journal.window.items.empty.filter')));
       const clearBtn = el(doc, 'button', 'items-btn', t('journal.window.items.action.clear.filter'));
       clearBtn.setAttribute('type', 'button');
       clearBtn.setAttribute('data-focus-key', 'clear');
-      clearBtn.addEventListener('click', () => opts.clearFilter());
+      clearBtn.addEventListener('click', () => opts.clearFilter({ dates: true }));
       box.appendChild(clearBtn);
       return box;
     }
@@ -654,6 +665,15 @@
     return readiness;
   }
 
+  // Names the days, while they are few enough to look at.
+  function degradedNotice(days) {
+    if (!days.length || days.length > 3) return t('journal.window.items.notice.degraded');
+    const named = days.map((day) => global.JournalI18n.dateInSentence(formatDay(day)));
+    return t('journal.window.items.notice.degraded.days', [['days', typeof Intl.ListFormat === 'function'
+      ? new Intl.ListFormat(global.JournalI18n.formatLocale, { type: 'conjunction' }).format(named)
+      : named.join(', ')]]);
+  }
+
   function filterField(doc, state, opts) {
     const filterGroup = el(doc, 'div', 'items-control-group items-control-group--filter');
     const filterLabel = el(doc, 'label', 'items-visually-hidden', t('journal.window.items.filter.label'));
@@ -681,15 +701,68 @@
     return filterGroup;
   }
 
+  // The first and last day of the list, both in it.
+  function dateFields(doc, opts) {
+    const group = el(doc, 'div', 'items-dates');
+    const field = (name, label) => {
+      const pair = el(doc, 'div', 'items-control-group items-control-group--date');
+      const said = el(doc, 'label', 'items-control-label', t(label));
+      said.setAttribute('for', `items-${name}`);
+      const input = el(doc, 'input', 'items-filter');
+      input.setAttribute('id', `items-${name}`);
+      input.setAttribute('data-focus-key', name);
+      input.setAttribute('type', 'date');
+      pair.appendChild(said);
+      pair.appendChild(input);
+      group.appendChild(pair);
+      return input;
+    };
+    const from = field('from', 'journal.window.search.date.from');
+    const to = field('to', 'journal.window.search.date.through');
+    // While a year is typed it reads 0002, then 0020: not a day to look for yet.
+    const typing = (input) => input.value.startsWith('0');
+    [from, to].forEach((input) => input.addEventListener('change', () => {
+      if (typing(from) || typing(to)) return;
+      // The list goes to these days next, so they aren't written over what is typed by then.
+      [from, to].forEach((each) => each.setAttribute('data-shown', each.value));
+      opts.setDates(from.value, to.value);
+    }));
+    return group;
+  }
+
+  function showDates(doc, group, state) {
+    ['from', 'to'].forEach((name) => {
+      const input = group.querySelector(`#items-${name}`);
+      // A date half typed stays, until the list is on other days than it was.
+      const moved = input.getAttribute('data-shown') !== state[name];
+      if ((moved || input !== doc.activeElement) && input.value !== state[name]) input.value = state[name];
+      input.setAttribute('data-shown', state[name]);
+    });
+  }
+
+  function clearExcept(parent, kept) {
+    Array.from(parent.children).forEach((child) => { if (child !== kept) child.remove(); });
+  }
+
   function renderView(doc, root, model, opts) {
-    root.textContent = '';
+    // The date fields stay where they are from one drawing to the next: taking
+    // one out of the page closes the calendar that is open on it.
+    const dates = model.payload ? root.querySelector('.items-dates') : null;
+    const held = dates && root.querySelector('#items-controls');
+    if (held) {
+      clearExcept(root, held);
+      clearExcept(held, dates);
+    } else {
+      root.textContent = '';
+    }
+    const above = (node) => (held ? root.insertBefore(node, held) : root.appendChild(node));
 
     const head = el(doc, 'header', 'items-head');
     const copy = el(doc, 'div', 'items-head-copy');
     copy.appendChild(el(doc, 'h1', 'page-title', t('journal.window.items.title')));
     if (model.payload) {
       // Shown only where the view is narrow; the stylesheet decides.
-      const on = model.state.scope !== 'all' || Boolean(model.state.q);
+      const on = model.state.scope !== 'all' || Boolean(model.state.q || model.state.from || model.state.to);
       const toggle = el(doc, 'button', 'items-btn items-filters-toggle', t(on
         ? 'journal.window.items.filters.toggle.on'
         : 'journal.window.items.filters.toggle'));
@@ -703,12 +776,12 @@
     }
     copy.appendChild(el(doc, 'p', 'items-lede', t('journal.window.items.subtitle')));
     head.appendChild(copy);
-    root.appendChild(head);
+    above(head);
 
     const pinHost = el(doc, 'div', 'items-pin-offer');
     pinHost.setAttribute('id', 'items-pin-offer');
     pinHost.setAttribute('hidden', '');
-    root.appendChild(pinHost);
+    above(pinHost);
 
     if (!model.payload) {
       // After a first read that failed, the filter stays in reach, also while the
@@ -742,8 +815,9 @@
       });
     }
 
-    // Controls: scope selector + filter input.
-    const controls = el(doc, 'div', 'items-controls');
+    // Controls: scope selector + filter input + dates.
+    const controls = held || el(doc, 'div', 'items-controls');
+    const beforeDates = (node) => (held ? controls.insertBefore(node, dates) : controls.appendChild(node));
     controls.setAttribute('id', 'items-controls');
     controls.setAttribute('data-open', model.filtersOpen ? 'true' : 'false');
 
@@ -793,10 +867,20 @@
     select.addEventListener('change', () => opts.setScope(select.value || 'all'));
     scopeGroup.appendChild(scopeLabel);
     scopeGroup.appendChild(select);
-    controls.appendChild(scopeGroup);
+    beforeDates(scopeGroup);
 
-    controls.appendChild(filterField(doc, state, opts));
-    root.appendChild(controls);
+    beforeDates(filterField(doc, state, opts));
+    if (!held) {
+      controls.appendChild(dateFields(doc, opts));
+      root.appendChild(controls);
+    }
+    if (model.datesCross) {
+      const notice = el(doc, 'p', 'items-dates-error', t('journal.window.search.date.invalid'));
+      notice.setAttribute('role', 'alert');
+      root.appendChild(notice);
+    } else {
+      showDates(doc, controls.querySelector('.items-dates'), state);
+    }
 
     if (payload.scope && payload.scope.missing) {
       const notice = el(doc, 'div', 'items-notice');
@@ -813,7 +897,7 @@
     if (payload.degraded) {
       const notice = el(doc, 'div', 'items-notice');
       notice.setAttribute('data-notice', 'degraded');
-      notice.appendChild(el(doc, 'p', '', t('journal.window.items.notice.degraded')));
+      notice.appendChild(el(doc, 'p', '', degradedNotice(payload.degraded_days || [])));
       root.appendChild(notice);
     }
 
@@ -1015,6 +1099,8 @@
     let start = 0;
     // The list the rows are of, and the one the address asks for.
     let drawnList = null;
+    // The dates in the fields are the wrong way round, so the list keeps the ones before.
+    let datesCrossed = false;
     const listNow = () => listApiUrl(state, 0, { limit: 0 });
     // Where the owner left this view, until its list is read.
     let place = ctx.place || null;
@@ -1112,6 +1198,7 @@
         selectedId,
         detail,
         filtersOpen,
+        datesCross: datesCrossed,
       }, opts);
       letGo();
 
@@ -1452,20 +1539,23 @@
     // Another tab, source or entry. The one shown stays until the next is read.
     async function go(next, mode) {
       const typing = stopTyping();
-      const { q } = state;
+      const asked = state;
       let label = null;
       if (next.kind) label = next.sub === 'all' ? kindLabel(next.kind) : subLabel(next.kind, next.sub);
       const result = await ctx.move(urlFor(next), { mode, label }, async (move) => {
         const body = await move.read(firstListUrl(next, null));
         if (!move.commit()) return;
         stopTyping();
-        // Words typed while this waited are looked for in what it opens.
-        const typed = state.q === q ? null : state.q;
-        state = typed === null ? next : Object.assign({}, next, { q: typed, item: null });
+        // Words and days given while this waited are looked for in what it opens.
+        const given = ['q', 'from', 'to'].filter((key) => state[key] !== asked[key])
+          .map((key) => [key, state[key]]);
+        state = given.length ? Object.assign({}, next, Object.fromEntries(given), { item: null }) : next;
+        if (datesCross(state.from, state.to)) state = Object.assign({}, state, { to: '' });
+        datesCrossed = false;
         selectedId = state.item;
         opened = null;
         takeList(body);
-        if (typed !== null) filterNow();
+        if (given.length) filterNow();
       });
       if (typing && !debounceTimer && !ctx.disposed && (result === 'cancelled' || result === 'failed')) filterNow();
     }
@@ -1512,7 +1602,8 @@
       const next = stateFromSearch(global.location.search);
       const kind = next.kind || defaultKind;
       const sameList = Boolean(payload) && listStatus === 'ready' && kind === state.kind
-        && next.sub === state.sub && next.scope === state.scope && next.q === state.q;
+        && next.sub === state.sub && next.scope === state.scope && next.q === state.q
+        && next.from === state.from && next.to === state.to;
       if (!sameList || (next.item && !items.some((row) => row.id === next.item))) {
         go(next, 'pop');
         return;
@@ -1536,15 +1627,15 @@
         root.querySelector('#items-controls').setAttribute('data-open', filtersOpen ? 'true' : 'false');
       },
       setScope(scope) {
-        go({ scope, kind: null, sub: 'all', q: state.q, item: null }, 'push');
+        go(Object.assign({}, state, { scope, kind: null, sub: 'all', item: null }), 'push');
       },
       setKind(kind) {
         if (state.kind === kind && state.sub === 'all') return;
-        go({ scope: state.scope, kind, sub: 'all', q: state.q, item: null }, 'push');
+        go(Object.assign({}, state, { kind, sub: 'all', item: null }), 'push');
       },
       setSub(sub) {
         if (state.sub === sub) return;
-        go({ scope: state.scope, kind: state.kind || (payload && payload.kind) || 'documents', sub, q: state.q, item: null }, 'push');
+        go(Object.assign({}, state, { kind: state.kind || (payload && payload.kind) || 'documents', sub, item: null }), 'push');
       },
       setQuery(raw) {
         const q = String(raw || '').trim();
@@ -1553,8 +1644,24 @@
         debounceTimer = ctx.setTimeout(filterNow, 160);
         markStale();
       },
-      clearFilter() {
-        state = Object.assign({}, state, { q: '', item: null });
+      setDates(from, to) {
+        datesCrossed = datesCross(from, to);
+        if (datesCrossed) {
+          paint();
+          return;
+        }
+        if (from === state.from && to === state.to) {
+          paint();
+          return;
+        }
+        state = Object.assign({}, state, { from, to, item: null });
+        stopTyping();
+        debounceTimer = ctx.setTimeout(filterNow, 160);
+        markStale();
+      },
+      clearFilter({ dates = false } = {}) {
+        state = Object.assign({}, state, { q: '', item: null }, dates ? { from: '', to: '' } : {});
+        if (dates) datesCrossed = false;
         filterNow();
       },
       selectItem(id) {

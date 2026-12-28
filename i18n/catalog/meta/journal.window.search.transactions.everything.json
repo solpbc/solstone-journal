@@ -1,0 +1,16 @@
+{
+  "description": "Button that repeats the search without the transactions-only filter.",
+  "context": "Journal window, search view. Follows the line that says no transactions matched.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2d58748d08544313c0286e588e7298db804951f0e4fbe87a1a959c0f67d42a83",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

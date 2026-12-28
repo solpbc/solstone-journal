@@ -695,6 +695,11 @@ function createTranscriptsDOM() {
   toast.id = 'trToast';
   content.appendChild(toast);
 
+  const entryDetails = doc.createElement('details');
+  entryDetails.id = 'trEntryDetails';
+  entryDetails.hidden = true;
+  content.appendChild(entryDetails);
+
   const rangeText = doc.createElement('div');
   rangeText.id = 'trRangeText';
   content.appendChild(rangeText);
@@ -6507,6 +6512,50 @@ test('the day browser keeps photo groups scoped to visible members on the same s
   assert.strictEqual(film().length, 0);
 });
 
+test('an opened photo lists what else was around it, closed where the entry takes the day\'s place', async () => {
+  const photos = [0, 1].map((i) => ({ stream: 'import.image', key: `11450${i}_0`, start: '11:45', end: '11:45',
+    types: ['image'], timing: 'moment', start_sec: 42300 + i, end_sec: 42300 + i,
+    visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/' + i } }));
+  for (const [width, open] of [[390, false], [1100, true]]) {
+    const live = { segments: photos };
+    const env = await memoriesOf(live, '?view=list&from=660', { journalClock: clockAt() });
+    env.doc.querySelector('.tr-wrap').clientWidth = width;
+    const rows = env.doc.querySelectorAll('.tr-b-row');
+    rows[0].dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    const nearby = () => env.doc.querySelector('#trBrowseNearby details');
+    assert.strictEqual(Boolean(nearby().open), open, 'at ' + width);
+    // What the owner did with the list holds while the entry stays open.
+    const drawn = nearby();
+    drawn.open = !open;
+    live.segments = [...photos, { stream: 'desk', key: '114700_300', start: '11:47', end: '11:52', types: ['audio'] }];
+    await env.tick();
+    assert.notStrictEqual(nearby(), drawn, 'the list was drawn again');
+    assert.strictEqual(Boolean(nearby().open), !open, 'kept at ' + width);
+    // Opened again, it starts as it did the first time.
+    env.doc.querySelector('.tr-b-back').dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    env.doc.querySelectorAll('.tr-b-row')[0].dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    assert.strictEqual(Boolean(nearby().open), open, 'again at ' + width);
+  }
+});
+
+test('an entry\'s technical details show with it and start closed for each one', async () => {
+  const env = await createEnvironment();
+  const details = env.doc.getElementById('trEntryDetails');
+  assert.ok(details.hidden, 'nothing is open');
+  findBrowseRow(env.doc, 'room', '114500_300').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets();
+  assert.ok(!details.hidden);
+  assert.ok(!details.open);
+  details.open = true;
+  findBrowseRow(env.doc, 'desk', '114500_300').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets();
+  assert.ok(!details.hidden);
+  assert.ok(!details.open);
+});
+
 test('an hour beside the list is brought into view when the keyboard reaches it, not when it is pressed', async () => {
   const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540');
   const beside = env.doc.querySelector('.tr-b-aside');
@@ -10309,6 +10358,16 @@ test('a terminal entry with no text says so and keeps its fold', async () => {
 // The space before AM and PM is a narrow one in some browsers' locale data.
 const plainSpaces = (text) => String(text).replace(/[\u00a0\u202f]/g, ' ');
 
+test('an hour has a label without its minutes on any 12-hour clock', async () => {
+  const options = { formatLocale: 'ko-KR', journalFormat: seededJournalFormat({ room: 'room' }, {}, 'ko-KR') };
+  const env = await createEnvironment(MEMORIES + '?view=hours&from=1140', 'analyzed', false, null, options);
+  const label = env.doc.querySelectorAll('#trBrowse .tr-b-hour')[19].querySelector('time');
+  // How this clock says evening is up to the platform.
+  const [full, brief] = [...label.children].map((part) => plainSpaces(part.textContent));
+  assert.match(full, /7:00$/);
+  assert.match(brief, /7시$/);
+});
+
 test('Memories says times on the reader\'s clock, and keeps 24-hour ones in addresses and fields', async () => {
   const seg = { key: '191500_300', stream: 'room', start: '19:15', end: '19:20', timing: 'span', start_sec: 69300, end_sec: 69600,
     types: ['audio'], data_state: { audio: 'analyzed' } };
@@ -10317,8 +10376,8 @@ test('Memories says times on the reader\'s clock, and keeps 24-hour ones in addr
     { type: 'audio', time: '19:16:05', timestamp: 61000, text: 'second' },
   ] };
   for (const [formatLocale, said] of [
-    ['en-US', { row: '7:15 PM', span: '7:00–8:00 PM', tile: '7:00 PM', entry: '7:16:05 PM', ticks: ['12a', '4a', '8a', '12p', '4p', '8p', '12a'] }],
-    ['en-GB', { row: '19:15', span: '19:00–20:00', tile: '19:00', entry: '19:16:05', ticks: ['00', '04', '08', '12', '16', '20', '24'] }],
+    ['en-US', { row: '7:15 PM', span: '7:00–8:00 PM', tile: ['7:00 PM', '7 PM'], entry: '7:16:05 PM', ticks: ['12a', '4a', '8a', '12p', '4p', '8p', '12a'] }],
+    ['en-GB', { row: '19:15', span: '19:00–20:00', tile: ['19:00'], entry: '19:16:05', ticks: ['00', '04', '08', '12', '16', '20', '24'] }],
   ]) {
     const options = { formatLocale, journalFormat: seededJournalFormat({ room: 'room' }, {}, formatLocale) };
     const env = await createEnvironment(MEMORIES + '?view=list&from=1140&minute=1150', 'analyzed', false, [seg], options);
@@ -10331,7 +10390,10 @@ test('Memories says times on the reader\'s clock, and keeps 24-hour ones in addr
     env.doc.querySelector('.tr-b-time').dispatchEvent({ type: 'click' });
     assert.strictEqual(env.doc.getElementById('trBrowseTime').value, '19:10', 'the time field takes a 24-hour value');
     env.doc.querySelectorAll('.tr-b-views button')[2].dispatchEvent({ type: 'click' });
-    assert.strictEqual(plainSpaces(env.doc.querySelectorAll('#trBrowse .tr-b-hour')[19].querySelector('time').textContent), said.tile);
+    // A whole hour has a second label without its minutes for a narrow column, except on a 24-hour clock.
+    const hourLabel = env.doc.querySelectorAll('#trBrowse .tr-b-hour')[19].querySelector('time');
+    const labels = hourLabel.children.length ? [...hourLabel.children] : [hourLabel];
+    assert.deepStrictEqual(labels.map((label) => plainSpaces(label.textContent)), said.tile);
 
     // A link names a moment in 24-hour digits, whatever the entry shows.
     const linked = await createEnvironment(MEMORIES + '?view=list&from=1140&stream=room#191500_300/transcript/191605', 'analyzed', false, [seg], options);

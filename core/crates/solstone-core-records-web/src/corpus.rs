@@ -973,17 +973,45 @@ async fn owner_search_shows_what_a_moment_says_twice_once_and_counts_it_once() {
         assert_eq!(day["showing"], day["results"].as_array().unwrap().len());
         [&body["total"], &day["total"], &day["showing"]].map(|count| count.as_u64().unwrap())
     };
-    assert_eq!(counts(&search("&owner_view=true").await), [2, 2, 2]);
+    // The afternoon's is the morning's again, listed on it as another time.
+    assert_eq!(counts(&search("&owner_view=true").await), [1, 1, 1]);
     // Other callers get every entry as it is.
     assert_eq!(counts(&search("").await), [3, 3, 3]);
+
+    // Whichever output of the moment is the one shown, it has the other time.
+    add(
+        "20260802",
+        "101300_300",
+        "recap",
+        "The kestrel nests by the mill.",
+        0,
+    );
+    add(
+        "20260802",
+        "101300_300",
+        "flow",
+        "The kestrel nests by the mill.",
+        0,
+    );
+    add(
+        "20260802",
+        "141300_300",
+        "flow",
+        "The kestrel nests by the mill.",
+        0,
+    );
+    let body = search("&owner_view=true&day_from=20260802&day_to=20260802").await;
+    let day = &body["days"][0];
+    assert_eq!((&day["total"], &day["showing"]), (&json!(1), &json!(1)));
+    assert_eq!(day["results"][0]["also"][0]["time"], "14:13:00", "{body}");
 
     // With more days than one page holds, the count at the top is of them all.
     for day in 1..=20 {
         let day = format!("202607{day:02}");
         add(&day, "101300_300", "flow", "A kestrel again.", 0);
     }
-    assert_eq!(counts(&search("&owner_view=true").await), [23, 2, 2]);
-    assert_eq!(counts(&search("").await), [23, 3, 3]);
+    assert_eq!(counts(&search("&owner_view=true").await), [26, 1, 1]);
+    assert_eq!(counts(&search("").await), [26, 3, 3]);
 }
 
 #[tokio::test]

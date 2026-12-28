@@ -1391,8 +1391,6 @@ journal.window.search.date.range = 期間
 
 journal.window.search.date.through = 終了日
 
-journal.window.search.entry.as.indexed = 前回の索引化時点
-
 journal.window.search.entry.close = 項目を閉じる
 
 journal.window.search.entry.loading = 項目を読み込んでいます…

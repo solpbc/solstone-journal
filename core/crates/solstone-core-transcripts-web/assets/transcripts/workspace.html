@@ -95,34 +95,18 @@
   margin: 0;
 }
 
+.tr-entry-details { margin-top: 20px; color: var(--ink-soft); font-size: .85rem; }
+.tr-entry-details > summary { display: list-item; min-height: 44px; padding: 12px 0; box-sizing: border-box; cursor: pointer; }
+.tr-entry-details-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; }
 .tr-copy-stream-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--hairline-2, #ccc);
-  background: var(--paper, #fff);
-  color: var(--ink-faint, #666);
-  border-radius: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
   cursor: pointer;
-}
-
-.tr-copy-stream-btn:hover {
-  color: var(--ink, #111);
-  border-color: var(--ink, #111);
-}
-
-.tr-toast {
-  position: absolute;
-  margin-left: 8px;
-  background: var(--surface-dark, #222);
-  color: var(--ink-on-dark, #fff);
-  padding: 0.2em 0.8em;
-  border-radius: 12px;
-  font-size: 12px;
-  z-index: 10;
 }
 
 .tr-range-text {
@@ -876,7 +860,7 @@
   position: fixed;
   inset: 0;
   padding-top: var(--window-top, 0px);
-  background: color-mix(in srgb, var(--surface-dark) 85%, transparent);
+  background: var(--surface-dark);
   display: flex;
   z-index: 1000;
 }
@@ -892,9 +876,12 @@
   flex-shrink: 0;
 }
 
-.tr-modal-nav:hover {
-  background: color-mix(in srgb, var(--ink-on-dark) 10%, transparent);
-  color: color-mix(in srgb, var(--ink-on-dark) 90%, transparent);
+/* A tap leaves hover behind on a touch screen, so only a pointer that hovers gets it. */
+@media (hover: hover) {
+  .tr-modal-nav:hover {
+    background: color-mix(in srgb, var(--ink-on-dark) 10%, transparent);
+    color: color-mix(in srgb, var(--ink-on-dark) 90%, transparent);
+  }
 }
 
 .tr-modal-nav:active {
@@ -954,8 +941,8 @@
 
 .tr-modal-close {
   margin-left: auto;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   background: color-mix(in srgb, var(--ink-on-dark) 15%, transparent);
   border: none;
   border-radius: 50%;
@@ -1019,9 +1006,37 @@
   line-height: 1.5;
   text-align: center;
   flex-shrink: 0;
+  max-height: 40%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* On a phone the picture takes the full width, and the arrows stand on its edges. */
+@media (max-width: 640px) {
+  .tr-modal-nav {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 1;
+    height: 88px;
+    transform: translateY(-50%);
+    color: var(--ink-on-dark);
+  }
+  .tr-modal-nav[data-dir="next"] { left: auto; right: 0; }
+  .tr-modal-nav.disabled { display: none; }
+  .tr-modal-nav, .tr-modal-nav:active { background: none; }
+  .tr-modal-nav svg {
+    box-sizing: content-box;
+    padding: 6px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--surface-dark) 65%, transparent);
+  }
+  .tr-modal-header { padding: 12px; }
+  .tr-modal-img-wrap { padding: 0; }
+  .tr-modal-img-wrap img, .tr-modal-img-wrap canvas { border-radius: 0; }
+  .tr-modal-img-wrap img.tr-modal-img-cap-512, .tr-modal-img-wrap canvas.tr-modal-img-cap-512 { max-width: 100%; }
 }
 
 .tr-modal-photo-caption {
@@ -3736,7 +3751,6 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .tr-browsing .tr-tab.active { color: var(--orange-ink); box-shadow: inset 0 -2px currentColor; font-weight: 600; }
 .tr-browsing .tr-b-jump { min-height: 44px; padding: 6px 10px; max-width: 100%; }
 .tr-browsing .tr-title { font-size: 1rem; }
-.tr-browsing .tr-copy-stream-btn { width: 44px; height: 44px; }
 .tr-browsing.tr-b-ready:not(.tr-has-entry) #trContent { display: none; }
 .tr-b-aside { display: none; }
 .tr-b-aside p { margin: 15px 8px 10px; font-size: .9rem; color: var(--ink-soft); }
@@ -3836,7 +3850,6 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 }
 #trBrowseNav .tr-header { margin-inline-end: auto; min-width: 0; padding: 6px; }
 #trBrowseNav .tr-header > div { min-width: 0; }
-#trBrowseNav .tr-copy-stream-btn { border: 0; background: transparent; flex-shrink: 0; }
 #trBrowseNav .tr-title { font-size: .88rem; font-weight: 500; color: var(--ink-soft); line-height: 1.25; }
 #trBrowseNav .tr-title:lang(my) { line-height: 1.65; }
 #trBrowseNav .tr-range-text { font-size: .93rem; font-weight: 600; color: var(--ink); margin: -4px 0 0; }
@@ -4165,6 +4178,12 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 :is(#trBrowse,.tr-b-aside) .tr-b-hour { padding: 6px; border-radius: 7px; }
 .tr-b-hour .tr-b-bar { font-size: .78rem; font-weight: 650; }
 .tr-b-hour .tr-b-count { color: var(--ink-soft); font-weight: 450; }
+/* Where four hours share a phone's width, "10:00 AM" leaves no room for the count beside it. */
+.tr-b-hour .tr-b-brief { display: none; }
+@container (width < 500px) {
+  .tr-b-hour .tr-b-full { display: none; }
+  .tr-b-hour .tr-b-brief { display: inline; }
+}
 .tr-b-hint { flex: 1; width: 100%; text-align: start; justify-items: start; align-content: center; }
 .tr-b-hint .tr-b-cue, .tr-b-hint .tr-b-source { font-size: .83rem; }
 .tr-b-hint:has(img) :is(.tr-b-cue,.tr-b-by,.tr-b-source) { visibility: hidden; }
@@ -4261,10 +4280,6 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
         <div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <h2 class="tr-title">{{journal.window.transcripts.section.heading.transcripts}}</h2>
-            <button type="button" id="trCopyStreamBtn" class="tr-copy-stream-btn" aria-label="{{journal.window.transcripts.accessible.name.copy.stream.id}}" style="display: none;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            </button>
-            <div id="trToast" class="tr-toast" role="status" aria-live="polite" hidden></div>
           </div>
           <div class="tr-range-text" id="trRangeText"></div>
         </div>
@@ -4306,6 +4321,13 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
           <span class="surface-state-still" data-role="still-working" aria-hidden="true">{{journal.window.transcripts.visible.text.still.working}}</span>
         </div>
       </div>
+      <details class="tr-entry-details" id="trEntryDetails" hidden>
+        <summary>{{journal.window.transcripts.damaged.details.trigger}}</summary>
+        <div class="tr-entry-details-row">
+          <button type="button" id="trCopyStreamBtn" class="tr-copy-stream-btn">{{journal.window.transcripts.accessible.name.copy.stream.id}}</button>
+          <span id="trToast" class="tr-toast" role="status" aria-live="polite" hidden></span>
+        </div>
+      </details>
     </div>
   </div>
 </div>

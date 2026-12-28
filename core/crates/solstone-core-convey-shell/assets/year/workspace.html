@@ -43,7 +43,9 @@
   .year-th-fold-button small { color: var(--ink-faint); }
   .year-th-row { min-height: 44px; }
   .year-th-row[data-selected] { background: var(--orange-wash); }
-  .year-th-label { grid-column: 1; grid-row: 1; min-height: 44px; padding: 0 6px 0 0; font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: none; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .year-th-label { grid-column: 1; grid-row: 1; min-height: 44px; padding: 0 6px 0 0; font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer; }
+  /* Two lines fit in the row's own height. */
+  .year-th-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; overflow-wrap: anywhere; }
   .year-th-row[data-selected] .year-th-label { font-weight: 700; }
   .year-th-cell { grid-column: calc(var(--year-w) + 2); grid-row: 1; height: 16px; padding: 0; border: 0; border-radius: 1px; cursor: pointer; background: color-mix(in srgb, var(--orange) calc(var(--year-heat, 0) * 100%), var(--cream-bright)); }
   .year-th-cell[data-selected] { outline: 2px solid var(--ink); outline-offset: 0; position: relative; z-index: 1; }

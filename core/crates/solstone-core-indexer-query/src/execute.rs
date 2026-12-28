@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -1706,6 +1706,61 @@ pub fn open_owner_index(
     Ok(OwnerIndex { connection })
 }
 
+/// What a match says, so another that says the same on its day can be told from
+/// one that doesn't.
+pub struct Said {
+    /// Matches that share one of these say the same.
+    pub keys: Vec<String>,
+    /// When it was said, where that is known.
+    pub time: Option<String>,
+}
+
+/// What a match says, or nothing for one that is always a hit of its own.
+pub type SaidBy<'a> = dyn Fn(&SearchHit) -> Option<Said> + 'a;
+
+/// One day's hits, best first.
+#[derive(Default)]
+pub struct DayHits {
+    pub day: String,
+    pub hits: Vec<SearchHit>,
+    /// By the row of a hit: when and where it was said, the hit's own first.
+    pub said_at: BTreeMap<i64, Vec<(String, String)>>,
+    /// How many matches say what a better one on their day says, whether or not
+    /// that one is among the hits.
+    pub repeats: u64,
+}
+
+/// How many of a day's matches are read to find what they say. It is the same
+/// for any limit, so a day has one count of its repeats.
+const LOOK_FOR_REPEATS: usize = 1000;
+
+/// One day as its matches are read.
+struct DayRead {
+    found: DayHits,
+    /// What has been said so far, each with its place in `shown`.
+    said: HashMap<String, usize>,
+    /// The hit that shows each thing said, if one does.
+    shown: Vec<Option<i64>>,
+    looked: usize,
+    done: bool,
+}
+
+impl DayRead {
+    fn of(found: DayHits) -> Self {
+        Self {
+            found,
+            said: HashMap::new(),
+            shown: Vec::new(),
+            looked: 0,
+            done: false,
+        }
+    }
+}
+
+fn without_repeats(days: Vec<DayHits>) -> Vec<(String, Vec<SearchHit>)> {
+    days.into_iter().map(|day| (day.day, day.hits)).collect()
+}
+
 impl OwnerIndex {
     /// Let this session's searches and counts return the possible-name rows
     /// `admission` admits. Until then, they return none.
@@ -1784,7 +1839,8 @@ impl OwnerIndex {
         per_day_limit: usize,
     ) -> Result<Vec<(String, Vec<SearchHit>)>, IndexAccessError> {
         self.connection
-            .fetch_day_hits(&plan.0, days, per_day_limit, false, false)
+            .fetch_day_hits(&plan.0, days, per_day_limit, false, false, None)
+            .map(without_repeats)
     }
 
     pub fn fetch_day_hits_with_passages(
@@ -1794,7 +1850,8 @@ impl OwnerIndex {
         limit: usize,
     ) -> Result<Vec<(String, Vec<SearchHit>)>, IndexAccessError> {
         self.connection
-            .fetch_day_hits(&plan.0, days, limit, true, false)
+            .fetch_day_hits(&plan.0, days, limit, true, false, None)
+            .map(without_repeats)
     }
 
     /// Include each writer's presentation stamp in the same read as its owner-visible row.
@@ -1805,7 +1862,23 @@ impl OwnerIndex {
         limit: usize,
     ) -> Result<Vec<(String, Vec<SearchHit>)>, IndexAccessError> {
         self.connection
-            .fetch_day_hits(&plan.0, days, limit, true, true)
+            .fetch_day_hits(&plan.0, days, limit, true, true, None)
+            .map(without_repeats)
+    }
+
+    /// An owner's hits, where matches that say the same on one day are one hit:
+    /// the best of them, with when and where each was said. A day is read past
+    /// its limit to find them, up to `LOOK_FOR_REPEATS` matches.
+    pub fn fetch_day_hits_said_once(
+        &mut self,
+        plan: &SearchPlan,
+        days: &[String],
+        limit: usize,
+        localized: bool,
+        said: &SaidBy<'_>,
+    ) -> Result<Vec<DayHits>, IndexAccessError> {
+        self.connection
+            .fetch_day_hits(&plan.0, days, limit, true, localized, Some(said))
     }
 
     /// The entities whose search entry holds `phrase`, each with the text of
@@ -4789,13 +4862,18 @@ impl QueryConnection {
         per_day_limit: usize,
         passages: bool,
         display: bool,
-    ) -> Result<Vec<(String, Vec<SearchHit>)>, IndexAccessError> {
+        said: Option<&SaidBy<'_>>,
+    ) -> Result<Vec<DayHits>, IndexAccessError> {
+        let of_day = |day: &String| DayHits {
+            day: day.clone(),
+            ..DayHits::default()
+        };
         if days.is_empty() {
             return Ok(Vec::new());
         }
         self.fetch_hook()?;
         if per_day_limit == 0 {
-            return Ok(days.iter().map(|day| (day.clone(), Vec::new())).collect());
+            return Ok(days.iter().map(of_day).collect());
         }
 
         let placeholders = std::iter::repeat_n("?", days.len())
@@ -4850,10 +4928,13 @@ impl QueryConnection {
             .prepare(&sql)
             .map_err(|error| self.classify(error))?;
 
-        let mut day_hits_map: BTreeMap<String, Vec<SearchHit>> =
-            days.iter().map(|d| (d.clone(), Vec::new())).collect();
+        let mut day_hits_map: BTreeMap<String, DayRead> = days
+            .iter()
+            .map(|day| (day.clone(), DayRead::of(of_day(day))))
+            .collect();
         let mut filled_days = 0_usize;
         let total_days_needed = days.len();
+        let folding = said.is_some();
 
         let rows = statement
             .query_map(params_from_iter(values.iter()), |row| {
@@ -4874,10 +4955,46 @@ impl QueryConnection {
         let mut source_checks = BTreeMap::new();
         for hit_res in rows {
             let (mut hit, projected) = hit_res.map_err(|error| self.classify(error))?;
-            if day_hits_map
-                .get(&hit.metadata.day)
-                .is_none_or(|hits| hits.len() >= per_day_limit)
+            let Some(read) = day_hits_map
+                .get_mut(&hit.metadata.day)
+                .filter(|read| !read.done)
+            else {
+                continue;
+            };
+            if folding {
+                if read.looked == LOOK_FOR_REPEATS {
+                    read.done = true;
+                    filled_days += 1;
+                    if filled_days == total_days_needed {
+                        break;
+                    }
+                    continue;
+                }
+                read.looked += 1;
+            }
+            let said = said.and_then(|said| said(&hit)).map(|Said { keys, time }| {
+                let before = keys.iter().filter_map(|key| read.said.get(key).copied());
+                // One of them may have been out of date, and so not a hit.
+                let place = before.min_by_key(|place| read.shown[*place].is_none());
+                read.found.repeats += u64::from(place.is_some());
+                let place = place.unwrap_or_else(|| {
+                    read.shown.push(None);
+                    read.shown.len() - 1
+                });
+                for key in keys {
+                    read.said.entry(key).or_insert(place);
+                }
+                (place, time.map(|time| (time, hit.metadata.path.clone())))
+            });
+            if let Some((place, at)) = &said
+                && let Some(row) = read.shown[*place]
             {
+                // Only its time is shown, so its text needs no check.
+                let said_at = read.found.said_at.entry(row).or_default();
+                said_at.extend(at.clone());
+                continue;
+            }
+            if read.found.hits.len() == per_day_limit {
                 continue;
             }
             if solstone_core_format::content::screen_text::is_screen_text_path(&hit.metadata.path)
@@ -4900,29 +5017,33 @@ impl QueryConnection {
             {
                 continue;
             }
+            if let Some((place, at)) = said {
+                read.shown[place] = Some(hit.row_id);
+                read.found
+                    .said_at
+                    .insert(hit.row_id, at.into_iter().collect());
+            }
             if passages && word_clause.is_some() {
                 self.highlight_word_passage(&mut hit, &plan.params, projected)?;
             }
-            let day = &hit.metadata.day;
-            if let Some(list) = day_hits_map.get_mut(day)
-                && list.len() < per_day_limit
-            {
-                list.push(hit);
-                if list.len() == per_day_limit {
-                    filled_days += 1;
-                    if filled_days == total_days_needed {
-                        break;
-                    }
+            read.found.hits.push(hit);
+            if !folding && read.found.hits.len() == per_day_limit {
+                read.done = true;
+                filled_days += 1;
+                if filled_days == total_days_needed {
+                    break;
                 }
             }
         }
 
-        let mut result = Vec::with_capacity(days.len());
-        for day in days {
-            let hits = day_hits_map.remove(day).unwrap_or_default();
-            result.push((day.clone(), hits));
-        }
-        Ok(result)
+        Ok(days
+            .iter()
+            .map(|day| {
+                day_hits_map
+                    .remove(day)
+                    .map_or_else(|| of_day(day), |read| read.found)
+            })
+            .collect())
     }
 
     fn highlight_word_passage(

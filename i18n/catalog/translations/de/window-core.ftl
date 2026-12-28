@@ -3320,8 +3320,6 @@ journal.window.search.date.range = Datumsbereich
 
 journal.window.search.date.through = bis
 
-journal.window.search.entry.as.indexed = wie zuletzt indexiert
-
 journal.window.search.entry.close = Eintrag schließen
 
 journal.window.search.entry.loading = Eintrag wird geladen…

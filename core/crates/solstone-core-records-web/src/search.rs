@@ -21,8 +21,8 @@ use solstone_core_format::markdown::plain_text_from_literal;
 use solstone_core_format::stored_markdown::{DisplayUse, IndexedDisplay, is_display_document};
 use solstone_core_indexer_query::{
     IndexAccessError, IndexedCalendarDisplay, IndexedEntry, OwnerBoundary, OwnerIndex,
-    QueryBoundary, SearchRequest, open_owner_index, read_indexed_entry,
-    read_owner_entry_for_display,
+    QueryBoundary, Said, SearchHit, SearchMetadata, SearchRequest, open_owner_index,
+    read_indexed_entry, read_owner_entry_for_display,
 };
 use solstone_core_indexer_query::{
     memory_row_matches_original, open_own_memory_index, read_own_memory_row,
@@ -291,13 +291,35 @@ fn search_response_with_index_in(
     let page = days.into_iter().skip(offset).take(20).collect::<Vec<_>>();
 
     let page_days: Vec<String> = page.iter().map(|(day, _)| day.clone()).collect();
-    let day_hits_vec = match if owner_view && locale != ENGLISH {
+    // What an owner's card says is on it once, with the other times it was
+    // said. Two purchases can read the same and still be two.
+    let mut said_at = BTreeMap::new();
+    let read = if owner_view && !query.transactions {
+        // A few more than are shown: two can still turn out to read the same.
+        owner_index
+            .fetch_day_hits_said_once(
+                &filtered_resolved.plan,
+                &page_days,
+                request.limit + 3,
+                locale != ENGLISH,
+                &|hit: &SearchHit| said_by(hit, &request.query),
+            )
+            .map(|days| {
+                days.into_iter()
+                    .map(|day| {
+                        said_at.insert(day.day.clone(), (day.said_at, day.repeats));
+                        (day.day, day.hits)
+                    })
+                    .collect()
+            })
+    } else if owner_view && locale != ENGLISH {
         owner_index.fetch_localized_day_hits(&filtered_resolved.plan, &page_days, request.limit)
     } else if owner_view {
         owner_index.fetch_day_hits_with_passages(&filtered_resolved.plan, &page_days, request.limit)
     } else {
         owner_index.fetch_day_hits(&filtered_resolved.plan, &page_days, request.limit)
-    } {
+    };
+    let day_hits_vec: Vec<(String, Vec<SearchHit>)> = match read {
         Ok(hits) => hits,
         Err(error) => return search_failed(&error, locale),
     };
@@ -325,8 +347,8 @@ fn search_response_with_index_in(
         .then(|| open_own_memory_index(journal_root, std::time::Duration::from_secs(1)).ok())
         .flatten();
     for ((day, total), (_hit_day, hits)) in page.into_iter().zip(day_hits_vec) {
-        let mut said_already = std::collections::BTreeSet::new();
-        let mut folded = 0_u64;
+        let mut said_already = BTreeMap::new();
+        let (mut said_at, mut folded) = said_at.remove(&day).unwrap_or_default();
         let results = hits
             .into_iter()
             .filter_map(|hit| {
@@ -380,10 +402,19 @@ fn search_response_with_index_in(
                 // Two outputs of one moment can say the same thing.
                 if owner_view
                     && let Some(said) = said_in_moment(&hit.metadata.path, &display_text)
-                    && !said_already.insert(said)
                 {
-                    folded += 1;
-                    return None;
+                    match said_already.entry(said) {
+                        std::collections::btree_map::Entry::Vacant(first) => {
+                            first.insert(hit.row_id);
+                        }
+                        std::collections::btree_map::Entry::Occupied(shown) => {
+                            folded += 1;
+                            // The one that is shown takes its other times too.
+                            let times = said_at.remove(&hit.row_id).unwrap_or_default();
+                            said_at.entry(*shown.get()).or_default().extend(times);
+                            return None;
+                        }
+                    }
                 }
                 let agent_label = if sense.is_some() {
                     if is_sense_list { text(locale, "journal.window.search.hit.names") } else { String::new() }
@@ -392,6 +423,12 @@ fn search_response_with_index_in(
                 };
                 let shown_record = projected.as_deref().unwrap_or(&hit.text);
                 let readable = readable_record(shown_record);
+                // Nothing more to read: the card has every word of the entry.
+                let whole = owner_view
+                    && readable.is_none()
+                    && hit.metadata.agent != "experience"
+                    && strip_line_markers(&display_text).split_whitespace().count()
+                        <= EXCERPT_WORDS;
                 // Fresh-eyes 3 #3: when the readable sentences hold no match
                 // the stored record becomes the excerpt, and sending it again
                 // as `record` printed the same JSON twice on one card.
@@ -466,6 +503,9 @@ fn search_response_with_index_in(
                 if owner_view && let Some(time) = moment_time(&hit.metadata.path, &hit.text) {
                     hit_obj["time"] = Value::String(time);
                 }
+                if whole {
+                    hit_obj["whole"] = Value::Bool(true);
+                }
                 if let Some(offset_ms) = hit.metadata.group_offset_ms {
                     let segment =
                         solstone_core_format::content::screen_text::screen_text_segment(&hit.metadata.path);
@@ -491,7 +531,21 @@ fn search_response_with_index_in(
                 if let (Some(url), Value::Object(map)) = (week_url, &mut hit_obj) {
                     map.insert("week_url".to_string(), Value::String(url));
                 }
-                Some(hit_obj)
+                Some((hit.row_id, hit_obj))
+            })
+            .collect::<Vec<_>>();
+        let results = results
+            .into_iter()
+            .take(request.limit)
+            .map(|(row, mut hit)| {
+                let also = said_at.remove(&row).map(other_times).unwrap_or_default();
+                if !also.is_empty() {
+                    hit["also"] = also
+                        .into_iter()
+                        .map(|(time, path)| json!({"time": time, "path": path}))
+                        .collect();
+                }
+                hit
             })
             .collect::<Vec<_>>();
         let total = total.saturating_sub(folded);
@@ -959,6 +1013,80 @@ fn without_facet_labels(text: &str, repeats: bool) -> String {
     lines.join("\n").trim().to_owned()
 }
 
+/// What a match says and when, to find the others on its day that say the same:
+/// from the same source at any time, or in the same moment. Only one with a time
+/// of its own can be told as another time, so one without stands for its moment.
+fn said_by(hit: &SearchHit, query: &str) -> Option<Said> {
+    let SearchMetadata {
+        path,
+        agent,
+        stream,
+        facet,
+        ..
+    } = &hit.metadata;
+    // What the owner typed or said to a glow stays an entry of its own.
+    if path.ends_with("/glow.json") {
+        return None;
+    }
+    let time = hit_clock(hit);
+    // As the card reads, or two that look the same there are told apart here.
+    let text = if path.ends_with("/talents/sense.md") || path.ends_with("/talents/sense.json") {
+        solstone_core_format::content::owner_sense_text(&hit.text)
+    } else {
+        None
+    };
+    let text = text.map_or_else(
+        || Cow::Owned(owner_entry_text(path, &hit.text, ENGLISH)),
+        Cow::Owned,
+    );
+    let words = said_words(&owner_excerpt(path, text, query));
+    if words.is_empty() {
+        return None;
+    }
+    let mut keys = Vec::new();
+    if time.is_some() {
+        keys.push(format!("{agent}\0{stream}\0{facet}\0{words}"));
+    }
+    if let Some((moment, words)) = said_in_moment(path, &words) {
+        keys.push(format!("{moment}\0{words}"));
+    }
+    (!keys.is_empty()).then_some(Said { keys, time })
+}
+
+/// The times beside a card's own, which comes first in `said_at`. A card names
+/// minutes, so each minute is named once.
+fn other_times(said_at: Vec<(String, String)>) -> Vec<(String, String)> {
+    let minute = |time: &str| time.get(..5).unwrap_or(time).to_owned();
+    let mut named = std::collections::BTreeSet::new();
+    let mut times: Vec<_> = said_at
+        .into_iter()
+        .filter(|(time, _)| named.insert(minute(time)))
+        .skip(1)
+        .collect();
+    times.sort();
+    times
+}
+
+/// When a hit was said or on screen, on the recording device's clock.
+fn hit_clock(hit: &SearchHit) -> Option<String> {
+    use solstone_core_format::content::screen_text::{screen_text_clock, screen_text_segment};
+    let path = &hit.metadata.path;
+    hit.metadata
+        .group_offset_ms
+        .and_then(|offset_ms| screen_text_clock(screen_text_segment(path)?, offset_ms))
+        .or_else(|| moment_time(path, &hit.text))
+}
+
+/// Text as it reads aloud, to tell whether two entries say the same.
+fn said_words(text: &str) -> String {
+    let words = strip_line_markers(text)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase();
+    words.trim_end_matches(['.', '\u{2026}']).to_owned()
+}
+
 /// What a moment's written output says, to tell one that says the same as
 /// another of the same moment.
 fn said_in_moment(path: &str, text: &str) -> Option<(String, String)> {
@@ -967,12 +1095,7 @@ fn said_in_moment(path: &str, text: &str) -> Option<(String, String)> {
     if !path.ends_with(&format!("/{key}/talents/{file}")) {
         return None;
     }
-    let words = strip_line_markers(text)
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .to_lowercase();
-    let words = words.trim_end_matches(['.', '\u{2026}']).to_owned();
+    let words = said_words(text);
     (!words.is_empty()).then(|| (format!("{day}/{}/{key}", stream.unwrap_or_default()), words))
 }
 
@@ -3297,6 +3420,177 @@ mod facet_reader_tests {
         std::fs::remove_file(rows).unwrap();
         assert!(old().await.status().is_client_error());
         assert_eq!(body_to_json(search("")).await["total"], 0);
+    }
+
+    #[tokio::test]
+    async fn words_said_again_on_a_day_are_one_result_with_their_other_times() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let write = |key: &str, words: &str| {
+            let talents = root.join(format!("chronicle/20260202/desk/{key}_300/talents"));
+            std::fs::create_dir_all(&talents).unwrap();
+            std::fs::write(talents.join("activity.md"), words).unwrap();
+        };
+        for n in 0..14 {
+            write(&format!("09{:02}00", n * 4), "Fired the kiln.");
+        }
+        let long = format!("Kiln log. {}", "Shelf by shelf. ".repeat(30));
+        for (key, words) in [
+            ("150000", "Kiln repaired by Mira."),
+            ("151000", "Kiln glaze ordered."),
+            ("152000", "Kiln cooled overnight."),
+            ("153000", long.as_str()),
+        ] {
+            write(key, words);
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let search = |owner_view| {
+            search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some("kiln".into()),
+                    owner_view,
+                    ..Default::default()
+                },
+            )
+        };
+        let shown = body_to_json(search(true)).await;
+        let results = shown["days"][0]["results"].as_array().unwrap();
+        assert_eq!((&shown["total"], results.len()), (&json!(5), 5), "{shown}");
+        let texts: std::collections::BTreeSet<_> = results
+            .iter()
+            .map(|hit| hit["text"].as_str().unwrap())
+            .collect();
+        assert_eq!(texts.len(), 5, "{texts:?}");
+
+        let fired: Vec<_> = results
+            .iter()
+            .filter(|hit| !hit["also"].is_null())
+            .collect();
+        let [fired] = fired[..] else {
+            panic!("{shown}")
+        };
+        let also = fired["also"].as_array().unwrap();
+        let mut times: Vec<_> = also.iter().map(|at| at["time"].as_str().unwrap()).collect();
+        assert!(times.is_sorted(), "{times:?}");
+        times.push(fired["time"].as_str().unwrap());
+        times.sort_unstable();
+        let all: Vec<_> = (0..14).map(|n| format!("09:{:02}:00", n * 4)).collect();
+        assert_eq!(times, all);
+        for at in also {
+            let key = at["time"].as_str().unwrap().replace(':', "");
+            let path = at["path"].as_str().unwrap();
+            assert!(path.contains(&format!("/{key}_300/")), "{at}");
+        }
+
+        // Only the entry with more to read than its card shows says so.
+        let more: Vec<_> = results
+            .iter()
+            .filter(|hit| hit["whole"].is_null())
+            .collect();
+        assert_eq!(more.len(), 1, "{shown}");
+        assert!(more[0]["text"].as_str().unwrap().contains("Shelf by shelf"));
+
+        let plain = body_to_json(search(false)).await;
+        assert_eq!(plain["total"], 18, "{plain}");
+        assert!(plain["days"][0]["results"][0]["also"].is_null());
+    }
+
+    #[tokio::test]
+    async fn a_line_said_all_day_after_better_matches_leaves_the_count_and_its_times_whole() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let write = |key: &str, words: &str| {
+            let talents = root.join(format!("chronicle/20260202/desk/{key}_300/talents"));
+            std::fs::create_dir_all(&talents).unwrap();
+            std::fs::write(talents.join("activity.md"), words).unwrap();
+        };
+        for (key, words) in [
+            ("080000", "Kiln repaired."),
+            ("081000", "Kiln glaze."),
+            ("082000", "Kiln cooled."),
+            ("083000", "Kiln shelves."),
+            ("083500", "Kiln closed."),
+            ("083600", "Kiln swept."),
+            ("083700", "Kiln checked."),
+            ("083800", "Kiln painted."),
+            ("083900", "Kiln emptied."),
+            (
+                "084000",
+                "The kiln door was left open while everybody went out for a long lunch by the river, and it cooled unevenly.",
+            ),
+        ] {
+            write(key, words);
+        }
+        for n in 0..90 {
+            let key = format!("{:02}{:02}00", 9 + n / 12, n % 12 * 5);
+            write(&key, "The kiln fired again while the shelves cooled.");
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let search = |limit| {
+            search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some("kiln".into()),
+                    owner_view: true,
+                    limit: Some(limit),
+                    ..Default::default()
+                },
+            )
+        };
+        for limit in [2, 5, 10, 100] {
+            let shown = body_to_json(search(limit)).await;
+            let day = &shown["days"][0];
+            assert_eq!(
+                (&shown["total"], &day["total"]),
+                (&json!(11), &json!(11)),
+                "{limit}"
+            );
+            let results = day["results"].as_array().unwrap();
+            assert_eq!(results.len(), limit.min(11), "{limit}");
+            if limit >= 10 {
+                let again = results
+                    .iter()
+                    .find_map(|hit| hit["also"].as_array())
+                    .unwrap();
+                assert_eq!(again.len(), 89, "{limit}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_summary_that_reads_like_its_activity_counts_once_for_any_limit() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        for n in 0..12 {
+            // An imported moment has no time of its own to show.
+            let stream = if n % 2 == 0 { "desk" } else { "import.claude" };
+            let talents = root.join(format!(
+                "chronicle/20260202/{stream}/09{:02}00_300/talents",
+                n * 5
+            ));
+            std::fs::create_dir_all(&talents).unwrap();
+            let words = format!("Loaded kiln shelf {n} before the glaze dried.");
+            std::fs::write(talents.join("activity.md"), &words).unwrap();
+            let record = json!({"content_type": "meeting", "activity_summary": words});
+            std::fs::write(talents.join("sense.json"), record.to_string()).unwrap();
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        for (owner_view, limit, total) in [(false, 5, 24), (true, 5, 12), (true, 100, 12)] {
+            let shown = body_to_json(search_response(
+                root.to_path_buf(),
+                SearchQuery {
+                    q: Some("kiln".into()),
+                    owner_view,
+                    limit: Some(limit),
+                    ..Default::default()
+                },
+            ))
+            .await;
+            assert_eq!(shown["total"], total, "{limit}: {shown}");
+            let results = shown["days"][0]["results"].as_array().unwrap();
+            assert_eq!(results.len(), limit.min(total), "{limit}");
+        }
     }
 
     #[tokio::test]

@@ -13124,19 +13124,24 @@ journal.window.search.date.range = date range
 
 journal.window.search.date.through = through
 
-journal.window.search.entry.as.indexed = as last indexed
-
 journal.window.search.entry.close = close entry
 
 journal.window.search.entry.loading = loading entry…
 
-journal.window.search.entry.open = read matched entry
+journal.window.search.entry.open = read more
 
 journal.window.search.entry.reindexed = this file was indexed again after your search, so this may not match the result
 
 journal.window.search.entry.stored.record = the stored record
 
 journal.window.search.heading = search your journal
+
+journal.window.search.hit.also = also { $times }
+
+journal.window.search.hit.also.more = { $quantity ->
+    [one] { $count } more
+   *[other] { $count } more
+}
 
 journal.window.search.hit.names = names
 
@@ -13240,11 +13245,15 @@ journal.window.search.status.initial = search your whole journal. quote an "exac
 
 journal.window.search.transactions.only = only transactions
 
+journal.window.search.transactions.everything = search everything
+
 journal.window.search.status.loading = searching your journal…
 
 journal.window.search.status.narrow = add words to narrow these matches.
 
 journal.window.search.status.none = no matches. try fewer words or a wider date range.
+
+journal.window.search.status.none.transactions = no transactions matched.
 
 journal.window.search.status.progress = still searching…{ $slot1 }{ $seconds }{ $slot2 }s.
 
@@ -29922,6 +29931,8 @@ journal.window.items.count.pages = {
     }
 
 journal.window.items.notice.degraded = some items couldn't be read right now, so this list may be incomplete.
+
+journal.window.items.notice.degraded.days = something from { $days } couldn't be read, so this list may be incomplete.
 
 journal.window.items.notice.scope.missing = that folder or import isn't listed anymore.
 

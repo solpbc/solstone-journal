@@ -2889,8 +2889,6 @@ journal.window.search.date.range = intervallo di date
 
 journal.window.search.date.through = fino a
 
-journal.window.search.entry.as.indexed = come all'ultima indicizzazione
-
 journal.window.search.entry.close = chiudi l'elemento
 
 journal.window.search.entry.loading = caricamento dell'elemento…

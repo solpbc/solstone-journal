@@ -3082,8 +3082,6 @@ journal.window.search.date.range = ช่วงวันที่
 
 journal.window.search.date.through = ถึง
 
-journal.window.search.entry.as.indexed = ตามดัชนีล่าสุด
-
 journal.window.search.entry.close = ปิดรายการ
 
 journal.window.search.entry.loading = กำลังโหลดรายการ…

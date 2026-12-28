@@ -6203,6 +6203,8 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       tray.hidden = !opening;
       menuBtn.setAttribute('aria-expanded', String(opening));
       if (!opening) editorSlot.replaceChildren();
+      // Moves only when the buttons open under the bar or off the screen.
+      else tray.scrollIntoView?.({ block: 'nearest' });
     };
 
     item.append(tray, editorSlot);

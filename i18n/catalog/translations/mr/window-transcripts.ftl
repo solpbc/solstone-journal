@@ -1468,13 +1468,9 @@ journal.window.search.date.range = तारखांची श्रेणी
 
 journal.window.search.date.through = यापर्यंत
 
-journal.window.search.entry.as.indexed = शेवटचे निर्देशिकेत जोडल्याप्रमाणे
-
 journal.window.search.entry.close = नोंद बंद करा
 
 journal.window.search.entry.loading = नोंद लोड होत आहे…
-
-journal.window.search.entry.open = जुळलेली नोंद वाचा
 
 journal.window.search.entry.reindexed = तुमच्या शोधानंतर ही फाइल पुन्हा निर्देशिकेत जोडली गेली, त्यामुळे हे निकालाशी जुळणार नाही असे होऊ शकते
 

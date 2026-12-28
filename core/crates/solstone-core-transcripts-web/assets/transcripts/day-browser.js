@@ -141,7 +141,7 @@
     root.addEventListener('focusin', event => {
       if (!givingBack && event.target.closest('.tr-b-scroll') && event.target.matches('[data-row]:focus-visible')) event.target.scrollIntoView({ block: 'nearest' });
     });
-    const { clock, clockLabel, shortClock, identity, minutes } = host;
+    const { clock, clockLabel, shortClock, hourClock, identity, minutes } = host;
     const dialog = element('dialog', 'dialog');
     wrap.append(dialog);
     const liveRegion = element('div', 'partial-live');
@@ -228,6 +228,8 @@
     }
     let reading = false, returnWindow = null;
     let scroll = 0, stripLeft = 0, stripWindow = '';
+    // The list of what else was on, and the entry it was drawn for.
+    let around = null;
     // Where the owner was in the list when another view took the page, until the
     // day is read again.
     let left = host.place;
@@ -989,7 +991,11 @@
         // An entry counts once, in the hour it starts, though every hour a
         // long one runs on into shows it.
         const starts = data.filter(r => Math.floor(r.start / 60) === hour).length;
-        const title = box('bar', element('time', '', clock(m)), element('span', 'count', starts));
+        // The short label takes the full one's place where the column is narrow.
+        const time = element('time', '', clock(m));
+        const brief = hourClock(m);
+        if (brief) time.replaceChildren(element('span', 'full', clock(m)), element('span', 'brief', brief));
+        const title = box('bar', time, element('span', 'count', starts));
         cell.append(title);
         if (cursor >= m && cursor < m + 60) cell.setAttribute('aria-current', 'true');
         const clue = set.find(r => r.photo) || set.find(r => !r.seg?.locationRow) || set[0];
@@ -1123,7 +1129,10 @@
       nav.hidden = nearby.hidden = !current;
       wrap.classList.toggle('tr-has-entry', !!current);
       wrap.classList.toggle('tr-reading', !!current && reading);
-      if (!current) return;
+      if (!current) {
+        around = null;
+        return;
+      }
       const details = button(window.JournalI18n.render('journal.window.shared.app.disclosure.label.show.details'), () => {
         reader.scrollTop = 0;
         const title = reader.querySelector('.tr-title');
@@ -1148,6 +1157,8 @@
       steps.setAttribute('aria-label', position);
       nav.replaceChildren(exit, details, steps);
       if (header) nav.insertBefore(header, details);
+      const kept = around?.id === current.id ? around.group.open : null;
+      around = null;
       nearby.replaceChildren();
       if (current.start === null) return;
       const group = current.photo && burst(current.seg);
@@ -1166,13 +1177,15 @@
       const others = rows.filter(r => !choice(r) && inWindow(r, cursor, cursor + 1));
       if (others.length) {
         const group = element('details');
-        group.open = current.photo;
+        // Where the entry takes the day's place, the list would fill the screen before it.
+        group.open = kept ?? (current.photo && !host.opensAsPage());
         const summary = element('summary');
         summary.append(element('b', '', render('at', { time: clock(cursor) })));
         summary.append(element('span', '', render('nearby')), element('span', 'count', others.length));
         group.append(summary);
         for (const r of others) group.append(tile(r, 'row', true));
         nearby.append(group);
+        around = { id: current.id, group };
       }
     }
 

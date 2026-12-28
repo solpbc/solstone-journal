@@ -70,6 +70,16 @@ function make(tag) {
     node.children.push(child);
     return child;
   };
+  node.remove = () => {
+    if (node.parent) node.parent.children = node.parent.children.filter((c) => c !== node);
+    node.parent = null;
+  };
+  node.insertBefore = (child, before) => {
+    child.remove();
+    child.parent = node;
+    node.children.splice(node.children.indexOf(before), 0, child);
+    return child;
+  };
   node.addEventListener = (type, fn) => { (node.listeners[type] = node.listeners[type] || []).push(fn); };
   node.fire = (type, event) => (node.listeners[type] || []).forEach((fn) => fn(event || { preventDefault() {} }));
   node.click = () => node.fire('click');
@@ -191,7 +201,8 @@ function draw(model, extraOpts) {
     setKind: (v) => calls.push(['kind', v]),
     setSub: (v) => calls.push(['sub', v]),
     setQuery: (v) => calls.push(['q', v]),
-    clearFilter: () => calls.push(['clear']),
+    clearFilter: (given) => calls.push(given ? ['clear', given] : ['clear']),
+    setDates: (from, to) => calls.push(['dates', from, to]),
     selectItem: (v) => calls.push(['select', v]),
     loadMore: () => calls.push(['more']),
     reload: () => calls.push(['reload']),
@@ -202,18 +213,18 @@ function draw(model, extraOpts) {
 }
 
 test('URL state parses and serializes defaults cleanly', () => {
-  assert.deepStrictEqual(items.stateFromSearch(''), { scope: 'all', kind: null, sub: 'all', q: '', item: null });
+  assert.deepStrictEqual(items.stateFromSearch(''), { scope: 'all', kind: null, sub: 'all', q: '', from: '', to: '', item: null });
   assert.deepStrictEqual(
     items.stateFromSearch('?scope=folder:cedar-1&kind=documents&sub=pdf&q=trail'),
-    { scope: 'folder:cedar-1', kind: 'documents', sub: 'pdf', q: 'trail', item: null },
+    { scope: 'folder:cedar-1', kind: 'documents', sub: 'pdf', q: 'trail', from: '', to: '', item: null },
   );
   assert.deepStrictEqual(
     items.stateFromSearch('?kind=bogus&sub=pdf'),
-    { scope: 'all', kind: null, sub: 'all', q: '', item: null },
+    { scope: 'all', kind: null, sub: 'all', q: '', from: '', to: '', item: null },
   );
-  assert.strictEqual(items.urlFor({ scope: 'all', kind: null, sub: 'all', q: '', item: null }), '/app/items/');
+  assert.strictEqual(items.urlFor({ scope: 'all', kind: null, sub: 'all', q: '', from: '', to: '', item: null }), '/app/items/');
   assert.strictEqual(
-    items.urlFor({ scope: 'folder:cedar-1', kind: 'notes', sub: 'folders', q: '', item: null }),
+    items.urlFor({ scope: 'folder:cedar-1', kind: 'notes', sub: 'folders', q: '', from: '', to: '', item: null }),
     '/app/items/?scope=folder%3Acedar-1&kind=notes&sub=folders',
   );
 });
@@ -795,6 +806,104 @@ test('words a move cut the read for are read again, not shared with it', async (
   await ticks();
   assert.strictEqual(root.querySelector('.items-error'), null);
   assert.strictEqual(root.hasAttribute('data-stale'), false);
+});
+
+test('the first and last day stay in the address, on every tab, until they are cleared', async () => {
+  const root = page('?q=trail');
+  const ctx = viewCtx((url) => (isList(url) ? Object.assign({}, SAMPLE_LIST, { kind: new URLSearchParams(url.split('?')[1]).get('kind') || 'documents' }) : SAMPLE_DETAIL));
+  items.mount(ctx);
+  await ticks();
+  const field = (name) => root.querySelector(`#items-${name}`);
+  const lists = () => ctx.asked.filter(isList).map((url) => new URLSearchParams(url.split('?')[1]));
+  const days = (asked) => [asked.get('day_from'), asked.get('day_to')];
+  const pick = async (name, value) => {
+    field(name).value = value;
+    field(name).fire('change');
+    await ticks();
+  };
+  const from = field('from');
+
+  // A year half typed asks for nothing.
+  await pick('from', '0202-12-01');
+  assert.strictEqual(lists().length, 1);
+  await pick('from', '2026-12-01');
+  await pick('to', '2026-12-05');
+  assert.deepStrictEqual(days(lists().at(-1)), ['20261201', '20261205']);
+  const address = new URLSearchParams(globalThis.location.search);
+  assert.deepStrictEqual(['q', 'from', 'to'].map((name) => address.get(name)), ['trail', '2026-12-01', '2026-12-05']);
+  // A calendar open on the field would close if the field were drawn anew.
+  assert.strictEqual(field('from'), from);
+  assert.strictEqual(root.querySelector('.items-filters-toggle').getAttribute('data-on'), 'true');
+
+  root.querySelector('[data-kind="photos"]').click();
+  await ticks();
+  assert.deepStrictEqual(days(lists().at(-1)), ['20261201', '20261205']);
+  assert.strictEqual(lists().at(-1).get('kind'), 'photos');
+
+  // The wrong way round is said, and the list stays on the days before.
+  const asked = lists().length;
+  await pick('to', '2026-11-20');
+  assert.ok(root.querySelector('.items-dates-error'));
+  assert.strictEqual(lists().length, asked);
+  await pick('to', '');
+  assert.strictEqual(root.querySelector('.items-dates-error'), null);
+  assert.deepStrictEqual(days(lists().at(-1)), ['20261201', null]);
+
+  // Going back to other days shows them in the field too, though it has the focus.
+  globalThis.document.activeElement = field('to');
+  globalThis.history.back();
+  await ticks();
+  assert.strictEqual(field('to').value, '2026-12-05');
+});
+
+test('a list that arrives while a date is typed leaves the date alone', async () => {
+  const root = page('?from=2026-12-01');
+  let release = null;
+  const ctx = viewCtx((url) => (isList(url) ? new Promise((resolve) => { release = () => resolve(SAMPLE_LIST); }) : SAMPLE_DETAIL));
+  items.mount(ctx);
+  await ticks();
+  release();
+  await ticks();
+  const field = root.querySelector('#items-from');
+  globalThis.document.activeElement = field;
+  const type = async (value) => {
+    field.value = value;
+    field.fire('change');
+    await ticks();
+  };
+  await type('2026-11-01');
+  const read = release;
+  await type('0002-11-01');
+  read();
+  await ticks();
+  assert.strictEqual(field.value, '0002-11-01');
+  assert.ok(root.querySelector('#items-from') === field);
+});
+
+test('days with nothing in them can be cleared, and are not taken for an empty journal', () => {
+  const none = { counts: { documents: 0 }, sub_counts: {}, total_all: 0, total_matching: 0, items: [] };
+  const { root, calls } = draw({
+    state: items.stateFromSearch('?from=2026-01-01&to=2026-01-02'),
+    listStatus: 'ready',
+    payload: Object.assign({}, SAMPLE_LIST, none),
+    items: [],
+  });
+  root.querySelector('[data-focus-key="clear"]').click();
+  assert.deepStrictEqual(calls, [['clear', { dates: true }]]);
+  assert.strictEqual(root.querySelector('.items-action-link'), null);
+});
+
+test('a list that could not be read in full names the days, while they are few', () => {
+  const said = (days) => draw({
+    state: items.stateFromSearch(''),
+    listStatus: 'ready',
+    payload: Object.assign({}, SAMPLE_LIST, { degraded: true, degraded_days: days }),
+    items: SAMPLE_LIST.items,
+    detail: { status: 'idle', id: null, data: null },
+  }).root.querySelector('[data-notice="degraded"]').textContent;
+  const general = said([]);
+  assert.ok(said(['20261205']).includes('5') && said(['20261205']) !== general);
+  assert.strictEqual(said(['20261205', '20261204', '20261203', '20261202']), general);
 });
 
 test('a first list that failed and is then read reports itself as content', async () => {

@@ -3324,8 +3324,6 @@ journal.window.search.date.range = తేదీ పరిధి
 
 journal.window.search.date.through = వరకు
 
-journal.window.search.entry.as.indexed = చివరిగా ఇండెక్స్ అయినట్లు
-
 journal.window.search.entry.close = ఎంట్రీని మూసివేయండి
 
 journal.window.search.entry.loading = ఎంట్రీ లోడ్ అవుతోంది…

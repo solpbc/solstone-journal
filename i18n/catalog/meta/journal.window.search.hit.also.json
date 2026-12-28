@@ -1,0 +1,21 @@
+{
+  "description": "The other times the same words came up on the same day, after the result's own time, as in \"1:05 PM · also 1:20 PM and 1:45 PM\". The times are already written as a list in the reader's language.",
+  "context": "Journal window, search view. The line above a result's words. Each time is a link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "times",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "be7f52d4fbd32b324857684cc7fe7aa6a2814351246bfa867e17d119caca8205",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

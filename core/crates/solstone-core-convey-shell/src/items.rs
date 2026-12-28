@@ -365,6 +365,52 @@ fn check_owner_access(basis: Option<&Extension<AccessBasis>>, locale: &str) -> O
     None
 }
 
+/// The days a list is asked for, both ends in it. An end left out is open.
+#[derive(Default)]
+struct DaySpan {
+    from: Option<String>,
+    to: Option<String>,
+}
+
+impl DaySpan {
+    fn parse(query: &BTreeMap<String, String>, locale: &str) -> Result<Self, String> {
+        let end = |name: &str| {
+            let Some(day) = query.get(name).filter(|day| !day.is_empty()) else {
+                return Ok(None);
+            };
+            if solstone_core_time::parse_day(day).is_some() {
+                return Ok(Some(day.clone()));
+            }
+            Err(crate::window_catalog::strings(
+                locale,
+                "journal.window.search.response.date.real",
+                [("field", name)],
+            ))
+        };
+        let (from, to) = (end("day_from")?, end("day_to")?);
+        if from
+            .as_ref()
+            .zip(to.as_ref())
+            .is_some_and(|(from, to)| from > to)
+        {
+            return Err(crate::window_catalog::text(
+                locale,
+                "journal.window.search.response.date.reverse",
+            ));
+        }
+        Ok(Self { from, to })
+    }
+
+    fn has(&self, day: &str) -> bool {
+        self.from.as_deref().is_none_or(|from| day >= from)
+            && self.to.as_deref().is_none_or(|to| day <= to)
+    }
+
+    fn is_open(&self) -> bool {
+        self.from.is_none() && self.to.is_none()
+    }
+}
+
 async fn list_route(
     State(state): State<Arc<ItemsState>>,
     basis: Option<Extension<AccessBasis>>,
@@ -406,6 +452,13 @@ async fn list_route(
             .into_response();
         }
     };
+    let days = match DaySpan::parse(&query, locale) {
+        Ok(days) => days,
+        Err(detail) => {
+            return error_envelope("invalid_day", detail, "", StatusCode::BAD_REQUEST)
+                .into_response();
+        }
+    };
     let sub_raw = query.get("sub").cloned();
     let q = query
         .get("q")
@@ -437,6 +490,7 @@ async fn list_route(
             kind,
             sub_raw.as_deref(),
             q.as_deref(),
+            &days,
             limit,
             offset,
             holding.as_deref(),
@@ -1473,7 +1527,7 @@ fn hydrate_page(
     segments: &[ScannedSegment],
     page: Vec<ScannedRow>,
     locale: &str,
-    degraded: &mut bool,
+    unread_days: &mut BTreeSet<String>,
 ) -> Vec<ItemRow> {
     let mut facets = FacetBadgeCache::default();
     let mut full_rows: HashMap<usize, Vec<Option<ItemRow>>> = HashMap::new();
@@ -1481,21 +1535,23 @@ fn hydrate_page(
     for scanned in page {
         let rows = full_rows.entry(scanned.seg_index).or_insert_with(|| {
             let seg = &segments[scanned.seg_index];
-            extract_segment_items(
+            let mut unread = false;
+            let rows = extract_segment_items(
                 root,
                 ctx,
                 Some(&mut facets),
-                degraded,
+                &mut unread,
                 &seg.day,
                 &seg.stream,
                 &seg.key,
                 &seg.dir,
                 locale,
                 RowDetail::Full,
-            )
-            .into_iter()
-            .map(Some)
-            .collect()
+            );
+            if unread {
+                unread_days.insert(seg.day.clone());
+            }
+            rows.into_iter().map(Some).collect()
         });
         if let Some(slot) = rows.get_mut(scanned.position)
             && slot.as_ref().is_some_and(|row| row.id == scanned.row.id)
@@ -1702,7 +1758,7 @@ fn scan_days_keys_with_cache(
     locale: &str,
     scan_cache: Option<&Mutex<ItemsScanCache>>,
     config_stamp: Option<ConfigStamp>,
-) -> (Vec<Arc<CachedDayScan>>, bool) {
+) -> Vec<Arc<CachedDayScan>> {
     let today_year = today.get(..4).unwrap_or(today);
     let prior_days: HashMap<String, Arc<CachedDayScan>> =
         if let (Some(cache_lock), Some(stamp)) = (scan_cache, config_stamp.as_ref()) {
@@ -1735,7 +1791,6 @@ fn scan_days_keys_with_cache(
 
     let day_scans = in_parallel(days.len(), |i| eval_day(&days[i]));
 
-    let any_degraded = day_scans.iter().any(|scan| scan.degraded);
     if !ctx.degraded
         && let (Some(cache_lock), Some(stamp)) = (scan_cache, config_stamp)
     {
@@ -1753,7 +1808,7 @@ fn scan_days_keys_with_cache(
         guard.days = updated_days;
     }
 
-    (day_scans, any_degraded)
+    day_scans
 }
 
 /// The order a list is in. Rows of the same moment go by id.
@@ -1953,6 +2008,7 @@ fn build_list_response_cached(
         requested_kind,
         requested_sub,
         query_text,
+        &DaySpan::default(),
         limit,
         offset,
         None,
@@ -1985,6 +2041,7 @@ fn build_list_response_scanning(
         requested_kind,
         requested_sub,
         query_text,
+        &DaySpan::default(),
         limit,
         offset,
         None,
@@ -2010,6 +2067,7 @@ fn build_list_response_until(
     requested_kind: Option<&'static str>,
     requested_sub: Option<&str>,
     query_text: Option<&str>,
+    span: &DaySpan,
     limit: usize,
     offset: usize,
     holding: Option<&str>,
@@ -2018,7 +2076,8 @@ fn build_list_response_until(
     scan_cache: Option<&Mutex<ItemsScanCache>>,
     stop: &AtomicBool,
 ) -> Option<Value> {
-    let count_only = limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none();
+    let count_only =
+        limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none() && span.is_open();
     // Stamped before `ScanContext` reads the records, so a concurrent import
     // cannot pin pre-import rows under a post-import stamp.
     let imports = imports_stamp(root);
@@ -2034,9 +2093,9 @@ fn build_list_response_until(
 
     let days = list_live_days(root, today, &mut degraded);
     if count_only {
-        let (day_scans, scan_degraded) =
+        let day_scans =
             scan_days_keys_with_cache(root, &ctx, today, &days, locale, scan_cache, config_stamp);
-        degraded |= scan_degraded;
+        let unread_days = unread_days(&days, &day_scans, span);
         let mut counts = BTreeMap::from([
             ("documents", 0usize),
             ("notes", 0usize),
@@ -2068,7 +2127,8 @@ fn build_list_response_until(
             "total_matching": 0,
             "offset": 0,
             "has_more": false,
-            "degraded": degraded,
+            "degraded": degraded || !unread_days.is_empty(),
+            "degraded_days": named_days(degraded, &unread_days),
             "items": [],
         }));
     }
@@ -2081,7 +2141,7 @@ fn build_list_response_until(
     let needle = query_text.map(str::to_lowercase);
     let (day_scans, found) = match scan_detail {
         RowDetail::Keys => {
-            let (day_scans, scan_degraded) = scan_days_keys_with_cache(
+            let day_scans = scan_days_keys_with_cache(
                 root,
                 &ctx,
                 today,
@@ -2090,7 +2150,6 @@ fn build_list_response_until(
                 scan_cache,
                 config_stamp,
             );
-            degraded |= scan_degraded;
             let found = match needle.as_deref() {
                 Some(needle) => Some(find_rows(
                     root, &ctx, today, &days, &day_scans, needle, locale, scan_cache, stop,
@@ -2104,7 +2163,6 @@ fn build_list_response_until(
                 .iter()
                 .map(|day| Arc::new(scan_day(root, &ctx, day, locale, RowDetail::Full)))
                 .collect();
-            degraded |= day_scans.iter().any(|scan| scan.degraded);
             let found = needle.as_deref().map(|needle| {
                 let finds = |row: &ScannedRow| search_words(&row.row).contains(needle);
                 day_scans
@@ -2115,6 +2173,7 @@ fn build_list_response_until(
             (day_scans, found)
         }
     };
+    let mut unread_days = unread_days(&days, &day_scans, span);
     for (day_index, day_scan) in day_scans.iter().enumerate() {
         let seg_base = scanned_segments.len();
         scanned_segments.extend(day_scan.segments.iter().cloned());
@@ -2228,9 +2287,11 @@ fn build_list_response_until(
         }
     };
 
-    // Apply search query across scoped items so kind counts reflect live search.
-    let matched_scope: Vec<ScannedRow> =
-        scoped_items.into_iter().filter(|item| item.found).collect();
+    // Apply the search and the days across scoped items so kind counts follow both.
+    let matched_scope: Vec<ScannedRow> = scoped_items
+        .into_iter()
+        .filter(|item| item.found && span.has(&item.row.day))
+        .collect();
 
     let mut counts = BTreeMap::from([
         ("documents", 0usize),
@@ -2286,7 +2347,14 @@ fn build_list_response_until(
     let has_more = offset.saturating_add(page.len()) < total_matching;
     let page_items: Vec<ItemRow> = match scan_detail {
         RowDetail::Full => page.into_iter().map(|item| item.row).collect(),
-        RowDetail::Keys => hydrate_page(root, &ctx, &scanned_segments, page, locale, &mut degraded),
+        RowDetail::Keys => hydrate_page(
+            root,
+            &ctx,
+            &scanned_segments,
+            page,
+            locale,
+            &mut unread_days,
+        ),
     };
 
     let mut folder_scopes: Vec<Value> = ctx
@@ -2340,9 +2408,27 @@ fn build_list_response_until(
         "total_matching": total_matching,
         "offset": offset,
         "has_more": has_more,
-        "degraded": degraded,
+        "degraded": degraded || !unread_days.is_empty(),
+        "degraded_days": named_days(degraded, &unread_days),
         "items": page_items,
     }))
+}
+
+/// The days asked for that something in couldn't be read.
+fn unread_days(days: &[String], scans: &[Arc<CachedDayScan>], span: &DaySpan) -> BTreeSet<String> {
+    days.iter()
+        .zip(scans)
+        .filter(|(day, scan)| scan.degraded && span.has(day))
+        .map(|(day, _)| day.clone())
+        .collect()
+}
+
+/// Those days newest first, or none when the trouble isn't in them alone.
+fn named_days(elsewhere: bool, unread: &BTreeSet<String>) -> Vec<&String> {
+    if elsewhere {
+        return Vec::new();
+    }
+    unread.iter().rev().collect()
 }
 
 fn stream_name_of(loc: &StreamLocation) -> String {
@@ -4005,21 +4091,26 @@ fn list_file_size(seg_dir: &Path, name: &str, detail: RowDetail) -> Option<u64> 
     }
 }
 
-fn read_folder_activity(seg_dir: &Path, degraded: &mut bool) -> Option<StoredFolderActivity> {
+/// What a folder segment says happened in the folder.
+enum FolderRecord {
+    Absent,
+    /// It is there and can't be read. The files kept beside it still can be.
+    Unread,
+    Read(StoredFolderActivity),
+}
+
+fn read_folder_activity(seg_dir: &Path) -> FolderRecord {
+    // One record holds every file that changed together, and a folder with
+    // hundreds of thousands of files can change all at once.
+    const MAX_FOLDER_ACTIVITY_BYTES: usize = 64 * 1024 * 1024;
     let path = seg_dir.join("talents").join(FOLDER_ACTIVITY_FILE);
     if !path.exists() {
-        return None;
+        return FolderRecord::Absent;
     }
-    match read_bounded_string(&path, 2 * 1024 * 1024)
+    read_bounded_string(&path, MAX_FOLDER_ACTIVITY_BYTES)
         .ok()
-        .and_then(|(raw, _)| serde_json::from_str::<StoredFolderActivity>(&raw).ok())
-    {
-        Some(act) => Some(act),
-        None => {
-            *degraded = true;
-            None
-        }
-    }
+        .and_then(|(raw, _)| serde_json::from_str(&raw).ok())
+        .map_or(FolderRecord::Unread, FolderRecord::Read)
 }
 
 fn read_import_kind_hint(seg_dir: &Path) -> Option<String> {
@@ -4204,9 +4295,16 @@ fn extract_segment_items(
     }
 
     let bound_folder_id = ctx.folder_id_for_stream(stream).map(str::to_owned);
-    let activity = read_folder_activity(seg_dir, degraded);
+    let (activity, folder) = match read_folder_activity(seg_dir) {
+        FolderRecord::Absent => (None, bound_folder_id.is_some()),
+        FolderRecord::Unread => {
+            *degraded = true;
+            (None, true)
+        }
+        FolderRecord::Read(activity) => (Some(activity), true),
+    };
 
-    if bound_folder_id.is_some() || activity.is_some() {
+    if folder {
         return extract_folder_segment_items(
             root,
             ctx,
@@ -5446,7 +5544,10 @@ fn read_item_detail(
     let wanted_id = item_id.encode();
     let row = rows.into_iter().find(|r| r.id == wanted_id)?;
 
-    let activity = read_folder_activity(&seg_dir, &mut degraded);
+    let activity = match read_folder_activity(&seg_dir) {
+        FolderRecord::Read(activity) => Some(activity),
+        FolderRecord::Absent | FolderRecord::Unread => None,
+    };
     let matched_event = activity.as_ref().and_then(|act| {
         row.filename.as_deref().and_then(|name| {
             act.events
@@ -6704,6 +6805,103 @@ mod tests {
         assert!(notes_by_import(&app).await.is_empty());
     }
 
+    #[tokio::test]
+    async fn a_folder_record_of_any_size_a_folder_writes_is_read_and_a_damaged_one_keeps_its_files()
+    {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let seg = root.join("chronicle/20261201/folder_aabbccddeeff/140000_300");
+        fs::create_dir_all(seg.join("talents")).unwrap();
+        fs::write(seg.join("photo_aabbccddeeff.jpg"), b"\xff\xd8\xff\xe0a").unwrap();
+        let event = |n: usize, path: String, landed: Option<&str>| {
+            json!({
+                "key": format!("e{n}"), "event": "added", "path": path,
+                "at": "2026-12-01T14:01:00Z", "at_ms": 1, "offset_ms": 60000,
+                "size": 900, "kind": "photos", "landed_file": landed,
+            })
+        };
+        let mut events: Vec<_> = (0..16_000)
+            .map(|n| event(n, format!("pictures/of/the/bridge/number-{n}.jpg"), None))
+            .collect();
+        events.push(event(
+            16_000,
+            "bridge.jpg".into(),
+            Some("photo_aabbccddeeff.jpg"),
+        ));
+        let record = json!({
+            "v": 1, "folder_id": "cedar-1", "folder_name": "Cedar Creek", "events": events,
+        })
+        .to_string();
+        assert!(record.len() > 2 * 1024 * 1024);
+        let path = seg.join("talents").join(FOLDER_ACTIVITY_FILE);
+        fs::write(&path, &record).unwrap();
+        let now = "2026-12-02T12:00:00Z".parse().unwrap();
+        let list = || get_json(root, "/app/items/api/list?kind=photos", None, Some(now));
+
+        let (_, body) = list().await;
+        assert_eq!(body["degraded"], false, "{body}");
+        assert_eq!(body["degraded_days"], json!([]));
+        assert_eq!(body["items"][0]["filename"], "bridge.jpg");
+        assert_eq!(body["items"][0]["source_label"], "Cedar Creek");
+
+        fs::write(&path, &record[..record.len() / 2]).unwrap();
+        let (_, body) = list().await;
+        assert_eq!(body["degraded_days"], json!(["20261201"]));
+        assert_eq!(body["counts"]["photos"], 1, "{body}");
+        assert_eq!(body["items"][0]["source_kind"], "folder");
+    }
+
+    #[tokio::test]
+    async fn a_list_of_some_days_counts_only_those_days() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        for day in ["20261128", "20261129", "20261130", "20261201"] {
+            let seg = root.join(format!("chronicle/{day}/mic/100000_300"));
+            fs::create_dir_all(&seg).unwrap();
+            fs::write(
+                seg.join("audio.jsonl"),
+                "{\"title\":\"Talk\"}\n{\"speaker\":\"You\",\"start\":0,\"text\":\"Hello.\"}\n",
+            )
+            .unwrap();
+        }
+        let now = "2026-12-02T12:00:00Z".parse().unwrap();
+        let ask = |query: &str| {
+            let uri = format!("/app/items/api/list?{query}");
+            async move { get_json(root, &uri, None, Some(now)).await }
+        };
+        for (query, days) in [
+            ("", vec!["20261201", "20261130", "20261129", "20261128"]),
+            (
+                "day_from=20261129&day_to=20261130",
+                vec!["20261130", "20261129"],
+            ),
+            ("day_from=20261130&day_to=20261130", vec!["20261130"]),
+            ("day_from=20261130", vec!["20261201", "20261130"]),
+            ("day_to=20261128&q=talk", vec!["20261128"]),
+            ("day_from=20261202", vec![]),
+        ] {
+            let (status, body) = ask(&format!("kind=transcripts&{query}")).await;
+            assert_eq!(status, StatusCode::OK);
+            let rows = body["items"].as_array().unwrap();
+            let shown: Vec<_> = rows
+                .iter()
+                .map(|row| row["day"].as_str().unwrap())
+                .collect();
+            assert_eq!(shown, days, "{query}");
+            assert_eq!(body["counts"]["transcripts"], days.len(), "{query}");
+            // The counts alone, as the page asks for them.
+            let (_, body) = ask(&format!("limit=0&{query}")).await;
+            assert_eq!(body["total_all"], days.len(), "{query}");
+        }
+        for query in [
+            "day_from=20261130&day_to=20261129",
+            "day_from=20260231",
+            "day_to=2026-12-01",
+        ] {
+            assert_eq!(ask(query).await.0, StatusCode::BAD_REQUEST, "{query}");
+        }
+    }
+
     #[test]
     fn a_large_import_keeps_every_segment_linked_to_it() {
         let tmp = tempfile::tempdir().unwrap();
@@ -7064,6 +7262,7 @@ mod tests {
         let (st, body) = get_json(root, "/app/items/api/list", None, Some(now)).await;
         assert_eq!(st, StatusCode::OK);
         assert_eq!(body["degraded"], true);
+        assert_eq!(body["degraded_days"], json!(["20261201"]));
         assert_eq!(body["total_all"], 1);
         let doc_id = body["items"][0]["id"].as_str().unwrap();
 
@@ -7483,6 +7682,7 @@ mod tests {
                 kind,
                 None,
                 None,
+                &DaySpan::default(),
                 limit,
                 offset,
                 Some(id),
@@ -7728,6 +7928,7 @@ mod tests {
                     Some("photos"),
                     None,
                     None,
+                    &DaySpan::default(),
                     200,
                     0,
                     None,
@@ -7770,6 +7971,7 @@ mod tests {
             None,
             None,
             Some("talk"),
+            &DaySpan::default(),
             200,
             0,
             None,
@@ -8883,6 +9085,7 @@ mod tests {
             Some(&cache),
         );
         assert_eq!(degraded_second["degraded"], true);
+        assert_eq!(degraded_second["degraded_days"], json!(["20261105"]));
 
         let fixed_day_mtime = dir_mtime(&root.join("chronicle/20261105"));
         let fixed_seg_mtime = dir_mtime(&bad_seg);
@@ -8910,6 +9113,7 @@ mod tests {
             Some(&cache),
         );
         assert_eq!(recovered["degraded"], false);
+        assert_eq!(recovered["degraded_days"], json!([]));
         assert!(cache.lock().unwrap().days.contains_key("20261105"));
 
         // A stream that can't be opened: said each time, and not cached.

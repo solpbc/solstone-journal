@@ -1451,8 +1451,6 @@ journal.window.search.date.range = 날짜 범위
 
 journal.window.search.date.through = 종료
 
-journal.window.search.entry.as.indexed = 마지막으로 색인된 내용
-
 journal.window.search.entry.close = 항목 닫기
 
 journal.window.search.entry.loading = 항목을 불러오는 중…

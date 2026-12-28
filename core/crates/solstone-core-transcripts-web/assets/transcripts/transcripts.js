@@ -553,6 +553,16 @@
     // Elements - content panel
     const titleEl = document.querySelector('.tr-title');
     const copyStreamBtn = document.getElementById('trCopyStreamBtn');
+    const entryDetails = document.getElementById('trEntryDetails');
+    let entryDetailsOf = null;
+    // An entry's technical details start closed, and stay as they are while it is read again.
+    function showEntryDetails(seg) {
+      if (!entryDetails) return;
+      const id = seg ? segmentChoiceId(seg) : null;
+      entryDetails.hidden = !seg;
+      if (id !== entryDetailsOf) entryDetails.open = false;
+      entryDetailsOf = id;
+    }
     const toastEl = document.getElementById('trToast');
     let toastTimer = null;
     function showToast(msg) {
@@ -1828,6 +1838,13 @@
       return part('hour') + (m % 60 ? ':' + part('minute') : '') + part('dayPeriod')[0].toLowerCase();
     }
 
+    // A whole hour without its minutes: `10 AM`. Nothing on a 24-hour clock.
+    function hourClock(m) {
+      const hours = new Intl.DateTimeFormat(window.JournalI18n.formatLocale, { hour: 'numeric' });
+      if (m % 60 || !hours.resolvedOptions().hour12) return '';
+      return hours.format(new Date(2000, 0, 1, Math.floor(m / 60) % 24));
+    }
+
     function parseTime(timeStr) {
       if (!timeStr) return 0;
       const [hh, mm] = timeStr.split(':').map(Number);
@@ -2771,7 +2788,7 @@
         ? glowHeaderTitle(seg)
         : (importItemLabel(seg) || humanizeStreamName(seg.stream));
       titleEl.title = seg.stream;
-      if (copyStreamBtn) copyStreamBtn.style.display = '';
+      showEntryDetails(seg);
       selectedSegmentZone = null;
       updateSegmentEntryCount(null);
       updateMomentBar();
@@ -2965,7 +2982,7 @@
 
       titleEl.textContent = importItemLabel(seg) || humanizeStreamName(seg.stream);
       titleEl.title = seg.stream;
-      if (copyStreamBtn) copyStreamBtn.style.display = '';
+      showEntryDetails(seg);
       selectedSegmentZone = null;
       rangeText.textContent = readerClock(seg.start);
       deleteBtn.classList.add('visible');
@@ -10067,7 +10084,7 @@
         groups: browserGroups, segments: allSegments, locations: locationSegments, events: dayBodyWindow?.events || [],
         unreadable: unreadableSegments, partial: isPartialDay(), retryingPartial: retryingPartialDay,
       }),
-      clock: (m, second) => readerClock(hhmm(m) + (second === undefined ? '' : ':' + String(second).padStart(2, '0'))), clockLabel, shortClock, clockValue: hhmm, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
+      clock: (m, second) => readerClock(hhmm(m) + (second === undefined ? '' : ':' + String(second).padStart(2, '0'))), clockLabel, shortClock, hourClock, clockValue: hhmm, opensAsPage: () => opensAsPage().link, minutes: parseTime, minuteForIso, moment: isMomentSegment, photo: isPhotoSegment,
       whenNamed: (draw) => (named ? draw() : onceNamed(draw).catch(() => {})),
       untimed: isDateOnlyImport, identity: segmentChoiceId, kind: browseKind, label: browseLabel,
       kindLabel: kind => {
@@ -11602,7 +11619,7 @@
       // Reset UI
       titleEl.textContent = window.JournalI18n.render('journal.window.transcripts.visible.text.transcripts');
       titleEl.removeAttribute('title');
-      if (copyStreamBtn) copyStreamBtn.style.display = 'none';
+      showEntryDetails(null);
       rangeText.textContent = '';
       tabsContainer.innerHTML = '';
       tabsContainer.classList.remove('visible');

@@ -78,6 +78,8 @@
 }
 
 .daygrid-year-grid {
+  /* Room for the outline around today, which a fade would cut at the edge. */
+  padding: 0 2px 2px 0;
   display: grid;
   gap: var(--space-1);
 }

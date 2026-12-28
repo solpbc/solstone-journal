@@ -2697,6 +2697,71 @@ fn fetch_day_hits_one_statement_no_union() {
 }
 
 #[test]
+fn an_out_of_date_match_gives_its_place_to_the_next_that_says_the_same() {
+    let root = temp_root("out-of-date");
+    let root = root.as_path();
+    // Best first: the out-of-date one, one of its moment, and one of its source.
+    let files = [
+        ("100000_300/talents/screen_text.md", "kiln kiln kiln kiln"),
+        ("100000_300/talents/activity.md", "kiln kiln fired"),
+        (
+            "110000_300/talents/screen_text.md",
+            "kiln fired again later on, while the shelves cooled by the river",
+        ),
+    ]
+    .map(|(name, text)| {
+        let path = root.join("chronicle/20260102/desk").join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, text).unwrap();
+        path
+    });
+    scan_journal(root, true).unwrap();
+    let said = |hit: &crate::SearchHit| {
+        let path = &hit.metadata.path;
+        let moment = path.contains("/100000_300/").then(|| "moment".to_owned());
+        let source = path
+            .ends_with("/screen_text.md")
+            .then(|| "source".to_owned());
+        Some(crate::Said {
+            keys: source.into_iter().chain(moment).collect(),
+            time: Some(path.clone()),
+        })
+    };
+    let read = || {
+        let mut owner_index = open_owner_index(root, OwnerBoundary).unwrap();
+        let resolved = owner_index
+            .resolve_counts(
+                &SearchRequest::new("kiln", Order::Relevance),
+                reference_date(),
+            )
+            .unwrap();
+        let mut days = owner_index
+            .fetch_day_hits_said_once(&resolved.plan, &["20260102".to_owned()], 5, false, &said)
+            .unwrap();
+        let day = days.remove(0);
+        let shown: Vec<_> = day
+            .hits
+            .iter()
+            .map(|hit| hit.metadata.path.clone())
+            .collect();
+        let times = day.said_at.values().map(Vec::len).sum::<usize>();
+        (shown, times, day.repeats)
+    };
+    let (shown, times, repeats) = read();
+    assert!(
+        shown[0].ends_with("/100000_300/talents/screen_text.md"),
+        "{shown:?}"
+    );
+    assert_eq!((shown.len(), times, repeats), (1, 3, 2));
+
+    fs::write(&files[0], "something else since").unwrap();
+    let (shown, times, repeats) = read();
+    assert!(shown[0].ends_with("/activity.md"), "{shown:?}");
+    assert_eq!((shown.len(), times, repeats), (1, 2, 2));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn fetch_day_hits_per_day_limit_and_row_bound() {
     let (root, connection) = seeded_root("fetch-day-hits-bound");
     for i in 0..10 {

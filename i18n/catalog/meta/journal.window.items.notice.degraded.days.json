@@ -1,0 +1,21 @@
+{
+  "description": "Notice naming the one to three days that could not be fully read while building the items list. The days are already written as a list in the reader's language.",
+  "context": "Journal window, items view. Partial read notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "days",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f32ddb99d8d93f5a99c4158f82aa0e8a33c7b42689cafd9ea98e167bbbfb34ec",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

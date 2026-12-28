@@ -472,7 +472,8 @@
       const node = el(doc, 'div', 'year-th-row');
       node.setAttribute('data-thread', row.id);
       node.setAttribute('data-place', row.id);
-      const label = el(doc, 'button', 'year-th-label', row.label);
+      const label = el(doc, 'button', 'year-th-label');
+      label.appendChild(el(doc, 'span', 'year-th-name', row.label));
       label.setAttribute('type', 'button');
       label.setAttribute('title', row.label);
       label.setAttribute('aria-expanded', 'false');

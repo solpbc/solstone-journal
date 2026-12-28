@@ -1443,8 +1443,6 @@ journal.window.search.date.range = rentang tanggal
 
 journal.window.search.date.through = hingga
 
-journal.window.search.entry.as.indexed = saat terakhir diindeks
-
 journal.window.search.entry.close = tutup entri
 
 journal.window.search.entry.loading = memuat entri…

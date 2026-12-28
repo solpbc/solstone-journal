@@ -591,6 +591,27 @@ module.exports = async function searchContractCases(env) {
     assert.strictEqual(new Set(named.map(String)).size, named.length, 'each by a name of its own');
   });
 
+  await test('no transactions matched offers the same words and days again, without the filter', async () => {
+    const p = page('/app/search/?q=kiln&from=2026-04-01&to=2026-04-30&transactions=true');
+    await p.mount();
+    p.searches()[0].answer(answer([]));
+    await settle();
+    p.doc.dispatch(p.q('.search-status').querySelector('button'), { type: 'click', button: 0 });
+    await settle();
+    const asked = new URL(p.searches()[1].url, 'https://journal.example').searchParams;
+    assert.deepStrictEqual(['q', 'day_from', 'day_to', 'transactions'].map((name) => asked.get(name)), ['kiln', '20260401', '20260430', null]);
+    assert.strictEqual(p.q('[name=transactions]').checked, false);
+    p.searches()[1].answer(ALPHA);
+    await settle();
+    assert.strictEqual(p.q('.search-status').querySelector('button'), null);
+    // With no words there is nothing else to search for.
+    const bare = page('/app/search/?q=&transactions=true');
+    await bare.mount();
+    bare.searches()[0].answer(answer([]));
+    await settle();
+    assert.strictEqual(bare.q('.search-status').querySelector('button'), null);
+  });
+
   await test('transactions can be browsed without search words', async () => {
     const p = page('/app/search/');
     await p.mount();

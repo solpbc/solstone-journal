@@ -6,14 +6,29 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- on the items view, you can now choose the first and last day to look at, with the same "from" and "through" dates search has. every tab and its count follow them.
+
 ### Changed
 
 - searching in Hindi now reads vowel signs, so काम no longer brings up कुमार. after you update, your journal works through older entries in the background. until it's done, some of them still match the old way.
 - search now finds a large number when its digits are grouped the Indian way. type 1234567 and you'll also find 12,34,567.
-- on the transcripts view, files in a folder you chose now share one row when the same thing happens to them in the same place within a few minutes. delete 200 files from it and you'll see one row, which opens to list them all. files that came in with their contents still get a row each. search still finds a file by name, except in groups of more than 64 files, where it may find only the folder.
+- in search, when the same text comes up more than once in a day from the same source, it now shows once, with the other times beside it: "1:05 PM · also 1:20 PM and 1:45 PM". each time opens its own moment. one repeated line no longer fills a day's first five results.
+- in search, "read matched entry" is now "read more", and it appears only when there's more to read than the result already shows. it and the link beside it take one line, even on a phone.
+- in search, when "only transactions" is ticked and nothing matches, a button now searches everything for the same words and dates.
+- on the memories view, the "copy stream id" button is now under "technical details", at the end of the entry.
+- on the memories view on a phone, when you open a photo, the list of what else was around that time now starts closed, so the photo comes first. tap the list's heading to open it.
+- on the memories view, files in a folder you chose now share one row when the same thing happens to them in the same place within a few minutes. delete 200 files from it and you'll see one row, which opens to list them all. files that came in with their contents still get a row each. search still finds a file by name, except in groups of more than 64 files, where it may find only the folder.
 
 ### Fixed
 
+- on the items view, a notice could say some items couldn't be read when none were missing. it came up after a great many files in a folder changed at once. it no longer does, and when part of a day can't be read, the notice names the day.
+- on a phone, a picture opened from the memories view used to be squeezed between the arrows, with the page behind it showing through. it now fills the width, on a solid dark background. the arrows are on its edges, and the close button is easier to hit.
+- on an entity's page on a phone, the buttons in a note's menu could open under the bar at the bottom. the page now moves just enough to show them.
+- on the year view, a long name in the list of threads now gets a second line before it's cut off.
+- on the memories view on a phone, each hour and its count now stay on one line.
+- on the year view, the outline around today is no longer cut off at the right edge.
 - when recordings from four or more days were in earlier or unknown backup storage, the backup view, the export view and the command line could read "from 12 days", and for up to three days the command line showed dates like 20261201. those notices now say how many different days are affected (for example, "from 12 different days"), and the command line formats those dates as 2026-12-01.
 - files that were already in a folder when you chose it said "added", on the date they last changed. they now say "last changed". some files you added later will say it too, and a file you changed in the day before you chose the folder can still say "added". search catches up on older days within about a day.
 - when your journal updated its notes on an entity each night, it could replace a good note with an unrelated one about the same entity. now it keeps both when they share almost no wording. notes replaced before this update stay replaced.

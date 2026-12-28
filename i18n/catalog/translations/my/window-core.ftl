@@ -3085,8 +3085,6 @@ journal.window.search.date.range = ရက်စွဲ အပိုင်းအ�
 
 journal.window.search.date.through = အဆုံးရက်
 
-journal.window.search.entry.as.indexed = နောက်ဆုံး အညွှန်းတင်ထားသည့်အတိုင်း
-
 journal.window.search.entry.close = ထည့်သွင်းချက် ပိတ်
 
 journal.window.search.entry.loading = ထည့်သွင်းချက် ဖွင့်နေသည်…

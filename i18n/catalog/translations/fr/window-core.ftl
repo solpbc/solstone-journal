@@ -3315,8 +3315,6 @@ journal.window.search.date.range = plage de dates
 
 journal.window.search.date.through = jusqu’au
 
-journal.window.search.entry.as.indexed = à la dernière indexation
-
 journal.window.search.entry.close = fermer l’entrée
 
 journal.window.search.entry.loading = chargement de l’entrée…

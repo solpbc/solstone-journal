@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a search of transactions only finds none.",
+  "context": "Journal window, search view. The line under the search box. A button to search everything can follow it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26410e04ed771751f1b0d414e2c6d00af6e92f22857ba5483c952e408068c0ce",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

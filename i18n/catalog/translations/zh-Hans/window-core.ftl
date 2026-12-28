@@ -3220,8 +3220,6 @@ journal.window.search.date.range = 日期范围
 
 journal.window.search.date.through = 至
 
-journal.window.search.entry.as.indexed = 上次索引时
-
 journal.window.search.entry.close = 关闭条目
 
 journal.window.search.entry.loading = 正在加载条目…

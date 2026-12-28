@@ -1,0 +1,30 @@
+{
+  "description": "Last entry in the list of other times, a button that shows the rest of them, as in \"also 1:20 PM, 1:45 PM, 2:05 PM and 9 more\".",
+  "context": "Journal window, search view. The line above a result's words.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "476bbdb5cfad221beb3fd73562d568b018e4d47813c78077fa0b064a15d4f9f7",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -66,6 +66,10 @@ class Node {
     this.append(child);
     return child;
   }
+  replaceChildren(...nodes) {
+    this.children.length = 0;
+    this.append(...nodes);
+  }
   // Walked in a loop, not a closure: while the engine compiles a closure in
   // the background it keeps the closure's matches, and through `parentNode`
   // the tree they came from.
@@ -308,6 +312,32 @@ test('anything kept in a moment opens that moment and says when, whichever file 
   assert.strictEqual(card('chronicle/20260403/090000_300/talents/activity.md').querySelectorAll('a')[0].href, '/app/memories/20260403#090000_300');
   // A file of the whole day is in no moment.
   assert.strictEqual(card('20260403/talents/pulse.jsonl', { time: undefined }).querySelectorAll('a').length, 0);
+});
+
+test('words that came up again name their other times, and each opens its own moment', () => {
+  const env = seededSearch();
+  const path = (key) => `20260403/desk/${key}_300/talents/activity.md`;
+  const hit = (keys) => ({
+    path: path('090000'), stream: 'desk', text: 'kiln', time: '09:00:00', idx: 0, entry_id: 1,
+    also: keys.map((key) => ({ time: key.replace(/(..)(..)(..)/, '$1:$2:$3'), path: path(key) })),
+  });
+  const times = (card) => card.querySelector('.search-also').querySelectorAll('a').map((a) => a.href);
+  const link = (key) => `/app/memories/20260403?stream=desk#${key}_300`;
+  const few = ['091500', '093000'];
+  assert.deepStrictEqual(times(env.window.renderHit(hit(few), '')), few.map(link));
+  const many = ['091500', '093000', '094500', '100000', '101500', '103000'];
+  const card = env.window.renderHit(hit(many), '');
+  assert.deepStrictEqual(times(card), many.slice(0, 3).map(link));
+  assert.ok(card.querySelector('.search-also').querySelector('button').textContent.includes('3'));
+  assert.strictEqual(env.window.renderHit(hit([]), '').querySelectorAll('.search-also').length, 0);
+});
+
+test('a result that shows its whole entry offers nothing more to read', () => {
+  const env = seededSearch();
+  const card = (more) => env.window.renderHit({ path: '20260403/desk/090000_300/talents/activity.md', stream: 'desk', text: 'kiln', idx: 0, entry_id: 1, ...more }, '');
+  const reads = (shown) => shown.querySelectorAll('button').length;
+  assert.deepStrictEqual([reads(card()), reads(card({ whole: true }))], [1, 0]);
+  assert.strictEqual(card({ whole: true }).querySelectorAll('a').length, 1);
 });
 
 test('an extracted email file opens its own occurrence inside the exchange', () => {

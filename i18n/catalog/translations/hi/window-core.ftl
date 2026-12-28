@@ -3292,8 +3292,6 @@ journal.window.search.date.range = तारीखों की सीमा
 
 journal.window.search.date.through = आखिरी तारीख
 
-journal.window.search.entry.as.indexed = जैसा आखिरी बार इंडेक्स हुआ
-
 journal.window.search.entry.close = प्रविष्टि बंद करें
 
 journal.window.search.entry.loading = प्रविष्टि लोड हो रही है…
