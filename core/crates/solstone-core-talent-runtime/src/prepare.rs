@@ -601,9 +601,23 @@ pub(crate) fn prepare_in(
                 composed.insert("max_output_tokens".to_owned(), Value::from(2048_u64));
             }
         }
+        let folder_rules = crate::folder_files::rules(
+            &context.journal,
+            &composed,
+            binding
+                .as_ref()
+                .and_then(|binding| binding.get("source"))
+                .and_then(Value::as_str),
+            topic_input_kinds.as_ref(),
+        );
         if use_static_sense {
-            let rule = chat_rule(&context.journal, &composed);
+            let rule = chat_rule(&context.journal, &composed) + &folder_rules;
             prompt_context.insert("chat_rule".into(), rule);
+        } else if !folder_rules.is_empty() {
+            prompt_context.insert(
+                "imported_recording_rule".into(),
+                folder_rules.trim_end().to_owned(),
+            );
         }
         let instruction = if use_static_sense || use_glow_sense {
             let template = if use_glow_sense {
@@ -2843,6 +2857,109 @@ mod tests {
         assert!(!browser_instruction.is_empty());
         assert_eq!(browser_instruction, legacy_instruction);
         assert_ne!(browser_instruction, ordinary_instruction);
+    }
+
+    #[test]
+    fn a_folder_file_reaches_sense_under_its_kind_with_its_rule() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let journal = root.path().join("journal");
+        let talent_root = root.path().join("talent");
+        let apps_root = root.path().join("apps");
+        let templates_dir = root.path().join("templates");
+        let stream = "laptop_folder_0123456789ab";
+        for dir in [
+            &talent_root,
+            &apps_root,
+            &templates_dir,
+            &journal.join("config"),
+            &journal.join("streams"),
+        ] {
+            fs::create_dir_all(dir).expect("fixture directory");
+        }
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"identity":{"name":"Robin Vale","preferred":"Robin"},"providers":{"active":{"provider":"none"}}}"#,
+        )
+        .unwrap();
+        fs::write(
+            journal.join("streams").join(format!("{stream}.json")),
+            json!({"name": stream, "kind": "observer", "source": "folder_0123456789ab"})
+                .to_string(),
+        )
+        .unwrap();
+        let schema = r#"{"type":"object","properties":{}}"#;
+        fs::write(talent_root.join("sense.schema.json"), schema).unwrap();
+        fs::write(talent_root.join("sense_static.schema.json"), schema).unwrap();
+        fs::write(
+            talent_root.join("sense.md"),
+            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schema\":\"sense.schema.json\",\"load\":{\"transcripts\":true,\"percepts\":true,\"talents\":false}\n}\nLive.\n$imported_recording_rule\nEnd.",
+        )
+        .unwrap();
+        fs::write(
+            templates_dir.join("sense_static.md"),
+            "Static.\n$chat_rule- End.",
+        )
+        .unwrap();
+        let paths = RuntimePaths {
+            talent_root,
+            apps_root,
+            templates_dir,
+        };
+        let exec_ctx = ExecutionContext { journal };
+        let read = |segment: &str, files: &[(&str, &str)]| {
+            let dir = exec_ctx
+                .journal
+                .join("chronicle/20261214")
+                .join(stream)
+                .join(segment);
+            fs::create_dir_all(&dir).unwrap();
+            for (name, text) in files {
+                fs::write(dir.join(name), text).unwrap();
+            }
+            let request =
+                json!({"name": "sense", "day": "20261214", "segment": segment, "stream": stream});
+            let prepared = prepare(
+                request.as_object().unwrap().clone(),
+                &paths,
+                &exec_ctx,
+                PrepareMode::Preview,
+            )
+            .expect("prepare");
+            let text = |key: &str| prepared.config[key].as_str().unwrap().to_owned();
+            (text("transcript"), text("user_instruction"))
+        };
+        let note = (
+            "note_transcript.md",
+            "## todo\nSource: todo.md\nedited\n\nOrder twelve folding tables before Thursday.\n",
+        );
+        let letter = (
+            "document_transcript.md",
+            "# Letter\n\n**Type:** Document\n**Pages:** 1\n**Source:** letter.pdf\n\n---\n\n## Page 1\n\nI ask the council for a crossing. Maya Chen\n",
+        );
+        let call = (
+            "folder_transcript.jsonl",
+            "{\"folder\":{\"source\":\"folder\"}}\n{\"start\":\"00:00:00\",\"speaker\":\"Maya Chen\",\"text\":\"Can we move the deadline to Friday?\",\"source\":\"folder\"}\n",
+        );
+
+        let (transcript, instruction) = read("090000_300", &[note]);
+        assert!(transcript.contains("### Note\n"), "{transcript}");
+        assert_eq!(instruction, "Static.\n- End.");
+
+        let (transcript, instruction) = read("091000_300", &[note, letter]);
+        assert!(transcript.contains("### Note\n"), "{transcript}");
+        assert!(transcript.contains("### Document\n"), "{transcript}");
+        assert!(
+            instruction.contains("The document here is a file from the owner's folder"),
+            "{instruction}"
+        );
+
+        let (transcript, instruction) = read("092000_300", &[call]);
+        assert!(transcript.contains("### Transcript\n"), "{transcript}");
+        assert!(
+            instruction.starts_with("Live.\n- The transcript here is a file")
+                && instruction.ends_with("\nEnd."),
+            "{instruction}"
+        );
     }
 
     #[test]

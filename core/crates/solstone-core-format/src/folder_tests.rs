@@ -40,6 +40,13 @@ fn valid_folder_meta_and_stream_source() {
     assert!(is_folder_source_name(&stream_src));
     assert!(!is_folder_source_name("folder_nothex123456"));
     assert!(!is_folder_source_name("obsidian"));
+    assert!(is_folder_stream_name(&format!("laptop_{stream_src}")));
+    assert!(is_folder_stream_name(&format!(
+        "laptop_{stream_src}_89abcdef"
+    )));
+    for other in ["laptop", "folder_notes", "laptop_folder_nothex123456"] {
+        assert!(!is_folder_stream_name(other), "{other}");
+    }
 }
 
 #[test]

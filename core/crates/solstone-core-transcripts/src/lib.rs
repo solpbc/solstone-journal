@@ -2931,7 +2931,7 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
             match entry.prefix {
                 "transcript" => lines.push(format!(
                     "### {}",
-                    transcript_header(entry.stream.as_deref())
+                    transcript_header(entry.stream.as_deref(), entry.input_kind)
                 )),
                 "memory_original" => {
                     lines.push("### agent memory original".into());
@@ -3338,7 +3338,7 @@ fn first_kind(path: &Path) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn transcript_header(stream: Option<&str>) -> &'static str {
+fn transcript_header(stream: Option<&str>, kind: Option<AdmittedCategory>) -> &'static str {
     match stream {
         Some("import.chatgpt") => "ChatGPT Conversation",
         Some("import.claude") => "Claude Conversation",
@@ -3377,6 +3377,12 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         | Some("import.daylio") => "Note",
         Some("import.kindle") => "Highlights",
         Some(stream) if solstone_core_format::obsidian::is_obsidian_stream_name(stream) => "Note",
+        // One folder segment can hold several kinds, so each file is named by its own.
+        Some(stream) if solstone_core_format::folder::is_folder_stream_name(stream) => match kind {
+            Some(AdmittedCategory::Notes) => "Note",
+            Some(AdmittedCategory::Documents) => "Document",
+            _ => "Transcript",
+        },
         _ => "Transcript",
     }
 }
@@ -3641,8 +3647,22 @@ mod tests {
         );
         assert!(segment.contains("meet at the lighthouse"), "{segment}");
         assert_eq!(counts.total(), 1);
-        assert_eq!(transcript_header(Some("import.obsidian")), "Note");
-        assert_eq!(transcript_header(Some("import.evernote")), "Note");
+        assert_eq!(transcript_header(Some("import.obsidian"), None), "Note");
+        assert_eq!(transcript_header(Some("import.evernote"), None), "Note");
+    }
+
+    #[test]
+    fn a_folder_file_is_headed_by_its_own_kind() {
+        use AdmittedCategory::{Documents, Notes, Photos, Transcripts};
+        let folder = Some("laptop_folder_0123456789ab");
+        assert_eq!(transcript_header(folder, Some(Notes)), "Note");
+        assert_eq!(transcript_header(folder, Some(Documents)), "Document");
+        for kind in [Some(Transcripts), Some(Photos), None] {
+            assert_eq!(transcript_header(folder, kind), "Transcript", "{kind:?}");
+        }
+        for stream in [None, Some("laptop"), Some("laptop_folder_nothex123456")] {
+            assert_eq!(transcript_header(stream, Some(Notes)), "Transcript");
+        }
     }
 
     #[test]

@@ -31,6 +31,7 @@ pub mod entities;
 pub mod experiences;
 pub mod facet_description;
 mod floor_reading;
+mod folder_files;
 #[cfg(feature = "glow-dev")]
 pub mod glow_words;
 mod import_facet;

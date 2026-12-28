@@ -109,6 +109,23 @@ pub fn is_folder_source_name(source: &str) -> bool {
     })
 }
 
+/// Whether a stream's name is that of a watched-folder stream, for the few
+/// labels decided from the name alone. Behaviour is decided by the bound source.
+///
+/// The name is `<device>_folder_<12 hex>`, with one more `_<hex>` when two
+/// devices of the same name chose the same folder.
+#[must_use]
+pub fn is_folder_stream_name(stream: &str) -> bool {
+    stream.match_indices("_folder_").any(|(at, _)| {
+        let source = &stream[at + 1..];
+        let end = source
+            .match_indices('_')
+            .nth(1)
+            .map_or(source.len(), |(end, _)| end);
+        is_folder_source_name(&source[..end])
+    })
+}
+
 /// Whether `name` is a valid folder activity filename: `folder_<64 hex>.jsonl`.
 #[must_use]
 pub fn is_folder_file_name(name: &str) -> bool {
