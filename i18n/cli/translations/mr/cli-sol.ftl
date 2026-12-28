@@ -2414,7 +2414,7 @@ journal.cli.sol.help.tools = टूल्स
 
 journal.cli.sol.import.already.started = आधीच सुरू झाले आहे{ $line_break }
 
-journal.cli.sol.import.argument.media = खालील आर्ग्युमेंट आवश्यक आहेत: media
+journal.cli.sol.import.argument.media = पुढील आर्ग्युमेंट आवश्यक आहेत: media
 
 journal.cli.sol.import.argument.unexpected = अनपेक्षित आर्ग्युमेंट: { $arguments }
 
@@ -2743,7 +2743,7 @@ journal.cli.sol.link.sighting.claimed = काय उत्तर दिले:{
 
 journal.cli.sol.link.sighting.direct = { $addr } येथे अज्ञात जर्नल आढळले:
 
-journal.cli.sol.link.sighting.journal = तुमचे जर्नल:{ $space_3 }{ $spoken }
+journal.cli.sol.link.sighting.journal = तुमचे जर्नल:   { $space_3 }{ $spoken }
 
 journal.cli.sol.link.sighting.no.identity = काय उत्तर दिले:{ $space_2 }कोणतीही ओळख दाखवली नाही
 
@@ -3028,53 +3028,53 @@ journal.cli.sol.speakers.attribute.segment.embeddings = { $quantity ->
 
 journal.cli.sol.speakers.attribute.segment.resolved = सोडवलेले:{ $spacing_2 }{ $resolved }
 
-journal.cli.sol.speakers.attribute.segment.sentences = वाक्ये: { $count }
+journal.cli.sol.speakers.attribute.segment.sentences = वाक्ये:    { $count }
 
-journal.cli.sol.speakers.attribute.segment.unmatched = न जुळलेले: { $count }
+journal.cli.sol.speakers.attribute.segment.unmatched = न जुळलेले:  { $count }
 
 journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }लिहिले: { $path }
 
-journal.cli.sol.speakers.backfill.completed.count = पूर्ण संख्या:{ $spacing_11 }{ $count }
+journal.cli.sol.speakers.backfill.completed.count = पूर्ण संख्या:         { $spacing_11 }{ $count }
 
-journal.cli.sol.speakers.backfill.elapsed.s = झालेला वेळ:{ $spacing_19 }{ $elapsed } से
+journal.cli.sol.speakers.backfill.elapsed.s = झालेला वेळ: { $spacing_19 }{ $elapsed } से
 
-journal.cli.sol.speakers.backfill.error.count = त्रुटी संख्या:{ $spacing_15 }{ $count }
+journal.cli.sol.speakers.backfill.error.count = त्रुटी संख्या:    { $spacing_15 }{ $count }
 
 journal.cli.sol.speakers.backfill.errors.and.more = { $spacing_2 }... आणि आणखी { $count }
 
-journal.cli.sol.speakers.backfill.failure.detail = अपयशाचा तपशील:{ $spacing_12 }{ $detail }
+journal.cli.sol.speakers.backfill.failure.detail = अपयशाचा तपशील:   { $spacing_12 }{ $detail }
 
-journal.cli.sol.speakers.backfill.failure.stage = अपयशाचा टप्पा:{ $spacing_13 }{ $stage }
+journal.cli.sol.speakers.backfill.failure.stage = अपयशाचा टप्पा:   { $spacing_13 }{ $stage }
 
-journal.cli.sol.speakers.backfill.last.seen.entities.seen = दिसलेले घटक:{ $spacing_12 }{ $count }
+journal.cli.sol.speakers.backfill.last.seen.entities.seen = दिसलेले घटक:    { $spacing_12 }{ $count }
 
 journal.cli.sol.speakers.backfill.last.seen.pending.by.entity = { $line_break }घटकानुसार बाकी:
 
-journal.cli.sol.speakers.backfill.last.seen.rows.pending = बाकी ओळी:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.last.seen.rows.pending = बाकी ओळी:    { $spacing_13 }{ $count }
 
 journal.cli.sol.speakers.backfill.last.seen.rows.written = लिहिलेल्या ओळी:{ $spacing_13 }{ $count }
 
-journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = वाचलेल्या वक्ता लेबल फाइल: { $count }
+journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = वाचलेल्या वक्ता लेबल फाइल:    { $count }
 
 journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = स्कॅन केलेल्या व्हॉइसप्रिंट ओळी:{ $spacing_2 }{ $count }
 
 journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = सूचना: राहिलेले काम पूर्ण करण्याच्या { $id } क्रियेचे फ्लॅग बदलता येत नाहीत.{ $line_break }सुसंगत सेटिंग्जसह पुन्हा सुरू करण्यासाठी हे वापरून पहा:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
 
-journal.cli.sol.speakers.backfill.operation.id = क्रिया ID:{ $spacing_14 }{ $op_id }
+journal.cli.sol.speakers.backfill.operation.id = क्रिया ID:      { $spacing_14 }{ $op_id }
 
-journal.cli.sol.speakers.backfill.pending.count = बाकी संख्या:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.pending.count = बाकी संख्या:      { $spacing_13 }{ $count }
 
-journal.cli.sol.speakers.backfill.protected.skipped = संरक्षित (वगळले):{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.protected.skipped = संरक्षित (वगळले):        { $spacing_7 }{ $count }
 
 journal.cli.sol.speakers.backfill.selected.for.backfill = राहिलेल्या कामासाठी निवडले:{ $spacing_5 }{ $count }
 
 journal.cli.sol.speakers.backfill.starting.speaker.attribution.backfill = वक्ता ओळखण्याचे राहिलेले काम सुरू करत आहे...
 
-journal.cli.sol.speakers.backfill.status = स्थिती:{ $spacing_20 }{ $status }
+journal.cli.sol.speakers.backfill.status = स्थिती:   { $spacing_20 }{ $status }
 
-journal.cli.sol.speakers.backfill.total.planned.count = एकूण नियोजित संख्या:{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.total.planned.count = एकूण नियोजित संख्या:     { $spacing_7 }{ $count }
 
-journal.cli.sol.speakers.backfill.total.segments.scanned = एकूण स्कॅन केलेले भाग:{ $spacing_4 }{ $count }
+journal.cli.sol.speakers.backfill.total.segments.scanned = एकूण स्कॅन केलेले भाग:         { $spacing_4 }{ $count }
 
 journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker = एकाच वक्त्याच्या भागांमधून व्हॉइसप्रिंट तयार करत आहे...
 
@@ -3257,7 +3257,7 @@ journal.cli.sol.speakers.reject.owner.error.version.is.required = त्रु�
 
 journal.cli.sol.speakers.repair.check.status.advice.to.check.status.solstone.call = { $line_break }स्थिती तपासण्यासाठी:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.dry.run.complete = पूर्ण:{ $spacing_2 }{ $complete }
+journal.cli.sol.speakers.repair.dry.run.complete = पूर्ण:    { $spacing_2 }{ $complete }
 
 journal.cli.sol.speakers.repair.dry.run.entities.with.voiceprints.to.remove = { $line_break }व्हॉइसप्रिंट काढून टाकायचे घटक: { $entities }
 
