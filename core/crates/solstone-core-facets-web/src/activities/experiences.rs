@@ -18,12 +18,13 @@ use serde_json::{Value, json};
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
 use solstone_core_facets::{
     ActivityRef, ExperienceActivitiesMutation, ExperienceDirectPatch, ExperienceMoment,
-    ExperienceStoreError, FacetDeclarationSnapshot, HydratedExperience, ShareDetailPolicy,
-    create_owner_experience, experience_needs_composition, get_experience, hydrate_experience,
-    hydrate_experiences, list_declared_facet_names, list_experience_day_stems,
+    ExperienceStoreError, FacetDeclarationSnapshot, HydratedExperience, PlacedRecord,
+    ShareDetailPolicy, create_owner_experience, experience_needs_composition, get_experience,
+    hydrate_experience, hydrate_experiences, list_declared_facet_names, list_experience_day_stems,
     list_experiences_in_range, load_activity_records_readable, load_experiences,
     load_experiences_overlapping_day, mutate_experience_activities, observe_facet_declaration,
-    project_experience_for_share, set_experience_hidden, update_experience_direct,
+    place_activity_records, project_experience_for_share, set_experience_hidden,
+    update_experience_direct,
 };
 use solstone_core_journal_io::is_day_key;
 use solstone_core_system::owner_ask::AskedExperience;
@@ -70,6 +71,10 @@ struct ExperienceView {
     experience: HydratedExperience,
     /// It has no story yet, and an ask that is still to run will write one.
     story_pending: bool,
+    /// Display only, keyed by position in hydrated.activities. A source found
+    /// from recordings is not part of a saved reference or a link.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    activity_sources: BTreeMap<usize, String>,
 }
 
 /// `experiences` for the page. A story is pending only when an ask still owes
@@ -108,13 +113,44 @@ fn experience_views(root: &Path, experiences: Vec<HydratedExperience>) -> Vec<Ex
             ExperienceView {
                 experience: hydrated,
                 story_pending,
+                activity_sources: BTreeMap::new(),
             }
         })
         .collect()
 }
 
 fn experience_view(root: &Path, experience: HydratedExperience) -> Option<ExperienceView> {
-    experience_views(root, vec![experience]).pop()
+    let mut view = experience_views(root, vec![experience]).pop()?;
+    // Only the open story needs source labels. Resolve older activities in
+    // one pass per recording day, with the same ambiguity rules as Activities.
+    let mut days = BTreeMap::new();
+    for (index, act) in view.experience.hydrated.activities.iter().enumerate() {
+        let day = &act.ref_item.day;
+        if !act.missing
+            && act.stream.is_empty()
+            && act.ref_item.stream.is_empty()
+            && !act.segments.is_empty()
+            && is_day_key(day)
+        {
+            let record = serde_json::Map::from_iter([("segments".to_owned(), json!(act.segments))]);
+            days.entry(day)
+                .or_insert_with(Vec::new)
+                .push((index, act.facet.as_str(), record));
+        }
+    }
+    for (day, rows) in days {
+        let records: Vec<_> = rows
+            .iter()
+            .map(|(_, facet, record)| PlacedRecord { facet, record })
+            .collect();
+        for ((index, _, _), course) in rows.iter().zip(place_activity_records(root, day, &records))
+        {
+            if let Some(stream) = course.stream.filter(|name| name != "_default") {
+                view.activity_sources.insert(*index, stream);
+            }
+        }
+    }
+    Some(view)
 }
 
 /// Every Experience an ask names, with when it was last asked for.
@@ -1696,6 +1732,16 @@ mod tests {
             );
             let (_, seen) = call(&app, "GET", &uri, json!({})).await;
             let of = &seen["experience"]["hydrated"]["activities"][0];
+            let sources = &seen["experience"]["activity_sources"];
+            if recorded == "none" && meant.is_empty() {
+                // Only the watch has this segment. Once the default recording
+                // also exists, the source is ambiguous.
+                assert_eq!(sources, &json!({"0": "watch"}));
+                assert_eq!(of["ref"]["stream"], "");
+                assert_eq!(of["segment_evidence"][0]["stream"], "");
+            } else {
+                assert!(sources.is_null(), "{label}: {sources}");
+            }
             assert_eq!(
                 of["missing"],
                 json!(!shown || recorded == "removed"),

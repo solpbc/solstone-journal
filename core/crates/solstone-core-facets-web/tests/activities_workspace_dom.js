@@ -734,6 +734,17 @@ test('an activity already marked as playing does not offer it again', async () =
   assert.strictEqual(env.panel().querySelector('[data-correct-answer="playback"]'), null);
 });
 
+test('an exact repeat of the activity title appears once, even during a correction', async () => {
+  const title = 'Meeting by the river';
+  for (const updating of [false, true]) {
+    const env = await createPage({ items: [activity({ title, summary: title, updating })] });
+    assert.strictEqual(env.panel().textContent.split(title).length, 2);
+    assert.strictEqual(Boolean(keyed(env.panel(), 'updating')), updating);
+  }
+  const env = await createPage({ items: [activity({ title, summary: title + ' at noon' })] });
+  assert.ok(env.panel().textContent.includes(title + ' at noon'));
+});
+
 test('"updating…" shows in the summary while the view says the activity is updating', async () => {
   const env = await createPage({ items: [activity({ updating: true, corrected: true })] });
   assert.ok(keyed(env.panel(), 'updating'));

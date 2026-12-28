@@ -1262,6 +1262,94 @@ test('an experience the journal does not have says so, and one that could not be
   assert.ok(said[1].includes('reload'), said[1]);
 });
 
+test('a facet change only replaces an excluded story after a successful read', async () => {
+  const home = experience('chores', { primary_facet: 'home' });
+  for (const wide of [true, false]) {
+    const env = await createPage({ wide });
+    await env.click('[data-exp-card-id="standup"]');
+    const { hash } = env.win.location;
+    env.offline = true;
+    const choose = () => env.click('.exp-scope-option[data-facet="home"]');
+    await choose();
+    assert.strictEqual(env.win.location.hash, hash);
+    titleIs('the standup')(env);
+    env.offline = false;
+    env.list = listOf([home]);
+    await choose();
+    assert.strictEqual(env.win.location.hash, '');
+    if (wide) titleIs('the chores')(env);
+    else assert.strictEqual(env.q('.exp-detail-title'), null);
+    await env.click('[data-exp-card-id="chores"]');
+    await env.click('.exp-scope-option[data-facet=""]');
+    titleIs('the chores')(env);
+    assert.ok(env.win.location.hash.endsWith('/chores'));
+  }
+});
+
+test('an empty facet stays empty even when the previous story answers late', async () => {
+  const env = await createPage({ wide: true });
+  const reply = env.hold(env.reads.find((url) => url.includes('/experience/standup?')));
+  await env.click('[data-exp-card-id="standup"]');
+  env.list = listOf([]);
+  await env.click('.exp-scope-option[data-facet="home"]');
+  await reply({ experience: experience('standup') });
+  assert.strictEqual(env.win.location.hash, '');
+  assert.strictEqual(env.q('.exp-detail-title'), null);
+  assert.strictEqual(env.q('[data-exp-edit]'), null);
+});
+
+test('staying with an edit keeps the facet too', async () => {
+  const env = await createPage({ wide: true });
+  await edit(env);
+  await env.typeInto('#exp-edit-title', 'still writing');
+  await env.click('.exp-scope-option[data-facet="home"]');
+  assert.strictEqual(lossesAsked(env), 1);
+  assert.strictEqual(env.q('#exp-edit-title').value, 'still writing');
+  assert.strictEqual(env.win.location.search, '');
+});
+
+test('the facet picker lets the keyboard explore, dismiss or choose once', async () => {
+  for (const choose of ['Enter', ' ']) {
+    const env = await createPage();
+    const btn = env.q('[data-exp-scope-btn]');
+    const press = async (key) => {
+      env.doc.activeElement.dispatchEvent({ type: 'keydown', key, bubbles: true, preventDefault() {} });
+      await env.settle();
+    };
+    for (const dismiss of ['Escape', 'Tab', choose]) {
+      await env.click(btn);
+      await press('ArrowDown');
+      assert.strictEqual(env.doc.activeElement.getAttribute('data-facet'), 'work');
+      await press('ArrowUp');
+      await press('ArrowUp');
+      assert.strictEqual(env.doc.activeElement.getAttribute('data-facet'), 'home');
+      assert.strictEqual(env.win.location.search, '');
+      await press(dismiss);
+      assert.strictEqual(btn.getAttribute('aria-expanded'), 'false');
+      if (dismiss === 'Escape') assert.strictEqual(env.doc.activeElement, btn);
+    }
+    assert.strictEqual(env.win.location.search, '?facet=home');
+    assert.strictEqual(env.reads.filter((url) => url.includes('facet=home')).length, 1);
+  }
+});
+
+test('a source found from recordings labels both the activity and the moment without changing the link', async () => {
+  const href = '/app/transcripts/20261029#100000_600';
+  const act = {
+    ref: { id: 'walk', day: DAY, stream: '' }, facet: 'work', title: 'a walk',
+    segment_evidence: [{ segment: '100000_600', stream: '', transcript_url: href }],
+  };
+  const exp = experience('standup', { activities: [act.ref], hydrated: { activities: [act] }, activity_sources: { 0: 'desk' } });
+  const env = await createPage({ list: listOf([exp]) });
+  env.win.JournalFormat.hasStreamLabel = (key) => key === 'desk';
+  env.win.JournalFormat.stream = () => 'Office computer';
+  await env.click('[data-exp-card-id="standup"]');
+  assert.ok(env.q('.exp-prov-top').textContent.includes('Office computer'));
+  await env.click('[data-exp-seg-toggle]');
+  assert.ok(env.q('.exp-ev-row').textContent.includes('Office computer'));
+  assert.strictEqual(env.q('.exp-ev-row a').getAttribute('href'), href);
+});
+
 test('another facet keeps the address of the experience opened while it was read', async () => {
   const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
   await env.click('[data-exp-card-id="standup"]');
@@ -1270,7 +1358,8 @@ test('another facet keeps the address of the experience opened while it was read
   await env.click('[data-exp-card-id="chores"]');
   const { hash } = env.win.location;
   assert.ok(hash.endsWith('chores'));
-  await reply(listOf([experience('chores')]));
+  await reply(listOf([experience('dinner', { primary_facet: 'home' })]));
+  titleIs('the chores')(env);
   assert.strictEqual(env.win.location.search, '?facet=home');
   assert.strictEqual(env.win.location.hash, hash);
 });

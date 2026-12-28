@@ -25,6 +25,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in the experiences view, you can now choose a facet with the arrow keys and Enter. if the story you're reading falls outside that facet, the first match opens on a wide screen.
+- when you open an experience from your week on a wide screen, its card now scrolls into view. moving the pointer over another card no longer gives it the same highlight.
+- older experiences now name the source of an activity when all its recordings point to one source.
+- when an activity's summary repeats its title word for word, you now see it once.
 - on the items view, a notice could say some items couldn't be read when none were missing. it came up after a great many files in a folder changed at once. it no longer does, and when part of a day can't be read, the notice names the day.
 - on a phone, a picture opened from the memories view used to be squeezed between the arrows, with the page behind it showing through. it now fills the width, on a solid dark background. the arrows are on its edges, and the close button is easier to hit.
 - on an entity's page on a phone, the buttons in a note's menu could open under the bar at the bottom. the page now moves just enough to show them.

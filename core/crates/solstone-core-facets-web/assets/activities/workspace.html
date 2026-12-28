@@ -3277,8 +3277,8 @@
 
     // Title. With a summary under it, a long title stops at three lines and
     // opens in full on a tap.
-    const titleCapped = item.summary != null;
-    phtml += `<div class="act-panel-header"><div class="act-panel-title-wrap"><h2 class="act-panel-title${titleCapped ? ' act-panel-title--capped' : ''}" id="act-panel-title">${renderInlineBackticks(item.title)}</h2></div>${titleCapped ? `<button type="button" class="act-panel-title-more" data-title-more aria-controls="act-panel-title" aria-expanded="false" hidden>${esc(STRINGS['title-show-all'])}</button>` : ''}`;
+    const hasSummary = item.summary != null && item.summary !== item.title;
+    phtml += `<div class="act-panel-header"><div class="act-panel-title-wrap"><h2 class="act-panel-title${hasSummary ? ' act-panel-title--capped' : ''}" id="act-panel-title">${renderInlineBackticks(item.title)}</h2></div>${hasSummary ? `<button type="button" class="act-panel-title-more" data-title-more aria-controls="act-panel-title" aria-expanded="false" hidden>${esc(STRINGS['title-show-all'])}</button>` : ''}`;
 
     // Meta
     const timeRange = formatClockRange(item.start, item.end, item.end_min != null);
@@ -3351,9 +3351,9 @@
     // summary says so above the one it had; once it's done the new one shows,
     // marked as corrected.
     if (item.updating) {
-      const previous = item.summary != null ? `<p class="act-panel-text act-panel-previous" data-previous-summary>${renderInlineBackticks(item.summary)}</p>` : '';
+      const previous = hasSummary ? `<p class="act-panel-text act-panel-previous" data-previous-summary>${renderInlineBackticks(item.summary)}</p>` : '';
       phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="heading-summary">${esc(STRINGS['heading-summary'])}</h3><p class="act-panel-text act-panel-updating" role="status" data-copy-key="updating">${esc(STRINGS['updating'])}</p>${previous}</div>`;
-    } else if (item.summary != null) {
+    } else if (hasSummary) {
       phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="heading-summary">${esc(STRINGS['heading-summary'])}</h3><p class="act-panel-text">${renderInlineBackticks(item.summary)}</p></div>`;
     }
     if (item.people?.length) {

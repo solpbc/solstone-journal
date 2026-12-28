@@ -155,8 +155,7 @@
 }
 
 .exp-scope-option:hover,
-.exp-scope-option[aria-selected="true"],
-.exp-scope-option--active {
+.exp-scope-option:focus {
   background: var(--orange-wash);
 }
 
@@ -411,7 +410,6 @@
 
 .exp-card:hover {
   border-color: var(--orange-ink);
-  background: var(--orange-wash);
 }
 
 .exp-card--selected {
@@ -1422,11 +1420,11 @@ button[data-exp-open-photo] {
       <div class="exp-header-left">
         <h1 class="page-title">{{journal.window.facets.experiences.heading}}</h1>
         <div class="exp-scope-wrap">
-          <button type="button" class="exp-scope-btn" aria-haspopup="listbox" aria-expanded="false" data-exp-scope-btn>
+          <button type="button" class="exp-scope-btn" aria-haspopup="listbox" aria-expanded="false" id="exp-scope-btn" aria-controls="exp-scope-list" data-exp-scope-btn>
             <span data-exp-scope-label>{{journal.window.facets.experiences.scope.all}}</span>
             <span aria-hidden="true">▾</span>
           </button>
-          <ul class="exp-scope-listbox" role="listbox" tabindex="-1" hidden data-exp-scope-listbox></ul>
+          <ul class="exp-scope-listbox" id="exp-scope-list" role="listbox" aria-labelledby="exp-scope-btn" hidden data-exp-scope-listbox></ul>
         </div>
         <button type="button" class="exp-btn exp-btn--sm" data-exp-toggle-hidden data-exp-header-hidden-toggle hidden></button>
       </div>
@@ -1879,14 +1877,16 @@ button[data-exp-open-photo] {
     }
     if (listboxEl) {
       const total = facets.filter((f) => !f.muted).reduce((sum, f) => sum + (f.count || 0), 0);
-      let html = `<li class="exp-scope-option" role="option" data-facet="" aria-selected="${!state.facet}"><span>${esc(t('scope.all'))}</span><span class="exp-scope-count">${esc(formatCount(total))}</span></li>`;
+      let html = `<li class="exp-scope-option" role="option" tabindex="-1" data-facet="" aria-selected="${!state.facet}"><span>${esc(t('scope.all'))}</span><span class="exp-scope-count">${esc(formatCount(total))}</span></li>`;
       facets.forEach((f) => {
         if (f.muted && f.name !== state.facet) return;
         const mark = window.ConveyFacetMark ? window.ConveyFacetMark.html(f, 'sm') : (f.color ? `<span class="exp-facet-dot" style="background:${esc(f.color)}"></span>` : '');
         const sel = state.facet === f.name;
-        html += `<li class="exp-scope-option" role="option" data-facet="${esc(f.name)}" aria-selected="${sel}"><span>${mark}<span>${esc(f.title || f.name)}</span></span><span class="exp-scope-count">${esc(formatCount(f.count || 0))}</span></li>`;
+        html += `<li class="exp-scope-option" role="option" tabindex="-1" data-facet="${esc(f.name)}" aria-selected="${sel}"><span>${mark}<span>${esc(f.title || f.name)}</span></span><span class="exp-scope-count">${esc(formatCount(f.count || 0))}</span></li>`;
       });
+      const focused = listboxEl.contains(document.activeElement) && document.activeElement.getAttribute('data-facet');
       listboxEl.innerHTML = html;
+      if (focused !== false) focusFacet(listboxEl, focused);
     }
 
     const dayPill = document.querySelector('[data-exp-day-pill]');
@@ -2296,7 +2296,8 @@ button[data-exp-open-photo] {
     hydratedActs.forEach((act, actIdx) => {
       const actFacet = act.facet || act.ref?.facet || exp.primary_facet;
       const actTime = formatTimeRange(act.started_at, act.ended_at);
-      const actStream = formatStream(act.stream || act.ref?.stream);
+      const source = exp.activity_sources?.[actIdx];
+      const actStream = formatStream(act.stream || act.ref?.stream || source);
       const actHref = activityHref(act, exp);
       const about = act.missing ? activityAbout(act, exp) : [facetTitle(actFacet), actTime, actStream];
       const highlighted = state.provHighlight === actIdx;
@@ -2310,7 +2311,7 @@ button[data-exp-open-photo] {
         html += `<div><button type="button" class="exp-link-btn" data-exp-seg-toggle="${actIdx}" aria-expanded="${open}" aria-controls="exp-prov-segs-${actIdx}">${esc(open ? t('prov.parts.hide', [['quantity', window.JournalI18n.cardinalQuantity(evidence.length)]]) : t('prov.parts.show', countArgs(evidence.length)))}</button></div>`;
         html += `<ul class="exp-ev-list" id="exp-prov-segs-${actIdx}"${open ? '' : ' hidden'}>`;
         evidence.forEach((ev) => {
-          const evLabel = [formatSegmentTime(ev.segment), formatStream(ev.stream)].filter(Boolean).join(' · ');
+          const evLabel = [formatSegmentTime(ev.segment), formatStream(ev.stream || source)].filter(Boolean).join(' · ');
           // One whose link names no device has nothing to look at here yet.
           const look = /[?&]stream=./.test(ev.transcript_url || '');
           html += `<li class="exp-ev-row"><div class="exp-ev-row-top">${look ? lookHtml('moment', ev.transcript_url, evLabel, `source:${actIdx}/${ev.segment}`) : `<span>${esc(evLabel)}</span>`}<span class="exp-ev-links">`
@@ -3140,13 +3141,30 @@ button[data-exp-open-photo] {
   // that has been read.
   function showList(url, change) {
     const label = change.facet ? facetTitle(change.facet) : null;
+    const { selectedDay, selectedFacet, selectedId } = state;
+    const draft = unsavedWork();
     return ctx.move(url, { mode: 'replace', label }, async (move) => {
       const want = { day: state.day, facet: state.facet, includeHidden: state.includeHidden, ...change };
       const data = await current(() => move.read(buildListUrl(null, want), { fresh: true }));
       // Another experience may have been opened since the press.
       const { hash } = window.location;
+      const excluded = change.facet && selectedId && change.facet !== selectedFacet
+        && selectedDay === state.selectedDay && selectedFacet === state.selectedFacet
+        && selectedId === state.selectedId && state.mode !== 'create';
+      if (excluded && draft !== unsavedWork()) return;
       if (!move.commit()) return;
-      if (window.location.hash !== hash) historyReplace(window.location.pathname + window.location.search + hash);
+      if (excluded) {
+        leaveExperience();
+        state.detailSeq += 1;
+        state.detailLoading = false;
+        state.includeCrossFacet = false;
+        resetProvenance();
+        state.selectedDay = state.selectedFacet = state.selectedId = null;
+        state.detail = null;
+        syncUrlHash(null);
+      } else if (window.location.hash !== hash) {
+        historyReplace(window.location.pathname + window.location.search + hash);
+      }
       state.listSeq += 1;
       Object.assign(state, change);
       takeList(data);
@@ -3540,12 +3558,20 @@ button[data-exp-open-photo] {
     });
   }
 
+  function focusFacet(box, facet) {
+    const options = Array.from(box.querySelectorAll('.exp-scope-option'));
+    const option = options.find((el) => el.getAttribute('data-facet') === facet) || options[0];
+    option?.focus();
+  }
+
   function toggleScopeListbox(open) {
     state.listboxOpen = open;
     const btn = document.querySelector('[data-exp-scope-btn]');
     const box = document.querySelector('[data-exp-scope-listbox]');
     if (btn) btn.setAttribute('aria-expanded', String(open));
-    if (box) box.hidden = !open;
+    if (!box) return;
+    box.hidden = !open;
+    if (open) focusFacet(box, state.facet || '');
   }
 
   function selectFacet(facet) {
@@ -3553,7 +3579,9 @@ button[data-exp-open-photo] {
     if (facet) u.searchParams.set('facet', facet);
     else u.searchParams.delete('facet');
     toggleScopeListbox(false);
-    showList(u.pathname + (u.search ? u.search : '') + u.hash, { facet: facet || null });
+    const apply = () => showList(u.pathname + u.search + u.hash, { facet: facet || null });
+    if (facet && state.selectedId && facet !== state.selectedFacet && state.mode !== 'create') onceFormMayGo(apply);
+    else apply();
   }
 
   // Closing what a link was pressed in gives up what the link was opening, and so
@@ -3986,9 +4014,20 @@ button[data-exp-open-photo] {
     });
 
     ctx.on(document, 'keydown', (e) => {
-      if (e.key === 'Escape' && state.listboxOpen) {
+      if (!state.listboxOpen) return;
+      const options = Array.from(document.querySelectorAll('.exp-scope-option'));
+      const at = options.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        options[(at + step + options.length) % options.length]?.focus();
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
+        if (e.key !== 'Tab') e.preventDefault();
         toggleScopeListbox(false);
+        document.querySelector('[data-exp-scope-btn]')?.focus();
+      } else if (at >= 0 && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        selectFacet(options[at].getAttribute('data-facet') || null);
         document.querySelector('[data-exp-scope-btn]')?.focus();
       }
     });
@@ -4252,8 +4291,14 @@ button[data-exp-open-photo] {
       reopenForm();
       // One the owner comes back to is put where it was by the shell.
       if (!restored && linkedId && linkedId === state.selectedId && window.matchMedia?.('(min-width: 961px)').matches) {
-        document.querySelector('.exp-card--selected')?.scrollIntoView?.({ block: 'nearest' });
-        fitDetailPane();
+        // The shell resets the page scroll when this view reports ready.
+        const mount = ctx;
+        const epoch = routeEpoch;
+        window.requestAnimationFrame?.(() => {
+          if (ctx !== mount || epoch !== routeEpoch || state.selectedId !== linkedId) return;
+          document.querySelector('.exp-card--selected')?.scrollIntoView?.({ block: 'nearest' });
+          fitDetailPane();
+        });
       }
       if (createHint && createHint.createFrom && !restored) {
         const parts = createHint.createFrom.split('/');
