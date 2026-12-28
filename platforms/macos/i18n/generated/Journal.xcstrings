@@ -16976,7 +16976,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "technical details"
+            "value": "技術的な詳細"
           }
         },
         "ko": {
@@ -17064,7 +17064,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "couldn't prepare the folders the journal app needs. check that you have space on this mac, then try again."
+            "value": "journalアプリに必要なフォルダを準備できませんでした。このmacに空き容量があることを確認してから、もう一度お試しください。"
           }
         },
         "ko": {
@@ -18472,7 +18472,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "get help"
+            "value": "ヘルプを見る"
           }
         },
         "ko": {
@@ -18560,7 +18560,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "the journal app couldn't confirm that it can use this journal. get help before trying again."
+            "value": "journalアプリは、このジャーナルを使えることを確認できませんでした。もう一度試す前に、ヘルプを見てください。"
           }
         },
         "ko": {
@@ -18824,7 +18824,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "your journal can't run here. choose a different folder on a mac-formatted drive."
+            "value": "ここではジャーナルを実行できません。mac用にフォーマットされたドライブにある別のフォルダを選んでください。"
           }
         },
         "ko": {

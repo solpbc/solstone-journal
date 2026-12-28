@@ -513,3 +513,13 @@ journal.mac.window.model.stopped = 停止済み
 journal.mac.window.model.unknown = 不明
 
 journal.mac.window.model.updates = アップデート
+
+journal.mac.setup.details = 技術的な詳細
+
+journal.mac.setup.help = ヘルプを見る
+
+journal.mac.setup.directory.failed = journalアプリに必要なフォルダを準備できませんでした。このmacに空き容量があることを確認してから、もう一度お試しください。
+
+journal.mac.setup.location.invalid = ここではジャーナルを実行できません。mac用にフォーマットされたドライブにある別のフォルダを選んでください。
+
+journal.mac.setup.identity.refused = journalアプリは、このジャーナルを使えることを確認できませんでした。もう一度試す前に、ヘルプを見てください。
