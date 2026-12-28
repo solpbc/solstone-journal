@@ -716,7 +716,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = media aslinya di tong sampah ikut dihapus permanen.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = memulihkannya akan mengembalikannya ke segmennya. jika pengaturan retensi Anda masih menandainya, item ini akan kembali di halaman file asli saat daftarnya dibuat ulang berikutnya.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = memulihkannya mengembalikannya ke segmennya. jika pengaturan retensi Anda masih menandainya, item ini kembali di tampilan file asli saat daftar dibuat ulang berikutnya.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = segmennya sudah tidak ada lagi di jurnal Anda, sehingga ini tidak dapat dipulihkan.
 
@@ -1927,7 +1927,8 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [cli-both] dikeluarkan dari cadangan Anda dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 }
 
-journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
+journal.window.settings.removal.history.action.backup.erase.partly =
+    { $presentation ->
    *[none-plain] dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya
     [none-erasing] dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
     [none-except] dikeluarkan dari cadangan Anda, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -1972,10 +1973,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [speakers-erasing] dikeluarkan dari cadangan Anda di tampilan pembicara, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
     [speakers-except] dikeluarkan dari cadangan Anda di tampilan pembicara, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [speakers-both] dikeluarkan dari cadangan Anda di tampilan pembicara, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [cli-plain] dikeluarkan dari cadangan Anda dari baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya
-    [cli-erasing] dikeluarkan dari cadangan Anda dari baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
-    [cli-except] dikeluarkan dari cadangan Anda dari baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [cli-both] dikeluarkan dari cadangan Anda dari baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [cli-plain] dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya
+    [cli-erasing] dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi
+    [cli-except] dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [cli-both] dikeluarkan dari cadangan Anda menggunakan baris perintah, kecuali beberapa cadangan lama yang masih menyimpannya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
@@ -2029,7 +2030,8 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [cli-both] dikeluarkan dari cadangan Anda dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda · bagian yang identik dengan sesuatu yang Anda simpan tetap ada, sebagai bagian dari yang Anda simpan
 }
 
-journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
+journal.window.settings.removal.history.action.backup.erase.stays =
+    { $presentation ->
    *[none-plain] dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan
     [none-erasing] dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
     [none-except] dikeluarkan dari cadangan Anda, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
@@ -2074,10 +2076,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [speakers-erasing] dikeluarkan dari cadangan Anda di tampilan pembicara, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
     [speakers-except] dikeluarkan dari cadangan Anda di tampilan pembicara, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
     [speakers-both] dikeluarkan dari cadangan Anda di tampilan pembicara, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [cli-plain] dikeluarkan dari cadangan Anda dari baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan
-    [cli-erasing] dikeluarkan dari cadangan Anda dari baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
-    [cli-except] dikeluarkan dari cadangan Anda dari baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [cli-both] dikeluarkan dari cadangan Anda dari baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [cli-plain] dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan
+    [cli-erasing] dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi
+    [cli-except] dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [cli-both] dikeluarkan dari cadangan Anda menggunakan baris perintah, tetapi salinannya mungkin tetap ada di penyimpanan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
@@ -2543,55 +2545,56 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [cli-both] dihapus permanen dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-   *[none-plain] dihapus permanen pada tanggalnya
-    [none-erasing] dihapus permanen pada tanggalnya, sambil menghapus permanen yang menghalangi
-    [none-except] dihapus permanen pada tanggalnya, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [none-both] dihapus permanen pada tanggalnya, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [transcripts-plain] dihapus permanen pada tanggalnya di tampilan kenangan
-    [transcripts-erasing] dihapus permanen pada tanggalnya di tampilan kenangan, sambil menghapus permanen yang menghalangi
-    [transcripts-except] dihapus permanen pada tanggalnya di tampilan kenangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [transcripts-both] dihapus permanen pada tanggalnya di tampilan kenangan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [body-plain] dihapus permanen pada tanggalnya di tampilan data tubuh
-    [body-erasing] dihapus permanen pada tanggalnya di tampilan data tubuh, sambil menghapus permanen yang menghalangi
-    [body-except] dihapus permanen pada tanggalnya di tampilan data tubuh, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [body-both] dihapus permanen pada tanggalnya di tampilan data tubuh, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [import-plain] dihapus permanen pada tanggalnya di tampilan impor
-    [import-erasing] dihapus permanen pada tanggalnya di tampilan impor, sambil menghapus permanen yang menghalangi
-    [import-except] dihapus permanen pada tanggalnya di tampilan impor, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [import-both] dihapus permanen pada tanggalnya di tampilan impor, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [entities-plain] dihapus permanen pada tanggalnya di tampilan entitas
-    [entities-erasing] dihapus permanen pada tanggalnya di tampilan entitas, sambil menghapus permanen yang menghalangi
-    [entities-except] dihapus permanen pada tanggalnya di tampilan entitas, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [entities-both] dihapus permanen pada tanggalnya di tampilan entitas, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [settings-plain] dihapus permanen pada tanggalnya di pengaturan
-    [settings-erasing] dihapus permanen pada tanggalnya di pengaturan, sambil menghapus permanen yang menghalangi
-    [settings-except] dihapus permanen pada tanggalnya di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [settings-both] dihapus permanen pada tanggalnya di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-plain] dihapus permanen pada tanggalnya di tampilan hari ini
-    [home-erasing] dihapus permanen pada tanggalnya di tampilan hari ini, sambil menghapus permanen yang menghalangi
-    [home-except] dihapus permanen pada tanggalnya di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [home-both] dihapus permanen pada tanggalnya di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [backup-plain] dihapus permanen pada tanggalnya di tampilan cadangan
-    [backup-erasing] dihapus permanen pada tanggalnya di tampilan cadangan, sambil menghapus permanen yang menghalangi
-    [backup-except] dihapus permanen pada tanggalnya di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [backup-both] dihapus permanen pada tanggalnya di tampilan cadangan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [agents-plain] dihapus permanen pada tanggalnya di tampilan agen
-    [agents-erasing] dihapus permanen pada tanggalnya di tampilan agen, sambil menghapus permanen yang menghalangi
-    [agents-except] dihapus permanen pada tanggalnya di tampilan agen, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [agents-both] dihapus permanen pada tanggalnya di tampilan agen, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [activities-plain] dihapus permanen pada tanggalnya di tampilan aktivitas
-    [activities-erasing] dihapus permanen pada tanggalnya di tampilan aktivitas, sambil menghapus permanen yang menghalangi
-    [activities-except] dihapus permanen pada tanggalnya di tampilan aktivitas, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [activities-both] dihapus permanen pada tanggalnya di tampilan aktivitas, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [speakers-plain] dihapus permanen pada tanggalnya di tampilan pembicara
-    [speakers-erasing] dihapus permanen pada tanggalnya di tampilan pembicara, sambil menghapus permanen yang menghalangi
-    [speakers-except] dihapus permanen pada tanggalnya di tampilan pembicara, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [speakers-both] dihapus permanen pada tanggalnya di tampilan pembicara, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [cli-plain] dihapus permanen pada tanggalnya dari baris perintah
-    [cli-erasing] dihapus permanen pada tanggalnya dari baris perintah, sambil menghapus permanen yang menghalangi
-    [cli-except] dihapus permanen pada tanggalnya dari baris perintah, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
-    [cli-both] dihapus permanen pada tanggalnya dari baris perintah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
+   *[none-plain] dihapus permanen secara otomatis dari tong sampah
+    [none-erasing] dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi
+    [none-except] dihapus permanen secara otomatis dari tong sampah, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [none-both] dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [transcripts-plain] dihapus permanen secara otomatis dari tong sampah di tampilan kenangan
+    [transcripts-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan kenangan, sambil menghapus permanen yang menghalangi
+    [transcripts-except] dihapus permanen secara otomatis dari tong sampah di tampilan kenangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [transcripts-both] dihapus permanen secara otomatis dari tong sampah di tampilan kenangan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [body-plain] dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh
+    [body-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh, sambil menghapus permanen yang menghalangi
+    [body-except] dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [body-both] dihapus permanen secara otomatis dari tong sampah di tampilan data tubuh, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [import-plain] dihapus permanen secara otomatis dari tong sampah di tampilan impor
+    [import-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan impor, sambil menghapus permanen yang menghalangi
+    [import-except] dihapus permanen secara otomatis dari tong sampah di tampilan impor, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [import-both] dihapus permanen secara otomatis dari tong sampah di tampilan impor, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [entities-plain] dihapus permanen secara otomatis dari tong sampah di tampilan entitas
+    [entities-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan entitas, sambil menghapus permanen yang menghalangi
+    [entities-except] dihapus permanen secara otomatis dari tong sampah di tampilan entitas, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [entities-both] dihapus permanen secara otomatis dari tong sampah di tampilan entitas, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [settings-plain] dihapus permanen secara otomatis dari tong sampah di pengaturan
+    [settings-erasing] dihapus permanen secara otomatis dari tong sampah di pengaturan, sambil menghapus permanen yang menghalangi
+    [settings-except] dihapus permanen secara otomatis dari tong sampah di pengaturan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [settings-both] dihapus permanen secara otomatis dari tong sampah di pengaturan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-plain] dihapus permanen secara otomatis dari tong sampah di tampilan hari ini
+    [home-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan hari ini, sambil menghapus permanen yang menghalangi
+    [home-except] dihapus permanen secara otomatis dari tong sampah di tampilan hari ini, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [home-both] dihapus permanen secara otomatis dari tong sampah di tampilan hari ini, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [backup-plain] dihapus permanen secara otomatis dari tong sampah di tampilan cadangan
+    [backup-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan cadangan, sambil menghapus permanen yang menghalangi
+    [backup-except] dihapus permanen secara otomatis dari tong sampah di tampilan cadangan, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [backup-both] dihapus permanen secara otomatis dari tong sampah di tampilan cadangan, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [agents-plain] dihapus permanen secara otomatis dari tong sampah di tampilan agen
+    [agents-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan agen, sambil menghapus permanen yang menghalangi
+    [agents-except] dihapus permanen secara otomatis dari tong sampah di tampilan agen, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [agents-both] dihapus permanen secara otomatis dari tong sampah di tampilan agen, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [activities-plain] dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas
+    [activities-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas, sambil menghapus permanen yang menghalangi
+    [activities-except] dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [activities-both] dihapus permanen secara otomatis dari tong sampah di tampilan aktivitas, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [speakers-plain] dihapus permanen secara otomatis dari tong sampah di tampilan pembicara
+    [speakers-erasing] dihapus permanen secara otomatis dari tong sampah di tampilan pembicara, sambil menghapus permanen yang menghalangi
+    [speakers-except] dihapus permanen secara otomatis dari tong sampah di tampilan pembicara, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [speakers-both] dihapus permanen secara otomatis dari tong sampah di tampilan pembicara, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [cli-plain] dihapus permanen secara otomatis dari tong sampah
+    [cli-erasing] dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi
+    [cli-except] dihapus permanen secara otomatis dari tong sampah, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
+    [cli-both] dihapus permanen secara otomatis dari tong sampah, sambil menghapus permanen yang menghalangi, kecuali catatan di faset yang sudah tidak ada di jurnal Anda
 }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -3404,9 +3407,10 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
     *[other] tinjau { $count } file asli
 }
 
-journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+journal.window.settings.storage.mark.summary.added =
+    { $added_quantity ->
     *[other] { $added } item ditambahkan. { $total_quantity ->
-        *[other] { $total } file asli siap ditinjau di halaman file asli.
+        *[other] { $total } file asli siap ditinjau di tampilan file asli.
     }
 }
 
@@ -3430,10 +3434,11 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
 }
 
-journal.window.settings.storage.originals.zero.byte.link = buka status
+journal.window.settings.storage.originals.zero.byte.link = buka integritas jurnal di status
 
-journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-    *[other] { $count } segmen memiliki file asli 0 byte di disk.
+journal.window.settings.storage.originals.zero.byte.note =
+    { $quantity ->
+    *[other] { $count } segmen memiliki file asli yang kosong. jumlah ini mencakup seluruh jurnal Anda. pemeriksaan integritas terbaru mungkin mencakup lebih sedikit hari. jika file tersebut tidak tercantum di sana, buka dukungan untuk membuat laporan.
 }
 
 journal.window.settings.storage.retention.keep.all = simpan semua
@@ -3936,7 +3941,7 @@ journal.window.settings.visible.text.backup = cadangan
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = uraian singkat tentang diri Anda yang digunakan dalam ringkasan dan catatan
 
-journal.window.settings.visible.text.build.the.list.of.original.media = tindakan ini membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda. tidak ada yang dikeluarkan hingga Anda menyetujuinya di halaman file asli.
+journal.window.settings.visible.text.build.the.list.of.original.media = tindakan ini membuat daftar media asli yang siap dikeluarkan, berdasarkan pengaturan retensi Anda. tidak ada yang dikeluarkan hingga Anda menyetujuinya di tampilan file asli.
 
 journal.window.settings.visible.text.building.the.list = membuat daftar file asli untuk ditinjau…
 
@@ -4246,7 +4251,7 @@ journal.window.settings.visible.text.this.computer = komputer jurnal
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = tindakan ini menghapus permanen setiap wajah yang ditemukan jurnal Anda di rekaman rapat, foto profil yang Anda pilih untuk orang, jawaban Anda tentang wajah, serta saran penggabungan yang berasal dari wajah, termasuk salinan apa pun di tong sampah. tindakan ini tidak dapat diurungkan.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = proses ini berjalan setelah audio masuk ke jurnal Anda. setelah rekaman diproses, jurnal Anda menghapus audio aslinya, termasuk bagian yang berisi suara Anda. audio yang diproses sebelum Anda mengaktifkannya, serta cadangan yang ada, tidak berubah. cadangan yang dibuat sebelum pemrosesan mungkin masih menyimpan audio asli.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = jika opsi ini aktif, jurnal Anda menghapus audio asli setelah memproses setiap rekaman yang disaring, termasuk bagian dengan suara Anda. ini terjadi setelah audio masuk ke jurnal Anda. rekaman lama yang sudah diproses dan cadangan yang ada tidak berubah. cadangan yang dibuat sebelum pemrosesan mungkin masih menyimpan audio asli.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = pengaturan ini tidak dapat dibaca. coba lagi sebentar lagi.
 
@@ -4356,7 +4361,7 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact harus be
 
 journal.window.settings.vision.detail.unknown.category = Kategori tidak dikenal:{ $slot1 }{ $name }
 
-journal.window.settings.journal.language.speech.waits = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, kecuali transkripsi diatur ke bahasa lisan lain.
+journal.window.settings.journal.language.speech.waits = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda, kecuali transkripsi diatur ke bahasa lisan lain.
 
 journal.window.settings.logs.response.beforemute = perubahan Anda lainnya sudah disimpan. perubahan itu mungkin tidak tercatat di log aktivitas. pengaturan jeda tetap sama.
 
@@ -4368,4 +4373,4 @@ journal.window.settings.logs.response.saved = perubahan Anda sudah disimpan. per
 
 journal.window.settings.logs.response.unreadable = tindakan ini tidak dapat dibaca.
 
-journal.window.settings.spoken.readiness.not.offered.yet = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman baru.
+journal.window.settings.spoken.readiness.not.offered.yet = mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda, apa pun bahasa yang diucapkan di dalamnya. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda. jika Anda paling sering berbicara dalam bahasa lain, pilih bahasa itu di atas untuk rekaman audio baru.

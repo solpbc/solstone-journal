@@ -352,7 +352,7 @@ journal.window.backup.copy.offload.actions.save = 保存上限
 
 journal.window.backup.copy.offload.backup.only.label = 只保存在备份里
 
-journal.window.backup.copy.offload.disable.note = 停止列出可供移除的较早原始文件。已经只保存在你的备份里的较早原始文件会留在那里，已加密，且随时可以恢复。
+journal.window.backup.copy.offload.disable.note = 停止列出可供移除的较早原始文件。已经在备份里的较早原始文件会留在原处。
 
 journal.window.backup.copy.offload.enable.hint = 选择在备份抽查通过后，允许有多少较早的媒体移出你的 journal 所在电脑。
 
@@ -416,7 +416,7 @@ journal.window.backup.copy.offload.preparation.pending = 最终结果还不可�
 
 journal.window.backup.copy.offload.preparation.unavailable = 现在未能确认准备情况。开始下一次之前，再次检查。
 
-journal.window.backup.copy.offload.prepare.hint = 准备加密副本以供检查。在原始文件页选择要移除哪些原始文件。
+journal.window.backup.copy.offload.prepare.hint = 准备加密副本以供检查。在原始文件视图中选择要移除哪些原始文件。
 
 journal.window.backup.copy.offload.reason.unavailable = 原因在这里不可用。
 
@@ -822,7 +822,7 @@ journal.window.backup.response.tool.package.mismatch = 你的 journal 的安装�
 
 journal.window.backup.response.tool.restart.update = 重启你的 journal 以完成更新。
 
-journal.window.backup.response.tool.screen.ocr.unavailable = 这台电脑上屏幕文字读取不可用。
+journal.window.backup.response.tool.screen.ocr.unavailable = 这台电脑上屏幕文字识别不可用。
 
 journal.window.backup.response.tool.unsafe.path = 你的 journal 的安装有一部分不正确；重新安装你的 journal。
 
@@ -4887,3 +4887,11 @@ journal.window.import.import.delete.copy.originals.stay.one = 这次导入所含
 journal.window.import.import.delete.copy.shared.note = 这次导入已保留，因为它的一个条目（{ $day } { $time }）在你的 journal 里的记录已损坏。该条目与另一次导入共享，可能是仅剩的副本。在记忆视图中删除该条目，然后重试。
 
 journal.window.import.leave.file.question = 你选择的文件尚未导入。现在离开的话，需要重新选择它。仍要离开吗？
+
+journal.window.backup.offload.storage.elsewhere = 你的 journal 将 { $dates } 的部分录制内容备份到了较早的存储中。保留该存储。如果能切回该存储，你可以尝试在那里恢复这些录制内容。
+
+journal.window.backup.offload.storage.restore = 你的 journal 会尝试恢复当前所用备份中的录制内容。
+
+journal.window.backup.offload.storage.skipped = 你的 journal 备份到较早存储中的部分录制内容未能恢复。
+
+journal.window.backup.offload.storage.unknown = 你的 journal 无法判断 { $dates } 的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。

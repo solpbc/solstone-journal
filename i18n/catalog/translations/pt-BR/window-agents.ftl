@@ -2064,7 +2064,7 @@ journal.window.backup.copy.offload.actions.save = salvar limites
 
 journal.window.backup.copy.offload.backup.only.label = guardado somente no backup
 
-journal.window.backup.copy.offload.disable.note = deixa de listar os originais mais antigos para remoção. os originais mais antigos já guardados somente no seu backup continuam lá, criptografados e prontos para restaurar quando quiser.
+journal.window.backup.copy.offload.disable.note = deixa de listar os originais mais antigos para remoção. os originais mais antigos que já estão no backup continuam onde estão.
 
 journal.window.backup.copy.offload.enable.hint = escolha quanta mídia mais antiga pode sair do computador do seu diário depois que uma verificação por amostra do backup passar.
 
@@ -3740,3 +3740,11 @@ journal.window.backup.status.link.failing.guide = quando o backup não está fun
 journal.window.backup.status.schedule.running = um backup está em execução agora.
 
 journal.window.items.show.newer = mostrar mais recentes (restantes: { $remaining })
+
+journal.window.backup.offload.storage.elsewhere = seu diário fez backup de algumas gravações de { $dates } em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+
+journal.window.backup.offload.storage.restore = seu diário vai tentar restaurar as gravações no backup que usa agora.
+
+journal.window.backup.offload.storage.skipped = algumas gravações das quais seu diário fez backup em um armazenamento anterior não voltaram.
+
+journal.window.backup.offload.storage.unknown = seu diário não consegue dizer qual backup guarda algumas gravações de { $dates }. mantenha qualquer armazenamento de backup anterior até saber.

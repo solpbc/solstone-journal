@@ -4343,7 +4343,7 @@ journal.window.view.activities.date.one = కార్యకలాపం
 
 journal.window.view.activities.date.other = కార్యకలాపాలు
 
-journal.window.view.activities.description = మీరు రోజూ చేసిన పనులు, ఫాసెట్ వారీగా
+journal.window.view.activities.description = మీరు రోజూ చేసిన పనులు, వరుస క్రమంలో
 
 journal.window.view.activities.label = కార్యకలాపాలు
 
@@ -5375,7 +5375,7 @@ journal.window.body.metric.menstrual.cycle.day = రుతుచక్ర రో
 
 journal.window.body.metric.nutrition = పోషకాహారం
 
-journal.setup.welcome.speech.waits = { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి మీ రికార్డింగ్‌లు అన్నీ అక్కడ వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
+journal.setup.welcome.speech.waits = { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి మీ ఆడియో రికార్డింగ్‌లు అన్నీ అక్కడ వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
 
 journal.window.body.hide.copy.check = తనిఖీ చేయండి
 
@@ -5385,9 +5385,9 @@ journal.window.body.hide.copy.no.answer.unhide.day = { $day } నాటి శ�
 
 journal.window.body.hide.data.not.hidden = { $day } నాటి శరీర డేటా దాచి లేదు.
 
-journal.window.health.speech.packs.explanation.not.offered.yet = రికార్డింగ్‌లు ఉంచబడి వేచి ఉంటాయి. { $language } ట్రాన్స్క్రిప్ట్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
+journal.window.health.speech.packs.explanation.not.offered.yet = మీ జర్నల్ ఆడియో రికార్డింగ్‌లను ఉంచుకుంటుంది. { $language } ట్రాన్స్‌క్రిప్షన్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే వాటిని స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ చేస్తుంది.
 
-journal.window.home.languages.waits.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. ఇక్కడి బటన్‌లు, మెనూలు మీ జర్నల్ భాష సెట్టింగ్‌తో మారవు; మీరు జర్నల్ యాప్ నుండి లేదా linux లో "solstone journal open" రన్ చేసి ఈ వ్యూను తెరిచినప్పుడు అవి మీ కంప్యూటర్ భాషను అనుసరిస్తాయి. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి కొత్త రికార్డింగ్‌లు మీ జర్నల్‌లో వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
+journal.window.home.languages.waits.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. ఇక్కడి బటన్‌లు, మెనూలు మీ జర్నల్ భాష సెట్టింగ్‌తో మారవు; మీరు జర్నల్ యాప్ నుండి లేదా linux లో "solstone journal open" రన్ చేసి ఈ వ్యూను తెరిచినప్పుడు అవి మీ కంప్యూటర్ భాషను అనుసరిస్తాయి. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి కొత్త ఆడియో రికార్డింగ్‌లు మీ జర్నల్‌లో వేచి ఉంటాయి. అది మీ జర్నల్‌కు సిద్ధమైన వెంటనే అవి స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతాయి.
 
 journal.window.home.originals.row.preview = ఈ క్షణాన్ని చూడండి
 
@@ -5414,3 +5414,7 @@ journal.window.shared.return.position = { $total } లో { $position }
 journal.window.shared.typed.discard = మీరు టైప్ చేసినది వదలండి
 
 journal.window.shared.typed.unsaved = మీరు ఇక్కడ టైప్ చేసినది సేవ్ కాలేదు: { $text }
+
+journal.setup.request.failed = ఆ దశను పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.setup.request.unanswered = స్పందన లేదు

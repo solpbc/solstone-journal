@@ -513,3 +513,13 @@ journal.mac.window.model.stopped = berhenti
 journal.mac.window.model.unknown = tidak diketahui
 
 journal.mac.window.model.updates = pembaruan
+
+journal.mac.setup.details = detail teknis
+
+journal.mac.setup.directory.failed = tidak dapat menyiapkan folder yang diperlukan aplikasi jurnal. periksa apakah masih ada ruang kosong di mac ini, lalu coba lagi.
+
+journal.mac.setup.help = dapatkan bantuan
+
+journal.mac.setup.identity.refused = aplikasi jurnal tidak dapat memastikan bahwa aplikasi ini dapat menggunakan jurnal ini. dapatkan bantuan sebelum mencoba lagi.
+
+journal.mac.setup.location.invalid = jurnal Anda tidak dapat berjalan di sini. pilih folder lain di drive berformat mac.

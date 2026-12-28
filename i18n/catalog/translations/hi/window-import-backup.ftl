@@ -368,7 +368,7 @@ journal.window.backup.copy.offload.actions.save = सीमाएँ सहे�
 
 journal.window.backup.copy.offload.backup.only.label = सिर्फ़ बैकअप में रखा गया
 
-journal.window.backup.copy.offload.disable.note = पुरानी मूल प्रतियों को हटाने के लिए सूचीबद्ध करना बंद हो जाता है। जो पुरानी मूल प्रतियाँ पहले से सिर्फ़ बैकअप में हैं, वे वहीं एन्क्रिप्टेड रहती हैं। उन्हें किसी भी समय रीस्टोर कर सकते हैं।
+journal.window.backup.copy.offload.disable.note = पुरानी मूल प्रतियों को हटाने के लिए सूचीबद्ध करना बंद हो जाता है। जो पुरानी मूल प्रतियाँ पहले से बैकअप में हैं, वे जहाँ हैं वहीं रहती हैं।
 
 journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप की नमूना जाँच सफल होने के बाद पुराने मीडिया में से कितना आपके जर्नल के कंप्यूटर से दूसरी जगह जा सकता है।
 
@@ -432,7 +432,7 @@ journal.window.backup.copy.offload.preparation.pending = आखिरी नत�
 
 journal.window.backup.copy.offload.preparation.unavailable = अभी तैयारी की पुष्टि नहीं हो पा रही है। दोबारा शुरू करने से पहले फिर जाँचें।
 
-journal.window.backup.copy.offload.prepare.hint = समीक्षा के लिए एन्क्रिप्टेड कॉपियाँ तैयार करें। मूल प्रतियों के पेज पर चुनें कि किन मूल प्रतियों को हटाना है।
+journal.window.backup.copy.offload.prepare.hint = समीक्षा के लिए एन्क्रिप्टेड कॉपियाँ तैयार करें। मूल प्रतियों वाले व्यू में चुनें कि किन मूल प्रतियों को हटाना है।
 
 journal.window.backup.copy.offload.reason.unavailable = यहाँ वजह उपलब्ध नहीं है।
 
@@ -5170,3 +5170,11 @@ journal.window.import.import.delete.copy.originals.stay.one = इसके ख�
 journal.window.import.import.delete.copy.shared.note = यह इसलिए रह गया क्योंकि आपके जर्नल में इसकी प्रविष्टि ({ $day }, { $time }) का रिकॉर्ड खराब है। किसी दूसरे इंपोर्ट के साथ साझा की गई वह प्रविष्टि शायद अकेली बची कॉपी हो। यादें व्यू पर वह प्रविष्टि मिटाएँ, फिर कोशिश करें।
 
 journal.window.import.leave.file.question = आपने जो फ़ाइल चुनी है वह इंपोर्ट नहीं हुई है। अभी जाने पर आपको उसे फिर से चुनना होगा। क्या फिर भी जाना है?
+
+journal.window.backup.offload.storage.elsewhere = आपके जर्नल ने { $dates } की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
+
+journal.window.backup.offload.storage.restore = आपका जर्नल अभी इस्तेमाल हो रहे बैकअप में मौजूद रिकॉर्डिंग को रीस्टोर करने की कोशिश करेगा।
+
+journal.window.backup.offload.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो कुछ रिकॉर्डिंग बैकअप की थीं, वे वापस नहीं आईं।
+
+journal.window.backup.offload.storage.unknown = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।

@@ -3428,7 +3428,7 @@ journal.window.facets.experiences.sheet.preview.record = 查看记录本身
 
 journal.window.facets.experiences.sheet.review.heading = 等待你的检查
 
-journal.window.facets.experiences.sheet.review.help = 勾选要发给 { $name } 的内容。未勾选的内容不会分享。
+journal.window.facets.experiences.sheet.review.help = 选择要分享给 { $name } 的内容。未勾选的内容不会分享。
 
 journal.window.facets.experiences.sheet.scope = 发给 { $name }：标题、摘要和发生时间，以及 { $parts }。
 
@@ -4929,7 +4929,7 @@ journal.window.facets.curation.look.person = 关于 { $person_name }
 
 journal.window.facets.experiences.error.share.changed.review = 这次分享已变化。重新打开分享面板再检查。
 
-journal.window.facets.experiences.error.share.updated.page = 你的 journal 已更新。重新加载页面，再检查你要分享的内容。
+journal.window.facets.experiences.error.share.updated.page = 你的 journal 已更新。重新加载页面，再选择你要分享的内容。
 
 journal.window.facets.experiences.shared.state.review.body.more = 这次经历有部分内容在等待检查：{ $parts }。在你检查之前，这部分内容不会再继续发给 { $name }。
 
@@ -4946,3 +4946,15 @@ journal.window.facets.experiences.sheet.deleted.title = 保存时标题总是会
 journal.window.facets.experiences.sheet.deleted.why = 生成这次经历所依据的某些内容已被删除。
 
 journal.window.facets.experiences.sheet.scope.deleted = 标题可能来自已删除的内容。
+
+journal.window.entities.field.label.label = 标签
+
+journal.window.entities.folder.labels.common = 常用标签
+
+journal.window.entities.folder.labels.show.all = 显示全部 { $count } 个
+
+journal.window.entities.folder.labels.show.fewer = 显示更少
+
+journal.window.entities.response.label.too.long = 标签长度不能超过 { $maximum } 个字符。
+
+journal.window.entities.visible.text.label.hint = 用一两个词说明这是谁或是什么，比如朋友、猫或银行。留空时，你的 journal 可能会自动填入，即使是你之前清除过的词。你的 journal 不会更改你输入的标签。

@@ -3429,7 +3429,7 @@ journal.window.facets.experiences.sheet.preview.record = ดูรายกา�
 
 journal.window.facets.experiences.sheet.review.heading = รอคุณตรวจทาน
 
-journal.window.facets.experiences.sheet.review.help = เลือกสิ่งที่จะส่งให้ { $name } รายการที่ไม่เลือกจะเว้นไว้
+journal.window.facets.experiences.sheet.review.help = เลือกสิ่งที่จะแชร์กับ { $name } รายการที่ไม่เลือกจะเว้นไว้
 
 journal.window.facets.experiences.sheet.scope = ข้อมูลที่จะส่งให้ { $name }: ชื่อเรื่อง สรุป เวลาที่เกิดขึ้น และ { $parts }
 
@@ -4930,7 +4930,7 @@ journal.window.facets.curation.look.person = เกี่ยวกับ { $pers
 
 journal.window.facets.experiences.error.share.changed.review = การแชร์นี้เปลี่ยนไปแล้ว เปิดเมนูแชร์อีกครั้งเพื่อตรวจทาน
 
-journal.window.facets.experiences.error.share.updated.page = อัปเดต journal ของคุณแล้ว โหลดหน้านี้ใหม่แล้วตรวจสอบสิ่งที่ต้องการแชร์
+journal.window.facets.experiences.error.share.updated.page = อัปเดต journal ของคุณแล้ว โหลดหน้านี้ใหม่แล้วเลือกสิ่งที่ต้องการแชร์
 
 journal.window.facets.experiences.shared.state.review.body.more = บางส่วนของประสบการณ์นี้กำลังรออยู่: { $parts } จะไม่ส่งข้อมูลเพิ่มเติมจากส่วนนี้ให้ { $name } จนกว่าคุณจะตรวจทาน
 
@@ -4947,3 +4947,15 @@ journal.window.facets.experiences.sheet.deleted.title = ชื่อเรื่
 journal.window.facets.experiences.sheet.deleted.why = บางสิ่งที่เป็นที่มาของประสบการณ์นี้ถูกลบไป
 
 journal.window.facets.experiences.sheet.scope.deleted = ชื่อเรื่องอาจมาจากสิ่งที่ถูกลบไป
+
+journal.window.entities.field.label.label = ป้ายกำกับ
+
+journal.window.entities.folder.labels.common = ป้ายกำกับที่ใช้ร่วมกัน
+
+journal.window.entities.folder.labels.show.all = แสดงทั้งหมด { $count }
+
+journal.window.entities.folder.labels.show.fewer = แสดงน้อยลง
+
+journal.window.entities.response.label.too.long = ใช้ป้ายกำกับไม่เกิน { $maximum } อักขระ
+
+journal.window.entities.visible.text.label.hint = คำหนึ่งหรือสองคำเพื่อบอกว่าเป็นใครหรืออะไร เช่น เพื่อน แมว หรือธนาคาร หากเว้นว่างไว้ journal ของคุณอาจเติมให้เอง แม้จะเป็นคำที่คุณเคยลบออกไปแล้วก็ตาม แต่ journal จะไม่เปลี่ยนคำที่คุณพิมพ์เอง

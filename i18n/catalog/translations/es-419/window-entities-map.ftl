@@ -5366,7 +5366,7 @@ journal.window.facets.experiences.shared.state.review.body = parte de esta exper
 
 journal.window.facets.experiences.sheet.review.heading = en espera de tu revisión
 
-journal.window.facets.experiences.sheet.review.help = marca lo que debe enviarse a { $name }. lo que dejes sin marcar queda fuera.
+journal.window.facets.experiences.sheet.review.help = elige qué compartir con { $name }. lo que dejes sin marcar queda fuera.
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
     [one] { $count } actividad de { $source }, de { $start } a { $end }
@@ -5866,7 +5866,7 @@ journal.window.facets.curation.look.person = sobre { $person_name }
 
 journal.window.facets.experiences.error.share.changed.review = esta experiencia compartida cambió. vuelve a abrir el panel para compartir y revísala.
 
-journal.window.facets.experiences.error.share.updated.page = tu diario se actualizó. recarga la página y revisa qué quieres compartir.
+journal.window.facets.experiences.error.share.updated.page = tu diario se actualizó. recarga la página y elige qué quieres compartir.
 
 journal.window.facets.experiences.shared.state.review.body.more = parte de esta experiencia está en espera: { $parts }. nada más de esta parte se comparte con { $name } hasta que la revises.
 
@@ -5883,3 +5883,15 @@ journal.window.facets.experiences.sheet.deleted.title = el título siempre se en
 journal.window.facets.experiences.sheet.deleted.why = se eliminó algo a partir de lo cual se creó esta experiencia.
 
 journal.window.facets.experiences.sheet.scope.deleted = el título podría provenir de algo que se eliminó.
+
+journal.window.entities.field.label.label = etiqueta
+
+journal.window.entities.folder.labels.common = etiquetas comunes
+
+journal.window.entities.folder.labels.show.all = mostrar todas ({ $count })
+
+journal.window.entities.folder.labels.show.fewer = mostrar menos
+
+journal.window.entities.response.label.too.long = mantén la etiqueta en { $maximum } caracteres o menos.
+
+journal.window.entities.visible.text.label.hint = una o dos palabras para indicar quién o qué es, como amigo, gato o banco. si está vacía, tu diario puede completarla, incluso con una palabra que borraste. tu diario nunca cambia una que escribiste.

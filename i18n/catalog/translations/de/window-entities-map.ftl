@@ -3719,7 +3719,7 @@ journal.window.facets.experiences.sheet.preview.record = Datensatz selbst anzeig
 
 journal.window.facets.experiences.sheet.review.heading = wartet auf deine Prüfung
 
-journal.window.facets.experiences.sheet.review.help = wähle aus, was an { $name } gehen soll. alles, was du nicht auswählst, bleibt ausgelassen.
+journal.window.facets.experiences.sheet.review.help = wähle aus, was du mit { $name } teilen willst. alles, was du nicht auswählst, bleibt ausgelassen.
 
 journal.window.facets.experiences.sheet.scope = an { $name } gehen Titel, Zusammenfassung und Zeitpunkt sowie { $parts }.
 
@@ -5342,7 +5342,7 @@ journal.window.facets.curation.look.person = über { $person_name }
 
 journal.window.facets.experiences.error.share.changed.review = diese Freigabe hat sich geändert. öffne das Teilen-Menü erneut, um sie zu prüfen.
 
-journal.window.facets.experiences.error.share.updated.page = dein Journal wurde aktualisiert. lade die Seite neu und prüfe, was du teilen willst.
+journal.window.facets.experiences.error.share.updated.page = dein Journal wurde aktualisiert. lade die Seite neu und wähle aus, was du teilen willst.
 
 journal.window.facets.experiences.shared.state.review.body.more = ein Teil dieses Erlebnisses wartet: { $parts }. von diesem Teil geht nichts weiter an { $name }, bis du ihn geprüft hast.
 
@@ -5359,3 +5359,15 @@ journal.window.facets.experiences.sheet.deleted.title = der Titel geht immer an 
 journal.window.facets.experiences.sheet.deleted.why = etwas, woraus dieses Erlebnis entstanden ist, wurde gelöscht.
 
 journal.window.facets.experiences.sheet.scope.deleted = der Titel könnte von etwas stammen, das gelöscht wurde.
+
+journal.window.entities.field.label.label = Bezeichnung
+
+journal.window.entities.folder.labels.common = häufige Bezeichnungen
+
+journal.window.entities.folder.labels.show.all = alle { $count } anzeigen
+
+journal.window.entities.folder.labels.show.fewer = weniger anzeigen
+
+journal.window.entities.response.label.too.long = verwende höchstens { $maximum } Zeichen für die Bezeichnung.
+
+journal.window.entities.visible.text.label.hint = ein oder zwei Wörter dafür, wer oder was das ist, etwa Freund, Katze oder Bank. ist das Feld leer, füllt dein Journal es möglicherweise aus, auch mit einem Wort, das du entfernt hast. eine Bezeichnung, die du selbst eingegeben hast, ändert dein Journal nie.

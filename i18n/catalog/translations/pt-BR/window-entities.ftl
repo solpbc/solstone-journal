@@ -4219,3 +4219,15 @@ journal.window.entities.connections.you.entries = { $entries_quantity ->
 journal.window.entities.folder.filter = filtro: { $folder }
 
 journal.window.entities.folder.filter.count = filtro: { $folder } ({ $count })
+
+journal.window.entities.field.label.label = rótulo
+
+journal.window.entities.folder.labels.common = rótulos comuns
+
+journal.window.entities.folder.labels.show.all = mostrar todos os { $count }
+
+journal.window.entities.folder.labels.show.fewer = mostrar menos
+
+journal.window.entities.response.label.too.long = mantenha o rótulo com até { $maximum } caracteres.
+
+journal.window.entities.visible.text.label.hint = uma ou duas palavras para quem ou o que isto é, como amigo, gato ou banco. se estiver vazio, seu diário pode preenchê-lo, mesmo com uma palavra que você apagou. seu diário nunca altera um rótulo que você digitou.

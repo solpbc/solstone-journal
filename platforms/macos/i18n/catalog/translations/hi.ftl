@@ -501,3 +501,13 @@ journal.mac.setup.name.label = आपका नाम
 journal.mac.setup.name.placeholder = पहला नाम, या आपका प्रचलित नाम
 
 journal.mac.setup.runner.failed = आपके जर्नल का सेटअप पूरा नहीं हो सका। फिर कोशिश करें।
+
+journal.mac.setup.details = तकनीकी विवरण
+
+journal.mac.setup.directory.failed = जर्नल ऐप को जिन फ़ोल्डरों की ज़रूरत है, वे तैयार नहीं हो सके। जाँचें कि इस Mac पर जगह है या नहीं, फिर कोशिश करें।
+
+journal.mac.setup.help = मदद लें
+
+journal.mac.setup.identity.refused = जर्नल ऐप यह पुष्टि नहीं कर सका कि वह इस जर्नल का इस्तेमाल कर सकता है। फिर कोशिश करने से पहले मदद लें।
+
+journal.mac.setup.location.invalid = आपका जर्नल यहाँ नहीं चल सकता। Mac फ़ॉर्मैट वाली ड्राइव पर कोई दूसरा फ़ोल्डर चुनें।

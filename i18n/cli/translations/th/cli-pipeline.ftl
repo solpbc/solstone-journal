@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = ตัดส่วนเกินข�
 
 journal.cli.backup.prune.failure.auth.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.cli.backup.prune.failure.binding.invalid = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: การเชื่อมโยงคอมพิวเตอร์เครื่องนี้กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
+journal.cli.backup.prune.failure.binding.invalid = ตัดส่วนเกินข้อมูลสำรองไม่สำเร็จ: การเชื่อมโยง journal ของคุณกับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
 journal.cli.backup.prune.failure.binding.superseded = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = เปลี่ยนคีย์�
 
 journal.cli.backup.rotation.failure.auth.failed = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.cli.backup.rotation.failure.binding.invalid = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: การเชื่อมโยงคอมพิวเตอร์เครื่องนี้กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
+journal.cli.backup.rotation.failure.binding.invalid = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: การเชื่อมโยง journal ของคุณกับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
 journal.cli.backup.rotation.failure.binding.superseded = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
 
@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = สำรองข้อมูลไม�
 
 journal.cli.backup.run.failure.auth.failed = สำรองข้อมูลไม่สำเร็จ: คีย์สำรองข้อมูลเปิดปลายทางไม่ได้
 
-journal.cli.backup.run.failure.binding.invalid = สำรองข้อมูลไม่สำเร็จ: การเชื่อมโยงคอมพิวเตอร์เครื่องนี้กับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
+journal.cli.backup.run.failure.binding.invalid = สำรองข้อมูลไม่สำเร็จ: การเชื่อมโยง journal ของคุณกับข้อมูลสำรองที่เข้ารหัสถูกปฏิเสธ
 
 journal.cli.backup.run.failure.binding.superseded = สำรองข้อมูลไม่สำเร็จ: journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
 
@@ -3841,7 +3841,7 @@ journal.cli.setup.clean.confirm.detail.service.check = ตรวจสอบแ�
 
 journal.cli.setup.clean.confirm.detail.service.linux = หยุดและปิดใช้งานบริการ
 
-journal.cli.setup.clean.confirm.detail.service.macos = ยกเลิกการโหลดบริการ
+journal.cli.setup.clean.confirm.detail.service.macos = ยกเลิกการโหลดบริการหากโหลดอยู่ และนำไฟล์ plist ออก
 
 journal.cli.setup.clean.confirm.detail.updates.off = ปิดการอัปเดตอัตโนมัติ
 
@@ -3934,3 +3934,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = งานเบื้องหลังของ Windows
+
+journal.cli.backup.offload.restore.storage.elsewhere = journal ของคุณสำรองไฟล์ที่บันทึกไว้บางรายการจากวันที่ { $dates } ไว้ในพื้นที่จัดเก็บก่อนหน้านี้ เก็บพื้นที่จัดเก็บนั้นไว้ หากสลับกลับไปใช้ได้ คุณลองกู้คืนไฟล์เหล่านั้นจากที่นั่นได้
+
+journal.cli.backup.offload.restore.storage.skipped = ไฟล์ที่บันทึกไว้บางรายการที่ journal ของคุณสำรองไว้ในพื้นที่จัดเก็บก่อนหน้านี้ไม่ได้กลับมา
+
+journal.cli.backup.offload.restore.storage.unknown = journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจากวันที่ { $dates } เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ

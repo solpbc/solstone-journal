@@ -174,7 +174,7 @@ journal.cli.backup.prune.failure.access = ప్రూన్ విఫలమై�
 
 journal.cli.backup.prune.failure.auth.failed = ప్రూన్ విఫలమైంది: బ్యాకప్ కీతో గమ్యం తెరవలేకపోయింది.
 
-journal.cli.backup.prune.failure.binding.invalid = ప్రూన్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో ఈ కంప్యూటర్ లింక్ నిరాకరించబడింది.
+journal.cli.backup.prune.failure.binding.invalid = ప్రూన్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో మీ జర్నల్ లింక్ నిరాకరించబడింది.
 
 journal.cli.backup.prune.failure.binding.superseded = ప్రూన్ విఫలమైంది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తన ఆధీనంలోకి తీసుకుంది.
 
@@ -332,7 +332,7 @@ journal.cli.backup.rotation.failure.access = రొటేషన్ విఫల�
 
 journal.cli.backup.rotation.failure.auth.failed = రొటేషన్ విఫలమైంది: బ్యాకప్ కీ గమ్యాన్ని తెరవలేకపోయింది.
 
-journal.cli.backup.rotation.failure.binding.invalid = రొటేషన్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో ఈ కంప్యూటర్ లింక్ నిరాకరించబడింది.
+journal.cli.backup.rotation.failure.binding.invalid = రొటేషన్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో మీ జర్నల్ లింక్ నిరాకరించబడింది.
 
 journal.cli.backup.rotation.failure.binding.superseded = రొటేషన్ విఫలమైంది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తన ఆధీనంలోకి తీసుకుంది.
 
@@ -374,7 +374,7 @@ journal.cli.backup.run.failure.access = బ్యాకప్ విఫలమై
 
 journal.cli.backup.run.failure.auth.failed = బ్యాకప్ విఫలమైంది: బ్యాకప్ కీతో గమ్యం తెరవలేకపోయింది.
 
-journal.cli.backup.run.failure.binding.invalid = బ్యాకప్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో ఈ కంప్యూటర్ లింక్ తిరస్కరణకు గురైంది.
+journal.cli.backup.run.failure.binding.invalid = బ్యాకప్ విఫలమైంది: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో మీ జర్నల్ లింక్ తిరస్కరణకు గురైంది.
 
 journal.cli.backup.run.failure.binding.superseded = బ్యాకప్ విఫలమైంది: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది.
 
@@ -3927,7 +3927,7 @@ journal.cli.setup.clean.confirm.detail.service.check = నడుస్తున�
 
 journal.cli.setup.clean.confirm.detail.service.linux = సర్వీస్‌ను ఆపి డిసేబుల్ చేస్తుంది
 
-journal.cli.setup.clean.confirm.detail.service.macos = సర్వీస్‌ను అన్‌లోడ్ చేస్తుంది
+journal.cli.setup.clean.confirm.detail.service.macos = సర్వీస్ లోడ్ అయి ఉంటే దాన్ని అన్‌లోడ్ చేసి, దాని plist ఫైల్‌ను తీసివేస్తుంది
 
 journal.cli.setup.clean.confirm.detail.updates.off = ఆటోమేటిక్ అప్‌డేట్‌లను ఆఫ్ చేస్తుంది
 
@@ -4020,3 +4020,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = windows బ్యాక్‌గ్రౌండ్ టాస్క్
+
+journal.cli.backup.offload.restore.storage.elsewhere = మీ జర్నల్ { $dates } నాటి కొన్ని రికార్డింగ్‌లను పాత నిల్వలో బ్యాకప్ చేసింది. ఆ నిల్వను అలాగే ఉంచుకోండి. మీరు దానికి తిరిగి మారగలిగితే, ఆ రికార్డింగ్‌లను అక్కడ రీస్టోర్ చేయడానికి ప్రయత్నించవచ్చు.
+
+journal.cli.backup.offload.restore.storage.skipped = మీ జర్నల్ పాత నిల్వలో బ్యాకప్ చేసిన కొన్ని రికార్డింగ్‌లు తిరిగి రాలేదు.
+
+journal.cli.backup.offload.restore.storage.unknown = { $dates } నాటి కొన్ని రికార్డింగ్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేదు. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.

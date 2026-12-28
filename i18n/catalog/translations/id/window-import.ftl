@@ -3639,3 +3639,7 @@ journal.window.body.hide.copy.no.answer.hide.day = data tubuh dari { $day } mung
 journal.window.body.hide.copy.no.answer.unhide.day = data tubuh dari { $day } mungkin sudah ditampilkan lagi.
 
 journal.window.body.hide.data.not.hidden = data tubuh dari { $day } tidak disembunyikan.
+
+journal.setup.request.failed = tidak dapat menyelesaikan langkah itu. coba lagi.
+
+journal.setup.request.unanswered = tidak ada respons

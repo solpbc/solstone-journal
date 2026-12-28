@@ -501,3 +501,13 @@ journal.mac.setup.name.label = మీ పేరు
 journal.mac.setup.name.placeholder = మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు
 
 journal.mac.setup.runner.failed = మీ జర్నల్ సెటప్ పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.mac.setup.details = సాంకేతిక వివరాలు
+
+journal.mac.setup.directory.failed = జర్నల్ యాప్‌కు కావాల్సిన ఫోల్డర్‌లను సిద్ధం చేయడం సాధ్యం కాలేదు. ఈ mac లో చోటు ఉందో లేదో సరిచూసి, మళ్ళీ ప్రయత్నించండి.
+
+journal.mac.setup.help = సహాయం పొందండి
+
+journal.mac.setup.identity.refused = జర్నల్ యాప్ ఈ జర్నల్‌ను వాడగలదని నిర్ధారించలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు సహాయం పొందండి.
+
+journal.mac.setup.location.invalid = మీ జర్నల్ ఇక్కడ నడవదు. mac ఫార్మాట్ చేసిన డ్రైవ్‌లో వేరే ఫోల్డర్‌ను ఎంచుకోండి.

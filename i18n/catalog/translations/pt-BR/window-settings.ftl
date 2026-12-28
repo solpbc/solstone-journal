@@ -2619,55 +2619,56 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [cli-both] apagamento pela linha de comando, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
     }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-       *[none-plain] apagamento na data prevista
-        [none-erasing] apagamento na data prevista, apagando o que estava no caminho
-        [none-except] apagamento na data prevista, exceto notas em facetas que não estão mais no seu diário
-        [none-both] apagamento na data prevista, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-plain] apagamento na data prevista na página de lembranças
-        [transcripts-erasing] apagamento na data prevista na página de lembranças, apagando o que estava no caminho
-        [transcripts-except] apagamento na data prevista na página de lembranças, exceto notas em facetas que não estão mais no seu diário
-        [transcripts-both] apagamento na data prevista na página de lembranças, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [body-plain] apagamento na data prevista na visualização do corpo
-        [body-erasing] apagamento na data prevista na visualização do corpo, apagando o que estava no caminho
-        [body-except] apagamento na data prevista na visualização do corpo, exceto notas em facetas que não estão mais no seu diário
-        [body-both] apagamento na data prevista na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [import-plain] apagamento na data prevista na página de importações
-        [import-erasing] apagamento na data prevista na página de importações, apagando o que estava no caminho
-        [import-except] apagamento na data prevista na página de importações, exceto notas em facetas que não estão mais no seu diário
-        [import-both] apagamento na data prevista na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [entities-plain] apagamento na data prevista na página de entidades
-        [entities-erasing] apagamento na data prevista na página de entidades, apagando o que estava no caminho
-        [entities-except] apagamento na data prevista na página de entidades, exceto notas em facetas que não estão mais no seu diário
-        [entities-both] apagamento na data prevista na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [settings-plain] apagamento na data prevista em configurações
-        [settings-erasing] apagamento na data prevista em configurações, apagando o que estava no caminho
-        [settings-except] apagamento na data prevista em configurações, exceto notas em facetas que não estão mais no seu diário
-        [settings-both] apagamento na data prevista em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [home-plain] apagamento na data prevista na página hoje
-        [home-erasing] apagamento na data prevista na página hoje, apagando o que estava no caminho
-        [home-except] apagamento na data prevista na página hoje, exceto notas em facetas que não estão mais no seu diário
-        [home-both] apagamento na data prevista na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [backup-plain] apagamento na data prevista na página de backup
-        [backup-erasing] apagamento na data prevista na página de backup, apagando o que estava no caminho
-        [backup-except] apagamento na data prevista na página de backup, exceto notas em facetas que não estão mais no seu diário
-        [backup-both] apagamento na data prevista na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [agents-plain] apagamento na data prevista na página de agentes
-        [agents-erasing] apagamento na data prevista na página de agentes, apagando o que estava no caminho
-        [agents-except] apagamento na data prevista na página de agentes, exceto notas em facetas que não estão mais no seu diário
-        [agents-both] apagamento na data prevista na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [activities-plain] apagamento na data prevista na página de atividades
-        [activities-erasing] apagamento na data prevista na página de atividades, apagando o que estava no caminho
-        [activities-except] apagamento na data prevista na página de atividades, exceto notas em facetas que não estão mais no seu diário
-        [activities-both] apagamento na data prevista na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [speakers-plain] apagamento na data prevista na página de quem falou
-        [speakers-erasing] apagamento na data prevista na página de quem falou, apagando o que estava no caminho
-        [speakers-except] apagamento na data prevista na página de quem falou, exceto notas em facetas que não estão mais no seu diário
-        [speakers-both] apagamento na data prevista na página de quem falou, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
-        [cli-plain] apagamento na data prevista pela linha de comando
-        [cli-erasing] apagamento na data prevista pela linha de comando, apagando o que estava no caminho
-        [cli-except] apagamento na data prevista pela linha de comando, exceto notas em facetas que não estão mais no seu diário
-        [cli-both] apagamento na data prevista pela linha de comando, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
+       *[none-plain] apagamento automático da lixeira
+        [none-erasing] apagamento automático da lixeira, apagando o que estava no caminho
+        [none-except] apagamento automático da lixeira, exceto notas em facetas que não estão mais no seu diário
+        [none-both] apagamento automático da lixeira, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [transcripts-plain] apagamento automático da lixeira na página de lembranças
+        [transcripts-erasing] apagamento automático da lixeira na página de lembranças, apagando o que estava no caminho
+        [transcripts-except] apagamento automático da lixeira na página de lembranças, exceto notas em facetas que não estão mais no seu diário
+        [transcripts-both] apagamento automático da lixeira na página de lembranças, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [body-plain] apagamento automático da lixeira na visualização do corpo
+        [body-erasing] apagamento automático da lixeira na visualização do corpo, apagando o que estava no caminho
+        [body-except] apagamento automático da lixeira na visualização do corpo, exceto notas em facetas que não estão mais no seu diário
+        [body-both] apagamento automático da lixeira na visualização do corpo, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [import-plain] apagamento automático da lixeira na página de importações
+        [import-erasing] apagamento automático da lixeira na página de importações, apagando o que estava no caminho
+        [import-except] apagamento automático da lixeira na página de importações, exceto notas em facetas que não estão mais no seu diário
+        [import-both] apagamento automático da lixeira na página de importações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [entities-plain] apagamento automático da lixeira na página de entidades
+        [entities-erasing] apagamento automático da lixeira na página de entidades, apagando o que estava no caminho
+        [entities-except] apagamento automático da lixeira na página de entidades, exceto notas em facetas que não estão mais no seu diário
+        [entities-both] apagamento automático da lixeira na página de entidades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [settings-plain] apagamento automático da lixeira em configurações
+        [settings-erasing] apagamento automático da lixeira em configurações, apagando o que estava no caminho
+        [settings-except] apagamento automático da lixeira em configurações, exceto notas em facetas que não estão mais no seu diário
+        [settings-both] apagamento automático da lixeira em configurações, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [home-plain] apagamento automático da lixeira na página hoje
+        [home-erasing] apagamento automático da lixeira na página hoje, apagando o que estava no caminho
+        [home-except] apagamento automático da lixeira na página hoje, exceto notas em facetas que não estão mais no seu diário
+        [home-both] apagamento automático da lixeira na página hoje, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [backup-plain] apagamento automático da lixeira na página de backup
+        [backup-erasing] apagamento automático da lixeira na página de backup, apagando o que estava no caminho
+        [backup-except] apagamento automático da lixeira na página de backup, exceto notas em facetas que não estão mais no seu diário
+        [backup-both] apagamento automático da lixeira na página de backup, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [agents-plain] apagamento automático da lixeira na página de agentes
+        [agents-erasing] apagamento automático da lixeira na página de agentes, apagando o que estava no caminho
+        [agents-except] apagamento automático da lixeira na página de agentes, exceto notas em facetas que não estão mais no seu diário
+        [agents-both] apagamento automático da lixeira na página de agentes, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [activities-plain] apagamento automático da lixeira na página de atividades
+        [activities-erasing] apagamento automático da lixeira na página de atividades, apagando o que estava no caminho
+        [activities-except] apagamento automático da lixeira na página de atividades, exceto notas em facetas que não estão mais no seu diário
+        [activities-both] apagamento automático da lixeira na página de atividades, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [speakers-plain] apagamento automático da lixeira na página de quem falou
+        [speakers-erasing] apagamento automático da lixeira na página de quem falou, apagando o que estava no caminho
+        [speakers-except] apagamento automático da lixeira na página de quem falou, exceto notas em facetas que não estão mais no seu diário
+        [speakers-both] apagamento automático da lixeira na página de quem falou, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
+        [cli-plain] apagamento automático da lixeira
+        [cli-erasing] apagamento automático da lixeira, apagando o que estava no caminho
+        [cli-except] apagamento automático da lixeira, exceto notas em facetas que não estão mais no seu diário
+        [cli-both] apagamento automático da lixeira, apagando o que estava no caminho, exceto notas em facetas que não estão mais no seu diário
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -3610,12 +3611,13 @@ journal.window.settings.storage.originals.summary = { $quantity ->
         }
     }
 
-journal.window.settings.storage.originals.zero.byte.link = abrir o estado
+journal.window.settings.storage.originals.zero.byte.link = abrir integridade do diário em estado
 
-journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-        [one] { $count } segmento tem um original de 0 byte no disco.
-        [many] { $count } de segmentos têm originais de 0 byte no disco.
-       *[other] { $count } segmentos têm originais de 0 byte no disco.
+journal.window.settings.storage.originals.zero.byte.note =
+    { $quantity ->
+        [one] { $count } segmento tem um arquivo original vazio. esta contagem cobre todo o seu diário. a verificação de integridade mais recente pode cobrir menos dias. se o arquivo não estiver listado lá, abra o suporte para fazer um relato.
+        [many] { $count } de segmentos têm arquivos originais vazios. esta contagem cobre todo o seu diário. a verificação de integridade mais recente pode cobrir menos dias. se os arquivos não estiverem listados lá, abra o suporte para fazer um relato.
+       *[other] { $count } segmentos têm arquivos originais vazios. esta contagem cobre todo o seu diário. a verificação de integridade mais recente pode cobrir menos dias. se os arquivos não estiverem listados lá, abra o suporte para fazer um relato.
     }
 
 journal.window.settings.storage.retention.keep.all = manter tudo
@@ -4568,7 +4570,7 @@ journal.window.settings.visible.text.this.computer = computador do diário
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = isto apaga todos os rostos que seu diário encontrou nas suas gravações de reuniões, as fotos de perfil que você escolheu para as pessoas, suas respostas sobre rostos e as sugestões de mesclagem que vieram de rostos, inclusive as cópias que estiverem na lixeira. não é possível desfazer.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = isto acontece depois que o áudio chega ao seu diário. quando uma gravação é processada, seu diário exclui o áudio original dela, inclusive as partes com a sua voz. o áudio processado antes de você ativar isto e os backups existentes não mudam. um backup feito antes do processamento ainda pode conter o áudio original.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = quando isto está ativado, seu diário exclui o áudio original depois de processar cada gravação que filtra, inclusive as partes com a sua voz. isto acontece depois que o áudio chega ao seu diário. gravações anteriores já processadas e backups existentes continuam como estão. um backup feito antes do processamento ainda pode conter o áudio original.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = não foi possível ler esta configuração. tente novamente em breve.
 
@@ -4742,7 +4744,7 @@ journal.window.settings.trash.unread.count = { $quantity ->
        *[other] { $count } itens na lixeira não podem ser lidos, então seu diário não consegue recuperá-los nem vai apagá-los. procure ajuda com eles.
     }
 
-journal.window.settings.journal.language.speech.waits = transformar fala em { $language } em texto ainda não está pronto, então as novas gravações ficam aguardando no seu diário, a menos que a transcrição esteja configurada para outro idioma falado.
+journal.window.settings.journal.language.speech.waits = transformar fala em { $language } em texto ainda não está pronto, então as novas gravações de áudio ficam aguardando no seu diário, a menos que a transcrição esteja configurada para outro idioma falado.
 
 journal.window.settings.logs.response.beforemute = suas outras alterações foram salvas. elas podem estar faltando no registro de atividades. a configuração de pausa ficou igual.
 
@@ -4754,4 +4756,4 @@ journal.window.settings.logs.response.saved = sua alteração foi salva. ela pod
 
 journal.window.settings.logs.response.unreadable = não foi possível ler estas ações.
 
-journal.window.settings.spoken.readiness.not.offered.yet = transformar fala em { $language } em texto ainda não está pronto, então as novas gravações ficam aguardando no seu diário, qualquer que seja o idioma falado nelas. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário. se você fala principalmente outro idioma, escolha-o acima para as novas gravações.
+journal.window.settings.spoken.readiness.not.offered.yet = transformar fala em { $language } em texto ainda não está pronto, então as novas gravações de áudio ficam aguardando no seu diário, qualquer que seja o idioma falado nelas. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário. se você fala principalmente outro idioma, escolha-o acima para as novas gravações de áudio.

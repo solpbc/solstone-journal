@@ -5255,7 +5255,7 @@ journal.window.facets.experiences.shared.state.review.body = una parte di questa
 
 journal.window.facets.experiences.sheet.review.heading = in attesa della tua revisione
 
-journal.window.facets.experiences.sheet.review.help = seleziona ciò che deve andare a { $name }. ciò che lasci deselezionato resta fuori.
+journal.window.facets.experiences.sheet.review.help = scegli cosa condividere con { $name }. ciò che lasci deselezionato resta fuori.
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
     [one] { $count } attività da { $source }, dalle { $start } alle { $end }
@@ -5755,7 +5755,7 @@ journal.window.facets.curation.look.person = su { $person_name }
 
 journal.window.facets.experiences.error.share.changed.review = questa condivisione è cambiata. apri di nuovo il foglio di condivisione per rivederla.
 
-journal.window.facets.experiences.error.share.updated.page = il tuo diario è stato aggiornato. ricarica la pagina e controlla ciò che vuoi condividere.
+journal.window.facets.experiences.error.share.updated.page = il tuo diario è stato aggiornato. ricarica la pagina e scegli ciò che vuoi condividere.
 
 journal.window.facets.experiences.shared.state.review.body.more = una parte di questa esperienza è in attesa: { $parts }. non va più nulla di questa parte a { $name } finché non la rivedi.
 
@@ -5772,3 +5772,15 @@ journal.window.facets.experiences.sheet.deleted.title = il titolo va sempre a { 
 journal.window.facets.experiences.sheet.deleted.why = qualcosa da cui questa esperienza era stata creata è stato eliminato.
 
 journal.window.facets.experiences.sheet.scope.deleted = il titolo potrebbe provenire da qualcosa che è stato eliminato.
+
+journal.window.entities.field.label.label = etichetta
+
+journal.window.entities.folder.labels.common = etichette comuni
+
+journal.window.entities.folder.labels.show.all = mostra tutte le { $count }
+
+journal.window.entities.folder.labels.show.fewer = mostra meno
+
+journal.window.entities.response.label.too.long = limita l'etichetta a { $maximum } caratteri o meno.
+
+journal.window.entities.visible.text.label.hint = una o due parole per indicare chi o cos'è, come amico, gatto o banca. se è vuota, il tuo diario può compilarla, anche con una parola che hai cancellato. il tuo diario non cambia mai quella che hai scritto tu.

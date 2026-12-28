@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = လိုတာချန်ပြီ�
 
 journal.cli.backup.prune.failure.auth.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အရန်သိမ်းကီးက သိမ်းရာနေရာကို မဖွင့်နိုင်ပါ။
 
-journal.cli.backup.prune.failure.binding.invalid = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူသို့ ဤကွန်ပျူတာ၏ ချိတ်ဆက်မှုကို လက်မခံပါ။
+journal.cli.backup.prune.failure.binding.invalid = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူသို့ သင့်ဂျာနယ်၏ ချိတ်ဆက်မှုကို လက်မခံပါ။
 
 journal.cli.backup.prune.failure.binding.superseded = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူထားသည်။
 
@@ -374,7 +374,7 @@ journal.cli.backup.rotation.failure.access = ကီးအသစ်ပြော�
 
 journal.cli.backup.rotation.failure.auth.failed = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းကီးက သိမ်းရာနေရာကို မဖွင့်နိုင်ပါ။
 
-journal.cli.backup.rotation.failure.binding.invalid = ကီးအသစ်ပြောင်း၍ မရပါ: ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူသို့ ဤကွန်ပျူတာ၏ ချိတ်ဆက်မှုကို လက်မခံပါ။
+journal.cli.backup.rotation.failure.binding.invalid = ကီးအသစ်ပြောင်း၍ မရပါ: ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူသို့ သင့်ဂျာနယ်၏ ချိတ်ဆက်မှုကို လက်မခံပါ။
 
 journal.cli.backup.rotation.failure.binding.superseded = ကီးအသစ်ပြောင်း၍ မရပါ: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူထားသည်။
 
@@ -416,7 +416,7 @@ journal.cli.backup.run.failure.access = အရန်သိမ်း၍ မရပ
 
 journal.cli.backup.run.failure.auth.failed = အရန်သိမ်း၍ မရပါ: အရန်သိမ်းကီးက သိမ်းရာနေရာကို မဖွင့်နိုင်ပါ။
 
-journal.cli.backup.run.failure.binding.invalid = အရန်သိမ်း၍ မရပါ: ဤကွန်ပျူတာနှင့် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ၏ ချိတ်ဆက်မှုကို ငြင်းပယ်ခံရသည်။
+journal.cli.backup.run.failure.binding.invalid = အရန်သိမ်း၍ မရပါ: သင့်ဂျာနယ်နှင့် ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ၏ ချိတ်ဆက်မှုကို ငြင်းပယ်ခံရသည်။
 
 journal.cli.backup.run.failure.binding.superseded = အရန်သိမ်း၍ မရပါ: သင့်ဂျာနယ်၏ အခြားမိတ္တူတစ်ခုက ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို လွှဲယူလိုက်သည်။
 
@@ -3843,7 +3843,7 @@ journal.cli.setup.clean.confirm.detail.service.check = လည်ပတ်နေ�
 
 journal.cli.setup.clean.confirm.detail.service.linux = ဝန်ဆောင်မှုကို ရပ်ပြီး ပိတ်ထားမည်
 
-journal.cli.setup.clean.confirm.detail.service.macos = ဝန်ဆောင်မှုကို ဖြုတ်မည်
+journal.cli.setup.clean.confirm.detail.service.macos = တင်ထားပါက ဝန်ဆောင်မှုကို ဖြုတ်ပြီး ၎င်း၏ plist ဖိုင်ကို ဖယ်ရှားမည်
 
 journal.cli.setup.clean.confirm.detail.updates.off = အလိုအလျောက် အပ်ဒိတ်များကို ပိတ်မည်
 
@@ -3936,3 +3936,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = windows နောက်ကွယ်အလုပ်
+
+journal.cli.backup.offload.restore.storage.elsewhere = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ကို ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည်။ ထိုသိုလှောင်ရာကို ဆက်သိမ်းထားပါ။ ယင်းသို့ ပြန်ပြောင်းနိုင်ပါက ထိုနေရာတွင် ထိုအသံနှင့် မျက်နှာပြင် ဖိုင်များကို ပြန်ယူကြည့်နိုင်သည်။
+
+journal.cli.backup.offload.restore.storage.skipped = သင့်ဂျာနယ်က ယခင်သိုလှောင်ရာသို့ အရန်သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ ပြန်မရပါ။
+
+journal.cli.backup.offload.restore.storage.unknown = သင့်ဂျာနယ်သည် { $dates } မှ အသံနှင့် မျက်နှာပြင် ဖိုင်အချို့ မည်သည့် အရန်မိတ္တူတွင် ရှိသည်ကို မသိနိုင်ပါ။ မသိရမချင်း ယခင် အရန်သိမ်း သိုလှောင်ရာများကို ဆက်သိမ်းထားပါ။

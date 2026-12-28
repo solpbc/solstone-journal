@@ -500,3 +500,13 @@ journal.mac.setup.name.label = ชื่อของคุณ
 journal.mac.setup.name.placeholder = ชื่อจริง หรือชื่อที่คุณใช้เรียก
 
 journal.mac.setup.runner.failed = ตั้งค่า journal ของคุณให้เสร็จไม่ได้ ลองอีกครั้ง
+
+journal.mac.setup.details = รายละเอียดทางเทคนิค
+
+journal.mac.setup.directory.failed = เตรียมโฟลเดอร์ที่แอป journal ต้องใช้ไม่ได้ ตรวจสอบว่ามีพื้นที่ว่างบน mac เครื่องนี้ แล้วลองอีกครั้ง
+
+journal.mac.setup.help = ขอความช่วยเหลือ
+
+journal.mac.setup.identity.refused = แอป journal ยืนยันไม่ได้ว่าใช้ journal นี้ได้ ขอความช่วยเหลือก่อนลองอีกครั้ง
+
+journal.mac.setup.location.invalid = journal ของคุณทำงานที่นี่ไม่ได้ เลือกโฟลเดอร์อื่นบนไดรฟ์ที่ฟอร์แมตสำหรับ mac

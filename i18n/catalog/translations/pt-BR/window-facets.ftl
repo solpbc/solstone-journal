@@ -2462,7 +2462,7 @@ journal.window.facets.experiences.sheet.preview.record = ver o próprio item
 
 journal.window.facets.experiences.sheet.review.heading = aguardando sua revisão
 
-journal.window.facets.experiences.sheet.review.help = marque o que deve ir para { $name }. o que você deixar sem marcar fica de fora.
+journal.window.facets.experiences.sheet.review.help = escolha o que compartilhar com { $name }. o que você deixar sem marcar fica de fora.
 
 journal.window.facets.experiences.sheet.scope = vai para { $name }: o título, o resumo e quando aconteceu, além de { $parts }.
 
@@ -3840,7 +3840,7 @@ journal.window.facets.curation.look.person = sobre { $person_name }
 
 journal.window.facets.experiences.error.share.changed.review = este compartilhamento mudou. abra o menu de compartilhamento de novo para revisá-lo.
 
-journal.window.facets.experiences.error.share.updated.page = seu diário foi atualizado. recarregue a página e confira o que você quer compartilhar.
+journal.window.facets.experiences.error.share.updated.page = seu diário foi atualizado. recarregue a página e escolha o que você quer compartilhar.
 
 journal.window.facets.experiences.shared.state.review.body.more = parte desta vivência está aguardando: { $parts }. nada mais desta parte vai para { $name } até você revisar.
 

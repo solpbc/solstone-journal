@@ -3607,7 +3607,7 @@ journal.window.view.activities.date.one = aktivitas
 
 journal.window.view.activities.date.other = aktivitas
 
-journal.window.view.activities.description = apa yang Anda lakukan setiap hari, diurutkan menurut faset
+journal.window.view.activities.description = apa yang Anda lakukan setiap hari, secara berurutan
 
 journal.window.view.activities.keywords = hari, kalender, faset, dilakukan, rapat
 
@@ -3977,12 +3977,13 @@ journal.window.body.metric.menstrual.cycle.day = hari siklus menstruasi
 
 journal.window.body.metric.nutrition = nutrisi
 
-journal.window.day.speech.waits = { $count ->
-   *[other] { $count } entri memiliki rekaman yang menunggu transkripsi { $language }. ucapan di dalamnya ditambahkan ke hari tersebut setelah selesai ditranskripsi.
+journal.window.day.speech.waits =
+    { $count ->
+   *[other] { $count } entri memiliki rekaman audio yang menunggu transkripsi { $language }. ucapan di dalamnya ditambahkan ke hari tersebut setelah selesai ditranskripsi.
 }
 
-journal.window.health.speech.packs.explanation.not.offered.yet = rekaman disimpan dan menunggu. rekaman tersebut ditranskripsi secara otomatis setelah transkripsi { $language } siap untuk jurnal Anda.
+journal.window.health.speech.packs.explanation.not.offered.yet = jurnal Anda menyimpan rekaman audio tersebut dan mentranskripsinya secara otomatis setelah transkripsi { $language } siap untuk jurnal Anda.
 
-journal.window.home.languages.waits.body = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman baru menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
+journal.window.home.languages.waits.body = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga rekaman audio baru menunggu di jurnal Anda. rekaman tersebut ditranskripsi secara otomatis setelah fitur itu siap untuk jurnal Anda.
 
 journal.window.home.originals.row.preview = lihat momen ini

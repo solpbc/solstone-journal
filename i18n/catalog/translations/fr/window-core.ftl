@@ -4455,7 +4455,7 @@ journal.window.view.activities.date.one = activité
 
 journal.window.view.activities.date.other = activités
 
-journal.window.view.activities.description = ce que tu as fait chaque jour, par facette
+journal.window.view.activities.description = ce que tu as fait chaque jour, dans l’ordre
 
 journal.window.view.activities.label = activités
 
@@ -5684,7 +5684,7 @@ journal.window.body.metric.menstrual.cycle.day = jour du cycle menstruel
 
 journal.window.body.metric.nutrition = nutrition
 
-journal.setup.welcome.speech.waits = la transcription de la parole en { $language } n’est pas encore prête, donc tous tes enregistrements attendent là. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal.
+journal.setup.welcome.speech.waits = la transcription de la parole en { $language } n’est pas encore prête, donc tes enregistrements audio attendent dans ton journal. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal.
 
 journal.window.body.hide.copy.check = vérifier
 
@@ -5694,9 +5694,9 @@ journal.window.body.hide.copy.no.answer.unhide.day = les données du corps pour 
 
 journal.window.body.hide.data.not.hidden = les données du corps pour { $day } ne sont pas masquées.
 
-journal.window.health.speech.packs.explanation.not.offered.yet = les enregistrements sont conservés et attendent. ils sont transcrits automatiquement dès que la transcription en { $language } est prête pour ton journal.
+journal.window.health.speech.packs.explanation.not.offered.yet = ton journal garde les enregistrements audio et les transcrit automatiquement dès que la transcription en { $language } est prête pour ton journal.
 
-journal.window.home.languages.waits.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. les boutons et menus ici ne changent pas avec le réglage de langue de ton journal ; ils suivent la langue de ton ordinateur quand tu ouvres cette vue depuis l’app journal ou, sur linux, en lançant "solstone journal open". la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements attendent dans ton journal. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal.
+journal.window.home.languages.waits.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. les boutons et menus ici ne changent pas avec le réglage de langue de ton journal ; ils suivent la langue de ton ordinateur quand tu ouvres cette vue depuis l’app journal ou, sur linux, en lançant "solstone journal open". la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements audio attendent dans ton journal. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal.
 
 journal.window.home.originals.row.preview = voir ce moment
 
@@ -5731,3 +5731,7 @@ journal.window.tiles.suggested.action.add.named = ajouter { $name }
 journal.window.tiles.suggested.action.add.pin.named = ajouter et épingler { $name }
 
 journal.window.tiles.suggested.action.dismiss.named = ignorer { $name }
+
+journal.setup.request.failed = impossible de terminer cette étape. réessaie.
+
+journal.setup.request.unanswered = aucune réponse

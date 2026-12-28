@@ -970,7 +970,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ses médias d’origine qui sont dans la corbeille sont effacés avec lui.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes paramètres de conservation le marquent encore, il revient à la page des fichiers d’origine à sa prochaine actualisation.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes paramètres de conservation le marquent encore, il revient dans la vue des fichiers d’origine à sa réactualisation.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = son segment n’est plus dans ton journal. tu ne peux donc pas récupérer cet élément.
 
@@ -2582,55 +2582,56 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [cli-both] effacement en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
     }
 
-journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
+journal.window.settings.removal.history.action.voice.only.release =
+    { $presentation ->
        *[none-plain] retrait car "exclure les autres voix" était activé
         [none-erasing] retrait car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
         [none-except] retrait car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
         [none-both] retrait car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] retrait car "exclure les autres voix" était activé dans la vue souvenirs
-        [transcripts-erasing] retrait car "exclure les autres voix" était activé dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] retrait car "exclure les autres voix" était activé dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] retrait car "exclure les autres voix" était activé dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] retrait car "exclure les autres voix" était activé dans la vue corps
-        [body-erasing] retrait car "exclure les autres voix" était activé dans la vue corps, avec effacement de ce qui bloquait l’opération
-        [body-except] retrait car "exclure les autres voix" était activé dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] retrait car "exclure les autres voix" était activé dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] retrait car "exclure les autres voix" était activé dans la vue d’importation
-        [import-erasing] retrait car "exclure les autres voix" était activé dans la vue d’importation, avec effacement de ce qui bloquait l’opération
-        [import-except] retrait car "exclure les autres voix" était activé dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] retrait car "exclure les autres voix" était activé dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] retrait car "exclure les autres voix" était activé dans la vue entités
-        [entities-erasing] retrait car "exclure les autres voix" était activé dans la vue entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] retrait car "exclure les autres voix" était activé dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] retrait car "exclure les autres voix" était activé dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [settings-plain] retrait car "exclure les autres voix" était activé dans les paramètres
-        [settings-erasing] retrait car "exclure les autres voix" était activé dans les paramètres, avec effacement de ce qui bloquait l’opération
-        [settings-except] retrait car "exclure les autres voix" était activé dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
-        [settings-both] retrait car "exclure les autres voix" était activé dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] retrait dans la vue souvenirs car "exclure les autres voix" était activé
+        [transcripts-erasing] retrait dans la vue souvenirs car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] retrait dans la vue souvenirs car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] retrait dans la vue souvenirs car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] retrait dans la vue corps car "exclure les autres voix" était activé
+        [body-erasing] retrait dans la vue corps car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [body-except] retrait dans la vue corps car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] retrait dans la vue corps car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] retrait dans la vue d’importation car "exclure les autres voix" était activé
+        [import-erasing] retrait dans la vue d’importation car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [import-except] retrait dans la vue d’importation car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] retrait dans la vue d’importation car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] retrait dans la vue entités car "exclure les autres voix" était activé
+        [entities-erasing] retrait dans la vue entités car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [entities-except] retrait dans la vue entités car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] retrait dans la vue entités car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [settings-plain] retrait dans les paramètres car "exclure les autres voix" était activé
+        [settings-erasing] retrait dans les paramètres car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [settings-except] retrait dans les paramètres car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [settings-both] retrait dans les paramètres car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-plain] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé
         [home-erasing] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
         [home-except] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
         [home-both] retrait dans la vue d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] retrait car "exclure les autres voix" était activé dans la vue sauvegarde
-        [backup-erasing] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
-        [backup-except] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] retrait car "exclure les autres voix" était activé dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] retrait car "exclure les autres voix" était activé dans la vue agents
-        [agents-erasing] retrait car "exclure les autres voix" était activé dans la vue agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] retrait car "exclure les autres voix" était activé dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] retrait car "exclure les autres voix" était activé dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] retrait car "exclure les autres voix" était activé dans la vue des activités
-        [activities-erasing] retrait car "exclure les autres voix" était activé dans la vue des activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] retrait car "exclure les autres voix" était activé dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] retrait car "exclure les autres voix" était activé dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] retrait car "exclure les autres voix" était activé dans la vue intervenants
-        [speakers-erasing] retrait car "exclure les autres voix" était activé dans la vue intervenants, avec effacement de ce qui bloquait l’opération
-        [speakers-except] retrait car "exclure les autres voix" était activé dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] retrait car "exclure les autres voix" était activé dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [cli-plain] retrait car "exclure les autres voix" était activé en ligne de commande
-        [cli-erasing] retrait car "exclure les autres voix" était activé en ligne de commande, avec effacement de ce qui bloquait l’opération
-        [cli-except] retrait car "exclure les autres voix" était activé en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
-        [cli-both] retrait car "exclure les autres voix" était activé en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] retrait dans la vue sauvegarde car "exclure les autres voix" était activé
+        [backup-erasing] retrait dans la vue sauvegarde car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [backup-except] retrait dans la vue sauvegarde car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] retrait dans la vue sauvegarde car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] retrait dans la vue agents car "exclure les autres voix" était activé
+        [agents-erasing] retrait dans la vue agents car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [agents-except] retrait dans la vue agents car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] retrait dans la vue agents car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] retrait dans la vue des activités car "exclure les autres voix" était activé
+        [activities-erasing] retrait dans la vue des activités car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [activities-except] retrait dans la vue des activités car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] retrait dans la vue des activités car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] retrait dans la vue intervenants car "exclure les autres voix" était activé
+        [speakers-erasing] retrait dans la vue intervenants car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [speakers-except] retrait dans la vue intervenants car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] retrait dans la vue intervenants car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [cli-plain] retrait en ligne de commande car "exclure les autres voix" était activé
+        [cli-erasing] retrait en ligne de commande car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [cli-except] retrait en ligne de commande car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [cli-both] retrait en ligne de commande car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
     }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
@@ -2684,55 +2685,56 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [cli-both] effacement en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
     }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-       *[none-plain] effacement à la date prévue
-        [none-erasing] effacement à la date prévue, avec effacement de ce qui bloquait l’opération
-        [none-except] effacement à la date prévue, sauf les notes des facettes qui ne sont plus dans ton journal
-        [none-both] effacement à la date prévue, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-plain] effacement à la date prévue dans la vue souvenirs
-        [transcripts-erasing] effacement à la date prévue dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
-        [transcripts-except] effacement à la date prévue dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
-        [transcripts-both] effacement à la date prévue dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-plain] effacement à la date prévue dans la vue corps
-        [body-erasing] effacement à la date prévue dans la vue corps, avec effacement de ce qui bloquait l’opération
-        [body-except] effacement à la date prévue dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
-        [body-both] effacement à la date prévue dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-plain] effacement à la date prévue dans la vue d’importation
-        [import-erasing] effacement à la date prévue dans la vue d’importation, avec effacement de ce qui bloquait l’opération
-        [import-except] effacement à la date prévue dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
-        [import-both] effacement à la date prévue dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-plain] effacement à la date prévue dans la vue entités
-        [entities-erasing] effacement à la date prévue dans la vue entités, avec effacement de ce qui bloquait l’opération
-        [entities-except] effacement à la date prévue dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [entities-both] effacement à la date prévue dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [settings-plain] effacement à la date prévue dans les paramètres
-        [settings-erasing] effacement à la date prévue dans les paramètres, avec effacement de ce qui bloquait l’opération
-        [settings-except] effacement à la date prévue dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
-        [settings-both] effacement à la date prévue dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] effacement à la date prévue dans la vue d’aujourd’hui
-        [home-erasing] effacement à la date prévue dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
-        [home-except] effacement à la date prévue dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] effacement à la date prévue dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-plain] effacement à la date prévue dans la vue sauvegarde
-        [backup-erasing] effacement à la date prévue dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
-        [backup-except] effacement à la date prévue dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
-        [backup-both] effacement à la date prévue dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-plain] effacement à la date prévue dans la vue agents
-        [agents-erasing] effacement à la date prévue dans la vue agents, avec effacement de ce qui bloquait l’opération
-        [agents-except] effacement à la date prévue dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
-        [agents-both] effacement à la date prévue dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-plain] effacement à la date prévue dans la vue des activités
-        [activities-erasing] effacement à la date prévue dans la vue des activités, avec effacement de ce qui bloquait l’opération
-        [activities-except] effacement à la date prévue dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
-        [activities-both] effacement à la date prévue dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-plain] effacement à la date prévue dans la vue intervenants
-        [speakers-erasing] effacement à la date prévue dans la vue intervenants, avec effacement de ce qui bloquait l’opération
-        [speakers-except] effacement à la date prévue dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
-        [speakers-both] effacement à la date prévue dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [cli-plain] effacement à la date prévue en ligne de commande
-        [cli-erasing] effacement à la date prévue en ligne de commande, avec effacement de ce qui bloquait l’opération
-        [cli-except] effacement à la date prévue en ligne de commande, sauf les notes des facettes qui ne sont plus dans ton journal
-        [cli-both] effacement à la date prévue en ligne de commande, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
+       *[none-plain] effacement automatique depuis la corbeille
+        [none-erasing] effacement automatique depuis la corbeille, avec effacement de ce qui bloquait l’opération
+        [none-except] effacement automatique depuis la corbeille, sauf les notes des facettes qui ne sont plus dans ton journal
+        [none-both] effacement automatique depuis la corbeille, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-plain] effacement automatique depuis la corbeille dans la vue souvenirs
+        [transcripts-erasing] effacement automatique depuis la corbeille dans la vue souvenirs, avec effacement de ce qui bloquait l’opération
+        [transcripts-except] effacement automatique depuis la corbeille dans la vue souvenirs, sauf les notes des facettes qui ne sont plus dans ton journal
+        [transcripts-both] effacement automatique depuis la corbeille dans la vue souvenirs, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-plain] effacement automatique depuis la corbeille dans la vue corps
+        [body-erasing] effacement automatique depuis la corbeille dans la vue corps, avec effacement de ce qui bloquait l’opération
+        [body-except] effacement automatique depuis la corbeille dans la vue corps, sauf les notes des facettes qui ne sont plus dans ton journal
+        [body-both] effacement automatique depuis la corbeille dans la vue corps, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-plain] effacement automatique depuis la corbeille dans la vue d’importation
+        [import-erasing] effacement automatique depuis la corbeille dans la vue d’importation, avec effacement de ce qui bloquait l’opération
+        [import-except] effacement automatique depuis la corbeille dans la vue d’importation, sauf les notes des facettes qui ne sont plus dans ton journal
+        [import-both] effacement automatique depuis la corbeille dans la vue d’importation, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-plain] effacement automatique depuis la corbeille dans la vue entités
+        [entities-erasing] effacement automatique depuis la corbeille dans la vue entités, avec effacement de ce qui bloquait l’opération
+        [entities-except] effacement automatique depuis la corbeille dans la vue entités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [entities-both] effacement automatique depuis la corbeille dans la vue entités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [settings-plain] effacement automatique depuis la corbeille dans les paramètres
+        [settings-erasing] effacement automatique depuis la corbeille dans les paramètres, avec effacement de ce qui bloquait l’opération
+        [settings-except] effacement automatique depuis la corbeille dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
+        [settings-both] effacement automatique depuis la corbeille dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] effacement automatique depuis la corbeille dans la vue d’aujourd’hui
+        [home-erasing] effacement automatique depuis la corbeille dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] effacement automatique depuis la corbeille dans la vue d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] effacement automatique depuis la corbeille dans la vue d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-plain] effacement automatique depuis la corbeille dans la vue sauvegarde
+        [backup-erasing] effacement automatique depuis la corbeille dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération
+        [backup-except] effacement automatique depuis la corbeille dans la vue sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
+        [backup-both] effacement automatique depuis la corbeille dans la vue sauvegarde, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-plain] effacement automatique depuis la corbeille dans la vue agents
+        [agents-erasing] effacement automatique depuis la corbeille dans la vue agents, avec effacement de ce qui bloquait l’opération
+        [agents-except] effacement automatique depuis la corbeille dans la vue agents, sauf les notes des facettes qui ne sont plus dans ton journal
+        [agents-both] effacement automatique depuis la corbeille dans la vue agents, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-plain] effacement automatique depuis la corbeille dans la vue des activités
+        [activities-erasing] effacement automatique depuis la corbeille dans la vue des activités, avec effacement de ce qui bloquait l’opération
+        [activities-except] effacement automatique depuis la corbeille dans la vue des activités, sauf les notes des facettes qui ne sont plus dans ton journal
+        [activities-both] effacement automatique depuis la corbeille dans la vue des activités, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-plain] effacement automatique depuis la corbeille dans la vue intervenants
+        [speakers-erasing] effacement automatique depuis la corbeille dans la vue intervenants, avec effacement de ce qui bloquait l’opération
+        [speakers-except] effacement automatique depuis la corbeille dans la vue intervenants, sauf les notes des facettes qui ne sont plus dans ton journal
+        [speakers-both] effacement automatique depuis la corbeille dans la vue intervenants, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [cli-plain] effacement automatique depuis la corbeille
+        [cli-erasing] effacement automatique depuis la corbeille, avec effacement de ce qui bloquait l’opération
+        [cli-except] effacement automatique depuis la corbeille, sauf les notes des facettes qui ne sont plus dans ton journal
+        [cli-both] effacement automatique depuis la corbeille, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -3347,21 +3349,22 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
        *[other] vérifier { $count } fichiers d’origine
     }
 
-journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+journal.window.settings.storage.mark.summary.added =
+    { $added_quantity ->
         [one] { $added } élément ajouté. { $total_quantity ->
-        [one] { $total } fichier d’origine à examiner sur la page des fichiers d’origine.
-        [many] { $total } de fichiers d’origine à examiner sur la page des fichiers d’origine.
-       *[other] { $total } fichiers d’origine à examiner sur la page des fichiers d’origine.
+        [one] { $total } fichier d’origine à examiner dans la vue des fichiers d’origine.
+        [many] { $total } de fichiers d’origine à examiner dans la vue des fichiers d’origine.
+       *[other] { $total } fichiers d’origine à examiner dans la vue des fichiers d’origine.
     }
         [many] { $added } d’éléments ajoutés. { $total_quantity ->
-        [one] { $total } fichier d’origine à examiner sur la page des fichiers d’origine.
-        [many] { $total } de fichiers d’origine à examiner sur la page des fichiers d’origine.
-       *[other] { $total } fichiers d’origine à examiner sur la page des fichiers d’origine.
+        [one] { $total } fichier d’origine à examiner dans la vue des fichiers d’origine.
+        [many] { $total } de fichiers d’origine à examiner dans la vue des fichiers d’origine.
+       *[other] { $total } fichiers d’origine à examiner dans la vue des fichiers d’origine.
     }
        *[other] { $added } éléments ajoutés. { $total_quantity ->
-        [one] { $total } fichier d’origine à examiner sur la page des fichiers d’origine.
-        [many] { $total } de fichiers d’origine à examiner sur la page des fichiers d’origine.
-       *[other] { $total } fichiers d’origine à examiner sur la page des fichiers d’origine.
+        [one] { $total } fichier d’origine à examiner dans la vue des fichiers d’origine.
+        [many] { $total } de fichiers d’origine à examiner dans la vue des fichiers d’origine.
+       *[other] { $total } fichiers d’origine à examiner dans la vue des fichiers d’origine.
     }
     }
 
@@ -3405,12 +3408,13 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
     }
 
-journal.window.settings.storage.originals.zero.byte.link = ouvrir la page d’état
+journal.window.settings.storage.originals.zero.byte.link = ouvrir "intégrité du journal" dans "état"
 
-journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-        [one] { $count } segment a un fichier d’origine de 0 octet sur le disque.
-        [many] { $count } de segments ont des fichiers d’origine de 0 octet sur le disque.
-       *[other] { $count } segments ont des fichiers d’origine de 0 octet sur le disque.
+journal.window.settings.storage.originals.zero.byte.note =
+    { $quantity ->
+        [one] { $count } segment a un fichier d’origine vide. ce nombre couvre l’ensemble de ton journal. la dernière vérification d’intégrité peut couvrir moins de jours. si le fichier n’y figure pas, ouvre "assistance" pour faire un signalement.
+        [many] { $count } de segments ont des fichiers d’origine vides. ce nombre couvre l’ensemble de ton journal. la dernière vérification d’intégrité peut couvrir moins de jours. si les fichiers n’y figurent pas, ouvre "assistance" pour faire un signalement.
+       *[other] { $count } segments ont des fichiers d’origine vides. ce nombre couvre l’ensemble de ton journal. la dernière vérification d’intégrité peut couvrir moins de jours. si les fichiers n’y figurent pas, ouvre "assistance" pour faire un signalement.
     }
 
 journal.window.settings.storage.retention.keep.all = tout garder
@@ -4017,7 +4021,7 @@ journal.window.settings.visible.text.backup = sauvegarde
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = brève description de toi utilisée dans les résumés et les notes
 
-journal.window.settings.visible.text.build.the.list.of.original.media = liste les médias d’origine prêts à être retirés selon tes paramètres de conservation. rien n’est retiré sans ta confirmation sur la page des fichiers d’origine.
+journal.window.settings.visible.text.build.the.list.of.original.media = liste les médias d’origine prêts à être retirés selon tes paramètres de conservation. rien n’est retiré sans ta confirmation dans la vue des fichiers d’origine.
 
 journal.window.settings.visible.text.building.the.list = création de la liste des fichiers d’origine à vérifier…
 
@@ -4337,7 +4341,7 @@ journal.window.settings.visible.text.this.computer = ordinateur du journal
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = cela efface tous les visages trouvés par ton journal dans tes enregistrements de réunions, les photos de profil que tu as choisies pour des personnes, tes réponses sur les visages et les suggestions de fusion issues des visages, y compris les copies dans la corbeille. c’est irréversible.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = cela se fait après l’arrivée de l’audio dans ton journal. après traitement, ton journal supprime l’audio d’origine, y compris les passages avec ta voix. l’audio traité avant l’activation et les sauvegardes existantes restent tels quels. une sauvegarde créée avant le traitement peut encore contenir l’audio d’origine.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = quand cette option est activée, ton journal efface l’audio d’origine après traitement de chaque enregistrement filtré, y compris ta voix, après son arrivée dans ton journal. les enregistrements déjà traités et les sauvegardes existantes ne changent pas. une sauvegarde créée avant traitement peut encore contenir l’audio d’origine.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = impossible de lire ce paramètre. réessaie dans un instant.
 
@@ -8345,13 +8349,14 @@ journal.window.sources.photos.trash.modal.more.body = { $quantity ->
         *[other] cela déplace chaque photo, son analyse et sa localisation éventuelle. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les synthèses de leurs jours et semaines quittent la recherche. ton journal les réécrit ensuite à partir de ce qui reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit à leur sujet peut encore les mentionner. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
     }
 
-journal.window.day.speech.waits = { $count ->
-    [one] { $count } entrée contient un enregistrement en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
-    [many] { $count } d’entrées contiennent des enregistrements en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
-   *[other] { $count } entrées contiennent des enregistrements en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
+journal.window.day.speech.waits =
+    { $count ->
+    [one] { $count } entrée contient un enregistrement audio en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
+    [many] { $count } d’entrées contiennent des enregistrements audio en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
+   *[other] { $count } entrées contiennent des enregistrements audio en attente de transcription en { $language }. ce qui y a été dit est ajouté à la journée une fois la transcription terminée.
 }
 
-journal.window.settings.journal.language.speech.waits = la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements attendent dans ton journal, sauf si la transcription est réglée sur une autre langue parlée.
+journal.window.settings.journal.language.speech.waits = la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements audio attendent dans ton journal, sauf si la transcription est réglée sur une autre langue parlée.
 
 journal.window.settings.logs.response.beforemute = tes autres modifications ont été enregistrées. elles manquent peut-être dans le log d’activité. le paramètre de mise en pause n’a pas changé.
 
@@ -8363,4 +8368,4 @@ journal.window.settings.logs.response.saved = ta modification a été enregistr�
 
 journal.window.settings.logs.response.unreadable = impossible de lire ces actions.
 
-journal.window.settings.spoken.readiness.not.offered.yet = la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements attendent dans ton journal, quelle que soit la langue parlée. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal. si tu parles surtout une autre langue, choisis-la ci-dessus pour les nouveaux enregistrements.
+journal.window.settings.spoken.readiness.not.offered.yet = la transcription de la parole en { $language } n’est pas encore prête, donc les nouveaux enregistrements audio attendent dans ton journal, quelle que soit la langue parlée. ils sont transcrits automatiquement dès qu’elle est prête pour ton journal. si tu parles surtout une autre langue, choisis-la ci-dessus pour les nouveaux enregistrements audio.

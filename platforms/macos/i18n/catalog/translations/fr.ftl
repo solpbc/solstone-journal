@@ -502,3 +502,13 @@ journal.mac.setup.name.label = ton nom
 journal.mac.setup.name.placeholder = prénom, ou comment on t’appelle
 
 journal.mac.setup.runner.failed = impossible de terminer la configuration de ton journal. réessaie.
+
+journal.mac.setup.details = détails techniques
+
+journal.mac.setup.directory.failed = impossible de préparer les dossiers nécessaires à l’app journal. vérifie que tu disposes d’espace sur ce mac, puis réessaie.
+
+journal.mac.setup.help = obtenir de l’aide
+
+journal.mac.setup.identity.refused = l’app journal n’a pas pu confirmer qu’elle peut utiliser ce journal. demande de l’aide avant de réessayer.
+
+journal.mac.setup.location.invalid = ton journal ne peut pas fonctionner ici. choisis un autre dossier sur un disque au format mac.

@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = Falha ao excluir instantâneos antigos
 
 journal.cli.backup.prune.failure.auth.failed = Falha ao excluir instantâneos antigos: a chave de backup não conseguiu abrir o destino.
 
-journal.cli.backup.prune.failure.binding.invalid = Falha ao excluir instantâneos antigos: o vínculo deste computador com o backup criptografado foi recusado.
+journal.cli.backup.prune.failure.binding.invalid = falha ao excluir instantâneos antigos: o vínculo do seu diário com o backup criptografado foi recusado.
 
 journal.cli.backup.prune.failure.binding.superseded = Falha ao excluir instantâneos antigos: outra cópia do seu diário assumiu o backup criptografado.
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = Falha na rotação da chave: o dest
 
 journal.cli.backup.rotation.failure.auth.failed = Falha na rotação da chave: a chave de backup não conseguiu abrir o destino.
 
-journal.cli.backup.rotation.failure.binding.invalid = Falha na rotação da chave: o vínculo deste computador com o backup criptografado foi recusado.
+journal.cli.backup.rotation.failure.binding.invalid = falha na rotação da chave: o vínculo do seu diário com o backup criptografado foi recusado.
 
 journal.cli.backup.rotation.failure.binding.superseded = Falha na rotação da chave: outra cópia do seu diário assumiu o backup criptografado.
 
@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = Falha no backup: o destino negou permiss
 
 journal.cli.backup.run.failure.auth.failed = Falha no backup: a chave de backup não conseguiu abrir o destino.
 
-journal.cli.backup.run.failure.binding.invalid = Falha no backup: o vínculo deste computador com o backup criptografado foi recusado.
+journal.cli.backup.run.failure.binding.invalid = falha no backup: o vínculo do seu diário com o backup criptografado foi recusado.
 
 journal.cli.backup.run.failure.binding.superseded = Falha no backup: outra cópia do seu diário assumiu o backup criptografado.
 
@@ -4064,3 +4064,9 @@ journal.cli.segment.relocation.successor = a próxima gravação não segue mais
 journal.cli.backup.step.guide = quando o backup não está funcionando: { $guide_link }
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = a liberação de espaço parou: o backup criptografado não está ativado no portal de serviços.
+
+journal.cli.backup.offload.restore.storage.elsewhere = seu diário fez backup de algumas gravações de { $dates } em um armazenamento anterior. mantenha esse armazenamento. se puder voltar para ele, você pode tentar restaurar essas gravações lá.
+
+journal.cli.backup.offload.restore.storage.skipped = algumas gravações das quais seu diário fez backup em um armazenamento anterior não voltaram.
+
+journal.cli.backup.offload.restore.storage.unknown = seu diário não consegue dizer qual backup guarda algumas gravações de { $dates }. mantenha qualquer armazenamento de backup anterior até saber.

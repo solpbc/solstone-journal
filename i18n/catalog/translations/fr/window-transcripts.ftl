@@ -5921,6 +5921,6 @@ journal.window.transcripts.browse.partial.region = avertissement de journée inc
 
 journal.window.transcripts.browse.partial.resolved = toutes les entrées de cette journée sont chargées.
 
-journal.window.transcripts.speech.wait.not.offered.yet.body = cet enregistrement reste dans ton journal. pendant qu’il attend, il n’est pas envoyé pour être transcrit. dès que la transcription en { $language } est prête pour ton journal, il est transcrit automatiquement. si une autre langue y est parlée, choisis-la ci-dessous.
+journal.window.transcripts.speech.wait.not.offered.yet.body = cet enregistrement audio reste dans ton journal. pendant qu’il attend, il n’est pas envoyé pour être transcrit. dès que la transcription en { $language } est prête pour ton journal, il est transcrit automatiquement. si une autre langue y est parlée, choisis-la ci-dessous.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = en attente de transcription en { $language }

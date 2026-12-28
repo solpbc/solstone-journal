@@ -286,7 +286,7 @@ journal.cli.doctor.skill.state.directories.missing = los directorios de skills d
 
 journal.cli.doctor.skill.state.checkout.required = el estado de skills del router solo está disponible desde una copia de trabajo del código
 
-journal.cli.doctor.skill.state.links.ready = las skills del router { $brand } y journal están instaladas y al día
+journal.cli.doctor.skill.state.links.ready = los skills del router { $brand } y journal están instalados y al día
 
 journal.cli.doctor.skill.state.install = ejecuta { $skills_command }
 

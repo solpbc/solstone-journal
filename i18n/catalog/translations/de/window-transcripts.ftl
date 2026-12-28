@@ -5443,6 +5443,6 @@ journal.window.transcripts.browse.partial.region = Warnung: unvollständiger Tag
 
 journal.window.transcripts.browse.partial.resolved = alle Einträge für diesen Tag wurden geladen.
 
-journal.window.transcripts.speech.wait.not.offered.yet.body = diese Aufnahme bleibt in deinem Journal. solange sie wartet, wird sie nicht zur Transkription verschickt. sobald die Transkription für { $language } für dein Journal bereit ist, wird sie automatisch transkribiert. wenn darin eine andere Sprache gesprochen wird, wähle sie unten.
+journal.window.transcripts.speech.wait.not.offered.yet.body = diese Audioaufnahme bleibt in deinem Journal. solange sie wartet, wird sie nicht zur Transkription verschickt. sobald die Transkription für { $language } für dein Journal bereit ist, wird sie automatisch transkribiert. wenn darin eine andere Sprache gesprochen wird, wähle sie unten.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = wartet auf Transkription für { $language }

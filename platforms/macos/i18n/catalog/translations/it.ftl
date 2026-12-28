@@ -502,3 +502,13 @@ journal.mac.setup.name.label = il tuo nome
 journal.mac.setup.name.placeholder = nome, o come preferisci che ti chiamino
 
 journal.mac.setup.runner.failed = non è stato possibile completare la configurazione del tuo diario. riprova.
+
+journal.mac.setup.details = dettagli tecnici
+
+journal.mac.setup.directory.failed = non è stato possibile preparare le cartelle di cui ha bisogno l'app del diario. controlla di avere spazio su questo mac, poi riprova.
+
+journal.mac.setup.help = ottieni aiuto
+
+journal.mac.setup.identity.refused = l'app del diario non è riuscita a confermare di poter usare questo diario. ottieni aiuto prima di riprovare.
+
+journal.mac.setup.location.invalid = il tuo diario non può funzionare qui. scegli un'altra cartella su un disco formattato per mac.

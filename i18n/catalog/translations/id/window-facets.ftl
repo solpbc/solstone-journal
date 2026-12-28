@@ -2404,7 +2404,7 @@ journal.window.facets.experiences.sheet.review.heading = menunggu tinjauan Anda
 
 journal.window.facets.experiences.sheet.review.headings = judul aktivitas dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit judul aktivitas itu. agar judulnya tidak dikirim, jangan sertakan aktivitas itu.
 
-journal.window.facets.experiences.sheet.review.help = centang apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
+journal.window.facets.experiences.sheet.review.help = pilih apa yang ingin dibagikan dengan { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
 
 journal.window.facets.experiences.sheet.review.words = kata-kata ini dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit pengalaman ini.
 
@@ -3550,7 +3550,7 @@ journal.window.activity.type.nap = tidur siang
 
 journal.window.facets.experiences.error.share.changed.review = pengaturan berbagi ini telah berubah. buka lembar berbagi lagi untuk meninjaunya.
 
-journal.window.facets.experiences.error.share.updated.page = jurnal Anda telah diperbarui. muat ulang halaman dan periksa apa yang ingin Anda bagikan.
+journal.window.facets.experiences.error.share.updated.page = jurnal Anda telah diperbarui. muat ulang halaman dan pilih apa yang ingin Anda bagikan.
 
 journal.window.facets.experiences.shared.state.review.body.more = sebagian pengalaman ini sedang menunggu: { $parts }. tidak ada lagi dari bagian ini yang dikirim ke { $name } sampai Anda meninjaunya.
 

@@ -3717,7 +3717,7 @@ journal.window.facets.experiences.sheet.preview.record = నమోదునే �
 
 journal.window.facets.experiences.sheet.review.heading = మీ సమీక్ష కోసం వేచి ఉన్నవి
 
-journal.window.facets.experiences.sheet.review.help = { $name } వద్దకు వెళ్ళాల్సినవి ఎంచుకోండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
+journal.window.facets.experiences.sheet.review.help = { $name } తో పంచుకోవాల్సినవి ఎంచుకోండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
 
 journal.window.facets.experiences.sheet.scope = { $name } వద్దకు వెళ్ళేవి: శీర్షిక, సారాంశం, అది జరిగిన సమయం, అలాగే { $parts }.
 
@@ -5347,7 +5347,7 @@ journal.window.facets.curation.look.person = { $person_name } గురించ
 
 journal.window.facets.experiences.error.share.changed.review = ఈ షేర్ మారింది. సమీక్షించడానికి షేర్ షీట్‌ను మళ్ళీ తెరవండి.
 
-journal.window.facets.experiences.error.share.updated.page = మీ జర్నల్ అప్‌డేట్ అయింది. పేజీని మళ్ళీ లోడ్ చేసి, మీరు ఏమి పంచుకోవాలనుకుంటున్నారో సరిచూడండి.
+journal.window.facets.experiences.error.share.updated.page = మీ జర్నల్ అప్‌డేట్ అయింది. పేజీని మళ్ళీ లోడ్ చేసి, మీరు ఏమి పంచుకోవాలనుకుంటున్నారో ఎంచుకోండి.
 
 journal.window.facets.experiences.shared.state.review.body.more = ఈ అనుభవంలో ఒక భాగం వేచి ఉంది: { $parts }. మీరు సమీక్షించే వరకు ఈ భాగం నుండి ఇంకేదీ { $name } వద్దకు వెళ్ళదు.
 
@@ -5364,3 +5364,15 @@ journal.window.facets.experiences.sheet.deleted.title = మీరు సేవ�
 journal.window.facets.experiences.sheet.deleted.why = ఈ అనుభవం రూపొందడానికి ఆధారమైన ఏదో ఒకటి తొలగించబడింది.
 
 journal.window.facets.experiences.sheet.scope.deleted = శీర్షిక తొలగించిన దాని నుండి వచ్చి ఉండవచ్చు.
+
+journal.window.entities.field.label.label = లేబుల్
+
+journal.window.entities.folder.labels.common = ఉమ్మడి లేబుల్‌లు
+
+journal.window.entities.folder.labels.show.all = మొత్తం { $count } చూపండి
+
+journal.window.entities.folder.labels.show.fewer = తక్కువ చూపండి
+
+journal.window.entities.response.label.too.long = లేబుల్‌ను { $maximum } లేదా అంతకంటే తక్కువ అక్షరాలలో ఉంచండి.
+
+journal.window.entities.visible.text.label.hint = ఇది ఎవరో లేదా ఏమిటో చెప్పే ఒకటి రెండు పదాలు, ఉదాహరణకు స్నేహితులు, పిల్లి లేదా బ్యాంక్. ఇది ఖాళీగా ఉంటే, మీరు తీసివేసిన పదంతోనైనా మీ జర్నల్ దీన్ని నింపవచ్చు. మీరు టైప్ చేసినదాన్ని మీ జర్నల్ ఎప్పుడూ మార్చదు.

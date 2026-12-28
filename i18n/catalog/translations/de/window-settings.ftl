@@ -1425,7 +1425,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = seine Originalmedien im Papierkorb werden mit ihm endgültig gelöscht.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = Wiederherstellen setzt es wieder in sein Segment. bleibt es laut Aufbewahrungseinstellungen markiert, steht es nach dem Listen-Neuaufbau wieder auf der Seite Originale.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = Wiederherstellen setzt es wieder in sein Segment. bleibt es laut Aufbewahrungseinstellungen markiert, steht es nach dem Listen-Neuaufbau wieder in der Ansicht Originale.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = sein Segment ist nicht mehr in deinem Journal, also kann das nicht wiederhergestellt werden.
 
@@ -3113,55 +3113,56 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [cli-both] über die Befehlszeile endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
     }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-       *[none-plain] am Löschdatum endgültig gelöscht
-        [none-erasing] am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [none-except] am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [none-both] am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht
-        [transcripts-erasing] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [transcripts-except] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in der Ansicht Erinnerungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-plain] in der Ansicht Körper am Löschdatum endgültig gelöscht
-        [body-erasing] in der Ansicht Körper am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [body-except] in der Ansicht Körper am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-both] in der Ansicht Körper am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-plain] in der Ansicht Import am Löschdatum endgültig gelöscht
-        [import-erasing] in der Ansicht Import am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [import-except] in der Ansicht Import am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-both] in der Ansicht Import am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [entities-plain] in der Ansicht Entitäten am Löschdatum endgültig gelöscht
-        [entities-erasing] in der Ansicht Entitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [entities-except] in der Ansicht Entitäten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [entities-both] in der Ansicht Entitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [settings-plain] in den Einstellungen am Löschdatum endgültig gelöscht
-        [settings-erasing] in den Einstellungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [settings-except] in den Einstellungen am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [settings-both] in den Einstellungen am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in der Ansicht Heute am Löschdatum endgültig gelöscht
-        [home-erasing] in der Ansicht Heute am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [home-except] in der Ansicht Heute am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in der Ansicht Heute am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [backup-plain] in der Ansicht Sicherung am Löschdatum endgültig gelöscht
-        [backup-erasing] in der Ansicht Sicherung am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [backup-except] in der Ansicht Sicherung am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [backup-both] in der Ansicht Sicherung am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-plain] in der Ansicht Agenten am Löschdatum endgültig gelöscht
-        [agents-erasing] in der Ansicht Agenten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [agents-except] in der Ansicht Agenten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-both] in der Ansicht Agenten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [activities-plain] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht
-        [activities-erasing] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [activities-except] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [activities-both] in der Ansicht Aktivitäten am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-plain] in der Ansicht Sprecher am Löschdatum endgültig gelöscht
-        [speakers-erasing] in der Ansicht Sprecher am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [speakers-except] in der Ansicht Sprecher am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-both] in der Ansicht Sprecher am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [cli-plain] über die Befehlszeile am Löschdatum endgültig gelöscht
-        [cli-erasing] über die Befehlszeile am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
-        [cli-except] über die Befehlszeile am Löschdatum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [cli-both] über die Befehlszeile am Löschdatum endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
+       *[none-plain] automatisch aus dem Papierkorb endgültig gelöscht
+        [none-erasing] automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [none-except] automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [none-both] automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in der Ansicht Erinnerungen automatisch aus dem Papierkorb endgültig gelöscht
+        [transcripts-erasing] in der Ansicht Erinnerungen automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [transcripts-except] in der Ansicht Erinnerungen automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in der Ansicht Erinnerungen automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-plain] in der Ansicht Körper automatisch aus dem Papierkorb endgültig gelöscht
+        [body-erasing] in der Ansicht Körper automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [body-except] in der Ansicht Körper automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-both] in der Ansicht Körper automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-plain] in der Ansicht Import automatisch aus dem Papierkorb endgültig gelöscht
+        [import-erasing] in der Ansicht Import automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [import-except] in der Ansicht Import automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-both] in der Ansicht Import automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [entities-plain] in der Ansicht Entitäten automatisch aus dem Papierkorb endgültig gelöscht
+        [entities-erasing] in der Ansicht Entitäten automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [entities-except] in der Ansicht Entitäten automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [entities-both] in der Ansicht Entitäten automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [settings-plain] in den Einstellungen automatisch aus dem Papierkorb endgültig gelöscht
+        [settings-erasing] in den Einstellungen automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [settings-except] in den Einstellungen automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [settings-both] in den Einstellungen automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] in der Ansicht Heute automatisch aus dem Papierkorb endgültig gelöscht
+        [home-erasing] in der Ansicht Heute automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [home-except] in der Ansicht Heute automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] in der Ansicht Heute automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [backup-plain] in der Ansicht Sicherung automatisch aus dem Papierkorb endgültig gelöscht
+        [backup-erasing] in der Ansicht Sicherung automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [backup-except] in der Ansicht Sicherung automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [backup-both] in der Ansicht Sicherung automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-plain] in der Ansicht Agenten automatisch aus dem Papierkorb endgültig gelöscht
+        [agents-erasing] in der Ansicht Agenten automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [agents-except] in der Ansicht Agenten automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-both] in der Ansicht Agenten automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [activities-plain] in der Ansicht Aktivitäten automatisch aus dem Papierkorb endgültig gelöscht
+        [activities-erasing] in der Ansicht Aktivitäten automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [activities-except] in der Ansicht Aktivitäten automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [activities-both] in der Ansicht Aktivitäten automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-plain] in der Ansicht Sprecher automatisch aus dem Papierkorb endgültig gelöscht
+        [speakers-erasing] in der Ansicht Sprecher automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [speakers-except] in der Ansicht Sprecher automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-both] in der Ansicht Sprecher automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [cli-plain] automatisch aus dem Papierkorb endgültig gelöscht
+        [cli-erasing] automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war
+        [cli-except] automatisch aus dem Papierkorb endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [cli-both] automatisch aus dem Papierkorb endgültig gelöscht, wobei endgültig gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -3751,12 +3752,12 @@ journal.window.settings.storage.mark.review.link =
 journal.window.settings.storage.mark.summary.added =
     { $added_quantity ->
         [one] { $added } Element hinzugefügt. { $total_quantity ->
-            [one] { $total } Original ist auf der Seite Originale bereit zum Prüfen.
-           *[other] { $total } Originale sind auf der Seite Originale bereit zum Prüfen.
+            [one] { $total } Original ist in der Ansicht Originale bereit zum Prüfen.
+           *[other] { $total } Originale sind in der Ansicht Originale bereit zum Prüfen.
         }
        *[other] { $added } Elemente hinzugefügt. { $total_quantity ->
-            [one] { $total } Original ist auf der Seite Originale bereit zum Prüfen.
-           *[other] { $total } Originale sind auf der Seite Originale bereit zum Prüfen.
+            [one] { $total } Original ist in der Ansicht Originale bereit zum Prüfen.
+           *[other] { $total } Originale sind in der Ansicht Originale bereit zum Prüfen.
         }
     }
 
@@ -3787,12 +3788,12 @@ journal.window.settings.storage.originals.summary =
         }
     }
 
-journal.window.settings.storage.originals.zero.byte.link = Status öffnen
+journal.window.settings.storage.originals.zero.byte.link = Journalintegrität unter Status öffnen
 
 journal.window.settings.storage.originals.zero.byte.note =
     { $quantity ->
-        [one] 1 Segment hat eine Originaldatei mit 0 Byte auf dem Laufwerk.
-       *[other] { $count } Segmente haben Originaldateien mit 0 Byte auf dem Laufwerk.
+        [one] 1 Segment hat eine leere Originaldatei. diese Anzahl gilt für dein gesamtes Journal. die letzte Integritätsprüfung deckt möglicherweise weniger Tage ab. wenn die Datei dort nicht aufgeführt ist, öffne Support, um eine Meldung zu erstellen.
+       *[other] { $count } Segmente haben leere Originaldateien. diese Anzahl gilt für dein gesamtes Journal. die letzte Integritätsprüfung deckt möglicherweise weniger Tage ab. wenn die Dateien dort nicht aufgeführt sind, öffne Support, um eine Meldung zu erstellen.
     }
 
 journal.window.settings.storage.retention.keep.all = alles behalten
@@ -4317,7 +4318,7 @@ journal.window.settings.visible.text.backup = Sicherung
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = kurze Beschreibung von dir, verwendet in Zusammenfassungen und Notizen
 
-journal.window.settings.visible.text.build.the.list.of.original.media = listet Originalmedien auf, die nach deinen Aufbewahrungseinstellungen zum Entfernen bereit sind. entfernt wird erst etwas, wenn du es auf der Seite für Originale freigibst.
+journal.window.settings.visible.text.build.the.list.of.original.media = listet Originalmedien auf, die nach deinen Aufbewahrungseinstellungen zum Entfernen bereit sind. entfernt wird erst etwas, wenn du es in der Ansicht Originale freigibst.
 
 journal.window.settings.visible.text.building.the.list = Originale zur Prüfung werden aufgelistet…
 
@@ -4637,7 +4638,7 @@ journal.window.settings.visible.text.this.computer = Journal-Computer
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = das löscht endgültig jedes Gesicht, das dein Journal in deinen Besprechungsaufnahmen gefunden hat, deine gewählten Profilbilder, deine Antworten zu Gesichtern, Zusammenführungsvorschläge aus Gesichtern und Kopien im Papierkorb. das lässt sich nicht rückgängig machen.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = das läuft, nachdem Audio in deinem Journal ankommt. ist eine Aufnahme verarbeitet, löscht dein Journal ihr Originalaudio, auch die Teile mit deiner Stimme. Audio, das vor dem Einschalten verarbeitet wurde, und vorhandene Sicherungen bleiben unverändert. eine Sicherung von vor der Verarbeitung kann das Originalaudio noch halten.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = ist das an, löscht dein Journal nach Verarbeitung jeder gefilterten Aufnahme das Originalaudio, auch die Teile mit deiner Stimme. das passiert, nachdem das Audio dein Journal erreicht. bereits verarbeitete frühere Aufnahmen und vorhandene Sicherungen bleiben gleich. eine Sicherung von davor kann das Originalaudio noch enthalten.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = diese Einstellung konnte nicht gelesen werden. versuch es in Kürze noch einmal.
 
@@ -8621,12 +8622,13 @@ journal.window.sources.photos.trash.modal.more.body =
             *[other] damit werden jedes Foto, seine Analyse und, falls vorhanden, seine Ortsdaten verschoben. Aktivitäten, die daraus entstanden sind, lassen sie ab jetzt weg, und die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann die Fotos weiterhin erwähnen. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
         }
 
-journal.window.day.speech.waits = { $count ->
-    [one] 1 Eintrag hat eine Aufnahme, die auf die Transkription für { $language } wartet. was darin gesagt wurde, wird dem Tag hinzugefügt, sobald sie transkribiert ist.
-   *[other] { $count } Einträge haben Aufnahmen, die auf die Transkription für { $language } warten. was darin gesagt wurde, wird dem Tag hinzugefügt, sobald sie transkribiert sind.
+journal.window.day.speech.waits =
+    { $count ->
+    [one] 1 Eintrag hat eine Audioaufnahme, die auf die Transkription für { $language } wartet. was darin gesagt wurde, wird dem Tag hinzugefügt, sobald sie transkribiert ist.
+   *[other] { $count } Einträge haben Audioaufnahmen, die auf die Transkription für { $language } warten. was darin gesagt wurde, wird dem Tag hinzugefügt, sobald sie transkribiert sind.
 }
 
-journal.window.settings.journal.language.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal, sofern für die Transkription keine andere gesprochene Sprache eingestellt ist.
+journal.window.settings.journal.language.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Audioaufnahmen in deinem Journal, sofern für die Transkription keine andere gesprochene Sprache eingestellt ist.
 
 journal.window.settings.logs.response.beforemute = deine anderen Änderungen wurden gespeichert. sie fehlen vielleicht im Aktivitätsprotokoll. die Stummschaltung blieb unverändert.
 
@@ -8638,4 +8640,4 @@ journal.window.settings.logs.response.saved = deine Änderung wurde gespeichert.
 
 journal.window.settings.logs.response.unreadable = diese Aktionen konnten nicht gelesen werden.
 
-journal.window.settings.spoken.readiness.not.offered.yet = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Aufnahmen.
+journal.window.settings.spoken.readiness.not.offered.yet = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Audioaufnahmen in deinem Journal, egal welche Sprache darin gesprochen wird. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist. wenn du meistens eine andere Sprache sprichst, wähle sie oben für neue Audioaufnahmen.

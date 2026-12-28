@@ -1104,7 +1104,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il ripristino lo rimette nel suo segmento. se le impostazioni di conservazione lo segnano ancora, torna nella pagina degli originali quando il suo elenco si ricostruisce.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il recupero lo rimette nel suo segmento. se le impostazioni di conservazione lo segnano ancora, torna nella vista originali quando il suo elenco si ricostruisce.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = il suo segmento non è più nel tuo diario, quindi questo non si può recuperare.
 
@@ -2500,55 +2500,56 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [cli-both] cancellato dalla riga di comando, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
     }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-    *[none-plain] cancellato alla data prevista
-     [none-erasing] cancellato alla data prevista, cancellando ciò che era d'intralcio
-     [none-except] cancellato alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [none-both] cancellato alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-plain] cancellato nella vista ricordi alla data prevista
-     [transcripts-erasing] cancellato nella vista ricordi alla data prevista, cancellando ciò che era d'intralcio
-     [transcripts-except] cancellato nella vista ricordi alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [transcripts-both] cancellato nella vista ricordi alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [body-plain] cancellato nella vista del corpo alla data prevista
-     [body-erasing] cancellato nella vista del corpo alla data prevista, cancellando ciò che era d'intralcio
-     [body-except] cancellato nella vista del corpo alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [body-both] cancellato nella vista del corpo alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [import-plain] cancellato nella vista delle importazioni alla data prevista
-     [import-erasing] cancellato nella vista delle importazioni alla data prevista, cancellando ciò che era d'intralcio
-     [import-except] cancellato nella vista delle importazioni alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [import-both] cancellato nella vista delle importazioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [entities-plain] cancellato nella vista delle entità alla data prevista
-     [entities-erasing] cancellato nella vista delle entità alla data prevista, cancellando ciò che era d'intralcio
-     [entities-except] cancellato nella vista delle entità alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [entities-both] cancellato nella vista delle entità alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [settings-plain] cancellato nelle impostazioni alla data prevista
-     [settings-erasing] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio
-     [settings-except] cancellato nelle impostazioni alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [settings-both] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] cancellato nella vista oggi alla data prevista
-     [home-erasing] cancellato nella vista oggi alla data prevista, cancellando ciò che era d'intralcio
-     [home-except] cancellato nella vista oggi alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] cancellato nella vista oggi alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [backup-plain] cancellato nella vista del backup alla data prevista
-     [backup-erasing] cancellato nella vista del backup alla data prevista, cancellando ciò che era d'intralcio
-     [backup-except] cancellato nella vista del backup alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [backup-both] cancellato nella vista del backup alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [agents-plain] cancellato nella vista degli agenti alla data prevista
-     [agents-erasing] cancellato nella vista degli agenti alla data prevista, cancellando ciò che era d'intralcio
-     [agents-except] cancellato nella vista degli agenti alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [agents-both] cancellato nella vista degli agenti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [activities-plain] cancellato nella vista delle attività alla data prevista
-     [activities-erasing] cancellato nella vista delle attività alla data prevista, cancellando ciò che era d'intralcio
-     [activities-except] cancellato nella vista delle attività alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [activities-both] cancellato nella vista delle attività alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-plain] cancellato nella vista dei parlanti alla data prevista
-     [speakers-erasing] cancellato nella vista dei parlanti alla data prevista, cancellando ciò che era d'intralcio
-     [speakers-except] cancellato nella vista dei parlanti alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [speakers-both] cancellato nella vista dei parlanti alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [cli-plain] cancellato dalla riga di comando alla data prevista
-     [cli-erasing] cancellato dalla riga di comando alla data prevista, cancellando ciò che era d'intralcio
-     [cli-except] cancellato dalla riga di comando alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [cli-both] cancellato dalla riga di comando alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
+    *[none-plain] cancellato automaticamente dal cestino
+     [none-erasing] cancellato automaticamente dal cestino, cancellando ciò che era d'intralcio
+     [none-except] cancellato automaticamente dal cestino, tranne le note in faccette che non sono più nel tuo diario
+     [none-both] cancellato automaticamente dal cestino, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-plain] cancellato automaticamente dal cestino nella vista ricordi
+     [transcripts-erasing] cancellato automaticamente dal cestino nella vista ricordi, cancellando ciò che era d'intralcio
+     [transcripts-except] cancellato automaticamente dal cestino nella vista ricordi, tranne le note in faccette che non sono più nel tuo diario
+     [transcripts-both] cancellato automaticamente dal cestino nella vista ricordi, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [body-plain] cancellato automaticamente dal cestino nella vista del corpo
+     [body-erasing] cancellato automaticamente dal cestino nella vista del corpo, cancellando ciò che era d'intralcio
+     [body-except] cancellato automaticamente dal cestino nella vista del corpo, tranne le note in faccette che non sono più nel tuo diario
+     [body-both] cancellato automaticamente dal cestino nella vista del corpo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [import-plain] cancellato automaticamente dal cestino nella vista delle importazioni
+     [import-erasing] cancellato automaticamente dal cestino nella vista delle importazioni, cancellando ciò che era d'intralcio
+     [import-except] cancellato automaticamente dal cestino nella vista delle importazioni, tranne le note in faccette che non sono più nel tuo diario
+     [import-both] cancellato automaticamente dal cestino nella vista delle importazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [entities-plain] cancellato automaticamente dal cestino nella vista delle entità
+     [entities-erasing] cancellato automaticamente dal cestino nella vista delle entità, cancellando ciò che era d'intralcio
+     [entities-except] cancellato automaticamente dal cestino nella vista delle entità, tranne le note in faccette che non sono più nel tuo diario
+     [entities-both] cancellato automaticamente dal cestino nella vista delle entità, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [settings-plain] cancellato automaticamente dal cestino nelle impostazioni
+     [settings-erasing] cancellato automaticamente dal cestino nelle impostazioni, cancellando ciò che era d'intralcio
+     [settings-except] cancellato automaticamente dal cestino nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
+     [settings-both] cancellato automaticamente dal cestino nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] cancellato automaticamente dal cestino nella vista "oggi"
+     [home-erasing] cancellato automaticamente dal cestino nella vista "oggi", cancellando ciò che era d'intralcio
+     [home-except] cancellato automaticamente dal cestino nella vista "oggi", tranne le note in faccette che non sono più nel tuo diario
+     [home-both] cancellato automaticamente dal cestino nella vista "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [backup-plain] cancellato automaticamente dal cestino nella vista del backup
+     [backup-erasing] cancellato automaticamente dal cestino nella vista del backup, cancellando ciò che era d'intralcio
+     [backup-except] cancellato automaticamente dal cestino nella vista del backup, tranne le note in faccette che non sono più nel tuo diario
+     [backup-both] cancellato automaticamente dal cestino nella vista del backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [agents-plain] cancellato automaticamente dal cestino nella vista degli agenti
+     [agents-erasing] cancellato automaticamente dal cestino nella vista degli agenti, cancellando ciò che era d'intralcio
+     [agents-except] cancellato automaticamente dal cestino nella vista degli agenti, tranne le note in faccette che non sono più nel tuo diario
+     [agents-both] cancellato automaticamente dal cestino nella vista degli agenti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [activities-plain] cancellato automaticamente dal cestino nella vista delle attività
+     [activities-erasing] cancellato automaticamente dal cestino nella vista delle attività, cancellando ciò che era d'intralcio
+     [activities-except] cancellato automaticamente dal cestino nella vista delle attività, tranne le note in faccette che non sono più nel tuo diario
+     [activities-both] cancellato automaticamente dal cestino nella vista delle attività, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-plain] cancellato automaticamente dal cestino nella vista dei parlanti
+     [speakers-erasing] cancellato automaticamente dal cestino nella vista dei parlanti, cancellando ciò che era d'intralcio
+     [speakers-except] cancellato automaticamente dal cestino nella vista dei parlanti, tranne le note in faccette che non sono più nel tuo diario
+     [speakers-both] cancellato automaticamente dal cestino nella vista dei parlanti, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [cli-plain] cancellato automaticamente dal cestino
+     [cli-erasing] cancellato automaticamente dal cestino, cancellando ciò che era d'intralcio
+     [cli-except] cancellato automaticamente dal cestino, tranne le note in faccette che non sono più nel tuo diario
+     [cli-both] cancellato automaticamente dal cestino, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -3705,7 +3706,7 @@ journal.window.settings.visible.text.backup = backup
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = breve descrizione di te usata nei riepiloghi e nelle note
 
-journal.window.settings.visible.text.build.the.list.of.original.media = elenca i contenuti multimediali originali pronti per la rimozione in base alle impostazioni di conservazione. non viene rimosso nulla finché non lo approvi nella pagina degli originali.
+journal.window.settings.visible.text.build.the.list.of.original.media = elenca i contenuti multimediali originali pronti per la rimozione in base alle impostazioni di conservazione. non viene rimosso nulla finché non lo approvi nella vista originali.
 
 journal.window.settings.visible.text.building.the.list = elenco degli originali da rivedere in preparazione…
 
@@ -4003,7 +4004,7 @@ journal.window.settings.visible.text.this.computer = computer del diario
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = vengono cancellati i volti trovati dal diario nelle registrazioni delle tue riunioni, le foto del profilo che hai scelto, le tue risposte sui volti e le proposte di unione basate sui volti, comprese le copie nel cestino. non si può annullare.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = avviene dopo che l'audio arriva nel tuo diario. dopo aver elaborato una registrazione, il diario ne elimina l'audio originale, anche le parti con la tua voce. l'audio elaborato prima dell'attivazione e i backup esistenti restano invariati. un backup precedente all'elaborazione può ancora contenere l'audio originale.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = se attivo, il tuo diario elimina l'audio originale dopo aver elaborato ogni registrazione filtrata, incluse le parti con la tua voce. avviene dopo che l'audio arriva nel tuo diario. le registrazioni già elaborate e i backup esistenti restano invariati. un backup fatto prima dell'elaborazione può contenere ancora l'audio originale.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = non è stato possibile leggere questa impostazione. riprova tra poco.
 
@@ -4586,21 +4587,22 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
    *[other] rivedi { $count } originali
     }
 
-journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+journal.window.settings.storage.mark.summary.added =
+    { $added_quantity ->
     [one] aggiunto { $added } elemento. { $total_quantity ->
-        [one] { $total } originale da rivedere nella pagina originali.
-        [many] { $total } di originali da rivedere nella pagina originali.
-       *[other] { $total } originali da rivedere nella pagina originali.
+        [one] { $total } originale da rivedere nella vista originali.
+        [many] { $total } di originali da rivedere nella vista originali.
+       *[other] { $total } originali da rivedere nella vista originali.
         }
     [many] aggiunti { $added } di elementi. { $total_quantity ->
-        [one] { $total } originale da rivedere nella pagina originali.
-        [many] { $total } di originali da rivedere nella pagina originali.
-       *[other] { $total } originali da rivedere nella pagina originali.
+        [one] { $total } originale da rivedere nella vista originali.
+        [many] { $total } di originali da rivedere nella vista originali.
+       *[other] { $total } originali da rivedere nella vista originali.
         }
    *[other] aggiunti { $added } elementi. { $total_quantity ->
-        [one] { $total } originale da rivedere nella pagina originali.
-        [many] { $total } di originali da rivedere nella pagina originali.
-       *[other] { $total } originali da rivedere nella pagina originali.
+        [one] { $total } originale da rivedere nella vista originali.
+        [many] { $total } di originali da rivedere nella vista originali.
+       *[other] { $total } originali da rivedere nella vista originali.
         }
     }
 
@@ -4856,13 +4858,14 @@ journal.window.settings.storage.originals.summary = { $quantity ->
         }
     }
 
-journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-    [one] 1 segmento ha un originale da 0 byte sul disco.
-    [many] { $count } di segmenti hanno originali da 0 byte sul disco.
-   *[other] { $count } segmenti hanno originali da 0 byte sul disco.
+journal.window.settings.storage.originals.zero.byte.note =
+    { $quantity ->
+    [one] 1 segmento ha un file originale vuoto. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se il file non è elencato lì, apri supporto per fare una segnalazione.
+    [many] { $count } di segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri supporto per fare una segnalazione.
+   *[other] { $count } segmenti hanno file originali vuoti. questo conteggio copre tutto il tuo diario. l'ultimo controllo di integrità può coprire meno giorni. se i file non sono elencati lì, apri supporto per fare una segnalazione.
     }
 
-journal.window.settings.storage.originals.zero.byte.link = apri stato
+journal.window.settings.storage.originals.zero.byte.link = apri integrità del diario in stato
 
 journal.window.settings.trash.kind.label.quarantined.ingest = file in arrivo messo da parte
 
@@ -8850,13 +8853,14 @@ journal.window.sources.photos.trash.modal.more.body = { $quantity ->
         *[other] ogni foto finisce nel cestino con la sua analisi e l'eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionare le foto. le foto eliminate non tornano con le sincronizzazioni successive.
     }
 
-journal.window.day.speech.waits = { $count ->
-        [one] 1 elemento contiene una registrazione in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta completata la trascrizione.
-        [many] { $count } di elementi contengono registrazioni in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta completata la trascrizione.
-       *[other] { $count } elementi contengono registrazioni in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta completata la trascrizione.
+journal.window.day.speech.waits =
+    { $count ->
+        [one] 1 elemento contiene una registrazione audio in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta completata la trascrizione.
+        [many] { $count } di elementi contengono registrazioni audio in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta completata la trascrizione.
+       *[other] { $count } elementi contengono registrazioni audio in attesa di trascrizione in { $language }. ciò che è stato detto verrà aggiunto al giorno una volta completata la trascrizione.
     }
 
-journal.window.settings.journal.language.speech.waits = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni restano in attesa nel tuo diario, a meno che la trascrizione non sia impostata su un'altra lingua parlata.
+journal.window.settings.journal.language.speech.waits = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni audio restano in attesa nel tuo diario, a meno che la trascrizione non sia impostata su un'altra lingua parlata.
 
 journal.window.settings.logs.response.beforemute = le altre modifiche sono state salvate. potrebbero mancare nel registro delle attività. l'impostazione "silenzia" è rimasta invariata.
 
@@ -8868,4 +8872,4 @@ journal.window.settings.logs.response.saved = la tua modifica è stata salvata. 
 
 journal.window.settings.logs.response.unreadable = non è stato possibile leggere queste azioni.
 
-journal.window.settings.spoken.readiness.not.offered.yet = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni restano in attesa nel tuo diario, qualunque sia la lingua parlata. vengono trascritte automaticamente non appena sarà pronta per il tuo diario. se parli soprattutto un'altra lingua, sceglila sopra per le nuove registrazioni.
+journal.window.settings.spoken.readiness.not.offered.yet = la trasformazione del parlato in { $language } in testo non è ancora pronta, quindi le nuove registrazioni audio restano in attesa nel tuo diario, qualunque sia la lingua parlata. vengono trascritte automaticamente non appena sarà pronta per il tuo diario. se parli soprattutto un'altra lingua, sceglila sopra per le nuove registrazioni audio.

@@ -4327,7 +4327,7 @@ journal.window.view.activities.date.one = atividade
 
 journal.window.view.activities.date.other = atividades
 
-journal.window.view.activities.description = o que você fez em cada dia, organizado por faceta
+journal.window.view.activities.description = o que você fez em cada dia, em ordem
 
 journal.window.view.activities.label = atividades
 
@@ -4910,14 +4910,15 @@ journal.window.body.metric.menstrual.cycle.day = dia do ciclo menstrual
 
 journal.window.body.metric.nutrition = nutrição
 
-journal.window.day.speech.waits = { $count ->
-    [one] { $count } entrada tem uma gravação aguardando transcrição em { $language }. o que foi dito nela é adicionado ao dia assim que ela for transcrita.
-    [many] { $count } de entradas têm gravações aguardando transcrição em { $language }. o que foi dito nelas é adicionado ao dia assim que forem transcritas.
-   *[other] { $count } entradas têm gravações aguardando transcrição em { $language }. o que foi dito nelas é adicionado ao dia assim que forem transcritas.
+journal.window.day.speech.waits =
+    { $count ->
+    [one] { $count } entrada tem uma gravação de áudio aguardando transcrição em { $language }. o que foi dito nela é adicionado ao dia assim que ela for transcrita.
+    [many] { $count } de entradas têm gravações de áudio aguardando transcrição em { $language }. o que foi dito nelas é adicionado ao dia assim que forem transcritas.
+   *[other] { $count } entradas têm gravações de áudio aguardando transcrição em { $language }. o que foi dito nelas é adicionado ao dia assim que forem transcritas.
 }
 
-journal.window.health.speech.packs.explanation.not.offered.yet = as gravações são mantidas e aguardam. elas são transcritas automaticamente assim que a transcrição em { $language } estiver pronta para o seu diário.
+journal.window.health.speech.packs.explanation.not.offered.yet = seu diário mantém as gravações de áudio e as transcreve automaticamente assim que a transcrição em { $language } estiver pronta para o seu diário.
 
-journal.window.home.languages.waits.body = nós nos importamos com { $language } e estamos trabalhando para oferecer suporte completo. os botões e menus aqui não mudam com a configuração de idioma do seu diário; eles seguem o idioma do seu computador quando você abre esta tela pelo app do diário ou, no linux, ao executar "solstone journal open". transformar fala em { $language } em texto ainda não está pronto, então as novas gravações ficam aguardando no seu diário. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
+journal.window.home.languages.waits.body = nós nos importamos com { $language } e estamos trabalhando para oferecer suporte completo. os botões e menus aqui não mudam com a configuração de idioma do seu diário; eles seguem o idioma do seu computador quando você abre esta tela pelo app do diário ou, no linux, ao executar "solstone journal open". transformar fala em { $language } em texto ainda não está pronto, então as novas gravações de áudio ficam aguardando no seu diário. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
 
 journal.window.home.originals.row.preview = ver este momento

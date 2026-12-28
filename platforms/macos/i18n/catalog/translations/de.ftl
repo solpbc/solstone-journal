@@ -501,3 +501,13 @@ journal.mac.setup.name.label = dein Name
 journal.mac.setup.name.placeholder = Vorname oder wie du genannt wirst
 
 journal.mac.setup.runner.failed = die Ersteinrichtung deines Journals konnte nicht abgeschlossen werden. versuch es noch einmal.
+
+journal.mac.setup.details = technische Details
+
+journal.mac.setup.directory.failed = die von der Journal-App benötigten Ordner konnten nicht vorbereitet werden. prüfe, ob auf diesem Mac Speicherplatz frei ist, und versuch es noch einmal.
+
+journal.mac.setup.help = Hilfe holen
+
+journal.mac.setup.identity.refused = die Journal-App konnte nicht bestätigen, dass sie dieses Journal verwenden kann. hole Hilfe, bevor du es noch einmal versuchst.
+
+journal.mac.setup.location.invalid = dein Journal kann hier nicht ausgeführt werden. wähle einen anderen Ordner auf einem Mac-formatierten Laufwerk.

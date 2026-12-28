@@ -5441,6 +5441,6 @@ journal.window.transcripts.browse.partial.region = అసంపూర్ణ ర�
 
 journal.window.transcripts.browse.partial.resolved = ఈ రోజు ఎంట్రీలన్నీ లోడ్ అయ్యాయి.
 
-journal.window.transcripts.speech.wait.not.offered.yet.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. వేచి ఉన్నంత వరకు, దీన్ని ట్రాన్స్క్రిప్ట్ కోసం బయటకు పంపరు. { $language } ట్రాన్స్క్రిప్ట్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే ఇది స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతుంది. ఇందులో వేరే భాష మాట్లాడి ఉంటే, కింద దాన్ని ఎంచుకోండి.
+journal.window.transcripts.speech.wait.not.offered.yet.body = ఈ ఆడియో రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. వేచి ఉన్నంత వరకు, దీన్ని ట్రాన్స్‌క్రిప్షన్ కోసం బయటకు పంపరు. { $language } ట్రాన్స్‌క్రిప్షన్ మీ జర్నల్‌కు సిద్ధమైన వెంటనే ఇది స్వయంచాలకంగా ట్రాన్స్క్రిప్ట్ అవుతుంది. ఇందులో వేరే భాష మాట్లాడి ఉంటే, కింద దాన్ని ఎంచుకోండి.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } ట్రాన్స్క్రిప్ట్ కోసం వేచి ఉంది

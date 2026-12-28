@@ -260,7 +260,7 @@ journal.cli.backup.prune.failure.access = Pemangkasan gagal: tujuan menolak izin
 
 journal.cli.backup.prune.failure.auth.failed = Pemangkasan gagal: kunci pencadangan tidak dapat membuka tujuan.
 
-journal.cli.backup.prune.failure.binding.invalid = Pemangkasan gagal: tautan komputer ini ke cadangan terenkripsi ditolak.
+journal.cli.backup.prune.failure.binding.invalid = pemangkasan gagal: tautan jurnal Anda ke cadangan terenkripsi ditolak.
 
 journal.cli.backup.prune.failure.binding.superseded = Pemangkasan gagal: salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
@@ -494,7 +494,7 @@ journal.cli.backup.rotation.failure.auth.failed = Rotasi kunci gagal: kunci penc
 
 journal.cli.backup.rotation.failure.backup.setup.changed = pengaturan cadangan Anda berubah sebelum penggantian ke kunci pemulihan baru selesai, jadi mengganti kunci lagi tidak dapat menyelesaikannya. jalankan `{ $command_show }` lalu simpan kunci baru itu, dan pertahankan juga kunci lama. lalu minta bantuan.
 
-journal.cli.backup.rotation.failure.binding.invalid = Rotasi kunci gagal: tautan komputer ini ke cadangan terenkripsi ditolak.
+journal.cli.backup.rotation.failure.binding.invalid = rotasi kunci gagal: tautan jurnal Anda ke cadangan terenkripsi ditolak.
 
 journal.cli.backup.rotation.failure.binding.superseded = Rotasi kunci gagal: salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
@@ -552,7 +552,7 @@ journal.cli.backup.run.failure.access = Pencadangan gagal: tujuan menolak izin u
 
 journal.cli.backup.run.failure.auth.failed = Pencadangan gagal: kunci pencadangan tidak dapat membuka tujuan.
 
-journal.cli.backup.run.failure.binding.invalid = Pencadangan gagal: tautan komputer ini ke cadangan terenkripsi ditolak.
+journal.cli.backup.run.failure.binding.invalid = pencadangan gagal: tautan jurnal Anda ke cadangan terenkripsi ditolak.
 
 journal.cli.backup.run.failure.binding.superseded = Pencadangan gagal: salinan lain jurnal Anda mengambil alih cadangan terenkripsi.
 
@@ -3661,3 +3661,9 @@ journal.cli.top.waiting.think = (menunggu Pemikiran)
 journal.cli.backup.step.guide = saat pencadangan tidak berfungsi: { $guide_link }
 
 journal.cli.offload.stopped.hosted.entitlement.inactive.v2 = pemindahan ke cadangan berhenti: cadangan terenkripsi tidak diaktifkan di portal layanan.
+
+journal.cli.backup.offload.restore.storage.elsewhere = jurnal Anda mencadangkan sebagian rekaman dari { $dates } ke penyimpanan sebelumnya. pertahankan penyimpanan tersebut. jika Anda dapat beralih kembali ke penyimpanan tersebut, Anda dapat mencoba memulihkan rekaman itu di sana.
+
+journal.cli.backup.offload.restore.storage.skipped = sebagian rekaman yang dicadangkan jurnal Anda ke penyimpanan sebelumnya tidak kembali.
+
+journal.cli.backup.offload.restore.storage.unknown = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan sebagian rekaman dari { $dates }. pertahankan penyimpanan cadangan sebelumnya mana pun sampai Anda mengetahuinya.

@@ -500,3 +500,13 @@ journal.mac.setup.name.label = သင့်အမည်
 journal.mac.setup.name.placeholder = ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်သည့် အမည်
 
 journal.mac.setup.runner.failed = သင့်ဂျာနယ် ကနဦး စီစဉ်သတ်မှတ်ခြင်းကို အပြီးမသတ်နိုင်ပါ။ ထပ်စမ်းပါ။
+
+journal.mac.setup.details = နည်းပညာ အသေးစိတ်
+
+journal.mac.setup.directory.failed = ဂျာနယ်အက်ပ် လိုအပ်သည့် ဖိုင်တွဲများကို ပြင်ဆင်မရပါ။ ဤ mac တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပြီး ထပ်စမ်းပါ။
+
+journal.mac.setup.help = အကူအညီ ရယူ
+
+journal.mac.setup.identity.refused = ဂျာနယ်အက်ပ်က ဤဂျာနယ်ကို သုံးနိုင်ကြောင်း အတည်ပြုမရပါ။ ထပ်မစမ်းမီ အကူအညီ ရယူပါ။
+
+journal.mac.setup.location.invalid = သင့်ဂျာနယ်ကို ဤနေရာတွင် လည်ပတ်မရပါ။ mac ဖော်မတ် ဒရိုက်ဗ်ပေါ်ရှိ အခြားဖိုင်တွဲကို ရွေးပါ။

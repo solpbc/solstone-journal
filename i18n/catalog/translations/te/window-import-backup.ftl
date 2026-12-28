@@ -374,7 +374,7 @@ journal.window.backup.copy.offload.actions.save = పరిమితులు �
 
 journal.window.backup.copy.offload.backup.only.label = బ్యాకప్‌లో మాత్రమే ఉంచబడింది
 
-journal.window.backup.copy.offload.disable.note = తొలగించడానికి పాత అసలు ప్రతుల జాబితా ఇక కనిపించదు. ఇప్పటికే మీ బ్యాకప్‌లో మాత్రమే ఉన్న పాత అసలు ప్రతులు అక్కడే ఎన్‌క్రిప్ట్ అయి ఉంటాయి. వాటిని ఎప్పుడైనా రీస్టోర్ చేయవచ్చు.
+journal.window.backup.copy.offload.disable.note = తొలగించడానికి పాత అసలు ప్రతుల జాబితా ఇక కనిపించదు. ఇప్పటికే బ్యాకప్‌లో ఉన్న పాత అసలు ప్రతులు ఉన్నచోటే ఉంటాయి.
 
 journal.window.backup.copy.offload.enable.hint = బ్యాకప్ నమూనా తనిఖీ విజయవంతమయ్యాక, పాత మీడియాలో ఎంత మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
 
@@ -438,7 +438,7 @@ journal.window.backup.copy.offload.preparation.pending = తుది ఫలి�
 
 journal.window.backup.copy.offload.preparation.unavailable = సిద్ధం చేయడం ఇప్పుడు నిర్ధారించలేం. మరొకటి స్టార్ట్ చేసే ముందు మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.backup.copy.offload.prepare.hint = సమీక్ష కోసం ఎన్‌క్రిప్ట్ చేసిన కాపీలు సిద్ధం చేయండి. అసలు ప్రతుల పేజీలో ఏ అసలు ప్రతులు తీసివేయాలో ఎంచుకోండి.
+journal.window.backup.copy.offload.prepare.hint = సమీక్ష కోసం ఎన్‌క్రిప్ట్ చేసిన కాపీలు సిద్ధం చేయండి. అసలు ప్రతుల వ్యూలో ఏ అసలు ప్రతులు తీసివేయాలో ఎంచుకోండి.
 
 journal.window.backup.copy.offload.reason.unavailable = కారణం ఇక్కడ అందుబాటులో లేదు.
 
@@ -5330,3 +5330,11 @@ journal.window.import.import.delete.copy.originals.stay.one = దీని స�
 journal.window.import.import.delete.copy.shared.note = { $day }, { $time } సమయంలోని దీని ఎంట్రీకి సంబంధించిన మీ జర్నల్ నమోదు పాడవడంతో ఇది ఇక్కడే ఉండిపోయింది. మరో దిగుమతితో పంచుకున్న ఆ ఎంట్రీయే మిగిలిన చివరి కాపీ కావచ్చు. దాన్ని జ్ఞాపకాల వ్యూలో తొలగించి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.import.leave.file.question = మీరు ఎంచుకున్న ఫైల్ ఇంకా దిగుమతి కాలేదు. ఇప్పుడు వదిలి వెళ్తే, దాన్ని మళ్ళీ ఎంచుకోవాల్సి ఉంటుంది. అయినా వదిలి వెళ్ళాలా?
+
+journal.window.backup.offload.storage.elsewhere = మీ జర్నల్ { $dates } నాటి కొన్ని రికార్డింగ్‌లను పాత నిల్వలో బ్యాకప్ చేసింది. ఆ నిల్వను అలాగే ఉంచుకోండి. మీరు దానికి తిరిగి మారగలిగితే, ఆ రికార్డింగ్‌లను అక్కడ రీస్టోర్ చేయడానికి ప్రయత్నించవచ్చు.
+
+journal.window.backup.offload.storage.restore = మీ జర్నల్ ఇప్పుడు వాడుతున్న బ్యాకప్‌లోని రికార్డింగ్‌లను రీస్టోర్ చేయడానికి ప్రయత్నిస్తుంది.
+
+journal.window.backup.offload.storage.skipped = మీ జర్నల్ పాత నిల్వలో బ్యాకప్ చేసిన కొన్ని రికార్డింగ్‌లు తిరిగి రాలేదు.
+
+journal.window.backup.offload.storage.unknown = { $dates } నాటి కొన్ని రికార్డింగ్‌లు ఏ బ్యాకప్‌లో ఉన్నాయో మీ జర్నల్ చెప్పలేదు. మీకు తెలిసే వరకు పాత బ్యాకప్ నిల్వ దేన్నైనా అలాగే ఉంచుకోండి.

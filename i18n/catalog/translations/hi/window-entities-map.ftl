@@ -3694,7 +3694,7 @@ journal.window.facets.experiences.sheet.preview.record = पूरा रिक�
 
 journal.window.facets.experiences.sheet.review.heading = आपकी समीक्षा के इंतज़ार में
 
-journal.window.facets.experiences.sheet.review.help = चुनें कि { $name } के पास क्या जाना चाहिए। जिसे नहीं चुनेंगे, वह शामिल नहीं होगा।
+journal.window.facets.experiences.sheet.review.help = चुनें कि { $name } के साथ क्या साझा करना है। जिसे नहीं चुनेंगे, वह शामिल नहीं होगा।
 
 journal.window.facets.experiences.sheet.scope = { $name } के पास जाएगा: शीर्षक, सार, यह कब हुआ, और { $parts }।
 
@@ -5294,7 +5294,7 @@ journal.window.facets.curation.look.person = { $person_name } के बार�
 
 journal.window.facets.experiences.error.share.changed.review = यह साझा अनुभव बदल गया है। इसकी समीक्षा के लिए साझा करने का पैनल फिर से खोलें।
 
-journal.window.facets.experiences.error.share.updated.page = आपका जर्नल अपडेट हो गया था। पेज फिर लोड करें और जाँचें कि आप क्या साझा करना चाहते हैं।
+journal.window.facets.experiences.error.share.updated.page = आपका जर्नल अपडेट हो गया था। पेज फिर लोड करें और चुनें कि आप क्या साझा करना चाहते हैं।
 
 journal.window.facets.experiences.shared.state.review.body.more = इस अनुभव का एक हिस्सा प्रतीक्षा में है: { $parts }। आपकी समीक्षा तक इस हिस्से से और कुछ भी { $name } के पास नहीं जाएगा।
 
@@ -5311,3 +5311,15 @@ journal.window.facets.experiences.sheet.deleted.title = सहेजने प�
 journal.window.facets.experiences.sheet.deleted.why = यह अनुभव जिस किसी चीज़ से बना था, उसे मिटा दिया गया है।
 
 journal.window.facets.experiences.sheet.scope.deleted = शीर्षक किसी मिटाई गई चीज़ से आया हो सकता है।
+
+journal.window.entities.field.label.label = लेबल
+
+journal.window.entities.folder.labels.common = आम लेबल
+
+journal.window.entities.folder.labels.show.all = सभी { $count } दिखाएँ
+
+journal.window.entities.folder.labels.show.fewer = कम दिखाएँ
+
+journal.window.entities.response.label.too.long = लेबल { $maximum } या उससे कम अक्षरों का रखें।
+
+journal.window.entities.visible.text.label.hint = यह कौन या क्या है, इसके लिए एक-दो शब्द, जैसे दोस्त, बिल्ली या बैंक। अगर यह खाली है, तो आपका जर्नल इसे अपने आप भर सकता है, उस शब्द से भी जिसे आपने हटाया था। आपका जर्नल आपके टाइप किए गए शब्द को कभी नहीं बदलता।

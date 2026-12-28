@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = Ausdünnen ist nicht gelungen: das Zie
 
 journal.cli.backup.prune.failure.auth.failed = Ausdünnen fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-journal.cli.backup.prune.failure.binding.invalid = Ausdünnen fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
+journal.cli.backup.prune.failure.binding.invalid = Ausdünnen fehlgeschlagen: Verknüpfung deines Journals mit der verschlüsselten Sicherung abgelehnt.
 
 journal.cli.backup.prune.failure.binding.superseded = Ausdünnen fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = Auswechslung ist nicht gelungen: da
 
 journal.cli.backup.rotation.failure.auth.failed = Auswechslung fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-journal.cli.backup.rotation.failure.binding.invalid = Auswechslung fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
+journal.cli.backup.rotation.failure.binding.invalid = Auswechslung fehlgeschlagen: Verknüpfung deines Journals mit der verschlüsselten Sicherung abgelehnt.
 
 journal.cli.backup.rotation.failure.binding.superseded = Auswechslung fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = Sicherung ist nicht gelungen: das Ziel h
 
 journal.cli.backup.run.failure.auth.failed = Sicherung fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-journal.cli.backup.run.failure.binding.invalid = Sicherung fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
+journal.cli.backup.run.failure.binding.invalid = Sicherung fehlgeschlagen: die Verknüpfung deines Journals mit der verschlüsselten Sicherung wurde abgelehnt.
 
 journal.cli.backup.run.failure.binding.superseded = Sicherung fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
@@ -3928,7 +3928,7 @@ journal.cli.setup.clean.confirm.detail.service.check = prüft auf einen laufende
 
 journal.cli.setup.clean.confirm.detail.service.linux = stoppt und deaktiviert den Dienst
 
-journal.cli.setup.clean.confirm.detail.service.macos = entlädt den Dienst
+journal.cli.setup.clean.confirm.detail.service.macos = entlädt den Dienst, falls er geladen ist, und entfernt seine plist-Datei
 
 journal.cli.setup.clean.confirm.detail.updates.off = schaltet automatische Aktualisierungen aus
 
@@ -4021,3 +4021,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = Windows-Hintergrundaufgabe
+
+journal.cli.backup.offload.restore.storage.elsewhere = dein Journal hat einige Aufnahmen von { $dates } in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+
+journal.cli.backup.offload.restore.storage.skipped = einige Aufnahmen, die dein Journal in einem früheren Speicher gesichert hat, wurden nicht wiederhergestellt.
+
+journal.cli.backup.offload.restore.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $dates } enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.

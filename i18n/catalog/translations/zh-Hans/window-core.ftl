@@ -4277,7 +4277,7 @@ journal.window.view.activities.date.one = 活动
 
 journal.window.view.activities.date.other = 活动
 
-journal.window.view.activities.description = 你每天做的事，按分面排列
+journal.window.view.activities.description = 你每天做的事，按顺序排列
 
 journal.window.view.activities.label = 活动
 
@@ -5241,7 +5241,7 @@ journal.window.body.hide.copy.no.answer.unhide.day = { $day } 的身体数据可
 
 journal.window.body.hide.data.not.hidden = { $day } 的身体数据未隐藏。
 
-journal.window.health.speech.packs.explanation.not.offered.yet = 录音文件会保留并等待。等{ $language }转写在你的 journal 中就绪后，它们会自动转写。
+journal.window.health.speech.packs.explanation.not.offered.yet = 你的 journal 会保留这些录音文件，等{ $language }转写在你的 journal 中就绪后，会自动转写它们。
 
 journal.window.home.languages.waits.body = 我们很重视{ $language }，正在努力实现完整支持。这里的按钮和菜单不会随你的 journal 语言设置变化；从 journal 应用打开此视图，或在 linux 上运行 "solstone journal open" 时，它们会跟随你的电脑语言。将{ $language }语音转写成文字还没准备好，所以新的录音文件会留在你的 journal 里。等这项功能在你的 journal 中就绪后，它们会自动转写。
 
@@ -5270,3 +5270,7 @@ journal.window.shared.return.position = { $position }/{ $total }
 journal.window.shared.typed.discard = 丢弃输入的内容
 
 journal.window.shared.typed.unsaved = 你在这里输入了以下内容，但尚未保存：{ $text }
+
+journal.setup.request.failed = 无法完成该步骤。重试。
+
+journal.setup.request.unanswered = 无响应

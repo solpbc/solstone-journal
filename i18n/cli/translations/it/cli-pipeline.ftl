@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = Sfoltimento non riuscito: la destinazi
 
 journal.cli.backup.prune.failure.auth.failed = Sfoltimento non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.prune.failure.binding.invalid = Sfoltimento non riuscito: il collegamento di questo computer al backup cifrato è stato rifiutato.
+journal.cli.backup.prune.failure.binding.invalid = sfoltimento non riuscito: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
 journal.cli.backup.prune.failure.binding.superseded = Sfoltimento non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = Rotazione non riuscita: la destinaz
 
 journal.cli.backup.rotation.failure.auth.failed = Rotazione non riuscita: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.rotation.failure.binding.invalid = Rotazione non riuscita: il collegamento di questo computer al backup cifrato è stato rifiutato.
+journal.cli.backup.rotation.failure.binding.invalid = rotazione non riuscita: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
 journal.cli.backup.rotation.failure.binding.superseded = Rotazione non riuscita: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = Backup non riuscito: la destinazione ha 
 
 journal.cli.backup.run.failure.auth.failed = Backup non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.run.failure.binding.invalid = Backup non riuscito: il collegamento di questo computer al backup cifrato è stato rifiutato.
+journal.cli.backup.run.failure.binding.invalid = backup non riuscito: il collegamento del tuo diario al backup cifrato è stato rifiutato.
 
 journal.cli.backup.run.failure.binding.superseded = Backup non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
@@ -4025,7 +4025,7 @@ journal.cli.setup.clean.confirm.detail.service.check = controlla e ferma un even
 
 journal.cli.setup.clean.confirm.detail.service.linux = ferma e disabilita il servizio
 
-journal.cli.setup.clean.confirm.detail.service.macos = rimuove il servizio
+journal.cli.setup.clean.confirm.detail.service.macos = scarica il servizio se è caricato e rimuove il suo file plist
 
 journal.cli.setup.clean.confirm.detail.updates.off = disattiva gli aggiornamenti automatici
 
@@ -4118,3 +4118,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = attività pianificata di Windows
+
+journal.cli.backup.offload.restore.storage.elsewhere = il tuo diario ha eseguito il backup di alcune registrazioni di { $dates } in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+
+journal.cli.backup.offload.restore.storage.skipped = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
+
+journal.cli.backup.offload.restore.storage.unknown = il tuo diario non sa quale backup contenga alcune registrazioni di { $dates }. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.

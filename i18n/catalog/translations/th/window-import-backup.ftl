@@ -352,7 +352,7 @@ journal.window.backup.copy.offload.actions.save = บันทึกขีดจ
 
 journal.window.backup.copy.offload.backup.only.label = เก็บไว้ในข้อมูลสำรองเท่านั้น
 
-journal.window.backup.copy.offload.disable.note = หยุดแสดงไฟล์ต้นฉบับเก่าให้เลือกนำออก ไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองเท่านั้นจะยังเก็บแบบเข้ารหัสอยู่ที่นั่นและกู้คืนได้ทุกเมื่อ
+journal.window.backup.copy.offload.disable.note = หยุดแสดงไฟล์ต้นฉบับเก่าให้เลือกนำออก ไฟล์ต้นฉบับเก่าที่อยู่ในข้อมูลสำรองแล้วจะยังอยู่ที่เดิม
 
 journal.window.backup.copy.offload.enable.hint = เลือกปริมาณสื่อเก่าที่ย้ายออกจากคอมพิวเตอร์ของ journal ได้หลังจากสุ่มตรวจข้อมูลสำรองผ่านแล้ว
 
@@ -4887,3 +4887,11 @@ journal.window.import.import.delete.copy.originals.stay.one = ไฟล์ต้
 journal.window.import.import.delete.copy.shared.note = รายการนี้ยังอยู่เพราะข้อมูลรายการเวลา { $time } ของ { $day } ของการนำเข้านี้ใน journal เสียหาย รายการดังกล่าวที่แชร์กับอีกการนำเข้าอาจเป็นสำเนาเดียวที่เหลือ ลบรายการนั้นในหน้าความทรงจำแล้วลองอีกครั้ง
 
 journal.window.import.leave.file.question = ไฟล์ที่เลือกยังไม่ได้นำเข้า หากออกตอนนี้จะต้องเลือกใหม่ ต้องการออกเลยไหม?
+
+journal.window.backup.offload.storage.elsewhere = journal ของคุณสำรองไฟล์ที่บันทึกไว้บางรายการจากวันที่ { $dates } ไว้ในพื้นที่จัดเก็บก่อนหน้านี้ เก็บพื้นที่จัดเก็บนั้นไว้ หากสลับกลับไปใช้ได้ คุณลองกู้คืนไฟล์เหล่านั้นจากที่นั่นได้
+
+journal.window.backup.offload.storage.restore = journal ของคุณจะลองกู้คืนไฟล์ที่บันทึกไว้ในข้อมูลสำรองที่ใช้อยู่ตอนนี้
+
+journal.window.backup.offload.storage.skipped = ไฟล์ที่บันทึกไว้บางรายการที่ journal ของคุณสำรองไว้ในพื้นที่จัดเก็บก่อนหน้านี้ไม่ได้กลับมา
+
+journal.window.backup.offload.storage.unknown = journal ของคุณบอกไม่ได้ว่าข้อมูลสำรองใดเก็บไฟล์ที่บันทึกไว้บางรายการจากวันที่ { $dates } เก็บพื้นที่จัดเก็บข้อมูลสำรองก่อนหน้านี้ใด ๆ ไว้จนกว่าคุณจะทราบ

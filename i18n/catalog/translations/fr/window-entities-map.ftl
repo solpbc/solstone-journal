@@ -4018,7 +4018,7 @@ journal.window.facets.experiences.sheet.preview.record = voir l’élément lui-
 
 journal.window.facets.experiences.sheet.review.heading = en attente de ta vérification
 
-journal.window.facets.experiences.sheet.review.help = coche ce qui doit aller à { $name }. tout ce que tu laisses décoché reste exclu.
+journal.window.facets.experiences.sheet.review.help = choisis ce que tu veux partager avec { $name }. tout ce que tu laisses décoché reste exclu.
 
 journal.window.facets.experiences.sheet.scope = { $name } reçoit le titre, le résumé, le moment où c’est arrivé et { $parts }.
 
@@ -5731,7 +5731,7 @@ journal.window.facets.curation.look.person = sur { $person_name }
 
 journal.window.facets.experiences.error.share.changed.review = ce partage a changé. ouvre à nouveau le panneau de partage pour le vérifier.
 
-journal.window.facets.experiences.error.share.updated.page = ton journal a été mis à jour. recharge la page et vérifie ce que tu veux partager.
+journal.window.facets.experiences.error.share.updated.page = ton journal a été mis à jour. recharge la page et choisis ce que tu veux partager.
 
 journal.window.facets.experiences.shared.state.review.body.more = une partie de cette expérience est en attente : { $parts }. rien de plus de cette partie ne va à { $name } tant que tu ne l’as pas vérifiée.
 
@@ -5748,3 +5748,15 @@ journal.window.facets.experiences.sheet.deleted.title = le titre va toujours à 
 journal.window.facets.experiences.sheet.deleted.why = un élément utilisé pour créer cette expérience a été supprimé.
 
 journal.window.facets.experiences.sheet.scope.deleted = le titre pourrait venir d’un élément supprimé.
+
+journal.window.entities.field.label.label = libellé
+
+journal.window.entities.folder.labels.common = libellés communs
+
+journal.window.entities.folder.labels.show.all = afficher les { $count }
+
+journal.window.entities.folder.labels.show.fewer = afficher moins
+
+journal.window.entities.response.label.too.long = limite le libellé à { $maximum } caractères.
+
+journal.window.entities.visible.text.label.hint = un ou deux mots pour décrire qui ou ce que c’est, comme ami, chat ou banque. si ce champ est vide, ton journal peut le remplir, même avec un mot que tu as effacé. ton journal ne modifie jamais un libellé que tu as saisi.

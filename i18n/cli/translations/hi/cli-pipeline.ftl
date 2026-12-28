@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = पुराने बैकअप न
 
 journal.cli.backup.prune.failure.auth.failed = पुराने बैकअप की सफ़ाई विफल रही: बैकअप कुंजी गंतव्य नहीं खोल सकी।
 
-journal.cli.backup.prune.failure.binding.invalid = पुराने बैकअप नहीं हट सके: इस कंप्यूटर का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
+journal.cli.backup.prune.failure.binding.invalid = पुराने बैकअप नहीं हट सके: आपके जर्नल का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
 
 journal.cli.backup.prune.failure.binding.superseded = पुराने बैकअप नहीं हट सके: आपके जर्नल की दूसरी कॉपी अब एन्क्रिप्टेड बैकअप संभाल रही है।
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = कुंजी बदली नह
 
 journal.cli.backup.rotation.failure.auth.failed = कुंजी बदली नहीं जा सकी: बैकअप कुंजी गंतव्य नहीं खोल सकी।
 
-journal.cli.backup.rotation.failure.binding.invalid = कुंजी बदली नहीं जा सकी: इस कंप्यूटर का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
+journal.cli.backup.rotation.failure.binding.invalid = कुंजी बदली नहीं जा सकी: आपके जर्नल का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
 
 journal.cli.backup.rotation.failure.binding.superseded = कुंजी बदली नहीं जा सकी: आपके जर्नल की दूसरी कॉपी अब एन्क्रिप्टेड बैकअप संभाल रही है।
 
@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = बैकअप विफल रहा�
 
 journal.cli.backup.run.failure.auth.failed = बैकअप विफल रहा: बैकअप कुंजी गंतव्य नहीं खोल सकी।
 
-journal.cli.backup.run.failure.binding.invalid = बैकअप विफल रहा: इस कंप्यूटर का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
+journal.cli.backup.run.failure.binding.invalid = बैकअप विफल रहा: आपके जर्नल का एन्क्रिप्टेड बैकअप से लिंक अस्वीकार हो गया।
 
 journal.cli.backup.run.failure.binding.superseded = बैकअप विफल रहा: आपके जर्नल की दूसरी कॉपी अब एन्क्रिप्टेड बैकअप संभाल रही है।
 
@@ -3928,7 +3928,7 @@ journal.cli.setup.clean.confirm.detail.service.check = चलती सेवा
 
 journal.cli.setup.clean.confirm.detail.service.linux = सेवा रोकता और बंद करता है
 
-journal.cli.setup.clean.confirm.detail.service.macos = सेवा अनलोड करता है
+journal.cli.setup.clean.confirm.detail.service.macos = लोड होने पर सेवा अनलोड करता है और उसकी plist फ़ाइल हटाता है
 
 journal.cli.setup.clean.confirm.detail.updates.off = अपने आप अपडेट बंद करता है
 
@@ -4021,3 +4021,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = Windows बैकग्राउंड काम
+
+journal.cli.backup.offload.restore.storage.elsewhere = आपके जर्नल ने { $dates } की कुछ रिकॉर्डिंग पहले वाले स्टोरेज में बैकअप की थीं। वह स्टोरेज सँभालकर रखें। अगर आप वापस उस पर स्विच कर सकें, तो वहाँ से उन रिकॉर्डिंग को रीस्टोर करने की कोशिश की जा सकती है।
+
+journal.cli.backup.offload.restore.storage.skipped = आपके जर्नल ने पहले वाले स्टोरेज में जो कुछ रिकॉर्डिंग बैकअप की थीं, वे वापस नहीं आईं।
+
+journal.cli.backup.offload.restore.storage.unknown = आपका जर्नल यह नहीं बता सकता कि { $dates } की कुछ रिकॉर्डिंग किस बैकअप में हैं। जब तक पक्का न हो जाए, पहले वाला कोई भी बैकअप स्टोरेज सँभालकर रखें।

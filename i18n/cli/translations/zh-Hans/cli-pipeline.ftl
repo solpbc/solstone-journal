@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = 清理失败：目的地拒绝了此�
 
 journal.cli.backup.prune.failure.auth.failed = 清理失败：备份密钥无法打开目的地。
 
-journal.cli.backup.prune.failure.binding.invalid = 清理失败：这台电脑与加密备份的关联被拒绝。
+journal.cli.backup.prune.failure.binding.invalid = 清理失败：你的 journal 与加密备份的关联被拒绝。
 
 journal.cli.backup.prune.failure.binding.superseded = 清理失败：你的 journal 的另一个副本接管了加密备份。
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = 轮换失败：目的地拒绝了�
 
 journal.cli.backup.rotation.failure.auth.failed = 轮换失败：备份密钥无法打开目的地。
 
-journal.cli.backup.rotation.failure.binding.invalid = 轮换失败：这台电脑与加密备份的关联被拒绝。
+journal.cli.backup.rotation.failure.binding.invalid = 轮换失败：你的 journal 与加密备份的关联被拒绝。
 
 journal.cli.backup.rotation.failure.binding.superseded = 轮换失败：你的 journal 的另一个副本接管了加密备份。
 
@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = 备份失败：目的地拒绝了此次�
 
 journal.cli.backup.run.failure.auth.failed = 备份失败：备份密钥无法打开目的地。
 
-journal.cli.backup.run.failure.binding.invalid = 备份失败：这台电脑与加密备份的连接被拒绝。
+journal.cli.backup.run.failure.binding.invalid = 备份失败：你的 journal 与加密备份的连接被拒绝。
 
 journal.cli.backup.run.failure.binding.superseded = 备份失败：你的 journal 的另一个副本接管了加密备份。
 
@@ -3840,7 +3840,7 @@ journal.cli.setup.clean.confirm.detail.service.check = 检查并停止正在运�
 
 journal.cli.setup.clean.confirm.detail.service.linux = 停止并停用服务
 
-journal.cli.setup.clean.confirm.detail.service.macos = 卸载服务
+journal.cli.setup.clean.confirm.detail.service.macos = 如已加载则卸载服务，并移除其 plist 文件
 
 journal.cli.setup.clean.confirm.detail.updates.off = 关闭自动更新
 
@@ -3933,3 +3933,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }：{ $tar
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }：{ $target }（{ $detail }）
 
 journal.cli.setup.clean.confirm.target.windows.task = Windows 后台任务
+
+journal.cli.backup.offload.restore.storage.elsewhere = 你的 journal 将 { $dates } 的部分录制内容备份到了较早的存储中。保留该存储。如果能切回该存储，你可以尝试在那里恢复这些录制内容。
+
+journal.cli.backup.offload.restore.storage.skipped = 你的 journal 备份到较早存储中的部分录制内容未能恢复。
+
+journal.cli.backup.offload.restore.storage.unknown = 你的 journal 无法判断 { $dates } 的部分录制内容保存在哪份备份中。在确认之前，保留所有较早的备份存储。

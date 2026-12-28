@@ -5556,6 +5556,6 @@ journal.window.transcripts.browse.partial.region = अधूरे दिन क
 
 journal.window.transcripts.browse.partial.resolved = इस दिन की सभी प्रविष्टियाँ लोड हो गईं।
 
-journal.window.transcripts.speech.wait.not.offered.yet.body = यह रिकॉर्डिंग आपके जर्नल में रहती है। इंतज़ार करते समय इसे टेक्स्ट में बदलने के लिए बाहर नहीं भेजा जाता। आपके जर्नल के लिए { $language } बोली को टेक्स्ट में बदलना तैयार होते ही यह अपने आप टेक्स्ट में बदल दी जाएगी। अगर इसमें कोई और भाषा बोली गई है, तो नीचे उसे चुनें।
+journal.window.transcripts.speech.wait.not.offered.yet.body = यह ऑडियो रिकॉर्डिंग आपके जर्नल में रहती है। इंतज़ार करते समय इसे टेक्स्ट में बदलने के लिए बाहर नहीं भेजा जाता। आपके जर्नल के लिए { $language } बोली को टेक्स्ट में बदलना तैयार होते ही यह अपने आप टेक्स्ट में बदल दी जाएगी। अगर इसमें कोई और भाषा बोली गई है, तो नीचे उसे चुनें।
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } बोली को टेक्स्ट में बदलने की प्रतीक्षा

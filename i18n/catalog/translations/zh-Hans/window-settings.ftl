@@ -769,7 +769,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = 它在回收站里的原始媒体会和它一起被抹掉。
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 恢复会把它放回它的段。如果保留设置仍标记着它，下次它的列表重建时，它会回到原始文件页面上。
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 恢复会把它放回它的段。如果保留设置仍标记着它，下次它的列表重建时，它会回到原始文件视图中。
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = 它的段已经不在你的 journal 里，所以这个无法恢复。
 
@@ -2451,57 +2451,57 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
 
 }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-   *[none-plain] 已按其日期抹掉
-    [none-erasing] 已按其日期抹掉，并抹掉碍事的内容
-    [none-except] 已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [none-both] 已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在记忆视图中已按其日期抹掉
-    [transcripts-erasing] 在记忆视图中已按其日期抹掉，并抹掉碍事的内容
-    [transcripts-except] 在记忆视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在记忆视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体视图中已按其日期抹掉
-    [body-erasing] 在身体视图中已按其日期抹掉，并抹掉碍事的内容
-    [body-except] 在身体视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入视图中已按其日期抹掉
-    [import-erasing] 在导入视图中已按其日期抹掉，并抹掉碍事的内容
-    [import-except] 在导入视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体视图中已按其日期抹掉
-    [entities-erasing] 在实体视图中已按其日期抹掉，并抹掉碍事的内容
-    [entities-except] 在实体视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [settings-plain] 在设置中已按其日期抹掉
-    [settings-erasing] 在设置中已按其日期抹掉，并抹掉碍事的内容
-    [settings-except] 在设置中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [settings-both] 在设置中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在今天视图中已按其日期抹掉
-    [home-erasing] 在今天视图中已按其日期抹掉，并抹掉碍事的内容
-    [home-except] 在今天视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在今天视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份视图中已按其日期抹掉
-    [backup-erasing] 在备份视图中已按其日期抹掉，并抹掉碍事的内容
-    [backup-except] 在备份视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体视图中已按其日期抹掉
-    [agents-erasing] 在智能体视图中已按其日期抹掉，并抹掉碍事的内容
-    [agents-except] 在智能体视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动视图中已按其日期抹掉
-    [activities-erasing] 在活动视图中已按其日期抹掉，并抹掉碍事的内容
-    [activities-except] 在活动视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人视图中已按其日期抹掉
-    [speakers-erasing] 在说话人视图中已按其日期抹掉，并抹掉碍事的内容
-    [speakers-except] 在说话人视图中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人视图中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行已按其日期抹掉
-    [cli-erasing] 从命令行已按其日期抹掉，并抹掉碍事的内容
-    [cli-except] 从命令行已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-
-}
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
+   *[none-plain] 已从回收站自动抹掉
+    [none-erasing] 已从回收站自动抹掉，并抹掉碍事的内容
+    [none-except] 已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [none-both] 已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在记忆视图中已从回收站自动抹掉
+    [transcripts-erasing] 在记忆视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [transcripts-except] 在记忆视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在记忆视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在身体视图中已从回收站自动抹掉
+    [body-erasing] 在身体视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [body-except] 在身体视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在身体视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在导入视图中已从回收站自动抹掉
+    [import-erasing] 在导入视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [import-except] 在导入视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在导入视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在实体视图中已从回收站自动抹掉
+    [entities-erasing] 在实体视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [entities-except] 在实体视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在实体视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在设置中已从回收站自动抹掉
+    [settings-erasing] 在设置中已从回收站自动抹掉，并抹掉碍事的内容
+    [settings-except] 在设置中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在设置中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天视图中已从回收站自动抹掉
+    [home-erasing] 在今天视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [home-except] 在今天视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在备份视图中已从回收站自动抹掉
+    [backup-erasing] 在备份视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [backup-except] 在备份视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在备份视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在智能体视图中已从回收站自动抹掉
+    [agents-erasing] 在智能体视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [agents-except] 在智能体视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在智能体视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在活动视图中已从回收站自动抹掉
+    [activities-erasing] 在活动视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [activities-except] 在活动视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在活动视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在说话人视图中已从回收站自动抹掉
+    [speakers-erasing] 在说话人视图中已从回收站自动抹掉，并抹掉碍事的内容
+    [speakers-except] 在说话人视图中已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在说话人视图中已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 已从回收站自动抹掉
+    [cli-erasing] 已从回收站自动抹掉，并抹掉碍事的内容
+    [cli-except] 已从回收站自动抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 已从回收站自动抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
    *[none-plain] 已恢复
@@ -3079,12 +3079,12 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
 
 }
 
-journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+journal.window.settings.storage.mark.summary.added =
+    { $added_quantity ->
    *[other] 已添加 { $added } 项。{ $total_quantity ->
-      *[other] { $total } 个原始文件可在原始文件页面检查。
-   }
-
-}
+       *[other] { $total } 个原始文件可在原始文件视图中检查。
+    }
+    }
 
 journal.window.settings.storage.mark.total = 待移除项：{ $slot1 }{ $count }。
 
@@ -3102,12 +3102,12 @@ journal.window.settings.storage.originals.summary = { $quantity ->
    }
 }
 
-journal.window.settings.storage.originals.zero.byte.link = 打开“状态”
+journal.window.settings.storage.originals.zero.byte.link = 打开“状态”中的“journal 完整性”
 
-journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-   *[other] 磁盘上有 { $count } 段的原始文件为 0 字节。
-
-}
+journal.window.settings.storage.originals.zero.byte.note =
+    { $quantity ->
+   *[other] 有 { $count } 段含有空的原始文件。此数量涵盖你的整个 journal。最近一次完整性检查涵盖的天数可能更少。如果那里没有列出这些文件，打开“支持”提交报告。
+    }
 
 journal.window.settings.storage.retention.keep.all = 全部保留
 
@@ -3614,7 +3614,7 @@ journal.window.settings.visible.text.backup = 备份
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = 用于摘要和笔记的简短自我介绍
 
-journal.window.settings.visible.text.build.the.list.of.original.media = 根据保留设置列出可移除的原始媒体。只有你在原始文件页面批准后，才会移除内容。
+journal.window.settings.visible.text.build.the.list.of.original.media = 根据保留设置列出可移除的原始媒体。只有你在原始文件视图中批准后，才会移除内容。
 
 journal.window.settings.visible.text.building.the.list = 正在列出待检查的原始文件…
 
@@ -3934,7 +3934,7 @@ journal.window.settings.visible.text.this.computer = journal 电脑
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = 这会抹掉 journal 在会议录制内容中找出的人脸数据、你为人物选择的头像、你对人脸的回答，以及根据人脸生成的合并建议，包括回收站中的任何副本。此操作无法撤销。
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 音频进入 journal 后才会进行这项处理。每段录制内容处理完毕后，journal 会删除原始音频，包括有你声音的部分。开启前已处理的音频和现有备份保持原样。处理前创建的备份可能仍保留原始音频。
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 打开此项后，你的 journal 会在处理完每段经过筛选的录音后删除原始音频，包括有你声音的部分。这会在音频送到你的 journal 后发生。之前已处理的录音和现有备份保持原样。处理前创建的备份可能仍保留原始音频。
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = 无法读取此设置项。稍后重试。
 

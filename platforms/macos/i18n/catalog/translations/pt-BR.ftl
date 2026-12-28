@@ -515,3 +515,13 @@ journal.mac.window.model.stopped = parado
 journal.mac.window.model.unknown = desconhecido
 
 journal.mac.window.model.updates = atualizações
+
+journal.mac.setup.details = detalhes técnicos
+
+journal.mac.setup.directory.failed = não foi possível preparar as pastas de que o app do diário precisa. verifique se há espaço neste mac e tente novamente.
+
+journal.mac.setup.help = obter ajuda
+
+journal.mac.setup.identity.refused = o app do diário não conseguiu confirmar que pode usar este diário. obtenha ajuda antes de tentar novamente.
+
+journal.mac.setup.location.invalid = seu diário não pode ser executado aqui. escolha outra pasta em um disco formatado para mac.

@@ -4312,7 +4312,7 @@ journal.window.view.activities.date.one = गतिविधि
 
 journal.window.view.activities.date.other = गतिविधियाँ
 
-journal.window.view.activities.description = आपने हर दिन क्या किया, पहलू के हिसाब से
+journal.window.view.activities.description = आपने हर दिन क्या किया, क्रम से
 
 journal.window.view.activities.label = गतिविधियाँ
 
@@ -5342,7 +5342,7 @@ journal.window.body.metric.menstrual.cycle.day = मासिक धर्म �
 
 journal.window.body.metric.nutrition = पोषण
 
-journal.setup.welcome.speech.waits = { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए आपकी सभी रिकॉर्डिंग वहीं इंतज़ार करती हैं। आपके जर्नल के लिए यह सुविधा तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
+journal.setup.welcome.speech.waits = { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए आपकी ऑडियो रिकॉर्डिंग आपके जर्नल में इंतज़ार करती हैं। आपके जर्नल के लिए यह सुविधा तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
 
 journal.window.body.hide.copy.check = जाँचें
 
@@ -5352,9 +5352,9 @@ journal.window.body.hide.copy.no.answer.unhide.day = { $day } का शरी�
 
 journal.window.body.hide.data.not.hidden = { $day } का शरीर का डेटा छिपा नहीं है।
 
-journal.window.health.speech.packs.explanation.not.offered.yet = रिकॉर्डिंग सहेजी जाती हैं और प्रतीक्षा करती हैं। आपके जर्नल के लिए { $language } बोली को टेक्स्ट में बदलना तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
+journal.window.health.speech.packs.explanation.not.offered.yet = आपका जर्नल ऑडियो रिकॉर्डिंग सहेजकर रखता है और आपके जर्नल के लिए { $language } बोली को टेक्स्ट में बदलना तैयार होते ही उन्हें अपने आप टेक्स्ट में बदल देता है।
 
-journal.window.home.languages.waits.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जब आप यह व्यू जर्नल ऐप से या, Linux पर, "solstone journal open" चलाकर खोलते हैं, तो ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए नई रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करती हैं। आपके जर्नल के लिए यह सुविधा तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
+journal.window.home.languages.waits.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। यहाँ के बटन और मेनू आपके जर्नल की भाषा की सेटिंग से नहीं बदलते। जब आप यह व्यू जर्नल ऐप से या, Linux पर, "solstone journal open" चलाकर खोलते हैं, तो ये आपके कंप्यूटर की भाषा के अनुसार होते हैं। { $language } की बोली को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए नई ऑडियो रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करती हैं। आपके जर्नल के लिए यह सुविधा तैयार होते ही वे अपने आप टेक्स्ट में बदल दी जाएँगी।
 
 journal.window.home.originals.row.preview = यह पल देखें
 
@@ -5381,3 +5381,7 @@ journal.window.shared.return.position = { $total } में से { $position 
 journal.window.shared.typed.discard = जो टाइप किया उसे छोड़ें
 
 journal.window.shared.typed.unsaved = आपने यहाँ यह टाइप किया था, और यह सहेजा नहीं गया है: { $text }
+
+journal.setup.request.failed = वह चरण पूरा नहीं हो सका। फिर कोशिश करें।
+
+journal.setup.request.unanswered = कोई जवाब नहीं

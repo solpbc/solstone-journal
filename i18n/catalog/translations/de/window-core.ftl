@@ -4401,7 +4401,7 @@ journal.window.view.activities.date.one = Aktivität
 
 journal.window.view.activities.date.other = Aktivitäten
 
-journal.window.view.activities.description = was du an jedem Tag getan hast, nach Facette sortiert
+journal.window.view.activities.description = was du an jedem Tag getan hast, der Reihe nach
 
 journal.window.view.activities.label = Aktivitäten
 
@@ -5370,7 +5370,7 @@ journal.window.body.metric.menstrual.cycle.day = Menstruationszyklus-Tag
 
 journal.window.body.metric.nutrition = Ernährung
 
-journal.setup.welcome.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten alle deine Aufnahmen dort. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
+journal.setup.welcome.speech.waits = Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten alle deine Audioaufnahmen dort. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
 
 journal.window.body.hide.copy.check = prüfen
 
@@ -5380,9 +5380,9 @@ journal.window.body.hide.copy.no.answer.unhide.day = Körperdaten von { $day } s
 
 journal.window.body.hide.data.not.hidden = Körperdaten von { $day } sind nicht ausgeblendet.
 
-journal.window.health.speech.packs.explanation.not.offered.yet = Aufnahmen werden behalten und warten. sie werden automatisch transkribiert, sobald die Transkription für { $language } für dein Journal bereit ist.
+journal.window.health.speech.packs.explanation.not.offered.yet = dein Journal behält die Audioaufnahmen und transkribiert sie automatisch, sobald die Transkription für { $language } für dein Journal bereit ist.
 
-journal.window.home.languages.waits.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Aufnahmen in deinem Journal. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
+journal.window.home.languages.waits.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. die Schaltflächen und Menüs hier ändern sich nicht mit der Spracheinstellung deines Journals; sie folgen der Sprache deines Computers, wenn du diese Ansicht über die Journal-App oder unter Linux mit "solstone journal open" öffnest. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht möglich, deshalb warten neue Audioaufnahmen in deinem Journal. sie werden automatisch transkribiert, sobald das für dein Journal möglich ist.
 
 journal.window.home.originals.row.preview = diesen Moment ansehen
 
@@ -5409,3 +5409,7 @@ journal.window.shared.return.position = { $position } von { $total }
 journal.window.shared.typed.discard = Getipptes verwerfen
 
 journal.window.shared.typed.unsaved = du hast das hier getippt, und es ist nicht gespeichert: { $text }
+
+journal.setup.request.failed = dieser Schritt konnte nicht abgeschlossen werden. versuch es noch einmal.
+
+journal.setup.request.unanswered = keine Antwort

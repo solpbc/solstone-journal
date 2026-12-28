@@ -368,7 +368,7 @@ journal.window.backup.copy.offload.actions.save = Grenzwerte speichern
 
 journal.window.backup.copy.offload.backup.only.label = nur in der Sicherung gespeichert
 
-journal.window.backup.copy.offload.disable.note = ältere Originale werden nicht mehr zum Entfernen aufgelistet. ältere Originale, die bereits nur in deiner Sicherung liegen, bleiben dort verschlüsselt und lassen sich jederzeit wiederherstellen.
+journal.window.backup.copy.offload.disable.note = ältere Originale werden nicht mehr zum Entfernen aufgelistet. ältere Originale, die bereits in der Sicherung liegen, bleiben dort, wo sie sind.
 
 journal.window.backup.copy.offload.enable.hint = wähle, wie viel ältere Medien den Computer deines Journals verlassen können, sobald eine Sicherungsstichprobe bestanden ist.
 
@@ -432,7 +432,7 @@ journal.window.backup.copy.offload.preparation.pending = ein endgültiges Ergebn
 
 journal.window.backup.copy.offload.preparation.unavailable = die Vorbereitung lässt sich gerade nicht bestätigen. prüfe erneut, bevor du eine weitere startest.
 
-journal.window.backup.copy.offload.prepare.hint = bereite verschlüsselte Kopien zur Prüfung vor. wähle auf der Seite Originale, welche Originale du entfernst.
+journal.window.backup.copy.offload.prepare.hint = bereite verschlüsselte Kopien zur Prüfung vor. wähle in der Ansicht Originale, welche Originale du entfernst.
 
 journal.window.backup.copy.offload.reason.unavailable = der Grund ist hier nicht verfügbar.
 
@@ -5162,3 +5162,11 @@ journal.window.import.import.delete.copy.originals.stay.one = die beschädigten 
 journal.window.import.import.delete.copy.shared.note = das blieb erhalten, weil der Datensatz deines Journals zu seinem Eintrag von { $day } um { $time } beschädigt ist. dieser mit einem anderen Import geteilte Eintrag ist vielleicht die einzige verbliebene Kopie. lösche den Eintrag in der Ansicht Erinnerungen und versuch es noch einmal.
 
 journal.window.import.leave.file.question = die gewählte Datei wurde noch nicht importiert. wenn du jetzt gehst, musst du sie erneut auswählen. trotzdem verlassen?
+
+journal.window.backup.offload.storage.elsewhere = dein Journal hat einige Aufnahmen von { $dates } in einem früheren Speicher gesichert. behalte diesen Speicher. wenn du wieder dorthin wechseln kannst, kannst du versuchen, diese Aufnahmen dort wiederherzustellen.
+
+journal.window.backup.offload.storage.restore = dein Journal wird versuchen, die Aufnahmen in der Sicherung wiederherzustellen, die es jetzt verwendet.
+
+journal.window.backup.offload.storage.skipped = einige Aufnahmen, die dein Journal in einem früheren Speicher gesichert hat, wurden nicht wiederhergestellt.
+
+journal.window.backup.offload.storage.unknown = dein Journal kann nicht feststellen, welche Sicherung einige Aufnahmen von { $dates } enthält. behalte jeden früheren Sicherungsspeicher, bis du es weißt.

@@ -216,7 +216,7 @@ journal.cli.backup.prune.failure.access = Échec de la purge : la destination a
 
 journal.cli.backup.prune.failure.auth.failed = Échec de la purge : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-journal.cli.backup.prune.failure.binding.invalid = Échec de la purge : la liaison de cet ordinateur à la sauvegarde chiffrée a été refusée.
+journal.cli.backup.prune.failure.binding.invalid = échec de la purge : la liaison de ton journal à la sauvegarde chiffrée a été refusée.
 
 journal.cli.backup.prune.failure.binding.superseded = Échec de la purge : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
@@ -430,7 +430,7 @@ journal.cli.backup.rotation.failure.access = Échec du remplacement de la clé 
 
 journal.cli.backup.rotation.failure.auth.failed = Échec du remplacement de la clé : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-journal.cli.backup.rotation.failure.binding.invalid = Échec du remplacement de la clé : la liaison de cet ordinateur à la sauvegarde chiffrée a été refusée.
+journal.cli.backup.rotation.failure.binding.invalid = échec du remplacement de la clé : la liaison de ton journal à la sauvegarde chiffrée a été refusée.
 
 journal.cli.backup.rotation.failure.binding.superseded = Échec du remplacement de la clé : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
@@ -472,7 +472,7 @@ journal.cli.backup.run.failure.access = Échec de la sauvegarde : la destinatio
 
 journal.cli.backup.run.failure.auth.failed = Échec de la sauvegarde : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-journal.cli.backup.run.failure.binding.invalid = Échec de la sauvegarde : le lien de cet ordinateur vers la sauvegarde chiffrée a été refusé.
+journal.cli.backup.run.failure.binding.invalid = échec de la sauvegarde : le lien de ton journal vers la sauvegarde chiffrée a été refusé.
 
 journal.cli.backup.run.failure.binding.superseded = Échec de la sauvegarde : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
@@ -4025,7 +4025,7 @@ journal.cli.setup.clean.confirm.detail.service.check = recherche puis arrêt d�
 
 journal.cli.setup.clean.confirm.detail.service.linux = arrêt et désactivation du service
 
-journal.cli.setup.clean.confirm.detail.service.macos = déchargement du service
+journal.cli.setup.clean.confirm.detail.service.macos = déchargement du service s’il est chargé et suppression de son fichier plist
 
 journal.cli.setup.clean.confirm.detail.updates.off = désactivation des mises à jour automatiques
 
@@ -4118,3 +4118,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label } : { $ta
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label } : { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = tâche d’arrière-plan windows
+
+journal.cli.backup.offload.restore.storage.elsewhere = ton journal a sauvegardé certains enregistrements ({ $dates }) sur un stockage précédent. conserve ce stockage. si tu peux y revenir, tu peux essayer d’y restaurer ces enregistrements.
+
+journal.cli.backup.offload.restore.storage.skipped = certains enregistrements que ton journal avait sauvegardés sur un stockage précédent n’ont pas été restaurés.
+
+journal.cli.backup.offload.restore.storage.unknown = ton journal ne peut pas déterminer quelle sauvegarde contient certains enregistrements ({ $dates }). conserve tout stockage de sauvegarde précédent jusqu’à ce que tu le saches.

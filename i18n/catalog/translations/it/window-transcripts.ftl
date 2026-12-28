@@ -5996,6 +5996,6 @@ journal.window.transcripts.browse.partial.region = avviso giorno incompleto
 
 journal.window.transcripts.browse.partial.resolved = tutti gli elementi di questo giorno sono stati caricati.
 
-journal.window.transcripts.speech.wait.not.offered.yet.body = questa registrazione resta nel tuo diario. mentre attende, non viene inviata altrove per la trascrizione. non appena la trascrizione in { $language } sarà pronta per il tuo diario, verrà trascritta automaticamente. se nella registrazione si parla un'altra lingua, sceglila qui sotto.
+journal.window.transcripts.speech.wait.not.offered.yet.body = questa registrazione audio resta nel tuo diario. mentre attende, non viene inviata altrove per la trascrizione. non appena la trascrizione in { $language } sarà pronta per il tuo diario, verrà trascritta automaticamente. se nella registrazione si parla un'altra lingua, sceglila qui sotto.
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = in attesa della trascrizione in { $language }

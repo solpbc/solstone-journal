@@ -3432,7 +3432,7 @@ journal.window.facets.experiences.sheet.preview.record = သိမ်းထာ�
 
 journal.window.facets.experiences.sheet.review.heading = ပြန်စစ်ရန် စောင့်နေသည်
 
-journal.window.facets.experiences.sheet.review.help = { $name } ထံ ပို့မည့်အရာကို အမှန်ခြစ်ပါ။ အမှန်မခြစ်ဘဲ ချန်ထားသည့်အရာများ မပါဝင်ပါ။
+journal.window.facets.experiences.sheet.review.help = { $name } နှင့် မျှဝေမည့်အရာကို ရွေးပါ။ အမှန်မခြစ်ဘဲ ချန်ထားသည့်အရာများ မပါဝင်ပါ။
 
 journal.window.facets.experiences.sheet.scope = { $name } ထံ ခေါင်းစဉ်၊ အနှစ်ချုပ်၊ ဖြစ်ပျက်ခဲ့ချိန်နှင့် { $parts } ကို ပို့မည်။
 
@@ -4936,7 +4936,7 @@ journal.window.facets.curation.look.person = { $person_name } အကြောင
 
 journal.window.facets.experiences.error.share.changed.review = ဤမျှဝေမှု ပြောင်းလဲသွားသည်။ ပြန်စစ်ရန် မျှဝေမီနူးကို ထပ်ဖွင့်ပါ။
 
-journal.window.facets.experiences.error.share.updated.page = သင့်ဂျာနယ် အပ်ဒိတ်လုပ်ပြီးပါပြီ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး မျှဝေလိုသည်များကို စစ်ဆေးပါ။
+journal.window.facets.experiences.error.share.updated.page = သင့်ဂျာနယ် အပ်ဒိတ်လုပ်ပြီးပါပြီ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး မျှဝေလိုသည်များကို ရွေးပါ။
 
 journal.window.facets.experiences.shared.state.review.body.more = ဤအတွေ့အကြုံ၏ အစိတ်အပိုင်းတစ်ခု စောင့်နေသည်: { $parts }။ ပြန်စစ်မပြီးမချင်း ဤအစိတ်အပိုင်းမှ နောက်ထပ် မည်သည့်အရာမျှ { $name } ထံ မပို့ပါ။
 
@@ -4953,3 +4953,15 @@ journal.window.facets.experiences.sheet.deleted.title = သိမ်းလို
 journal.window.facets.experiences.sheet.deleted.why = ဤအတွေ့အကြုံ ဖန်တီးရာတွင် သုံးခဲ့သည့် အရာတစ်ခုကို ဖျက်ပြီး ဖြစ်သည်။
 
 journal.window.facets.experiences.sheet.scope.deleted = ဤခေါင်းစဉ်သည် ဖျက်လိုက်သည့် အရာတစ်ခုမှ လာနိုင်ခြေရှိသည်။
+
+journal.window.entities.field.label.label = အညွှန်း
+
+journal.window.entities.folder.labels.common = အသုံးများသည့် အညွှန်းများ
+
+journal.window.entities.folder.labels.show.all = { $count } ခုလုံး ပြ
+
+journal.window.entities.folder.labels.show.fewer = လျှော့ပြ
+
+journal.window.entities.response.label.too.long = အညွှန်းကို စာလုံး { $maximum } လုံး သို့မဟုတ် ထိုထက်နည်းအောင် ထားပါ။
+
+journal.window.entities.visible.text.label.hint = ဤအရာသည် မည်သူ သို့မဟုတ် မည်သည့်အရာ ဖြစ်ကြောင်း ဖော်ပြသည့် စကားလုံး တစ်လုံး နှစ်လုံး (ဥပမာ မိတ်ဆွေ၊ ကြောင် သို့မဟုတ် ဘဏ်) ဖြစ်သည်။ အလွတ်ဖြစ်နေပါက သင်ရှင်းလင်းထားသည့် စကားလုံး ဖြစ်နေလျှင်ပင် သင့်ဂျာနယ်က ဖြည့်ထားနိုင်သည်။ သင်ရိုက်ထည့်ထားသည့် အညွှန်းကို သင့်ဂျာနယ်က မည်သည့်အခါမျှ မပြောင်းပါ။

@@ -4345,3 +4345,7 @@ journal.window.body.hide.copy.no.answer.unhide.day = os dados do corpo de { $day
 journal.window.body.hide.data.not.hidden = os dados do corpo de { $day } não estão ocultos.
 
 journal.window.import.leave.file.question = o arquivo que você escolheu não foi importado. se você sair agora, vai precisar escolhê-lo de novo. sair mesmo assim?
+
+journal.setup.request.failed = não foi possível concluir essa etapa. tente novamente.
+
+journal.setup.request.unanswered = sem resposta

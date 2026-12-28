@@ -4960,6 +4960,6 @@ journal.window.transcripts.browse.partial.region = คำเตือนข้�
 
 journal.window.transcripts.browse.partial.resolved = โหลดรายการทั้งหมดของวันนั้นแล้ว
 
-journal.window.transcripts.speech.wait.not.offered.yet.body = ไฟล์ที่บันทึกไว้นี้จะอยู่ใน journal ของคุณ ระหว่างที่รอ จะไม่ส่งไฟล์นี้ออกไปถอดเสียง และเมื่อการถอดเสียงภาษา{ $language }พร้อมสำหรับ journal ของคุณ จะถอดเสียงโดยอัตโนมัติ หากพูดภาษาอื่นในไฟล์นี้ ให้เลือกภาษานั้นด้านล่าง
+journal.window.transcripts.speech.wait.not.offered.yet.body = ไฟล์เสียงที่บันทึกไว้นี้จะอยู่ใน journal ของคุณ ระหว่างที่รอ จะไม่ส่งไฟล์นี้ออกไปถอดเสียง และเมื่อการถอดเสียงภาษา{ $language }พร้อมสำหรับ journal ของคุณ จะถอดเสียงโดยอัตโนมัติ หากพูดภาษาอื่นในไฟล์นี้ ให้เลือกภาษานั้นด้านล่าง
 
 journal.window.transcripts.speech.wait.not.offered.yet.heading = รอการถอดเสียงภาษา{ $language }

@@ -3874,7 +3874,7 @@ journal.cli.setup.clean.confirm.detail.service.check = memeriksa dan menghentika
 
 journal.cli.setup.clean.confirm.detail.service.linux = menghentikan dan menonaktifkan layanan
 
-journal.cli.setup.clean.confirm.detail.service.macos = melepas layanan
+journal.cli.setup.clean.confirm.detail.service.macos = melepas layanan jika dimuat dan menghapus file plist-nya
 
 journal.cli.setup.clean.confirm.detail.updates.off = menonaktifkan pembaruan otomatis
 

@@ -354,7 +354,7 @@ journal.window.backup.copy.offload.actions.save = salva i limiti
 
 journal.window.backup.copy.offload.backup.only.label = conservato solo nel backup
 
-journal.window.backup.copy.offload.disable.note = gli originali meno recenti non compaiono più nell’elenco dei file da rimuovere. quelli già conservati solo nel backup restano lì, cifrati e pronti per il ripristino in qualsiasi momento.
+journal.window.backup.copy.offload.disable.note = gli originali meno recenti non compaiono più nell'elenco dei file da rimuovere. quelli già nel backup restano dove sono.
 
 journal.window.backup.copy.offload.enable.hint = scegli quanti contenuti multimediali meno recenti possono lasciare il computer del tuo diario dopo il superamento di un controllo a campione del backup.
 
@@ -418,7 +418,7 @@ journal.window.backup.copy.offload.preparation.pending = un risultato finale non
 
 journal.window.backup.copy.offload.preparation.unavailable = non è possibile confermare la preparazione ora. controlla di nuovo prima di avviarne un'altra.
 
-journal.window.backup.copy.offload.prepare.hint = prepara copie cifrate da rivedere. scegli quali originali rimuovere nella pagina degli originali.
+journal.window.backup.copy.offload.prepare.hint = prepara copie cifrate da rivedere. scegli quali originali rimuovere nella vista originali.
 
 journal.window.backup.copy.offload.reason.unavailable = il motivo non è disponibile qui.
 
@@ -5416,3 +5416,11 @@ journal.window.import.import.delete.copy.originals.stay.one = gli originali dann
 journal.window.import.import.delete.copy.shared.note = questa importazione è rimasta perché il registro del tuo diario per la sua voce di { $day } alle { $time } è danneggiato. quella voce, condivisa con un'altra importazione, potrebbe essere l'unica copia rimasta. elimina quella voce nella vista ricordi, poi riprova.
 
 journal.window.import.leave.file.question = il file che hai scelto non è stato importato. se esci ora, dovrai sceglierlo di nuovo. abbandonare comunque?
+
+journal.window.backup.offload.storage.elsewhere = il tuo diario ha eseguito il backup di alcune registrazioni di { $dates } in uno spazio di archiviazione precedente. conserva quello spazio di archiviazione. se puoi tornarci, puoi provare a ripristinare lì quelle registrazioni.
+
+journal.window.backup.offload.storage.restore = il tuo diario proverà a ripristinare le registrazioni nel backup che usa ora.
+
+journal.window.backup.offload.storage.skipped = alcune registrazioni di cui il tuo diario ha eseguito il backup in uno spazio di archiviazione precedente non sono tornate.
+
+journal.window.backup.offload.storage.unknown = il tuo diario non sa quale backup contenga alcune registrazioni di { $dates }. conserva ogni spazio di archiviazione di backup precedente finché non lo sai.

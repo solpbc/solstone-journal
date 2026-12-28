@@ -172,7 +172,7 @@ journal.cli.backup.prune.failure.access = Falló la limpieza: el destino denegó
 
 journal.cli.backup.prune.failure.auth.failed = Falló la limpieza: la clave de la copia de seguridad no pudo abrir el destino.
 
-journal.cli.backup.prune.failure.binding.invalid = Falló la limpieza: se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
+journal.cli.backup.prune.failure.binding.invalid = falló la limpieza: se rechazó el enlace de tu diario con la copia de seguridad cifrada.
 
 journal.cli.backup.prune.failure.binding.superseded = Falló la limpieza: otra copia de tu diario tomó el control de la copia de seguridad cifrada.
 
@@ -330,7 +330,7 @@ journal.cli.backup.rotation.failure.access = La rotación falló: el destino den
 
 journal.cli.backup.rotation.failure.auth.failed = La rotación falló: la clave de la copia de seguridad no pudo abrir el destino.
 
-journal.cli.backup.rotation.failure.binding.invalid = La rotación falló: se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
+journal.cli.backup.rotation.failure.binding.invalid = la rotación falló: se rechazó el enlace de tu diario con la copia de seguridad cifrada.
 
 journal.cli.backup.rotation.failure.binding.superseded = La rotación falló: otra copia de tu diario tomó el control de la copia de seguridad cifrada.
 
@@ -372,7 +372,7 @@ journal.cli.backup.run.failure.access = La copia de seguridad falló: el destino
 
 journal.cli.backup.run.failure.auth.failed = La copia de seguridad falló: la clave de la copia de seguridad no pudo abrir el destino.
 
-journal.cli.backup.run.failure.binding.invalid = La copia de seguridad falló: se rechazó el enlace de esta computadora con la copia de seguridad cifrada.
+journal.cli.backup.run.failure.binding.invalid = la copia de seguridad falló: se rechazó el enlace de tu diario con la copia de seguridad cifrada.
 
 journal.cli.backup.run.failure.binding.superseded = La copia de seguridad falló: otra copia de tu diario se hizo cargo de la copia de seguridad cifrada.
 
@@ -4074,7 +4074,7 @@ journal.cli.setup.clean.confirm.detail.service.check = revisa si hay un servicio
 
 journal.cli.setup.clean.confirm.detail.service.linux = detiene y desactiva el servicio
 
-journal.cli.setup.clean.confirm.detail.service.macos = retira el servicio
+journal.cli.setup.clean.confirm.detail.service.macos = descarga el servicio si está cargado y quita su archivo plist
 
 journal.cli.setup.clean.confirm.detail.updates.off = desactiva las actualizaciones automáticas
 
@@ -4167,3 +4167,9 @@ journal.cli.setup.clean.confirm.row = { $indent }{ $marker } { $label }: { $targ
 journal.cli.setup.clean.confirm.row.detail = { $indent }{ $marker } { $label }: { $target } ({ $detail })
 
 journal.cli.setup.clean.confirm.target.windows.task = tarea en segundo plano de windows
+
+journal.cli.backup.offload.restore.storage.elsewhere = tu diario guardó en copia de seguridad algunas grabaciones de { $dates } en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+
+journal.cli.backup.offload.restore.storage.skipped = algunas grabaciones que tu diario guardó en copia de seguridad en un almacenamiento anterior no volvieron.
+
+journal.cli.backup.offload.restore.storage.unknown = tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $dates }. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.

@@ -825,55 +825,56 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [cli-both] se vació desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
     }
 
-journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
+journal.window.settings.removal.history.action.voice.only.release =
+    { $presentation ->
     *[none-plain] se quitó porque "dejar fuera otras voces" estaba activado
      [none-erasing] se quitó porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
      [none-except] se quitó porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
      [none-both] se quitó porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [transcripts-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos
-     [transcripts-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, borrando lo que estaba en el camino
-     [transcripts-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, excepto notas en facetas que ya no están en tu diario
-     [transcripts-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista recuerdos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [body-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo
-     [body-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo, borrando lo que estaba en el camino
-     [body-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo, excepto notas en facetas que ya no están en tu diario
-     [body-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista del cuerpo, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [import-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones
-     [import-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones, borrando lo que estaba en el camino
-     [import-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones, excepto notas en facetas que ya no están en tu diario
-     [import-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de importaciones, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [entities-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades
-     [entities-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades, borrando lo que estaba en el camino
-     [entities-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades, excepto notas en facetas que ya no están en tu diario
-     [entities-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de entidades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [settings-plain] se quitó porque "dejar fuera otras voces" estaba activado en la configuración
-     [settings-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, borrando lo que estaba en el camino
-     [settings-except] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, excepto notas en facetas que ya no están en tu diario
-     [settings-both] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [transcripts-plain] se quitó en la vista recuerdos porque "dejar fuera otras voces" estaba activado
+     [transcripts-erasing] se quitó en la vista recuerdos porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [transcripts-except] se quitó en la vista recuerdos porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [transcripts-both] se quitó en la vista recuerdos porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [body-plain] se quitó en la vista del cuerpo porque "dejar fuera otras voces" estaba activado
+     [body-erasing] se quitó en la vista del cuerpo porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [body-except] se quitó en la vista del cuerpo porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [body-both] se quitó en la vista del cuerpo porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [import-plain] se quitó en la vista de importaciones porque "dejar fuera otras voces" estaba activado
+     [import-erasing] se quitó en la vista de importaciones porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [import-except] se quitó en la vista de importaciones porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [import-both] se quitó en la vista de importaciones porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [entities-plain] se quitó en la vista de entidades porque "dejar fuera otras voces" estaba activado
+     [entities-erasing] se quitó en la vista de entidades porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [entities-except] se quitó en la vista de entidades porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [entities-both] se quitó en la vista de entidades porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [settings-plain] se quitó en la configuración porque "dejar fuera otras voces" estaba activado
+     [settings-erasing] se quitó en la configuración porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [settings-except] se quitó en la configuración porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [settings-both] se quitó en la configuración porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [home-plain] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado
      [home-erasing] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
      [home-except] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
      [home-both] se quitó en la vista de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [backup-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad
-     [backup-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, borrando lo que estaba en el camino
-     [backup-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, excepto notas en facetas que ya no están en tu diario
-     [backup-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de copia de seguridad, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [agents-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes
-     [agents-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes, borrando lo que estaba en el camino
-     [agents-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes, excepto notas en facetas que ya no están en tu diario
-     [agents-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de agentes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [activities-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades
-     [activities-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades, borrando lo que estaba en el camino
-     [activities-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades, excepto notas en facetas que ya no están en tu diario
-     [activities-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de actividades, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [speakers-plain] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes
-     [speakers-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes, borrando lo que estaba en el camino
-     [speakers-except] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes, excepto notas en facetas que ya no están en tu diario
-     [speakers-both] se quitó porque "dejar fuera otras voces" estaba activado en la vista de hablantes, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [cli-plain] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos
-     [cli-erasing] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, borrando lo que estaba en el camino
-     [cli-except] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
-     [cli-both] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [backup-plain] se quitó en la vista de copia de seguridad porque "dejar fuera otras voces" estaba activado
+     [backup-erasing] se quitó en la vista de copia de seguridad porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [backup-except] se quitó en la vista de copia de seguridad porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [backup-both] se quitó en la vista de copia de seguridad porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [agents-plain] se quitó en la vista de agentes porque "dejar fuera otras voces" estaba activado
+     [agents-erasing] se quitó en la vista de agentes porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [agents-except] se quitó en la vista de agentes porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [agents-both] se quitó en la vista de agentes porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [activities-plain] se quitó en la vista de actividades porque "dejar fuera otras voces" estaba activado
+     [activities-erasing] se quitó en la vista de actividades porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [activities-except] se quitó en la vista de actividades porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [activities-both] se quitó en la vista de actividades porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [speakers-plain] se quitó en la vista de hablantes porque "dejar fuera otras voces" estaba activado
+     [speakers-erasing] se quitó en la vista de hablantes porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [speakers-except] se quitó en la vista de hablantes porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [speakers-both] se quitó en la vista de hablantes porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [cli-plain] se quitó desde la línea de comandos porque "dejar fuera otras voces" estaba activado
+     [cli-erasing] se quitó desde la línea de comandos porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [cli-except] se quitó desde la línea de comandos porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [cli-both] se quitó desde la línea de comandos porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
     }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
@@ -927,55 +928,56 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [cli-both] se borró desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
     }
 
-journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-    *[none-plain] se borró en la fecha programada
-     [none-erasing] se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [none-except] se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [none-both] se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-plain] en la vista recuerdos, se borró en la fecha programada
-     [transcripts-erasing] en la vista recuerdos, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [transcripts-except] en la vista recuerdos, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [transcripts-both] en la vista recuerdos, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-plain] en la vista del cuerpo, se borró en la fecha programada
-     [body-erasing] en la vista del cuerpo, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [body-except] en la vista del cuerpo, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [body-both] en la vista del cuerpo, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-plain] en la vista de importaciones, se borró en la fecha programada
-     [import-erasing] en la vista de importaciones, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [import-except] en la vista de importaciones, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [import-both] en la vista de importaciones, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-plain] en la vista de entidades, se borró en la fecha programada
-     [entities-erasing] en la vista de entidades, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [entities-except] en la vista de entidades, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [entities-both] en la vista de entidades, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [settings-plain] desde "configuración" se borró en la fecha programada
-     [settings-erasing] desde "configuración" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [settings-except] desde "configuración" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [settings-both] desde "configuración" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-plain] se borró en la fecha programada en la vista de hoy
-     [home-erasing] se borró en la fecha programada en la vista de hoy. se borró el contenido que impedía la recuperación
-     [home-except] se borró en la fecha programada en la vista de hoy. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-both] se borró en la fecha programada en la vista de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [backup-plain] en la vista de copia de seguridad, se borró en la fecha programada
-     [backup-erasing] en la vista de copia de seguridad, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [backup-except] en la vista de copia de seguridad, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [backup-both] en la vista de copia de seguridad, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-plain] en la vista de agentes, se borró en la fecha programada
-     [agents-erasing] en la vista de agentes, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [agents-except] en la vista de agentes, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [agents-both] en la vista de agentes, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-plain] en la vista de actividades, se borró en la fecha programada
-     [activities-erasing] en la vista de actividades, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [activities-except] en la vista de actividades, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [activities-both] en la vista de actividades, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-plain] en la vista de hablantes, se borró en la fecha programada
-     [speakers-erasing] en la vista de hablantes, se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [speakers-except] en la vista de hablantes, se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [speakers-both] en la vista de hablantes, se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [cli-plain] desde la línea de comandos se borró en la fecha programada
-     [cli-erasing] desde la línea de comandos se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [cli-except] desde la línea de comandos se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [cli-both] desde la línea de comandos se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+journal.window.settings.removal.history.event.erased.on.date =
+    { $presentation ->
+    *[none-plain] se borró automáticamente de la papelera
+     [none-erasing] se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [none-except] se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [none-both] se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-plain] en la vista recuerdos, se borró automáticamente de la papelera
+     [transcripts-erasing] en la vista recuerdos, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [transcripts-except] en la vista recuerdos, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [transcripts-both] en la vista recuerdos, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-plain] en la vista del cuerpo, se borró automáticamente de la papelera
+     [body-erasing] en la vista del cuerpo, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [body-except] en la vista del cuerpo, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [body-both] en la vista del cuerpo, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-plain] en la vista de importaciones, se borró automáticamente de la papelera
+     [import-erasing] en la vista de importaciones, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [import-except] en la vista de importaciones, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [import-both] en la vista de importaciones, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-plain] en la vista de entidades, se borró automáticamente de la papelera
+     [entities-erasing] en la vista de entidades, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [entities-except] en la vista de entidades, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [entities-both] en la vista de entidades, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [settings-plain] desde "configuración" se borró automáticamente de la papelera
+     [settings-erasing] desde "configuración" se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [settings-except] desde "configuración" se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [settings-both] desde "configuración" se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-plain] se borró automáticamente de la papelera en la vista de hoy
+     [home-erasing] se borró automáticamente de la papelera en la vista de hoy. se borró el contenido que impedía la recuperación
+     [home-except] se borró automáticamente de la papelera en la vista de hoy. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-both] se borró automáticamente de la papelera en la vista de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [backup-plain] en la vista de copia de seguridad, se borró automáticamente de la papelera
+     [backup-erasing] en la vista de copia de seguridad, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [backup-except] en la vista de copia de seguridad, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [backup-both] en la vista de copia de seguridad, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-plain] en la vista de agentes, se borró automáticamente de la papelera
+     [agents-erasing] en la vista de agentes, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [agents-except] en la vista de agentes, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [agents-both] en la vista de agentes, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-plain] en la vista de actividades, se borró automáticamente de la papelera
+     [activities-erasing] en la vista de actividades, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [activities-except] en la vista de actividades, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [activities-both] en la vista de actividades, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-plain] en la vista de hablantes, se borró automáticamente de la papelera
+     [speakers-erasing] en la vista de hablantes, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [speakers-except] en la vista de hablantes, se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [speakers-both] en la vista de hablantes, se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [cli-plain] se borró automáticamente de la papelera
+     [cli-erasing] se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación
+     [cli-except] se borró automáticamente de la papelera. quedan fuera las notas de las facetas que ya no están en tu diario
+     [cli-both] se borró automáticamente de la papelera. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -1236,23 +1238,24 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
    *[other] revisar { $count } originales
 }
 
-journal.window.settings.storage.mark.summary.added = { $added_quantity ->
+journal.window.settings.storage.mark.summary.added =
+    { $added_quantity ->
     [one] se agregó { $added } elemento. { $total_quantity ->
-        [one] { $total } original está listo para revisar en la página de originales.
-        [many] { $total } originales están listos para revisar en la página de originales.
-       *[other] { $total } originales están listos para revisar en la página de originales.
+        [one] { $total } original está listo para revisar en la vista de originales.
+        [many] { $total } de originales están listos para revisar en la vista de originales.
+       *[other] { $total } originales están listos para revisar en la vista de originales.
     }
-    [many] se agregaron { $added } elementos. { $total_quantity ->
-        [one] { $total } original está listo para revisar en la página de originales.
-        [many] { $total } originales están listos para revisar en la página de originales.
-       *[other] { $total } originales están listos para revisar en la página de originales.
+    [many] se agregaron { $added } de elementos. { $total_quantity ->
+        [one] { $total } original está listo para revisar en la vista de originales.
+        [many] { $total } de originales están listos para revisar en la vista de originales.
+       *[other] { $total } originales están listos para revisar en la vista de originales.
     }
    *[other] se agregaron { $added } elementos. { $total_quantity ->
-        [one] { $total } original está listo para revisar en la página de originales.
-        [many] { $total } originales están listos para revisar en la página de originales.
-       *[other] { $total } originales están listos para revisar en la página de originales.
+        [one] { $total } original está listo para revisar en la vista de originales.
+        [many] { $total } de originales están listos para revisar en la vista de originales.
+       *[other] { $total } originales están listos para revisar en la vista de originales.
     }
-}
+    }
 
 journal.window.settings.storage.mark.unchanged.total = nada nuevo para agregar a la lista. en la lista para quitar: { $listed_originals }.
 
@@ -3083,7 +3086,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = su contenido multimedia original en la papelera se borra con eso.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = al recuperarlo, vuelve a su segmento. si la configuración de retención todavía lo marca, vuelve a la página de originales la próxima vez que su lista se genere.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = al recuperarlo, vuelve a su segmento. si la configuración de retención todavía lo marca, vuelve a la vista de originales la próxima vez que su lista se genere.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = su segmento ya no está en tu diario, así que esto no se puede recuperar.
 
@@ -4028,7 +4031,7 @@ journal.window.settings.visible.text.backup = copia de seguridad
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = breve descripción de ti que se usa en resúmenes y notas
 
-journal.window.settings.visible.text.build.the.list.of.original.media = muestra el contenido multimedia original listo para quitar, según tu configuración de retención. no se quita nada hasta que lo apruebes en la página de originales.
+journal.window.settings.visible.text.build.the.list.of.original.media = muestra el contenido multimedia original listo para quitar, según tu configuración de retención. no se quita nada hasta que lo apruebes en la vista de originales.
 
 journal.window.settings.visible.text.building.the.list = listando originales para revisar…
 
@@ -4298,7 +4301,7 @@ journal.window.settings.visible.text.this.computer = computadora del diario
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = esto borra todos los rostros que tu diario halló en tus grabaciones de reuniones, las fotos de perfil que elegiste para las personas, tus respuestas sobre los rostros y las sugerencias de fusión basadas en ellos. incluye las copias en la papelera. no se puede deshacer.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = esto ocurre después de que el audio llega a tu diario. al procesar una grabación, tu diario elimina el audio original, incluso las partes con tu voz. el audio procesado antes de activar esto y las copias de seguridad existentes quedan igual. una copia anterior al procesamiento todavía puede guardar el audio original.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = si está activado, tu diario elimina el audio original tras procesar cada grabación que filtra, incluso las partes con tu voz. ocurre después de que el audio llega a tu diario. las grabaciones anteriores ya procesadas y las copias de seguridad existentes siguen igual. una copia anterior todavía puede guardar el audio original.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = no se pudo leer esta configuración. vuelve a intentarlo en un momento.
 
@@ -4856,13 +4859,14 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
 }
 
-journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-    [one] 1 segmento tiene un original de 0 bytes en el disco.
-    [many] { $count } segmentos tienen originales de 0 bytes en el disco.
-   *[other] { $count } segmentos tienen originales de 0 bytes en el disco.
-}
+journal.window.settings.storage.originals.zero.byte.note =
+    { $quantity ->
+    [one] 1 segmento tiene un archivo original vacío. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si el archivo no aparece ahí, abre soporte para crear un informe.
+    [many] { $count } de segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para crear un informe.
+   *[other] { $count } segmentos tienen archivos originales vacíos. este conteo cubre todo tu diario. es posible que la revisión de integridad más reciente cubra menos días. si los archivos no aparecen ahí, abre soporte para crear un informe.
+    }
 
-journal.window.settings.storage.originals.zero.byte.link = abrir estado
+journal.window.settings.storage.originals.zero.byte.link = abrir integridad del diario en estado
 
 journal.window.settings.trash.kind.label.quarantined.ingest = archivo recibido apartado
 
@@ -8855,13 +8859,14 @@ journal.window.sources.photos.trash.modal.more.body = { $quantity ->
         *[other] esto mueve cada foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ellas dejan de incluirlas ahora y los textos de esos días y semanas dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar las fotos. las fotos eliminadas no vuelven en una sincronización posterior.
     }
 
-journal.window.day.speech.waits = { $count ->
-    [one] 1 entrada tiene una grabación en espera de transcripción en { $language }. lo que se dijo en ella se agregará al día cuando se transcriba.
-    [many] { $count } de entradas tienen grabaciones en espera de transcripción en { $language }. lo que se dijo en ellas se agregará al día cuando se transcriban.
-   *[other] { $count } entradas tienen grabaciones en espera de transcripción en { $language }. lo que se dijo en ellas se agregará al día cuando se transcriban.
-}
+journal.window.day.speech.waits =
+    { $count ->
+    [one] 1 entrada tiene una grabación de audio en espera de transcripción en { $language }. lo que se dijo en ella se agregará al día cuando se transcriba.
+    [many] { $count } de entradas tienen grabaciones de audio en espera de transcripción en { $language }. lo que se dijo en ellas se agregará al día cuando se transcriban.
+   *[other] { $count } entradas tienen grabaciones de audio en espera de transcripción en { $language }. lo que se dijo en ellas se agregará al día cuando se transcriban.
+    }
 
-journal.window.settings.journal.language.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario, a menos que la transcripción esté configurada en otro idioma hablado.
+journal.window.settings.journal.language.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones de audio nuevas esperan en tu diario, a menos que la transcripción esté configurada en otro idioma hablado.
 
 journal.window.settings.logs.response.beforemute = tus otros cambios se guardaron. puede que falten en el registro de actividad. la configuración de silencio se mantuvo igual.
 
@@ -8873,4 +8878,4 @@ journal.window.settings.logs.response.saved = tu cambio se guardó. puede que fa
 
 journal.window.settings.logs.response.unreadable = no se pudieron leer estas acciones.
 
-journal.window.settings.spoken.readiness.not.offered.yet = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente en cuanto esté disponible para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones nuevas.
+journal.window.settings.spoken.readiness.not.offered.yet = la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones de audio nuevas esperan en tu diario, sin importar qué idioma se hable en ellas. se transcriben automáticamente en cuanto esté disponible para tu diario. si hablas principalmente otro idioma, elígelo arriba para las grabaciones de audio nuevas.

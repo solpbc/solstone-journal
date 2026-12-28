@@ -3843,7 +3843,7 @@ journal.window.speakers.named.line.count = { $count_quantity ->
         *[other] { $count } linhas
     }
 
-journal.setup.welcome.speech.waits = transformar fala em { $language } em texto ainda não está pronto, então todas as suas gravações ficam aguardando lá. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
+journal.setup.welcome.speech.waits = transformar fala em { $language } em texto ainda não está pronto, então suas gravações de áudio ficam aguardando no seu diário. elas são transcritas automaticamente assim que isso estiver pronto para o seu diário.
 
 journal.window.more.dock.pins = a barra inferior mostra as duas fixadas primeiro.
 

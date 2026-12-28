@@ -1541,7 +1541,7 @@ journal.window.backup.copy.offload.actions.save = guardar límites
 
 journal.window.backup.copy.offload.backup.only.label = conservado solo en la copia de seguridad
 
-journal.window.backup.copy.offload.disable.note = deja de mostrar los originales antiguos que se pueden quitar. los que ya solo se guardan en tu copia de seguridad siguen ahí, cifrados y listos para restaurar cuando quieras.
+journal.window.backup.copy.offload.disable.note = deja de mostrar los originales antiguos que se pueden quitar. los originales antiguos que ya están en la copia de seguridad se quedan donde están.
 
 journal.window.backup.copy.offload.enable.hint = elige cuánto contenido multimedia anterior puede salir de la computadora de tu diario una vez que pase una revisión por muestreo de la copia de seguridad.
 
@@ -1599,7 +1599,7 @@ journal.window.backup.copy.offload.preparation.pending = no hay un resultado fin
 
 journal.window.backup.copy.offload.preparation.unavailable = ahora no se puede confirmar la preparación. revisa de nuevo antes de empezar otra.
 
-journal.window.backup.copy.offload.prepare.hint = prepara copias cifradas para revisar. elige qué originales quitar en la página de originales.
+journal.window.backup.copy.offload.prepare.hint = prepara copias cifradas para revisar. elige qué originales quitar en la vista de originales.
 
 journal.window.backup.copy.offload.reason.unavailable = la razón no está disponible aquí.
 
@@ -5632,3 +5632,11 @@ journal.window.import.import.delete.copy.originals.stay.one = los originales da�
 journal.window.import.import.delete.copy.shared.note = esto se quedó porque el registro de tu diario sobre su entrada de { $day } ({ $time }) está dañado. esa entrada, compartida con otra importación, puede ser la única copia que queda. elimina esa entrada en la vista recuerdos y vuelve a intentarlo.
 
 journal.window.import.leave.file.question = el archivo que elegiste todavía no se importó. si sales ahora, tendrás que volver a elegirlo. ¿salir de todos modos?
+
+journal.window.backup.offload.storage.elsewhere = tu diario guardó en copia de seguridad algunas grabaciones de { $dates } en un almacenamiento anterior. conserva ese almacenamiento. si puedes volver a él, puedes intentar restaurar esas grabaciones ahí.
+
+journal.window.backup.offload.storage.restore = tu diario intentará restaurar las grabaciones de la copia de seguridad que usa ahora.
+
+journal.window.backup.offload.storage.skipped = algunas grabaciones que tu diario guardó en copia de seguridad en un almacenamiento anterior no volvieron.
+
+journal.window.backup.offload.storage.unknown = tu diario no puede determinar en qué copia de seguridad están algunas grabaciones de { $dates }. conserva cualquier almacenamiento de copias de seguridad anterior hasta que lo sepas.

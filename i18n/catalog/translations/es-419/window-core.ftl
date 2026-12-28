@@ -2896,7 +2896,7 @@ journal.window.view.activities.date.one = actividad
 
 journal.window.view.activities.date.other = actividades
 
-journal.window.view.activities.description = lo que hiciste cada día, ordenado por faceta
+journal.window.view.activities.description = lo que hiciste cada día, en orden
 
 journal.window.view.activities.label = actividades
 
@@ -5635,7 +5635,7 @@ journal.window.body.metric.menstrual.cycle.day = día del ciclo menstrual
 
 journal.window.body.metric.nutrition = nutrición
 
-journal.setup.welcome.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que todas tus grabaciones esperan ahí. se transcribirán automáticamente en cuanto esté disponible para tu diario.
+journal.setup.welcome.speech.waits = la conversión a texto del habla en { $language } todavía no está disponible, así que todas tus grabaciones de audio esperan ahí. se transcribirán automáticamente en cuanto esté disponible para tu diario.
 
 journal.window.body.hide.copy.check = revisar
 
@@ -5645,9 +5645,9 @@ journal.window.body.hide.copy.no.answer.unhide.day = puede que los datos del cue
 
 journal.window.body.hide.data.not.hidden = los datos del cuerpo de { $day } no están ocultos.
 
-journal.window.health.speech.packs.explanation.not.offered.yet = las grabaciones se guardan y esperan. se transcriben automáticamente cuando la transcripción en { $language } esté lista para tu diario.
+journal.window.health.speech.packs.explanation.not.offered.yet = tu diario guarda las grabaciones de audio y las transcribe automáticamente cuando la transcripción en { $language } esté lista para tu diario.
 
-journal.window.home.languages.waits.body = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con la configuración de idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o, en linux, al ejecutar "solstone journal open". la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones nuevas esperan en tu diario. se transcriben automáticamente en cuanto esté disponible para tu diario.
+journal.window.home.languages.waits.body = { $language } nos importa y estamos trabajando para darle soporte completo. los botones y menús aquí no cambian con la configuración de idioma de tu diario; siguen el idioma de tu computadora cuando abres esta vista desde la app del diario o, en linux, al ejecutar "solstone journal open". la conversión a texto del habla en { $language } todavía no está disponible, así que las grabaciones de audio nuevas esperan en tu diario. se transcriben automáticamente en cuanto esté disponible para tu diario.
 
 journal.window.home.originals.row.preview = ver este momento
 
@@ -5674,3 +5674,7 @@ journal.window.shared.return.position = { $position } de { $total }
 journal.window.shared.typed.discard = descartar lo que escribiste
 
 journal.window.shared.typed.unsaved = escribiste esto aquí y no se guardó: { $text }
+
+journal.setup.request.failed = no se pudo completar ese paso. vuelve a intentarlo.
+
+journal.setup.request.unanswered = sin respuesta

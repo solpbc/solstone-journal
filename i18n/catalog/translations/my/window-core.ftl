@@ -4113,7 +4113,7 @@ journal.window.view.activities.date.one = လုပ်ဆောင်ချက�
 
 journal.window.view.activities.date.other = လုပ်ဆောင်ချက်များ
 
-journal.window.view.activities.description = တစ်နေ့စီ လုပ်ခဲ့သမျှကို ကဏ္ဍအလိုက် စီထားသည်
+journal.window.view.activities.description = တစ်နေ့စီ လုပ်ခဲ့သမျှကို အစီအစဉ်အတိုင်း စီထားသည်
 
 journal.window.view.activities.label = လုပ်ဆောင်ချက်များ
 
@@ -5068,7 +5068,7 @@ journal.window.body.hide.copy.no.answer.unhide.day = { $day } ၏ ခန္ဓ�
 
 journal.window.body.hide.data.not.hidden = { $day } ၏ ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက်ကို မဖျောက်ထားပါ။
 
-journal.window.health.speech.packs.explanation.not.offered.yet = အသံဖိုင်များကို သိမ်းထားပြီး စောင့်ဆိုင်းပေးထားသည်။ သင့်ဂျာနယ်အတွက် { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် ဖြစ်သည်နှင့် ၎င်းတို့ကို အလိုအလျောက် စာသားပြောင်းပေးမည်။
+journal.window.health.speech.packs.explanation.not.offered.yet = သင့်ဂျာနယ်က အသံဖိုင်များကို သိမ်းထားသည်။ သင့်ဂျာနယ်အတွက် { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် ဖြစ်သည်နှင့် ၎င်းတို့ကို အလိုအလျောက် စာသားပြောင်းပေးမည်။
 
 journal.window.home.languages.waits.body = { $language } ဘာသာစကားကို အလေးထားပြီး အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ဤနေရာရှိ ခလုတ်များနှင့် မီနူးများသည် ဂျာနယ်၏ ဘာသာစကား ဆက်တင်အတိုင်း မပြောင်းပါ။ ဤမြင်ကွင်းကို ဂျာနယ်အက်ပ်မှ သို့မဟုတ် linux တွင် "solstone journal open" ဖြင့် ဖွင့်သည့်အခါ ကွန်ပျူတာ၏ ဘာသာစကားအတိုင်း လိုက်ပြောင်းသည်။ { $language } စကားသံကို စာသားပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် အသံဖိုင်အသစ်များ သင့်ဂျာနယ်ထဲတွင် စောင့်နေသည်။ သင့်ဂျာနယ်အတွက် အဆင်သင့် ဖြစ်သည်နှင့် ၎င်းတို့ကို အလိုအလျောက် စာသားပြောင်းပေးမည်။
 
@@ -5097,3 +5097,7 @@ journal.window.shared.return.position = { $total } အနက် { $position }
 journal.window.shared.typed.discard = ရိုက်ထည့်ထားသည်များကို မသိမ်းဘဲ ပယ်
 
 journal.window.shared.typed.unsaved = ဤနေရာတွင် ရိုက်ထည့်ခဲ့သည်များကို မသိမ်းရသေးပါ: { $text }
+
+journal.setup.request.failed = ထိုအဆင့်ကို အပြီးသတ်မရပါ။ ထပ်စမ်းပါ။
+
+journal.setup.request.unanswered = တုံ့ပြန်မှု မရှိပါ
