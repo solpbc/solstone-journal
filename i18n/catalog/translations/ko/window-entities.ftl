@@ -1166,6 +1166,14 @@ journal.window.entities.facet.membership.list = 패싯: { $leading_facets } 및 
 
 journal.window.entities.facet.membership.single = 패싯: { $facet_name }
 
+journal.window.entities.field.label.label = 레이블
+
+journal.window.entities.folder.labels.common = 자주 쓰는 레이블
+
+journal.window.entities.folder.labels.show.all = { $count }개 모두 보기
+
+journal.window.entities.folder.labels.show.fewer = 적게 보기
+
 journal.window.entities.field.label.alternative.names.akas = 다른 이름(별칭)
 
 journal.window.entities.field.label.description = 설명
@@ -1833,6 +1841,8 @@ journal.window.entities.response.facet.entity.missing = '{ $entity_name }' 항�
 
 journal.window.entities.response.ids.count.invalid = 잘못된 ids 개수: { $id_count }
 
+journal.window.entities.response.label.too.long = 레이블은 { $maximum }자 이하로 입력하세요.
+
 journal.window.entities.response.merge.refusal.both.principal = 이 둘은 합칠 수 없습니다: 둘 다 나로 표시되어 있습니다.
 
 journal.window.entities.response.merge.refusal.person.place = 사람과 장소는 합칠 수 없습니다.
@@ -2081,6 +2091,8 @@ journal.window.entities.visible.text.detach = 제외
 journal.window.entities.visible.text.detached = 제외됨
 
 journal.window.entities.visible.text.detected.entities = 감지된 개체
+
+journal.window.entities.visible.text.label.hint = 친구, 고양이, 은행처럼 누구인지 또는 무엇인지를 나타내는 한두 단어입니다. 비어 있으면 내 저널이 채울 수 있으며, 직접 지운 단어가 다시 들어갈 수도 있습니다. 직접 입력한 레이블은 내 저널이 결코 바꾸지 않습니다.
 
 journal.window.entities.visible.text.dots.are.the.facets.a.name = 점은 이름이 나오는 패싯을 나타냅니다.
 

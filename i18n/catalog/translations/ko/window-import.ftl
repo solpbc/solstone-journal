@@ -634,6 +634,10 @@ journal.window.body.metric.menstrual.cycle.summary = 생리 주기 요약
 
 journal.window.body.metric.nutrition = 영양
 
+journal.setup.request.unanswered = 응답 없음
+
+journal.setup.request.failed = 이 단계를 마치지 못했습니다. 다시 시도하세요.
+
 journal.window.body.metric.overnight.hrv = 야간 심박 변이
 
 journal.window.body.metric.oxygen.saturation = 혈중 산소 포화도

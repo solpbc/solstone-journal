@@ -260,7 +260,7 @@ journal.cli.backup.prune.failure.access = 정리 실패: 백업 위치에서 이
 
 journal.cli.backup.prune.failure.auth.failed = 정리 실패: 백업 키로 백업 위치를 열지 못했습니다.
 
-journal.cli.backup.prune.failure.binding.invalid = 정리 실패: 이 컴퓨터와 암호화 백업의 연결이 거부되었습니다.
+journal.cli.backup.prune.failure.binding.invalid = 정리 실패: 내 저널과 암호화 백업의 연결이 거부되었습니다.
 
 journal.cli.backup.prune.failure.binding.superseded = 정리 실패: 내 저널의 다른 사본이 암호화 백업을 넘겨받았습니다.
 
@@ -494,7 +494,7 @@ journal.cli.backup.rotation.failure.auth.failed = 키 교체 실패: 백업 키�
 
 journal.cli.backup.rotation.failure.backup.setup.changed = 새 복구 키로 변경이 끝나기 전에 백업 설정이 바뀌어, 키를 다시 교체해도 변경을 마칠 수 없습니다. `{ $command_show }` 명령을 실행해 새 키를 저장하고, 이전 키도 보관하세요. 그런 다음 도움을 받으세요.
 
-journal.cli.backup.rotation.failure.binding.invalid = 키 교체 실패: 이 컴퓨터와 암호화 백업의 연결이 거부되었습니다.
+journal.cli.backup.rotation.failure.binding.invalid = 키 교체 실패: 내 저널과 암호화 백업의 연결이 거부되었습니다.
 
 journal.cli.backup.rotation.failure.binding.superseded = 키 교체 실패: 내 저널의 다른 사본이 암호화 백업을 넘겨받았습니다.
 
@@ -552,7 +552,7 @@ journal.cli.backup.run.failure.access = 백업 실패: 백업 위치에서 이 �
 
 journal.cli.backup.run.failure.auth.failed = 백업 실패: 백업 키로 백업 위치를 열지 못했습니다.
 
-journal.cli.backup.run.failure.binding.invalid = 백업 실패: 이 컴퓨터와 암호화 백업의 연결이 거부되었습니다.
+journal.cli.backup.run.failure.binding.invalid = 백업 실패: 내 저널과 암호화 백업의 연결이 거부되었습니다.
 
 journal.cli.backup.run.failure.binding.superseded = 백업 실패: 내 저널의 다른 사본이 암호화 백업을 넘겨받았습니다.
 
@@ -2450,6 +2450,12 @@ journal.cli.sol.link.join.required.code = 다음 인수가 필요합니다: { $c
 journal.cli.sol.link.join.response.large = 페어링 응답의 { $local_endpoints } 값이 너무 큽니다.{ $line_break }
 
 journal.cli.sol.link.join.scope = { $join } 및 { $confirm } 명령은 이전 방식의 연결만 사용합니다. 내 저널에서 이전 앱용 페어링 링크를 받아 사용하세요.
+
+journal.cli.backup.offload.restore.storage.elsewhere = 내 저널이 { $dates }의 일부 녹음·녹화를 이전 저장소에 백업했습니다. 그 저장소를 그대로 두세요. 그 저장소로 다시 전환할 수 있으면 거기에서 이 녹음·녹화의 복원을 시도할 수 있습니다.
+
+journal.cli.backup.offload.restore.storage.unknown = { $dates }의 일부 녹음·녹화가 어느 백업에 있는지 내 저널이 알 수 없습니다. 어느 백업인지 확인할 때까지 이전 백업 저장소를 모두 그대로 두세요.
+
+journal.cli.backup.offload.restore.storage.skipped = 내 저널이 이전 저장소에 백업한 일부 녹음·녹화가 복원되지 않았습니다.
 
 journal.cli.sol.link.join.target.host = 페어링 링크 대상에 호스트가 없습니다.
 

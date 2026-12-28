@@ -716,7 +716,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = 휴지통에 있는 원본 미디어도 함께 영구 삭제됩니다.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 복원하면 원래 구간으로 돌아옵니다. 보존 설정에서 이 항목이 여전히 제거 대상이면 다음에 목록을 다시 만들 때 원본 페이지에 다시 나타납니다.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 복원하면 원래 구간으로 돌아옵니다. 보존 설정에서 이 항목이 여전히 제거 대상이면 다음에 목록을 다시 만들 때 원본 화면에 다시 나타납니다.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = 해당 구간이 더 이상 내 저널에 없으므로 복원할 수 없습니다.
 
@@ -2450,50 +2450,50 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [none-erasing] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
         [none-except] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
         [none-both] "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-plain] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [transcripts-erasing] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [transcripts-except] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-plain] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [body-erasing] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [body-except] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-plain] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [import-erasing] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [import-except] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-plain] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [entities-erasing] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [entities-except] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-plain] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [settings-erasing] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [settings-except] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-plain] 오늘 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [home-erasing] 오늘 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [home-except] 오늘 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-plain] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [backup-erasing] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [backup-except] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-plain] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [agents-erasing] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [agents-except] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-plain] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [activities-erasing] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [activities-except] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-plain] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [speakers-erasing] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [speakers-except] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-plain] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨
-        [cli-erasing] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨
-        [cli-except] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 "다른 사람 목소리 제외"가 켜져 있어 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-plain] "다른 사람 목소리 제외"가 켜져 있어 기억 화면에서 제거됨
+        [transcripts-erasing] "다른 사람 목소리 제외"가 켜져 있어 기억 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [transcripts-except] "다른 사람 목소리 제외"가 켜져 있어 기억 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] "다른 사람 목소리 제외"가 켜져 있어 기억 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-plain] "다른 사람 목소리 제외"가 켜져 있어 신체 화면에서 제거됨
+        [body-erasing] "다른 사람 목소리 제외"가 켜져 있어 신체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [body-except] "다른 사람 목소리 제외"가 켜져 있어 신체 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] "다른 사람 목소리 제외"가 켜져 있어 신체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-plain] "다른 사람 목소리 제외"가 켜져 있어 가져오기 화면에서 제거됨
+        [import-erasing] "다른 사람 목소리 제외"가 켜져 있어 가져오기 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [import-except] "다른 사람 목소리 제외"가 켜져 있어 가져오기 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] "다른 사람 목소리 제외"가 켜져 있어 가져오기 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-plain] "다른 사람 목소리 제외"가 켜져 있어 개체 화면에서 제거됨
+        [entities-erasing] "다른 사람 목소리 제외"가 켜져 있어 개체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [entities-except] "다른 사람 목소리 제외"가 켜져 있어 개체 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] "다른 사람 목소리 제외"가 켜져 있어 개체 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-plain] "다른 사람 목소리 제외"가 켜져 있어 설정에서 제거됨
+        [settings-erasing] "다른 사람 목소리 제외"가 켜져 있어 설정에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [settings-except] "다른 사람 목소리 제외"가 켜져 있어 설정에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] "다른 사람 목소리 제외"가 켜져 있어 설정에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-plain] "다른 사람 목소리 제외"가 켜져 있어 오늘 화면에서 제거됨
+        [home-erasing] "다른 사람 목소리 제외"가 켜져 있어 오늘 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [home-except] "다른 사람 목소리 제외"가 켜져 있어 오늘 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] "다른 사람 목소리 제외"가 켜져 있어 오늘 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-plain] "다른 사람 목소리 제외"가 켜져 있어 백업 화면에서 제거됨
+        [backup-erasing] "다른 사람 목소리 제외"가 켜져 있어 백업 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [backup-except] "다른 사람 목소리 제외"가 켜져 있어 백업 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] "다른 사람 목소리 제외"가 켜져 있어 백업 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-plain] "다른 사람 목소리 제외"가 켜져 있어 에이전트 화면에서 제거됨
+        [agents-erasing] "다른 사람 목소리 제외"가 켜져 있어 에이전트 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [agents-except] "다른 사람 목소리 제외"가 켜져 있어 에이전트 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] "다른 사람 목소리 제외"가 켜져 있어 에이전트 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-plain] "다른 사람 목소리 제외"가 켜져 있어 활동 화면에서 제거됨
+        [activities-erasing] "다른 사람 목소리 제외"가 켜져 있어 활동 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [activities-except] "다른 사람 목소리 제외"가 켜져 있어 활동 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] "다른 사람 목소리 제외"가 켜져 있어 활동 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-plain] "다른 사람 목소리 제외"가 켜져 있어 화자 화면에서 제거됨
+        [speakers-erasing] "다른 사람 목소리 제외"가 켜져 있어 화자 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [speakers-except] "다른 사람 목소리 제외"가 켜져 있어 화자 화면에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] "다른 사람 목소리 제외"가 켜져 있어 화자 화면에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-plain] "다른 사람 목소리 제외"가 켜져 있어 명령줄에서 제거됨
+        [cli-erasing] "다른 사람 목소리 제외"가 켜져 있어 명령줄에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨
+        [cli-except] "다른 사람 목소리 제외"가 켜져 있어 명령줄에서 제거됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] "다른 사람 목소리 제외"가 켜져 있어 명령줄에서 제거됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
@@ -2548,54 +2548,54 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-       *[none-plain] 예정일에 영구 삭제됨
-        [none-erasing] 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [none-except] 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [none-both] 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-plain] 기억 화면에서 예정일에 영구 삭제됨
-        [transcripts-erasing] 기억 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [transcripts-except] 기억 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [transcripts-both] 기억 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-plain] 신체 화면에서 예정일에 영구 삭제됨
-        [body-erasing] 신체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [body-except] 신체 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [body-both] 신체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-plain] 가져오기 화면에서 예정일에 영구 삭제됨
-        [import-erasing] 가져오기 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [import-except] 가져오기 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [import-both] 가져오기 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-plain] 개체 화면에서 예정일에 영구 삭제됨
-        [entities-erasing] 개체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [entities-except] 개체 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [entities-both] 개체 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-plain] 설정에서 예정일에 영구 삭제됨
-        [settings-erasing] 설정에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [settings-except] 설정에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [settings-both] 설정에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-plain] 오늘 화면에서 예정일에 영구 삭제됨
-        [home-erasing] 오늘 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [home-except] 오늘 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [home-both] 오늘 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-plain] 백업 화면에서 예정일에 영구 삭제됨
-        [backup-erasing] 백업 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [backup-except] 백업 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [backup-both] 백업 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-plain] 에이전트 화면에서 예정일에 영구 삭제됨
-        [agents-erasing] 에이전트 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [agents-except] 에이전트 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [agents-both] 에이전트 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-plain] 활동 화면에서 예정일에 영구 삭제됨
-        [activities-erasing] 활동 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [activities-except] 활동 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [activities-both] 활동 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-plain] 화자 화면에서 예정일에 영구 삭제됨
-        [speakers-erasing] 화자 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [speakers-except] 화자 화면에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [speakers-both] 화자 화면에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-plain] 명령줄에서 예정일에 영구 삭제됨
-        [cli-erasing] 명령줄에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
-        [cli-except] 명령줄에서 예정일에 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
-        [cli-both] 명령줄에서 예정일에 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+       *[none-plain] 휴지통에서 자동으로 영구 삭제됨
+        [none-erasing] 휴지통에서 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [none-except] 휴지통에서 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [none-both] 휴지통에서 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-plain] 기억 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [transcripts-erasing] 기억 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [transcripts-except] 기억 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [transcripts-both] 기억 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-plain] 신체 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [body-erasing] 신체 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [body-except] 신체 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [body-both] 신체 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-plain] 가져오기 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [import-erasing] 가져오기 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [import-except] 가져오기 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [import-both] 가져오기 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-plain] 개체 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [entities-erasing] 개체 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [entities-except] 개체 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [entities-both] 개체 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-plain] 설정에서 휴지통 항목이 자동으로 영구 삭제됨
+        [settings-erasing] 설정에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [settings-except] 설정에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [settings-both] 설정에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-plain] 오늘 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [home-erasing] 오늘 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [home-except] 오늘 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [home-both] 오늘 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-plain] 백업 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [backup-erasing] 백업 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [backup-except] 백업 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [backup-both] 백업 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-plain] 에이전트 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [agents-erasing] 에이전트 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [agents-except] 에이전트 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [agents-both] 에이전트 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-plain] 활동 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [activities-erasing] 활동 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [activities-except] 활동 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [activities-both] 활동 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-plain] 화자 화면에서 휴지통 항목이 자동으로 영구 삭제됨
+        [speakers-erasing] 화자 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [speakers-except] 화자 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [speakers-both] 화자 화면에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-plain] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨
+        [cli-erasing] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨
+        [cli-except] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
+        [cli-both] 명령줄에서 휴지통 항목이 자동으로 영구 삭제됨, 그 자리에 있던 항목은 영구 삭제됨, 내 저널에 더 이상 없는 패싯의 메모 제외
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -3412,7 +3412,7 @@ journal.window.settings.storage.mark.review.link = { $count_quantity ->
 
 journal.window.settings.storage.mark.summary.added = { $added_quantity ->
        *[other] 항목 { $added }개를 추가했습니다. { $total_quantity ->
-       *[other] 원본 { $total }개를 원본 페이지에서 검토할 수 있습니다.
+       *[other] 원본 { $total }개를 원본 화면에서 검토할 수 있습니다.
     }
     }
 
@@ -3436,10 +3436,10 @@ journal.window.settings.storage.originals.summary = { $quantity ->
     }
     }
 
-journal.window.settings.storage.originals.zero.byte.link = 상태 열기
+journal.window.settings.storage.originals.zero.byte.link = 상태에서 저널 무결성 열기
 
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
-       *[other] 구간 { $count }개에 디스크상 0바이트 원본이 있습니다.
+       *[other] 구간 { $count }개에 빈 원본 파일이 있습니다. 이 개수는 내 저널 전체를 기준으로 합니다. 최근 무결성 검사는 더 적은 날짜를 검사했을 수 있습니다. 해당 파일이 검사 결과에 없으면 지원 화면을 열어 보고서를 만드세요.
     }
 
 journal.window.settings.storage.retention.keep.all = 모두 보관
@@ -3950,7 +3950,7 @@ journal.window.settings.visible.text.backup = 백업
 
 journal.window.settings.visible.text.brief.description.of.yourself.used.in = 요약과 메모에 사용되는 본인에 대한 간단한 설명
 
-journal.window.settings.visible.text.build.the.list.of.original.media = 보존 설정을 기준으로 제거할 수 있는 원본 미디어 목록을 만듭니다. 원본 페이지에서 승인하기 전까지 아무것도 제거되지 않습니다.
+journal.window.settings.visible.text.build.the.list.of.original.media = 보존 설정을 기준으로 제거할 수 있는 원본 미디어 목록을 만듭니다. 원본 화면에서 승인하기 전까지 아무것도 제거되지 않습니다.
 
 journal.window.settings.visible.text.building.the.list = 검토할 원본 목록을 만드는 중…
 
@@ -4260,7 +4260,7 @@ journal.window.settings.visible.text.this.computer = 저널 컴퓨터
 
 journal.window.settings.visible.text.this.erases.every.face.your.journal = 회의 녹음에서 내 저널이 찾은 모든 얼굴, 사람에게 선택한 프로필 사진, 얼굴에 대한 답변, 얼굴에서 나온 합치기 제안이 휴지통의 사본까지 포함해 영구 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
 
-journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 오디오가 내 저널에 들어온 뒤 실행됩니다. 녹음 파일 처리가 끝나면 내 목소리가 담긴 부분을 포함해 원본 오디오가 삭제됩니다. 이 기능을 켜기 전에 처리된 오디오와 기존 백업은 바뀌지 않습니다. 처리 전에 만든 백업에는 원본 오디오가 남아 있을 수 있습니다.
+journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 이 기능이 켜져 있으면 내 저널은 필터링하는 각 녹음 파일을 처리한 뒤, 내 목소리가 담긴 부분을 포함해 그 원본 오디오를 삭제합니다. 이 작업은 오디오가 내 저널에 들어온 뒤에 이루어집니다. 이미 처리된 이전 녹음 파일과 기존 백업은 그대로 유지됩니다. 처리 전에 만든 백업에는 원본 오디오가 여전히 남아 있을 수 있습니다.
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = 이 설정을 읽지 못했습니다. 잠시 후 다시 시도하세요.
 

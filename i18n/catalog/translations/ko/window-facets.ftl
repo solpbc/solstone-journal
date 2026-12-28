@@ -1943,7 +1943,7 @@ journal.window.facets.experiences.error.save.received.photo = 내 저널이 받�
 
 journal.window.facets.experiences.error.share.changed.review = 공유 내용이 바뀌었습니다. 공유 시트를 다시 열어 검토하세요.
 
-journal.window.facets.experiences.error.share.updated.page = 내 저널이 업데이트되었습니다. 페이지를 새로 고치고 공유할 내용을 확인하세요.
+journal.window.facets.experiences.error.share.updated.page = 내 저널이 업데이트되었습니다. 페이지를 새로 고치고 공유할 내용을 선택하세요.
 
 journal.window.facets.experiences.error.sign.account.you.used.link = 이 연결에 사용한 계정으로 로그인하세요.
 
@@ -2474,7 +2474,7 @@ journal.window.facets.experiences.sheet.review.heading = 검토 대기 중
 
 journal.window.facets.experiences.sheet.review.headings = 저장하면 활동의 제목이 { $name }에게 전달됩니다. 먼저 바꾸려면 활동에서 제목을 편집하세요. 전달하지 않으려면 그 활동을 제외하세요.
 
-journal.window.facets.experiences.sheet.review.help = { $name }에게 전달할 항목을 선택하세요. 선택하지 않은 항목은 전달되지 않습니다.
+journal.window.facets.experiences.sheet.review.help = { $name }에게 공유할 항목을 선택하세요. 선택하지 않은 항목은 공유되지 않습니다.
 
 journal.window.facets.experiences.sheet.review.words = 저장하면 이 문구가 { $name }에게 전달됩니다. 먼저 바꾸려면 경험을 편집하세요.
 

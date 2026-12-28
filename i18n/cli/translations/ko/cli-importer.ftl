@@ -2413,7 +2413,7 @@ journal.cli.setup.clean.confirm.target.windows.task = windows 백그라운드 �
 
 journal.cli.setup.clean.confirm.detail.service.linux = 서비스 중지 및 비활성화
 
-journal.cli.setup.clean.confirm.detail.service.macos = 서비스 내리기
+journal.cli.setup.clean.confirm.detail.service.macos = 서비스가 로드되어 있으면 내리고 plist 파일 제거
 
 journal.cli.setup.clean.confirm.detail.service.check = 실행 중인 서비스가 있는지 확인하고 중지
 

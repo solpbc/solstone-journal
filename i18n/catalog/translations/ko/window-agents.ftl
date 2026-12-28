@@ -2072,7 +2072,7 @@ journal.window.backup.copy.offload.actions.save = 한도 저장
 
 journal.window.backup.copy.offload.backup.only.label = 백업에만 보관됨
 
-journal.window.backup.copy.offload.disable.note = 이전 원본을 제거 목록에 올리는 것을 중지합니다. 이미 백업에만 보관된 이전 원본은 암호화된 상태로 그곳에 남으며, 언제든 복원할 수 있습니다.
+journal.window.backup.copy.offload.disable.note = 이전 원본을 제거 목록에 올리는 것을 중지합니다. 이미 백업에 있는 이전 원본은 지금 있는 곳에 그대로 남습니다.
 
 journal.window.backup.copy.offload.enable.hint = 백업 표본 확인을 통과한 뒤, 이전 미디어를 얼마나 내 저널이 있는 컴퓨터에서 내보낼 수 있는지 선택하세요.
 
@@ -2136,7 +2136,7 @@ journal.window.backup.copy.offload.preparation.pending = 최종 결과를 사용
 
 journal.window.backup.copy.offload.preparation.unavailable = 지금은 준비 상태를 확인할 수 없습니다. 다른 준비를 시작하기 전에 다시 확인하세요.
 
-journal.window.backup.copy.offload.prepare.hint = 검토할 암호화된 사본을 준비합니다. 제거할 원본은 원본 페이지에서 선택하세요.
+journal.window.backup.copy.offload.prepare.hint = 검토할 암호화된 사본을 준비합니다. 제거할 원본은 원본 화면에서 선택하세요.
 
 journal.window.backup.copy.offload.reason.unavailable = 여기서는 이유를 사용할 수 없습니다.
 
@@ -3386,6 +3386,14 @@ journal.window.items.error.item = 그 항목을 불러오지 못했습니다.
 journal.window.items.error.list = 항목을 불러오지 못했습니다.
 
 journal.window.items.error.more = 항목을 더 불러오지 못했습니다. 다시 시도하세요.
+
+journal.window.backup.offload.storage.elsewhere = 내 저널이 { $dates }의 일부 녹음·녹화를 이전 저장소에 백업했습니다. 그 저장소를 그대로 두세요. 그 저장소로 다시 전환할 수 있으면 거기에서 이 녹음·녹화의 복원을 시도할 수 있습니다.
+
+journal.window.backup.offload.storage.unknown = { $dates }의 일부 녹음·녹화가 어느 백업에 있는지 내 저널이 알 수 없습니다. 어느 백업인지 확인할 때까지 이전 백업 저장소를 모두 그대로 두세요.
+
+journal.window.backup.offload.storage.skipped = 내 저널이 이전 저장소에 백업한 일부 녹음·녹화가 복원되지 않았습니다.
+
+journal.window.backup.offload.storage.restore = 내 저널이 지금 사용하는 백업에 있는 녹음·녹화의 복원을 시도합니다.
 
 journal.window.items.filter.label = 항목 필터링
 

@@ -1546,7 +1546,7 @@ journal.window.health.speech.packs.explanation.manual = 이 저널은 음성 인
 
 journal.window.health.speech.packs.explanation.metered = 데이터 통신 연결에서는 자동 다운로드가 일시 중지됩니다. 내 저널이 있는 컴퓨터가 데이터 제한이 없는 네트워크에 연결되면 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일에 쓸 { $language } 음성 인식 파일을 다운로드하며, 전사 설정에서 다운로드를 시작할 수도 있습니다.
 
-journal.window.health.speech.packs.explanation.not.offered.yet = 녹음 파일은 보관되며 대기합니다. 내 저널에서 { $language } 전사가 준비되면 자동으로 전사됩니다.
+journal.window.health.speech.packs.explanation.not.offered.yet = 내 저널이 녹음 파일을 보관하고, 내 저널에서 { $language } 전사가 준비되면 자동으로 전사합니다.
 
 journal.window.health.speech.packs.explanation.offline = 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다. 현재까지 { $saved } 저장됨. 자동으로 다시 시도합니다.
 
@@ -3661,7 +3661,7 @@ journal.window.view.activities.date.one = 활동
 
 journal.window.view.activities.date.other = 활동
 
-journal.window.view.activities.description = 매일 한 일, 패싯별 정렬
+journal.window.view.activities.description = 매일 한 일, 순서대로
 
 journal.window.view.activities.keywords = 하루, 날짜, 캘린더, 달력, 패싯, 한 일, 회의, 일정
 
