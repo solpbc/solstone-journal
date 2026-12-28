@@ -215,6 +215,15 @@ pub fn intent_dir_exists(journal_root: &Path) -> bool {
     intent_dir(journal_root).is_dir()
 }
 
+/// Whether any recording in this journal has a language saved for it.
+pub fn any_intent_saved(journal_root: &Path) -> bool {
+    fs::read_dir(intent_dir(journal_root)).is_ok_and(|entries| {
+        entries
+            .flatten()
+            .any(|entry| entry.path().extension().is_some_and(|ext| ext == "json"))
+    })
+}
+
 /// Directory path for portable speech-intent files.
 pub fn intent_dir(journal_root: &Path) -> PathBuf {
     journal_root.join("config").join("speech-intent")

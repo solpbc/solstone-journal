@@ -2347,30 +2347,29 @@ mod tests {
 
     #[test]
     fn setup_says_which_recordings_wait_only_in_a_language_that_waits() {
-        for locale in ["en-US", "de", "id", "th", "zh-Hant"] {
+        for locale in ["en-US", "de", "id", "th", "ko", "zh-Hant"] {
             assert_eq!(setup_speech_that_waits(locale), None, "{locale}");
         }
-        assert_eq!(setup_speech_that_waits("ko"), Some("한국어"));
         assert_eq!(setup_speech_that_waits("ja"), Some("日本語"));
         assert_eq!(setup_speech_that_waits("mr"), Some("मराठी"));
 
         let mut facts = current_setup_facts();
         facts.platform = "linux";
         let plain = setup_copy(&facts)["welcome"]["body"].clone();
-        let told = localized_setup_copy(&facts, "ko")["welcome"].clone();
+        let told = localized_setup_copy(&facts, "ja")["welcome"].clone();
         let body = told["body"].as_str().unwrap();
-        assert!(body.contains("한국어"), "{body}");
-        assert!(!plain.as_str().unwrap().contains("한국어"));
+        assert!(body.contains("日本語"), "{body}");
+        assert!(!plain.as_str().unwrap().contains("日本語"));
         assert_eq!(told["how_it_fits"][1], told["body"]);
 
         // A phone that is the journal transcribes on its own path, which does not wait.
         facts.platform = "ios";
-        let phone = localized_setup_copy(&facts, "ko");
+        let phone = localized_setup_copy(&facts, "ja");
         assert!(
             !phone["welcome"]["body"]
                 .as_str()
                 .unwrap()
-                .contains("한국어")
+                .contains("日本語")
         );
     }
 

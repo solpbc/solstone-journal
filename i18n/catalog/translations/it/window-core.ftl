@@ -5227,25 +5227,11 @@ journal.window.view.tiles.label = riquadri
 journal.window.view.tiles.source = basato su Web Tiles, uno standard aperto
 
 
-journal.window.home.languages.pilot.local.heading = il parlato in { $language } è pronto da provare sul computer del tuo diario
+journal.window.home.languages.hosted.unavailable.heading = il parlato in { $language } non passa dall'elaborazione confidenziale
 
-journal.window.home.languages.pilot.local.body.model.only = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $model_size } di file del modello del parlato più l'ausiliario locale del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive in { $language }.
+journal.window.home.languages.hosted.unavailable.action = apri il ragionamento
 
-journal.window.home.languages.pilot.local.body.total = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $total_size } di file del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive in { $language }.
-journal.window.home.languages.pilot.local.body.zero.extra = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. { $language } usa file del parlato già presenti lì, senza alcun download aggiuntivo. l'elaborazione confidenziale non trascrive in { $language }.
-journal.window.home.languages.pilot.local.body.no.estimate = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. controlla le impostazioni di trascrizione per vedere se il computer del tuo diario deve scaricare file del parlato. l'elaborazione confidenziale non trascrive in { $language }.
-
-journal.window.home.languages.pilot.local.action = apri le impostazioni di trascrizione
-
-journal.window.home.languages.pilot.local.tell = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
-
-journal.window.home.languages.pilot.hosted.unavailable.heading = il parlato in { $language } non passa dall'elaborazione confidenziale
-
-journal.window.home.languages.pilot.hosted.unavailable.body = un pilota locale per { $language } è disponibile sul computer del tuo diario. l'audio impostato su { $language } resta in attesa nel tuo diario e non viene inviato fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale.
-
-journal.window.home.languages.pilot.hosted.unavailable.action = apri il ragionamento
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
+journal.window.home.languages.hosted.unavailable.tell = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
 
 journal.window.health.speech.packs.row.title = file del parlato per { $language }
 

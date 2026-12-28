@@ -3722,8 +3722,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = las gr
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = la transcripción en { $language } no está disponible, así que las grabaciones configuradas en { $language } esperarán.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = la transcripción de audio vuelve a la computadora de tu diario. la transcripción en { $language } no está disponible en esta versión, así que las transcripciones del habla en { $language } no se van a poder leer.
-
 journal.window.thinking.confidential.off.speech.clause.unknown = no se pudo confirmar si los archivos de habla locales en { $language } están listos en la computadora de tu diario, así que las grabaciones configuradas en { $language } pueden esperar hasta que eso se revise.
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = no se pudo confirmar si los archivos de habla locales están listos en la computadora de tu diario, así que las grabaciones pueden esperar hasta que eso se revise.

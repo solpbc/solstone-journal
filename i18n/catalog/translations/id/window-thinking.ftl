@@ -1912,8 +1912,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = rekama
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = transkripsi { $language } tidak tersedia, jadi rekaman yang disetel ke { $language } akan menunggu.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = transkripsi audio kembali ke komputer jurnal Anda. transkripsi { $language } tidak tersedia dalam rilis ini, jadi transkrip ucapan { $language } tidak akan terbaca.
-
 journal.window.thinking.confidential.off.speech.clause.will.download.model.only = transkripsi audio kembali ke komputer jurnal Anda, yang akan mengunduh sekitar { $model_size } file model { $language } plus helper ucapan lokal untuk rekaman menunggu atau baru yang disetel ke { $language }.
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = transkripsi audio kembali ke komputer jurnal Anda, yang akan mengunduh sekitar { $total_size } file ucapan { $language } untuk rekaman menunggu atau baru yang disetel ke { $language }.

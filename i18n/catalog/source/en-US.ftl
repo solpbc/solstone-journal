@@ -19090,13 +19090,17 @@ journal.window.settings.trash.aside.count = { $quantity ->
 
 journal.window.settings.trash.aside.link = open backup to see more
 
-journal.window.settings.transcribe.languages.body = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, speech in other languages won't have a readable transcript.
+journal.window.settings.transcribe.languages.body = transcription works in English and 24 other European languages. we're working on more languages. speech in any other language won't have a readable transcript yet.
+
+journal.window.settings.transcribe.languages.body.with.local = transcription works in English and 24 other European languages, on your journal's computer and on confidential processing. it also works in { $languages }, only on your journal's computer. we're working on more languages. speech in any other language won't have a readable transcript yet.
 
 journal.window.settings.transcribe.languages.tell = tell us how transcription works for your language, good or bad, with "make a report" in support.
 
 journal.window.settings.transcribe.languages.detail.summary = which languages
 
 journal.window.settings.transcribe.languages.detail.list = Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian.
+
+journal.window.settings.transcribe.languages.detail.local = only on your journal's computer: { $languages }.
 
 journal.window.settings.trash.copy.empty.the.trash.is.empty = the trash is empty.
 
@@ -31503,39 +31507,13 @@ journal.window.agents.pair.chatgpt.plugin.setup = on chatgpt.com, open { $plugin
 
 journal.window.agents.pair.browser.check.prefix = your browser opens your journal's page. check that the address starts with { $address } before continuing.
 
-journal.window.home.languages.pilot.local.heading = { $language } speech is ready to try on your journal's computer
+journal.window.home.languages.hosted.unavailable.heading = { $language } speech isn't on confidential processing
 
-journal.window.home.languages.pilot.local.body.model.only = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $model_size } of speech model files plus the local speech helper for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language }.
+journal.window.home.languages.hosted.unavailable.body = audio set to { $language } waits in your journal and isn't sent out. to transcribe it on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
-journal.window.home.languages.pilot.local.body.total = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $total_size } of speech files for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language }.
+journal.window.home.languages.hosted.unavailable.action = open thinking
 
-journal.window.home.languages.pilot.local.body.zero.extra = you can now try { $language } speech transcription as a local pilot on your journal's computer. { $language } uses speech files already there, with no extra download. confidential processing doesn't transcribe { $language }.
-
-journal.window.home.languages.pilot.local.body.no.estimate = you can now try { $language } speech transcription as a local pilot on your journal's computer. check transcription settings to see whether your journal's computer needs to download speech files. confidential processing doesn't transcribe { $language }.
-
-journal.window.home.languages.pilot.local.action = open transcription settings
-
-journal.window.home.languages.pilot.local.tell = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
-
-journal.window.home.languages.pilot.hosted.unavailable.heading = { $language } speech isn't on confidential processing
-
-journal.window.home.languages.pilot.hosted.unavailable.body = a local { $language } pilot is available on your journal's computer. audio set to { $language } waits in your journal and isn't sent out. switch audio transcription to your journal's computer in thinking to try the local pilot.
-
-journal.window.home.languages.pilot.hosted.unavailable.action = open thinking
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
-
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
-   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
-   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = local pilot on supported computers: { $pilot_languages }.
+journal.window.home.languages.hosted.unavailable.tell = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
 
 journal.window.settings.transcribe.language.name.te = Telugu
 
@@ -31560,8 +31538,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = runs
 journal.window.settings.field.label.spoken.language = spoken language
 
 journal.window.settings.spoken.language.option.follow = follow your journal's language ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (local pilot)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (not available)
 
@@ -31611,7 +31587,7 @@ journal.window.settings.spoken.readiness.low.disk = your journal's computer need
 
 journal.window.settings.spoken.readiness.failed = couldn't prepare { $language } speech files on your journal's computer. retry under speech packs below.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out. to transcribe them on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out.
 
@@ -31657,8 +31633,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = auto
 journal.window.settings.speech.packs.metered.active = metered connection detected on your journal's computer. automatic downloads are paused until it's on an unmetered network.
 
 journal.window.settings.speech.packs.metered.unknown = your journal's computer can't tell whether its connection is metered. turn off automatic downloads if that connection has a data limit.
-
-journal.window.settings.speech.packs.tier.pilot = local pilot
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = not installed · downloads automatically when needed (about { $model_size } model files + speech helper)
 
@@ -31872,7 +31846,7 @@ journal.window.health.speech.packs.explanation.update.failed = the installed { $
 
 journal.window.health.speech.packs.explanation.update.metered = the installed { $language } speech files keep transcribing as usual. open transcription settings to download the update on the metered connection, or wait for an unmetered network.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = waiting audio stays in your journal and isn't sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = waiting audio stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = waiting audio stays in your journal and isn't sent out.
 
@@ -31939,9 +31913,9 @@ journal.window.transcripts.speech.wait.failed.body = something stopped { $langua
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing doesn't transcribe { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing doesn't transcribe { $language }, so this recording stays in your journal and hasn't been sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = this recording stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing can't transcribe { $language }, so this recording stays in your journal and hasn't been sent out.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing can't transcribe { $language }, so this recording stays in your journal and isn't sent out.
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = speech transcription isn't active
 
@@ -31957,7 +31931,7 @@ journal.window.transcripts.speech.wait.target.unsupported.body = this recording 
 
 journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } transcription isn't available
 
-journal.window.transcripts.speech.wait.unsupported.language.body = this recording stays in your journal and hasn't been sent out. you can choose another language for this recording below.
+journal.window.transcripts.speech.wait.unsupported.language.body = this recording stays in your journal and isn't sent out. you can choose another language for this recording below.
 
 journal.window.transcripts.speech.wait.unknown.heading = couldn't check { $language } speech files
 
@@ -32042,8 +32016,6 @@ journal.window.thinking.confidential.off.speech.clause.needs.setup = recordings 
 journal.window.thinking.confidential.off.speech.clause.unsupported.host = recordings set to { $language } will wait because your journal's computer can't transcribe { $language } locally.
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } transcription isn't available, so recordings set to { $language } will wait.
-
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = audio transcription returns to your journal's computer. { $language } transcription isn't available in this release, so transcripts of { $language } speech won't be readable.
 
 journal.window.thinking.confidential.off.speech.clause.unknown = couldn't confirm whether local { $language } speech files are ready on your journal's computer, so recordings set to { $language } may wait until that's checked.
 

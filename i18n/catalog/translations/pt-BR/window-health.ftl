@@ -3061,27 +3061,11 @@ journal.window.home.integrity.not.checked.yet = nenhuma verificação de integri
 
 journal.window.home.integrity.unavailable = não foi possível ler a última verificação de integridade.
 
-journal.window.home.languages.pilot.hosted.unavailable.action = abrir pensamento
+journal.window.home.languages.hosted.unavailable.action = abrir pensamento
 
-journal.window.home.languages.pilot.hosted.unavailable.body = há um piloto local em { $language } disponível no computador do seu diário. o áudio definido como { $language } fica aguardando no seu diário e não é enviado para fora. mude a transcrição de áudio para o computador do seu diário em pensamento para experimentar o piloto local.
+journal.window.home.languages.hosted.unavailable.heading = a fala em { $language } não está no processamento confidencial
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = a fala em { $language } não está no processamento confidencial
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = queremos saber o que funciona para você e o que não funciona. conte para a gente quando quiser com "fazer um relato" em suporte.
-
-journal.window.home.languages.pilot.local.action = abrir configurações de transcrição
-
-journal.window.home.languages.pilot.local.body.model.only = agora você pode experimentar a transcrição de fala em { $language } como piloto local no computador do seu diário. se ele ainda não estiver instalado e os downloads automáticos forem permitidos, o computador do seu diário baixa cerca de { $model_size } em arquivos de modelo de fala, além do auxiliar de fala local, para gravações em espera ou novas definidas como { $language }. o processamento confidencial não transcreve { $language }.
-
-journal.window.home.languages.pilot.local.body.no.estimate = agora você pode experimentar a transcrição de fala em { $language } como piloto local no computador do seu diário. veja nas configurações de transcrição se o computador do seu diário precisa baixar arquivos de fala. o processamento confidencial não transcreve { $language }.
-
-journal.window.home.languages.pilot.local.body.total = agora você pode experimentar a transcrição de fala em { $language } como piloto local no computador do seu diário. se ele ainda não estiver instalado e os downloads automáticos forem permitidos, o computador do seu diário baixa cerca de { $total_size } em arquivos de fala para gravações em espera ou novas definidas como { $language }. o processamento confidencial não transcreve { $language }.
-
-journal.window.home.languages.pilot.local.body.zero.extra = agora você pode experimentar a transcrição de fala em { $language } como piloto local no computador do seu diário. { $language } usa arquivos de fala que já estão lá, sem download extra. o processamento confidencial não transcreve { $language }.
-
-journal.window.home.languages.pilot.local.heading = a fala em { $language } está pronta para experimentar no computador do seu diário
-
-journal.window.home.languages.pilot.local.tell = queremos saber o que funciona para você e o que não funciona. conte para a gente quando quiser com "fazer um relato" em suporte.
+journal.window.home.languages.hosted.unavailable.tell = queremos saber o que funciona para você e o que não funciona. conte para a gente quando quiser com "fazer um relato" em suporte.
 
 journal.window.home.languages.unsupported.body = nós nos importamos com { $language } e estamos trabalhando para oferecer suporte completo. os botões e menus aqui não mudam com a configuração de idioma do seu diário; eles seguem o idioma do seu computador quando você abre esta tela pelo app do diário ou, no linux, ao executar "solstone journal open". transformar fala em { $language } em texto ainda não está pronto, então as transcrições não vão ficar legíveis.
 

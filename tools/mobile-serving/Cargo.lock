@@ -6663,6 +6663,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-retention",
  "solstone-core-retention-client",
+ "solstone-core-system",
  "solstone-core-time",
  "solstone-core-transcripts-web",
  "tokio",

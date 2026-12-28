@@ -2589,27 +2589,11 @@ journal.window.home.integrity.not.checked.yet = まだ整合性チェックは�
 
 journal.window.home.integrity.unavailable = 前回の整合性チェックを読み取れませんでした。
 
-journal.window.home.languages.pilot.hosted.unavailable.action = 思考ページを開く
+journal.window.home.languages.hosted.unavailable.action = 思考ページを開く
 
-journal.window.home.languages.pilot.hosted.unavailable.body = ジャーナルのコンピューターで{ $language }のローカル試験版を利用できます。{ $language }に設定された音声はジャーナル内で待機し、外へ送信されません。ローカル試験版を試すには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
+journal.window.home.languages.hosted.unavailable.heading = { $language }の音声はコンフィデンシャル処理では使えません
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = { $language }の音声はコンフィデンシャル処理では使えません
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの「レポートを作成」からお知らせください。
-
-journal.window.home.languages.pilot.local.action = 文字起こし設定を開く
-
-journal.window.home.languages.pilot.local.body.model.only = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。まだインストールされておらず自動ダウンロードが許可されている場合、{ $language }に設定された待機中または新しい録音のために、音声認識モデルのファイル約{ $model_size }とローカル音声認識ヘルパーがダウンロードされます。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
-
-journal.window.home.languages.pilot.local.body.no.estimate = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。音声認識ファイルをダウンロードする必要があるかどうかは、文字起こし設定で確認してください。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
-
-journal.window.home.languages.pilot.local.body.total = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。まだインストールされておらず自動ダウンロードが許可されている場合、{ $language }に設定された待機中または新しい録音のために、音声認識ファイル約{ $total_size }がダウンロードされます。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
-
-journal.window.home.languages.pilot.local.body.zero.extra = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。{ $language }はすでにそこにある音声認識ファイルを使うため、追加のダウンロードはありません。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
-
-journal.window.home.languages.pilot.local.heading = ジャーナルのコンピューターで{ $language }の音声を試せます
-
-journal.window.home.languages.pilot.local.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの「レポートを作成」からお知らせください。
+journal.window.home.languages.hosted.unavailable.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの「レポートを作成」からお知らせください。
 
 journal.window.home.languages.unsupported.body = { $language }を大切に考えており、完全な対応に向けて取り組んでいます。ここのボタンとメニューはジャーナルの言語設定では変わらず、journalアプリからこの画面を開いたとき（またはlinuxで「solstone journal open」を実行したとき）のコンピューターの言語に従います。{ $language }の音声をテキストにする機能はまだ準備ができていないため、その文字起こしは読める内容になりません。
 

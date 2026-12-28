@@ -2583,27 +2583,11 @@ journal.window.home.integrity.not.checked.yet = belum ada pemeriksaan integritas
 
 journal.window.home.integrity.unavailable = tidak dapat membaca pemeriksaan integritas terbaru.
 
-journal.window.home.languages.pilot.hosted.unavailable.action = buka pemikiran
+journal.window.home.languages.hosted.unavailable.action = buka pemikiran
 
-journal.window.home.languages.pilot.hosted.unavailable.body = uji coba lokal { $language } tersedia di komputer jurnal Anda. audio yang disetel ke { $language } menunggu di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menjalankan uji coba lokal.
+journal.window.home.languages.hosted.unavailable.heading = ucapan { $language } tidak tersedia di pemrosesan rahasia
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = ucapan { $language } tidak tersedia di pemrosesan rahasia
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
-
-journal.window.home.languages.pilot.local.action = buka pengaturan transkripsi
-
-journal.window.home.languages.pilot.local.body.model.only = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. jika belum terinstal dan unduhan otomatis diizinkan, komputer jurnal Anda mengunduh sekitar { $model_size } file model ucapan ditambah helper ucapan lokal untuk rekaman yang menunggu atau rekaman baru yang disetel ke { $language }. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-journal.window.home.languages.pilot.local.body.no.estimate = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. periksa pengaturan transkripsi untuk melihat apakah komputer jurnal Anda perlu mengunduh file ucapan. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-journal.window.home.languages.pilot.local.body.total = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. jika belum terinstal dan unduhan otomatis diizinkan, komputer jurnal Anda mengunduh sekitar { $total_size } file ucapan untuk rekaman yang menunggu atau rekaman baru yang disetel ke { $language }. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-journal.window.home.languages.pilot.local.body.zero.extra = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. { $language } memakai file ucapan yang sudah ada di sana, tanpa unduhan tambahan. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-journal.window.home.languages.pilot.local.heading = ucapan { $language } siap dicoba di komputer jurnal Anda
-
-journal.window.home.languages.pilot.local.tell = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
+journal.window.home.languages.hosted.unavailable.tell = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
 
 journal.window.home.languages.unsupported.body = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga transkripnya tidak akan dapat dibaca.
 

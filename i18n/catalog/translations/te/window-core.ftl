@@ -4747,25 +4747,11 @@ journal.window.tiles.err.wasmhint = ఈ టైల్ WebAssemblyను వాడ
 journal.window.chrome.portal.english.notice = సేవల పోర్టల్‌లోని కొన్ని దశలు ఇంగ్లీష్‌లో ఉన్నాయి. మీకు ప్రశ్నలు ఉంటే, support.solstone.app లో అడగండి.
 
 
-journal.window.home.languages.pilot.local.heading = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్ ప్రయత్నించడానికి సిద్ధంగా ఉంది
+journal.window.home.languages.hosted.unavailable.heading = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్ లేదు
 
-journal.window.home.languages.pilot.local.body.model.only = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. ఇది ఇంకా ఇన్‌స్టాల్ కాకపోతే, ఆటోమేటిక్ డౌన్‌లోడ్‌లకు అనుమతి ఉంటే, { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం మీ జర్నల్ కంప్యూటర్ సుమారు { $model_size } మాటల మోడల్ ఫైళ్లను, లోకల్ మాటల సహాయకాన్ని డౌన్‌లోడ్ చేస్తుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
+journal.window.home.languages.hosted.unavailable.action = ఆలోచన తెరవండి
 
-journal.window.home.languages.pilot.local.body.total = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. ఇది ఇంకా ఇన్‌స్టాల్ కాకపోతే, ఆటోమేటిక్ డౌన్‌లోడ్‌లకు అనుమతి ఉంటే, { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం మీ జర్నల్ కంప్యూటర్ సుమారు { $total_size } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
-journal.window.home.languages.pilot.local.body.zero.extra = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. { $language } అక్కడ ఇప్పటికే ఉన్న మాటల ఫైళ్లను అదనపు డౌన్‌లోడ్ లేకుండా ఉపయోగిస్తుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
-journal.window.home.languages.pilot.local.body.no.estimate = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. మీ జర్నల్ కంప్యూటర్ మాటల ఫైళ్లను డౌన్‌లోడ్ చేయాల్సిన అవసరం ఉందో లేదో చూడటానికి ట్రాన్స్క్రిప్షన్ సెట్టింగ్‌లను సరిచూడండి. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
-
-journal.window.home.languages.pilot.local.action = ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి
-
-journal.window.home.languages.pilot.local.tell = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
-
-journal.window.home.languages.pilot.hosted.unavailable.heading = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్ లేదు
-
-journal.window.home.languages.pilot.hosted.unavailable.body = మీ జర్నల్ కంప్యూటర్‌లో { $language } లోకల్ పైలట్ అందుబాటులో ఉంది. { $language } భాషకు సెట్ చేసిన ఆడియో మీ జర్నల్‌లోనే వేచి ఉంటుంది, బయటకు పంపబడదు. లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి.
-
-journal.window.home.languages.pilot.hosted.unavailable.action = ఆలోచన తెరవండి
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
+journal.window.home.languages.hosted.unavailable.tell = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
 
 journal.window.health.speech.packs.row.title = { $language } మాటల ఫైళ్లు
 

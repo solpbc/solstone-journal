@@ -10790,7 +10790,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7468696
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6661696c6564 = buka pengaturan transkripsi untuk mencoba lagi.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menjalankan uji coba lokal { $language }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = waiting audio stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = audio yang menunggu tetap di jurnal Anda dan tidak dikirim ke luar.
 
@@ -11920,27 +11920,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e6e6f742e636865636b6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e756e617661696c61626c65 = tidak dapat membaca pemeriksaan integritas terbaru.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e616374696f6e = buka pemikiran
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e616374696f6e = buka pemikiran
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = uji coba lokal { $language } tersedia di komputer jurnal Anda. audio yang disetel ke { $language } menunggu di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menjalankan uji coba lokal.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e626f6479 = audio set to { $language } waits in your journal and isn't sent out. to transcribe it on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e68656164696e67 = ucapan { $language } tidak tersedia di pemrosesan rahasia
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e68656164696e67 = ucapan { $language } tidak tersedia di pemrosesan rahasia
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e74656c6c = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e616374696f6e = buka pengaturan transkripsi
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. jika belum terinstal dan unduhan otomatis diizinkan, komputer jurnal Anda mengunduh sekitar { $model_size } file model ucapan ditambah helper ucapan lokal untuk rekaman yang menunggu atau rekaman baru yang disetel ke { $language }. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. periksa pengaturan transkripsi untuk melihat apakah komputer jurnal Anda perlu mengunduh file ucapan. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. jika belum terinstal dan unduhan otomatis diizinkan, komputer jurnal Anda mengunduh sekitar { $total_size } file ucapan untuk rekaman yang menunggu atau rekaman baru yang disetel ke { $language }. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = Anda kini dapat mencoba transkripsi ucapan { $language } sebagai uji coba lokal di komputer jurnal Anda. { $language } memakai file ucapan yang sudah ada di sana, tanpa unduhan tambahan. pemrosesan rahasia tidak mentranskripsi { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = ucapan { $language } siap dicoba di komputer jurnal Anda
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e74656c6c = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e74656c6c = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga transkripnya tidak akan dapat dibaca.
 
@@ -22585,8 +22571,6 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e766572696679696e67 = memeriksa file…
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e746965722e70696c6f74 = uji coba lokal
-
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616974696e67 = { $i18nCategory ->
    *[other] { NUMBER($count, useGrouping: 0) } rekaman menunggu di jurnal ini
 }
@@ -22594,8 +22578,6 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = berlaku untuk rekaman saat masuk ke jurnal Anda, termasuk rekaman dari perangkat lain atau impor. rekaman yang sudah menunggu dan transkrip yang sudah selesai tetap menggunakan bahasanya saat ini. pengaturan ini memberi tahu transkripsi bahasa apa yang diharapkan dan mempertahankan kata sebagaimana terdengar, tanpa menerjemahkan.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = ikuti bahasa jurnal Anda ({ $language })
-
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e70696c6f742e737566666978 = { $language } (uji coba lokal)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e73617665642e756e617661696c61626c65 = { $language } (tidak tersedia)
 
@@ -22621,7 +22603,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e68696e64692e7363726970742e6e6f7465 = kata bahasa Inggris dalam ucapan { $language } ditulis dalam aksara Devanagari sesuai pelafalannya.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim keluar. alihkan transkripsi audio ke komputer jurnal Anda di pemikiran untuk memakai uji coba lokal { $language }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out. to transcribe them on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = pemrosesan rahasia tidak mentranskripsi { $language }. rekaman yang diatur ke { $language } akan menunggu di jurnal Anda dan tidak dikirim keluar.
 
@@ -22839,19 +22821,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = Mandarin (Tionghoa Sederhana)
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk Tionghoa, Hindi, Thai, Telugu, dan Burma. hingga saat itu, ucapan dalam bahasa lain tidak akan memiliki transkrip yang dapat dibaca.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on more languages. speech in any other language won't have a readable transcript yet.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
-   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk { $working_on_languages }. hingga saat itu, ucapan dalam bahasa yang tidak didukung tidak akan memiliki transkrip yang dapat dibaca.
-}
-
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265 = { $i18nCategory ->
-   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain. hingga saat itu, ucapan dalam bahasa yang tidak didukung tidak akan memiliki transkrip yang dapat dibaca.
-}
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c = transcription works in English and 24 other European languages, on your journal's computer and on confidential processing. it also works in { $languages }, only on your journal's computer. we're working on more languages. speech in any other language won't have a readable transcript yet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = Belanda, Bulgaria, Ceko, Denmark, Estonia, Finlandia, Hungaria, Inggris, Italia, Jerman, Kroasia, Latvia, Lituania, Malta, Polandia, Portugis, Prancis, Rumania, Rusia, Slovakia, Slovenia, Spanyol, Swedia, Ukraina, dan Yunani.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e70696c6f74 = uji coba lokal di komputer yang didukung: { $pilot_languages }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c6f63616c = only on your journal's computer: { $languages }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e73756d6d617279 = bahasa apa saja
 
@@ -29813,8 +29789,6 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e6775616765 = transkripsi { $language } tidak tersedia, jadi rekaman yang disetel ke { $language } akan menunggu.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e67756167652e666f6c6c6f772e6461726b = transkripsi audio kembali ke komputer jurnal Anda. transkripsi { $language } tidak tersedia dalam rilis ini, jadi transkrip ucapan { $language } tidak akan terbaca.
-
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e6d6f64656c2e6f6e6c79 = transkripsi audio kembali ke komputer jurnal Anda, yang akan mengunduh sekitar { $model_size } file model { $language } plus helper ucapan lokal untuk rekaman menunggu atau baru yang disetel ke { $language }.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e746f74616c = transkripsi audio kembali ke komputer jurnal Anda, yang akan mengunduh sekitar { $total_size } file ucapan { $language } untuk rekaman menunggu atau baru yang disetel ke { $language }.
@@ -33177,9 +33151,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e68656164696e67 = tidak dapat menyiapkan file ucapan { $language }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = pemrosesan rahasia tidak mentranskripsikan { $language }, jadi rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menguji coba { $language } lokal.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = this recording stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = pemrosesan rahasia tidak dapat mentranskripsikan { $language }, jadi rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = confidential processing can't transcribe { $language }, so this recording stays in your journal and isn't sent out.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e68656164696e67 = pemrosesan rahasia tidak mentranskripsikan { $language }
 
@@ -33229,7 +33203,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e7
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e6b6e6f776e2e68656164696e67 = tidak dapat memeriksa file ucapan { $language }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar. Anda dapat memilih bahasa lain untuk rekaman ini di bawah.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = this recording stays in your journal and isn't sent out. you can choose another language for this recording below.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e68656164696e67 = transkripsi { $language } tidak tersedia
 

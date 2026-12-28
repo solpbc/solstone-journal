@@ -129,6 +129,8 @@ pub struct SpeechRuntime<'a> {
     pub recognizer: &'a dyn AdditionalSpeechRecognizer,
     pub os: &'a str,
     pub arch: &'a str,
+    /// The engine the owner named on the command line for this run, if any.
+    pub named_backend: Option<&'a str>,
 }
 
 static DARK_CATALOG: std::sync::LazyLock<ReleaseCatalog> =
@@ -152,6 +154,7 @@ impl SpeechRuntime<'static> {
             recognizer: &UNAVAILABLE_RECOGNIZER,
             os: std::env::consts::OS,
             arch: std::env::consts::ARCH,
+            named_backend: None,
         }
     }
 }

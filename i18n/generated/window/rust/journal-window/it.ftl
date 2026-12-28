@@ -12002,7 +12002,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7468696
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6661696c6564 = apri le impostazioni di trascrizione per riprovare.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = l'audio in attesa resta nel tuo diario e non viene inviato fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = waiting audio stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = l'audio in attesa resta nel tuo diario e non viene inviato fuori.
 
@@ -13402,27 +13402,13 @@ m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e6e6f742e636865636b6
 
 m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e756e617661696c61626c65 = non è stato possibile leggere l'ultimo controllo di integrità.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e616374696f6e = apri il ragionamento
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e616374696f6e = apri il ragionamento
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = un pilota locale per { $language } è disponibile sul computer del tuo diario. l'audio impostato su { $language } resta in attesa nel tuo diario e non viene inviato fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e626f6479 = audio set to { $language } waits in your journal and isn't sent out. to transcribe it on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e68656164696e67 = il parlato in { $language } non passa dall'elaborazione confidenziale
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e68656164696e67 = il parlato in { $language } non passa dall'elaborazione confidenziale
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e74656c6c = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e616374696f6e = apri le impostazioni di trascrizione
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $model_size } di file del modello del parlato più l'ausiliario locale del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive in { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. controlla le impostazioni di trascrizione per vedere se il computer del tuo diario deve scaricare file del parlato. l'elaborazione confidenziale non trascrive in { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $total_size } di file del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive in { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. { $language } usa file del parlato già presenti lì, senza alcun download aggiuntivo. l'elaborazione confidenziale non trascrive in { $language }.
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = il parlato in { $language } è pronto da provare sul computer del tuo diario
-
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e74656c6c = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e686f737465642e756e617661696c61626c652e74656c6c = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. i pulsanti e i menu qui non cambiano con l'impostazione della lingua del tuo diario; seguono la lingua del tuo computer quando apri questa vista dall'app del diario o, su linux, eseguendo "solstone journal open". trasformare in testo il parlato in { $language } non è ancora pronto, quindi le relative trascrizioni non saranno leggibili.
 
@@ -24977,8 +24963,6 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e766572696679696e67 = controllo dei file…
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e746965722e70696c6f74 = pilota locale
-
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616974696e67 = { $i18nCategory ->
     [one] 1 registrazione in attesa in questo diario
     [many] { NUMBER($count, useGrouping: 0) } di registrazioni in attesa in questo diario
@@ -24988,8 +24972,6 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = si applica alle registrazioni man mano che arrivano nel tuo diario, comprese quelle provenienti da altri dispositivi o da importazioni. le registrazioni già in attesa e le trascrizioni completate mantengono la loro lingua attuale. questa impostazione indica alla trascrizione quale lingua aspettarsi e conserva le parole così come sono state pronunciate, senza tradurre.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = segui la lingua del tuo diario ({ $language })
-
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e70696c6f742e737566666978 = { $language } (pilota locale)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e73617665642e756e617661696c61626c65 = { $language } (non disponibile)
 
@@ -25015,7 +24997,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e68696e64692e7363726970742e6e6f7465 = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = l'elaborazione confidenziale non trascrive in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out. to transcribe them on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = l'elaborazione confidenziale non trascrive in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori.
 
@@ -25283,23 +25265,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = mandarino (cinese semplificato)
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = la trascrizione funziona in inglese e in altre 24 lingue europee. stiamo lavorando al supporto completo per altre lingue, tra cui cinese, hindi, thailandese, telugu e birmano. fino ad allora, il parlato in altre lingue non avrà una trascrizione leggibile.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on more languages. speech in any other language won't have a readable transcript yet.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
-    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-}
-
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265 = { $i18nCategory ->
-    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-}
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c = transcription works in English and 24 other European languages, on your journal's computer and on confidential processing. it also works in { $languages }, only on your journal's computer. we're working on more languages. speech in any other language won't have a readable transcript yet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = bulgaro, ceco, croato, danese, estone, finlandese, francese, greco, inglese, italiano, lettone, lituano, maltese, olandese, polacco, portoghese, rumeno, russo, slovacco, sloveno, spagnolo, svedese, tedesco, ucraino e ungherese.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e70696c6f74 = pilota locale sui computer supportati: { $pilot_languages }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c6f63616c = only on your journal's computer: { $languages }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e73756d6d617279 = quali lingue
 
@@ -33219,8 +33191,6 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e6775616765 = la trascrizione in { $language } non è disponibile, quindi le registrazioni impostate su { $language } resteranno in attesa.
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e67756167652e666f6c6c6f772e6461726b = la trascrizione audio torna sul computer del tuo diario. la trascrizione in { $language } non è disponibile in questa versione, quindi le trascrizioni del parlato in { $language } non saranno leggibili.
-
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e6d6f64656c2e6f6e6c79 = la trascrizione audio torna sul computer del tuo diario, che scaricherà circa { $model_size } di file del modello per { $language } più l'ausiliario locale del parlato per le registrazioni in attesa o nuove impostate su { $language }.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e746f74616c = la trascrizione audio torna sul computer del tuo diario, che scaricherà circa { $total_size } di file del parlato per { $language } per le registrazioni in attesa o nuove impostate su { $language }.
@@ -36895,9 +36865,9 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e68656164696e67 = non è stato possibile preparare i file del parlato per { $language }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = l'elaborazione confidenziale non trascrive in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = this recording stays in your journal and isn't sent out. to transcribe { $language } on your journal's computer, turn off "transcribe audio on the service" in the thinking view.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = l'elaborazione confidenziale non può trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = confidential processing can't transcribe { $language }, so this recording stays in your journal and isn't sent out.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e68656164696e67 = l'elaborazione confidenziale non trascrive in { $language }
 
@@ -36947,7 +36917,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e7
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e6b6e6f776e2e68656164696e67 = non è stato possibile controllare i file del parlato per { $language }
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = questa registrazione resta nel tuo diario e non è stata inviata fuori. puoi scegliere un'altra lingua per questa registrazione qui sotto.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = this recording stays in your journal and isn't sent out. you can choose another language for this recording below.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e68656164696e67 = la trascrizione in { $language } non è disponibile
 

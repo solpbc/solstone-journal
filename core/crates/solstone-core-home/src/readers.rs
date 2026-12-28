@@ -1454,13 +1454,9 @@ pub fn transcription_processing_issue(
 }
 
 /// Whether what is said in this journal's new recordings can't become text yet, because speech in
-/// its language isn't offered to it.
+/// its language waits for a release or for the owner.
 pub fn speech_waits(journal: &std::path::Path) -> bool {
-    let config = solstone_core_journal_config::read_journal_config(journal).ok();
-    solstone_core_journal_config::speech_language::journal_speech_waits_until_offered(
-        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
-        config.as_ref().and_then(|read| read.config.as_ref()),
-    )
+    solstone_core_system::speech_routing::journal_speech_waits_for_a_change(journal)
 }
 
 /// Resolve the owner-voice tier for the journal root, degrading gracefully on error.

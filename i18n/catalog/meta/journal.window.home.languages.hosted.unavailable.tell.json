@@ -1,0 +1,16 @@
+{
+  "description": "Home view. Note for a journal whose recordings wait because confidential processing does not transcribe their language: tell.",
+  "context": "Journal window, home view. Shown when audio goes to confidential processing and the recordings are in a language only the journal's own computer transcribes.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "319cedc462614e5ce439954bf0cc723df12e7ba8fa399c3116914667fc25224f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

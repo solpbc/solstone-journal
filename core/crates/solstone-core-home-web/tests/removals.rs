@@ -259,7 +259,7 @@ fn vitals_render_calm_neutral_without_attention_chip() {
 }
 
 #[test]
-fn language_note_renders_unsupported_and_pilot_variants() {
+fn language_note_renders_unsupported_and_waiting_variants() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let _env = EXECUTOR_ENV_LOCK.lock().expect("executor environment lock");
     let output = Command::new("node")

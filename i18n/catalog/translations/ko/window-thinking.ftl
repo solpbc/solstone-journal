@@ -1913,8 +1913,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = 내 �
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } 전사를 사용할 수 없으므로, { $language } 언어로 설정된 녹음 파일은 대기합니다.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = 오디오 전사는 다시 내 저널이 있는 컴퓨터에서 처리합니다. 이 릴리스에서는 { $language } 전사를 사용할 수 없으므로, { $language } 음성의 전사문은 읽을 수 없게 됩니다.
-
 journal.window.thinking.confidential.off.speech.clause.will.download.model.only = 오디오 전사는 다시 내 저널이 있는 컴퓨터에서 처리합니다. 대기 중이거나 새로 들어오는 { $language } 녹음 파일을 위해, 그 컴퓨터가 약 { $model_size } 용량의 { $language } 모델 파일과 로컬 음성 인식 보조 프로그램을 다운로드합니다.
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = 오디오 전사는 다시 내 저널이 있는 컴퓨터에서 처리합니다. 대기 중이거나 새로 들어오는 { $language } 녹음 파일을 위해, 그 컴퓨터가 약 { $total_size } 용량의 { $language } 음성 인식 파일을 다운로드합니다.

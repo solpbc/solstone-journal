@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Under 'which languages': the languages that work only on the journal's computer.",
+  "context": "Journal window, settings view, transcription section. $languages is a list of language names already joined for the reader's language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "languages",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "076b09ca7370eaf3b507115996bb13e8c5457f47bb336c60683256196bf9a882",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

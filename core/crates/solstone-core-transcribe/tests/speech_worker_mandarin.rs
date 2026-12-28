@@ -23,7 +23,7 @@ mod desktop {
     use std::time::Instant;
 
     use solstone_core_journal_config::speech_language::{
-        ActiveSpeechLane, OfferState, ReleaseCatalog, RouteTier, catalog_with_journal_pilots,
+        ActiveSpeechLane, OfferState, ReleaseCatalog, RouteTier,
     };
     use solstone_core_speech_packs::{
         AdapterKind as PackAdapterKind, FamilyDescriptor, HelperProtocol as PackHelperProtocol,
@@ -878,33 +878,22 @@ mod desktop {
             );
         }
 
-        // 3. Empty-default LocalPilot, dark catalog, and dormant hosted-v2 invariants.
-        let unenrolled = ReleaseCatalog::default();
-        assert!(!unenrolled.has_any_additional_offer());
-        let unenrolled_eval = unenrolled
-            .evaluate("zh-Hans", "linux", "x86_64", ActiveSpeechLane::Local, false)
-            .unwrap();
-        assert_eq!(unenrolled_eval.offer_state, OfferState::PilotDark);
-        assert_eq!(unenrolled_eval.route_tier, RouteTier::PilotDark);
-
-        let cfg: serde_json::Map<String, serde_json::Value> =
-            serde_json::from_value(serde_json::json!({"transcribe": {"pilots": ["zh-Hans"]}}))
-                .unwrap();
-        let dark = catalog_with_journal_pilots(&ReleaseCatalog::dark(), &cfg);
-        assert!(!dark.has_any_additional_offer());
-        let dark_eval = dark
-            .evaluate("zh-Hans", "linux", "x86_64", ActiveSpeechLane::Local, false)
-            .unwrap();
-        assert_eq!(dark_eval.offer_state, OfferState::NotOffered);
-        assert_eq!(dark_eval.route_tier, RouteTier::UnsupportedRelease);
-
-        let prod = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
-        assert!(prod.has_any_additional_offer());
-        let eval = prod
-            .evaluate("zh-Hans", "linux", "x86_64", ActiveSpeechLane::Local, false)
-            .unwrap();
-        assert_eq!(eval.offer_state, OfferState::PilotEnrolled);
-        assert_eq!(eval.route_tier, RouteTier::LocalPilot);
+        // 3. Mandarin is offered on this computer, a dark catalog refuses it, and nothing is hosted.
+        for (catalog, offer_state, route_tier) in [
+            (ReleaseCatalog::default(), OfferState::Ga, RouteTier::Ga),
+            (
+                ReleaseCatalog::dark(),
+                OfferState::NotOffered,
+                RouteTier::UnsupportedRelease,
+            ),
+        ] {
+            let eval = catalog
+                .evaluate("zh-Hans", "linux", "x86_64", ActiveSpeechLane::Local, false)
+                .expect("cataloged");
+            assert_eq!(eval.offer_state, offer_state);
+            assert_eq!(eval.route_tier, route_tier);
+            assert_eq!(eval.is_selectable(), offer_state == OfferState::Ga);
+        }
 
         assert!(COMPILED_HOSTED_SPEECH_CAPABILITIES.is_empty());
         let valid_zh_cap = HostedSpeechCapability {

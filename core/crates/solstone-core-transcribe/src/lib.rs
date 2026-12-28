@@ -421,6 +421,7 @@ fn run_cli_in_with_policy(
     let worker_additional_recognizer =
         backend::speech_worker::LiveAdditionalSpeechRecognizer::production_dark().ok();
     let mut speech_runtime = additional_recognizer::SpeechRuntime::dark_default();
+    speech_runtime.named_backend = parsed.backend.as_deref();
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     if let Some(service) = worker_speech_service.as_deref() {
         speech_runtime.readiness = service;
@@ -2080,7 +2081,7 @@ mod tests {
                     CliRunError::Transcribe(TranscribeError::SttSurface { .. })
                 )
             };
-            assert!(!held_for_memory(&run("ko")));
+            assert!(!held_for_memory(&run("ja")));
             let digest = solstone_core_system::speech_routing::hash_raw_file(&audio).unwrap();
             solstone_core_system::speech_routing::bind_intent_at_admission(
                 dir.path(),
@@ -2095,7 +2096,7 @@ mod tests {
                 "audio.flac",
                 &digest.sha256,
                 digest.size,
-                "ko",
+                "ja",
                 solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
             )
             .unwrap();

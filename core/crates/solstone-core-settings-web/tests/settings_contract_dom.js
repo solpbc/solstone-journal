@@ -1005,13 +1005,13 @@ const KEPT_MORE = () => ({
       effective_tag: 'en-US', effective_autonym: 'English', active_lane: 'local', target_eligible: true,
       offer_state: 'baseline', route_tier: 'baseline', route_eligibility: { local: 'baseline', confidential: 'not_offered' },
       readiness: { state: 'ready', usable_now: true, update_status: 'none', waiting_count: 0 },
-      options: [{ tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' }, { tag: 'te', autonym: 'te', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 1000000, total_bytes_complete: true }],
+      options: [{ tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' }, { tag: 'te', autonym: 'te', tier: 'ga', offer_state: 'ga', model_bytes: 1000000, total_bytes_complete: true }],
     },
     speech_packs: {
       schema_version: 1, journal_binding_id: PACKS_BINDING, auto_download: true, suppressed_languages: [], metered_connection: 'unmetered',
       metered_detection_supported: true, total_disk_used_bytes: 0,
       packs: [{
-        tag: 'te', autonym: 'te', tier: 'local_pilot', offer_state: 'pilot_enrolled', shared_with_offered_tags: [], shared_with_other_journals: false,
+        tag: 'te', autonym: 'te', tier: 'ga', offer_state: 'ga', shared_with_offered_tags: [], shared_with_other_journals: false,
         state: 'not_installed_manual', usable_now: false, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0,
         model_bytes: 1000000, incremental_bytes: 1000000, bytes_received: 0, bytes_total: 1000000, total_bytes_complete: true, resumable_bytes: 0,
         disk_used_bytes: 0, reclaimable_bytes: 0, peak_install_bytes: 2000000, rollback_available: false, notices_available: true, operation_id: null,
@@ -4050,12 +4050,11 @@ module.exports = async function settingsContractCases(crateDir) {
           { tag: 'es-419', autonym: 'español (Latinoamérica)', tier: 'baseline', offer_state: 'baseline' },
           { tag: 'fr', autonym: 'français', tier: 'baseline', offer_state: 'baseline' },
           { tag: 'it', autonym: 'italiano', tier: 'baseline', offer_state: 'baseline' },
-          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: false },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, total_bytes_complete: false },
         ],
         availability_summary: {
           baseline_count: 25,
           local_enabled_tags: ['te'],
-          local_pilot_tags: ['te'],
           confidential_enabled_tags: [],
           still_working_on_tags: ['zh-Hans', 'hi', 'th', 'my'],
         },
@@ -4072,8 +4071,8 @@ module.exports = async function settingsContractCases(crateDir) {
         packs: [{
           tag: 'te',
           autonym: 'తెలుగు',
-          tier: 'local_pilot',
-          offer_state: 'pilot_enrolled',
+          tier: 'ga',
+          offer_state: 'ga',
           family_id: 'indic-600m-ext2',
           shared_with_offered_tags: [],
           shared_with_other_journals: true,
@@ -4145,7 +4144,7 @@ module.exports = async function settingsContractCases(crateDir) {
 
     const t = (id, args) => p.window.JournalI18n.render(id, args);
 
-    // 1. Variant B picker: follow resolves Burmese autonym (never "null"), 5 EU + Telugu pilot + preserved zh-Hant
+    // 1. Variant B picker: follow resolves Burmese autonym (never "null"), 5 EU + Telugu + preserved zh-Hant
     const langField = p.byId('transcribeLanguageField');
     assert.strictEqual(langField.hidden, false);
     const langSelect = p.byId('field-transcribe-language');
@@ -4155,8 +4154,8 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(langSelect.options[7].textContent, t('journal.window.settings.spoken.language.option.saved.unavailable', [['language', 'zh-Hant']]));
     assert.strictEqual(langSelect.value, 'zh-Hant');
 
-    // Note C upgraded with local pilot
-    assert.strictEqual(p.byId('transcribeLanguagesPilotDetail').hidden, false);
+    // The languages that work only on this computer are named under the list
+    assert.strictEqual(p.byId('transcribeLanguagesLocalDetail').hidden, false);
 
     // 2. EXACT supervisor click sequence: installed + update_failed -> retry -> cancel update (NOT cancel download)
     const retryBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="retry"]');
@@ -4263,9 +4262,9 @@ module.exports = async function settingsContractCases(crateDir) {
         effective_autonym: 'తెలుగు',
         active_lane: 'local',
         target_eligible: true,
-        offer_state: 'pilot_enrolled',
-        route_tier: 'local_pilot',
-        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        offer_state: 'ga',
+        route_tier: 'ga',
+        route_eligibility: { local: 'ga', confidential: 'not_offered' },
         readiness: {
           state: 'ready',
           usable_now: true,
@@ -4275,7 +4274,7 @@ module.exports = async function settingsContractCases(crateDir) {
         },
         options: [
           { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' },
-          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: true },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, total_bytes_complete: true },
         ],
       },
       speech_packs: {
@@ -4289,8 +4288,8 @@ module.exports = async function settingsContractCases(crateDir) {
         packs: [{
           tag: 'te',
           autonym: 'తెలుగు',
-          tier: 'local_pilot',
-          offer_state: 'pilot_enrolled',
+          tier: 'ga',
+          offer_state: 'ga',
           family_id: 'indic-600m-ext2',
           shared_with_offered_tags: [],
           shared_with_other_journals: false,
@@ -4493,9 +4492,9 @@ module.exports = async function settingsContractCases(crateDir) {
         effective_autonym: 'తెలుగు',
         active_lane: 'local',
         target_eligible: true,
-        offer_state: 'pilot_enrolled',
-        route_tier: 'local_pilot',
-        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        offer_state: 'ga',
+        route_tier: 'ga',
+        route_eligibility: { local: 'ga', confidential: 'not_offered' },
         readiness: {
           state: 'ready',
           usable_now: true,
@@ -4514,7 +4513,7 @@ module.exports = async function settingsContractCases(crateDir) {
         },
         options: [
           { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' },
-          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: true },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, total_bytes_complete: true },
         ],
       },
       speech_packs: {
@@ -4528,8 +4527,8 @@ module.exports = async function settingsContractCases(crateDir) {
         packs: [{
           tag: 'te',
           autonym: 'తెలుగు',
-          tier: 'local_pilot',
-          offer_state: 'pilot_enrolled',
+          tier: 'ga',
+          offer_state: 'ga',
           family_id: 'indic-600m-ext2',
           shared_with_offered_tags: [],
           shared_with_other_journals: false,
@@ -4737,7 +4736,7 @@ module.exports = async function settingsContractCases(crateDir) {
       familyId = 'indic-600m-ext2',
       tePack = {},
       hiPack = {},
-      pilotTags = ['te', 'hi'],
+      offeredTags = ['te', 'hi'],
       workingTags = ['zh-Hans', 'th', 'my'],
     } = {}) => ({
       backends: [],
@@ -4751,26 +4750,25 @@ module.exports = async function settingsContractCases(crateDir) {
         effective_autonym: effectiveTag === 'hi' ? 'हिन्दी' : 'తెలుగు',
         active_lane: activeLane,
         target_eligible: true,
-        offer_state: 'pilot_enrolled',
-        route_tier: 'local_pilot',
-        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        offer_state: 'ga',
+        route_tier: 'ga',
+        route_eligibility: { local: 'ga', confidential: 'not_offered' },
         readiness: {
           state: readinessState,
           usable_now: readinessState === 'ready',
           update_status: 'none',
           waiting_count: 0,
           transfer: readinessTransfer,
-          family: familyId ? { id: familyId, shared_with_offered_tags: pilotTags } : null,
+          family: familyId ? { id: familyId, shared_with_offered_tags: offeredTags } : null,
         },
         options: [
           { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' },
-          ...(pilotTags.includes('te') ? [{ tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: true }] : []),
-          ...(pilotTags.includes('hi') ? [{ tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true }] : []),
+          ...(offeredTags.includes('te') ? [{ tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, total_bytes_complete: true }] : []),
+          ...(offeredTags.includes('hi') ? [{ tag: 'hi', autonym: 'हिन्दी', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true }] : []),
         ],
         availability_summary: {
           baseline_count: 25,
-          local_enabled_tags: pilotTags,
-          local_pilot_tags: pilotTags,
+          local_enabled_tags: offeredTags,
           confidential_enabled_tags: [],
           still_working_on_tags: workingTags,
         },
@@ -4787,8 +4785,8 @@ module.exports = async function settingsContractCases(crateDir) {
           {
             tag: 'te',
             autonym: 'తెలుగు',
-            tier: 'local_pilot',
-            offer_state: 'pilot_enrolled',
+            tier: 'ga',
+            offer_state: 'ga',
             family_id: 'indic-600m-ext2',
             shared_with_offered_tags: ['hi'],
             shared_with_other_languages: false,
@@ -4814,8 +4812,8 @@ module.exports = async function settingsContractCases(crateDir) {
           {
             tag: 'hi',
             autonym: 'हिन्दी',
-            tier: 'local_pilot',
-            offer_state: 'pilot_enrolled',
+            tier: 'ga',
+            offer_state: 'ga',
             family_id: 'indic-600m-ext2',
             shared_with_offered_tags: ['te'],
             shared_with_other_languages: false,
@@ -4862,12 +4860,12 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(
       p1.byId('transcribeBackendLabel').textContent,
       t1('journal.window.settings.field.label.backend.european.baseline'),
-      'enrolled pilot relabels backend field to backend for European languages',
+      'an offered language relabels backend field to backend for European languages',
     );
     assert.strictEqual(
       p1.byId('transcribeBackendHelp').textContent,
       t1('journal.window.settings.transcribe.backend.description.local.multilingual'),
-      'enrolled pilot updates backend help line to local.multilingual',
+      'an offered language updates backend help line to local.multilingual',
     );
     assert.strictEqual(
       p1.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]').textContent,
@@ -5077,13 +5075,12 @@ module.exports = async function settingsContractCases(crateDir) {
     );
   });
 
-  await test('Mandarin, Thai, Burmese, Indonesian, and all-six pilots: Note C .more key, generic local pack route note, family isolation, and hosted_unavailable', async () => {
+  await test('Mandarin, Thai, Burmese, Indonesian, and all six together: named as local, generic local pack route note, family isolation, and hosted_unavailable', async () => {
     const BINDING = 'journal-binding-all-six';
     const dup = (v) => JSON.parse(JSON.stringify(v));
     const baseAnswers = journal();
 
-    // 1. All-six enrolled (still_working_on_tags: []) switches Note C to .with.local.pilot.more
-    //    and isolates non-Indic families (zh-Hans, th, my, id) from shared-Indic (te, hi) removal text.
+    // 1. All six are named as working on this computer, and the page isolates non-Indic families (zh-Hans, th, my, id) from shared-Indic (te, hi) removal text.
     const makeAllSixPayload = ({ effectiveTag = 'zh-Hans', effectiveAutonym = '中文（简体）', familyId = 'x-asr-zh-en-ext2', activeLane = 'local', readinessState = 'ready', modelBytes = 175024009 } = {}) => ({
       backends: [{ name: 'parakeet', label: 'Parakeet (local processing)', description: 'on-device Parakeet', env_key: null, settings: [] }],
       config: { backend: 'parakeet' },
@@ -5097,23 +5094,22 @@ module.exports = async function settingsContractCases(crateDir) {
         journal_language_autonym: 'English',
         active_lane: activeLane,
         target_eligible: true,
-        offer_state: 'pilot_enrolled',
-        route_tier: 'local_pilot',
-        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        offer_state: 'ga',
+        route_tier: 'ga',
+        route_eligibility: { local: 'ga', confidential: 'not_offered' },
         options: [
           { value: 'follow', tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', selectable: true },
           { value: 'en-US', tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', selectable: true },
-          { value: 'zh-Hans', tag: 'zh-Hans', autonym: '中文（简体）', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
-          { value: 'hi', tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
-          { value: 'th', tag: 'th', autonym: 'ไทย', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
-          { value: 'te', tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
-          { value: 'my', tag: 'my', autonym: 'မြန်မာ', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
-          { value: 'id', tag: 'id', autonym: 'Bahasa Indonesia', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
+          { value: 'zh-Hans', tag: 'zh-Hans', autonym: '中文（简体）', tier: 'ga', offer_state: 'ga', selectable: true },
+          { value: 'hi', tag: 'hi', autonym: 'हिन्दी', tier: 'ga', offer_state: 'ga', selectable: true },
+          { value: 'th', tag: 'th', autonym: 'ไทย', tier: 'ga', offer_state: 'ga', selectable: true },
+          { value: 'te', tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', selectable: true },
+          { value: 'my', tag: 'my', autonym: 'မြန်မာ', tier: 'ga', offer_state: 'ga', selectable: true },
+          { value: 'id', tag: 'id', autonym: 'Bahasa Indonesia', tier: 'ga', offer_state: 'ga', selectable: true },
         ],
         availability_summary: {
           baseline_count: 25,
           local_enabled_tags: ['zh-Hans', 'hi', 'th', 'te', 'my', 'id'],
-          local_pilot_tags: ['zh-Hans', 'hi', 'th', 'te', 'my', 'id'],
           still_working_on_tags: [],
         },
         readiness: {
@@ -5135,23 +5131,23 @@ module.exports = async function settingsContractCases(crateDir) {
         metered_detection_supported: true,
         total_disk_used_bytes: 2849554202,
         packs: [
-          { tag: 'zh-Hans', autonym: '中文（简体）', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'x-asr-zh-en-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 175024009, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 175024009, reclaimable_bytes: 175024009, peak_install_bytes: 360000000, rollback_available: false, notices_available: true, operation_id: null },
-          { tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'indic-600m-ext2', shared_with_offered_tags: ['te'], shared_with_other_languages: true, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 660678093, reclaimable_bytes: 0, peak_install_bytes: 1400000000, rollback_available: false, notices_available: true, operation_id: null },
-          { tag: 'th', autonym: 'ไทย', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'pathumma-0.6b-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 693581411, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 693581411, reclaimable_bytes: 693581411, peak_install_bytes: 1450000000, rollback_available: false, notices_available: true, operation_id: null },
-          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'indic-600m-ext2', shared_with_offered_tags: ['hi'], shared_with_other_languages: true, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 660678093, reclaimable_bytes: 0, peak_install_bytes: 1400000000, rollback_available: false, notices_available: true, operation_id: null },
-          { tag: 'my', autonym: 'မြန်မာ', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'nara-sar-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 366021725, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 366021725, reclaimable_bytes: 366021725, peak_install_bytes: 760000000, rollback_available: false, notices_available: true, operation_id: null },
-          { tag: 'id', autonym: 'Bahasa Indonesia', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'perkutut-0.6b-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 954248964, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 954248964, reclaimable_bytes: 954248964, peak_install_bytes: 1920000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'zh-Hans', autonym: '中文（简体）', tier: 'ga', offer_state: 'ga', family_id: 'x-asr-zh-en-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 175024009, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 175024009, reclaimable_bytes: 175024009, peak_install_bytes: 360000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'hi', autonym: 'हिन्दी', tier: 'ga', offer_state: 'ga', family_id: 'indic-600m-ext2', shared_with_offered_tags: ['te'], shared_with_other_languages: true, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 660678093, reclaimable_bytes: 0, peak_install_bytes: 1400000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'th', autonym: 'ไทย', tier: 'ga', offer_state: 'ga', family_id: 'pathumma-0.6b-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 693581411, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 693581411, reclaimable_bytes: 693581411, peak_install_bytes: 1450000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', family_id: 'indic-600m-ext2', shared_with_offered_tags: ['hi'], shared_with_other_languages: true, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 660678093, reclaimable_bytes: 0, peak_install_bytes: 1400000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'my', autonym: 'မြန်မာ', tier: 'ga', offer_state: 'ga', family_id: 'nara-sar-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 366021725, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 366021725, reclaimable_bytes: 366021725, peak_install_bytes: 760000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'id', autonym: 'Bahasa Indonesia', tier: 'ga', offer_state: 'ga', family_id: 'perkutut-0.6b-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 954248964, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 954248964, reclaimable_bytes: 954248964, peak_install_bytes: 1920000000, rollback_available: false, notices_available: true, operation_id: null },
         ],
       },
     });
 
-    for (const pilot of [
+    for (const offered of [
       { tag: 'zh-Hans', autonym: '中文（简体）', familyId: 'x-asr-zh-en-ext2', modelBytes: 175024009, sizeStr: '175 MB' },
       { tag: 'th', autonym: 'ไทย', familyId: 'pathumma-0.6b-ext2', modelBytes: 693581411, sizeStr: '694 MB' },
       { tag: 'my', autonym: 'မြန်မာ', familyId: 'nara-sar-ext2', modelBytes: 366021725, sizeStr: '366 MB' },
       { tag: 'id', autonym: 'Bahasa Indonesia', familyId: 'perkutut-0.6b-ext2', modelBytes: 954248964, sizeStr: '954 MB' },
     ]) {
-      const payload = makeAllSixPayload({ effectiveTag: pilot.tag, effectiveAutonym: pilot.autonym, familyId: pilot.familyId, modelBytes: pilot.modelBytes });
+      const payload = makeAllSixPayload({ effectiveTag: offered.tag, effectiveAutonym: offered.autonym, familyId: offered.familyId, modelBytes: offered.modelBytes });
       const p = await boot(env, '/app/settings/#transcription', {
         answers: (url, opts) => {
           const u = new URL(url, ORIGIN);
@@ -5161,8 +5157,7 @@ module.exports = async function settingsContractCases(crateDir) {
       });
       const t = (id, args) => p.window.JournalI18n.render(id, args);
 
-      // Note C renders .more key when still_working_on_tags is empty (no dangling working_on list)
-      const expectedPilotList = new Intl.ListFormat(p.window.JournalI18n.formatLocale || 'en-US', { style: 'long', type: 'conjunction' }).format([
+      const expectedList = new Intl.ListFormat(p.window.JournalI18n.formatLocale || 'en-US', { style: 'long', type: 'conjunction' }).format([
         t('journal.window.settings.transcribe.language.name.zh.hans'),
         t('journal.window.settings.transcribe.language.name.hi'),
         t('journal.window.settings.transcribe.language.name.th'),
@@ -5172,37 +5167,33 @@ module.exports = async function settingsContractCases(crateDir) {
       ]);
       assert.strictEqual(
         p.byId('transcribeLanguagesBody').textContent,
-        t('journal.window.settings.transcribe.languages.body.with.local.pilot.more', [
-          ['pilot_count', p.window.JournalI18n.cardinalQuantity(6)],
-          ['pilot_languages', expectedPilotList],
-        ]),
-        `all-six Note C uses .with.local.pilot.more for ${pilot.tag}`,
+        t('journal.window.settings.transcribe.languages.body.with.local', [['languages', expectedList]]),
       );
       assert.strictEqual(
-        p.byId('transcribeLanguagesPilotDetail').textContent,
-        t('journal.window.settings.transcribe.languages.detail.pilot', [['pilot_languages', expectedPilotList]]),
+        p.byId('transcribeLanguagesLocalDetail').textContent,
+        t('journal.window.settings.transcribe.languages.detail.local', [['languages', expectedList]]),
       );
 
       // Readiness route note uses generic local pack key (not Indic) and never leaks Hindi script note
       assert.strictEqual(
         p.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]').textContent,
-        t('journal.window.settings.spoken.readiness.route.local.pack', [['language', pilot.autonym]]),
-        `${pilot.tag} uses generic local pack route note`,
+        t('journal.window.settings.spoken.readiness.route.local.pack', [['language', offered.autonym]]),
+        `${offered.tag} uses generic local pack route note`,
       );
       assert.strictEqual(
         p.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'),
         null,
-        `${pilot.tag} must never show Hindi Devanagari script note`,
+        `${offered.tag} must never show Hindi Devanagari script note`,
       );
 
       // Non-Indic pack row has no shared-language subline and remove confirm reclaims its own bytes
-      assert.strictEqual(p.q(`.speech-pack-row[data-pack-tag="${pilot.tag}"] [data-role="pack-shared-languages"]`), null);
-      p.doc.dispatch(p.q(`.speech-pack-row[data-pack-tag="${pilot.tag}"] [data-pack-action="open-remove"]`), { type: 'click' });
+      assert.strictEqual(p.q(`.speech-pack-row[data-pack-tag="${offered.tag}"] [data-role="pack-shared-languages"]`), null);
+      p.doc.dispatch(p.q(`.speech-pack-row[data-pack-tag="${offered.tag}"] [data-pack-action="open-remove"]`), { type: 'click' });
       await settle();
       assert.strictEqual(
-        p.q(`.speech-pack-row[data-pack-tag="${pilot.tag}"] [data-role="remove-confirm-space"]`).textContent,
-        t('journal.window.settings.speech.packs.remove.confirm.frees', [['language', pilot.autonym], ['reclaimable', pilot.sizeStr]]),
-        `${pilot.tag} removal frees its own model bytes independently of Indic`,
+        p.q(`.speech-pack-row[data-pack-tag="${offered.tag}"] [data-role="remove-confirm-space"]`).textContent,
+        t('journal.window.settings.speech.packs.remove.confirm.frees', [['language', offered.autonym], ['reclaimable', offered.sizeStr]]),
+        `${offered.tag} removal frees its own model bytes independently of Indic`,
       );
     }
 
@@ -5266,7 +5257,7 @@ module.exports = async function settingsContractCases(crateDir) {
     const makePayload = ({
       journalLanguageRaw = 'en-US',
       journalLanguageAutonym = undefined,
-      pilotTags = [],
+      offeredTags = [],
       workingTags = [],
       options = [
         { value: 'en-US', tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', selectable: true },
@@ -5287,8 +5278,7 @@ module.exports = async function settingsContractCases(crateDir) {
         options,
         availability_summary: {
           baseline_count: 25,
-          local_enabled_tags: pilotTags,
-          local_pilot_tags: pilotTags,
+          local_enabled_tags: offeredTags,
           confidential_enabled_tags: [],
           still_working_on_tags: workingTags,
         },
@@ -5323,7 +5313,7 @@ module.exports = async function settingsContractCases(crateDir) {
     });
 
     // 1. Every additional speech language renders through its catalog name (never bare tag or endonym fallback)
-    const pAll = await bootWith(makePayload({ pilotTags: additionalTags, workingTags: [] }));
+    const pAll = await bootWith(makePayload({ offeredTags: additionalTags, workingTags: [] }));
     const tAll = (id, args) => pAll.window.JournalI18n.render(id, args);
     const expectedAllNames = additionalTags.map((tag) => {
       const name = tAll(keyFor(tag));
@@ -5336,33 +5326,27 @@ module.exports = async function settingsContractCases(crateDir) {
     const allList = new Intl.ListFormat(pAll.window.JournalI18n.formatLocale || 'en-US', { style: 'long', type: 'conjunction' }).format(expectedAllNames);
     assert.strictEqual(
       pAll.byId('transcribeLanguagesBody').textContent,
-      tAll('journal.window.settings.transcribe.languages.body.with.local.pilot.more', [
-        ['pilot_count', pAll.window.JournalI18n.cardinalQuantity(additionalTags.length)],
-        ['pilot_languages', allList],
-      ]),
+      tAll('journal.window.settings.transcribe.languages.body.with.local', [['languages', allList]]),
     );
     assert.strictEqual(
-      pAll.byId('transcribeLanguagesPilotDetail').textContent,
-      tAll('journal.window.settings.transcribe.languages.detail.pilot', [['pilot_languages', allList]]),
+      pAll.byId('transcribeLanguagesLocalDetail').textContent,
+      tAll('journal.window.settings.transcribe.languages.detail.local', [['languages', allList]]),
     );
     assert.ok(!/\b(ko|ja)\b/.test(pAll.byId('transcribeLanguagesBody').textContent), 'body must not contain bare ko/ja');
-    assert.ok(!/\b(ko|ja)\b/.test(pAll.byId('transcribeLanguagesPilotDetail').textContent), 'pilot detail must not contain bare ko/ja');
+    assert.ok(!/\b(ko|ja)\b/.test(pAll.byId('transcribeLanguagesLocalDetail').textContent), 'local detail must not contain bare ko/ja');
 
-    // 2. Korean pilot alongside Japanese in still_working_on_tags renders both catalog names in Note C
-    const pKoJa = await bootWith(makePayload({ pilotTags: ['ko'], workingTags: ['ja'] }));
+    // 2. Only a language that works here is named, never one still being worked on
+    const pKoJa = await bootWith(makePayload({ offeredTags: ['ko'], workingTags: ['ja'] }));
     const tKoJa = (id, args) => pKoJa.window.JournalI18n.render(id, args);
     assert.strictEqual(
       pKoJa.byId('transcribeLanguagesBody').textContent,
-      tKoJa('journal.window.settings.transcribe.languages.body.with.local.pilot', [
-        ['pilot_count', pKoJa.window.JournalI18n.cardinalQuantity(1)],
-        ['pilot_languages', tKoJa(keyFor('ko'))],
-        ['working_on_languages', tKoJa(keyFor('ja'))],
-      ]),
+      tKoJa('journal.window.settings.transcribe.languages.body.with.local', [['languages', tKoJa(keyFor('ko'))]]),
     );
     assert.strictEqual(
-      pKoJa.byId('transcribeLanguagesPilotDetail').textContent,
-      tKoJa('journal.window.settings.transcribe.languages.detail.pilot', [['pilot_languages', tKoJa(keyFor('ko'))]]),
+      pKoJa.byId('transcribeLanguagesLocalDetail').textContent,
+      tKoJa('journal.window.settings.transcribe.languages.detail.local', [['languages', tKoJa(keyFor('ko'))]]),
     );
+    assert.ok(!pKoJa.byId('transcribeLanguagesBody').textContent.includes(tKoJa(keyFor('ja'))));
 
     // 3. Explicit-mode follow option resolves endonyms for bare ko/ja (FIXED_SPEECH_AUTONYMS)
     //    and regional ko-KR/ja-JP (Rust-resolved journal_language_autonym) even when absent from options
@@ -5377,7 +5361,7 @@ module.exports = async function settingsContractCases(crateDir) {
       const pPick = await bootWith(makePayload({
         journalLanguageRaw: row.raw,
         journalLanguageAutonym: row.autonym,
-        pilotTags: ['ko'],
+        offeredTags: ['ko'],
         workingTags: [],
       }));
       const followOption = pPick.byId('field-transcribe-language').options[0];

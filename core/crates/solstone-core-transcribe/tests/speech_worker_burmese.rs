@@ -22,7 +22,7 @@ mod desktop {
     use std::time::Instant;
 
     use solstone_core_journal_config::speech_language::{
-        ActiveSpeechLane, OfferState, ReleaseCatalog, RouteTier, catalog_with_journal_pilots,
+        ActiveSpeechLane, OfferState, ReleaseCatalog, RouteTier,
     };
     use solstone_core_speech_packs::{
         AdapterKind as PackAdapterKind, FamilyDescriptor, HelperProtocol as PackHelperProtocol,
@@ -1260,36 +1260,22 @@ mod desktop {
             COMPILED_HOSTED_SPEECH_CAPABILITIES.is_empty(),
             "hosted capabilities must remain empty"
         );
-        // Unenrolled production default stays strictly PilotDark.
-        let prod = ReleaseCatalog::default();
-        assert!(!prod.has_any_additional_offer());
-        let my_eval = prod
-            .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
-            .expect("my cataloged");
-        assert_eq!(my_eval.offer_state, OfferState::PilotDark);
-        assert_eq!(my_eval.route_tier, RouteTier::PilotDark);
-        assert!(!my_eval.is_selectable());
-
-        // Dark catalog refuses Burmese even when named in transcribe.pilots.
-        let cfg: serde_json::Map<String, serde_json::Value> =
-            serde_json::from_value(serde_json::json!({"transcribe": {"pilots": ["my"]}})).unwrap();
-        let dark_enrolled = catalog_with_journal_pilots(&ReleaseCatalog::dark(), &cfg);
-        assert!(!dark_enrolled.has_any_additional_offer());
-        let dark_eval = dark_enrolled
-            .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
-            .expect("my cataloged");
-        assert_eq!(dark_eval.offer_state, OfferState::NotOffered);
-        assert_eq!(dark_eval.route_tier, RouteTier::UnsupportedRelease);
-
-        // Explicit per-journal enrollment admits Burmese as LocalPilot on qualified desktop targets.
-        let prod_enrolled = catalog_with_journal_pilots(&prod, &cfg);
-        assert!(prod_enrolled.has_any_additional_offer());
-        let enrolled_eval = prod_enrolled
-            .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
-            .expect("my cataloged");
-        assert_eq!(enrolled_eval.offer_state, OfferState::PilotEnrolled);
-        assert_eq!(enrolled_eval.route_tier, RouteTier::LocalPilot);
-        assert!(enrolled_eval.is_selectable());
+        // Burmese is offered on this computer, a dark catalog refuses it, and nothing is hosted.
+        for (catalog, offer_state, route_tier) in [
+            (ReleaseCatalog::default(), OfferState::Ga, RouteTier::Ga),
+            (
+                ReleaseCatalog::dark(),
+                OfferState::NotOffered,
+                RouteTier::UnsupportedRelease,
+            ),
+        ] {
+            let eval = catalog
+                .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
+                .expect("cataloged");
+            assert_eq!(eval.offer_state, offer_state);
+            assert_eq!(eval.route_tier, route_tier);
+            assert_eq!(eval.is_selectable(), offer_state == OfferState::Ga);
+        }
 
         // Offline pre-install notice reader serves compiled NOTICE.txt with zero FS writes.
         let tmp = tempdir().unwrap();

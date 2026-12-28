@@ -6052,16 +6052,6 @@ journal.window.system.health.unfinished.template.many.one.day = { $slot2 } 有 {
 journal.window.system.health.unfinished.template.one = { $slot1 } 有一项活动未能完成处理
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持，包括{ $working_on_languages }。在此之前，不受支持语言的语音还不会有可读的转写。
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持。在此之前，不受支持语言的语音还不会有可读的转写。
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = 受支持电脑上的本机试点：{ $pilot_languages }。
-
 journal.window.settings.transcribe.language.name.te = 泰卢固语
 
 journal.window.settings.transcribe.language.name.zh.hans = 普通话（简体中文）
@@ -6083,8 +6073,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = 在�
 journal.window.settings.field.label.spoken.language = 说话语言
 
 journal.window.settings.spoken.language.option.follow = 跟随你的 journal 的语言（{ $language }）
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language }（本机试点）
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language }（不可用）
 
@@ -6171,8 +6159,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = 自�
 journal.window.settings.speech.packs.metered.active = 检测到你的 journal 所在的电脑正使用按流量计费的连接。自动下载已暂停，直到它连上不按流量计费的网络。
 
 journal.window.settings.speech.packs.metered.unknown = 你的 journal 所在的电脑无法判断其连接是否按流量计费。如果该连接有流量限制，关闭自动下载。
-
-journal.window.settings.speech.packs.tier.pilot = 本机试点
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = 未安装 · 需要时自动下载（约 { $model_size } 模型文件 + 语音辅助程序）
 

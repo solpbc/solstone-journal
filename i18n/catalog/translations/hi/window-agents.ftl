@@ -4265,8 +4265,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = { $lan
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं है, इसलिए { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी।
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा। इस रिलीज़ में { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं है, इसलिए { $language } में कही गई बात का टेक्स्ट पढ़ने लायक नहीं होगा।
-
 journal.window.thinking.confidential.off.speech.clause.unknown = यह पुष्टि नहीं हो सकी कि आपके जर्नल के कंप्यूटर पर स्थानीय { $language } बोली फ़ाइलें तैयार हैं या नहीं, इसलिए जाँच होने तक { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा कर सकती हैं।
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = यह पुष्टि नहीं हो सकी कि आपके जर्नल के कंप्यूटर पर स्थानीय बोली फ़ाइलें तैयार हैं या नहीं, इसलिए जाँच होने तक रिकॉर्डिंग प्रतीक्षा कर सकती हैं।

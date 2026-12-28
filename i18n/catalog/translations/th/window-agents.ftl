@@ -4182,8 +4182,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = ไฟ
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งาน ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จึงจะรออยู่
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งานในรุ่นนี้ ข้อความถอดเสียงพูดภาษา{ $language }จึงยังอ่านไม่ได้
-
 journal.window.thinking.confidential.off.speech.clause.unknown = ยืนยันไม่ได้ว่าไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่พร้อมใช้งานหรือไม่ ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จึงอาจรออยู่จนกว่าจะตรวจสอบได้
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = ยืนยันไม่ได้ว่าไฟล์เสียงพูดบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่พร้อมใช้งานหรือไม่ ไฟล์บันทึกเสียงจึงอาจรออยู่จนกว่าจะตรวจสอบได้

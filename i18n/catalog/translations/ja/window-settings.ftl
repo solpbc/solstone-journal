@@ -3280,8 +3280,6 @@ journal.window.settings.speech.packs.state.suppressed = このジャーナルで
 
 journal.window.settings.speech.packs.state.verifying = ファイルを確認しています…
 
-journal.window.settings.speech.packs.tier.pilot = ローカル試験版
-
 journal.window.settings.speech.packs.waiting = { $count ->
    *[other] このジャーナルで待機中の録音{ $count }件
 }
@@ -3289,8 +3287,6 @@ journal.window.settings.speech.packs.waiting = { $count ->
 journal.window.settings.spoken.language.help = ほかのデバイスやインポート分も含め、ジャーナルに入る録音に適用されます。すでに待機中の録音や完了した文字起こしの言語は変わりません。これは文字起こしが想定する言語を指定するもので、翻訳はせず、聞こえたとおりの言葉を残します。
 
 journal.window.settings.spoken.language.option.follow = ジャーナルの言語に合わせる（{ $language }）
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language }（ローカル試験版）
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language }（利用できません）
 
@@ -3542,17 +3538,7 @@ journal.window.settings.transcribe.language.name.zh.hans = 中国語（簡体字
 
 journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。中国語、ヒンディー語、タイ語、テルグ語、ミャンマー語などの言語への完全対応も進めています。それまでは、対応していない言語の発話には読める文字起こしがありません。
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。{ $working_on_languages }などの言語への完全対応も進めています。それまでは、対応していない言語の発話には読める文字起こしがありません。
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。ほかの言語への完全対応も進めています。それまでは、対応していない言語の発話には読める文字起こしがありません。
-}
-
 journal.window.settings.transcribe.languages.detail.list = イタリア語、ウクライナ語、英語、エストニア語、オランダ語、ギリシャ語、クロアチア語、スウェーデン語、スペイン語、スロバキア語、スロベニア語、チェコ語、デンマーク語、ドイツ語、ハンガリー語、フィンランド語、フランス語、ブルガリア語、ポーランド語、ポルトガル語、マルタ語、ラトビア語、リトアニア語、ルーマニア語、ロシア語。
-
-journal.window.settings.transcribe.languages.detail.pilot = 対応コンピューターでのローカル試験版: { $pilot_languages }。
 
 journal.window.settings.transcribe.languages.detail.summary = 対応言語
 

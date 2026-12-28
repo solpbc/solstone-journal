@@ -4182,8 +4182,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = 设定
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language }转写不可用，因此设定为{ $language }的录音会等待。
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = 音频转写将回到你的 journal 所在的电脑。此版本尚未提供{ $language }转写，因此{ $language }语音的转写内容还无法阅读。
-
 journal.window.thinking.confidential.off.speech.clause.unknown = 无法确认你的 journal 所在的电脑上的本机{ $language }语音文件是否已就绪，因此在检查完成前，设定为{ $language }的录音可能会等待。
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = 无法确认你的 journal 所在的电脑上的本机语音文件是否已就绪，因此在检查完成前，录音可能会等待。

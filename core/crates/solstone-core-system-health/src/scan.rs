@@ -623,11 +623,11 @@ fn infer_journal_root(segment_path: &Path) -> Option<&Path> {
     None
 }
 
-/// `pending`, unless the recording can only wait for its language to be offered.
+/// `pending`, unless the recording can only wait for its language.
 fn pending_or_waiting_for_language(segment_path: &Path, state: DataState, raw: &Path) -> DataState {
     if state == DataState::Pending
         && infer_journal_root(segment_path).is_some_and(|journal| {
-            solstone_core_system::speech_routing::recording_waits_until_offered(journal, raw)
+            solstone_core_system::speech_routing::recording_waits_for_a_change(journal, raw)
         })
     {
         DataState::WaitingForLanguage
@@ -3840,12 +3840,12 @@ mod multi_file_tests {
         fs::write(segment.join("mic_audio.flac"), "speech").unwrap();
         assert_eq!(audio(), ("pending".to_owned(), false));
         assert_eq!(crate::day_waiting_speech(root.path(), DAY), None);
-        bind("mic_audio.flac", "ko");
+        bind("mic_audio.flac", "ja");
         assert_eq!(audio(), ("waiting_for_language".to_owned(), true));
         // The day can say which words it lacks.
         assert_eq!(
             crate::day_waiting_speech(root.path(), DAY),
-            Some(serde_json::json!({"entries": 1, "language": "한국어", "tag": "ko"}))
+            Some(serde_json::json!({"entries": 1, "language": "日本語", "tag": "ja"}))
         );
 
         // Another language beside it still has a transcriber to run.
@@ -3895,7 +3895,7 @@ mod multi_file_tests {
             "glow-0.gwav",
             &digest.sha256,
             digest.size,
-            "ko",
+            "ja",
             SpeechLanguageOrigin::JournalFollow,
         )
         .unwrap();

@@ -1,0 +1,21 @@
+{
+  "description": "Home view. Note for a journal whose recordings wait because confidential processing does not transcribe their language: body.",
+  "context": "Journal window, home view. Shown when audio goes to confidential processing and the recordings are in a language only the journal's own computer transcribes. The quoted words are the label of the switch in the thinking view: use this language's own text of journal.window.thinking.copy.transcribe.audio.on.the.service.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1caa96066090a8e589f77fc6db314fa2a1cbc74ad41f6437cf8f6975c91a9cd5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

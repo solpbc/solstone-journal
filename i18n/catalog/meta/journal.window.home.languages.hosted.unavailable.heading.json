@@ -1,6 +1,6 @@
 {
-  "description": "Home view. languages pilot hosted unavailable heading.",
-  "context": "Journal window, home view. languages pilot hosted unavailable heading.",
+  "description": "Home view. Note for a journal whose recordings wait because confidential processing does not transcribe their language: heading.",
+  "context": "Journal window, home view. Shown when audio goes to confidential processing and the recordings are in a language only the journal's own computer transcribes.",
   "bundles": [
     "journal-window"
   ],

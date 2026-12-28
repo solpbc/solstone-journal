@@ -722,7 +722,6 @@ pub(crate) fn process_one_with_speech_runtime(
             audio_path,
             &output,
             &observation,
-            explicit_backend,
             config,
             speech_runtime,
         ) {
@@ -1883,7 +1882,7 @@ impl AdmittedSpeechRoute {
     }
 }
 
-/// Whether this recording waits for its own language to be offered. [`admit_desktop_speech`]
+/// Whether this recording only waits for its own language. [`admit_desktop_speech`]
 /// decides again under the output claim; this only says that no engine will be needed.
 pub(crate) fn recording_waits_for_its_language(
     journal_path: &Path,
@@ -1891,8 +1890,8 @@ pub(crate) fn recording_waits_for_its_language(
     config: &JournalConfigRead,
 ) -> bool {
     use solstone_core_journal_config::speech_language::{
-        ReleaseCatalog, SpeechSelectionInput, catalog_with_optional_journal_pilots,
-        explicit_transcribe_language, raw_identity_language, resolve_speech_language,
+        SpeechSelectionInput, explicit_transcribe_language, raw_identity_language,
+        resolve_speech_language,
     };
     let bound = solstone_core_system::speech_routing::bound_intent(journal_path, audio_path);
     let config = config.config.as_ref();
@@ -1904,22 +1903,25 @@ pub(crate) fn recording_waits_for_its_language(
         raw_configured_journal_language: config.and_then(raw_identity_language),
         ..Default::default()
     });
-    catalog_with_optional_journal_pilots(&ReleaseCatalog::default(), config)
-        .waits_until_offered(resolved.tag_str())
+    solstone_core_system::speech_routing::speech_wait(
+        journal_path,
+        config,
+        &resolved,
+        bound.is_some(),
+    )
+    .is_some_and(|wait| wait.state.waits_for_a_change())
 }
 
-/// Where an added language is transcribed. The command has already turned an audio setting nobody
-/// wrote into the service, which is right for the languages the standard engine covers. An added
-/// language stays here until the owner chooses the service for audio, so only the journal's own
-/// setting says that, as it does for the wake and the settings page. That includes a backend named on
-/// the command line, which reaches here looking the same.
+/// Where an added language is transcribed: where the journal's settings send audio, unless the
+/// owner named this computer's engine for the run. The engine the command settled on can't say it.
+/// It turns an audio setting nobody wrote into the service, and a service that can't be reached into
+/// this computer. Both are right only for the languages the standard engine covers.
 fn active_speech_lane_for_stage(
-    explicit_backend: Option<&str>,
     config: &JournalConfigRead,
     speech_runtime: &SpeechRuntime<'_>,
 ) -> solstone_core_journal_config::speech_language::ActiveSpeechLane {
     use solstone_core_journal_config::speech_language::ActiveSpeechLane;
-    match explicit_backend {
+    match speech_runtime.named_backend {
         Some("parakeet" | "parakeet-cpp") => ActiveSpeechLane::Local,
         _ => solstone_core_system::speech_routing::active_speech_lane_from_config(
             config.config.as_ref(),
@@ -1934,14 +1936,12 @@ fn admit_desktop_speech(
     audio_path: &Path,
     output: &Path,
     observation: &InputObservation,
-    explicit_backend: Option<&str>,
     config: &JournalConfigRead,
     speech_runtime: &SpeechRuntime<'_>,
 ) -> Result<AdmittedSpeechRoute, TranscribeError> {
     use solstone_core_journal_config::speech_language::{
-        ResolvedSpeechLanguage, SpeechSelectionInput, catalog_with_optional_journal_pilots,
-        explicit_transcribe_language, raw_identity_language, read_journal_speech_pack_policy,
-        resolve_speech_language,
+        ResolvedSpeechLanguage, SpeechSelectionInput, explicit_transcribe_language,
+        raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
     };
     use solstone_core_system::speech_routing::{
         HostPackReadinessState, SpeechRouteDecision, bind_intent_at_admission, claimant_id_for,
@@ -1964,9 +1964,7 @@ fn admit_desktop_speech(
     )
     .ok();
     let unit_id_opt = unit_opt.as_ref().and_then(|unit| unit.id().ok());
-    let effective_catalog =
-        catalog_with_optional_journal_pilots(speech_runtime.catalog, config.config.as_ref());
-    let catalog = &effective_catalog;
+    let catalog = speech_runtime.catalog;
     let enforce_intent_lock = catalog.has_any_additional_offer() || has_intent_dir;
 
     // Zero-byte raw files never bind a speech intent or request a pack download.
@@ -2047,7 +2045,7 @@ fn admit_desktop_speech(
             .withdraw_demand(&stale_demand, &claimant_id);
     }
 
-    let active_lane = active_speech_lane_for_stage(explicit_backend, config, speech_runtime);
+    let active_lane = active_speech_lane_for_stage(config, speech_runtime);
     let policy = config
         .config
         .as_ref()
@@ -6524,8 +6522,7 @@ mod tests {
         use serde_json::{Value, json};
         use solstone_core_journal_config::JournalConfigRead;
         use solstone_core_journal_config::speech_language::{
-            ActiveSpeechLane, PilotAdmission, ReleaseCatalog, ReleaseOfferState,
-            SpeechTimingPrecision,
+            ActiveSpeechLane, ReleaseCatalog, ReleaseOfferState, SpeechTimingPrecision,
         };
         use solstone_core_observe_audio::{VadResult, audio_to_wav_bytes};
         use solstone_core_processing_record::vocab;
@@ -6862,7 +6859,7 @@ mod tests {
             write_wav(&wav, 1);
 
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
-            let dark_catalog = ReleaseCatalog::default();
+            let dark_catalog = ReleaseCatalog::dark();
             let hosted_caps = HostedSpeechCapabilities::production_default();
             let runtime = SpeechRuntime {
                 catalog: &dark_catalog,
@@ -6871,6 +6868,7 @@ mod tests {
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
 
             // 1. Dark European journal: silent VAD publishes baseline empty terminal with zero
@@ -6941,25 +6939,26 @@ mod tests {
         }
 
         #[test]
-        fn indonesian_requests_its_pack_only_in_a_journal_enrolled_for_it() {
+        fn indonesian_requests_its_pack_unless_it_is_switched_off_or_not_offered() {
             use solstone_core_system::speech_routing::list_intents;
 
-            // (config, wait reason, pack requested)
-            for (config, waits_with, requests_pack) in [
-                (json!({"identity": {"language": "id"}}), None, false),
+            // (catalog, config, wait reason, pack requested)
+            for (catalog, config, waits_with, requests_pack) in [
                 (
-                    json!({"identity": {"language": "id"}, "transcribe": {"pilots": ["th"]}}),
+                    ReleaseCatalog::dark(),
+                    json!({"identity": {"language": "id"}}),
                     None,
                     false,
                 ),
                 (
+                    ReleaseCatalog::default(),
                     json!({"transcribe": {"language": "id"}}),
-                    Some("speech_pilot_not_enrolled"),
-                    false,
+                    Some(HostPackReadinessState::NotInstalledAuto.defer_reason()),
+                    true,
                 ),
                 (
+                    ReleaseCatalog::default(),
                     json!({"transcribe": {
-                        "pilots": ["id"],
                         "speech_packs": {"suppressed_languages": ["id-ID"]},
                         "language": "id"
                     }}),
@@ -6967,7 +6966,8 @@ mod tests {
                     false,
                 ),
                 (
-                    json!({"identity": {"language": "id"}, "transcribe": {"pilots": ["id"]}}),
+                    ReleaseCatalog::default(),
+                    json!({"identity": {"language": "id"}}),
                     Some(HostPackReadinessState::NotInstalledAuto.defer_reason()),
                     true,
                 ),
@@ -6992,7 +6992,6 @@ mod tests {
                     loud_windows: 0,
                     speech_loud_windows: 0,
                 });
-                let catalog = ReleaseCatalog::default();
                 let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
                 let hosted_caps = HostedSpeechCapabilities::production_default();
                 let runtime = SpeechRuntime {
@@ -7002,6 +7001,7 @@ mod tests {
                     recognizer: &UnavailableAdditionalRecognizer,
                     os: "linux",
                     arch: "x86_64",
+                    named_backend: None,
                 };
                 let label = config.to_string();
                 let result = run_stage(
@@ -7016,10 +7016,7 @@ mod tests {
                     None => {
                         assert_eq!(result.unwrap(), ProcessOutcome::Preserved, "{label}");
                         assert!(list_intents(root).0.is_empty(), "{label}");
-                        // Any enrolled pilot keeps its publication lock file here.
-                        if !label.contains("pilots") {
-                            assert!(!intent_dir_exists(root), "{label}");
-                        }
+                        assert!(!intent_dir_exists(root), "{label}");
                         assert_eq!(readiness.probe_calls.load(Ordering::SeqCst), 0, "{label}");
                     }
                     Some(expected) => {
@@ -7100,33 +7097,15 @@ mod tests {
             crate::backend::confidential::set_confidential_send_hook(true);
             let _ = crate::backend::confidential::take_confidential_sends();
 
-            // Switched off without a pack, switched off with one, a pilot not joined, and another
-            // language on beside it.
-            let registered = || {
-                ReleaseCatalog::default()
-                    .with_language_pack("ko", "ko-family", "ko-family-r1-ko")
-                    .with_language_pack("ja", "ja-family", "ja-family-r1-ja")
-                    .with_language_pack("mr", "mr-family", "mr-family-r1-mr")
-            };
+            // Not offered without a pack, and not offered with one.
             let catalogs = [
-                ("no pack", ReleaseCatalog::default()),
-                ("pack switched off", registered()),
+                ("no pack", ReleaseCatalog::dark()),
                 (
-                    "pilot not joined",
-                    registered()
-                        .with_language_release_state("ko", ReleaseOfferState::LocalPilot)
-                        .with_language_release_state("ja", ReleaseOfferState::LocalPilot)
-                        .with_language_release_state("mr", ReleaseOfferState::LocalPilot),
-                ),
-                (
-                    "another pilot joined",
-                    registered()
-                        .with_language_release_state("th", ReleaseOfferState::LocalPilot)
-                        .with_pilot_enrolled_tag("th"),
-                ),
-                (
-                    "another language on for everyone",
-                    registered().with_language_release_state("th", ReleaseOfferState::Available),
+                    "pack not offered",
+                    ReleaseCatalog::dark()
+                        .with_language_pack("ko", "ko-family", "ko-family-r1-ko")
+                        .with_language_pack("ja", "ja-family", "ja-family-r1-ja")
+                        .with_language_pack("mr", "mr-family", "mr-family-r1-mr"),
                 ),
             ];
             for (name, catalog) in &catalogs {
@@ -7153,6 +7132,7 @@ mod tests {
                             recognizer: &UnavailableAdditionalRecognizer,
                             os: "linux",
                             arch: "x86_64",
+                            named_backend: None,
                         };
                         // No VAD is installed: listening for speech would already fail this.
                         let err = run_stage(
@@ -7202,6 +7182,7 @@ mod tests {
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             install_vad(VadResult {
                 duration_s: 1.0,
@@ -7229,25 +7210,28 @@ mod tests {
             );
         }
 
+        /// What the added languages wait for never reaches a journal in another one.
         #[test]
-        fn waiting_for_korean_or_japanese_changes_no_other_journal_language() {
-            for language in [
+        fn a_journal_waits_only_for_a_language_this_release_adds() {
+            use solstone_core_journal_config::speech_language::OFFERED_LANGUAGE_TAGS;
+
+            let others = [
                 None,
                 Some("en-US"),
                 Some("de"),
-                Some("zh-Hans"),
                 Some("zh-Hant"),
-                Some("hi"),
-                Some("th"),
-                Some("te"),
-                Some("my"),
-                Some("id"),
-            ] {
+                Some("tlh"),
+            ];
+            for (language, waits) in others
+                .into_iter()
+                .map(|language| (language, false))
+                .chain(OFFERED_LANGUAGE_TAGS.map(|tag| (Some(tag), true)))
+            {
                 let label = format!("{language:?}");
                 let tmp = tempfile::tempdir().unwrap();
                 let root = tmp.path();
                 let wav = field_recording(root);
-                let catalog = ReleaseCatalog::default();
+                let catalog = ReleaseCatalog::for_target("linux", "x86_64");
                 let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
                 let hosted_caps = HostedSpeechCapabilities::production_default();
                 let runtime = SpeechRuntime {
@@ -7257,6 +7241,7 @@ mod tests {
                     recognizer: &UnavailableAdditionalRecognizer,
                     os: "linux",
                     arch: "x86_64",
+                    named_backend: None,
                 };
                 install_vad(silent_vad());
                 let outcome = run_stage(
@@ -7267,9 +7252,19 @@ mod tests {
                     None,
                     &runtime,
                 );
-                assert_eq!(outcome.unwrap(), ProcessOutcome::Preserved, "{label}");
-                assert!(!intent_dir_exists(root), "{label}");
-                assert_eq!(readiness.probe_calls.load(Ordering::SeqCst), 0, "{label}");
+                let saved = solstone_core_system::speech_routing::list_intents(root).0;
+                assert_eq!(saved.len(), usize::from(waits), "{label}");
+                if waits {
+                    outcome.unwrap_err();
+                    assert!(!wav.with_extension("jsonl").exists(), "{label}");
+                    assert!(
+                        !readiness.ensure_calls.lock().unwrap().is_empty(),
+                        "{label}"
+                    );
+                } else {
+                    assert_eq!(outcome.unwrap(), ProcessOutcome::Preserved, "{label}");
+                    assert_eq!(readiness.probe_calls.load(Ordering::SeqCst), 0, "{label}");
+                }
             }
         }
 
@@ -7280,7 +7275,7 @@ mod tests {
             let tmp = tempfile::tempdir().unwrap();
             let root = tmp.path();
             let waiting = field_recording(root);
-            let catalog = ReleaseCatalog::default();
+            let catalog = ReleaseCatalog::for_target("linux", "x86_64");
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let hosted_caps = HostedSpeechCapabilities::production_default();
             let runtime = SpeechRuntime {
@@ -7290,16 +7285,17 @@ mod tests {
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let run = |wav: &Path, language: &str| {
                 install_vad(silent_vad());
                 let config = journal_language_config(Some(language), false);
                 run_stage(wav, root, Some("parakeet"), &config, None, &runtime)
             };
-            run(&waiting, "ko").unwrap_err();
+            run(&waiting, "ja").unwrap_err();
             assert_eq!(list_intents(root).0.len(), 1);
 
-            for language in ["en-US", "te", "zh-Hans", "zh-Hant", "tlh"] {
+            for language in ["en-US", "de", "zh-Hant", "tlh"] {
                 let new = waiting
                     .parent()
                     .unwrap()
@@ -7332,77 +7328,140 @@ mod tests {
             }
 
             let registered =
-                ReleaseCatalog::default().with_language_pack("ko", "ko-family", "ko-family-r1-ko");
-            let pilot = registered
-                .clone()
-                .with_language_release_state("ko", ReleaseOfferState::LocalPilot);
-            let everyone = registered
+                ReleaseCatalog::dark().with_language_pack("ko", "ko-family", "ko-family-r1-ko");
+            let offered = registered
                 .clone()
                 .with_language_release_state("ko", ReleaseOfferState::Available);
-            for (label, offered, pilots) in [
-                ("on for everyone", &everyone, json!([])),
-                ("pilot joined", &pilot, json!(["ko"])),
-            ] {
-                let tmp = tempfile::tempdir().unwrap();
-                let root = tmp.path();
-                let wav = field_recording(root);
-                let hosted_caps = HostedSpeechCapabilities::production_default();
-                let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
-                let recognizer = FakeRecognizer {
-                    mode: FakeRecognizerMode::TokenStarts,
-                    open_calls: Arc::new(AtomicUsize::new(0)),
-                    window_calls: Arc::new(AtomicUsize::new(0)),
-                    active_leases: Arc::clone(&readiness.active_leases),
-                    observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
-                };
-                let runtime_with = |catalog| SpeechRuntime {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let wav = field_recording(root);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let recognizer = FakeRecognizer {
+                mode: FakeRecognizerMode::TokenStarts,
+                open_calls: Arc::new(AtomicUsize::new(0)),
+                window_calls: Arc::new(AtomicUsize::new(0)),
+                active_leases: Arc::clone(&readiness.active_leases),
+                observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+            };
+            let runtime_with = |catalog| SpeechRuntime {
+                catalog,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &recognizer,
+                os: "linux",
+                arch: "x86_64",
+                named_backend: None,
+            };
+            let wake = |catalog: &ReleaseCatalog, config: &JournalConfigRead| {
+                let woken = Woken::default();
+                let report = SpeechWakeCoordinator::new().wake_runnable(
+                    root,
+                    config.config.as_ref(),
                     catalog,
+                    &readiness,
+                    &hosted_caps,
+                    &woken,
+                    "linux",
+                    "x86_64",
+                );
+                (report, woken.0.into_inner().unwrap())
+            };
+            let config = config_read(json!({"identity": {"language": "ko"}}));
+            run_stage(&wav, root, None, &config, None, &runtime_with(&registered)).unwrap_err();
+            readiness.set_ready("gen-ko");
+            let (report, woken) = wake(&registered, &config);
+            assert_eq!((report.waiting_files, woken.len()), (1, 0));
+
+            let (_, woken) = wake(&offered, &config);
+            assert_eq!(woken.len(), 1);
+            assert_eq!(woken[0].files, ["mic_audio.wav"]);
+
+            install_vad(VadResult {
+                speech_duration_s: 0.8,
+                speech_segments: vec![(0.0, 0.8)],
+                has_speech: true,
+                ..silent_vad()
+            });
+            install_passthrough_speakers(|| {});
+            let outcome =
+                run_stage(&wav, root, None, &config, None, &runtime_with(&offered)).unwrap();
+            assert_eq!(outcome, ProcessOutcome::Transcribed);
+            let header = &read_jsonl_lines(&wav.with_extension("jsonl"))[0];
+            assert_eq!(header["speech_provenance"]["spoken_tag"], "ko");
+            assert!(list_intents(root).0.is_empty());
+        }
+
+        /// The command falls back to this computer's engine when the service can't be reached. That is
+        /// not the owner moving their audio here.
+        #[test]
+        fn an_added_language_waits_when_the_service_chosen_for_audio_cannot_be_reached() {
+            let mut config = hosted_v2_config(None);
+            let stored = config.config.as_mut().unwrap();
+            stored.insert("identity".to_owned(), json!({ "language": "hi" }));
+            stored["providers"]["local"]
+                .as_object_mut()
+                .unwrap()
+                .remove("credential");
+            let settled = |available| {
+                crate::backend::resolve_default_backend(
+                    None,
+                    Some("parakeet"),
+                    Some(available),
+                    Some(2),
+                    crate::backend::confidential::confidential_channel_plausible(&config),
+                    crate::config::confidential_audio_enabled(&config),
+                )
+            };
+            assert_eq!(settled(u64::MAX).unwrap().backend, "parakeet");
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            fs::create_dir_all(root.join("config")).unwrap();
+            fs::write(
+                root.join("config").join("journal.json"),
+                serde_json::to_vec(config.config.as_ref().unwrap()).unwrap(),
+            )
+            .unwrap();
+            let wav = field_recording(root);
+            // Short of memory there is no engine at all, and the same recording still only waits.
+            assert!(settled(1).is_err());
+            assert!(super::super::recording_waits_for_its_language(
+                root, &wav, &config
+            ));
+
+            let catalog = ReleaseCatalog::default();
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            for (named_backend, state, asked) in [
+                (None, HostPackReadinessState::HostedUnavailable, 0),
+                (
+                    Some("parakeet"),
+                    HostPackReadinessState::NotInstalledAuto,
+                    1,
+                ),
+            ] {
+                let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+                let runtime = SpeechRuntime {
+                    catalog: &catalog,
                     readiness: &readiness,
                     hosted_caps: &hosted_caps,
-                    recognizer: &recognizer,
+                    recognizer: &UnavailableAdditionalRecognizer,
                     os: "linux",
                     arch: "x86_64",
+                    named_backend,
                 };
-                let wake = |catalog: &ReleaseCatalog, config: &JournalConfigRead| {
-                    let woken = Woken::default();
-                    let report = SpeechWakeCoordinator::new().wake_runnable(
-                        root,
-                        config.config.as_ref(),
-                        catalog,
-                        &readiness,
-                        &hosted_caps,
-                        &woken,
-                        "linux",
-                        "x86_64",
-                    );
-                    (report, woken.0.into_inner().unwrap())
-                };
-                let config = config_read(json!({"identity": {"language": "ko"}}));
-                run_stage(&wav, root, None, &config, None, &runtime_with(&registered)).unwrap_err();
-                readiness.set_ready("gen-ko");
-                let (report, woken) = wake(&registered, &config);
-                assert_eq!((report.waiting_files, woken.len()), (1, 0), "{label}");
-
-                let config = config_read(json!({
-                    "identity": {"language": "ko"}, "transcribe": {"pilots": pilots}
-                }));
-                let (_, woken) = wake(offered, &config);
-                assert_eq!(woken.len(), 1, "{label}");
-                assert_eq!(woken[0].files, ["mic_audio.wav"], "{label}");
-
-                install_vad(VadResult {
-                    speech_duration_s: 0.8,
-                    speech_segments: vec![(0.0, 0.8)],
-                    has_speech: true,
-                    ..silent_vad()
-                });
-                install_passthrough_speakers(|| {});
-                let outcome =
-                    run_stage(&wav, root, None, &config, None, &runtime_with(offered)).unwrap();
-                assert_eq!(outcome, ProcessOutcome::Transcribed, "{label}");
-                let header = &read_jsonl_lines(&wav.with_extension("jsonl"))[0];
-                assert_eq!(header["speech_provenance"]["spoken_tag"], "ko", "{label}");
-                assert!(list_intents(root).0.is_empty(), "{label}");
+                let error =
+                    run_stage(&wav, root, Some("parakeet"), &config, None, &runtime).unwrap_err();
+                assert!(
+                    matches!(&error, TranscribeError::SpeechPrerequisiteDeferred { reason, .. }
+                        if reason == state.defer_reason()),
+                    "{named_backend:?}: {error:?}"
+                );
+                assert_eq!(
+                    readiness.ensure_calls.lock().unwrap().len(),
+                    asked,
+                    "{named_backend:?}"
+                );
             }
         }
 
@@ -7429,11 +7488,11 @@ mod tests {
             let _ = crate::backend::confidential::take_confidential_sends();
 
             // Confidential processing is set up and its audio setting was never written.
-            let journal = |language: &str, pilot: &str| {
+            let journal = |language: &str| {
                 let mut config = hosted_v2_config(None);
                 let stored = config.config.as_mut().unwrap();
                 stored.insert("identity".to_owned(), json!({ "language": language }));
-                stored.insert("transcribe".to_owned(), json!({ "pilots": [pilot] }));
+                stored.insert("transcribe".to_owned(), json!({}));
                 config
             };
             let hosted_caps = HostedSpeechCapabilities::production_default();
@@ -7459,7 +7518,7 @@ mod tests {
                     let wav = segment.join(raw);
                     write_wav(&wav, 1);
 
-                    let config = journal(language, language);
+                    let config = journal(language);
                     // What the command hands the stage in that journal.
                     let backend = crate::backend::resolve_default_backend(
                         None,
@@ -7490,6 +7549,7 @@ mod tests {
                         recognizer: &recognizer,
                         os: "linux",
                         arch: "x86_64",
+                        named_backend: None,
                     };
 
                     if already_waiting {
@@ -7565,6 +7625,7 @@ mod tests {
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             install_vad(speech());
             install_passthrough_speakers(|| {});
@@ -7572,7 +7633,7 @@ mod tests {
                 &wav,
                 tmp.path(),
                 Some("confidential"),
-                &journal("en-US", "id"),
+                &journal("en-US"),
                 None,
                 &runtime,
             );
@@ -7596,7 +7657,7 @@ mod tests {
             let wav = seg.join("mic_audio.wav");
             write_wav(&wav, 2);
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let hosted_caps = HostedSpeechCapabilities::production_default();
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let open_calls = Arc::new(AtomicUsize::new(0));
@@ -7610,12 +7671,13 @@ mod tests {
                 observed_leases_in_window: Arc::clone(&observed_leases),
             };
             let runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &recognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
 
             let cfg = config_read(json!({"transcribe": {"language": "te"}}));
@@ -7725,7 +7787,7 @@ mod tests {
                 .join("130000_60");
             fs::create_dir_all(&seg).unwrap();
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let hosted_caps = HostedSpeechCapabilities::production_default();
             let readiness = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-1"));
             let open_calls = Arc::new(AtomicUsize::new(0));
@@ -7737,12 +7799,13 @@ mod tests {
                 observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
             };
             let runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &recognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let cfg = config_read(json!({"transcribe": {"language": "te"}}));
 
@@ -7777,12 +7840,13 @@ mod tests {
             // 3. Zero-byte raw file: never binds intent and never calls ensure_demand.
             let zero_readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let zero_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &zero_readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let zero_file = seg.join("zero_audio.wav");
             fs::write(&zero_file, b"").unwrap();
@@ -7865,7 +7929,7 @@ mod tests {
             config: &JournalConfigRead,
             retry: Option<&work_retry::RetryContext>,
         ) -> Result<ProcessOutcome, TranscribeError> {
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let hosted_caps = HostedSpeechCapabilities::production_default();
             let readiness = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-empty"));
             let recognizer = FakeRecognizer {
@@ -7876,12 +7940,13 @@ mod tests {
                 observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
             };
             let runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &recognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let result = run_stage(wav, root, Some("parakeet"), config, retry, &runtime);
             assert_eq!(
@@ -7968,7 +8033,7 @@ mod tests {
                             fs::remove_file(hook_wav.with_extension("jsonl")).unwrap();
                             retarget_pending_source(
                                 &hook_root,
-                                &ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+                                &ReleaseCatalog::with_offered(&["te"]),
                                 RetargetRequest {
                                     day,
                                     stream,
@@ -8322,17 +8387,18 @@ mod tests {
                     speech_loud_windows: 0,
                 });
                 install_passthrough_speakers(|| {});
-                let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+                let offered = ReleaseCatalog::with_offered(&["te"]);
                 let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
                 let hosted_caps =
                     HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
                 let runtime = SpeechRuntime {
-                    catalog: &pilot,
+                    catalog: &offered,
                     readiness: &readiness,
                     hosted_caps: &hosted_caps,
                     recognizer: &UnavailableAdditionalRecognizer,
                     os: "linux",
                     arch: "x86_64",
+                    named_backend: None,
                 };
                 process_one_with_speech_runtime(
                     solstone_core_cli_copy::ENGLISH,
@@ -8681,7 +8747,7 @@ mod tests {
                     .expect("retry context");
             let _ = input_hash;
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let hosted_caps = HostedSpeechCapabilities::production_default();
             let readiness = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-live"));
             let recognizer = FakeRecognizer {
@@ -8692,12 +8758,13 @@ mod tests {
                 observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
             };
             let runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &recognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             install_vad(VadResult {
                 duration_s: 1.0,
@@ -8715,7 +8782,7 @@ mod tests {
             // from another thread right before publication commit!
             let root_for_hook = root.to_path_buf();
             let wav_for_hook = facts.path.clone();
-            let pilot_for_hook = pilot.clone();
+            let offered_for_hook = offered.clone();
             let work_retry::Unit::Raw {
                 day: unit_day,
                 stream: unit_stream,
@@ -8739,7 +8806,7 @@ mod tests {
                     let _ = fs::remove_file(wav_for_hook.with_extension("jsonl"));
                     let outcome = retarget_pending_source(
                         &root_for_hook,
-                        &pilot_for_hook,
+                        &offered_for_hook,
                         RetargetRequest {
                             day: &unit_day,
                             stream: &unit_stream,
@@ -8798,7 +8865,7 @@ mod tests {
             let wav = seg.join("mic_audio.wav");
             write_wav(&wav, 1);
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let hosted_caps = HostedSpeechCapabilities::production_default();
             let cfg_te = config_read(json!({"transcribe": {"language": "te"}}));
 
@@ -8816,12 +8883,13 @@ mod tests {
             ] {
                 let readiness = FakeReadiness::new(state, None);
                 let runtime = SpeechRuntime {
-                    catalog: &pilot,
+                    catalog: &offered,
                     readiness: &readiness,
                     hosted_caps: &hosted_caps,
                     recognizer: &UnavailableAdditionalRecognizer,
                     os: "linux",
                     arch: "x86_64",
+                    named_backend: None,
                 };
                 let err =
                     run_stage(&wav, root, Some("parakeet"), &cfg_te, None, &runtime).unwrap_err();
@@ -8844,12 +8912,13 @@ mod tests {
                 observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
             };
             let mid_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &ready_for_mid,
                 hosted_caps: &hosted_caps,
                 recognizer: &mid_fail_rec,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             install_vad(VadResult {
                 duration_s: 1.0,
@@ -8873,12 +8942,13 @@ mod tests {
             let hosted_readiness =
                 FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let hosted_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &hosted_readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let cfg_conf = config_read(json!({
                 "transcribe": {"language": "te", "confidential_audio": true},
@@ -8918,12 +8988,13 @@ mod tests {
                 observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
             };
             let mismatch_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &mismatch_readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &mismatch_rec,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             install_vad(VadResult {
                 duration_s: 1.0,
@@ -8970,19 +9041,20 @@ mod tests {
             let wav = seg.join("audio.wav");
             write_wav(&wav, 1);
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let hosted_caps = HostedSpeechCapabilities::production_default();
 
             // 1. Relocated journal with auto_download:false on an uninstalled host defers with
             //    exit 69 and issues ZERO ensure_demand calls.
             let auto_host = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let runtime_uninstalled = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &auto_host,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let cfg_manual = config_read(json!({
                 "transcribe": {
@@ -9009,12 +9081,13 @@ mod tests {
             //    ensure_demand calls even when the host already has the pack installed for another journal!
             let ready_host = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-other"));
             let runtime_ready = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &ready_host,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let cfg_suppressed = config_read(json!({
                 "transcribe": {
@@ -9079,12 +9152,13 @@ mod tests {
                 ensure_calls: Mutex::new(Vec::new()),
             };
             let runtime_race = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &race_host,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let race_err = run_stage(
                 &wav,
@@ -9570,16 +9644,17 @@ mod tests {
             .unwrap();
             assert!(consumed.is_some());
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let dark_runtime = SpeechRuntime::dark_default();
             let enrolled_empty_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: dark_runtime.hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let err_empty = run_stage(
                 &wav,
@@ -9684,12 +9759,13 @@ mod tests {
             });
             install_passthrough_speakers(|| {});
             let pinned_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &unfiltered_pinned_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let outcome = run_stage(
                 &wav,
@@ -9729,17 +9805,18 @@ mod tests {
             assert_eq!(golden_bytes.len(), 32_044);
             fs::write(&golden_wav, &golden_bytes).unwrap();
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let hosted_caps =
                 HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
             let runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let cfg_te = hosted_v2_config(Some("te"));
 
@@ -10028,26 +10105,28 @@ mod tests {
                     .unwrap()
                     .expect("retry context");
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let hosted_caps =
                 HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
             let dark_runtime = SpeechRuntime::dark_default();
             let empty_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: dark_runtime.hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let enabled_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let cfg_te = hosted_v2_config(Some("te"));
             let cfg_map = cfg_te.config.as_ref().unwrap();
@@ -10092,7 +10171,7 @@ mod tests {
             let r_wait = wake.wake_runnable(
                 root,
                 Some(cfg_map),
-                &pilot,
+                &offered,
                 &readiness,
                 dark_runtime.hosted_caps,
                 &wake_sink,
@@ -10172,7 +10251,7 @@ mod tests {
             let r_wake = wake.wake_runnable(
                 root,
                 Some(cfg_map),
-                &pilot,
+                &offered,
                 &readiness,
                 &hosted_caps,
                 &wake_sink,
@@ -10555,17 +10634,18 @@ mod tests {
             assert!(seg0_windows >= 10 && seg1_windows >= 10);
             let total_expected_windows = seg0_windows + seg1_windows;
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let hosted_caps =
                 HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
             let runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &hosted_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
 
             let establishes = Arc::new(AtomicUsize::new(0));
@@ -10859,7 +10939,7 @@ mod tests {
                 .flat_map(|s| s.to_le_bytes())
                 .collect();
 
-            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let offered = ReleaseCatalog::with_offered(&["te"]);
             let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
             let cfg_te = hosted_v2_config(Some("te"));
             let vad_1s = || VadResult {
@@ -10881,12 +10961,13 @@ mod tests {
             };
             let legacy_caps = HostedSpeechCapabilities::with_capability(legacy_cap);
             let legacy_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &legacy_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let establishes_1 = Arc::new(AtomicUsize::new(0));
             let captured_1 = Arc::new(Mutex::new(Vec::new()));
@@ -11111,12 +11192,13 @@ mod tests {
             let lossless_caps =
                 HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
             let lossless_runtime = SpeechRuntime {
-                catalog: &pilot,
+                catalog: &offered,
                 readiness: &readiness,
                 hosted_caps: &lossless_caps,
                 recognizer: &UnavailableAdditionalRecognizer,
                 os: "linux",
                 arch: "x86_64",
+                named_backend: None,
             };
             let captured_2 = Arc::new(Mutex::new(Vec::new()));
             let captured_2_cb = captured_2.clone();

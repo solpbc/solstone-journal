@@ -26,7 +26,7 @@ use solstone_core_processing_record::{
     vocab,
 };
 use solstone_core_segment::{ImportSource, Kind, StreamHints, touch_stream_health_marker};
-use solstone_core_system::speech_routing::recording_waits_until_offered;
+use solstone_core_system::speech_routing::recording_waits_for_a_change;
 use solstone_core_system_health::sanitize_os_bytes_for_terminal_bounded;
 use tokio::time::{Instant, timeout};
 
@@ -2020,7 +2020,7 @@ fn reconcile_processing_from_disk(journal_root: &Path, record: &mut AudioImportR
         }
         // A recording whose language isn't offered yet waits in the journal, perhaps for months.
         // It is filed, so the import is done with it, as it is when it hands processing over.
-        if recording_waits_until_offered(journal_root, &segment.file_path) {
+        if recording_waits_for_a_change(journal_root, &segment.file_path) {
             segment.processing = AudioProcessingState::NotRequested;
             progressed = true;
             continue;

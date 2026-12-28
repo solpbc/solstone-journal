@@ -1262,7 +1262,7 @@ mod tests {
     }
 
     #[test]
-    fn speech_pilot_fetch_set_allows_qualified_desktop_targets_and_denies_mobile() {
+    fn speech_pack_fetch_set_allows_qualified_desktop_targets_and_denies_mobile() {
         let expected_packs = [
             ("speech-indic-600m-ext2", 5usize),
             ("speech-x-asr-zh-en-ext2", 6usize),

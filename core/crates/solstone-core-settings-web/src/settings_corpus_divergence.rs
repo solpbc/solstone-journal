@@ -516,6 +516,32 @@ pub fn apply_permanent_journal_computer_copy_divergence(expected: &mut Value) {
     recompute_case_digests(expected);
 }
 
+/// Permanent narrow divergence introduced 2026-12-28: the release transcribes seven
+/// languages beyond the European ones, so both local engines describe the speech packs too.
+/// The capture has no language on beyond the engine's own.
+/// Applies only to the two `description` strings in the five frozen phases.
+pub fn apply_permanent_speech_pack_engine_description_divergence(expected: &mut Value) {
+    const DESCRIPTION: &str = "runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run on CPU when you choose another supported language.";
+    for phase in ["established", "malformed", "populated", "rich", "tokened"] {
+        for backend in 0..2 {
+            let description = expected
+                .pointer_mut(&format!(
+                    "/phases/{phase}/GET api~1transcribe/normalized/backends/{backend}/description"
+                ))
+                .unwrap_or_else(|| panic!("frozen {phase} GET api/transcribe engine {backend}"));
+            assert!(
+                description
+                    .as_str()
+                    .expect("frozen engine description")
+                    .starts_with("on-device speech recognition via "),
+                "frozen {phase} GET api/transcribe engine {backend}"
+            );
+            *description = Value::String(DESCRIPTION.to_owned());
+        }
+    }
+    recompute_case_digests(expected);
+}
+
 fn update_empty_journal_name_probes(value: &mut Value) {
     match value {
         Value::Object(map) => {

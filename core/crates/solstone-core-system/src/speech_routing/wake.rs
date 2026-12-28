@@ -13,8 +13,7 @@ use std::time::{Duration, SystemTime};
 use serde_json::{Map, Value, json};
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
 use solstone_core_journal_config::speech_language::{
-    ReleaseCatalog, SpeechSelectionInput, catalog_with_optional_journal_pilots,
-    read_journal_speech_pack_policy, resolve_speech_language,
+    ReleaseCatalog, SpeechSelectionInput, read_journal_speech_pack_policy, resolve_speech_language,
 };
 
 use super::intent::{
@@ -212,8 +211,6 @@ impl SpeechWakeCoordinator {
         if records.is_empty() {
             return report;
         }
-        let effective_catalog = catalog_with_optional_journal_pilots(catalog, config);
-        let catalog = &effective_catalog;
         let active_lane = active_speech_lane_from_config(config, os, arch);
         let policy = config
             .map(read_journal_speech_pack_policy)

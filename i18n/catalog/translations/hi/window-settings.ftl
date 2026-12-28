@@ -6298,18 +6298,6 @@ journal.window.system.health.unfinished.template.many.one.day = { $slot2 } क�
 journal.window.system.health.unfinished.template.one = { $slot1 } की एक गतिविधि की प्रोसेसिंग पूरी नहीं हुई
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] बोली को टेक्स्ट में बदलने की सुविधा स्थानीय रूप से और गोपनीय प्रोसेसिंग पर अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। { $pilot_languages } समर्थित कंप्यूटरों पर स्थानीय पायलट के रूप में उपलब्ध है (गोपनीय प्रोसेसिंग पर नहीं)। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं, जिनमें { $working_on_languages } शामिल हैं। तब तक, असमर्थित भाषाओं में कही गई बात के लिए पढ़ने लायक टेक्स्ट नहीं होगा।
-   *[other] बोली को टेक्स्ट में बदलने की सुविधा स्थानीय रूप से और गोपनीय प्रोसेसिंग पर अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। { $pilot_languages } समर्थित कंप्यूटरों पर स्थानीय पायलट के रूप में उपलब्ध हैं (गोपनीय प्रोसेसिंग पर नहीं)। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं, जिनमें { $working_on_languages } शामिल हैं। तब तक, असमर्थित भाषाओं में कही गई बात के लिए पढ़ने लायक टेक्स्ट नहीं होगा।
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] बोली को टेक्स्ट में बदलने की सुविधा स्थानीय रूप से और गोपनीय प्रोसेसिंग पर अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। { $pilot_languages } समर्थित कंप्यूटरों पर स्थानीय पायलट के रूप में उपलब्ध है (गोपनीय प्रोसेसिंग पर नहीं)। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं। तब तक, असमर्थित भाषाओं में कही गई बात के लिए पढ़ने लायक टेक्स्ट नहीं होगा।
-   *[other] बोली को टेक्स्ट में बदलने की सुविधा स्थानीय रूप से और गोपनीय प्रोसेसिंग पर अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। { $pilot_languages } समर्थित कंप्यूटरों पर स्थानीय पायलट के रूप में उपलब्ध हैं (गोपनीय प्रोसेसिंग पर नहीं)। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं। तब तक, असमर्थित भाषाओं में कही गई बात के लिए पढ़ने लायक टेक्स्ट नहीं होगा।
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = समर्थित कंप्यूटरों पर स्थानीय पायलट: { $pilot_languages }।
-
 journal.window.settings.transcribe.language.name.te = तेलुगु
 
 journal.window.settings.transcribe.language.name.zh.hans = मंदारिन (सरलीकृत चीनी)
@@ -6331,8 +6319,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = आ�
 journal.window.settings.field.label.spoken.language = बोली जाने वाली भाषा
 
 journal.window.settings.spoken.language.option.follow = आपके जर्नल की भाषा का पालन करें ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (स्थानीय पायलट)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (उपलब्ध नहीं)
 
@@ -6420,8 +6406,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = अ�
 journal.window.settings.speech.packs.metered.active = आपके जर्नल के कंप्यूटर पर मीटर्ड कनेक्शन मिला है। बिना डेटा सीमा वाले नेटवर्क पर आने तक अपने आप डाउनलोड रुके हुए हैं।
 
 journal.window.settings.speech.packs.metered.unknown = आपके जर्नल का कंप्यूटर यह नहीं पता लगा सकता कि उसका कनेक्शन मीटर्ड है या नहीं। अगर उस कनेक्शन पर डेटा सीमा है, तो अपने आप डाउनलोड बंद कर दें।
-
-journal.window.settings.speech.packs.tier.pilot = स्थानीय पायलट
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = इंस्टॉल नहीं · ज़रूरत होने पर अपने आप डाउनलोड होता है (करीब { $model_size } मॉडल फ़ाइलें + बोली हेल्पर)
 

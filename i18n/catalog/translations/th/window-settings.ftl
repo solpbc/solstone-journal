@@ -5855,16 +5855,6 @@ journal.window.system.health.unfinished.template.many.one.day = ประมว�
 journal.window.system.health.unfinished.template.one = ประมวลผลกิจกรรมจาก { $slot1 } ไม่เสร็จ
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา ทั้งบนเครื่องและบน confidential processing ภาษา{ $pilot_languages }พร้อมให้ลองแบบนำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ (ไม่รองรับบน confidential processing) เรากำลังพัฒนาให้รองรับภาษาอื่นอย่างเต็มที่ รวมถึงภาษา{ $working_on_languages } ระหว่างนี้ เสียงพูดในภาษาที่ยังไม่รองรับจะยังไม่มีข้อความถอดเสียงที่อ่านได้
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา ทั้งบนเครื่องและบน confidential processing ภาษา{ $pilot_languages }พร้อมให้ลองแบบนำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ (ไม่รองรับบน confidential processing) เรากำลังพัฒนาให้รองรับภาษาอื่นเพิ่มเติมอย่างเต็มที่ ระหว่างนี้ เสียงพูดในภาษาที่ยังไม่รองรับจะยังไม่มีข้อความถอดเสียงที่อ่านได้
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = นำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ: { $pilot_languages }
-
 journal.window.settings.transcribe.language.name.te = เตลูกู
 
 journal.window.settings.transcribe.language.name.zh.hans = จีนกลาง (จีนตัวย่อ)
@@ -5886,8 +5876,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = ท�
 journal.window.settings.field.label.spoken.language = ภาษาที่พูด
 
 journal.window.settings.spoken.language.option.follow = ตามภาษาของ journal ของคุณ ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (นำร่องบนเครื่อง)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (ไม่พร้อมใช้งาน)
 
@@ -5974,8 +5962,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = ป�
 journal.window.settings.speech.packs.metered.active = ตรวจพบการเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูลบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ พักการดาวน์โหลดอัตโนมัติไว้จนกว่าจะอยู่บนเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูล
 
 journal.window.settings.speech.packs.metered.unknown = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ตรวจสอบไม่ได้ว่าการเชื่อมต่อคิดค่าบริการตามปริมาณข้อมูลหรือไม่ ปิดการดาวน์โหลดอัตโนมัติหากการเชื่อมต่อนั้นจำกัดปริมาณข้อมูล
-
-journal.window.settings.speech.packs.tier.pilot = นำร่องบนเครื่อง
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = ยังไม่ติดตั้ง · ดาวน์โหลดอัตโนมัติเมื่อต้องใช้ (ไฟล์โมเดลประมาณ { $model_size } + โปรแกรมช่วยเสียงพูด)
 

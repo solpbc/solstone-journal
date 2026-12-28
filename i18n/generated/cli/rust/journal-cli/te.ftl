@@ -13975,6 +13975,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
    *[other] "ఇతర గొంతులను మినహాయించండి" ఆన్‌తో చేసిన { $count } అవుట్‌పుట్ ఫైల్‌లు ఉంచబడ్డాయి: అవి మళ్ళీ ప్రాసెస్ కావు
 }
 
+m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
+    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
+   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+}
+
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = స్థానిక మళ్ళీ ప్రయత్నం ఇన్‌పుట్‌లు మారాయి
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e68616e646c6572 = స్థానిక మళ్ళీ ప్రయత్నానికి హ్యాండ్లర్ తెలియదు

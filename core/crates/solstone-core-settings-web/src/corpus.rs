@@ -125,11 +125,18 @@ async fn ac3_all_captured_get_cases_match_status_and_digest() {
 }
 
 /// The corpus was recorded before a facet said whether its title gives its
-/// folder name, and on Linux, where the other two are never sent.
+/// folder name, before the release transcribed languages that need a download,
+/// and on Linux, where the last two are never sent.
 fn without_unrecorded_fields(mut body: Value) -> Value {
     if let Some(body) = body.as_object_mut() {
         if let Some(gives) = body.remove("title_gives_name") {
             assert!(gives.is_boolean());
+        }
+        if let Some(speech_language) = body.remove("speech_language") {
+            assert!(speech_language["options"].is_array());
+        }
+        if let Some(speech_packs) = body.remove("speech_packs") {
+            assert!(speech_packs["packs"].is_array());
         }
         body.remove("parakeet_cpp_unavailable");
         body.remove("parakeet_cpp_bundled");

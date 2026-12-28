@@ -1914,8 +1914,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = ジャ
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language }の文字起こしは利用できないため、{ $language }に設定された録音は待機します。
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = 音声の文字起こしはジャーナルのコンピューターに戻ります。このリリースでは{ $language }の文字起こしが利用できないため、{ $language }の発話の文字起こしは読み取れません。
-
 journal.window.thinking.confidential.off.speech.clause.will.download.model.only = 音声の文字起こしはジャーナルのコンピューターに戻り、待機中または新しい{ $language }の録音用に、{ $language }のモデルファイル約{ $model_size }とローカルの音声認識ヘルパーをダウンロードします。
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = 音声の文字起こしはジャーナルのコンピューターに戻り、待機中または新しい{ $language }の録音用に、{ $language }の音声認識ファイル約{ $total_size }をダウンロードします。

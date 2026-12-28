@@ -137533,6 +137533,38 @@
       }
     },
     {
+      "id": "journal.cli.think.sense.reprocess.kept.waiting.speech",
+      "resource": "m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368",
+      "namespace": "journal.cli.think.sense.reprocess.kept.waiting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.cli.think.sense.retry.changed",
       "resource": "m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564",
       "namespace": "journal.cli.think.sense.retry",

@@ -13514,6 +13514,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
    *[other] "အခြားသူများ၏ အသံများကို ချန်ထား" ဖွင့်ထားစဉ် ထုတ်ခဲ့သည့် ရလဒ်ဖိုင် { $count } ခုကို သိမ်းထားပြီး ပြန်မလုပ်ဆောင်ပါ
 }
 
+m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
+    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
+   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+}
+
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = စက်စနစ်သုံးတွင် ထပ်စမ်းရန် အသုံးပြုသည့် အဝင်ဒေတာ ပြောင်းလဲသွားသည်
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e68616e646c6572 = စက်စနစ်သုံးတွင် ထပ်စမ်းမှုကို ကိုင်တွယ်သည့် အစိတ်အပိုင်းကို မသိပါ

@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use solstone_core_journal_config::speech_language::{
     ActiveSpeechLane, INDIC_600M_EXT2_FAMILY_ID, INDIC_600M_EXT2_MODEL_BYTES,
-    INDIC_600M_EXT2_TE_PROFILE_ID, PilotAdmission, SpeechLanguageOrigin,
+    INDIC_600M_EXT2_TE_PROFILE_ID, SpeechLanguageOrigin,
 };
 use solstone_core_journal_io::lock_is_held;
 use solstone_core_processing_record::vocab;
@@ -129,7 +129,7 @@ impl Waiting {
             unit_id: unit.id().unwrap(),
             unit,
             root,
-            catalog: ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            catalog: ReleaseCatalog::with_offered(&["te"]),
             host: Host::new(pack_ready),
             wake: SpeechWakeCoordinator::new(),
             sink: Sink::default(),

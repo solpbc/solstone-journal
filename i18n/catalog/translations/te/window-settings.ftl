@@ -6829,18 +6829,6 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
     }
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో లోకల్‌గా మరియు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో పని చేస్తుంది. మద్దతు ఉన్న కంప్యూటర్‌లలో { $pilot_languages } లోకల్ పైలట్‌గా అందుబాటులో ఉంది (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో లేదు). { $working_on_languages } సహా మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, మద్దతు లేని భాషల్లోని మాటలకు చదవగలిగే ట్రాన్స్క్రిప్ట్ ఉండదు.
-   *[other] ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో లోకల్‌గా మరియు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో పని చేస్తుంది. మద్దతు ఉన్న కంప్యూటర్‌లలో { $pilot_languages } లోకల్ పైలట్‌లుగా అందుబాటులో ఉన్నాయి (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో లేవు). { $working_on_languages } సహా మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, మద్దతు లేని భాషల్లోని మాటలకు చదవగలిగే ట్రాన్స్క్రిప్ట్ ఉండదు.
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో లోకల్‌గా మరియు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో పని చేస్తుంది. మద్దతు ఉన్న కంప్యూటర్‌లలో { $pilot_languages } లోకల్ పైలట్‌గా అందుబాటులో ఉంది (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో లేదు). మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, మద్దతు లేని భాషల్లోని మాటలకు చదవగలిగే ట్రాన్స్క్రిప్ట్ ఉండదు.
-   *[other] ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో లోకల్‌గా మరియు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో పని చేస్తుంది. మద్దతు ఉన్న కంప్యూటర్‌లలో { $pilot_languages } లోకల్ పైలట్‌లుగా అందుబాటులో ఉన్నాయి (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో లేవు). మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, మద్దతు లేని భాషల్లోని మాటలకు చదవగలిగే ట్రాన్స్క్రిప్ట్ ఉండదు.
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = మద్దతు ఉన్న కంప్యూటర్‌లలో లోకల్ పైలట్: { $pilot_languages }.
-
 journal.window.settings.transcribe.language.name.te = తెలుగు
 
 journal.window.settings.transcribe.language.name.zh.hans = మాండరిన్ (సరళీకృత చైనీస్)
@@ -6862,8 +6850,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = మ�
 journal.window.settings.field.label.spoken.language = మాట్లాడే భాష
 
 journal.window.settings.spoken.language.option.follow = మీ జర్నల్ భాషను అనుసరించండి ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (లోకల్ పైలట్)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (అందుబాటులో లేదు)
 
@@ -6951,8 +6937,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = ఆ�
 journal.window.settings.speech.packs.metered.active = మీ జర్నల్ కంప్యూటర్‌లో డేటా వినియోగాన్ని లెక్కించే కనెక్షన్ గుర్తించబడింది. డేటా వినియోగాన్ని లెక్కించని నెట్‌వర్క్‌లోకి వచ్చే వరకు ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అయి ఉంటాయి.
 
 journal.window.settings.speech.packs.metered.unknown = తన కనెక్షన్ డేటా వినియోగాన్ని లెక్కించే కనెక్షనా కాదా అని మీ జర్నల్ కంప్యూటర్ గుర్తించలేకపోతోంది. ఆ కనెక్షన్‌కు డేటా పరిమితి ఉంటే ఆటోమేటిక్ డౌన్‌లోడ్‌లను ఆఫ్ చేయండి.
-
-journal.window.settings.speech.packs.tier.pilot = లోకల్ పైలట్
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = ఇన్‌స్టాల్ కాలేదు · అవసరమైనప్పుడు ఆటోమేటిక్‌గా డౌన్‌లోడ్ అవుతుంది (సుమారు { $model_size } మోడల్ ఫైళ్లు + మాటల సహాయకం)
 

@@ -13975,6 +13975,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
    *[other] { $count } Ausgabedateien behalten, die erstellt wurden, während "andere Stimmen auslassen" an war: sie werden nicht erneut verarbeitet
 }
 
+m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
+    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
+   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+}
+
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = Eingaben für den nativen Wiederholungsversuch geändert
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e68616e646c6572 = unbekannter Handler für den nativen Wiederholungsversuch

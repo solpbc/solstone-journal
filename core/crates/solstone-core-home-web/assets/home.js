@@ -4078,20 +4078,11 @@
       return '<p>' + esc(text) + link + '</p>';
     }
 
-    function formatSpeechBytes(bytes) {
-      const n = Number(bytes);
-      if (!Number.isFinite(n) || n < 0) return '';
-      if (n === 0) return '0 MB';
-      if (n >= 1e9) return `${window.JournalI18n.decimal(n / 1e9, 1)} GB`;
-      if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
-      if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
-      return `${Math.round(n)} B`;
-    }
-
     // A one-time note for a journal whose language, or whose viewer's
-    // interface language, transcription can't read yet — or has a local pilot
-    // ready to try. The pulse names the language in its own script. Dismissing
-    // it is once per journal; a save that fails leaves it for the next visit.
+    // interface language, transcription can't read yet, or whose recordings
+    // wait because confidential processing can't. The pulse names the language
+    // in its own script. Dismissing it is once per journal; a save that fails
+    // leaves it for the next visit.
     function renderLanguageNote(data) {
       const host = document.getElementById?.('language-note');
       if (!host) return;
@@ -4105,24 +4096,7 @@
         return;
       }
       const kind = typeof note.kind === 'string' ? note.kind : 'unsupported';
-      const incKnown = typeof note.incremental_bytes === 'number' && Number.isFinite(note.incremental_bytes);
-      const isZeroExtra = note.total_bytes_complete === true && incKnown && note.incremental_bytes === 0;
-      const totalComplete = note.total_bytes_complete === true && incKnown && note.incremental_bytes > 0;
-      const modelBytesKnown = typeof note.model_bytes === 'number' && Number.isFinite(note.model_bytes) && note.model_bytes > 0;
-      const modelBytes = modelBytesKnown ? note.model_bytes : 0;
-      const incBytes = incKnown ? note.incremental_bytes : 0;
-      const rawSettingsHref = typeof note.settings_href === 'string' ? note.settings_href.trim() : '';
-      const settingsHref = rawSettingsHref.startsWith('/') && !rawSettingsHref.startsWith('//')
-        ? rawSettingsHref
-        : '/app/settings/#transcription';
-      const sizeKey = isZeroExtra
-        ? 'zero'
-        : totalComplete
-          ? `total:${incBytes}`
-          : modelBytesKnown
-            ? `model:${modelBytes}`
-            : 'none';
-      const dedupeKey = `${tag}|${kind}|${sizeKey}|${settingsHref}`;
+      const dedupeKey = `${tag}|${kind}`;
       if (dedupeKey === languageNoteTag && !host.hidden) return;
       languageNoteTag = dedupeKey;
 
@@ -4158,32 +4132,15 @@
       actions.className = 'language-note-actions';
 
       let actionLink = null;
-      if (kind === 'local_pilot') {
-        renderInto(heading, 'journal.window.home.languages.pilot.local.heading');
-        if (isZeroExtra) {
-          renderInto(body, 'journal.window.home.languages.pilot.local.body.zero.extra');
-        } else if (totalComplete) {
-          renderInto(body, 'journal.window.home.languages.pilot.local.body.total', [['total_size', formatSpeechBytes(incBytes)]]);
-        } else if (modelBytesKnown) {
-          renderInto(body, 'journal.window.home.languages.pilot.local.body.model.only', [['model_size', formatSpeechBytes(modelBytes)]]);
-        } else {
-          renderInto(body, 'journal.window.home.languages.pilot.local.body.no.estimate');
-        }
-        tell.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.local.tell');
-        actionLink = document.createElement('a');
-        actionLink.className = 'language-note-action';
-        actionLink.setAttribute('href', settingsHref);
-        actionLink.setAttribute('data-language-note-action', 'settings');
-        actionLink.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.local.action');
-      } else if (kind === 'hosted_unavailable_local_pilot') {
-        renderInto(heading, 'journal.window.home.languages.pilot.hosted.unavailable.heading');
-        renderInto(body, 'journal.window.home.languages.pilot.hosted.unavailable.body');
-        tell.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.hosted.unavailable.tell');
+      if (kind === 'hosted_unavailable') {
+        renderInto(heading, 'journal.window.home.languages.hosted.unavailable.heading');
+        renderInto(body, 'journal.window.home.languages.hosted.unavailable.body');
+        tell.textContent = window.JournalI18n.render('journal.window.home.languages.hosted.unavailable.tell');
         actionLink = document.createElement('a');
         actionLink.className = 'language-note-action';
         actionLink.setAttribute('href', '/app/thinking/');
         actionLink.setAttribute('data-language-note-action', 'thinking');
-        actionLink.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.hosted.unavailable.action');
+        actionLink.textContent = window.JournalI18n.render('journal.window.home.languages.hosted.unavailable.action');
       } else {
         renderInto(heading, 'journal.window.home.languages.unsupported.heading');
         renderInto(body, kind === 'waits_until_offered'

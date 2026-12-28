@@ -214,7 +214,7 @@ pub fn archive_day_has_pending(journal: &Path, day: &str) -> Result<bool, AudioA
     Ok(false)
 }
 
-/// Whether every unfinished part of a tile waits until its language is offered.
+/// Whether every unfinished part of a tile only waits for its language.
 fn tile_only_waits(
     journal: &Path,
     import_id: &str,
@@ -230,7 +230,7 @@ fn tile_only_waits(
     let parts = store.pending_part_names(day, segment)?;
     Ok(!parts.is_empty()
         && parts.iter().all(|name| {
-            solstone_core_system::speech_routing::recording_waits_until_offered(
+            solstone_core_system::speech_routing::recording_waits_for_a_change(
                 journal,
                 &directory.join(name),
             )

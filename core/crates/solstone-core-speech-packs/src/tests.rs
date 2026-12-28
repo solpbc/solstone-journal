@@ -405,7 +405,7 @@ fn os_account_paths_separate_cache_from_state_and_journal_scope_normalizes_paths
     assert_eq!(parse_operation_id("42"), None);
 }
 
-fn current_host_is_speech_pilot_qualified() -> bool {
+fn current_host_is_speech_pack_qualified() -> bool {
     matches!(
         (std::env::consts::OS, std::env::consts::ARCH),
         ("linux", "x86_64" | "aarch64") | ("macos", "aarch64") | ("windows", "x86_64" | "aarch64")
@@ -429,7 +429,7 @@ fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_
             .family(family_id)
             .unwrap_or_else(|| panic!("missing compiled family {family_id}"));
         for member in &family.members {
-            if current_host_is_speech_pilot_qualified() {
+            if current_host_is_speech_pack_qualified() {
                 let handle = auth.mint_member(&family.unit, member).unwrap_or_else(|e| {
                     panic!(
                         "qualified host must mint pinned {family_id} member {}: {e}",
@@ -549,7 +549,7 @@ fn constructor_and_read_only_apis_perform_zero_fs_mutations_and_clean_host_inten
 
     // Read-only verbs create zero files/dirs/.lock sidecars on missing roots.
     let snap_auto = mgr.probe(&te_demand(), auto_intent());
-    if current_host_is_speech_pilot_qualified() {
+    if current_host_is_speech_pack_qualified() {
         assert_eq!(snap_auto.state, HostPackReadinessState::NotInstalledAuto);
         assert_eq!(snap_auto.reason_code, None);
     } else {
@@ -606,7 +606,7 @@ fn constructor_and_read_only_apis_perform_zero_fs_mutations_and_clean_host_inten
         let refused_manual = request(&mgr, &te_demand(), manual_intent(), "unit-3");
         assert_eq!(
             refused_manual.state,
-            if current_host_is_speech_pilot_qualified() {
+            if current_host_is_speech_pack_qualified() {
                 HostPackReadinessState::NotInstalledManual
             } else {
                 HostPackReadinessState::TargetUnsupported
@@ -763,7 +763,7 @@ fn metered_and_manual_clean_host_import_states_refuse_without_writes() {
     assert_eq!(snap.metered_connection, MeteredConnectionState::Metered);
 
     let snap_manual = mgr.probe(&te_demand(), manual_intent());
-    if current_host_is_speech_pilot_qualified() {
+    if current_host_is_speech_pack_qualified() {
         assert_eq!(
             snap_manual.state,
             HostPackReadinessState::NotInstalledManual

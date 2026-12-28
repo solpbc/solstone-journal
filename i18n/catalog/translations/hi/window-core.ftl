@@ -4714,25 +4714,11 @@ journal.window.tiles.err.wasmhint = ऐसा लगता है कि यह 
 journal.window.chrome.portal.english.notice = सेवा पोर्टल में कुछ चरण अंग्रेज़ी में हैं। अगर आपका कोई सवाल हो, तो support.solstone.app पर पूछें।
 
 
-journal.window.home.languages.pilot.local.heading = आपके जर्नल के कंप्यूटर पर { $language } की बोली आज़माने के लिए तैयार है
+journal.window.home.languages.hosted.unavailable.heading = { $language } बोली गोपनीय प्रोसेसिंग पर उपलब्ध नहीं है
 
-journal.window.home.languages.pilot.local.body.model.only = अब आप अपने जर्नल के कंप्यूटर पर स्थानीय पायलट के रूप में { $language } बोली को टेक्स्ट में बदलना आज़मा सकते हैं। अगर यह अभी इंस्टॉल नहीं है और अपने आप डाउनलोड की अनुमति है, तो आपके जर्नल का कंप्यूटर { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $model_size } की बोली मॉडल फ़ाइलें और स्थानीय बोली हेल्पर डाउनलोड करता है। गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती।
+journal.window.home.languages.hosted.unavailable.action = विश्लेषण खोलें
 
-journal.window.home.languages.pilot.local.body.total = अब आप अपने जर्नल के कंप्यूटर पर स्थानीय पायलट के रूप में { $language } बोली को टेक्स्ट में बदलना आज़मा सकते हैं। अगर यह अभी इंस्टॉल नहीं है और अपने आप डाउनलोड की अनुमति है, तो आपके जर्नल का कंप्यूटर { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $total_size } की बोली फ़ाइलें डाउनलोड करता है। गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती।
-journal.window.home.languages.pilot.local.body.zero.extra = अब आप अपने जर्नल के कंप्यूटर पर स्थानीय पायलट के रूप में { $language } बोली को टेक्स्ट में बदलना आज़मा सकते हैं। { $language } वहां पहले से मौजूद बोली फ़ाइलों का उपयोग करता है, बिना किसी अतिरिक्त डाउनलोड के। गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती।
-journal.window.home.languages.pilot.local.body.no.estimate = अब आप अपने जर्नल के कंप्यूटर पर स्थानीय पायलट के रूप में { $language } बोली को टेक्स्ट में बदलना आज़मा सकते हैं। यह देखने के लिए ट्रांसक्रिप्शन सेटिंग्स देखें कि क्या आपके जर्नल के कंप्यूटर को बोली फ़ाइलें डाउनलोड करनी हैं। गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती।
-
-journal.window.home.languages.pilot.local.action = बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें
-
-journal.window.home.languages.pilot.local.tell = हम जानना चाहेंगे कि आपके लिए क्या ठीक चल रहा है और क्या नहीं। सहायता में "रिपोर्ट तैयार करें" से कभी भी हमें बताएँ।
-
-journal.window.home.languages.pilot.hosted.unavailable.heading = { $language } बोली गोपनीय प्रोसेसिंग पर उपलब्ध नहीं है
-
-journal.window.home.languages.pilot.hosted.unavailable.body = आपके जर्नल के कंप्यूटर पर { $language } का स्थानीय पायलट उपलब्ध है। { $language } के लिए सेट ऑडियो आपके जर्नल में प्रतीक्षा करेगा और बाहर नहीं भेजा जाएगा। स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें।
-
-journal.window.home.languages.pilot.hosted.unavailable.action = विश्लेषण खोलें
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = हम जानना चाहेंगे कि आपके लिए क्या ठीक चल रहा है और क्या नहीं। सहायता में "रिपोर्ट तैयार करें" से कभी भी हमें बताएँ।
+journal.window.home.languages.hosted.unavailable.tell = हम जानना चाहेंगे कि आपके लिए क्या ठीक चल रहा है और क्या नहीं। सहायता में "रिपोर्ट तैयार करें" से कभी भी हमें बताएँ।
 
 journal.window.health.speech.packs.row.title = { $language } की बोली फ़ाइलें
 

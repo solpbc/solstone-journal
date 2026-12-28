@@ -2703,20 +2703,6 @@ module.exports = async function thinkingContractCases(crateDir) {
         clauseArgs: [['language', 'zh-Hant']],
         confirmKey: 'journal.window.thinking.confidential.off.confirm.action.local',
       },
-      {
-        fallback: {
-          prior_provider: 'local',
-          prior_local_endpoint_set: false,
-          local_speech_available: false,
-          local_speech_state: 'pilot_not_enrolled',
-          local_speech_language_tag: 'te',
-          local_speech_language_autonym: 'తెలుగు',
-        },
-        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.local',
-        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark',
-        clauseArgs: [['language', 'తెలుగు']],
-        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.local',
-      },
     ];
 
     for (const item of casesMatrix) {

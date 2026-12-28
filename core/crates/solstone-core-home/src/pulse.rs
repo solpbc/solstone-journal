@@ -2414,7 +2414,7 @@ mod tests {
 
     #[test]
     fn a_journal_whose_recordings_wait_is_not_asked_to_teach_a_voice() {
-        for (language, asked) in [("te", true), ("ko", false), ("ja", false), ("mr", false)] {
+        for (language, asked) in [("te", true), ("ko", true), ("ja", false), ("mr", false)] {
             let root = TempDir::new().unwrap();
             seed_principal(root.path());
             fs::create_dir_all(root.path().join("config")).unwrap();
@@ -2461,11 +2461,11 @@ mod tests {
             "mic_audio.flac",
             &digest.sha256,
             digest.size,
-            "ko",
+            "ja",
             solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
         )
         .unwrap();
-        let waiting = json!({"entries": 1, "language": "한국어", "tag": "ko"});
+        let waiting = json!({"entries": 1, "language": "日本語", "tag": "ja"});
         assert_eq!(pulse_payload(&context)["briefing_waiting_speech"], waiting);
         assert_eq!(briefing_payload(&context)["waiting_speech"], waiting);
     }

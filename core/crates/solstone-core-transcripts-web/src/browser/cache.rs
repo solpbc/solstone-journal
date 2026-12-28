@@ -353,8 +353,8 @@ fn is_safe_receipt_id(id: &str) -> bool {
         && !id.contains('\0')
 }
 
-/// Which language a recording waits for: it stops waiting when the owner picks another, or when
-/// this journal is offered it, and neither touches the day.
+/// Which language a recording waits for and why: settings, a release and the packs on this computer
+/// change that, and none of them touches the day.
 fn feed_waited_for(hasher: &mut Sha256, journal_root: &Path, raw: &Path) {
     let audio = raw
         .extension()
@@ -362,11 +362,13 @@ fn feed_waited_for(hasher: &mut Sha256, journal_root: &Path, raw: &Path) {
         .and_then(solstone_core_processing_record::media_kind)
         == Some(solstone_core_processing_record::MediaKind::Audio);
     if (audio || solstone_core_segment::glow::is_input(raw))
-        && let Some(tag) =
-            solstone_core_system::speech_routing::language_waited_for(journal_root, raw)
+        && let Some((tag, state)) =
+            solstone_core_system::speech_routing::change_waited_for(journal_root, raw)
     {
         hasher.update(b"waits:");
         hasher.update(tag.as_bytes());
+        hasher.update(b":");
+        hasher.update(state.defer_reason().as_bytes());
         hasher.update([0xff]);
     }
 }
@@ -599,7 +601,20 @@ mod tests {
                 SpeechLanguageOrigin::JournalFollow,
             )
             .unwrap();
-            assert_ne!(mark(), unmarked, "{name}");
+            let settings = root.path().join("config/journal.json");
+            std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+            // Turned off here, then sent to a service that doesn't take it.
+            let marks = [
+                r#"{"transcribe": {"speech_packs": {"suppressed_languages": ["ko"]}}}"#,
+                r#"{"services": {"confidential": {}}, "transcribe": {"confidential_audio": true, "backend": "confidential"}}"#,
+            ]
+            .map(|config| {
+                std::fs::write(&settings, config).unwrap();
+                mark()
+            });
+            assert_ne!(marks[0], unmarked, "{name}");
+            assert_ne!(marks[1], unmarked, "{name}");
+            assert_ne!(marks[0], marks[1], "{name}");
         }
     }
 

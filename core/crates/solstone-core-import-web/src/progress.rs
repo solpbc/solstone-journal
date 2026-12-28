@@ -295,7 +295,7 @@ mod tests {
             "imported_audio.flac",
             &digest.sha256,
             digest.size,
-            "ko",
+            "ja",
             solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
         )
         .unwrap();

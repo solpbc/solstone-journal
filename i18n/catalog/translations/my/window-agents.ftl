@@ -4183,8 +4183,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = ဂျ
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်သဖြင့် { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်။ ဤဗားရှင်းတွင် { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်သဖြင့် { $language } စကားသံမှ ကူးထားသည့်စာများကို ဖတ်၍ မရပါ။
-
 journal.window.thinking.confidential.off.speech.clause.unknown = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စက်တွင်း { $language } စကားသံဖိုင်များ အသင့်ဖြစ်မဖြစ် အတည်မပြုနိုင်သဖြင့် စစ်ဆေးပြီးသည်အထိ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေနိုင်သည်။
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စက်တွင်း စကားသံဖိုင်များ အသင့်ဖြစ်မဖြစ် အတည်မပြုနိုင်သဖြင့် စစ်ဆေးပြီးသည်အထိ အသံဖိုင်များ စောင့်နေနိုင်သည်။

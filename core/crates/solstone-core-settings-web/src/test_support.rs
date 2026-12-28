@@ -46,6 +46,9 @@ static CORPUS: LazyLock<Value> = LazyLock::new(|| {
         &mut corpus,
     );
     crate::settings_corpus_divergence::apply_permanent_log_cursor_divergence(&mut corpus);
+    crate::settings_corpus_divergence::apply_permanent_speech_pack_engine_description_divergence(
+        &mut corpus,
+    );
     corpus
 });
 

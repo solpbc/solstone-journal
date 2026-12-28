@@ -351,8 +351,8 @@ mod tests {
     }
 
     #[test]
-    fn dark_transcribe_omits_speech_language_and_pilot_matches_wire_contract() {
-        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+    fn speech_language_is_left_out_until_one_is_offered_and_then_matches_the_wire_contract() {
+        use solstone_core_journal_config::speech_language::ReleaseCatalog;
         use solstone_core_system::speech_routing::{
             DarkHostSpeechReadiness, GenerationLease, HostPackReadinessState, HostPackSnapshot,
             HostSpeechReadiness, HostedSpeechCapabilities, MeteredConnectionState, PackDemand,
@@ -412,7 +412,7 @@ mod tests {
         let dark = super::get_payload_with_speech(
             ENGLISH,
             tmp.path(),
-            &ReleaseCatalog::default(),
+            &ReleaseCatalog::dark(),
             &DarkHostSpeechReadiness,
             &HostedSpeechCapabilities::production_default(),
             "macos",
@@ -427,14 +427,14 @@ mod tests {
         );
         assert_eq!(dark["backends"][0]["description"], expected_dark_desc);
 
-        // Active Telugu pilot matches canonical wire contract and never calls ensure_demand.
+        // Offered Telugu matches the canonical wire contract and never calls ensure_demand.
         let readiness = RecordingReadiness {
             ensure_calls: AtomicUsize::new(0),
         };
-        let pilot = super::get_payload_with_speech(
+        let offered = super::get_payload_with_speech(
             ENGLISH,
             tmp.path(),
-            &ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            &ReleaseCatalog::with_offered(&["te"]),
             &readiness,
             &HostedSpeechCapabilities::production_default(),
             "macos",
@@ -442,12 +442,12 @@ mod tests {
             None,
         );
         assert_eq!(readiness.ensure_calls.load(Ordering::SeqCst), 0);
-        let sl = &pilot["speech_language"];
+        let sl = &offered["speech_language"];
         assert_eq!(sl["schema_version"], 1);
         assert_eq!(sl["configured_mode"], "follow");
         assert_eq!(sl["effective_tag"], "te");
-        assert_eq!(sl["offer_state"], "pilot_enrolled");
-        assert_eq!(sl["route_tier"], "local_pilot");
+        assert_eq!(sl["offer_state"], "ga");
+        assert_eq!(sl["route_tier"], "ga");
         assert_eq!(sl["readiness"]["auto_download"], true);
         assert_eq!(
             sl["readiness"]["family"]["shared_with_offered_tags"],
@@ -476,7 +476,7 @@ mod tests {
         assert_eq!(te_opt["shared_with_offered_tags"], serde_json::json!([]));
         assert_eq!(te_opt["suppressed"], false);
 
-        let sp = &pilot["speech_packs"];
+        let sp = &offered["speech_packs"];
         assert_eq!(sp["schema_version"], 1);
         assert_eq!(sp["auto_download"], true);
         assert_eq!(sp["suppressed_languages"], serde_json::json!([]));
@@ -494,15 +494,15 @@ mod tests {
             ENGLISH,
             "journal.window.settings.transcribe.backend.description.local.multilingual",
         );
-        for backend in pilot["backends"].as_array().unwrap() {
+        for backend in offered["backends"].as_array().unwrap() {
             assert_eq!(backend["description"], expected_multilingual_desc);
         }
 
-        // Mobile embedded keeps embedded description even when an enrolled catalog is supplied.
-        let mobile_pilot = super::get_payload_with_speech(
+        // Mobile embedded keeps embedded description even when an offering catalog is supplied.
+        let mobile = super::get_payload_with_speech(
             ENGLISH,
             tmp.path(),
-            &ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            &ReleaseCatalog::with_offered(&["te"]),
             &readiness,
             &HostedSpeechCapabilities::production_default(),
             "ios",
@@ -513,7 +513,7 @@ mod tests {
             ENGLISH,
             "journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with",
         );
-        for backend in mobile_pilot["backends"].as_array().unwrap() {
+        for backend in mobile["backends"].as_array().unwrap() {
             assert_eq!(backend["description"], expected_embedded_desc);
         }
     }

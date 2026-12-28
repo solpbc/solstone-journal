@@ -310,6 +310,22 @@ impl HostPackReadinessState {
         }
     }
 
+    /// Whether nothing the journal does by itself ends this wait: a release has to offer the
+    /// language, or the owner has to change a setting, install its pack or retry one that failed.
+    /// Downloading, being offline, a metered line or a full disk are work still to be done.
+    pub const fn waits_for_a_change(self) -> bool {
+        matches!(
+            self,
+            Self::NotOfferedYet
+                | Self::HostedUnavailable
+                | Self::Suppressed
+                | Self::NotInstalledManual
+                | Self::FailedIntegrity
+                | Self::FailedRuntime
+                | Self::TargetUnsupported
+        )
+    }
+
     /// Content-free deferral reason emitted on `observe.transcribed` / exit-69 waits.
     pub const fn defer_reason(self) -> &'static str {
         match self {
@@ -462,8 +478,7 @@ pub fn thinking_local_speech_state(
     match offer_state {
         OfferState::Baseline => "ready",
         OfferState::NotOffered => "unsupported_for_language",
-        OfferState::PilotDark => "pilot_not_enrolled",
-        OfferState::PilotEnrolled | OfferState::Ga => {
+        OfferState::Ga => {
             if snapshot.usable_now() {
                 return "ready";
             }

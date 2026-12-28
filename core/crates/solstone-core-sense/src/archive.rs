@@ -57,7 +57,7 @@ pub fn transcription_state(journal: &Path, raw: &Path) -> ArchiveTranscription {
     if record.is_none() && jsonl_has_row_with_key(&output, vocab::AUDIO_TRANSCRIPT_ROW_KEY) {
         return ArchiveTranscription::Complete;
     }
-    if solstone_core_system::speech_routing::recording_waits_until_offered(journal, raw) {
+    if solstone_core_system::speech_routing::recording_waits_for_a_change(journal, raw) {
         return ArchiveTranscription::WaitingForLanguage;
     }
     ArchiveTranscription::Owed
@@ -216,7 +216,7 @@ mod tests {
             .join("chronicle/20260114/import.audio/120000_300");
         std::fs::create_dir_all(&segment).unwrap();
         for (name, language, expected) in [
-            ("one.ogg", "ko", ArchiveTranscription::WaitingForLanguage),
+            ("one.ogg", "ja", ArchiveTranscription::WaitingForLanguage),
             ("two.ogg", "te", ArchiveTranscription::Owed),
         ] {
             let raw = segment.join(name);

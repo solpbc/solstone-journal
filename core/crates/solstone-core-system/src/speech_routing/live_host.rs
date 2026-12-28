@@ -27,7 +27,7 @@ use solstone_core_journal::resolve_identity_root_from_executable_dir;
 use solstone_core_journal_config::speech_language::{
     ActiveSpeechLane, CanonicalizeOutcome, JournalSpeechPackPolicy, OfferState, ReleaseCatalog,
     SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY, apply_journal_speech_pack_policy,
-    canonicalize_speech_language, catalog_with_optional_journal_pilots, resolve_speech_language,
+    canonicalize_speech_language, resolve_speech_language,
 };
 use solstone_core_journal_config::{read_journal_config, read_journal_config_bound};
 use solstone_core_journal_config_write::{
@@ -371,15 +371,29 @@ impl ComponentJobCoordinator {
 /// Emit a best-effort content-free `speech.pack_demand` hint on `health/callosum.sock` so a
 /// running Convey coordinator picks up a worker-committed durable demand immediately.
 pub fn emit_speech_pack_demand(journal_root: &Path, demand: &PackDemand) -> Result<(), String> {
-    let envelope = CallosumEnvelope {
-        tract: SPEECH_PACK_DEMAND_TRACT.to_owned(),
-        event: SPEECH_PACK_DEMAND_EVENT.to_owned(),
-        ts: None,
-        extra: Map::from_iter([
+    send_pack_demand_hint(
+        journal_root,
+        Map::from_iter([
             ("language_tag".to_owned(), json!(demand.language_tag)),
             ("family_id".to_owned(), json!(demand.family_id)),
             ("profile_id".to_owned(), json!(demand.profile_id)),
         ]),
+    )
+}
+
+/// Have a running Convey coordinator look at every waiting recording again, because where this
+/// journal's audio is transcribed has changed. It asks for the packs they need and wakes those
+/// that can run. Best effort: starting the journal does the same.
+pub fn ask_to_recheck_waiting_speech(journal_root: &Path) -> Result<(), String> {
+    send_pack_demand_hint(journal_root, Map::new())
+}
+
+fn send_pack_demand_hint(journal_root: &Path, extra: Map<String, Value>) -> Result<(), String> {
+    let envelope = CallosumEnvelope {
+        tract: SPEECH_PACK_DEMAND_TRACT.to_owned(),
+        event: SPEECH_PACK_DEMAND_EVENT.to_owned(),
+        ts: None,
+        extra,
     };
     let mut line = serde_json::to_string(&envelope).map_err(|error| error.to_string())?;
     line.push('\n');
@@ -2943,30 +2957,14 @@ pub fn reconcile_journal_speech_state(
     };
     let root = guard.root();
 
-    // Strict zero-footprint fast path when no host speech-pack state or portable
-    // speech-intent directory exists and no additional language is offered/enrolled:
-    // never create `health/speech-pack-policy.lock` or any host cache/state directory
-    // on dark European or unenrolled journals.
+    // With no host speech-pack state and no saved language choice there is nothing to converge:
+    // never create `health/speech-pack-policy.lock` or any host cache/state directory for it.
     let paths = service.manager.paths();
     let has_host_state = paths.state_root.join("state.json").exists()
         || paths.state_root.join(COMPONENT_INTENTS_FILENAME).exists()
         || paths.cache_root.join("job.json").exists();
-    let has_intent_dir = service
-        .journal_root
-        .join("config")
-        .join("speech-intent")
-        .exists();
-    if !has_host_state && !has_intent_dir {
-        if !service.catalog.has_any_pilot_or_available_offer() {
-            return Ok(report);
-        }
-        if let Ok(cfg) = read_journal_config_bound(root.as_ref()) {
-            let effective =
-                catalog_with_optional_journal_pilots(&service.catalog, cfg.config.as_ref());
-            if !effective.has_any_additional_offer() {
-                return Ok(report);
-            }
-        }
+    if !has_host_state && !super::intent::any_intent_saved(&service.journal_root) {
+        return Ok(report);
     }
 
     // -------------------------------------------------------------------------
@@ -3105,8 +3103,6 @@ pub fn reconcile_journal_speech_state(
             None => JournalSpeechPackPolicy::default(),
         };
 
-        let effective_catalog =
-            catalog_with_optional_journal_pilots(&service.catalog, config_read.config.as_ref());
         let active_lane =
             active_speech_lane_from_config(config_read.config.as_ref(), service.os, service.arch);
 
@@ -3279,7 +3275,7 @@ pub fn reconcile_journal_speech_state(
                     .collect();
 
                 for (lang, family_id, profile_id, has_active_incumbent) in pending_claims {
-                    let Some(avail) = effective_catalog.evaluate(
+                    let Some(avail) = service.catalog.evaluate(
                         &lang,
                         service.os,
                         service.arch,
@@ -3289,10 +3285,7 @@ pub fn reconcile_journal_speech_state(
                         continue;
                     };
                     if !avail.target_eligible
-                        || !matches!(
-                            avail.offer_state,
-                            OfferState::PilotEnrolled | OfferState::Ga
-                        )
+                        || avail.offer_state != OfferState::Ga
                         || avail.family_id.is_none()
                     {
                         continue;
@@ -3460,7 +3453,7 @@ pub fn reconcile_journal_speech_state(
                         ..Default::default()
                     });
                     let route = evaluate_speech_route(
-                        &effective_catalog,
+                        &service.catalog,
                         &resolved,
                         active_lane,
                         service.os,
@@ -4411,10 +4404,8 @@ mod tests {
         }
     }
 
-    fn test_pilot_catalog() -> ReleaseCatalog {
-        ReleaseCatalog::with_telugu_local_pilot(
-            solstone_core_journal_config::speech_language::PilotAdmission::Enrolled,
-        )
+    fn test_offered_catalog() -> ReleaseCatalog {
+        ReleaseCatalog::with_offered(&["te"])
     }
 
     #[test]
@@ -4600,7 +4591,7 @@ mod tests {
             let sink = Arc::new(RecordingWakeSink::new(false));
             let service = LiveHostSpeechPackService::with_config(
                 journal.clone(),
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 HostedSpeechCapabilities::production_default(),
                 Arc::new(SpeechWakeCoordinator::new()),
                 sink,
@@ -4627,7 +4618,7 @@ mod tests {
                 suppressed_languages: ["te".to_owned()].into_iter().collect(),
             };
             let route = evaluate_speech_route(
-                &test_pilot_catalog(),
+                &test_offered_catalog(),
                 &resolved,
                 ActiveSpeechLane::Local,
                 std::env::consts::OS,
@@ -4820,7 +4811,7 @@ mod tests {
             cfg.headroom_bytes = 0;
             LiveHostSpeechPackService::with_config_and_runtime_probe(
                 journal.to_path_buf(),
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 HostedSpeechCapabilities::production_default(),
                 Arc::new(SpeechWakeCoordinator::new()),
                 Arc::new(RecordingWakeSink::new(false)),
@@ -4839,10 +4830,10 @@ mod tests {
 
         let te = te_demand();
         let caps = HostedSpeechCapabilities::production_default();
-        let te_catalog = test_pilot_catalog();
+        let te_catalog = test_offered_catalog();
         let dual_catalog = te_catalog.clone().with_language_release_state(
             "hi",
-            solstone_core_journal_config::speech_language::ReleaseOfferState::LocalPilot,
+            solstone_core_journal_config::speech_language::ReleaseOfferState::Available,
         );
         let cfg_te: Map<String, Value> = serde_json::from_str(cfg_te_str).unwrap();
 
@@ -5372,7 +5363,7 @@ sha256 = "{}"
                 cache_root.to_path_buf(),
                 state_root.to_path_buf(),
                 "inst-loopback",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 recipe_toml,
                 base_url,
                 true,
@@ -5390,10 +5381,7 @@ sha256 = "{}"
         fn ac3_dark_runtime_probe_fails_closed_end_to_end() {
             let tmp = TempDir::new().expect("tempdir");
             let journal = tmp.path().join("journal");
-            setup_journal(
-                &journal,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&journal, Some(r#"{"transcribe":{"language":"te"}}"#));
             let (toml, files) = make_test_recipe("r1", b"weights-r1-payload-0123456789");
             let server = MiniOriginServer::start(files, false);
             let sink = Arc::new(RecordingWakeSink::new(false));
@@ -5429,10 +5417,7 @@ sha256 = "{}"
 
             // Journal 1: unacknowledged cold-cancel receipt + waiting intent -> suppresses, 0 download.
             let j1 = tmp.path().join("j1");
-            setup_journal(
-                &j1,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j1, Some(r#"{"transcribe":{"language":"te"}}"#));
             seed_waiting_intent(&j1, "clip1.wav", "te");
             let cache = tmp.path().join("cache");
             let state = tmp.path().join("state");
@@ -5511,10 +5496,7 @@ sha256 = "{}"
 
             // Negative twin (Journal 2): identical waiting intent WITHOUT cold-cancel receipt DOES download & wake!
             let j2 = tmp.path().join("j2");
-            setup_journal(
-                &j2,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j2, Some(r#"{"transcribe":{"language":"te"}}"#));
             seed_waiting_intent(&j2, "clip2.wav", "te");
             let sink2 = Arc::new(RecordingWakeSink::new(false));
             let svc2 = build_service(
@@ -5688,10 +5670,7 @@ sha256 = "{}"
         {
             let tmp = TempDir::new().expect("tempdir");
             let j1 = tmp.path().join("j1");
-            setup_journal(
-                &j1,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j1, Some(r#"{"transcribe":{"language":"te"}}"#));
             seed_waiting_intent(&j1, "clip1.wav", "te");
 
             let (toml_r1, files_r1) = make_test_recipe("r1", &vec![b'A'; 4096]);
@@ -5758,10 +5737,7 @@ sha256 = "{}"
             // 3. Second journal uses worker_mode against ALREADY-SEALED local pack: 0 HTTP requests!
             let reqs_before = server_r1.requests();
             let j2 = tmp.path().join("j2");
-            setup_journal(
-                &j2,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j2, Some(r#"{"transcribe":{"language":"te"}}"#));
             let worker_j2 = build_service(
                 &j2,
                 &cache,
@@ -5801,10 +5777,7 @@ sha256 = "{}"
             // 5. Interrupted upgrade under auto_download: true (r1 active + r2 pending) resumes
             // and publishes r2 (retaining r1 as predecessor) AND on metered host still wakes r1!
             let j3 = tmp.path().join("j3");
-            setup_journal(
-                &j3,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j3, Some(r#"{"transcribe":{"language":"te"}}"#));
             let sink_j3 = Arc::new(RecordingWakeSink::new(false));
             let convey_j3_r1 = build_service(
                 &j3,
@@ -5918,10 +5891,7 @@ sha256 = "{}"
         fn owner_cancel_of_a_worker_request_is_not_undone_by_the_next_worker() {
             let tmp = TempDir::new().expect("tempdir");
             let journal = tmp.path().join("journal");
-            setup_journal(
-                &journal,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&journal, Some(r#"{"transcribe":{"language":"te"}}"#));
             seed_waiting_intent(&journal, "clip.wav", "te");
             let (toml, files) = make_test_recipe("r1", &vec![b'C'; 65_536]);
             let server = MiniOriginServer::start(files, true);
@@ -5979,10 +5949,7 @@ sha256 = "{}"
         fn ac5_bounded_shutdown_stalled_resume_and_wake_retry() {
             let tmp = TempDir::new().expect("tempdir");
             let j = tmp.path().join("j-stall");
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
             seed_waiting_intent(&j, "clip_stall.wav", "te");
 
             let (toml, files) = make_test_recipe("r1", &vec![b'Z'; 65_536]);
@@ -6585,10 +6552,7 @@ sha256 = "{}"
             // 2. Live probe projection on clean target vs cached helper + clean-journal negative twin.
             let tmp = TempDir::new().expect("tempdir");
             let j = tmp.path().join("j-oracle");
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
             let data_root = tmp.path().join("data");
             let cache_root = tmp.path().join("cache");
             let state_root = data_root.join("speech-packs");
@@ -6615,7 +6579,7 @@ sha256 = "{}"
                 cache_root,
                 state_root.clone(),
                 "inst-oracle",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -6720,16 +6684,14 @@ sha256 = "{}"
             let j_manual = tmp.path().join("j-manual");
             setup_journal(
                 &j_manual,
-                Some(
-                    r#"{"transcribe":{"language":"te","pilots":["te"],"speech_packs":{"auto_download":false}}}"#,
-                ),
+                Some(r#"{"transcribe":{"language":"te","speech_packs":{"auto_download":false}}}"#),
             );
             let svc_manual = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
                 j_manual,
                 cache_root.clone(),
                 state_root.clone(),
                 "inst-b2",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -6750,16 +6712,13 @@ sha256 = "{}"
 
             // 2. Short-lived worker_mode on EligibleMissing NEVER installs helper (0 calls); commits pending demand!
             let j_worker = tmp.path().join("j-worker");
-            setup_journal(
-                &j_worker,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j_worker, Some(r#"{"transcribe":{"language":"te"}}"#));
             let svc_worker = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
                 j_worker,
                 cache_root.clone(),
                 state_root.clone(),
                 "inst-b2",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -6783,10 +6742,7 @@ sha256 = "{}"
             // 3. Cancel during helper fetch + pre-660MB-model recheck (EVEN when helper finishes
             //    writing component bytes right as cancel arrives -> 0 model HTTP requests!).
             let j_cancel = tmp.path().join("j-cancel");
-            setup_journal(
-                &j_cancel,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j_cancel, Some(r#"{"transcribe":{"language":"te"}}"#));
             let data_cancel = tmp.path().join("data-cancel");
             let cache_cancel = tmp.path().join("cache-cancel");
             let state_cancel = data_cancel.join("speech-packs");
@@ -6819,7 +6775,7 @@ sha256 = "{}"
                 cache_cancel,
                 state_cancel,
                 "inst-cancel",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -6887,14 +6843,8 @@ sha256 = "{}"
             {
                 let j_real_1 = tmp.path().join("j-switch-real-1");
                 let j_real_2 = tmp.path().join("j-switch-real-2");
-                setup_journal(
-                    &j_real_1,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-                );
-                setup_journal(
-                    &j_real_2,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-                );
+                setup_journal(&j_real_1, Some(r#"{"transcribe":{"language":"te"}}"#));
+                setup_journal(&j_real_2, Some(r#"{"transcribe":{"language":"te"}}"#));
                 #[cfg(unix)]
                 let j_active = {
                     let link = tmp.path().join("j-switch-active");
@@ -6928,7 +6878,7 @@ sha256 = "{}"
                     cache_sw,
                     state_sw,
                     "inst-switch",
-                    test_pilot_catalog(),
+                    test_offered_catalog(),
                     &toml,
                     &server.base_url,
                     true,
@@ -6964,7 +6914,7 @@ sha256 = "{}"
                 {
                     fs::write(
                         j_active.join("config/journal.json"),
-                        r#"{"transcribe":{"language":"te","pilots":["te"],"speech_packs":{"suppressed_languages":["te"]}}}"#,
+                        r#"{"transcribe":{"language":"te","speech_packs":{"suppressed_languages":["te"]}}}"#,
                     )
                     .unwrap();
                 }
@@ -6989,14 +6939,8 @@ sha256 = "{}"
             let state_two = data_two.join("speech-packs");
             let j_a = tmp.path().join("j-two-a");
             let j_b = tmp.path().join("j-two-b");
-            setup_journal(
-                &j_a,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
-            setup_journal(
-                &j_b,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j_a, Some(r#"{"transcribe":{"language":"te"}}"#));
+            setup_journal(&j_b, Some(r#"{"transcribe":{"language":"te"}}"#));
             let inst_two = Arc::new(ScriptedComponentInstaller::new(
                 manifest_bytes.clone(),
                 worker_bytes.clone(),
@@ -7019,7 +6963,7 @@ sha256 = "{}"
                 cache_two.clone(),
                 state_two.clone(),
                 "inst-two",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -7037,7 +6981,7 @@ sha256 = "{}"
                 cache_two.clone(),
                 state_two.clone(),
                 "inst-two",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -7106,16 +7050,13 @@ sha256 = "{}"
 
             let calls_before = inst_two.call_count();
             let j_auto = tmp.path().join("j-tampered-auto");
-            setup_journal(
-                &j_auto,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j_auto, Some(r#"{"transcribe":{"language":"te"}}"#));
             let svc_auto = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
                 j_auto.clone(),
                 cache_two.clone(),
                 state_two.clone(),
                 "inst-two",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -7183,7 +7124,7 @@ sha256 = "{}"
                 overlap_cache.clone(),
                 overlap_data.join("speech-packs"),
                 "inst-overlap",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -7211,10 +7152,7 @@ sha256 = "{}"
             let cache_restart = tmp.path().join("cache-restart");
             let state_restart = data_restart.join("speech-packs");
             let j_restart = tmp.path().join("j-restart");
-            setup_journal(
-                &j_restart,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j_restart, Some(r#"{"transcribe":{"language":"te"}}"#));
             let inst_restart = Arc::new(ScriptedComponentInstaller::new(
                 manifest_bytes,
                 worker_bytes,
@@ -7233,7 +7171,7 @@ sha256 = "{}"
                 cache_restart,
                 state_restart.clone(),
                 "inst-restart",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -7293,10 +7231,7 @@ sha256 = "{}"
             let cache_root = tmp.path().join("cache");
             let state_root = data_root.join("speech-packs");
             let j = tmp.path().join("j-tamper");
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
             seed_waiting_intent(&j, "clip_wake.wav", "te");
 
             let (pin, manifest_bytes, worker_bytes, ort_bytes) =
@@ -7324,7 +7259,7 @@ sha256 = "{}"
                 cache_root.clone(),
                 state_root.clone(),
                 "inst-tamper",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml_r1,
                 &server.base_url,
                 true,
@@ -7463,7 +7398,7 @@ sha256 = "{}"
                 cache_root,
                 state_root,
                 "inst-tamper",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml_r2,
                 &server.base_url,
                 true,
@@ -7656,15 +7591,9 @@ sha256 = "{}"
             let state_root = data_root.join("speech-packs");
             let cache_root = tmp.path().join("cache");
             let j1 = tmp.path().join("j-real-comp-1");
-            setup_journal(
-                &j1,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j1, Some(r#"{"transcribe":{"language":"te"}}"#));
             let j2 = tmp.path().join("j-real-comp-2");
-            setup_journal(
-                &j2,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
-            );
+            setup_journal(&j2, Some(r#"{"transcribe":{"language":"te"}}"#));
 
             let weights = vec![0x66u8; 4096];
             let (toml, mut origin_files) = make_onnx_test_recipe("r1", &weights);
@@ -7745,7 +7674,7 @@ sha256 = "{}"
                 cache_root.clone(),
                 state_root.clone(),
                 "inst-real-comp",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -7888,7 +7817,7 @@ sha256 = "{}"
                 cache_root,
                 state_root,
                 "inst-real-comp",
-                test_pilot_catalog(),
+                test_offered_catalog(),
                 &toml,
                 &server.base_url,
                 true,
@@ -7914,13 +7843,14 @@ sha256 = "{}"
         }
 
         #[test]
-        fn reconcile_dark_and_unenrolled_journals_leave_zero_policy_lock_and_zero_host_dirs() {
-            use solstone_core_journal_config::speech_language::PilotAdmission;
+        fn reconciling_a_journal_with_no_waiting_speech_leaves_no_policy_lock_and_no_host_dirs() {
             for (label, catalog) in [
-                ("dark_default", ReleaseCatalog::default()),
+                ("nothing offered", ReleaseCatalog::dark()),
                 (
-                    "unenrolled_pilot",
-                    ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::NotEnrolled),
+                    "offered",
+                    ReleaseCatalog::with_offered(
+                        &solstone_core_journal_config::speech_language::OFFERED_LANGUAGE_TAGS,
+                    ),
                 ),
             ] {
                 let tmp = tempfile::tempdir().expect("tempdir");
@@ -7928,6 +7858,10 @@ sha256 = "{}"
                 let cache_root = tmp.path().join("cache").join("speech-packs");
                 let state_root = tmp.path().join("data").join("speech-packs");
                 setup_journal(&journal, Some(r#"{"identity":{"language":"en-US"}}"#));
+                // Its first transcription leaves this, and says nothing about a language.
+                let intents = journal.join("config").join("speech-intent");
+                std::fs::create_dir_all(&intents).unwrap();
+                std::fs::write(intents.join(".shard-3.lock"), b"").unwrap();
 
                 let service = LiveHostSpeechPackService::for_loopback_test(
                     journal.clone(),
@@ -7947,7 +7881,7 @@ sha256 = "{}"
                     Arc::new(RecordingWakeSink::new(false)) as Arc<dyn SpeechWakeSink>,
                 );
                 let report = reconcile_journal_speech_state(&service, None, LockOptions::default())
-                    .expect("reconcile dark/unenrolled journal");
+                    .expect("reconcile journal");
                 assert!(service.shutdown_and_join_bounded(Duration::from_secs(5)));
                 assert!(!report.aborted_corrupt_config, "{label}");
                 assert!(
@@ -7955,7 +7889,7 @@ sha256 = "{}"
                         .join("health")
                         .join("speech-pack-policy.lock")
                         .exists(),
-                    "{label}: dark/unenrolled reconcile must not create health/speech-pack-policy.lock"
+                    "{label}: must not create health/speech-pack-policy.lock"
                 );
                 assert!(!cache_root.exists(), "{label}: must not create cache_root");
                 assert!(!state_root.exists(), "{label}: must not create state_root");
@@ -8086,12 +8020,8 @@ sha256 = "{}"
             (toml, files, unique_bytes)
         }
 
-        fn dual_pilot_catalog() -> ReleaseCatalog {
-            use solstone_core_journal_config::speech_language::{
-                PilotAdmission, ReleaseOfferState,
-            };
-            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled)
-                .with_language_release_state("hi", ReleaseOfferState::LocalPilot)
+        fn telugu_and_hindi_catalog() -> ReleaseCatalog {
+            ReleaseCatalog::with_offered(&["te", "hi"])
         }
 
         struct GatedOriginServer {
@@ -8356,7 +8286,7 @@ sha256 = "{}"
                 family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
                 profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
             };
-            let catalog = dual_pilot_catalog();
+            let catalog = telugu_and_hindi_catalog();
 
             // 1. Live `shared_with_other_languages` + `read_settings_speech_projections` end-to-end
             //    wiring while BOTH te and hi are offered and unsuppressed.
@@ -8366,10 +8296,7 @@ sha256 = "{}"
                 let state_root = data_root.join("speech-packs");
                 let cache_root = tmp.path().join("cache");
                 let j = tmp.path().join("j-reclaim");
-                setup_journal(
-                    &j,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-                );
+                setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
                 let (toml, model_total_bytes, server, probe) =
                     build_real_component_probe_and_origin(&data_root, &vec![0x51u8; 4096], true);
                 let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
@@ -8489,10 +8416,7 @@ sha256 = "{}"
                 let state_root = data_root.join("speech-packs");
                 let cache_root = tmp.path().join("cache");
                 let j = tmp.path().join("j-coalesce-ok");
-                setup_journal(
-                    &j,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-                );
+                setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
                 let (toml, _, server, probe) =
                     build_real_component_probe_and_origin(&data_root, &vec![0x52u8; 4096], false);
                 let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
@@ -8551,10 +8475,7 @@ sha256 = "{}"
                 let state_root = data_root.join("speech-packs");
                 let cache_root = tmp.path().join("cache");
                 let j = tmp.path().join("j-comp-iso");
-                setup_journal(
-                    &j,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-                );
+                setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
                 let (toml, _, server, probe) =
                     build_real_component_probe_and_origin(&data_root, &vec![0x53u8; 4096], false);
                 let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
@@ -8603,14 +8524,11 @@ sha256 = "{}"
                 setup_journal(
                     &j,
                     Some(
-                        r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":true,"suppressed_languages":["hi"]}}}"#,
+                        r#"{"transcribe":{"language":"te","speech_packs":{"auto_download":true,"suppressed_languages":["hi"]}}}"#,
                     ),
                 );
                 assert_eq!(svc.probe(&hi).state, HostPackReadinessState::Suppressed);
-                setup_journal(
-                    &j,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-                );
+                setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
 
                 thread::sleep(Duration::from_millis(80));
                 svc.rollback_uncommitted_install(&binding, &hi, &hi_started, false);
@@ -8646,10 +8564,7 @@ sha256 = "{}"
                 let state_root = data_root.join("speech-packs");
                 let cache_root = tmp.path().join("cache");
                 let j = tmp.path().join("j-legacy-iso");
-                setup_journal(
-                    &j,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-                );
+                setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
                 let (toml, _, server, probe) =
                     build_real_component_probe_and_origin(&data_root, &vec![0x54u8; 4096], true);
                 let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
@@ -8806,10 +8721,7 @@ sha256 = "{}"
                 let state_root = data_root.join("speech-packs");
                 let cache_root = tmp.path().join("cache");
                 let j = tmp.path().join("j-auto-pause");
-                setup_journal(
-                    &j,
-                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-                );
+                setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
                 let (toml, _, server, probe) =
                     build_real_component_probe_and_origin(&data_root, &vec![0x55u8; 4096], false);
                 let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
@@ -8862,7 +8774,7 @@ sha256 = "{}"
                 setup_journal(
                     &j,
                     Some(
-                        r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                        r#"{"transcribe":{"language":"te","speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
                     ),
                 );
                 svc.on_auto_download_changed(&binding, false);
@@ -9045,10 +8957,7 @@ sha256 = "{}"
             let state_root = data_root.join("speech-packs");
             let cache_root = tmp.path().join("cache");
             let j = tmp.path().join("j-upgrade-ac1");
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
 
             // Use 24 MiB weights so model_bytes (~24 MiB) exceeds free_space (20 MiB), while
             // free_space (20 MiB) exceeds v2 helper disk requirement (~16 MiB).
@@ -9085,7 +8994,7 @@ sha256 = "{}"
                 family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
                 profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
             };
-            let catalog = dual_pilot_catalog();
+            let catalog = telugu_and_hindi_catalog();
 
             // 1. Install v1 helper + sealed model on te and bind sibling hi.
             let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
@@ -9225,10 +9134,7 @@ sha256 = "{}"
             let state_root = data_root.join("speech-packs");
             let cache_root = tmp.path().join("cache");
             let j = tmp.path().join("j-upgrade-ac2");
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
 
             let (toml, mut origin_files, _) =
                 make_dual_indic_onnx_test_recipe("r1", &vec![0x44u8; 4096]);
@@ -9265,7 +9171,7 @@ sha256 = "{}"
                 family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
                 profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
             };
-            let catalog = dual_pilot_catalog();
+            let catalog = telugu_and_hindi_catalog();
 
             // Install v1 + sealed model for te and hi.
             let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
@@ -9534,7 +9440,7 @@ sha256 = "{}"
             setup_journal(
                 &j,
                 Some(
-                    r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                    r#"{"transcribe":{"language":"te","speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
                 ),
             );
             assert_eq!(
@@ -9558,10 +9464,7 @@ sha256 = "{}"
             //    wake_sink returns Err when helper finishes -> has_pending_retry_or_wake stays true
             //    and wake_retry_notify fires; after sink recovers + reconcile, BOTH te and hi wake
             //    and has_pending_retry_or_wake turns false!
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
             seed_waiting_intent(&j, "clip_retry_te.wav", "te");
             seed_waiting_intent(&j, "clip_retry_hi.wav", "hi");
             let (pin_v4, key_v4, arch_v4, _, _, _) = build_versioned_component_archive_and_pin(
@@ -9643,10 +9546,7 @@ sha256 = "{}"
             let state_root = data_root.join("speech-packs");
             let cache_root = tmp.path().join("cache");
             let j = tmp.path().join("j-upgrade-ac3");
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
             fs::create_dir_all(j.join("health")).expect("health dir");
 
             let (toml, mut origin_files, _) =
@@ -9669,7 +9569,7 @@ sha256 = "{}"
                 family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
                 profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
             };
-            let catalog = dual_pilot_catalog();
+            let catalog = telugu_and_hindi_catalog();
 
             // Install v1 + sealed model.
             let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
@@ -9709,7 +9609,7 @@ sha256 = "{}"
             setup_journal(
                 &j,
                 Some(
-                    r#"{"transcribe":{"language":"te","pilots":["te"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                    r#"{"transcribe":{"language":"te","speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
                 ),
             );
             let w_manual = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
@@ -9739,7 +9639,7 @@ sha256 = "{}"
             setup_journal(
                 &j,
                 Some(
-                    r#"{"transcribe":{"language":"te","pilots":["te"],"speech_packs":{"auto_download":true,"suppressed_languages":["te"]}}}"#,
+                    r#"{"transcribe":{"language":"te","speech_packs":{"auto_download":true,"suppressed_languages":["te"]}}}"#,
                 ),
             );
             assert_eq!(
@@ -9748,10 +9648,7 @@ sha256 = "{}"
             );
             bus.expect_no_demand();
 
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
             let w_metered = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
                 j.clone(),
                 cache_root.clone(),
@@ -9911,10 +9808,7 @@ sha256 = "{}"
             let state_root = data_root.join("speech-packs");
             let cache_root = tmp.path().join("cache");
             let j = tmp.path().join("j-upgrade-ac4");
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
 
             let (toml, mut origin_files, _) =
                 make_dual_indic_onnx_test_recipe("r1", &vec![0x66u8; 4096]);
@@ -9943,7 +9837,7 @@ sha256 = "{}"
                 family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
                 profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
             };
-            let catalog = dual_pilot_catalog();
+            let catalog = telugu_and_hindi_catalog();
 
             // Install v1 + sealed model for te and hi.
             let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
@@ -10053,7 +9947,7 @@ sha256 = "{}"
             setup_journal(
                 &j,
                 Some(
-                    r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                    r#"{"transcribe":{"language":"te","speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
                 ),
             );
             let lease_manual = svc_v2
@@ -10135,10 +10029,7 @@ sha256 = "{}"
             fs::write(&weights_path, &saved_weights).expect("restore weights");
 
             // Restore auto_download: true, start gated v2 upgrade, check Downloading lease, complete!
-            setup_journal(
-                &j,
-                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
-            );
+            setup_journal(&j, Some(r#"{"transcribe":{"language":"te"}}"#));
             let _ = svc_v2.ensure_demand(&te, "ac4-dl");
             srv_v2.wait_for_gated_hit(1);
             let lease_dl = svc_v2
@@ -10297,13 +10188,10 @@ sha256 = "{}"
             };
             let my_catalog = ReleaseCatalog::dark().with_language_release_state(
                 "my",
-                solstone_core_journal_config::speech_language::ReleaseOfferState::LocalPilot,
+                solstone_core_journal_config::speech_language::ReleaseOfferState::Available,
             );
             let j_my = tmp.path().join("j-my-rb");
-            setup_journal(
-                &j_my,
-                Some(r#"{"transcribe":{"language":"my","pilots":["my"]}}"#),
-            );
+            setup_journal(&j_my, Some(r#"{"transcribe":{"language":"my"}}"#));
             // Install & seal my generation genuinely under v2 first, then roll back to v1 pin!
             let v2_my_srv = GatedOriginServer::start(my_origin_files, "unused".to_owned(), true);
             let svc_my_v2 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(

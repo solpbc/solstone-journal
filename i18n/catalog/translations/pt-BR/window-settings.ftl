@@ -3410,8 +3410,6 @@ journal.window.settings.speech.packs.state.suppressed = desativado neste diário
 
 journal.window.settings.speech.packs.state.verifying = verificando arquivos…
 
-journal.window.settings.speech.packs.tier.pilot = piloto local
-
 journal.window.settings.speech.packs.waiting = { $count ->
         [one] { $count } gravação em espera neste diário
         [many] { $count } de gravações em espera neste diário
@@ -3421,8 +3419,6 @@ journal.window.settings.speech.packs.waiting = { $count ->
 journal.window.settings.spoken.language.help = vale para as gravações conforme chegam ao seu diário, inclusive gravações de outros dispositivos ou importações. as gravações que já estão esperando e as transcrições prontas mantêm o idioma atual. isto informa à transcrição qual idioma esperar e mantém as palavras como foram ouvidas, sem traduzir.
 
 journal.window.settings.spoken.language.option.follow = seguir o idioma do seu diário ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (piloto local)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (não disponível)
 
@@ -3715,21 +3711,7 @@ journal.window.settings.transcribe.language.name.zh.hans = Mandarim (chinês sim
 
 journal.window.settings.transcribe.languages.body = a transcrição funciona em inglês e em outros 24 idiomas europeus. estamos trabalhando no suporte completo a mais idiomas, incluindo chinês, híndi, tailandês, télugo e birmanês. até lá, a fala em outros idiomas não vai ter uma transcrição legível.
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-        [one] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } está disponível como piloto local em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
-        [many] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
-       *[other] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas, incluindo { $working_on_languages }. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
-    }
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-        [one] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } está disponível como piloto local em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
-        [many] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
-       *[other] a transcrição funciona em inglês e em outros 24 idiomas europeus, localmente e no processamento confidencial. { $pilot_languages } estão disponíveis como pilotos locais em computadores compatíveis (não no processamento confidencial). estamos trabalhando no suporte completo a mais idiomas. até lá, a fala em idiomas sem suporte não vai ter uma transcrição legível.
-    }
-
 journal.window.settings.transcribe.languages.detail.list = alemão, búlgaro, croata, dinamarquês, eslovaco, esloveno, espanhol, estoniano, finlandês, francês, grego, holandês, húngaro, inglês, italiano, letão, lituano, maltês, polonês, português, romeno, russo, sueco, tcheco e ucraniano.
-
-journal.window.settings.transcribe.languages.detail.pilot = piloto local em computadores compatíveis: { $pilot_languages }.
 
 journal.window.settings.transcribe.languages.detail.summary = quais idiomas
 

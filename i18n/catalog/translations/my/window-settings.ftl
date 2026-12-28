@@ -5883,16 +5883,6 @@ journal.window.system.health.unfinished.template.many.one.day = { $slot2 } မ�
 journal.window.system.health.unfinished.template.one = { $slot1 } မှ လုပ်ဆောင်ချက်တစ်ခုကို စီမံလုပ်ဆောင်၍ မပြီးပါ
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] အသံကို စာသားပြောင်းခြင်းသည် စက်တွင်း၌သာမက လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင်ပါ အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးဖြင့် အလုပ်လုပ်သည်။ ပံ့ပိုးထားသည့် ကွန်ပျူတာများတွင် { $pilot_languages } ကို စက်တွင်း စမ်းသပ်အသုံးပြုမှုအဖြစ် သုံးနိုင်ပြီ (လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင် မရပါ)။ { $working_on_languages } အပါအဝင် နောက်ထပ် ဘာသာစကားများကို အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ထိုအချိန်အထိ မပံ့ပိုးသေးသည့် ဘာသာစကားများဖြင့် ပြောသော စကားသံတွင် ဖတ်၍ရသည့် အသံမှ ကူးထားသည့်စာ ရှိမည်မဟုတ်ပါ။
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] အသံကို စာသားပြောင်းခြင်းသည် စက်တွင်း၌သာမက လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင်ပါ အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးဖြင့် အလုပ်လုပ်သည်။ ပံ့ပိုးထားသည့် ကွန်ပျူတာများတွင် { $pilot_languages } ကို စက်တွင်း စမ်းသပ်အသုံးပြုမှုအဖြစ် သုံးနိုင်ပြီ (လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင် မရပါ)။ နောက်ထပ် ဘာသာစကားများကို အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ထိုအချိန်အထိ မပံ့ပိုးသေးသည့် ဘာသာစကားများဖြင့် ပြောသော စကားသံတွင် ဖတ်၍ရသည့် အသံမှ ကူးထားသည့်စာ ရှိမည်မဟုတ်ပါ။
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = ပံ့ပိုးထားသည့် ကွန်ပျူတာများတွင် စက်တွင်း စမ်းသပ်အသုံးပြုမှု: { $pilot_languages }။
-
 journal.window.settings.transcribe.language.name.te = တယ်လူဂူ
 
 journal.window.settings.transcribe.language.name.zh.hans = မန်ဒရင်း (ရိုးရှင်းသော တရုတ်)
@@ -5914,8 +5904,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = ဂ�
 journal.window.settings.field.label.spoken.language = ပြောဆိုသည့် ဘာသာစကား
 
 journal.window.settings.spoken.language.option.follow = သင့်ဂျာနယ်၏ ဘာသာစကားအတိုင်း ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (စက်တွင်း စမ်းသပ်အသုံးပြုမှု)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (မရနိုင်ပါ)
 
@@ -6002,8 +5990,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = အ�
 journal.window.settings.speech.packs.metered.active = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုကို တွေ့ရှိသည်။ ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ပေါ် မရောက်မချင်း အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခဏရပ်ထားမည်။
 
 journal.window.settings.speech.packs.metered.unknown = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ၎င်း၏ ချိတ်ဆက်မှုမှာ ဒေတာသုံးစွဲမှု တိုင်းတာခြင်း ရှိမရှိ မခွဲခြားနိုင်ပါ။ ထိုချိတ်ဆက်မှုတွင် ဒေတာကန့်သတ်ချက် ရှိလျှင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားပါ။
-
-journal.window.settings.speech.packs.tier.pilot = စက်တွင်း စမ်းသပ်အသုံးပြုမှု
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = မထည့်သွင်းရသေးပါ · လိုအပ်လျှင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်မည် (မော်ဒယ်ဖိုင် { $model_size } ခန့် + စကားသံ အကူပရိုဂရမ်)
 

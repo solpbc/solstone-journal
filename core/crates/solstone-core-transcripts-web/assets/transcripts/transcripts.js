@@ -7336,10 +7336,7 @@
 
     function retargetOptionLabel(opt) {
       const autonym = opt.autonym || opt.tag || '';
-      if (opt.tier === 'local_pilot' || opt.offer_state === 'pilot_enrolled') {
-        return window.JournalI18n.render('journal.window.settings.spoken.language.option.pilot.suffix', [['language', autonym]]);
-      }
-      if (opt.tier === 'unavailable' || opt.offer_state === 'not_offered' || opt.offer_state === 'pilot_dark') {
+      if (opt.tier === 'unavailable' || opt.offer_state === 'not_offered') {
         return window.JournalI18n.render('journal.window.settings.spoken.language.option.saved.unavailable', [['language', autonym]]);
       }
       return autonym;

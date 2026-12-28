@@ -262,7 +262,9 @@ pub fn waiting_speech<'a>(
 
 /// [`waiting_speech`] for a day nothing has scanned yet.
 pub fn day_waiting_speech(journal: &Path, day: &str) -> Option<serde_json::Value> {
-    if !solstone_core_system::speech_routing::intent_dir_exists(journal) {
+    // Every journal has the folder once it has transcribed something. A choice saved in it is
+    // what a waiting recording has.
+    if !solstone_core_system::speech_routing::any_intent_saved(journal) {
         return None;
     }
     let (_, _, segments) = crate::scan_day(

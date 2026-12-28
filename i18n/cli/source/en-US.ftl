@@ -12454,6 +12454,11 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
     *[other] kept { $count } output files that this run wouldn't make again
     }
 
+journal.cli.think.sense.reprocess.kept.waiting.speech = { $quantity ->
+    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
+    *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+    }
+
 journal.cli.think.sense.reprocess.dry.empty = no files to delete
 
 journal.cli.think.sense.reprocess.dry.would.delete = { $quantity ->

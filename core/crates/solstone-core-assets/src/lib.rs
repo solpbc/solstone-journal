@@ -2436,7 +2436,7 @@ mod tests {
     /// five committed pack recipes (bound per-member tuples) and to archive-digest
     /// immutable `speech-worker-v2` helper keys for qualified desktop targets only.
     #[test]
-    fn speech_pilot_rows_match_recipe_and_exclude_unqualified_targets() {
+    fn speech_pack_rows_match_recipe_and_exclude_unqualified_targets() {
         let packs: [(&str, usize, &str); 6] = [
             (
                 "speech-indic-600m-ext2",

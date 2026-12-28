@@ -10,7 +10,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_journal_io::path_lexists;
-use solstone_core_system::speech_routing::recording_waits_until_offered;
+use solstone_core_system::speech_routing::recording_waits_for_a_change;
 
 use crate::metadata::{
     AttemptFacts, AttemptFailureStage, AttemptHolder, AttemptRead, AttemptState,
@@ -1113,7 +1113,7 @@ fn audio_segments_now(
         let raw = imported_audio_raw(&directory);
         // Filed, and waiting for its language to be offered: the import has nothing left to do.
         if raw.as_ref().is_some_and(|(extension, _)| {
-            recording_waits_until_offered(
+            recording_waits_for_a_change(
                 journal_root,
                 &directory.join(format!("imported_audio.{extension}")),
             )

@@ -12,7 +12,7 @@ use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
 use solstone_core_journal_config::speech_language::{
     INDIC_600M_EXT2_FAMILY_ID, INDIC_600M_EXT2_MODEL_BYTES, INDIC_600M_EXT2_TE_PROFILE_ID,
-    PilotAdmission, ReleaseCatalog, ReleaseOfferState, SpeechLanguageOrigin,
+    ReleaseCatalog, SpeechLanguageOrigin,
 };
 use solstone_core_journal_io::LockOptions;
 use solstone_core_journal_io::whole_journal_restore::{TargetUseOwner, WHOLE_JOURNAL_RESTORE_FILE};
@@ -386,9 +386,9 @@ impl SpeechWakeSink for RecordingWakeSink {
     }
 }
 
-fn enrolled_telugu_service(host: Arc<MockHost>) -> SpeechPacksService {
+fn offered_telugu_service(host: Arc<MockHost>) -> SpeechPacksService {
     SpeechPacksService {
-        catalog: ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::NotEnrolled),
+        catalog: ReleaseCatalog::with_offered(&["te"]),
         readiness: host.clone(),
         control: host,
         hosted_caps: HostedSpeechCapabilities::production_default(),
@@ -422,12 +422,11 @@ async fn ac1_wire_parity_nullables_redaction_and_validation() {
 
     // 2. Enrolled Telugu journal: canonical wire shapes, nullables, validation, and redaction.
     let dir = temp_journal(json!({
-        "setup": {"completed_at": 1},
-        "transcribe": {"pilots": ["te"]}
+        "setup": {"completed_at": 1}
     }));
     let binding = journal_binding_id_for(dir.path());
     let host = MockHost::new(sample_snapshot(HostPackReadinessState::Ready, None));
-    let service = enrolled_telugu_service(host.clone());
+    let service = offered_telugu_service(host.clone());
     let target_use = TargetUseOwner::new(dir.path());
     let app = routes_with_speech_packs(
         dir.path().to_path_buf(),
@@ -571,8 +570,7 @@ async fn ac1_wire_parity_nullables_redaction_and_validation() {
 async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
     // 1. Wrong expected_journal_binding_id across all 5 POST routes -> 409 journal_binding_mismatch.
     let dir = temp_journal(json!({
-        "setup": {"completed_at": 1},
-        "transcribe": {"pilots": ["te"]}
+        "setup": {"completed_at": 1}
     }));
     let host = MockHost::new(sample_snapshot(
         HostPackReadinessState::Downloading,
@@ -582,7 +580,7 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
         dir.path().to_path_buf(),
         TargetUseOwner::new(dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(host.clone()),
+        offered_telugu_service(host.clone()),
     );
     let wrong_binding = "0".repeat(64);
     for (route, payload) in [
@@ -617,8 +615,7 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
     //    - standalone routes_with_speech_packs -> 409 busy (zero writes)
     //    - convey-shell::router -> 302 /init (zero writes)
     let restore_dir = temp_journal(json!({
-        "setup": {"completed_at": 1},
-        "transcribe": {"pilots": ["te"]}
+        "setup": {"completed_at": 1}
     }));
     let restore_binding = journal_binding_id_for(restore_dir.path());
     fs::create_dir_all(restore_dir.path().join("health")).unwrap();
@@ -631,7 +628,7 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
         restore_dir.path().to_path_buf(),
         TargetUseOwner::new(restore_dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(host.clone()),
+        offered_telugu_service(host.clone()),
     );
     let (st, body) = send_json(
         &restore_app,
@@ -675,14 +672,14 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
     fs::create_dir_all(live_path.join("config")).unwrap();
     fs::write(
         live_path.join("config/journal.json"),
-        json!({"setup": {"completed_at": 1}, "transcribe": {"pilots": ["te"]}}).to_string(),
+        json!({"setup": {"completed_at": 1}}).to_string(),
     )
     .unwrap();
     fs::create_dir_all(swapped_path.join("config")).unwrap();
     fs::create_dir_all(swapped_path.join("health")).unwrap();
     fs::write(
         swapped_path.join("config/journal.json"),
-        json!({"setup": {"completed_at": 1}, "transcribe": {"pilots": ["te"]}}).to_string(),
+        json!({"setup": {"completed_at": 1}}).to_string(),
     )
     .unwrap();
     fs::write(
@@ -700,7 +697,7 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
         live_path.clone(),
         swap_target,
         LockOptions::default(),
-        enrolled_telugu_service(swap_host.clone()),
+        offered_telugu_service(swap_host.clone()),
     );
     // Swap the canonical directory BEFORE hitting all 5 POST routes.
     fs::rename(&live_path, &aside_path).unwrap();
@@ -750,7 +747,7 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
         fs::create_dir_all(p.join("config")).unwrap();
         fs::write(
             p.join("config/journal.json"),
-            json!({"setup": {"completed_at": 1}, "transcribe": {"pilots": ["te"]}}).to_string(),
+            json!({"setup": {"completed_at": 1}}).to_string(),
         )
         .unwrap();
     }
@@ -765,7 +762,7 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
         live2.clone(),
         TargetUseOwner::new(&live2),
         LockOptions::default(),
-        enrolled_telugu_service(mid_host.clone()),
+        offered_telugu_service(mid_host.clone()),
     );
     let (st, body) = send_json(
         &mid_app,
@@ -848,7 +845,6 @@ async fn ac3_cancel_correlation_update_race_interrupted_cold_cancel_and_lock_ser
     let dir = temp_journal(json!({
         "setup": {"completed_at": 1},
         "transcribe": {
-            "pilots": ["te"],
             "speech_packs": {"auto_download": true, "suppressed_languages": ["hi"]}
         }
     }));
@@ -860,7 +856,7 @@ async fn ac3_cancel_correlation_update_race_interrupted_cold_cancel_and_lock_ser
         dir.path().to_path_buf(),
         TargetUseOwner::new(dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(host.clone()),
+        offered_telugu_service(host.clone()),
     );
 
     // 1. Update cancel (Downloading & MeteredHold): 200 cancelled_update_only=true, suppressed=false,
@@ -946,7 +942,6 @@ async fn ac3_cancel_correlation_update_race_interrupted_cold_cancel_and_lock_ser
             json!({
                 "setup": {"completed_at": 1},
                 "transcribe": {
-                    "pilots": ["te"],
                     "speech_packs": {"auto_download": true, "suppressed_languages": ["hi"]}
                 }
             })
@@ -986,7 +981,7 @@ async fn ac3_cancel_correlation_update_race_interrupted_cold_cancel_and_lock_ser
     // 4. Interrupted cold-cancel duplicate replay finishes writing portable suppression + acks.
     fs::write(
         dir.path().join("config/journal.json"),
-        json!({"setup": {"completed_at": 1}, "transcribe": {"pilots": ["te"]}}).to_string(),
+        json!({"setup": {"completed_at": 1}}).to_string(),
     )
     .unwrap();
     host.state.lock().unwrap().cancel_result = Some(Ok(SpeechPackCancelResult {
@@ -1075,7 +1070,6 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
     let dir = temp_journal(json!({
         "setup": {"completed_at": 1},
         "transcribe": {
-            "pilots": ["te"],
             "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
         }
     }));
@@ -1085,7 +1079,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
         dir.path().to_path_buf(),
         TargetUseOwner::new(dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(host.clone()),
+        offered_telugu_service(host.clone()),
     );
 
     // 1. Refused POST /install leaves suppressed_languages intact AND materializes+acks pending receipt.
@@ -1145,7 +1139,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
     //    Case (a): pre_existing_usable == true + operation_id: Some("op:10") -> cancels ONLY op:10, NEVER removes!
     fs::write(
         dir.path().join("config/journal.json"),
-        json!({"setup": {"completed_at": 1}, "transcribe": {"pilots": ["te"]}}).to_string(),
+        json!({"setup": {"completed_at": 1}}).to_string(),
     )
     .unwrap();
     host.state.lock().unwrap().snapshot =
@@ -1180,7 +1174,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
         dir.path().join("config/journal.json"),
         json!({
             "setup": {"completed_at": 1},
-            "transcribe": {"pilots": ["te"], "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}}
+            "transcribe": {"speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}}
         })
         .to_string(),
     )
@@ -1209,7 +1203,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
         dir.path().join("config/journal.json"),
         json!({
             "setup": {"completed_at": 1},
-            "transcribe": {"pilots": ["te"], "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}}
+            "transcribe": {"speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}}
         })
         .to_string(),
     )
@@ -1244,7 +1238,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
     //    with zero host mutations.
     fs::write(
         dir.path().join("config/journal.json"),
-        json!({"setup": {"completed_at": 1}, "transcribe": {"pilots": ["te"]}}).to_string(),
+        json!({"setup": {"completed_at": 1}}).to_string(),
     )
     .unwrap();
     host.state.lock().unwrap().retry_calls = 0;
@@ -1292,7 +1286,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
             "setup": {"completed_at": 1},
             "providers": {"active": {"provider": "spp"}},
             "services": {"confidential": {"account_id": "acct-test"}},
-            "transcribe": {"pilots": ["te"], "confidential_audio": true}
+            "transcribe": {"confidential_audio": true}
         })
         .to_string(),
     )
@@ -1367,7 +1361,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
     // 7. PUT and POST /app/settings/api/config auto_download wire-through + waiting intent demand.
     fs::write(
         dir.path().join("config/journal.json"),
-        json!({"setup": {"completed_at": 1}, "transcribe": {"pilots": ["te"]}}).to_string(),
+        json!({"setup": {"completed_at": 1}}).to_string(),
     )
     .unwrap();
     host.state.lock().unwrap().snapshot = Some(sample_snapshot(
@@ -1454,7 +1448,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
         dir.path().join("config/journal.json"),
         json!({
             "setup": {"completed_at": 1},
-            "transcribe": {"pilots": ["te"], "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}}
+            "transcribe": {"speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}}
         })
         .to_string(),
     )
@@ -1487,7 +1481,7 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
         dir.path().join("config/journal.json"),
         json!({
             "setup": {"completed_at": 1},
-            "transcribe": {"pilots": ["te"], "speech_packs": {"auto_download": false, "suppressed_languages": ["te"]}}
+            "transcribe": {"speech_packs": {"auto_download": false, "suppressed_languages": ["te"]}}
         })
         .to_string(),
     )
@@ -1575,117 +1569,68 @@ async fn ac4_install_ordering_3case_rollback_pending_receipts_lane_switch_and_au
 }
 
 #[tokio::test]
-async fn ac5_per_tag_pilots_atomic_config_refusal_and_multi_pilot_isolation() {
+async fn only_an_offered_language_can_be_chosen_and_an_old_pilot_list_changes_nothing() {
+    // An earlier release could store `pilots`. It neither offers Burmese nor gets rewritten.
     let dir = temp_journal(json!({
         "setup": {"completed_at": 1},
         "identity": {"language": "en-US"},
-        "transcribe": {"backend": "parakeet", "pilots": ["te"]}
+        "transcribe": {"backend": "parakeet", "pilots": ["my"]}
     }));
     let host = MockHost::new(sample_snapshot(
         HostPackReadinessState::NotInstalledAuto,
         None,
     ));
-    let mut service = enrolled_telugu_service(host);
-    // Two compiled LocalPilot languages ("te" and "my"), neither globally enrolled.
-    service.catalog = service
-        .catalog
-        .with_language_release_state("my", ReleaseOfferState::LocalPilot);
-
     let app = routes_with_speech_packs(
         dir.path().to_path_buf(),
         TargetUseOwner::new(dir.path()),
         LockOptions::default(),
-        service,
+        offered_telugu_service(host),
     );
 
-    // 1. Atomic refusal on PUT and POST sending pilots alongside valid backend change.
-    for method in [Method::PUT, Method::POST] {
+    let (st, body) = send_json(&app, Method::GET, "/app/settings/api/transcribe", None).await;
+    assert_eq!(st, StatusCode::OK);
+    let tags: BTreeSet<&str> = body["speech_language"]["options"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|option| option["tag"].as_str())
+        .collect();
+    assert!(tags.contains("te") && !tags.contains("my"), "{tags:?}");
+
+    for (language, expected) in [("te", StatusCode::OK), ("my", StatusCode::BAD_REQUEST)] {
         let (st, body) = send_json(
             &app,
-            method.clone(),
+            Method::PUT,
             "/app/settings/api/config",
-            Some(json!({
-                "section": "transcribe",
-                "data": {"pilots": ["te", "my"], "backend": "parakeet-cpp"}
-            })),
+            Some(json!({"section": "transcribe", "data": {"language": language}})),
         )
         .await;
-        assert_eq!(st, StatusCode::BAD_REQUEST, "{method:?}: {body}");
-        assert_eq!(body["reason_code"], "invalid_config_value");
+        assert_eq!(st, expected, "{language}: {body}");
         let on_disk = read_disk_config(dir.path());
-        assert_eq!(on_disk["transcribe"]["backend"], "parakeet");
-        assert_eq!(on_disk["transcribe"]["pilots"], json!(["te"]));
+        assert_eq!(on_disk["transcribe"]["language"], "te");
+        assert_eq!(on_disk["transcribe"]["pilots"], json!(["my"]));
     }
 
-    // 2. GET /app/settings/api/config and GET /app/settings/api/transcribe omit `pilots` from config,
-    //    while exposing "te" as selectable pilot_enrolled and keeping "my" strictly pilot_dark.
-    let (st, cfg_body) = send_json(&app, Method::GET, "/app/settings/api/config", None).await;
-    assert_eq!(st, StatusCode::OK);
-    assert!(cfg_body["transcribe"].get("pilots").is_none());
-
-    let (st, tr_body) = send_json(&app, Method::GET, "/app/settings/api/transcribe", None).await;
-    assert_eq!(st, StatusCode::OK);
-    assert!(tr_body["config"].get("pilots").is_none());
-    let options = tr_body["speech_language"]["options"].as_array().unwrap();
-    let option_tags: BTreeSet<&str> = options.iter().filter_map(|o| o["tag"].as_str()).collect();
-    assert!(
-        option_tags.contains("te"),
-        "enrolled te must be selectable even with en-US identity"
-    );
-    assert!(
-        !option_tags.contains("my"),
-        "unenrolled my must stay pilot_dark"
-    );
-
-    // 3. Saving transcribe.language = "te" succeeds and preserves operator-seeded transcribe.pilots;
-    //    saving transcribe.language = "my" is refused with 400 invalid_config_value.
-    let (st, _) = send_json(
-        &app,
-        Method::PUT,
-        "/app/settings/api/config",
-        Some(json!({"section": "transcribe", "data": {"language": "te"}})),
-    )
-    .await;
-    assert_eq!(st, StatusCode::OK);
-    let on_disk = read_disk_config(dir.path());
-    assert_eq!(on_disk["transcribe"]["language"], "te");
-    assert_eq!(on_disk["transcribe"]["pilots"], json!(["te"]));
-
-    let (st, body) = send_json(
-        &app,
-        Method::PUT,
-        "/app/settings/api/config",
-        Some(json!({"section": "transcribe", "data": {"language": "my"}})),
-    )
-    .await;
-    assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
-    assert_eq!(body["reason_code"], "invalid_config_value");
-
-    // 4. Absent transcribe.pilots keeps identity.language == "te" strictly dark!
-    let unenrolled_dir = temp_journal(json!({
+    // A release that offers nothing here says nothing about it, whatever the journal's language.
+    let dark_dir = temp_journal(json!({
         "setup": {"completed_at": 1},
         "identity": {"language": "te"}
     }));
-    let host2 = MockHost::new(sample_snapshot(
+    let mut dark = offered_telugu_service(MockHost::new(sample_snapshot(
         HostPackReadinessState::NotInstalledAuto,
         None,
-    ));
-    let unenrolled_app = routes_with_speech_packs(
-        unenrolled_dir.path().to_path_buf(),
-        TargetUseOwner::new(unenrolled_dir.path()),
+    )));
+    dark.catalog = ReleaseCatalog::dark();
+    let app = routes_with_speech_packs(
+        dark_dir.path().to_path_buf(),
+        TargetUseOwner::new(dark_dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(host2),
+        dark,
     );
-    let (st, tr_dark) = send_json(
-        &unenrolled_app,
-        Method::GET,
-        "/app/settings/api/transcribe",
-        None,
-    )
-    .await;
+    let (st, body) = send_json(&app, Method::GET, "/app/settings/api/transcribe", None).await;
     assert_eq!(st, StatusCode::OK);
-    assert!(tr_dark.get("speech_language").is_none());
-    assert!(tr_dark.get("speech_packs").is_none());
+    assert!(body.get("speech_language").is_none());
+    assert!(body.get("speech_packs").is_none());
 }
 
 #[tokio::test]
@@ -1693,7 +1638,7 @@ async fn part_b1_strict_corrupt_config_dark_notices_and_cold_immediate_failure_t
 {
     // 1. Strict corrupt transcribe.speech_packs fails closed on install, retry, rollback, and PUT /config
     //    without overwriting the corrupt config file on disk.
-    let corrupt_body = r#"{"setup":{"completed_at":1},"transcribe":{"pilots":["te"],"speech_packs":{"auto_download":"bad","suppressed_languages":["te"]}}}"#;
+    let corrupt_body = r#"{"setup":{"completed_at":1},"transcribe":{"speech_packs":{"auto_download":"bad","suppressed_languages":["te"]}}}"#;
     let dir = TempDir::new().unwrap();
     fs::create_dir_all(dir.path().join("config")).unwrap();
     fs::create_dir_all(dir.path().join("health")).unwrap();
@@ -1707,7 +1652,7 @@ async fn part_b1_strict_corrupt_config_dark_notices_and_cold_immediate_failure_t
         dir.path().to_path_buf(),
         TargetUseOwner::new(dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(host.clone()),
+        offered_telugu_service(host.clone()),
     );
 
     for (method, path, payload) in [
@@ -1744,15 +1689,14 @@ async fn part_b1_strict_corrupt_config_dark_notices_and_cold_immediate_failure_t
         );
     }
 
-    // 2. Dark and PilotDark journals both return 404 notices_unavailable on GET /notices/te,
-    //    while enrolled PilotEnrolled returns 200.
+    // 2. Where a language isn't offered its notices aren't there, and where it is they are.
     let dark_dir = temp_journal(json!({"setup": {"completed_at": 1}}));
     let dark_host = MockHost::new(sample_snapshot(
         HostPackReadinessState::NotInstalledAuto,
         None,
     ));
-    let mut dark_service = enrolled_telugu_service(dark_host.clone());
-    dark_service.catalog = ReleaseCatalog::default();
+    let mut dark_service = offered_telugu_service(dark_host.clone());
+    dark_service.catalog = ReleaseCatalog::dark();
     let dark_app = routes_with_speech_packs(
         dark_dir.path().to_path_buf(),
         TargetUseOwner::new(dark_dir.path()),
@@ -1769,41 +1713,23 @@ async fn part_b1_strict_corrupt_config_dark_notices_and_cold_immediate_failure_t
     assert_eq!(st, StatusCode::NOT_FOUND, "dark notices: {body}");
     assert_eq!(body["reason_code"], "notices_unavailable");
 
-    let pilot_dark_dir = temp_journal(json!({"setup": {"completed_at": 1}}));
-    let pilot_dark_app = routes_with_speech_packs(
-        pilot_dark_dir.path().to_path_buf(),
-        TargetUseOwner::new(pilot_dark_dir.path()),
-        LockOptions::default(),
-        enrolled_telugu_service(dark_host.clone()),
-    );
-    let (st, body) = send_json(
-        &pilot_dark_app,
-        Method::GET,
-        "/app/settings/api/speech-packs/notices/te",
-        None,
-    )
-    .await;
-    assert_eq!(st, StatusCode::NOT_FOUND, "pilot_dark notices: {body}");
-    assert_eq!(body["reason_code"], "notices_unavailable");
-
-    let enrolled_dir = temp_journal(json!({
-        "setup": {"completed_at": 1},
-        "transcribe": {"pilots": ["te"]}
+    let offered_dir = temp_journal(json!({
+        "setup": {"completed_at": 1}
     }));
-    let enrolled_app = routes_with_speech_packs(
-        enrolled_dir.path().to_path_buf(),
-        TargetUseOwner::new(enrolled_dir.path()),
+    let offered_app = routes_with_speech_packs(
+        offered_dir.path().to_path_buf(),
+        TargetUseOwner::new(offered_dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(dark_host),
+        offered_telugu_service(dark_host),
     );
     let (st, body) = send_json(
-        &enrolled_app,
+        &offered_app,
         Method::GET,
         "/app/settings/api/speech-packs/notices/te",
         None,
     )
     .await;
-    assert_eq!(st, StatusCode::OK, "enrolled notices: {body}");
+    assert_eq!(st, StatusCode::OK, "offered notices: {body}");
     assert_eq!(body["tag"], "te");
 
     // 3. Cold immediate terminal failure on suppressed journal preserves suppressed_languages AND
@@ -1811,7 +1737,6 @@ async fn part_b1_strict_corrupt_config_dark_notices_and_cold_immediate_failure_t
     let fail_dir = temp_journal(json!({
         "setup": {"completed_at": 1},
         "transcribe": {
-            "pilots": ["te"],
             "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
         }
     }));
@@ -1825,7 +1750,7 @@ async fn part_b1_strict_corrupt_config_dark_notices_and_cold_immediate_failure_t
         fail_dir.path().to_path_buf(),
         TargetUseOwner::new(fail_dir.path()),
         LockOptions::default(),
-        enrolled_telugu_service(fail_host),
+        offered_telugu_service(fail_host),
     );
     let (st, body) = send_json(
         &fail_app,
@@ -1858,6 +1783,7 @@ mod part_b1_live_host_tests {
     use std::time::Duration;
 
     use sha2::{Digest, Sha256};
+    use solstone_core_journal_config::speech_language::ReleaseOfferState;
     use solstone_core_speech_packs as sp;
     use solstone_core_system::speech_routing::{
         LiveHostSpeechPackService, MeteredConnectionState, SpeechWakeEnvelope, SpeechWakeSink,
@@ -2074,7 +2000,6 @@ sha256 = "{}"
         let dir = temp_journal(json!({
             "setup": {"completed_at": 1},
             "transcribe": {
-                "pilots": ["te", "hi"],
                 "speech_packs": {"auto_download": false}
             }
         }));
@@ -2109,8 +2034,8 @@ sha256 = "{}"
         let server = StaticOrigin::start(files);
         let host_tmp = TempDir::new().unwrap();
         let catalog = ReleaseCatalog::default()
-            .with_language_release_state("te", ReleaseOfferState::LocalPilot)
-            .with_language_release_state("hi", ReleaseOfferState::LocalPilot);
+            .with_language_release_state("te", ReleaseOfferState::Available)
+            .with_language_release_state("hi", ReleaseOfferState::Available);
         let live = LiveHostSpeechPackService::for_loopback_test(
             dir.path().to_path_buf(),
             host_tmp.path().join("cache"),
@@ -2203,12 +2128,11 @@ sha256 = "{}"
         let (toml, files) = make_recipe("r1", b"weights-ac55");
         let server = StaticOrigin::start(files);
         let catalog = ReleaseCatalog::default()
-            .with_language_release_state("te", ReleaseOfferState::LocalPilot);
+            .with_language_release_state("te", ReleaseOfferState::Available);
 
         // 1. Unmintable pack on low-disk host returns 400 unsupported_language (NOT 409 low_disk).
         let dir1 = temp_journal(json!({
-            "setup": {"completed_at": 1},
-            "transcribe": {"pilots": ["te"]}
+            "setup": {"completed_at": 1}
         }));
         let tmp1 = TempDir::new().unwrap();
         let live_unmintable = LiveHostSpeechPackService::for_loopback_test(
@@ -2249,7 +2173,6 @@ sha256 = "{}"
         let dir2 = temp_journal(json!({
             "setup": {"completed_at": 1},
             "transcribe": {
-                "pilots": ["te"],
                 "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
             }
         }));
@@ -2297,8 +2220,7 @@ sha256 = "{}"
         //    (b) superseding newer claim_epoch IS retained;
         //    (c) cold cancel during compensation acknowledges receipt so reconcile leaves zero ghost opt-out.
         let dir3 = temp_journal(json!({
-            "setup": {"completed_at": 1},
-            "transcribe": {"pilots": ["te"]}
+            "setup": {"completed_at": 1}
         }));
         let tmp3 = TempDir::new().unwrap();
         let live3 = LiveHostSpeechPackService::for_loopback_test(
@@ -2366,7 +2288,7 @@ sha256 = "{}"
         let (toml, files) = make_recipe("r1", b"weights-b2-settings");
         let server = StaticOrigin::start(files);
         let catalog = ReleaseCatalog::default()
-            .with_language_release_state("te", ReleaseOfferState::LocalPilot);
+            .with_language_release_state("te", ReleaseOfferState::Available);
 
         // 1. Pre-suppressed `POST /install` when runtime is unpinned (no installer wired) returns
         //    HTTP 503 speech_pack_unavailable, keeps `"te"` in suppressed_languages, writes zero
@@ -2374,7 +2296,6 @@ sha256 = "{}"
         let dir_sup = temp_journal(json!({
             "setup": {"completed_at": 1},
             "transcribe": {
-                "pilots": ["te"],
                 "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
             }
         }));
@@ -2439,7 +2360,6 @@ sha256 = "{}"
         let dir_restart = temp_journal(json!({
             "setup": {"completed_at": 1},
             "transcribe": {
-                "pilots": ["te"],
                 "speech_packs": {"auto_download": true}
             }
         }));
@@ -2537,8 +2457,8 @@ sha256 = "{}"
         blobs.extend(r3_blobs);
         let server = StaticOrigin::start(blobs);
 
-        let dual_catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled)
-            .with_language_release_state("hi", ReleaseOfferState::LocalPilot);
+        let dual_catalog = ReleaseCatalog::with_offered(&["te"])
+            .with_language_release_state("hi", ReleaseOfferState::Available);
         let te_demand = PackDemand {
             language_tag: "te".to_owned(),
             family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
@@ -2571,7 +2491,6 @@ sha256 = "{}"
                 "setup": {"completed_at": 1},
                 "transcribe": {
                     "language": "te",
-                    "pilots": ["te", "hi"],
                     "speech_packs": {
                         "auto_download": true,
                         "suppressed_languages": ["hi"]
@@ -2678,13 +2597,12 @@ sha256 = "{}"
             let j_dir = temp_journal(json!({
                 "setup": {"completed_at": 1},
                 "transcribe": {
-                    "language": "te",
-                    "pilots": ["te", "hi"]
+                    "language": "te"
                 }
             }));
             let seeder_dir = temp_journal(json!({
                 "setup": {"completed_at": 1},
-                "transcribe": {"language": "te", "pilots": ["te"]}
+                "transcribe": {"language": "te"}
             }));
             let live_r1 = LiveHostSpeechPackService::for_loopback_test(
                 j_dir.path().to_path_buf(),
@@ -2888,9 +2806,8 @@ sha256 = "{}"
             );
         }
 
-        // Case 4: Production single-language enrolled Telugu journal (`ReleaseCatalog::default()`
-        // with `transcribe.pilots: ["te"]`, Hindi strictly unenrolled/pilot_dark). Verifies full
-        // reclaimable_bytes, empty shared_with_offered_tags, unenrolled Hindi refusal, legacy
+        // Case 4: A Telugu journal where only Telugu is offered. Verifies full
+        // reclaimable_bytes, empty shared_with_offered_tags, Hindi refused, legacy
         // state.json upgrade (without `activated_generation_digest`) through a failed settings
         // save on r2 reverting to r1, and full byte reclaim on remove.
         {
@@ -2900,24 +2817,22 @@ sha256 = "{}"
             let j_dir = temp_journal(json!({
                 "setup": {"completed_at": 1},
                 "transcribe": {
-                    "language": "te",
-                    "pilots": ["te"]
+                    "language": "te"
                 }
             }));
             let seeder_dir = temp_journal(json!({
                 "setup": {"completed_at": 1},
                 "transcribe": {
-                    "language": "te",
-                    "pilots": ["te"]
+                    "language": "te"
                 }
             }));
-            let prod_catalog = ReleaseCatalog::default();
+            let te_only_catalog = ReleaseCatalog::with_offered(&["te"]);
             let live_r1 = LiveHostSpeechPackService::for_loopback_test(
                 j_dir.path().to_path_buf(),
                 cache.clone(),
                 state.clone(),
                 "inst-prod-te-single",
-                prod_catalog.clone(),
+                te_only_catalog.clone(),
                 &r1_toml,
                 &server.base_url,
                 true,
@@ -2934,7 +2849,7 @@ sha256 = "{}"
                 j_dir.path().to_path_buf(),
                 TargetUseOwner::new(j_dir.path()),
                 fast_lock,
-                settings_service_from_live(live_r1.clone(), prod_catalog.clone()),
+                settings_service_from_live(live_r1.clone(), te_only_catalog.clone()),
             );
 
             // Cold GET exposes ONLY Telugu; Hindi stays dark and POST /install(hi) fails closed.
@@ -3018,7 +2933,7 @@ sha256 = "{}"
                 cache.clone(),
                 state.clone(),
                 "inst-prod-te-single",
-                prod_catalog.clone(),
+                te_only_catalog.clone(),
                 &r2_toml,
                 &server.base_url,
                 true,
@@ -3040,7 +2955,7 @@ sha256 = "{}"
                 cache.clone(),
                 state.clone(),
                 "inst-prod-te-single",
-                prod_catalog.clone(),
+                te_only_catalog.clone(),
                 &r2_toml,
                 &server.base_url,
                 true,
@@ -3056,7 +2971,7 @@ sha256 = "{}"
                 j_dir.path().to_path_buf(),
                 TargetUseOwner::new(j_dir.path()),
                 fast_lock,
-                settings_service_from_live(live_r2.clone(), prod_catalog.clone()),
+                settings_service_from_live(live_r2.clone(), te_only_catalog.clone()),
             );
 
             let cfg_lock = solstone_core_journal_io::hold_lock(
@@ -3129,8 +3044,7 @@ sha256 = "{}"
             let j_dir = temp_journal(json!({
                 "setup": {"completed_at": 1},
                 "transcribe": {
-                    "language": "te",
-                    "pilots": ["te", "hi"]
+                    "language": "te"
                 }
             }));
             let live_r1 = LiveHostSpeechPackService::for_loopback_test(
@@ -3297,17 +3211,15 @@ sha256 = "{}"
             );
         }
 
-        // Case 6: Production four-posture pilot isolation (`none`, `te`-only, `hi`-only, dual
-        // `te`+`hi`) on `ReleaseCatalog::default()` — proves empty-default darkness, strict
-        // sibling non-leakage on single-language enrollments, `en-US` writing-language
-        // independence for Hindi, `local.multilingual` backend description gating, and warm 0-HTTP
-        // shared-family reuse + safe single-language release on dual enrollment.
+        // Case 6: What each release offers (nothing, Hindi alone, Telugu and Hindi) is all its
+        // journals see, with the interface language independent of Hindi speech, and two offered
+        // languages that share one family reuse it without fetching and let go of it safely.
         {
             let tmp = TempDir::new().unwrap();
             let cache = tmp.path().join("cache");
             let state = tmp.path().join("state");
-            let prod_catalog = ReleaseCatalog::default();
-            let make_app = |j_path: PathBuf, inst: &str| {
+            let make_app = |j_path: PathBuf, inst: &str, offers: &[&str]| {
+                let prod_catalog = ReleaseCatalog::with_offered(offers);
                 let live = LiveHostSpeechPackService::for_loopback_test(
                     j_path.clone(),
                     cache.clone(),
@@ -3334,12 +3246,12 @@ sha256 = "{}"
                 (live, app)
             };
 
-            // (a) `none` (unenrolled default): 100% dark, omits speech_language & speech_packs.
+            // (a) nothing offered: omits speech_language & speech_packs.
             let j_none = temp_journal(json!({
                 "setup": {"completed_at": 1},
                 "identity": {"language": "hi"}
             }));
-            let (_live_none, app_none) = make_app(j_none.path().to_path_buf(), "inst-p6-none");
+            let (_live_none, app_none) = make_app(j_none.path().to_path_buf(), "inst-p6-none", &[]);
             let (st, none_body) =
                 send_json(&app_none, Method::GET, "/app/settings/api/transcribe", None).await;
             assert_eq!(st, StatusCode::OK);
@@ -3347,25 +3259,25 @@ sha256 = "{}"
             assert!(none_body.get("speech_packs").is_none());
             assert!(
                 !cache.exists() && !state.exists(),
-                "unenrolled GET must create zero host dirs"
+                "a GET must create zero host dirs"
             );
 
-            // (b) `hi`-only with `identity.language: "en-US"`, `transcribe.language: "hi"`:
+            // (b) Hindi alone with `identity.language: "en-US"`, `transcribe.language: "hi"`:
             //     exposes ONLY `hi`, refuses `te`, keeps English UI + Hindi spoken route.
             let j_hi = temp_journal(json!({
                 "setup": {"completed_at": 1},
                 "identity": {"language": "en-US"},
-                "transcribe": {"language": "hi", "pilots": ["hi"]}
+                "transcribe": {"language": "hi"}
             }));
-            let (live_hi, app_hi) = make_app(j_hi.path().to_path_buf(), "inst-p6-hi");
+            let (live_hi, app_hi) = make_app(j_hi.path().to_path_buf(), "inst-p6-hi", &["hi"]);
             let hi_binding = live_hi.journal_binding_id().to_owned();
             let (st, hi_body) =
                 send_json(&app_hi, Method::GET, "/app/settings/api/transcribe", None).await;
             assert_eq!(st, StatusCode::OK);
             assert_eq!(hi_body["speech_language"]["effective_tag"], "hi");
             assert_eq!(hi_body["speech_language"]["configured_mode"], "explicit");
-            assert_eq!(hi_body["speech_language"]["offer_state"], "pilot_enrolled");
-            assert_eq!(hi_body["speech_language"]["route_tier"], "local_pilot");
+            assert_eq!(hi_body["speech_language"]["offer_state"], "ga");
+            assert_eq!(hi_body["speech_language"]["route_tier"], "ga");
             assert_eq!(
                 hi_body["speech_language"]["route_eligibility"]["confidential"],
                 "unsupported_image"
@@ -3393,9 +3305,10 @@ sha256 = "{}"
             let j_dual = temp_journal(json!({
                 "setup": {"completed_at": 1},
                 "identity": {"language": "en-US"},
-                "transcribe": {"language": "hi", "pilots": ["te", "hi"]}
+                "transcribe": {"language": "hi"}
             }));
-            let (live_dual, app_dual) = make_app(j_dual.path().to_path_buf(), "inst-p6-dual");
+            let (live_dual, app_dual) =
+                make_app(j_dual.path().to_path_buf(), "inst-p6-dual", &["te", "hi"]);
             let dual_binding = live_dual.journal_binding_id().to_owned();
             let (st_i_te, _) = send_json(
                 &app_dual,

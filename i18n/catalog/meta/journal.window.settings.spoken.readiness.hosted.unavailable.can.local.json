@@ -1,6 +1,6 @@
 {
   "description": "Settings view. spoken readiness hosted unavailable can local.",
-  "context": "Journal window, settings view. spoken readiness hosted unavailable can local.",
+  "context": "Journal window, settings view. spoken readiness hosted unavailable can local. The quoted words are the label of the switch in the thinking view: use this language's own text of journal.window.thinking.copy.transcribe.audio.on.the.service.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "c003849df6149e2d07d2b7640ee1aff23dd65d9fccaaa431db036fea027d79be",
+  "source_revision": "66e19459db7196488f98d8888acc34ca28624599bed6527f8e82cb2ad86aff50",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

@@ -24,8 +24,7 @@ use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_respon
 use solstone_core_journal_config::speech_language::{
     ActiveSpeechLane, CanonicalizeOutcome, JournalSpeechPackPolicy, OfferState, ReleaseCatalog,
     SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY, apply_journal_speech_pack_policy,
-    canonicalize_speech_language, catalog_with_journal_pilots,
-    catalog_with_optional_journal_pilots, resolve_speech_language,
+    canonicalize_speech_language, resolve_speech_language,
 };
 use solstone_core_journal_config::{read_journal_config, read_journal_config_bound};
 use solstone_core_journal_config_write::{
@@ -72,7 +71,7 @@ impl SpeechPacksService {
     /// Strictly dark default service: zero network traffic, zero host mutations, zero extra UI.
     pub fn dark() -> Self {
         Self {
-            catalog: ReleaseCatalog::default(),
+            catalog: ReleaseCatalog::dark(),
             readiness: Arc::new(DarkHostSpeechReadiness),
             control: Arc::new(DarkHostSpeechPackControl),
             hosted_caps: HostedSpeechCapabilities::production_default(),
@@ -496,11 +495,10 @@ fn validate_action_common(
 
     let config = read_bound_config(&root)?;
     let strict_policy = read_strict_speech_policy(&config)?;
-    let effective_catalog = catalog_with_journal_pilots(&service.catalog, &config);
     let active_lane = active_speech_lane_from_config(Some(&config), service.os, service.arch);
     let hosted_admits =
-        hosted_admits_catalog_tag(&effective_catalog, &service.hosted_caps, canonical);
-    let Some(avail) = effective_catalog.evaluate(
+        hosted_admits_catalog_tag(&service.catalog, &service.hosted_caps, canonical);
+    let Some(avail) = service.catalog.evaluate(
         canonical,
         service.os,
         service.arch,
@@ -514,7 +512,7 @@ fn validate_action_common(
             "requested language has no catalog entry",
         ));
     };
-    let Some(demand) = pack_demand_for_language(&effective_catalog, canonical) else {
+    let Some(demand) = pack_demand_for_language(&service.catalog, canonical) else {
         return Err(speech_error_box(
             StatusCode::BAD_REQUEST,
             "unsupported_language",
@@ -651,7 +649,6 @@ pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
     if records.is_empty() {
         return;
     }
-    let effective_catalog = catalog_with_journal_pilots(&service.catalog, &config);
     let active_lane = active_speech_lane_from_config(Some(&config), service.os, service.arch);
     let mut any_runnable = false;
 
@@ -681,7 +678,7 @@ pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
             ..Default::default()
         });
         match evaluate_speech_route(
-            &effective_catalog,
+            &service.catalog,
             &resolved,
             active_lane,
             service.os,
@@ -1304,9 +1301,8 @@ fn rollback_blocking(
 ///
 /// Enters [`OwnerReadRole::SettingsSpeechPackNotices`] on the blocking pool BEFORE tag/catalog
 /// validation so owner-read isolation tests observe the role even on dark default fixtures.
-/// Performs zero network I/O and zero filesystem or `.lock` writes. Enforces dark and unenrolled
-/// pilot gating (`404 notices_unavailable` unless the effective catalog offer is `Ga` /
-/// `PilotEnrolled` or this journal already holds an installed generation).
+/// Performs zero network I/O and zero filesystem or `.lock` writes. Refuses a language that isn't
+/// offered (`404 notices_unavailable`) unless this journal already holds an installed generation.
 pub async fn notices(
     journal_root: std::path::PathBuf,
     service: SpeechPacksService,
@@ -1329,10 +1325,8 @@ pub async fn notices(
         let config = read_journal_config(&journal_root)
             .ok()
             .and_then(|read| read.config);
-        let effective_catalog =
-            catalog_with_optional_journal_pilots(&service.catalog, config.as_ref());
         let active_lane = active_speech_lane_from_config(config.as_ref(), service.os, service.arch);
-        let Some(demand) = pack_demand_for_language(&effective_catalog, canonical) else {
+        let Some(demand) = pack_demand_for_language(&service.catalog, canonical) else {
             return speech_error(
                 StatusCode::NOT_FOUND,
                 "notices_unavailable",
@@ -1340,20 +1334,16 @@ pub async fn notices(
                 "requested language has no local speech-pack notices",
             );
         };
-        let offer_visible = effective_catalog
+        let offer_visible = service
+            .catalog
             .evaluate(canonical, service.os, service.arch, active_lane, false)
-            .is_some_and(|avail| {
-                matches!(
-                    avail.offer_state,
-                    OfferState::Ga | OfferState::PilotEnrolled
-                )
-            });
+            .is_some_and(|avail| avail.offer_state == OfferState::Ga);
         if !offer_visible && service.readiness.probe(&demand).usable_generation.is_none() {
             return speech_error(
                 StatusCode::NOT_FOUND,
                 "notices_unavailable",
                 "Attribution notices aren't available for this speech pack.",
-                "speech-pack notices are not available for dark or unenrolled languages",
+                "speech-pack notices are not available for languages that are not offered",
             );
         }
         match service.control.read_notices(&demand) {

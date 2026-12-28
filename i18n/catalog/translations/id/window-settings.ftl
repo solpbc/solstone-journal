@@ -3279,8 +3279,6 @@ journal.window.settings.speech.packs.state.suppressed = dinonaktifkan untuk jurn
 
 journal.window.settings.speech.packs.state.verifying = memeriksa file…
 
-journal.window.settings.speech.packs.tier.pilot = uji coba lokal
-
 journal.window.settings.speech.packs.waiting = { $count ->
     *[other] { $count } rekaman menunggu di jurnal ini
 }
@@ -3288,8 +3286,6 @@ journal.window.settings.speech.packs.waiting = { $count ->
 journal.window.settings.spoken.language.help = berlaku untuk rekaman saat masuk ke jurnal Anda, termasuk rekaman dari perangkat lain atau impor. rekaman yang sudah menunggu dan transkrip yang sudah selesai tetap menggunakan bahasanya saat ini. pengaturan ini memberi tahu transkripsi bahasa apa yang diharapkan dan mempertahankan kata sebagaimana terdengar, tanpa menerjemahkan.
 
 journal.window.settings.spoken.language.option.follow = ikuti bahasa jurnal Anda ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (uji coba lokal)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (tidak tersedia)
 
@@ -3533,17 +3529,7 @@ journal.window.settings.transcribe.language.name.zh.hans = Mandarin (Tionghoa Se
 
 journal.window.settings.transcribe.languages.body = transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya. kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk Tionghoa, Hindi, Thai, Telugu, dan Burma. hingga saat itu, ucapan dalam bahasa lain tidak akan memiliki transkrip yang dapat dibaca.
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain, termasuk { $working_on_languages }. hingga saat itu, ucapan dalam bahasa yang tidak didukung tidak akan memiliki transkrip yang dapat dibaca.
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-   *[other] transkripsi mendukung bahasa Inggris dan 24 bahasa Eropa lainnya, baik secara lokal maupun di pemrosesan rahasia. { $pilot_languages } tersedia sebagai uji coba lokal di komputer yang didukung (tidak di pemrosesan rahasia). kami sedang mengupayakan dukungan penuh untuk bahasa lain. hingga saat itu, ucapan dalam bahasa yang tidak didukung tidak akan memiliki transkrip yang dapat dibaca.
-}
-
 journal.window.settings.transcribe.languages.detail.list = Belanda, Bulgaria, Ceko, Denmark, Estonia, Finlandia, Hungaria, Inggris, Italia, Jerman, Kroasia, Latvia, Lituania, Malta, Polandia, Portugis, Prancis, Rumania, Rusia, Slovakia, Slovenia, Spanyol, Swedia, Ukraina, dan Yunani.
-
-journal.window.settings.transcribe.languages.detail.pilot = uji coba lokal di komputer yang didukung: { $pilot_languages }.
 
 journal.window.settings.transcribe.languages.detail.summary = bahasa apa saja
 

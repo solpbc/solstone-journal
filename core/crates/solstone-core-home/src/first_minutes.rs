@@ -2362,14 +2362,14 @@ mod tests {
                 out["checks"]["heard"].clone(),
             )
         };
-        for language in ["en-US", "te"] {
+        for language in ["en-US", "te", "ko"] {
             assert_eq!(
                 card(language),
                 (json!("waiting"), json!(false)),
                 "{language}"
             );
         }
-        for language in ["ko", "ja", "mr"] {
+        for language in ["ja", "mr"] {
             assert_eq!(card(language), (json!("none"), Value::Null), "{language}");
         }
     }

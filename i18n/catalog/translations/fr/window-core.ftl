@@ -5046,25 +5046,11 @@ journal.window.view.tiles.label = tuiles
 journal.window.view.tiles.source = repose sur Web Tiles, un standard ouvert
 
 
-journal.window.home.languages.pilot.local.heading = la transcription vocale en { $language } est prête à être essayée sur l’ordinateur de ton journal
+journal.window.home.languages.hosted.unavailable.heading = la transcription vocale en { $language } n’est pas sur le traitement confidentiel
 
-journal.window.home.languages.pilot.local.body.model.only = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. si ce n’est pas encore installé et que les téléchargements automatiques sont autorisés, l’ordinateur de ton journal télécharge environ { $model_size } de fichiers de modèle vocal ainsi que l’auxiliaire vocal local pour les enregistrements nouveaux ou en attente réglés sur { $language }. le traitement confidentiel ne transcrit pas en { $language }.
+journal.window.home.languages.hosted.unavailable.action = ouvrir la réflexion
 
-journal.window.home.languages.pilot.local.body.total = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. si ce n’est pas encore installé et que les téléchargements automatiques sont autorisés, l’ordinateur de ton journal télécharge environ { $total_size } de fichiers vocaux pour les enregistrements nouveaux ou en attente réglés sur { $language }. le traitement confidentiel ne transcrit pas en { $language }.
-journal.window.home.languages.pilot.local.body.zero.extra = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. { $language } utilise des fichiers vocaux déjà présents sur place, sans téléchargement supplémentaire. le traitement confidentiel ne transcrit pas en { $language }.
-journal.window.home.languages.pilot.local.body.no.estimate = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. vérifie dans les réglages de transcription si l’ordinateur de ton journal doit télécharger des fichiers vocaux. le traitement confidentiel ne transcrit pas en { $language }.
-
-journal.window.home.languages.pilot.local.action = ouvrir les paramètres de transcription
-
-journal.window.home.languages.pilot.local.tell = nous aimerions savoir ce qui fonctionne ou non pour toi. dis-le-nous quand tu veux avec "faire un signalement" dans l’assistance.
-
-journal.window.home.languages.pilot.hosted.unavailable.heading = la transcription vocale en { $language } n’est pas sur le traitement confidentiel
-
-journal.window.home.languages.pilot.hosted.unavailable.body = un pilote local en { $language } est disponible sur l’ordinateur de ton journal. l’audio réglé sur { $language } attend dans ton journal et n’est pas envoyé à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local.
-
-journal.window.home.languages.pilot.hosted.unavailable.action = ouvrir la réflexion
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = nous aimerions savoir ce qui fonctionne ou non pour toi. dis-le-nous quand tu veux avec "faire un signalement" dans l’assistance.
+journal.window.home.languages.hosted.unavailable.tell = nous aimerions savoir ce qui fonctionne ou non pour toi. dis-le-nous quand tu veux avec "faire un signalement" dans l’assistance.
 
 journal.window.health.speech.packs.row.title = fichiers vocaux en { $language }
 

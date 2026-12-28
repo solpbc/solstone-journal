@@ -13514,6 +13514,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e7
    *[other] "다른 사람 목소리 제외" 설정을 켠 상태로 만든 출력 파일 { $count }개를 유지했습니다. 이 파일은 다시 처리하지 않습니다
 }
 
+m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e77616974696e672e737065656368 = { $i18nCategory ->
+    [one] kept { $count } transcript that can't be transcribed again yet. transcription settings show what it's waiting for. run this again once it's ready
+   *[other] kept { $count } transcripts that can't be transcribed again yet. transcription settings show what they're waiting for. run this again once they're ready
+}
+
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e6368616e676564 = 네이티브 재시도 입력이 변경되었습니다
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e72657472792e68616e646c6572 = 알 수 없는 네이티브 재시도 처리기

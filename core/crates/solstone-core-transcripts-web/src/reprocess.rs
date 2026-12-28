@@ -623,7 +623,7 @@ fn only_waits_for_its_language(segment_dir: &Path) -> bool {
         .peekable();
     undone.peek().is_some()
         && undone.all(|raw| {
-            solstone_core_system::speech_routing::recording_waits_until_offered(journal, &raw)
+            solstone_core_system::speech_routing::recording_waits_for_a_change(journal, &raw)
         })
 }
 
@@ -1269,7 +1269,7 @@ mod tests {
             )
             .unwrap();
         };
-        bind("mic_audio.flac", "ko");
+        bind("mic_audio.flac", "ja");
         for code in [69, 0] {
             assert!(!ask(code), "exit {code}");
         }

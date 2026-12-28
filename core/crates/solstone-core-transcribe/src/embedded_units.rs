@@ -6734,7 +6734,7 @@ mod tests {
     fn embedded_processing_stays_baseline_only_even_with_telugu_configured_and_v2_runtime_enabled()
     {
         use solstone_core_journal_config::JournalConfigRead;
-        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+        use solstone_core_journal_config::speech_language::ReleaseCatalog;
         use solstone_core_system::speech_routing::{
             DarkHostSpeechReadiness, HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
             HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilities,
@@ -6782,7 +6782,7 @@ mod tests {
 
         // 2. Direct `process_one_with_speech_runtime` with an ENABLED Telugu v2 SpeechRuntime
         //    and `embedded: Some(&ctx)`: proves `is_embedded` bypasses `HostedAdditional`.
-        let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let offered = ReleaseCatalog::with_offered(&["te"]);
         let hosted_caps = HostedSpeechCapabilities::with_capability(HostedSpeechCapability {
             image_pcr_sha256: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
                 .to_owned(),
@@ -6796,12 +6796,13 @@ mod tests {
             sample_input: HostedV2SampleInput::Pcm16OrF32Le,
         });
         let enabled_runtime = crate::additional_recognizer::SpeechRuntime {
-            catalog: &pilot,
+            catalog: &offered,
             readiness: &DarkHostSpeechReadiness,
             hosted_caps: &hosted_caps,
             recognizer: &crate::additional_recognizer::UnavailableAdditionalRecognizer,
             os: "ios",
             arch: "aarch64",
+            named_backend: None,
         };
         let scratch = root.path().join("embedded-scratch");
         std::fs::create_dir_all(&scratch).unwrap();

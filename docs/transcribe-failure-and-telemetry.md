@@ -60,13 +60,25 @@ For five minutes after a busy answer, automatic work leaves a waiting recording 
 
 Until its words arrive, a waiting recording is still owed. Its segment is not thought about and its day is not finished, however short it is. The allowance that lets a day finish without a small share of its thinking covers only segments whose recordings already have their words.
 
-### Waiting for a language to be offered
+### Waiting for a language
 
-In a journal whose language is on `WAITS_UNTIL_OFFERED_TAGS` (Korean, Japanese and Marathi today), a recording is not given to any transcriber until that language is offered to that journal. It defers (`69`) with `speech_language_not_offered_yet`, on this computer and with confidential processing alike, and nothing leaves the computer. It keeps its saved language and uses up no tries.
+Seven languages beyond the standard engine's 25 are transcribed on the journal's computer from a downloaded speech pack: Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian and Korean (`OFFERED_LANGUAGE_TAGS`), on the targets in `SPEECH_PACK_QUALIFIED_TARGETS`. A verified language is offered to every journal on those targets, with nothing to join. A recording in one of them defers (`69`) until its pack is ready. It keeps its saved language and uses up no tries.
 
-Discovery starts no work for a recording that is already waiting this way. Offering the language wakes it, and so does joining its pilot. The other added languages keep today's transcriber until this journal can use their own.
+A wait that ends by itself, such as a pack still downloading, holds the segment and the day like any other pending recording. These waits end only when something changes (`HostPackReadinessState::waits_for_a_change`):
 
-Its segment and its day finish without it: the recording's state is `waiting_for_language`, which counts as settled, and the day says how many recordings it was written without. When the words arrive they are newer than what the segment was written from, so the segment and then the day are written again. Once the language is offered, a recording that still has no words holds its day like any other pending recording.
+| State | What ends it |
+|-------|--------------|
+| `not_offered_yet` | A release that offers the language. Only a language in `WAITS_UNTIL_OFFERED_TAGS` waits this way, wherever audio is set to be transcribed. |
+| `hosted_unavailable` | Audio is set to confidential processing, which doesn't take these languages yet. It isn't sent and isn't transcribed here instead. Turning that audio off ends the wait. |
+| `suppressed`, `not_installed_manual` | The owner turned the pack or automatic downloads off, and can turn them on again. |
+| `failed_integrity`, `failed_runtime` | The pack or its helper didn't verify or start. Trying again in settings, or an update, can fix it. |
+| `target_unsupported` | The recording was saved in this language on another computer, and this one can't run its pack. |
+
+Discovery starts no work for a recording that is waiting this way. Its segment and its day finish without it: the recording's state is `waiting_for_language`, which counts as settled, and the day says how many recordings it was written without. When the words arrive they are newer than what the segment was written from, so the segment and then the day are written again.
+
+A change to where audio is transcribed asks the running journal to look at waiting recordings again. A hand-edited config is picked up when the journal next starts.
+
+Finished words are never removed for an attempt that would only wait, whatever the wait. A redo keeps them, asks for the pack and says how many it kept.
 
 ## Defer vs. fail
 

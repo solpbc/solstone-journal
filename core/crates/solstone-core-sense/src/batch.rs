@@ -406,6 +406,8 @@ where
             kept_voice_only,
             kept_while_voice_only_on,
             kept_only_copy,
+            kept_waiting_for_speech,
+            waiting_for_speech,
         } = delete_outputs_counted_in(
             terminal_locale,
             journal,
@@ -466,6 +468,31 @@ where
                             "quantity",
                             solstone_core_cli_copy::Value::Cardinal(
                                 i64::try_from(kept_only_copy).unwrap_or(i64::MAX),
+                            ),
+                        ),
+                        ("count", solstone_core_cli_copy::Value::String(&count)),
+                    ],
+                )
+            );
+        }
+        if !request.dry_run {
+            solstone_core_system::speech_routing::ask_for_speech_packs(
+                journal,
+                waiting_for_speech.iter().map(PathBuf::as_path),
+            );
+        }
+        if kept_waiting_for_speech > 0 {
+            let count = kept_waiting_for_speech.to_string();
+            println!(
+                "{}",
+                solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.think.sense.reprocess.kept.waiting.speech",
+                    &[
+                        (
+                            "quantity",
+                            solstone_core_cli_copy::Value::Cardinal(
+                                i64::try_from(kept_waiting_for_speech).unwrap_or(i64::MAX),
                             ),
                         ),
                         ("count", solstone_core_cli_copy::Value::String(&count)),
@@ -811,11 +838,11 @@ fn scan_segment(
         {
             continue;
         }
-        // Nothing can be done for it until its language is offered, which wakes it. Asking for
-        // the audio by name still runs it.
+        // Nothing can be done for it until its language is offered or the owner changes a setting,
+        // which wakes it. Asking for the audio by name still runs it.
         if handler == "transcribe"
             && modality_filter.is_none()
-            && solstone_core_system::speech_routing::recording_waits_until_offered(journal, &path)
+            && solstone_core_system::speech_routing::recording_waits_for_a_change(journal, &path)
         {
             continue;
         }
@@ -871,6 +898,11 @@ pub struct DeletedOutputs {
     /// Results left in place because this run couldn't make them again: the original isn't
     /// beside them, or another result still stands for it.
     pub kept_only_copy: usize,
+    /// Transcripts whose recordings would only wait for their language if they were transcribed
+    /// again now.
+    pub kept_waiting_for_speech: usize,
+    /// The recordings behind those transcripts.
+    pub waiting_for_speech: BTreeSet<PathBuf>,
 }
 
 /// What a result file holds, and the originals beside it that it was or could be
@@ -990,19 +1022,28 @@ fn clearing(segment: &Path, output: &Path, reprocess: ReprocessKind) -> io::Resu
 /// can have several, under its own name and others, so they go together or not
 /// at all. Words and frames go only when one original alone writes their file:
 /// of two with one name, whichever is second finds a finished result and stops.
+/// Words also stay while transcribing them again would only wait, and those
+/// recordings join `waiting`.
 fn made_again(
     journal: &Path,
     segment: &Segment,
     reprocess: ReprocessKind,
     mut going: BTreeSet<PathBuf>,
+    waiting: &mut BTreeSet<PathBuf>,
 ) -> Result<BTreeSet<PathBuf>, BatchError> {
+    use solstone_core_system::speech_routing::{HostPackReadinessState, transcribing_would_wait};
     while !going.is_empty() {
         let mut work = scan_segment(journal, segment, reprocess.modality(), None, &going)?;
+        let waits = work
+            .iter()
+            .filter(|item| item.handler == "transcribe")
+            .filter_map(|item| {
+                transcribing_would_wait(journal, &item.path).map(|wait| (item.path.clone(), wait))
+            })
+            .collect::<BTreeMap<_, _>>();
         work.retain(|item| {
             item.handler != "transcribe"
-                || !solstone_core_system::speech_routing::transcribing_would_wait(
-                    journal, &item.path,
-                )
+                || waits.get(&item.path) != Some(&HostPackReadinessState::NotOfferedYet)
         });
         let mut lost = BTreeSet::new();
         for output in &going {
@@ -1026,8 +1067,23 @@ fn made_again(
                             == 1
                 })
             };
+            let words_wait = evidence.words
+                && evidence
+                    .originals
+                    .iter()
+                    .any(|path| waits.contains_key(path));
+            if words_wait {
+                waiting.extend(
+                    evidence
+                        .originals
+                        .iter()
+                        .filter(|path| waits.contains_key(*path))
+                        .cloned(),
+                );
+            }
             if !evidence.originals.is_empty()
                 && (runs.is_empty()
+                    || words_wait
                     || (evidence.words && !alone("transcribe"))
                     || (evidence.frames && !alone("describe")))
             {
@@ -1112,6 +1168,7 @@ pub fn delete_outputs_counted_in(
     // Choose everything before deleting anything, so an output that can't be
     // read stops the command with every other one still in place.
     let mut chosen: Vec<(Segment, BTreeSet<PathBuf>)> = Vec::new();
+    let mut waiting = BTreeSet::new();
     if !day_dir.exists() {
         return Ok(outcome);
     }
@@ -1200,14 +1257,25 @@ pub fn delete_outputs_counted_in(
             going.retain(|_, clearing| *clearing == Clearing::Delete);
         }
         let selected = going.len();
-        let going = made_again(journal, &segment, reprocess, going.into_keys().collect())?;
+        let already_waiting = waiting.len();
+        let going = made_again(
+            journal,
+            &segment,
+            reprocess,
+            going.into_keys().collect(),
+            &mut waiting,
+        )?;
         if !reprocess.unfinished() {
-            outcome.kept_only_copy += selected - going.len();
+            let kept = selected - going.len();
+            let kept_waiting = kept.min(waiting.len() - already_waiting);
+            outcome.kept_waiting_for_speech += kept_waiting;
+            outcome.kept_only_copy += kept - kept_waiting;
         }
         if !going.is_empty() {
             chosen.push((segment, going));
         }
     }
+    outcome.waiting_for_speech.clone_from(&waiting);
     if dry_run {
         outcome.deleted = chosen.into_iter().flat_map(|(_, going)| going).collect();
         outcome.deleted.sort();
@@ -1264,7 +1332,7 @@ pub fn delete_outputs_counted_in(
             }
         }
         let selected = going.len();
-        let going = made_again(journal, &segment, reprocess, going)?;
+        let going = made_again(journal, &segment, reprocess, going, &mut waiting)?;
         if !reprocess.unfinished() {
             outcome.kept_only_copy += selected - going.len();
         }
@@ -2401,33 +2469,55 @@ mod tests {
         }
     }
 
+    /// A pack that failed to load can be tried again, and only words are worth keeping until then.
+    /// Where the language isn't offered at all, nothing is made again.
     #[test]
-    fn words_stay_where_making_them_again_would_only_wait() {
-        for (config, kept) in [
-            (r#"{"identity":{"language":"ko"}}"#, true),
-            (r#"{"identity":{"language":"ja"}}"#, true),
-            (r#"{"identity":{"language":"mr"}}"#, true),
-            (r#"{"identity":{"language":"te"}}"#, false),
-            ("{}", false),
+    fn only_words_stay_where_making_them_again_would_wait_for_a_pack() {
+        let words = result(
+            "transcribe",
+            "analyzed",
+            "ok",
+            "{\"start\":0,\"text\":\"hi\"}\n",
+        );
+        let empty = result("transcribe", "empty", "no_speech_segments", "");
+        let failed = result("transcribe", "failed", "transcribe_failed", "");
+        // A language the owner turned off waits whatever packs this computer has.
+        let off = r#"{"identity":{"language":"ko"},"transcribe":{"speech_packs":{"suppressed_languages":["ko"]}}}"#;
+        let not_offered = r#"{"identity":{"language":"ja"}}"#;
+        let unreadable = r#"{"identity":{"language":"ko""#;
+        for (config, held, kept) in [
+            (off, &words, true),
+            (off, &empty, false),
+            (off, &failed, false),
+            (not_offered, &words, true),
+            (r#"{"identity":{"language":"mr"}}"#, &words, true),
+            // Chosen by hand, a language nothing covers waits. Only followed, it is heard anyway.
+            (r#"{"transcribe":{"language":"zh-Hant"}}"#, &words, true),
+            (r#"{"identity":{"language":"zh-Hant"}}"#, &words, false),
+            (not_offered, &empty, true),
+            (not_offered, &failed, true),
             // Settings that can't be read don't say the words could be made again.
-            (r#"{"identity":{"language":"ko""#, true),
+            (unreadable, &words, true),
+            ("{}", &words, false),
+            ("{}", &failed, false),
         ] {
             for kind in [ReprocessKind::Audio, ReprocessKind::All] {
                 let temp = tempfile::tempdir().expect("journal");
                 let path = segment(temp.path());
                 fs::create_dir_all(temp.path().join("config")).unwrap();
                 fs::write(temp.path().join("config/journal.json"), config).unwrap();
-                let words = result(
-                    "transcribe",
-                    "analyzed",
-                    "ok",
-                    "{\"start\":0,\"text\":\"hi\"}\n",
-                );
-                fs::write(path.join("mic_audio.jsonl"), words).unwrap();
+                fs::write(path.join("mic_audio.jsonl"), held).unwrap();
                 fs::write(path.join("mic_audio.flac"), "sound").unwrap();
-                let outcome = reprocess(temp.path(), kind, false);
+                let waits = usize::from(kept && held == &words);
+                for dry_run in [true, false] {
+                    let outcome = reprocess(temp.path(), kind, dry_run);
+                    let case = format!("{config} {held} {}", kind.as_str());
+                    assert_eq!(outcome.deleted.len(), usize::from(!kept), "{case}");
+                    assert_eq!(outcome.kept_waiting_for_speech, waits, "{case}");
+                    assert_eq!(outcome.waiting_for_speech.len(), waits, "{case}");
+                    assert_eq!(outcome.kept_only_copy, usize::from(kept) - waits, "{case}");
+                }
                 assert_eq!(path.join("mic_audio.jsonl").exists(), kept, "{config}");
-                assert_eq!(outcome.kept_only_copy, usize::from(kept), "{config}");
             }
         }
     }

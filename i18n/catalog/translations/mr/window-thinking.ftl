@@ -2043,8 +2043,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = तु
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } ट्रान्सक्रिप्शन उपलब्ध नाही, त्यामुळे { $language } वर सेट केलेली रेकॉर्डिंग प्रतीक्षेत राहतील.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते. या रिलीजमध्ये { $language } ट्रान्सक्रिप्शन उपलब्ध नाही, त्यामुळे { $language } बोलण्याचे ट्रान्सक्रिप्ट वाचण्याजोगे नसतील.
-
 journal.window.thinking.confidential.off.speech.clause.will.download.model.only = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, जो { $language } वर सेट केलेल्या प्रतीक्षेत असलेल्या किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $model_size } च्या { $language } मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करेल.
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर परत येते, जो { $language } वर सेट केलेल्या प्रतीक्षेत असलेल्या किंवा नवीन रेकॉर्डिंगसाठी सुमारे { $total_size } च्या { $language } स्पीच फाइल डाउनलोड करेल.

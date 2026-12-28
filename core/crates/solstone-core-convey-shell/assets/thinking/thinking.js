@@ -6309,9 +6309,6 @@ window.SolViews.register('thinking', (() => {
     if (speechState === 'unsupported_language' || speechState === 'unsupported_for_language') {
       return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unsupported.language', [['language', langName]]);
     }
-    if (speechState === 'pilot_not_enrolled') {
-      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark', [['language', langName]]);
-    }
     if (!langName) {
       return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unknown.generic');
     }

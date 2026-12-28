@@ -4412,7 +4412,7 @@ test('speech packs byte parity, progress honesty, non-tick aria-live, latched fa
     items: [{ tag: 'te', autonym: 'తెలుగు', state: 'hosted_unavailable', update_status: 'none', tone: 'calm', waiting_count: 1, next_action: 'none' }],
   };
   await vm.runInContext('loadSpeechPacks()', env.context);
-  assert.ok(!host.querySelectorAll('a').some((a) => a.getAttribute('href') === '/app/thinking/'), 'no thinking link when local pilot ineligible');
+  assert.ok(!host.querySelectorAll('a').some((a) => a.getAttribute('href') === '/app/thinking/'), 'no thinking link when this computer has no engine for it');
 
   payload = {
     ...payload,

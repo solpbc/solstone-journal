@@ -6539,20 +6539,6 @@ journal.window.system.health.unfinished.template.many.one.day = le traitement de
 journal.window.system.health.unfinished.template.one = le traitement d’une activité du { $slot1 } n’a pas pu se terminer
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
-    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
-   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
-    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
-   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, la parole dans les langues non prises en charge n’aura pas de transcription lisible.
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = pilote local sur les ordinateurs pris en charge : { $pilot_languages }.
-
 journal.window.settings.transcribe.language.name.te = télougou
 
 journal.window.settings.transcribe.language.name.zh.hans = mandarin (chinois simplifié)
@@ -6574,8 +6560,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = s’
 journal.window.settings.field.label.spoken.language = langue parlée
 
 journal.window.settings.spoken.language.option.follow = suivre la langue de ton journal ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (pilote local)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (indisponible)
 
@@ -6664,8 +6648,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = les 
 journal.window.settings.speech.packs.metered.active = connexion limitée détectée sur l’ordinateur de ton journal. les téléchargements automatiques sont en pause jusqu’à ce qu’il soit sur un réseau non limité.
 
 journal.window.settings.speech.packs.metered.unknown = l’ordinateur de ton journal ne peut pas savoir si sa connexion est limitée. désactive les téléchargements automatiques si cette connexion a un plafond de données.
-
-journal.window.settings.speech.packs.tier.pilot = pilote local
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = non installé · se télécharge automatiquement au besoin (environ { $model_size } de fichiers de modèle + auxiliaire vocal)
 

@@ -1484,14 +1484,24 @@ async fn confidential_disable(
     let locale = response_locale(locale);
     operations.cancel(SERVICE_SPP, handoff_result(HandoffCode::Revoked));
     match disable_confidential(&journal.0) {
-        Ok(outcome) => json_response(json!({
-            "success": true,
-            "service": SERVICE_SPP,
-            "result": {
-                "was_enabled": outcome.was_enabled,
-                "credential_preserved": outcome.credential_preserved,
-            },
-        })),
+        Ok(outcome) => {
+            // Audio is transcribed here from now on, and recordings may have waited for that.
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            {
+                let root = journal.0.clone();
+                tokio::task::spawn_blocking(move || {
+                    solstone_core_system::speech_routing::ask_to_recheck_waiting_speech(&root)
+                });
+            }
+            json_response(json!({
+                "success": true,
+                "service": SERVICE_SPP,
+                "result": {
+                    "was_enabled": outcome.was_enabled,
+                    "credential_preserved": outcome.credential_preserved,
+                },
+            }))
+        }
         Err(solstone_core_thinking::MutationError::ConfigLock(_)) => {
             thinking_config_busy_response(locale)
         }
@@ -3043,6 +3053,20 @@ mod tests {
                 .body(Body::empty())
                 .expect("request builds")
         };
+        fs::create_dir_all(root.join("health")).expect("health directory");
+        let socket = root.join("health/callosum.sock");
+        #[cfg(windows)]
+        let _namespace =
+            solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(&socket);
+        let bus = solstone_core_callosum::CallosumSocketServer::bind(&socket)
+            .await
+            .expect("bus binds");
+        let mut heard =
+            solstone_core_callosum::CallosumSocketConnection::new(&socket, serde_json::Map::new());
+        heard.start();
+        while bus.client_count() != 1 {
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
         let router = crate::router(root.clone());
         let disabled = router
             .clone()
@@ -3050,6 +3074,19 @@ mod tests {
             .await
             .expect("router responds");
         assert_eq!(disabled.status(), StatusCode::OK);
+        // Recordings may have waited for a language the service doesn't take.
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            while let Some(message) = heard.next_message().await {
+                if message.event == solstone_core_system::speech_routing::SPEECH_PACK_DEMAND_EVENT {
+                    return;
+                }
+            }
+            panic!("the bus closed first");
+        })
+        .await
+        .expect("the coordinator is asked to look again");
+        heard.stop().await;
+        bus.stop().await;
         let config: Value = serde_json::from_slice(&fs::read(&config_path).expect("config reads"))
             .expect("config is JSON");
         assert!(config["services"].get("confidential").is_none());

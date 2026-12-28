@@ -1,0 +1,30 @@
+{
+  "description": "Line printed by journal sense --reprocess. Counts transcripts it kept because transcribing them again now would only wait.",
+  "context": "Command-line output. The recordings are in a language whose speech files aren't on this computer yet, or that the owner's settings keep waiting. Settings, under transcription, says which. The old transcript stays as it is until then.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "27282dd30384febe8b7971a2cf628e53ce15d12eb9d0188d8e914fdabe7b9a85",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

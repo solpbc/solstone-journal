@@ -4382,8 +4382,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = les en
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = la transcription en { $language } n’est pas disponible ; les enregistrements réglés sur { $language } resteront donc en attente.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = la transcription audio reprend sur l’ordinateur de ton journal. la transcription en { $language } n’est pas disponible dans cette version, donc les transcriptions de la parole en { $language } ne seront pas lisibles.
-
 journal.window.thinking.confidential.off.speech.clause.unknown = impossible de confirmer si les fichiers vocaux locaux en { $language } sont prêts sur l’ordinateur de ton journal ; les enregistrements réglés sur { $language } peuvent donc rester en attente jusqu’à vérification.
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = impossible de confirmer si les fichiers vocaux locaux sont prêts sur l’ordinateur de ton journal ; les enregistrements peuvent donc rester en attente jusqu’à vérification.

@@ -3627,8 +3627,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = మీ
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. ఈ రిలీజ్‌లో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
-
 journal.window.thinking.confidential.off.speech.clause.unknown = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని తనిఖీ చేసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉండవచ్చు.
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని తనిఖీ చేసే వరకు రికార్డింగ్‌లు వేచి ఉండవచ్చు.

@@ -2875,27 +2875,11 @@ journal.window.home.integrity.not.checked.yet = अजून कोणतीह�
 
 journal.window.home.integrity.unavailable = शेवटची अखंडता तपासणी वाचता आली नाही.
 
-journal.window.home.languages.pilot.hosted.unavailable.action = विचारप्रक्रिया उघडा
+journal.window.home.languages.hosted.unavailable.action = विचारप्रक्रिया उघडा
 
-journal.window.home.languages.pilot.hosted.unavailable.body = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } ची लोकल प्रायोगिक आवृत्ती उपलब्ध आहे. { $language } वर सेट केलेला ऑडिओ तुमच्या जर्नलमध्येच प्रतीक्षेत राहतो आणि बाहेर पाठवला जात नाही. ही लोकल प्रायोगिक आवृत्ती वापरून पाहण्यासाठी विचारप्रक्रियेमध्ये ऑडिओ ट्रान्सक्रिप्शन तुमच्या जर्नलच्या कॉम्प्युटरवर बदला.
+journal.window.home.languages.hosted.unavailable.heading = { $language } स्पीच गोपनीय प्रोसेसिंगवर उपलब्ध नाही
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = { $language } स्पीच गोपनीय प्रोसेसिंगवर उपलब्ध नाही
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = तुमच्यासाठी काय काम करते आणि काय नाही हे आम्हाला जाणून घ्यायला आवडेल. सपोर्टमधील "अहवाल तयार करा" वापरून कधीही कळवा.
-
-journal.window.home.languages.pilot.local.action = ट्रान्सक्रिप्शन सेटिंग्ज उघडा
-
-journal.window.home.languages.pilot.local.body.model.only = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच ट्रान्सक्रिप्शन लोकल प्रायोगिक आवृत्ती म्हणून आता वापरून पाहता येईल. ते अजून इंस्टॉल केलेले नसेल आणि आपोआप डाउनलोडला अनुमती असेल, तर { $language } वर सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी तुमचा कॉम्प्युटर सुमारे { $model_size } स्पीच मॉडेल फाइल आणि लोकल स्पीच हेल्पर डाउनलोड करतो. गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही.
-
-journal.window.home.languages.pilot.local.body.no.estimate = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच ट्रान्सक्रिप्शन लोकल प्रायोगिक आवृत्ती म्हणून आता वापरून पाहता येईल. तुमच्या जर्नलच्या कॉम्प्युटरला स्पीच फाइल डाउनलोड करण्याची गरज आहे का ते ट्रान्सक्रिप्शन सेटिंग्जमध्ये पहा. गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही.
-
-journal.window.home.languages.pilot.local.body.total = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच ट्रान्सक्रिप्शन लोकल प्रायोगिक आवृत्ती म्हणून आता वापरून पाहता येईल. ते अजून इंस्टॉल केलेले नसेल आणि आपोआप डाउनलोडला अनुमती असेल, तर { $language } वर सेट केलेल्या प्रतीक्षेतील किंवा नवीन रेकॉर्डिंगसाठी तुमचा कॉम्प्युटर सुमारे { $total_size } स्पीच फाइल डाउनलोड करतो. गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही.
-
-journal.window.home.languages.pilot.local.body.zero.extra = तुमच्या जर्नलच्या कॉम्प्युटरवर { $language } स्पीच ट्रान्सक्रिप्शन लोकल प्रायोगिक आवृत्ती म्हणून आता वापरून पाहता येईल. कोणताही अतिरिक्त डाउनलोड न करता { $language } आधीच तिथे असलेल्या स्पीच फाइल वापरते. गोपनीय प्रोसेसिंग { $language } ट्रान्सक्राइब करत नाही.
-
-journal.window.home.languages.pilot.local.heading = { $language } स्पीच तुमच्या जर्नलच्या कॉम्प्युटरवर वापरून पाहण्यासाठी तयार आहे
-
-journal.window.home.languages.pilot.local.tell = तुमच्यासाठी काय काम करते आणि काय नाही हे आम्हाला जाणून घ्यायला आवडेल. सपोर्टमधील "अहवाल तयार करा" वापरून कधीही कळवा.
+journal.window.home.languages.hosted.unavailable.tell = तुमच्यासाठी काय काम करते आणि काय नाही हे आम्हाला जाणून घ्यायला आवडेल. सपोर्टमधील "अहवाल तयार करा" वापरून कधीही कळवा.
 
 journal.window.home.languages.unsupported.body = आम्हाला { $language } ची काळजी आहे आणि त्याला पूर्ण सपोर्ट देण्यासाठी आम्ही काम करत आहोत. येथील बटणे आणि मेनू तुमच्या जर्नलच्या भाषा सेटिंगनुसार बदलत नाहीत; तुम्ही journal ॲपमधून किंवा linux वर "solstone journal open" चालवून हा व्ह्यू उघडता तेव्हा ते तुमच्या कॉम्प्युटरच्या भाषेनुसार असतात. { $language } बोलणे मजकुरात बदलणे अजून तयार नाही, त्यामुळे त्याची ट्रान्सक्रिप्ट वाचता येणार नाहीत.
 

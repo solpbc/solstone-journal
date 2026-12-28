@@ -7731,7 +7731,7 @@ function sampleRetargetOptions() {
     { tag: 'es-419', autonym: 'español (Latinoamérica)', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
     { tag: 'fr', autonym: 'français', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
     { tag: 'it', autonym: 'italiano', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
-    { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: null, total_bytes_complete: false },
+    { tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, incremental_bytes: null, total_bytes_complete: false },
   ];
 }
 
@@ -7908,7 +7908,7 @@ test('same-source playback and focus survive retarget drawer, Escape, cancel, 20
   select.dispatchEvent({ type: 'change', target: select });
   assert.strictEqual(env.doc.activeElement, select, 'focus stays on exact select node');
   assert.strictEqual(pane.querySelector('[data-role="retarget-lang"]'), select);
-  assert.strictEqual(pane.querySelector('[data-role="retarget-size-note"]').hidden, false, 'local pilot size note shown');
+  assert.strictEqual(pane.querySelector('[data-role="retarget-size-note"]').hidden, false, 'local size note shown');
 
   // Escape closes drawer and returns focus to trigger
   pane.querySelector('[data-role="retarget-drawer"]').dispatchEvent({ type: 'keydown', key: 'Escape' });
@@ -8206,8 +8206,8 @@ test('hindi warm zero-byte retarget note and indic-only provenance script note h
       })],
       retarget_options: [
         { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
-        { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: null, total_bytes_complete: true },
-        { tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true },
+        { tag: 'te', autonym: 'తెలుగు', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, incremental_bytes: null, total_bytes_complete: true },
+        { tag: 'hi', autonym: 'हिन्दी', tier: 'ga', offer_state: 'ga', model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true },
       ],
     },
   });
@@ -8295,7 +8295,7 @@ test('hindi warm zero-byte retarget note and indic-only provenance script note h
   hiEntries[1].dispatchEvent({ type: 'click' });
   assert.strictEqual(hiAudio.currentTime, 37.905);
 
-  // 3. Negative twin: pre-pilot Parakeet recording with spoken_tag: 'hi' must NOT show Devanagari script note
+  // 3. Negative twin: earlier Parakeet recording with spoken_tag: 'hi' must NOT show Devanagari script note
   const legacyUrl = '/app/transcripts/api/serve_file/20200115/desk/114500_300/legacy.wav';
   pills[2].dispatchEvent({ type: 'click' });
   env.segmentGetRequests.at(-1).resolve('analyzed', {
@@ -8337,13 +8337,13 @@ test('hindi warm zero-byte retarget note and indic-only provenance script note h
 test('Mandarin, Thai, and Burmese provenance folds preserve script lang, seek, hosted_unavailable, and zero Hindi script note leakage', async () => {
   const env = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list&from=660', 'analyzed', false);
   const pills = getBrowseRows(env.doc);
-  const pilots = [
+  const offered = [
     { idx: 0, tag: 'zh-Hans', autonym: '中文（简体）', profileId: 'x-asr-zh-en-ext2-r1-zh-hans', file: 'zh.wav', text: '我们八点四十在 API review 会议见', seekMs: 14200, seekSec: 14.2 },
     { idx: 1, tag: 'th', autonym: 'ไทย', profileId: 'pathumma-0.6b-ext2-r1-th', file: 'th.wav', text: 'พรุ่งนี้เรานัดประชุมเรื่องนี้ที่ห้องแอร์ตอนเก้าโมง', seekMs: 21500, seekSec: 21.5 },
     { idx: 2, tag: 'my', autonym: 'မြန်မာ', profileId: 'nara-sar-ext2-r1-my', file: 'my.wav', text: 'မန္တလေးတက္ကသိုလ်မှာ တွေ့ကြမယ်လို့ ပြောထားတယ်', seekMs: 18400, seekSec: 18.4 },
   ];
 
-  for (const p of pilots) {
+  for (const p of offered) {
     const audioUrl = `/app/transcripts/api/serve_file/20200115/field/${p.file}`;
     pills[p.idx].dispatchEvent({ type: 'click' });
     env.segmentGetRequests.at(-1).resolve('analyzed', {

@@ -86,7 +86,7 @@ fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str
         .filter(|(tag, _)| *tag != "en-US" && packaged.contains(tag))
         .map(|(tag, name)| {
             let mut option = json!({ "tag": tag, "name": name });
-            if speech_would_wait(config, tag) {
+            if speech_would_wait(tag) {
                 option["speech_waits"] = true.into();
             }
             option
@@ -104,13 +104,10 @@ fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str
 }
 
 /// Whether picking this journal language would make new recordings wait: speech in it isn't
-/// offered to this journal yet.
-fn speech_would_wait(config: &Map<String, Value>, tag: &str) -> bool {
-    solstone_core_journal_config::speech_language::catalog_with_journal_pilots(
-        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
-        config,
-    )
-    .waits_until_offered(tag)
+/// offered yet.
+fn speech_would_wait(tag: &str) -> bool {
+    solstone_core_journal_config::speech_language::ReleaseCatalog::default()
+        .waits_until_offered(tag)
 }
 
 fn processing_validation_detail(
@@ -443,17 +440,6 @@ async fn update_inner(
         }
     };
     if section == "transcribe" {
-        // Explicit operator-seeded pilot enrollment (`transcribe.pilots`) is never writable
-        // through generic Settings config updates. Reject atomically before writing any sibling.
-        if data.contains_key(solstone_core_journal_config::speech_language::TRANSCRIBE_PILOTS_KEY) {
-            return invalid_config_value(
-                locale,
-                text(
-                    locale,
-                    "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
-                ),
-            );
-        }
         if let Some(error) = data.get("backend").and_then(|value| {
             backend_validation_error_on(locale, value, std::env::consts::OS, std::env::consts::ARCH)
         }) {
@@ -855,6 +841,17 @@ async fn update_inner(
             }
         }
     };
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    if section == "transcribe"
+        && ["confidential_audio", "backend"]
+            .iter()
+            .any(|key| changed_fields.contains_key(*key))
+    {
+        let journal_root = journal_root.clone();
+        tokio::task::spawn_blocking(move || {
+            solstone_core_system::speech_routing::ask_to_recheck_waiting_speech(&journal_root)
+        });
+    }
     if section == "identity" && old_identity_language != new_identity_language {
         ocr_packs.backend.on_language_changed(
             &journal_root,
@@ -1023,14 +1020,9 @@ fn apply_settings_config_mutation(
             os,
             arch,
         );
-        let effective_catalog =
-            solstone_core_journal_config::speech_language::catalog_with_journal_pilots(
-                speech_catalog,
-                &effective_config,
-            );
         match normalize_transcribe_language_with(
             raw_lang,
-            &effective_catalog,
+            speech_catalog,
             os,
             arch,
             active_lane,
@@ -2433,9 +2425,8 @@ mod tests {
 
     #[test]
     fn picking_a_journal_language_says_when_recordings_would_wait() {
-        let config = serde_json::Map::new();
         for (tag, waits) in [
-            ("ko", true),
+            ("ko", false),
             ("ja", true),
             ("mr", true),
             ("en-US", false),
@@ -2443,7 +2434,7 @@ mod tests {
             ("te", false),
             ("zh-Hans", false),
         ] {
-            assert_eq!(super::speech_would_wait(&config, tag), waits, "{tag}");
+            assert_eq!(super::speech_would_wait(tag), waits, "{tag}");
         }
     }
 
@@ -3272,9 +3263,62 @@ mod tests {
         assert_eq!(on_disk["identity"]["bio"], "analyst");
     }
 
+    /// Audio that stays here again can turn what waited for the service into words.
     #[tokio::test]
-    async fn transcribe_language_dark_refuses_additional_and_pilot_clears_key_without_null() {
-        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+    async fn changing_where_audio_is_transcribed_has_waiting_recordings_looked_at_again() {
+        use solstone_core_callosum::{CallosumSocketConnection, CallosumSocketServer};
+        use solstone_core_system::speech_routing::{
+            SPEECH_PACK_DEMAND_EVENT, SPEECH_PACK_DEMAND_TRACT,
+        };
+        use std::time::Duration;
+
+        let root = crate::test_support::established_root();
+        std::fs::create_dir_all(root.path().join("health")).unwrap();
+        let settings = root.path().join("config/journal.json");
+        let mut config: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
+        config["services"] = json!({"confidential": {}});
+        config["transcribe"] = json!({"confidential_audio": true});
+        std::fs::write(&settings, config.to_string()).unwrap();
+        let socket = root.path().join("health/callosum.sock");
+        #[cfg(windows)]
+        let _namespace =
+            solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(socket.clone());
+        let bus = CallosumSocketServer::bind(&socket).await.unwrap();
+        let mut heard = CallosumSocketConnection::new(&socket, serde_json::Map::new());
+        heard.start();
+        while bus.client_count() != 1 {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        let change = async |data: serde_json::Value| {
+            let response = super::update_with_packaged(
+                solstone_core_convey_http::window_catalog::ENGLISH,
+                root.path().to_path_buf(),
+                solstone_core_journal_config_write::LockOptions::default(),
+                axum::body::Bytes::from(json!({"section": "transcribe", "data": data}).to_string()),
+                &["en-US"],
+            )
+            .await;
+            assert_eq!(response.status(), axum::http::StatusCode::OK, "{data}");
+        };
+        change(json!({"confidential_audio": false})).await;
+        let hint = tokio::time::timeout(Duration::from_secs(5), heard.next_message())
+            .await
+            .expect("the coordinator is asked to look again")
+            .unwrap();
+        assert_eq!(hint.tract, SPEECH_PACK_DEMAND_TRACT);
+        assert_eq!(hint.event, SPEECH_PACK_DEMAND_EVENT);
+        // Nothing else in the section moves where audio goes.
+        change(json!({"preserve_all": true})).await;
+        let other = tokio::time::timeout(Duration::from_millis(200), heard.next_message()).await;
+        assert!(other.is_err(), "{other:?}");
+        heard.stop().await;
+        bus.stop().await;
+    }
+
+    #[tokio::test]
+    async fn transcribe_language_is_refused_until_offered_and_clearing_it_removes_the_key() {
+        use solstone_core_journal_config::speech_language::ReleaseCatalog;
         use solstone_core_system::speech_routing::HostedSpeechCapabilities;
 
         let root = crate::test_support::established_root();
@@ -3290,7 +3334,7 @@ mod tests {
                 json!({"section": "transcribe", "data": {"language": "te"}}).to_string(),
             ),
             &["en-US"],
-            ReleaseCatalog::default(),
+            ReleaseCatalog::dark(),
             HostedSpeechCapabilities::production_default(),
             "linux",
             "x86_64",
@@ -3302,8 +3346,8 @@ mod tests {
             before
         );
 
-        // Pilot-enabled local catalog accepts canonicalized alias "te-IN" -> "te".
-        let pilot_catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        // A catalog that offers Telugu accepts the canonicalized alias "te-IN" -> "te".
+        let offered_catalog = ReleaseCatalog::with_offered(&["te"]);
         let set_resp = super::update_with_packaged_and_speech(
             solstone_core_convey_http::window_catalog::ENGLISH,
             root.path().to_path_buf(),
@@ -3312,7 +3356,7 @@ mod tests {
                 json!({"section": "transcribe", "data": {"language": "te-IN"}}).to_string(),
             ),
             &["en-US"],
-            pilot_catalog.clone(),
+            offered_catalog.clone(),
             HostedSpeechCapabilities::production_default(),
             "linux",
             "x86_64",
@@ -3332,7 +3376,7 @@ mod tests {
                 json!({"section": "transcribe", "data": {"language": null}}).to_string(),
             ),
             &["en-US"],
-            pilot_catalog,
+            offered_catalog,
             HostedSpeechCapabilities::production_default(),
             "linux",
             "x86_64",
@@ -3384,7 +3428,7 @@ mod tests {
                 .to_string(),
             ),
             &["en-US"],
-            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            ReleaseCatalog::with_offered(&["te"]),
             HostedSpeechCapabilities::production_default(),
             "linux",
             "x86_64",
@@ -3408,7 +3452,7 @@ mod tests {
                 .to_string(),
             ),
             &["en-US"],
-            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            ReleaseCatalog::with_offered(&["te"]),
             HostedSpeechCapabilities::production_default(),
             "linux",
             "x86_64",
@@ -3437,7 +3481,7 @@ mod tests {
                     json!({"section": "transcribe", "data": {"language": lang}}).to_string(),
                 ),
                 &["en-US"],
-                ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+                ReleaseCatalog::with_offered(&["te"]),
                 HostedSpeechCapabilities::production_default(),
                 "linux",
                 "x86_64",
@@ -3475,7 +3519,7 @@ mod tests {
                 .to_string(),
             ),
             &["en-US"],
-            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            ReleaseCatalog::with_offered(&["te"]),
             HostedSpeechCapabilities::production_default(),
             "linux",
             "x86_64",

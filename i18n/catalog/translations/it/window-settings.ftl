@@ -6993,20 +6993,6 @@ journal.window.sources.waiting.upload.progress = { $sent } su { $total }
 journal.window.sources.waiting.upload.sending = caricamento di { $name }
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, il parlato in lingue non supportate non avrà una trascrizione leggibile.
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = pilota locale sui computer supportati: { $pilot_languages }.
-
 journal.window.settings.transcribe.language.name.te = telugu
 
 journal.window.settings.transcribe.language.name.zh.hans = mandarino (cinese semplificato)
@@ -7028,8 +7014,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = funz
 journal.window.settings.field.label.spoken.language = lingua parlata
 
 journal.window.settings.spoken.language.option.follow = segui la lingua del tuo diario ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (pilota locale)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (non disponibile)
 
@@ -7118,8 +7102,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = i do
 journal.window.settings.speech.packs.metered.active = connessione a consumo rilevata sul computer del tuo diario. i download automatici sono in pausa finché non si trova su una rete non a consumo.
 
 journal.window.settings.speech.packs.metered.unknown = il computer del tuo diario non riesce a stabilire se la connessione è a consumo. disattiva i download automatici se quella connessione ha un limite di dati.
-
-journal.window.settings.speech.packs.tier.pilot = pilota locale
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = non installato · si scarica automaticamente quando serve (circa { $model_size } di file del modello + ausiliario del parlato)
 

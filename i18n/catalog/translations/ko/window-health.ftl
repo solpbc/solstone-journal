@@ -2633,27 +2633,11 @@ journal.window.home.integrity.not.checked.yet = 아직 실행된 무결성 검�
 
 journal.window.home.integrity.unavailable = 최근 무결성 검사를 읽지 못했습니다.
 
-journal.window.home.languages.pilot.hosted.unavailable.action = 생각 페이지 열기
+journal.window.home.languages.hosted.unavailable.action = 생각 페이지 열기
 
-journal.window.home.languages.pilot.hosted.unavailable.body = 내 저널이 있는 컴퓨터에서 { $language } 시범 언어를 사용할 수 있습니다. { $language } 언어로 설정된 오디오는 내 저널에 대기하며 외부로 전송되지 않습니다. 시범 언어를 시험해 보려면 생각 페이지에서 오디오 전사를 내 저널이 있는 컴퓨터로 전환하세요.
+journal.window.home.languages.hosted.unavailable.heading = 기밀 컴퓨팅에서는 { $language } 음성을 지원하지 않습니다
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = 기밀 컴퓨팅에서는 { $language } 음성을 지원하지 않습니다
-
-journal.window.home.languages.pilot.hosted.unavailable.tell = 잘 작동하는 점과 그렇지 않은 점 모두 듣고 싶습니다. 언제든 지원 화면의 "보고서 만들기"로 알려 주세요.
-
-journal.window.home.languages.pilot.local.action = 전사 설정 열기
-
-journal.window.home.languages.pilot.local.body.model.only = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일에 쓸 음성 인식 모델 파일 약 { $model_size } 및 로컬 음성 인식 보조 프로그램을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
-
-journal.window.home.languages.pilot.local.body.no.estimate = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 내 저널이 있는 컴퓨터에서 음성 인식 파일을 다운로드해야 하는지 전사 설정에서 확인하세요. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
-
-journal.window.home.languages.pilot.local.body.total = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. 아직 설치되어 있지 않고 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일용으로 약 { $total_size }의 음성 인식 파일을 다운로드합니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
-
-journal.window.home.languages.pilot.local.body.zero.extra = 이제 내 저널이 있는 컴퓨터에서 { $language } 음성 전사를 시범 언어로 시험해 볼 수 있습니다. { $language } 언어는 이미 있는 음성 인식 파일을 사용하므로 추가 다운로드가 없습니다. 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않습니다.
-
-journal.window.home.languages.pilot.local.heading = 내 저널이 있는 컴퓨터에서 { $language } 음성 인식을 시험해 볼 수 있습니다
-
-journal.window.home.languages.pilot.local.tell = 잘 작동하는 점과 그렇지 않은 점 모두 듣고 싶습니다. 언제든 지원 화면의 "보고서 만들기"로 알려 주세요.
+journal.window.home.languages.hosted.unavailable.tell = 잘 작동하는 점과 그렇지 않은 점 모두 듣고 싶습니다. 언제든 지원 화면의 "보고서 만들기"로 알려 주세요.
 
 journal.window.home.languages.unsupported.body = { $language } 지원을 소중하게 생각하며 완전한 지원을 위해 작업하고 있습니다. 여기의 버튼과 메뉴는 내 저널의 언어 설정에 따라 바뀌지 않습니다. 저널 앱에서 이 화면을 열거나 linux에서 "solstone journal open" 명령을 실행해 열면 컴퓨터의 언어를 따릅니다. { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로 해당 전사문은 읽을 수 없습니다.
 

@@ -15,9 +15,8 @@ use axum::response::{IntoResponse, Response};
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::speech_language::{
     ADDITIONAL_LANGUAGE_TAGS, CanonicalizeOutcome, PICKER_B_BASELINE_TAGS, ReleaseCatalog,
-    SpeechSelectionInput, canonicalize_speech_language, catalog_with_optional_journal_pilots,
-    explicit_transcribe_language, raw_identity_language, read_journal_speech_pack_policy,
-    resolve_speech_language,
+    SpeechSelectionInput, canonicalize_speech_language, explicit_transcribe_language,
+    raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
 };
 use solstone_core_processing_record::{MediaKind, media_kind, vocab};
 use solstone_core_system::speech_routing::{
@@ -44,8 +43,8 @@ pub(crate) struct SpeechWebDeps {
 }
 
 impl SpeechWebDeps {
-    /// Strictly dark production dependencies: zero optional offers, read-only dark readiness,
-    /// zero hosted additional admissions, non-destructive Callosum single-source wake sink.
+    /// Production dependencies without this computer's packs: read-only dark readiness, zero
+    /// hosted additional admissions, non-destructive Callosum single-source wake sink.
     pub(crate) fn dark_production(journal_root: &Path) -> Self {
         Self::with_catalog_and_readiness(
             journal_root,
@@ -299,8 +298,8 @@ pub(crate) fn build_segment_audio_speech(
     }
 
     // Strictly omit `audio_speech` on dark baseline segments with zero intents and zero
-    // additional-language provenance (avoiding extra config I/O when no pilot/GA offer exists).
-    if !speech.catalog.has_any_pilot_or_available_offer()
+    // additional-language provenance (avoiding extra config I/O when nothing is offered).
+    if !speech.catalog.has_any_additional_offer()
         && segment_intents.is_empty()
         && !has_any_explicit_provenance
     {
@@ -310,14 +309,6 @@ pub(crate) fn build_segment_audio_speech(
     let config_map = solstone_core_journal_config::read_journal_config(root)
         .ok()
         .and_then(|read| read.config);
-    let effective_catalog =
-        catalog_with_optional_journal_pilots(&speech.catalog, config_map.as_ref());
-    if !effective_catalog.has_any_additional_offer()
-        && segment_intents.is_empty()
-        && !has_any_explicit_provenance
-    {
-        return None;
-    }
 
     let mut all_sources: BTreeSet<String> = BTreeSet::new();
     for name in &physical_audio {
@@ -348,7 +339,9 @@ pub(crate) fn build_segment_audio_speech(
     let mut retarget_options = Vec::new();
     for baseline_tag in PICKER_B_BASELINE_TAGS {
         let Some(avail) =
-            effective_catalog.evaluate(baseline_tag, speech.os, speech.arch, active_lane, true)
+            speech
+                .catalog
+                .evaluate(baseline_tag, speech.os, speech.arch, active_lane, true)
         else {
             continue;
         };
@@ -365,7 +358,7 @@ pub(crate) fn build_segment_audio_speech(
         }));
     }
     for tag in ADDITIONAL_LANGUAGE_TAGS {
-        let hosted_admits = effective_catalog.offer_for(tag).is_some_and(|offer| {
+        let hosted_admits = speech.catalog.offer_for(tag).is_some_and(|offer| {
             speech.hosted_caps.is_offered_by_any_admitted_profile(
                 tag,
                 offer.profile_id,
@@ -373,14 +366,16 @@ pub(crate) fn build_segment_audio_speech(
             )
         });
         let Some(avail) =
-            effective_catalog.evaluate(tag, speech.os, speech.arch, active_lane, hosted_admits)
+            speech
+                .catalog
+                .evaluate(tag, speech.os, speech.arch, active_lane, hosted_admits)
         else {
             continue;
         };
         if !avail.is_selectable() {
             continue;
         }
-        let snapshot = pack_demand_for_language(&effective_catalog, tag)
+        let snapshot = pack_demand_for_language(&speech.catalog, tag)
             .map(|demand| speech.readiness.probe(&demand))
             .unwrap_or_else(|| HostPackSnapshot::dark_unsupported(avail.model_bytes));
         let transfer = snapshot.transfer.normalized();
@@ -450,7 +445,9 @@ pub(crate) fn build_segment_audio_speech(
             "missing_original"
         };
 
-        let cas_revision = if live_meta.is_some() {
+        // Only a recording that still waits can have its language changed, so only
+        // that one's audio is read here.
+        let cas_revision = if live_meta.is_some() && state == "pending" {
             hash_raw_file(&raw_path).ok().map(|digest| {
                 let rev = intent
                     .filter(|rec| {
@@ -501,7 +498,8 @@ pub(crate) fn build_segment_audio_speech(
         };
 
         let wait_json = if state == "missing_original" {
-            let model_bytes = effective_catalog
+            let model_bytes = speech
+                .catalog
                 .offer_for(&bound_tag)
                 .and_then(|offer| offer.model_bytes);
             json!({
@@ -523,7 +521,7 @@ pub(crate) fn build_segment_audio_speech(
             })
         } else if state == "pending" {
             match evaluate_speech_route(
-                &effective_catalog,
+                &speech.catalog,
                 &resolved,
                 active_lane,
                 speech.os,
@@ -534,7 +532,8 @@ pub(crate) fn build_segment_audio_speech(
                 intent.is_some(),
             ) {
                 SpeechRouteDecision::Wait(wait) => {
-                    let offer_model = effective_catalog
+                    let offer_model = speech
+                        .catalog
                         .offer_for(&bound_tag)
                         .and_then(|offer| offer.model_bytes);
                     let raw_snapshot = wait
@@ -546,7 +545,8 @@ pub(crate) fn build_segment_audio_speech(
                         apply_portable_policy_to_snapshot(&bound_tag, &policy, raw_snapshot);
                     let transfer = snapshot.transfer.normalized();
                     let reason = snapshot.reason_code.as_deref().unwrap_or(wait.reason_code);
-                    let local_eligible = effective_catalog
+                    let local_eligible = speech
+                        .catalog
                         .evaluate(&bound_tag, speech.os, speech.arch, active_lane, false)
                         .is_some_and(|avail| avail.is_optional_local_eligible());
                     json!({
@@ -583,7 +583,7 @@ pub(crate) fn build_segment_audio_speech(
             && live_meta.is_some()
             && !stem_collides
             && !tombstoned
-            && (effective_catalog.has_any_additional_offer() || intent.is_some());
+            && (speech.catalog.has_any_additional_offer() || intent.is_some());
 
         if first_any.is_none() {
             first_any = Some(source_id.clone());
@@ -799,8 +799,6 @@ fn execute_retarget_blocking(
     let config_map = solstone_core_journal_config::read_journal_config(journal_root)
         .ok()
         .and_then(|read| read.config);
-    let effective_catalog =
-        catalog_with_optional_journal_pilots(&speech.catalog, config_map.as_ref());
     let active_lane = active_speech_lane_from_config(config_map.as_ref(), speech.os, speech.arch);
     let hosted_admits_language = match canonicalize_speech_language(language) {
         CanonicalizeOutcome::Known {
@@ -812,7 +810,7 @@ fn execute_retarget_blocking(
             true
         }
         CanonicalizeOutcome::Known { canonical, .. } => {
-            effective_catalog.offer_for(canonical).is_some_and(|offer| {
+            speech.catalog.offer_for(canonical).is_some_and(|offer| {
                 speech.hosted_caps.is_offered_by_any_admitted_profile(
                     canonical,
                     offer.profile_id,
@@ -825,7 +823,7 @@ fn execute_retarget_blocking(
 
     let outcome = retarget_pending_source(
         journal_root,
-        &effective_catalog,
+        &speech.catalog,
         RetargetRequest {
             day,
             stream,
@@ -862,8 +860,8 @@ fn execute_retarget_blocking(
         let claimant_id = claimant_id_for(journal_root, &unit_id);
         let old_demand = previous_language
             .as_deref()
-            .and_then(|lang| pack_demand_for_language(&effective_catalog, lang));
-        let new_demand = pack_demand_for_language(&effective_catalog, &record.language);
+            .and_then(|lang| pack_demand_for_language(&speech.catalog, lang));
+        let new_demand = pack_demand_for_language(&speech.catalog, &record.language);
         if let Some(old_d) = old_demand
             && Some(&old_d) != new_demand.as_ref()
         {
@@ -879,7 +877,7 @@ fn execute_retarget_blocking(
             ..Default::default()
         });
         match evaluate_speech_route(
-            &effective_catalog,
+            &speech.catalog,
             &resolved,
             active_lane,
             speech.os,
@@ -988,7 +986,7 @@ mod tests {
     use jiff::Timestamp;
     use serde_json::{Value, json};
     use solstone_core_journal_config::speech_language::{
-        PERKUTUT_0_6B_EXT2_MODEL_BYTES, PilotAdmission, ReleaseCatalog, SpeechLanguageOrigin,
+        PERKUTUT_0_6B_EXT2_MODEL_BYTES, ReleaseCatalog, SpeechLanguageOrigin,
     };
     use solstone_core_system::speech_routing::{
         GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
@@ -1101,8 +1099,7 @@ mod tests {
         std::fs::create_dir_all(root.join("config")).unwrap();
         std::fs::write(
             root.join("config").join("journal.json"),
-            json!({"identity": {"language": "id-ID"}, "transcribe": {"pilots": ["id", "th"]}})
-                .to_string(),
+            json!({"identity": {"language": "id-ID"}}).to_string(),
         )
         .unwrap();
         let raw = "mic_audio.wav";
@@ -1141,7 +1138,7 @@ mod tests {
     }
 
     #[test]
-    fn a_waiting_korean_recording_says_what_it_waits_for_and_can_change_language() {
+    fn a_waiting_japanese_recording_says_what_it_waits_for_and_can_change_language() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let (day, stream, key) = ("20260812", "field", "120000_60");
@@ -1150,7 +1147,7 @@ mod tests {
         std::fs::create_dir_all(root.join("config")).unwrap();
         std::fs::write(
             root.join("config").join("journal.json"),
-            json!({"identity": {"language": "ko"}}).to_string(),
+            json!({"identity": {"language": "ja"}}).to_string(),
         )
         .unwrap();
         let raw = "mic_audio.wav";
@@ -1164,7 +1161,7 @@ mod tests {
             raw,
             &digest.sha256,
             digest.size,
-            "ko",
+            "ja",
             SpeechLanguageOrigin::JournalFollow,
         )
         .unwrap();
@@ -1175,14 +1172,14 @@ mod tests {
             super::build_segment_audio_speech(root, &segment, day, stream, key, false, &speech)
                 .unwrap();
         let source = &result["sources"][0];
-        assert_eq!(source["bound_language"]["autonym"], "한국어");
+        assert_eq!(source["bound_language"]["autonym"], "日本語");
         assert_eq!(source["state"], "pending");
         assert_eq!(source["wait"]["state"], "not_offered_yet");
         assert_eq!(source["wait"]["next_action"], "none");
         assert_eq!(source["retarget_allowed"], true);
         let choices = result["retarget_options"].as_array().unwrap();
         assert!(choices.iter().any(|choice| choice["tag"] == "en-US"));
-        assert!(choices.iter().all(|choice| choice["tag"] != "ko"));
+        assert!(choices.iter().all(|choice| choice["tag"] != "ja"));
     }
 
     #[tokio::test]
@@ -1250,7 +1247,7 @@ mod tests {
             dummy_shell,
             Arc::new(CountingSenseSpawner(Arc::clone(&sense_spawns))),
             Arc::new(SpeechWebDeps {
-                catalog: ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+                catalog: ReleaseCatalog::with_offered(&["te"]),
                 readiness,
                 hosted_caps: HostedSpeechCapabilities::production_default(),
                 wake_sink: Arc::new(RecordingWakeSink(Arc::clone(&wakes))),
@@ -1297,7 +1294,7 @@ mod tests {
             .find(|s| s["source_id"] == "mic_b_audio.wav")
             .unwrap();
         assert_ne!(src_a["unit_id"], src_b["unit_id"]);
-        assert_ne!(src_a["cas_revision"], src_b["cas_revision"]);
+        assert!(src_a["cas_revision"].is_null());
         assert_eq!(
             src_a["audio_file"],
             "/app/transcripts/api/serve_file/20260812/field/120000_60/mic_a_audio.wav"
@@ -1309,7 +1306,6 @@ mod tests {
         assert_eq!(src_b["wait"]["state"], "offline_retrying");
         assert!(src_b["wait"]["incremental_bytes"].is_null());
         assert!(src_b["wait"]["bytes_total"].is_null());
-        let rev_a = src_a["cas_revision"].as_str().unwrap().to_owned();
         let rev_b0 = src_b["cas_revision"].as_str().unwrap().to_owned();
 
         let post_uri = format!("/app/transcripts/api/segment/{day}/{stream}/{key}/reprocess");
@@ -1346,7 +1342,7 @@ mod tests {
                             "intent": "retarget_pending_language",
                             "source_id": "mic_a_audio.wav",
                             "language": "en-US",
-                            "expected_revision": rev_a
+                            "expected_revision": rev_b0
                         })
                         .to_string(),
                     ))
@@ -1576,7 +1572,7 @@ mod tests {
             dummy_shell,
             Arc::new(CountingSenseSpawner(Arc::new(AtomicUsize::new(0)))),
             Arc::new(SpeechWebDeps {
-                catalog: ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+                catalog: ReleaseCatalog::with_offered(&["te"]),
                 readiness: Arc::new(FakeReadiness::new(HostPackReadinessState::NotInstalledAuto)),
                 hosted_caps: HostedSpeechCapabilities::production_default(),
                 wake_sink: Arc::new(RecordingWakeSink(Arc::new(Mutex::new(Vec::new())))),
@@ -1704,7 +1700,7 @@ mod tests {
             root.join("config/journal.json"),
             json!({
                 "identity": {"language": "en-US"},
-                "transcribe": {"language": "hi", "pilots": ["hi"]}
+                "transcribe": {"language": "hi"}
             })
             .to_string(),
         )

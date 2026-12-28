@@ -1,6 +1,6 @@
 {
   "description": "Transcripts view. speech wait hosted unavailable body can local.",
-  "context": "Journal window, transcripts view. speech wait hosted unavailable body can local.",
+  "context": "Journal window, transcripts view. speech wait hosted unavailable body can local. The quoted words are the label of the switch in the thinking view: use this language's own text of journal.window.thinking.copy.transcribe.audio.on.the.service.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "12f77dcc79c84040b558909bc00596b54dae0bae16088421628e60428f342621",
+  "source_revision": "69dfa5c227d6d44e1fcea3dd057b76c8c5916107c9ae37ab6ace65b4d32a034b",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

@@ -6818,18 +6818,6 @@ journal.window.system.health.unfinished.template.many.one.day = { $slot1 } Aktiv
 journal.window.system.health.unfinished.template.one = eine Aktivität von { $slot1 } konnte nicht fertig verarbeitet werden
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
-   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
-   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin hat Gesprochenes in nicht unterstützten Sprachen kein lesbares Transkript.
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = lokale Pilotversion auf unterstützten Computern: { $pilot_languages }.
-
 journal.window.settings.transcribe.language.name.te = Telugu
 
 journal.window.settings.transcribe.language.name.zh.hans = Mandarin (vereinfachtes Chinesisch)
@@ -6851,8 +6839,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = läu
 journal.window.settings.field.label.spoken.language = gesprochene Sprache
 
 journal.window.settings.spoken.language.option.follow = Sprache deines Journals folgen ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (lokale Pilotversion)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (nicht verfügbar)
 
@@ -6940,8 +6926,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = auto
 journal.window.settings.speech.packs.metered.active = auf dem Computer deines Journals wurde eine getaktete Verbindung erkannt. automatische Downloads sind pausiert, bis er in einem nicht getakteten Netzwerk ist.
 
 journal.window.settings.speech.packs.metered.unknown = der Computer deines Journals kann nicht erkennen, ob seine Verbindung getaktet ist. schalte automatische Downloads aus, wenn diese Verbindung ein Datenlimit hat.
-
-journal.window.settings.speech.packs.tier.pilot = lokale Pilotversion
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = nicht installiert · wird bei Bedarf automatisch heruntergeladen (etwa { $model_size } Modelldateien + Sprach-Hilfsprogramm)
 

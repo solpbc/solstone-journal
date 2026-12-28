@@ -5824,7 +5824,7 @@ mod tests {
 
     #[test]
     fn confidential_fallback_preview_is_conservative_until_usable_generation_exists() {
-        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+        use solstone_core_journal_config::speech_language::ReleaseCatalog;
         use solstone_core_system::speech_routing::{
             GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
             InstalledPackGeneration, MeteredConnectionState, PackDemand, PackTransferEstimate,
@@ -5857,7 +5857,7 @@ mod tests {
             }
         }))
         .unwrap();
-        let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let offered = ReleaseCatalog::with_offered(&["te"]);
 
         // 1. NotInstalledAuto: local_speech_available MUST stay false until usable_generation exists.
         let not_installed = FixedReadiness(HostPackSnapshot {
@@ -5883,7 +5883,7 @@ mod tests {
         });
         let preview_wait = super::confidential_fallback_preview_with(
             &cfg,
-            &pilot,
+            &offered,
             &not_installed,
             "linux",
             "x86_64",
@@ -5931,7 +5931,7 @@ mod tests {
         });
         let preview_ready = super::confidential_fallback_preview_with(
             &cfg,
-            &pilot,
+            &offered,
             &predecessor_ok,
             "linux",
             "x86_64",

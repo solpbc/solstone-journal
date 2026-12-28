@@ -3627,8 +3627,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = Aufnah
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = die Transkription für { $language } ist nicht verfügbar, daher warten Aufnahmen, die auf { $language } eingestellt sind.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = die Audio-Transkription läuft wieder auf dem Computer deines Journals. die Transkription für { $language } ist in dieser Version nicht verfügbar, daher sind Transkripte von Gesprochenem auf { $language } nicht lesbar.
-
 journal.window.thinking.confidential.off.speech.clause.unknown = es ließ sich nicht bestätigen, ob lokale Sprachdateien für { $language } auf dem Computer deines Journals bereit sind, daher warten Aufnahmen, die auf { $language } eingestellt sind, möglicherweise, bis das geprüft wurde.
 
 journal.window.thinking.confidential.off.speech.clause.unknown.generic = es ließ sich nicht bestätigen, ob lokale Sprachdateien auf dem Computer deines Journals bereit sind, daher warten Aufnahmen möglicherweise, bis das geprüft wurde.

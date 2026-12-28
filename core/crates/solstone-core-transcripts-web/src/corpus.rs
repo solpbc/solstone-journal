@@ -567,6 +567,11 @@ mod tests {
                     "warning_details".into(),
                     "warnings".into(),
                 ]);
+                // Recorded before the release transcribed languages that need a
+                // download, so no recorded case has this.
+                if let Some(speech) = actual.as_object_mut().unwrap().remove("audio_speech") {
+                    assert!(speech["sources"].is_array(), "{}", case["path"]);
+                }
                 // Conditional keys: present only when the segment carries them.
                 for key in ["reason_code", "processing_reason_code", "damaged_lines"] {
                     if actual.as_object().unwrap().contains_key(key) {

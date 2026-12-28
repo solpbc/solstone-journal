@@ -1,6 +1,6 @@
 {
   "description": "Health view. speech packs explanation hosted unavailable can local.",
-  "context": "Journal window, health view. speech packs explanation hosted unavailable can local.",
+  "context": "Journal window, health view. speech packs explanation hosted unavailable can local. The quoted words are the label of the switch in the thinking view: use this language's own text of journal.window.thinking.copy.transcribe.audio.on.the.service.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "8b1d0c7ffa10a21017f2a4339010372e8d5a56265290d2fab60c0e1a4b34bbd8",
+  "source_revision": "a83849adfc26ce44a3570f11a90c966a239e7e3977de7bd701e30edd0508db13",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

@@ -6999,20 +6999,6 @@ journal.window.sources.oura.load = tu diario no pudo leer tu conexión con Oura.
 journal.window.sources.oura.disconnect = ¿desconectar Oura? tu diario olvidará su inicio de sesión y los detalles de la app. los datos que ya están en tu diario se conservan.
 
 
-journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
-}
-
-journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como versión piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como versiones piloto locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, el habla en idiomas no compatibles no tendrá una transcripción legible.
-}
-
-journal.window.settings.transcribe.languages.detail.pilot = versión piloto local en computadoras compatibles: { $pilot_languages }.
-
 journal.window.settings.transcribe.language.name.te = telugu
 
 journal.window.settings.transcribe.language.name.zh.hans = mandarín (chino simplificado)
@@ -7034,8 +7020,6 @@ journal.window.settings.transcribe.backend.description.local.multilingual = se e
 journal.window.settings.field.label.spoken.language = idioma hablado
 
 journal.window.settings.spoken.language.option.follow = seguir el idioma de tu diario ({ $language })
-
-journal.window.settings.spoken.language.option.pilot.suffix = { $language } (versión piloto local)
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language } (no disponible)
 
@@ -7124,8 +7108,6 @@ journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = las 
 journal.window.settings.speech.packs.metered.active = se detectó una conexión de uso medido en la computadora de tu diario. las descargas automáticas están en pausa hasta que se conecte a una red sin uso medido.
 
 journal.window.settings.speech.packs.metered.unknown = la computadora de tu diario no puede saber si su conexión es de uso medido. desactiva las descargas automáticas si esa conexión tiene límite de datos.
-
-journal.window.settings.speech.packs.tier.pilot = versión piloto local
 
 journal.window.settings.speech.packs.state.not.installed.auto.model.only = sin instalar · se descarga automáticamente cuando hace falta (alrededor de { $model_size } de archivos del modelo + auxiliar de habla)
 

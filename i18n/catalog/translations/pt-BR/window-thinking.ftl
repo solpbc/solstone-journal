@@ -2059,8 +2059,6 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.host = as gra
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language = a transcrição em { $language } não está disponível, então as gravações definidas para { $language } vão esperar.
 
-journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = a transcrição de áudio volta para o computador do seu diário. a transcrição em { $language } não está disponível nesta versão, por isso as transcrições de fala em { $language } não vão ficar legíveis.
-
 journal.window.thinking.confidential.off.speech.clause.will.download.model.only = a transcrição de áudio volta para o computador do seu diário, que vai baixar cerca de { $model_size } de arquivos de modelo em { $language }, mais o auxiliar local de fala, para as gravações em espera ou novas definidas para { $language }.
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = a transcrição de áudio volta para o computador do seu diário, que vai baixar cerca de { $total_size } de arquivos de fala em { $language } para as gravações em espera ou novas definidas para { $language }.
