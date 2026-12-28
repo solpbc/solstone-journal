@@ -3498,6 +3498,8 @@ journal.window.items.loading.detail = गोष्ट लोड होत आह
 
 journal.window.items.notice.degraded = काही गोष्टी आत्ता वाचता आल्या नाहीत, त्यामुळे ही सूची अपूर्ण असू शकते.
 
+journal.window.items.notice.degraded.days = { $days } मधील काहीतरी वाचता आले नाही, त्यामुळे ही सूची अपूर्ण असू शकते.
+
 journal.window.items.notice.scope.missing = ते फोल्डर किंवा इंपोर्ट आता सूचीत नाही.
 
 journal.window.items.photo.untitled = फोटो
