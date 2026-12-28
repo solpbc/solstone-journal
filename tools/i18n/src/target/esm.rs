@@ -128,7 +128,7 @@ fn generate_js_api_code(bundle: &TargetBundle, compact_keys: bool) -> Result<Str
         let card = loc.cardinal.as_deref().unwrap_or("und");
         // Number formatting takes the locale; a plural family's id is not one.
         let bundle_locale = if crate::locale::is_standard_formatting_locale(&loc.tag) {
-            loc.tag.as_str()
+            crate::locale::formatting_tag(&loc.tag)
         } else if card == "ar" {
             card
         } else {

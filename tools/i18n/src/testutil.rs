@@ -2507,6 +2507,19 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
+    let mr = reg
+        .locales
+        .iter()
+        .find(|l| l.tag == "mr")
+        .expect("mr registered");
+    assert_eq!(mr.tier, crate::vocab::LocaleTier::Draft);
+    assert_eq!(mr.development, crate::vocab::ReleaseState::Released);
+    assert_eq!(mr.production, crate::vocab::ReleaseState::Withheld);
+    assert_eq!(mr.cardinal.as_deref(), Some("en"));
+    assert_eq!(mr.android_qualifier.as_deref(), Some("mr"));
+    assert_eq!(mr.webextension_folder.as_deref(), Some("mr"));
+    assert!(crate::locale::is_standard_formatting_locale("mr"));
+
     for bundle_id in [
         "account",
         "PushMessages",
@@ -2536,6 +2549,10 @@ fn test_draft_registry_and_formatting_locales() {
             "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
+        assert!(
+            !prod.iter().any(|l| l == "mr"),
+            "prod bundle {bundle_id} admitted mr: {prod:?}"
+        );
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
@@ -2547,7 +2564,7 @@ fn test_draft_registry_and_formatting_locales() {
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
             );
         }
-        for tag in ["id", "ja", "ko"] {
+        for tag in ["id", "ja", "ko", "mr"] {
             assert!(
                 dev.iter().any(|l| l == tag),
                 "dev bundle {bundle_id} missing {tag}: {dev:?}"
@@ -2569,7 +2586,7 @@ fn test_draft_registry_and_formatting_locales() {
             !dev.iter().any(|l| l == "zh-Hans"),
             "test bundle {bundle_id} must not admit zh-Hans: {dev:?}"
         );
-        for tag in ["id", "ja", "ko"] {
+        for tag in ["id", "ja", "ko", "mr"] {
             assert!(
                 !dev.iter().any(|l| l == tag),
                 "test bundle {bundle_id} must not admit {tag}: {dev:?}"
@@ -2704,6 +2721,152 @@ fn test_burmese_and_hindi_development_targets() {
         );
     }
     for dir in [cat, production, dev, my_only, production_with_drafts] {
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn test_marathi_plural_branches_and_latin_digits_across_targets() {
+    // The two nouns share no spelling, so a wrong category shows in the text.
+    const ONE: &str = "वही";
+    const OTHER: &str = "वह्या";
+    let cat = build_draft_test_catalog("marathi_targets");
+    let reg = draft_registry(&["mr"]);
+    let meta = cat.join("meta/link.test.count.json");
+    let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
+    sidecar["webextension"] = false.into();
+    fs::write(meta, serde_json::to_vec(&sidecar).unwrap()).unwrap();
+    let targets = |channel: &str, names: &[&str], out: &Path| {
+        let mut args = vec![
+            cat.to_str().unwrap().to_string(),
+            "--channel".to_string(),
+            channel.to_string(),
+            "--out".to_string(),
+            out.to_str().unwrap().to_string(),
+        ];
+        for name in names {
+            args.extend(["--target".to_string(), name.to_string()]);
+        }
+        assert_eq!(crate::cli::run_targets_with(&args, &reg), 0);
+    };
+    let all = ["rust", "esm", "classic", "apple", "android", "gettext"];
+    let before = unique_temp_dir("marathi_production_before");
+    targets("production", &all, &before);
+
+    fs::write(
+        cat.join("translations/mr.ftl"),
+        format!(
+            "link.test.hello = नमस्कार\nlink.test.count = {{ $count ->\n    [one] {{ $count }} {ONE}\n   *[other] {{ $count }} {OTHER}\n}}\n"
+        ),
+    )
+    .unwrap();
+    let acknowledge = || {
+        let args = [cat.to_str().unwrap(), "--acknowledge", "mr"].map(String::from);
+        let mut err = Vec::new();
+        let code = crate::cli::run_lock_with(&args, &reg, &mut err);
+        assert_eq!(code, 0, "{}", String::from_utf8_lossy(&err));
+    };
+    acknowledge();
+
+    let dev = unique_temp_dir("marathi_development");
+    targets("development", &all, &dev);
+    let locale_line = "\"mr\": { bundleLocale: \"mr-u-nu-latn\", cardinal: \"en\" }";
+    for api in ["esm/link-host/api.mjs", "classic/link-host/api.js"] {
+        let text = fs::read_to_string(dev.join(api)).unwrap();
+        assert!(text.contains(locale_line), "{api}");
+        assert_eq!(text.matches("-u-nu-").count(), 1, "{api}");
+    }
+
+    let android = fs::read_to_string(dev.join("android/link-host/values-mr/strings.xml")).unwrap();
+    let apple = fs::read_to_string(dev.join("apple/link-host.xcstrings")).unwrap();
+    let po = fs::read_to_string(dev.join("gettext/link-host/mr.po")).unwrap();
+    for (target, text) in [("android", &android), ("apple", &apple), ("gettext", &po)] {
+        let one = text.find(ONE).unwrap_or_else(|| panic!("{target} one"));
+        let other = text.find(OTHER).unwrap_or_else(|| panic!("{target} other"));
+        assert!(one < other, "{target}: one must come first\n{text}");
+    }
+    assert!(android.contains("quantity=\"one\"") && android.contains("quantity=\"other\""));
+    assert!(po.contains("nplurals=2; plural=(n == 1 ? 0 : 1);"), "{po}");
+
+    let after = unique_temp_dir("marathi_production_after");
+    targets("production", &all, &after);
+    fn collect(root: &Path, dir: &Path, out: &mut std::collections::BTreeMap<PathBuf, Vec<u8>>) {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                collect(root, &path, out);
+            } else {
+                out.insert(
+                    path.strip_prefix(root).unwrap().to_path_buf(),
+                    fs::read(&path).unwrap(),
+                );
+            }
+        }
+    }
+    let (mut old, mut new) = Default::default();
+    collect(&before, &before, &mut old);
+    collect(&after, &after, &mut new);
+    assert!(!old.is_empty());
+    assert_eq!(
+        old.keys().collect::<Vec<_>>(),
+        new.keys().collect::<Vec<_>>()
+    );
+    for (path, bytes) in &old {
+        assert_eq!(bytes, &new[path], "{}", path.display());
+    }
+
+    // A case takes the smallest count its message allows, so each minimum
+    // renders one category in every target.
+    let meta = cat.join("meta/link.test.count.json");
+    let sidecar = fs::read(&meta).unwrap();
+    for (count, want) in [(0, "0 वह्या"), (1, "1 वही"), (2, "2 वह्या")] {
+        let mut limited: serde_json::Value = serde_json::from_slice(&sidecar).unwrap();
+        limited["arguments"][0]["min"] = count.into();
+        fs::write(&meta, serde_json::to_vec(&limited).unwrap()).unwrap();
+        // A new minimum is a new message to the catalog's history, so start it over.
+        fs::remove_file(cat.join("history.json")).unwrap();
+        for history in [false, true] {
+            let mut config: serde_json::Value =
+                serde_json::from_slice(&fs::read(cat.join("catalog.json")).unwrap()).unwrap();
+            config["history"] = history.into();
+            fs::write(
+                cat.join("catalog.json"),
+                serde_json::to_vec(&config).unwrap(),
+            )
+            .unwrap();
+            if !history {
+                update_history(&cat).unwrap();
+            }
+        }
+        acknowledge();
+        let out = unique_temp_dir("marathi_cases");
+        targets("development", &all, &out);
+        let cases: serde_json::Value =
+            serde_json::from_slice(&fs::read(out.join("cases.json")).unwrap()).unwrap();
+        let shown: std::collections::BTreeMap<_, _> = cases["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|case| case["locale"] == "mr" && case["message_id"] == "link.test.count")
+            .map(|case| {
+                assert_eq!(case["inputs"]["count"], count);
+                let text = case["logical_expected"].as_str().unwrap();
+                let plain = text.replace(['\u{2068}', '\u{2069}'], "");
+                (case["target"].as_str().unwrap().to_owned(), plain)
+            })
+            .collect();
+        assert_eq!(shown.keys().collect::<Vec<_>>(), {
+            let mut names = all;
+            names.sort_unstable();
+            names.to_vec()
+        });
+        for (target, text) in shown {
+            assert_eq!(text, want, "{target}");
+        }
+        fs::remove_dir_all(out).unwrap();
+    }
+
+    for dir in [cat, before, dev, after] {
         fs::remove_dir_all(dir).unwrap();
     }
 }
