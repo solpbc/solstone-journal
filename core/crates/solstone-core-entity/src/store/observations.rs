@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::error::Error;
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -19,6 +19,7 @@ use solstone_core_journal_io::{
     AtomicWriteError, AtomicWriteOptions, LockError, PathError, ReadError, path_lexists, read_text,
     write_text,
 };
+use unicode_normalization::UnicodeNormalization;
 
 use super::error::EntityStoreError;
 use super::facet_links::{LinkDirs, LinkFolderError};
@@ -487,6 +488,46 @@ pub fn normalize_observation_content(content: &str) -> String {
     let folded = default_case_fold_str(content.trim());
     let trimmed = folded.trim_end_matches(['.', '!']);
     trimmed.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Below this share of common text, a model's replacement says something else
+/// rather than correcting the note it targets.
+const DIFFERENT_FACT_BELOW: f64 = 0.30;
+
+/// Three-character runs a note needs before its overlap means anything. Below
+/// this, "Retired" and "Not working" look unrelated.
+const COMPARABLE_RUNS: usize = 10;
+
+/// Whether two notes share almost no text: how much of the shorter one's
+/// three-character runs the other also has, ignoring case and punctuation.
+/// Measuring against the shorter note lets a correction add as much detail as
+/// it likes. Runs of characters need no word boundaries, so one measure serves
+/// every language.
+fn states_a_different_fact(note: &str, replacement: &str) -> bool {
+    fn runs(content: &str) -> (HashMap<[char; 3], usize>, usize) {
+        let folded = default_case_fold_str(&content.nfkc().collect::<String>());
+        let words = folded
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let chars: Vec<char> = words.chars().collect();
+        let mut runs = HashMap::new();
+        for run in chars.windows(3) {
+            *runs.entry([run[0], run[1], run[2]]).or_default() += 1;
+        }
+        (runs, chars.len().saturating_sub(2))
+    }
+    let ((note, note_runs), (replacement, replacement_runs)) = (runs(note), runs(replacement));
+    let shorter = note_runs.min(replacement_runs);
+    if shorter < COMPARABLE_RUNS {
+        return false;
+    }
+    let shared: usize = note
+        .iter()
+        .map(|(run, count)| (*count).min(replacement.get(run).copied().unwrap_or(0)))
+        .sum();
+    (shared as f64) < DIFFERENT_FACT_BELOW * shorter as f64
 }
 
 /// Strictly parse JSONL observation records, deriving missing IDs and projecting §6 deduplication collapse.
@@ -1921,7 +1962,11 @@ fn apply_ops_to_parsed_in_zone(
                     counts.skipped += 1;
                     continue;
                 }
-                if older_than_target {
+                // A replacement that says something else is a new note, and the
+                // one it targets stays. A note the owner wrote is refused below.
+                let different_fact = candidate.by.as_deref() != Some("owner")
+                    && states_a_different_fact(&candidate.content, content);
+                if older_than_target || different_fact {
                     let rel_val = op_obj.get("relation").filter(|v| !v.is_null());
                     let candidate_norm = normalize_observation_content(content);
                     let already_present = rows.iter().any(|r| {
@@ -2348,6 +2393,74 @@ mod tests {
             c2.add, 1,
             "2015 replacement converts into dated historical addition"
         );
+    }
+
+    #[test]
+    fn a_replacement_that_says_something_else_keeps_the_note_and_adds_its_own() {
+        let note = |content: &str| {
+            let row =
+                json!({"id": 1, "content": content, "observed_at": 1000, "source_day": "20260910"});
+            parse_observation_file(
+                &format!("{row}\n"),
+                ObservationParseSource::CapturedSnapshot,
+            )
+            .unwrap()
+        };
+        let relation =
+            json!({"kind": "knows", "target_name": "Bo", "target_entity_id": "bo", "note": null});
+        let replace = |before: &str, after: &str, day: &str| {
+            let ops = [
+                json!({"op": "replace", "target_id": 1, "target_quote": before, "content": after, "relation": relation}),
+            ];
+            let (rows, counts, _) = apply_ops_to_parsed(&note(before), &ops, Some(day)).unwrap();
+            (rows, counts)
+        };
+
+        for day in ["20260910", "20260911"] {
+            for (before, after) in [
+                (
+                    "Works as a nurse at a clinic in Leeds",
+                    "Prefers email over phone calls",
+                ),
+                (
+                    "週に二回ヨガ教室に通っている",
+                    "大阪の設計事務所で働いている",
+                ),
+            ] {
+                let (rows, counts) = replace(before, after, day);
+                assert_eq!((counts.add, counts.replace), (1, 0), "{day} {after}");
+                assert_eq!(rows.len(), 2);
+                assert_eq!(rows[0], note(before).full_rows[0], "{day} {after}");
+                assert_eq!(rows[1].id, 2);
+                assert_eq!(rows[1].content, after);
+                assert_eq!(rows[1].source_day.as_deref(), Some(day));
+                assert_eq!(rows[1].relation.as_ref(), Some(&relation));
+                assert_eq!(rows[1].by.as_deref(), Some("model"));
+            }
+
+            for (before, after) in [
+                // Reworded, then corrected in detail.
+                ("週に二回ヨガ教室に通っている", "ヨガ教室に週2回通っている"),
+                (
+                    "Works as a nurse at a clinic in Leeds",
+                    "Is a nurse at a children's clinic in York",
+                ),
+                // Said again at much greater length.
+                (
+                    "Works at Acme",
+                    "Works at Acme as a staff engineer on the payments platform, leading reliability work across three regions",
+                ),
+                // Too short to compare.
+                ("Retired", "Not working"),
+                ("営業担当", "営業を担当"),
+            ] {
+                let (rows, counts) = replace(before, after, day);
+                assert_eq!((counts.add, counts.replace), (0, 1), "{day} {after}");
+                assert_eq!(rows.len(), 1);
+                assert_eq!(rows[0].content, after);
+                assert_eq!(rows[0].history[0].content, before);
+            }
+        }
     }
 
     #[test]

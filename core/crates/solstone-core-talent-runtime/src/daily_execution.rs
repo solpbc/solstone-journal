@@ -1523,13 +1523,13 @@ mod tests {
             let response = if scenario == "no_op" {
                 json!({"entities":[{"entity_id":"ada","decisions":[]}]}).to_string()
             } else {
-                observer_output(1, "Prefers concise updates", "Weekly notes")
+                observer_output(1, "Prefers concise updates", "Prefers concise weekly notes")
             };
             let ops = if scenario == "no_op" {
                 vec![]
             } else {
                 vec![
-                    json!({"op":"replace","target_id":1,"target_quote":"Prefers concise updates","content":"Weekly notes"}),
+                    json!({"op":"replace","target_id":1,"target_quote":"Prefers concise updates","content":"Prefers concise weekly notes"}),
                 ]
             };
             let batch = solstone_core_facets::prepare_observation_batch(
@@ -1562,8 +1562,11 @@ mod tests {
             record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(0,&actions[0]).unwrap(),"token":if scenario=="bad_token" {"other"} else {"old"},"state":"started"}));
             record.action_plan = Some(json!({"actions":actions,"no_output":false}));
             if scenario == "mismatch" {
-                record.generated_result.as_mut().unwrap()["response"] =
-                    json!(observer_output(1, "Prefers concise updates", "Unrelated"));
+                record.generated_result.as_mut().unwrap()["response"] = json!(observer_output(
+                    1,
+                    "Prefers concise updates",
+                    "Prefers concise daily notes"
+                ));
             }
             if scenario == "bad_outcome" {
                 record.action_plan.as_mut().unwrap()["actions"][1]["after"] = json!(b"{}\n");
@@ -1589,7 +1592,7 @@ mod tests {
                 fs::remove_file(&path).unwrap();
             } else if scenario == "hidden" {
                 let old = fs::read_to_string(&path).unwrap();
-                let hidden = json!({"id":2,"content":"Weekly notes","observed_at":20,"source_day":"2026-09-10","by":"model","retired":{"at":21,"by":"owner"}});
+                let hidden = json!({"id":2,"content":"Prefers concise weekly notes","observed_at":20,"source_day":"2026-09-10","by":"model","retired":{"at":21,"by":"owner"}});
                 fs::write(&path, format!("{old}{hidden}\n")).unwrap();
             } else if scenario == "edit" {
                 solstone_core_entity::edit_observation_by_owner(
@@ -1603,7 +1606,7 @@ mod tests {
                 .unwrap();
             } else {
                 let note = if scenario == "duplicate" {
-                    "weekly notes!"
+                    "prefers concise weekly notes!"
                 } else {
                     "Later note"
                 };
@@ -1713,7 +1716,7 @@ mod tests {
             if scenario == "no_op" {
                 assert_eq!(actual.as_bytes(), original.unwrap());
             } else {
-                assert_eq!(parsed.full_rows[0].content, "Weekly notes");
+                assert_eq!(parsed.full_rows[0].content, "Prefers concise weekly notes");
                 assert_eq!(parsed.full_rows[0].history.len(), 1);
             }
             assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
