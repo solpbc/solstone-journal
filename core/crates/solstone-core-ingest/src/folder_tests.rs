@@ -286,6 +286,55 @@ fn find_segment_dir(day_dir: &Path, segment: &str) -> std::path::PathBuf {
         })
 }
 
+// Activity from the Linux app scanning a synthetic folder. The second
+// file is new even though more than a day elapsed before the next scan.
+#[tokio::test]
+async fn copied_and_late_files_keep_the_apps_day_and_arrival_verb() {
+    let dir = journal();
+    let app = api_router_with_pdf(
+        dir.path(),
+        Arc::new(RecordingNotifier::default()),
+        Arc::new(|| fixed_now_ms()() + 86_400_000),
+        FakePdfReader::ok("unused"),
+    );
+    for (day, raw) in [
+        (
+            "20261128",
+            r#"{"already_there":false,"at":"2026-11-28T10:40:10Z","created_at":"2026-12-28T17:54:10Z","event":"added","file_type":"bin","modified_at":"2026-08-18T10:40:10Z","observed_at":"2026-11-28T10:40:10Z","part":null,"path":"copy.bin","size":7,"v":1}"#,
+        ),
+        (
+            "20261126",
+            r#"{"already_there":false,"at":"2026-11-26T10:41:10Z","created_at":"2026-12-28T17:54:10Z","event":"added","file_type":"bin","modified_at":"2026-11-26T10:41:10Z","observed_at":"2026-11-28T10:40:10Z","part":null,"path":"late.bin","size":7,"v":1}"#,
+        ),
+    ] {
+        let line: Value = serde_json::from_str(raw).unwrap();
+        let (status, body) = post_folder(
+            &app,
+            day,
+            "104000_300",
+            json!({"v":1,"id":"files","name":"Files","kinds":["other"]}),
+            std::slice::from_ref(&line),
+            &[],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let segment = find_segment_dir(&dir.path().join("chronicle").join(day), "104000_300");
+        let activity: Value = serde_json::from_slice(
+            &fs::read(segment.join("talents/folder_activity.json")).unwrap(),
+        )
+        .unwrap();
+        let event = &activity["events"][0];
+        assert_eq!(event["already_there"], false);
+        assert_eq!(
+            event["at"],
+            line["at"].as_str().unwrap().replace('Z', "+00:00")
+        );
+        let text = fs::read_to_string(segment.join("talents/screen_text.md")).unwrap();
+        let path = line["path"].as_str().unwrap().replace('.', r"\.");
+        assert!(text.contains(&format!("- added {path}")), "{text}");
+    }
+}
+
 /// Both files carry their own date as their time, so only what the app said
 /// and when it looked can tell them apart.
 #[tokio::test]

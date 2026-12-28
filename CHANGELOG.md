@@ -8,7 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- on the transcripts view, files in a folder you chose now share one row when the same thing happens to them in the same place within a few minutes. delete 200 files from it and you'll see one row, which opens to list them all. files that came in with their contents still get a row each, and files you copy in still show on the date each one last changed. search still finds a file by name, except in groups of more than 64 files, where it may find only the folder.
+- on the transcripts view, files in a folder you chose now share one row when the same thing happens to them in the same place within a few minutes. delete 200 files from it and you'll see one row, which opens to list them all. files that came in with their contents still get a row each. search still finds a file by name, except in groups of more than 64 files, where it may find only the folder.
 
 ### Fixed
 
