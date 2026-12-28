@@ -269,6 +269,17 @@
       "android_qualifier": "ko",
       "webextension_folder": "ko",
       "description": "Korean production translation."
+    },
+    {
+      "tag": "mr",
+      "tier": "draft",
+      "purpose": "ordinary",
+      "development": "released",
+      "production": "withheld",
+      "cardinal": "en",
+      "android_qualifier": "mr",
+      "webextension_folder": "mr",
+      "description": "Marathi draft translation."
     }
   ],
   "namespaces": [
@@ -354,7 +365,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -414,7 +426,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -433,7 +446,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -452,7 +466,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -471,7 +486,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -490,7 +506,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -509,7 +526,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -528,7 +546,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -547,7 +566,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -566,7 +586,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -585,7 +606,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -604,7 +626,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -623,7 +646,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -642,7 +666,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -661,7 +686,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -680,7 +706,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -699,7 +726,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     },
     {
@@ -718,7 +746,8 @@
         "pt-BR",
         "id",
         "ja",
-        "ko"
+        "ko",
+        "mr"
       ]
     }
   ]
