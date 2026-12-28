@@ -1138,7 +1138,7 @@ mod tests {
     }
 
     #[test]
-    fn a_waiting_japanese_recording_says_what_it_waits_for_and_can_change_language() {
+    fn a_waiting_marathi_recording_says_what_it_waits_for_and_can_change_language() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let (day, stream, key) = ("20260812", "field", "120000_60");
@@ -1147,7 +1147,7 @@ mod tests {
         std::fs::create_dir_all(root.join("config")).unwrap();
         std::fs::write(
             root.join("config").join("journal.json"),
-            json!({"identity": {"language": "ja"}}).to_string(),
+            json!({"identity": {"language": "mr"}}).to_string(),
         )
         .unwrap();
         let raw = "mic_audio.wav";
@@ -1161,7 +1161,7 @@ mod tests {
             raw,
             &digest.sha256,
             digest.size,
-            "ja",
+            "mr",
             SpeechLanguageOrigin::JournalFollow,
         )
         .unwrap();
@@ -1172,14 +1172,14 @@ mod tests {
             super::build_segment_audio_speech(root, &segment, day, stream, key, false, &speech)
                 .unwrap();
         let source = &result["sources"][0];
-        assert_eq!(source["bound_language"]["autonym"], "日本語");
+        assert_eq!(source["bound_language"]["autonym"], "मराठी");
         assert_eq!(source["state"], "pending");
         assert_eq!(source["wait"]["state"], "not_offered_yet");
         assert_eq!(source["wait"]["next_action"], "none");
         assert_eq!(source["retarget_allowed"], true);
         let choices = result["retarget_options"].as_array().unwrap();
         assert!(choices.iter().any(|choice| choice["tag"] == "en-US"));
-        assert!(choices.iter().all(|choice| choice["tag"] != "ja"));
+        assert!(choices.iter().all(|choice| choice["tag"] != "mr"));
     }
 
     #[tokio::test]

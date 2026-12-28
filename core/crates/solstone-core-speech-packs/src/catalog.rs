@@ -82,6 +82,12 @@ pub const KO_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
     include_bytes!("../../../distribution/speech-packs/ko-nano-ext-r1/NOTICE.txt");
 pub const KO_NANO_EXT_FAMILY_ID: &str = "ko-nano-ext";
 pub const KO_NANO_EXT_R1_KO_PROFILE_ID: &str = "ko-nano-ext-r1-ko";
+pub const JA_HAAS_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/ja-haas-r1/recipe.toml");
+pub const JA_HAAS_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/ja-haas-r1/NOTICE.txt");
+pub const JA_HAAS_FAMILY_ID: &str = "ja-haas";
+pub const JA_HAAS_R1_JA_PROFILE_ID: &str = "ja-haas-r1-ja";
 
 /// Closed recognizer adapter enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -640,7 +646,12 @@ impl SpeechPackCatalog {
         let korean = FamilyDescriptor::from_toml_str(KO_NANO_EXT_R1_RECIPE_TOML)?;
         verify_notice(&korean, KO_NANO_EXT_R1_NOTICE_BYTES)?;
 
-        Self::from_families(vec![indic, pathumma, x_asr_zh, nara, perkutut, korean])
+        let japanese = FamilyDescriptor::from_toml_str(JA_HAAS_R1_RECIPE_TOML)?;
+        verify_notice(&japanese, JA_HAAS_R1_NOTICE_BYTES)?;
+
+        Self::from_families(vec![
+            indic, pathumma, x_asr_zh, nara, perkutut, korean, japanese,
+        ])
     }
 
     /// Embedded compile-time `NOTICE.txt` bytes for a compiled speech pack family,
@@ -654,6 +665,7 @@ impl SpeechPackCatalog {
             NARA_SAR_EXT2_FAMILY_ID => Some(NARA_SAR_EXT2_R1_NOTICE_BYTES),
             PERKUTUT_0_6B_EXT2_FAMILY_ID => Some(PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES),
             KO_NANO_EXT_FAMILY_ID => Some(KO_NANO_EXT_R1_NOTICE_BYTES),
+            JA_HAAS_FAMILY_ID => Some(JA_HAAS_R1_NOTICE_BYTES),
             _ => None,
         }
     }

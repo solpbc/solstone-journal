@@ -1741,6 +1741,88 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
+    // Optional Japanese Haas INT8 external-weights speech model pack (`r1`).
+    // Flat content-addressed generation members built from
+    // `core/distribution/speech-packs/ja-haas-r1/recipe.toml`, admitted
+    // strictly for qualified desktop targets.
+    Artifact {
+        unit: "speech-ja-haas",
+        version: "r1",
+        filename: "encoder.weights",
+        sha256: "a9a3c43c6d4a730bb46779774110aa142f9bc6bc7266dbe6c573d1146b6ebac7",
+        size_bytes: 651853824,
+        upstream_url: "https://updates.solstone.app/assets/speech-ja-haas/r1/encoder.weights",
+        origin_key: "assets/speech-ja-haas/r1/encoder.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-ja-haas",
+        version: "r1",
+        filename: "encoder.int8.onnx",
+        sha256: "d4a50ac9dd5bdbf2e77e52ce6e3e79525c3222bc87c34bf64640c9bfd099fdad",
+        size_bytes: 3237878,
+        upstream_url: "https://updates.solstone.app/assets/speech-ja-haas/r1/encoder.int8.onnx",
+        origin_key: "assets/speech-ja-haas/r1/encoder.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-ja-haas",
+        version: "r1",
+        filename: "decoder.onnx",
+        sha256: "e1c540f15878287724500e91ae0ac26ee0f0162004b93a877409c6489f42b35b",
+        size_bytes: 15788473,
+        upstream_url: "https://updates.solstone.app/assets/speech-ja-haas/r1/decoder.onnx",
+        origin_key: "assets/speech-ja-haas/r1/decoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-ja-haas",
+        version: "r1",
+        filename: "joiner.onnx",
+        sha256: "15cec32313a957ae46388e4b81af23f23034e0fbd55075182b69433497633514",
+        size_bytes: 12337456,
+        upstream_url: "https://updates.solstone.app/assets/speech-ja-haas/r1/joiner.onnx",
+        origin_key: "assets/speech-ja-haas/r1/joiner.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-ja-haas",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "7f06fda102527fb16346928553fd3360824c46dbf3d5af54f1196df3a6cdabba",
+        size_bytes: 166415,
+        upstream_url: "https://updates.solstone.app/assets/speech-ja-haas/r1/tokens.txt",
+        origin_key: "assets/speech-ja-haas/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-ja-haas",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "fd2678edda3f43dd9aeb2ff6727fd302dc2ca042fbc8944ff3b0cc9619703006",
+        size_bytes: 14360,
+        upstream_url: "https://updates.solstone.app/assets/speech-ja-haas/r1/NOTICE.txt",
+        origin_key: "assets/speech-ja-haas/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
     // Optional native `solstone-speech-worker` runtime archives (`speech-worker-v2`).
     // Keyed by immutable archive SHA-256 so later signed rebuilds keep SPCH v1 and
     // coexist with older pins (`speech-worker-v1` remains intact on origin for rollback).
@@ -2437,7 +2519,7 @@ mod tests {
     /// immutable `speech-worker-v2` helper keys for qualified desktop targets only.
     #[test]
     fn speech_pack_rows_match_recipe_and_exclude_unqualified_targets() {
-        let packs: [(&str, usize, &str); 6] = [
+        let packs: [(&str, usize, &str); 7] = [
             (
                 "speech-indic-600m-ext2",
                 5,
@@ -2471,6 +2553,11 @@ mod tests {
                 "speech-ko-nano-ext",
                 6,
                 include_str!("../../../distribution/speech-packs/ko-nano-ext-r1/recipe.toml"),
+            ),
+            (
+                "speech-ja-haas",
+                6,
+                include_str!("../../../distribution/speech-packs/ja-haas-r1/recipe.toml"),
             ),
         ];
         for (unit, expected_len, recipe) in packs {

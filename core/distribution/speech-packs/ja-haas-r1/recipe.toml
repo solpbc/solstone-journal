@@ -1,0 +1,61 @@
+schema = 1
+unit = "speech-ja-haas"
+family_id = "ja-haas"
+revision = "r1"
+upstream_repo = "https://huggingface.co/third-intelligence/Haas-ja-v1.5"
+upstream_revision = "47249ad0723ee1c8863f5c992325f7e83c69c6d0"
+adapter = "sherpa-nemo-transducer-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+expected_vocab_size = 17616
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "ja-haas-r1-ja"
+language_tag = "ja"
+graph_member = "encoder.int8.onnx"
+decoder_member = "decoder.onnx"
+joiner_member = "joiner.onnx"
+
+[[members]]
+filename = "encoder.weights"
+role = "weights"
+origin_key = "assets/speech-ja-haas/r1/encoder.weights"
+size_bytes = 651853824
+sha256 = "a9a3c43c6d4a730bb46779774110aa142f9bc6bc7266dbe6c573d1146b6ebac7"
+
+[[members]]
+filename = "encoder.int8.onnx"
+role = "encoder_graph"
+origin_key = "assets/speech-ja-haas/r1/encoder.int8.onnx"
+size_bytes = 3237878
+sha256 = "d4a50ac9dd5bdbf2e77e52ce6e3e79525c3222bc87c34bf64640c9bfd099fdad"
+
+[[members]]
+filename = "decoder.onnx"
+role = "decoder_graph"
+origin_key = "assets/speech-ja-haas/r1/decoder.onnx"
+size_bytes = 15788473
+sha256 = "e1c540f15878287724500e91ae0ac26ee0f0162004b93a877409c6489f42b35b"
+
+[[members]]
+filename = "joiner.onnx"
+role = "joiner_graph"
+origin_key = "assets/speech-ja-haas/r1/joiner.onnx"
+size_bytes = 12337456
+sha256 = "15cec32313a957ae46388e4b81af23f23034e0fbd55075182b69433497633514"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-ja-haas/r1/tokens.txt"
+size_bytes = 166415
+sha256 = "7f06fda102527fb16346928553fd3360824c46dbf3d5af54f1196df3a6cdabba"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-ja-haas/r1/NOTICE.txt"
+size_bytes = 14360
+sha256 = "fd2678edda3f43dd9aeb2ff6727fd302dc2ca042fbc8944ff3b0cc9619703006"

@@ -62,7 +62,7 @@ Until its words arrive, a waiting recording is still owed. Its segment is not th
 
 ### Waiting for a language
 
-Seven languages beyond the standard engine's 25 are transcribed on the journal's computer from a downloaded speech pack: Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian and Korean (`OFFERED_LANGUAGE_TAGS`), on the targets in `SPEECH_PACK_QUALIFIED_TARGETS`. A verified language is offered to every journal on those targets, with nothing to join. A recording in one of them defers (`69`) until its pack is ready. It keeps its saved language and uses up no tries.
+Eight languages beyond the standard engine's 25 are transcribed on the journal's computer from a downloaded speech pack: Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, Korean and Japanese (`OFFERED_LANGUAGE_TAGS`), on the targets in `SPEECH_PACK_QUALIFIED_TARGETS`. A verified language is offered to every journal on those targets, with nothing to join. A recording in one of them defers (`69`) until its pack is ready. It keeps its saved language and uses up no tries.
 
 A wait that ends by itself, such as a pack still downloading, holds the segment and the day like any other pending recording. These waits end only when something changes (`HostPackReadinessState::waits_for_a_change`):
 

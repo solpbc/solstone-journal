@@ -7292,7 +7292,7 @@ mod tests {
                 let config = journal_language_config(Some(language), false);
                 run_stage(wav, root, Some("parakeet"), &config, None, &runtime)
             };
-            run(&waiting, "ja").unwrap_err();
+            run(&waiting, "mr").unwrap_err();
             assert_eq!(list_intents(root).0.len(), 1);
 
             for language in ["en-US", "de", "zh-Hant", "tlh"] {

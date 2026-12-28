@@ -2081,7 +2081,7 @@ mod tests {
                     CliRunError::Transcribe(TranscribeError::SttSurface { .. })
                 )
             };
-            assert!(!held_for_memory(&run("ja")));
+            assert!(!held_for_memory(&run("mr")));
             let digest = solstone_core_system::speech_routing::hash_raw_file(&audio).unwrap();
             solstone_core_system::speech_routing::bind_intent_at_admission(
                 dir.path(),
@@ -2096,7 +2096,7 @@ mod tests {
                 "audio.flac",
                 &digest.sha256,
                 digest.size,
-                "ja",
+                "mr",
                 solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
             )
             .unwrap();

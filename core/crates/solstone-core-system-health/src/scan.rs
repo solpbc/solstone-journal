@@ -3840,12 +3840,12 @@ mod multi_file_tests {
         fs::write(segment.join("mic_audio.flac"), "speech").unwrap();
         assert_eq!(audio(), ("pending".to_owned(), false));
         assert_eq!(crate::day_waiting_speech(root.path(), DAY), None);
-        bind("mic_audio.flac", "ja");
+        bind("mic_audio.flac", "mr");
         assert_eq!(audio(), ("waiting_for_language".to_owned(), true));
         // The day can say which words it lacks.
         assert_eq!(
             crate::day_waiting_speech(root.path(), DAY),
-            Some(serde_json::json!({"entries": 1, "language": "日本語", "tag": "ja"}))
+            Some(serde_json::json!({"entries": 1, "language": "मराठी", "tag": "mr"}))
         );
 
         // Another language beside it still has a transcriber to run.
@@ -3895,7 +3895,7 @@ mod multi_file_tests {
             "glow-0.gwav",
             &digest.sha256,
             digest.size,
-            "ja",
+            "mr",
             SpeechLanguageOrigin::JournalFollow,
         )
         .unwrap();

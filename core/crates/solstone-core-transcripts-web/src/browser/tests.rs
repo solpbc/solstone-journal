@@ -4683,7 +4683,7 @@ async fn a_day_stops_saying_a_recording_waits_once_it_does_not() {
     let unit = unit_for_segment_raw(day, "talk", "090000_300", "mic_audio.flac", false).unwrap();
     let intent = solstone_core_system::speech_routing::intent_path(root, &unit.id().unwrap());
     let mut revisions = Vec::new();
-    for (language, waits) in [("ja", true), ("te", false)] {
+    for (language, waits) in [("mr", true), ("te", false)] {
         let _ = fs::remove_file(&intent);
         bind_intent_at_admission(
             root,

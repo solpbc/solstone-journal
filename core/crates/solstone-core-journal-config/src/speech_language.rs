@@ -87,6 +87,10 @@ pub const KO_NANO_EXT_FAMILY_ID: &str = "ko-nano-ext";
 pub const KO_NANO_EXT_KO_PROFILE_ID: &str = "ko-nano-ext-r1-ko";
 /// Model and tokenizer bytes, excluding the notice.
 pub const KO_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
+pub const JA_HAAS_FAMILY_ID: &str = "ja-haas";
+pub const JA_HAAS_JA_PROFILE_ID: &str = "ja-haas-r1-ja";
+/// Model and tokenizer bytes, excluding the notice.
+pub const JA_HAAS_MODEL_BYTES: u64 = 683_384_046;
 
 /// Number of European baseline languages served by Parakeet v3.
 pub const BASELINE_EUROPEAN_LANGUAGE_COUNT: usize = 25;
@@ -554,7 +558,7 @@ pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja", "mr"];
 
 /// Additional languages whose speech is on for every journal. A language joins this list once its
 /// model has met its accuracy bar, its licence is cleared and its first use has passed.
-pub const OFFERED_LANGUAGE_TAGS: [&str; 7] = ["zh-Hans", "hi", "th", "te", "my", "id", "ko"];
+pub const OFFERED_LANGUAGE_TAGS: [&str; 8] = ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja"];
 
 /// Desktop targets on which every offered language's speech pack is qualified.
 pub const SPEECH_PACK_QUALIFIED_TARGETS: &[&str] = &[
@@ -1177,10 +1181,10 @@ impl ReleaseCatalog {
                 tag: "ja",
                 autonym: "日本語",
                 release_state: ReleaseOfferState::Dark,
-                family_id: None,
-                profile_id: "",
-                model_bytes: None,
-                timing_precision: SpeechTimingPrecision::Segment,
+                family_id: Some(JA_HAAS_FAMILY_ID),
+                profile_id: JA_HAAS_JA_PROFILE_ID,
+                model_bytes: Some(JA_HAAS_MODEL_BYTES),
+                timing_precision: SpeechTimingPrecision::TokenStarts,
                 supports_desktop_local: true,
                 qualified_local_targets: None,
             },
@@ -1922,7 +1926,7 @@ mod tests {
             }
         }
         let default = ReleaseCatalog::default();
-        assert!(default.waits_until_offered("ja"));
+        assert!(default.waits_until_offered("mr"));
         for tag in OFFERED_LANGUAGE_TAGS
             .into_iter()
             .chain(["en-US", "de", "zh-Hant"])

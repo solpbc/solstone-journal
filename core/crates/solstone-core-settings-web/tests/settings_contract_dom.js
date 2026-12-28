@@ -5223,7 +5223,7 @@ module.exports = async function settingsContractCases(crateDir) {
 
     // 3. A language that waits until it is offered says so, whether the journal follows it or names it
     for (const mode of ['follow', 'explicit']) {
-      const waiting = makeAllSixPayload({ effectiveTag: 'ko', effectiveAutonym: '한국어', familyId: null, readinessState: 'not_offered_yet' });
+      const waiting = makeAllSixPayload({ effectiveTag: 'mr', effectiveAutonym: 'मराठी', familyId: null, readinessState: 'not_offered_yet' });
       Object.assign(waiting.speech_language, { configured_mode: mode, offer_state: 'not_offered' });
       const pWaiting = await boot(env, '/app/settings/#transcription', {
         answers: (url, opts) => {
@@ -5236,7 +5236,7 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.strictEqual(card.getAttribute('data-readiness-state'), 'not_offered_yet', mode);
       assert.strictEqual(
         pWaiting.q('#transcribeLanguageReadiness [data-role="readiness-body"]').textContent,
-        pWaiting.window.JournalI18n.render('journal.window.settings.spoken.readiness.not.offered.yet', [['language', '한국어']]),
+        pWaiting.window.JournalI18n.render('journal.window.settings.spoken.readiness.not.offered.yet', [['language', 'मराठी']]),
         mode,
       );
     }

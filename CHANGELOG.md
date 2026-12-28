@@ -8,8 +8,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- transcription now works in Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, Korean, and Japanese on your journal's computer, on linux, windows, and macs with apple silicon. choose yours as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings set to these languages wait in your journal and aren't sent. settings says how to change that.
 - on the items view, you can now choose the first and last day to look at, with the same "from" and "through" dates search has. every tab and its count follow them.
-- transcription now works in Mandarin, Hindi, Thai, Telugu, Burmese, Indonesian, and Korean on your journal's computer, on linux, windows, and macs with apple silicon. choose yours as the spoken language in settings and your journal downloads what it needs. if your audio goes to confidential processing, recordings in these languages now wait in your journal and aren't sent. settings says how to change that.
 
 ### Changed
 

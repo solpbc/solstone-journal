@@ -230,12 +230,12 @@ mod tests {
     }
 
     #[test]
-    fn a_japanese_journal_hears_that_its_recordings_wait_unless_it_speaks_another_language() {
+    fn a_marathi_journal_hears_that_its_recordings_wait_unless_it_speaks_another_language() {
         let release = super::ReleaseCatalog::default();
         let kind = |stored: Value| {
             super::note_decision_with(
                 Some(&config(stored)),
-                "ja",
+                "mr",
                 &release,
                 |_| false,
                 "linux",
@@ -245,13 +245,13 @@ mod tests {
             .kind
         };
         assert_eq!(
-            kind(json!({ "identity": { "language": "ja" } })),
+            kind(json!({ "identity": { "language": "mr" } })),
             super::LanguageNoteKind::WaitsUntilOffered
         );
         // These recordings are transcribed today, so the note must not say they wait.
         for transcribed in [
             json!({}),
-            json!({ "identity": { "language": "ja" }, "transcribe": { "language": "en-US" } }),
+            json!({ "identity": { "language": "mr" }, "transcribe": { "language": "en-US" } }),
         ] {
             assert_eq!(kind(transcribed), super::LanguageNoteKind::Unsupported);
         }

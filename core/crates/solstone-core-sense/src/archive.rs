@@ -216,7 +216,7 @@ mod tests {
             .join("chronicle/20260114/import.audio/120000_300");
         std::fs::create_dir_all(&segment).unwrap();
         for (name, language, expected) in [
-            ("one.ogg", "ja", ArchiveTranscription::WaitingForLanguage),
+            ("one.ogg", "mr", ArchiveTranscription::WaitingForLanguage),
             ("two.ogg", "te", ArchiveTranscription::Owed),
         ] {
             let raw = segment.join(name);

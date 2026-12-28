@@ -1742,7 +1742,7 @@ async fn an_import_is_done_with_a_recording_that_waits_for_its_language() {
     use solstone_core_system::speech_routing::{
         bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
     };
-    for (language, waits) in [("ja", true), ("te", false)] {
+    for (language, waits) in [("mr", true), ("te", false)] {
         let temp = TempDir::new().unwrap();
         let source = temp.path().join("source.m4a");
         fs::write(&source, b"source").unwrap();

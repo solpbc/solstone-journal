@@ -2483,14 +2483,13 @@ mod tests {
         let failed = result("transcribe", "failed", "transcribe_failed", "");
         // A language the owner turned off waits whatever packs this computer has.
         let off = r#"{"identity":{"language":"ko"},"transcribe":{"speech_packs":{"suppressed_languages":["ko"]}}}"#;
-        let not_offered = r#"{"identity":{"language":"ja"}}"#;
+        let not_offered = r#"{"identity":{"language":"mr"}}"#;
         let unreadable = r#"{"identity":{"language":"ko""#;
         for (config, held, kept) in [
             (off, &words, true),
             (off, &empty, false),
             (off, &failed, false),
             (not_offered, &words, true),
-            (r#"{"identity":{"language":"mr"}}"#, &words, true),
             // Chosen by hand, a language nothing covers waits. Only followed, it is heard anyway.
             (r#"{"transcribe":{"language":"zh-Hant"}}"#, &words, true),
             (r#"{"identity":{"language":"zh-Hant"}}"#, &words, false),

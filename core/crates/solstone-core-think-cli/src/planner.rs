@@ -5006,7 +5006,7 @@ mod tests {
         // It runs once, which binds it. After that only the offer brings it back.
         recording_in(root.path(), &day, "120000_60", None);
         assert!(has_work("120000_60"));
-        let waiting = recording_in(root.path(), &day, "130000_60", Some("ja"));
+        let waiting = recording_in(root.path(), &day, "130000_60", Some("mr"));
         assert!(!has_work("130000_60"));
         // Every other language keeps its turn, and so does what sits beside the recording.
         recording_in(root.path(), &day, "140000_60", Some("te"));
@@ -5022,7 +5022,7 @@ mod tests {
         let day = "19990101";
         let daily = "supervisor-work-19990101-daily";
         let waiting_segment = "supervisor-work-19990101-notes-130000_60";
-        for (language, finishes) in [("ja", true), ("te", false)] {
+        for (language, finishes) in [("mr", true), ("te", false)] {
             let root = fixture("local");
             // Both segments were thought about: one has its words, the other has none yet.
             thought_without_receipt(root.path(), day, &["120000_600", "130000_60"]);

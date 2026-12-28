@@ -411,8 +411,22 @@ pub fn journal_speech_waits_for_a_change(journal_root: &Path) -> bool {
         raw_configured_journal_language: config.and_then(raw_identity_language),
         ..Default::default()
     });
-    speech_wait(journal_root, config, &spoken, false)
-        .is_some_and(|wait| wait.state.waits_for_a_change())
+    speech_wait(journal_root, config, &spoken, false).is_some_and(|wait| {
+        journal_waits_on(wait.state, std::env::consts::OS, std::env::consts::ARCH)
+    })
+}
+
+/// A phone has no packs. Wherever audio is set to go, its standard engine hears every language
+/// except the ones held until the phone offers them, so only those wait there.
+fn journal_waits_on(state: HostPackReadinessState, os: &str, arch: &str) -> bool {
+    use crate::stt_backend_choice::{SttRuntimeKind, stt_host_policy};
+
+    let phone = stt_host_policy(os, arch).runtime_kind == Some(SttRuntimeKind::MobileEmbeddedCpp);
+    if phone {
+        state == HostPackReadinessState::NotOfferedYet
+    } else {
+        state.waits_for_a_change()
+    }
 }
 
 type WaitedFor = Vec<(&'static str, HostPackReadinessState)>;
@@ -1839,6 +1853,26 @@ mod tests {
     }
 
     #[test]
+    fn a_phone_still_hears_a_language_only_a_computer_has_a_pack_for() {
+        use HostPackReadinessState as State;
+        for (state, os, arch, waits) in [
+            (State::TargetUnsupported, "ios", "aarch64", false),
+            (State::TargetUnsupported, "android", "aarch64", false),
+            (State::HostedUnavailable, "ios", "aarch64", false),
+            (State::NotOfferedYet, "ios", "aarch64", true),
+            (State::TargetUnsupported, "macos", "x86_64", true),
+            (State::HostedUnavailable, "linux", "x86_64", true),
+            (State::Downloading, "linux", "x86_64", false),
+        ] {
+            assert_eq!(
+                journal_waits_on(state, os, arch),
+                waits,
+                "{state:?} {os}/{arch}"
+            );
+        }
+    }
+
+    #[test]
     fn a_recording_is_settled_only_while_its_words_need_a_change() {
         use HostPackReadinessState as State;
         let config = |raw: Value| raw.as_object().unwrap().clone();
@@ -1865,7 +1899,7 @@ mod tests {
                 .to_vec()
         };
         let with_not_offered = |mut waits: WaitedFor| {
-            waits.extend([("ja", State::NotOfferedYet), ("mr", State::NotOfferedYet)]);
+            waits.push(("mr", State::NotOfferedYet));
             waits.sort_by_key(|(tag, _)| *tag);
             waits
         };
@@ -1924,11 +1958,12 @@ mod tests {
             )),
             with_not_offered(offered(State::NotInstalledManual)),
         );
-        // A journal moved to a device these languages aren't offered on. Korean says so itself.
+        // A journal moved to a device these languages aren't offered on. Korean and Japanese say
+        // so themselves.
         let not_offered_there = |state: State| {
             let mut waits = with_not_offered(offered(state));
             for (tag, state) in &mut waits {
-                if *tag == "ko" {
+                if ["ko", "ja"].contains(tag) {
                     *state = State::NotOfferedYet;
                 }
             }

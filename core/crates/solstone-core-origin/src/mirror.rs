@@ -30,6 +30,7 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "speech-nara-sar-ext2",
     "speech-perkutut-0.6b-ext2",
     "speech-ko-nano-ext",
+    "speech-ja-haas",
     "speech-worker",
     "speech-worker-ko",
     "ocr-ppocrv5-devanagari",

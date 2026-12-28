@@ -387,6 +387,7 @@ fn speech_pack_dir_for_unit(unit: &str) -> Option<&'static str> {
         "speech-nara-sar-ext2" => Some("core/distribution/speech-packs/nara-sar-ext2-r1"),
         "speech-perkutut-0.6b-ext2" => Some("core/distribution/speech-packs/perkutut-0.6b-ext2-r1"),
         "speech-ko-nano-ext" => Some("core/distribution/speech-packs/ko-nano-ext-r1"),
+        "speech-ja-haas" => Some("core/distribution/speech-packs/ja-haas-r1"),
         _ => None,
     }
 }
@@ -5497,7 +5498,7 @@ mod tests {
             .nth(3)
             .expect("repo root");
 
-        // All five admitted speech pack units resolve clean upstream + recipe + notice provenance.
+        // All admitted speech pack units resolve clean upstream + recipe + notice provenance.
         for (unit, dir_rel, expected_rev) in [
             (
                 "speech-indic-600m-ext2",
@@ -5528,6 +5529,11 @@ mod tests {
                 "speech-ko-nano-ext",
                 "core/distribution/speech-packs/ko-nano-ext-r1",
                 "d99838e261282b5198596c33d7a106ca66230ff0",
+            ),
+            (
+                "speech-ja-haas",
+                "core/distribution/speech-packs/ja-haas-r1",
+                "47249ad0723ee1c8863f5c992325f7e83c69c6d0",
             ),
         ] {
             let art = solstone_core_assets::catalog()
@@ -5765,6 +5771,7 @@ mod tests {
             "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2",
             "speech-ko-nano-ext",
+            "speech-ja-haas",
             "speech-worker",
             "speech-worker-ko",
         ];

@@ -80,6 +80,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "speech-nara-sar-ext2"
         | "speech-perkutut-0.6b-ext2"
         | "speech-ko-nano-ext"
+        | "speech-ja-haas"
         | "speech-worker"
         | "speech-worker-ko"
         | "ocr-ppocrv5-devanagari"
@@ -108,6 +109,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "speech-nara-sar-ext2" => "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2" => "speech-perkutut-0.6b-ext2",
             "speech-ko-nano-ext" => "speech-ko-nano-ext",
+            "speech-ja-haas" => "speech-ja-haas",
             "speech-worker" => "speech-worker",
             "speech-worker-ko" => "speech-worker-ko",
             "ocr-ppocrv5-devanagari" => "ocr-ppocrv5-devanagari",
@@ -243,6 +245,7 @@ const SPEECH_PACK_UNITS: &[&str] = &[
     "speech-nara-sar-ext2",
     "speech-perkutut-0.6b-ext2",
     "speech-ko-nano-ext",
+    "speech-ja-haas",
 ];
 
 const OCR_PACK_UNITS: &[&str] = &[
@@ -766,6 +769,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ja-haas/r1/NOTICE.txt",
+        "assets/speech-ja-haas/r1/decoder.onnx",
+        "assets/speech-ja-haas/r1/encoder.int8.onnx",
+        "assets/speech-ja-haas/r1/encoder.weights",
+        "assets/speech-ja-haas/r1/joiner.onnx",
+        "assets/speech-ja-haas/r1/tokens.txt",
         "assets/speech-ko-nano-ext/r1/NOTICE.txt",
         "assets/speech-ko-nano-ext/r1/alignment.json",
         "assets/speech-ko-nano-ext/r1/decoder.onnx",
@@ -833,6 +842,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ja-haas/r1/NOTICE.txt",
+        "assets/speech-ja-haas/r1/decoder.onnx",
+        "assets/speech-ja-haas/r1/encoder.int8.onnx",
+        "assets/speech-ja-haas/r1/encoder.weights",
+        "assets/speech-ja-haas/r1/joiner.onnx",
+        "assets/speech-ja-haas/r1/tokens.txt",
         "assets/speech-ko-nano-ext/r1/NOTICE.txt",
         "assets/speech-ko-nano-ext/r1/alignment.json",
         "assets/speech-ko-nano-ext/r1/decoder.onnx",
@@ -920,6 +935,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ja-haas/r1/NOTICE.txt",
+        "assets/speech-ja-haas/r1/decoder.onnx",
+        "assets/speech-ja-haas/r1/encoder.int8.onnx",
+        "assets/speech-ja-haas/r1/encoder.weights",
+        "assets/speech-ja-haas/r1/joiner.onnx",
+        "assets/speech-ja-haas/r1/tokens.txt",
         "assets/speech-ko-nano-ext/r1/NOTICE.txt",
         "assets/speech-ko-nano-ext/r1/alignment.json",
         "assets/speech-ko-nano-ext/r1/decoder.onnx",
@@ -986,6 +1007,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ja-haas/r1/NOTICE.txt",
+        "assets/speech-ja-haas/r1/decoder.onnx",
+        "assets/speech-ja-haas/r1/encoder.int8.onnx",
+        "assets/speech-ja-haas/r1/encoder.weights",
+        "assets/speech-ja-haas/r1/joiner.onnx",
+        "assets/speech-ja-haas/r1/tokens.txt",
         "assets/speech-ko-nano-ext/r1/NOTICE.txt",
         "assets/speech-ko-nano-ext/r1/alignment.json",
         "assets/speech-ko-nano-ext/r1/decoder.onnx",
@@ -1052,6 +1079,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ja-haas/r1/NOTICE.txt",
+        "assets/speech-ja-haas/r1/decoder.onnx",
+        "assets/speech-ja-haas/r1/encoder.int8.onnx",
+        "assets/speech-ja-haas/r1/encoder.weights",
+        "assets/speech-ja-haas/r1/joiner.onnx",
+        "assets/speech-ja-haas/r1/tokens.txt",
         "assets/speech-ko-nano-ext/r1/NOTICE.txt",
         "assets/speech-ko-nano-ext/r1/alignment.json",
         "assets/speech-ko-nano-ext/r1/decoder.onnx",
@@ -1201,6 +1234,7 @@ mod tests {
             "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2",
             "speech-ko-nano-ext",
+            "speech-ja-haas",
             "speech-worker",
             "speech-worker-ko",
         ];
@@ -1270,6 +1304,7 @@ mod tests {
             ("speech-nara-sar-ext2", 4usize),
             ("speech-perkutut-0.6b-ext2", 6usize),
             ("speech-ko-nano-ext", 6usize),
+            ("speech-ja-haas", 6usize),
         ];
         for qualified in [
             "linux-x86_64",

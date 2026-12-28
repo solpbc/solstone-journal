@@ -184,7 +184,7 @@ pub(crate) enum SeamSpacing {
     /// Always insert a space across non-overlapping/fallback/inter-interval seams
     /// unless whitespace is already present (space-delimited scripts).
     AlwaysSpace,
-    /// Preserve unspaced Thai/Myanmar/Han joins across seams while inserting a
+    /// Preserve unspaced Thai/Myanmar/Han/kana joins across seams while inserting a
     /// single space when Latin/ASCII word boundaries (or unspaced-script <->
     /// Latin transitions) meet across a non-overlapping, fallback, or
     /// inter-interval seam.
@@ -200,6 +200,7 @@ pub(crate) fn seam_spacing_for_hosted_language(language_tag: &str) -> SeamSpacin
     if primary.eq_ignore_ascii_case("th")
         || primary.eq_ignore_ascii_case("my")
         || primary.eq_ignore_ascii_case("zh")
+        || primary.eq_ignore_ascii_case("ja")
         || primary.eq_ignore_ascii_case("id")
     {
         SeamSpacing::MixedLatinWordBoundary
@@ -216,6 +217,12 @@ fn is_unspaced_script(ch: char) -> bool {
             | 0x104C..=0x109F // Myanmar extended letters and signs
             | 0xA9E0..=0xA9FF // Myanmar Extended-B
             | 0xAA60..=0xAA7F // Myanmar Extended-A
+            | 0x3005..=0x3007 // Japanese repeated kanji, closing mark and zero (々〆〇)
+            | 0x3041..=0x309F // Hiragana
+            | 0x30A1..=0x30FA // Katakana letters (excluding the U+30A0 and U+30FB punctuation)
+            | 0x30FC..=0x30FF // Katakana long vowel and repeat marks
+            | 0x31F0..=0x31FF // Katakana phonetic extensions
+            | 0xFF66..=0xFF9F // Halfwidth katakana
             | 0x3400..=0x4DBF // CJK Unified Ideographs Extension A
             | 0x4E00..=0x9FFF // CJK Unified Ideographs
             | 0xF900..=0xFAFF // CJK Compatibility Ideographs
@@ -896,7 +903,8 @@ impl StatementBoundary {
         let pause_aware = span.precision == Precision::Token || span.text.chars().any(uses_pause);
         // A BPE model may emit several fragments for one space-delimited word.
         // At the length limit carry that word to its next boundary. Scripts
-        // normally written without spaces can break at a grapheme.
+        // normally written without spaces can break at a grapheme. Japanese goes on
+        // to the next kanji, where a word usually starts, and not between kana.
         let length_boundary = span.precision != Precision::Token
             || span.text.starts_with(char::is_whitespace)
             || self.last_cluster.ends_with(char::is_whitespace)
@@ -2058,7 +2066,7 @@ mod tests {
     fn hosted_seam_spacing_normalization_and_burmese_joins() {
         for tag in [
             "th", "TH", "th-TH", "my", "MY", "my-MM", "zh", "zh-Hans", "zh-hans", "ZH-CN", "zh_CN",
-            "id", "id-ID",
+            "ja", "ja-JP", "id", "id-ID",
         ] {
             assert_eq!(
                 seam_spacing_for_hosted_language(tag),
@@ -2071,6 +2079,21 @@ mod tests {
                 seam_spacing_for_hosted_language(tag),
                 SeamSpacing::AlwaysSpace,
                 "tag {tag:?} must use AlwaysSpace"
+            );
+        }
+        // Japanese is written without spaces, whichever of its scripts meet at a cut.
+        for (left, right) in [
+            ("です", "から"),
+            ("データ", "センター"),
+            ("明日", "は"),
+            ("は", "東京"),
+            ("コーヒー", "を"),
+            ("人々", "の"),
+            ("終わり。", "次"),
+        ] {
+            assert!(
+                !needs_seam_space(SeamSpacing::MixedLatinWordBoundary, left, right),
+                "{left} | {right}"
             );
         }
         // Every script mapped to MixedLatinWordBoundary must preserve adjacent native joins.

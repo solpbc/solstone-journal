@@ -1269,7 +1269,7 @@ mod tests {
             )
             .unwrap();
         };
-        bind("mic_audio.flac", "ja");
+        bind("mic_audio.flac", "mr");
         for code in [69, 0] {
             assert!(!ask(code), "exit {code}");
         }

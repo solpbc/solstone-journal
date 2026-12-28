@@ -3854,9 +3854,9 @@ fn a_day_does_not_wait_for_archive_parts_that_wait_for_their_language() {
     };
     let held = || archive_day_has_pending(root.path(), day).unwrap();
     assert!(held());
-    bind(&tiles[0], "ja");
+    bind(&tiles[0], "mr");
     assert!(held(), "the other part can still be worked on");
-    bind(&tiles[1], "ja");
+    bind(&tiles[1], "mr");
     assert!(!held());
     assert_eq!(
         update_pending_archive_tiles(root.path(), 64)

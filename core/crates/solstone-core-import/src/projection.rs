@@ -1785,7 +1785,7 @@ mod tests {
             bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
         };
         for (language, expected) in [
-            ("ja", ProjectionStatus::Success),
+            ("mr", ProjectionStatus::Success),
             // One that doesn't wait still owes its words.
             ("te", ProjectionStatus::Unconfirmed),
         ] {

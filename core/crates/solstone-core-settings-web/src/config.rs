@@ -2427,7 +2427,7 @@ mod tests {
     fn picking_a_journal_language_says_when_recordings_would_wait() {
         for (tag, waits) in [
             ("ko", false),
-            ("ja", true),
+            ("ja", false),
             ("mr", true),
             ("en-US", false),
             ("de", false),
