@@ -1359,8 +1359,11 @@ test('canceling creation after a facet change returns to a matching story', asyn
   await env.click('.exp-scope-option[data-facet="home"]');
   assert.strictEqual(env.q('[data-create-title]').value, 'new idea');
   assert.strictEqual(env.win.location.hash, '');
+  const reply = env.hold(`/app/activities/api/day/${DAY}/experience/chores?facet=home`);
   await env.click('[data-exp-create-cancel]');
   titleIs('the chores')(env);
+  assert.strictEqual(env.q('[data-exp-card-id="chores"]').getAttribute('aria-pressed'), 'true');
+  await reply({ experience: env.list.experiences[0] });
 });
 
 test('all facets leaves behind a story from a muted facet', async () => {
@@ -1372,6 +1375,39 @@ test('all facets leaves behind a story from a muted facet', async () => {
   await env.click('.exp-scope-option[data-facet=""]');
   titleIs('the chores')(env);
   assert.strictEqual(env.win.location.hash, '');
+});
+
+test('a newly muted facet cannot take an edit away without asking', async () => {
+  const env = await createPage({ wide: true, url: '/app/experiences/?facet=work' });
+  await edit(env);
+  await env.typeInto('#exp-edit-title', 'still writing');
+  env.list = listOf([]);
+  env.list.facets[0].muted = true;
+  await env.click('.exp-scope-option[data-facet=""]');
+  assert.strictEqual(lossesAsked(env), 1);
+  assert.strictEqual(env.q('#exp-edit-title').value, 'still writing');
+  assert.strictEqual(env.win.location.search, '?facet=work');
+  env.yes = true;
+  await env.click('.exp-scope-option[data-facet=""]');
+  assert.strictEqual(env.q('#exp-edit-title'), null);
+  assert.strictEqual(env.win.location.search, '');
+});
+
+test('a creation that finishes after another facet opens returns to its own facet', async () => {
+  const env = await createPage({ wide: true });
+  const reply = env.hold(CREATE);
+  const create = CHANGES['a new experience'];
+  await create.press(env);
+  env.list = listOf([experience('chores', { primary_facet: 'home' })]);
+  await env.click('.exp-scope-option[data-facet="home"]');
+  assert.strictEqual(env.win.location.search, '?facet=home');
+  env.list = listOf([create.answer.experience]);
+  await reply(create.answer);
+  assert.strictEqual(env.win.location.search, '?facet=work');
+  assert.ok(env.win.location.hash.endsWith('/work/walk'));
+  assert.deepStrictEqual(env.cards(), ['walk']);
+  create.done(env);
+  create.done(await createPage({ wide: true, url: env.win.location.href, list: env.list }));
 });
 
 test('a newer choice stays with its list when a pending filter would exclude it', async () => {

@@ -3154,15 +3154,27 @@ button[data-exp-open-photo] {
   function showList(url, change) {
     const label = change.facet ? facetTitle(change.facet) : null;
     const { selectedDay, selectedFacet, selectedId } = state;
-    const draft = unsavedWork();
     return ctx.move(url, { mode: 'replace', label }, async (move) => {
       const want = { day: state.day, facet: state.facet, includeHidden: state.includeHidden, ...change };
       const data = await current(() => move.read(buildListUrl(null, want), { fresh: true }));
       // Another experience may have been opened since the press.
       const { hash } = window.location;
       const excluded = 'facet' in change && excludesSelection(change.facet, data.facets || state.facets);
-      if (excluded && (selectedDay !== state.selectedDay || selectedFacet !== state.selectedFacet
-        || selectedId !== state.selectedId || (state.mode !== 'create' && draft !== unsavedWork()))) return;
+      if (excluded) {
+        const changed = () => selectedDay !== state.selectedDay || selectedFacet !== state.selectedFacet
+          || selectedId !== state.selectedId;
+        if (changed()) return;
+        // Only this read tells us whether All still includes the facet.
+        const draft = state.mode !== 'create' && unsavedWork();
+        if (draft) {
+          const field = formField;
+          if (!await ctx.confirmLoss()) {
+            if (field?.isConnected) field.focus({ preventScroll: true });
+            return;
+          }
+          if (!live() || changed() || draft !== unsavedWork()) return;
+        }
+      }
       if (!move.commit()) return;
       if (excluded) {
         if (state.mode !== 'create') leaveExperience();
@@ -3537,6 +3549,16 @@ button[data-exp-open-photo] {
           state.selectedId = now.id;
           state.detail = now;
           state.detailError = null;
+          // A filter chosen beside the form may exclude the story just made.
+          if (excludesSelection(state.facet, state.facets)) {
+            state.facet = now.primary_facet;
+            state.experiences = [now];
+            state.hasMore = false;
+            state.nextBefore = null;
+            const u = new URL(window.location.href);
+            u.searchParams.set('facet', state.facet);
+            historyReplace(u.pathname + u.search);
+          }
           syncUrlHash(now);
           if (asked && !body.title && !body.summary) scheduleUpdatingPoll(now, 'create');
           if (since.length) {
@@ -3591,9 +3613,7 @@ button[data-exp-open-photo] {
     if (facet) u.searchParams.set('facet', facet);
     else u.searchParams.delete('facet');
     toggleScopeListbox(false);
-    const apply = () => showList(u.pathname + u.search + u.hash, { facet: facet || null });
-    if (state.mode !== 'create' && excludesSelection(facet, state.facets)) onceFormMayGo(apply);
-    else apply();
+    showList(u.pathname + u.search + u.hash, { facet: facet || null });
   }
 
   // Closing what a link was pressed in gives up what the link was opening, and so
@@ -3925,11 +3945,9 @@ button[data-exp-open-photo] {
 
       // Create cancel
       if (target.closest('[data-exp-create-cancel]')) {
-        if (!state.selectedId) {
-          selectFirstOnDesktop();
-          renderStream();
-        }
+        if (!state.selectedId) selectFirstOnDesktop();
         closeForm();
+        renderStream();
         focusInSight('[data-exp-back]', '[data-exp-new]');
         return;
       }
