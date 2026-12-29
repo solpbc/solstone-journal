@@ -102,7 +102,7 @@ journal.window.dashboard.lock.prompt = तुमच्या जर्नलच�
 
 journal.window.dashboard.lock.prompt.switched = या जर्नलचा PIN टाका
 
-journal.window.dashboard.lock.recover = तुमचे जर्नल ज्या डिव्हाइसवर आहे त्यावर journal ॲपमध्ये "डॅशबोर्ड PIN काढून टाका" निवडा. तुमचे जर्नल कॉम्प्युटरवर असेल तर तुम्ही तिथे ही कमांड चालवू शकता.
+journal.window.dashboard.lock.recover = तुमचे जर्नल ज्या डिव्हाइसवर आहे त्यावर journal ॲपमध्ये "डॅशबोर्ड PIN काढून टाका" (mac वर "clear dashboard PIN") निवडा. तुमचे जर्नल कॉम्प्युटरवर असेल तर तुम्ही तिथे ही कमांड चालवू शकता.
 
 journal.window.dashboard.lock.retry = पुन्हा प्रयत्न करा
 
