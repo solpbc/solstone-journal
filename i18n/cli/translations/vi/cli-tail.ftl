@@ -182,7 +182,7 @@ journal.cli.maintenance.health.prune.result = { $files_quantity ->
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: không dọn bớt log được: { $error }
 
-journal.cli.maintenance.health.prune.undateable = { $indent }lỗi: không xác định được ngày giữ lại của mục này
+journal.cli.maintenance.health.prune.undateable = { $indent }lỗi: không xác định được ngày của một mục để tính thời gian giữ
 
 journal.cli.maintenance.health.prune.unreadable = { $indent }lỗi: { $detail }
 
@@ -236,7 +236,7 @@ journal.cli.maintenance.routine.unimplemented = { $count_quantity ->
 
 journal.cli.maintenance.routine.unknown = không rõ tác vụ bảo trì: { $id }. chạy `{ $command }` để xem các tác vụ có sẵn.
 
-journal.cli.maintenance.schedule.error = lỗi đọc/cập nhật { $path }: { $error }
+journal.cli.maintenance.schedule.error = không đọc/cập nhật được { $path }: { $error }
 
 journal.cli.maintenance.schedule.io = lỗi i/o lịch chạy: { $detail }
 
