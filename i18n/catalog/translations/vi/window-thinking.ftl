@@ -1456,7 +1456,7 @@ journal.window.stats.backlog.scope = 30 ngày qua
 
 journal.window.stats.backlog.stuck.badge = bị kẹt
 
-journal.window.stats.backlog.stuck.description = một số ngày tự thử lại; những ngày khác cần bạn giúp. mỗi ngày đều hiện trạng thái hiện tại.
+journal.window.stats.backlog.stuck.description = những ngày này không tự xong được. mỗi ngày đều hiện trạng thái hiện tại.
 
 journal.window.stats.backlog.stuck.heading = những ngày cần giúp
 
