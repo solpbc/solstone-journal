@@ -4145,7 +4145,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .tr-b-cards, .tr-b-hours { display: grid; gap: 8px; padding: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .tr-b-hours { grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: minmax(92px,1fr); height: 100%; }
 .tr-b-aside .tr-b-hours { flex: 1; height: auto; }
-@container (max-width: 380px) {
+@container (width < 460px) {
   .tr-b-hours { gap: 5px; padding: 6px; grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @container (min-width: 690px) {
